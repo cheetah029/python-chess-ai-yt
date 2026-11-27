@@ -118,8 +118,13 @@ def render(title, path, nodes, groupings):
     return '\n'.join(out) + '\n'
 
 
+#: Short names the command line accepts.
+ALIASES = {'random': 'random_matched'}
+
+
 def groupings_for(nodes, methods, seed=0):
     from lgref.bench.experiments import grouping_for
+    methods = [ALIASES.get(m, m) for m in methods]
     return {m: grouping_for(m, nodes, seed) for m in methods}
 
 

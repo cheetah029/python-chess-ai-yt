@@ -86,3 +86,9 @@ def test_draws_permute_one_lgref_grouping_and_are_summarised_per_draw():
     merged = report.ablation_summary(
         dict(record, rows=random_rows))['random_matched']['exact']
     assert merged >= max(counts)
+
+
+def test_random_is_an_alias_for_the_matched_baseline():
+    nodes = load(game_path('nim'))
+    got = show_groups.groupings_for(nodes, ['random'])
+    assert list(got) == ['random_matched']
