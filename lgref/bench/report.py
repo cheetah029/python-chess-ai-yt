@@ -274,38 +274,14 @@ def closest_ablation(record, procedure='ownership'):
     return {k: (v[1], v[2]) for k, v in best.items()}
 
 
-def closest_by_legal_moves(record, procedure='ownership'):
-    """{(game, method, change): (row, ablation)}: the closest ablation by
-    the PRIMARY, logic-based metric (#402) -- the valid, non-empty,
-    changing intervention with the fewest LEGAL-MOVE differences from
-    the reference ablation; ties broken by fewer legal-move collateral,
-    then fewer terminal+goal differences, then fewer successor
-    differences, then group order."""
-    best = {}
-    for row in record['rows']:
-        if row['procedure'] != procedure or not row['valid'] \
-                or row['empty'] or not row['changes']:
-            continue
-        for change_id, agree in row['changes_by_ref'].items():
-            ab = agree.get('ablation')
-            if ab is None:
-                continue
-            ex = ab['exactness_by_kind']
-            rank = (ex['legal'], ab['collateral_by_kind']['legal'],
-                    ex['terminal'] + ex['goal'], ex.get('next', 0),
-                    row['group'])
-            key = (row['game'], row['method'], change_id)
-            if key not in best or rank < best[key][0]:
-                best[key] = (rank, row, ab)
-    return {k: (v[1], v[2]) for k, v in best.items()}
-
-
 def legal_move_table(record, procedure='ownership'):
-    """The PRIMARY table (#402). Legal-move differences are (state, role,
-    move) triples legal in one description and not the other, over S.
-    Termination, payoff and successor differences are separate columns,
-    never summed into the primary count."""
-    closest = closest_by_legal_moves(record, procedure)
+    """The per-kind breakdown (#402) at each method's closest ablation
+    (`closest_ablation`, by exactness over all kinds). Legal-move
+    differences are (state, role, move) triples legal in one
+    description and not the other, over S; terminal, goal and successor
+    differences are separate columns. Which of these is primary is the
+    user's open decision; the table reports all four apart."""
+    closest = closest_ablation(record, procedure)
     targeted = _targeted(record)
     lines = ['| method | rules with a valid ablation | exact in legal moves '
              '| legal-move collateral > 0 | legal-move shortfall > 0 | '
@@ -574,15 +550,12 @@ def main(argv=None):
             print('\n### {}\n'.format(key))
             print(grouping_table(record['rows'], key))
     else:
-        print('\n## Primary: legal-move differences (logic-based)')
-        for procedure in ('ownership', 'delete_group'):
-            print('\n### procedure: {}\n'.format(procedure))
-            print(legal_move_table(record, procedure))
-        print('\n## Ablation metrics over all atom kinds (secondary: '
-              'successor atoms are representation-dependent)')
+        print('\n## Ablation metrics (objective)')
         for procedure in ('ownership', 'delete_group'):
             print('\n### procedure: {}\n'.format(procedure))
             print(ablation_table(record, procedure))
+            print('\n#### differences by kind at the closest ablation\n')
+            print(legal_move_table(record, procedure))
             print('\n#### breakage rate per game\n')
             print(breakage_by_game(record, procedure))
             print('\n#### rejections\n')

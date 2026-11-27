@@ -398,22 +398,29 @@ harmonic mean. For a `no_effect` change recall is undefined, and it is
 reported as "n/a", never as 0. Its unintended changes are counted
 instead.
 
-### The primary metric: legal-move differences (#402, post-freeze)
+### Differences by kind, and play-outs (#402)
 
-The user's requirement of 2026-11-27: the primary metric is the exact
-number of **legal-move differences**, i.e. (state, role, move) triples
-legal in one description and not the other.
+Next to exactness, every method's closest ablation is reported **by
+kind**:
 
-- It is counted over *S*, and also along 20 seeded play-outs in which
-  both descriptions play the same joint moves (`lgref.bench.traces`).
-- Terminal, goal and successor differences are reported as **separate**
-  metrics.
-- Successor differences compare state fluent sets. That makes them
-  representation-dependent, so they are subjective and secondary.
-- The closest ablation is chosen on legal-move differences first.
-- Definitions, the representation-invariance statement and the results
-  are in `results-logic.md`. The all-atom-kinds counts below are kept
-  as secondary.
+- legal-move differences;
+- terminal differences;
+- goal differences;
+- successor differences.
+
+The four add up to exactness. The same ablation is also played out:
+20 seeded traces per rule in which both descriptions play the same
+joint moves, comparing legal moves, endings and payoffs but never
+states (`lgref.bench.traces`).
+
+Successor atoms are sensitive to state that no rule reads, so a
+successor difference can overstate a difference in the game.
+`results-logic.md` gives the definitions, how moves and fluents are
+mapped under each rewrite, and the results.
+
+Whether legal-move differences alone become the primary metric is the
+user's open decision. Until then, exactness and its selection are
+unchanged.
 
 ### Ablation-based grouping metrics (objective)
 
@@ -689,8 +696,6 @@ python -m pytest -q lgref/tests/test_paper_a_test_games.py
   intervention experiments (1, 5).
 - **2026-11-27 (#402), at the user's instruction, after test results
   existed.**
-  - Legal-move differences (over *S* and in play) become the primary
-    metric.
-  - Terminal, goal and successor differences become separate metrics,
-    and successor differences are labelled representation-dependent.
-  - The earlier all-atoms counts are kept as secondary.
+  - The per-kind breakdown and the play-out check were added.
+  - Nothing existing changed.
+  - Whether legal moves become the primary metric is pending.

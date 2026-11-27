@@ -436,8 +436,8 @@ def rewrite_ablation_rows(games, method='lgref', seed=0, workers=1,
 
 def trace_rows(record, games=20, max_plies=60, procedures=_iv.PROCEDURES):
     """For every method, procedure and targeted rule in an Experiment 1
-    `record`, rebuild the closest ablation by legal moves
-    (`report.closest_by_legal_moves`) and play it out against the
+    `record`, rebuild the closest ablation (`report.closest_ablation`)
+    and play it out against the
     reference ablation (`lgref.bench.traces.play_out`). The grouping
     and intervention builders are deterministic, so the rebuilt text is
     the one the record scored; each row says which group it is."""
@@ -447,7 +447,7 @@ def trace_rows(record, games=20, max_plies=60, procedures=_iv.PROCEDURES):
     seed = record.get('seed', 0)
     rows, built = [], {}
     for procedure in procedures:
-        closest = report.closest_by_legal_moves(record, procedure)
+        closest = report.closest_ablation(record, procedure)
         for (game, method, change_id), (row, _ab) in sorted(
                 closest.items()):
             kind = record['setup'][game]['changes'][change_id]['kind']
