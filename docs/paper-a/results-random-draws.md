@@ -80,6 +80,8 @@ python -m lgref.bench.experiments interventions --split test --methods random_ma
 python -m lgref.bench.experiments interventions --split dev  --methods random_matched --draws 30 --workers 2 --out docs/paper-a/runs/draws_exp1_dev.json
 ```
 
-`report.draws_summary(record, procedure)` gives the per-draw counts,
+The two records are stored gzipped (`draws_exp1_*.json.gz`, 20 MB
+uncompressed). `report.draws_summary(record, procedure)` gives the
+per-draw counts,
 mean and interval. Game records are in the session scratchpad
 (`paper-a/run8/results/game-records/paper-a/random-draws-396/`).
