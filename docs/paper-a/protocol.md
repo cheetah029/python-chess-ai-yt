@@ -418,9 +418,11 @@ successor difference can overstate a difference in the game.
 `results-logic.md` gives the definitions, how moves and fluents are
 mapped under each rewrite, and the results.
 
-Whether legal-move differences alone become the primary metric is the
-user's open decision. Until then, exactness and its selection are
-unchanged.
+**The user's decision (2026-11-27): exactness stays primary.** The user
+calls it **functional differences in game rules**, or **rule changes**.
+It is not a legal-move count: endings and successors change legal moves
+later in the game, and a payoff difference changes a rule without
+changing any legal move. The per-kind breakdown is reported next to it.
 
 ### Ablation-based grouping metrics (objective)
 
@@ -697,5 +699,6 @@ python -m pytest -q lgref/tests/test_paper_a_test_games.py
 - **2026-11-27 (#402), at the user's instruction, after test results
   existed.**
   - The per-kind breakdown and the play-out check were added.
+  - Exactness, now called "rule changes", stays primary (the user's
+    decision).
   - Nothing existing changed.
-  - Whether legal moves become the primary metric is pending.

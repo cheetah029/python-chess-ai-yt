@@ -1,17 +1,20 @@
-# Paper A: differences by kind, and play-outs (#402)
+# Paper A: rule changes by kind, and play-outs (#402)
 
-The user asked that changed(X) be logic-based and objective. Whether
-legal-move differences alone should become the primary metric is **on
-hold, pending the user's decision.** Terminal, goal and successor atoms
-carry real rules: win conditions, endings, and what a move does, such as
-captures and flips. A removal can leave every legal move the same and
-still change the game. So this document does only what holds either
-way:
+**The user's decision (2026-11-27): EXACT stays the primary metric.**
+The user calls it **functional differences in game rules**, or **rule
+changes**: the number of atoms in which two descriptions' rules differ.
 
-- the per-kind breakdown, reported next to exactness for every method;
+It is not a legal-move count, for two reasons:
+- endings and successors affect legal moves later in the game;
+- a payoff difference changes a rule without changing any legal move.
+
+Next to it, this document reports:
+
+- the per-kind breakdown, for every method: rule changes in legal
+  moves, endings, payoffs and successors;
 - a precise statement of how moves and fluents are mapped;
-- the representation tests;
-- a play-out check, as an additional logic-based measure.
+- the equivalent-representation tests;
+- a play-out check, as an additional measure.
 
 Exactness, the closest-ablation selection and every earlier table are
 unchanged.
@@ -21,8 +24,10 @@ unchanged.
 - **Atoms over S** (`lgref.bench.ablation_metrics`):
   `legal(s, role, move)`, `terminal(s)`, `goal(s, role, value)` and
   `next(s, joint move, s')`, at every state s of the fixed state set S.
-- **Exactness** = |atoms(A) Δ atoms(R)| over all four kinds, for a
-  method's ablation A and the reference ablation R. This is unchanged.
+- **Exactness, or rule changes** ("functional differences in game
+  rules") = |atoms(A) Δ atoms(R)| over all four kinds, for a method's
+  ablation A and the reference ablation R. This is the primary metric,
+  and is unchanged. 0 means functionally identical rules on S.
 - **Differences by kind**: the same count split into four parts:
   - legal-move: (state, role, move) triples legal in one description and
     not the other;
