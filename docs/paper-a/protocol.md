@@ -543,20 +543,24 @@ own example, Kalah's `ahead`, reaches only `next`.
 - Metric 11 is reported under the frozen reference and under the
   amended one, side by side.
 
-**The taxonomy of changes** (the user, 2026-11-27). There is no
+**The taxonomy of changes** (the user, 2026-11-27). The existing
+remove / relax / replace classification applies (`lgref/ablate/
+operations.py`, `docs/lgref-identification-walkthrough.md`). There is no
 separate "ablation by substitution":
 
-- **Ablation** removes something: a rule group, an entire mechanism
-  (for example, the whole distance-count mechanism), or a piece type,
-  together with its starting placement. Removing a piece type from the
-  initial position is the ablation of that piece's rule group, under
-  the placement convention above.
-- **Modification** changes a part and keeps the rest: a constant (for
-  example, a distance-count limit 3 → 2 or 4), or a relaxed guard. The
-  reference variants already include modifications (Nim
-  `last_taker_wins`, Othello `place_anywhere`), and the ownership split
-  produces relaxations.
-- Both are scored with the same metrics against a reference variant.
+- **Remove** deletes a provision and what dies with it: a rule group, an
+  entire mechanism (for example, the whole distance-count mechanism),
+  or a piece type together with its starting placement. Removing a
+  piece type from the initial position is the removal of that piece's
+  rule group, under the placement convention above.
+- **Relax** drops a condition, so the game becomes more permissive: the
+  ownership split's guard relaxation.
+- **Replace** substitutes an alternative definition: for example, a
+  constant changed (a distance-count limit 3 → 2 or 4), a new payoff
+  (Nim `last_taker_wins`), or a new placement condition (Othello
+  `place_anywhere`). A replace needs a designer-written alternative.
+- All three are scored with the same metrics against a reference
+  variant.
 
 **The state set *S*** is fixed per game before any candidate is scored,
 and is the union of:
@@ -696,7 +700,8 @@ python -m pytest -q lgref/tests/test_paper_a_test_games.py
 - **2026-11-27 (#400), at the user's instruction, after the freeze and
   after test results existed.**
   - The fixed-table amendment to metric 11's reference.
-  - The ablation/modification taxonomy, replacing the "ablation by
+  - The remove / relax / replace taxonomy, stated for piece-type
+    removal and constant changes. It replaces the "ablation by
     substitution: not built" note.
   - Both are labelled post-freeze. The frozen reference and its numbers
     are kept and reported beside the amended ones.

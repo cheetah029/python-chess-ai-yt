@@ -273,10 +273,10 @@ the development set it was 3.57. This is an opinion, not a verdict.
   a labelled post-freeze amendment (#400). The per-game verdicts and the
   effect on metric 11 are in `fixed-tables.md`: only Kalah changes, with
   `ahead` and `opposite` becoming rules.
-- **Ablation by substitution** is not a separate method. Removing a
-  piece type with its starting placement is an ablation, and changing a
-  constant is a modification (`protocol.md`, "The taxonomy of
-  changes").
+- **Ablation by substitution** is not a category. Removing a piece type
+  with its starting placement, or a whole mechanism, is a REMOVE.
+  Changing a constant is a RELAX or a REPLACE (`protocol.md`, "The
+  taxonomy of changes").
 
 ## Game records
 
