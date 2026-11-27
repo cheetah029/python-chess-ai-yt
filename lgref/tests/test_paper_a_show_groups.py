@@ -92,3 +92,24 @@ def test_random_is_an_alias_for_the_matched_baseline():
     nodes = load(game_path('nim'))
     got = show_groups.groupings_for(nodes, ['random'])
     assert list(got) == ['random_matched']
+
+
+def test_the_published_draw_numbers_match_the_saved_runs():
+    """#396: every number in results-random-draws.md's table is
+    recomputed from the saved draws."""
+    import gzip
+    import json
+    here = os.path.join(os.path.dirname(os.path.dirname(
+        os.path.dirname(os.path.abspath(__file__)))), 'docs', 'paper-a')
+    with open(os.path.join(here, 'results-random-draws.md')) as handle:
+        doc = handle.read()
+    for split in ('dev', 'test'):
+        with gzip.open(os.path.join(here, 'runs', 'draws_exp1_{}.json.gz'
+                                    .format(split)), 'rt') as handle:
+            record = json.load(handle)
+        for procedure in ('ownership', 'delete_group'):
+            counts, mean, (low, high), _n = report.draws_summary(
+                record, procedure)
+            assert len(counts) == 30
+            cell = '{:.2f} [{:.2f}, {:.2f}]'.format(mean, low, high)
+            assert cell in doc, (split, procedure, cell)
