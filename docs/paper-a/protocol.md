@@ -398,6 +398,23 @@ harmonic mean. For a `no_effect` change recall is undefined, and it is
 reported as "n/a", never as 0. Its unintended changes are counted
 instead.
 
+### The primary metric: legal-move differences (#402, post-freeze)
+
+The user's requirement of 2026-11-27: the primary metric is the exact
+number of **legal-move differences**, i.e. (state, role, move) triples
+legal in one description and not the other.
+
+- It is counted over *S*, and also along 20 seeded play-outs in which
+  both descriptions play the same joint moves (`lgref.bench.traces`).
+- Terminal, goal and successor differences are reported as **separate**
+  metrics.
+- Successor differences compare state fluent sets. That makes them
+  representation-dependent, so they are subjective and secondary.
+- The closest ablation is chosen on legal-move differences first.
+- Definitions, the representation-invariance statement and the results
+  are in `results-logic.md`. The all-atom-kinds counts below are kept
+  as secondary.
+
 ### Ablation-based grouping metrics (objective)
 
 The user set these on 2026-11-27 (#363). They are the precise,
@@ -670,3 +687,10 @@ python -m pytest -q lgref/tests/test_paper_a_test_games.py
   Drop-three and Monty Hall have no reference variants, so they enter
   the grouping experiments (2, 3, 4) and the review, not the
   intervention experiments (1, 5).
+- **2026-11-27 (#402), at the user's instruction, after test results
+  existed.**
+  - Legal-move differences (over *S* and in play) become the primary
+    metric.
+  - Terminal, goal and successor differences become separate metrics,
+    and successor differences are labelled representation-dependent.
+  - The earlier all-atoms counts are kept as secondary.
