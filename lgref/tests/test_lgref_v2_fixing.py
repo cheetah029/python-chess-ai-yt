@@ -85,3 +85,76 @@ def test_c9_fixed_by_the_tie_rule():
         assert vr.identical(vr.canon(a), vr.canon(b)), game
         assert vr.outcome('c9', game) == 'identical'
     assert v2.SPLIT_RULE == 'components'
+
+
+# ---- the freeze document's numbers, recomputed from the saved runs ------
+
+def _runs(name):
+    import json
+    import os
+    path = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
+                        'paper-a', 'runs', name)
+    with open(path) as handle:
+        return json.load(handle)
+
+
+def _freeze():
+    import os
+    path = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
+                        'paper-a', 'lgref-v2-freeze.md')
+    with open(path) as handle:
+        return handle.read()
+
+
+def _block(text, name):
+    start = text.index('<!-- {}:begin -->'.format(name))
+    end = text.index('<!-- {}:end -->'.format(name))
+    return text[start:end].split('\n', 1)[1].strip()
+
+
+def freeze_threshold_table():
+    rows = _runs('v2_fix_threshold_dev.json')['rows']
+    scores = fx.consistency_by_threshold(rows)
+    reorder = fx.consistency_by_threshold(
+        [r for r in rows if r['rewrite'] == 'reorder'])
+    grid = sorted(scores)
+    return '\n'.join([
+        '| threshold | ' + ' | '.join(str(t) for t in grid) + ' |',
+        '|---' * (len(grid) + 1) + '|',
+        '| mean consistency | ' + ' | '.join(
+            '{:.4f}'.format(scores[t]) for t in grid) + ' |',
+        '| under `reorder` only | ' + ' | '.join(
+            '{:.3f}'.format(reorder[t]) for t in grid) + ' |'])
+
+
+def freeze_tie_break_table():
+    v1, v2r = _runs('exp1_dev.json'), _runs('v2_exp1_dev.json')
+    assert v1['setup'] == v2r['setup']
+    record = dict(v1, rows=[r for r in v1['rows'] if r['method'] == 'lgref']
+                  + v2r['rows'])
+    scores = fx.tie_break_scores(record)
+    return scores, '\n'.join([
+        '| tie-break | fewer changed atoms | more changed atoms | '
+        'candidate order |', '|---|---|---|---|',
+        '| wins minus losses against V1 | {} | {} | {} |'.format(
+            scores['fewer_atoms'], scores['more_atoms'],
+            scores['candidate_order'])])
+
+
+def test_freeze_threshold_table():
+    assert _block(_freeze(), 'threshold') == freeze_threshold_table()
+
+
+def test_freeze_tie_break_table_and_value():
+    from lgref.bench import v2_budget as vb
+    scores, table = freeze_tie_break_table()
+    assert _block(_freeze(), 'tiebreak') == table
+    assert fx.pick_tie_break(scores) == vb.TIE_BREAK == 'fewer_atoms'
+
+
+def test_dev_run_is_v2_only_at_the_fixed_settings():
+    record = _runs('v2_exp1_dev.json')
+    assert {r['method'] for r in record['rows']} == {'lgref_v2'}
+    assert record['dedupe'] is True
+    assert record['split'] == 'dev'
+    assert record['commit'].startswith('9a2cea2')

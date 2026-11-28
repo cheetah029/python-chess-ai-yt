@@ -21,8 +21,11 @@ import copy
 
 TIE_BREAKS = ('fewer_atoms', 'more_atoms', 'candidate_order')
 
-#: Open in the declaration; fixed on the development set
-#: (lgref-v2-freeze.md). Until then the declared tie default.
+#: Open in the declaration; FIXED on the development set by the declared
+#: rule: every tie break scores +11 (budget-matched V2 against V1,
+#: ownership, Metric 1, wins minus losses over the 12 rules), so the
+#: declared tie rule keeps 'fewer_atoms' (docs/paper-a/runs/
+#: v2_exp1_dev.json; lgref-v2-freeze.md).
 TIE_BREAK = 'fewer_atoms'
 
 LABEL = 'lgref_v2_top_k'
