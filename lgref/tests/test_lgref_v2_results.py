@@ -1,0 +1,72 @@
+"""The declared V2-against-V1 comparison (#423) on hand-built records
+whose answer is known."""
+
+from lgref.bench import v2_results as vr
+
+
+def _row(method, change_exact, procedure='ownership', group=0):
+    """One valid intervention; change_exact maps change -> (exactness,
+    legal, terminal, goal)."""
+    by_ref = {}
+    for change, (ex, legal, term, goal) in change_exact.items():
+        by_ref[change] = {'ablation': {
+            'exactness': ex, 'collateral': 0, 'shortfall': ex,
+            'exactness_by_kind': {'legal': legal, 'terminal': term,
+                                  'goal': goal, 'next': 0},
+            'rules_broken': []}}
+    return {'game': 'g', 'method': method, 'procedure': procedure,
+            'group': group, 'draw': None, 'valid': True, 'empty': False,
+            'changes': True, 'scatter': {'concentration': 1.0},
+            'n_changed_atoms': 1, 'changes_by_ref': by_ref}
+
+
+def _record(rows):
+    return {'games': ['g'], 'rows': rows,
+            'setup': {'g': {'changes': {c: {'kind': 'remove'}
+                                        for c in ('r1', 'r2', 'r3')}}}}
+
+
+def test_outcome_rules():
+    assert vr.outcome(0, 1) == 1 and vr.outcome(2, 1) == -1
+    assert vr.outcome(3, 3) == 0
+    assert vr.outcome(5, None) == 1 and vr.outcome(None, 5) == -1
+    assert vr.outcome(None, None) == 0
+
+
+def test_claim_holds_by_hand():
+    rows = [_row('lgref', {'r1': (4, 4, 0, 0), 'r2': (2, 2, 0, 0),
+                           'r3': (1, 1, 0, 0)}),
+            _row('lgref_v2', {'r1': (0, 0, 0, 0), 'r2': (2, 2, 0, 0),
+                              'r3': (3, 1, 1, 1)})]
+    holds, cells = vr.verdict(_record(rows))
+    assert cells['exact'] == (1, 1, 1)
+    assert not holds                      # 1 win, 1 loss: not more wins
+
+
+def test_claim_fails_on_a_kind_with_more_losses():
+    rows = [_row('lgref', {'r1': (4, 0, 2, 2), 'r2': (2, 0, 1, 1),
+                           'r3': (5, 5, 0, 0)}),
+            _row('lgref_v2', {'r1': (3, 0, 3, 0), 'r2': (1, 0, 1, 0),
+                              'r3': (1, 1, 0, 0)})]
+    holds, cells = vr.verdict(_record(rows))
+    assert cells['exact'] == (3, 0, 0)
+    assert cells['terminal'] == (0, 2, 1)
+    assert cells['terminal'][2] > cells['terminal'][0]
+    assert not holds
+
+
+def test_claim_holds_when_all_conditions_do():
+    rows = [_row('lgref', {'r1': (4, 2, 1, 1), 'r2': (2, 2, 0, 0),
+                           'r3': (1, 1, 0, 0)}),
+            _row('lgref_v2', {'r1': (0, 0, 0, 0), 'r2': (2, 2, 0, 0),
+                              'r3': (1, 1, 0, 0)})]
+    holds, cells = vr.verdict(_record(rows))
+    assert holds and cells['exact'] == (1, 2, 0)
+
+
+def test_missing_ablation_loses():
+    rows = [_row('lgref', {'r1': (4, 4, 0, 0)}),
+            _row('lgref_v2', {'r2': (0, 0, 0, 0)})]
+    record = _record(rows)
+    assert vr.wins_ties_losses(record, 'lgref_v2', 'ownership',
+                               'exact') == (1, 1, 1)

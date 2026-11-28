@@ -2,7 +2,9 @@
 
 Frozen on 2026-11-28 for issue #423, after the three open settings of
 the declaration (`lgref-v2-declaration.md`) were fixed on the
-development set and **before any V2 run on a test game**. After this
+development set and **before any V2 run on a test game**. It was first
+frozen at f3c4c10 and refrozen after one pre-test correction (below),
+still before any test run. After this
 point nothing below changes for V2.0. A fix found later is V2.1, run on
 both sets and reported beside V2.0 (`docs/lgref-versions.md`).
 
@@ -29,10 +31,46 @@ that of the merge that brings it to main, are recorded under V2.0 in
 | community steps | V1's overlap step (25%) and generic reattachment, communities of 2+ | the proposal |
 | hierarchy (C2) | average linkage, tied pairs merged in one step | a priori |
 | candidates (C1, C3) | every statement; every merge and community; the name-token groups | the proposal |
-| procedures (C4) | one statement deleted; larger split by ownership against its own level, or deleted whole; identical interventions made once | the proposal; context a priori |
+| procedures (C4) | a leaf deleted; every other candidate, of any size, split by ownership against its own level, or deleted whole; identical interventions made once | the proposal, with the **pre-test correction** below; context a priori |
 | rule level (C8-C10, subjective support only) | one setup group of every `init` statement; each community split by **rule (a), token components**; no overlap, shared members listed apart | the proposal; split rule fixed on dev, below |
 | ranking (C6) | usable first, then focus, then **fewer changed atoms**, then candidate order; budget k = V1's intervention count | fixed on dev, below |
 | seeds | 0 for groupings and interventions; V0-for-V2 draws 0-29 | as V1 |
+
+## Pre-test correction of C4 (decided 2026-11-28, before any test run)
+
+**A departure from the C4 text.** The proposal's C4 says "a candidate of
+one statement is ablated by deletion". V2.0 as first frozen (f3c4c10)
+did exactly that. Its development run showed that this contradicts the
+proposal's own accounting (E8), which says Corridor `no_blocking` is
+reached by "C3 + C4 (name-token group, ownership split)".
+
+**The reason.** The name-token group that is exact on `no_blocking` is
+one statement, `clear#23`. The `name_tokens` method's ownership split
+deletes it **and relaxes its guard test** at `legal#10` and `legal#11`.
+The guard is relaxed only when exactly one other unit tests it: at the
+name-token level the two `legal` statements are one unit (the token
+"legal"); at the leaf level they are two, so as a leaf `clear#23` is
+never a guard. Deleting every one-statement candidate therefore loses
+the one rule C3 was kept for.
+
+**The development evidence.** Corridor `no_blocking`, V2's closest
+ablation, ownership: **96 rule changes under the C4 text (A), exact (0)
+under the correction (B)**. Over the 12 development rules, V2 is exact
+on 7 under (A) and on **8 under (B)**: all 8 rules any method gets exact
+(E8). Saved runs: `runs/v2_exp1_dev.json` (B, the frozen run) and the
+(A) run kept outside the repository with the session's records.
+
+**The correction (B)**: only the leaves (C1) are deletion-only. Every
+other candidate (a merge, a community, a name-token group), of any size,
+is split by ownership against its own level, or deleted whole. The
+decision was made on development evidence only, before any test run.
+
+**The other settings, rechecked under (B).** C5's threshold and C9's
+split rule were fixed under (A), but both read only the groupings (the
+community level and the rule level), which C4 does not touch, so they
+are the same under (B) by construction. C6's tie-break was fixed under
+(A) and recomputed under (B): every tie-break scores +11 again (the
+table below is the (B) run), so it stays "fewer changed atoms".
 
 ## How the open settings were fixed (development games only)
 
@@ -75,14 +113,10 @@ All three tie, so the declared tie rule keeps "fewer changed atoms".
 
 ## The development run is the frozen method's
 
-`runs/v2_exp1_dev.json` ran at commit 9a2cea2, before the stack was
-rebased onto main. Between 9a2cea2 and the frozen commit, the
-identification and scoring code (`lgref/identify/`, `methods.py`,
-`interventions.py`, `behaviour.py`, `metrics.py`, `ablation_metrics.py`,
-`probes.py`, `wellformed.py`) differs only by a comment in
-`lgref/identify/language.py`, brought in from main. The C6 tie-break is
-applied to rows after the run, so it does not change them. The run is
-therefore V2.0's development run, and is reported as such.
+`runs/v2_exp1_dev.json` ran at commit 62ac529, the C4 correction. The
+frozen commit adds only this document, the saved run and tests on top
+of it, so the run is V2.0's development run. The C6 tie-break is applied
+to rows after the run, so it does not change them.
 
 ## Rules from here
 

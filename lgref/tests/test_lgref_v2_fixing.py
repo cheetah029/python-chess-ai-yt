@@ -157,4 +157,15 @@ def test_dev_run_is_v2_only_at_the_fixed_settings():
     assert {r['method'] for r in record['rows']} == {'lgref_v2'}
     assert record['dedupe'] is True
     assert record['split'] == 'dev'
-    assert record['commit'].startswith('9a2cea2')
+    assert record['commit'].startswith('62ac529')
+
+
+def test_dev_run_reaches_every_rule_e8_lists():
+    # The pre-test correction of C4: under it V2 is exact on all 8
+    # development rules any method gets exact (E8), no_blocking included.
+    from lgref.bench import v2_results as vr
+    record = vr.combined('dev')
+    exact = {r for r, v in vr.values(record, 'lgref_v2', 'ownership',
+                                     'exact').items() if v == 0}
+    assert ('corridor', 'no_blocking') in exact
+    assert len(exact) == 8
