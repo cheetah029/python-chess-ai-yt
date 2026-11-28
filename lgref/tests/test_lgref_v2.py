@@ -333,22 +333,37 @@ def test_community_candidates_reproduce_v1_build(dev):
 
 
 def test_name_token_candidates_reproduce_name_tokens(dev):
+    # ALL name-token candidates, one-statement ones included (the
+    # pre-test correction of C4): the same interventions as the
+    # name_tokens method, after V2's duplicate rule.
     for game, (nodes, grouping) in dev.items():
         base = methods.name_tokens(nodes)
         for procedure in iv.PROCEDURES:
             want = iv.build(nodes, base, procedure)
             sub = _only(grouping, 'name_token')
             got = iv.build(nodes, sub, procedure)
-            multi = [w for w, g in zip(want, base.groups) if len(g) > 1]
-            got_multi = [g for g in got if len(
-                sub.candidates[g.group].statements) > 1]
             dedup, seen = [], set()
-            for w in multi:
+            for w in want:
                 key = iv._key(w.removed, w.relaxed)
                 if key not in seen:
                     seen.add(key)
                     dedup.append(w)
-            assert _texts(got_multi) == _texts(dedup), (game, procedure)
+            assert _texts(got) == _texts(dedup), (game, procedure)
+            assert [g.group for g in got] == [w.group for w in dedup]
+
+
+def test_corridor_no_blocking_candidate_relaxes_its_guard(dev):
+    # The case behind the correction: the one-statement name-token group
+    # {clear} is split by ownership, so its guard test is relaxed at both
+    # legal statements, as the name_tokens method does (E3, E8).
+    nodes, grouping = dev['corridor']
+    items = {i.group: i for i in iv.build(nodes, grouping, 'ownership')}
+    found = [items[n] for n, c in enumerate(grouping.candidates)
+             if c.level == 'name_token' and c.core == {'clear#23'}]
+    assert len(found) == 1
+    assert found[0].removed == {'clear#23'}
+    assert found[0].relaxed == {'legal#10': frozenset({4}),
+                                'legal#11': frozenset({4})}
 
 
 def test_leaves_reproduce_singletons_deletion(dev):
@@ -359,11 +374,11 @@ def test_leaves_reproduce_singletons_deletion(dev):
             assert _texts(got) == _texts(want)
 
 
-def test_one_statement_candidates_are_deleted_under_ownership(dev):
+def test_leaves_are_deleted_under_ownership(dev):
     nodes, grouping = dev['nim']
     for item in iv.build(nodes, grouping, 'ownership'):
         cand = grouping.candidates[item.group]
-        if len(cand.statements) == 1:
+        if cand.level == 'leaf':
             assert item.removed == cand.statements and not item.relaxed
 
 

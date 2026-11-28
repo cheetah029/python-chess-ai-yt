@@ -97,10 +97,19 @@ def build_candidates(nodes, grouping, procedure='ownership'):
     """V2's interventions (#423, C4), one per candidate, in candidate
     order; `Intervention.group` is the candidate's index.
 
-    A candidate of ONE statement is deleted, under either procedure. A
-    candidate of two or more is split by ownership (`ownership`) against
-    its own context -- the units of the level it comes from -- or deleted
-    whole (`delete_group`). An intervention identical to an earlier one
+    A LEAF (C1: a single statement, with no context) is deleted, under
+    either procedure. Every other candidate -- a merge, a community or a
+    name-token group, of any size -- is split by ownership (`ownership`)
+    against its own context, the units of the level it comes from, or
+    deleted whole (`delete_group`).
+
+    PRE-TEST CORRECTION (#423, lgref-v2-freeze.md): the proposal's C4
+    text deletes every one-statement candidate. That contradicts its own
+    accounting (E8): Corridor `no_blocking` is reached by a ONE-statement
+    name-token group, `clear`, whose ownership split also relaxes its
+    guard test at the two `legal` statements -- one unit at the
+    name-token level, two at the leaf level. So only the leaves are
+    deleted-only. An intervention identical to an earlier one
     of the same procedure (same deletions, same relaxations) is left out,
     so its candidate index is skipped: look an intervention up by its
     `group`, never by its position in the list.
@@ -111,8 +120,7 @@ def build_candidates(nodes, grouping, procedure='ownership'):
     for number, candidate in enumerate(grouping.candidates):
         statements = candidate.statements
         protected = ()
-        if procedure == 'delete_group' or len(statements) == 1 \
-                or candidate.context is None:
+        if procedure == 'delete_group' or candidate.context is None:
             removed, relaxed = set(statements), {}
         else:
             if index is None:
