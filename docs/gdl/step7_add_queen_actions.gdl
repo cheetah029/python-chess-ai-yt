@@ -417,13 +417,19 @@
 ; The captured piece type matters for transformation: if ?owner
 ; loses a rook, ?owner's queen unlocks queen-as-rook.
 
-; A move CAPTURES at (?tf, ?tr) if there was an enemy piece at
-; that cell before the move.
+; A move CAPTURES at (?tf, ?tr) if there was a piece at that cell
+; before the move. EVERY capture counts, whoever makes it: RULEBOOK
+; says a form is available if "a friendly piece of that type has been
+; captured earlier", and a king taking its OWN rook, bishop or knight
+; captures it (issue #427; this used to require (opponent ?mover
+; ?owner), so a king's own captures, and the boulder taking the
+; mover's own pawn, unlocked nothing). The engine records every capture
+; by the captured piece's colour (Board.move). (role ?owner) leaves
+; out the boulder, which belongs to nobody.
 (<= (next (captured_friendly ?owner ?piece_type))
     (does ?mover (move ?moving_piece ?ff ?fr ?tf ?tr))
     (true (cell ?tf ?tr ?owner ?piece_type))
-    (opponent ?mover ?owner)
-    (distinct ?owner none))    ; not the boulder (boulder is neutral)
+    (role ?owner))
 ; Manipulation that captures also unlocks the OWNER's transformation.
 (<= (next (captured_friendly ?owner ?piece_type))
     (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr))

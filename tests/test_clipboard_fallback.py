@@ -53,6 +53,24 @@ from game import Game
 
 
 @pytest.fixture(autouse=True)
+def _real_layers_but_no_real_programs(monkeypatch):
+    """THESE TESTS CHECK THE REAL CLIPBOARD LAYERS, so the test session's
+    private clipboard (#420) is switched off here -- and in its place
+    every way of starting a program is REFUSED by default. Each test then
+    puts in its own fake `subprocess.run` (looking a tool up with `which`
+    is harmless and stays real). A test that
+    forgets to fake one fails loudly instead of reaching the user's
+    clipboard (pbcopy, or pyperclip, which starts pbcopy with Popen)."""
+    def refuse(*args, **kwargs):
+        raise AssertionError('a clipboard test reached a real program: '
+                             '{0}'.format(args))
+
+    monkeypatch.delenv('LGREF_PRIVATE_CLIPBOARD', raising=False)
+    monkeypatch.setattr(game_module.subprocess, 'run', refuse)
+    monkeypatch.setattr(subprocess, 'Popen', refuse)
+
+
+@pytest.fixture(autouse=True)
 def _ensure_pygame_initialized():
     if not pygame.get_init():
         pygame.init()
