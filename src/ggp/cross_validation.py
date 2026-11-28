@@ -305,6 +305,23 @@ def turn_to_gdl_move(turn):
             # which is a deliberate normalisation, not a fix to either
             # side. Comparing without it would report a spurious
             # disagreement on every manipulation in the game.
+            if turn.jump_choice is not None:
+                # A manipulated knight ACCEPTING a jump-capture (the
+                # double-manipulation case, #429). This used to fall
+                # through to the plain manipulate term, collapsing the
+                # accepting and declining turns into one, which hid that
+                # the GDL had no accepting action.
+                jr, jc = turn.jump_choice
+                return ('manipulate_jump_capture', _file(from_col),
+                        _rank(from_row), _file(to_col), _rank(to_row),
+                        _file(jc), _rank(jr))
+            if turn.promo_choice is not None:
+                # A manipulated pawn reaching its last rank promotes, with
+                # the form its owner may choose. This used to collapse
+                # every form onto one plain manipulate term.
+                return ('manipulate_promote', _file(from_col),
+                        _rank(from_row), _file(to_col), _rank(to_row),
+                        turn.promo_choice)
             return ('manipulate', _file(from_col), _rank(from_row),
                     _file(to_col), _rank(to_row))
         if turn.jump_choice is not None:
@@ -363,6 +380,12 @@ def _normalize_manipulate(move):
     if isinstance(move, tuple) and move and move[0] == 'manipulate' \
             and len(move) == 7:
         return ('manipulate',) + move[3:]
+    if isinstance(move, tuple) and move \
+            and move[0] == 'manipulate_jump_capture' and len(move) == 9:
+        return ('manipulate_jump_capture',) + move[3:]
+    if isinstance(move, tuple) and move \
+            and move[0] == 'manipulate_promote' and len(move) == 8:
+        return ('manipulate_promote',) + move[3:]
     return move
 
 

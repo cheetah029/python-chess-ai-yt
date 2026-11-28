@@ -77,9 +77,10 @@ PATHS = {
 # the inert repetition sketch; the trace hash, features included, is
 # unchanged. #425 (boulder-move transitions) re-recorded them once more;
 # the trace, which makes no boulder move, is unchanged.
+# #429 re-recorded forms, nodes and edges (trace unchanged).
 BEFORE = {
-    'royal': {'forms': 'ec8463521e548e9e', 'nodes': 'b85d82251773e969',
-              'edges': '021546bbe3dcaa8b', 'trace': '9f51ec9407b14c7c',
+    'royal': {'forms': '76c922df440d726f', 'nodes': 'b8df0d60f20df4f4',
+              'edges': 'ab0f8f77ee86cd8b', 'trace': '9f51ec9407b14c7c',
               'trace_len': 6},
     'nim': {'forms': '5cd578b991194c67', 'nodes': '27c15717df191d83',
             'edges': '6f68f4578b8b08ee', 'rules': '4f8608fa4a9572e0',
