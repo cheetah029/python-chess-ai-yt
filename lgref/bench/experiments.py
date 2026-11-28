@@ -100,6 +100,8 @@ def grouping_for(method, nodes, seed, **kw):
     grouping AT THE SAME SEED."""
     if method == 'random_matched' and 'reference' not in kw:
         kw['reference'] = _methods.lgref(nodes, seed=seed)
+    if method == 'random_matched_v2' and 'reference' not in kw:
+        kw['reference'] = _methods.lgref_v2(nodes, seed=seed)
     return _methods.run(method, nodes, seed=seed, **kw)
 
 
@@ -458,7 +460,8 @@ def trace_rows(record, games=20, max_plies=60, procedures=_iv.PROCEDURES):
                 nodes = load(catalog.game_path(game))
                 built[key] = _iv.build(nodes, grouping_for(
                     method, nodes, seed), procedure)
-            cand = built[key][row['group']].text
+            cand = next(item for item in built[key]
+                        if item.group == row['group']).text
             with open(catalog.game_path(game)) as handle:
                 base_text = handle.read()
             change = {c.id: c for c in probes.load_variants(game)[1]}[
@@ -619,11 +622,17 @@ def intervention_rows(games, methods=None, seed=0,
         _progress('{}: S = {} states ({})'.format(game, len(states), how))
         jobs = []
         for method in methods:
-            if method == 'random_matched' and draws:
-                reference = _methods.lgref(nodes, seed=seed)
-                plan = [(d, _methods.random_matched(
-                    nodes, seed=seed + d, reference=reference))
-                    for d in range(draws)]
+            if method in ('random_matched', 'random_matched_v2') \
+                    and draws:
+                if method == 'random_matched':
+                    reference = _methods.lgref(nodes, seed=seed)
+                    drawn = _methods.random_matched
+                else:
+                    reference = _methods.lgref_v2(nodes, seed=seed)
+                    drawn = _methods.random_matched_v2
+                plan = [(d, drawn(nodes, seed=seed + d,
+                                  reference=reference))
+                        for d in range(draws)]
             else:
                 plan = [(None, grouping_for(method, nodes, seed))]
             for draw, grouping in plan:

@@ -502,7 +502,89 @@ RATING_ONLY = collections.OrderedDict([
 SEEDED = SEEDED | frozenset(RATING_ONLY)
 
 
+# ---- V2 (#423) --------------------------------------------------------------
+#
+# LGREF V2 (docs/paper-a/lgref-v2-proposal.md; settings in
+# lgref-v2-declaration.md). A new major version, run only when named: it
+# is in neither METHODS nor POSTFREEZE, so no V1 run changes. Its
+# grouping has TWO outputs: `groups` is the rule level (C8-C10, what is
+# shown and what consistency and BCubed read), and `candidates` the
+# ablation candidates (C1-C4), which `interventions.build` turns into
+# interventions instead of the groups.
+
+class CandidateGrouping(Grouping):
+    """A `Grouping` whose interventions come from `candidates`, each
+    split against its own entry of `contexts` (see lgref.identify.v2)."""
+
+    __slots__ = ('candidates', 'contexts')
+
+    def __init__(self, method, groups, node_ids, candidates, contexts,
+                 core=None, info=None):
+        Grouping.__init__(self, method, groups, node_ids, core=core,
+                          info=info)
+        self.candidates = list(candidates)
+        self.contexts = [list(c) for c in contexts]
+
+
+def lgref_v2(nodes, seed=0, threshold=None, split_rule=None, together=None,
+             **_kw):
+    """LGREF V2.0. `threshold` (C5) and `split_rule` (C9) default to the
+    values in lgref.identify.v2; they are arguments only so the
+    development sweep can try the declared grid."""
+    from lgref.identify import v2
+    result = v2.identify(nodes, seed=seed, threshold=threshold,
+                         split_rule=split_rule, together=together)
+    return CandidateGrouping(
+        'lgref_v2', result.rule_level, [n.node_id for n in nodes],
+        result.candidates, result.contexts,
+        info={'communities': [sorted(c) for c, _s in result.communities],
+              'shared_apart': result.shared_apart,
+              'setup': sorted(result.setup),
+              'n_candidates': len(result.candidates)})
+
+
+def v2_community_level(nodes, seed=0, threshold=None, together=None, **_kw):
+    """V2's consensus community level (C5, C7) as a grouping, with V1's
+    shared members: what the C5 threshold is fixed on."""
+    from lgref.identify import v2
+    if together is None:
+        together = v2.co_assignment(nodes, seed=seed)
+    partition = v2.consensus_partition(nodes, together, threshold=threshold)
+    rules = v2.community_rules(nodes, partition)
+    return _from_rules('v2_community_level', rules, nodes)
+
+
+def random_matched_v2(nodes, seed=0, reference=None, **_kw):
+    """V0 re-drawn to V2's shapes: V2's whole output (rule level, every
+    candidate, every ownership context) under one seeded random
+    permutation of the statements. `reference` defaults to V2 at seed
+    0."""
+    reference = reference or lgref_v2(nodes, seed=0)
+    ids = [n.node_id for n in nodes]
+    shuffled = list(ids)
+    random.Random(seed).shuffle(shuffled)  # nosec B311: a baseline
+    mapping = dict(zip(ids, shuffled))
+    return CandidateGrouping(
+        'random_matched_v2',
+        [{mapping[n] for n in g} for g in reference.groups], ids,
+        [c.mapped(mapping) for c in reference.candidates],
+        [[(frozenset(mapping[n] for n in c), frozenset(mapping[n] for n in s))
+          for c, s in context] for context in reference.contexts],
+        core=[{mapping[n] for n in c} for c in reference.core])
+
+
+V2_METHODS = collections.OrderedDict([
+    ('lgref_v2', lgref_v2),
+    ('random_matched_v2', random_matched_v2),
+    ('v2_community_level', v2_community_level),
+])
+
+SEEDED = SEEDED | frozenset(V2_METHODS)
+
+
 def run(method, nodes, seed=0, **kw):
+    if method in V2_METHODS:
+        return V2_METHODS[method](nodes, seed=seed, **kw)
     if method in POSTFREEZE:
         return POSTFREEZE[method](nodes, seed=seed, **kw)
     if method in RATING_ONLY:
