@@ -55,6 +55,23 @@ in it.
   is not running, as in a new session, restart it, or pull by hand right
   after every merge.
 
+# Automated runs never affect the user (user rule, 2026-11-28)
+
+Test runs played move sounds through the user's speakers and overwrote
+their clipboard with game saves. Never again:
+
+- Both test conftests FORCE `SDL_AUDIODRIVER=dummy`, `SDL_VIDEODRIVER=dummy`,
+  `LGREF_SILENT=1` (sound off, `src/sound.py`) and `LGREF_PRIVATE_CLIPBOARD=1`
+  (clipboard in memory only, `lgref/clipboard.py` and `src/game.py`).
+- `tests/test_tests_never_affect_the_user.py` fails if any of that is
+  weakened, if a test picks a real driver or starts pbcopy / afplay / say /
+  osascript, or if code plays audio or writes the clipboard outside those
+  two modules.
+- Run every suite, experiment or replay through the isolation wrapper too:
+  `$HOME/.local/memguard/isolated.sh <command>`. It works even on branches
+  that predate this change (fake pbcopy, pbpaste, afplay, say and osascript
+  first on PATH).
+
 # Chess Rule Handling — MANDATORY procedure
 
 This codebase implements a chess **variant** with rules that deliberately
