@@ -64,6 +64,8 @@ def build(nodes, grouping, procedure='ownership'):
     """[Intervention], one per group of `grouping`, in group order."""
     if procedure not in PROCEDURES:
         raise ValueError('procedure must be one of {}'.format(PROCEDURES))
+    if getattr(grouping, 'candidates', None) is not None:
+        return build_candidates(nodes, grouping, procedure)
     out = []
     if procedure == 'delete_group':
         for index, group in enumerate(grouping.groups):
@@ -83,4 +85,47 @@ def build(nodes, grouping, procedure='ownership'):
         forms = ablate_forms(nodes, removed, relaxed)
         out.append(Intervention(index, removed, relaxed, to_text(forms),
                                 procedure, rule.protected_clause_ids))
+    return out
+
+
+def _key(removed, relaxed):
+    return (frozenset(removed),
+            tuple(sorted((c, tuple(sorted(i))) for c, i in relaxed.items())))
+
+
+def build_candidates(nodes, grouping, procedure='ownership'):
+    """V2's interventions (#423, C4), one per candidate, in candidate
+    order; `Intervention.group` is the candidate's index.
+
+    A candidate of ONE statement is deleted, under either procedure. A
+    candidate of two or more is split by ownership (`ownership`) against
+    its own context -- the units of the level it comes from -- or deleted
+    whole (`delete_group`). An intervention identical to an earlier one
+    of the same procedure (same deletions, same relaxations) is left out,
+    so its candidate index is skipped: look an intervention up by its
+    `group`, never by its position in the list.
+    """
+    from lgref.identify.v2 import OwnershipIndex
+    index = None
+    out, seen = [], set()
+    for number, candidate in enumerate(grouping.candidates):
+        statements = candidate.statements
+        protected = ()
+        if procedure == 'delete_group' or len(statements) == 1 \
+                or candidate.context is None:
+            removed, relaxed = set(statements), {}
+        else:
+            if index is None:
+                index = OwnershipIndex(nodes)
+            rule = index.split(candidate.core, candidate.shared,
+                               grouping.contexts[candidate.context])
+            removed, relaxed = removed_by_ablation(rule)
+            protected = rule.protected_clause_ids
+        key = _key(removed, relaxed)
+        if key in seen:
+            continue
+        seen.add(key)
+        forms = ablate_forms(nodes, set(removed), relaxed or None)
+        out.append(Intervention(number, removed, relaxed, to_text(forms),
+                                procedure, protected))
     return out
