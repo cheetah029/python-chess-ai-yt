@@ -551,3 +551,28 @@ def test_trace_rows_find_an_intervention_by_group(dev, monkeypatch):
     monkeypatch.setattr(traces, 'exact', lambda got: True)
     ex.trace_rows(record, procedures=('ownership',))
     assert seen['cand'] == target.text
+
+
+# ---- the runner's text dedupe (#423) --------------------------------------
+
+def test_dedupe_gives_the_same_rows_as_evaluating_every_job():
+    plain, setup_a = ex.intervention_rows(['nim'], ['lgref_v2'])
+    deduped, setup_b = ex.intervention_rows(['nim'], ['lgref_v2'],
+                                            dedupe=True)
+    assert setup_a == setup_b
+    assert len(plain) == len(deduped)
+    strip = lambda r: {k: v for k, v in r.items()  # noqa: E731
+                       if k not in ('seconds', 'reused')}
+    assert [strip(r) for r in plain] == [strip(r) for r in deduped]
+    assert any(r['reused'] for r in deduped)
+    for r in deduped:
+        if not r['reused']:
+            assert r['procedure'] in iv.PROCEDURES
+
+
+def test_dedupe_jobs_by_hand():
+    jobs = [('g', 'm', 'p', i, text, set(), False, 0, 0, None)
+            for i, text in enumerate(['x', 'y', 'x', 'z', 'y'])]
+    unique, where = ex._dedupe_jobs(jobs)
+    assert [j[4] for j in unique] == ['x', 'y', 'z']
+    assert where == [0, 1, 0, 2, 1]

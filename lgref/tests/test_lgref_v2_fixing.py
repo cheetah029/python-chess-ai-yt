@@ -55,3 +55,33 @@ def test_tie_break_scores_by_hand():
                        _row('lgref_v2', 1, 9, atoms=1)]}
     assert fx.tie_break_scores(record) == {
         'fewer_atoms': -1, 'more_atoms': 1, 'candidate_order': 1}
+
+
+# ---- the values fixed on the development set, recomputed ---------------
+
+def test_threshold_fixed_from_the_saved_sweep():
+    import json
+    import os
+
+    from lgref.identify import v2
+    path = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
+                        'paper-a', 'runs', 'v2_fix_threshold_dev.json')
+    with open(path) as handle:
+        record = json.load(handle)
+    assert sorted(record['games']) == sorted(fx.DEV)
+    assert record['grid'] == list(v2.THRESHOLD_GRID)
+    scores = fx.consistency_by_threshold(record['rows'])
+    assert fx.pick_threshold(scores) == v2.CONSENSUS_THRESHOLD == 0.9
+    assert round(scores[0.9], 4) == 0.9622
+
+
+def test_c9_fixed_by_the_tie_rule():
+    # (a) and (b) agree on every development game, so nothing is rated
+    # and the declared tie rule keeps (a).
+    from lgref.bench import v2_review as vr
+    from lgref.identify import v2
+    for game in fx.DEV:
+        a, b = vr.groupings('c9', game)
+        assert vr.identical(vr.canon(a), vr.canon(b)), game
+        assert vr.outcome('c9', game) == 'identical'
+    assert v2.SPLIT_RULE == 'components'
