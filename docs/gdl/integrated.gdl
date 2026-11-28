@@ -27,7 +27,7 @@
 % 
 % Conversion notes (both semantics-preserving):
 % - (or A B) bodies were expanded into one rule per branch, so this
-%   file has MORE statements than the prefix one (559 vs 526). Each
+%   file has MORE statements than the prefix one (567 vs 531). Each
 %   branch is a separate rule here, which is the finer and more
 %   honest reading.
 % - (= ?x c) conjuncts were resolved by constant substitution.
@@ -107,6 +107,7 @@ legal(PLAYER,move(knight,FF,FR,TF,TR)) :- true(control(PLAYER)) & true(cell(FF,F
 legal(PLAYER,move(bishop,FF,FR,TF,TR)) :- true(control(PLAYER)) & true(cell(FF,FR,PLAYER,bishop)) & file(TF) & rank(TR) & distinct(FF,TF) & empty(TF,TR) & ~enemy_can_reach(PLAYER,FF,FR,TF,TR) & ~true(manipulation_freeze(FF,FR)) & ~tiny_endgame_forbids(move(bishop,FF,FR,TF,TR))
 legal(PLAYER,move(bishop,FF,FR,TF,TR)) :- true(control(PLAYER)) & true(cell(FF,FR,PLAYER,bishop)) & file(TF) & rank(TR) & distinct(FR,TR) & empty(TF,TR) & ~enemy_can_reach(PLAYER,FF,FR,TF,TR) & ~true(manipulation_freeze(FF,FR)) & ~tiny_endgame_forbids(move(bishop,FF,FR,TF,TR))
 legal(PLAYER,move(boulder,intersection,TF,TR)) :- true(control(PLAYER)) & true(boulder_at(intersection)) & true(boulder_first_move) & true(boulder_cooldown(0)) & boulder_first_dest(TF,TR) & empty(TF,TR) & ~and_white_and_turn_1(PLAYER) & ~tiny_endgame_forbids(move(boulder,intersection,TF,TR))
+legal(PLAYER,move(boulder,intersection,TF,TR)) :- true(control(PLAYER)) & true(boulder_at(intersection)) & true(boulder_first_move) & true(boulder_cooldown(0)) & boulder_first_dest(TF,TR) & pawn_at(TF,TR) & ~and_white_and_turn_1(PLAYER) & ~tiny_endgame_forbids(move(boulder,intersection,TF,TR))
 legal(PLAYER,move(boulder,FF,FR,TF,TR)) :- true(control(PLAYER)) & true(cell(FF,FR,none,boulder)) & true(boulder_cooldown(0)) & king_step(FF,FR,TF,TR) & empty(TF,TR) & ~true(boulder_last(TF,TR)) & ~tiny_endgame_forbids(move(boulder,FF,FR,TF,TR))
 legal(PLAYER,move(boulder,FF,FR,TF,TR)) :- true(control(PLAYER)) & true(cell(FF,FR,none,boulder)) & true(boulder_cooldown(0)) & king_step(FF,FR,TF,TR) & pawn_at(TF,TR) & ~true(invulnerable(TF,TR)) & ~tiny_endgame_forbids(move(boulder,FF,FR,TF,TR))
 legal(PLAYER,move(queen,FF,FR,MF,MR)) :- true(control(PLAYER)) & true(cell(FF,FR,PLAYER,queen)) & true(queen_form(FF,FR,rook)) & rook_step(FF,FR,MF,MR,DIR1) & ~friend_at(PLAYER,MF,MR) & ~true(invulnerable(MF,MR)) & ~true(manipulation_freeze(FF,FR)) & ~tiny_endgame_forbids(move(queen,FF,FR,MF,MR))
@@ -129,6 +130,11 @@ next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,promote(FF,FR,TF,TR,FORM
 next(cell(F,R,none,boulder)) :- true(cell(F,R,none,boulder)) & does(MOVER,move(PIECE,FF,FR,TF,TR)) & distinct(PIECE,boulder) & distinct(F,TF)
 next(cell(F,R,none,boulder)) :- true(cell(F,R,none,boulder)) & does(MOVER,move(PIECE,FF,FR,TF,TR)) & distinct(PIECE,boulder) & distinct(R,TR)
 next(cell(TF,TR,none,boulder)) :- does(MOVER,move(boulder,FF,FR,TF,TR))
+next(cell(TF,TR,none,boulder)) :- does(MOVER,move(boulder,intersection,TF,TR))
+next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,FF,FR,TF,TR)) & distinct(P,boulder) & distinct(F,TF)
+next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,FF,FR,TF,TR)) & distinct(P,boulder) & distinct(R,TR)
+next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,intersection,TF,TR)) & distinct(F,TF)
+next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,intersection,TF,TR)) & distinct(R,TR)
 next(cell(TF,TR,OWNER,PIECE)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & true(cell(EF,ER,OWNER,PIECE))
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & distinct(F,EF) & distinct(F,TF)
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & distinct(F,EF) & distinct(R,TR)
@@ -352,9 +358,18 @@ boulder_first_dest(e,4)
 boulder_first_dest(e,5)
 pawn_at(F,R) :- true(cell(F,R,C,pawn))
 and_white_and_turn_1(white) :- true(turn_number(1))
+next(captured_friendly(OWNER,pawn)) :- does(MOVER,move(boulder,intersection,TF,TR)) & true(cell(TF,TR,OWNER,pawn))
+next(captured_friendly(OWNER,PIECE_TYPE)) :- does(MOVER,move(MOVING_PIECE,FF,FR,TF,TR)) & true(cell(TF,TR,OWNER,PIECE_TYPE)) & opponent(MOVER,OWNER) & distinct(OWNER,none)
+next(captured_friendly(OWNER,PIECE_TYPE)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & true(cell(TF,TR,OWNER,PIECE_TYPE)) & opponent(EF_OWNER,OWNER) & true(cell(EF,ER,EF_OWNER,EF_PIECE))
+next(captured_friendly(OWNER,PIECE_TYPE)) :- true(captured_friendly(OWNER,PIECE_TYPE))
+next(captured_friendly(OWNER,PIECE_TYPE)) :- does(MOVER,promote(FF,FR,TF,TR,FORM)) & true(cell(TF,TR,OWNER,PIECE_TYPE))
+next(captured_friendly(OWNER,PIECE_TYPE)) :- does(MOVER,manipulate_promote(QF,QR,EF,ER,TF,TR,FORM)) & true(cell(TF,TR,OWNER,PIECE_TYPE))
+next(captured_friendly(OWNER,PIECE_TYPE)) :- does(MOVER,jump_capture(FF,FR,TF,TR,JF,JR)) & true(cell(JF,JR,OWNER,PIECE_TYPE))
+next(captured_friendly(OWNER,PIECE_TYPE)) :- does(PLAYER,reactive_capture(BF,BR,TF,TR)) & true(cell(TF,TR,OWNER,PIECE_TYPE))
 next(boulder_at(intersection)) :- true(boulder_at(intersection)) & ~boulder_moved_this_turn
 next(boulder_first_move) :- true(boulder_first_move) & ~boulder_moved_this_turn
 boulder_moved_this_turn :- does(MOVER,move(boulder,FF,FR,TF,TR))
+boulder_moved_this_turn :- does(MOVER,move(boulder,intersection,TF,TR))
 next(boulder_last(FF,FR)) :- does(MOVER,move(boulder,FF,FR,TF,TR)) & distinct(FF,intersection)
 next(boulder_last(F,R)) :- true(boulder_last(F,R)) & ~boulder_moved_this_turn
 next(boulder_cooldown(0)) :- true(boulder_cooldown(0)) & ~boulder_moved_this_turn
@@ -429,13 +444,6 @@ next(queen_royal(TF,TR)) :- does(MOVER,move(queen,FF,FR,TF,TR)) & true(queen_roy
 next(queen_royal(TF,TR)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & true(queen_royal(EF,ER))
 next(queen_royal(TF,TR)) :- does(PLAYER,reactive_capture(BF,BR,TF,TR)) & true(queen_royal(BF,BR))
 next(queen_royal(TF,TR)) :- does(MOVER,jump_capture(FF,FR,TF,TR,JF,JR)) & true(queen_royal(FF,FR))
-next(captured_friendly(OWNER,PIECE_TYPE)) :- does(MOVER,move(MOVING_PIECE,FF,FR,TF,TR)) & true(cell(TF,TR,OWNER,PIECE_TYPE)) & opponent(MOVER,OWNER) & distinct(OWNER,none)
-next(captured_friendly(OWNER,PIECE_TYPE)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & true(cell(TF,TR,OWNER,PIECE_TYPE)) & opponent(EF_OWNER,OWNER) & true(cell(EF,ER,EF_OWNER,EF_PIECE))
-next(captured_friendly(OWNER,PIECE_TYPE)) :- true(captured_friendly(OWNER,PIECE_TYPE))
-next(captured_friendly(OWNER,PIECE_TYPE)) :- does(MOVER,promote(FF,FR,TF,TR,FORM)) & true(cell(TF,TR,OWNER,PIECE_TYPE))
-next(captured_friendly(OWNER,PIECE_TYPE)) :- does(MOVER,manipulate_promote(QF,QR,EF,ER,TF,TR,FORM)) & true(cell(TF,TR,OWNER,PIECE_TYPE))
-next(captured_friendly(OWNER,PIECE_TYPE)) :- does(MOVER,jump_capture(FF,FR,TF,TR,JF,JR)) & true(cell(JF,JR,OWNER,PIECE_TYPE))
-next(captured_friendly(OWNER,PIECE_TYPE)) :- does(PLAYER,reactive_capture(BF,BR,TF,TR)) & true(cell(TF,TR,OWNER,PIECE_TYPE))
 next(spatial_move_last_turn(TF,TR)) :- does(MOVER,move(PIECE,FF,FR,TF,TR)) & distinct(PIECE,boulder)
 next(spatial_move_last_turn(TF,TR)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR))
 next(spatial_move_last_turn(TF,TR)) :- does(MOVER,promote(FF,FR,TF,TR,FORM))
