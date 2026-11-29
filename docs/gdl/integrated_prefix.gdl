@@ -134,6 +134,7 @@
 (<= (next (cell ?tf ?tr none boulder)) (does ?mover (move boulder intersection ?tf ?tr)))
 (<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (move boulder ?ff ?fr ?tf ?tr)) (distinct ?p boulder) (or (distinct ?f ?tf) (distinct ?r ?tr)))
 (<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (move boulder intersection ?tf ?tr)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
+(<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (transform ?qf ?qr ?new_form)))
 (<= (next (cell ?tf ?tr ?owner ?piece)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (cell ?ef ?er ?owner ?piece)))
 (<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (or (distinct ?f ?ef) (distinct ?r ?er)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
 (<= (next (cell ?tf ?tr ?owner queen)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (cell ?ef ?er ?owner pawn)))
@@ -449,14 +450,17 @@
 (<= (boulder_moved_this_turn) (does ?mover (move boulder ?ff ?fr ?tf ?tr)))
 (<= (boulder_moved_this_turn) (does ?mover (move boulder intersection ?tf ?tr)))
 
+; ---- boulder_taken_this_turn ----
+(<= (boulder_taken_this_turn) (does ?mover (move king ?ff ?fr ?tf ?tr)) (true (cell ?tf ?tr none boulder)))
+
 ; ---- next boulder_last ----
 (<= (next (boulder_last ?ff ?fr)) (does ?mover (move boulder ?ff ?fr ?tf ?tr)) (distinct ?ff intersection))
-(<= (next (boulder_last ?f ?r)) (true (boulder_last ?f ?r)) (not (boulder_moved_this_turn)))
+(<= (next (boulder_last ?f ?r)) (true (boulder_last ?f ?r)) (not (boulder_moved_this_turn)) (not (boulder_taken_this_turn)))
 
 ; ---- next boulder_cooldown ----
-(<= (next (boulder_cooldown 0)) (true (boulder_cooldown 0)) (not (boulder_moved_this_turn)))
-(<= (next (boulder_cooldown 0)) (true (boulder_cooldown 1)) (not (boulder_moved_this_turn)))
-(<= (next (boulder_cooldown 1)) (true (boulder_cooldown 2)) (not (boulder_moved_this_turn)))
+(<= (next (boulder_cooldown 0)) (true (boulder_cooldown 0)) (not (boulder_moved_this_turn)) (not (boulder_taken_this_turn)))
+(<= (next (boulder_cooldown 0)) (true (boulder_cooldown 1)) (not (boulder_moved_this_turn)) (not (boulder_taken_this_turn)))
+(<= (next (boulder_cooldown 1)) (true (boulder_cooldown 2)) (not (boulder_moved_this_turn)) (not (boulder_taken_this_turn)))
 (<= (next (boulder_cooldown 2)) (boulder_moved_this_turn))
 
 ; ---- next turn_number ----

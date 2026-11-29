@@ -93,8 +93,26 @@ direction became data (#220).
 
 Worth recording rather than reconciling. For **queen transformation**
 the designer said mobility, escape and type balancing. The structural
-inference predicts `tactical_reconfiguration` and `power_preservation`
-with high confidence and does not predict escape at all.
+inference predicted `tactical_reconfiguration` and `power_preservation`
+with high confidence and did not predict escape at all.
+
+**Changed by #430 (2026-11-28): neither is predicted any more.** The
+detector behind both reads a transformation as "sets a mode and never
+writes the board". The game description used to have no cell rule for a
+transformation at all, so in the GDL's own evolution a transformation
+EMPTIED the board, a bug found by the lockstep check (#423). #430 added
+the frame rule
+`next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,transform(QF,QR,NEW_FORM))`,
+which the detector reads as writing the board. Since that one statement,
+`tactical_reconfiguration` and `power_preservation` are predicted in
+fewer than half of the eight Louvain partitions (removing it alone
+restores them). The outline-function result is now "all found but three"
+(`complexity_without_depth` plus these two) rather than "all but one".
+That is worse, and it is recorded as it is rather than tuned back: the
+earlier result was measured on a description that got transformations
+wrong. Whether the detector should tell a frame rule (which keeps the
+board) from a write is a question for LGREF, not a reason to keep the
+bug.
 
 A designer describing what a rule ACHIEVES and a structure describing
 what it DOES are allowed to differ. The difference is a result.

@@ -568,6 +568,11 @@
     (not (boulder_moved_this_turn)))
 (<= (boulder_moved_this_turn)
     (does ?mover (move boulder ?ff ?fr ?tf ?tr)))
+; A KING TAKES THE BOULDER: with the boulder gone, its cooldown and
+; no-return memory go too (issue #430; they used to outlive it).
+(<= (boulder_taken_this_turn)
+    (does ?mover (move king ?ff ?fr ?tf ?tr))
+    (true (cell ?tf ?tr none boulder)))
 (<= (boulder_moved_this_turn)
     (does ?mover (move boulder intersection ?tf ?tr)))
 
@@ -580,20 +585,24 @@
 ; persist last_square when boulder did NOT move this turn
 (<= (next (boulder_last ?f ?r))
     (true (boulder_last ?f ?r))
-    (not (boulder_moved_this_turn)))
+    (not (boulder_moved_this_turn))
+    (not (boulder_taken_this_turn)))
 
 ; cooldown: set to 2 after a boulder move; decrement otherwise.
 (<= (next (boulder_cooldown 2))
     (boulder_moved_this_turn))
 (<= (next (boulder_cooldown 1))
     (true (boulder_cooldown 2))
-    (not (boulder_moved_this_turn)))
+    (not (boulder_moved_this_turn))
+    (not (boulder_taken_this_turn)))
 (<= (next (boulder_cooldown 0))
     (true (boulder_cooldown 1))
-    (not (boulder_moved_this_turn)))
+    (not (boulder_moved_this_turn))
+    (not (boulder_taken_this_turn)))
 (<= (next (boulder_cooldown 0))
     (true (boulder_cooldown 0))
-    (not (boulder_moved_this_turn)))
+    (not (boulder_moved_this_turn))
+    (not (boulder_taken_this_turn)))
 
 ; turn_number: increments every turn.
 (<= (next (turn_number ?next))
