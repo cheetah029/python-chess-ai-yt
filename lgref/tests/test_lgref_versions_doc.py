@@ -81,7 +81,7 @@ def test_every_sha_in_the_numbering_is_a_commit():
 def test_each_major_version_has_exactly_one_representative():
     text = _text()
     majors = _majors()
-    assert sorted(majors) == ['V0', 'V1']
+    assert sorted(majors) == ['V0', 'V1', 'V2']
     for major, body in majors.items():
         rows = [line for line in body.splitlines()
                 if line.startswith('| **{}.'.format(major))

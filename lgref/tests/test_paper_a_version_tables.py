@@ -66,12 +66,39 @@ def test_difference_interval():
     assert a == vt.difference_interval([0.1, 0.9, 0.4], [0.3, 0.2])
 
 
-def test_columns_shrink_as_the_baseline_rises():
-    v0 = vt.columns_for('V0')
-    assert v0[0] == ('V1 (V1.8)', 'lgref')
-    assert [m for _l, m in v0][1:] == ([m for m, _ in vt.VARIANTS]
-                                       + list(vt.BASELINES))
-    assert vt.columns_for('V1') == []
+def test_columns_versions_first_then_the_others():
+    cols = vt.columns()
+    methods = [m for _l, m, _g in cols]
+    assert methods[:5] == ['random_matched', 'lgref', 'lgref_v2',
+                           'lgref_v2_top_k', 'random_matched_v2']
+    assert methods[5:] == ([m for m, _ in vt.VARIANTS]
+                           + list(vt.BASELINES))
+    groups = [g for _l, _m, g in cols]
+    assert groups == ['version'] * 5 + ['other'] * (len(cols) - 5)
+    header = vt._header(cols)
+    assert header.count(vt.SEPARATOR) == 1
+    assert header.index(vt.SEPARATOR) == 5
+
+
+def test_own_value_by_hand():
+    values = {('g', 'a'): 0, ('g', 'b'): 3, ('g', 'c'): M, ('g', 'd'): 0}
+    rules = list(values)
+    assert vt.own_value(values, rules, 'zero') == (2, 4)
+    assert vt.own_value(values, rules, 'positive') == (1, 3)
+    assert vt.own_value(values, rules, 'mean') == (1.0, 3)
+    assert vt.own_value({('g', 'a'): M}, [('g', 'a')], 'mean') == (None, 0)
+
+
+def test_count_cells_by_hand():
+    assert vt._fmt_count([], 'zero') == vt.PENDING
+    assert vt._fmt_count([(3, 5)], 'zero') == '3/5'
+    assert vt._fmt_count([(1.5, 4)], 'mean') == '1.50 (4)'
+    assert vt._fmt_count([(None, 0)], 'mean') == 'n/a (0)'
+    # draws: the mean with an interval over draws
+    got = vt._fmt_count([(0, 5), (1, 5), (2, 5)], 'zero')
+    assert got.startswith('1.00 [') and got.endswith(']/5')
+    assert vt._fmt_count([(1, 4), (1, 4)], 'positive') == '1.00 [1.00, ' \
+        '1.00]/4.0'
 
 
 def test_count_metric_values_on_a_hand_built_ablation():
@@ -81,7 +108,7 @@ def test_count_metric_values_on_a_hand_built_ablation():
                                 'next': 2}}
     trace = {'legal_differences': 4, 'terminal_differences': 1,
              'goal_differences': 2}
-    got = {key: fn(ab, trace) for key, _t, _d, fn in vt.COUNT_METRICS}
+    got = {key: fn(ab, trace) for key, _t, _d, fn, _c in vt.COUNT_METRICS}
     assert got == {'exact': 7, 'legal': 3, 'terminal': 1, 'goal': 1,
                    'next': 2, 'breakage': 1, 'fragility': 2,
                    'shortfall': 5, 'playout': 7}
@@ -197,17 +224,39 @@ def test_columns_are_the_representatives_in_the_numbering():
         assert '| `{}` |'.format(method) in listed
 
 
-def test_every_table_has_both_sets_and_their_totals():
+def test_one_table_per_metric_with_both_sets_totals_and_comparison():
     with open(DOC) as handle:
         text = handle.read()
-    tables = re.findall(r'^### Baseline V0 · .*?\n\n(\| game \|.*?)\n\n',
-                        text + '\n\n', flags=re.MULTILINE | re.DOTALL)
-    assert len(tables) == 2 * len(vt.COUNT_METRICS) + 2 + 1
+    assert 'Baseline V' not in text
+    main, appendix = text.split('## Appendix: the delete-group procedure')
+    n_metrics = (len(vt.COUNT_METRICS) + len(vt.CONTINUOUS_METRICS)
+                 + len(vt.SUBJECTIVE_METRICS))
+    assert len(re.findall(r'^## Metric \d+:', main, re.MULTILINE)) \
+        == n_metrics
+    assert len(re.findall(r'^### Metric \d+:', appendix, re.MULTILINE)) \
+        == len(vt.COUNT_METRICS) + 1
+    tables = re.findall(r'^(\| game \|.*?)\n\n', text + '\n\n',
+                        flags=re.MULTILINE | re.DOTALL)
+    assert len(tables) == n_metrics + len(vt.COUNT_METRICS) + 1
     for table in tables:
-        labels = [line.split('|')[1].strip()
-                  for line in table.splitlines()[2:]]
-        assert '**dev total**' in labels and '**test total**' in labels
-        assert labels.index('**dev total**') < labels.index(
-            '**test total**')
-        assert all(lab.startswith(('dev · ', 'test · ', '**'))
-                   for lab in labels)
+        lines = table.splitlines()
+        width = lines[0].count('|')
+        assert all(line.count('|') == width for line in lines)
+        labels = [line.split('|')[1].strip() for line in lines[2:]]
+        order = ['**Development games**', '**dev total**',
+                 '**Test games**', '**test total**']
+        assert [lab for lab in labels if lab.startswith('**')] == order
+        assert labels[0] == order[0]
+        assert not any('·' in lab for lab in labels)
+        headings = {lab for lab in order if 'games' in lab}
+        for line, lab in zip(lines[2:], labels):
+            cells = line.split('|')[2:-1]
+            if lab in headings:
+                assert not any(c.strip() for c in cells)
+            else:
+                assert all(c.strip() for i, c in enumerate(cells)
+                           if i != 5), 'a blank cell: say pending'
+    assert text.count('- **V2 − V1, dev**') == len(tables)
+    assert text.count('- **V2 − V1, test**') == len(tables)
+    assert text.count('- V2 − V0 (V2 shapes), dev') == len(tables)
+    assert text.count('- V2 − V0 (V2 shapes), test') == len(tables)

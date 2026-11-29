@@ -1,0 +1,11 @@
+{
+ "A": "lgref",
+ "B": "lgref_v2",
+ "game": "dotsboxes_2x2",
+ "identical": false,
+ "methods": [
+  "lgref_v2",
+  "lgref"
+ ],
+ "study": "v2_v1"
+}
