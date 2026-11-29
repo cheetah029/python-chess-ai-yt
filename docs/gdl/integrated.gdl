@@ -27,7 +27,7 @@
 % 
 % Conversion notes (both semantics-preserving):
 % - (or A B) bodies were expanded into one rule per branch, so this
-%   file has MORE statements than the prefix one (593 vs 554). Each
+%   file has MORE statements than the prefix one (595 vs 556). Each
 %   branch is a separate rule here, which is the finer and more
 %   honest reading.
 % - (= ?x c) conjuncts were resolved by constant substitution.
@@ -135,6 +135,7 @@ next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,FF,FR,TF,TR
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,FF,FR,TF,TR)) & distinct(P,boulder) & distinct(R,TR)
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,intersection,TF,TR)) & distinct(F,TF)
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,intersection,TF,TR)) & distinct(R,TR)
+next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,transform(QF,QR,NEW_FORM))
 next(cell(TF,TR,OWNER,PIECE)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & true(cell(EF,ER,OWNER,PIECE))
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & distinct(F,EF) & distinct(F,TF)
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & distinct(F,EF) & distinct(R,TR)
@@ -377,11 +378,12 @@ next(boulder_at(intersection)) :- true(boulder_at(intersection)) & ~boulder_move
 next(boulder_first_move) :- true(boulder_first_move) & ~boulder_moved_this_turn
 boulder_moved_this_turn :- does(MOVER,move(boulder,FF,FR,TF,TR))
 boulder_moved_this_turn :- does(MOVER,move(boulder,intersection,TF,TR))
+boulder_taken_this_turn :- does(MOVER,move(king,FF,FR,TF,TR)) & true(cell(TF,TR,none,boulder))
 next(boulder_last(FF,FR)) :- does(MOVER,move(boulder,FF,FR,TF,TR)) & distinct(FF,intersection)
-next(boulder_last(F,R)) :- true(boulder_last(F,R)) & ~boulder_moved_this_turn
-next(boulder_cooldown(0)) :- true(boulder_cooldown(0)) & ~boulder_moved_this_turn
-next(boulder_cooldown(0)) :- true(boulder_cooldown(1)) & ~boulder_moved_this_turn
-next(boulder_cooldown(1)) :- true(boulder_cooldown(2)) & ~boulder_moved_this_turn
+next(boulder_last(F,R)) :- true(boulder_last(F,R)) & ~boulder_moved_this_turn & ~boulder_taken_this_turn
+next(boulder_cooldown(0)) :- true(boulder_cooldown(0)) & ~boulder_moved_this_turn & ~boulder_taken_this_turn
+next(boulder_cooldown(0)) :- true(boulder_cooldown(1)) & ~boulder_moved_this_turn & ~boulder_taken_this_turn
+next(boulder_cooldown(1)) :- true(boulder_cooldown(2)) & ~boulder_moved_this_turn & ~boulder_taken_this_turn
 next(boulder_cooldown(2)) :- boulder_moved_this_turn
 next(turn_number(NEXT)) :- true(turn_number(N)) & succ(N,NEXT)
 succ(1,2)

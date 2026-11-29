@@ -76,6 +76,7 @@ check will fill the evidence column.
 | Neutral: friendly to both sides for most purposes; cannot be manipulated | `friend_at(M,F,R) :- true(cell(F,R,none,boulder))`, `manipulable_target ... distinct(PIECE,boulder)` | exact | XV |
 | On the intersection it blocks diagonals only | `center_crossing_blocked` on every diagonal clause, LoS rays | exact | test_boulder_blocks_diagonal_los |
 | Cooldown: both players move once before it may move again | `after(boulder_cooldown(2))` on a boulder move, counting down to 0; `true(boulder_cooldown(0))` on its legal rules | exact | XV |
+| When a king takes the boulder, its cooldown and memory go with it | `boulder_taken_this_turn` on the cooldown / memory persistence clauses | exact since #430 (was **wrong**: they outlived the boulder) | tests/test_gdl_transitions_430.py |
 | No-return memory, waived for a pawn capture | `after(boulder_last(..))` (not set from the intersection), `~true(boulder_last(TF,TR))` on the non-capture clause only | exact | XV |
 
 ## Manipulation and transformation
@@ -87,6 +88,7 @@ check will fill the evidence column.
 | R2: no manipulation of a piece that moved spatially on the immediately preceding turn | `~true(spatial_move_last_turn(EF,ER))` | exact | XV |
 | R3: not the king, not the boulder, not a base-form queen | `manipulable_target`, `target_is_base_queen` | exact | XV |
 | A manipulated pawn reaching the last rank promotes (owner's choice of form) and stays frozen | `legal(P,manipulate_promote(..))`, `after(manipulation_freeze)` | exact | gap-closure test |
+| A transformation's TRANSITION: nothing moves; every piece stays | `after(cell(..))` transform frame clause | exact since #430 (was **wrong**: no cell frame rule matched a transform, so the GDL's own `next` emptied the board; found by the lockstep check) | tests/test_gdl_transitions_430.py |
 | Transformation: to rook/bishop/knight if a friendly piece of that type was captured; back to base; no movement | `legal(P,transform(..))`, `allowed_form`, `after(queen_form)` | exact | XV |
 | "A friendly piece of that type was captured", by ANY capturer | `after(captured_friendly(..))` with `role(OWNER)` | exact since #427 (was **wrong**: the move clause required `opponent(MOVER,OWNER)`, so a king taking its own rook/bishop/knight unlocked nothing) | tests/test_gdl_captured_friendly.py; the engine records the same |
 
