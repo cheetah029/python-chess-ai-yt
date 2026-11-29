@@ -42,6 +42,47 @@ How each method is checked to do what its name says
   different `PYTHONHASHSEED`, which catches set-ordering bugs that
   repeating inside one interpreter cannot.
 
+## LGREF V2 (#423)
+
+`lgref_v2` is LGREF's second major version (`docs/lgref-versions.md`),
+built from the proposal (`docs/paper-a/lgref-v2-proposal.md`, C1 to C10)
+with the settings declared in `docs/paper-a/lgref-v2-declaration.md`.
+The code is `lgref/identify/v2.py`; it is registered in
+`methods.V2_METHODS`, apart from `METHODS`, so no V1 run includes it.
+
+It has two outputs. **Candidates** become the interventions
+(`interventions.build_candidates`): every statement (C1), every merge of
+an average-linkage hierarchy inside each community (C2), the communities,
+and the name-token groups (C3). A one-statement candidate is deleted; a
+larger one is split by ownership against the level it comes from, or
+deleted whole (C4). Identical interventions are made once. **The rule
+level** is what is shown and what consistency and BCubed read: one setup
+group of the `init` statements (C8), each community split along name
+tokens (C9), no overlap, shared members listed apart (C10).
+
+The communities are a consensus (C5) of 16 runs of V1's pipeline, each
+with its own statement order and seed, on V1's graph with the terminal
+edge off (C7). **C7 to C10 are supported by subjective evidence only**
+(the proposal's labels, kept in the code).
+
+| method | what it is | overlap | seeded |
+|---|---|---|---|
+| `lgref_v2` | V2.0 (above) | candidates nest and overlap; the rule level has none | yes |
+| `random_matched_v2` | V0 re-drawn to V2's shapes: V2's candidates, ownership contexts and rule level under one seeded permutation of the statements. Its leaves are V2's leaves | as V2 | yes |
+| `v2_community_level` | V2's consensus communities with V1's overlap step: the level the C5 threshold is fixed on | post-processing | yes |
+| `lgref_v2_top_k` | not a grouping: V2's top k interventions by focus (C6), k = V1's intervention count, from the same rows (`lgref/bench/v2_budget.py`) | n/a | n/a |
+
+How V2 is checked (`lgref/tests/test_lgref_v2.py`): the consensus,
+the hierarchy (average linkage, tied merges together, no order
+dependence), both C9 split rules and the ranking on hand-built cases with
+known answers; the one-rule ownership split equals `assign_ownership` on
+random partitions of every development game; the community candidates
+reproduce V1's interventions on those communities, the name-token
+candidates reproduce the `name_tokens` method's, and the leaves reproduce
+`singletons` deletion; one consensus run in the original order gives the
+post-freeze variant's grouping (#394); `random_matched_v2` keeps every
+shape, and with the identity permutation reproduces V2 exactly.
+
 ## The groups each method proposes on the dev games
 
 Seed 0. Each cell is groups / statements in two or more groups /
