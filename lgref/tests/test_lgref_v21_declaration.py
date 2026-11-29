@@ -96,3 +96,61 @@ def test_declaration_names_what_it_must():
                    'What counts as failure', 'What this does not licence',
                    'no open setting', 'V2.0 against V1'):
         assert phrase in text, phrase
+
+
+#: (label in the amendment table, variant key in the saved diagnosis)
+DIAGNOSIS = (('V2.0 (no C11)', 'v20'),
+             ('first C11: (share, weight)', 'declared'),
+             ('**weight only**', 'weight'),
+             ('(share ≥ 0.5, weight)', 'thr0.5_weight'),
+             ('(share ≥ 0.9, weight)', 'thr0.9_weight'),
+             ('(weight, share ≥ 0.5)', 'weight_thr0.5'),
+             ('groups first, weight only', 'gf_weight'),
+             ('community first, weight only', 'cs_weight'))
+
+
+def test_amendment_diagnosis_table_is_recomputed():
+    """Amendment 1's table is the saved development diagnosis: the mean
+    over games of the per-game mean, and the per-rewrite means; its V2.0
+    and first-C11 rows equal the saved R1 runs."""
+    import collections
+    import gzip
+    path = os.path.join(REPO, 'docs', 'paper-a', 'runs',
+                        'v21_affinity_diagnosis_dev.json.gz')
+    with gzip.open(path, 'rt') as handle:
+        rows = json.load(handle)['rows']
+    assert {r['game'] for r in rows} == set(DEV)
+    per_game, per_rewrite = (collections.defaultdict(list),
+                             collections.defaultdict(list))
+    for r in rows:
+        per_game[(r['variant'], r['game'])].append(r['f1'])
+        per_rewrite[(r['variant'], r['rewrite'])].append(r['f1'])
+
+    def mean(xs):
+        return sum(xs) / float(len(xs))
+    text = _text()
+    start = text.index('<!-- diagnosis:begin -->')
+    table = text[start:text.index('<!-- diagnosis:end -->')]
+    for label, key in DIAGNOSIS:
+        overall = mean([mean(per_game[(key, g)]) for g in DEV])
+        cells = ['{:.4f}'.format(overall)] + [
+            '{:.3f}'.format(mean(per_rewrite[(key, w)]))
+            for w in ('reorder', 'extract', 'inline', 'duplicate')]
+        if label.startswith('**'):
+            cells[0], cells[1] = ('**{}**'.format(cells[0]),
+                                  '**{}**'.format(cells[1]))
+        assert '| {} | {} |'.format(label, ' | '.join(cells)) in table, \
+            label
+    for key, run, method in (('v20', 'v2_exp4_dev.json', 'lgref_v2'),
+                             ('declared', 'v21_exp4_dev.json',
+                              'lgref_v21')):
+        with open(os.path.join(REPO, 'docs', 'paper-a', 'runs',
+                               run)) as handle:
+            saved = [r for r in json.load(handle)['rows']
+                     if r['method'] == method]
+        got = sorted((r['game'], r['rewrite'], r['seed'],
+                      round(r['f1'], 9)) for r in rows
+                     if r['variant'] == key)
+        want = sorted((r['game'], r['rewrite'], r['seed'],
+                       round(r['f1'], 9)) for r in saved)
+        assert got == want, key

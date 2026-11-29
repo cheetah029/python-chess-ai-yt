@@ -227,3 +227,63 @@ draws) on Metrics 11 and 12.
   and BCubed is against sheets written by the method's author.
 - A test-set result of V2.1 cannot be used to change V2.1. A change
   after its test run is V2.2, run on both sets and reported beside both.
+
+---
+
+## Amendment 1 (2026-11-29): C11's affinity is the C7 edge weight alone
+
+Written **after R1 refused the first design and before the new R1
+run**. The user chose to redesign C11 rather than accept the loss or
+drop V2.1. Nothing above is withdrawn: the first design, as declared,
+was refused, and that refusal is part of the result
+(`results-v21.md`).
+
+**What R1 refused.** The first C11 scored 0.951 on development
+consistency against V2.0's 0.979, lower on all 7 games. By rewrite
+(V2.0 → first C11): reorder 1.000 → 0.969, extract 0.980 → 0.941, inline
+0.971 → 0.915, duplicate 0.927 → 0.880. The loss under `reorder` showed
+that the co-assignment share depends on statement order: each consensus
+run shuffles the description's own order.
+
+**The development diagnosis that picks the replacement.** Five affinity
+variants and two join orders, each on the same co-assignment per
+description and seed. All of them keep every other part of C11
+(fragments, one step, ties join all, setup untouched), so I1 and I2
+hold for each. Saved in `runs/v21_affinity_diagnosis_dev.json.gz` with
+its scripts. Its V2.0 and first-C11 rows reproduce the saved runs
+exactly (0.9791, 0.9508).
+
+<!-- diagnosis:begin -->
+| variant | mean consistency | reorder | extract | inline | duplicate |
+|---|---|---|---|---|---|
+| V2.0 (no C11) | 0.9791 | 1.000 | 0.980 | 0.971 | 0.927 |
+| first C11: (share, weight) | 0.9508 | 0.969 | 0.941 | 0.915 | 0.880 |
+| **weight only** | **0.9637** | **1.000** | 0.950 | 0.948 | 0.902 |
+| (share ≥ 0.5, weight) | 0.9541 | 0.975 | 0.947 | 0.927 | 0.875 |
+| (share ≥ 0.9, weight) | 0.9448 | 1.000 | 0.898 | 0.892 | 0.879 |
+| (weight, share ≥ 0.5) | 0.9574 | 0.988 | 0.933 | 0.930 | 0.901 |
+| groups first, weight only | 0.9622 | 1.000 | 0.957 | 0.933 | 0.896 |
+| community first, weight only | 0.9570 | 1.000 | 0.942 | 0.915 | 0.885 |
+<!-- diagnosis:end -->
+
+(scramble and permute are 0.98 to 1.000 for every variant; the full
+rows are in the saved file.)
+
+**The change.** C11's affinity becomes the **mean C7 edge weight
+alone** (average linkage on V2.0's weighted graph, the terminal edge
+off, rounded to 12 digits). The co-assignment share is no longer read.
+Everything else in C11 is as declared above. The reason, from the
+table: it is one of the four variants with no order dependence (reorder
+1.000), the reason the redesign was asked for, and it has the highest
+mean of all the variants. It is also order-free by construction: the
+C7 graph is built from the statements' content, not their positions,
+and C11 then makes no use of order.
+
+**Expected outcome, stated before the run.** The diagnosis already
+measures this variant at **0.9637**, below R1's bar. No variant tried
+reaches it: the remaining loss is under extract, inline and duplicate,
+which add, remove or copy statements, so the graph itself changes
+around a fragment. The official R1 run is still made, with the
+experiments runner, as the declared check. **R1 is unchanged:**
+development consistency at or above V2.0's 0.979. If it refuses again,
+V2.1 stops there and goes back to the user.
