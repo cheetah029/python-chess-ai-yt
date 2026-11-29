@@ -140,7 +140,7 @@ def fingerprint(name):
     for seed in range(2 if name == 'royal' else 6):
         rng = random.Random(seed)
         ggp = GGPGame.from_file(path)
-        game = GdlGame(ggp)
+        game = GdlGame(ggp, host=True)     # the referee's trace (#447)
         for _ply in range(3 if name == 'royal' else 30):
             legal = {r: sorted(ggp.legal_moves(r), key=repr)
                      for r in ggp.roles}

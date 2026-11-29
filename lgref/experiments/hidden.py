@@ -4,7 +4,10 @@ Issue #286. Every player before this one (V1-V5) reads `GdlGame.state`,
 which in an imperfect-information game is the hidden truth: in
 Krieg-TicTacToe it is the opponent's marks. Their cells on the
 imperfect-information rows were marked † for that reason
-(`docs/experiments/version-win-rates.md`).
+(`docs/experiments/version-win-rates.md`). Since #447 they cannot be
+run on such a game at all: the host's game is built `host=True` here
+and can never be copied, and the version runner refuses every
+hidden-information game (`test_no_hidden_information.py`).
 
 WHAT THIS PLAYER IS GIVEN. The game's RULES, which are public, its own
 role, and at each move a `gdl.View`: its own moves so far, the `sees`
@@ -273,7 +276,8 @@ class DeterminizedPlayer(object):
         # its turns are not captures, so futility has no premise.
         searcher.can_undo = False
         searcher.has_tactics = False
-        root = GdlGame(self._at(particle), seed=self._rng.random())
+        root = GdlGame(self._at(particle), seed=self._rng.random(),
+                       private=True)
         # A sample is searched as perfect information, so the views the
         # host keeps for its players are not kept here: they would cost
         # two percept queries per node and be read by nothing.
@@ -462,7 +466,8 @@ def match(path, make_a, make_b, games, seed=0, max_turns=200):
               'seats': collections.defaultdict(
                   lambda: {'W': 0, 'D': 0, 'L': 0})}
     for index in range(games):
-        game = load(path, max_turns=max_turns, seed=seed + index)
+        game = load(path, max_turns=max_turns, seed=seed + index,
+                    host=True)
         seats = [role for role in game.roles if role != game.nature]
         mine = seats[index % 2]
         players = {}
@@ -498,7 +503,8 @@ def win_rate(path, make, games, seed=0, max_turns=200):
         rules = handle.read()
     wins = finished = 0
     for index in range(games):
-        game = load(path, max_turns=max_turns, seed=seed + index)
+        game = load(path, max_turns=max_turns, seed=seed + index,
+                    host=True)
         (role,) = [r for r in game.roles if r != game.nature]
         goals = play(game, {role: make(rules, role, index)})
         if goals is None:

@@ -121,12 +121,36 @@ def worker_game(version, game):
     return 'mnk'
 
 
-def host_game(game):
-    """Today's game, as an adapter from `version_worker`."""
+#: The games this runner plays. All are PERFECT INFORMATION: the runner
+#: shows each player the whole game and sends it every move, the other
+#: side's included (#447).
+PERFECT_INFORMATION = ('royal', 'nim')
+
+
+def refuse_hidden_information(game):
+    """Raise unless `game` is a perfect-information game this runner may
+    play (#447). Called before any worker starts, so no version, at any
+    commit, is ever handed a game with hidden information."""
     for entry in (os.path.join(TODAY, 'src'), TODAY):
         if entry not in sys.path:
             sys.path.insert(0, entry)
     from lgref.experiments import version_worker as vw
+    if not (game in PERFECT_INFORMATION or game.startswith('mnk:')):
+        raise vw.HiddenInformationError(
+            '{0!r} is not one of the perfect-information games this '
+            'runner plays ({1}, mnk:M,N,K). A game with hidden '
+            'information is played by `hidden.match`, which hands each '
+            'player only its view.'.format(
+                game, ', '.join(PERFECT_INFORMATION)))
+    path = player_args('v0', game).get('path')
+    if path:
+        vw.refuse_hidden_information(path)
+    return vw
+
+
+def host_game(game):
+    """Today's game, as an adapter from `version_worker`."""
+    vw = refuse_hidden_information(game)
     args = player_args('v0', game)
     kind = worker_game('v0', game)
     return vw.GAMES[kind](args)
@@ -403,6 +427,7 @@ def done_indices(path):
 def play(game, spec_a, spec_b, games, seed, log, first=0, records=None):
     """Play games `first .. first+games-1`, appending each to `log`,
     and each game's full record under `records` when one is given."""
+    refuse_hidden_information(game)
     records = records or RECORDS
     version_a, root_a = spec_a.split('@', 1)
     version_b, root_b = spec_b.split('@', 1)
