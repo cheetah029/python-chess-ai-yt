@@ -67,7 +67,7 @@ reports the loss. See docs/gdl/repetition-encoding.md (#421).
 
 Conversion notes (both semantics-preserving):
 - (or A B) bodies were expanded into one rule per branch, so this
-  file has MORE statements than the prefix one (595 vs 556). Each
+  file has MORE statements than the prefix one (597 vs 558). Each
   branch is a separate rule here, which is the finer and more
   honest reading.
 - (= ?x c) conjuncts were resolved by constant substitution.

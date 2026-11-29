@@ -210,14 +210,16 @@
 (<= (legal ?player (promote ?ff ?fr ?tf ?tr ?form)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (last_rank ?player ?tr) (file_adj ?ff ?tf) (enemy_at ?player ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (promo_form_available ?player ?form) (not (true (manipulation_freeze ?ff ?fr))) (not (center_crossing_blocked ?ff ?fr ?tf ?tr)))
 
 ; ---- next queen_form ----
-(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)))
+(<= (next (queen_form ?tf ?tr base)) (does ?mover (promote ?ff ?fr ?tf ?tr queen)))
+(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)) (distinct ?form queen))
 (<= (next (queen_form ?f ?r ?new_form)) (does ?mover (transform ?f ?r ?new_form)))
 (<= (next (queen_form ?f ?r ?form)) (true (queen_form ?f ?r ?form)) (true (cell ?f ?r ?c queen)) (not (queen_was_transformed_at ?f ?r)) (not (square_touched ?f ?r)))
 (<= (next (queen_form ?tf ?tr ?form)) (does ?mover (move queen ?ff ?fr ?tf ?tr)) (true (queen_form ?ff ?fr ?form)))
 (<= (next (queen_form ?tf ?tr ?form)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (queen_form ?ef ?er ?form)))
 (<= (next (queen_form ?tf ?tr ?form)) (does ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (queen_form ?bf ?br ?form)))
 (<= (next (queen_form ?tf ?tr ?form)) (does ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (queen_form ?ff ?fr ?form)))
-(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)))
+(<= (next (queen_form ?tf ?tr base)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr queen)))
+(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (distinct ?form queen))
 (<= (next (queen_form ?tf ?tr ?form)) (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (queen_form ?ef ?er ?form)))
 
 ; ---- rook_step ----

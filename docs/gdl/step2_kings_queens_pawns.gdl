@@ -239,5 +239,11 @@
 (<= (legal ?player (promote ?ff ?fr ?ff ?tr ?form)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (last_rank ?player ?tr) (enemy_at ?player ?ff ?tr) (not (true (invulnerable ?ff ?tr))) (promo_form_available ?player ?form) (not (true (manipulation_freeze ?ff ?fr))))
 (<= (legal ?player (promote ?ff ?fr ?tf ?tr ?form)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (last_rank ?player ?tr) (file_adj ?ff ?tf) (enemy_at ?player ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (promo_form_available ?player ?form) (not (true (manipulation_freeze ?ff ?fr))) (not (center_crossing_blocked ?ff ?fr ?tf ?tr)))
 (<= (next (cell ?tf ?tr ?mover queen)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)))
-(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)))
+; The promotion's form choice is named `queen` for the base form (the
+; engine's name, and promo_form_available's), but a queen's base form
+; is the fluent value `base`. Writing `queen` into queen_form left a
+; promoted base queen with no form any rule reads, so it could not move
+; (issue #432).
+(<= (next (queen_form ?tf ?tr base)) (does ?mover (promote ?ff ?fr ?tf ?tr queen)))
+(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)) (distinct ?form queen))
 (<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)) (or (distinct ?f ?ff) (distinct ?r ?fr)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
