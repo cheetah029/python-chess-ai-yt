@@ -1,0 +1,8430 @@
+{
+ "command": "/private/tmp/claude-502/-Users-ag-Code-python-chess-ai-yt/252cea8a-14f9-463b-9e1e-3eb11c31618d/scratchpad/lgref-v2/fix/lgref/bench/v2_fixing.py threshold --out /private/tmp/claude-502/-Users-ag-Code-python-chess-ai-yt/252cea8a-14f9-463b-9e1e-3eb11c31618d/scratchpad/lgref-v2/v2_fix_threshold_dev.json",
+ "commit": "594e0a17cc351067e4194634ce6ae9aea4edce64",
+ "games": [
+  "tictactoe",
+  "nim",
+  "corridor",
+  "breakthrough5",
+  "othello4",
+  "dropthree",
+  "montyhall"
+ ],
+ "grid": [
+  0.5,
+  0.6,
+  0.7,
+  0.8,
+  0.9
+ ],
+ "rows": [
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9091942498589025,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9091942498589025,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9544069723380069,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9544069723380069,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9091942498589025,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9544069723380069,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9047334525469012,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9988998899889988,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9544069723380069,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9062995778052898,
+   "game": "tictactoe",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "tictactoe",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8228069039161273,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.8692651468009278,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.79967585390689,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.7812348863453168,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.6465146654025891,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.6947655641612285,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8427497912607848,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.7322715054482669,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9243168907431368,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.817806677504064,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8943239501615136,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8943239501615136,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8065883350208387,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.7631069472919317,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.6447789498636955,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.6095238095238095,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.6045393877125247,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8905015009225855,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9397590361445783,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8244396049428825,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.8343165925206888,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.6947655641612285,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8427497912607848,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8236791852323361,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.7308763795474147,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.8770905023756234,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.817806677504064,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8943239501615136,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8943239501615136,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8508728404528847,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.7908364388186266,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.6447789498636955,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.6372334741852445,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.7696018057686886,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8515918643924235,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9205607476635513,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8795435177294453,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.8310743615783869,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.6947655641612286,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8427497912607848,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8236791852323361,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.7600672090735019,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.8834265520746952,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.8943239501615136,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8943239501615136,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8943239501615136,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8269643723013693,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.7631069472919317,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.6447789498636955,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.6015605153329704,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.7183830079669452,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8717977646050453,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.830379746835443,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9397590361445783,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.7774709736992796,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.6725753769596213,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.8427497912607848,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8427497912607848,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8236791852323361,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8880758578999901,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.7612145639606849,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.8943239501615136,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8943239501615136,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8943239501615136,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.85111689850568,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.6921684093763765,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.6447789498636955,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.6095238095238095,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.687049870906373,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.806224197237315,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.8334110334110334,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.7917383292383292,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8256537982565378,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8317989990983837,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.7454110475504415,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.7217440063754098,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.7498215612299892,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8427497912607848,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.7464246551434582,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.8252908719969921,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.8398158217450659,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.780768899974198,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8943239501615136,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8430209560810741,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.8158564193525801,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.7631069472919317,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.7198340874811464,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.6940306070740854,
+   "game": "nim",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "nim",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9234768761083701,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9234768761083701,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9234768761083701,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9151444371973685,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9151444371973685,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9234768761083701,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9188031939317228,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9151444371973685,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9151444371973685,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9234768761083701,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9169160536487132,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9151444371973685,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9151444371973685,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9234768761083701,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9188031939317228,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.7238974440666809,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9234768761083701,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9234768761083701,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9234768761083701,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9121387040763671,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9151444371973685,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9151444371973685,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9151444371973685,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9039615389080805,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9060773480662984,
+   "game": "corridor",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "corridor",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9899745623223103,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9899745623223103,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9754327066880359,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9238268216431921,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9238268216431921,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9238268216431921,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9238268216431921,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.916863781129256,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9486310404807792,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.943753254961446,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9899745623223103,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9899745623223103,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.914849227895109,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9754327066880359,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9754327066880359,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9754327066880359,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9754327066880359,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8917051466571946,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.916863781129256,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.916863781129256,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.916863781129256,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.916863781129256,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.891113016263121,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9486310404807792,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9486310404807792,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9486310404807792,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9486310404807792,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9899745623223103,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9754327066880359,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9754327066880359,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9238268216431921,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9238268216431921,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9238268216431921,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.916863781129256,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.916863781129256,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9486310404807792,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9486310404807792,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.943753254961446,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9899745623223103,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9899745623223103,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9754327066880359,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9754327066880359,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9295365761810592,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9295365761810592,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9238268216431921,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.916863781129256,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.916863781129256,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9486310404807792,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9486310404807792,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9899745623223103,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9899745623223103,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9658914638866379,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9754327066880359,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9754327066880359,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9295365761810592,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9238268216431921,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9238268216431921,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.916863781129256,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.916863781129256,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9396044919442251,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9486310404807792,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9486310404807792,
+   "game": "breakthrough5",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "breakthrough5",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9701722329339699,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9701722329339699,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8384035646100942,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.7845574619128175,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.8397158504862432,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.8289581973424428,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8297344680722731,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8129977292265496,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9867968401170796,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.8384035646100942,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8384035646100942,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8384035646100942,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8451420883477868,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.818241793879959,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.8297344680722731,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8297344680722731,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8325277151637933,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9867968401170796,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8384035646100942,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8384035646100942,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8233947196377928,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.8297344680722731,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.8297344680722731,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8327400963379036,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8476581782842879,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9867968401170796,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9867968401170796,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8384035646100942,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.7845574619128175,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.8397158504862432,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.8289581973424428,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8289581973424428,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8161404049374729,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9701722329339699,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9701722329339699,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9806580878702895,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.848733726064148,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.8384035646100942,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8384035646100942,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.8384035646100942,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.8451420883477868,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.817447038499532,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.8289581973424428,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.8289581973424428,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.829518961694687,
+   "game": "othello4",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "othello4",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9822994635227602,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.9873926364960571,
+   "game": "dropthree",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "dropthree",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9488078673516167,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9488078673516167,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 0,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9197780604440141,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9184882605135971,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9424853815870768,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9424853815870768,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 1,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9197780604440141,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.895579868299687,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 2,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9178801633643523,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9177671514580907,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.895579868299687,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 3,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "scramble",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.9178801633643523,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.9177671514580907,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "reorder",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "extract",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "inline",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 0.895579868299687,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 0.920631312070495,
+   "game": "montyhall",
+   "identical": false,
+   "rewrite": "duplicate",
+   "seed": 4,
+   "threshold": 0.9
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.5
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.6
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.7
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.8
+  },
+  {
+   "f1": 1.0,
+   "game": "montyhall",
+   "identical": true,
+   "rewrite": "permute",
+   "seed": 4,
+   "threshold": 0.9
+  }
+ ],
+ "seconds": 143.3,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ]
+}

@@ -430,7 +430,7 @@
 
 ; ---- next captured_friendly ----
 (<= (next (captured_friendly ?owner pawn)) (does ?mover (move boulder intersection ?tf ?tr)) (true (cell ?tf ?tr ?owner pawn)))
-(<= (next (captured_friendly ?owner ?piece_type)) (does ?mover (move ?moving_piece ?ff ?fr ?tf ?tr)) (true (cell ?tf ?tr ?owner ?piece_type)) (opponent ?mover ?owner) (distinct ?owner none))
+(<= (next (captured_friendly ?owner ?piece_type)) (does ?mover (move ?moving_piece ?ff ?fr ?tf ?tr)) (true (cell ?tf ?tr ?owner ?piece_type)) (role ?owner))
 (<= (next (captured_friendly ?owner ?piece_type)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (cell ?tf ?tr ?owner ?piece_type)) (opponent ?ef_owner ?owner) (true (cell ?ef ?er ?ef_owner ?ef_piece)))
 (<= (next (captured_friendly ?owner ?piece_type)) (true (captured_friendly ?owner ?piece_type)))
 (<= (next (captured_friendly ?owner ?piece_type)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)) (true (cell ?tf ?tr ?owner ?piece_type)))

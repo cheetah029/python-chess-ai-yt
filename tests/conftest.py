@@ -13,6 +13,22 @@ import tempfile
 import pytest
 
 
+#: TESTS NEVER WRITE THE USER'S CLIPBOARD (#420). The suites press the
+#: windows' Copy buttons; without this every run replaced what the user
+#: had copied with a game save. Set at import, so it holds for every
+#: test and every worker process the session starts.
+os.environ['LGREF_PRIVATE_CLIPBOARD'] = '1'
+
+#: TESTS NEVER MAKE A SOUND OR OPEN A WINDOW (#420). The user heard move
+#: sounds from a test run. FORCED, not `setdefault`: an inherited real
+#: driver must not survive into a test session. Set before any test
+#: imports pygame, so every Sound, window and worker process is silent
+#: and headless.
+os.environ['SDL_AUDIODRIVER'] = 'dummy'
+os.environ['SDL_VIDEODRIVER'] = 'dummy'
+os.environ['LGREF_SILENT'] = '1'
+
+
 @pytest.fixture(autouse=True, scope='session')
 def _cache_somewhere_else():
     scratch = tempfile.mkdtemp(prefix='mnk-cache-')

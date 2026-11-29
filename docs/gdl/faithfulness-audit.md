@@ -87,7 +87,7 @@ check will fill the evidence column.
 | R3: not the king, not the boulder, not a base-form queen | `manipulable_target`, `target_is_base_queen` | exact | XV |
 | A manipulated pawn reaching the last rank promotes (owner's choice of form) and stays frozen | `legal(P,manipulate_promote(..))`, `after(manipulation_freeze)` | exact | gap-closure test |
 | Transformation: to rook/bishop/knight if a friendly piece of that type was captured; back to base; no movement | `legal(P,transform(..))`, `allowed_form`, `after(queen_form)` | exact | XV |
-| "A friendly piece of that type was captured", by ANY capturer | `after(captured_friendly(..))` | **wrong** | the move clause requires `opponent(MOVER,OWNER)`, so a KING TAKING ITS OWN rook/bishop/knight does not unlock the form. The engine records every capture by the captured piece's colour (`Board.move`). Fix 4 |
+| "A friendly piece of that type was captured", by ANY capturer | `after(captured_friendly(..))` with `role(OWNER)` | exact since #427 (was **wrong**: the move clause required `opponent(MOVER,OWNER)`, so a king taking its own rook/bishop/knight unlocked nothing) | tests/test_gdl_captured_friendly.py; the engine records the same |
 
 ## Repetition Rule
 
@@ -118,7 +118,7 @@ check will fill the evidence column.
    the cross-validation translator, which dropped `jump_choice` (and
    `promo_choice`) on manipulation turns. Done in #429.
 4. **`captured_friendly` counts every capture**, a king taking its own
-   piece included.
+   piece included. Done in #427.
 5. **Tiny Endgame activation, re-initialisation and deactivation**,
    judged on the RESULTING position (via `after`).
 6. **Docs:** the stale double-manipulation note in key-rule-differences.
