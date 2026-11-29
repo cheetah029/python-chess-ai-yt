@@ -49,6 +49,7 @@ check will fill the evidence column.
 | Pawn: 1 forward, 1 left/right (empty), never backward | `legal(P,move(pawn,..))` forward / sideways clauses, `pawn_forward`, `file_adj` | exact | XV |
 | Pawn capture: forward, forward-diagonals; not across the centre while the boulder is on the intersection | the forward-capture clause; the diagonal clause with `~center_crossing_blocked` | exact | XV; boulder-diagonal tests |
 | Promotion is forced on the last rank; form is base, or rook/bishop/knight if a friendly piece of that type was captured | `~last_rank` on plain pawn moves; `legal(P,promote(..))`; `promo_form_available`; `after(queen_form)` from promote; not royal | exact | gap-closure promotion tests |
+| A pawn promoted to a BASE-form queen gets the base form | `after(queen_form(TF,TR,base))` from `promote(..,queen)` / `manipulate_promote(..,queen)` | exact since #432 (was **wrong**: the choice `queen` was copied into `queen_form`, a value no rule reads, so the new queen could not move) | tests/test_gdl_promoted_base_form.py |
 | King: 1 square; may capture enemy, friendly and the boulder; not an invulnerable piece | `legal(P,move(king,..))` (no friend check, `~invulnerable`, centre guard) | exact | XV |
 | Queen base form: 1 square, captures adjacent enemies, not the boulder | `legal(P,move(queen,..))` base clause, `~friend_at` (the boulder counts as friend) | exact | XV |
 | Queen transformed forms move as rook / knight / bishop | the `queen_form` rook / knight / bishop clauses | exact | XV |
