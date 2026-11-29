@@ -4083,7 +4083,8 @@ def test_the_recorded_state_hash_is_reused():
     THE GUARDS ARE CHECKED DIRECTLY, because today's games never need
     most of them: a hash left from before a turn, or taken for the other
     player, is never reused, and after an undo the node key is the
-    parent's. The fourth IS needed: move generation expires a freeze the
+    parent's. The fourth was needed until #428, when move generation still
+    expired a freeze the
     hash reads, so a hash kept from before it is never used after it.
     """
     import random as _random
@@ -4275,9 +4276,12 @@ def test_the_recorded_state_hash_is_reused():
         assert searcher._node_key(engine) == parent, (
             'the key of the position an undo left was reused after it')
 
-    # (d) Move generation expires one-turn flags the hash reads -- a
-    # freeze on the opponent's manipulated piece -- so after it the kept
-    # hash must not be used. The first version of this change missed
+    # (d) Move generation expires one-turn flags the hash reads, so after
+    # it a kept hash must not be used. Since #428 the freeze of the player
+    # who just moved expires BEFORE the state is recorded, so in the
+    # rulebook's freeze mode generation no longer changes the hash; the
+    # guard stays for the invulnerable variant modes, which turn the
+    # freeze into invulnerability at generation. The first version of this change missed
     # exactly this: depth-2 searches never reached it, and
     # `test_the_evaluation_cache_never_changes_the_tree` did. Played
     # forward through `_descend`, generating at every position.
@@ -4299,9 +4303,9 @@ def test_the_recorded_state_hash_is_reused():
             assert searcher._node_key(engine) == fresh, (
                 'a hash kept from before move generation was used after '
                 'it')
-    assert changed > 10, (
-        'generation changed the hash only {0} times, so the check above '
-        'barely ran'.format(changed))
+    assert changed == 0, (
+        'generation changed a recorded hash {0} times: a one-turn flag '
+        'outlived its turn into the recorded state (#428)'.format(changed))
 
 
 def _function_before(commit, path, module, cls, name):

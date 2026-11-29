@@ -917,6 +917,18 @@ class GameEngine:
         # start of the owner's turn N+2, that invulnerability expires.
         # Mirror the v2 game's Game.next_turn logic here so AI paths agree.
         self.board.clear_invulnerable_for_color(self.current_player)
+        # The freeze of the player who just moved has served its one turn
+        # (Restriction 1). Expire it BEFORE recording the state, as
+        # Game.next_turn does: otherwise the recorded state carried a stale
+        # freeze that no rule reads on this turn, and two identical
+        # positions -- one reached through a manipulation -- were counted
+        # as different states by the Repetition Rule (#428). Move
+        # generation clears the same flags again (`_start_generation`),
+        # which is harmless. The invulnerable variant modes turn the
+        # freeze into invulnerability at that point and are left as
+        # they were.
+        if self.manipulation_mode in ('freeze', 'freeze_no_repeat'):
+            self.board.clear_moved_by_queen_for_opponent(self.current_player)
         self.board.record_state(self.current_player)
 
         # Check no-legal-moves loss

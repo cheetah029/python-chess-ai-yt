@@ -1454,6 +1454,21 @@ Caller hook: when a player declines an offered jump-capture (the
                 if p and p.color == opponent:
                     p.invulnerable = False
 
+        # The MOVER's own freezes end with this turn: a piece frozen by
+        # Restriction 1 is frozen only for its owner's immediate next turn,
+        # which is this one. The recorded state of the opponent's turn
+        # (Game.next_turn, GameEngine._next_turn) carries no such freeze,
+        # so the simulated one may not either (#428). The manipulated
+        # piece, set just above, belongs to the opponent and keeps its.
+        released = []
+        for row in range(ROWS):
+            for col in range(COLS):
+                p = self.squares[row][col].piece
+                if (p is not None and p.color == next_player
+                        and p.moved_by_queen):
+                    released.append(p)
+                    p.moved_by_queen = False
+
         # Hash the resulting state (it will be the opponent's turn)
         state = self.get_state_hash(opponent)
         count = self.state_history.get(state, 0)
@@ -1488,7 +1503,10 @@ Caller hook: when a player declines an offered jump-capture (the
             p = self.squares[row][col].piece
             if p:
                 p.invulnerable = invuln
-        # Restore the manipulation-simulation's moved_by_queen change.
+        # Restore the mover's released freezes and the
+        # manipulation-simulation's moved_by_queen change.
+        for p in released:
+            p.moved_by_queen = True
         piece.moved_by_queen = saved_moved_by_queen
         # Restore the first-class last-move flags.
         self.restore_turn_flags(saved_turn_flags)
