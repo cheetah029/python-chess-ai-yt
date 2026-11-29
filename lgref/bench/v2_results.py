@@ -120,10 +120,34 @@ def summary(split, runs=RUNS):
     return '\n'.join(lines)
 
 
+def trace_rows(split, runs=RUNS, games=20, max_plies=60):
+    """Play-outs (Metric 9) of V2's and budget-matched V2's closest
+    ablations, as `experiments.trace_rows` plays every other method's.
+    Both columns' interventions are V2's own, so both are rebuilt from
+    V2's grouping."""
+    from lgref.bench import experiments, methods
+    record = combined(split, runs)
+    record['rows'] = [r for r in record['rows']
+                      if r['method'] in ('lgref_v2', vb.LABEL)]
+    return experiments._trace_rows(
+        record, games, max_plies, PROCEDURES,
+        lambda _method, nodes: methods.lgref_v2(nodes, seed=0))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--split', default='dev')
+    parser.add_argument('--traces', default=None,
+                        help='write V2 play-outs to this file instead')
     args = parser.parse_args(argv)
+    if args.traces:
+        from lgref.bench import experiments
+        record = {'commit': experiments.commit(), 'split': args.split,
+                  'command': ' '.join(sys.argv),
+                  'rows': trace_rows(args.split)}
+        with open(args.traces, 'w') as handle:
+            json.dump(record, handle, indent=1, sort_keys=True)
+        return
     sys.stdout.write(summary(args.split) + '\n')
 
 
