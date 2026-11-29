@@ -80,9 +80,10 @@ PATHS = {
 # (captured_friendly), with the trace unchanged again.
 # #429 re-recorded forms, nodes and edges (trace unchanged).
 # #431 re-recorded forms, nodes and edges (trace unchanged).
+# #430 re-recorded forms, nodes and edges (trace unchanged).
 BEFORE = {
-    'royal': {'forms': 'b35ef95e6a2d487c', 'nodes': 'f1085b2f64abb5ef',
-              'edges': '3b890bc73ea8de9a', 'trace': '9f51ec9407b14c7c',
+    'royal': {'forms': 'a336ea744e9cb827', 'nodes': '449f44a597efca72',
+              'edges': 'afd86b06655f394a', 'trace': '9f51ec9407b14c7c',
               'trace_len': 6},
     'nim': {'forms': '5cd578b991194c67', 'nodes': '27c15717df191d83',
             'edges': '6f68f4578b8b08ee', 'rules': '4f8608fa4a9572e0',

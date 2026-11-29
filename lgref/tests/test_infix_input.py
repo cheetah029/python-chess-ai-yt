@@ -77,7 +77,8 @@ def test_the_official_description_loads_as_infix():
     # added the boulder-move transitions.
     # 567 until #429.
     # 586 until #431.
-    assert len(nodes) == 593
+    # 593 until #430.
+    assert len(nodes) == 595
 
 
 def test_ablated_descriptions_are_written_in_infix():
