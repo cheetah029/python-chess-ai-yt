@@ -53,9 +53,10 @@ The code is `lgref/identify/v2.py`; it is registered in
 It has two outputs. **Candidates** become the interventions
 (`interventions.build_candidates`): every statement (C1), every merge of
 an average-linkage hierarchy inside each community (C2), the communities,
-and the name-token groups (C3). A one-statement candidate is deleted; a
-larger one is split by ownership against the level it comes from, or
-deleted whole (C4). Identical interventions are made once. **The rule
+and the name-token groups (C3). A leaf is deleted; every other
+candidate, of any size, is split by ownership against the level it comes
+from, or deleted whole (C4, with the pre-test correction recorded in
+`lgref-v2-freeze.md`). Identical interventions are made once. **The rule
 level** is what is shown and what consistency and BCubed read: one setup
 group of the `init` statements (C8), each community split along name
 tokens (C9), no overlap, shared members listed apart (C10).

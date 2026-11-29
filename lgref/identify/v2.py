@@ -50,14 +50,18 @@ WEIGHTS = dict(_cluster.DEFAULT_WEIGHTS, terminal=0.0)
 CONSENSUS_RUNS = 16
 
 #: C5: the share of runs two statements must be together in. Open in the
-#: declaration; fixed on the development set (lgref-v2-freeze.md).
-#: Until then this is the declared tie default (the lowest grid value).
-CONSENSUS_THRESHOLD = 0.5
+#: declaration; FIXED on the development set by the declared rule
+#: (highest mean community-level consistency): 0.9, mean 0.9622 against
+#: 0.9563-0.9586 for 0.5-0.8 (docs/paper-a/runs/v2_fix_threshold_dev.json;
+#: lgref-v2-freeze.md).
+CONSENSUS_THRESHOLD = 0.9
 THRESHOLD_GRID = (0.5, 0.6, 0.7, 0.8, 0.9)
 
 #: C9 (SUBJECTIVE SUPPORT ONLY): 'components' (a) or 'largest' (b).
-#: Open in the declaration; fixed on the development set. Until then
-#: the declared tie default, (a).
+#: Open in the declaration; FIXED on the development set by the declared
+#: rule: (a) and (b) give the same rule level on all 7 development games
+#: (at the fixed threshold), so no pair was rated and the declared tie
+#: rule gives (a) (docs/paper-a/review-v2/c9/; lgref-v2-freeze.md).
 SPLIT_RULE = 'components'
 SPLIT_RULES = ('components', 'largest')
 

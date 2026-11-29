@@ -397,7 +397,10 @@ def test_the_per_pair_packets_are_blind_complete_and_rebuildable():
     for game in pr.DEV_GAMES:
         for method in pr.OTHERS + pr.SINGLE_EXTRA:
             folder = pr.single_folder(game, method)
-            assert not any(n in folder for n in names), folder
+            # the part of the path inside the repository: where the clone
+            # lives (say, .agents/lgref-v2) is not shown to a reviewer (#445)
+            inside = os.path.relpath(folder, pr.REPO)
+            assert not any(n in inside for n in names), inside
             with open(os.path.join(folder, 'key.json')) as h:
                 key = json.load(h)
             assert key['method'] == method

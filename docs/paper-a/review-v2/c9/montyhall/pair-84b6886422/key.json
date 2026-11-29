@@ -1,0 +1,9 @@
+{
+ "game": "montyhall",
+ "identical": true,
+ "methods": [
+  "split_a",
+  "split_b"
+ ],
+ "study": "c9"
+}
