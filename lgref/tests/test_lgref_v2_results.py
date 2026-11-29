@@ -70,3 +70,41 @@ def test_missing_ablation_loses():
     record = _record(rows)
     assert vr.wins_ties_losses(record, 'lgref_v2', 'ownership',
                                'exact') == (1, 1, 1)
+
+
+# ---- results-v2.md is what the generator writes ------------------------
+
+def test_results_doc_blocks_are_generated():
+    import os
+    import re
+    path = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
+                        'paper-a', 'results-v2.md')
+    with open(path) as handle:
+        text = handle.read()
+    for name, build in vr.BLOCKS.items():
+        got = re.search(r'<!-- {0}:begin -->\n(.*?)<!-- {0}:end -->'.format(
+            name), text, flags=re.S).group(1)
+        assert got == build() + '\n', name
+
+
+def test_results_doc_numbers_in_prose():
+    import os
+    path = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
+                        'paper-a', 'results-v2.md')
+    with open(path) as handle:
+        text = handle.read()
+    test = vr.combined('test')
+    holds, cells = vr.verdict(test)
+    assert holds and cells['exact'] == (20, 0, 0)
+    assert 'all 20 test rules' in text
+    top = vr.verdict(test, vr.vb.LABEL)[1]
+    assert top['exact'][0] == 20 and top['legal'][2] == 5
+    assert 'loses 5 legal-move comparisons' in text
+    from lgref.bench import catalog, v2_review
+    _c, dev = v2_review.tally('v2_v1', catalog.in_split('dev'))
+    _c, tst = v2_review.tally('v2_v1', catalog.in_split('test'))
+    assert (dev[2], tst[2]) == (4, 11)
+    assert '4 of 7 development games and 11 of 15' in text
+    v1 = vr.values(test, 'lgref', 'ownership', 'exact')
+    assert sum(1 for x in v1.values() if x is not None) == 17
+    assert 'V1 for 17 of 20' in text

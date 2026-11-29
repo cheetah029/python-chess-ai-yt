@@ -153,3 +153,70 @@ def main(argv=None):
 
 if __name__ == '__main__':
     main()
+
+
+# ---- the blocks of docs/paper-a/results-v2.md ----------------------------
+
+NAMES = {'lgref': 'V1 (V1.8)', 'lgref_v2': 'V2 (V2.0)',
+         vb.LABEL: 'V2 top-k (budget-matched)'}
+
+
+def claim_table(runs=RUNS):
+    """The declared comparison, both sets, every procedure, V2 and the
+    budget-matched V2: wins / ties / losses against V1 on Metrics 1-4 and
+    whether the claim holds."""
+    lines = ['| set | column | procedure | Metric 1: rule changes | '
+             'Metric 2: legal moves | Metric 3: endings | Metric 4: '
+             'payoffs | claim |', '|---' * 8 + '|']
+    for split in ('test', 'dev'):
+        record = combined(split, runs)
+        for method in ('lgref_v2', vb.LABEL):
+            for procedure in PROCEDURES:
+                holds, cells = verdict(record, method, procedure)
+                lines.append('| {} | {} | {} | {} | {} |'.format(
+                    split, NAMES[method], procedure.replace('_', '-'),
+                    ' | '.join('{} / {} / {}'.format(*cells[k])
+                               for k in DECIDING),
+                    'holds' if holds else 'does not hold'))
+    return '\n'.join(lines)
+
+
+def exact_table(runs=RUNS):
+    """Exact rules and rules with a valid ablation, per column."""
+    lines = ['| set | procedure | ' + ' | '.join(
+        NAMES[m] for m in ('lgref', 'lgref_v2', vb.LABEL)) + ' |',
+        '|---' * 5 + '|']
+    for split in ('test', 'dev'):
+        record = combined(split, runs)
+        n = len(report._targeted(record))
+        for procedure in PROCEDURES:
+            cells = []
+            for method in ('lgref', 'lgref_v2', vb.LABEL):
+                v = values(record, method, procedure, 'exact')
+                cells.append('{} exact, {} valid, of {}'.format(
+                    sum(1 for x in v.values() if x == 0),
+                    sum(1 for x in v.values() if x is not None), n))
+            lines.append('| {} | {} | {} |'.format(
+                split, procedure.replace('_', '-'), ' | '.join(cells)))
+    return '\n'.join(lines)
+
+
+def rating_table():
+    """The blind per-pair rating, V2 against V1 (subjective)."""
+    from lgref.bench import catalog
+    from lgref.bench import v2_review
+    short = {'lgref_v2': 'V2', 'lgref': 'V1', 'tie': 'tie',
+             'identical': '='}
+    lines = ['| set | games | V2 better | tie | V1 better | identical | '
+             'per game |', '|---' * 7 + '|']
+    for split in ('dev', 'test'):
+        games = catalog.in_split(split)
+        cells, counts = v2_review.tally('v2_v1', games)
+        lines.append('| {} | {} | {} | {} | {} | {} | {} |'.format(
+            split, len(games), counts[0], counts[1], counts[2], counts[3],
+            ', '.join('{} {}'.format(g, short[cells[g]]) for g in games)))
+    return '\n'.join(lines)
+
+
+BLOCKS = {'claim': claim_table, 'exact': exact_table,
+          'rating': rating_table}
