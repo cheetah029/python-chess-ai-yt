@@ -177,3 +177,87 @@
 (<= (next (captured_friendly ?owner ?piece_type)) (does ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?owner ?piece_type)))
 (<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner bishop)) (true (reactive_armed ?ef ?er ?tf ?tr)) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
 (<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er bishop)) (true (reactive_armed ?ef ?er ?tf ?tr)) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+
+; ---- Manipulated knight jump-capture (issue #429) -----------------------
+;
+; RULEBOOK, Knight, "Manipulation and jump-capture": a DOUBLE manipulation
+; can produce a jump-capture. Turn N: A manipulates B's piece P next to
+; A's knight K. Turn N+1: B manipulates K to jump over P, which moved on
+; the immediately preceding turn; "the capture is offered to the
+; manipulator (B), who may accept or decline". A queen-as-knight is
+; manipulated the same way. The decline is the ordinary manipulate
+; action; accepting is this one. The GDL used to have no accepting
+; action, so it forbade a capture the rules and the engine allow.
+;
+; (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr): the queen on
+; (?qf ?qr) moves the enemy knight on (?ef ?er) to (?tf ?tr), capturing
+; the piece on the jumped square (?jf ?jr). The jumped piece must be an
+; enemy of the KNIGHT's owner (it is the manipulator's own piece in the
+; double-manipulation case) and must have moved on the preceding turn.
+(<= (legal ?player (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))
+    (true (control ?player))
+    (true (cell ?qf ?qr ?player queen))
+    (true (queen_form ?qf ?qr base))
+    (queen_los ?qf ?qr ?ef ?er)
+    (manipulable_target ?player ?ef ?er)
+    (true (cell ?ef ?er ?owner knight))
+    (knight_step ?ef ?er ?tf ?tr)
+    (empty ?tf ?tr)
+    (knight_jumped_square ?ef ?er ?tf ?tr ?jf ?jr)
+    (enemy_at ?owner ?jf ?jr)
+    (true (spatial_move_last_turn ?jf ?jr))
+    (not (true (invulnerable ?jf ?jr))))
+(<= (legal ?player (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))
+    (true (control ?player))
+    (true (cell ?qf ?qr ?player queen))
+    (true (queen_form ?qf ?qr base))
+    (queen_los ?qf ?qr ?ef ?er)
+    (manipulable_target ?player ?ef ?er)
+    (true (cell ?ef ?er ?owner queen))
+    (true (queen_form ?ef ?er knight))
+    (knight_step ?ef ?er ?tf ?tr)
+    (empty ?tf ?tr)
+    (knight_jumped_square ?ef ?er ?tf ?tr ?jf ?jr)
+    (enemy_at ?owner ?jf ?jr)
+    (true (spatial_move_last_turn ?jf ?jr))
+    (not (true (invulnerable ?jf ?jr))))
+
+; Transitions: the knight (owner unchanged) lands; the jumped piece is
+; removed and recorded as captured; everything else stays.
+(<= (next (cell ?tf ?tr ?owner ?p))
+    (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))
+    (true (cell ?ef ?er ?owner ?p)))
+(<= (next (cell ?f ?r ?c ?p))
+    (true (cell ?f ?r ?c ?p))
+    (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))
+    (or (distinct ?f ?ef) (distinct ?r ?er))
+    (or (distinct ?f ?jf) (distinct ?r ?jr)))
+(<= (next (captured_friendly ?owner ?piece_type))
+    (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))
+    (true (cell ?jf ?jr ?owner ?piece_type)))
+; A manipulated queen-as-knight keeps its form and royalty.
+(<= (next (queen_form ?tf ?tr ?form))
+    (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))
+    (true (queen_form ?ef ?er ?form)))
+(<= (next (queen_royal ?tf ?tr))
+    (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))
+    (true (queen_royal ?ef ?er)))
+(<= (square_touched ?f ?r) (does ?m (manipulate_jump_capture ?qf ?qr ?f ?r ?tf ?tr ?jf ?jr)))
+(<= (square_touched ?f ?r) (does ?m (manipulate_jump_capture ?qf ?qr ?ef ?er ?f ?r ?jf ?jr)))
+(<= (square_touched ?f ?r) (does ?m (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?f ?r)))
+; The manipulated knight moved (Restriction 2 next turn) and is frozen
+; for its owner's next turn (Restriction 1), as after any manipulation.
+(<= (next (spatial_move_last_turn ?tf ?tr))
+    (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)))
+(<= (next (manipulation_freeze ?tf ?tr))
+    (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)))
+; Reactive arming, as for any manipulation: the MANIPULATOR's bishops
+; with sight of the knight's origin.
+(<= (next (reactive_armed ?bf ?br ?tf ?tr))
+    (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))
+    (true (cell ?bf ?br ?mover bishop))
+    (bishop_diag_los ?bf ?br ?ef ?er))
+(<= (next (reactive_armed ?bf ?br ?tf ?tr))
+    (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))
+    (queen_as_bishop_at ?bf ?br ?mover)
+    (bishop_diag_los ?bf ?br ?ef ?er))

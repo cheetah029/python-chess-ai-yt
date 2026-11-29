@@ -78,9 +78,10 @@ PATHS = {
 # unchanged. #425 (boulder-move transitions) re-recorded them once more;
 # the trace, which makes no boulder move, is unchanged. So did #427
 # (captured_friendly), with the trace unchanged again.
+# #429 re-recorded forms, nodes and edges (trace unchanged).
 BEFORE = {
-    'royal': {'forms': '8183894ba43eee84', 'nodes': 'bbde59f3a2b8ce9c',
-              'edges': '28a85ae71f3f99a0', 'trace': '9f51ec9407b14c7c',
+    'royal': {'forms': '86a4b7e847ac4177', 'nodes': '1097ce6e6a3b4bb4',
+              'edges': 'f79321df8f9a7e9b', 'trace': '9f51ec9407b14c7c',
               'trace_len': 6},
     'nim': {'forms': '5cd578b991194c67', 'nodes': '27c15717df191d83',
             'edges': '6f68f4578b8b08ee', 'rules': '4f8608fa4a9572e0',

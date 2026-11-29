@@ -55,7 +55,7 @@ check will fill the evidence column.
 | Rook: 1 orthogonal step, then 90° turn and any distance including 0; stops on or captures the first enemy; no jumping; invulnerable pieces block | `legal(P,move(rook,..))` two clauses, `rook_step`, `perpendicular`, `sweep_path` | exact | XV; gap-closure invulnerable test |
 | Knight: 16 radius-2 squares, jumps; standard capture | `knight_step`, `legal(P,move(knight,..))` | exact | XV |
 | Knight jump-capture of a piece that moved last turn; landing empty; at most one capture; may be declined | `legal(P,jump_capture(..))` (knight, queen-as-knight), `knight_jumped_square`; the decline is the plain knight move | exact | XV with jump translation |
-| Knight jump-capture when the KNIGHT is manipulated (double manipulation: B manipulates A's knight to jump B's moved piece; offered to B) | the manipulate-knight clause has NO jump-capture option | **missing** | the engine offers it (`_generate_piece_turns` predicts jump targets for manipulation turns); XV's translator drops `jump_choice` on manipulation, which hid this. Fix 3 |
+| Knight jump-capture when the KNIGHT is manipulated (double manipulation: B manipulates A's knight to jump B's moved piece; offered to B) | `legal(P,manipulate_jump_capture(..))` (knight, queen-as-knight) and its `after` transitions; the decline is `manipulate` | exact since #429 (was **missing**; the translator dropped `jump_choice` and `promo_choice` on manipulation turns, which hid it, now fixed too) | tests/test_gdl_manipulated_jump_capture.py, engine agreement on legal sets and successor state |
 | Invulnerability after a non-capturing leap between friend and foe (both pairings, boulder as friend in both roles, presence not capturability) | `after(invulnerable(..))` four clauses, `jumped_is_friend_or_boulder`, `jumped_is_enemy`, `adjacent_*_other_than_jumped` | exact | XV |
 | ... not after a capture, not after an accepted jump-capture, not when manipulated | only `move(knight / queen-as-knight)` with `empty(TF,TR)` produces it | exact | unproven from init |
 | No piece, king included, captures an invulnerable piece | `~true(invulnerable(..))` on every capture clause | exact | gap-closure test |
@@ -115,8 +115,8 @@ check will fill the evidence column.
 2. **Boulder moves: the GDL's own transitions, and a first move that
    captures a pawn.** Done in #425.
 3. **Manipulated knight (and queen-as-knight) jump-capture.** Also fix
-   the cross-validation translator, which dropped `jump_choice` on
-   manipulation turns.
+   the cross-validation translator, which dropped `jump_choice` (and
+   `promo_choice`) on manipulation turns. Done in #429.
 4. **`captured_friendly` counts every capture**, a king taking its own
    piece included. Done in #427.
 5. **Tiny Endgame activation, re-initialisation and deactivation**,
