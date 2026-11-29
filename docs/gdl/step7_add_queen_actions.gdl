@@ -402,6 +402,14 @@
 ; Persist queen_form when no transformation happened to that cell
 ; AND the queen is still there.
 (<= (next (queen_form ?f ?r ?form)) (true (queen_form ?f ?r ?form)) (true (cell ?f ?r ?c queen)) (not (queen_was_transformed_at ?f ?r)) (not (square_touched ?f ?r)))
+
+; A TRANSFORMATION MOVES NOTHING: every piece stays where it is
+; (issue #430). No cell frame rule matched a transform, so in the GDL's
+; own evolution a transformation emptied the board. The injected-state
+; cross-validation never ran `next`, which is how this survived.
+(<= (next (cell ?f ?r ?c ?p))
+    (true (cell ?f ?r ?c ?p))
+    (does ?mover (transform ?qf ?qr ?new_form)))
 (<= (queen_was_transformed_at ?f ?r)
     (does ?mover (transform ?f ?r ?new_form)))
 

@@ -27,7 +27,7 @@
 % 
 % Conversion notes (both semantics-preserving):
 % - (or A B) bodies were expanded into one rule per branch, so this
-%   file has MORE statements than the prefix one (586 vs 547). Each
+%   file has MORE statements than the prefix one (595 vs 556). Each
 %   branch is a separate rule here, which is the finer and more
 %   honest reading.
 % - (= ?x c) conjuncts were resolved by constant substitution.
@@ -135,6 +135,7 @@ next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,FF,FR,TF,TR
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,FF,FR,TF,TR)) & distinct(P,boulder) & distinct(R,TR)
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,intersection,TF,TR)) & distinct(F,TF)
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,move(boulder,intersection,TF,TR)) & distinct(R,TR)
+next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,transform(QF,QR,NEW_FORM))
 next(cell(TF,TR,OWNER,PIECE)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & true(cell(EF,ER,OWNER,PIECE))
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & distinct(F,EF) & distinct(F,TF)
 next(cell(F,R,C,P)) :- true(cell(F,R,C,P)) & does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & distinct(F,EF) & distinct(R,TR)
@@ -377,11 +378,12 @@ next(boulder_at(intersection)) :- true(boulder_at(intersection)) & ~boulder_move
 next(boulder_first_move) :- true(boulder_first_move) & ~boulder_moved_this_turn
 boulder_moved_this_turn :- does(MOVER,move(boulder,FF,FR,TF,TR))
 boulder_moved_this_turn :- does(MOVER,move(boulder,intersection,TF,TR))
+boulder_taken_this_turn :- does(MOVER,move(king,FF,FR,TF,TR)) & true(cell(TF,TR,none,boulder))
 next(boulder_last(FF,FR)) :- does(MOVER,move(boulder,FF,FR,TF,TR)) & distinct(FF,intersection)
-next(boulder_last(F,R)) :- true(boulder_last(F,R)) & ~boulder_moved_this_turn
-next(boulder_cooldown(0)) :- true(boulder_cooldown(0)) & ~boulder_moved_this_turn
-next(boulder_cooldown(0)) :- true(boulder_cooldown(1)) & ~boulder_moved_this_turn
-next(boulder_cooldown(1)) :- true(boulder_cooldown(2)) & ~boulder_moved_this_turn
+next(boulder_last(F,R)) :- true(boulder_last(F,R)) & ~boulder_moved_this_turn & ~boulder_taken_this_turn
+next(boulder_cooldown(0)) :- true(boulder_cooldown(0)) & ~boulder_moved_this_turn & ~boulder_taken_this_turn
+next(boulder_cooldown(0)) :- true(boulder_cooldown(1)) & ~boulder_moved_this_turn & ~boulder_taken_this_turn
+next(boulder_cooldown(1)) :- true(boulder_cooldown(2)) & ~boulder_moved_this_turn & ~boulder_taken_this_turn
 next(boulder_cooldown(2)) :- boulder_moved_this_turn
 next(turn_number(NEXT)) :- true(turn_number(N)) & succ(N,NEXT)
 succ(1,2)
@@ -529,20 +531,27 @@ adjacent_friendly_or_boulder_other_than_jumped(MOVER,TF,TR,JF,JR) :- true(cell(A
 adjacent_friendly_or_boulder_other_than_jumped(MOVER,TF,TR,JF,JR) :- true(cell(AF,AR,none,boulder)) & king_step(TF,TR,AF,AR) & distinct(AF,JF)
 adjacent_friendly_or_boulder_other_than_jumped(MOVER,TF,TR,JF,JR) :- true(cell(AF,AR,none,boulder)) & king_step(TF,TR,AF,AR) & distinct(AR,JR)
 bishop_diag_los(BF,BR,TF,TR) :- queen_los_diag(BF,BR,TF,TR)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,move(PIECE,FF,FR,TF,TR)) & distinct(PIECE,boulder) & opponent(MOVER,ENEMY) & true(cell(BF,BR,ENEMY,bishop)) & bishop_diag_los(BF,BR,FF,FR)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & true(cell(BF,BR,MOVER,bishop)) & bishop_diag_los(BF,BR,EF,ER)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,jump_capture(FF,FR,TF,TR,JF,JR)) & opponent(MOVER,ENEMY) & true(cell(BF,BR,ENEMY,bishop)) & bishop_diag_los(BF,BR,FF,FR)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,reactive_capture(OF,OR,TF,TR)) & opponent(MOVER,ENEMY) & true(cell(BF,BR,ENEMY,bishop)) & bishop_diag_los(BF,BR,OF,OR)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,move(PIECE,FF,FR,TF,TR)) & distinct(PIECE,boulder) & opponent(MOVER,ENEMY) & queen_as_bishop_at(BF,BR,ENEMY) & bishop_diag_los(BF,BR,FF,FR)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & queen_as_bishop_at(BF,BR,MOVER) & bishop_diag_los(BF,BR,EF,ER)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,jump_capture(FF,FR,TF,TR,JF,JR)) & opponent(MOVER,ENEMY) & queen_as_bishop_at(BF,BR,ENEMY) & bishop_diag_los(BF,BR,FF,FR)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,reactive_capture(OF,OR,TF,TR)) & opponent(MOVER,ENEMY) & queen_as_bishop_at(BF,BR,ENEMY) & bishop_diag_los(BF,BR,OF,OR)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,promote(FF,FR,TF,TR,FORM)) & opponent(MOVER,ENEMY) & true(cell(BF,BR,ENEMY,bishop)) & bishop_diag_los(BF,BR,FF,FR)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,promote(FF,FR,TF,TR,FORM)) & opponent(MOVER,ENEMY) & queen_as_bishop_at(BF,BR,ENEMY) & bishop_diag_los(BF,BR,FF,FR)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate_promote(QF,QR,EF,ER,TF,TR,FORM)) & true(cell(BF,BR,MOVER,bishop)) & bishop_diag_los(BF,BR,EF,ER)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate_promote(QF,QR,EF,ER,TF,TR,FORM)) & queen_as_bishop_at(BF,BR,MOVER) & bishop_diag_los(BF,BR,EF,ER)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate_jump_capture(QF,QR,EF,ER,TF,TR,JF,JR)) & true(cell(BF,BR,MOVER,bishop)) & bishop_diag_los(BF,BR,EF,ER)
-next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate_jump_capture(QF,QR,EF,ER,TF,TR,JF,JR)) & queen_as_bishop_at(BF,BR,MOVER) & bishop_diag_los(BF,BR,EF,ER)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,move(PIECE,FF,FR,TF,TR)) & distinct(PIECE,boulder) & opponent(MOVER,ENEMY) & true(cell(BF,BR,ENEMY,bishop)) & bishop_diag_los(BF,BR,FF,FR) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & true(cell(BF,BR,MOVER,bishop)) & bishop_diag_los(BF,BR,EF,ER) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,jump_capture(FF,FR,TF,TR,JF,JR)) & opponent(MOVER,ENEMY) & true(cell(BF,BR,ENEMY,bishop)) & bishop_diag_los(BF,BR,FF,FR) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,reactive_capture(OF,OR,TF,TR)) & opponent(MOVER,ENEMY) & true(cell(BF,BR,ENEMY,bishop)) & bishop_diag_los(BF,BR,OF,OR) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,move(PIECE,FF,FR,TF,TR)) & distinct(PIECE,boulder) & opponent(MOVER,ENEMY) & queen_as_bishop_at(BF,BR,ENEMY) & bishop_diag_los(BF,BR,FF,FR) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & queen_as_bishop_at(BF,BR,MOVER) & bishop_diag_los(BF,BR,EF,ER) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,jump_capture(FF,FR,TF,TR,JF,JR)) & opponent(MOVER,ENEMY) & queen_as_bishop_at(BF,BR,ENEMY) & bishop_diag_los(BF,BR,FF,FR) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,reactive_capture(OF,OR,TF,TR)) & opponent(MOVER,ENEMY) & queen_as_bishop_at(BF,BR,ENEMY) & bishop_diag_los(BF,BR,OF,OR) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,promote(FF,FR,TF,TR,FORM)) & opponent(MOVER,ENEMY) & true(cell(BF,BR,ENEMY,bishop)) & bishop_diag_los(BF,BR,FF,FR) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,promote(FF,FR,TF,TR,FORM)) & opponent(MOVER,ENEMY) & queen_as_bishop_at(BF,BR,ENEMY) & bishop_diag_los(BF,BR,FF,FR) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate_promote(QF,QR,EF,ER,TF,TR,FORM)) & true(cell(BF,BR,MOVER,bishop)) & bishop_diag_los(BF,BR,EF,ER) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate_promote(QF,QR,EF,ER,TF,TR,FORM)) & queen_as_bishop_at(BF,BR,MOVER) & bishop_diag_los(BF,BR,EF,ER) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate_jump_capture(QF,QR,EF,ER,TF,TR,JF,JR)) & true(cell(BF,BR,MOVER,bishop)) & bishop_diag_los(BF,BR,EF,ER) & ~turn_captures_at(BF,BR)
+next(reactive_armed(BF,BR,TF,TR)) :- does(MOVER,manipulate_jump_capture(QF,QR,EF,ER,TF,TR,JF,JR)) & queen_as_bishop_at(BF,BR,MOVER) & bishop_diag_los(BF,BR,EF,ER) & ~turn_captures_at(BF,BR)
+turn_captures_at(F,R) :- does(M,move(P,FF,FR,F,R)) & occupied(F,R)
+turn_captures_at(F,R) :- does(M,manipulate(QF,QR,EF,ER,F,R)) & occupied(F,R)
+turn_captures_at(F,R) :- does(M,promote(FF,FR,F,R,FORM)) & occupied(F,R)
+turn_captures_at(F,R) :- does(M,manipulate_promote(QF,QR,EF,ER,F,R,FORM)) & occupied(F,R)
+turn_captures_at(F,R) :- does(M,reactive_capture(BF,BR,F,R))
+turn_captures_at(F,R) :- does(M,jump_capture(FF,FR,TF,TR,F,R))
+turn_captures_at(F,R) :- does(M,manipulate_jump_capture(QF,QR,EF,ER,TF,TR,F,R))
 legal(PLAYER,reactive_capture(BF,BR,TF,TR)) :- true(control(PLAYER)) & true(cell(BF,BR,PLAYER,bishop)) & true(reactive_armed(BF,BR,TF,TR)) & true(cell(TF,TR,ENEMY,PIECE)) & opponent(PLAYER,ENEMY) & ~true(invulnerable(TF,TR)) & ~true(manipulation_freeze(BF,BR))
 legal(PLAYER,reactive_capture(BF,BR,TF,TR)) :- true(control(PLAYER)) & queen_as_bishop_at(BF,BR,PLAYER) & true(reactive_armed(BF,BR,TF,TR)) & true(cell(TF,TR,ENEMY,PIECE)) & opponent(PLAYER,ENEMY) & ~true(invulnerable(TF,TR)) & ~true(manipulation_freeze(BF,BR))
 queen_as_bishop_at(F,R,OWNER) :- true(cell(F,R,OWNER,queen)) & true(queen_form(F,R,bishop))

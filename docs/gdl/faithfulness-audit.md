@@ -61,6 +61,7 @@ check will fill the evidence column.
 | No piece, king included, captures an invulnerable piece | `~true(invulnerable(..))` on every capture clause | exact | gap-closure test |
 | Bishop teleport: any empty square no enemy piece can move to or capture, enemy bishops / queens-as-bishop / boulder excluded, knight jump-capture squares included, own origin vacated | `legal(P,move(bishop,..))`, `enemy_can_reach`, `can_capture_to_except`, `can_move_to_only` (pawn sideways), `jump_capturable_by_knight_except`, `bishop_like` | exact | XV; boulder-diagonal teleport tests. Settled (user, 2026-11-28): an enemy piece is NEVER frozen on a player's turn, because a freeze lasts only for its owner's immediate next turn. So the safety check always sees unfrozen enemies. Enforced as an INVARIANT in the lockstep check and in unit tests: at the start of every turn no opponent piece carries a freeze, on either side. The first lockstep games found the ENGINE keeping a stale freeze flag into the manipulator's turn (cleared only when move generation starts, after the state hash is recorded); that engine bug gets its own fix |
 | Bishop reactive capture: enemy moves from a square on the bishop's unblocked diagonal, at begin time; capture on the immediate next turn; no safety check | `after(reactive_armed(..))` clauses (move, manipulate, jump, reactive, promote, manipulate_promote; bishop and queen-as-bishop), `legal(P,reactive_capture(..))` | exact | first-class-flag tests |
+| A bishop the turn CAPTURES is not left armed | `turn_captures_at` guard on every `after(reactive_armed(..))` clause | exact since #431 (was **wrong**: a captured armed bishop left a false `reactive_armed` fact; found by the lockstep check) | tests/test_gdl_armed_captured_bishop.py |
 | Double-manipulation reactive capture (A manipulates B's piece off A's bishop's line; B manipulates A's bishop onto it) | the manipulate clauses with `true(reactive_armed(EF,ER,TF,TR))` | exact (GDL) | gap-closure test. The ENGINE supports it too (`tests/test_first_class_flags.py::test_double_manipulation_reactive_capture_offered`): **docs/key-rule-differences.md's "Current code does NOT support this — a known gap" is stale** and will be corrected |
 
 ## Boulder
@@ -75,6 +76,7 @@ check will fill the evidence column.
 | Neutral: friendly to both sides for most purposes; cannot be manipulated | `friend_at(M,F,R) :- true(cell(F,R,none,boulder))`, `manipulable_target ... distinct(PIECE,boulder)` | exact | XV |
 | On the intersection it blocks diagonals only | `center_crossing_blocked` on every diagonal clause, LoS rays | exact | test_boulder_blocks_diagonal_los |
 | Cooldown: both players move once before it may move again | `after(boulder_cooldown(2))` on a boulder move, counting down to 0; `true(boulder_cooldown(0))` on its legal rules | exact | XV |
+| When a king takes the boulder, its cooldown and memory go with it | `boulder_taken_this_turn` on the cooldown / memory persistence clauses | exact since #430 (was **wrong**: they outlived the boulder) | tests/test_gdl_transitions_430.py |
 | No-return memory, waived for a pawn capture | `after(boulder_last(..))` (not set from the intersection), `~true(boulder_last(TF,TR))` on the non-capture clause only | exact | XV |
 
 ## Manipulation and transformation
@@ -86,6 +88,7 @@ check will fill the evidence column.
 | R2: no manipulation of a piece that moved spatially on the immediately preceding turn | `~true(spatial_move_last_turn(EF,ER))` | exact | XV |
 | R3: not the king, not the boulder, not a base-form queen | `manipulable_target`, `target_is_base_queen` | exact | XV |
 | A manipulated pawn reaching the last rank promotes (owner's choice of form) and stays frozen | `legal(P,manipulate_promote(..))`, `after(manipulation_freeze)` | exact | gap-closure test |
+| A transformation's TRANSITION: nothing moves; every piece stays | `after(cell(..))` transform frame clause | exact since #430 (was **wrong**: no cell frame rule matched a transform, so the GDL's own `next` emptied the board; found by the lockstep check) | tests/test_gdl_transitions_430.py |
 | Transformation: to rook/bishop/knight if a friendly piece of that type was captured; back to base; no movement | `legal(P,transform(..))`, `allowed_form`, `after(queen_form)` | exact | XV |
 | "A friendly piece of that type was captured", by ANY capturer | `after(captured_friendly(..))` with `role(OWNER)` | exact since #427 (was **wrong**: the move clause required `opponent(MOVER,OWNER)`, so a king taking its own rook/bishop/knight unlocked nothing) | tests/test_gdl_captured_friendly.py; the engine records the same |
 

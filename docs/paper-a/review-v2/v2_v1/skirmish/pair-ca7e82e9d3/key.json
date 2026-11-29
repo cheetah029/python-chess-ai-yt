@@ -1,0 +1,11 @@
+{
+ "A": "lgref_v2",
+ "B": "lgref",
+ "game": "skirmish",
+ "identical": false,
+ "methods": [
+  "lgref_v2",
+  "lgref"
+ ],
+ "study": "v2_v1"
+}

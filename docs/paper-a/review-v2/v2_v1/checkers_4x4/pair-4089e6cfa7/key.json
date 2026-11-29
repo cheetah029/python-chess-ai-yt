@@ -1,0 +1,11 @@
+{
+ "A": "lgref_v2",
+ "B": "lgref",
+ "game": "checkers_4x4",
+ "identical": false,
+ "methods": [
+  "lgref_v2",
+  "lgref"
+ ],
+ "study": "v2_v1"
+}

@@ -395,17 +395,30 @@ def test_configuration_functions_are_predicted():
     is why missing them left a whole side of the game undescribed.
     """
     found = _found_in_most_partitions()
-    for required in ('tactical_reconfiguration', 'strategic_diversity',
-                     'power_preservation', 'piece_type_balancing',
+    for required in ('strategic_diversity',
+                     'piece_type_balancing',
                      'resource_conversion', 'tactical_flexibility',
                      'threat_redistribution', 'threat_concentration',
                      'decision_compression'):
         assert required in found, required
+    # MOVED BY #430 (a research result changed by correcting the game
+    # description). `tactical_reconfiguration` and `power_preservation`
+    # were predicted from the transformation's clauses, whose detector
+    # reads "sets a mode and never writes the board". The description
+    # used to have NO cell rule for a transformation -- it emptied the
+    # board in the GDL's own evolution -- and #430 added the frame rule
+    #     next(cell(F,R,C,P)) :- true(cell(F,R,C,P))
+    #                            & does(MOVER,transform(QF,QR,NEW_FORM))
+    # which the detector reads as writing the board. With it the two are
+    # no longer predicted in most partitions. Pinned exactly, not tuned
+    # back: see docs/spec/designer-intent.md.
+    for moved in ('tactical_reconfiguration', 'power_preservation'):
+        assert moved not in found, moved
 
 
 def test_the_measured_null_is_the_only_unpredicted_outline_function():
-    """The forty from the outline are all found but one, and that one
-    is not a gap.
+    """The forty from the outline are all found but three: one that is
+    not a gap, and two that #430 moved (see below).
 
     `complexity_without_depth` is what `tactical_flexibility` turns out
     to be when the measurement contradicts the structure: same shape,
@@ -426,8 +439,10 @@ def test_the_measured_null_is_the_only_unpredicted_outline_function():
     predictions = predict_all(nodes, rules)
     found = _found_in_most_partitions()
     never_robustly = set(BY_NAME) - found
-    assert never_robustly - set(EXTENSIONS) == set(MEASURED_NULLS), (
-        never_robustly)
+    # Since #430 two configuration functions are unpredicted as well (see
+    # test_configuration_functions_are_predicted for why); pinned exactly.
+    assert never_robustly - set(EXTENSIONS) == set(MEASURED_NULLS) | {
+        'tactical_reconfiguration', 'power_preservation'}, never_robustly
     _, never = coverage(predictions)
 
     gaps = explain_gaps(predictions)
