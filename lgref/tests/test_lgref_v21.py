@@ -277,3 +277,85 @@ def test_review_studies_for_v21_are_blind_and_new():
         assert 'v2' not in text.lower() and 'lgref' not in text.lower()
         # its own folders: V2.0's published packets are never overwritten
         assert vr.folder(study, 'nim') != vr.folder('v2_v1', 'nim')
+
+
+# ---- amendment 1: the edge weight alone -------------------------------------
+
+def _complete_w(rule_level, setup, nodes, together=None, edges=None):
+    groups, ties, bridges = v2.complete(
+        rule_level, setup, nodes, _together(together or {}),
+        _graph(edges or {}, nodes), affinity_of=v2.affinity_weight)
+    return sorted(sorted(g) for g in groups), (ties, bridges)
+
+
+def test_a1_ignores_the_share():
+    nodes = ['a', 'b', 'c', 'd', 'f']
+    groups, _ = _complete_w([{'a', 'b'}, {'c', 'd'}, {'f'}], set(), nodes,
+                            together={('f', 'a'): 16, ('f', 'b'): 16},
+                            edges={('f', 'c'): 0.5})
+    assert groups == [['a', 'b'], ['c', 'd', 'f']]
+
+
+def test_a1_share_only_is_no_merge():
+    """With the share unread, a fragment with no edge has no merge
+    available, whatever the runs said."""
+    nodes = ['a', 'b', 'f']
+    groups, _ = _complete_w([{'a', 'b'}, {'f'}], set(), nodes,
+                            together={('f', 'a'): 16})
+    assert groups == [['a', 'b'], ['f']]
+
+
+def test_a1_average_linkage_and_ties():
+    nodes = ['a', 'b', 'c', 'd', 'f']
+    # mean weight 2/2 = 1.0 with {a, b} against 1.5/2 with {c, d}
+    groups, ties = _complete_w([{'a', 'b'}, {'c', 'd'}, {'f'}], set(), nodes,
+                               edges={('f', 'a'): 2.0, ('f', 'c'): 1.5})
+    assert groups == [['a', 'b', 'f'], ['c', 'd']] and ties == (0, 0)
+    groups, ties = _complete_w([{'a', 'b'}, {'c', 'd'}, {'f'}], set(), nodes,
+                               edges={('f', 'a'): 2.0, ('f', 'c'): 2.0})
+    assert groups == [['a', 'b', 'c', 'd', 'f']] and ties == (1, 1)
+
+
+def _check_invariants_w(groups, setup, nodes, g):
+    assert sorted(n for grp in groups for n in grp) == sorted(nodes)
+    for grp in groups:
+        if len(grp) == 1 and set(grp) != set(setup):
+            (s,) = grp
+            for other in nodes:
+                if other != s and other not in setup:
+                    assert not g.has_edge(s, other) or \
+                        g[s][other]['weight'] == 0
+
+
+@pytest.mark.parametrize('case', range(200))
+def test_a1_invariants_and_order_on_random_cases(case):
+    rng = random.Random(1000 + case)
+    level, setup, nodes, together, g = _random_case(rng)
+    groups, _, _ = v2.complete(level, setup, nodes, together, g,
+                               affinity_of=v2.affinity_weight)
+    _check_invariants_w(groups, setup, nodes, g)
+    # the share is not read: any other co-assignment gives the same
+    other = {p: rng.choice([0, 16]) for p in together}
+    again, _, _ = v2.complete(list(reversed(level)), setup,
+                              list(reversed(nodes)), other, g,
+                              affinity_of=v2.affinity_weight)
+    assert sorted(sorted(x) for x in again) == \
+        sorted(sorted(x) for x in groups)
+
+
+def test_a1_on_development_games(dev_pairs):
+    for game, (nodes, old, _first) in dev_pairs.items():
+        new = methods.lgref_v21_a1(nodes)
+        assert new.method == 'lgref_v21_a1'
+        assert [(c.core, c.shared, c.level, c.context)
+                for c in old.candidates] == \
+            [(c.core, c.shared, c.level, c.context)
+             for c in new.candidates], game
+        assert old.contexts == new.contexts, game
+        assert vr.canon(new)[1] == [], game
+        g = v2._cluster.weighted_graph(v2.ClauseGraph(nodes), v2.WEIGHTS)
+        _check_invariants_w([set(x) for x in new.groups],
+                            set(new.info['setup']),
+                            [n.node_id for n in nodes], g)
+        for grp in old.groups:
+            assert any(set(grp) <= set(out) for out in new.groups), game

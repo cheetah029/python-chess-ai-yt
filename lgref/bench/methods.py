@@ -527,7 +527,8 @@ class CandidateGrouping(Grouping):
 
 
 def lgref_v2(nodes, seed=0, threshold=None, split_rule=None, together=None,
-             _completion=False, _label='lgref_v2', **_kw):
+             _completion=False, _label='lgref_v2', _affinity='share_weight',
+             **_kw):
     """LGREF V2.0. `threshold` (C5) and `split_rule` (C9) default to the
     values in lgref.identify.v2; they are arguments only so the
     development sweep can try the declared grid. (`_completion` and
@@ -535,7 +536,7 @@ def lgref_v2(nodes, seed=0, threshold=None, split_rule=None, together=None,
     from lgref.identify import v2
     result = v2.identify(nodes, seed=seed, threshold=threshold,
                          split_rule=split_rule, together=together,
-                         completion=_completion)
+                         completion=_completion, affinity_name=_affinity)
     info_extra = {}
     if _completion:
         info_extra = {'rule_level_v20': [sorted(g) for g in
@@ -552,12 +553,20 @@ def lgref_v2(nodes, seed=0, threshold=None, split_rule=None, together=None,
 
 
 def lgref_v21(nodes, seed=0, together=None, **_kw):
-    """LGREF V2.1 (#453; docs/paper-a/lgref-v21-declaration.md): V2.0
-    with C11, the completion of the rule level. Its candidates and
-    contexts are V2.0's; only the displayed rule level differs. It has no
-    open setting."""
+    """LGREF V2.1 as FIRST declared (#453; lgref-v21-declaration.md): V2.0
+    with C11, the completion of the rule level, affinity (co-assignment
+    share, edge weight). REFUSED by its development gate R1 and kept for
+    the record (runs/v21_exp4_dev.json). Its candidates and contexts are
+    V2.0's; only the displayed rule level differs."""
     return lgref_v2(nodes, seed=seed, together=together, _completion=True,
                     _label='lgref_v21')
+
+
+def lgref_v21_a1(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.1, amendment 1 (lgref-v21-declaration.md): C11 with the
+    mean C7 edge weight alone as the affinity. Otherwise `lgref_v21`."""
+    return lgref_v2(nodes, seed=seed, together=together, _completion=True,
+                    _label='lgref_v21_a1', _affinity='weight')
 
 
 def v2_community_level(nodes, seed=0, threshold=None, together=None, **_kw):
@@ -599,12 +608,21 @@ def random_matched_v21(nodes, seed=0, reference=None, **_kw):
                              _label='random_matched_v21')
 
 
+def random_matched_v21_a1(nodes, seed=0, reference=None, **_kw):
+    """V0 re-drawn to the shapes of V2.1 amendment 1."""
+    return random_matched_v2(
+        nodes, seed=seed, reference=reference or lgref_v21_a1(nodes, seed=0),
+        _label='random_matched_v21_a1')
+
+
 V2_METHODS = collections.OrderedDict([
     ('lgref_v2', lgref_v2),
     ('random_matched_v2', random_matched_v2),
     ('v2_community_level', v2_community_level),
     ('lgref_v21', lgref_v21),
     ('random_matched_v21', random_matched_v21),
+    ('lgref_v21_a1', lgref_v21_a1),
+    ('random_matched_v21_a1', random_matched_v21_a1),
 ])
 
 SEEDED = SEEDED | frozenset(V2_METHODS)

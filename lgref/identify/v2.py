@@ -301,8 +301,26 @@ def affinity(a, b, together, g, runs=CONSENSUS_RUNS):
             round(weight / pairs, _DIGITS))
 
 
+def affinity_weight(a, b, together, g, runs=CONSENSUS_RUNS):
+    """C11's affinity after amendment 1 (lgref-v21-declaration.md): the
+    mean C7 edge weight over the pairs alone, rounded. The co-assignment
+    share is not read, so the affinity does not depend on statement
+    order. A one-element tuple, compared as `affinity` is."""
+    weight = 0.0
+    for x in a:
+        for y in b:
+            if g.has_edge(x, y):
+                weight += g[x][y]['weight']
+    return (round(weight / float(len(a) * len(b)), _DIGITS),)
+
+
+#: C11's affinities: the first declared design (refused by R1 on the
+#: development set, kept for the record) and amendment 1.
+AFFINITIES = {'share_weight': affinity, 'weight': affinity_weight}
+
+
 def complete(rule_level, setup, node_ids, together, g,
-             runs=CONSENSUS_RUNS):
+             runs=CONSENSUS_RUNS, affinity_of=None):
     """C11 (V2.1, SUBJECTIVE SUPPORT ONLY; lgref-v21-declaration.md).
 
     Units: every group of `rule_level` except the setup group, and every
@@ -334,18 +352,24 @@ def complete(rule_level, setup, node_ids, together, g,
             x = parent[x]
         return x
 
+    affinity_of = affinity_of or affinity
+    zero = None
     joins, ties, bridges = [], 0, 0
     for i, unit in enumerate(units):
         if len(unit) != 1:
             continue
-        best, partners = (0.0, 0.0), []
+        best, partners = None, []
         for j, other in enumerate(units):
             if j == i:
                 continue
-            a = affinity(unit, other, together, g, runs)
-            if a > best:
+            a = affinity_of(unit, other, together, g, runs)
+            if zero is None:
+                zero = tuple(0.0 for _ in a)
+            if a <= zero:
+                continue
+            if best is None or a > best:
                 best, partners = a, [j]
-            elif a == best and best > (0.0, 0.0):
+            elif a == best:
                 partners.append(j)
         if len(partners) > 1:
             ties += 1
@@ -391,12 +415,12 @@ class Result(object):
 
 
 def identify(nodes, seed=0, threshold=None, split_rule=None,
-             together=None, completion=False):
+             together=None, completion=False, affinity_name='share_weight'):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
-    (V2.1) to the rule level; off, this is V2.0. Nothing else depends on
-    it."""
+    (V2.1) to the rule level, with the affinity `AFFINITIES[affinity_name]`;
+    off, this is V2.0. Nothing else depends on either."""
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
     def ordered(groups):
@@ -452,7 +476,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     rule_level_v20, ties, bridges = rule_level, 0, 0
     if completion:                                              # C11
         completed, ties, bridges = complete(
-            rule_level, setup, [n.node_id for n in nodes], together, g)
+            rule_level, setup, [n.node_id for n in nodes], together, g,
+            affinity_of=AFFINITIES[affinity_name])
         rule_level = ordered(completed)
     return Result(communities, candidates, contexts, rule_level,
                   dict(shared_apart), setup, together, rule_level_v20,
