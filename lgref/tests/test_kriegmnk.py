@@ -36,8 +36,10 @@ def test_at_3_3_3_it_plays_exactly_as_krieg_tictactoe():
     generated = kriegmnk.generate(3, 3, 3)
     plies = 0
     for seed in range(60):
-        a = GdlGame(GGPGame(written), max_turns=40, seed=seed)
-        b = GdlGame(GGPGame(generated), max_turns=40, seed=seed)
+        a = GdlGame(GGPGame(written), max_turns=40, seed=seed,
+                    host=True)
+        b = GdlGame(GGPGame(generated), max_turns=40, seed=seed,
+                    host=True)
         rng = random.Random(seed)
         while not a.is_game_over():
             assert not b.is_game_over()
@@ -94,7 +96,7 @@ def test_terminal_and_goals_are_k_in_a_row_on_random_boards():
 
 
 def test_a_player_is_told_only_ok_or_taken():
-    game = load(K554)
+    game = load(K554, host=True)
     game.execute_turn(('xplayer', ('mark', '3', '3')))
     assert game.view('xplayer').steps[-1] == (
         ('mark', '3', '3'), frozenset({'ok'}))
@@ -130,7 +132,7 @@ def test_v6_and_v0_play_5_5_4_from_their_views_only():
     with open(K554) as handle:
         rules = handle.read()
     for seed in range(3):
-        game = _seal(load(K554, seed=seed))
+        game = _seal(load(K554, seed=seed, host=True))
         players = {}
         for index, role in enumerate(('xplayer', 'oplayer')):
             inner = (hidden.DeterminizedPlayer(rules, role, seed=seed)

@@ -325,7 +325,9 @@ from the legal moves in its view, which a well-formed GDL-II game makes
 knowable (`test_hidden.py` checks that Krieg-TicTacToe is well-formed).
 **V6** is the percept-only player (`hidden.DeterminizedPlayer`, #286). It
 keeps a belief over the play sequences consistent with its view and
-searches each one. V1–V5 stay **†**. Making them fair means wrapping
+searches each one. V1–V5 and V7 stay **†**, and since #447 they cannot
+be run on these rows at all: no player version ever sees hidden
+information (see the † note). Making them playable here means wrapping
 their search in V6's belief, and the result is V6 with another
 evaluation, not V1–V5.
 
@@ -609,9 +611,16 @@ Commands:
 
 **Cell notes**
 
-- **†** Unfair, not reported. V1–V5 read the true state through
-  `GdlGame` (see the caveat above). The fair players on these rows are
-  V0 and V6.
+- **†** Cannot play: no player version ever sees hidden information
+  (#447). V1–V5 and V7 search the game they are handed, and on these
+  rows that would be the true state, so the runners refuse: the version
+  runner and its worker refuse every GDL-II/III game before a worker
+  starts, and the host's game of such a game cannot be copied, so no
+  search can run on it. The players on these rows are V0 and V6, which
+  are handed only their view (`hidden.play`).
+  `lgref/tests/test_no_hidden_information.py` checks all of this, and
+  fails if a measured cell ever appears on these rows outside the V0
+  and V6 columns.
 - **‡ cost** V5 plays Royal Chess only through the GDL interpreter.
   Measured at 70c2044 on `docs/gdl/integrated.gdl`: listing the legal
   moves costs 1.5–1.7 s at each of the first four plies (71–76 moves).

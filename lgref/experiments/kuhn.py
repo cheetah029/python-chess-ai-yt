@@ -167,7 +167,7 @@ def view_at(path, seat, card, history):
     not depend on it, which `test_kuhn.py` checks."""
     other = [c for c in CARDS if c != card][0]
     deal = (card, other) if seat == 'player1' else (other, card)
-    game = load(path)
+    game = load(path, host=True)
     game.execute_turn(('random', ('deal',) + deal))
     for action in [a for a in history.split(',') if a]:
         game.execute_turn((game.current_player, action))
@@ -206,7 +206,7 @@ def chips(path, make_a, make_b, games, seed=0):
         rules = handle.read()
     out = dict((seat, [0, 0]) for seat in SEATS)
     for index in range(games):
-        game = load(path, seed=seed + index)
+        game = load(path, seed=seed + index, host=True)
         mine = SEATS[index % 2]
         players = {}
         for offset, role in enumerate(SEATS):
