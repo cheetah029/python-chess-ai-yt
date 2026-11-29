@@ -35,10 +35,11 @@ def _graph(edges, nodes):
 
 
 def _complete(rule_level, setup, nodes, together=None, edges=None):
-    groups, ties = v2.complete(rule_level, setup, nodes,
-                               _together(together or {}),
-                               _graph(edges or {}, nodes))
-    return sorted(sorted(g) for g in groups), ties
+    groups, ties, bridges = v2.complete(rule_level, setup, nodes,
+                                        _together(together or {}),
+                                        _graph(edges or {}, nodes))
+    assert bridges <= ties
+    return sorted(sorted(g) for g in groups), (ties, bridges)
 
 
 # ---- hand-built cases -------------------------------------------------------
@@ -49,7 +50,7 @@ def test_fragment_joins_the_group_it_was_most_often_with():
                              together={('f', 'a'): 4, ('f', 'b'): 4,
                                        ('f', 'c'): 12})
     # mean share with {a, b} is 4/16, with {c, d} it is 6/16
-    assert groups == [['a', 'b'], ['c', 'd', 'f']] and ties == 0
+    assert groups == [['a', 'b'], ['c', 'd', 'f']] and ties[0] == 0
 
 
 def test_share_comes_before_edge_weight():
@@ -65,7 +66,7 @@ def test_edge_weight_decides_a_share_tie():
     groups, ties = _complete([{'a', 'b'}, {'c', 'd'}, {'f'}], set(), nodes,
                              together={('f', 'a'): 8, ('f', 'c'): 8},
                              edges={('f', 'c'): 1.0})
-    assert groups == [['a', 'b'], ['c', 'd', 'f']] and ties == 0
+    assert groups == [['a', 'b'], ['c', 'd', 'f']] and ties[0] == 0
 
 
 def test_never_placed_statement_joins_by_edge_weight():
@@ -103,7 +104,14 @@ def test_a_tie_joins_every_tied_unit():
     nodes = ['a', 'b', 'c', 'd', 'f']
     groups, ties = _complete([{'a', 'b'}, {'c', 'd'}, {'f'}], set(), nodes,
                              together={('f', 'a'): 8, ('f', 'c'): 8})
-    assert groups == [['a', 'b', 'c', 'd', 'f']] and ties == 1
+    assert groups == [['a', 'b', 'c', 'd', 'f']] and ties == (1, 1)
+
+
+def test_a_tie_between_fragments_is_not_a_bridge():
+    nodes = ['a', 'b', 'f', 't', 'u']
+    groups, ties = _complete([{'a', 'b'}, {'f'}, {'t'}, {'u'}], set(), nodes,
+                             edges={('f', 't'): 1.0, ('f', 'u'): 1.0})
+    assert groups == [['a', 'b'], ['f', 't', 'u']] and ties == (1, 0)
 
 
 def test_groups_of_two_never_start_a_join():
@@ -129,7 +137,7 @@ def test_no_completion_without_fragments():
     nodes = ['a', 'b', 'c', 'd']
     groups, ties = _complete([{'a', 'b'}, {'c', 'd'}], set(), nodes,
                              together={('a', 'c'): 16})
-    assert groups == [['a', 'b'], ['c', 'd']] and ties == 0
+    assert groups == [['a', 'b'], ['c', 'd']] and ties[0] == 0
 
 
 # ---- invariants on random hand-built inputs ---------------------------------
@@ -173,15 +181,15 @@ def _random_case(rng):
 def test_invariants_on_random_cases(case):
     rng = random.Random(case)
     level, setup, nodes, together, g = _random_case(rng)
-    groups, _ = v2.complete(level, setup, nodes, together, g)
+    groups, _, _ = v2.complete(level, setup, nodes, together, g)
     _check_invariants(groups, setup, nodes, together, g)
     # order independence: shuffled inputs give the same groups
     shuffled_level = list(level)
     rng.shuffle(shuffled_level)
     shuffled_nodes = list(nodes)
     rng.shuffle(shuffled_nodes)
-    again, _ = v2.complete(shuffled_level, setup, shuffled_nodes,
-                           together, g)
+    again, _, _ = v2.complete(shuffled_level, setup, shuffled_nodes,
+                              together, g)
     assert sorted(sorted(x) for x in again) == \
         sorted(sorted(x) for x in groups)
     # every non-setup group of the input lies inside one output group
@@ -242,7 +250,7 @@ def test_v20_unchanged_by_default(dev_pairs):
         assert result.rule_level == result.rule_level_v20, game
         assert sorted(map(sorted, result.rule_level)) == \
             sorted(map(sorted, old.groups)), game
-        assert result.completion_ties == 0
+        assert result.completion_ties == result.completion_bridges == 0
         assert 'rule_level_v20' not in old.info
         assert old.method == 'lgref_v2'
 

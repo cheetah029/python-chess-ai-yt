@@ -540,7 +540,8 @@ def lgref_v2(nodes, seed=0, threshold=None, split_rule=None, together=None,
     if _completion:
         info_extra = {'rule_level_v20': [sorted(g) for g in
                                          result.rule_level_v20],
-                      'completion_ties': result.completion_ties}
+                      'completion_ties': result.completion_ties,
+                      'completion_bridges': result.completion_bridges}
     return CandidateGrouping(
         _label, result.rule_level, [n.node_id for n in nodes],
         result.candidates, result.contexts,

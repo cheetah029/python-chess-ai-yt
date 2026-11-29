@@ -311,8 +311,10 @@ def complete(rule_level, setup, node_ids, together, g,
     highest affinity, if that affinity is positive; the groups are the
     connected components of the joins. Units of 2+ never start a join.
 
-    Returns (groups, ties): groups as sets, the setup group untouched;
-    `ties` is the number of fragments joined to more than one unit.
+    Returns (groups, ties, bridges): groups as sets, the setup group
+    untouched; `ties` is the number of fragments joined to more than one
+    unit, `bridges` the number of those whose tied units include two or
+    more units of 2+ statements (a fragment that fuses existing groups).
     Afterwards every statement is in exactly one group (I1), and a group
     of one statement is left only when that statement has affinity 0
     with every statement outside the setup group (I2).
@@ -332,7 +334,7 @@ def complete(rule_level, setup, node_ids, together, g,
             x = parent[x]
         return x
 
-    joins, ties = [], 0
+    joins, ties, bridges = [], 0, 0
     for i, unit in enumerate(units):
         if len(unit) != 1:
             continue
@@ -347,6 +349,8 @@ def complete(rule_level, setup, node_ids, together, g,
                 partners.append(j)
         if len(partners) > 1:
             ties += 1
+            if sum(1 for j in partners if len(units[j]) > 1) > 1:
+                bridges += 1
         joins.extend((i, j) for j in partners)
     for i, j in joins:                    # all decided before any join
         ri, rj = find(i), find(j)
@@ -358,7 +362,7 @@ def complete(rule_level, setup, node_ids, together, g,
     groups = list(out.values())
     if setup:
         groups.append(set(setup))
-    return groups, ties
+    return groups, ties, bridges
 
 
 # ---- the whole method -----------------------------------------------------
@@ -368,11 +372,11 @@ class Result(object):
 
     __slots__ = ('communities', 'candidates', 'contexts', 'rule_level',
                  'shared_apart', 'setup', 'together', 'rule_level_v20',
-                 'completion_ties')
+                 'completion_ties', 'completion_bridges')
 
     def __init__(self, communities, candidates, contexts, rule_level,
                  shared_apart, setup, together, rule_level_v20=None,
-                 completion_ties=0):
+                 completion_ties=0, completion_bridges=0):
         self.communities = communities
         self.candidates = candidates
         self.contexts = contexts
@@ -383,6 +387,7 @@ class Result(object):
         self.rule_level_v20 = (rule_level if rule_level_v20 is None
                                else rule_level_v20)
         self.completion_ties = completion_ties
+        self.completion_bridges = completion_bridges
 
 
 def identify(nodes, seed=0, threshold=None, split_rule=None,
@@ -444,14 +449,14 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     for index, (_core, shared) in enumerate(communities):
         for n in sorted(shared, key=position.__getitem__):
             shared_apart[n].append(index)
-    rule_level_v20, ties = rule_level, 0
+    rule_level_v20, ties, bridges = rule_level, 0, 0
     if completion:                                              # C11
-        completed, ties = complete(rule_level, setup,
-                                   [n.node_id for n in nodes], together, g)
+        completed, ties, bridges = complete(
+            rule_level, setup, [n.node_id for n in nodes], together, g)
         rule_level = ordered(completed)
     return Result(communities, candidates, contexts, rule_level,
                   dict(shared_apart), setup, together, rule_level_v20,
-                  ties)
+                  ties, bridges)
 
 
 # ---- C4: the ownership split against a context ----------------------------
