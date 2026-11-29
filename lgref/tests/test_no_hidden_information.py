@@ -222,7 +222,7 @@ def test_the_version_runner_refuses_a_hidden_file_behind_a_known_name(
         versions.refuse_hidden_information('nim')
 
 
-@pytest.mark.parametrize('game', ['royal', 'nim', 'mnk:3,3,3',
+@pytest.mark.parametrize('game', ['royal', 'nim', 'corridor', 'mnk:3,3,3',
                                   'mnk:13,13,5'])
 def test_the_version_runner_still_plays_its_perfect_information_games(
         game):

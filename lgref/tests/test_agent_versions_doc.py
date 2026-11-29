@@ -84,17 +84,69 @@ def test_the_tables_play_each_column_as_its_representative():
             'disagrees'.format(major, sub, sha))
 
 
-def test_every_baseline_table_has_the_same_rows_and_columns():
+VERSIONS = ['V0', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7']
+DEVELOPMENT = ['Royal Chess', 'm,n,k 3,3,3', 'm,n,k 5,5,4', 'm,n,k 13,13,5',
+               'Krieg-TicTacToe / Krieg-m,n,k 3,3,3 (GDL-II)',
+               'Kuhn poker (GDL-II)']
+TEST = ['Nim', 'corridor', 'Krieg 5,5,4 (GDL-II)', "Leduc Hold'em (GDL-II)"]
+
+
+def _baseline_tables():
     with open(TABLES) as handle:
         tables = handle.read()
-    blocks = re.findall(r'^## Table (\d) — baseline (V\d).*?\n\n(?:.*\n)*?'
-                        r'(\| Game \|.*\n(?:\|.*\n)+)', tables,
-                        flags=re.MULTILINE)
-    assert [b[1] for b in blocks] == ['V0', 'V1', 'V2', 'V3', 'V4', 'V5',
-                                      'V7']
-    shapes = set()
-    for _number, _baseline, table in blocks:
-        lines = table.strip().splitlines()
-        shapes.add((lines[0], tuple(line.split('|')[1].strip()
-                                    for line in lines[2:])))
-    assert len(shapes) == 1, 'baseline tables differ in rows or columns'
+    return re.findall(r'^## Table (\d) — baseline (V\d).*?\n\n(?:.*\n)*?'
+                      r'(\| Game \|.*\n(?:\|.*\n)+)((?:\nNot listed:.*\n)?)', tables,
+                      flags=re.MULTILINE)
+
+
+def test_one_table_per_baseline_in_version_order():
+    blocks = _baseline_tables()
+    assert [(int(b[0]), b[1]) for b in blocks] == list(
+        zip(range(1, 9), VERSIONS))
+
+
+def test_columns_start_at_the_baseline_and_keep_the_diagonal():
+    """#448: a column below the baseline only repeats an earlier table
+    from the other side, so a baseline-Vk table has Vk and above."""
+    for _number, baseline, table, _after in _baseline_tables():
+        header = [cell.strip() for cell in
+                  table.splitlines()[0].strip('|').split('|')]
+        assert header == ['Game'] + VERSIONS[VERSIONS.index(baseline):]
+
+
+def test_rows_sit_under_development_and_test_headings():
+    for number, baseline, table, after in _baseline_tables():
+        lines = table.strip().splitlines()[2:]
+        names = [line.split('|')[1].strip() for line in lines]
+        headings = [n for n in names if n.startswith('**')]
+        assert set(headings) <= {'**Development games**',
+                                 '**Test games**'}
+        assert headings == sorted(headings), 'development comes first'
+        group = None
+        for line, name in zip(lines, names):
+            if name.startswith('**'):
+                group = DEVELOPMENT if 'Development' in name else TEST
+                assert set(line.split('|')[2:-1]) <= {'', ' '}, (
+                    'a heading row has empty cells')
+                continue
+            assert group is not None and name in group, (
+                'Table {0}: {1!r} is not a {2} game'.format(
+                    number, name,
+                    'development' if group is DEVELOPMENT else 'test'))
+        listed = [n for n in names if not n.startswith('**')]
+        assert listed == [r for r in DEVELOPMENT + TEST if r in listed]
+        if baseline == 'V0':
+            assert listed == DEVELOPMENT + TEST
+        else:
+            assert 'Not listed:' in after, (
+                'Table {0} leaves rows out without saying which'.format(
+                    number))
+
+
+def test_the_test_game_heading_replaces_the_gdl_label():
+    """'(GDL)' only said what the test-game heading now says; '(GDL-II)'
+    stays, because it marks hidden information."""
+    with open(TABLES) as handle:
+        tables = handle.read()
+    assert not re.search(r'^\| [^|]*\(GDL\) \|', tables, flags=re.M)
+    assert re.search(r'^\| corridor \|', tables, flags=re.M)
