@@ -309,12 +309,13 @@ class TestFreezeManipulation(unittest.TestCase):
         self.assertTrue(piece.moved_by_queen)
         execute_any_non_manipulation_turn(engine)
 
-        # Back to manipulator's turn — freeze clears when get_all_legal_turns()
-        # is called (which calls clear_moved_by_queen_for_opponent at the start)
-        self.assertTrue(piece.moved_by_queen, "Freeze persists until next get_all_legal_turns()")
-        engine.get_all_legal_turns()  # This triggers the clear
+        # Back to manipulator's turn. The freeze served its one turn and
+        # expired when that turn ENDED, before the state was recorded
+        # (#428): an enemy piece is never frozen on a player's turn.
         self.assertFalse(piece.moved_by_queen,
-                         "Freeze should clear when manipulator's turn begins")
+                         "Freeze must have expired when the owner's turn ended")
+        engine.get_all_legal_turns()
+        self.assertFalse(piece.moved_by_queen)
 
     def test_freeze_allows_placement_on_threatened_square(self):
         """No safe-square restriction: queen CAN place piece on threatened squares."""
@@ -1143,7 +1144,7 @@ class TestFreezeNoRepeatManipulation(unittest.TestCase):
         self.assertIsNone(engine._last_manipulated_by[manipulator])
 
     def test_freeze_clears_after_one_turn(self):
-        """Freeze clears when manipulator's get_all_legal_turns() is called."""
+        """The freeze lasts exactly the owner's next turn."""
         engine = make_engine('freeze_no_repeat')
         manip_turns = play_until_manipulation_possible(engine)
         if not manip_turns:
@@ -1155,8 +1156,10 @@ class TestFreezeNoRepeatManipulation(unittest.TestCase):
 
         self.assertTrue(piece.moved_by_queen)
         execute_any_non_manipulation_turn(engine)
-        self.assertTrue(piece.moved_by_queen)
-        engine.get_all_legal_turns()  # triggers clear
+        # Expired when the owner's turn ended, before the state was
+        # recorded (#428).
+        self.assertFalse(piece.moved_by_queen)
+        engine.get_all_legal_turns()
         self.assertFalse(piece.moved_by_queen)
 
     def test_frozen_piece_can_transform(self):

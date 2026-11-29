@@ -75,7 +75,9 @@ def test_the_official_description_loads_as_infix():
     # 522 until #389 added the Tiny Endgame's resulting-distance rules;
     # 567 until #421 removed the inert repetition sketch; 559 until #425
     # added the boulder-move transitions.
-    assert len(nodes) == 567
+    # 567 until #429.
+    # 586 until #431.
+    assert len(nodes) == 593
 
 
 def test_ablated_descriptions_are_written_in_infix():
