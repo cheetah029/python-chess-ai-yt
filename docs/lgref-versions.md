@@ -40,8 +40,9 @@ change to them is not a new version.
   same groups and interventions** is not a sub-version. It is listed
   under "Commits that did not change identification".
 - The **representative** of a major version is its **latest
-  sub-version**. It is the column the grouping-version tables use
-  (`docs/paper-a/grouping-version-tables.md`, #410).
+  sub-version**. It is the version's column in the grouping-version
+  tables (`docs/paper-a/grouping-version-tables.md`, #410; one table per
+  metric since #446).
 - Every SHA below was checked against `git log` on 2026-11-27 (the
   doc test re-checks it). Dates are commit dates.
 
@@ -72,6 +73,10 @@ appears in tables only under its own label.
 `lgref_plus_overlap` (#411: V1.8's groups plus at most one extra shared
 membership per statement) was built only to be rated, to isolate
 overlap from fragmentation, and is never a candidate for adoption.
+Two V2 columns are not versions either: `lgref_v2_top_k` is V2.0 scored
+on its top k interventions by focus, k = V1's count (C6, the
+budget-matched result), and `random_matched_v2` is V0 re-drawn to V2's
+shapes, the null for V2.
 
 ## Summary: major versions only
 
@@ -79,6 +84,7 @@ overlap from fragmentation, and is never a candidate for adoption.
 |---|---|---|---|
 | **V0** | V0.0 (8d8a0ed) | at random, matched to V1's group sizes and overlap pattern | `lgref.bench.methods.METHODS['random_matched']`; `lgref identify --compare random` |
 | **V1** | V1.8 (ab7b33b) | modularity community detection on the typed statement graph, with an overlap step and the ownership split | `lgref.bench.methods.METHODS['lgref']`; `lgref identify` |
+| **V2** | V2.0 (7aa677b) | a hierarchy of candidate groups from single statements up (consensus communities, average-linkage merges, name-token groups), each ablated against its own level; a separate rule level for display | `lgref.bench.methods.V2_METHODS['lgref_v2']` |
 
 ---
 
@@ -175,6 +181,19 @@ each is a sub-version for a reason the files cannot show: V1.7 changes
 the groups of a renamed description (the case it fixes), and V1.8 adds
 an intervention procedure. The doc test checks this table against the
 recorded fingerprints.
+
+## V2: a hierarchy of candidate groups (#423)
+
+| | Date | SHA | What changed in identification |
+|---|---|---|---|
+| **V2.0** | 2026-11-28 | 7aa677b | The proposal (`paper-a/lgref-v2-proposal.md`, #411), declared (`paper-a/lgref-v2-declaration.md`) and frozen (`paper-a/lgref-v2-freeze.md`; frozen code 0ed85de, merged in 7aa677b). Candidates from single statements up: every statement (C1), average-linkage merges inside each community (C2), the communities, which are a consensus of 16 runs of V1's pipeline with the terminal edge off (C5, C7), and the name-token groups (C3). A statement is deleted; every other candidate is split by ownership against its own level or deleted whole (C4, with a pre-test correction). Shown as the game's rules: a setup group plus each community split along name tokens, no overlap (C8-C10). Settings fixed on the development set: consensus threshold 0.9, split rule (a), focus tie-break by fewer changed atoms (C6). **Representative.** |
+
+V2 changes what decides which statements go together (a hierarchy of
+candidates, not one partition), so it is a new major version. It reads
+V1's typed statement graph, and V1's code is unchanged: `lgref` is still
+V1.8. C7 to C10 are supported by subjective evidence only (the
+proposal's labels). The test-set comparison declared before the run is
+reported in `paper-a/results-v2.md`.
 
 ## Functional identification (later)
 
