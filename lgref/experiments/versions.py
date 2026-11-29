@@ -50,7 +50,8 @@ WORKER = os.path.join(HERE, 'version_worker.py')
 #: that the opening rarely decides the game, and long enough to give a
 #: deterministic pair many distinct games.
 OPENING_PLIES = {'royal': (4, 14), 'mnk:3,3,3': (0, 2),
-                 'mnk:5,5,4': (0, 4), 'mnk:13,13,5': (0, 6), 'nim': (0, 1)}
+                 'mnk:5,5,4': (0, 4), 'mnk:13,13,5': (0, 6), 'nim': (0, 1),
+                 'corridor': (0, 2)}
 
 #: `VERSIONS_VERBOSE=1` prints every searched move's cost to stderr, for
 #: measuring a player too slow to finish a game in a pilot.
@@ -67,7 +68,7 @@ RECORD_MOVES = os.environ.get('VERSIONS_MOVES') == '1'
 #: game runs to its real end (the engine is given `NO_CAP`). Nim's cap
 #: never binds, since the pile empties within five plies.
 #: and nim end by themselves well before theirs.
-CAP = {'royal': None, 'nim': 60}
+CAP = {'royal': None, 'nim': 60, 'corridor': 60}
 
 #: A WATCHDOG THAT ONLY ALERTS. A game passing this many plies is logged,
 #: so a bug that loops can be spotted; nothing ever stops it.
@@ -86,6 +87,11 @@ def mnk_depth(m, n):
 V1_SIMULATIONS = 200
 
 
+#: The held-out GDL rows, each `lgref/identify/testgames/<name>.gdl`,
+#: played from the rules alone (#448 added corridor).
+GDL_ROWS = ('nim', 'corridor')
+
+
 def player_args(version, game):
     """The worker's `args` for `version` on `game`."""
     args = {}
@@ -99,12 +105,12 @@ def player_args(version, game):
         m, n, k = (int(part) for part in game[4:].split(','))
         args.update(m=m, n=n, k=k, depth=mnk_depth(m, n)
                     + (1 if version == 'v7' else 0))
-    elif game == 'nim':
+    elif game in GDL_ROWS:
         args.update(path=os.path.join(TODAY, 'lgref', 'identify',
-                                      'testgames', 'nim.gdl'),
-                    cap=CAP['nim'])
+                                      'testgames', game + '.gdl'),
+                    cap=CAP[game])
         if version == 'v5':
-            args['depth'] = 4          # V5.0's measured setting
+            args['depth'] = 4          # V5.0's measured setting on nim
     if version == 'v1':
         args['sims'] = V1_SIMULATIONS
     return args
@@ -114,7 +120,7 @@ def worker_game(version, game):
     """Which adapter the worker plays `game` through."""
     if game == 'royal':
         return 'royal'
-    if game == 'nim':
+    if game in GDL_ROWS:
         return 'gdl'
     if version == 'v5':
         return 'mnk-gdl'           # V5 reads only rules
@@ -124,7 +130,7 @@ def worker_game(version, game):
 #: The games this runner plays. All are PERFECT INFORMATION: the runner
 #: shows each player the whole game and sends it every move, the other
 #: side's included (#447).
-PERFECT_INFORMATION = ('royal', 'nim')
+PERFECT_INFORMATION = ('royal',) + GDL_ROWS
 
 
 def refuse_hidden_information(game):
@@ -402,7 +408,7 @@ def read_record(path):
 
 def outcome(game, engine, first, a_first):
     """'A', 'B', 'draw' or 'truncated', from the host's referee."""
-    if game == 'nim':
+    if game in GDL_ROWS:
         if not engine.ggp.is_terminal():
             return 'truncated'
     elif game == 'royal':
