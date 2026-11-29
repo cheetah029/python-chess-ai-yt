@@ -1,0 +1,1161 @@
+{
+ "command": "/Users/ag/Code/python-chess-ai-yt/.agents/lgref-v21/lgref/bench/v21_results.py snapshot --split dev --out docs/paper-a/runs/v21_rule_level_dev.json",
+ "commit": "6ae7847f72120fdbdb81324767977155e2cb118c+uncommitted",
+ "games": {
+  "breakthrough5": {
+   "bridges": 0,
+   "candidates_equal": true,
+   "fingerprint": "88cf7ff58e607778c05007964360fca035721bbdfd2a1b59044cdb11aa9ec5b0",
+   "ties": 1,
+   "v20": [
+    [
+     "arrived#43"
+    ],
+    [
+     "beside#15",
+     "beside#16",
+     "beside#17",
+     "beside#18",
+     "beside#19",
+     "beside#20",
+     "beside#21",
+     "beside#22"
+    ],
+    [
+     "cell#36"
+    ],
+    [
+     "cell#54",
+     "cell#55",
+     "cell#56",
+     "cell#57",
+     "cell#58",
+     "cell#59",
+     "cell#60",
+     "cell#61",
+     "cell#62",
+     "cell#63",
+     "cell#64",
+     "cell#65",
+     "cell#66",
+     "cell#67",
+     "cell#68",
+     "cell#69",
+     "cell#70",
+     "cell#71",
+     "cell#72",
+     "cell#73",
+     "control#74"
+    ],
+    [
+     "control#39",
+     "control#40"
+    ],
+    [
+     "empty#26"
+    ],
+    [
+     "forward#10",
+     "forward#11",
+     "forward#12",
+     "forward#13",
+     "forward#14",
+     "forward#7",
+     "forward#8",
+     "forward#9"
+    ],
+    [
+     "goal#50",
+     "goal#51",
+     "goal#52",
+     "goal#53"
+    ],
+    [
+     "goalrow#41",
+     "goalrow#42"
+    ],
+    [
+     "index#2",
+     "index#3",
+     "index#4",
+     "index#5",
+     "index#6"
+    ],
+    [
+     "legal#30",
+     "legal#31",
+     "legal#32",
+     "legal#37",
+     "legal#38"
+    ],
+    [
+     "mobile#44",
+     "mobile#45",
+     "mobile#46"
+    ],
+    [
+     "occupied#25"
+    ],
+    [
+     "opponent#23",
+     "opponent#24"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "straight#27"
+    ],
+    [
+     "stuck#47"
+    ],
+    [
+     "terminal#48",
+     "terminal#49"
+    ]
+   ],
+   "v20_counts": {
+    "groups": 18,
+    "in_no_group": 5,
+    "largest": 21,
+    "singletons": 6,
+    "statements": 75
+   },
+   "v21": [
+    [
+     "arrived#43",
+     "goalrow#41",
+     "goalrow#42"
+    ],
+    [
+     "beside#15",
+     "beside#16",
+     "beside#17",
+     "beside#18",
+     "beside#19",
+     "beside#20",
+     "beside#21",
+     "beside#22",
+     "capture#29"
+    ],
+    [
+     "cell#33",
+     "cell#36"
+    ],
+    [
+     "cell#54",
+     "cell#55",
+     "cell#56",
+     "cell#57",
+     "cell#58",
+     "cell#59",
+     "cell#60",
+     "cell#61",
+     "cell#62",
+     "cell#63",
+     "cell#64",
+     "cell#65",
+     "cell#66",
+     "cell#67",
+     "cell#68",
+     "cell#69",
+     "cell#70",
+     "cell#71",
+     "cell#72",
+     "cell#73",
+     "control#74"
+    ],
+    [
+     "control#39",
+     "control#40"
+    ],
+    [
+     "diagonal#28",
+     "forward#10",
+     "forward#11",
+     "forward#12",
+     "forward#13",
+     "forward#14",
+     "forward#7",
+     "forward#8",
+     "forward#9",
+     "straight#27"
+    ],
+    [
+     "empty#26",
+     "index#2",
+     "index#3",
+     "index#4",
+     "index#5",
+     "index#6",
+     "occupied#25"
+    ],
+    [
+     "goal#50",
+     "goal#51",
+     "goal#52",
+     "goal#53"
+    ],
+    [
+     "legal#30",
+     "legal#31",
+     "legal#32",
+     "legal#37",
+     "legal#38"
+    ],
+    [
+     "mobile#44",
+     "mobile#45",
+     "mobile#46",
+     "stuck#47"
+    ],
+    [
+     "opponent#23",
+     "opponent#24"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "terminal#48",
+     "terminal#49"
+    ],
+    [
+     "touched#34",
+     "touched#35"
+    ]
+   ],
+   "v21_counts": {
+    "groups": 14,
+    "in_no_group": 0,
+    "largest": 21,
+    "singletons": 0,
+    "statements": 75
+   }
+  },
+  "corridor": {
+   "bridges": 0,
+   "candidates_equal": true,
+   "fingerprint": "e2ac47384976af59ee2d2f3721eac685921a81b4d2f515013745e2c976571ab1",
+   "ties": 5,
+   "v20": [
+    [
+     "at#30"
+    ],
+    [
+     "at#31"
+    ],
+    [
+     "at#32"
+    ],
+    [
+     "at#39",
+     "at#40",
+     "control#43",
+     "fresh#41",
+     "fresh#42"
+    ],
+    [
+     "clear#23"
+    ],
+    [
+     "control#33",
+     "control#34"
+    ],
+    [
+     "fresh#26",
+     "fresh#27",
+     "fresh#28"
+    ],
+    [
+     "goal#38"
+    ],
+    [
+     "home#35"
+    ],
+    [
+     "inside#15",
+     "inside#16",
+     "inside#17",
+     "inside#18",
+     "inside#19",
+     "inside#20",
+     "inside#21",
+     "inside#22"
+    ],
+    [
+     "legal#10"
+    ],
+    [
+     "legal#11"
+    ],
+    [
+     "legal#12",
+     "legal#13",
+     "legal#14"
+    ],
+    [
+     "plus2#9"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "stale#24"
+    ],
+    [
+     "stale#25"
+    ],
+    [
+     "succ#2",
+     "succ#3",
+     "succ#4",
+     "succ#5",
+     "succ#6",
+     "succ#7",
+     "succ#8"
+    ],
+    [
+     "terminal#36",
+     "terminal#37"
+    ]
+   ],
+   "v20_counts": {
+    "groups": 19,
+    "in_no_group": 1,
+    "largest": 8,
+    "singletons": 11,
+    "statements": 44
+   },
+   "v21": [
+    [
+     "at#29",
+     "at#30",
+     "at#31",
+     "at#32"
+    ],
+    [
+     "at#39",
+     "at#40",
+     "control#43",
+     "fresh#41",
+     "fresh#42"
+    ],
+    [
+     "clear#23",
+     "legal#11"
+    ],
+    [
+     "control#33",
+     "control#34"
+    ],
+    [
+     "fresh#26",
+     "fresh#27",
+     "fresh#28"
+    ],
+    [
+     "goal#38",
+     "home#35",
+     "terminal#36",
+     "terminal#37"
+    ],
+    [
+     "inside#15",
+     "inside#16",
+     "inside#17",
+     "inside#18",
+     "inside#19",
+     "inside#20",
+     "inside#21",
+     "inside#22"
+    ],
+    [
+     "legal#10",
+     "stale#24"
+    ],
+    [
+     "legal#12",
+     "legal#13",
+     "legal#14",
+     "stale#25"
+    ],
+    [
+     "plus2#9",
+     "succ#2",
+     "succ#3",
+     "succ#4",
+     "succ#5",
+     "succ#6",
+     "succ#7",
+     "succ#8"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ]
+   ],
+   "v21_counts": {
+    "groups": 11,
+    "in_no_group": 0,
+    "largest": 8,
+    "singletons": 0,
+    "statements": 44
+   }
+  },
+  "dropthree": {
+   "bridges": 0,
+   "candidates_equal": true,
+   "fingerprint": "86acc9ce45a12b125049bb7943a7105d2918a6750cc9548d82c689ea906ed2e2",
+   "ties": 5,
+   "v20": [
+    [
+     "below#8",
+     "below#9"
+    ],
+    [
+     "cell#32",
+     "cell#33",
+     "cell#34",
+     "cell#35",
+     "cell#36",
+     "cell#37",
+     "cell#38",
+     "cell#39",
+     "cell#40",
+     "cell#41",
+     "cell#42",
+     "cell#43",
+     "control#44"
+    ],
+    [
+     "cell#5"
+    ],
+    [
+     "control#14",
+     "control#15"
+    ],
+    [
+     "dline#21",
+     "dline#22"
+    ],
+    [
+     "goal#30",
+     "goal#31"
+    ],
+    [
+     "hline#19"
+    ],
+    [
+     "landing#10",
+     "landing#11"
+    ],
+    [
+     "legal#12",
+     "legal#13",
+     "legal#2"
+    ],
+    [
+     "line#23",
+     "line#24",
+     "line#25"
+    ],
+    [
+     "open#26"
+    ],
+    [
+     "right#16",
+     "right#17",
+     "right#18"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "terminal#27",
+     "terminal#28",
+     "terminal#29"
+    ],
+    [
+     "vline#20"
+    ]
+   ],
+   "v20_counts": {
+    "groups": 15,
+    "in_no_group": 4,
+    "largest": 13,
+    "singletons": 4,
+    "statements": 45
+   },
+   "v21": [
+    [
+     "below#8",
+     "below#9"
+    ],
+    [
+     "cell#3",
+     "cell#4",
+     "cell#5",
+     "cell#6",
+     "cell#7"
+    ],
+    [
+     "cell#32",
+     "cell#33",
+     "cell#34",
+     "cell#35",
+     "cell#36",
+     "cell#37",
+     "cell#38",
+     "cell#39",
+     "cell#40",
+     "cell#41",
+     "cell#42",
+     "cell#43",
+     "control#44"
+    ],
+    [
+     "control#14",
+     "control#15"
+    ],
+    [
+     "dline#21",
+     "dline#22"
+    ],
+    [
+     "goal#30",
+     "goal#31"
+    ],
+    [
+     "hline#19",
+     "right#16",
+     "right#17",
+     "right#18"
+    ],
+    [
+     "landing#10",
+     "landing#11"
+    ],
+    [
+     "legal#12",
+     "legal#13",
+     "legal#2"
+    ],
+    [
+     "line#23",
+     "line#24",
+     "line#25",
+     "vline#20"
+    ],
+    [
+     "open#26",
+     "terminal#27",
+     "terminal#28",
+     "terminal#29"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ]
+   ],
+   "v21_counts": {
+    "groups": 12,
+    "in_no_group": 0,
+    "largest": 13,
+    "singletons": 0,
+    "statements": 45
+   }
+  },
+  "montyhall": {
+   "bridges": 0,
+   "candidates_equal": true,
+   "fingerprint": "e59a23d3d025addf42d25f9bec1cf5d5da88aaa8cbb3f9535298e45861ec1328",
+   "ties": 0,
+   "v20": [
+    [
+     "chosen#21",
+     "chosen#22"
+    ],
+    [
+     "closed#5",
+     "closed#6",
+     "closed#7",
+     "step#8"
+    ],
+    [
+     "door#2",
+     "door#3",
+     "door#4"
+    ],
+    [
+     "goal#27",
+     "goal#28",
+     "goal#29"
+    ],
+    [
+     "legal#10",
+     "legal#11",
+     "legal#13",
+     "legal#14"
+    ],
+    [
+     "legal#15"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "step#23",
+     "step#24",
+     "step#25"
+    ]
+   ],
+   "v20_counts": {
+    "groups": 8,
+    "in_no_group": 8,
+    "largest": 4,
+    "singletons": 1,
+    "statements": 30
+   },
+   "v21": [
+    [
+     "car#17",
+     "car#18",
+     "door#2",
+     "door#3",
+     "door#4",
+     "legal#9"
+    ],
+    [
+     "chosen#20",
+     "closed#19",
+     "legal#10",
+     "legal#11",
+     "legal#12",
+     "legal#13",
+     "legal#14",
+     "sees#16"
+    ],
+    [
+     "chosen#21",
+     "chosen#22",
+     "legal#15"
+    ],
+    [
+     "closed#5",
+     "closed#6",
+     "closed#7",
+     "step#8"
+    ],
+    [
+     "goal#27",
+     "goal#28",
+     "goal#29"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "step#23",
+     "step#24",
+     "step#25"
+    ],
+    [
+     "terminal#26"
+    ]
+   ],
+   "v21_counts": {
+    "groups": 8,
+    "in_no_group": 0,
+    "largest": 8,
+    "singletons": 1,
+    "statements": 30
+   }
+  },
+  "nim": {
+   "bridges": 0,
+   "candidates_equal": true,
+   "fingerprint": "8ee724b3b0a117d3b3b771c6a2c0a320fd6f269f92148b9ed332546c654aa730",
+   "ties": 1,
+   "v20": [
+    [
+     "atleast2#14"
+    ],
+    [
+     "control#15",
+     "control#16"
+    ],
+    [
+     "control#21",
+     "pile#20"
+    ],
+    [
+     "empty_pile#17"
+    ],
+    [
+     "goal#19"
+    ],
+    [
+     "legal#4",
+     "legal#5"
+    ],
+    [
+     "positive#13"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "terminal#18"
+    ]
+   ],
+   "v20_counts": {
+    "groups": 9,
+    "in_no_group": 9,
+    "largest": 2,
+    "singletons": 5,
+    "statements": 22
+   },
+   "v21": [
+    [
+     "atleast2#14",
+     "positive#13"
+    ],
+    [
+     "control#15",
+     "control#16"
+    ],
+    [
+     "control#21",
+     "pile#20"
+    ],
+    [
+     "empty_pile#17",
+     "goal#19",
+     "terminal#18"
+    ],
+    [
+     "legal#2",
+     "legal#3",
+     "legal#4",
+     "legal#5",
+     "pile#6",
+     "pile#7"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "succ#10",
+     "succ#9"
+    ],
+    [
+     "succ#11",
+     "succ#12",
+     "succ#8"
+    ]
+   ],
+   "v21_counts": {
+    "groups": 8,
+    "in_no_group": 0,
+    "largest": 6,
+    "singletons": 0,
+    "statements": 22
+   }
+  },
+  "othello4": {
+   "bridges": 1,
+   "candidates_equal": true,
+   "fingerprint": "d74b00ce2021ada235955aac3b5202dd131ed8fdc40158c0cfac676ad9de8b49",
+   "ties": 7,
+   "v20": [
+    [
+     "after#55",
+     "after#56"
+    ],
+    [
+     "ahead#64"
+    ],
+    [
+     "canplace#49"
+    ],
+    [
+     "cell#48"
+    ],
+    [
+     "cell#70",
+     "cell#71",
+     "cell#72",
+     "cell#73",
+     "control#74"
+    ],
+    [
+     "closes#38",
+     "closes#39"
+    ],
+    [
+     "control#53",
+     "control#54"
+    ],
+    [
+     "delta#22",
+     "delta#23",
+     "delta#24",
+     "delta#25",
+     "delta#26",
+     "delta#27",
+     "delta#28",
+     "delta#29"
+    ],
+    [
+     "discs#61"
+    ],
+    [
+     "empty#37"
+    ],
+    [
+     "fewer#62",
+     "fewer#63"
+    ],
+    [
+     "flanks#40"
+    ],
+    [
+     "flipped#44",
+     "flipped#45"
+    ],
+    [
+     "goal#67",
+     "goal#68",
+     "goal#69"
+    ],
+    [
+     "index#2",
+     "index#3",
+     "index#4",
+     "index#5"
+    ],
+    [
+     "legal#42",
+     "legal#50",
+     "legal#51",
+     "legal#52"
+    ],
+    [
+     "level#65"
+    ],
+    [
+     "occupied#36"
+    ],
+    [
+     "opponent#34",
+     "opponent#35"
+    ],
+    [
+     "placeable#41"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "shift#30",
+     "shift#31",
+     "shift#32"
+    ],
+    [
+     "step#33"
+    ],
+    [
+     "succ#10",
+     "succ#11",
+     "succ#12",
+     "succ#13",
+     "succ#14",
+     "succ#15",
+     "succ#16",
+     "succ#17",
+     "succ#18",
+     "succ#19",
+     "succ#20",
+     "succ#21",
+     "succ#6",
+     "succ#7",
+     "succ#8",
+     "succ#9"
+    ],
+    [
+     "tally#57",
+     "tally#58",
+     "tally#59",
+     "tally#60"
+    ],
+    [
+     "terminal#66"
+    ]
+   ],
+   "v20_counts": {
+    "groups": 26,
+    "in_no_group": 3,
+    "largest": 16,
+    "singletons": 11,
+    "statements": 75
+   },
+   "v21": [
+    [
+     "after#55",
+     "after#56"
+    ],
+    [
+     "ahead#64",
+     "closes#38",
+     "closes#39",
+     "flanks#40",
+     "opponent#34",
+     "opponent#35"
+    ],
+    [
+     "canplace#49",
+     "placeable#41",
+     "terminal#66"
+    ],
+    [
+     "cell#43",
+     "cell#47",
+     "cell#48",
+     "flipped#44",
+     "flipped#45",
+     "flips#46"
+    ],
+    [
+     "cell#70",
+     "cell#71",
+     "cell#72",
+     "cell#73",
+     "control#74"
+    ],
+    [
+     "control#53",
+     "control#54"
+    ],
+    [
+     "delta#22",
+     "delta#23",
+     "delta#24",
+     "delta#25",
+     "delta#26",
+     "delta#27",
+     "delta#28",
+     "delta#29",
+     "step#33"
+    ],
+    [
+     "discs#61",
+     "tally#57",
+     "tally#58",
+     "tally#59",
+     "tally#60"
+    ],
+    [
+     "empty#37",
+     "index#2",
+     "index#3",
+     "index#4",
+     "index#5",
+     "occupied#36"
+    ],
+    [
+     "fewer#62",
+     "fewer#63"
+    ],
+    [
+     "goal#67",
+     "goal#68",
+     "goal#69",
+     "level#65"
+    ],
+    [
+     "legal#42",
+     "legal#50",
+     "legal#51",
+     "legal#52"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "shift#30",
+     "shift#31",
+     "shift#32"
+    ],
+    [
+     "succ#10",
+     "succ#11",
+     "succ#12",
+     "succ#13",
+     "succ#14",
+     "succ#15",
+     "succ#16",
+     "succ#17",
+     "succ#18",
+     "succ#19",
+     "succ#20",
+     "succ#21",
+     "succ#6",
+     "succ#7",
+     "succ#8",
+     "succ#9"
+    ]
+   ],
+   "v21_counts": {
+    "groups": 15,
+    "in_no_group": 0,
+    "largest": 16,
+    "singletons": 0,
+    "statements": 75
+   }
+  },
+  "tictactoe": {
+   "bridges": 0,
+   "candidates_equal": true,
+   "fingerprint": "750a5911332217d40c74d2f1d7155707233eb4d92e6ebbb8dfd5cc7891467819",
+   "ties": 5,
+   "v20": [
+    [
+     "cell#25",
+     "cell#26",
+     "cell#27",
+     "cell#28",
+     "cell#29",
+     "cell#30",
+     "cell#31",
+     "cell#32",
+     "cell#33",
+     "control#34"
+    ],
+    [
+     "cell#7"
+    ],
+    [
+     "column#13"
+    ],
+    [
+     "control#10",
+     "control#11"
+    ],
+    [
+     "diagonal#14",
+     "diagonal#15"
+    ],
+    [
+     "goal#23",
+     "goal#24"
+    ],
+    [
+     "legal#2",
+     "legal#3",
+     "legal#4"
+    ],
+    [
+     "line#16",
+     "line#17",
+     "line#18"
+    ],
+    [
+     "open#19"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "row#12"
+    ],
+    [
+     "terminal#20",
+     "terminal#21",
+     "terminal#22"
+    ]
+   ],
+   "v20_counts": {
+    "groups": 12,
+    "in_no_group": 4,
+    "largest": 10,
+    "singletons": 4,
+    "statements": 35
+   },
+   "v21": [
+    [
+     "cell#25",
+     "cell#26",
+     "cell#27",
+     "cell#28",
+     "cell#29",
+     "cell#30",
+     "cell#31",
+     "cell#32",
+     "cell#33",
+     "control#34"
+    ],
+    [
+     "cell#5",
+     "cell#6",
+     "cell#7",
+     "cell#8",
+     "cell#9"
+    ],
+    [
+     "column#13",
+     "line#16",
+     "line#17",
+     "line#18",
+     "row#12"
+    ],
+    [
+     "control#10",
+     "control#11"
+    ],
+    [
+     "diagonal#14",
+     "diagonal#15"
+    ],
+    [
+     "goal#23",
+     "goal#24"
+    ],
+    [
+     "legal#2",
+     "legal#3",
+     "legal#4"
+    ],
+    [
+     "open#19",
+     "terminal#20",
+     "terminal#21",
+     "terminal#22"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ]
+   ],
+   "v21_counts": {
+    "groups": 9,
+    "in_no_group": 0,
+    "largest": 10,
+    "singletons": 0,
+    "statements": 35
+   }
+  }
+ },
+ "split": "dev"
+}

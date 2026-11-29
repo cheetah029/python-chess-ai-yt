@@ -1,0 +1,135 @@
+"""V2.1 beside V2.0 (#453): the declared verdicts on hand-built runs whose
+answer is known, the saved snapshots against a fresh computation, and
+the result document against its generator."""
+
+import json
+import os
+import re
+
+import pytest
+
+from lgref.bench import catalog
+from lgref.bench import v21_results as vr
+
+REPO = os.path.join(os.path.dirname(__file__), '..', '..')
+DOC = os.path.join(REPO, 'docs', 'paper-a', 'results-v21.md')
+
+
+def _write(tmp, name, rows):
+    with open(os.path.join(tmp, name), 'w') as handle:
+        json.dump({'rows': rows}, handle)
+
+
+def _exp4(method, scores):
+    return [{'method': method, 'game': g, 'f1': f}
+            for g, fs in scores.items() for f in fs]
+
+
+def _snap(tmp, split, equal):
+    games = {g: {'candidates_equal': e} for g, e in equal.items()}
+    with open(os.path.join(tmp, 'v21_rule_level_{}.json'.format(split)),
+              'w') as handle:
+        json.dump({'games': games}, handle)
+
+
+def test_objective_claim_by_hand(tmp_path):
+    tmp = str(tmp_path)
+    _write(tmp, 'v2_exp4_dev.json',
+           _exp4('lgref_v2', {'a': [0.9, 1.0], 'b': [0.8]}))
+    _write(tmp, 'v21_exp4_dev.json',
+           _exp4('lgref_v21', {'a': [1.0], 'b': [0.8]})
+           + _exp4('random_matched_v21', {'a': [0.5], 'b': [0.5]}))
+    _snap(tmp, 'dev', {'a': True, 'b': True})
+    holds, equal, n, a, b = vr.objective_verdict('dev', tmp)
+    assert (equal, n) == (2, 2)
+    assert a == pytest.approx(0.875) and b == pytest.approx(0.9)
+    assert holds
+    _snap(tmp, 'dev', {'a': True, 'b': False})     # candidates differ
+    assert not vr.objective_verdict('dev', tmp)[0]
+
+
+def test_objective_claim_fails_on_lower_consistency(tmp_path):
+    tmp = str(tmp_path)
+    _write(tmp, 'v2_exp4_dev.json', _exp4('lgref_v2', {'a': [0.95]}))
+    _write(tmp, 'v21_exp4_dev.json', _exp4('lgref_v21', {'a': [0.949]}))
+    _snap(tmp, 'dev', {'a': True})
+    assert not vr.objective_verdict('dev', tmp)[0]
+    _write(tmp, 'v21_exp4_dev.json', _exp4('lgref_v21', {'a': [0.95]}))
+    assert vr.objective_verdict('dev', tmp)[0]     # equal is not lower
+
+
+def test_rating_claims_by_hand():
+    # (V2.1 better, tie, other better, identical)
+    assert vr.rating_verdict('v21_v2', 'test', (6, 3, 5, 1))
+    assert not vr.rating_verdict('v21_v2', 'test', (5, 5, 5, 0))
+    # against V1 it must beat V2.0's 4 of 15 test games, 3 of 7 dev
+    assert vr.rating_verdict('v21_v1', 'test', (5, 0, 10, 0))
+    assert not vr.rating_verdict('v21_v1', 'test', (4, 0, 11, 0))
+    assert not vr.rating_verdict('v21_v1', 'dev', (3, 0, 4, 0))
+    assert vr.rating_verdict('v21_v1', 'dev', (4, 0, 3, 0))
+
+
+def test_v20_against_v1_is_the_published_tally():
+    from lgref.bench import v2_review
+    for split, (better, n) in vr.V20_AGAINST_V1.items():
+        games = catalog.in_split(split)
+        _cells, got = v2_review.tally('v2_v1', games)
+        assert (got[0], len(games)) == (better, n)
+
+
+@pytest.mark.parametrize('split', ['dev', 'test'])
+def test_snapshot_is_what_the_code_gives(split):
+    path = os.path.join(vr.RUNS, 'v21_rule_level_{}.json'.format(split))
+    if not os.path.exists(path):
+        pytest.skip('no {} snapshot yet'.format(split))
+    with open(path) as handle:
+        saved = json.load(handle)['games']
+    assert sorted(saved) == sorted(catalog.in_split(split))
+    for game in catalog.in_split(split):
+        assert vr.snapshot_game(game) == saved[game], game
+
+
+@pytest.mark.parametrize('split', ['dev', 'test'])
+def test_snapshot_invariants(split):
+    """I1 and the CONFINED premise on every saved game: nothing in no
+    group, candidates and contexts equal to V2.0's, and C11 never splits
+    a V2.0 group."""
+    path = os.path.join(vr.RUNS, 'v21_rule_level_{}.json'.format(split))
+    if not os.path.exists(path):
+        pytest.skip('no {} snapshot yet'.format(split))
+    with open(path) as handle:
+        saved = json.load(handle)['games']
+    for game, g in saved.items():
+        assert g['v21_counts']['in_no_group'] == 0, game
+        assert g['candidates_equal'], game
+        assert g['bridges'] <= g['ties']
+        for grp in g['v20']:
+            assert any(set(grp) <= set(out) for out in g['v21']), game
+
+
+def test_document_blocks_are_generated():
+    if not os.path.exists(DOC):
+        pytest.skip('results-v21.md not written yet')
+    with open(DOC) as handle:
+        text = handle.read()
+    for name, block in vr.BLOCKS.items():
+        found = re.search(r'<!-- {}:begin -->\n(.*?)\n<!-- {}:end -->'
+                          .format(name, name), text, flags=re.DOTALL)
+        if name in ('bcubed', 'rating') and not found:
+            continue                      # not run: V2.1 refused by R1
+        assert found, name
+        assert found.group(1).strip() == block().strip(), name
+
+
+def test_r1_refusal_is_what_the_runs_say():
+    """The document says R1 refuses V2.1 on the development set; the
+    saved runs must agree, game by game."""
+    holds, equal, n, a, b = vr.objective_verdict('dev')
+    assert (equal, n) == (7, 7)
+    assert not holds and b < a
+    old, new, _null = vr.consistency('dev')
+    assert all(new[g] < old[g] for g in old)
+    with open(DOC) as handle:
+        text = ' '.join(handle.read().split())
+    assert 'R1 refuses V2.1' in text
+    assert '{:.3f} against V2.0\'s {:.3f}'.format(b, a) in text
