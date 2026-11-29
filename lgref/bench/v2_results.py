@@ -220,3 +220,35 @@ def rating_table():
 
 BLOCKS = {'claim': claim_table, 'exact': exact_table,
           'rating': rating_table}
+
+
+def null_table(runs=RUNS):
+    """V2 against V0 re-drawn to V2's shapes (30 draws): mean wins / ties
+    / losses over draws on Metrics 1-4, and exact rules (V2; the null's
+    mean over draws)."""
+    from lgref.bench import version_tables as vt
+    lines = ['| set | procedure | Metric 1 | Metric 2 | Metric 3 | Metric 4 '
+             '| exact rules: V2 / V0 (V2 shapes), mean over draws |',
+             '|---' * 7 + '|']
+    for split in ('test', 'dev'):
+        data = vt.load(runs, split)
+        rules = vt.targeted(data)
+        for procedure in PROCEDURES:
+            cells = []
+            for key in DECIDING:
+                a = vt.rule_values(data, 'lgref_v2', procedure, key)
+                b = vt.rule_values(data, 'random_matched_v2', procedure, key)
+                cells.append('{:.1f} / {:.1f} / {:.1f}'.format(
+                    *vt.wins_ties_losses(a, b, rules)))
+            mine = vt.rule_values(data, 'lgref_v2', procedure, 'exact')[0]
+            null = vt.rule_values(data, 'random_matched_v2', procedure,
+                                  'exact')
+            counts = [sum(1 for v in d.values() if v == 0) for d in null]
+            lines.append('| {} | {} | {} | {} / {:.2f} of {} |'.format(
+                split, procedure.replace('_', '-'), ' | '.join(cells),
+                sum(1 for v in mine.values() if v == 0),
+                sum(counts) / float(len(counts)), len(rules)))
+    return '\n'.join(lines)
+
+
+BLOCKS['null'] = null_table

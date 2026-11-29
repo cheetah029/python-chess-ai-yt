@@ -108,3 +108,34 @@ def test_results_doc_numbers_in_prose():
     v1 = vr.values(test, 'lgref', 'ownership', 'exact')
     assert sum(1 for x in v1.values() if x is not None) == 17
     assert 'V1 for 17 of 20' in text
+
+
+def test_results_doc_null_prose():
+    import os
+    from lgref.bench import version_tables as vt
+    path = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
+                        'paper-a', 'results-v2.md')
+    with open(path) as handle:
+        text = handle.read()
+    data = vt.load(split='test')
+    null = vt.rule_values(data, 'random_matched_v2', 'ownership', 'exact')
+    mean = sum(sum(1 for v in d.values() if v == 0) for d in null) / 30.0
+    assert len(null) == 30
+    assert '{:.2f} against 13'.format(mean) in text
+    assert '(13.03 against 13)' in text
+
+
+def test_results_doc_grouping_numbers_match_the_tables():
+    import os
+    import re
+    root = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
+                        'paper-a')
+    with open(os.path.join(root, 'grouping-version-tables.md')) as h:
+        tables = h.read()
+    with open(os.path.join(root, 'results-v2.md')) as h:
+        text = h.read()
+    found = re.findall(r'^- V2 − V0 \(V2 shapes\), test: the same, against '
+                       r'the pooled draws: (\S+)', tables, re.MULTILINE)
+    # Metric 10 (ownership), 11, 12, then 10 under delete-group
+    assert found[1] == '+0.249' and found[2] == '+0.136'
+    assert 'consistency +0.249, BCubed\n+0.136' in text

@@ -258,3 +258,5 @@ def test_one_table_per_metric_with_both_sets_totals_and_comparison():
                            if i != 5), 'a blank cell: say pending'
     assert text.count('- **V2 − V1, dev**') == len(tables)
     assert text.count('- **V2 − V1, test**') == len(tables)
+    assert text.count('- V2 − V0 (V2 shapes), dev') == len(tables)
+    assert text.count('- V2 − V0 (V2 shapes), test') == len(tables)

@@ -248,10 +248,11 @@ def targeted(data):
 
 def has(data, method, metric):
     """Whether the runs hold `method` for `metric`."""
-    if metric in ('valid',) or metric in dict(
+    if metric == 'valid' or metric in dict(
             (m[0], m) for m in COUNT_METRICS):
-        if metric == 'playout':
-            return any(m == method for m, _d in data['traces'])
+        # A method with no valid ablation has no play-outs to run, and
+        # is measured (every rule MISSING), not pending; a play-out
+        # missing for a rule that has an ablation raises in rule_values.
         return bool(data['exp1'].get(method))
     if metric == 'consistency':
         return bool(data['exp4'].get(method))
@@ -393,6 +394,10 @@ def columns():
 
 SEPARATOR = '‖'
 
+#: The budget-matched column is a choice of V2's interventions, not a
+#: grouping: grouping metrics have nothing of its own to show.
+NOT_A_GROUPING = 'same grouping as V2'
+
 #: The heading row above each set's games.
 SET_HEADINGS = {'dev': 'Development games', 'test': 'Test games'}
 
@@ -488,6 +493,14 @@ def count_table(datasets, metric, procedure):
         compare.append('- **V2 − V1, {}**: wins / ties / losses over the {} '
                        'targeted rules: {}'.format(split, len(rules),
                                                    _fmt_wtl(wtl)))
+        null = (wins_ties_losses(values['lgref_v2'],
+                                 values['random_matched_v2'], rules)
+                if values['lgref_v2'] and values['random_matched_v2']
+                else None)
+        compare.append('- V2 − V0 (V2 shapes), {}: mean wins / ties / losses '
+                       'over draws: {}'.format(
+                           split, 'pending' if null is None else
+                           '{:.1f} / {:.1f} / {:.1f}'.format(*null)))
     return '\n'.join(lines) + '\n\n' + '\n'.join(compare)
 
 
@@ -508,6 +521,9 @@ def continuous_table(datasets, metric, procedure):
                        if has(data, m, metric) else [])
                 if got:
                     per_game[m][game] = sum(got) / float(len(got))
+                if m == 'lgref_v2_top_k' and metric != 'valid':
+                    cells.append(NOT_A_GROUPING)
+                    continue
                 cells.append('{:.3f}'.format(per_game[m][game])
                              if got else (PENDING if not has(
                                  data, m, metric) else 'n/a'))
@@ -515,6 +531,9 @@ def continuous_table(datasets, metric, procedure):
                          + ' | '.join(_row(cells, cols)) + ' |')
         cells = []
         for _l, m, _g in cols:
+            if m == 'lgref_v2_top_k' and metric != 'valid':
+                cells.append(NOT_A_GROUPING)
+                continue
             if not per_game[m]:
                 cells.append(PENDING if not has(data, m, metric)
                              else 'n/a')
@@ -529,6 +548,12 @@ def continuous_table(datasets, metric, procedure):
         compare.append('- **V2 − V1, {}**: the mean over games of the '
                        'per-game difference, with a 95% bootstrap interval '
                        'over games: {}'.format(split, _fmt_diff(*got)))
+        diffs = metrics.paired(per_game['lgref_v2'],
+                               per_game['random_matched_v2'])
+        got = (metrics.bootstrap_interval(list(diffs.values()))
+               if diffs else (None, None, None))
+        compare.append('- V2 − V0 (V2 shapes), {}: the same, against the '
+                       'pooled draws: {}'.format(split, _fmt_diff(*got)))
     return '\n'.join(lines) + '\n\n' + '\n'.join(compare)
 
 
@@ -568,7 +593,9 @@ one table per metric.
   draws, with a 95% bootstrap interval over draws in brackets; m is then
   the mean over draws. Consistency is the exception: its Experiment 4
   runs have 5 seeds, not 30 draws, and its cell is the pooled mean.
-- **Under each table, one comparison line per set: V2 − V1.** For rule
+- **Under each table, one comparison line per set: V2 − V1**, then a
+  second against the null for V2, V0 re-drawn to V2's shapes (against
+  draws, the mean over draws). For rule
   metrics, wins / ties / losses over the targeted rules on the metric's
   per-rule value (a win is a smaller value; a rule with no valid
   ablation is worse than any value, and two such rules tie). For rates

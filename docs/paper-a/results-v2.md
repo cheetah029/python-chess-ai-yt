@@ -75,11 +75,33 @@ line for both sets. One caution there: the budget-matched V2's valid
 rate is 1.000 by construction, since its ranking puts valid
 interventions first.
 
-**V0 re-drawn to V2's shapes** (30 draws, the null for V2): see the
-`V0 (V2 shapes)` column of `grouping-version-tables.md`. Its leaves are
-V2's leaves under any permutation, so it shares every exact rule a
-single statement gives; it measures what V2's larger candidates add over
-random ones of the same shapes.
+### Against V0 re-drawn to V2's shapes (the null for V2)
+
+V0 re-drawn to V2's shapes keeps V2's whole output, every candidate,
+ownership context and the rule level, and permutes which statements are
+in them (30 draws). Mean wins / ties / losses of V2 against it over the
+draws, and exact rules:
+
+<!-- null:begin -->
+| set | procedure | Metric 1 | Metric 2 | Metric 3 | Metric 4 | exact rules: V2 / V0 (V2 shapes), mean over draws |
+|---|---|---|---|---|---|---|
+| test | ownership | 1.9 / 18.0 / 0.1 | 0.0 / 20.0 / 0.0 | 0.0 / 20.0 / 0.0 | 2.0 / 18.0 / 0.0 | 13 / 13.03 of 20 |
+| test | delete-group | 3.9 / 16.0 / 0.1 | 1.0 / 19.0 / 0.0 | 0.0 / 20.0 / 0.0 | 2.1 / 17.9 / 0.0 | 15 / 13.03 of 20 |
+| dev | ownership | 1.0 / 11.0 / 0.0 | 1.0 / 11.0 / 0.0 | 0.0 / 12.0 / 0.0 | 0.0 / 12.0 / 0.0 | 8 / 7.03 of 12 |
+| dev | delete-group | 0.0 / 12.0 / 0.0 | 0.0 / 12.0 / 0.0 | 0.0 / 12.0 / 0.0 | 0.0 / 12.0 / 0.0 | 7 / 7.00 of 12 |
+<!-- null:end -->
+
+**V2 is barely distinguishable from its own null.** Almost every rule
+ties, and the null has as many exact rules as V2 on the test set under
+ownership (13.03 against 13). So V2's advantage over V1 comes from the
+**shapes** of its candidates, chiefly the single statements, which are
+the same under any permutation, and not from which statements its larger
+candidates put together. The proposal anticipated part of this (E6: more
+candidates, more chances). The budget-matched V2, which tries only as
+many interventions as V1, still beats V1 on every test rule's rule
+changes under ownership, so the shapes win even at V1's budget. On the
+grouping metrics the null is far behind (consistency +0.249, BCubed
++0.136 on the test set, `grouping-version-tables.md`).
 
 ## Subjective results (labelled)
 
@@ -117,6 +139,11 @@ of `grouping-version-tables.md`.
 
 ## Caveats
 
+- **Layout departure, not a result change.** The declaration promised
+  the #410 tables with V2 as a column and a baseline-V1 table. On
+  2026-11-28 the user replaced that layout with one table per metric
+  (#446), each column's own value plus a V2 − V1 line; every comparison
+  the declaration named is still reported there and here.
 - **The test set was run once**, with the frozen V2.0. One correction
   was made before that run, from development evidence only (the C4
   correction, `lgref-v2-freeze.md`).
