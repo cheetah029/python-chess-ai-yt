@@ -27,7 +27,7 @@
 % 
 % Conversion notes (both semantics-preserving):
 % - (or A B) bodies were expanded into one rule per branch, so this
-%   file has MORE statements than the prefix one (595 vs 556). Each
+%   file has MORE statements than the prefix one (597 vs 558). Each
 %   branch is a separate rule here, which is the finer and more
 %   honest reading.
 % - (= ?x c) conjuncts were resolved by constant substitution.
@@ -206,14 +206,16 @@ promo_form_available(OWNER,knight) :- true(captured_friendly(OWNER,knight))
 legal(PLAYER,promote(FF,FR,FF,TR,FORM)) :- true(control(PLAYER)) & true(cell(FF,FR,PLAYER,pawn)) & pawn_forward(PLAYER,FR,TR) & last_rank(PLAYER,TR) & ~occupied(FF,TR) & promo_form_available(PLAYER,FORM) & ~true(manipulation_freeze(FF,FR))
 legal(PLAYER,promote(FF,FR,FF,TR,FORM)) :- true(control(PLAYER)) & true(cell(FF,FR,PLAYER,pawn)) & pawn_forward(PLAYER,FR,TR) & last_rank(PLAYER,TR) & enemy_at(PLAYER,FF,TR) & ~true(invulnerable(FF,TR)) & promo_form_available(PLAYER,FORM) & ~true(manipulation_freeze(FF,FR))
 legal(PLAYER,promote(FF,FR,TF,TR,FORM)) :- true(control(PLAYER)) & true(cell(FF,FR,PLAYER,pawn)) & pawn_forward(PLAYER,FR,TR) & last_rank(PLAYER,TR) & file_adj(FF,TF) & enemy_at(PLAYER,TF,TR) & ~true(invulnerable(TF,TR)) & promo_form_available(PLAYER,FORM) & ~true(manipulation_freeze(FF,FR)) & ~center_crossing_blocked(FF,FR,TF,TR)
-next(queen_form(TF,TR,FORM)) :- does(MOVER,promote(FF,FR,TF,TR,FORM))
+next(queen_form(TF,TR,base)) :- does(MOVER,promote(FF,FR,TF,TR,queen))
+next(queen_form(TF,TR,FORM)) :- does(MOVER,promote(FF,FR,TF,TR,FORM)) & distinct(FORM,queen)
 next(queen_form(F,R,NEW_FORM)) :- does(MOVER,transform(F,R,NEW_FORM))
 next(queen_form(F,R,FORM)) :- true(queen_form(F,R,FORM)) & true(cell(F,R,C,queen)) & ~queen_was_transformed_at(F,R) & ~square_touched(F,R)
 next(queen_form(TF,TR,FORM)) :- does(MOVER,move(queen,FF,FR,TF,TR)) & true(queen_form(FF,FR,FORM))
 next(queen_form(TF,TR,FORM)) :- does(MOVER,manipulate(QF,QR,EF,ER,TF,TR)) & true(queen_form(EF,ER,FORM))
 next(queen_form(TF,TR,FORM)) :- does(PLAYER,reactive_capture(BF,BR,TF,TR)) & true(queen_form(BF,BR,FORM))
 next(queen_form(TF,TR,FORM)) :- does(MOVER,jump_capture(FF,FR,TF,TR,JF,JR)) & true(queen_form(FF,FR,FORM))
-next(queen_form(TF,TR,FORM)) :- does(MOVER,manipulate_promote(QF,QR,EF,ER,TF,TR,FORM))
+next(queen_form(TF,TR,base)) :- does(MOVER,manipulate_promote(QF,QR,EF,ER,TF,TR,queen))
+next(queen_form(TF,TR,FORM)) :- does(MOVER,manipulate_promote(QF,QR,EF,ER,TF,TR,FORM)) & distinct(FORM,queen)
 next(queen_form(TF,TR,FORM)) :- does(MOVER,manipulate_jump_capture(QF,QR,EF,ER,TF,TR,JF,JR)) & true(queen_form(EF,ER,FORM))
 rook_step(FF,1,FF,2,n)
 rook_step(FF,2,FF,3,n)
