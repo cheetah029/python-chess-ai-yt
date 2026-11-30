@@ -42,7 +42,7 @@ def _rules():
 
 
 def _dealt(c1, c2):
-    game = load(KUHN)
+    game = load(KUHN, host=True)
     game.execute_turn(('random', ('deal', c1, c2)))
     return game
 
@@ -133,7 +133,7 @@ def test_kuhn_is_well_formed_legality_is_a_function_of_the_view():
 def test_the_deal_is_uniform_over_the_six_deals():
     deals = collections.Counter()
     for seed in range(600):
-        game = load(KUHN, seed=seed)
+        game = load(KUHN, seed=seed, host=True)
         assert game.current_player == 'random'
         game.execute_turn(game.nature_turn())
         held = dict((f[1], f[2]) for f in game.state if f[0] == 'holds')
@@ -149,7 +149,7 @@ def test_the_deal_is_uniform_over_the_six_deals():
 def test_v6_and_v0_are_never_handed_the_game_and_never_read_its_state():
     rules = _rules()
     for seed in range(6):
-        game = _seal(load(KUHN, seed=seed))
+        game = _seal(load(KUHN, seed=seed, host=True))
         players = {}
         for index, role in enumerate(kuhn.SEATS):
             inner = (hidden.DeterminizedPlayer(rules, role, seed=seed)

@@ -186,7 +186,11 @@ def test_gdl_game_nature_and_views_are_confined():
         name, seed = case
         path = os.path.join(games, name + '.gdl')
         was = _protocol_trace(before.GdlGame, path, seed)
-        now = _protocol_trace(gdl.GdlGame, path, seed)
+        # The trace copies the game at every ply, which the HOST's game
+        # of a GDL-II description refuses (#447); a private simulation
+        # answers the same protocol and may be copied.
+        now = _protocol_trace(lambda ggp: gdl.GdlGame(ggp, private=True),
+                              path, seed)
         return 0 if was == now else 1
 
     proof = record(certificate.confined(

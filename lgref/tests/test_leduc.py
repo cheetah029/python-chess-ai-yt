@@ -52,7 +52,7 @@ def _chips(game, role):
 
 def _play(deal, h1, h2):
     """The host after `deal` and the betting `(h1, h2)`."""
-    game = load(LEDUC)
+    game = load(LEDUC, host=True)
     game.execute_turn(('random', ('deal', deal[0], deal[1])))
     for action in h1:
         game.execute_turn((game.current_player, action))
@@ -124,7 +124,7 @@ def test_every_betting_sequence_matches_the_reference():
     assert len(patterns) == 24 and len(leaves) == 49
     for deal in patterns.values():
         for h1, h2 in leaves:
-            game = load(LEDUC)
+            game = load(LEDUC, host=True)
             game.execute_turn(('random', ('deal', deal[0], deal[1])))
             rounds = [(1, h1)] + ([(2, h2)] if h2 is not None else [])
             for number, actions in rounds:
@@ -183,7 +183,7 @@ def test_leduc_is_well_formed_legality_is_a_function_of_the_view():
 def test_the_deal_and_the_board_are_uniform():
     deals, boards = collections.Counter(), collections.Counter()
     for seed in range(1200):
-        game = load(LEDUC, seed=seed)
+        game = load(LEDUC, seed=seed, host=True)
         assert game.current_player == 'random'
         game.execute_turn(game.nature_turn())
         held = dict((f[1], f[2]) for f in game.state if f[0] == 'holds')
@@ -208,7 +208,7 @@ def test_the_deal_and_the_board_are_uniform():
 def test_v6_and_v0_are_never_handed_the_game_and_never_read_its_state():
     rules = _rules()
     for seed in range(6):
-        game = _seal(load(LEDUC, seed=seed))
+        game = _seal(load(LEDUC, seed=seed, host=True))
         players = {}
         for index, role in enumerate(leduc.SEATS):
             inner = (hidden.DeterminizedPlayer(rules, role, seed=seed)
