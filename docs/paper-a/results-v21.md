@@ -1,7 +1,8 @@
 # Paper A: LGREF V2.1 beside V2.0 (#453)
 
-**Status: V2.1 as declared is REFUSED by its development gate R1, before
-any test-set run.** Nothing below changes V2.0 or any published V2.0
+**Status: V2.1 is REFUSED by its development gate R1 twice, before any
+test-set run: as first declared, and as redesigned in amendment 1
+(2026-11-29).** Nothing below changes V2.0 or any published V2.0
 table. V2.1 was declared in `lgref-v21-declaration.md` before its code:
 one step, C11, that completes the rule level (every one-statement unit
 joins the unit it has the highest affinity with: the mean C5
@@ -52,22 +53,22 @@ lower than V2.0's, from the same runner at the same seeds
 (`runs/v21_exp4_dev.json` against `runs/v2_exp4_dev.json`).
 
 <!-- objective:begin -->
-| set | candidates and contexts equal to V2.0 | consistency: V2.0 | V2.1 | V2.1 − V2.0 (95% interval over games) | V0 (V2.1 shapes) | claim |
-|---|---|---|---|---|---|---|
-| dev | 7 of 7 games | 0.979 | 0.951 | -0.028 [-0.045, -0.013] | 0.628 | fails |
-| test | pending | | | | | pending |
+| C11 design | set | candidates and contexts equal to V2.0 | consistency: V2.0 | V2.1 | V2.1 − V2.0 (95% interval over games) | V0 (V2.1 shapes) | claim |
+|---|---|---|---|---|---|---|---|
+| first design | dev | 7 of 7 games | 0.979 | 0.951 | -0.028 [-0.045, -0.013] | 0.628 | fails |
+| amendment 1 | dev | 7 of 7 games | 0.979 | 0.964 | -0.015 [-0.038, +0.004] | 0.657 | fails |
 <!-- objective:end -->
 
 <!-- consistency_games:begin -->
-| set | game | V2.0 | V2.1 |
-|---|---|---|---|
-| dev | tictactoe | 0.983 | 0.979 |
-| dev | nim | 0.966 | 0.896 |
-| dev | corridor | 0.972 | 0.943 |
-| dev | breakthrough5 | 0.971 | 0.949 |
-| dev | othello4 | 0.973 | 0.939 |
-| dev | dropthree | 0.992 | 0.991 |
-| dev | montyhall | 0.996 | 0.959 |
+| set | game | V2.0 | V2.1, first design | V2.1, amendment 1 |
+|---|---|---|---|---|
+| dev | tictactoe | 0.983 | 0.979 | 0.993 |
+| dev | nim | 0.966 | 0.896 | 0.982 |
+| dev | corridor | 0.972 | 0.943 | 0.908 |
+| dev | breakthrough5 | 0.971 | 0.949 | 0.953 |
+| dev | othello4 | 0.973 | 0.939 | 0.924 |
+| dev | dropthree | 0.992 | 0.991 | 0.991 |
+| dev | montyhall | 0.996 | 0.959 | 0.996 |
 <!-- consistency_games:end -->
 
 **R1 refuses V2.1**: 0.951 against V2.0's 0.979, lower on all 7
@@ -88,3 +89,39 @@ stable (`reorder` is 1.000). C11 reads the exact share of every pair,
 and that is not stable. The extract, inline and duplicate rewrites add
 or remove statements, and a fragment's single best partner moves with
 them.
+
+## Amendment 1: the edge-weight affinity, refused again
+
+The user chose to redesign C11. A development diagnosis of five
+affinity variants and two join orders (`lgref-v21-declaration.md`,
+amendment 1; `runs/v21_affinity_diagnosis_dev.json.gz`) found that any
+weight-based affinity removes the order dependence (reorder 1.000), but
+that none reaches R1's bar. The highest, the mean C7 edge weight alone,
+was declared as amendment 1, with its diagnosed 0.9637 stated before the
+official run. The official run (`runs/v21a1_exp4_dev.json`) agrees:
+**0.964 against V2.0's 0.979**, so R1 refuses it (the rows of both
+designs are in the tables above). It is higher than V2.0 on tic-tac-toe
+and Nim, equal on Monty Hall, and lower on Corridor, Breakthrough,
+Othello and drop-three.
+
+The display, development totals (`runs/v21_rule_level_dev.json`):
+
+<!-- a1_defect:begin -->
+| set | design | groups | one-statement groups | in no group | C11 ties | of which bridges |
+|---|---|---|---|---|---|---|
+| dev | V2.0 | 107 | 42 | 34 |  |  |
+| dev | V2.1, first design | 77 | 1 | 0 | 24 | 1 |
+| dev | V2.1, amendment 1 | 62 | 1 | 0 | 45 | 5 |
+<!-- a1_defect:end -->
+
+Amendment 1 merges more than the first design: 62 groups rather than
+77, and 5 bridges among 45 ties (the edge weights take few distinct
+values, so ties are common). Largest group, V2.0 -> amendment 1: nim 2 -> 11, corridor 8 -> 23, breakthrough5 21 -> 28, othello4 16 -> 41, montyhall 4 -> 6 (unchanged on tic-tac-toe and drop-three). Othello's 41 of 75 statements in one group is the over-merging the bridges warned of.
+
+**Where the loss is.** Under extract, inline and duplicate, which add,
+remove or copy statements, the graph around a fragment changes, and so
+does the group the fragment joins. V2.0 is stable there because it
+leaves those statements as one-statement groups, which no rewrite can
+split. On the development set, a completion that groups every
+statement has not been found that is as stable as V2.0's fragments.
+V2.1 therefore stops here, and the question goes back to the user.

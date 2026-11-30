@@ -133,3 +133,14 @@ def test_r1_refusal_is_what_the_runs_say():
         text = ' '.join(handle.read().split())
     assert 'R1 refuses V2.1' in text
     assert '{:.3f} against V2.0\'s {:.3f}'.format(b, a) in text
+
+
+def test_amendment_1_refusal_is_what_the_runs_say():
+    design = vr.DESIGNS[1]
+    holds, equal, n, a, b = vr.objective_verdict('dev', design=design)
+    assert (equal, n) == (7, 7)
+    assert not holds and b < a
+    with open(DOC) as handle:
+        text = ' '.join(handle.read().split())
+    assert '**{:.3f} against V2.0\'s {:.3f}**'.format(b, a) in text
+    assert 'refused again' in text

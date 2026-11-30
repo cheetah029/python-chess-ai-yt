@@ -67,7 +67,12 @@ def snapshot_game(game):
     from lgref.identify.clauses import load
     nodes = load(catalog.game_path(game))
     old, new = methods.lgref_v2(nodes), methods.lgref_v21(nodes)
-    return {'v20': sorted(sorted(g) for g in old.groups),
+    a1 = methods.lgref_v21_a1(nodes)
+    return {'a1': sorted(sorted(g) for g in a1.groups),
+            'a1_counts': counts(a1), 'a1_ties': a1.info['completion_ties'],
+            'a1_bridges': a1.info['completion_bridges'],
+            'a1_candidates_equal': _fingerprint(old) == _fingerprint(a1),
+            'v20': sorted(sorted(g) for g in old.groups),
             'v21': sorted(sorted(g) for g in new.groups),
             'v20_counts': counts(old), 'v21_counts': counts(new),
             'ties': new.info['completion_ties'],
@@ -137,12 +142,20 @@ def _mean(d):
     return sum(d.values()) / float(len(d))
 
 
-def consistency(split, runs=RUNS):
+#: The C11 designs, in the order they were declared: (label, run file
+#: stem, method, null method, snapshot key prefix).
+DESIGNS = (('first design', 'v21', 'lgref_v21', 'random_matched_v21', ''),
+           ('amendment 1', 'v21a1', 'lgref_v21_a1', 'random_matched_v21_a1',
+            'a1_'))
+
+
+def consistency(split, runs=RUNS, design=DESIGNS[0]):
     """(V2.0 per game, V2.1 per game, V2.1 null per game)."""
+    _label, stem, method, null, _key = design
     v2 = _read('v2_exp4_{}.json'.format(split), runs)['rows']
-    v21 = _read('v21_exp4_{}.json'.format(split), runs)['rows']
-    return (per_game(v2, 'lgref_v2'), per_game(v21, 'lgref_v21'),
-            per_game(v21, 'random_matched_v21'))
+    v21 = _read('{}_exp4_{}.json'.format(stem, split), runs)['rows']
+    return (per_game(v2, 'lgref_v2'), per_game(v21, method),
+            per_game(v21, null))
 
 
 def bcubed(split, runs=RUNS):
@@ -171,44 +184,81 @@ def _diff(a, b):
     return '{:+.3f} [{:+.3f}, {:+.3f}]'.format(mean, low, high)
 
 
-def objective_verdict(split, runs=RUNS):
+def objective_verdict(split, runs=RUNS, design=DESIGNS[0]):
     """(holds, candidates equal on k of n games, V2.0 mean, V2.1 mean)."""
     games = _read('v21_rule_level_{}.json'.format(split), runs)['games']
-    equal = sum(1 for g in games.values() if g['candidates_equal'])
-    old, new, _null = consistency(split, runs)
+    key = design[4] + 'candidates_equal'
+    equal = sum(1 for g in games.values() if g[key])
+    old, new, _null = consistency(split, runs, design)
     a, b = _mean(old), _mean(new)
     return (equal == len(games) and b >= a - 1e-12, equal, len(games),
             a, b)
 
 
 def objective_table(runs=RUNS):
-    lines = ['| set | candidates and contexts equal to V2.0 | consistency: '
-             'V2.0 | V2.1 | V2.1 − V2.0 (95% interval over games) | '
-             'V0 (V2.1 shapes) | claim |', '|---' * 7 + '|']
-    for split in ('dev', 'test'):
-        if not os.path.exists(os.path.join(
-                runs, 'v21_exp4_{}.json'.format(split))):
-            lines.append('| {} | pending | | | | | pending |'.format(split))
-            continue
-        holds, equal, n, a, b = objective_verdict(split, runs)
-        old, new, null = consistency(split, runs)
-        lines.append('| {} | {} of {} games | {:.3f} | {:.3f} | {} | {:.3f} '
-                     '| {} |'.format(split, equal, n, a, b, _diff(new, old),
-                                     _mean(null),
-                                     'holds' if holds else 'fails'))
+    lines = ['| C11 design | set | candidates and contexts equal to V2.0 | '
+             'consistency: V2.0 | V2.1 | V2.1 − V2.0 (95% interval over '
+             'games) | V0 (V2.1 shapes) | claim |', '|---' * 8 + '|']
+    for design in DESIGNS:
+        for split in ('dev', 'test'):
+            if not os.path.exists(os.path.join(
+                    runs, '{}_exp4_{}.json'.format(design[1], split))):
+                continue
+            holds, equal, n, a, b = objective_verdict(split, runs, design)
+            old, new, null = consistency(split, runs, design)
+            lines.append('| {} | {} | {} of {} games | {:.3f} | {:.3f} | {} '
+                         '| {:.3f} | {} |'.format(
+                             design[0], split, equal, n, a, b,
+                             _diff(new, old), _mean(null),
+                             'holds' if holds else 'fails'))
     return '\n'.join(lines)
 
 
 def consistency_games_table(runs=RUNS):
-    lines = ['| set | game | V2.0 | V2.1 |', '|---' * 4 + '|']
+    labels = [d[0] for d in DESIGNS]
+    lines = ['| set | game | V2.0 | ' + ' | '.join(
+        'V2.1, ' + x for x in labels) + ' |',
+        '|---' * (3 + len(labels)) + '|']
     for split in ('dev', 'test'):
-        if not os.path.exists(os.path.join(
-                runs, 'v21_exp4_{}.json'.format(split))):
+        got = [consistency(split, runs, d) for d in DESIGNS
+               if os.path.exists(os.path.join(
+                   runs, '{}_exp4_{}.json'.format(d[1], split)))]
+        if len(got) != len(DESIGNS):
             continue
-        old, new, _null = consistency(split, runs)
-        for game in old:
-            lines.append('| {} | {} | {:.3f} | {:.3f} |'.format(
-                split, game, old[game], new[game]))
+        for game in got[0][0]:
+            lines.append('| {} | {} | {:.3f} | {} |'.format(
+                split, game, got[0][0][game],
+                ' | '.join('{:.3f}'.format(c[1][game]) for c in got)))
+    return '\n'.join(lines)
+
+
+def a1_defect_table(runs=RUNS):
+    """Amendment 1's display counts beside the first design's (totals
+    per set)."""
+    from lgref.bench import catalog
+    lines = ['| set | design | groups | one-statement groups | in no group '
+             '| C11 ties | of which bridges |', '|---' * 7 + '|']
+    for split in ('dev', 'test'):
+        name = 'v21_rule_level_{}.json'.format(split)
+        if not os.path.exists(os.path.join(runs, name)):
+            continue
+        games = _read(name, runs)['games']
+        rows = [('V2.0', 'v20_counts', None, None),
+                ('V2.1, first design', 'v21_counts', 'ties', 'bridges'),
+                ('V2.1, amendment 1', 'a1_counts', 'a1_ties',
+                 'a1_bridges')]
+        for label, key, ties, bridges in rows:
+            tot = collections.Counter()
+            for game in catalog.in_split(split):
+                for k in ('groups', 'singletons', 'in_no_group'):
+                    tot[k] += games[game][key][k]
+                if ties:
+                    tot['ties'] += games[game][ties]
+                    tot['bridges'] += games[game][bridges]
+            lines.append('| {} | {} | {} | {} | {} | {} | {} |'.format(
+                split, label, tot['groups'], tot['singletons'],
+                tot['in_no_group'], tot['ties'] if ties else '',
+                tot['bridges'] if ties else ''))
     return '\n'.join(lines)
 
 
@@ -266,6 +316,7 @@ def rating_table(review_dir=None):
 
 BLOCKS = {'defect': defect_table, 'objective': objective_table,
           'consistency_games': consistency_games_table,
+          'a1_defect': a1_defect_table,
           'bcubed': bcubed_table, 'rating': rating_table}
 
 
