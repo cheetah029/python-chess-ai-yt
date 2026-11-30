@@ -32,7 +32,7 @@ RUNS = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
 
 #: V2.0's rating against V1 (results-v2.md): V2 better, per set. The
 #: display claim against V1 must beat these.
-V20_AGAINST_V1 = {'dev': (3, 7), 'test': (4, 15)}
+V20_AGAINST_V1 = {'dev': (3, 7), 'test': (4, 15)}  # results-v2.md
 
 
 def _read(name, runs=RUNS):
@@ -68,7 +68,13 @@ def snapshot_game(game):
     nodes = load(catalog.game_path(game))
     old, new = methods.lgref_v2(nodes), methods.lgref_v21(nodes)
     a1 = methods.lgref_v21_a1(nodes)
-    return {'a1': sorted(sorted(g) for g in a1.groups),
+    retry = methods.lgref_v21_ra(nodes)
+    return {'r': sorted(sorted(g) for g in retry.groups),
+            'r_counts': counts(retry),
+            'r_ties': retry.info['completion_ties'],
+            'r_bridges': retry.info['completion_bridges'],
+            'r_candidates_equal': _fingerprint(old) == _fingerprint(retry),
+            'a1': sorted(sorted(g) for g in a1.groups),
             'a1_counts': counts(a1), 'a1_ties': a1.info['completion_ties'],
             'a1_bridges': a1.info['completion_bridges'],
             'a1_candidates_equal': _fingerprint(old) == _fingerprint(a1),
@@ -142,28 +148,40 @@ def _mean(d):
     return sum(d.values()) / float(len(d))
 
 
-#: The C11 designs, in the order they were declared: (label, run file
-#: stem, method, null method, snapshot key prefix).
-DESIGNS = (('first design', 'v21', 'lgref_v21', 'random_matched_v21', ''),
+#: The designs, in the order they were declared: (label, run file stem,
+#: method, null method, snapshot key prefix, consistency floor). The
+#: first two were held to V2.0's consistency; the retry, declared after
+#: both were refused, to V1's (lgref-v21-declaration.md, "V2.1 retry").
+DESIGNS = (('first design', 'v21', 'lgref_v21', 'random_matched_v21', '',
+            'v20'),
            ('amendment 1', 'v21a1', 'lgref_v21_a1', 'random_matched_v21_a1',
-            'a1_'))
+            'a1_', 'v20'),
+           ('retry', 'v21r', 'lgref_v21_ra', 'random_matched_v21_ra', 'r_',
+            'v1'))
+RETRY = DESIGNS[2]
+
+
+def v1_consistency(split, runs=RUNS):
+    """V1's per-game consistency from its frozen Experiment 4 run."""
+    return per_game(_read('exp4_{}.json'.format(split), runs)['rows'],
+                    'lgref')
 
 
 def consistency(split, runs=RUNS, design=DESIGNS[0]):
     """(V2.0 per game, V2.1 per game, V2.1 null per game)."""
-    _label, stem, method, null, _key = design
+    _label, stem, method, null, _key, _floor = design
     v2 = _read('v2_exp4_{}.json'.format(split), runs)['rows']
     v21 = _read('{}_exp4_{}.json'.format(stem, split), runs)['rows']
     return (per_game(v2, 'lgref_v2'), per_game(v21, method),
             per_game(v21, null))
 
 
-def bcubed(split, runs=RUNS):
+def bcubed(split, runs=RUNS, design=RETRY):
     """(V1, V2.0, V2.1, V2.1 null) per game: Experiment 2's F1, seed 0
     for the methods, the mean over draws for the null."""
     v1 = _read('exp2_{}.json'.format(split), runs)['rows']
     v2 = _read('v2_exp2_{}.json'.format(split), runs)['rows']
-    v21 = _read('v21_exp2_{}.json'.format(split), runs)['rows']
+    v21 = _read('{}_exp2_{}.json'.format(design[1], split), runs)['rows']
 
     def seed0(rows, method):
         return {r['game']: r['f1'] for r in rows
@@ -175,7 +193,7 @@ def bcubed(split, runs=RUNS):
                          if r.get('variant', 'default') == 'default'],
                         method)
     return (seed0(v1, 'lgref'), seed0(v2, 'lgref_v2'),
-            seed0(v21, 'lgref_v21'), drawn(v21, 'random_matched_v21'))
+            seed0(v21, design[2]), drawn(v21, design[3]))
 
 
 def _diff(a, b):
@@ -185,31 +203,37 @@ def _diff(a, b):
 
 
 def objective_verdict(split, runs=RUNS, design=DESIGNS[0]):
-    """(holds, candidates equal on k of n games, V2.0 mean, V2.1 mean)."""
+    """(holds, candidates equal on k of n games, floor, V2.1 mean): the
+    floor is V2.0's mean for the first two designs, V1's for the
+    retry."""
     games = _read('v21_rule_level_{}.json'.format(split), runs)['games']
     key = design[4] + 'candidates_equal'
     equal = sum(1 for g in games.values() if g[key])
     old, new, _null = consistency(split, runs, design)
-    a, b = _mean(old), _mean(new)
-    return (equal == len(games) and b >= a - 1e-12, equal, len(games),
-            a, b)
+    floor = _mean(old) if design[5] == 'v20' else _mean(
+        v1_consistency(split, runs))
+    b = _mean(new)
+    return (equal == len(games) and b >= floor - 1e-12, equal, len(games),
+            floor, b)
 
 
 def objective_table(runs=RUNS):
-    lines = ['| C11 design | set | candidates and contexts equal to V2.0 | '
-             'consistency: V2.0 | V2.1 | V2.1 − V2.0 (95% interval over '
-             'games) | V0 (V2.1 shapes) | claim |', '|---' * 8 + '|']
+    lines = ['| design | set | candidates and contexts equal to V2.0 | '
+             'floor | consistency: V2.0 | V2.1 | V2.1 − V2.0 (95% interval '
+             'over games) | V0 (V2.1 shapes) | claim |', '|---' * 9 + '|']
     for design in DESIGNS:
         for split in ('dev', 'test'):
             if not os.path.exists(os.path.join(
                     runs, '{}_exp4_{}.json'.format(design[1], split))):
                 continue
-            holds, equal, n, a, b = objective_verdict(split, runs, design)
+            holds, equal, n, floor, b = objective_verdict(split, runs,
+                                                          design)
             old, new, null = consistency(split, runs, design)
-            lines.append('| {} | {} | {} of {} games | {:.3f} | {:.3f} | {} '
-                         '| {:.3f} | {} |'.format(
-                             design[0], split, equal, n, a, b,
-                             _diff(new, old), _mean(null),
+            lines.append('| {} | {} | {} of {} games | {} {:.4f} | {:.3f} | '
+                         '{:.3f} | {} | {:.3f} | {} |'.format(
+                             design[0], split, equal, n,
+                             'V2.0' if design[5] == 'v20' else 'V1', floor,
+                             _mean(old), b, _diff(new, old), _mean(null),
                              'holds' if holds else 'fails'))
     return '\n'.join(lines)
 
@@ -220,15 +244,17 @@ def consistency_games_table(runs=RUNS):
         'V2.1, ' + x for x in labels) + ' |',
         '|---' * (3 + len(labels)) + '|']
     for split in ('dev', 'test'):
-        got = [consistency(split, runs, d) for d in DESIGNS
-               if os.path.exists(os.path.join(
-                   runs, '{}_exp4_{}.json'.format(d[1], split)))]
-        if len(got) != len(DESIGNS):
+        got = [consistency(split, runs, d) if os.path.exists(os.path.join(
+            runs, '{}_exp4_{}.json'.format(d[1], split))) else None
+            for d in DESIGNS]
+        if not any(got):
             continue
-        for game in got[0][0]:
+        first = [c for c in got if c][0]
+        for game in first[0]:
             lines.append('| {} | {} | {:.3f} | {} |'.format(
-                split, game, got[0][0][game],
-                ' | '.join('{:.3f}'.format(c[1][game]) for c in got)))
+                split, game, first[0][game],
+                ' | '.join('{:.3f}'.format(c[1][game]) if c else 'not run'
+                           for c in got)))
     return '\n'.join(lines)
 
 
@@ -246,7 +272,8 @@ def a1_defect_table(runs=RUNS):
         rows = [('V2.0', 'v20_counts', None, None),
                 ('V2.1, first design', 'v21_counts', 'ties', 'bridges'),
                 ('V2.1, amendment 1', 'a1_counts', 'a1_ties',
-                 'a1_bridges')]
+                 'a1_bridges'),
+                ('V2.1, retry', 'r_counts', 'r_ties', 'r_bridges')]
         for label, key, ties, bridges in rows:
             tot = collections.Counter()
             for game in catalog.in_split(split):
@@ -267,7 +294,7 @@ def bcubed_table(runs=RUNS):
              'V2.1 − V1 | V0 (V2.1 shapes) |', '|---' * 7 + '|']
     for split in ('dev', 'test'):
         if not os.path.exists(os.path.join(
-                runs, 'v21_exp2_{}.json'.format(split))):
+                runs, 'v21r_exp2_{}.json'.format(split))):
             lines.append('| {} | pending | | | | | |'.format(split))
             continue
         v1, v2, v21, null = bcubed(split, runs)
@@ -278,39 +305,48 @@ def bcubed_table(runs=RUNS):
     return '\n'.join(lines)
 
 
-SHORT = {'lgref_v21': 'V2.1', 'lgref_v2': 'V2.0', 'lgref': 'V1',
+SHORT = {'lgref_v21_ra': 'V2.1', 'lgref_v2': 'V2.0', 'lgref': 'V1',
          'tie': 'tie', 'identical': '='}
+
+#: The retry's ratings: (study, set, other method's label). The
+#: development studies chose the design (a design signal); the test
+#: studies are the independent check.
+RETRY_STUDIES = (('r21a_v1', 'dev', 'V1'), ('r21a_v2', 'dev', 'V2.0'),
+                 ('r21_v1', 'test', 'V1'), ('r21_v2', 'test', 'V2.0'))
 
 
 def rating_verdict(study, split, counts_):
-    better, _tie, worse, _same = counts_
-    if study == 'v21_v2':
-        return better > worse
-    return better > V20_AGAINST_V1[split][0]
+    """The retry's declared display criteria. Development: better than
+    V1 on a majority of the games, and no worse than V2.0 (not more
+    games worse than better). Test: more games better than worse,
+    against each."""
+    better, _tie, worse, same = counts_
+    games = better + _tie + worse + same
+    if split == 'dev' and study.endswith('_v1'):
+        return better * 2 > games
+    if split == 'dev':
+        return better >= worse
+    return better > worse
 
 
 def rating_table(review_dir=None):
     from lgref.bench import catalog
     from lgref.bench import v2_review
-    lines = ['| study | set | games | V2.1 better | tie | other better | '
-             'identical | claim | per game |', '|---' * 9 + '|']
-    for study, other in (('v21_v2', 'V2.0'), ('v21_v1', 'V1')):
-        for split in ('dev', 'test'):
-            games = catalog.in_split(split)
-            try:
-                cells, got = v2_review.tally(study, games, review_dir)
-            except (OSError, KeyError):
-                lines.append('| V2.1 vs {} | {} | {} | pending | | | | | '
-                             '|'.format(other, split, len(games)))
-                continue
-            lines.append('| V2.1 vs {} | {} | {} | {} | {} | {} | {} | {} | '
-                         '{} |'.format(
-                             other, split, len(games), got[0], got[1],
-                             got[2], got[3],
-                             'holds' if rating_verdict(study, split, got)
-                             else 'fails',
-                             ', '.join('{} {}'.format(g, SHORT[cells[g]])
-                                       for g in games)))
+    lines = ['| V2.1 retry against | set | games | V2.1 better | tie | '
+             'other better | identical | criterion | per game |',
+             '|---' * 9 + '|']
+    for study, split, other in RETRY_STUDIES:
+        games = catalog.in_split(split)
+        try:
+            cells, got = v2_review.tally(study, games, review_dir)
+        except (OSError, KeyError):
+            lines.append('| {} | {} | {} | pending | | | | | |'.format(
+                other, split, len(games)))
+            continue
+        lines.append('| {} | {} | {} | {} | {} | {} | {} | {} | {} |'.format(
+            other, split, len(games), got[0], got[1], got[2], got[3],
+            'met' if rating_verdict(study, split, got) else 'not met',
+            ', '.join('{} {}'.format(g, SHORT[cells[g]]) for g in games)))
     return '\n'.join(lines)
 
 

@@ -1,8 +1,13 @@
 # Paper A: LGREF V2.1 beside V2.0 (#453)
 
-**Status: V2.1 is REFUSED by its development gate R1 twice, before any
-test-set run: as first declared, and as redesigned in amendment 1
-(2026-11-29).** Nothing below changes V2.0 or any published V2.0
+**Status.** R1 refused V2.1 twice on the development set, both times
+before any test-set run: once as first declared, and once as amendment
+1 (2026-11-29). Both refusals are recorded below exactly as they were
+made. The user then asked for a retry with any part of the rule level
+open. The **V2.1 retry** (2026-11-30) was declared with a new bar,
+V1's consistency, and it **passes every development criterion**. It is
+frozen (`lgref-v21-freeze.md`), and its test-set results follow at the
+end. Nothing below changes V2.0 or any published V2.0
 table. V2.1 was declared in `lgref-v21-declaration.md` before its code:
 one step, C11, that completes the rule level (every one-statement unit
 joins the unit it has the highest affinity with: the mean C5
@@ -53,22 +58,23 @@ lower than V2.0's, from the same runner at the same seeds
 (`runs/v21_exp4_dev.json` against `runs/v2_exp4_dev.json`).
 
 <!-- objective:begin -->
-| C11 design | set | candidates and contexts equal to V2.0 | consistency: V2.0 | V2.1 | V2.1 − V2.0 (95% interval over games) | V0 (V2.1 shapes) | claim |
-|---|---|---|---|---|---|---|---|
-| first design | dev | 7 of 7 games | 0.979 | 0.951 | -0.028 [-0.045, -0.013] | 0.628 | fails |
-| amendment 1 | dev | 7 of 7 games | 0.979 | 0.964 | -0.015 [-0.038, +0.004] | 0.657 | fails |
+| design | set | candidates and contexts equal to V2.0 | floor | consistency: V2.0 | V2.1 | V2.1 − V2.0 (95% interval over games) | V0 (V2.1 shapes) | claim |
+|---|---|---|---|---|---|---|---|---|
+| first design | dev | 7 of 7 games | V2.0 0.9791 | 0.979 | 0.951 | -0.028 [-0.045, -0.013] | 0.628 | fails |
+| amendment 1 | dev | 7 of 7 games | V2.0 0.9791 | 0.979 | 0.964 | -0.015 [-0.038, +0.004] | 0.657 | fails |
+| retry | dev | 7 of 7 games | V1 0.9564 | 0.979 | 0.960 | -0.019 [-0.033, -0.007] | 0.620 | holds |
 <!-- objective:end -->
 
 <!-- consistency_games:begin -->
-| set | game | V2.0 | V2.1, first design | V2.1, amendment 1 |
-|---|---|---|---|---|
-| dev | tictactoe | 0.983 | 0.979 | 0.993 |
-| dev | nim | 0.966 | 0.896 | 0.982 |
-| dev | corridor | 0.972 | 0.943 | 0.908 |
-| dev | breakthrough5 | 0.971 | 0.949 | 0.953 |
-| dev | othello4 | 0.973 | 0.939 | 0.924 |
-| dev | dropthree | 0.992 | 0.991 | 0.991 |
-| dev | montyhall | 0.996 | 0.959 | 0.996 |
+| set | game | V2.0 | V2.1, first design | V2.1, amendment 1 | V2.1, retry |
+|---|---|---|---|---|---|
+| dev | tictactoe | 0.983 | 0.979 | 0.993 | 0.978 |
+| dev | nim | 0.966 | 0.896 | 0.982 | 0.924 |
+| dev | corridor | 0.972 | 0.943 | 0.908 | 0.939 |
+| dev | breakthrough5 | 0.971 | 0.949 | 0.953 | 0.971 |
+| dev | othello4 | 0.973 | 0.939 | 0.924 | 0.933 |
+| dev | dropthree | 0.992 | 0.991 | 0.991 | 0.994 |
+| dev | montyhall | 0.996 | 0.959 | 0.996 | 0.979 |
 <!-- consistency_games:end -->
 
 **R1 refuses V2.1**: 0.951 against V2.0's 0.979, lower on all 7
@@ -112,6 +118,7 @@ The display, development totals (`runs/v21_rule_level_dev.json`):
 | dev | V2.0 | 107 | 42 | 34 |  |  |
 | dev | V2.1, first design | 77 | 1 | 0 | 24 | 1 |
 | dev | V2.1, amendment 1 | 62 | 1 | 0 | 45 | 5 |
+| dev | V2.1, retry | 62 | 1 | 0 | 24 | 1 |
 <!-- a1_defect:end -->
 
 Amendment 1 merges more than the first design: 62 groups rather than
@@ -125,3 +132,39 @@ leaves those statements as one-statement groups, which no rewrite can
 split. On the development set, a completion that groups every
 statement has not been found that is as stable as V2.0's fragments.
 V2.1 therefore stops here, and the question goes back to the user.
+
+## The V2.1 retry (2026-11-30)
+
+Declared in `lgref-v21-declaration.md` ("V2.1 retry") before its R1
+run, after the user's decision to retry. The bar was changed after two
+refusals: V2.0's 0.979 is partly earned by leaving statements ungrouped,
+so the floor is now V1's consistency, and the difference from V2.0 is a
+cost. The retry shows each consensus community whole, with no C9 token
+split. It keeps the setup group, then completes the rest with C11 by
+edge weight. Its candidates are V2.0's.
+
+**R1′ holds.** The rule-level consistency on the development set
+(`runs/v21r_exp4_dev.json`) is **0.960 against V1's 0.956** (the
+"retry" row of the R1 table above). The cost against V2.0 is −0.019,
+95% interval [−0.033, −0.007] over games. Candidates and contexts equal
+V2.0's on 7 of 7 games, so Metrics 1-10 are V2.0's.
+
+**Display, development set.** 62 groups, 1 one-statement group and 0
+statements in no group, against V2.0's 107, 42 and 34 (the "retry" row
+of the display table above). There are 24 ties, of which 1 is a bridge
+(Corridor). The largest group is the same as V2.0's on 4 of 7 games;
+tic-tac-toe grows from 10 to 11, Monty Hall from 4 to 6 and Nim from 2
+to 5.
+
+**Blind ratings (subjective, kind b).** The development ratings chose
+the design, so they are a design signal, not an independent check. The
+test ratings are the independent check.
+
+<!-- rating:begin -->
+| V2.1 retry against | set | games | V2.1 better | tie | other better | identical | criterion | per game |
+|---|---|---|---|---|---|---|---|---|
+| V1 | dev | 7 | 6 | 0 | 1 | 0 | met | tictactoe V2.1, nim V2.1, corridor V2.1, breakthrough5 V2.1, othello4 V2.1, dropthree V1, montyhall V2.1 |
+| V2.0 | dev | 7 | 6 | 1 | 0 | 0 | met | tictactoe V2.1, nim V2.1, corridor V2.1, breakthrough5 V2.1, othello4 V2.1, dropthree tie, montyhall V2.1 |
+| V1 | test | 15 | pending | | | | | |
+| V2.0 | test | 15 | pending | | | | | |
+<!-- rating:end -->

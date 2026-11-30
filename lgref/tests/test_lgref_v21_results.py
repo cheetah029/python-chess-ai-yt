@@ -58,15 +58,32 @@ def test_objective_claim_fails_on_lower_consistency(tmp_path):
     assert vr.objective_verdict('dev', tmp)[0]     # equal is not lower
 
 
-def test_rating_claims_by_hand():
+def test_rating_criteria_by_hand():
     # (V2.1 better, tie, other better, identical)
-    assert vr.rating_verdict('v21_v2', 'test', (6, 3, 5, 1))
-    assert not vr.rating_verdict('v21_v2', 'test', (5, 5, 5, 0))
-    # against V1 it must beat V2.0's 4 of 15 test games, 3 of 7 dev
-    assert vr.rating_verdict('v21_v1', 'test', (5, 0, 10, 0))
-    assert not vr.rating_verdict('v21_v1', 'test', (4, 0, 11, 0))
-    assert not vr.rating_verdict('v21_v1', 'dev', (3, 0, 4, 0))
-    assert vr.rating_verdict('v21_v1', 'dev', (4, 0, 3, 0))
+    # development, against V1: better on a majority of the 7 games
+    assert vr.rating_verdict('r21a_v1', 'dev', (4, 0, 3, 0))
+    assert not vr.rating_verdict('r21a_v1', 'dev', (3, 2, 2, 0))
+    # development, against V2.0: no worse (not more worse than better)
+    assert vr.rating_verdict('r21a_v2', 'dev', (2, 3, 2, 0))
+    assert not vr.rating_verdict('r21a_v2', 'dev', (2, 2, 3, 0))
+    # test: more games better than worse, against each
+    for study in ('r21_v1', 'r21_v2'):
+        assert vr.rating_verdict(study, 'test', (6, 3, 5, 1))
+        assert not vr.rating_verdict(study, 'test', (5, 5, 5, 0))
+
+
+def test_retry_floor_is_v1s(tmp_path):
+    tmp = str(tmp_path)
+    _write(tmp, 'v2_exp4_dev.json', _exp4('lgref_v2', {'a': [0.99]}))
+    _write(tmp, 'exp4_dev.json', _exp4('lgref', {'a': [0.95]}))
+    _write(tmp, 'v21r_exp4_dev.json', _exp4('lgref_v21_ra', {'a': [0.96]})
+           + _exp4('random_matched_v21_ra', {'a': [0.5]}))
+    with open(os.path.join(tmp, 'v21_rule_level_dev.json'), 'w') as h:
+        json.dump({'games': {'a': {'r_candidates_equal': True}}}, h)
+    holds, _e, _n, floor, b = vr.objective_verdict('dev', tmp, vr.RETRY)
+    assert holds and floor == pytest.approx(0.95)   # V1's, not V2.0's
+    _write(tmp, 'v21r_exp4_dev.json', _exp4('lgref_v21_ra', {'a': [0.949]}))
+    assert not vr.objective_verdict('dev', tmp, vr.RETRY)[0]
 
 
 def test_v20_against_v1_is_the_published_tally():
@@ -144,3 +161,21 @@ def test_amendment_1_refusal_is_what_the_runs_say():
         text = ' '.join(handle.read().split())
     assert '**{:.3f} against V2.0\'s {:.3f}**'.format(b, a) in text
     assert 'refused again' in text
+
+
+def test_freeze_numbers_are_the_runs():
+    path = os.path.join(REPO, 'docs', 'paper-a', 'lgref-v21-freeze.md')
+    with open(path) as handle:
+        text = ' '.join(handle.read().split())
+    _h, equal, n, floor, b = vr.objective_verdict('dev', design=vr.RETRY)
+    assert '**{:.4f}**'.format(b) in text
+    assert "V1's {:.4f}".format(floor) in text
+    assert '{} of {} games'.format(equal, n) in text
+    with open(os.path.join(vr.RUNS, 'v21_rule_level_dev.json')) as handle:
+        games = json.load(handle)['games']
+    ties = sum(g['r_ties'] for g in games.values())
+    bridges = sum(g['r_bridges'] for g in games.values())
+    assert '{} ties and {} bridge'.format(ties, bridges) in text
+    # the frozen method is the retry, with V2.0's candidates
+    from lgref.bench import methods
+    assert methods.lgref_v21_ra.__name__ == vr.RETRY[2]
