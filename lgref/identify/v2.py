@@ -28,6 +28,9 @@ THE LABELS the proposal gives are kept here, as the declaration asks:
   C9   a finer rule level                       SUBJECTIVE SUPPORT ONLY
   C10  no overlap beyond V1's                   SUBJECTIVE SUPPORT ONLY
                                                 (objectively neutral)
+  C11  completion of the rule level (V2.1)      SUBJECTIVE SUPPORT ONLY
+                                                (display only; off in
+                                                V2.0)
 
 No step here reads a statement's name except C3 and C9, which read
 head-predicate name tokens by design (the `name_tokens` baseline), and
@@ -281,16 +284,125 @@ def split_by_tokens(members, token_of, rule=None):
     return list(out.values())
 
 
+# ---- C11 (V2.1): completion of the rule level -----------------------------
+
+def affinity(a, b, together, g, runs=CONSENSUS_RUNS):
+    """C11's affinity of two units (sets of statements), compared as a
+    tuple: (mean co-assignment share, mean C7 edge weight) over the
+    pairs, each rounded so float noise cannot break a tie."""
+    share = weight = 0.0
+    for x in a:
+        for y in b:
+            share += together.get(frozenset((x, y)), 0)
+            if g.has_edge(x, y):
+                weight += g[x][y]['weight']
+    pairs = float(len(a) * len(b))
+    return (round(share / runs / pairs, _DIGITS),
+            round(weight / pairs, _DIGITS))
+
+
+def affinity_weight(a, b, together, g, runs=CONSENSUS_RUNS):
+    """C11's affinity after amendment 1 (lgref-v21-declaration.md): the
+    mean C7 edge weight over the pairs alone, rounded. The co-assignment
+    share is not read, so the affinity does not depend on statement
+    order. A one-element tuple, compared as `affinity` is."""
+    weight = 0.0
+    for x in a:
+        for y in b:
+            if g.has_edge(x, y):
+                weight += g[x][y]['weight']
+    return (round(weight / float(len(a) * len(b)), _DIGITS),)
+
+
+#: C11's affinities: the first declared design (refused by R1 on the
+#: development set, kept for the record) and amendment 1.
+AFFINITIES = {'share_weight': affinity, 'weight': affinity_weight}
+
+
+def complete(rule_level, setup, node_ids, together, g,
+             runs=CONSENSUS_RUNS, affinity_of=None, bridge=True):
+    """C11 (V2.1, SUBJECTIVE SUPPORT ONLY; lgref-v21-declaration.md).
+
+    Units: every group of `rule_level` except the setup group, and every
+    statement (outside the setup) in no group, alone. Each FRAGMENT (a
+    unit of one statement) is joined, all at once, with every unit at its
+    highest affinity, if that affinity is positive; the groups are the
+    connected components of the joins. Units of 2+ never start a join.
+
+    Returns (groups, ties, bridges): groups as sets, the setup group
+    untouched; `ties` is the number of fragments joined to more than one
+    unit, `bridges` the number of those whose tied units include two or
+    more units of 2+ statements (a fragment that fuses existing groups).
+    Afterwards every statement is in exactly one group (I1), and a group
+    of one statement is left only when that statement has affinity 0
+    with every statement outside the setup group (I2).
+    """
+    setup = frozenset(setup)
+    units = [frozenset(u) for u in rule_level if frozenset(u) != setup]
+    placed = set().union(*units) if units else set()
+    for n in node_ids:
+        if n not in placed and n not in setup:
+            units.append(frozenset([n]))
+    units.sort(key=lambda u: sorted(u))
+    parent = list(range(len(units)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    affinity_of = affinity_of or affinity
+    zero = None
+    joins, ties, bridges = [], 0, 0
+    for i, unit in enumerate(units):
+        if len(unit) != 1:
+            continue
+        best, partners = None, []
+        for j, other in enumerate(units):
+            if j == i:
+                continue
+            a = affinity_of(unit, other, together, g, runs)
+            if zero is None:
+                zero = tuple(0.0 for _ in a)
+            if a <= zero:
+                continue
+            if best is None or a > best:
+                best, partners = a, [j]
+            elif a == best:
+                partners.append(j)
+        if len(partners) > 1:
+            ties += 1
+            if sum(1 for j in partners if len(units[j]) > 1) > 1:
+                bridges += 1
+                if not bridge:
+                    partners = [j for j in partners if len(units[j]) == 1]
+        joins.extend((i, j) for j in partners)
+    for i, j in joins:                    # all decided before any join
+        ri, rj = find(i), find(j)
+        if ri != rj:
+            parent[max(ri, rj)] = min(ri, rj)
+    out = collections.defaultdict(set)
+    for i, unit in enumerate(units):
+        out[find(i)] |= unit
+    groups = list(out.values())
+    if setup:
+        groups.append(set(setup))
+    return groups, ties, bridges
+
+
 # ---- the whole method -----------------------------------------------------
 
 class Result(object):
     """What V2 computes for one description."""
 
     __slots__ = ('communities', 'candidates', 'contexts', 'rule_level',
-                 'shared_apart', 'setup', 'together')
+                 'shared_apart', 'setup', 'together', 'rule_level_v20',
+                 'completion_ties', 'completion_bridges')
 
     def __init__(self, communities, candidates, contexts, rule_level,
-                 shared_apart, setup, together):
+                 shared_apart, setup, together, rule_level_v20=None,
+                 completion_ties=0, completion_bridges=0):
         self.communities = communities
         self.candidates = candidates
         self.contexts = contexts
@@ -298,13 +410,22 @@ class Result(object):
         self.shared_apart = shared_apart
         self.setup = setup
         self.together = together
+        self.rule_level_v20 = (rule_level if rule_level_v20 is None
+                               else rule_level_v20)
+        self.completion_ties = completion_ties
+        self.completion_bridges = completion_bridges
 
 
 def identify(nodes, seed=0, threshold=None, split_rule=None,
-             together=None):
+             together=None, completion=False, affinity_name='share_weight',
+             token_split=True, bridge=True):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
-    it); it does not depend on the threshold."""
+    it); it does not depend on the threshold. `completion` applies C11
+    (V2.1) to the rule level, with the affinity `AFFINITIES[affinity_name]`;
+    off, this is V2.0. `token_split=False` keeps each community whole
+    instead of C9's split (the V2.1 retry); `bridge` is `complete`'s.
+    None of these changes the candidates."""
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
     def ordered(groups):
@@ -350,15 +471,24 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     parts = []
     for core, _shared in communities:
         rest = core - setup
-        if rest:
+        if rest and token_split:
             parts.extend(split_by_tokens(rest, token_of, split_rule))  # C9
+        elif rest:
+            parts.append(set(rest))
     rule_level = ordered(([setup] if setup else []) + parts)
     shared_apart = collections.defaultdict(list)                # C10
     for index, (_core, shared) in enumerate(communities):
         for n in sorted(shared, key=position.__getitem__):
             shared_apart[n].append(index)
+    rule_level_v20, ties, bridges = rule_level, 0, 0
+    if completion:                                              # C11
+        completed, ties, bridges = complete(
+            rule_level, setup, [n.node_id for n in nodes], together, g,
+            affinity_of=AFFINITIES[affinity_name], bridge=bridge)
+        rule_level = ordered(completed)
     return Result(communities, candidates, contexts, rule_level,
-                  dict(shared_apart), setup, together)
+                  dict(shared_apart), setup, together, rule_level_v20,
+                  ties, bridges)
 
 
 # ---- C4: the ownership split against a context ----------------------------

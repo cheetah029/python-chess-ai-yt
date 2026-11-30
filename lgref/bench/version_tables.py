@@ -48,7 +48,22 @@ VERSION_EXTRAS = (
     ('random_matched_v2', 'V0 (V2 shapes)',
      "V0 re-drawn to V2's shapes: V2's candidates, ownership contexts and "
      'rule level under a random permutation, 30 draws'),
+    ('lgref_v21_ra', 'V2.1',
+     "V2.1, frozen after two refused designs (`lgref-v21-freeze.md`): "
+     "V2.0's candidates and interventions, so Metrics 1-10 are V2.0's, "
+     'with a new rule level (no C9 split, C11 completion by edge weight); '
+     'measured on Metrics 11-12 only'),
+    ('random_matched_v21_ra', 'V0 (V2.1 shapes)',
+     "V0 re-drawn to V2.1's shapes; its interventions are V0 (V2 "
+     "shapes)'s, so it too is measured on Metrics 11-12 only"),
 )
+
+#: The V2.1 columns share V2.0's interventions (V2.1's candidates and
+#: contexts equal V2.0's on every game, `lgref.bench.v21_results`), so
+#: every metric read from interventions shows this instead of a value.
+SAME_INTERVENTIONS = {'lgref_v21_ra': 'same interventions as V2',
+                      'random_matched_v21_ra':
+                          'same interventions as V0 (V2 shapes)'}
 
 #: Labelled post-freeze variants: columns, never versions.
 VARIANTS = (('lgref_postfreeze_noterminal',
@@ -60,6 +75,9 @@ BASELINES = ('singletons', 'name_tokens', 'link_communities',
              'components', 'one_group')
 
 DRAWN = ('random_matched', 'random_matched_v2')
+
+#: Drawn methods whose BCubed is pooled over draws (exp2 only).
+POOLED = DRAWN + ('random_matched_v21_ra',)
 
 PROCEDURES = (('ownership', 'ownership (primary)'),
               ('delete_group', 'delete-group'))
@@ -210,13 +228,15 @@ def load(runs=RUNS, split='dev'):
         n_draws[method] = len(per_draw)
 
     exp4 = collections.defaultdict(list)
-    for name in ('exp4_{}.json', 'pf_exp4_{}.json', 'v2_exp4_{}.json'):
+    for name in ('exp4_{}.json', 'pf_exp4_{}.json', 'v2_exp4_{}.json',
+                 'v21r_exp4_{}.json'):
         got = _maybe(path(name))
         for row in (got or {}).get('rows', ()):
             exp4[row['method']].append(row)
 
     exp2 = collections.defaultdict(list)
-    for name in ('exp2_{}.json', 'pf_exp2_{}.json', 'v2_exp2_{}.json'):
+    for name in ('exp2_{}.json', 'pf_exp2_{}.json', 'v2_exp2_{}.json',
+                 'v21r_exp2_{}.json'):
         got = _maybe(path(name))
         for row in (got or {}).get('rows', ()):
             exp2[row['method']].append(row)
@@ -342,7 +362,7 @@ def units(data, method, metric, procedure, game):
     source = data['exp4'] if metric == 'consistency' else data['exp2']
     return [row['f1'] for row in source.get(method, ())
             if row['game'] == game and row['f1'] is not None
-            and (metric != 'bcubed' or method in DRAWN
+            and (metric != 'bcubed' or method in POOLED
                  or row.get('seed', 0) == 0)]
 
 
@@ -474,7 +494,7 @@ def count_table(datasets, metric, procedure):
         data = datasets[split]
         values = {m: (rule_values(data, m, procedure, metric)
                       if has(data, m, metric) else [])
-                  for _l, m, _g in cols}
+                  for _l, m, _g in cols if m not in SAME_INTERVENTIONS}
         rules = targeted(data)
         games = list(dict.fromkeys(g for g, _c in rules))
         lines.append(_set_heading(split, cols))
@@ -483,6 +503,9 @@ def count_table(datasets, metric, procedure):
                       else rules)
             cells = []
             for _l, m, _g in cols:
+                if m in SAME_INTERVENTIONS:
+                    cells.append(SAME_INTERVENTIONS[m])
+                    continue
                 got = [own_value(v, subset, cell) for v in values[m]]
                 cells.append(_fmt_count(got, cell))
             label = game or '**{} total**'.format(split)
@@ -524,6 +547,9 @@ def continuous_table(datasets, metric, procedure):
                 if m == 'lgref_v2_top_k' and metric != 'valid':
                     cells.append(NOT_A_GROUPING)
                     continue
+                if m in SAME_INTERVENTIONS and metric == 'valid':
+                    cells.append(SAME_INTERVENTIONS[m])
+                    continue
                 cells.append('{:.3f}'.format(per_game[m][game])
                              if got else (PENDING if not has(
                                  data, m, metric) else 'n/a'))
@@ -533,6 +559,9 @@ def continuous_table(datasets, metric, procedure):
         for _l, m, _g in cols:
             if m == 'lgref_v2_top_k' and metric != 'valid':
                 cells.append(NOT_A_GROUPING)
+                continue
+            if m in SAME_INTERVENTIONS and metric == 'valid':
+                cells.append(SAME_INTERVENTIONS[m])
                 continue
             if not per_game[m]:
                 cells.append(PENDING if not has(data, m, metric)
@@ -554,6 +583,14 @@ def continuous_table(datasets, metric, procedure):
                if diffs else (None, None, None))
         compare.append('- V2 − V0 (V2 shapes), {}: the same, against the '
                        'pooled draws: {}'.format(split, _fmt_diff(*got)))
+        if metric != 'valid':
+            for other, label in (('lgref', 'V1'), ('lgref_v2', 'V2')):
+                diffs = metrics.paired(per_game['lgref_v21_ra'],
+                                       per_game[other])
+                got = (metrics.bootstrap_interval(list(diffs.values()))
+                       if diffs else (None, None, None))
+                compare.append('- V2.1 − {}, {}: the same: {}'.format(
+                    label, split, _fmt_diff(*got)))
     return '\n'.join(lines) + '\n\n' + '\n'.join(compare)
 
 

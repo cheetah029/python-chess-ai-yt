@@ -1,0 +1,11 @@
+{
+ "A": "lgref_v21_ra",
+ "B": "lgref_v2",
+ "game": "chomp_3x3",
+ "identical": false,
+ "methods": [
+  "lgref_v21_ra",
+  "lgref_v2"
+ ],
+ "study": "r21_v2"
+}

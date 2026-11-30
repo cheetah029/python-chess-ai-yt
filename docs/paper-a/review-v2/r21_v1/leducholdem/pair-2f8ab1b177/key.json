@@ -1,0 +1,11 @@
+{
+ "A": "lgref_v21_ra",
+ "B": "lgref",
+ "game": "leducholdem",
+ "identical": false,
+ "methods": [
+  "lgref_v21_ra",
+  "lgref"
+ ],
+ "study": "r21_v1"
+}

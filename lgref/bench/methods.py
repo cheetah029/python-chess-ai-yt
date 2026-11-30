@@ -527,20 +527,47 @@ class CandidateGrouping(Grouping):
 
 
 def lgref_v2(nodes, seed=0, threshold=None, split_rule=None, together=None,
-             **_kw):
+             _completion=False, _label='lgref_v2', _affinity='share_weight',
+             _token_split=True, _bridge=True, **_kw):
     """LGREF V2.0. `threshold` (C5) and `split_rule` (C9) default to the
     values in lgref.identify.v2; they are arguments only so the
-    development sweep can try the declared grid."""
+    development sweep can try the declared grid. (`_completion` and
+    `_label` are for `lgref_v21` only.)"""
     from lgref.identify import v2
     result = v2.identify(nodes, seed=seed, threshold=threshold,
-                         split_rule=split_rule, together=together)
+                         split_rule=split_rule, together=together,
+                         completion=_completion, affinity_name=_affinity,
+                         token_split=_token_split, bridge=_bridge)
+    info_extra = {}
+    if _completion:
+        info_extra = {'rule_level_v20': [sorted(g) for g in
+                                         result.rule_level_v20],
+                      'completion_ties': result.completion_ties,
+                      'completion_bridges': result.completion_bridges}
     return CandidateGrouping(
-        'lgref_v2', result.rule_level, [n.node_id for n in nodes],
+        _label, result.rule_level, [n.node_id for n in nodes],
         result.candidates, result.contexts,
         info={'communities': [sorted(c) for c, _s in result.communities],
               'shared_apart': result.shared_apart,
               'setup': sorted(result.setup),
-              'n_candidates': len(result.candidates)})
+              'n_candidates': len(result.candidates), **info_extra})
+
+
+def lgref_v21(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.1 as FIRST declared (#453; lgref-v21-declaration.md): V2.0
+    with C11, the completion of the rule level, affinity (co-assignment
+    share, edge weight). REFUSED by its development gate R1 and kept for
+    the record (runs/v21_exp4_dev.json). Its candidates and contexts are
+    V2.0's; only the displayed rule level differs."""
+    return lgref_v2(nodes, seed=seed, together=together, _completion=True,
+                    _label='lgref_v21')
+
+
+def lgref_v21_a1(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.1, amendment 1 (lgref-v21-declaration.md): C11 with the
+    mean C7 edge weight alone as the affinity. Otherwise `lgref_v21`."""
+    return lgref_v2(nodes, seed=seed, together=together, _completion=True,
+                    _label='lgref_v21_a1', _affinity='weight')
 
 
 def v2_community_level(nodes, seed=0, threshold=None, together=None, **_kw):
@@ -554,18 +581,19 @@ def v2_community_level(nodes, seed=0, threshold=None, together=None, **_kw):
     return _from_rules('v2_community_level', rules, nodes)
 
 
-def random_matched_v2(nodes, seed=0, reference=None, **_kw):
+def random_matched_v2(nodes, seed=0, reference=None, _label=None, **_kw):
     """V0 re-drawn to V2's shapes: V2's whole output (rule level, every
     candidate, every ownership context) under one seeded random
     permutation of the statements. `reference` defaults to V2 at seed
     0."""
     reference = reference or lgref_v2(nodes, seed=0)
+    label = _label or 'random_matched_v2'
     ids = [n.node_id for n in nodes]
     shuffled = list(ids)
     random.Random(seed).shuffle(shuffled)  # nosec B311: a baseline
     mapping = dict(zip(ids, shuffled))
     return CandidateGrouping(
-        'random_matched_v2',
+        label,
         [{mapping[n] for n in g} for g in reference.groups], ids,
         [c.mapped(mapping) for c in reference.candidates],
         [[(frozenset(mapping[n] for n in c), frozenset(mapping[n] for n in s))
@@ -573,10 +601,48 @@ def random_matched_v2(nodes, seed=0, reference=None, **_kw):
         core=[{mapping[n] for n in c} for c in reference.core])
 
 
+def random_matched_v21(nodes, seed=0, reference=None, **_kw):
+    """V0 re-drawn to V2.1's shapes: `random_matched_v2`'s permutation
+    applied to V2.1's output. `reference` defaults to V2.1 at seed 0."""
+    return random_matched_v2(nodes, seed=seed,
+                             reference=reference or lgref_v21(nodes, seed=0),
+                             _label='random_matched_v21')
+
+
+def lgref_v21_ra(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.1, the retry (lgref-v21-declaration.md, "V2.1 retry"):
+    V2.0's consensus communities kept whole (no C9 token split), the
+    setup group apart, then C11 with the edge-weight affinity. Candidates
+    and contexts are V2.0's."""
+    return lgref_v2(nodes, seed=seed, together=together, _completion=True,
+                    _label='lgref_v21_ra', _affinity='weight',
+                    _token_split=False)
+
+
+def random_matched_v21_ra(nodes, seed=0, reference=None, **_kw):
+    """V0 re-drawn to the shapes of the V2.1 retry."""
+    return random_matched_v2(
+        nodes, seed=seed, reference=reference or lgref_v21_ra(nodes, seed=0),
+        _label='random_matched_v21_ra')
+
+
+def random_matched_v21_a1(nodes, seed=0, reference=None, **_kw):
+    """V0 re-drawn to the shapes of V2.1 amendment 1."""
+    return random_matched_v2(
+        nodes, seed=seed, reference=reference or lgref_v21_a1(nodes, seed=0),
+        _label='random_matched_v21_a1')
+
+
 V2_METHODS = collections.OrderedDict([
     ('lgref_v2', lgref_v2),
     ('random_matched_v2', random_matched_v2),
     ('v2_community_level', v2_community_level),
+    ('lgref_v21', lgref_v21),
+    ('random_matched_v21', random_matched_v21),
+    ('lgref_v21_a1', lgref_v21_a1),
+    ('random_matched_v21_a1', random_matched_v21_a1),
+    ('lgref_v21_ra', lgref_v21_ra),
+    ('random_matched_v21_ra', random_matched_v21_ra),
 ])
 
 SEEDED = SEEDED | frozenset(V2_METHODS)
