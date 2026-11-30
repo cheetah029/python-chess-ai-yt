@@ -195,6 +195,21 @@ V1.8. C7 to C10 are supported by subjective evidence only (the
 proposal's labels). The test-set comparison declared before the run is
 reported in `paper-a/results-v2.md`.
 
+**V2.1 (2026-11-30, issue #453), reported beside V2.0.** It is not yet
+a row of the table above: whether it becomes V2's representative for
+Paper A is the user's decision. V2.1 keeps V2.0's candidates and
+interventions, so Metrics 1-10 are V2.0's, and changes only the rule
+level: no C9 token split, and a completion (C11) that puts every
+statement in a group. It was declared in
+`paper-a/lgref-v21-declaration.md` and frozen in
+`paper-a/lgref-v21-freeze.md` (048268c), after two refused designs
+whose records stay. On the test set:
+- consistency 0.948, against V1's 0.940 and V2.0's 0.976;
+- rated better than V2.0 on 15 of 15 games, and better than V1 on 12
+  of 15.
+Its method is `methods.lgref_v21_ra`, and its results are in
+`paper-a/results-v21.md`.
+
 ## Functional identification (later)
 
 Reserved. Functional identification would group statements by what they

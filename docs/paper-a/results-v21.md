@@ -5,9 +5,9 @@ before any test-set run: once as first declared, and once as amendment
 1 (2026-11-29). Both refusals are recorded below exactly as they were
 made. The user then asked for a retry with any part of the rule level
 open. The **V2.1 retry** (2026-11-30) was declared with a new bar,
-V1's consistency, and it **passes every development criterion**. It is
-frozen (`lgref-v21-freeze.md`), and its test-set results follow at the
-end. Nothing below changes V2.0 or any published V2.0
+V1's consistency. It **passed every development criterion**, was
+frozen (`lgref-v21-freeze.md`, 048268c) and was run once on the test
+set, where **every declared claim holds** (the last section). Nothing below changes V2.0 or any published V2.0
 table. V2.1 was declared in `lgref-v21-declaration.md` before its code:
 one step, C11, that completes the rule level (every one-statement unit
 joins the unit it has the highest affinity with: the mean C5
@@ -38,7 +38,22 @@ whose units include two or more groups of 2+ statements.
 | dev | dropthree | 45 | 15 -> 12 | 4 -> 0 | 4 -> 0 | 13 -> 13 | 5 | 0 |
 | dev | montyhall | 30 | 8 -> 8 | 1 -> 1 | 8 -> 0 | 4 -> 8 | 0 | 0 |
 | dev | **total** | 326 | 107 -> 77 | 42 -> 1 | 34 -> 0 | | 24 | 1 |
-| test | pending | | | | | | | |
+| test | skirmish | 63 | 24 -> 16 | 8 -> 0 | 3 -> 0 | 8 -> 11 | 3 | 0 |
+| test | muddychildren | 32 | 13 -> 12 | 4 -> 3 | 6 -> 0 | 3 -> 6 | 1 | 0 |
+| test | kuhnpoker | 51 | 27 -> 17 | 18 -> 1 | 7 -> 0 | 5 -> 5 | 1 | 0 |
+| test | leducholdem | 110 | 44 -> 20 | 25 -> 0 | 14 -> 0 | 12 -> 18 | 9 | 0 |
+| test | russiancards | 133 | 38 -> 11 | 31 -> 2 | 17 -> 0 | 49 -> 49 | 32 | 2 |
+| test | cherylsbirthday | 46 | 13 -> 9 | 6 -> 2 | 12 -> 0 | 10 -> 13 | 7 | 1 |
+| test | kalah_mini | 92 | 31 -> 18 | 13 -> 0 | 7 -> 0 | 14 -> 14 | 3 | 0 |
+| test | dotsboxes_2x2 | 55 | 15 -> 12 | 4 -> 0 | 10 -> 0 | 12 -> 12 | 6 | 0 |
+| test | hex_3x3 | 34 | 15 -> 14 | 4 -> 1 | 6 -> 0 | 3 -> 6 | 0 | 0 |
+| test | checkers_4x4 | 81 | 29 -> 17 | 15 -> 0 | 5 -> 0 | 16 -> 16 | 7 | 0 |
+| test | foxgeese_mini | 91 | 31 -> 17 | 15 -> 0 | 6 -> 0 | 20 -> 20 | 7 | 1 |
+| test | chomp_3x3 | 31 | 10 -> 6 | 3 -> 0 | 1 -> 0 | 10 -> 11 | 2 | 1 |
+| test | synth_independent | 33 | 13 -> 11 | 6 -> 1 | 7 -> 0 | 4 -> 6 | 0 | 0 |
+| test | synth_shared | 33 | 13 -> 10 | 5 -> 1 | 6 -> 0 | 4 -> 6 | 2 | 0 |
+| test | synth_redundant | 34 | 12 -> 10 | 5 -> 1 | 9 -> 0 | 4 -> 11 | 1 | 1 |
+| test | **total** | 919 | 328 -> 200 | 162 -> 12 | 116 -> 0 | | 81 | 6 |
 <!-- defect:end -->
 
 The display defect is removed: 34 statements in no group become 0, and
@@ -63,6 +78,7 @@ lower than V2.0's, from the same runner at the same seeds
 | first design | dev | 7 of 7 games | V2.0 0.9791 | 0.979 | 0.951 | -0.028 [-0.045, -0.013] | 0.628 | fails |
 | amendment 1 | dev | 7 of 7 games | V2.0 0.9791 | 0.979 | 0.964 | -0.015 [-0.038, +0.004] | 0.657 | fails |
 | retry | dev | 7 of 7 games | V1 0.9564 | 0.979 | 0.960 | -0.019 [-0.033, -0.007] | 0.620 | holds |
+| retry | test | 15 of 15 games | V1 0.9401 | 0.976 | 0.948 | -0.028 [-0.038, -0.017] | 0.611 | holds |
 <!-- objective:end -->
 
 <!-- consistency_games:begin -->
@@ -75,6 +91,21 @@ lower than V2.0's, from the same runner at the same seeds
 | dev | othello4 | 0.973 | 0.939 | 0.924 | 0.933 |
 | dev | dropthree | 0.992 | 0.991 | 0.991 | 0.994 |
 | dev | montyhall | 0.996 | 0.959 | 0.996 | 0.979 |
+| test | skirmish | 0.962 | not run | not run | 0.917 |
+| test | muddychildren | 0.990 | not run | not run | 0.960 |
+| test | kuhnpoker | 0.979 | not run | not run | 0.918 |
+| test | leducholdem | 0.974 | not run | not run | 0.953 |
+| test | russiancards | 0.943 | not run | not run | 0.961 |
+| test | cherylsbirthday | 0.996 | not run | not run | 0.987 |
+| test | kalah_mini | 0.969 | not run | not run | 0.916 |
+| test | dotsboxes_2x2 | 0.980 | not run | not run | 0.943 |
+| test | hex_3x3 | 0.968 | not run | not run | 0.916 |
+| test | checkers_4x4 | 0.978 | not run | not run | 0.951 |
+| test | foxgeese_mini | 0.966 | not run | not run | 0.928 |
+| test | chomp_3x3 | 0.987 | not run | not run | 0.996 |
+| test | synth_independent | 0.982 | not run | not run | 0.966 |
+| test | synth_shared | 0.975 | not run | not run | 0.939 |
+| test | synth_redundant | 0.983 | not run | not run | 0.965 |
 <!-- consistency_games:end -->
 
 **R1 refuses V2.1**: 0.951 against V2.0's 0.979, lower on all 7
@@ -119,6 +150,10 @@ The display, development totals (`runs/v21_rule_level_dev.json`):
 | dev | V2.1, first design | 77 | 1 | 0 | 24 | 1 |
 | dev | V2.1, amendment 1 | 62 | 1 | 0 | 45 | 5 |
 | dev | V2.1, retry | 62 | 1 | 0 | 24 | 1 |
+| test | V2.0 | 328 | 162 | 116 |  |  |
+| test | V2.1, first design | 200 | 12 | 0 | 81 | 6 |
+| test | V2.1, amendment 1 | 163 | 12 | 0 | 140 | 27 |
+| test | V2.1, retry | 172 | 12 | 0 | 62 | 20 |
 <!-- a1_defect:end -->
 
 Amendment 1 merges more than the first design: 62 groups rather than
@@ -165,6 +200,80 @@ test ratings are the independent check.
 |---|---|---|---|---|---|---|---|---|
 | V1 | dev | 7 | 6 | 0 | 1 | 0 | met | tictactoe V2.1, nim V2.1, corridor V2.1, breakthrough5 V2.1, othello4 V2.1, dropthree V1, montyhall V2.1 |
 | V2.0 | dev | 7 | 6 | 1 | 0 | 0 | met | tictactoe V2.1, nim V2.1, corridor V2.1, breakthrough5 V2.1, othello4 V2.1, dropthree tie, montyhall V2.1 |
-| V1 | test | 15 | pending | | | | | |
-| V2.0 | test | 15 | pending | | | | | |
+| V1 | test | 15 | 12 | 0 | 3 | 0 | met | skirmish V2.1, muddychildren V2.1, kuhnpoker V1, leducholdem V2.1, russiancards V2.1, cherylsbirthday V2.1, kalah_mini V2.1, dotsboxes_2x2 V2.1, hex_3x3 V2.1, checkers_4x4 V1, foxgeese_mini V1, chomp_3x3 V2.1, synth_independent V2.1, synth_shared V2.1, synth_redundant V2.1 |
+| V2.0 | test | 15 | 15 | 0 | 0 | 0 | met | skirmish V2.1, muddychildren V2.1, kuhnpoker V2.1, leducholdem V2.1, russiancards V2.1, cherylsbirthday V2.1, kalah_mini V2.1, dotsboxes_2x2 V2.1, hex_3x3 V2.1, checkers_4x4 V2.1, foxgeese_mini V2.1, chomp_3x3 V2.1, synth_independent V2.1, synth_shared V2.1, synth_redundant V2.1 |
 <!-- rating:end -->
+
+## The frozen V2.1 on the test set (run once)
+
+Frozen at 048268c and run once on the 15 test games:
+- `runs/v21r_exp4_test.json`: consistency, 5 seeds;
+- `runs/v21r_exp2_dev.json` and `runs/v21r_exp2_test.json`: BCubed,
+  with 30 draws for the null;
+- `runs/v21_rule_level_test.json`: the snapshot.
+
+Three of the runs record "+uncommitted": the exp2 runs and the
+snapshot. The uncommitted edits were the table layout
+(`version_tables.py`) and a new test file. The identification and
+benchmark code (`lgref/identify/`, `methods.py`, `experiments.py`,
+`interventions.py`, `v21_results.py`) was the frozen commit's,
+byte for byte.
+
+**The objective claim holds.** Candidates and contexts equal V2.0's on
+15 of 15 test games, so Metrics 1-10 are V2.0's. The rule-level
+consistency is **0.948 against V1's floor of 0.940** (the "retry, test"
+row of the R1 table above). The cost against V2.0 is −0.028, 95%
+interval [−0.038, −0.017] over games. Against V1 it is +0.008 [−0.003,
++0.018] (`grouping-version-tables.md`, Metric 11).
+
+**The display claim holds** (the rating table above). On the test set
+V2.1 was rated better than V2.0 on **15 of 15** games, and better than
+V1 on **12 of 15** (V1 better on Kuhn poker, 4x4 checkers and the small
+fox-and-geese). V2.0 had been rated better than V1 on 4 of 15. One
+fresh Claude reviewer per pair saw only its packet, one at a time
+(`review-v2/r21_v2/`, `review-v2/r21_v1/`).
+
+**Display, test set** (the display table above, "test" rows). V2.0
+showed 328 groups, 162 of them one statement, and 116 statements in no
+group. V2.1 shows 172 groups, 12 of one statement and 0 statements in
+no group. Each of the 12 has edge weight 0 with every statement outside
+the setup group, so no merge is available for it (I2).
+
+There are 62 ties, and **20 of them are bridges**, against 1 on the
+development set. The bridges are concentrated in Cheryl's birthday (7),
+the three synthetic games (3, 3, 5) and Kuhn poker and chomp (1 each).
+The largest group grows on 9 of 15 games:
+- Cheryl's birthday: 10 -> 17;
+- hex: 3 -> 7;
+- Kuhn poker: 5 -> 9;
+- muddy children, chomp, skirmish: by 1 each;
+- the synthetic games: 4 -> 11 or 12.
+Fusing by ties was kept on the development evidence (`lgref-v21-freeze.md`).
+On the test set it is more common than the development set suggested.
+That is the main caution about V2.1's display, and it is reported
+rather than corrected, since a test result cannot change V2.1.
+
+**BCubed against the provisional sheets (subjective, kind a).**
+
+<!-- bcubed:begin -->
+| set | V1 (V1.8) | V2 (V2.0) | V2.1 | V2.1 − V2.0 | V2.1 − V1 | V0 (V2.1 shapes) |
+|---|---|---|---|---|---|---|
+| dev | 0.702 | 0.562 | 0.680 | +0.119 [+0.076, +0.172] | -0.021 [-0.108, +0.073] | 0.344 |
+| test | 0.609 | 0.471 | 0.574 | +0.103 [+0.066, +0.143] | -0.035 [-0.092, +0.032] | 0.341 |
+<!-- bcubed:end -->
+
+V2.1 recovers most of the gap between V2.0 and V1 on the author's
+reference sheets (+0.10 to +0.12 over V2.0). It stays a little below
+V1, and the interval includes 0.
+
+**Caveats.**
+- The bar was changed after two refusals, from V2.0's consistency to
+  V1's, and the record says so (`lgref-v21-declaration.md`, "V2.1
+  retry").
+- The development ratings chose the design, so only the test ratings
+  are an independent check.
+- The reviewers are Claude agents, the same model family as the
+  method's author, with one reviewer per pair.
+- V2.0's numbers, tables and runs are unchanged: the V2.1 columns of
+  `grouping-version-tables.md` change no other cell
+  (`test_lgref_v21_tables.py`).

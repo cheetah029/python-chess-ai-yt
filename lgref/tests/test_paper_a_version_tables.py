@@ -69,15 +69,17 @@ def test_difference_interval():
 def test_columns_versions_first_then_the_others():
     cols = vt.columns()
     methods = [m for _l, m, _g in cols]
-    assert methods[:5] == ['random_matched', 'lgref', 'lgref_v2',
-                           'lgref_v2_top_k', 'random_matched_v2']
-    assert methods[5:] == ([m for m, _ in vt.VARIANTS]
+    versions = ['random_matched', 'lgref', 'lgref_v2', 'lgref_v2_top_k',
+                'random_matched_v2', 'lgref_v21_ra', 'random_matched_v21_ra']
+    k = len(versions)
+    assert methods[:k] == versions
+    assert methods[k:] == ([m for m, _ in vt.VARIANTS]
                            + list(vt.BASELINES))
     groups = [g for _l, _m, g in cols]
-    assert groups == ['version'] * 5 + ['other'] * (len(cols) - 5)
+    assert groups == ['version'] * k + ['other'] * (len(cols) - k)
     header = vt._header(cols)
     assert header.count(vt.SEPARATOR) == 1
-    assert header.index(vt.SEPARATOR) == 5
+    assert header.index(vt.SEPARATOR) == k
 
 
 def test_own_value_by_hand():
@@ -249,13 +251,15 @@ def test_one_table_per_metric_with_both_sets_totals_and_comparison():
         assert labels[0] == order[0]
         assert not any('·' in lab for lab in labels)
         headings = {lab for lab in order if 'games' in lab}
+        separator = [c.strip() for c in lines[0].split('|')[2:-1]].index(
+            vt.SEPARATOR)
         for line, lab in zip(lines[2:], labels):
             cells = line.split('|')[2:-1]
             if lab in headings:
                 assert not any(c.strip() for c in cells)
             else:
                 assert all(c.strip() for i, c in enumerate(cells)
-                           if i != 5), 'a blank cell: say pending'
+                           if i != separator), 'a blank cell: say pending'
     assert text.count('- **V2 − V1, dev**') == len(tables)
     assert text.count('- **V2 − V1, test**') == len(tables)
     assert text.count('- V2 − V0 (V2 shapes), dev') == len(tables)

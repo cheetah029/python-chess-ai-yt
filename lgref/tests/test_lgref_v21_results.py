@@ -117,11 +117,15 @@ def test_snapshot_invariants(split):
     with open(path) as handle:
         saved = json.load(handle)['games']
     for game, g in saved.items():
-        assert g['v21_counts']['in_no_group'] == 0, game
-        assert g['candidates_equal'], game
-        assert g['bridges'] <= g['ties']
-        for grp in g['v20']:
-            assert any(set(grp) <= set(out) for out in g['v21']), game
+        for prefix, key in (('', 'v21'), ('a1_', 'a1'), ('r_', 'r')):
+            counts = g['v21_counts' if not prefix else prefix + 'counts']
+            assert counts['in_no_group'] == 0, (game, key)
+            assert g[prefix + 'candidates_equal'], (game, key)
+            assert g[prefix + ('ties' if prefix else 'ties')] >= \
+                g[prefix + 'bridges']
+            for grp in g['v20']:
+                assert any(set(grp) <= set(out) for out in g[key]), \
+                    (game, key)
 
 
 def test_document_blocks_are_generated():
@@ -179,3 +183,31 @@ def test_freeze_numbers_are_the_runs():
     # the frozen method is the retry, with V2.0's candidates
     from lgref.bench import methods
     assert methods.lgref_v21_ra.__name__ == vr.RETRY[2]
+
+
+def test_test_set_claims_are_the_runs():
+    """The frozen V2.1's test-set verdicts, as the document states them."""
+    holds, equal, n, floor, b = vr.objective_verdict('test',
+                                                     design=vr.RETRY)
+    assert holds and (equal, n) == (15, 15)
+    from lgref.bench import v2_review
+    games = catalog.in_split('test')
+    _c, v2 = v2_review.tally('r21_v2', games)
+    _c, v1 = v2_review.tally('r21_v1', games)
+    assert vr.rating_verdict('r21_v2', 'test', v2)
+    assert vr.rating_verdict('r21_v1', 'test', v1)
+    with open(DOC) as handle:
+        text = ' '.join(handle.read().split())
+    assert '**{:.3f} against V1\'s floor of {:.3f}**'.format(b, floor) \
+        in text
+    assert 'better than V2.0 on **{} of 15**'.format(v2[0]) in text
+    assert 'better than V1 on **{} of 15**'.format(v1[0]) in text
+    with open(os.path.join(vr.RUNS, 'v21_rule_level_test.json')) as h:
+        snap = json.load(h)['games']
+    bridges = sum(g['r_bridges'] for g in snap.values())
+    ties = sum(g['r_ties'] for g in snap.values())
+    grown = sum(1 for g in snap.values()
+                if g['r_counts']['largest'] > g['v20_counts']['largest'])
+    assert 'There are {} ties, and **{} of them are bridges**'.format(
+        ties, bridges) in text
+    assert 'grows on {} of 15 games'.format(grown) in text
