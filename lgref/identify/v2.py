@@ -320,7 +320,7 @@ AFFINITIES = {'share_weight': affinity, 'weight': affinity_weight}
 
 
 def complete(rule_level, setup, node_ids, together, g,
-             runs=CONSENSUS_RUNS, affinity_of=None):
+             runs=CONSENSUS_RUNS, affinity_of=None, bridge=True):
     """C11 (V2.1, SUBJECTIVE SUPPORT ONLY; lgref-v21-declaration.md).
 
     Units: every group of `rule_level` except the setup group, and every
@@ -375,6 +375,8 @@ def complete(rule_level, setup, node_ids, together, g,
             ties += 1
             if sum(1 for j in partners if len(units[j]) > 1) > 1:
                 bridges += 1
+                if not bridge:
+                    partners = [j for j in partners if len(units[j]) == 1]
         joins.extend((i, j) for j in partners)
     for i, j in joins:                    # all decided before any join
         ri, rj = find(i), find(j)
@@ -415,12 +417,15 @@ class Result(object):
 
 
 def identify(nodes, seed=0, threshold=None, split_rule=None,
-             together=None, completion=False, affinity_name='share_weight'):
+             together=None, completion=False, affinity_name='share_weight',
+             token_split=True, bridge=True):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
     (V2.1) to the rule level, with the affinity `AFFINITIES[affinity_name]`;
-    off, this is V2.0. Nothing else depends on either."""
+    off, this is V2.0. `token_split=False` keeps each community whole
+    instead of C9's split (the V2.1 retry); `bridge` is `complete`'s.
+    None of these changes the candidates."""
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
     def ordered(groups):
@@ -466,8 +471,10 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     parts = []
     for core, _shared in communities:
         rest = core - setup
-        if rest:
+        if rest and token_split:
             parts.extend(split_by_tokens(rest, token_of, split_rule))  # C9
+        elif rest:
+            parts.append(set(rest))
     rule_level = ordered(([setup] if setup else []) + parts)
     shared_apart = collections.defaultdict(list)                # C10
     for index, (_core, shared) in enumerate(communities):
@@ -477,7 +484,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     if completion:                                              # C11
         completed, ties, bridges = complete(
             rule_level, setup, [n.node_id for n in nodes], together, g,
-            affinity_of=AFFINITIES[affinity_name])
+            affinity_of=AFFINITIES[affinity_name], bridge=bridge)
         rule_level = ordered(completed)
     return Result(communities, candidates, contexts, rule_level,
                   dict(shared_apart), setup, together, rule_level_v20,

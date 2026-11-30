@@ -1,0 +1,11 @@
+{
+ "A": "lgref_v21_ra",
+ "B": "lgref",
+ "game": "dropthree",
+ "identical": false,
+ "methods": [
+  "lgref_v21_ra",
+  "lgref"
+ ],
+ "study": "r21a_v1"
+}

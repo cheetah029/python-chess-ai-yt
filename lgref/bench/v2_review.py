@@ -45,7 +45,16 @@ REVIEW_DIR = os.path.join(REPO, 'docs', 'paper-a', 'review-v2')
 STUDIES = {'c9': ('split_a', 'split_b'), 'v2_v1': ('lgref_v2', 'lgref'),
            # V2.1 (#453, lgref-v21-declaration.md), rated after its freeze
            'v21_v2': ('lgref_v21', 'lgref_v2'),
-           'v21_v1': ('lgref_v21', 'lgref')}
+           'v21_v1': ('lgref_v21', 'lgref'),
+           # the V2.1 retry's design candidates, development games only
+           'r21a_v1': ('lgref_v21_ra', 'lgref'),
+           'r21a_v2': ('lgref_v21_ra', 'lgref_v2'),
+           # the frozen retry against V2.0 and V1 on the TEST set
+           'r21_v2': ('lgref_v21_ra', 'lgref_v2'),
+           'r21_v1': ('lgref_v21_ra', 'lgref')}
+
+#: Studies that are design signals, rated on development games only.
+DEV_ONLY = ('c9', 'r21a_v1', 'r21a_v2')
 
 
 def _side_seed(study, game, seed=0):
@@ -140,9 +149,14 @@ def groupings(study, game, seed=0):
     from lgref.identify.clauses import load
 
     nodes = load(catalog.game_path(game))
+    if study in DEV_ONLY and catalog.game(game).split != 'dev':
+        raise ValueError('{} is rated on development games only'
+                         .format(study))
+    if study.startswith('r21'):
+        first, second = STUDIES[study]
+        return (methods.run(first, nodes, seed=seed),
+                methods.run(second, nodes, seed=seed))
     if study == 'c9':
-        if catalog.game(game).split != 'dev':
-            raise ValueError('C9 is fixed on development games only')
         return (methods.lgref_v2(nodes, seed=seed, split_rule='components'),
                 methods.lgref_v2(nodes, seed=seed, split_rule='largest'))
     if study == 'v21_v2':

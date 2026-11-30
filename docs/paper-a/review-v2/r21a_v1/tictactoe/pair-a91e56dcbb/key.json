@@ -1,0 +1,11 @@
+{
+ "A": "lgref",
+ "B": "lgref_v21_ra",
+ "game": "tictactoe",
+ "identical": false,
+ "methods": [
+  "lgref_v21_ra",
+  "lgref"
+ ],
+ "study": "r21a_v1"
+}

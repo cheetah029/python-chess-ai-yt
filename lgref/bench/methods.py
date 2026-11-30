@@ -528,7 +528,7 @@ class CandidateGrouping(Grouping):
 
 def lgref_v2(nodes, seed=0, threshold=None, split_rule=None, together=None,
              _completion=False, _label='lgref_v2', _affinity='share_weight',
-             **_kw):
+             _token_split=True, _bridge=True, **_kw):
     """LGREF V2.0. `threshold` (C5) and `split_rule` (C9) default to the
     values in lgref.identify.v2; they are arguments only so the
     development sweep can try the declared grid. (`_completion` and
@@ -536,7 +536,8 @@ def lgref_v2(nodes, seed=0, threshold=None, split_rule=None, together=None,
     from lgref.identify import v2
     result = v2.identify(nodes, seed=seed, threshold=threshold,
                          split_rule=split_rule, together=together,
-                         completion=_completion, affinity_name=_affinity)
+                         completion=_completion, affinity_name=_affinity,
+                         token_split=_token_split, bridge=_bridge)
     info_extra = {}
     if _completion:
         info_extra = {'rule_level_v20': [sorted(g) for g in
@@ -608,6 +609,23 @@ def random_matched_v21(nodes, seed=0, reference=None, **_kw):
                              _label='random_matched_v21')
 
 
+def lgref_v21_ra(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.1, the retry (lgref-v21-declaration.md, "V2.1 retry"):
+    V2.0's consensus communities kept whole (no C9 token split), the
+    setup group apart, then C11 with the edge-weight affinity. Candidates
+    and contexts are V2.0's."""
+    return lgref_v2(nodes, seed=seed, together=together, _completion=True,
+                    _label='lgref_v21_ra', _affinity='weight',
+                    _token_split=False)
+
+
+def random_matched_v21_ra(nodes, seed=0, reference=None, **_kw):
+    """V0 re-drawn to the shapes of the V2.1 retry."""
+    return random_matched_v2(
+        nodes, seed=seed, reference=reference or lgref_v21_ra(nodes, seed=0),
+        _label='random_matched_v21_ra')
+
+
 def random_matched_v21_a1(nodes, seed=0, reference=None, **_kw):
     """V0 re-drawn to the shapes of V2.1 amendment 1."""
     return random_matched_v2(
@@ -623,6 +641,8 @@ V2_METHODS = collections.OrderedDict([
     ('random_matched_v21', random_matched_v21),
     ('lgref_v21_a1', lgref_v21_a1),
     ('random_matched_v21_a1', random_matched_v21_a1),
+    ('lgref_v21_ra', lgref_v21_ra),
+    ('random_matched_v21_ra', random_matched_v21_ra),
 ])
 
 SEEDED = SEEDED | frozenset(V2_METHODS)

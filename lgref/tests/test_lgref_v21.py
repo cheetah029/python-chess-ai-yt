@@ -359,3 +359,39 @@ def test_a1_on_development_games(dev_pairs):
                             [n.node_id for n in nodes], g)
         for grp in old.groups:
             assert any(set(grp) <= set(out) for out in new.groups), game
+
+
+# ---- the V2.1 retry: no C9 split, edge-weight completion --------------------
+
+def test_retry_without_token_split_keeps_communities_whole(dev_pairs):
+    for game, (nodes, old, _first) in dev_pairs.items():
+        new = methods.lgref_v21_ra(nodes)
+        assert new.method == 'lgref_v21_ra'
+        setup = set(new.info['setup'])
+        for core in new.info['communities']:
+            rest = set(core) - setup
+            if rest:
+                assert any(rest <= set(g) for g in new.groups), game
+        assert [(c.core, c.shared, c.level, c.context)
+                for c in old.candidates] == \
+            [(c.core, c.shared, c.level, c.context)
+             for c in new.candidates], game
+        assert old.contexts == new.contexts, game
+        assert vr.canon(new)[1] == [], game
+        g = v2._cluster.weighted_graph(v2.ClauseGraph(nodes), v2.WEIGHTS)
+        _check_invariants_w([set(x) for x in new.groups], setup,
+                            [n.node_id for n in nodes], g)
+        assert setup in [set(x) for x in new.groups] or not setup
+
+
+def test_token_split_off_by_hand():
+    """identify(token_split=False) shows a community whole where C9 would
+    split it by token."""
+    nodes = load(catalog.game_path('nim'))
+    split = v2.identify(nodes)
+    whole = v2.identify(nodes, token_split=False)
+    assert len(whole.rule_level) <= len(split.rule_level)
+    for core, _s in whole.communities:
+        rest = core - whole.setup
+        if rest:
+            assert any(rest <= set(g) for g in whole.rule_level)
