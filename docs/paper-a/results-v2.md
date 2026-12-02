@@ -1,5 +1,14 @@
 # Paper A: LGREF V2.0 against V1, development and test sets
 
+**V2.1 represents V2 in Paper A** (the user's decision, 2026-12-01, #456). This
+document reports **V2.0**, which is kept beside V2.1 in every table. The
+two have the same candidates and interventions, so every objective
+result below (Metrics 1-10, the declared comparison, exact rules and the
+null) is V2's whichever build represents it. What differs is the
+displayed rule level, and so consistency, BCubed and the blind ratings.
+V2.1's are in `results-v21.md`, beside V2.0's.
+
+
 Issue #423. V2.0 is the method of `lgref-v2-proposal.md`, declared in
 `lgref-v2-declaration.md` before any code or run, with its three open
 settings fixed on the development set only and frozen in

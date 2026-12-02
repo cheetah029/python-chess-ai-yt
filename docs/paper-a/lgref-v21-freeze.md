@@ -1,5 +1,8 @@
 # LGREF V2.1: the frozen method
 
+**Status (2026-12-01).** Run once on the test set, where every declared claim holds (`results-v21.md`). **V2.1 represents V2 in Paper A** (the user's decision, 2026-12-01, #456).
+
+
 Frozen on 2026-11-30 for issue #453, after the V2.1 retry passed every
 development criterion of `lgref-v21-declaration.md` ("V2.1 retry"), and
 **before any V2.1 run on a test game**. After this point nothing below

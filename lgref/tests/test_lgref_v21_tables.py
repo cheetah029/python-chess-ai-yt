@@ -1,65 +1,111 @@
-"""The V2.1 columns of the grouping-version tables (#453) change no
-V2.0, V1, V0 or baseline cell: with the two V2.1 columns and the V2.1
-comparison lines removed, every table equals the one published before
-V2.1 (commit 73bc61c)."""
+"""The grouping-version tables after V2.1 became V2's representative
+(#453, #456): no measured number moved.
+
+- Every cell published before V2.1 (commit 73bc61c) is unchanged, read by
+  (metric section, row, column), with the old "V2 (V2.0)" column now
+  labelled "V2.0". The only text cell allowed to change is the
+  budget-matched column's note on Metrics 11-12 ("not a grouping").
+- Every comparison line published there keeps its value; on Metrics
+  11-12 the old V2 lines are now V2.0's.
+- The representative column "V2 (V2.1)" equals V2.0's cells on Metrics
+  1-10 (the same interventions) and the V2.1 column published at
+  fe9af9c on Metrics 11-12, and its comparison lines equal the V2.1
+  lines published there.
+"""
 
 import os
+import re
 import subprocess
 
 import pytest
 
-from lgref.bench import version_tables as vt
-
 REPO = os.path.join(os.path.dirname(__file__), '..', '..')
 DOC = os.path.join(REPO, 'docs', 'paper-a', 'grouping-version-tables.md')
 BEFORE_V21 = '73bc61c'
-V21_LABELS = ('V2.1', 'V0 (V2.1 shapes)')
+V21_BESIDE = 'fe9af9c'
+GROUPING_METRICS = ('Metric 11:', 'Metric 12:')
 
 
-def _published_before():
+def _published(commit):
     try:
         return subprocess.run(
             ['git', '-C', REPO, 'show',
-             '{}:docs/paper-a/grouping-version-tables.md'.format(
-                 BEFORE_V21)],
+             '{}:docs/paper-a/grouping-version-tables.md'.format(commit)],
             check=True, capture_output=True, text=True).stdout
     except (OSError, subprocess.CalledProcessError):
         pytest.skip('needs the git history')
 
 
-def without_v21(text):
-    """The tables part of `text` (from the first metric on) with the V2.1
-    columns and comparison lines removed."""
-    body = text[text.index('\n## Metric 1'):]
-    out, drop = [], set()
-    for line in body.split('\n'):
-        if line.startswith('- V2.1 − '):
+def _now():
+    with open(DOC) as handle:
+        return handle.read()
+
+
+def parse(text):
+    """({(section, row, column): cell}, {(section, line label): value})
+    for every table and comparison line from Metric 1 on."""
+    cells, lines = {}, {}
+    section, header = None, None
+    for raw in text[text.index('\n## Metric 1'):].split('\n'):
+        heading = re.match(r'^#{2,3} (Metric \d+:.*)$', raw)
+        if heading:
+            section, header = heading.group(1), None
             continue
-        if line.startswith('|'):
-            cells = line.split('|')[1:-1]
-            if cells and cells[0].strip() == 'game':
-                drop = {i for i, c in enumerate(cells)
-                        if c.strip() in V21_LABELS}
-            line = '|' + '|'.join(c for i, c in enumerate(cells)
-                                  if i not in drop) + '|'
-            if set(line) <= set('|-'):
-                line = '|---' * (line.count('|') - 1) + '|'
-        out.append(line)
-    return '\n'.join(out)
+        if not raw.strip():
+            header = None
+        elif raw.startswith('|'):
+            parts = [c.strip() for c in raw.split('|')[1:-1]]
+            if parts[0] == 'game':
+                header = parts
+            elif header and not set(raw) <= set('|-'):
+                for col, cell in zip(header[1:], parts[1:]):
+                    cells[(section, parts[0], col)] = cell
+        elif raw.startswith('- ') and section:
+            label, _sep, value = raw[2:].partition(': ')
+            # the value is the last ': '-separated part (the numbers)
+            lines[(section, label.strip('*'))] = raw.rsplit(': ', 1)[1]
+    return cells, lines
 
 
-def test_v21_columns_change_no_other_cell():
-    before = _published_before()
-    with open(DOC) as handle:
-        now = handle.read()
-    assert 'V2.1' in now
-    assert without_v21(now) == without_v21(before)
+def _grouping(section):
+    return section.startswith(GROUPING_METRICS)
 
 
-def test_v21_columns_show_v20_interventions_on_metrics_1_to_10():
-    with open(DOC) as handle:
-        now = handle.read()
-    for metric in range(1, 11):
-        start = now.index('## Metric {}:'.format(metric))
-        section = now[start:now.index('\n## ', start + 1)]
-        assert vt.SAME_INTERVENTIONS['lgref_v21_ra'] in section, metric
+def test_every_cell_published_before_v21_is_unchanged():
+    old_cells, old_lines = parse(_published(BEFORE_V21))
+    cells, lines = parse(_now())
+    rename = {'V2 (V2.0)': 'V2.0'}
+    checked = 0
+    for (section, row, col), cell in old_cells.items():
+        new = cells[(section, row, rename.get(col, col))]
+        if col == 'V2 top-k' and cell == 'same grouping as V2':
+            assert new == 'not a grouping'
+            continue
+        assert new == cell, (section, row, col)
+        checked += 1
+    assert checked > 5000
+    for (section, label), value in old_lines.items():
+        if _grouping(section):
+            label = label.replace('V2 − V1', 'V2.0 − V1').replace(
+                'V2 − V0 (V2 shapes)', 'V2.0 − V0 (V2 shapes)')
+        assert lines[(section, label)] == value, (section, label)
+
+
+def test_representative_column_is_v21():
+    published, published_lines = parse(_published(V21_BESIDE))
+    cells, lines = parse(_now())
+    rows = {(s, r) for s, r, c in cells if c == 'V2 (V2.1)'}
+    assert rows
+    for section, row in rows:
+        new = cells[(section, row, 'V2 (V2.1)')]
+        if _grouping(section):
+            assert new == published[(section, row, 'V2.1')], (section, row)
+        else:
+            # Metrics 1-10 and the valid rate: V2.0's interventions
+            assert new == cells[(section, row, 'V2.0')], (section, row)
+    for (section, label), value in published_lines.items():
+        if label.startswith('V2.1 − V1'):
+            assert lines[(section, label.replace('V2.1', 'V2'))] == value
+        if label.startswith('V2.1 − V2'):
+            assert lines[(section, label.replace('V2.1 − V2',
+                                                 'V2 − V2.0'))] == value
