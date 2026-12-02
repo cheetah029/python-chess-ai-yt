@@ -152,7 +152,31 @@ def _gdl_states(path, games=4, plies=30, seed=0):
     return game0, states
 
 
-GDL_GAMES = sorted(catalog.in_split('dev') + catalog.in_split('test'))
+def _hidden(name):
+    from ggp.game import GGPGame
+
+    return gdl.is_hidden_information(
+        GGPGame.from_file(catalog.game_path(name)))
+
+
+#: HIDDEN-INFORMATION GAMES ARE NOT AUDITED HERE. A GDL-II/III game may
+#: never be built as a game a player searches (#447): only the host
+#: (`hidden.py`) and a player's private samples may hold its state, and
+#: `test_no_hidden_information.py` forbids this file from asking for
+#: either. Auditing what a player's evaluation sees of its OWN sampled
+#: states is a separate piece of work (tracked in its own issue).
+#: `test_the_unaudited_games_are_exactly_the_hidden_ones` keeps this set
+#: honest.
+_ALL_GAMES = sorted(catalog.in_split('dev') + catalog.in_split('test'))
+HIDDEN_GAMES = sorted(n for n in _ALL_GAMES if _hidden(n))
+GDL_GAMES = sorted(n for n in _ALL_GAMES if n not in HIDDEN_GAMES)
+
+
+def test_the_unaudited_games_are_exactly_the_hidden_ones():
+    assert GDL_GAMES and HIDDEN_GAMES
+    assert set(GDL_GAMES) | set(HIDDEN_GAMES) == set(_ALL_GAMES)
+    assert all(_hidden(n) for n in HIDDEN_GAMES)
+    assert not any(_hidden(n) for n in GDL_GAMES)
 
 
 def _verdicts(name):
@@ -234,12 +258,15 @@ def _royal_states(count=14, seed=5):
     return engines
 
 
-#: Royal Chess fluents that are not a property of a position.
-ROYAL_NOT_STATE = {
-    'next_state_hash': 'how the description hands a successor state '
-                       'to the repetition count rule; never a fluent '
-                       'of a reached position',
-}
+#: Royal Chess fluents the description declares that are not a property
+#: of a position. EMPTY since #421/#422: the only entry was
+#: `next_state_hash`, which the removed step-10 repetition sketch used to
+#: hand a successor's identity between two rules. A re-encoding of the
+#: repetition rule ("option D") may bring such a relation back; it then
+#: has to be listed here with its reason, and
+#: `test_every_royal_not_state_entry_is_declared` keeps the list from
+#: going stale again.
+ROYAL_NOT_STATE = {}
 
 
 def test_royal_chess_gdl_features_see_every_fluent():
@@ -267,6 +294,43 @@ def test_royal_chess_gdl_features_see_every_fluent():
     verdicts = audit(states, wanted, features, set(gdl_engine.ROLES))
     _check('royalchess', verdicts)
     assert set(r for r, v in verdicts.items() if v == 'seen') >= wanted
+
+
+def test_every_royal_not_state_entry_is_declared():
+    """An exemption for a relation the description no longer declares
+    is stale: it exempts nothing and hides that the rules changed."""
+    from ggp.game import GGPGame
+
+    path = os.path.join(ROOT, 'docs', 'gdl', 'integrated.gdl')
+    kb = GGPGame.from_file(path)._rules_kb
+    assert set(ROYAL_NOT_STATE) <= declared(kb), (
+        set(ROYAL_NOT_STATE) - declared(kb))
+
+
+def test_royal_chess_features_see_the_hosts_repetition_counts():
+    """The repetition rule is enforced by the host, not declared by the
+    GDL (#421), so the audit above does not ask for it. `gdl_engine`
+    adds the host's counts so the evaluation is not blind to them; this
+    checks they register: dropping them changes the features."""
+    from lgref.experiments import gdl_engine
+
+    checked = 0
+    for engine in _royal_states(count=4):
+        state = gdl_engine.engine_facts(engine)
+        counts = [t for t in state if t[0] == 'state_repetition_count']
+        if not counts:
+            continue
+
+        def features(facts):
+            return gdl_engine.named_by_the_rules(
+                gdl.features(gdl_engine.StateView(facts,
+                                                  engine.current_player),
+                             roles=gdl_engine.ROLES, relaxed=False),
+                gdl_engine.description_constants())
+
+        assert features(state - set(counts)) != features(state)
+        checked += 1
+    assert checked > 0
 
 
 def test_the_audit_catches_a_blind_extractor():

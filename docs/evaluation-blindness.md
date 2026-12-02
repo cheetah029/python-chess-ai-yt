@@ -37,21 +37,32 @@ no longer blind, so the list can only shrink. Today it is empty.
 
 ## The games
 
-- Every development and test game in Paper A's catalog (22 games).
+- Every development and test game in Paper A's catalog that has no
+  hidden information: 16 of the 22. The 6 GDL-II/III games
+  (cherylsbirthday, kuhnpoker, leducholdem, montyhall, muddychildren,
+  russiancards) are not audited here. Since #447 no player may build
+  their true state as a game it searches, and this test may not ask for
+  the host's view either. Auditing what a player's evaluation sees of
+  its own sampled states is separate work. A test checks that the
+  unaudited games are exactly the hidden-information ones.
 - **Royal Chess**, whose positions are read as the description's state
   through the engine-to-GDL converter
-  (`lgref/experiments/gdl_engine.py`). That module adds the repetition
-  counts (`state_repetition_count`), which the converter did not emit.
-  `next_state_hash` is excluded: the description uses it to pass a
-  successor's identity between two rules, and it is not a fluent of any
-  position.
+  (`lgref/experiments/gdl_engine.py`). Since #421/#422 the description
+  states no repetition rule: the host (`GGPGame`) counts states and
+  filters third occurrences. So the audit no longer asks for
+  repetition counts, and `ROYAL_NOT_STATE` (which used to exempt
+  `next_state_hash`, a relation of the removed sketch) is empty. A test
+  fails if it ever names a relation the description does not declare.
+  `gdl_engine` still adds the host's counts as `state_repetition_count`
+  facts, and a separate test checks the features change when they are
+  removed.
 
-## Result (2026-11-27)
+## Result (2026-11-27, rerun 2026-12-01 on the 597-statement GDL)
 
 | Evaluation | Blind spots |
 |---|---|
-| GDL features (`lgref.experiments.gdl.features`), on all 22 GDL games | **none** |
-| GDL features on Royal Chess, through `gdl_engine` | **none**: all 17 state fluents seen |
+| GDL features (`lgref.experiments.gdl.features`), on the 16 audited GDL games | **none** |
+| GDL features on Royal Chess, through `gdl_engine` | **none**: all 16 declared state fluents seen, plus the host's repetition counts |
 | The shipped hand-written Royal Chess evaluation (19 features) | **8 of 12** state parts |
 
 The shipped evaluation's blind spots are recorded in the test

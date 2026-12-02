@@ -4,10 +4,12 @@ Issue #397. The shipped Royal Chess evaluation was written by hand:
 19 features, mostly material counts. Measured, it was BLIND to 8 of the
 12 parts of the state the rules consult -- the boulder's cooldown and
 no-return memory, the manipulation freeze, invulnerability, which piece
-just moved, reactive arming, and both history counts -- and it saw
-piece positions only through attack and cover terms with weights close
-to zero. Each blind spot was found the hard way: the boulder, the tiny
-endgame and the repetition rule each cost games before anyone noticed.
+just moved, reactive arming, and both history counts (the tiny
+endgame's distance counts, and the repetition counts the host keeps)
+-- and it saw piece positions only through attack and cover terms with
+weights close to zero. Each blind spot was found the hard way: the
+boulder, the tiny endgame and the repetition rule each cost games
+before anyone noticed.
 
 THE FIX IS NOT TO ADD THE MISSING PARTS BY HAND. Hand-adding them would
 make the evaluation a list of what someone remembered about Royal
@@ -22,13 +24,18 @@ bishop is, so the evaluation is derived from the rules for every game,
 and the blindness audit (`lgref/tests/test_evaluation_blindness.py`)
 checks that no fluent is left out.
 
-ONE FLUENT THE CONVERTER DID NOT EMIT: `state_repetition_count`. It is
-added here, from the engine's own repetition history, so the rules'
-repetition counts are part of the state the evaluation reads. The
-state's identity in it is a short digest of the engine's state hash:
-the GDL leaves the identity abstract, and any stable name serves.
-`next_state_hash` is not emitted. It is how the description passes a
-successor's identity between two rules, not a property of a position.
+THE REPETITION COUNTS ARE THE HOST'S STATE, NOT A GDL FLUENT. Since
+#421/#422 the description states no repetition rule: GDL has no
+position identity, so `GGPGame` (the host) counts each resulting state
+and filters third occurrences (`docs/gdl/repetition-encoding.md`). The
+counts still decide which turns are legal, so this module adds them as
+`state_repetition_count(ID, N)` facts from the engine's own repetition
+history, under the name the removed step-10 sketch used (and that a
+later encoding, "option D", is expected to declare again). The
+blindness audit does not require them, because the description no
+longer declares the relation; they are emitted so the evaluation is not
+blind to the rule the host enforces. The state's identity in a fact is
+a short digest of the engine's state hash: any stable name serves.
 
 GENERAL OVER THE PROTOCOL: this module is the one place that knows the
 Royal Chess engine's attributes, which is where that knowledge belongs
@@ -61,8 +68,8 @@ def _identity(state_hash):
 
 
 def engine_facts(engine):
-    """The position as a frozenset of GDL fluents (tuples), including the
-    repetition counts the converter leaves out."""
+    """The position as a frozenset of GDL fluents (tuples), plus the
+    host's repetition counts (see the module docstring)."""
     from ggp.cross_validation import board_to_gdl_facts
 
     board = engine.board
