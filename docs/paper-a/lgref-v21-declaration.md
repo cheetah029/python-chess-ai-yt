@@ -1,5 +1,8 @@
 # LGREF V2.1: declaration before building (#453)
 
+**Status (2026-12-01).** R1 refused the first design and amendment 1. The retry, declared below with a changed bar, was frozen (`lgref-v21-freeze.md`, 048268c) and run once on the test set, where every declared claim holds (`results-v21.md`). **V2.1 represents V2 in Paper A** (the user's decision, 2026-12-01, #456).
+
+
 Written **before any V2.1 code exists and before any V2.1 run**, as
 `docs/strictly-better-method.md` asks: what V2.1 changes, the
 development evidence that motivates it, the certificate it must earn,
