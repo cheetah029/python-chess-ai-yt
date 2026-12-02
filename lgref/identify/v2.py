@@ -1,0 +1,580 @@
+"""LGREF V2: a hierarchy of candidate groups from single statements up
+(#423; design: docs/paper-a/lgref-v2-proposal.md, components C1-C10;
+settings: docs/paper-a/lgref-v2-declaration.md).
+
+V1 (`lgref.identify.cluster`) is not changed by this module. V2 reads
+V1's typed statement graph and reuses V1's own steps where the proposal
+says so; what is new is what is built from the graph.
+
+TWO OUTPUTS per game:
+
+  candidates   the groups that become interventions (C1-C4): every
+               single statement (C1), every merge of an agglomerative
+               hierarchy inside each consensus community (C2), the
+               consensus communities themselves, and the name-token
+               groups (C3). Each carries the CONTEXT it is split against
+               by the ownership procedure (C4; the declaration's
+               "ownership context").
+  rule level   the grouping shown as the game's rules (C8-C10): a setup
+               group, every community split along name tokens, no
+               overlap. Consistency, BCubed and the blind ratings read
+               it; it never changes the candidates.
+
+THE LABELS the proposal gives are kept here, as the declaration asks:
+
+  C5   order and seed consensus                 objective (E5)
+  C7   no terminal edge                         SUBJECTIVE SUPPORT ONLY
+  C8   a separate setup group                   SUBJECTIVE SUPPORT ONLY
+  C9   a finer rule level                       SUBJECTIVE SUPPORT ONLY
+  C10  no overlap beyond V1's                   SUBJECTIVE SUPPORT ONLY
+                                                (objectively neutral)
+  C11  completion of the rule level (V2.1)      SUBJECTIVE SUPPORT ONLY
+                                                (display only; off in
+                                                V2.0)
+
+No step here reads a statement's name except C3 and C9, which read
+head-predicate name tokens by design (the `name_tokens` baseline), and
+no step depends on statement order except through the consensus, which
+averages it away.
+"""
+
+import collections
+import random
+
+from lgref.identify import cluster as _cluster
+from lgref.identify.graph import ClauseGraph
+
+#: C7 (SUBJECTIVE SUPPORT ONLY): V1's edge weights with the terminal
+#: edge off, for every graph V2 builds its communities and hierarchy on.
+WEIGHTS = dict(_cluster.DEFAULT_WEIGHTS, terminal=0.0)
+
+#: C5: consensus runs, fixed a priori (declaration): shares in steps of
+#: 1/16, finer than the threshold grid's 0.1.
+CONSENSUS_RUNS = 16
+
+#: C5: the share of runs two statements must be together in. Open in the
+#: declaration; FIXED on the development set by the declared rule
+#: (highest mean community-level consistency): 0.9, mean 0.9622 against
+#: 0.9563-0.9586 for 0.5-0.8 (docs/paper-a/runs/v2_fix_threshold_dev.json;
+#: lgref-v2-freeze.md).
+CONSENSUS_THRESHOLD = 0.9
+THRESHOLD_GRID = (0.5, 0.6, 0.7, 0.8, 0.9)
+
+#: C9 (SUBJECTIVE SUPPORT ONLY): 'components' (a) or 'largest' (b).
+#: Open in the declaration; FIXED on the development set by the declared
+#: rule: (a) and (b) give the same rule level on all 7 development games
+#: (at the fixed threshold), so no pair was rated and the declared tie
+#: rule gives (a) (docs/paper-a/review-v2/c9/; lgref-v2-freeze.md).
+SPLIT_RULE = 'components'
+SPLIT_RULES = ('components', 'largest')
+
+#: Similarities are compared after rounding, so float noise cannot
+#: separate two merges that are tied.
+_DIGITS = 12
+
+
+class Candidate(object):
+    """One ablation candidate.
+
+    core      the statements an ablation may delete
+    shared    members it lists but does not own (communities only)
+    level     'leaf' | 'merge' | 'community' | 'name_token'
+    context   index into the grouping's contexts: the units the
+              ownership split is computed against (None for a leaf,
+              which is only ever deleted)
+    """
+
+    __slots__ = ('core', 'shared', 'level', 'context')
+
+    def __init__(self, core, shared=(), level='leaf', context=None):
+        self.core = frozenset(core)
+        self.shared = frozenset(shared)
+        self.level = level
+        self.context = context
+
+    @property
+    def statements(self):
+        return self.core | self.shared
+
+    def mapped(self, mapping):
+        return Candidate({mapping[n] for n in self.core},
+                         {mapping[n] for n in self.shared}, self.level,
+                         self.context)
+
+    def __repr__(self):
+        return '<Candidate {} {}+{}>'.format(self.level, len(self.core),
+                                             len(self.shared))
+
+
+# ---- C5: the consensus community level ------------------------------------
+
+def run_seeds(seed, runs=CONSENSUS_RUNS):
+    return [runs * seed + i for i in range(runs)]
+
+
+def co_assignment(nodes, seed=0, runs=CONSENSUS_RUNS, weights=None):
+    """{frozenset({a, b}): runs that put a and b in one community}, over
+    `runs` runs of V1's pipeline (coverage-calibrated Louvain, generic
+    board updates held out, communities of 2+), each on its own random
+    statement order and Louvain seed."""
+    weights = weights or WEIGHTS
+    together = collections.Counter()
+    for s in run_seeds(seed, runs):
+        order = list(nodes)
+        random.Random(s).shuffle(order)  # nosec B311: a seeded order
+        graph = ClauseGraph(order)
+        resolution = _cluster.calibrate_resolution(graph, seed=s,
+                                                   weights=weights)
+        rules, _ = _cluster.cluster(graph, weights=weights,
+                                    resolution=resolution, seed=s)
+        for rule in rules:
+            members = sorted(rule.clause_ids)
+            for i in range(len(members)):
+                for j in range(i + 1, len(members)):
+                    together[frozenset((members[i], members[j]))] += 1
+    return together
+
+
+def consensus_partition(nodes, together, runs=CONSENSUS_RUNS,
+                        threshold=None):
+    """Connected components (2+ statements) of the pairs together in at
+    least `threshold` of the runs, ordered by size, then position."""
+    threshold = CONSENSUS_THRESHOLD if threshold is None else threshold
+    position = {n.node_id: i for i, n in enumerate(nodes)}
+    parent = {n.node_id: n.node_id for n in nodes}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for pair, count in together.items():
+        if count / float(runs) >= threshold - 1e-12:
+            a, b = sorted(pair, key=position.__getitem__)
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[rb] = ra
+    groups = collections.defaultdict(list)
+    for n in nodes:
+        groups[find(n.node_id)].append(n.node_id)
+    parts = [sorted(g, key=position.__getitem__)
+             for g in groups.values() if len(g) >= 2]
+    return sorted(parts, key=lambda g: (-len(g), [position[n] for n in g]))
+
+
+def community_rules(nodes, partition, weights=None):
+    """V1's steps on a given partition: the overlap step (25%) and the
+    generic board updates reattached to every community they serve, then
+    the ownership split. Exactly `methods.detect` with the partition in
+    place of Louvain's."""
+    from lgref.bench.methods import detect
+
+    graph = ClauseGraph(nodes)
+    rules, _ = detect(graph, lambda _g, _r, _s: [list(p) for p in partition],
+                      None, 0, weights=weights or WEIGHTS)
+    return rules
+
+
+# ---- C2: the hierarchy inside a community ---------------------------------
+
+def hierarchy(core, g):
+    """Average-linkage merges of `core` on the weighted graph `g`.
+
+    [(new clusters formed, clusters present after the step)], one entry
+    per step. The similarity of two clusters is the total edge weight
+    between them over the product of their sizes. Each step merges every
+    pair at the highest positive similarity at once (tied pairs chain
+    into one cluster), so no order breaks a tie. Stops when no two
+    clusters are joined by an edge.
+    """
+    clusters = [frozenset([n]) for n in sorted(core)]
+    steps = []
+    while len(clusters) > 1:
+        best, tied = 0.0, []
+        for i in range(len(clusters)):
+            for j in range(i + 1, len(clusters)):
+                a, b = clusters[i], clusters[j]
+                total = sum(g[x][y]['weight'] for x in a for y in b
+                            if g.has_edge(x, y))
+                if total <= 0:
+                    continue
+                sim = round(total / float(len(a) * len(b)), _DIGITS)
+                if sim > best:
+                    best, tied = sim, [(i, j)]
+                elif sim == best:
+                    tied.append((i, j))
+        if not tied:
+            break
+        parent = list(range(len(clusters)))
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for i, j in tied:
+            ri, rj = find(i), find(j)
+            if ri != rj:
+                parent[max(ri, rj)] = min(ri, rj)
+        merged = collections.defaultdict(set)
+        for i in range(len(clusters)):
+            merged[find(i)] |= clusters[i]
+        new = [frozenset(merged[r]) for r in sorted(merged)
+               if len([i for i in range(len(clusters))
+                       if find(i) == r]) > 1]
+        clusters = [frozenset(merged[r]) for r in sorted(merged)]
+        steps.append((new, list(clusters)))
+    return steps
+
+
+# ---- C3/C9: name tokens ---------------------------------------------------
+
+def tokens(node):
+    """A statement's name tokens, as `name_tokens` reads them."""
+    name = node.head_predicate or ''
+    return frozenset('N:' + t for t in name.split('_') if len(t) > 2)
+
+
+def split_by_tokens(members, token_of, rule=None):
+    """C9 (SUBJECTIVE SUPPORT ONLY): one community's statements split
+    along name tokens. `token_of` maps a statement to its tokens.
+
+      'components' (a): statements sharing a token go together; groups
+                        are the connected components.
+      'largest'    (b): each statement keeps only its token(s) carried
+                        by the most statements of the community (all of
+                        them on a tie), then (a) on those tokens.
+
+    A statement with no token is a group of its own. Neither rule
+    depends on order or has a tie-break. Returns a list of sets.
+    """
+    rule = rule or SPLIT_RULE
+    if rule not in SPLIT_RULES:
+        raise ValueError('split rule must be one of {}'.format(SPLIT_RULES))
+    members = sorted(members)
+    kept = {n: set(token_of[n]) for n in members}
+    if rule == 'largest':
+        count = collections.Counter(t for n in members for t in kept[n])
+        for n in members:
+            if kept[n]:
+                top = max(count[t] for t in kept[n])
+                kept[n] = {t for t in kept[n] if count[t] == top}
+    parent = {n: n for n in members}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    first = {}
+    for n in members:
+        for t in sorted(kept[n]):
+            if t in first:
+                ra, rb = find(first[t]), find(n)
+                if ra != rb:
+                    parent[max(ra, rb)] = min(ra, rb)
+            else:
+                first[t] = n
+    out = collections.defaultdict(set)
+    for n in members:
+        out[find(n)].add(n)
+    return list(out.values())
+
+
+# ---- C11 (V2.1): completion of the rule level -----------------------------
+
+def affinity(a, b, together, g, runs=CONSENSUS_RUNS):
+    """C11's affinity of two units (sets of statements), compared as a
+    tuple: (mean co-assignment share, mean C7 edge weight) over the
+    pairs, each rounded so float noise cannot break a tie."""
+    share = weight = 0.0
+    for x in a:
+        for y in b:
+            share += together.get(frozenset((x, y)), 0)
+            if g.has_edge(x, y):
+                weight += g[x][y]['weight']
+    pairs = float(len(a) * len(b))
+    return (round(share / runs / pairs, _DIGITS),
+            round(weight / pairs, _DIGITS))
+
+
+def affinity_weight(a, b, together, g, runs=CONSENSUS_RUNS):
+    """C11's affinity after amendment 1 (lgref-v21-declaration.md): the
+    mean C7 edge weight over the pairs alone, rounded. The co-assignment
+    share is not read, so the affinity does not depend on statement
+    order. A one-element tuple, compared as `affinity` is."""
+    weight = 0.0
+    for x in a:
+        for y in b:
+            if g.has_edge(x, y):
+                weight += g[x][y]['weight']
+    return (round(weight / float(len(a) * len(b)), _DIGITS),)
+
+
+#: C11's affinities: the first declared design (refused by R1 on the
+#: development set, kept for the record) and amendment 1.
+AFFINITIES = {'share_weight': affinity, 'weight': affinity_weight}
+
+
+def complete(rule_level, setup, node_ids, together, g,
+             runs=CONSENSUS_RUNS, affinity_of=None, bridge=True):
+    """C11 (V2.1, SUBJECTIVE SUPPORT ONLY; lgref-v21-declaration.md).
+
+    Units: every group of `rule_level` except the setup group, and every
+    statement (outside the setup) in no group, alone. Each FRAGMENT (a
+    unit of one statement) is joined, all at once, with every unit at its
+    highest affinity, if that affinity is positive; the groups are the
+    connected components of the joins. Units of 2+ never start a join.
+
+    Returns (groups, ties, bridges): groups as sets, the setup group
+    untouched; `ties` is the number of fragments joined to more than one
+    unit, `bridges` the number of those whose tied units include two or
+    more units of 2+ statements (a fragment that fuses existing groups).
+    Afterwards every statement is in exactly one group (I1), and a group
+    of one statement is left only when that statement has affinity 0
+    with every statement outside the setup group (I2).
+    """
+    setup = frozenset(setup)
+    units = [frozenset(u) for u in rule_level if frozenset(u) != setup]
+    placed = set().union(*units) if units else set()
+    for n in node_ids:
+        if n not in placed and n not in setup:
+            units.append(frozenset([n]))
+    units.sort(key=lambda u: sorted(u))
+    parent = list(range(len(units)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    affinity_of = affinity_of or affinity
+    zero = None
+    joins, ties, bridges = [], 0, 0
+    for i, unit in enumerate(units):
+        if len(unit) != 1:
+            continue
+        best, partners = None, []
+        for j, other in enumerate(units):
+            if j == i:
+                continue
+            a = affinity_of(unit, other, together, g, runs)
+            if zero is None:
+                zero = tuple(0.0 for _ in a)
+            if a <= zero:
+                continue
+            if best is None or a > best:
+                best, partners = a, [j]
+            elif a == best:
+                partners.append(j)
+        if len(partners) > 1:
+            ties += 1
+            if sum(1 for j in partners if len(units[j]) > 1) > 1:
+                bridges += 1
+                if not bridge:
+                    partners = [j for j in partners if len(units[j]) == 1]
+        joins.extend((i, j) for j in partners)
+    for i, j in joins:                    # all decided before any join
+        ri, rj = find(i), find(j)
+        if ri != rj:
+            parent[max(ri, rj)] = min(ri, rj)
+    out = collections.defaultdict(set)
+    for i, unit in enumerate(units):
+        out[find(i)] |= unit
+    groups = list(out.values())
+    if setup:
+        groups.append(set(setup))
+    return groups, ties, bridges
+
+
+# ---- the whole method -----------------------------------------------------
+
+class Result(object):
+    """What V2 computes for one description."""
+
+    __slots__ = ('communities', 'candidates', 'contexts', 'rule_level',
+                 'shared_apart', 'setup', 'together', 'rule_level_v20',
+                 'completion_ties', 'completion_bridges')
+
+    def __init__(self, communities, candidates, contexts, rule_level,
+                 shared_apart, setup, together, rule_level_v20=None,
+                 completion_ties=0, completion_bridges=0):
+        self.communities = communities
+        self.candidates = candidates
+        self.contexts = contexts
+        self.rule_level = rule_level
+        self.shared_apart = shared_apart
+        self.setup = setup
+        self.together = together
+        self.rule_level_v20 = (rule_level if rule_level_v20 is None
+                               else rule_level_v20)
+        self.completion_ties = completion_ties
+        self.completion_bridges = completion_bridges
+
+
+def identify(nodes, seed=0, threshold=None, split_rule=None,
+             together=None, completion=False, affinity_name='share_weight',
+             token_split=True, bridge=True):
+    """V2 on a list of statements (`ClauseNode`s). `together` may be a
+    precomputed `co_assignment` at this seed (the threshold sweep reuses
+    it); it does not depend on the threshold. `completion` applies C11
+    (V2.1) to the rule level, with the affinity `AFFINITIES[affinity_name]`;
+    off, this is V2.0. `token_split=False` keeps each community whole
+    instead of C9's split (the V2.1 retry); `bridge` is `complete`'s.
+    None of these changes the candidates."""
+    position = {n.node_id: i for i, n in enumerate(nodes)}
+
+    def ordered(groups):
+        groups = [sorted(g, key=position.__getitem__) for g in groups if g]
+        return sorted(groups, key=lambda g: (-len(g),
+                                             [position[n] for n in g]))
+
+    if together is None:
+        together = co_assignment(nodes, seed=seed)
+    partition = consensus_partition(nodes, together, threshold=threshold)
+    rules = community_rules(nodes, partition)
+    communities = [(frozenset(r.clause_ids), frozenset(r.shared_clause_ids))
+                   for r in rules]
+    g = _cluster.weighted_graph(ClauseGraph(nodes), WEIGHTS)
+
+    # ---- candidates and their ownership contexts (C1-C4)
+    contexts = [[c for c in communities]]           # 0: the communities
+    leaves = [Candidate([n.node_id]) for n in nodes]
+    merges, tops = [], []
+    for index, (core, shared) in enumerate(communities):
+        others = [c for i, c in enumerate(communities) if i != index]
+        for new, present in hierarchy(core, g):
+            contexts.append(others + [(c, frozenset()) for c in present])
+            for cluster_ in sorted(new, key=lambda c: sorted(
+                    position[n] for n in c)):
+                merges.append(Candidate(cluster_, (), 'merge',
+                                        len(contexts) - 1))
+        tops.append(Candidate(core, shared, 'community', 0))
+    token_of = {n.node_id: tokens(n) for n in nodes}
+    by_token = collections.defaultdict(set)
+    for n in nodes:
+        for t in token_of[n.node_id]:
+            by_token[t].add(n.node_id)
+    token_groups = ordered(by_token.values())
+    contexts.append([(frozenset(t), frozenset()) for t in token_groups])
+    names = [Candidate(t, (), 'name_token', len(contexts) - 1)
+             for t in token_groups]
+    candidates = leaves + merges + tops + names
+
+    # ---- the rule level (C8-C10, SUBJECTIVE SUPPORT ONLY)
+    setup = frozenset(n.node_id for n in nodes
+                      if n.head_kind == 'fluent_init')        # C8
+    parts = []
+    for core, _shared in communities:
+        rest = core - setup
+        if rest and token_split:
+            parts.extend(split_by_tokens(rest, token_of, split_rule))  # C9
+        elif rest:
+            parts.append(set(rest))
+    rule_level = ordered(([setup] if setup else []) + parts)
+    shared_apart = collections.defaultdict(list)                # C10
+    for index, (_core, shared) in enumerate(communities):
+        for n in sorted(shared, key=position.__getitem__):
+            shared_apart[n].append(index)
+    rule_level_v20, ties, bridges = rule_level, 0, 0
+    if completion:                                              # C11
+        completed, ties, bridges = complete(
+            rule_level, setup, [n.node_id for n in nodes], together, g,
+            affinity_of=AFFINITIES[affinity_name], bridge=bridge)
+        rule_level = ordered(completed)
+    return Result(communities, candidates, contexts, rule_level,
+                  dict(shared_apart), setup, together, rule_level_v20,
+                  ties, bridges)
+
+
+# ---- C4: the ownership split against a context ----------------------------
+
+class OwnershipIndex(object):
+    """Per-description data the ownership split needs, built once, so a
+    candidate can be split against its own context without splitting
+    every other group of that context too (`assign_ownership` does all
+    of them; the tests check this gives the same answer)."""
+
+    def __init__(self, nodes):
+        self.graph = ClauseGraph(nodes)
+        self.nodes = list(self.graph.nodes)
+        self.sites = {n.node_id: _cluster._test_sites(n.raw)
+                      for n in self.nodes}
+        self.helpers_named = collections.defaultdict(set)
+        for node in self.nodes:
+            if node.head_kind in _cluster.HELPER_KINDS:
+                name = _cluster._head_name(node.raw)
+                if name:
+                    self.helpers_named[name].add(node.node_id)
+        self.everything = [n.node_id for n in self.nodes]
+
+    def split(self, core, shared, context):
+        """A `CandidateRule` for (core, shared), split as
+        `assign_ownership` splits it when the rules present are
+        `context`, a list of (core, shared) in rule order, which
+        contains this candidate."""
+        unit = {}
+        for index, (c, _s) in enumerate(context):
+            for clause_id in c:
+                unit.setdefault(clause_id, 'U{}'.format(index))
+        rule = _cluster.CandidateRule('V2', core, shared, self.graph)
+        sites, helpers_named = self.sites, self.helpers_named
+
+        def calls(node_id, skip=frozenset()):
+            out = set()
+            for _index, _tested, called in sites[node_id]:
+                for name in called:
+                    if name not in skip:
+                        out |= helpers_named.get(name, set())
+            return out
+
+        def closure(start, skip_outside=frozenset()):
+            reached, stack = set(), []
+            for node_id in start:
+                for found in calls(node_id, skip_outside):
+                    if found not in reached:
+                        reached.add(found)
+                        stack.append(found)
+            while stack:
+                for found in calls(stack.pop()):
+                    if found not in reached:
+                        reached.add(found)
+                        stack.append(found)
+            return reached
+
+        mine = rule.clause_ids
+        outside = [c for c in self.everything if c not in mine]
+        defined_here = {name for name, ids in helpers_named.items()
+                        if ids and ids <= mine}
+        tested_at = collections.defaultdict(list)
+        used_otherwise = set()
+        for clause_id in outside:
+            for index, tested, called in sites[clause_id]:
+                for name in called & defined_here:
+                    if tested == name and called == {name}:
+                        tested_at[name].append((clause_id, index))
+                    else:
+                        used_otherwise.add(name)
+        guards = set()
+        for name, where in tested_at.items():
+            units = {unit.get(c, 'clause:' + c) for c, _i in where}
+            if name not in used_otherwise and len(units) == 1:
+                guards.add(name)
+        relaxations = collections.defaultdict(set)
+        for name in guards:
+            for clause_id, index in tested_at[name]:
+                relaxations[clause_id].add(index)
+        called_from_outside = closure(outside, skip_outside=guards)
+        rule.protected_clause_ids = mine & called_from_outside
+        rule.owned_clause_ids = mine - rule.protected_clause_ids
+        rule.guard_predicates = tuple(sorted(guards))
+        rule.relaxations = {c: frozenset(i)
+                            for c, i in sorted(relaxations.items())}
+        rule.dependency_clause_ids = (
+            (rule.shared_clause_ids | rule.protected_clause_ids
+             | closure(mine)) - rule.owned_clause_ids)
+        return rule

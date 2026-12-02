@@ -318,7 +318,9 @@ class GameEngine:
         captures, a king taking its own piece, the boulder taking a pawn,
         a capture made by manipulating an enemy piece, the bishop's
         reactive capture and the knight's jump-capture. A king taking the
-        BOULDER is not marked `is_capture`, here or in the full list.
+        BOULDER is not marked `is_capture`, here or in the full list,
+        although it resets the Tiny Endgame counts like any capture
+        (`_execute_spatial_turn` tests it on its own).
 
         WHY IT EXISTS. The searcher's horizon and quiescence nodes read
         only these turns, and they are 97% of its move generation: about
@@ -581,6 +583,10 @@ class GameEngine:
                 [(t[0], t[1]) for t in jump_targets] + [None]
                 if jump_targets else [None]
             )
+            if jump_targets and getattr(move, 'decline_forbidden', False):
+                # The Tiny Endgame limit forbids the non-capturing decline;
+                # the accepting jump-capture is a capture and stays (#391).
+                jump_combinations = jump_combinations[:-1]
             promo_combinations = list(promo_options) if promo_options else [None]
             has_jump_offer = jump_targets is not None and len(jump_targets) > 0
             for jc in jump_combinations:
@@ -729,6 +735,18 @@ class GameEngine:
     def _execute_spatial_turn(self, turn, record, jump_capture_choice, promotion_choice):
         """Execute a move, boulder move, or manipulation turn."""
         captured = turn.is_capture
+        # For the Tiny Endgame COUNTS only: did the king take the boulder?
+        # That removes a piece and is a capture for the counts
+        # (RULEBOOK, Distance Counts), but `Turn.is_capture` stays False
+        # for it, so the searcher's tactical classification -- and with
+        # it quiescence and ordering in every phase -- is unchanged. The
+        # window (main.py, AIController, notation replay) already reset
+        # the counts here, testing the landing square's occupant.
+        # (`captured` itself is updated below for a jump-capture.)
+        took_boulder = (
+            turn.to_sq is not None
+            and isinstance(self.board.squares[turn.to_sq[0]][turn.to_sq[1]]
+                           .piece, Boulder))
 
         # Execute the move
         jump_targets = self.board.move(turn.piece, turn.move_obj)
@@ -822,7 +840,8 @@ class GameEngine:
 
         # Tiny endgame rule
         if self.board.tiny_endgame_active:
-            self.board.update_distance_count(captured=captured)
+            self.board.update_distance_count(
+                captured=captured or took_boulder)
         if (self.enable_tiny_endgame
                 and not self.board.tiny_endgame_active
                 and self.board.is_tiny_endgame()):
@@ -898,6 +917,18 @@ class GameEngine:
         # start of the owner's turn N+2, that invulnerability expires.
         # Mirror the v2 game's Game.next_turn logic here so AI paths agree.
         self.board.clear_invulnerable_for_color(self.current_player)
+        # The freeze of the player who just moved has served its one turn
+        # (Restriction 1). Expire it BEFORE recording the state, as
+        # Game.next_turn does: otherwise the recorded state carried a stale
+        # freeze that no rule reads on this turn, and two identical
+        # positions -- one reached through a manipulation -- were counted
+        # as different states by the Repetition Rule (#428). Move
+        # generation clears the same flags again (`_start_generation`),
+        # which is harmless. The invulnerable variant modes turn the
+        # freeze into invulnerability at that point and are left as
+        # they were.
+        if self.manipulation_mode in ('freeze', 'freeze_no_repeat'):
+            self.board.clear_moved_by_queen_for_opponent(self.current_player)
         self.board.record_state(self.current_player)
 
         # Check no-legal-moves loss

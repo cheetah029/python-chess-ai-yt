@@ -1,0 +1,698 @@
+"""Grouping-version tables (#410; layout #446): one table per metric,
+generated from the saved Paper A runs and never by hand.
+
+    python -m lgref.bench.version_tables > \\
+        docs/paper-a/grouping-version-tables.md
+
+LAYOUT (the user's decision, 2026-11-28):
+
+- one table per metric; rows are games, the development set and the test
+  set apart, each with a total row;
+- columns: LGREF's identification versions (`docs/lgref-versions.md`) by
+  their representatives, with V2's budget-matched result and V0 re-drawn
+  to V2's shapes beside them; then, separated, the labelled post-freeze
+  variant and the comparison methods;
+- each cell is that column's OWN value on that game;
+- under each table, one comparison line per set: V2 - V1, as per-rule
+  wins / ties / losses (count metrics) or a difference with a 95%
+  interval (continuous metrics).
+
+Ownership (the primary procedure) gives the main tables; delete-group
+follows in one appendix with the same tables. A column whose runs do not
+exist yet is shown as "pending", never left blank.
+"""
+
+import collections
+import gzip
+import json
+import os
+import sys
+
+from lgref.bench import metrics, report
+
+RUNS = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
+                    'paper-a', 'runs')
+
+#: (major version, representative sub-version, method name, SHA). The
+#: doc test checks these against docs/lgref-versions.md.
+VERSIONS = (('V0', 'V0.0', 'random_matched', '8d8a0ed'),
+            ('V1', 'V1.8', 'lgref', 'ab7b33b'),
+            ('V2', 'V2.0', 'lgref_v2', '7aa677b'))
+
+#: Columns that belong with the versions but are not versions:
+#: (method, label, note).
+VERSION_EXTRAS = (
+    ('lgref_v2_top_k', 'V2 top-k',
+     "V2.0's top k interventions by focus, k = V1's intervention count on "
+     'the game (C6, `lgref/bench/v2_budget.py`)'),
+    ('random_matched_v2', 'V0 (V2 shapes)',
+     "V0 re-drawn to V2's shapes: V2's candidates, ownership contexts and "
+     'rule level under a random permutation, 30 draws'),
+    ('lgref_v21_ra', 'V2.1',
+     "V2.1, frozen after two refused designs (`lgref-v21-freeze.md`): "
+     "V2.0's candidates and interventions, so Metrics 1-10 are V2.0's, "
+     'with a new rule level (no C9 split, C11 completion by edge weight); '
+     'measured on Metrics 11-12 only'),
+    ('random_matched_v21_ra', 'V0 (V2.1 shapes)',
+     "V0 re-drawn to V2.1's shapes; its interventions are V0 (V2 "
+     "shapes)'s, so it too is measured on Metrics 11-12 only"),
+)
+
+#: The V2.1 columns share V2.0's interventions (V2.1's candidates and
+#: contexts equal V2.0's on every game, `lgref.bench.v21_results`), so
+#: every metric read from interventions shows this instead of a value.
+SAME_INTERVENTIONS = {'lgref_v21_ra': 'same interventions as V2',
+                      'random_matched_v21_ra':
+                          'same interventions as V0 (V2 shapes)'}
+
+#: Labelled post-freeze variants: columns, never versions.
+VARIANTS = (('lgref_postfreeze_noterminal',
+             'V1.8 with the terminal edge off (#394), post-freeze, not '
+             'adopted'),)
+
+BASELINES = ('singletons', 'name_tokens', 'link_communities',
+             'louvain_hard', 'leiden', 'leiden_hard', 'dependency_louvain',
+             'components', 'one_group')
+
+DRAWN = ('random_matched', 'random_matched_v2')
+
+#: Drawn methods whose BCubed is pooled over draws (exp2 only).
+POOLED = DRAWN + ('random_matched_v21_ra',)
+
+PROCEDURES = (('ownership', 'ownership (primary)'),
+              ('delete_group', 'delete-group'))
+
+SPLITS = ('dev', 'test')
+
+MISSING = None
+PENDING = 'pending'
+
+
+def _kind(name):
+    return lambda ab, _trace: ab['exactness_by_kind'].get(name, 0)
+
+
+#: (key, title, definition, value(ablation, trace row) -> number, cell).
+#: Each value is one number per targeted rule; lower is better. `cell`
+#: says what a game's cell shows: 'zero' = rules whose value is 0, of the
+#: game's targeted rules; 'positive' = rules whose value is above 0, of
+#: the rules with a valid ablation; 'mean' = the mean value over the
+#: rules with a valid ablation.
+COUNT_METRICS = (
+    ('exact', 'Rule changes (exactness), primary',
+     'Functional differences in game rules: |atoms(A) Δ atoms(R)| over '
+     'all four kinds of atom on the state set S, for the method\'s '
+     'closest ablation A of a rule and the reference ablation R. '
+     '0 means functionally exact.',
+     lambda ab, _t: ab['exactness'], 'zero'),
+    ('legal', 'Rule changes in legal moves',
+     'The legal-move part of exactness: (state, role, move) triples '
+     'legal in exactly one of A and R.', _kind('legal'), 'zero'),
+    ('terminal', 'Rule changes in endings',
+     'The terminal part of exactness: states that end the game in '
+     'exactly one of A and R.', _kind('terminal'), 'zero'),
+    ('goal', 'Rule changes in payoffs',
+     'The goal part of exactness: (state, role, value) payoffs present '
+     'in exactly one of A and R.', _kind('goal'), 'zero'),
+    ('next', 'Rule changes in successors (representation-dependent)',
+     'The successor part of exactness: (state, joint move, next state) '
+     'triples present in exactly one of A and R. Sensitive to state no '
+     'rule reads (`results-logic.md`), so it can overstate a difference.',
+     _kind('next'), 'zero'),
+    ('breakage', 'Breakage (collateral > 0)',
+     '1 if the closest ablation changes any atom the reference ablation '
+     'does not (collateral > 0), else 0.',
+     lambda ab, _t: int(ab['collateral'] > 0), 'positive'),
+    ('fragility', 'Fragility (other rules broken)',
+     'The number of other rules whose reference-owned atoms the closest '
+     'ablation changes.',
+     lambda ab, _t: len(ab.get('rules_broken', ())), 'mean'),
+    ('shortfall', 'Shortfall (atoms of the rule not removed)',
+     '|changed(R) − changed(A)|: the part of the rule the closest '
+     'ablation failed to remove.',
+     lambda ab, _t: ab['shortfall'], 'positive'),
+    ('playout', 'Play-out differences',
+     'In 20 seeded play-outs of up to 60 plies in which A and R play the '
+     'same joint moves (`lgref.bench.traces`): legal-move differences + '
+     'terminal disagreements + payoff disagreements. States are never '
+     'compared.',
+     lambda _ab, t: None if t is None else (
+         t['legal_differences'] + t['terminal_differences']
+         + t['goal_differences']), 'zero'),
+)
+
+CELLS = {
+    'zero': 'rules with 0 / n, n = the game\'s targeted rules',
+    'positive': 'rules with a value above 0 / m, m = the rules with a '
+                'valid ablation',
+    'mean': 'the mean over the rules with a valid ablation (m in '
+            'brackets)',
+}
+
+CONTINUOUS_METRICS = (
+    ('valid', 'Valid intervention rate',
+     'valid / attempted interventions of the method on the game, under '
+     'the procedure (`report.intervention_summary`). Higher is better.'),
+    ('consistency', 'Consistency across equivalent encodings',
+     'Extended BCubed F1 between the method\'s grouping of the original '
+     'and of each behaviour-preserving rewrite (Experiment 4: scramble, '
+     'reorder, extract, inline, duplicate, permute), averaged over '
+     'rewrites and seeds. Higher is better. V0 and the seeded methods '
+     'have 5 seeds per rewrite here, not 30 draws. For V2 it is the rule '
+     'level, the grouping V2 shows.'),
+)
+
+SUBJECTIVE_METRICS = (
+    ('bcubed', 'BCubed F1 against the provisional reference sheets '
+     '(SUBJECTIVE, kind a)',
+     'Extended BCubed F1 of the method\'s grouping against the reference '
+     'sheet written by the method\'s author (Experiment 2; seed 0 for '
+     'seeded methods, the mean over draws for V0). Many groupings of a '
+     'game are valid and the sheet is one of them, so this is weak '
+     'evidence. Higher is better. For V2 it is the rule level.'),
+)
+
+
+# ---- loading -------------------------------------------------------------
+
+def _read(path):
+    if path.endswith('.gz'):
+        with gzip.open(path, 'rt') as handle:
+            return json.load(handle)
+    with open(path) as handle:
+        return json.load(handle)
+
+
+def _maybe(path):
+    return _read(path) if os.path.exists(path) else None
+
+
+def load(runs=RUNS, split='dev'):
+    """Everything one split's tables need, from the saved runs:
+    {'games', 'setup', 'exp1': {method: [rows per draw]},
+     'exp4': {method: rows}, 'exp2': {method: rows},
+     'traces': {(method, draw): rows}}. V2's files are optional; a
+    method without rows is a pending column."""
+    from lgref.bench import v2_budget
+
+    def path(name):
+        return os.path.join(runs, name.format(split))
+
+    exp1 = _read(path('exp1_{}.json'))
+    by_method = collections.defaultdict(list)
+    for name in ('exp1_{}.json', 'pf_exp1_{}.json', 'v2_exp1_{}.json'):
+        got = exp1 if name == 'exp1_{}.json' else _maybe(path(name))
+        if got is None:
+            continue
+        if got['setup'] != exp1['setup']:
+            raise ValueError('{} was measured on other state sets than '
+                             'exp1_{}.json'.format(name.format(split),
+                                                   split))
+        for row in got['rows']:
+            if row['method'] not in DRAWN:
+                by_method[row['method']].append(row)
+    if by_method.get('lgref_v2'):
+        by_method['lgref_v2_top_k'] = v2_budget.top_k_rows(
+            {'rows': by_method['lgref'] + by_method['lgref_v2']})
+    exp1_rows = {m: [rows] for m, rows in by_method.items()}
+    n_draws = {}
+    for method, name in (('random_matched', 'draws_exp1_{}.json.gz'),
+                         ('random_matched_v2', 'v2_draws_exp1_{}.json.gz')):
+        got = _maybe(path(name))
+        if got is None:
+            continue
+        per_draw = collections.defaultdict(list)
+        for row in got['rows']:
+            per_draw[row['draw']].append(row)
+        exp1_rows[method] = [per_draw[d] for d in sorted(per_draw)]
+        n_draws[method] = len(per_draw)
+
+    exp4 = collections.defaultdict(list)
+    for name in ('exp4_{}.json', 'pf_exp4_{}.json', 'v2_exp4_{}.json',
+                 'v21r_exp4_{}.json'):
+        got = _maybe(path(name))
+        for row in (got or {}).get('rows', ()):
+            exp4[row['method']].append(row)
+
+    exp2 = collections.defaultdict(list)
+    for name in ('exp2_{}.json', 'pf_exp2_{}.json', 'v2_exp2_{}.json',
+                 'v21r_exp2_{}.json'):
+        got = _maybe(path(name))
+        for row in (got or {}).get('rows', ()):
+            exp2[row['method']].append(row)
+
+    traces = collections.defaultdict(list)
+    for name in ('traces_{}.json', 'pf_traces_{}.json',
+                 'v2_traces_{}.json'):
+        got = _maybe(path(name))
+        for row in (got or {}).get('rows', ()):
+            if row['method'] not in DRAWN:
+                traces[(row['method'], None)].append(row)
+    for method, name in (('random_matched', 'traces_draws_{}.json.gz'),
+                         ('random_matched_v2',
+                          'v2_traces_draws_{}.json.gz')):
+        got = _maybe(path(name))
+        for row in (got or {}).get('rows', ()):
+            traces[(method, row['draw'])].append(row)
+    return {'games': exp1['games'], 'setup': exp1['setup'],
+            'exp1': exp1_rows, 'exp4': dict(exp4), 'exp2': dict(exp2),
+            'traces': dict(traces), 'n_draws': n_draws.get(
+                'random_matched', 0), 'draws': n_draws}
+
+
+def targeted(data):
+    """[(game, change)] for every targeted rule, in record order."""
+    return report._targeted({'games': data['games'],
+                             'setup': data['setup']})
+
+
+def has(data, method, metric):
+    """Whether the runs hold `method` for `metric`."""
+    if metric == 'valid' or metric in dict(
+            (m[0], m) for m in COUNT_METRICS):
+        # A method with no valid ablation has no play-outs to run, and
+        # is measured (every rule MISSING), not pending; a play-out
+        # missing for a rule that has an ablation raises in rule_values.
+        return bool(data['exp1'].get(method))
+    if metric == 'consistency':
+        return bool(data['exp4'].get(method))
+    return bool(data['exp2'].get(method))
+
+
+# ---- per-rule values -------------------------------------------------------
+
+def rule_values(data, method, procedure, metric):
+    """[{(game, change): value or MISSING}], one dict per draw (one dict
+    for a method with no draws), at the method's closest ablation."""
+    value = dict((m[0], m[3]) for m in COUNT_METRICS)[metric]
+    rules = targeted(data)
+    out = []
+    for index, rows in enumerate(data['exp1'].get(method, [])):
+        record = {'rows': rows, 'games': data['games'],
+                  'setup': data['setup']}
+        closest = report.closest_ablation(record, procedure)
+        draw = index if method in DRAWN else None
+        trace = {(r['game'], r['change']): r
+                 for r in data['traces'].get((method, draw), ())
+                 if r['procedure'] == procedure}
+        cell = {}
+        for game, change in rules:
+            found = closest.get((game, method, change))
+            if found is None:
+                cell[(game, change)] = MISSING
+                continue
+            if metric == 'playout' and (game, change) not in trace:
+                raise ValueError(
+                    'no play-out of {} {} {} under {}: a missing trace must '
+                    'not score as a loss'.format(method, game, change,
+                                                 procedure))
+            cell[(game, change)] = value(found[1],
+                                         trace.get((game, change)))
+        out.append(cell)
+    return out
+
+
+def _rank(value):
+    return (1, 0) if value is MISSING else (0, value)
+
+
+def outcome(column, baseline):
+    """+1 if the column's value is better (smaller), 0 a tie, -1 worse.
+    A missing value is worse than any value; two missing values tie."""
+    a, b = _rank(column), _rank(baseline)
+    return (a < b) - (a > b)
+
+
+def wins_ties_losses(columns, baselines, rules):
+    """Mean (wins, ties, losses) over the rules given, averaged over
+    every (column draw, baseline draw) pair."""
+    totals = [0.0, 0.0, 0.0]
+    pairs = 0
+    for col in columns:
+        for base in baselines:
+            pairs += 1
+            for rule in rules:
+                o = outcome(col[rule], base[rule])
+                totals[0 if o > 0 else 1 if o == 0 else 2] += 1
+    if not pairs:
+        return None
+    return tuple(t / pairs for t in totals)
+
+
+def own_value(values, rules, cell):
+    """A column's own value over `rules` from one draw's per-rule values:
+    (k, n) for 'zero' and 'positive', (mean, m) for 'mean'."""
+    found = [values[r] for r in rules if values[r] is not MISSING]
+    if cell == 'zero':
+        return sum(1 for v in found if v == 0), len(rules)
+    if cell == 'positive':
+        return sum(1 for v in found if v > 0), len(found)
+    return (sum(found) / float(len(found)) if found else None), len(found)
+
+
+# ---- continuous units ------------------------------------------------------
+
+def units(data, method, metric, procedure, game):
+    """The per-unit values whose mean is the game's rate or score,
+    pooled over draws (V0) or seeds."""
+    if metric == 'valid':
+        return [int(row['valid']) for rows in data['exp1'].get(method, [])
+                for row in rows
+                if row['game'] == game and row['procedure'] == procedure]
+    source = data['exp4'] if metric == 'consistency' else data['exp2']
+    return [row['f1'] for row in source.get(method, ())
+            if row['game'] == game and row['f1'] is not None
+            and (metric != 'bcubed' or method in POOLED
+                 or row.get('seed', 0) == 0)]
+
+
+def difference_interval(column, baseline, n_resamples=2000, seed=0,
+                        level=0.95):
+    """(mean(column) - mean(baseline), low, high): a percentile bootstrap
+    with the two samples resampled independently. (None, None, None) if
+    either is empty; no interval if both have one unit."""
+    import numpy as np
+    if not column or not baseline:
+        return None, None, None
+    a = np.asarray(column, dtype=float)
+    b = np.asarray(baseline, dtype=float)
+    diff = a.mean() - b.mean()
+    if len(a) == 1 and len(b) == 1:
+        return float(diff), None, None
+    rng = np.random.default_rng(seed)
+    resampled = (a[rng.integers(0, len(a), (n_resamples, len(a)))]
+                 .mean(axis=1)
+                 - b[rng.integers(0, len(b), (n_resamples, len(b)))]
+                 .mean(axis=1))
+    tail = (1.0 - level) / 2.0
+    low, high = np.quantile(resampled, [tail, 1.0 - tail])
+    return float(diff), float(low), float(high)
+
+
+def continuous_games(data, metric):
+    if metric == 'valid':
+        return [g for g in data['games'] if g in data['setup']]
+    return list(data['games'])
+
+
+# ---- tables --------------------------------------------------------------
+
+def columns():
+    """[(label, method, group)]: the versions with their extras, then the
+    variants and the comparison methods."""
+    by = dict((v[2], v) for v in VERSIONS)
+    cols = [('V0 ({})'.format(by['random_matched'][1]), 'random_matched',
+             'version'),
+            ('V1 ({})'.format(by['lgref'][1]), 'lgref', 'version'),
+            ('V2 ({})'.format(by['lgref_v2'][1]), 'lgref_v2', 'version')]
+    cols += [(label, method, 'version') for method, label, _n in
+             VERSION_EXTRAS]
+    cols += [('{} †'.format(m), m, 'other') for m, _label in VARIANTS]
+    cols += [(m, m, 'other') for m in BASELINES]
+    return cols
+
+
+SEPARATOR = '‖'
+
+#: The budget-matched column is a choice of V2's interventions, not a
+#: grouping: grouping metrics have nothing of its own to show.
+NOT_A_GROUPING = 'same grouping as V2'
+
+#: The heading row above each set's games.
+SET_HEADINGS = {'dev': 'Development games', 'test': 'Test games'}
+
+
+def _set_heading(split, cols):
+    return ('| **{}** | '.format(SET_HEADINGS[split])
+            + ' | '.join([''] * len(_header(cols))) + ' |')
+
+
+def _header(cols):
+    labels = []
+    for index, (label, _m, group) in enumerate(cols):
+        if group == 'other' and cols[index - 1][2] == 'version':
+            labels.append(SEPARATOR)
+        labels.append(label)
+    return labels
+
+
+def _row(cells, cols):
+    out = []
+    for index, cell in enumerate(cells):
+        if cols[index][2] == 'other' and cols[index - 1][2] == 'version':
+            out.append('')
+        out.append(cell)
+    return out
+
+
+def _fmt_count(got, cell, draws=None):
+    """`got`: [(k, n)] per draw (one item for an undrawn method)."""
+    if not got:
+        return PENDING
+    if len(got) == 1:
+        k, n = got[0]
+        if cell == 'mean':
+            return 'n/a (0)' if k is None else '{:.2f} ({})'.format(k, n)
+        return '{}/{}'.format(k, n)
+    ks = [k for k, _n in got if k is not None]
+    mean, low, high = metrics.bootstrap_interval(ks, n_resamples=2000)
+    ns = [n for _k, n in got]
+    if mean is None:
+        return 'n/a'
+    interval = '' if low is None else ' [{:.2f}, {:.2f}]'.format(low, high)
+    if cell == 'zero':
+        return '{:.2f}{}/{}'.format(mean, interval, ns[0])
+    if cell == 'positive':
+        return '{:.2f}{}/{:.1f}'.format(mean, interval,
+                                        sum(ns) / float(len(ns)))
+    return '{:.2f}{} ({:.1f})'.format(mean, interval,
+                                      sum(ns) / float(len(ns)))
+
+
+def _fmt_wtl(cell):
+    if cell is None:
+        return 'pending'
+    return '{:.0f} / {:.0f} / {:.0f}'.format(*cell)
+
+
+def _fmt_diff(mean, low, high, digits=3):
+    if mean is None:
+        return 'pending'
+    if low is None:
+        return '{:+.{d}f}'.format(mean, d=digits)
+    return '{:+.{d}f} [{:+.{d}f}, {:+.{d}f}]'.format(mean, low, high,
+                                                     d=digits)
+
+
+def count_table(datasets, metric, procedure):
+    cell = dict((m[0], m[4]) for m in COUNT_METRICS)[metric]
+    cols = columns()
+    lines = ['| game | ' + ' | '.join(_header(cols)) + ' |',
+             '|---' * (len(_header(cols)) + 1) + '|']
+    compare = []
+    for split in SPLITS:
+        data = datasets[split]
+        values = {m: (rule_values(data, m, procedure, metric)
+                      if has(data, m, metric) else [])
+                  for _l, m, _g in cols if m not in SAME_INTERVENTIONS}
+        rules = targeted(data)
+        games = list(dict.fromkeys(g for g, _c in rules))
+        lines.append(_set_heading(split, cols))
+        for game in games + [None]:
+            subset = ([r for r in rules if r[0] == game] if game
+                      else rules)
+            cells = []
+            for _l, m, _g in cols:
+                if m in SAME_INTERVENTIONS:
+                    cells.append(SAME_INTERVENTIONS[m])
+                    continue
+                got = [own_value(v, subset, cell) for v in values[m]]
+                cells.append(_fmt_count(got, cell))
+            label = game or '**{} total**'.format(split)
+            lines.append('| {} | '.format(label)
+                         + ' | '.join(_row(cells, cols)) + ' |')
+        wtl = (wins_ties_losses(values['lgref_v2'], values['lgref'], rules)
+               if values['lgref_v2'] else None)
+        compare.append('- **V2 − V1, {}**: wins / ties / losses over the {} '
+                       'targeted rules: {}'.format(split, len(rules),
+                                                   _fmt_wtl(wtl)))
+        null = (wins_ties_losses(values['lgref_v2'],
+                                 values['random_matched_v2'], rules)
+                if values['lgref_v2'] and values['random_matched_v2']
+                else None)
+        compare.append('- V2 − V0 (V2 shapes), {}: mean wins / ties / losses '
+                       'over draws: {}'.format(
+                           split, 'pending' if null is None else
+                           '{:.1f} / {:.1f} / {:.1f}'.format(*null)))
+    return '\n'.join(lines) + '\n\n' + '\n'.join(compare)
+
+
+def continuous_table(datasets, metric, procedure):
+    cols = columns()
+    lines = ['| game | ' + ' | '.join(_header(cols)) + ' |',
+             '|---' * (len(_header(cols)) + 1) + '|']
+    compare = []
+    for split in SPLITS:
+        data = datasets[split]
+        games = continuous_games(data, metric)
+        per_game = collections.defaultdict(dict)
+        lines.append(_set_heading(split, cols))
+        for game in games:
+            cells = []
+            for _l, m, _g in cols:
+                got = (units(data, m, metric, procedure, game)
+                       if has(data, m, metric) else [])
+                if got:
+                    per_game[m][game] = sum(got) / float(len(got))
+                if m == 'lgref_v2_top_k' and metric != 'valid':
+                    cells.append(NOT_A_GROUPING)
+                    continue
+                if m in SAME_INTERVENTIONS and metric == 'valid':
+                    cells.append(SAME_INTERVENTIONS[m])
+                    continue
+                cells.append('{:.3f}'.format(per_game[m][game])
+                             if got else (PENDING if not has(
+                                 data, m, metric) else 'n/a'))
+            lines.append('| {} | '.format(game)
+                         + ' | '.join(_row(cells, cols)) + ' |')
+        cells = []
+        for _l, m, _g in cols:
+            if m == 'lgref_v2_top_k' and metric != 'valid':
+                cells.append(NOT_A_GROUPING)
+                continue
+            if m in SAME_INTERVENTIONS and metric == 'valid':
+                cells.append(SAME_INTERVENTIONS[m])
+                continue
+            if not per_game[m]:
+                cells.append(PENDING if not has(data, m, metric)
+                             else 'n/a')
+                continue
+            vals = list(per_game[m].values())
+            cells.append('{:.3f}'.format(sum(vals) / len(vals)))
+        lines.append('| **{} total** | '.format(split)
+                     + ' | '.join(_row(cells, cols)) + ' |')
+        diffs = metrics.paired(per_game['lgref_v2'], per_game['lgref'])
+        got = (metrics.bootstrap_interval(list(diffs.values()))
+               if diffs else (None, None, None))
+        compare.append('- **V2 − V1, {}**: the mean over games of the '
+                       'per-game difference, with a 95% bootstrap interval '
+                       'over games: {}'.format(split, _fmt_diff(*got)))
+        diffs = metrics.paired(per_game['lgref_v2'],
+                               per_game['random_matched_v2'])
+        got = (metrics.bootstrap_interval(list(diffs.values()))
+               if diffs else (None, None, None))
+        compare.append('- V2 − V0 (V2 shapes), {}: the same, against the '
+                       'pooled draws: {}'.format(split, _fmt_diff(*got)))
+        if metric != 'valid':
+            for other, label in (('lgref', 'V1'), ('lgref_v2', 'V2')):
+                diffs = metrics.paired(per_game['lgref_v21_ra'],
+                                       per_game[other])
+                got = (metrics.bootstrap_interval(list(diffs.values()))
+                       if diffs else (None, None, None))
+                compare.append('- V2.1 − {}, {}: the same: {}'.format(
+                    label, split, _fmt_diff(*got)))
+    return '\n'.join(lines) + '\n\n' + '\n'.join(compare)
+
+
+HEADER = """# Paper A: grouping-version tables
+
+Issues #410 and #446. **Generated by `python -m lgref.bench.version_tables`
+from the saved runs in `docs/paper-a/runs/`. Do not edit by hand**:
+`lgref/tests/test_paper_a_version_tables.py` regenerates this file and
+fails if it differs.
+
+LGREF's identification versions (`docs/lgref-versions.md`) side by side,
+one table per metric.
+
+- **Rows** are games: a **Development games** heading row, the
+  development games and their total, then a **Test games** heading row,
+  the test games and their total. Rule metrics have a row per game
+  with targeted rules (5 dev, 10 test); rates and scores a row per game
+  measured.
+- **Columns**: the versions V0, V1 and V2 by their representatives,
+  with {extras}; then, after **‖**, the labelled post-freeze variant (†)
+  and the comparison methods (`docs/lgref-versions.md`, "Baselines are
+  not versions"). A column whose runs do not exist yet says "pending".
+- **Cells are the column's own value**, at each method's closest
+  ablation of each rule (the valid, non-empty, changing intervention
+  with the smallest exactness; ties by smaller collateral, then group
+  order). What a cell counts:
+  - rule changes, each kind, play-outs: **k/n = rules with 0
+    differences, n = the game's targeted rules** (in a total row, the
+    set's targeted rules);
+  - breakage, shortfall: **k/m = rules whose value is above 0, m = the
+    rules with a valid ablation** (lower is better);
+  - fragility: **the mean number of other rules broken, over the m rules
+    with a valid ablation** (m in brackets);
+  - valid rate, consistency, BCubed: the mean over units (a total row:
+    the mean over games).
+- **V0 is measured over its 30 draws** (#396): a cell is the mean over
+  draws, with a 95% bootstrap interval over draws in brackets; m is then
+  the mean over draws. Consistency is the exception: its Experiment 4
+  runs have 5 seeds, not 30 draws, and its cell is the pooled mean.
+- **Under each table, one comparison line per set: V2 − V1**, then a
+  second against the null for V2, V0 re-drawn to V2's shapes (against
+  draws, the mean over draws). For rule
+  metrics, wins / ties / losses over the targeted rules on the metric's
+  per-rule value (a win is a smaller value; a rule with no valid
+  ablation is worse than any value, and two such rules tie). For rates
+  and scores, the mean over games of the per-game difference, with a 95%
+  bootstrap interval over games. The comparison that decides V2 is
+  declared in `lgref-v2-declaration.md` (Metrics 1-4, ownership, test
+  set).
+- **Ownership** (the primary procedure) gives the main tables;
+  **delete-group** follows in the appendix.
+- Objective metrics first. The subjective ones (BCubed; the blind
+  ratings in `results-v2.md`) are labelled SUBJECTIVE.
+- † `lgref_postfreeze_noterminal`: {variant}.
+"""
+
+
+def build(runs=RUNS):
+    datasets = {split: load(runs, split) for split in SPLITS}
+    extras = '; '.join('{} ({})'.format(label, note)
+                       for _m, label, note in VERSION_EXTRAS)
+    out = [HEADER.format(variant=VARIANTS[0][1], extras=extras)]
+    sections = []
+    n = 0
+    for key, title, definition, _fn, cell in COUNT_METRICS:
+        n += 1
+        sections.append((n, key, title, definition, 'count', cell))
+    for key, title, definition in CONTINUOUS_METRICS:
+        n += 1
+        sections.append((n, key, title, definition, 'continuous', None))
+    for key, title, definition in SUBJECTIVE_METRICS:
+        n += 1
+        sections.append((n, key, title, definition, 'subjective', None))
+    for procedure, label in PROCEDURES:
+        if procedure == 'delete_group':
+            out.append('## Appendix: the delete-group procedure\n\n'
+                       'The same tables, with every intervention built by '
+                       'deleting the whole group (`interventions.py`). '
+                       'Metrics that do not depend on the procedure are '
+                       'not repeated.\n')
+        for number, key, title, definition, kind, cell in sections:
+            if procedure == 'delete_group' and kind != 'count' \
+                    and key != 'valid':
+                continue
+            level = '##' if procedure == 'ownership' else '###'
+            out.append('{} Metric {}: {}{}\n\n{}{}\n'.format(
+                level, number, title,
+                '' if procedure == 'ownership' else ' · delete-group',
+                definition,
+                '' if cell is None else ' Cell: {}.'.format(CELLS[cell])))
+            if kind == 'count':
+                out.append(count_table(datasets, key, procedure) + '\n')
+            else:
+                out.append(continuous_table(datasets, key, procedure)
+                           + '\n')
+    return '\n'.join(out)
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    sys.stdout.write(build(argv[0] if argv else RUNS))
+
+
+if __name__ == '__main__':
+    main()

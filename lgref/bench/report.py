@@ -206,9 +206,10 @@ def relaxation_usage(record):
 def _methods_in(record):
     """The methods the record actually ran, in METHODS order: a method
     that was never run must not print as measured zeros."""
-    from lgref.bench.methods import METHODS
+    from lgref.bench.methods import METHODS, POSTFREEZE, RATING_ONLY
     present = {row['method'] for row in record['rows']}
-    return [m for m in METHODS if m in present]
+    return [m for m in list(METHODS) + list(POSTFREEZE) + list(RATING_ONLY)
+            if m in present]
 
 
 # ---- the ablation-based grouping metrics (#363) -------------------------
@@ -272,6 +273,46 @@ def closest_ablation(record, procedure='ownership'):
             if key not in best or rank < best[key][0]:
                 best[key] = (rank, row, ablation)
     return {k: (v[1], v[2]) for k, v in best.items()}
+
+
+def legal_move_table(record, procedure='ownership'):
+    """The per-kind breakdown (#402) at each method's closest ablation
+    (`closest_ablation`, by exactness over all kinds). Legal-move
+    differences are (state, role, move) triples legal in one
+    description and not the other, over S; terminal, goal and successor
+    differences are separate columns. Which of these is primary is the
+    user's open decision; the table reports all four apart."""
+    closest = closest_ablation(record, procedure)
+    targeted = _targeted(record)
+    lines = ['| method | rules with a valid ablation | exact in legal moves '
+             '| legal-move collateral > 0 | legal-move shortfall > 0 | '
+             'median legal-move differences | terminal differences | '
+             'goal differences | successor differences (representation-'
+             'dependent) |', '|---' * 9 + '|']
+    for method in _methods_in(record):
+        found = [closest[(g, method, c)][1] for g, c in targeted
+                 if (g, method, c) in closest]
+        if not found:
+            lines.append('| {} | 0 / {} | 0 | n/a | n/a | n/a | n/a | n/a | '
+                         'n/a |'.format(method, len(targeted)))
+            continue
+        legal = [a['exactness_by_kind']['legal'] for a in found]
+        lines.append('| {} | {} / {} | {} | {}/{} | {}/{} | {} | {} | {} | '
+                     '{} |'.format(
+                         method, len(found), len(targeted),
+                         sum(1 for x in legal if x == 0),
+                         sum(1 for a in found
+                             if a['collateral_by_kind']['legal'] > 0),
+                         len(found),
+                         sum(1 for a in found
+                             if a['shortfall_by_kind']['legal'] > 0),
+                         len(found), _fmt(_median(legal), 0),
+                         sum(a['exactness_by_kind']['terminal']
+                             for a in found),
+                         sum(a['exactness_by_kind']['goal'] for a in found),
+                         sum(a['exactness_by_kind'].get('next', 0)
+                             for a in found)))
+    return '\n'.join(lines)
 
 
 def _targeted(record):
@@ -441,7 +482,8 @@ def reference_fragility(record):
     return '\n'.join(lines)
 
 
-def rewrite_stability(record, original, procedure='ownership'):
+def rewrite_stability(record, original, procedure='ownership',
+                      method=None):
     """Metric 10: for each rewrite, the closest ablation's exactness /
     collateral / shortfall per targeted change, next to the original
     description's (from the Experiment 1 record `original`), and how
@@ -465,7 +507,8 @@ def rewrite_stability(record, original, procedure='ownership'):
     for name in rewrites:
         had = got = same = exact_a = exact_b = 0
         for game, cid in targeted:
-            a = before.get((game, 'lgref', cid))
+            a = before.get((game, method or record.get('method', 'lgref'),
+                            cid))
             a = a[1] if a is not None else None
             b = best.get((game, name, cid))
             b = b[1] if b is not None else None
@@ -479,6 +522,26 @@ def rewrite_stability(record, original, procedure='ownership'):
         lines.append('| {} | {} -> {} of {} | {} | {} -> {} |'.format(
             name, had, got, len(targeted), same, exact_a, exact_b))
     return '\n'.join(lines)
+
+
+def draws_summary(record, procedure='ownership', method='random_matched'):
+    """#396: the random baseline over its DRAWS. For each draw, the number
+    of targeted rules with an exact closest ablation, computed on that
+    draw's rows alone (merging draws would take the best of many, which
+    is not a baseline). Returns (per-draw counts, mean, (low, high)
+    bootstrap interval over draws, n targeted)."""
+    from lgref.bench import metrics
+    draws = sorted({r.get('draw') for r in record['rows']
+                    if r['method'] == method and r.get('draw') is not None})
+    counts = []
+    for draw in draws:
+        sub = dict(record, rows=[r for r in record['rows']
+                                 if r['method'] == method
+                                 and r.get('draw') == draw])
+        cell = ablation_summary(sub, procedure).get(method)
+        counts.append(cell['exact'] if cell else 0)
+    mean, low, high = metrics.bootstrap_interval(counts)
+    return counts, mean, (low, high), len(_targeted(record))
 
 
 def invalid_reasons(record, procedure='ownership'):
@@ -514,6 +577,8 @@ def main(argv=None):
         for procedure in ('ownership', 'delete_group'):
             print('\n### procedure: {}\n'.format(procedure))
             print(ablation_table(record, procedure))
+            print('\n#### differences by kind at the closest ablation\n')
+            print(legal_move_table(record, procedure))
             print('\n#### breakage rate per game\n')
             print(breakage_by_game(record, procedure))
             print('\n#### rejections\n')

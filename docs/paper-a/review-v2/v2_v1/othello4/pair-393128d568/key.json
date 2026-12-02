@@ -1,0 +1,11 @@
+{
+ "A": "lgref",
+ "B": "lgref_v2",
+ "game": "othello4",
+ "identical": false,
+ "methods": [
+  "lgref_v2",
+  "lgref"
+ ],
+ "study": "v2_v1"
+}

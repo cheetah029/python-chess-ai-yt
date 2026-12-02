@@ -1,0 +1,11 @@
+{
+ "A": "lgref_v21_ra",
+ "B": "lgref",
+ "game": "hex_3x3",
+ "identical": false,
+ "methods": [
+  "lgref_v21_ra",
+  "lgref"
+ ],
+ "study": "r21_v1"
+}

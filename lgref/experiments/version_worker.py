@@ -131,10 +131,56 @@ class MnkAdapter(object):
         self.engine.execute_turn(turn)
 
 
+#: Marks of a GDL-II or GDL-III description, in either dialect: a `sees`
+#: rule, the `random` role, or `knows`. Read from the TEXT, with the
+#: standard library only, because the worker runs old commits whose
+#: interpreter may not know the dialects (#447). A false alarm only
+#: refuses a game; `test_no_hidden_information.py` checks the marks
+#: agree with `ggp.dialect.detect` on every test game.
+HIDDEN_MARKS = (r'\bsees\s*\(', r'\(\s*sees\b',
+                r'\brole\s*\(\s*random\s*\)', r'\(\s*role\s+random\s*\)',
+                r'\bknows\b')
+
+
+class HiddenInformationError(ValueError):
+    """The worker's own copy of `gdl.HiddenInformationError`: this file
+    may import only the standard library (see the module docstring)."""
+
+
+def hidden_information_text(text):
+    """True if a GDL text has hidden information (GDL-II or GDL-III)."""
+    import re
+    # Comments say anything; only rules count. `;` (prefix) and `%`
+    # (infix) start a comment that runs to the end of the line.
+    rules = '\n'.join(re.split(r'[;%]', line, 1)[0]
+                      for line in text.splitlines())
+    return any(re.search(mark, rules) for mark in HIDDEN_MARKS)
+
+
+def refuse_hidden_information(path):
+    """No version is ever handed a hidden-information game here (#447).
+
+    This runner gives each player the whole game and sends it every
+    move, the other side's included, so a GDL-II or GDL-III game would
+    show it everything that is hidden. Those games are played only by
+    `hidden.play`, which hands a player its view and nothing else.
+    """
+    with open(path) as handle:
+        text = handle.read()
+    if hidden_information_text(text):
+        raise HiddenInformationError(
+            '{0} has hidden information (GDL-II '
+            'or GDL-III). The version runner shows a player the whole '
+            'game, so it never plays one; use `hidden.match`, which '
+            'hands each player only its view.'.format(path))
+
+
 class GdlAdapter(object):
-    """A GDL game on ROOT's interpreter; a move is `repr` of its term."""
+    """A GDL game on ROOT's interpreter; a move is `repr` of its term.
+    Perfect information only (#447)."""
 
     def __init__(self, args):
+        refuse_hidden_information(args['path'])
         from lgref.experiments.gdl import load
         self.engine = load(args['path'], max_turns=args.get('cap'))
 

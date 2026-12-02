@@ -73,10 +73,18 @@ PATHS = {
 # recorded plies are identical; only `features`, whose rule
 # relaxations read the description's clauses, differ (the old
 # tiny-endgame `lost` clause is gone and the new `royal_at` clauses
-# appear).
+# appear). #421 re-recorded forms, nodes and edges again when it removed
+# the inert repetition sketch; the trace hash, features included, is
+# unchanged. #425 (boulder-move transitions) re-recorded them once more;
+# the trace, which makes no boulder move, is unchanged. So did #427
+# (captured_friendly), with the trace unchanged again.
+# #429 re-recorded forms, nodes and edges (trace unchanged).
+# #431 re-recorded forms, nodes and edges (trace unchanged).
+# #430 re-recorded forms, nodes and edges (trace unchanged).
+# #432 re-recorded forms, nodes and edges (trace unchanged).
 BEFORE = {
-    'royal': {'forms': 'daebd17393c246bb', 'nodes': '2402ced9f80f0585',
-              'edges': 'c07bcae9b1e3fc1b', 'trace': '9f51ec9407b14c7c',
+    'royal': {'forms': 'c486851731dbf9b1', 'nodes': '1a86ef04d28430c7',
+              'edges': 'b9a73e3f101cda18', 'trace': '9f51ec9407b14c7c',
               'trace_len': 6},
     'nim': {'forms': '5cd578b991194c67', 'nodes': '27c15717df191d83',
             'edges': '6f68f4578b8b08ee', 'rules': '4f8608fa4a9572e0',
@@ -135,7 +143,7 @@ def fingerprint(name):
     for seed in range(2 if name == 'royal' else 6):
         rng = random.Random(seed)
         ggp = GGPGame.from_file(path)
-        game = GdlGame(ggp)
+        game = GdlGame(ggp, host=True)     # the referee's trace (#447)
         for _ply in range(3 if name == 'royal' else 30):
             legal = {r: sorted(ggp.legal_moves(r), key=repr)
                      for r in ggp.roles}

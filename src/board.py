@@ -906,9 +906,14 @@ Caller hook: when a player declines an offered jump-capture (the
             return False
 
         final = move.final
-        # If the move is a capture, it's always allowed
-        if self.squares[final.row][final.col].has_piece() and \
-           self.squares[final.row][final.col].piece.color != piece.color:
+        # If the move is a capture, it's always allowed. A KING landing on
+        # a friendly piece captures it too (RULEBOOK: the king "may
+        # capture enemy pieces, friendly pieces, and the boulder"), and
+        # `_execute_spatial_turn` executes it as a capture; this test used
+        # to read it as a non-capture and forbid it (#391).
+        target = self.squares[final.row][final.col].piece
+        if target is not None and (target.color != piece.color
+                                   or isinstance(piece, King)):
             return False
 
         # Simulate the move to find resulting royal distance
@@ -934,11 +939,73 @@ Caller hook: when a player declines an offered jump-capture (the
         return False
 
     def filter_endgame_moves(self, piece, next_player):
-        """Remove non-capture moves that would exceed the distance count limit."""
+        """Remove non-capture moves that would exceed the distance count limit.
+
+        A v2 knight move onto an empty square that offers a jump-capture
+        is TWO turns: accepting captures the jumped piece, declining does
+        not. Only the decline is a non-capture, so when the limit forbids
+        it the move is KEPT with `move.decline_forbidden = True`, and
+        the turn builders offer only the accepting turn (#391). Removing
+        the move, as before, forbade the capture too. Every kept move
+        carries the flag, False unless the decline is forbidden."""
         if not self.tiny_endgame_active:
             return
-        piece.moves = [m for m in piece.moves
-                       if not self.would_exceed_distance_limit(piece, m, next_player)]
+        kept = []
+        for m in piece.moves:
+            m.decline_forbidden = False
+            if self.would_exceed_distance_limit(piece, m, next_player):
+                if not self._offers_jump_capture(piece, m):
+                    continue
+                m.decline_forbidden = True
+            kept.append(m)
+        piece.moves = kept
+
+    def _offers_jump_capture(self, piece, move):
+        """True iff `move` is a v2 knight move that offers a jump-capture
+        (the same test the turn builders use)."""
+        if not isinstance(piece, Knight) \
+                or getattr(self, 'knight_mode',
+                           Board.KNIGHT_MODE_V2) != Board.KNIGHT_MODE_V2:
+            return False
+        initial, final = move.initial, move.final
+        if initial.row < 0 or initial.col < 0:
+            return False
+        return bool(self.get_jump_capture_targets_for_move(
+            piece, initial.row, initial.col, final.row, final.col))
+
+    def history_key(self):
+        """The history the rules consult that `get_state_hash` leaves out,
+        or None while no such history can change a legal turn.
+
+        THE STATE HASH IS THE REPETITION RULE'S KEY, NOT A SEARCH KEY.
+        RULEBOOK.md defines a board state as everything that determines
+        the legal-move set EXCEPT the repetition rule's own counts and the
+        tiny endgame's distance counts, and that is right for the rule:
+        it asks whether a position recurs. A search that caches values by
+        position needs more, because both counts DO change which turns are
+        legal -- a distance at count 3 forbids every non-capture turn that
+        lands on it, and a state seen twice forbids every turn that would
+        make it a third time. Two nodes with one state hash and different
+        counts can have different legal turns and different values.
+
+        WHEN IT IS NOT NONE: while the tiny endgame rule is active. Its
+        distance counts exist only then, and that is where the repetition
+        rule was measured to bite inside a search (24 blocked turns in one
+        depth-4 search of race game 19, against none at all in searches
+        before activation, #279). Both counts are returned, in full, so a
+        value is reused only under exactly the history it was computed
+        under.
+
+        Outside the tiny endgame this returns None and a search key is the
+        state hash alone, exactly as before. That leaves the repetition
+        counts out there, a known and measured gap (no blocked turn in any
+        search measured outside the tiny endgame), stated in
+        `lgref/experiments/search.py`.
+        """
+        if not self.tiny_endgame_active:
+            return None
+        return (tuple(self.distance_counts),
+                frozenset(self.state_history.items()))
 
     def get_state_hash(self, next_player):
         """Compute a hashable representation of the current board state.
@@ -1387,6 +1454,21 @@ Caller hook: when a player declines an offered jump-capture (the
                 if p and p.color == opponent:
                     p.invulnerable = False
 
+        # The MOVER's own freezes end with this turn: a piece frozen by
+        # Restriction 1 is frozen only for its owner's immediate next turn,
+        # which is this one. The recorded state of the opponent's turn
+        # (Game.next_turn, GameEngine._next_turn) carries no such freeze,
+        # so the simulated one may not either (#428). The manipulated
+        # piece, set just above, belongs to the opponent and keeps its.
+        released = []
+        for row in range(ROWS):
+            for col in range(COLS):
+                p = self.squares[row][col].piece
+                if (p is not None and p.color == next_player
+                        and p.moved_by_queen):
+                    released.append(p)
+                    p.moved_by_queen = False
+
         # Hash the resulting state (it will be the opponent's turn)
         state = self.get_state_hash(opponent)
         count = self.state_history.get(state, 0)
@@ -1421,7 +1503,10 @@ Caller hook: when a player declines an offered jump-capture (the
             p = self.squares[row][col].piece
             if p:
                 p.invulnerable = invuln
-        # Restore the manipulation-simulation's moved_by_queen change.
+        # Restore the mover's released freezes and the
+        # manipulation-simulation's moved_by_queen change.
+        for p in released:
+            p.moved_by_queen = True
         piece.moved_by_queen = saved_moved_by_queen
         # Restore the first-class last-move flags.
         self.restore_turn_flags(saved_turn_flags)

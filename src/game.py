@@ -108,6 +108,49 @@ def _copy_via_pygame_scrap(text):
         return False
 
 
+# ---- a private clipboard for test runs (#420) ---------------------------
+#
+# TESTS MUST NEVER WRITE THE USER'S CLIPBOARD. The suites press the
+# window's Copy button, and every layer above reaches the real system
+# clipboard -- so each test run replaced whatever the user had copied
+# with a game save, and the user noticed saves "copying themselves".
+# With LGREF_PRIVATE_CLIPBOARD=1 (set by both test conftests) every
+# system-touching layer uses this process's own buffer instead. Nothing
+# else changes: the chain, its order and its fall-through are the same.
+
+def _private_clipboard():
+    return os.environ.get('LGREF_PRIVATE_CLIPBOARD') == '1'
+
+
+_PRIVATE_BUFFER = [None]
+
+
+def _private_copy(layer):
+    def copy(text, *args, **kwargs):
+        if _private_clipboard():
+            _PRIVATE_BUFFER[0] = text
+            return True
+        return layer(text, *args, **kwargs)
+    copy.__name__ = getattr(layer, '__name__', 'copy')
+    copy.__doc__ = getattr(layer, '__doc__', None)
+    return copy
+
+
+def _private_read(layer):
+    def read(*args, **kwargs):
+        if _private_clipboard():
+            return _PRIVATE_BUFFER[0]
+        return layer(*args, **kwargs)
+    read.__name__ = getattr(layer, '__name__', 'read')
+    read.__doc__ = getattr(layer, '__doc__', None)
+    return read
+
+
+_copy_via_pyperclip = _private_copy(_copy_via_pyperclip)
+_copy_via_cli_tool = _private_copy(_copy_via_cli_tool)
+_copy_via_pygame_scrap = _private_copy(_copy_via_pygame_scrap)
+
+
 def _default_copy_to_clipboard(text):
     """Orchestrator. Returns True if ANY layer succeeded.
 
@@ -163,6 +206,11 @@ def _read_via_pygame_scrap():
         return raw.decode('utf-8', errors='replace')
     except Exception:
         return None
+
+
+_read_via_pyperclip = _private_read(_read_via_pyperclip)
+_read_via_cli_tool = _private_read(_read_via_cli_tool)
+_read_via_pygame_scrap = _private_read(_read_via_pygame_scrap)
 
 
 def _default_read_clipboard():
@@ -477,7 +525,7 @@ def _overlay_pixel_origin(row, col, position):
 #: body is still executing, so it cannot read `Game.TD_DEPTH`.
 #: `test_the_menu_label_states_the_depth_actually_played` keeps the two
 #: in step.
-TD_DEPTH_LABEL = 3
+TD_DEPTH_LABEL = 4
 
 
 class Game:
@@ -602,7 +650,7 @@ class Game:
     #: `docs/candidate-designs.md` §12 -- so there is nothing left to
     #: set, and a constant holding `None` would just be a switch
     #: somebody turns back on.
-    TD_DEPTH = 3
+    TD_DEPTH = 4
 
     # AI difficulty → target training iteration. Difficulty is realised by
     # training depth: an under-trained network plays near-randomly ("easy"),
@@ -666,6 +714,10 @@ class Game:
         self.jump_capture_landing = None  # (row, col) of the knight's landing square
         self.jump_capture_piece = None    # the knight piece (to set forbidden_square if manipulated)
         self.jump_capture_origin = None   # (row, col) the knight moved from (for forbidden_square)
+        # True when the Tiny Endgame limit forbids DECLINING the pending
+        # jump-capture: declining is a non-capture turn, accepting is a
+        # capture and exempt (#391). The landing square is then no choice.
+        self.jump_decline_forbidden = False
         # Transformation menu state
         self.transform_menu = None        # dict with 'piece', 'row', 'col', 'options' or None
         self.transform_menu_rects = []    # list of (rect, option_name) for click detection
@@ -954,9 +1006,11 @@ class Game:
         """Highlight capturable squares and the landing square during jump capture selection."""
         theme = self.config.theme
         if self.jump_capture_targets and self.jump_capture_landing:
-            # Highlight landing square (click to decline capture)
-            lr, lc = self.jump_capture_landing
-            all_squares = [self.jump_capture_landing] + self.jump_capture_targets
+            # Highlight landing square (click to decline capture), unless
+            # the Tiny Endgame limit forbids declining (#391).
+            all_squares = list(self.jump_capture_targets)
+            if not getattr(self, 'jump_decline_forbidden', False):
+                all_squares.insert(0, self.jump_capture_landing)
             for row, col in all_squares:
                 color = theme.moves.light if (row + col) % 2 == 0 else theme.moves.dark
                 sr, sc = self.board_to_screen(row, col)
@@ -3159,6 +3213,7 @@ class Game:
         self.jump_capture_landing = None
         self.jump_capture_piece = None
         self.jump_capture_origin = None
+        self.jump_decline_forbidden = False
         return True
 
     def point_in_transform_menu(self, pos):

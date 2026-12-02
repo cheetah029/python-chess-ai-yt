@@ -17,6 +17,7 @@ be watched (and is never mistaken for a hung one).
 
 import argparse
 import collections
+import gzip
 import json
 import os
 import subprocess  # nosec B404: reads the commit id only
@@ -100,6 +101,14 @@ def grouping_for(method, nodes, seed, **kw):
     grouping AT THE SAME SEED."""
     if method == 'random_matched' and 'reference' not in kw:
         kw['reference'] = _methods.lgref(nodes, seed=seed)
+    if method == 'random_matched_v2' and 'reference' not in kw:
+        kw['reference'] = _methods.lgref_v2(nodes, seed=seed)
+    if method == 'random_matched_v21' and 'reference' not in kw:
+        kw['reference'] = _methods.lgref_v21(nodes, seed=seed)
+    if method == 'random_matched_v21_ra' and 'reference' not in kw:
+        kw['reference'] = _methods.lgref_v21_ra(nodes, seed=seed)
+    if method == 'random_matched_v21_a1' and 'reference' not in kw:
+        kw['reference'] = _methods.lgref_v21_a1(nodes, seed=seed)
     return _methods.run(method, nodes, seed=seed, **kw)
 
 
@@ -432,6 +441,85 @@ def rewrite_ablation_rows(games, method='lgref', seed=0, workers=1,
     return rows
 
 
+# ---- #402: play-out agreement of each method's closest ablation ---------
+
+def trace_rows(record, games=20, max_plies=60, procedures=_iv.PROCEDURES):
+    """For every method, procedure and targeted rule in an Experiment 1
+    `record`, rebuild the closest ablation (`report.closest_ablation`)
+    and play it out against the
+    reference ablation (`lgref.bench.traces.play_out`). The grouping
+    and intervention builders are deterministic, so the rebuilt text is
+    the one the record scored; each row says which group it is.
+
+    A record run with `--draws` (#396) holds random_matched rows for
+    several draws. Each draw is then played out on its own (#410): its
+    closest ablations come from its own rows, its grouping is rebuilt
+    exactly as `intervention_rows` drew it, and every row says which
+    draw it is."""
+    seed = record.get('seed', 0)
+    draws = sorted({r['draw'] for r in record['rows']
+                    if r.get('draw') is not None})
+    if not draws:
+        return _trace_rows(record, games, max_plies, procedures,
+                           lambda method, nodes: grouping_for(
+                               method, nodes, seed))
+    rows = []
+    for draw in draws:
+        sub = dict(record, rows=[r for r in record['rows']
+                                 if r.get('draw') == draw])
+
+        def drawn(method, nodes, draw=draw):
+            if method == 'random_matched':
+                return _methods.random_matched(
+                    nodes, seed=seed + draw,
+                    reference=_methods.lgref(nodes, seed=seed))
+            if method == 'random_matched_v2':
+                return _methods.random_matched_v2(
+                    nodes, seed=seed + draw,
+                    reference=_methods.lgref_v2(nodes, seed=seed))
+            raise ValueError('only random_matched and random_matched_v2 '
+                             'have draws, not ' + method)
+        for row in _trace_rows(sub, games, max_plies, procedures, drawn):
+            row['draw'] = draw
+            rows.append(row)
+        _progress('traces: draw {} done'.format(draw))
+    return rows
+
+
+def _trace_rows(record, games, max_plies, procedures, grouping):
+    from lgref.bench import report, traces
+    from lgref.identify.clauses import load
+
+    rows, built = [], {}
+    for procedure in procedures:
+        closest = report.closest_ablation(record, procedure)
+        for (game, method, change_id), (row, _ab) in sorted(
+                closest.items()):
+            kind = record['setup'][game]['changes'][change_id]['kind']
+            if kind == 'no_effect':
+                continue
+            key = (game, method, procedure)
+            if key not in built:
+                nodes = load(catalog.game_path(game))
+                built[key] = _iv.build(nodes, grouping(method, nodes),
+                                       procedure)
+            cand = next(item for item in built[key]
+                        if item.group == row['group']).text
+            with open(catalog.game_path(game)) as handle:
+                base_text = handle.read()
+            change = {c.id: c for c in probes.load_variants(game)[1]}[
+                change_id]
+            ref = probes.variant_text(base_text, change)
+            got = traces.play_out(ref, cand, games=games,
+                                  max_plies=max_plies)
+            got.update(game=game, method=method, procedure=procedure,
+                       change=change_id, group=row['group'],
+                       exact=traces.exact(got))
+            rows.append(got)
+        _progress('traces: {} done'.format(procedure))
+    return rows
+
+
 # ---- Experiments 1 and 5: interventions ----------------------------------
 
 def edited_statements(base_text, variant_text):
@@ -485,7 +573,7 @@ def _evaluate(job):
 
 def _evaluate_inner(job):
     (game, method, procedure, index, text, touched, empty, n_relaxed,
-     n_protected) = job
+     n_protected, draw) = job
     from lgref.bench import ablation_metrics as am
     states, base_beh, refs = (_SHARED['states'], _SHARED['base'],
                               _SHARED['refs'])
@@ -497,7 +585,7 @@ def _evaluate_inner(job):
     valid, reason = (False, 'empty') if empty else behaviour.validity(
         text, states, cand, base=base_beh)
     row = {'game': game, 'method': method, 'procedure': procedure,
-           'group': index, 'empty': empty, 'valid': valid,
+           'draw': draw, 'group': index, 'empty': empty, 'valid': valid,
            'invalid_reason': None if valid else reason,
            'changes': (not empty) and behaviour.changes_anything(base_beh,
                                                                  cand),
@@ -539,10 +627,81 @@ def _reference_fragility(base_beh, refs):
             for cid in owned}
 
 
-def intervention_rows(games, methods=None, seed=0,
-                      procedures=_iv.PROCEDURES, workers=1, records=None):
+def _evaluate_jobs(jobs, workers, share_args, records, game, keys):
+    """Evaluate jobs, in a pool when workers > 1; rows in job order."""
     import concurrent.futures
+    started = time.time()
+    _share(*share_args)
+    if workers <= 1:
+        out = []
+        for done, job in enumerate(jobs, 1):
+            row = _evaluate(job)
+            _pop_records([row], records, game, 'interventions', keys)
+            out.append(row)
+            if done % 10 == 0 or done == len(jobs):
+                _progress('  {}/{} {:.0f}s'.format(
+                    done, len(jobs), time.time() - started))
+        return out
+    out = [None] * len(jobs)
+    with concurrent.futures.ProcessPoolExecutor(
+            max_workers=workers, initializer=_share,
+            initargs=share_args) as pool:
+        futures = {pool.submit(_evaluate, job): i
+                   for i, job in enumerate(jobs)}
+        for done, future in enumerate(
+                concurrent.futures.as_completed(futures), 1):
+            row = future.result()
+            _pop_records([row], records, game, 'interventions', keys)
+            out[futures[future]] = row
+            if done % 10 == 0 or done == len(jobs):
+                _progress('  {}/{} {:.0f}s'.format(
+                    done, len(jobs), time.time() - started))
+    return out
 
+
+#: The fields of an intervention row that belong to the JOB (which
+#: method, procedure, group, draw proposed it) rather than to what the
+#: intervention text does. Everything else is a function of the text.
+_JOB_FIELDS = ('method', 'procedure', 'draw', 'group', 'empty', 'touched',
+               'n_relaxed', 'n_protected')
+
+
+def _dedupe_jobs(jobs):
+    """(unique jobs, for each job the index of its unique job). Two jobs
+    with the same intervention text have the same evaluation: the
+    behaviour, validity (seeded play) and probes read only the text."""
+    first, unique, where = {}, [], []
+    for job in jobs:
+        text = job[4]
+        if text not in first:
+            first[text] = len(unique)
+            unique.append(job)
+        where.append(first[text])
+    return unique, where
+
+
+def _row_for(job, row):
+    (game, method, procedure, index, _text, touched, empty, n_relaxed,
+     n_protected, draw) = job
+    own = (row['method'], row['procedure'], row['draw'], row['group'])
+    new = dict(row)
+    new.update(game=game, method=method, procedure=procedure, draw=draw,
+               group=index, empty=empty, touched=sorted(touched),
+               n_relaxed=n_relaxed, n_protected=n_protected,
+               reused=own != (method, procedure, draw, index))
+    return new
+
+
+def intervention_rows(games, methods=None, seed=0,
+                      procedures=_iv.PROCEDURES, workers=1, records=None,
+                      draws=0, dedupe=False):
+    """Every intervention of every method, measured on each game.
+
+    `draws` > 0 replaces the single random_matched grouping with that
+    many independent DRAWS (#396): permutation seeds seed .. seed +
+    draws - 1, every one permuting the SAME LGREF grouping (at `seed`).
+    Each row then carries its `draw`, so a report can give the expected
+    value over draws instead of one draw's luck."""
     methods = list(methods or _methods.METHODS)
     rows, setup = [], {}
     with_variants = set(probes.games_with_variants())
@@ -569,45 +728,45 @@ def intervention_rows(games, methods=None, seed=0,
         _progress('{}: S = {} states ({})'.format(game, len(states), how))
         jobs = []
         for method in methods:
-            grouping = grouping_for(method, nodes, seed)
-            for procedure in procedures:
-                for item in _iv.build(nodes, grouping, procedure):
-                    touched = {int(n.split('#')[1]) for n in item.removed}
-                    touched |= {int(n.split('#')[1]) for n in item.relaxed}
-                    jobs.append((game, method, procedure, item.group,
-                                 item.text, touched, item.empty,
-                                 sum(len(p) for p in item.relaxed.values()),
-                                 len(item.protected)))
-        _progress('{}: {} interventions'.format(game, len(jobs)))
-        started = time.time()
-        _share(states, base_beh, refs, bool(records))
+            if method in ('random_matched', 'random_matched_v2') \
+                    and draws:
+                if method == 'random_matched':
+                    reference = _methods.lgref(nodes, seed=seed)
+                    drawn = _methods.random_matched
+                else:
+                    reference = _methods.lgref_v2(nodes, seed=seed)
+                    drawn = _methods.random_matched_v2
+                plan = [(d, drawn(nodes, seed=seed + d,
+                                  reference=reference))
+                        for d in range(draws)]
+            else:
+                plan = [(None, grouping_for(method, nodes, seed))]
+            for draw, grouping in plan:
+                for procedure in procedures:
+                    for item in _iv.build(nodes, grouping, procedure):
+                        touched = {int(n.split('#')[1])
+                                   for n in item.removed}
+                        touched |= {int(n.split('#')[1])
+                                    for n in item.relaxed}
+                        jobs.append((
+                            game, method, procedure, item.group, item.text,
+                            touched, item.empty,
+                            sum(len(p) for p in item.relaxed.values()),
+                            len(item.protected), draw))
         keys = ('method', 'procedure', 'group')
-        if workers <= 1:
-            for done, job in enumerate(jobs, 1):
-                row = _evaluate(job)
-                _pop_records([row], records, game, 'interventions', keys)
-                rows.append(row)
-                if done % 10 == 0 or done == len(jobs):
-                    _progress('  {}/{} {:.0f}s'.format(
-                        done, len(jobs), time.time() - started))
-        else:
-            out = [None] * len(jobs)
-            with concurrent.futures.ProcessPoolExecutor(
-                    max_workers=workers, initializer=_share,
-                    initargs=(states, base_beh, refs,
-                              bool(records))) as pool:
-                futures = {pool.submit(_evaluate, job): i
-                           for i, job in enumerate(jobs)}
-                for done, future in enumerate(
-                        concurrent.futures.as_completed(futures), 1):
-                    row = future.result()
-                    _pop_records([row], records, game, 'interventions',
+        share_args = (states, base_beh, refs, bool(records))
+        if dedupe:
+            unique, where = _dedupe_jobs(jobs)
+            _progress('{}: {} interventions, {} distinct texts'.format(
+                game, len(jobs), len(unique)))
+            got = _evaluate_jobs(unique, workers, share_args, records, game,
                                  keys)
-                    out[futures[future]] = row
-                    if done % 10 == 0 or done == len(jobs):
-                        _progress('  {}/{} {:.0f}s'.format(
-                            done, len(jobs), time.time() - started))
-            rows.extend(out)
+            rows.extend(_row_for(job, got[where[i]])
+                        for i, job in enumerate(jobs))
+        else:
+            _progress('{}: {} interventions'.format(game, len(jobs)))
+            rows.extend(_evaluate_jobs(jobs, workers, share_args, records,
+                                       game, keys))
     return rows, setup
 
 
@@ -621,7 +780,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = parser.add_subparsers(dest='what', required=True)
     for name in ('groupings', 'interventions', 'sensitivity',
-                 'invariance', 'rewrite_ablations'):
+                 'invariance', 'rewrite_ablations', 'traces'):
         p = sub.add_parser(name)
         p.add_argument('--split', default='dev')
         p.add_argument('--games', default='')
@@ -629,11 +788,22 @@ def main(argv=None):
         p.add_argument('--out', required=True)
     sub.choices['groupings'].add_argument('--seeds', type=int, default=30)
     sub.choices['sensitivity'].add_argument('--seeds', type=int, default=30)
+    sub.choices['traces'].add_argument(
+        '--from', dest='source', required=True,
+        help='an Experiment 1 record whose closest ablations to play out')
     sub.choices['invariance'].add_argument('--seeds', type=int, default=5)
     sub.choices['interventions'].add_argument('--seed', type=int,
                                               default=0)
     sub.choices['interventions'].add_argument('--workers', type=int,
                                               default=1)
+    sub.choices['interventions'].add_argument(
+        '--dedupe', action='store_true',
+        help='evaluate each distinct intervention text once per game and '
+             'copy its row to every job that proposed it (#423)')
+    sub.choices['interventions'].add_argument(
+        '--draws', type=int, default=0,
+        help='random_matched: this many independent permutation draws of '
+             'the same LGREF grouping (#396)')
     sub.choices['rewrite_ablations'].add_argument('--workers', type=int,
                                                   default=1)
     for name in ('interventions', 'rewrite_ablations'):
@@ -651,8 +821,17 @@ def main(argv=None):
         record['seeds'] = list(range(args.seeds))
         record['rows'] = grouping_rows(games, methods,
                                        seeds=tuple(range(args.seeds)))
+    elif args.what == 'traces':
+        opener = gzip.open if args.source.endswith('.gz') else open
+        with opener(args.source, 'rt') as handle:
+            source = json.load(handle)
+        record['source'] = args.source
+        record['rows'] = trace_rows(source)
     elif args.what == 'rewrite_ablations':
-        record['rows'] = rewrite_ablation_rows(games, workers=args.workers,
+        record['method'] = methods[0] if methods else 'lgref'
+        record['rows'] = rewrite_ablation_rows(games,
+                                               method=record['method'],
+                                               workers=args.workers,
                                                records=args.records)
         record['records'] = args.records
     elif args.what == 'invariance':
@@ -667,12 +846,17 @@ def main(argv=None):
         record['seed'] = args.seed
         rows, setup = intervention_rows(games, methods, seed=args.seed,
                                         workers=args.workers,
-                                        records=args.records)
+                                        records=args.records,
+                                        draws=args.draws,
+                                        dedupe=args.dedupe)
+        record['dedupe'] = args.dedupe
+        record['draws'] = args.draws
         record['records'] = args.records
         record['rows'], record['setup'] = rows, setup
     record['seconds'] = round(time.time() - started, 1)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    with open(args.out, 'w') as handle:
+    opener = gzip.open if args.out.endswith('.gz') else open
+    with opener(args.out, 'wt') as handle:
         json.dump(record, handle, indent=1, sort_keys=True, default=list)
     _progress('wrote {} ({:.0f}s)'.format(args.out, record['seconds']))
 

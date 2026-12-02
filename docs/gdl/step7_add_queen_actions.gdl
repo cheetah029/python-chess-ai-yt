@@ -402,6 +402,14 @@
 ; Persist queen_form when no transformation happened to that cell
 ; AND the queen is still there.
 (<= (next (queen_form ?f ?r ?form)) (true (queen_form ?f ?r ?form)) (true (cell ?f ?r ?c queen)) (not (queen_was_transformed_at ?f ?r)) (not (square_touched ?f ?r)))
+
+; A TRANSFORMATION MOVES NOTHING: every piece stays where it is
+; (issue #430). No cell frame rule matched a transform, so in the GDL's
+; own evolution a transformation emptied the board. The injected-state
+; cross-validation never ran `next`, which is how this survived.
+(<= (next (cell ?f ?r ?c ?p))
+    (true (cell ?f ?r ?c ?p))
+    (does ?mover (transform ?qf ?qr ?new_form)))
 (<= (queen_was_transformed_at ?f ?r)
     (does ?mover (transform ?f ?r ?new_form)))
 
@@ -417,13 +425,19 @@
 ; The captured piece type matters for transformation: if ?owner
 ; loses a rook, ?owner's queen unlocks queen-as-rook.
 
-; A move CAPTURES at (?tf, ?tr) if there was an enemy piece at
-; that cell before the move.
+; A move CAPTURES at (?tf, ?tr) if there was a piece at that cell
+; before the move. EVERY capture counts, whoever makes it: RULEBOOK
+; says a form is available if "a friendly piece of that type has been
+; captured earlier", and a king taking its OWN rook, bishop or knight
+; captures it (issue #427; this used to require (opponent ?mover
+; ?owner), so a king's own captures, and the boulder taking the
+; mover's own pawn, unlocked nothing). The engine records every capture
+; by the captured piece's colour (Board.move). (role ?owner) leaves
+; out the boulder, which belongs to nobody.
 (<= (next (captured_friendly ?owner ?piece_type))
     (does ?mover (move ?moving_piece ?ff ?fr ?tf ?tr))
     (true (cell ?tf ?tr ?owner ?piece_type))
-    (opponent ?mover ?owner)
-    (distinct ?owner none))    ; not the boulder (boulder is neutral)
+    (role ?owner))
 ; Manipulation that captures also unlocks the OWNER's transformation.
 (<= (next (captured_friendly ?owner ?piece_type))
     (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr))
@@ -573,7 +587,8 @@
 (<= (legal ?player (manipulate_promote ?qf ?qr ?ef ?er ?ef ?tr ?form)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (last_rank ?owner ?tr) (enemy_at ?owner ?ef ?tr) (not (true (invulnerable ?ef ?tr))) (promo_form_available ?owner ?form))
 (<= (legal ?player (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (last_rank ?owner ?tr) (file_adj ?ef ?tf) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (promo_form_available ?owner ?form) (not (center_crossing_blocked ?ef ?er ?tf ?tr)))
 (<= (next (cell ?tf ?tr ?owner queen)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (cell ?ef ?er ?owner pawn)))
-(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)))
+(<= (next (queen_form ?tf ?tr base)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr queen)))
+(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (distinct ?form queen))
 (<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (or (distinct ?f ?ef) (distinct ?r ?er)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
 (<= (next (captured_friendly ?owner ?piece_type)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (cell ?tf ?tr ?owner ?piece_type)))
 (<= (next (manipulation_freeze ?tf ?tr)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)))

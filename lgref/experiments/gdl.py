@@ -45,15 +45,25 @@ a real inference and not a convention. It is the next step, not a
 footnote.
 """
 
+import re
 import collections
 
 
+#: A GDL number: an optional sign, digits, an optional decimal part.
+_NUMBER = re.compile(r'^[+-]?[0-9]+(\.[0-9]+)?$')
+
+
 def _is_number(value):
-    try:
-        float(value)
-    except (TypeError, ValueError):
-        return False
-    return True
+    """Is this GDL constant a number?
+
+    NOT `float(value)`, which also accepts 'nan', 'inf', 'infinity' and
+    scientific notation. A constant spelled like that is a symbol, and
+    read as a number it becomes a magnitude feature that can be infinite
+    or NaN -- one NaN weight makes every value the learner computes NaN.
+    That happened (#397, #401): hex identities such as `3e851...` parsed
+    to infinity and a training run's weights were NaN within one game.
+    """
+    return bool(_NUMBER.match(str(value)))
 
 
 def _flatten(term):
@@ -662,6 +672,40 @@ class View(collections.namedtuple('View', ('role', 'steps', 'legal'))):
     __slots__ = ()
 
 
+class HiddenInformationError(Exception):
+    """A player was about to be able to see hidden information (#447).
+
+    Raised when a GDL-II or GDL-III game is built without saying whose
+    game it is, when the HOST's game of such a description is copied,
+    deep-copied or pickled (every search starts by cloning the game it
+    is handed, so no search can run on the truth), and by the
+    perfect-information match runner (`versions.py`, `version_worker`)
+    for any such game. A hidden-information game is played only through
+    `hidden.play`, which hands each player its `View` and nothing else.
+    """
+
+
+def is_hidden_information(ggp):
+    """True for a GDL-II or GDL-III description: some of the game is
+    not seen by every role (a role sees only its own moves and its
+    `sees` percepts), so a player must never hold the true state."""
+    return getattr(ggp, 'dialect', 'GDL-I') != 'GDL-I'
+
+
+#: The files allowed to declare a hidden-information `GdlGame` as the
+#: host's or as a player's private simulation. Each is a referee or a
+#: belief, never a player that searches the truth.
+#: `lgref/tests/test_no_hidden_information.py` fails if `host=True` or
+#: `private=True` appears anywhere else.
+HIDDEN_ACCESS_ALLOWED = (
+    'lgref/experiments/gdl.py',      # `load` passes the flag through
+    'lgref/experiments/hidden.py',   # the host (`match`, `win_rate`) and
+                                     # V6's private samples
+    'lgref/experiments/kuhn.py',     # graders: the host of their matches
+    'lgref/experiments/leduc.py',
+)
+
+
 class GdlGame(object):
     """A `GGPGame` behind the protocol the learner and search expect.
 
@@ -697,6 +741,16 @@ class GdlGame(object):
       at every step, which is everything GDL-II lets a player know. See
       `view`. Kept only for a GDL-II or GDL-III description, so a GDL-I
       game never makes a single percept query.
+
+    NO PLAYER EVER HOLDS THE TRUTH (#447). A GDL-II or GDL-III game must
+    say whose it is. `host=True`: the referee's game, which holds the
+    truth. It is never handed to a player (`hidden.play` hands out
+    `view(role)` only), and it refuses `copy`, `deepcopy` and pickling,
+    so a search that was handed it anyway fails before its first node.
+    `private=True`: a player's own simulation of a state it sampled
+    from its belief (V6), which holds no truth. Neither: refused with
+    `HiddenInformationError`. A GDL-I game needs neither flag and
+    behaves exactly as before.
     """
 
     #: The move a GDL game gives a role that is not to move. Not a
@@ -710,9 +764,25 @@ class GdlGame(object):
     #: path.
     NATURE = 'random'
 
-    def __init__(self, ggp, max_turns=None, seed=None):
+    def __init__(self, ggp, max_turns=None, seed=None, host=False,
+                 private=False):
         import random as _random
 
+        if is_hidden_information(ggp):
+            if host == private:
+                raise HiddenInformationError(
+                    'a {0} game has hidden information: build it with '
+                    'host=True (the referee, `hidden.play`) or '
+                    'private=True (a player\'s own sampled simulation), '
+                    'never as a game a player searches'.format(
+                        getattr(ggp, 'dialect', '?')))
+        elif host or private:
+            host = private = False     # nothing is hidden in GDL-I
+        #: The referee's game of a hidden-information description: it
+        #: holds the truth, so it can never be cloned for a search.
+        #: Read-only (`host`); the audit in
+        #: `test_no_hidden_information.py` refuses any write to it.
+        self._host = bool(host)
         self.ggp = ggp
         self.roles = [str(role) for role in ggp.roles]
         self.max_turns = max_turns
@@ -891,10 +961,33 @@ class GdlGame(object):
         leaders = [role for role, value in usable.items() if value == best]
         return leaders[0] if len(leaders) == 1 else None
 
+    @property
+    def host(self):
+        """True for the referee's game of a hidden-information
+        description (#447). It cannot be set after construction."""
+        return getattr(self, '_host', False)
+
+    def _refuse_if_host(self, what):
+        if self.host:
+            raise HiddenInformationError(
+                'the host\'s game of a hidden-information description '
+                'cannot be {0}: it holds the truth, and a player gets '
+                'only its view (`hidden.play`)'.format(what))
+
+    def __deepcopy__(self, memo):
+        self._refuse_if_host('deep-copied')
+        return self.copy()
+
+    def __reduce_ex__(self, protocol):
+        self._refuse_if_host('pickled')
+        return object.__reduce_ex__(self, protocol)
+
     def copy(self):
         import copy as _copy
 
+        self._refuse_if_host('copied')
         clone = GdlGame.__new__(GdlGame)
+        clone._host = False
         clone.ggp = _copy.deepcopy(self.ggp)
         clone.roles = list(self.roles)
         clone.max_turns = self.max_turns
@@ -941,9 +1034,13 @@ class GdlGame(object):
         return relation in self.IDLE
 
 
-def load(path, max_turns=None, seed=None):
+def load(path, max_turns=None, seed=None, host=False):
     """A playable game from a GDL file, in either dialect. `seed` drives
-    nature's draws in a GDL-II game with a `random` role."""
+    nature's draws in a GDL-II game with a `random` role.
+
+    A GDL-II or GDL-III file loads only as the HOST's game (`host=True`),
+    which no player may hold (#447, `GdlGame`); without it,
+    `HiddenInformationError`."""
     import os
     import sys
 
@@ -955,4 +1052,4 @@ def load(path, max_turns=None, seed=None):
     from ggp.game import GGPGame
 
     return GdlGame(GGPGame.from_file(path), max_turns=max_turns,
-                   seed=seed)
+                   seed=seed, host=host)

@@ -1,0 +1,23 @@
+{"comparisons": {"P1": {"verdict": "B", "reason": "A splinters the game into 31 tiny pieces, mostly single statements. B's groups, though messy and mixing some goose and fox rules, are closer to nameable rules.", "differences": [
+{"group": "A1", "reason": "A board-index group on its own is reasonable, but B1 also adds the empty-square and waddle helpers to it."},
+{"group": "A2", "reason": "Splitting the three 'up' facts into separate groups hurts; they form one direction relation."},
+{"group": "A5", "reason": "The 'beside' facts are kept apart from orth, the adjacency they define; this hurts slightly."},
+{"group": "A9", "reason": "Single-statement occupancy groups are fragments, not rules; this hurts."},
+{"group": "A13", "reason": "The goose glide is separated from its legality and its next-state effects, so the goose move rule is scattered."},
+{"group": "A14", "reason": "Grouping all legal statements by keyword mixes goose and fox moves; organised by syntax, not by rule."},
+{"group": "A18", "reason": "The fox leap is cut off from its jump legality, capture and landing; the capture rule is fragmented."},
+{"group": "A19", "reason": "The lost-goose counter without the feast trigger or its win check is an incomplete rule."},
+{"group": "A21", "reason": "A mobility group alone, split from stuck and the losses it causes; the no-moves rule is fragmented."},
+{"group": "A24", "reason": "Splits the fox win conditions across A23 and A24 for no reason; hurts."},
+{"group": "A26", "reason": "Terminal and goal split from the win conditions; acceptable but fragmenting."},
+{"group": "A27", "reason": "Grouping the goal payoffs is reasonable, but they sit far from their triggers."},
+{"group": "B1", "reason": "Mixes board indices with empty and waddle; partly coherent as board geometry plus a goose helper."},
+{"group": "B2", "reason": "The 'up' relation in one group helps."},
+{"group": "B3", "reason": "Adjacency facts together with orth form a coherent orthogonal-step geometry; helps."},
+{"group": "B4", "reason": "Straddle facts with hop form a coherent jump geometry; helps."},
+{"group": "B5", "reason": "Mostly the goose move rule, but it wrongly includes the fox leap (37) and leaves out the goose legality."},
+{"group": "B6", "reason": "A grab bag: fox step plus goose legality, capture, noops and glided; hurts readability."},
+{"group": "B7", "reason": "Fox landing effects for step and jump together; small, coherent movement effect."},
+{"group": "B8", "reason": "Capture counting with the two-geese fox win: a clear, nameable rule; helps."},
+{"group": "B9", "reason": "Lumps the turn limit, stalemate losses and all goals together; coherent as game ending, but too broad."}
+], "skipped": 15}}}
