@@ -205,14 +205,17 @@ def _move_constants(term):
 class Relaxed(object):
     """One relaxed rule: a feature name, the role term, a body."""
 
-    __slots__ = ('name', 'role', 'body', 'variables', 'head')
+    __slots__ = ('name', 'role', 'body', 'variables', 'head', 'join')
 
-    def __init__(self, name, role, body, head):
+    def __init__(self, name, role, body, head, join=None):
         self.name = name
         self.role = role
         self.body = body
         self.variables = tuple(_vars(body))
         self.head = head
+        #: The same literals in the order to join them: the rest (the
+        #: OTHER piece, usually rarer) before the guard. See `_eager`.
+        self.join = list(join) if join is not None else list(body)
 
     def key(self):
         """Identity up to variable names, for de-duplication."""
@@ -346,7 +349,9 @@ def relax(kb):
             name = '{0}{1}|{2}'.format(
                 PREFIX, _pred(fluent),
                 '.'.join([_pred(move_now)] + _move_constants(move_now)))
-            relaxed = Relaxed(name, role_now, new_body, fluent)
+            join = [lit for lit in new_body if lit not in guard] + [
+                lit for lit in new_body if lit in guard]
+            relaxed = Relaxed(name, role_now, new_body, fluent, join)
             key = relaxed.key()
             if key in seen:
                 continue
@@ -393,6 +398,60 @@ def _another(literal, guard, bound, on_state):
         if same:
             return False
     return True
+
+
+def _eager(body, demand):
+    """A join order for a relaxed body: positive literals in the given
+    order, except that an on-demand relation is CALLED AS SOON AS ONE
+    of its arguments is bound (and enumerates the rest), and every
+    check goes in as soon as its variables are bound.
+
+    `ggp.fast` defers an on-demand literal until all its arguments are
+    bound, which is right for a check but makes a link like
+    `bishop_diag_los(BF,BR,FF,FR)` a test of every (bishop, piece)
+    pair, each walking its own ray. Called from the bishop's square, it
+    walks each ray once. Same answers: the order of a conjunction does
+    not change its groundings, and `test_on_demand_equals_forward`
+    checks it."""
+    def is_check(lit):
+        return _is_check(lit)
+
+    pending = list(body)
+    ordered, bound = [], set()
+    while pending:
+        placed = False
+        for lit in list(pending):
+            if is_check(lit) and set(_vars(lit)) <= bound:
+                ordered.append(lit)
+                pending.remove(lit)
+                placed = True
+        if placed:
+            continue
+        pick = None
+        for lit in pending:
+            if is_check(lit):
+                continue
+            names = set(_vars(lit))
+            if _pred(lit) in demand and (names & bound or not names):
+                pick = lit
+                break
+        if pick is None:
+            for lit in pending:
+                if not is_check(lit) and _pred(lit) not in demand:
+                    pick = lit
+                    break
+        if pick is None:
+            for lit in pending:
+                if not is_check(lit):
+                    pick = lit
+                    break
+        if pick is None:
+            ordered.extend(pending)
+            break
+        ordered.append(pick)
+        pending.remove(pick)
+        bound.update(_vars(pick))
+    return ordered
 
 
 def _demand_program(lazy):
@@ -459,23 +518,105 @@ class Armed(object):
         lazy = frozenset(name for name in needed
                          if name in on_state and name != 'true'
                          and name in set(_pred(h) for h, _ in kept))
-        self.program = _demand_program(lazy)(kept + extra, facts)
+        # The relaxed rules themselves are NOT part of this program: each
+        # is compiled below in two join orders, and `counts` runs them
+        # against the program's model of the state.
+        self.program = _demand_program(lazy)(kept, facts)
+        demand = self.program.demand
+        self._rules = []
+        for index, relaxed in enumerate(self.relaxed):
+            head = (self._heads[index], relaxed.role) + tuple(
+                v for v in relaxed.variables if v != relaxed.role)
+            deferred = fast._build(fast._compile(
+                head, fast._order(relaxed.body, demand), demand))
+            eager = fast._build(fast._compile(
+                head, _eager(relaxed.join, demand), demand))
+            # Every positive stored relation first, so a rare fluent
+            # (a transformed queen's form) prunes before any derived
+            # relation is called.
+            stored = [lit for lit in relaxed.body if not _is_check(lit)
+                      and _pred(lit) not in demand]
+            filtered = fast._build(fast._compile(
+                head, fast._order(stored + [lit for lit in relaxed.body
+                                            if lit not in stored], demand),
+                demand))
+            self._rules.append([deferred, eager, filtered])
+        #: Which order each rule runs in, chosen by `_calibrate`.
+        self._choice = None
+        self._calibration = []
+
+    #: How many states `counts` calibrates the join orders on.
+    CALIBRATE = 12
+
+    def _calls(self, state, rule):
+        """On-demand calls `rule` makes on `state`, from a fresh model."""
+        made = [0]
+        answer = fast._Bound._answer
+
+        class Counting(fast._Bound):
+            __slots__ = ()
+
+            def _answer(self, pred, pos, vals):
+                made[0] += 1
+                return answer(self, pred, pos, vals)
+
+        model = self.program.state_model(state)
+        rule(model.rel, Counting(model, self.program), fast._EMPTY, set(),
+             None)
+        return made[0]
+
+    def _calibrate(self):
+        """THE JOIN ORDER IS CHOSEN BY COUNTING, per rule. Both orders
+        give the same groundings (a conjunction's order does not change
+        its answers), so the choice changes only the cost. `_eager`
+        calls a link from the side already bound, which walks each ray
+        once from a bishop -- or, from the wrong side, walks rays
+        backwards from everywhere. Rather than guess which side is
+        which, each rule runs in every order on the first states seen,
+        and keeps the one that made the fewest on-demand calls (ties
+        keep the earlier: the compiler's own order first). The third
+        order puts every stored relation first. Deterministic: a count, not a
+        clock."""
+        totals = [[0] * len(variants) for variants in self._rules]
+        for state in self._calibration:
+            for index, variants in enumerate(self._rules):
+                for which, rule in enumerate(variants):
+                    totals[index][which] += self._calls(state, rule)
+        self._choice = [min(range(len(row)), key=lambda w, r=row: (r[w], w))
+                        for row in totals]
+        self._calibration = []
 
     def counts(self, state, program=None):
         """`{(role, name): count}` for a state (an iterable of fluents).
         `program` is for the tests: `self.forward` evaluates every
         relation forward, and must give the same counts."""
-        program = program or self.program
-        model = program.state_model(frozenset(canonical(f) for f in state))
+        state = frozenset(canonical(f) for f in state)
         counts = {}
         for role in self.roles:
             for name in self.names:
                 counts[(role, name)] = 0
-        for relaxed, head, arity in zip(self.relaxed, self._heads,
-                                        self._arity):
-            pattern = (head, '?r') + tuple(
-                '?a{0}'.format(i) for i in range(arity))
-            for answer in program.ask(model, pattern):
+        if program is not None:
+            model = program.state_model(state)
+            for relaxed, head, arity in zip(self.relaxed, self._heads,
+                                            self._arity):
+                pattern = (head, '?r') + tuple(
+                    '?a{0}'.format(i) for i in range(arity))
+                for answer in program.ask(model, pattern):
+                    key = (str(answer[1]), relaxed.name)
+                    counts[key] = counts.get(key, 0) + 1
+            return counts
+        if self._choice is None:
+            self._calibration.append(state)
+            if len(self._calibration) >= self.CALIBRATE:
+                self._calibrate()
+        choice = self._choice or [0] * len(self._rules)
+        model = self.program.state_model(state)
+        bound = fast._Bound(model, self.program)
+        for relaxed, variants, which in zip(self.relaxed, self._rules,
+                                            choice):
+            out = set()
+            variants[which](model.rel, bound, fast._EMPTY, out, None)
+            for answer in out:
                 key = (str(answer[1]), relaxed.name)
                 counts[key] = counts.get(key, 0) + 1
         return counts

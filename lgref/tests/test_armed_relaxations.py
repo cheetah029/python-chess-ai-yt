@@ -201,6 +201,39 @@ def test_on_demand_equals_forward():
     assert checked >= 20
 
 
+def test_every_join_order_gives_the_same_groundings():
+    """The calibrated join order is a speed-up only: each relaxed rule
+    compiled in every order derives the same answers on every state."""
+    from ggp import fast
+
+    from lgref.experiments import gdl_engine
+
+    compiled = armed.Armed(_kb(INTEGRATED), ROLES)
+    for engine in _engines(count=2):
+        state = frozenset(gdl_engine.engine_facts(engine))
+        for variants in compiled._rules:
+            answers = []
+            for rule in variants:
+                model = compiled.program.state_model(state)
+                out = set()
+                rule(model.rel, fast._Bound(model, compiled.program),
+                     fast._EMPTY, out, None)
+                answers.append(out)
+            assert all(a == answers[0] for a in answers)
+
+
+def test_calibration_happens_and_changes_no_count():
+    from lgref.experiments import gdl_engine
+
+    compiled = armed.Armed(_kb(INTEGRATED), ROLES)
+    states = [gdl_engine.engine_facts(e) for e in _engines()]
+    assert len(states) > compiled.CALIBRATE
+    before = [compiled.counts(s) for s in states]
+    assert compiled._choice is not None
+    assert any(compiled._choice)            # some rule runs reordered
+    assert [compiled.counts(s) for s in states] == before
+
+
 def test_the_engine_extractor_adds_the_armed_counts():
     from lgref.experiments import gdl_engine
     from lgref.experiments.features import royal_chess_extractor
