@@ -239,3 +239,33 @@ claim, the cost limit and the race rule are unchanged.
   `reactive_armed|move.*` count is the same as before.
 - **The cost of the armed counts** is now **3.1 ms** per position in the
   probe (it was 3.5 ms).
+
+## Result of the cost check (section 4): FAILED, so training is stopped
+
+Measured 2026-12-01 at depth 4, on 3 positions, with compiled engine
+modules. The armed weights were all zero, so both searches visited the
+same tree: the same move and the same number of evaluations at every
+position.
+
+| build | median move time | ratio | armed-count cost |
+|---|---|---|---|
+| first build | 69.3 s vs 14.5 s | **4.77x** | 3.3 ms per evaluation |
+| join order chosen per rule (IDENTICAL speed-up) | 41.9 s vs 14.7 s | **2.85x** | about 2.1 ms per evaluation |
+
+For comparison, the GDL fluent features cost 0.42 ms per evaluation.
+The limit was 2.0x, so as declared nothing was trained or raced. Where
+the cost goes, from the probe:
+
+| subset of relaxed rules | ms per position |
+|---|---|
+| all 69 relaxed rules | 1.72 |
+| only `reactive_armed|move.*` and `reactive_armed|promote` (the pins) | 0.34 |
+| everything outside the manipulation family | 0.62 |
+
+The manipulation family costs most, because it pairs every base-form
+queen with every target through `queen_los`.
+
+Shrinking the feature set would be a change of design, not a speed-up.
+It would need its own amendment here, made before any training.
+Choosing between that, more engineering, and accepting the cost is the
+user's decision.
