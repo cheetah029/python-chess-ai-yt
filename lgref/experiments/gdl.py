@@ -580,7 +580,7 @@ def relaxations(game, ownership=None, cap=4000):
 
 
 def features(game, roles=None, ownership=None, derived=False,
-             relaxed=True):
+             relaxed=True, armed=False):
     """`{(owner, name): value}` for a GDL state. The extractor protocol.
 
     A SHARED RESOURCE BELONGS TO THE PLAYER TO MOVE, which is the one
@@ -656,7 +656,35 @@ def features(game, roles=None, ownership=None, derived=False,
     if relaxed:
         for key, amount in relaxations(game, ownership).items():
             counts[key] += amount
+    if armed:
+        # CONSEQUENCES ARMED AGAINST A MOVE (#460): `next` rules relaxed
+        # over `does`, `lgref.experiments.armed`. Off by default.
+        for key, amount in armed_counts(game, known).items():
+            counts[key] += amount
     return dict(counts)
+
+
+#: id(rule base) -> (rule base, compiled relaxation). Kept here rather
+#: than on the game, which is pickled and copied: compiled rules are
+#: neither.
+_ARMED = {}
+
+
+def armed_counts(game, roles):
+    """`lgref.experiments.armed` for a GDL game, compiled once per
+    description. `{}` for a game without rules."""
+    ggp = getattr(game, 'ggp', game)
+    kb = getattr(ggp, '_rules_kb', None)
+    state = getattr(game, 'state', None)
+    if kb is None or state is None:
+        return {}
+    key = (id(kb), tuple(sorted(roles)))
+    held = _ARMED.get(key)
+    if held is None or held[0] is not kb:
+        from lgref.experiments import armed
+
+        held = _ARMED[key] = (kb, armed.Armed(kb, roles))
+    return held[1].counts(state)
 
 
 class View(collections.namedtuple('View', ('role', 'steps', 'legal'))):

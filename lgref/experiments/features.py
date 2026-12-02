@@ -1406,11 +1406,18 @@ def royal_chess_extractor(payload, path='<payload>'):
         from lgref.experiments.gdl_engine import features as from_gdl
         return from_gdl
 
+    def _gdl_engine_armed():
+        # Plus the consequences armed against a move (#460): `next`
+        # rules relaxed over `does` -- a pin is one.
+        from lgref.experiments.gdl_engine import features_armed
+        return features_armed
+
     builders = {'royal_chess': royal_chess,
                 'with_threshold(royal_chess)': with_threshold(royal_chess),
                 'with_presence(royal_chess)': with_threshold(royal_chess),
                 'legacy': _legacy(),
-                'gdl_engine': _gdl_engine()}
+                'gdl_engine': _gdl_engine(),
+                'gdl_engine+armed': _gdl_engine_armed()}
     if name not in builders:
         raise ValueError(
             'weights at {0} name an extractor this loader does not '

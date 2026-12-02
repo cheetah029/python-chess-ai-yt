@@ -215,3 +215,27 @@ the candidate is offered to the user.
 Shipping, under any result. A pass of Races A and B, with clean
 per-phase readings, makes this a candidate to show the user. The user
 decides. `lgref/weights/APPROVED.md` is not touched.
+
+## Amendment, 2026-12-01, during implementation and before any training or race
+
+One part of the design was tightened while it was being built. The
+claim, the cost limit and the race rule are unchanged.
+
+- **Step 3 was made precise.** As first probed, a literal passed "reads
+  the state at a variable the guard does not bind" when it was only the
+  moving piece's own fluent read again, at its own square, with an
+  attribute left open. One example: `true(queen_form(FF,FR,FORM))`
+  under the guard `true(queen_form(FF,FR,base))`. That is the case the
+  step was written to exclude ("a royal mark carried along with its
+  queen"). So a literal of the same relation that agrees with a guard
+  literal wherever both are bound now counts as the same fluent
+  instance, and does not qualify. A test fails without this check.
+- **The probe numbers in section 2 change.** The relaxation now yields
+  **69 relaxed rules under 20 names**, not 100 under 25. The mover-only
+  names `queen_form|move.queen` and `queen_form|manipulate` are gone.
+  So is `invulnerable|move.knight`: once the destination-only literals
+  are dropped, its rest says nothing about any other piece.
+- **The pin counts are unchanged.** On the probe's 48 positions, every
+  `reactive_armed|move.*` count is the same as before.
+- **The cost of the armed counts** is now **3.1 ms** per position in the
+  probe (it was 3.5 ms).
