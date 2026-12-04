@@ -25,6 +25,7 @@ that the next is tried.
 import os
 import subprocess
 import sys
+import threading as _threading
 
 #: platform -> ordered [(binary, argv)] for writing the clipboard.
 COPY_COMMANDS = {
@@ -151,7 +152,11 @@ def copy_text(text):
 
 
 def read_text():
-    """The clipboard's text, or None if no route worked."""
+    """The clipboard's text, or None if no route worked.
+
+    Waits for copies still being written (`copy_text_soon`) first, so a
+    paste right after a copy reads what was copied."""
+    flush()
     for attempt in (_via_pyperclip_read, _via_cli_read):
         try:
             got = attempt()
@@ -171,3 +176,123 @@ def read_text():
     except Exception:
         pass
     return None
+
+
+# ---- copying without making the window wait (#466) ---------------------
+#
+# THE WINDOW LAGGED ON COPY, AND ONLY THE CLIPBOARD WAS SLOW. Building an
+# m,n,k save costs about 0.1 ms of CPU. The system layers start a
+# PROCESS -- `pbcopy` on a Mac -- and wait for it to exit: fork and exec
+# of a large Python process, the tool's own start-up, its exchange with
+# the pasteboard server. Every recorded failure of the window-lag test
+# (0.165 to 0.97 s against a 0.15 s budget, all on 2026-11-26/27, all
+# before the test clipboard went private in #420) was that wait, grown
+# by other jobs competing for the CPU and memory. Since #420 the test
+# never reaches it, so the test passed while the real window could still
+# stall.
+#
+# So the system write happens on ONE background worker, in the order
+# copies were made, and the window is told how it went when it asks
+# (`Pending.done()`). The private test clipboard goes through the same
+# worker, so the tests exercise the path the window uses.
+
+_QUEUE = []
+_QUEUE_LOCK = _threading.Condition()
+_WORKER = [None]
+
+
+class Pending(object):
+    """One copy on its way to the clipboard."""
+
+    def __init__(self, text):
+        self.text = text
+        self.ok = None
+        self._done = _threading.Event()
+
+    def done(self):
+        """True once the copy has been written, or has failed."""
+        return self._done.is_set()
+
+    def wait(self, timeout=None):
+        """Wait for it; True if it finished in time."""
+        return self._done.wait(timeout)
+
+
+def copy_system(text):
+    """The layers that may start a process -- pyperclip, then the
+    platform's CLI tool -- without the pygame.scrap fallback, which
+    needs the display's own thread. True if one worked."""
+    for attempt in (lambda: _via_pyperclip_copy(text),
+                    lambda: _via_cli_copy(text)):
+        try:
+            if attempt():
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def copy_via_scrap(text):
+    """The last layer, for the thread that owns the display: no process
+    is started. True if it worked. Never used for a test run."""
+    if _private_clipboard():
+        return False
+    try:
+        import pygame
+
+        pygame.scrap.init()
+        pygame.scrap.put(pygame.SCRAP_TEXT, text.encode('utf-8'))
+        return True
+    except Exception:
+        return False
+
+
+def _work():
+    while True:
+        with _QUEUE_LOCK:
+            while not _QUEUE:
+                _QUEUE_LOCK.wait()
+            pending = _QUEUE[0]
+        try:
+            pending.ok = copy_system(pending.text)
+        except Exception:
+            pending.ok = False
+        with _QUEUE_LOCK:
+            _QUEUE.pop(0)
+            pending._done.set()
+            _QUEUE_LOCK.notify_all()
+
+
+def copy_text_soon(text):
+    """Start copying `text` and return at once with a `Pending`.
+
+    The caller polls `done()` and reads `ok`; when `ok` is False it may
+    try `copy_via_scrap` on the display's thread. Copies are written in
+    the order they were made, so the last one wins."""
+    pending = Pending(text)
+    with _QUEUE_LOCK:
+        if _WORKER[0] is None or not _WORKER[0].is_alive():
+            worker = _threading.Thread(target=_work,
+                                       name='clipboard-writer')
+            worker.daemon = True
+            worker.start()
+            _WORKER[0] = worker
+        _QUEUE.append(pending)
+        _QUEUE_LOCK.notify_all()
+    return pending
+
+
+def flush(timeout=5.0):
+    """Wait until every copy started so far has been written. True if
+    they all were within `timeout`. For a paste, and for a window that
+    is closing (the worker is a daemon and would die with it)."""
+    import time
+
+    deadline = time.time() + timeout
+    with _QUEUE_LOCK:
+        while _QUEUE:
+            left = deadline - time.time()
+            if left <= 0:
+                return False
+            _QUEUE_LOCK.wait(left)
+    return True
