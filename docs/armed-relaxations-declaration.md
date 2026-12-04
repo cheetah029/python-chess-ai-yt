@@ -269,3 +269,56 @@ Shrinking the feature set would be a change of design, not a speed-up.
 It would need its own amendment here, made before any training.
 Choosing between that, more engineering, and accepting the cost is the
 user's decision.
+
+## Second cost check, after "speed up first": PASSED (1.87x)
+
+The user chose more engineering, with the limit and the rule set
+unchanged. The speed-ups are all IDENTICAL: the same counts on every
+state.
+
+1. **Remembering across states** (`armed._Remembering`). Each on-demand
+   answer and each relaxed rule's groundings are kept from one state to
+   the next. Every state fact a computation looks up is filed under it,
+   and so is every call it makes. When the next state arrives, the
+   facts that differ from the last state name the computations to
+   forget, and every computation that called them. What is left read
+   only unchanged facts, so it would replay step for step with the same
+   answer. A search evaluates sibling positions one after another, so
+   most line-of-sight rays are kept. Anything that took part in a
+   tabled cycle is never kept.
+2. **Each rule cut into a chain of on-demand relations**
+   (`Armed._chain`). The cut goes before every stored relation that
+   binds a new variable. The join and its order stay the same, but each
+   piece's part of a rule is remembered for that piece, so a move
+   recomputes only the pieces whose facts changed.
+3. **The state indexes are updated by the changed facts** instead of
+   being rebuilt for each state.
+
+The tests check the remembered counts against each state evaluated on
+its own with every relation forward:
+
+- search-ordered sibling positions, before and after calibration;
+- a blocker stepping on and off a pin;
+- every reachable watchers.gdl state, with the alarm switched off and on;
+- the chained rules against the uncut ones.
+
+Two built-in mutations (a memory that never forgets, and unfiled
+membership reads) must fail those checks. Three hand mutations of the
+code also failed them: no forgetting by lookup, no forgetting upward
+through callers, and no cuts.
+
+The declared check was run again with the same script, positions,
+depth and zero weights (`.agents/resume-2026-11-27/armed/bench3/`).
+Two other heavy jobs were running on the machine, so both columns are
+slower than on 2026-12-01.
+
+| position | gdl_engine | gdl_engine+armed | evaluations (both) | same move |
+|---|---|---|---|---|
+| 0 | 29.1 s | 57.6 s | 22067 | yes |
+| 1 | 25.1 s | 46.9 s | 18734 | yes |
+| 2 | 20.5 s | 34.3 s | 12055 | yes |
+| **median** | **25.1 s** | **46.9 s** | | **ratio 1.87x** |
+
+1.87x is at most 2.0x, so the cost check passes, though with little
+margin. Training and Race A now proceed exactly as declared in
+sections 5 and 6.

@@ -397,3 +397,210 @@ def test_relaxed_pin_rule_reads_as_declared():
     assert 'does' not in preds
     assert not any('turn_captures_at' in repr(lit)
                    for lit in rules[0].body)
+
+
+# ---- remembering across states (`armed._Remembering`) ----------------------
+#
+# The speed-up keeps answers from one state to the next and forgets
+# those that read a fact that changed. It must change no count: every
+# count below is compared with a state evaluated on its own, with every
+# relation computed forward (`program=compiled.forward`), which shares
+# nothing with the memory.
+
+def _siblings(positions=2, children=4, grandchildren=8, seed=11):
+    """States in the order a search evaluates them: the grandchildren of
+    a position, one subtree after another, so that each differs from the
+    last by a move or two."""
+    from experiments.variants import make_engine
+    from lgref.experiments import gdl_engine
+    from lgref.experiments.fastcopy import clone
+    from lgref.experiments.random_play import build
+
+    out = []
+    for game in range(positions):
+        engine = make_engine('full', max_turns=10 ** 9)
+        mover = build('random', random.Random(seed + game), 0)
+        for _ in range(8 + 12 * game):
+            engine.execute_turn(mover.choose_turn(
+                engine.get_all_legal_turns(), engine))
+        for first in engine.get_all_legal_turns()[:children]:
+            child = clone(engine)
+            child.execute_turn(first)
+            if child.is_game_over():
+                continue
+            for second in child.get_all_legal_turns()[:grandchildren]:
+                leaf = clone(child)
+                leaf.execute_turn(second)
+                out.append(gdl_engine.engine_facts(leaf))
+    return out
+
+
+def _forward(compiled, state):
+    return compiled.counts(state, program=compiled.forward)
+
+
+def test_remembered_counts_equal_each_state_on_its_own():
+    compiled = armed.Armed(_kb(INTEGRATED), ROLES)
+    states = _siblings()
+    assert len(states) >= 50
+    for state in states:
+        assert compiled.counts(state) == _forward(compiled, state)
+    # And it did remember: most answers were kept, not recomputed.
+    assert compiled._memory.answers
+    assert sum(1 for out in compiled._memory.rules if out is not None) > 0
+
+
+def test_remembered_counts_equal_after_the_order_is_calibrated():
+    compiled = armed.Armed(_kb(INTEGRATED), ROLES)
+    states = _siblings(positions=1, children=6, grandchildren=6, seed=5)
+    for state in states:
+        compiled.counts(state)
+    assert compiled._choice is not None
+    for state in reversed(states):          # every step a new diff
+        assert compiled.counts(state) == _forward(compiled, state)
+
+
+def test_a_pin_comes_and_goes_as_a_blocker_moves():
+    """Hand-built: a black pawn steps on and off the c1-h6 diagonal
+    between the bishop and the king. Each count from the remembering
+    evaluator equals a fresh one, so a kept answer was forgotten exactly
+    when the square it read changed."""
+    compiled = armed.Armed(_kb(INTEGRATED), ROLES)
+    open_line = _state(('c1', 'white', 'bishop'), ('e3', 'black', 'king'),
+                       ('d1', 'black', 'pawn'))
+    blocked = _state(('c1', 'white', 'bishop'), ('e3', 'black', 'king'),
+                     ('d2', 'black', 'pawn'))
+    sequence = [open_line, blocked, open_line, open_line, blocked,
+                blocked, open_line]
+    expected = {id(open_line): {'king': 1},
+                id(blocked): {'pawn': 1}}
+    for state in sequence:
+        counts = compiled.counts(state)
+        assert counts == _forward(compiled, state)
+        assert _pins(counts, 'black') == expected[id(state)]
+
+
+def test_a_forgotten_memory_starts_afresh_with_the_same_counts():
+    compiled = armed.Armed(_kb(INTEGRATED), ROLES)
+    states = _siblings(positions=1, children=3, grandchildren=5)
+    first = [compiled.counts(s) for s in states]
+    compiled._memory.forget()
+    compiled._memory.last = {}
+    assert [compiled.counts(s) for s in states] == first
+    old = armed.Armed.LIMIT
+    try:
+        armed.Armed.LIMIT = 0               # forget before every state
+        assert [compiled.counts(s) for s in states] == first
+    finally:
+        armed.Armed.LIMIT = old
+
+
+def test_watchers_remembered_over_every_reachable_state():
+    """The second game, every state reachable in its four turns, in
+    depth-first order, against each state evaluated on its own."""
+    game = gdl.load(WATCHERS)
+    compiled = armed.Armed(game.ggp._rules_kb, game.roles)
+    seen = []
+
+    def walk(node, depth):
+        seen.append(frozenset(node.state))
+        if depth == 0 or node.is_game_over():
+            return
+        for turn in node.get_all_legal_turns():
+            child = node.copy()
+            child.execute_turn(turn)
+            walk(child, depth - 1)
+
+    walk(game, 4)
+    assert len(seen) > 10
+    # Runners never leave their row, so the play alone never changes a
+    # count: after each state, the same with the blue watcher moved off
+    # row 1 (the red runner's), which must free it.
+    moved = ('at', '4', '1', 'blue', 'watcher')
+    sequence = []
+    for state in seen:
+        sequence.append(state)
+        if moved in state:
+            sequence.append((state - {moved})
+                            | {('at', '4', '2', 'blue', 'watcher')})
+    pins = set()
+    for state in sequence:
+        counts = compiled.counts(state)
+        assert counts == _forward(compiled, state)
+        pins.add(counts[('red', 'armed:alarm|go')])
+    assert len(pins) > 1                     # the count does change
+
+
+def test_the_chained_rules_give_the_same_groundings():
+    """`Armed._chain` cuts each order into on-demand relations; every
+    chained rule derives what the uncut rule does, on every state."""
+    from ggp import fast
+
+    from lgref.experiments import gdl_engine
+
+    compiled = armed.Armed(_kb(INTEGRATED), ROLES)
+    assert any(name.startswith('lgref_aux_') for name, _ in compiled._aux)
+    for engine in _engines(count=2):
+        state = frozenset(gdl_engine.engine_facts(engine))
+        for plain, chained in zip(compiled._rules, compiled._split):
+            for one, two in zip(plain, chained):
+                model = compiled.program.state_model(state)
+                a = set()
+                one(model.rel, fast._Bound(model, compiled.program),
+                    fast._EMPTY, a, None)
+                model = compiled.program.state_model(state)
+                b = set()
+                two(model.rel, armed._Remembering(
+                    model, compiled.program, armed._Memory(1),
+                    compiled._aux), fast._EMPTY, b, None)
+                assert a == b
+
+
+def test_mutation_a_memory_that_never_forgets_is_caught(monkeypatch):
+    """The tests above must catch a memory that keeps a stale answer:
+    with forgetting switched off, some count differs from the state on
+    its own."""
+    original = armed._Memory.changed
+
+    def keep_everything(self, rel, fixed):
+        rules, answers = list(self.rules), dict(self.answers)
+        original(self, rel, fixed)
+        self.rules[:] = rules
+        self.answers.update(answers)
+
+    monkeypatch.setattr(armed._Memory, 'changed', keep_everything)
+    compiled = armed.Armed(_kb(INTEGRATED), ROLES)
+    differ = 0
+    for state in _siblings(positions=1, children=3, grandchildren=6):
+        differ += compiled.counts(state) != _forward(compiled, state)
+    assert differ
+
+
+def test_mutation_unfiled_membership_reads_are_caught(monkeypatch):
+    """A read the memory does not file is a stale answer waiting to
+    happen: with membership tests unfiled, the frozen-piece position
+    (a `~true(manipulation_freeze(...))` test) keeps an old count."""
+    def unfiled(self, fact):
+        return fact in self.items
+
+    monkeypatch.setattr(armed._LoggedSet, '__contains__', unfiled)
+    compiled = armed.Armed(_kb(INTEGRATED), ROLES)
+    free = _state(('c1', 'white', 'bishop'), ('e3', 'black', 'king'))
+    frozen = _state(('c1', 'white', 'bishop'), ('e3', 'black', 'king'),
+                    extra={('manipulation_freeze', 'e', '3')})
+    results = [compiled.counts(s) == _forward(compiled, s)
+               for s in (free, frozen, free)]
+    assert not all(results)
+
+
+def test_compile_keeps_a_given_order_only_when_asked():
+    from ggp import fast
+
+    head = ('h', '?a', '?b')
+    # Unsafe as given: the negation reads ?b before `q` binds it.
+    body = [('not', ('r', '?b')), ('q', '?b')]
+    kept = fast._compile(head, body, set(), call_pos=(0,), ordered=True)
+    default = fast._compile(head, body, set(), call_pos=(0,))
+    assert kept != default
+    assert default == fast._compile(head, list(reversed(body)), set(),
+                                    call_pos=(0,), ordered=True)

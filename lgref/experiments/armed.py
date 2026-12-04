@@ -63,7 +63,12 @@ find. Every name gets an explicit zero for every role.
 COST. The relaxed rules are compiled by `ggp.fast` with ONLY the rules
 they depend on, and every state-dependent relation they read is
 evaluated on demand, so a state computes the diagonals of the squares
-a bishop stands on rather than all 64.
+a bishop stands on rather than all 64. Answers are REMEMBERED ACROSS
+STATES (`_Remembering`) and forgotten exactly when a fact they read
+changes, and each rule is cut into a chain of such answers
+(`Armed._chain`), so a search's next sibling position recomputes only
+what its move touched. None of this changes a count; the tests compare
+every remembered count with the state evaluated on its own.
 """
 
 import collections
@@ -466,6 +471,358 @@ def _demand_program(lazy):
     return Program
 
 
+_KEYS = {}
+
+
+def _key(paths):
+    """`fact -> tuple(fast._at(fact, q) for q in paths)`, compiled: the
+    index key `fast.Model.table` files a fact under. None where the
+    fact has no atom at a path (`fast._at` gives an empty frozenset
+    there, which no lookup ever asks for, so such a fact is never an
+    answer and is left out of the index)."""
+    key = _KEYS.get(paths)
+    if key is not None:
+        return key
+    shapes = set((q[0], q[2]) for q in paths if len(q) == 3)
+    if len(shapes) == 1 and all(len(q) == 3 for q in paths):
+        (i, n), = shapes
+        picks = [q[1] for q in paths]
+
+        def key(fact):
+            if type(fact) is tuple and len(fact) > i:
+                inner = fact[i]
+                if type(inner) is tuple and len(inner) == n:
+                    return tuple([inner[j] for j in picks])
+            return None
+    else:
+        def key(fact):
+            out = tuple([fast._at(fact, q) for q in paths])
+            return None if fast._EMPTY in out else out
+    _KEYS[paths] = key
+    return key
+
+
+class _Memory(object):
+    """What `_Remembering` keeps from one state to the next.
+
+    `answers` holds on-demand answers, and `rules` each relaxed rule's
+    groundings, ALL TRUE OF THE LAST STATE. Each is filed under what it
+    read (`by_lookup`, `by_member`, `by_whole`) and under the calls it
+    made (`parents`), so that when the next state arrives, the facts
+    that changed name exactly what to forget."""
+
+    __slots__ = ('answers', 'rules', 'by_lookup', 'by_member', 'by_whole',
+                 'parents', 'last', 'filed', 'indexes')
+
+    def __init__(self, rules):
+        self.rules = [None] * rules
+        self.last = {}
+        self.forget()
+
+    def forget(self):
+        """Forget everything (always safe: it is all recomputed)."""
+        self.answers = {}
+        self.rules = [None] * len(self.rules)
+        self.by_lookup = {}     # pred -> {paths -> {values -> owners}}
+        self.by_member = {}     # (pred, fact) -> owners
+        self.by_whole = {}      # pred -> owners
+        self.parents = {}       # call key -> owners
+        self.filed = 0
+        #: Indexes of the state-dependent relations, as `fast.Model`
+        #: builds them, kept up to date with the changed facts instead
+        #: of rebuilt for every state.
+        self.indexes = {}       # pred -> {paths -> {values -> facts}}
+        self.last = {}
+
+    def changed(self, rel, fixed):
+        """Move to the state whose relations are `rel`: forget every
+        answer that read a fact that differs, and what read that."""
+        last = self.last
+        now = {p: facts for p, facts in rel.items() if p not in fixed}
+        dirty = []
+        for pred in set(now) | set(last):
+            was = last.get(pred, fast._EMPTY)
+            new = now.get(pred, fast._EMPTY)
+            if was is new:
+                continue
+            diff = was ^ new if isinstance(was, frozenset) else (
+                set(was) ^ set(new))
+            if not diff:
+                continue
+            dirty.extend(self.by_whole.get(pred, ()))
+            for fact in diff:
+                dirty.extend(self.by_member.get((pred, fact), ()))
+            lookups = self.by_lookup.get(pred, {})
+            for paths, index in self.indexes.get(pred, {}).items():
+                key = _key(paths)
+                filed = lookups.get(paths)
+                for fact in diff:
+                    at = key(fact)
+                    if at is None:
+                        continue
+                    if fact in new:
+                        index.setdefault(at, set()).add(fact)
+                    else:
+                        bucket = index[at]
+                        bucket.discard(fact)
+                        if not bucket:
+                            del index[at]
+                    if filed:
+                        owners = filed.get(at)
+                        if owners:
+                            dirty.extend(owners)
+        self.last = {p: frozenset(facts) for p, facts in now.items()}
+        answers, parents, rules = self.answers, self.parents, self.rules
+        gone = set()
+        while dirty:
+            owner = dirty.pop()
+            if owner in gone:
+                continue
+            gone.add(owner)
+            if type(owner) is int:
+                rules[owner] = None
+                continue
+            answers.pop(owner, None)
+            above = parents.pop(owner, None)
+            if above:
+                dirty.extend(above)
+
+
+class _LoggedTable(object):
+    """One index of a state-dependent relation; files each lookup under
+    the computation making it (`bound.owners[-1]`)."""
+
+    __slots__ = ('table', 'filed', 'owners')
+
+    def __init__(self, table, filed, owners):
+        self.table = table
+        self.filed = filed
+        self.owners = owners
+
+    def get(self, vals, default=()):
+        owners = self.filed.get(vals)
+        if owners is None:
+            self.filed[vals] = {self.owners[-1]}
+        else:
+            owners.add(self.owners[-1])
+        found = self.table.get(vals)
+        return default if found is None else found
+
+
+class _LoggedSet(object):
+    """A state-dependent relation read whole or by membership; files
+    the read under the computation making it."""
+
+    __slots__ = ('items', 'memory', 'pred', 'owners')
+
+    def __init__(self, items, memory, pred, owners):
+        self.items = items
+        self.memory = memory
+        self.pred = pred
+        self.owners = owners
+
+    def __contains__(self, fact):
+        files = self.memory.by_member
+        key = (self.pred, fact)
+        owners = files.get(key)
+        if owners is None:
+            files[key] = {self.owners[-1]}
+        else:
+            owners.add(self.owners[-1])
+        return fact in self.items
+
+    def __iter__(self):
+        self.memory.by_whole.setdefault(self.pred, set()).add(
+            self.owners[-1])
+        return iter(self.items)
+
+
+class _Remembering(fast._Bound):
+    """`fast._Bound` that REMEMBERS ACROSS STATES, exactly.
+
+    A computation -- one on-demand call, or one relaxed rule -- is a
+    deterministic function of what it reads: the state's facts it looks
+    up and the answers of the calls it makes. Every such read is filed
+    under the computation (`_Memory`). When the next state arrives, the
+    facts that differ from the last state are matched against the
+    files: a computation that looked up a changed fact, or a call whose
+    answer was forgotten, is forgotten. Everything left read only facts
+    that are the same, so it would replay step for step with the same
+    answer: keeping it changes no answer, only the cost. A search
+    evaluates sibling positions one after another, a square or two
+    apart, so most line-of-sight rays are kept.
+
+    Anything that took part in a tabled cycle (a call re-entering
+    itself) is never kept, nor is anything that read it: its answer is
+    a fixpoint, not a replay."""
+
+    __slots__ = ('fixed', 'memory', 'owners', 'tainted', 'base_table',
+                 'proxy', 'aux', 'tables', 'depends')
+
+    def __init__(self, model, program, memory, aux=None):
+        fast._Bound.__init__(self, model, program)
+        #: `Armed._chain`'s relations: {(name, bound positions): rules}.
+        self.aux = aux or {}
+        self.fixed = model.fixed
+        self.memory = memory
+        self.owners = [None]
+        self.tainted = [False]
+        self.base_table = model.table
+        self.table = self._table
+        self.tables = {}
+        self.depends = program.depends
+        # What compiled rules get as M: the model's relations, with each
+        # one a state can change read through a `_LoggedSet` -- also
+        # those this state happens to leave empty. A relation the
+        # program neither has facts of nor derives is empty in every
+        # state, so reading it needs no filing.
+        rel = model.rel
+        self.proxy = proxy = dict(rel)
+        watched = set(p for p in rel if p not in self.fixed)
+        watched.update(p for p in program.heads
+                       if p not in self.fixed and p not in program.demand)
+        watched.add('true')
+        for pred in watched:
+            proxy[pred] = _LoggedSet(rel.get(pred, fast._EMPTY), memory,
+                                     pred, self.owners)
+
+    def _table(self, pred, paths):
+        logged = self.tables.get((pred, paths))
+        if logged is not None:
+            return logged
+        if pred in self.fixed:
+            return self.base_table(pred, paths)
+        indexes = self.memory.indexes.setdefault(pred, {})
+        table = indexes.get(paths)
+        if table is None:
+            table = indexes[paths] = {}
+            key = _key(paths)
+            for fact in self.model.rel.get(pred, fast._EMPTY):
+                at = key(fact)
+                if at is not None:
+                    table.setdefault(at, set()).add(fact)
+        files = self.memory.by_lookup.setdefault(pred, {})
+        filed = files.get(paths)
+        if filed is None:
+            filed = files[paths] = {}
+        self.memory.filed += 1
+        logged = self.tables[(pred, paths)] = _LoggedTable(
+            table, filed, self.owners)
+        return logged
+
+    def run(self, index, rule):
+        """Rule number `index`'s groundings in this state."""
+        memory = self.memory
+        out = memory.rules[index]
+        if out is not None:
+            return out
+        self.owners.append(index)
+        self.tainted.append(False)
+        out = set()
+        try:
+            rule(self.proxy, self, fast._EMPTY, out, None)
+        finally:
+            self.owners.pop()
+            tainted = self.tainted.pop()
+        if not tainted:
+            memory.rules[index] = out
+        return out
+
+    def call(self, pred, pos, vals):
+        depends = self.depends.get(pred)
+        if depends is not None and not depends:
+            return fast._Bound.call(self, pred, pos, vals)
+        key = (pred, pos, vals)
+        memory = self.memory
+        found = memory.answers.get(key)
+        if found is not None:
+            above = memory.parents.get(key)
+            if above is None:
+                memory.parents[key] = {self.owners[-1]}
+            else:
+                above.add(self.owners[-1])
+            return found
+        found = self.memo.get(key)
+        if found is not None:
+            # Answered in this state from a tabled cycle: not kept.
+            self.tainted[-1] = True
+            return found
+        at = self.active.get(key)
+        if at is not None:
+            self.tainted[-1] = True
+            self.lows[-1] = min(self.lows[-1], at)
+            self.reentered.add(key)
+            return self.partial[key]
+        self.owners.append(key)
+        self.tainted.append(False)
+        depth = len(self.lows)
+        self.active[key] = depth
+        self.lows.append(depth)
+        self.partial[key] = ()
+        rounds = 0
+        try:
+            while True:
+                rounds += 1
+                out = self._answer(pred, pos, vals)
+                if self.lows[depth] < depth or key not in self.reentered \
+                        or out == set(self.partial[key]):
+                    break
+                self.partial[key] = tuple(out)
+                self.reentered.discard(key)
+        finally:
+            self.owners.pop()
+            tainted = self.tainted.pop()
+            low = self.lows.pop()
+            del self.active[key]
+            del self.partial[key]
+            self.reentered.discard(key)
+            if self.lows:
+                self.lows[-1] = min(self.lows[-1], low)
+        found = tuple(out)
+        if tainted or rounds > 1 or low < depth:
+            self.tainted[-1] = True
+            if low >= depth:
+                self.memo[key] = found
+        else:
+            memory.answers[key] = found
+            memory.parents.setdefault(key, set()).add(self.owners[-1])
+        return found
+
+    def _answer(self, pred, pos, vals):
+        # A relation's own facts are the description's, the same in
+        # every state, so reading them is not filed.
+        out = set()
+        rel = self.model.rel.get(pred)
+        if rel:
+            if pos:
+                paths = tuple((i + 1,) for i in pos)
+                out.update(self.base_table(pred, paths).get(vals, ()))
+            else:
+                out.update(rel)
+        rules = self.aux.get((pred, pos))
+        if rules is None:
+            rules = self.program.demand_fns(pred, pos)
+        for rule in rules:
+            rule(self.proxy, self, fast._EMPTY, out, vals)
+        return out
+
+    def answers(self, pattern):
+        p = _pred(pattern)
+        args = pattern[1:] if isinstance(pattern, tuple) else ()
+        if p in self.program.demand:
+            pos = tuple(i for i, x in enumerate(args)
+                        if not fast._vars(x, set()))
+            source = self.call(p, pos, tuple(args[i] for i in pos))
+        else:
+            paths = fast._index_paths(pattern, set())
+            if paths:
+                source = self.table(p, tuple(q for q, _ in paths)).get(
+                    tuple(v for _, v in paths), ())
+            else:
+                source = self.proxy.get(p, fast._EMPTY)
+        return [g for g in source if fast._match(pattern, g, {}) is not None]
+
+
 class Armed(object):
     """The relaxed rules of one description, compiled once."""
 
@@ -524,29 +881,95 @@ class Armed(object):
         self.program = _demand_program(lazy)(kept, facts)
         demand = self.program.demand
         self._rules = []
+        self._split = []
+        self._aux = {}
         for index, relaxed in enumerate(self.relaxed):
             head = (self._heads[index], relaxed.role) + tuple(
                 v for v in relaxed.variables if v != relaxed.role)
-            deferred = fast._build(fast._compile(
-                head, fast._order(relaxed.body, demand), demand))
-            eager = fast._build(fast._compile(
-                head, _eager(relaxed.join, demand), demand))
             # Every positive stored relation first, so a rare fluent
             # (a transformed queen's form) prunes before any derived
             # relation is called.
             stored = [lit for lit in relaxed.body if not _is_check(lit)
                       and _pred(lit) not in demand]
-            filtered = fast._build(fast._compile(
-                head, fast._order(stored + [lit for lit in relaxed.body
-                                            if lit not in stored], demand),
-                demand))
-            self._rules.append([deferred, eager, filtered])
+            orders = [
+                fast._order(relaxed.body, demand),
+                _eager(relaxed.join, demand),
+                fast._order(stored + [lit for lit in relaxed.body
+                                      if lit not in stored], demand),
+                _eager(relaxed.body, demand),
+            ]
+            self._rules.append([fast._build(fast._compile(
+                head, order, demand)) for order in orders])
+            self._split.append([
+                self._chain(head, order, demand, '{0}_{1}'.format(index, w))
+                for w, order in enumerate(orders)])
+        #: Across states (`_Remembering`): each on-demand call's last
+        #: answer with what it read, and each relaxed rule's.
+        self._memory = _Memory(len(self.relaxed))
         #: Which order each rule runs in, chosen by `_calibrate`.
         self._choice = None
         self._calibration = []
 
+    #: Reads filed before the memory across states starts afresh.
+    LIMIT = 2000000
+
     #: How many states `counts` calibrates the join orders on.
     CALIBRATE = 12
+
+    def _chain(self, head, order, demand, tag):
+        """`order` (a rule body, ordered) cut into a CHAIN OF ON-DEMAND
+        RELATIONS, one cut before each stored relation that binds a new
+        variable: `H :- A & B & C` becomes `H :- A & aux1(...)`,
+        `aux1(...) :- B & aux2(...)`, `aux2(...) :- C`, each aux taking
+        the variables bound so far that are still needed, and giving
+        back the head's variables bound after it. The same join in the
+        same order, so the same groundings; but each aux answer is a
+        call, remembered across states (`_Remembering`) for the binding
+        it was called with. A move then recomputes only the bindings
+        whose facts changed -- the piece that moved -- instead of the
+        whole rule. Returns the compiled top rule."""
+        cuts = [0]
+        bound = set()
+        for k, lit in enumerate(order):
+            if k and not _is_check(lit) and _pred(lit) not in demand \
+                    and not set(_vars(lit)) <= bound:
+                cuts.append(k)
+            if not _is_check(lit):
+                bound.update(_vars(lit))
+        segments = [order[x:y] for x, y in zip(cuts, cuts[1:] + [len(order)])]
+        wanted = set(_vars(head))
+        before = [set() for _ in segments]
+        bound = set()
+        for j, segment in enumerate(segments):
+            before[j] = set(bound)
+            for lit in segment:
+                if not _is_check(lit):
+                    bound.update(_vars(lit))
+        calls = [None] * len(segments)
+        for j in range(1, len(segments)):
+            later = set()
+            for segment in segments[j:]:
+                for lit in segment:
+                    later.update(_vars(lit))
+            ins = [v for v in _vars(order) if v in before[j]
+                   and (v in later or v in wanted)]
+            outs = [v for v in _vars(order) if v in wanted
+                    and v not in before[j]]
+            name = 'lgref_aux_{0}_{1}'.format(tag, j)
+            calls[j] = ((name,) + tuple(ins) + tuple(outs), len(ins))
+        aux = demand | frozenset(c[0][0] for c in calls if c)
+        for j in range(len(segments) - 1, 0, -1):
+            literal, size = calls[j]
+            body = list(segments[j])
+            if j + 1 < len(segments):
+                body.append(calls[j + 1][0])
+            self._aux[(literal[0], tuple(range(size)))] = [fast._build(
+                fast._compile(literal, body, aux,
+                              call_pos=tuple(range(size)), ordered=True))]
+        body = list(segments[0])
+        if len(segments) > 1:
+            body.append(calls[1][0])
+        return fast._build(fast._compile(head, body, aux))
 
     def _calls(self, state, rule):
         """On-demand calls `rule` makes on `state`, from a fresh model."""
@@ -611,11 +1034,14 @@ class Armed(object):
                 self._calibrate()
         choice = self._choice or [0] * len(self._rules)
         model = self.program.state_model(state)
-        bound = fast._Bound(model, self.program)
-        for relaxed, variants, which in zip(self.relaxed, self._rules,
-                                            choice):
-            out = set()
-            variants[which](model.rel, bound, fast._EMPTY, out, None)
+        memory = self._memory
+        if memory.filed > self.LIMIT:
+            memory.forget()
+        memory.changed(model.rel, model.fixed)
+        bound = _Remembering(model, self.program, memory, self._aux)
+        for index, (relaxed, variants, which) in enumerate(zip(
+                self.relaxed, self._split, choice)):
+            out = bound.run(index, variants[which])
             for answer in out:
                 key = (str(answer[1]), relaxed.name)
                 counts[key] = counts.get(key, 0) + 1
