@@ -217,6 +217,16 @@ class Main:
         dragger = self.game.dragger
 
         while True:
+            # A FINISHED CLIPBOARD JOB LANDS HERE (#470). Copy, Copy FEN
+            # and Load run on the clipboard worker so the window never
+            # waits for pbcopy / pbpaste; their result is applied on the
+            # first frame after it arrives. A Load may have replaced the
+            # board, so the local references are refreshed.
+            if self.game.land_clipboard() is not None:
+                game = self.game
+                board = self.game.board
+                dragger = self.game.dragger
+
             # show methods
             #
             # Render order:
@@ -378,11 +388,9 @@ class Main:
                         elif (game.pgn_dialog_load_rect is not None
                               and game.pgn_dialog_load_rect.collidepoint(
                                   mx, my)):
-                            if game.load_from_clipboard_action():
-                                # Reset local refs in case load swapped state.
-                                game = self.game
-                                board = self.game.board
-                                dragger = self.game.dragger
+                            # Lands on a later frame (top of the loop),
+                            # which refreshes the local references.
+                            game.load_from_clipboard_action()
                         # Either way, consume the click — no fall-through
                         # to piece drag while the dialog is up.
                         continue
@@ -991,6 +999,10 @@ class Main:
 
                 # quit application
                 elif event.type == pygame.QUIT:
+                    # A copy made just before closing still reaches the
+                    # clipboard: the worker is a daemon thread and would
+                    # die with the window (#470).
+                    self.game.finish_clipboard(timeout=2.0)
                     pygame.quit()
                     sys.exit()
 

@@ -102,6 +102,7 @@ def test_copy_still_fully_verified(monkeypatch):
     def boom(*a, **k):
         raise AssertionError('verify replay ran (expected)')
     monkeypatch.setattr(notation, 'apply_token', boom)
-    assert g.copy_to_clipboard_action()
+    g.copy_to_clipboard_action()           # written on the worker (#470)
+    assert g.finish_clipboard() == ('save', True)
     assert '___VARIANT_SAVE_V2_BEGIN___' in captured['t'], (
         'Copy must use the VERIFIED path (broken replay => V2 fallback)')

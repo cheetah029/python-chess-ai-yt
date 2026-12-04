@@ -195,8 +195,8 @@ def test_load_from_clipboard_action_handles_fen_too(monkeypatch):
     fen = g_source.to_fen()
     monkeypatch.setattr(Game, '_read_clipboard', staticmethod(lambda: fen))
     g = Game()
-    ok = g.load_from_clipboard_action()
-    assert ok is True
+    g.load_from_clipboard_action()         # read on the worker (#470)
+    assert g.finish_clipboard() == ('load', True)
     # Position matches.
     for r in range(8):
         for c in range(8):
@@ -299,6 +299,7 @@ def test_copy_action_records_copied_at_ticks(monkeypatch):
     monkeypatch.setattr(Game, '_now_ms', staticmethod(lambda: 5000))
     g = Game()
     g.copy_to_clipboard_action()
+    g.finish_clipboard()                   # lands the write (#470)
     assert g._copied_at_ms == 5000
     assert g._copied_button == 'save'
 
@@ -309,6 +310,7 @@ def test_copy_fen_action_records_copied_button(monkeypatch):
     monkeypatch.setattr(Game, '_now_ms', staticmethod(lambda: 7000))
     g = Game()
     g.copy_fen_to_clipboard_action()
+    g.finish_clipboard()                   # lands the write (#470)
     assert g._copied_at_ms == 7000
     assert g._copied_button == 'fen'
 
@@ -319,6 +321,7 @@ def test_copy_failure_does_not_record_copied_state(monkeypatch):
         Game, '_copy_to_clipboard', staticmethod(lambda text: False))
     g = Game()
     g.copy_to_clipboard_action()
+    g.finish_clipboard()                   # lands the write (#470)
     assert g._copied_at_ms is None
 
 
@@ -330,6 +333,7 @@ def test_copied_label_active_immediately_after_click(monkeypatch):
     monkeypatch.setattr(Game, '_now_ms', staticmethod(lambda: 10_000))
     g = Game()
     g.copy_to_clipboard_action()
+    g.finish_clipboard()                   # lands the write (#470)
     # Same instant — still in window.
     assert g.copy_recent_button(now_ms=10_000) == 'save'
     # 500 ms later — still in window.

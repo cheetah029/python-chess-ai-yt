@@ -2067,10 +2067,12 @@ def play_window(m, n, k, brain, depth, sides, style='squares',
 
     def load_into():
         """Paste a save and go straight to the position, from either
-        screen. Training happens first if the board changed."""
-        before = (state['m'], state['n'], state['k'])
-        if not paste_game():
-            return False
+        screen. Training happens first if the board changed. The paste
+        is read on the clipboard worker (#470); `_land_paste` finishes
+        the load (`_finish_load_into`) when the text arrives."""
+        paste_game(then='load')
+
+    def _finish_load_into(before):
         if (state['m'], state['n'], state['k']) != before or \
                 evaluate[0] is None:
             # `reset_board=False` OR THE POSITION JUST LOADED IS THROWN
@@ -2116,8 +2118,48 @@ def play_window(m, n, k, brain, depth, sides, style='squares',
         copying['pending'] = clipboard.copy_text_soon(text)
         state['flash'] = 'copying the game to the clipboard...'
 
-    def paste_game():
-        loaded = load_text(clipboard.read_text() or '')
+    #: THE PASTE BEING READ, if any (#470). `pbpaste` is a process too,
+    #: so the clipboard is read on the same ordered worker as the copies
+    #: -- which also makes a paste right after a copy read that copy --
+    #: and the save is applied when the text lands (`_land_paste`).
+    pasting = {'pending': None, 'then': None, 'before': None}
+
+    def paste_game(then=None):
+        """Start reading the clipboard; the save is applied by
+        `_land_paste` on a later frame. `then='load'` also leaves the
+        setup screen for the game, as `load_into` does."""
+        pasting['pending'] = clipboard.read_text_soon()
+        pasting['then'] = then
+        pasting['before'] = (state['m'], state['n'], state['k'])
+        state['flash'] = 'reading the clipboard...'
+
+    def _land_paste():
+        """Apply a finished paste. Returns None if none landed, else
+        (then, loaded): whether the save was applied, and what the
+        paste was for."""
+        pending = pasting['pending']
+        if pending is None or not pending.done():
+            return None
+        pasting['pending'] = None
+        text = pending.result
+        if text is None:
+            text = clipboard.read_via_scrap()
+        loaded = apply_paste(text or '')
+        if loaded and pasting['then'] == 'load':
+            _finish_load_into(pasting['before'])
+        return pasting['then'], loaded
+
+    def paste_now(timeout=10.0, then=None):
+        """Paste and land it at once: True if the save was applied. For
+        tests and probes, which may wait; the window never does.
+        `then='load'` is `load_into`, landed."""
+        paste_game(then=then)
+        pasting['pending'].wait(timeout)
+        landed = _land_paste()
+        return bool(landed and landed[1])
+
+    def apply_paste(text):
+        loaded = load_text(text)
         if loaded is None:
             state['flash'] = 'the clipboard holds no m,n,k save'
             return False
@@ -2422,6 +2464,9 @@ def play_window(m, n, k, brain, depth, sides, style='squares',
                   'undo': undo, 'redo': redo, 'restart': restart,
                   'commit': commit, 'copy_game': copy_game,
                   'land_copy': _land_copy, 'copying': copying,
+                  'land_paste': _land_paste, 'pasting': pasting,
+                  'paste_now': paste_now,
+                  'load_now': lambda: paste_now(then='load'),
                   'paste_game': paste_game, 'draw': draw,
                   'rebuild': rebuild, 'resize': resize,
                   'enter_setup': enter_setup, 'game': game,
@@ -2485,9 +2530,8 @@ def play_window(m, n, k, brain, depth, sides, style='squares',
                         surface = enter_setup()
                 elif (event.key == pygame.K_v
                         and state['screen'] == 'setup'):
-                    if load_into():
-                        state['screen'] = 'play'
-                        cell, surface, width, height = resize()
+                    # Leaves for the game when the paste lands.
+                    load_into()
                     hits = draw()
                     continue
                 elif event.key in (pygame.K_F11, pygame.K_BACKQUOTE):
@@ -2598,9 +2642,8 @@ def play_window(m, n, k, brain, depth, sides, style='squares',
                         if rect.collidepoint(event.pos):
                             state['sides'][side] = key
                     if hits['load'].collidepoint(event.pos):
-                        if load_into():
-                            state['screen'] = 'play'
-                            cell, surface, width, height = resize()
+                        # Leaves for the game when the paste lands.
+                        load_into()
                         hits = draw()
                         continue
                     if hits['start'].collidepoint(event.pos):
@@ -2657,6 +2700,12 @@ def play_window(m, n, k, brain, depth, sides, style='squares',
         if state['screen'] == 'play':
             _land_judge()
         _land_copy()
+        # A PASTE THAT HAS ARRIVED (#470). A Load from the setup screen
+        # goes on to the game, at the board's size.
+        landed = _land_paste()
+        if landed == ('load', True):
+            state['screen'] = 'play'
+            cell, surface, width, height = resize()
         if state['screen'] == 'play' and _thinking_done():
             if _land_think():
                 # Let a human see an agent-vs-agent game unfold.
