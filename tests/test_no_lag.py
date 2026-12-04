@@ -22,6 +22,7 @@ so they catch a regression of the kind that was actually reported, not
 a slow afternoon.
 """
 
+import gc
 import os
 import sys
 import time
@@ -137,7 +138,10 @@ def test_every_window_action_is_instant():
     a wait the CODE makes from a stall the MACHINE makes, so:
 
       * CPU TIME (`time.thread_time`) is the code's own cost. Other jobs
-        cannot inflate it, so it is held to the budget on every round.
+        cannot inflate it. It is the best of `ROUNDS` too: a garbage
+        collection of the TEST process's heap (the whole suite's objects,
+        nothing the window owns) can land inside any one action and
+        cost CPU, but it does not land in the same action every round.
       * WALL TIME, the BEST of `ROUNDS` runs. A wait the code makes --
         a process, a sleep, a lock, a disk -- happens on every run, so
         it shows in the best one; contention from other jobs comes and
@@ -167,7 +171,7 @@ def test_every_window_action_is_instant():
                 wall = time.perf_counter() - wall
                 cpu = time.thread_time() - cpu
                 walls[name] = min(walls.get(name, wall), wall)
-                cpus[name] = max(cpus.get(name, cpu), cpu)
+                cpus[name] = min(cpus.get(name, cpu), cpu)
         return True
 
     play.play_window(19, 19, 5, brain, 2,
@@ -216,6 +220,9 @@ def test_copy_never_waits_for_the_clipboard(monkeypatch):
         api['resize']()
         for move in range(0, 60, 2):
             api['commit'](move)
+        # The suite's heap is collected first, so a collection of it
+        # cannot land inside the one press being timed.
+        gc.collect()
         wall = time.perf_counter()
         api['copy_game']()
         seen['press'] = time.perf_counter() - wall

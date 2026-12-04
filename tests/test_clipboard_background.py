@@ -2,6 +2,7 @@
 (#466). Runs on the private test clipboard (#420); the system layer is
 replaced where a test needs it slow or failing."""
 
+import gc
 import os
 import sys
 import threading
@@ -33,6 +34,7 @@ def test_copies_land_in_order_and_the_last_one_wins(monkeypatch):
         return True
 
     monkeypatch.setattr(clipboard, '_via_pyperclip_copy', slow)
+    gc.collect()        # the suite's heap, not this code's cost
     started = time.perf_counter()
     pendings = [clipboard.copy_text_soon('save {0}'.format(i))
                 for i in range(5)]
