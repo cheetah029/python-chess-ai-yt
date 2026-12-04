@@ -243,6 +243,99 @@ def test_copy_never_waits_for_the_clipboard(monkeypatch):
     assert written == [seen['save']]
 
 
+def test_paste_never_waits_for_the_clipboard(monkeypatch):
+    """PASTE WAITED TOO (#470). Reading the clipboard starts `pbpaste`
+    and waited for it like Copy waited for `pbcopy`. The system read is
+    replaced by one that takes a whole second: pressing Paste must
+    return at once, and the save must load when the read lands."""
+    import lgref.play_mnk as play
+    from lgref import clipboard
+
+    brain = play.Brain(rounds=1, games=2, seed=1, use_td_leaf=False,
+                       depth=2, train_budget=1.0)
+    saved = {}
+
+    def slow_system_read():
+        time.sleep(1.0)
+        return saved['text']
+
+    monkeypatch.setattr(clipboard, '_via_pyperclip_read', slow_system_read)
+    seen = {}
+
+    def probe(api):
+        api['rebuild'](log_status=False)
+        api['state']['screen'] = 'play'
+        api['resize']()
+        for move in range(0, 20, 2):
+            api['commit'](move)
+        saved['text'] = api['save']()
+        api['restart']()
+        gc.collect()
+        wall = time.perf_counter()
+        api['paste_game']()
+        seen['press'] = time.perf_counter() - wall
+        seen['while'] = (api['land_paste'](), api['state']['flash'])
+        assert clipboard.flush(timeout=10.0)
+        seen['after'] = api['land_paste']()
+        seen['save'] = api['save']()
+        return True
+
+    play.play_window(19, 19, 5, brain, 2,
+                     {play.FIRST: 'human', play.SECOND: 'human'},
+                     probe=probe)
+    assert seen['press'] < INSTANT, (
+        'pressing Paste waited {0:.2f}s for the clipboard'.format(
+            seen['press']))
+    assert seen['while'] == (None, 'reading the clipboard...')
+    assert seen['after'] == (None, True)
+    assert seen['save'] == saved['text']
+
+
+def test_a_paste_right_after_a_copy_reads_that_copy(monkeypatch):
+    """Copy, then Paste at once, with a write that takes a second: the
+    read is queued behind the write, so it reads the new save -- and
+    neither press waits."""
+    import lgref.play_mnk as play
+    from lgref import clipboard
+
+    def slow_system_write(text):
+        time.sleep(1.0)
+        clipboard._PRIVATE_BUFFER[0] = text
+        return True
+
+    monkeypatch.setattr(clipboard, '_via_pyperclip_copy', slow_system_write)
+    clipboard._PRIVATE_BUFFER[0] = 'an older clipboard'
+    brain = play.Brain(rounds=1, games=2, seed=1, use_td_leaf=False,
+                       depth=2, train_budget=1.0)
+    seen = {}
+
+    def probe(api):
+        api['rebuild'](log_status=False)
+        api['state']['screen'] = 'play'
+        api['resize']()
+        for move in range(0, 20, 2):
+            api['commit'](move)
+        seen['save'] = api['save']()
+        gc.collect()
+        wall = time.perf_counter()
+        api['copy_game']()
+        api['paste_game']()
+        seen['press'] = time.perf_counter() - wall
+        reading = api['pasting']['pending']
+        assert clipboard.flush(timeout=10.0)
+        seen['read'] = reading.result
+        seen['landed'] = api['land_paste']()
+        return True
+
+    play.play_window(19, 19, 5, brain, 2,
+                     {play.FIRST: 'human', play.SECOND: 'human'},
+                     probe=probe)
+    assert seen['press'] < INSTANT, (
+        'Copy then Paste waited {0:.2f}s'.format(seen['press']))
+    assert seen['read'] == seen['save']
+    assert seen['landed'] == (None, True)
+
+
 # ---- the case study --------------------------------------------------
 
 def test_the_case_study_window_opens_instantly():
@@ -251,6 +344,131 @@ def test_the_case_study_window_opens_instantly():
     _game, cost = elapsed(Game)
     assert cost < OPENING_A_BOARD, (
         'building the game took {0:.2f}s'.format(cost))
+
+
+def _timed(action):
+    gc.collect()        # the suite's heap, not this code's cost
+    wall = time.perf_counter()
+    action()
+    return time.perf_counter() - wall
+
+
+def test_the_case_study_copy_never_waits_for_the_clipboard(monkeypatch):
+    """THE SAME LAG IN THE CASE STUDY'S WINDOW (#470). Its Copy and Copy
+    FEN buttons ran `pbcopy` on the window's thread with a 2 s timeout.
+    The first system layer is replaced by one that takes a second:
+    both presses must return at once, saying 'Copying...', and the
+    acknowledgement must arrive when the write does."""
+    import game as game_module
+    from game import Game
+    from lgref import clipboard
+
+    written = []
+
+    def slow_system_clipboard(text):
+        time.sleep(1.0)
+        written.append(text)
+        return True
+
+    monkeypatch.setattr(game_module, '_copy_via_pyperclip',
+                        slow_system_clipboard)
+    game = Game()
+    for button, press, label, done in (
+            ('save', game.copy_to_clipboard_action, 'Copying...',
+             'Copied to clipboard.'),
+            ('fen', game.copy_fen_to_clipboard_action, 'Copying FEN...',
+             'FEN copied to clipboard.')):
+        cost = _timed(press)
+        assert cost < INSTANT, (
+            'pressing Copy ({0}) waited {1:.2f}s for the clipboard'.format(
+                button, cost))
+        assert game.pgn_dialog_status == label
+        assert game.land_clipboard() is None and game.clipboard_busy()
+        assert clipboard.flush(timeout=10.0)
+        assert game.land_clipboard() == (button, True)
+        assert game.pgn_dialog_status == done
+        assert game._copied_button == button
+    assert written == [game.serialize_to_text(), game.to_fen()]
+
+
+def test_the_case_study_load_never_waits_for_the_clipboard(monkeypatch):
+    """Load read the clipboard with `pbpaste` on the window's thread.
+    With a read that takes a second, pressing Load returns at once and
+    the save loads when the read lands."""
+    import game as game_module
+    from game import Game
+    from lgref import clipboard
+
+    text = Game().serialize_to_text()
+
+    def slow_system_read():
+        time.sleep(1.0)
+        return text
+
+    monkeypatch.setattr(game_module, '_read_via_pyperclip', slow_system_read)
+    game = Game()
+    cost = _timed(game.load_from_clipboard_action)
+    assert cost < INSTANT, (
+        'pressing Load waited {0:.2f}s for the clipboard'.format(cost))
+    assert game.pgn_dialog_status == 'Reading the clipboard...'
+    assert game.land_clipboard() is None
+    assert clipboard.flush(timeout=10.0)
+    assert game.land_clipboard() == ('load', True)
+    assert game.pgn_dialog_status == 'Loaded save (full game).'
+
+
+def test_the_case_study_load_right_after_copy_reads_that_copy(
+        monkeypatch):
+    """Copy then Load at once, with a write that takes a second: the
+    read waits behind the write on the worker, not in the window."""
+    import game as game_module
+    from game import Game
+    from lgref import clipboard
+
+    def slow_system_write(text):
+        time.sleep(1.0)
+        game_module._PRIVATE_BUFFER[0] = text
+        return True
+
+    monkeypatch.setattr(game_module, '_copy_via_pyperclip',
+                        slow_system_write)
+    game_module._PRIVATE_BUFFER[0] = 'an older clipboard'
+    game = Game()
+    wall = time.perf_counter()
+    game.copy_fen_to_clipboard_action()
+    reading = game.load_from_clipboard_action()
+    cost = time.perf_counter() - wall
+    assert cost < INSTANT, 'Copy then Load waited {0:.2f}s'.format(cost)
+    assert clipboard.flush(timeout=10.0)
+    assert reading.result == game.to_fen()
+    assert game.land_clipboard() == ('load', True)
+    assert game.pgn_dialog_status.startswith('Loaded FEN')
+
+
+def test_the_case_study_copy_that_fails_says_so(monkeypatch):
+    """A copy every layer refuses lands as a failure, not 'Copied!'."""
+    from game import Game
+
+    monkeypatch.setattr(Game, '_copy_to_clipboard',
+                        staticmethod(lambda text: False))
+    game = Game()
+    game.copy_to_clipboard_action()
+    assert game.finish_clipboard(timeout=10.0) == ('save', False)
+    assert 'failed' in game.pgn_dialog_status
+    assert game._copied_at_ms is None
+
+
+def test_the_case_study_window_lands_clipboard_results_every_frame():
+    """The main loop lands finished clipboard jobs each frame and
+    finishes them before closing; without that a Copy would never say
+    'Copied' and a Load would never load."""
+    source = open(os.path.join(os.path.dirname(__file__), '..', 'src',
+                               'main.py')).read()
+    loop = source[source.index('def mainloop'):]
+    assert loop.index('self.game.land_clipboard()') < loop.index(
+        'game.show_bg(screen)')
+    assert loop.index('self.game.finish_clipboard(timeout=2.0)') < \
+        loop.index('pygame.quit()')
 
 
 def test_jumping_through_a_long_game_is_instant():

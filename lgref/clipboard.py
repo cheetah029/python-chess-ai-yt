@@ -20,6 +20,15 @@ environment:
 
 Every layer is separately callable so a test can fail one and check
 that the next is tried.
+
+NEITHER WINDOW WAITS FOR THE CLIPBOARD (#466, #470). The first two
+layers start a process and wait for it, which froze a window for up to
+a second under load. Both windows -- the m,n,k player and the case
+study's (`src/game.py`, with its own chain) -- hand every copy AND
+every read to the one ordered worker below (`copy_text_soon`,
+`read_text_soon`) and apply the result on a later frame. A read queued
+after a copy runs after it, so a paste right after a copy reads that
+copy. `pygame.scrap` stays on the display's thread.
 """
 
 import os
@@ -157,25 +166,10 @@ def read_text():
     Waits for copies still being written (`copy_text_soon`) first, so a
     paste right after a copy reads what was copied."""
     flush()
-    for attempt in (_via_pyperclip_read, _via_cli_read):
-        try:
-            got = attempt()
-            if got is not None:
-                return got
-        except Exception:
-            continue
-    if _private_clipboard():
-        return None
-    try:
-        import pygame
-
-        pygame.scrap.init()
-        raw = pygame.scrap.get(pygame.SCRAP_TEXT)
-        if raw:
-            return raw.decode('utf-8', 'replace').rstrip('\x00')
-    except Exception:
-        pass
-    return None
+    got = read_system()
+    if got is not None:
+        return got
+    return read_via_scrap()
 
 
 # ---- copying without making the window wait (#466) ---------------------
@@ -192,7 +186,9 @@ def read_text():
 # stall.
 #
 # So the system write happens on ONE background worker, in the order
-# copies were made, and the window is told how it went when it asks
+# copies were made -- and since #470 the reads too (`pbpaste` is a
+# process as well), on the same queue, so a read follows the copies made
+# before it, and the window is told how it went when it asks
 # (`Pending.done()`). The private test clipboard goes through the same
 # worker, so the tests exercise the path the window uses.
 
@@ -202,15 +198,22 @@ _WORKER = [None]
 
 
 class Pending(object):
-    """One copy on its way to the clipboard."""
+    """One clipboard job -- a copy or a read -- on the worker."""
 
-    def __init__(self, text):
+    def __init__(self, text, job):
+        #: The text being copied (None for a read).
         self.text = text
+        #: What the job returned: True/False for a copy, the clipboard's
+        #: text (or None) for a read.
+        self.result = None
+        #: Whether it worked: the copy was written, or the read found
+        #: text.
         self.ok = None
+        self._job = job
         self._done = _threading.Event()
 
     def done(self):
-        """True once the copy has been written, or has failed."""
+        """True once the job has finished, or has failed."""
         return self._done.is_set()
 
     def wait(self, timeout=None):
@@ -254,22 +257,18 @@ def _work():
                 _QUEUE_LOCK.wait()
             pending = _QUEUE[0]
         try:
-            pending.ok = copy_system(pending.text)
+            result = pending._job()
         except Exception:
-            pending.ok = False
+            result = None
+        pending.result = result
+        pending.ok = bool(result)
         with _QUEUE_LOCK:
             _QUEUE.pop(0)
             pending._done.set()
             _QUEUE_LOCK.notify_all()
 
 
-def copy_text_soon(text):
-    """Start copying `text` and return at once with a `Pending`.
-
-    The caller polls `done()` and reads `ok`; when `ok` is False it may
-    try `copy_via_scrap` on the display's thread. Copies are written in
-    the order they were made, so the last one wins."""
-    pending = Pending(text)
+def _start(pending):
     with _QUEUE_LOCK:
         if _WORKER[0] is None or not _WORKER[0].is_alive():
             worker = _threading.Thread(target=_work,
@@ -282,12 +281,75 @@ def copy_text_soon(text):
     return pending
 
 
+def copy_text_soon(text, write=None):
+    """Start copying `text` and return at once with a `Pending`.
+
+    The caller polls `done()` and reads `ok`; when `ok` is False it may
+    try `copy_via_scrap` on the display's thread. Copies are written in
+    the order they were made, so the last one wins. `write` replaces
+    `copy_system` (the Royal Chess window passes its own chain)."""
+    write = write or copy_system
+    return _start(Pending(text, lambda: write(text)))
+
+
+def read_system():
+    """The layers that may start a process -- pyperclip, then the
+    platform's CLI tool -- without the pygame.scrap fallback. The text,
+    or None."""
+    for attempt in (_via_pyperclip_read, _via_cli_read):
+        try:
+            got = attempt()
+            if got is not None:
+                return got
+        except Exception:
+            continue
+    return None
+
+
+def read_via_scrap():
+    """The last read layer, for the thread that owns the display. Never
+    used for a test run."""
+    if _private_clipboard():
+        return None
+    try:
+        import pygame
+
+        pygame.scrap.init()
+        raw = pygame.scrap.get(pygame.SCRAP_TEXT)
+        if raw:
+            return raw.decode('utf-8', 'replace').rstrip('\x00')
+    except Exception:
+        pass
+    return None
+
+
+def read_text_soon(read=None):
+    """Start reading the clipboard and return at once with a `Pending`
+    whose `result` is the text, or None (#470). `pbpaste` is a process
+    too, and the window must not wait for it either.
+
+    THE READ JOINS THE SAME QUEUE AS THE COPIES, so it runs after every
+    copy started before it: a paste right after a copy reads that copy,
+    without anyone waiting. `read` replaces `read_system`."""
+    return _start(Pending(None, read or read_system))
+
+
+def on_worker():
+    """True on the clipboard worker's own thread."""
+    return _threading.current_thread() is _WORKER[0]
+
+
 def flush(timeout=5.0):
     """Wait until every copy started so far has been written. True if
     they all were within `timeout`. For a paste, and for a window that
     is closing (the worker is a daemon and would die with it)."""
     import time
 
+    if on_worker():
+        # A job on the worker runs after every job queued before it, so
+        # there is nothing to wait for -- and waiting for the queue to
+        # empty would wait for this very job.
+        return True
     deadline = time.time() + timeout
     with _QUEUE_LOCK:
         while _QUEUE:

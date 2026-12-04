@@ -596,11 +596,13 @@ def test_undo_works_on_a_loaded_game():
                           {play.FIRST: 'human', play.SECOND: 'td'})
 
     def check(api):
-        original = clipboard.read_text
-        clipboard.read_text = lambda: text
+        # The window reads on the clipboard worker (#470), through
+        # `read_system`.
+        original = clipboard.read_system
+        clipboard.read_system = lambda: text
         try:
             api['rebuild'](log_status=False)
-            assert api['paste_game']() is True
+            assert api['paste_now']() is True
             loaded = len(api['played'])
             depth = len(api['history'])
             steps = 0
@@ -608,7 +610,7 @@ def test_undo_works_on_a_loaded_game():
                 steps += 1
             return loaded, depth, steps, len(api['played'])
         finally:
-            clipboard.read_text = original
+            clipboard.read_system = original
 
     loaded, depth, steps, left = drive(check, m=5, n=5, k=4)
     assert loaded == 4, loaded
@@ -866,7 +868,7 @@ def test_loading_a_game_restores_the_settings_it_was_played_with():
         api['resize']()
         api['state']['depth'] = 2
         play.clipboard.copy_text(text)
-        if not api['paste_game']():
+        if not api['paste_now']():
             return None
         return (api['state']['depth'], 'budget' in api['state'],
                 api['state'].get('flash', ''), list(api['played']))
@@ -1148,7 +1150,7 @@ def test_loading_puts_the_cursor_back_and_leaves_the_rest_redoable():
         api['state']['screen'] = 'play'
         api['resize']()
         play.clipboard.copy_text(text)
-        if not api['paste_game']():
+        if not api['paste_now']():
             return None
         before = list(api['played'])
         # Read the message BEFORE stepping: redo replaces it.
@@ -1589,7 +1591,7 @@ def test_a_loaded_depth_is_not_overwritten_by_a_board_nudge():
         api['state']['screen'] = 'play'
         api['resize']()
         play.clipboard.copy_text(text)
-        if not api['paste_game']():
+        if not api['paste_now']():
             return None
         loaded = api['state']['depth']
         api['bump']('m', 1)
@@ -1678,9 +1680,9 @@ def test_the_board_always_agrees_with_the_move_list():
         api['redo']()
         record('after redo')
         play.clipboard.copy_text(text)
-        if api['paste_game']():
+        if api['paste_now']():
             record('after paste')
-        if api['load']():
+        if api['load_now']():
             record('after load, same board size')
         # AND A LOAD THAT CHANGES THE BOARD SIZE, which is the only
         # version that triggers the retrain -- and the retrain was what
@@ -1692,7 +1694,7 @@ def test_the_board_always_agrees_with_the_move_list():
             {play.FIRST: 'human', play.SECOND: 'td'},
             {'depth': 2,
              'training': 'rounds=1 games=2 seed=1 td_leaf=no'}))
-        if api['load']():
+        if api['load_now']():
             record('after load, board size changed')
         return results
 
@@ -1726,7 +1728,7 @@ def test_loading_a_bigger_board_shows_the_position_not_an_empty_board():
         api['state']['screen'] = 'play'
         api['resize']()
         play.clipboard.copy_text(text)
-        if not api['load']():
+        if not api['load_now']():
             return None
         marks = sum(1 for cell in api['game'][0].cells if cell)
         ok, why = _replay_matches(api)

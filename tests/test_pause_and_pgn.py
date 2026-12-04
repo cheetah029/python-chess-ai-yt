@@ -468,8 +468,8 @@ def test_copy_action_emits_serialized_text(monkeypatch):
         return True
     monkeypatch.setattr(Game, '_copy_to_clipboard', staticmethod(fake_copy))
     g = Game()
-    ok = g.copy_to_clipboard_action()
-    assert ok is True
+    g.copy_to_clipboard_action()           # written on the worker (#470)
+    assert g.finish_clipboard() == ('save', True)
     # The text pushed was a serialization that the same game can read back.
     g2 = Game.deserialize_from_text(captured['text'])
     assert g2.next_player == g.next_player
@@ -486,7 +486,8 @@ def test_load_action_reads_from_clipboard_and_loads(monkeypatch):
     monkeypatch.setattr(
         Game, '_read_clipboard', staticmethod(lambda: serialized))
     g = Game()
-    ok = g.load_from_clipboard_action()
+    g.load_from_clipboard_action()         # read on the worker (#470)
+    ok = g.finish_clipboard()[1]
     assert ok is True
     assert g.board.turn_number == g_source.board.turn_number
 
@@ -494,7 +495,8 @@ def test_load_action_reads_from_clipboard_and_loads(monkeypatch):
 def test_load_action_returns_false_on_empty_clipboard(monkeypatch):
     monkeypatch.setattr(Game, '_read_clipboard', staticmethod(lambda: None))
     g = Game()
-    ok = g.load_from_clipboard_action()
+    g.load_from_clipboard_action()         # read on the worker (#470)
+    ok = g.finish_clipboard()[1]
     assert ok is False
 
 
@@ -502,7 +504,8 @@ def test_load_action_returns_false_on_bad_clipboard_content(monkeypatch):
     monkeypatch.setattr(
         Game, '_read_clipboard', staticmethod(lambda: 'not a save'))
     g = Game()
-    ok = g.load_from_clipboard_action()
+    g.load_from_clipboard_action()         # read on the worker (#470)
+    ok = g.finish_clipboard()[1]
     assert ok is False
     # Game state untouched.
     assert g.board.turn_number == 0

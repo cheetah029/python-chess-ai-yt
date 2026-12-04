@@ -151,16 +151,36 @@ _copy_via_cli_tool = _private_copy(_copy_via_cli_tool)
 _copy_via_pygame_scrap = _private_copy(_copy_via_pygame_scrap)
 
 
+def _on_display_thread():
+    """pygame.scrap belongs to the thread that owns the display; the
+    clipboard worker (#470) must not call it."""
+    import threading
+    return threading.current_thread() is threading.main_thread()
+
+
+def _clipboard_worker():
+    """`lgref.clipboard`: the one ordered worker that writes and reads
+    the system clipboard for both windows (#466, #470)."""
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if repo not in sys.path:
+        sys.path.insert(0, repo)
+    from lgref import clipboard
+    return clipboard
+
+
 def _default_copy_to_clipboard(text):
     """Orchestrator. Returns True if ANY layer succeeded.
 
-    Chain: pyperclip -> platform CLI tool -> pygame.scrap.
+    Chain: pyperclip -> platform CLI tool -> pygame.scrap. The last
+    layer is skipped off the display's thread: the window runs this
+    chain on the clipboard worker and tries pygame.scrap itself when
+    the result lands (`Game.land_clipboard`).
     """
     if _copy_via_pyperclip(text):
         return True
     if _copy_via_cli_tool(text):
         return True
-    if _copy_via_pygame_scrap(text):
+    if _on_display_thread() and _copy_via_pygame_scrap(text):
         return True
     return False
 
@@ -216,17 +236,22 @@ _read_via_pygame_scrap = _private_read(_read_via_pygame_scrap)
 def _default_read_clipboard():
     """Orchestrator. Returns the clipboard text or None.
 
-    Chain: pyperclip -> platform CLI tool -> pygame.scrap.
+    Chain: pyperclip -> platform CLI tool -> pygame.scrap, after any
+    copy still being written on the clipboard worker, so a read right
+    after a copy reads that copy. pygame.scrap is skipped off the
+    display's thread, as for copying.
     """
+    _clipboard_worker().flush(timeout=5.0)
     result = _read_via_pyperclip()
     if result is not None:
         return result
     result = _read_via_cli_tool()
     if result is not None:
         return result
-    result = _read_via_pygame_scrap()
-    if result is not None:
-        return result
+    if _on_display_thread():
+        result = _read_via_pygame_scrap()
+        if result is not None:
+            return result
     return None
 
 from const import *
@@ -764,6 +789,10 @@ class Game:
         # expires. _copied_button is 'save' or 'fen'.
         self._copied_at_ms = None
         self._copied_button = None
+        # The clipboard job whose result has yet to land (#470):
+        # (kind, lgref.clipboard.Pending, default_chain) or None. See
+        # land_clipboard.
+        self._clipboard_job = None
         # Pause-dialog preview cache: (state_fingerprint, lines).
         # See _pgn_dialog_preview_lines (issue #164).
         self._pgn_preview_cache = None
@@ -1463,19 +1492,20 @@ class Game:
         )
 
     def copy_fen_to_clipboard_action(self):
-        """Compute the FEN and push it to the clipboard. Returns True
-        on success. Updates pgn_dialog_status + records the transient
-        'Copied!' button-label state."""
-        text = self.to_fen()
-        ok = Game._copy_to_clipboard(text)
-        if ok:
-            self.pgn_dialog_status = 'FEN copied to clipboard.'
-            self._copied_at_ms = Game._now_ms()
-            self._copied_button = 'fen'
-        else:
-            self.pgn_dialog_status = (
-                'Copy FEN failed (clipboard unavailable).')
-        return ok
+        """Compute the FEN and start writing it to the clipboard, without
+        waiting (#470). The status says 'Copying FEN...' until the write
+        lands (`land_clipboard`), which records the transient 'Copied!'
+        button-label state or reports the failure."""
+        return self._start_clipboard_copy(self.to_fen(), 'fen')
+
+    def _start_clipboard_copy(self, text, button):
+        write = Game._copy_to_clipboard
+        pending = _clipboard_worker().copy_text_soon(text, write=write)
+        self._clipboard_job = (button, pending,
+                               write is _default_copy_to_clipboard)
+        self.pgn_dialog_status = (
+            'Copying FEN...' if button == 'fen' else 'Copying...')
+        return pending
 
     # ---- FEN load --------------------------------------------------------
 
@@ -2398,28 +2428,89 @@ class Game:
         # Rebuild ai_controllers + mode from the loaded per-side keys.
         self._refresh_ai()
 
+    # ---- the clipboard, without making the window wait (#470) ----------
+    #
+    # COPY AND LOAD USED TO FREEZE THE WINDOW. The system clipboard is
+    # written by starting `pbcopy` and read by starting `pbpaste`, and the
+    # window waited for each process to exit -- up to the 2 s timeout, and
+    # up to a second under load (#466 measured the m,n,k window's copy).
+    # Now every clipboard job runs on the one ordered worker in
+    # `lgref.clipboard`: the button returns at once with 'Copying...' or
+    # 'Reading the clipboard...', and the result lands on a later frame
+    # (`land_clipboard`, called by the main loop every frame). Because the
+    # worker runs jobs in order, a Load pressed right after a Copy reads
+    # that copy without anyone waiting. pygame.scrap, the last layer,
+    # belongs to the display's thread, so it is tried when the result
+    # lands rather than on the worker.
+
     def copy_to_clipboard_action(self):
-        """Serialize the game and push it to the clipboard. Returns
-        True on success. Records the transient 'Copied!' button-label
-        state for the dialog renderer."""
-        text = self.serialize_to_text()
-        ok = Game._copy_to_clipboard(text)
-        if ok:
-            self.pgn_dialog_status = 'Copied to clipboard.'
-            self._copied_at_ms = Game._now_ms()
-            self._copied_button = 'save'
-        else:
-            self.pgn_dialog_status = (
-                'Copy failed (clipboard unavailable — '
-                'select & copy manually).')
-        return ok
+        """Serialize the game and start writing it to the clipboard,
+        without waiting. Returns the job (a `Pending`); the result lands
+        through `land_clipboard`."""
+        return self._start_clipboard_copy(self.serialize_to_text(), 'save')
 
     def load_from_clipboard_action(self):
-        """Read text from the clipboard and load it. Tries first as a
-        full save (serialize_to_text format) — if THAT fails, tries
-        as a FEN-style position summary. Returns True on success.
-        Updates pgn_dialog_status either way for UI feedback."""
-        text = Game._read_clipboard()
+        """Start reading the clipboard, without waiting. Returns the job;
+        the save or FEN is loaded when the read lands (`land_clipboard`)."""
+        read = Game._read_clipboard
+        pending = _clipboard_worker().read_text_soon(read=read)
+        self._clipboard_job = ('load', pending,
+                               read is _default_read_clipboard)
+        self.pgn_dialog_status = 'Reading the clipboard...'
+        return pending
+
+    def clipboard_busy(self):
+        """True while a clipboard job's result has yet to land."""
+        return self._clipboard_job is not None
+
+    def land_clipboard(self):
+        """Apply the result of the newest clipboard job if it has
+        finished. Returns None when there is nothing to land yet, else
+        (kind, ok) where kind is 'save', 'fen' or 'load'. Cheap: the
+        main loop calls it every frame.
+
+        The pygame.scrap layer the worker skipped is tried here, on the
+        display's thread -- only when the worker ran the default chain
+        (a replacement provider is the whole chain)."""
+        job = self._clipboard_job
+        if job is None or not job[1].done():
+            return None
+        self._clipboard_job = None
+        kind, pending, default_chain = job
+        scrap = default_chain and _on_display_thread()
+        if kind == 'load':
+            text = pending.result
+            if text is None and scrap:
+                text = _read_via_pygame_scrap()
+            return kind, self._load_clipboard_text(text)
+        ok = bool(pending.ok)
+        if not ok and scrap:
+            ok = _copy_via_pygame_scrap(pending.text)
+        if ok:
+            self.pgn_dialog_status = (
+                'FEN copied to clipboard.' if kind == 'fen'
+                else 'Copied to clipboard.')
+            self._copied_at_ms = Game._now_ms()
+            self._copied_button = kind
+        else:
+            self.pgn_dialog_status = (
+                'Copy FEN failed (clipboard unavailable).' if kind == 'fen'
+                else 'Copy failed (clipboard unavailable — '
+                     'select & copy manually).')
+        return kind, ok
+
+    def finish_clipboard(self, timeout=2.0):
+        """Wait up to `timeout` for every clipboard job, then land the
+        newest. For a window that is closing (the worker is a daemon and
+        would die with it) and for tests. Returns what `land_clipboard`
+        returns."""
+        _clipboard_worker().flush(timeout=timeout)
+        return self.land_clipboard()
+
+    def _load_clipboard_text(self, text):
+        """Load clipboard text: first as a full save (serialize_to_text
+        format) -- if THAT fails, as a FEN-style position summary.
+        Returns True on success. Updates pgn_dialog_status either way."""
         if not text:
             self.pgn_dialog_status = 'Clipboard empty or unavailable.'
             return False
