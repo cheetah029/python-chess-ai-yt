@@ -96,6 +96,8 @@ For most purposes the boulder is treated as a **friendly piece by both sides**.
 
 When the boulder’s position is on the central intersection, it blocks diagonals only but not files or ranks.
 
+While the boulder is still on the central intersection, where it starts, nothing can capture it or interact with it, except that it blocks diagonal lines. This lasts until it is moved off the intersection. That includes the king, which is the only piece that may capture the boulder once it stands on a square. (User-confirmed rule, #464. The intersection is not a square, so no capture, manipulation, bishop teleport, knight jump, jump-capture or knight-invulnerability support can involve it.)
+
 ### **Boulder Cooldown**
 
 After the boulder moves, **both players must make one turn** before the boulder can move again.
