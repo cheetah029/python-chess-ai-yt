@@ -73,10 +73,11 @@ appears in tables only under its own label.
 `lgref_plus_overlap` (#411: V1.8's groups plus at most one extra shared
 membership per statement) was built only to be rated, to isolate
 overlap from fragmentation, and is never a candidate for adoption.
-Two V2 columns are not versions either: `lgref_v2_top_k` is V2.0 scored
-on its top k interventions by focus, k = V1's count (C6, the
-budget-matched result), and `random_matched_v2` is V0 re-drawn to V2's
-shapes, the null for V2.
+Three V2 columns are not versions either: `lgref_v2_top_k` is V2
+scored on its top k interventions by focus, k = V1's count (C6, the
+budget-matched result; V2.0 and V2.1 have the same interventions), and
+`random_matched_v2` and `random_matched_v21_ra` are V0 re-drawn to
+V2.0's and to V2.1's shapes, the nulls for V2.
 
 ## Summary: major versions only
 
@@ -84,7 +85,7 @@ shapes, the null for V2.
 |---|---|---|---|
 | **V0** | V0.0 (8d8a0ed) | at random, matched to V1's group sizes and overlap pattern | `lgref.bench.methods.METHODS['random_matched']`; `lgref identify --compare random` |
 | **V1** | V1.8 (ab7b33b) | modularity community detection on the typed statement graph, with an overlap step and the ownership split | `lgref.bench.methods.METHODS['lgref']`; `lgref identify` |
-| **V2** | V2.0 (7aa677b) | a hierarchy of candidate groups from single statements up (consensus communities, average-linkage merges, name-token groups), each ablated against its own level; a separate rule level for display | `lgref.bench.methods.V2_METHODS['lgref_v2']` |
+| **V2** | V2.1 (fe9af9c) | a hierarchy of candidate groups from single statements up (consensus communities, average-linkage merges, name-token groups), each ablated against its own level; a separate rule level for display, with every statement in a group | `lgref.bench.methods.V2_METHODS['lgref_v21_ra']` |
 
 ---
 
@@ -186,7 +187,8 @@ recorded fingerprints.
 
 | | Date | SHA | What changed in identification |
 |---|---|---|---|
-| **V2.0** | 2026-11-28 | 7aa677b | The proposal (`paper-a/lgref-v2-proposal.md`, #411), declared (`paper-a/lgref-v2-declaration.md`) and frozen (`paper-a/lgref-v2-freeze.md`; frozen code 0ed85de, merged in 7aa677b). Candidates from single statements up: every statement (C1), average-linkage merges inside each community (C2), the communities, which are a consensus of 16 runs of V1's pipeline with the terminal edge off (C5, C7), and the name-token groups (C3). A statement is deleted; every other candidate is split by ownership against its own level or deleted whole (C4, with a pre-test correction). Shown as the game's rules: a setup group plus each community split along name tokens, no overlap (C8-C10). Settings fixed on the development set: consensus threshold 0.9, split rule (a), focus tie-break by fewer changed atoms (C6). **Representative.** |
+| **V2.0** | 2026-11-28 | 7aa677b | The proposal (`paper-a/lgref-v2-proposal.md`, #411), declared (`paper-a/lgref-v2-declaration.md`) and frozen (`paper-a/lgref-v2-freeze.md`; frozen code 0ed85de, merged in 7aa677b). Candidates from single statements up: every statement (C1), average-linkage merges inside each community (C2), the communities, which are a consensus of 16 runs of V1's pipeline with the terminal edge off (C5, C7), and the name-token groups (C3). A statement is deleted; every other candidate is split by ownership against its own level or deleted whole (C4, with a pre-test correction). Shown as the game's rules: a setup group plus each community split along name tokens, no overlap (C8-C10). Settings fixed on the development set: consensus threshold 0.9, split rule (a), focus tie-break by fewer changed atoms (C6). Kept beside V2.1 in every table. |
+| **V2.1** | 2026-11-30 | fe9af9c | Declared (`paper-a/lgref-v21-declaration.md`, #453) and frozen (`paper-a/lgref-v21-freeze.md`; frozen code 048268c, merged in fe9af9c) after two refused designs and a bar changed on the record. V2.0's candidates, interventions and settings, so Metrics 1-10 are identical to V2.0's. The rule level only: no C9 token split, and a completion (C11) that joins each one-statement unit to the unit it has the highest mean C7 edge weight with, so every statement is in a group. **Representative** (the user's decision, 2026-12-01). |
 
 V2 changes what decides which statements go together (a hierarchy of
 candidates, not one partition), so it is a new major version. It reads
@@ -195,20 +197,15 @@ V1.8. C7 to C10 are supported by subjective evidence only (the
 proposal's labels). The test-set comparison declared before the run is
 reported in `paper-a/results-v2.md`.
 
-**V2.1 (2026-11-30, issue #453), reported beside V2.0.** It is not yet
-a row of the table above: whether it becomes V2's representative for
-Paper A is the user's decision. V2.1 keeps V2.0's candidates and
-interventions, so Metrics 1-10 are V2.0's, and changes only the rule
-level: no C9 token split, and a completion (C11) that puts every
-statement in a group. It was declared in
-`paper-a/lgref-v21-declaration.md` and frozen in
-`paper-a/lgref-v21-freeze.md` (048268c), after two refused designs
-whose records stay. On the test set:
-- consistency 0.948, against V1's 0.940 and V2.0's 0.976;
-- rated better than V2.0 on 15 of 15 games, and better than V1 on 12
-  of 15.
-Its method is `methods.lgref_v21_ra`, and its results are in
-`paper-a/results-v21.md`.
+**V2.1 represents V2 in Paper A** (the user's decision, 2026-12-01, #456).
+V2.0 stays beside it in every table. On the test set, V2.1's
+consistency is 0.948, against V1's 0.940 and V2.0's 0.976. It was
+rated better than V2.0 on 15 of 15 games and better than V1 on 12 of
+15. Its costs are stated in `paper-a/results-v21.md`: consistency
+−0.028 against V2.0, and more merging. On the test set, 20 of its 62
+ties fuse existing groups, and the largest group grows on 9 of 15
+games. The two refused designs and the changed bar stay on record
+there.
 
 ## Functional identification (later)
 

@@ -69,8 +69,8 @@ def test_difference_interval():
 def test_columns_versions_first_then_the_others():
     cols = vt.columns()
     methods = [m for _l, m, _g in cols]
-    versions = ['random_matched', 'lgref', 'lgref_v2', 'lgref_v2_top_k',
-                'random_matched_v2', 'lgref_v21_ra', 'random_matched_v21_ra']
+    versions = ['random_matched', 'lgref', 'lgref_v21_ra', 'lgref_v2',
+                'lgref_v2_top_k', 'random_matched_v2', 'random_matched_v21_ra']
     k = len(versions)
     assert methods[:k] == versions
     assert methods[k:] == ([m for m, _ in vt.VARIANTS]
@@ -262,5 +262,7 @@ def test_one_table_per_metric_with_both_sets_totals_and_comparison():
                            if i != separator), 'a blank cell: say pending'
     assert text.count('- **V2 − V1, dev**') == len(tables)
     assert text.count('- **V2 − V1, test**') == len(tables)
-    assert text.count('- V2 − V0 (V2 shapes), dev') == len(tables)
-    assert text.count('- V2 − V0 (V2 shapes), test') == len(tables)
+    for split in ('dev', 'test'):
+        assert (text.count('- V2 − V0 (V2 shapes), {}'.format(split))
+                + text.count('- V2 − V0 (V2.1 shapes), {}'.format(split))) \
+            == len(tables)

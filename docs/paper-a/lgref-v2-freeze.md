@@ -1,5 +1,8 @@
 # LGREF V2.0: the frozen method
 
+**Status (2026-12-01).** **V2.1 represents V2 in Paper A** (the user's decision, 2026-12-01, #456). V2.1 keeps everything frozen below except the rule level (`lgref-v21-freeze.md`). V2.0 stays beside it in every table.
+
+
 Frozen on 2026-11-28 for issue #423, after the three open settings of
 the declaration (`lgref-v2-declaration.md`) were fixed on the
 development set and **before any V2 run on a test game**. It was first

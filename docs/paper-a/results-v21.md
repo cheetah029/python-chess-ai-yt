@@ -1,5 +1,39 @@
 # Paper A: LGREF V2.1 beside V2.0 (#453)
 
+**V2.1 represents V2 in Paper A** (the user's decision, 2026-12-01, #456).
+V2.0 stays beside it in every table (`grouping-version-tables.md`: the
+column "V2 (V2.1)" is the representative and "V2.0" follows it).
+
+**What is the same.** V2.1 and V2.0 have the same candidates and
+interventions, checked on every development and test game. So Metrics
+1-10 are identical for the two (rule changes of every kind, breakage,
+fragility, shortfall, play-outs, the valid rate), and so are V2's
+declared comparison against V1 and its null (`results-v2.md`).
+
+**What V2.1 changes: the display (the rule level), test set.**
+
+| | V2.0 | V2.1 (representative) |
+|---|---|---|
+| statements in no displayed group | 116 | 0 |
+| one-statement groups | 162 of 328 | 12 of 172 |
+| rated better than V1 (blind, of 15) | 4 | 12 |
+| rated better than the other V2 build (of 15) | 0 | 15 |
+| consistency (Metric 11) | 0.976 | 0.948 (V1: 0.940) |
+| BCubed against the provisional sheets (Metric 12, subjective) | 0.471 | 0.574 (V1: 0.609) |
+
+**Its costs, stated plainly.**
+- **Consistency.** V2.1 is −0.028 against V2.0 on the test set (95%
+  interval [−0.038, −0.017]) and −0.019 on the development set. It
+  stays above V1's floor (+0.008 on test).
+- **Over-merging.** On the test set, 20 of C11's 62 ties fuse existing
+  groups. They are concentrated in Cheryl's birthday (7) and the three
+  synthetic games (11). The largest group grows on 9 of 15 test games,
+  for example Cheryl's birthday from 10 to 17 and the synthetic games
+  from 4 to 11-12.
+- **The record.** V2.1 was reached after two refused designs and with a
+  bar changed after those refusals, from V2.0's consistency to V1's.
+  All of it is recorded below and in `lgref-v21-declaration.md`.
+
 **Status.** R1 refused V2.1 twice on the development set, both times
 before any test-set run: once as first declared, and once as amendment
 1 (2026-11-29). Both refusals are recorded below exactly as they were

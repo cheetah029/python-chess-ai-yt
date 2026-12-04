@@ -134,8 +134,10 @@ def test_results_doc_grouping_numbers_match_the_tables():
         tables = h.read()
     with open(os.path.join(root, 'results-v2.md')) as h:
         text = h.read()
-    found = re.findall(r'^- V2 − V0 \(V2 shapes\), test: the same, against '
-                       r'the pooled draws: (\S+)', tables, re.MULTILINE)
-    # Metric 10 (ownership), 11, 12, then 10 under delete-group
-    assert found[1] == '+0.249' and found[2] == '+0.136'
+    # V2.1 represents V2 since #456; V2.0's lines on the grouping
+    # metrics (11, 12) are labelled V2.0 and keep their values
+    found = re.findall(r'^- V2.0 − V0 \(V2 shapes\), test: the same, '
+                       r'against the pooled draws: (\S+)', tables,
+                       re.MULTILINE)
+    assert found == ['+0.249', '+0.136']
     assert 'consistency +0.249, BCubed\n+0.136' in text

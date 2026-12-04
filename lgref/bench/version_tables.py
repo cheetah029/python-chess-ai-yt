@@ -37,33 +37,38 @@ RUNS = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
 #: doc test checks these against docs/lgref-versions.md.
 VERSIONS = (('V0', 'V0.0', 'random_matched', '8d8a0ed'),
             ('V1', 'V1.8', 'lgref', 'ab7b33b'),
-            ('V2', 'V2.0', 'lgref_v2', '7aa677b'))
+            ('V2', 'V2.1', 'lgref_v21_ra', 'fe9af9c'))
 
 #: Columns that belong with the versions but are not versions:
 #: (method, label, note).
 VERSION_EXTRAS = (
+    ('lgref_v2', 'V2.0',
+     "V2.0, V2's first frozen build (`lgref-v2-freeze.md`), kept beside "
+     "V2.1: the two have the same candidates and interventions, so their "
+     'cells on Metrics 1-10 are identical by construction (checked on '
+     'every game); they differ on Metrics 11-12, the displayed rule level'),
     ('lgref_v2_top_k', 'V2 top-k',
-     "V2.0's top k interventions by focus, k = V1's intervention count on "
-     'the game (C6, `lgref/bench/v2_budget.py`)'),
+     "V2's top k interventions by focus, k = V1's intervention count on "
+     'the game (C6, `lgref/bench/v2_budget.py`); the same for V2.0 and '
+     'V2.1'),
     ('random_matched_v2', 'V0 (V2 shapes)',
      "V0 re-drawn to V2's shapes: V2's candidates, ownership contexts and "
-     'rule level under a random permutation, 30 draws'),
-    ('lgref_v21_ra', 'V2.1',
-     "V2.1, frozen after two refused designs (`lgref-v21-freeze.md`): "
-     "V2.0's candidates and interventions, so Metrics 1-10 are V2.0's, "
-     'with a new rule level (no C9 split, C11 completion by edge weight); '
-     'measured on Metrics 11-12 only'),
+     'rule level under a random permutation, 30 draws; with V2.0\'s rule '
+     'level'),
     ('random_matched_v21_ra', 'V0 (V2.1 shapes)',
-     "V0 re-drawn to V2.1's shapes; its interventions are V0 (V2 "
-     "shapes)'s, so it too is measured on Metrics 11-12 only"),
+     "the same with V2.1's rule level; its interventions are V0 (V2 "
+     "shapes)'s, so it is measured on Metrics 11-12 only"),
 )
 
-#: The V2.1 columns share V2.0's interventions (V2.1's candidates and
-#: contexts equal V2.0's on every game, `lgref.bench.v21_results`), so
-#: every metric read from interventions shows this instead of a value.
-SAME_INTERVENTIONS = {'lgref_v21_ra': 'same interventions as V2',
-                      'random_matched_v21_ra':
-                          'same interventions as V0 (V2 shapes)'}
+#: V2.1 shares V2.0's interventions (its candidates and contexts equal
+#: V2.0's on every game, `lgref.bench.v21_results`): the representative
+#: column takes V2.0's intervention rows (relabelled) when the saved
+#: snapshot confirms that, and V2.1's null shows this instead.
+SAME_INTERVENTIONS = {'random_matched_v21_ra':
+                      'same interventions as V0 (V2 shapes)'}
+
+#: V2's representative (V2.1) and V2.0, beside it.
+REP, V20 = 'lgref_v21_ra', 'lgref_v2'
 
 #: Labelled post-freeze variants: columns, never versions.
 VARIANTS = (('lgref_postfreeze_noterminal',
@@ -187,6 +192,14 @@ def _maybe(path):
     return _read(path) if os.path.exists(path) else None
 
 
+def _v21_shares_v20(runs, split):
+    """Whether the saved V2.1 snapshot shows V2.1's candidates and
+    contexts equal to V2.0's on every game of the split."""
+    snap = _maybe(os.path.join(runs, 'v21_rule_level_{}.json'.format(split)))
+    return bool(snap) and all(g['r_candidates_equal']
+                              for g in snap['games'].values())
+
+
 def load(runs=RUNS, split='dev'):
     """Everything one split's tables need, from the saved runs:
     {'games', 'setup', 'exp1': {method: [rows per draw]},
@@ -215,6 +228,10 @@ def load(runs=RUNS, split='dev'):
         by_method['lgref_v2_top_k'] = v2_budget.top_k_rows(
             {'rows': by_method['lgref'] + by_method['lgref_v2']})
     exp1_rows = {m: [rows] for m, rows in by_method.items()}
+    alias = _v21_shares_v20(runs, split) and bool(by_method.get('lgref_v2'))
+    if alias:
+        exp1_rows['lgref_v21_ra'] = [[dict(r, method='lgref_v21_ra')
+                                      for r in by_method['lgref_v2']]]
     n_draws = {}
     for method, name in (('random_matched', 'draws_exp1_{}.json.gz'),
                          ('random_matched_v2', 'v2_draws_exp1_{}.json.gz')):
@@ -254,6 +271,10 @@ def load(runs=RUNS, split='dev'):
         got = _maybe(path(name))
         for row in (got or {}).get('rows', ()):
             traces[(method, row['draw'])].append(row)
+    if alias:
+        traces[('lgref_v21_ra', None)] = [
+            dict(r, method='lgref_v21_ra')
+            for r in traces.get(('lgref_v2', None), ())]
     return {'games': exp1['games'], 'setup': exp1['setup'],
             'exp1': exp1_rows, 'exp4': dict(exp4), 'exp2': dict(exp2),
             'traces': dict(traces), 'n_draws': n_draws.get(
@@ -404,7 +425,7 @@ def columns():
     cols = [('V0 ({})'.format(by['random_matched'][1]), 'random_matched',
              'version'),
             ('V1 ({})'.format(by['lgref'][1]), 'lgref', 'version'),
-            ('V2 ({})'.format(by['lgref_v2'][1]), 'lgref_v2', 'version')]
+            ('V2 ({})'.format(by[REP][1]), REP, 'version')]
     cols += [(label, method, 'version') for method, label, _n in
              VERSION_EXTRAS]
     cols += [('{} †'.format(m), m, 'other') for m, _label in VARIANTS]
@@ -416,7 +437,7 @@ SEPARATOR = '‖'
 
 #: The budget-matched column is a choice of V2's interventions, not a
 #: grouping: grouping metrics have nothing of its own to show.
-NOT_A_GROUPING = 'same grouping as V2'
+NOT_A_GROUPING = 'not a grouping'
 
 #: The heading row above each set's games.
 SET_HEADINGS = {'dev': 'Development games', 'test': 'Test games'}
@@ -511,14 +532,14 @@ def count_table(datasets, metric, procedure):
             label = game or '**{} total**'.format(split)
             lines.append('| {} | '.format(label)
                          + ' | '.join(_row(cells, cols)) + ' |')
-        wtl = (wins_ties_losses(values['lgref_v2'], values['lgref'], rules)
-               if values['lgref_v2'] else None)
+        wtl = (wins_ties_losses(values[REP], values['lgref'], rules)
+               if values[REP] else None)
         compare.append('- **V2 − V1, {}**: wins / ties / losses over the {} '
                        'targeted rules: {}'.format(split, len(rules),
                                                    _fmt_wtl(wtl)))
-        null = (wins_ties_losses(values['lgref_v2'],
+        null = (wins_ties_losses(values[REP],
                                  values['random_matched_v2'], rules)
-                if values['lgref_v2'] and values['random_matched_v2']
+                if values[REP] and values['random_matched_v2']
                 else None)
         compare.append('- V2 − V0 (V2 shapes), {}: mean wins / ties / losses '
                        'over draws: {}'.format(
@@ -571,26 +592,28 @@ def continuous_table(datasets, metric, procedure):
             cells.append('{:.3f}'.format(sum(vals) / len(vals)))
         lines.append('| **{} total** | '.format(split)
                      + ' | '.join(_row(cells, cols)) + ' |')
-        diffs = metrics.paired(per_game['lgref_v2'], per_game['lgref'])
-        got = (metrics.bootstrap_interval(list(diffs.values()))
-               if diffs else (None, None, None))
+
+        def line(a, b):
+            diffs = metrics.paired(per_game[a], per_game[b])
+            return _fmt_diff(*(metrics.bootstrap_interval(
+                list(diffs.values())) if diffs else (None, None, None)))
+
+        null = 'random_matched_v2' if metric == 'valid' \
+            else 'random_matched_v21_ra'
         compare.append('- **V2 − V1, {}**: the mean over games of the '
                        'per-game difference, with a 95% bootstrap interval '
-                       'over games: {}'.format(split, _fmt_diff(*got)))
-        diffs = metrics.paired(per_game['lgref_v2'],
-                               per_game['random_matched_v2'])
-        got = (metrics.bootstrap_interval(list(diffs.values()))
-               if diffs else (None, None, None))
-        compare.append('- V2 − V0 (V2 shapes), {}: the same, against the '
-                       'pooled draws: {}'.format(split, _fmt_diff(*got)))
+                       'over games: {}'.format(split, line(REP, 'lgref')))
+        compare.append('- V2 − {}, {}: the same, against the pooled draws: '
+                       '{}'.format(dict((m, lab) for lab, m, _g in cols)[null],
+                                   split, line(REP, null)))
         if metric != 'valid':
-            for other, label in (('lgref', 'V1'), ('lgref_v2', 'V2')):
-                diffs = metrics.paired(per_game['lgref_v21_ra'],
-                                       per_game[other])
-                got = (metrics.bootstrap_interval(list(diffs.values()))
-                       if diffs else (None, None, None))
-                compare.append('- V2.1 − {}, {}: the same: {}'.format(
-                    label, split, _fmt_diff(*got)))
+            compare.append('- V2.0 − V1, {}: the same: {}'.format(
+                split, line(V20, 'lgref')))
+            compare.append('- V2.0 − V0 (V2 shapes), {}: the same, against '
+                           'the pooled draws: {}'.format(
+                               split, line(V20, 'random_matched_v2')))
+            compare.append('- V2 − V2.0, {}: the same: {}'.format(
+                split, line(REP, V20)))
     return '\n'.join(lines) + '\n\n' + '\n'.join(compare)
 
 
@@ -609,7 +632,8 @@ one table per metric.
   the test games and their total. Rule metrics have a row per game
   with targeted rules (5 dev, 10 test); rates and scores a row per game
   measured.
-- **Columns**: the versions V0, V1 and V2 by their representatives,
+- **Columns**: the versions V0, V1 and V2 by their representatives
+  (V2's is V2.1, chosen by the user on 2026-12-01; `results-v21.md`),
   with {extras}; then, after **‖**, the labelled post-freeze variant (†)
   and the comparison methods (`docs/lgref-versions.md`, "Baselines are
   not versions"). A column whose runs do not exist yet says "pending".
@@ -632,7 +656,9 @@ one table per metric.
   runs have 5 seeds, not 30 draws, and its cell is the pooled mean.
 - **Under each table, one comparison line per set: V2 − V1**, then a
   second against the null for V2, V0 re-drawn to V2's shapes (against
-  draws, the mean over draws). For rule
+  draws, the mean over draws; on Metrics 11-12, V0 re-drawn to V2.1's
+  shapes). On Metrics 11-12, where V2.0 and V2.1 differ, V2.0's two
+  lines and V2 − V2.0 follow. For rule
   metrics, wins / ties / losses over the targeted rules on the metric's
   per-rule value (a win is a smaller value; a rule with no valid
   ablation is worse than any value, and two such rules tie). For rates
