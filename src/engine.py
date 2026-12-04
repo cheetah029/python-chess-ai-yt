@@ -11,6 +11,50 @@ from square import Square
 from piece import *
 from move import Move
 
+import os as _os
+
+#: RULE FIXES THIS ENGINE CARRIES, stamped into every game record
+#: (`GameRecord.to_dict()['engine']['fixes']`), so a saved record says
+#: which engine made it. Add an id here whenever a fix changes what a
+#: record stores. Records saved before a fix lack its id; for #406 see
+#: tools/records_before_406.py and docs/game-records.md.
+#:
+#: '406-king-boulder-resets-counts': a king capturing the boulder resets
+#: the Tiny Endgame distance counts (05b9347, PR #407). Before it the
+#: engine incremented them.
+ENGINE_FIXES = ('406-king-boulder-resets-counts',)
+
+_STAMP = []
+
+
+def engine_stamp():
+    """{'fixes', 'commit', 'dirty'}: which engine made a record.
+
+    `commit` is the git HEAD of the tree this module was loaded from
+    (None outside a git tree), `dirty` whether its tracked files differ
+    from HEAD. Asked of git ONCE per process and cached, so a game
+    record costs nothing extra."""
+    if not _STAMP:
+        import subprocess
+
+        here = _os.path.dirname(_os.path.abspath(__file__))
+        commit = dirty = None
+        try:
+            done = subprocess.run(  # nosec B603 B607
+                ['git', '-C', here, 'rev-parse', 'HEAD'],
+                capture_output=True, text=True, check=False, timeout=10)
+            if done.returncode == 0:
+                commit = done.stdout.strip()
+                dirty = subprocess.run(  # nosec B603 B607
+                    ['git', '-C', here, 'diff', '--quiet', 'HEAD', '--'],
+                    capture_output=True, check=False,
+                    timeout=10).returncode != 0
+        except (OSError, subprocess.SubprocessError):
+            pass
+        _STAMP.append({'commit': commit, 'dirty': dirty})
+    return {'fixes': list(ENGINE_FIXES), 'commit': _STAMP[0]['commit'],
+            'dirty': _STAMP[0]['dirty']}
+
 
 class Turn:
     """One complete, fully-specified legal turn.
@@ -155,6 +199,8 @@ class GameRecord:
             'endgame_blocks': self.endgame_blocks,
             'manipulation_mode': self.manipulation_mode,
             'turns': self.turns,
+            # WHICH ENGINE MADE THIS RECORD (see ENGINE_FIXES).
+            'engine': engine_stamp(),
         }
 
 
