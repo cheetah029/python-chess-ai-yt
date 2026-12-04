@@ -170,6 +170,7 @@ A neutral piece, not present in standard chess.
 - Cooldown: both players must take one turn before the boulder can move again.
 - Memory: cannot return to its immediately previous square (can return later).
 - On the central intersection: blocks diagonals only, not ranks/files.
+- On the central intersection it is **untouchable**: no piece, not even the king, can capture it or interact with it (no capture, manipulation, teleport target, jump or knight support); it only blocks diagonals. The king can take it only after it has moved onto a square.
 - For most purposes, treated as friendly by both sides (e.g., `has_team_piece` returns True regardless of color).
 
 ---
@@ -308,6 +309,7 @@ These are mistakes I (Claude) have made repeatedly. Re-read this list before any
 - ❌ **The repetition state hash is "positional + invulnerability only".** Stale — that was the 2026-05-13 design. Since the 2026-05-26 redesign (PRs #77–#79) the hash is the full legal-move-determining state: it also includes the manipulation freeze flag (`moved_by_queen`) and the last-move flags `moved_last_turn` / `reactive_armed`. Do not re-revert to the positional-only framing. Since 2026-07-20 those two flags are FIRST-CLASS piece attributes set by `Board.move` (begin-time arming, target pinned via the any-armed-bishop consult condition) — not derived from `last_move` coordinates; do not re-derive them post-move (that reintroduces the self-blocking-trail gap).
 - ❌ **The "manipulated piece moved on preceding turn" restriction applies even after intervening actions.** No — only SPATIAL moves on the immediately preceding turn count. A transformation in between clears the restriction.
 - ❌ **A king taking the boulder (or a friendly piece) is not a capture for the Tiny Endgame.** It is: it is exempt from the distance limit and resets the distance counts, like every capture (2026-11-27).
+- ❌ **A king next to the starting boulder can capture it.** No — while the boulder is still on the central intersection nothing can capture or interact with it, the king included; it only blocks diagonals. The king can take it only once it has moved onto a square (user-confirmed rule, #464).
 - ❌ **The king's special capture overrides invulnerability.** No — invulnerability is universal protection; even friendly or enemy kings cannot capture invulnerable pieces.
 - ❌ **The repetition rule's state includes the literal last-move squares.** No — the literal `last_move.initial` / `last_move.final` coordinates are never hashed. But last-move RELEVANCE is hashed via the derived flags (`moved_last_turn`, `reactive_armed`): two states differing only in a way no rule consults hash identically; two states where a rule is armed differently hash differently.
 - ❌ **A manipulated knight that jumps gets invulnerability that protects it on the opponent's turn.** No — manipulated knight invulnerability is cleared at the start of the knight player's own next turn, before any opportunity to use it.
