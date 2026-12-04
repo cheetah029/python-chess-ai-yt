@@ -678,6 +678,11 @@ Commands:
   endgame filter) also changes play only in saturated tiny-endgame
   positions, and does not reach any column: every version runs its own
   checkout, and the referee is the engine at 591414c for every level.
+  The referee predates 05b9347 (#406: a king taking the boulder resets
+  the Tiny Endgame counts), so every saved Royal Chess game record here
+  is a pre-fix record; none contains a boulder capture inside an active
+  Tiny Endgame, the only case whose stored counts differ (see
+  `docs/game-records.md`).
 - **¶** More than 5% of the cell's games were truncated or diverged
   (see the record table); they are not in the score.
 - **A diagonal cell of a deterministic version is 50.0% by
