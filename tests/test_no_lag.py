@@ -22,6 +22,7 @@ so they catch a regression of the kind that was actually reported, not
 a slow afternoon.
 """
 
+import gc
 import os
 import sys
 import time
@@ -103,14 +104,115 @@ def test_starting_a_game_is_not_slow_even_on_the_largest_board():
         'opening a 19x19 board took {0:.2f}s'.format(taken['start']))
 
 
+def _window_actions(api):
+    """The window's non-thinking actions, in an order that leaves the
+    game where it started except for the final restart."""
+    return (
+        ('undo', api['undo']),
+        ('redo', api['redo']),
+        ('jump to start', lambda: [None for _ in iter(
+            lambda: api['undo'](), False)]),
+        ('jump to end', lambda: [None for _ in iter(
+            lambda: api['redo'](), False)]),
+        ('copy', api['copy_game']),
+        ('draw', api['draw']),
+        ('restart', api['restart']),
+    )
+
+
+#: Each action is timed this many times, on the same 60-move game.
+ROUNDS = 3
+
+
 def test_every_window_action_is_instant():
     """Undo, redo, jumping to either end, copying, flipping a setting
-    -- none of these thinks, so none of them may take time."""
+    -- none of these thinks, so none of them may take time.
+
+    TWO MEASURES, BECAUSE THE TEST FAILED FOR THE WRONG REASON. It used
+    to time one run of each action by the wall clock, and on a machine
+    busy with other jobs it failed nine times, always on 'copy' (0.165
+    to 0.97 s). Copying costs 0.1 ms of CPU: the time was the window
+    waiting for a `pbcopy` process (#466), stretched by the load. That
+    was a real lag in the real window, which is now fixed (the clipboard
+    is written on a worker). But a single wall-clock sample cannot tell
+    a wait the CODE makes from a stall the MACHINE makes, so:
+
+      * CPU TIME (`time.thread_time`) is the code's own cost. Other jobs
+        cannot inflate it. It is the best of `ROUNDS` too: a garbage
+        collection of the TEST process's heap (the whole suite's objects,
+        nothing the window owns) can land inside any one action and
+        cost CPU, but it does not land in the same action every round.
+      * WALL TIME, the BEST of `ROUNDS` runs. A wait the code makes --
+        a process, a sleep, a lock, a disk -- happens on every run, so
+        it shows in the best one; contention from other jobs comes and
+        goes, so it does not. Taking the minimum is the standard way to
+        measure an intrinsic cost on a shared machine, not a loosening:
+        a deterministic 0.2 s wait fails exactly as before.
+
+    `test_copy_never_waits_for_the_clipboard` covers the system
+    clipboard itself, which tests must never touch (#420).
+    """
     import lgref.play_mnk as play
 
     brain = play.Brain(rounds=1, games=2, seed=1, use_td_leaf=False,
                        depth=2, train_budget=1.0)
-    slow = {}
+    walls, cpus = {}, {}
+
+    def probe(api):
+        api['rebuild'](log_status=False)
+        api['state']['screen'] = 'play'
+        api['resize']()
+        for _round in range(ROUNDS):
+            for move in range(0, 60, 2):
+                api['commit'](move)
+            for name, action in _window_actions(api):
+                wall, cpu = time.perf_counter(), time.thread_time()
+                action()
+                wall = time.perf_counter() - wall
+                cpu = time.thread_time() - cpu
+                walls[name] = min(walls.get(name, wall), wall)
+                cpus[name] = min(cpus.get(name, cpu), cpu)
+        return True
+
+    play.play_window(19, 19, 5, brain, 2,
+                     {play.FIRST: 'human', play.SECOND: 'human'},
+                     probe=probe)
+    assert set(walls) == {'undo', 'redo', 'jump to start', 'jump to end',
+                          'copy', 'draw', 'restart'}
+    costly = dict((name, round(cpu, 3)) for name, cpu in cpus.items()
+                  if cpu > INSTANT)
+    assert not costly, (
+        'these window actions cost CPU time: {0}'.format(costly))
+    slow = dict((name, round(wall, 3)) for name, wall in walls.items()
+                if wall > INSTANT)
+    assert not slow, (
+        'these window actions were not instant on any of {0} runs: '
+        '{1}'.format(ROUNDS, slow))
+
+
+def test_copy_never_waits_for_the_clipboard(monkeypatch):
+    """THE LAG THAT WAS REAL. On a Mac the clipboard is written by
+    starting `pbcopy` and waiting for it; the window waited too, up to
+    0.97 s under load. A test may not start pbcopy (#420), so the system
+    layer is replaced by one that takes a whole second: pressing Copy
+    must still return at once, and the acknowledgement must arrive when
+    the write does. A second is so far over the budget that no amount of
+    load could hide a regression, or fake one."""
+    import lgref.play_mnk as play
+    from lgref import clipboard
+
+    written = []
+
+    def slow_system_clipboard(text):
+        time.sleep(1.0)
+        written.append(text)
+        return True
+
+    monkeypatch.setattr(clipboard, '_via_pyperclip_copy',
+                        slow_system_clipboard)
+    brain = play.Brain(rounds=1, games=2, seed=1, use_td_leaf=False,
+                       depth=2, train_budget=1.0)
+    seen = {}
 
     def probe(api):
         api['rebuild'](log_status=False)
@@ -118,28 +220,27 @@ def test_every_window_action_is_instant():
         api['resize']()
         for move in range(0, 60, 2):
             api['commit'](move)
-        checks = (
-            ('undo', api['undo']),
-            ('redo', api['redo']),
-            ('jump to start', lambda: [None for _ in iter(
-                lambda: api['undo'](), False)]),
-            ('jump to end', lambda: [None for _ in iter(
-                lambda: api['redo'](), False)]),
-            ('copy', api['copy_game']),
-            ('draw', api['draw']),
-            ('restart', api['restart']),
-        )
-        for name, action in checks:
-            _result, cost = elapsed(action)
-            if cost > INSTANT:
-                slow[name] = cost
+        # The suite's heap is collected first, so a collection of it
+        # cannot land inside the one press being timed.
+        gc.collect()
+        wall = time.perf_counter()
+        api['copy_game']()
+        seen['press'] = time.perf_counter() - wall
+        seen['while'] = (api['land_copy'](), api['state']['flash'])
+        assert clipboard.flush(timeout=10.0)
+        seen['after'] = (api['land_copy'](), api['state']['flash'])
+        seen['save'] = api['save']()
         return True
 
     play.play_window(19, 19, 5, brain, 2,
                      {play.FIRST: 'human', play.SECOND: 'human'},
                      probe=probe)
-    assert not slow, 'these window actions were not instant: {0}'.format(
-        slow)
+    assert seen['press'] < INSTANT, (
+        'pressing Copy waited {0:.2f}s for the clipboard'.format(
+            seen['press']))
+    assert seen['while'] == (False, 'copying the game to the clipboard...')
+    assert seen['after'] == (True, 'copied the game to the clipboard')
+    assert written == [seen['save']]
 
 
 # ---- the case study --------------------------------------------------

@@ -2090,13 +2090,31 @@ def play_window(m, n, k, brain, depth, sides, style='squares',
     def settings_text():
         return {'depth': state['depth'], 'training': training_text()}
 
+    #: THE COPY BEING WRITTEN, if any. The clipboard is written on a
+    #: worker (`clipboard.copy_text_soon`): the system layer starts a
+    #: process (`pbcopy`) and waits for it, which took up to 0.97 s on
+    #: a loaded machine while building the save takes 0.1 ms (#466).
+    #: The acknowledgement lands when the write does (`_land_copy`,
+    #: every frame).
+    copying = {'pending': None}
+
+    def _land_copy():
+        """Acknowledge a finished copy. True if one was acknowledged."""
+        pending = copying['pending']
+        if pending is None or not pending.done():
+            return False
+        copying['pending'] = None
+        ok = pending.ok or clipboard.copy_via_scrap(pending.text)
+        state['flash'] = ('copied the game to the clipboard' if ok
+                          else 'the clipboard is unavailable here')
+        return True
+
     def copy_game():
         text = save_text(game[0], state['m'], state['n'], state['k'],
                          state['style'], played, state['sides'],
                          settings_text(), future)
-        state['flash'] = ('copied the game to the clipboard'
-                          if clipboard.copy_text(text)
-                          else 'the clipboard is unavailable here')
+        copying['pending'] = clipboard.copy_text_soon(text)
+        state['flash'] = 'copying the game to the clipboard...'
 
     def paste_game():
         loaded = load_text(clipboard.read_text() or '')
@@ -2403,6 +2421,7 @@ def play_window(m, n, k, brain, depth, sides, style='squares',
         if probe({'state': state, 'hits': hits, 'bump': bump,
                   'undo': undo, 'redo': redo, 'restart': restart,
                   'commit': commit, 'copy_game': copy_game,
+                  'land_copy': _land_copy, 'copying': copying,
                   'paste_game': paste_game, 'draw': draw,
                   'rebuild': rebuild, 'resize': resize,
                   'enter_setup': enter_setup, 'game': game,
@@ -2637,6 +2656,7 @@ def play_window(m, n, k, brain, depth, sides, style='squares',
         # every frame and cheap: it is a thread liveness test.
         if state['screen'] == 'play':
             _land_judge()
+        _land_copy()
         if state['screen'] == 'play' and _thinking_done():
             if _land_think():
                 # Let a human see an agent-vs-agent game unfold.
@@ -2649,6 +2669,9 @@ def play_window(m, n, k, brain, depth, sides, style='squares',
         hits = draw()
         hits_screen = state['screen']
         pygame.time.wait(16)
+    # A COPY MADE JUST BEFORE CLOSING still reaches the clipboard: the
+    # writer is a daemon thread and would die with the window.
+    clipboard.flush(timeout=2.0)
     if probe is None:
         # NOT WHEN DRIVEN BY A PROBE. `pygame.quit()` tears down fonts
         # for the whole PROCESS, so a test that opens this window left
