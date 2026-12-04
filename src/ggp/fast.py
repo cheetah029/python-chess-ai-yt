@@ -292,21 +292,24 @@ def _call(em, lit, bound, k):
     em.match(f, lit, bound, 'continue')
 
 
-def _compile(head, body, demand, delta_at=None, call_pos=None):
+def _compile(head, body, demand, delta_at=None, call_pos=None,
+             ordered=False):
     """Source of a function `(M, X, D, out, a)` adding every head
     instance the body derives in model X (relations M) to `out`.
 
     With `delta_at` set, literal number `delta_at` reads the new facts
     `D` instead. With `call_pos` set, the rule answers an on-demand call
     whose arguments at those positions are given in `a`; its body is
-    ordered for those bindings, and a head variable left unbound stays
-    a variable in the answer, as the resolver leaves it."""
+    ordered for those bindings (unless `ordered`: the caller has ordered
+    it already, safely for those bindings), and a head variable left
+    unbound stays a variable in the answer, as the resolver leaves it."""
     em = _Emitter()
     bound = set()
     if call_pos is not None:
         for j, i in enumerate(call_pos):
             em.match('a[%d]' % j, head[1 + i], bound, 'return')
-        body = _order(body, demand, bound)
+        if not ordered:
+            body = _order(body, demand, bound)
     for k, lit in enumerate(body):
         op = lit[0] if isinstance(lit, tuple) and lit else lit
         if op == '=':

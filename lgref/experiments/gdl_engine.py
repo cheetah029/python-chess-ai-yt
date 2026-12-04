@@ -162,3 +162,36 @@ def features(engine):
     return named_by_the_rules(
         gdl.features(view(engine), roles=ROLES, relaxed=False),
         description_constants())
+
+
+_ARMED = None
+
+
+def armed_counts():
+    """The armed-consequence relaxation of `docs/gdl/integrated.gdl`
+    (`lgref.experiments.armed`, #460), compiled once."""
+    global _ARMED
+    if _ARMED is None:
+        from ggp.game import GGPGame
+
+        from lgref.experiments import armed
+
+        path = os.path.join(os.path.dirname(_SRC), 'docs', 'gdl',
+                            'integrated.gdl')
+        _ARMED = armed.Armed(GGPGame.from_file(path)._rules_kb, ROLES)
+    return _ARMED
+
+
+def features_armed(engine):
+    """`features`, plus the consequences armed against a move (#460):
+    every `next` rule with a `does` literal, relaxed over the move and
+    counted in this position. Extractor name `gdl_engine+armed`."""
+    from lgref.experiments import gdl
+
+    facts = engine_facts(engine)
+    out = named_by_the_rules(
+        gdl.features(StateView(facts, engine.current_player), roles=ROLES,
+                     relaxed=False),
+        description_constants())
+    out.update(armed_counts().counts(facts))
+    return out
