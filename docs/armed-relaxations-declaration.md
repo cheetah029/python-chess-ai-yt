@@ -322,3 +322,24 @@ slower than on 2026-12-01.
 1.87x is at most 2.0x, so the cost check passes, though with little
 margin. Training and Race A now proceed exactly as declared in
 sections 5 and 6.
+
+### Confirmation on a quieter machine: 1.85x
+
+The coordinator asked for a confirmation because the margin was thin.
+It used the same declared method: the same 3 positions, depth 4 and
+zero weights. This time the two builds were interleaved per position
+(armed, then gdl, each on a fresh copy of the position), so that load
+drift hits both. At most one other heavy job was running
+(`.agents/resume-2026-11-27/armed/bench4/`, script
+`cost_bench_interleaved.py`).
+
+| position | gdl_engine | gdl_engine+armed | ratio | evaluations (both) | same move |
+|---|---|---|---|---|---|
+| 0 | 16.1 s | 32.4 s | 2.02x | 22067 | yes |
+| 1 | 13.8 s | 25.6 s | 1.85x | 18734 | yes |
+| 2 | 11.3 s | 18.7 s | 1.66x | 12055 | yes |
+| **median** | **13.8 s** | **25.6 s** | **1.85x** | | |
+
+The declared statistic is the median, and it is 1.85x, so the check
+passes again. Position 0 alone is just above 2.0x. Training proceeds
+as declared.
