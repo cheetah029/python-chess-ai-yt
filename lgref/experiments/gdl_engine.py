@@ -162,3 +162,50 @@ def features(engine):
     return named_by_the_rules(
         gdl.features(view(engine), roles=ROLES, relaxed=False),
         description_constants())
+
+
+_SYMMETRY = []
+
+
+def symmetry():
+    """The verified role symmetry of `docs/gdl/integrated.gdl` (#474),
+    found from the description by `lgref.experiments.symmetry` and kept
+    for the process. For Royal Chess it is the half-turn of the board
+    with the colours swapped; its exception region is the initial
+    position (`turn_number(1)`: white may not move the boulder on the
+    first turn)."""
+    if not _SYMMETRY:
+        from ggp.game import GGPGame
+        from lgref.experiments import symmetry as found
+
+        path = os.path.join(os.path.dirname(_SRC), 'docs', 'gdl',
+                            'integrated.gdl')
+        _SYMMETRY.append(found.of_game(GGPGame.from_file(path)))
+    return _SYMMETRY[0]
+
+
+def frame_features(engine):
+    """`features`, read in the reference role's frame (#474): the
+    extractor `gdl_engine+frame`.
+
+    With white (the role to move first) to move, or in the initial
+    position, this is exactly `features`. With black to move, it is the
+    features of the half-turned, colour-swapped position with white to
+    move, owners swapped back. So the evaluation of a position equals
+    the evaluation of its mirror image for any weights, and a weight on
+    `cell@1is8` means the same thing for both colours.
+    """
+    return frame_features_of(engine_facts(engine), engine.current_player)
+
+
+def frame_features_of(facts, mover):
+    """`frame_features` for a position given as GDL facts and the role to
+    move."""
+    from lgref.experiments import gdl
+    from lgref.experiments import symmetry as frames
+
+    state, mover, swap = frames.in_frame(symmetry(), facts, mover)
+    counts = gdl.features(StateView(state, mover), roles=ROLES,
+                          relaxed=False)
+    return named_by_the_rules(frames.relabel(counts, swap),
+                              description_constants())

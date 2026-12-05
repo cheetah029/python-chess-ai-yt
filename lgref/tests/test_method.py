@@ -2296,6 +2296,30 @@ DECLARED = {
     # the region the claim is correctness, not a gain proved by class:
     # a value is reused only under the history it was computed under.
     'the search key carries the history the rules consult': 'CONFINED',
+    # DECLARED BEFORE THE CODE, 2026-12-04 (#474), in
+    # `docs/seat-symmetry-474.md`, committed first (20bdcca). Measured
+    # defect: the GDL evaluation of Royal Chess values a position and
+    # its colour-swapped, half-turned mirror 0.19 apart in win
+    # probability on average (gdl_w71; 0.48 for armed_w71), always for
+    # black, because coordinate features are named by absolute value.
+    #
+    # THE CHANGE: a role symmetry sigma is derived from the description
+    # and verified (`lgref/experiments/symmetry.py`); a new extractor,
+    # `gdl_engine+frame` (and `gdl.frame_features`), reads a position
+    # with the non-reference role to move as sigma(position) with the
+    # reference role to move, owners swapped back.
+    #
+    # CONFINED. Outside the region -- no verified symmetry, the
+    # reference role to move, or a state in the exception region -- the
+    # new extractor returns exactly the old features. Discharged on
+    # sampled states of every symmetric repository game, the two
+    # two-role games with no symmetry, and Royal Chess (white to move,
+    # and the initial position). Inside the region the claim is
+    # correctness by construction, V(s) == V(sigma(s)) for any weights
+    # (`test_symmetry.py`), not a gain proved by class. Old payloads
+    # name `gdl_engine`, whose code path is untouched.
+    'the GDL evaluation reads the position in the mover\'s frame':
+        'CONFINED',
 }
 
 #: Switches that reach the player but are OFF. A switch that is off
@@ -6539,6 +6563,16 @@ def test_one_state_hash_can_have_two_sets_of_legal_turns():
     assert after < before, (len(after), len(before))
 
 
+def test_the_mover_frame_is_confined():
+    """CONFINED, declared before the code (#474): outside the region
+    the frame acts on, the canonicalised features are the old ones."""
+    from lgref.tests.test_symmetry import confined_cases
+
+    record(certificate.confined(
+        'the GDL evaluation reads the position in the mover\'s frame',
+        lambda pair: 0 if pair[0] == pair[1] else 1, confined_cases()))
+
+
 def test_every_proven_certificate_matches_the_class_it_was_designed_for():
     """THE CHECK AGAINST FITTING THE ARGUMENT TO THE CODE.
 
@@ -6589,7 +6623,8 @@ def test_every_proven_certificate_matches_the_class_it_was_designed_for():
                     test_the_hot_modules_compiled_by_cython_play_identically,
                     test_gdl_game_nature_and_views_are_confined,
                     test_the_search_key_carrying_history_is_confined,
-                    test_futility_removal_is_an_unsound_premise):
+                    test_futility_removal_is_an_unsound_premise,
+                    test_the_mover_frame_is_confined):
         try:
             certify()
         except Exception as trouble:         # pragma: no cover

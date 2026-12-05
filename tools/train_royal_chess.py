@@ -6,11 +6,14 @@ which meant the thing that makes a candidate was untracked, untested,
 and free to drift from the gate that judges it. A build nobody can
 reproduce is a build nobody can check.
 
-    python3 tools/train_royal_chess.py <seed> <out.json> [rounds] [per] [--lean] [--gdl]
+    python3 tools/train_royal_chess.py <seed> <out.json> [rounds] [per]
+        [--lean] [--gdl [--frame]]
 
 `--gdl` trains on the features read from the game description
 (`lgref/experiments/gdl_engine.py`, #397) instead of the hand-written
-Royal Chess extractor.
+Royal Chess extractor. `--frame` (with `--gdl`) reads them in the
+reference role's frame (`gdl_engine+frame`, #474), so they are the same
+for both colours.
 
 `--lean` applies the measured ablation in `LEAN` (overridable with
 `ABLATE`). Note what it does NOT drop: the aggregate `Pinned`. A piece
@@ -80,6 +83,11 @@ def main():
         # extractor. Nothing hand-written about Royal Chess.
         from lgref.experiments.gdl_engine import features as from_gdl
         base, name = from_gdl, 'gdl_engine'
+        if '--frame' in sys.argv:
+            # READ IN THE REFERENCE ROLE'S FRAME (#474), so a coordinate
+            # feature means the same for both colours.
+            from lgref.experiments.gdl_engine import frame_features
+            base, name = frame_features, 'gdl_engine+frame'
     if '--lean' in sys.argv:
         base = drop_prefixes(base, LEAN)
     ext, dropped = decorrelate(base, make_engine)
