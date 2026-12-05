@@ -1429,7 +1429,8 @@ def royal_chess_extractor(payload, path='<payload>'):
 
 
 def load_royal_chess_searcher(path, max_depth=8, quiescence=2,
-                              resolve_ties=True, avoid_proved_losses=True):
+                              resolve_ties=True, avoid_proved_losses=True,
+                              neutral_ties=False):
     """A `search.Searcher` over weights saved by a TD run.
 
     THERE IS NO CLOCK to pass. A per-move wall clock was removed from
@@ -1523,4 +1524,8 @@ def load_royal_chess_searcher(path, max_depth=8, quiescence=2,
     # AND A CHOSEN MOVE PROVED LOST IS REPLACED BY ONE PROVED TO ESCAPE
     # (#306, §26): the same certificate, applied to every decision.
     searcher.avoid_proved_losses = avoid_proved_losses
+    # A TIE NO PROOF SETTLES IS BROKEN NEUTRALLY, not by generator order
+    # (#476, `candidate-designs.md` §27). OFF until the user approves it;
+    # the race turns it on to measure it.
+    searcher.neutral_ties = neutral_ties
     return searcher
