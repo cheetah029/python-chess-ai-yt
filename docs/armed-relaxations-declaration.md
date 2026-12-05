@@ -343,3 +343,45 @@ drift hits both. At most one other heavy job was running
 The declared statistic is the median, and it is 1.85x, so the check
 passes again. Position 0 alone is just above 2.0x. Training proceeds
 as declared.
+
+## Race A result: FAIL (4 of 20)
+
+Race A was played as declared in section 6:
+- ARMED = `armed_w71` (seed 71, `--gdl --armed`, 6x60, trained from
+  ddc936a), against GDL = `gdl_w71`;
+- both at depth 4 with quiescence 2 and compiled modules;
+- openings 0..19, colours alternating, no ply cap;
+- player version b99f40b65e70 saved before the first game.
+
+The gzipped records are in `.agents/resume-2026-11-27/armed/raceA/`.
+
+| | games | ARMED wins | score |
+|---|---|---|---|
+| ARMED as White (even indices) | 10 | 0 | 0% |
+| ARMED as Black (odd indices) | 10 | 4 | 40% |
+| **all** | **20** | **4** | **20%, Wilson 95% lower bound 8.1%** |
+
+20% is at most 40%, so by the declared rule the race FAILS after 20
+games. Race B is not played, and the candidate is not offered. Every
+game ended by royal capture, in 49 to 256 plies. Black won 16 of the
+20.
+
+Readings (section 7). None of them is a gate; they are reported
+because the declaration lists them:
+
+- **Pieces lost to bishop (reactive) captures:** ARMED 32, GDL 17.
+  The relaxation was meant to fix this defect, and it did not: the
+  trained armed weights are small (from -0.06 to +0.07), and ARMED
+  lost more pieces this way, not fewer.
+  `armed:reactive_armed|move.pawn` was dropped by the standard
+  decorrelation step as collinear.
+- **Captures suffered overall:** ARMED 242, GDL 185.
+- **Mean piece-count difference (ARMED minus GDL) before each move, by
+  phase:**
+  - plies 0-39: -0.44;
+  - plies 40-119: -1.40;
+  - plies 120+: -4.21;
+  - tiny endgame: no positions.
+
+  ARMED is behind in material in every band, so even a passing race
+  would have been blocked from being offered.
