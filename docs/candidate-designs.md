@@ -1518,3 +1518,65 @@ two copies of the player, common in the reviewer's endgame.
 10–33 s on a loaded machine. The player has no clock, so time cannot
 change a move. On for the Royal Chess player only
 (`load_royal_chess_searcher`), off in `Searcher`.
+
+## 27. A tie no proof settles is broken neutrally — CONFINED, built, OFF (#476)
+
+**The user, 2026-12-04:** a hand-signed tie preference ("prefer the
+move that won't stay legal", "prefer captures") is not general: a game
+may reward the opposite. And the seat check (#474) found that the
+search's own tie rule is not colour-neutral either.
+
+### The defect
+
+When root moves are valued exactly equal and no proof (§24–§26)
+settles the tie, the first move *searched* wins. The search order
+starts from the move generator's board order, which is row-major from
+Black's back rank. A tie between two mirrored moves is therefore broken
+one way for White and the other way for Black: a seat asymmetry in a
+player whose evaluation has none (the shipped V7's evaluation has no
+coordinate features at all). It is the likely source of the mild,
+not yet significant, black lean between V4 and V7 in the version
+tables (V4 vs V4: 41% / 59% for the first-listed side as White / Black;
+V7 vs V4: 78% / 100%).
+
+### The design
+
+`Searcher.neutral_ties`. After the proof rules, if the exact-tie set
+(the same null-window and full-window probes `_resolve_tie` already
+makes) is non-empty and no proof changed the move, choose among the
+tied moves by `sha256("tie-476" | tie_seed | position key | sorted
+descriptions)`. A caller's `tie_break` still ranks first.
+
+- **No preference.** Nothing says which kind of move is better.
+- **No order.** Candidates are sorted by description before the hash,
+  so neither the generator's nor the search's order can decide.
+- **Reproducible.** Same position and seed, same move; a race can vary
+  `tie_seed`.
+
+### Certificate: CONFINED
+
+With no exact tie, the move, the node count and every table are
+identical (the probes run on copied tables, which are restored).
+Inside a tie, the move taken is valued exactly as the one it replaces.
+It is **not** a gain proved by class: it removes an order dependence
+and claims no strength. That is why it is built and **OFF** until the
+user approves switching it on.
+
+Cost: none for the Royal Chess player, which already probes every
+rival for `resolve_ties`. For a searcher with `resolve_ties` off,
+turning it on adds those probes to every decision.
+
+**Correction recorded here:** the m,n,k line-count tie-break
+(`play_mnk.TIE_BREAK_ENABLED`) is OFF, not in play, so it biases no
+game today. If it is ever switched on, its hand-signed sign ("more
+winning lines is better") has the same generality problem in a misère
+game, and needs the same treatment.
+
+Proved by `test_a_tie_no_proof_settles_is_broken_neutrally_confined`
+(`test_method.py`) and `lgref/tests/test_neutral_ties.py`: off by
+default; with it off, reversing the move list changes the move; with it
+on, 12 shuffles give the same move; seeds spread the choice over all
+9 tied cells of an empty 3x3 board; a caller's `tie_break` wins; and
+CONFINED on real evaluations. Two mutations, each caught: a pick that
+depends on list order fails 3 tests, and a pick outside the tie fails
+the CONFINED test.

@@ -311,6 +311,27 @@ class Searcher:
         #: Only cost: a longer horizon finds more proofs and every proof
         #: is sound at every horizon (`_forces`).
         self.tie_proof_extra = 1
+        #: AMONG EXACT TIES THAT NO PROOF SETTLES, CHOOSE NEUTRALLY
+        #: (#476, `candidate-designs.md` §27). OFF here and OFF in the
+        #: player until the user approves switching it on.
+        #:
+        #: Without it the first move SEARCHED wins a tie, and the search
+        #: order starts from the generator's row-major board order. That
+        #: order is not colour-symmetric: it scans from Black's back
+        #: rank, so the two seats break the same tie differently -- a
+        #: seat asymmetry in a player whose evaluation has none.
+        #:
+        #: The neutral choice is a pure function of the tied moves'
+        #: descriptions, the position's own key and `tie_seed`: no
+        #: preference anyone signed ("captures", "keeps options",
+        #: "central"), and no dependence on the order anything was
+        #: generated or searched in. It touches only moves the search
+        #: values exactly equal (the probes `_resolve_tie` already
+        #: makes), and a `tie_break` given by the caller still ranks
+        #: first.
+        self.neutral_ties = False
+        self.tie_seed = 0
+        self.ties_neutral = 0
         #: Nodes one proof may spend. None: `tie_proof_scale` times the
         #: nodes the search spent on this decision (#303). COST ONLY: an
         #: unfinished proof is "not proven" and never changes a move.
@@ -612,7 +633,7 @@ class Searcher:
                     # anybody chose.
                     self.settled += 1
                     break
-        if self.resolve_ties and self.depth_reached:
+        if (self.resolve_ties or self.neutral_ties) and self.depth_reached:
             chosen = self._resolve_tie(sim, sim_turns, best_index, me)
             if chosen != best_index:
                 best_index = chosen
@@ -710,6 +731,7 @@ class Searcher:
             return self._proved(engine, turns[index], horizon - 1, me,
                                 outcome, allowance)
 
+        exact = []
         try:
             below = top - self.pvs_epsilon
             exact = [index for index in range(len(turns))
@@ -718,6 +740,7 @@ class Searcher:
                      and value(index, depth, 0.0, 1.0) == top]
             if exact:
                 self.ties_seen += 1
+            if exact and self.resolve_ties:
                 # Rivals in GENERATOR order, so the answer is a property
                 # of the position and not of the tables.
                 #
@@ -743,7 +766,49 @@ class Searcher:
             self.tie_nodes += spent
         if chosen != best_index:
             self.ties_resolved += 1
+        elif exact and self.neutral_ties:
+            # NO PROOF SETTLED THE TIE, so the evaluation and the game
+            # (within the horizon) both have nothing to say: choose
+            # neutrally (#476, see `neutral_ties` in __init__).
+            chosen = self._neutral_choice(engine, turns,
+                                          [best_index] + exact)
+            if chosen != best_index:
+                self.ties_neutral += 1
         return chosen
+
+    def _neutral_choice(self, engine, turns, tied):
+        """One of `tied` (root indices the search values exactly
+        equal), chosen as a pure function of the tied moves'
+        descriptions, the position's own key and `tie_seed`.
+
+        NOT A PREFERENCE. Nothing here says which kind of move is
+        better; a game that rewards captures, quiet moves, more options
+        or fewer is treated the same. NOT AN ORDER. The candidates are
+        sorted by description first, so neither the generator's board
+        order (which is not colour-symmetric) nor the search's own
+        ordering can decide. A caller's `tie_break` still ranks first:
+        only moves it scores highest remain candidates.
+        """
+        import hashlib
+
+        from lgref.experiments.mcts import describe
+
+        if self.tie_break is not None:
+            top = max(self.tie_break(turns[i]) for i in tied)
+            tied = [i for i in tied if self.tie_break(turns[i]) == top]
+        named = sorted((repr(describe(turns[i])), i) for i in tied)
+        key = ''
+        board = getattr(engine, 'board', None)
+        state_hash = getattr(board, 'get_state_hash', None)
+        if state_hash is not None:
+            try:
+                key = repr(state_hash(engine.current_player))
+            except Exception:
+                key = ''
+        text = '|'.join(['tie-476', str(self.tie_seed), key]
+                        + [name for name, _i in named])
+        digest = int(hashlib.sha256(text.encode('utf-8')).hexdigest(), 16)
+        return named[digest % len(named)][1]
 
     def _proved(self, engine, turn, plies, me, outcome, allowance):
         """Play `turn`, then ask `_forces` within `plies`, spending at
