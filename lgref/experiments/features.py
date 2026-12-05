@@ -1406,11 +1406,18 @@ def royal_chess_extractor(payload, path='<payload>'):
         from lgref.experiments.gdl_engine import features as from_gdl
         return from_gdl
 
+    def _gdl_engine_frame():
+        # The same features read in the reference role's frame (#474),
+        # so they mean the same for both colours.
+        from lgref.experiments.gdl_engine import frame_features
+        return frame_features
+
     builders = {'royal_chess': royal_chess,
                 'with_threshold(royal_chess)': with_threshold(royal_chess),
                 'with_presence(royal_chess)': with_threshold(royal_chess),
                 'legacy': _legacy(),
-                'gdl_engine': _gdl_engine()}
+                'gdl_engine': _gdl_engine(),
+                'gdl_engine+frame': _gdl_engine_frame()}
     if name not in builders:
         raise ValueError(
             'weights at {0} name an extractor this loader does not '

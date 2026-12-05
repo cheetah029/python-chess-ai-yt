@@ -118,3 +118,40 @@ reported split by FRAME's colour.
 
 Out of scope, kept on #474's list as a follow-up: breaking exact root
 ties neutrally (seeded) instead of by move-generation order.
+
+## 5. What the detector finds (implementation, after the declaration)
+
+`lgref/experiments/symmetry.py`; pinned by `lgref/tests/test_symmetry.py`.
+
+| game | symmetry | constants that move | exception region |
+|---|---|---|---|
+| Royal Chess (`integrated.gdl`) | white <-> black | files a<->h, ranks 1<->8, directions n<->s, e<->w, ne<->sw, nw<->se | `turn_number(1)` (the initial position) |
+| tic-tac-toe, m,n,k (3,3,3), (4,6,3), (5,5,4) | xplayer <-> oplayer | x <-> o | none |
+| corridor | white <-> black | none | none |
+| nim, chomp | first <-> second | none | none |
+| breakthrough (4 and 5 ranks), checkers 4x4 | white <-> black | the ranks reversed | none |
+| kalah | north <-> south | n1, n2, n3, nstore <-> s1, s2, s3, sstore | none |
+| dropthree | red <-> yellow | r <-> y | none |
+| othello 4x4, skirmish, dots and boxes, the synth games | the roles | none | none |
+| fox and geese | none (asymmetric) | | |
+| hex 3x3 | none: its symmetry is a transpose, which is not a candidate | | |
+| GDL-II/III games | none is used | | |
+
+Corridor is symmetric although the second player wins 77%: the rules
+treat the roles alike and only the start differs. "White on a, black on
+b, white to move" is the same position as "black on a, white on b, black
+to move", and the frame reads them alike while still seeing who is
+ahead. Nim and m,n,k get a swap with nothing else moving, or only the
+marks moving.
+
+Two refinements were needed beyond the declared design, and both only
+widen what can be PROVED, never what is accepted without proof:
+- Only the static relations the game CONSULTS must map onto themselves
+  (those a non-static rule reads, plus the keywords). Royal Chess orders
+  its ranks with `rank_upward`, which the reversal turns into its
+  inverse, but only `rank_gap` and `diag_step` read it, and their
+  extensions do map.
+- A rule's image may match a rule of the description up to an argument
+  symmetry of a static relation it reads, read from that relation's
+  extension: `manhattan(F1,R1,F2,R2,D)` is the same with the two squares
+  exchanged.

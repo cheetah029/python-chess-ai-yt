@@ -659,6 +659,51 @@ def features(game, roles=None, ownership=None, derived=False,
     return dict(counts)
 
 
+class _FrameView(object):
+    """A state read in another frame: what `features` needs, and the
+    game's rules for the relaxations."""
+
+    __slots__ = ('state', 'roles', 'current_player', 'ggp')
+
+    def __init__(self, state, roles, current_player, ggp):
+        self.state = state
+        self.roles = list(roles)
+        self.current_player = current_player
+        self.ggp = ggp
+
+
+def frame_features(game, roles=None, ownership=None, derived=False,
+                   relaxed=True):
+    """`features`, read in the reference role's frame (#474).
+
+    When the description has a verified role symmetry sigma
+    (`lgref.experiments.symmetry`) and the other role is to move, the
+    features are those of sigma(state) with the reference role to move,
+    with each owner swapped back. So a position and its mirror image
+    get the same evaluation for any weights. Everywhere else -- no
+    symmetry, the reference role to move, a state in the symmetry's
+    exception region -- this IS `features`.
+    """
+    from lgref.experiments import symmetry
+
+    ggp = getattr(game, 'ggp', game)
+    state = getattr(game, 'state', None)
+    found = symmetry.of_game(ggp) if state is not None else None
+    framed, mover, swap = symmetry.in_frame(
+        found, state, getattr(game, 'current_player', None))
+    if swap is None:
+        return features(game, roles=roles, ownership=ownership,
+                        derived=derived, relaxed=relaxed)
+    if derived:
+        raise ValueError('derived relations read the game\'s own state, '
+                         'so they cannot be read in another frame')
+    view = _FrameView(framed, roles if roles is not None else
+                      getattr(game, 'roles', ()), mover, ggp)
+    return symmetry.relabel(
+        features(view, roles=roles, ownership=ownership, derived=False,
+                 relaxed=relaxed), swap)
+
+
 class View(collections.namedtuple('View', ('role', 'steps', 'legal'))):
     """What one role of a GDL-II game may know (issue #286).
 
