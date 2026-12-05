@@ -106,7 +106,8 @@ def test_on_the_choice_spreads_over_the_tied_moves():
 
 def test_a_callers_tie_break_still_ranks_first():
     game = MNK(m=3, n=3, k=3)
-    centre = describe(list(game.get_all_legal_turns())[4])  # cell 4 = centre of 3x3
+    # cell 4 is the centre of a 3x3 board
+    centre = describe(list(game.get_all_legal_turns())[4])
 
     def prefer_centre(turn):
         return 1.0 if describe(turn) == centre else 0.0
