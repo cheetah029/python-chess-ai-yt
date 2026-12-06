@@ -16,7 +16,15 @@ source file is cited under it. Do not edit numbers by hand: the test
 differs. Per-game rows that are too bulky for this file are in
 `tables/*.csv`; their index is in Appendix C.
 
-**Status.** Built on 2026-12-05 from the repository's `main` branch.
+**Status.** Built from the repository's `main` branch.
+**V2's representative for Paper A: @@value representative.** The user
+decided (2026-12-06) that V2.1 cannot be Paper A's method while it
+produces oversized catch-all groups, and that V2.2 is developed further on
+the development games until the user approves it; only then is it frozen
+and run on the test set and Royal Chess. Until then, the version tables
+below still show V2.1 in V2's column, and V2.0 and V2.1 are the
+history of V2 (V2.0 in the appendix of superseded versions). V2.2 status:
+@@value v22.
 The working title keeps the word "mechanics" as given. Everywhere else
 the project's terminology is used (Section 2).
 
@@ -372,7 +380,8 @@ exact). The correction: only the leaves (C1) are deletion-only. The
 other settings were rechecked under the correction (C5 and C9 read only
 groupings, untouched by C4; C6's tie-breaks all score +11 again).
 
-**V2.1 (V2's representative in Paper A; the user's decision,
+**V2.1 (V2's representative from 2026-12-01; under the user's decision
+of 2026-12-06 it is to be superseded by an approved V2.2; the user's decision,
 2026-12-01).** V2.0's candidates, interventions and settings, so its
 Metrics 1-10 equal V2.0's on every game. Only the rule level changes:
 no C9 token split (each consensus community shown whole), and a
@@ -390,8 +399,14 @@ V2.1 was reached after two designs refused by its own declared gate
 (Section 9). **V2.0 is superseded**: it is reported in the appendix
 "Superseded versions" of the version tables (Appendix B), never as V2.
 
-@@if v22=refused
-**V2.2, a refused attempt (2026-12-05/06).** Motivated by the user's
+@@if v22=developing
+**V2.2, under development on the development games (not frozen).**
+Its first full development check (2026-12-06) is recorded below. It is
+an interim result of a method still being developed, not a final one.
+
+@@endif
+@@if v22_first_check=shown
+**V2.2's first full development check (2026-12-05/06).** Motivated by the user's
 inspection of V2.1 on Royal Chess, a held-out game that is not one of
 Paper A's games (one displayed group of 169 of 597 statements mixing
 several rules), V2.2 was designed on development evidence only, after a
@@ -408,15 +423,16 @@ to the group of its callers; B measured). Patterns A and B were
 hypothesised from the coordinator's inspection of V2.1 on Royal Chess at
 the user's direction; every choice and threshold was set on development
 games only. An early freeze made before all decisions were in was
-withdrawn and kept as a dated draft. **V2.2 was refused on its declared
+withdrawn and kept as a dated draft. **This draft of V2.2 failed its declared
 development criterion R1′** (rule-level consistency on the 7 frozen
 development games at least V1's 0.9564): 0.9559. The loss is on Nim
 under the argument-permutation rewrite (1.000 → 0.770): only the
 combination of the content-hash tie rule and C13 loses consistency.
 Criterion D (displayed-group removals against V2.1, ownership, Metric 1)
 on the 7 frozen development games: 5 wins / 12 ties / 17 losses;
-including homestead: @@value v22_homestead_d. V2.1 remains V2's
-representative. Nothing of V2.2 ran on the test set or Royal Chess.
+including homestead: @@value v22_homestead_d. V2.2 continues to be
+developed on the development games. Nothing of V2.2 ran on the test set
+or Royal Chess.
 
 @@table results-v22.md 1
 
@@ -438,7 +454,8 @@ The Nim diagnosis:
 | V0.0 | null (random, shape-matched) | 2026-11-26 | 379b67d | 8d8a0ed |
 | V1.8 | V1's representative; the Paper A freeze | 2026-11-27 | ab7b33b | ab7b33b (merge of PR #357) |
 | V2.0 | superseded by V2.1 | 2026-11-28 | 0ed85de | 7aa677b |
-| V2.1 | V2's representative | 2026-11-30 | 048268c | fe9af9c |
+| V2.1 | V2's representative until an approved V2.2 (see Status) | 2026-11-30 | 048268c | fe9af9c |
+| V2.2 | under development; not frozen | @@value v22_freeze_date | @@value v22_code_sha | @@value v22_main_sha |
 
 *Source: `docs/lgref-versions.md`, `docs/paper-a/freeze.md`,
 `lgref-v2-freeze.md`, `lgref-v21-freeze.md`.*

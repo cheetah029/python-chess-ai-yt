@@ -22,8 +22,10 @@ outcome is one command away:
 
 | key | values | effect |
 |---|---|---|
-| `representative` | `V2.1` (or a later V2 build, if adopted) | which build the text names as V2's representative |
-| `v22` | `refused` | include V2.2's development refusal, its decision table and D's support per game |
+| `representative` | null until the user approves a V2 build, then its name | V2's representative for Paper A; null prints a PENDING marker |
+| `v22` | `developing` (or a later status) | V2.2's status line; `developing` adds the "under development" note |
+| `v22_first_check` | `shown` | include V2.2's first full development check (decision table, criteria, D's support per game, the Nim diagnosis) |
+| `v22_freeze_date`, `v22_code_sha`, `v22_main_sha` | null until V2.2 is frozen | the V2.2 row of the frozen-configurations table |
 | `v22_homestead_d` | null, or the final D numbers as text | homestead's part of criterion D; null prints a PENDING marker |
 | `displayed_removals`, `human_check` | `pending` / `done` | status lines; their tables appear once `results-displayed-removals.md` / `results-human-check.md` exist |
 

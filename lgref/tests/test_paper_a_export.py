@@ -226,7 +226,10 @@ def test_the_package_states_the_framing_and_the_v22_decision(out):
     assert 'Neither pool\nresult may be presented as a measure of grouping' \
         in text
     assert text.index('### 7.0') < text.index('### 7.1')
-    if chosen['v22'] == 'refused':
-        assert 'V2.2 was refused on its declared' in text
+    if chosen['v22_first_check'] == 'shown':
+        assert 'failed its declared\ndevelopment criterion R1' in text
+    if chosen['representative'] is None:
+        assert "V2's representative for Paper A: **[PENDING: " \
+            'representative]**' in text
     if chosen['v22_homestead_d'] is None:
         assert '**[PENDING: v22_homestead_d]**' in text

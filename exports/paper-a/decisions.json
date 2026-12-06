@@ -1,7 +1,11 @@
 {
- "representative": "V2.1",
- "v22": "refused",
+ "representative": null,
+ "v22": "developing",
+ "v22_first_check": "shown",
  "v22_homestead_d": null,
+ "v22_freeze_date": null,
+ "v22_code_sha": null,
+ "v22_main_sha": null,
  "displayed_removals": "pending",
  "human_check": "pending"
 }
