@@ -56,7 +56,6 @@ from lgref.experiments.discover import NEUTRAL_OWNERS
 CONSUMED_FLAGS = frozenset(('is_royal', 'is_transformed'))
 
 
-
 def _is_reactive_captor(piece):
     """Does this piece capture by waiting rather than by attacking?
 
@@ -522,7 +521,6 @@ def royal_chess(engine, skip=(), see_intersection_boulder=False):
         for side in ('white', 'black'):
             for flag in flag_names:
                 counts.setdefault((side, 'Flag:' + flag), 0)
-
 
     # ---- PINNED: standing where moving is answered by a capture -----
     #
