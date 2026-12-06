@@ -33,6 +33,7 @@ circularity, and the user must review it.
 | reference groupings (`lgref/bench/references/*.csv`) | Claude | **provisional**. Not human annotations |
 | reference variants and probes (`lgref/bench/variants/*.yaml`) | Claude | executable specifications, derived from each game's stated rules |
 | annotation packet (`docs/paper-a/annotation/`) | Claude | blank; for human annotators |
+| full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
 
 - **Reference groupings.** The controls' sheets are converted mechanically
   from `lgref/identify/testgames/ground_truth.py`. An earlier Claude
@@ -810,3 +811,19 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   - *V2.2, if any, will be designed on development evidence only*,
     including Homestead; the test set is unchanged and still decides
     nothing.
+- **2026-12-05 (#505), at the user's decision, after all test results.**
+  - *Full reference coverage* was added for the displayed-group
+    ablations: one reference removal per rule of every development and
+    test game's reference sheet (175 rules: 156 coverage variants, 10
+    predeclared alternatives, 19 rules not covered, each with a reason),
+    in `lgref/bench/variants_full/`, read only by
+    `probes.load_full_variants`.
+  - *Written blind*, by a fresh Claude agent that had seen no grouping
+    and no result, from the plain-words rules and the game descriptions
+    only. Its authoring conditions, conventions and the rules it could
+    not cover are recorded in `docs/paper-a/reference-coverage.md`.
+  - *The targeted variants and every result that used them are
+    unchanged.* A probe expectation `goals` (all of a role's goal
+    values, possibly none) was added; no targeted probe uses it. An old
+    bug was fixed: a probe could not state or test a fact of no
+    arguments; no targeted probe used one, so no state set changes.

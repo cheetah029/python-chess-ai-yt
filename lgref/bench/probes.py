@@ -29,6 +29,14 @@ change's probes against ANY description -- the reference variant, the
 unmodified game, or an intervention a grouping method generated -- and
 reports each probe as passed or failed with the reason. A description
 that does not load fails every probe, with that reason.
+
+EXPECTATIONS: `legal` (with `is`), `moves` / `are` (the exact set),
+`terminal`, `goal` (exactly one value), `goals` / `are` (every goal
+value, possibly none: a removed payoff, #505) and `holds` (with `is`).
+
+FULL COVERAGE (#505). `load_full_variants` reads a second, separate
+set, `variants_full/`: one blind reference removal per rule of every
+dev and test sheet (docs/paper-a/reference-coverage.md).
 """
 
 import os
