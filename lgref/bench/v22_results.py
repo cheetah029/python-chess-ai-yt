@@ -304,7 +304,9 @@ def criteria_all(split='dev', runs=RUNS):
     w, t, lost = vd.wins_ties_losses(display, 'lgref_v22', 'lgref_v21_ra',
                                      'ownership', 'exact')
     out.append(('D displayed-group removals, Metric 1, ownership: '
-                'V2.2 against V2.1 (wins / ties / losses)', lost <= w,
+                'V2.2 against V2.1 (wins / ties / losses; {} of {} dev '
+                'games)'.format(len(display['games']), len(games)),
+                lost <= w,
                 '{} / {} / {}'.format(w, t, lost), 'losses <= wins'))
     cons = per_game(_read('v22c_exp4_{}.json'.format(split),
                           runs)['rows'], 'lgref_v22')
@@ -516,6 +518,44 @@ def pool_table(split='dev', runs=RUNS):
     return '\n'.join(lines)
 
 
+#: Below this many valid displayed-group removals for EITHER method, a
+#: game's part of criterion D rests on one or two groups; it is flagged
+#: as weak in the support table (a reading aid, not part of D).
+WEAK_SUPPORT = 2
+
+
+def support_table(split='dev', runs=RUNS, procedure='ownership'):
+    """Criterion D's support per game: displayed groups (the setup group
+    excepted), valid removals and why the others are invalid
+    (`report.rejection`), for V2.2 and V2.1."""
+    import collections
+    from lgref.bench import report
+    rec = _read('v22c_display_{}.json'.format(split), runs)
+    lines = ['| game | V2.2 groups | V2.2 valid | V2.2 invalid: why | '
+             'V2.1 groups | V2.1 valid | V2.1 invalid: why | D here |',
+             '|---' * 8 + '|']
+    for game in rec['games']:
+        cells = []
+        valid_counts = []
+        for method in ('lgref_v22', 'lgref_v21_ra'):
+            rows = [r for r in rec['rows'] if r['game'] == game
+                    and r['method'] == method
+                    and r['procedure'] == procedure]
+            valid = sum(1 for r in rows if r['valid'] and not r['empty'])
+            why = collections.Counter(report.rejection(r) for r in rows
+                                      if not r['valid'] or r['empty'])
+            valid_counts.append(valid)
+            cells += [str(len(rows)), str(valid),
+                      ', '.join('{} {}'.format(k, n)
+                                for k, n in sorted(why.items()))]
+        weak = min(valid_counts) < WEAK_SUPPORT
+        lines.append('| {} | {} | {} |'.format(
+            game, ' | '.join(cells),
+            'weak: one method has {} valid'.format(min(valid_counts))
+            if weak else 'supported'))
+    return '\n'.join(lines)
+
+
 def all_decisions_hold(split='dev', runs=RUNS):
     return all(holds for _n, holds, _v, _b in criteria_all(split, runs))
 
@@ -528,6 +568,7 @@ BLOCKS_ALL = {
     'display': display_table,
     'criteria_all': lambda: criteria_table(rows=criteria_all()),
     'games_all': games_table_all,
+    'support': support_table,
     'pool': pool_table}
 
 

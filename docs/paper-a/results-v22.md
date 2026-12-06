@@ -1,0 +1,182 @@
+# LGREF V2.2 with every decision built in: the development check (#499)
+
+**Dev verdict: REFUSED: R1′ 0.9559 < 0.9564.** V2.2 is not frozen.
+Nothing was retuned, and nothing was run on the test set or Royal Chess.
+What happens next is the user's decision. V2.1 stays V2's
+representative.
+
+The design and its criteria are declared in `lgref-v22-declaration.md`
+(amendment 1, f0ae8af, committed before the code d447c59). An early
+freeze made before the user's later decisions (521bc85) is withdrawn as a
+pre-decision draft (`lgref-v22-withdrawn-draft-freeze.md`).
+
+Runs (all on the 8 development games: the 7 frozen ones and homestead):
+`runs/v22c_exp4_dev.json` (consistency, at ee82250),
+`runs/v22c_rule_level_dev.json` (snapshot, at ee82250),
+`runs/v22c_display_dev.json` (displayed-group removals, at d0cd9d8),
+`runs/v22c_exp1_dev.json` and `runs/v22c_exp1_homestead_dev.json` (the
+pool, at ee82250), `runs/v22c_nim_diagnosis_dev.json` (diagnosis). The
+tables below are printed by `python -m lgref.bench.v22_results print`
+and checked against it by `lgref/tests/test_lgref_v22_results.py`.
+
+**Homestead's part of D is pending**: its displayed-group removal run is
+still running (over 5 hours). D below covers the 7 frozen games (34
+rules). It already has 17 losses against 5 wins; homestead's 45 rules
+would need 12 more wins than losses to reverse it. R1′ refuses V2.2
+either way.
+
+## The decisions, and how each was handled
+
+| # | decision | handled |
+|---|---|---|
+| 1 | no overlap | built (d447c59): a tie between groups goes to the smallest SHA-256 of the statements' text; every statement in exactly one group on 8 of 8 games |
+| 2 | "also used by" note | built: display only, tested to change no intervention; shown in `docs/paper-a/groupings-v22/` for the 8 dev games (test games not rendered) |
+| 3 | pool + displayed groups | built: failures recorded, never raised (tested); pool-only results equal V2.0's saved run on all 13 targeted rules, both procedures |
+| 4 | framing | declared in amendment 1 with the user's wording and reporting order, used here |
+| 5 | displayed-group removals against the #505 references | built (`lgref/bench/v22_display.py`); criterion D |
+| 6 | patterns A and B | measured; dev shows both; A fixed by C13 (consumer placement), B measured, not fixed; the Royal Chess disclosure is in the declaration |
+
+## The criteria, in the declared order
+
+Evidence of rule-grouping effectiveness is (a) the removals of the
+displayed groups, plus (b) consistency (Metric 11), the reference-sheet
+match (Metric 12) and the human check. The pool metrics are the
+ablation baseline and what the groups add, never a measure of grouping
+effectiveness.
+
+<!-- criteria_all:begin -->
+| criterion | V2.2 | bar | holds |
+|---|---|---|---|
+| D displayed-group removals, Metric 1, ownership: V2.2 against V2.1 (wins / ties / losses; 7 of 8 dev games) | 5 / 12 / 17 | losses <= wins | **no** |
+| R1' consistency, 7 frozen mean (at least V1) | 0.9559 | 0.9564 | **no** |
+| P1 purity, homestead (at most 5.0) | 3.9703 | 5.0000 | yes |
+| P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
+| B BCubed, 7 frozen mean (no lower than V2.1) | 0.6971 | 0.6803 | yes |
+| B BCubed, homestead (no lower than V2.1) | 0.6041 | 0.4097 | yes |
+| M pool-only candidates and contexts equal V2.0 (games) | 8 | 8 | yes |
+| C exactly one group each, no fusing, I4 (games) | 8 | 8 | yes |
+| C one-statement groups, 7 frozen (no more than V2.1) | 1 | 1 | yes |
+| C one-statement groups, large (no more than V2.1) | 0 | 0 | yes |
+| A pattern A, 8 dev games (fewer than without C13) | 2 | 5 | yes |
+| B pattern B, 8 dev games (no more than V2.1) | 16 | 25 | yes |
+<!-- criteria_all:end -->
+
+## 1. Displayed-group removals (criterion D)
+
+Closest displayed-group removal per covered rule (best over the rule's
+admissible readings), V2.2 against V2.1:
+
+<!-- display:begin -->
+| procedure | rule changes (Metric 1) | in legal moves (Metric 2) | in endings (Metric 3) | in payoffs (Metric 4) | breakage (Metric 6) | fragility (Metric 7) | shortfall (Metric 8) | exact rules V2.2 / V2.1 | valid removals V2.2 / V2.1 |
+|---|---|---|---|---|---|---|---|---|---|
+| ownership | 5 / 12 / 17 | 3 / 19 / 12 | 3 / 22 / 9 | 3 / 20 / 11 | 3 / 26 / 5 | 7 / 20 / 7 | 3 / 16 / 15 | 3 / 4 | 13/54 / 15/55 |
+| delete_group | 0 / 14 / 20 | 0 / 17 / 17 | 1 / 16 / 17 | 2 / 16 / 16 | 0 / 23 / 11 | 0 / 16 / 18 | 3 / 16 / 15 | 3 / 3 | 9/54 / 16/55 |
+
+Cells: V2.2 wins / ties / losses against V2.1, over 34 covered rules of 7 games.
+<!-- display:end -->
+
+### D's support per game (ownership)
+
+<!-- support:begin -->
+| game | V2.2 groups | V2.2 valid | V2.2 invalid: why | V2.1 groups | V2.1 valid | V2.1 invalid: why | D here |
+|---|---|---|---|---|---|---|---|
+| tictactoe | 5 | 0 | ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 6 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | weak: one method has 0 valid |
+| nim | 6 | 1 | ill-formed in its own play 2, roles removed 1, stuck state 1, unplayable at the start 1 | 7 | 0 | empty (nothing removable) 1, ill-formed in its own play 2, roles removed 1, stuck state 1, unplayable at the start 2 | weak: one method has 0 valid |
+| corridor | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | 9 | 5 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, unplayable at the start 1 | supported |
+| breakthrough5 | 8 | 3 | ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | supported |
+| othello4 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, unplayable at the start 2 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, two goal values 1, unplayable at the start 1 | supported |
+| dropthree | 7 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 6 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | weak: one method has 1 valid |
+| montyhall | 10 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 3, unplayable at the start 2 | 9 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 2, unplayable at the start 2 | supported |
+<!-- support:end -->
+
+Most removals of a whole displayed group leave an invalid game: a role
+removed, no legal move at the start, a stuck state, ill-formed play.
+**D is weak on tic-tac-toe, Nim and drop-three**: one method has at most
+one valid removal there, so a single group decides every rule of the
+game (on tic-tac-toe V2.2 has none, and loses all 4 rules). D was not
+changed because of this.
+
+## 2. Consistency (Metric 11): why R1′ fails
+
+The 7-game mean is 0.9559 against V1's 0.9564; the drop is on Nim
+(0.866; the withdrawn draft had 0.935). Diagnosis on Nim (5 seeds, the
+same computation as Experiment 4), the content-hash tie rule × C13:
+
+| rewrite | no C13, ties shared | no C13, content hash | C13, ties shared | C13, content hash (V2.2) |
+|---|---|---|---|---|
+| scramble | 1.000 | 1.000 | 1.000 | 1.000 |
+| reorder | 1.000 | 1.000 | 1.000 | 1.000 |
+| extract | 0.854 | 0.829 | 0.931 | 0.793 |
+| inline | 0.838 | 0.838 | 0.849 | 0.835 |
+| duplicate | 0.915 | 0.917 | 0.846 | 0.798 |
+| permute | 1.000 | 1.000 | 1.000 | 0.770 |
+
+Only the combination loses under `permute` (1.000 to 0.770): C13 creates
+ties on Nim (5 of them), and `permute` rotates helper arguments, which
+changes the statements' text, so the content hash breaks the ties
+differently. Under `extract` and `duplicate` the combination is also the
+lowest. The tie rule reads text by the user's choice (a seeded hash of
+content); a tie rule invariant to these rewrites would be a design
+change for the user to decide, not made here.
+
+## 3. Groups, purity, BCubed, patterns, per game
+
+<!-- games_all:begin -->
+| game | statements | purity V2.1 -> V2.2 | largest group | groups | one-statement groups | BCubed V2.1 -> V2.2 | consistency V2.2 | pattern A V2.1 / without C13 / V2.2 | pattern B V2.1 / V2.2 | C13 moves | ties | displayed candidates |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| breakthrough5 | 75 | 2.173 -> 1.880 | 21 -> 21 | 10 -> 9 | 0 -> 0 | 0.741 -> 0.822 | 0.9657 | 3 / 3 / 0 | 2 / 0 | 4 | 0 | 8 |
+| corridor | 44 | 1.318 -> 1.477 | 8 -> 8 | 10 -> 10 | 0 -> 0 | 0.663 -> 0.606 | 0.9766 | 0 / 0 / 0 | 0 / 1 | 1 | 0 | 9 |
+| dropthree | 45 | 1.778 -> 1.600 | 13 -> 13 | 7 -> 8 | 0 -> 0 | 0.663 -> 0.704 | 0.9955 | 0 / 0 / 0 | 0 / 2 | 5 | 0 | 7 |
+| homestead | 303 | 14.066 -> 3.970 | 91 -> 26 | 27 -> 45 | 0 -> 0 | 0.410 -> 0.604 | 0.9422 | 3 / 2 / 2 | 23 / 12 | 31 | 3 | 44 |
+| montyhall | 30 | 1.172 -> 0.966 | 6 -> 4 | 10 -> 11 | 1 -> 1 | 0.731 -> 0.775 | 0.9957 | 0 / 0 / 0 | 0 / 0 | 0 | 0 | 10 |
+| nim | 22 | 0.682 -> 1.000 | 5 -> 6 | 8 -> 7 | 0 -> 0 | 0.720 -> 0.650 | 0.8660 | 0 / 0 / 0 | 0 / 0 | 2 | 5 | 6 |
+| othello4 | 75 | 1.360 -> 1.267 | 16 -> 17 | 10 -> 10 | 0 -> 0 | 0.590 -> 0.620 | 0.9159 | 0 / 0 / 0 | 0 / 1 | 13 | 0 | 9 |
+| tictactoe | 35 | 1.543 -> 1.600 | 11 -> 13 | 7 -> 6 | 0 -> 0 | 0.654 -> 0.702 | 0.9760 | 0 / 0 / 0 | 0 / 0 | 2 | 0 | 5 |
+<!-- games_all:end -->
+
+## 4. The pool (baseline, not grouping effectiveness)
+
+Targeted rules of the 5 frozen games with targeted references, and
+homestead (V1 has no homestead run, so the V1 columns cover the 5):
+
+<!-- pool:begin -->
+| procedure | metric | pool only vs V1 | pool + groups vs V1 | rules improved by the groups |
+|---|---|---|---|---|
+| ownership | Metric 1: rule changes (all kinds) | 11 / 1 / 0 | 11 / 1 / 0 | 0 of 16 |
+| ownership | Metric 2: in legal moves | 10 / 1 / 1 | 10 / 1 / 1 | 0 of 16 |
+| ownership | Metric 3: in endings | 9 / 3 / 0 | 9 / 3 / 0 | 0 of 16 |
+| ownership | Metric 4: in payoffs | 10 / 2 / 0 | 10 / 2 / 0 | 0 of 16 |
+| ownership | Metric 5: in successors (representation-dependent) | 11 / 1 / 0 | 11 / 1 / 0 | 0 of 16 |
+| ownership | Metric 6: breakage (collateral > 0) | 8 / 4 / 0 | 8 / 4 / 0 | 0 of 16 |
+| ownership | Metric 7: fragility (other rules broken) | 5 / 7 / 0 | 5 / 7 / 0 | 0 of 16 |
+| ownership | Metric 8: shortfall | 8 / 2 / 2 | 8 / 2 / 2 | 0 of 16 |
+| delete_group | Metric 1: rule changes (all kinds) | 11 / 1 / 0 | 11 / 1 / 0 | 0 of 16 |
+| delete_group | Metric 2: in legal moves | 5 / 5 / 2 | 5 / 5 / 2 | 0 of 16 |
+| delete_group | Metric 3: in endings | 8 / 4 / 0 | 8 / 4 / 0 | 0 of 16 |
+| delete_group | Metric 4: in payoffs | 11 / 1 / 0 | 11 / 1 / 0 | 0 of 16 |
+| delete_group | Metric 5: in successors (representation-dependent) | 9 / 3 / 0 | 9 / 3 / 0 | 0 of 16 |
+| delete_group | Metric 6: breakage (collateral > 0) | 7 / 5 / 0 | 7 / 5 / 0 | 0 of 16 |
+| delete_group | Metric 7: fragility (other rules broken) | 8 / 4 / 0 | 8 / 4 / 0 | 0 of 16 |
+| delete_group | Metric 8: shortfall | 7 / 4 / 1 | 7 / 4 / 1 | 0 of 16 |
+<!-- pool:end -->
+
+The displayed groups improve the closest ablation of no targeted rule:
+what they ADD to ablation on the development set is nothing.
+
+## Limitation
+
+Before the displayed-group removals were added, the displayed grouping
+was judged only by its stability (Metric 11) and by references Claude
+made (Metric 12, and the blind ratings). Purity, BCubed and the patterns
+read sheets written by Claude; the full references (#505) were written
+blind, by a fresh Claude agent.
+
+## Old bug found during the run
+
+The first displayed-group runner held all 50 homestead reference
+behaviours at once; the memory watchdog stopped it at 7.5 GB and its 7
+finished games were lost (it wrote only at the end). Fixed in d0cd9d8:
+only each reference's changed atoms are kept (tested equal to
+Experiment 1's metrics), and the record is written after each game. The
+homestead run still reaches about 10 GB, from the candidate behaviours
+over its large state set.

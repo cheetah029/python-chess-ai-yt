@@ -97,3 +97,55 @@ def test_freeze_doc_shows_the_saved_verdicts():
         shown = text[text.index(begin) + len(begin):
                      text.index('<!-- {}:end -->'.format(name))]
         assert shown.strip() == block().strip(), name
+
+
+# ---- V2.2 with every decision built in (amendment 1): runs v22c_*
+
+def test_all_decisions_verdict_is_refused_on_r1():
+    rows = {name.split(' (')[0].split(',')[0]: (holds, value, bar)
+            for name, holds, value, bar in r.criteria_all('dev')}
+    holds, value, bar = rows["R1' consistency"]
+    assert not holds and value < bar
+    assert round(value, 4) == 0.9559 and round(bar, 4) == 0.9564
+    assert not r.all_decisions_hold('dev')
+    # the declared order: displayed-group removals first
+    assert r.criteria_all('dev')[0][0].startswith('D displayed-group')
+
+
+def test_all_decisions_runs_made_with_the_code():
+    for name in ('v22c_exp4_dev.json', 'v22c_rule_level_dev.json',
+                 'v22c_display_dev.json', 'v22c_exp1_dev.json',
+                 'v22c_exp1_homestead_dev.json'):
+        commit = json.load(open(os.path.join(RUNS, name)))['commit']
+        assert not commit.endswith('+uncommitted'), name
+        ok = _git('merge-base', '--is-ancestor', 'd447c59', commit)
+        if ok.returncode == 128:
+            pytest.skip('history not available')
+        assert ok.returncode == 0, name
+
+
+def test_pool_only_equals_v20s_saved_run():
+    from lgref.bench import report
+    pool, _both = r.pool_records('dev')
+    v20 = json.load(open(os.path.join(RUNS, 'v2_exp1_dev.json')))
+    for procedure in ('ownership', 'delete_group'):
+        a = report.closest_ablation(pool, procedure)
+        b = report.closest_ablation(v20, procedure)
+        checked = 0
+        for (game, method, change), (_row, ab) in b.items():
+            if method != 'lgref_v2':
+                continue
+            got = a[(game, 'lgref_v22', change)][1]
+            assert (got['exactness'], got['collateral']) == (
+                ab['exactness'], ab['collateral'])
+            checked += 1
+        assert checked >= 12
+
+
+def test_results_doc_shows_the_saved_verdicts():
+    text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
+    for name, block in r.BLOCKS_ALL.items():
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = text[text.index(begin) + len(begin):
+                     text.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == block().strip(), name

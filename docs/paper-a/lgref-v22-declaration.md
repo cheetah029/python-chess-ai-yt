@@ -1,6 +1,6 @@
 # LGREF V2.2: declaration before building (#499)
 
-**Status (2026-12-05, later).** Not frozen. A first freeze (521bc85, `lgref-v22-withdrawn-draft-freeze.md`) was made before the user had made all of V2.2's decisions; it is **withdrawn** as a pre-decision draft. Amendment 1 (below) declares the user's later decisions. V2.2 will be frozen once, after all of them are built in, checked on the development set, and confirmed final by the user. V2.1 stays the representative.
+**Status (2026-12-06).** **Refused on the development set: R1′ 0.9559 < 0.9564** (`results-v22.md`). Not frozen; nothing retuned; no test-set or Royal Chess run. An early freeze (521bc85, `lgref-v22-withdrawn-draft-freeze.md`) made before the user had made all of V2.2's decisions is withdrawn as a pre-decision draft. Amendment 1 (below) declares those decisions. What happens next is the user's decision; V2.1 stays the representative.
 
 Written **before any V2.2 method code is committed and before the
 official V2.2 run**, as `docs/strictly-better-method.md` asks: the
