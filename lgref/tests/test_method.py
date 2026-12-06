@@ -2324,13 +2324,14 @@ DECLARED = {
     # §27). An exact root tie that no proof settles goes to the first
     # move SEARCHED, and the search order starts from the generator's
     # row-major board order, which is not colour-symmetric. THE CHANGE
-    # (`Searcher.neutral_ties`, OFF): choose among the exactly tied
+    # (`Searcher.neutral_ties`): choose among the exactly tied
     # moves by a hash of their descriptions, the position key and a
     # seed. CONFINED: with no exact tie the move, the node count and
     # every table are identical; inside a tie the move taken is valued
     # exactly as the one it replaces. Not a gain proved by class -- it
     # removes an order dependence, it does not claim strength -- so it
-    # stays OFF until the user approves it.
+    # stayed OFF until the user approved it (2026-12-05, #494: ON for
+    # the Royal Chess player only).
     'a tie no proof settles is broken neutrally': 'CONFINED',
 }
 
@@ -6674,12 +6675,12 @@ def test_the_switches_that_say_off_really_are_off():
     from lgref.experiments.features import mnk, royal_chess
 
     assert play.TIE_BREAK_ENABLED is False
-    # #476: declared CONFINED, built, and OFF until the user approves.
-    from lgref.experiments.features import load_royal_chess_searcher
+    # #476: declared CONFINED and built; OFF in `Searcher` itself, so
+    # m,n,k, training and research runs are untouched. The Royal Chess
+    # player turns it ON (#494, user-approved 2026-12-05): that is
+    # pinned in `test_neutral_ties.py`, not here.
     from lgref.experiments.search import Searcher
     assert Searcher(lambda _e, _p: 0.5).neutral_ties is False
-    assert inspect.signature(load_royal_chess_searcher).parameters[
-        'neutral_ties'].default is False
     assert inspect.signature(mnk).parameters['use_reach'].default is False
     assert inspect.signature(royal_chess).parameters[
         'see_intersection_boulder'].default is False

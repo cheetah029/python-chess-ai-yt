@@ -1,5 +1,8 @@
 """A tie no proof settles is broken neutrally, not by generator order (#476).
 
+ON for the Royal Chess player since 2026-12-05 (#494, user-approved);
+OFF in `Searcher` itself.
+
 `candidate-designs.md` §27. The certificate is CONFINED: the switch can
 change a move only among root moves the search values EXACTLY equal (the
 same null-window and full-window probes `_resolve_tie` makes), so it can
@@ -51,14 +54,22 @@ def choose(s, game, turns=None):
     return describe(s.choose_turn(turns, game))
 
 
-def test_off_by_default_in_the_searcher_and_the_player():
+def test_off_in_the_searcher_and_on_in_the_royal_chess_player():
+    """`Searcher` keeps it OFF (m,n,k, training, research runs). The
+    Royal Chess player -- the window and the races build it through
+    `load_royal_chess_searcher` -- has it ON since the user approved it
+    (2026-12-05, #494)."""
     assert Searcher(flat).neutral_ties is False
     import inspect
+    import os
 
     from lgref.experiments.features import load_royal_chess_searcher
     default = inspect.signature(load_royal_chess_searcher).parameters[
         'neutral_ties'].default
-    assert default is False
+    assert default is True
+    path = os.path.join(os.path.dirname(__file__), '..', 'weights',
+                        'td_royal_chess.json')
+    assert load_royal_chess_searcher(path, max_depth=1).neutral_ties is True
 
 
 def test_off_the_first_move_searched_wins_the_tie():

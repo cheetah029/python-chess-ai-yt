@@ -1430,7 +1430,7 @@ def royal_chess_extractor(payload, path='<payload>'):
 
 def load_royal_chess_searcher(path, max_depth=8, quiescence=2,
                               resolve_ties=True, avoid_proved_losses=True,
-                              neutral_ties=False):
+                              neutral_ties=True):
     """A `search.Searcher` over weights saved by a TD run.
 
     THERE IS NO CLOCK to pass. A per-move wall clock was removed from
@@ -1525,7 +1525,10 @@ def load_royal_chess_searcher(path, max_depth=8, quiescence=2,
     # (#306, §26): the same certificate, applied to every decision.
     searcher.avoid_proved_losses = avoid_proved_losses
     # A TIE NO PROOF SETTLES IS BROKEN NEUTRALLY, not by generator order
-    # (#476, `candidate-designs.md` §27). OFF until the user approves it;
-    # the race turns it on to measure it.
+    # (#476, `candidate-designs.md` §27). ON for the player since the
+    # user approved it on 2026-12-05 (#494): exact root ties are common
+    # (about 30% of moves in the #488 race), so the colour-dependent
+    # first-searched pick decided many moves. `Searcher` itself keeps it
+    # OFF, so m,n,k, training and the research runs are untouched.
     searcher.neutral_ties = neutral_ties
     return searcher

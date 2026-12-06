@@ -1519,7 +1519,7 @@ two copies of the player, common in the reviewer's endgame.
 change a move. On for the Royal Chess player only
 (`load_royal_chess_searcher`), off in `Searcher`.
 
-## 27. A tie no proof settles is broken neutrally — CONFINED, built, OFF (#476)
+## 27. A tie no proof settles is broken neutrally — CONFINED, built, ON for the Royal Chess player (#476, #494)
 
 **The user, 2026-12-04:** a hand-signed tie preference ("prefer the
 move that won't stay legal", "prefer captures") is not general: a game
@@ -1580,3 +1580,11 @@ on, 12 shuffles give the same move; seeds spread the choice over all
 CONFINED on real evaluations. Two mutations, each caught: a pick that
 depends on list order fails 3 tests, and a pick outside the tie fails
 the CONFINED test.
+
+**Switched on, 2026-12-05 (#494).** The user approved removing the
+colour bias. `load_royal_chess_searcher` (the window, the races, the
+version worker) now builds the player with `neutral_ties=True`;
+`Searcher` keeps it OFF. Why it matters: in the first 126 moves of the
+no-harm race (#488, V7 on vs off, depth 4), 38 moves (30%) had an exact
+root tie, and the neutral pick changed 10 of them. The no-harm race
+keeps running and is reported on #488.
