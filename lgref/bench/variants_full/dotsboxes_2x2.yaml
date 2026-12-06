@@ -1,0 +1,238 @@
+# Full-coverage reference variants for 2x2 dots and boxes (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded). Convention PASS:
+# a player left with no legal move by a removal passes (noop), and a
+# pass hands the move to the other player.
+#
+# drawn(L): line L is drawn (h(I,J) horizontal, v(I,J) vertical);
+# score(P,N): P's points.
+game: dotsboxes_2x2
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, drawing, extra_turn, game_end, scoring, winner]
+targeted:
+  extra_turn: no_extra_turn -- reused exactly
+  scoring: no_scoring -- reused exactly
+not_covered: {}
+changes:
+
+  - id: full_no_drawing
+    rule: drawing
+    kind: coverage
+    summary: >-
+      Nobody draws a line: the player to move can only pass (PASS), and
+      the move passes to the other player. No box is ever completed and
+      the game never ends.
+    edits:
+      - replace: "legal(P,draw(L)) :- true(control(P)) & line(L) & ~true(drawn(L))"
+        with: "legal(P,noop) :- true(control(P))"
+      - replace: "next(control(Q)) :- does(P,draw(L)) & ~completed & opponent(P,Q)"
+        with: "next(control(Q)) :- true(control(P)) & opponent(P,Q)"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at the start a can only pass
+        state: control(a) score(a,0) score(b,0)
+        expect:
+          - moves: a
+            are: noop
+      - id: b_pass_hands_over
+        role: changed
+        says: after a passes, b is to move and the drawn lines are kept
+        state: control(a) score(a,0) score(b,0) drawn(h(1,1))
+        play: a=noop b=noop
+        expect:
+          - holds: control(b)
+          - holds: drawn(h(1,1))
+      - id: c_end_unchanged
+        role: unchanged
+        says: with every line drawn the game ends and more points wins
+        state: control(a) score(a,3) score(b,1) drawn(h(1,1)) drawn(h(2,1)) drawn(h(1,2)) drawn(h(2,2)) drawn(h(1,3)) drawn(h(2,3)) drawn(v(1,1)) drawn(v(2,1)) drawn(v(3,1)) drawn(v(1,2)) drawn(v(2,2)) drawn(v(3,2))
+        expect:
+          - terminal: true
+          - goal: a 100
+
+  - id: no_extra_turn
+    rule: extra_turn
+    kind: coverage
+    reuses: no_extra_turn
+    summary: 'Completing a box no longer grants another turn: control always passes.
+      Completing still scores. (The targeted variant, reused exactly.)'
+    edits:
+    - remove: 'next(control(P)) :- does(P,draw(L)) & completed
+
+        '
+    - replace: 'next(control(Q)) :- does(P,draw(L)) & ~completed & opponent(P,Q)
+
+        '
+      with: 'next(control(Q)) :- does(P,draw(L)) & opponent(P,Q)
+
+        '
+    probes:
+    - id: a_completion_passes
+      role: changed
+      says: completing a box passes the turn
+      state: control(a) score(a,0) score(b,0) drawn(h(1,1)) drawn(h(1,2)) drawn(v(1,1))
+      play: a=draw(v(2,1)) b=noop
+      expect:
+      - holds: control(b)
+      - holds: score(a,1)
+    - id: b_double_passes
+      role: changed
+      says: completing two boxes passes the turn too, and still scores two
+      state: control(b) score(a,0) score(b,0) drawn(h(1,1)) drawn(h(2,1)) drawn(h(1,2))
+        drawn(h(2,2)) drawn(v(1,1)) drawn(v(3,1))
+      play: b=draw(v(2,1)) a=noop
+      expect:
+      - holds: control(a)
+      - holds: score(b,2)
+    - id: c_plain_line_unchanged
+      role: unchanged
+      says: a line that completes nothing passes the turn and scores nothing
+      state: control(a) score(a,0) score(b,0) drawn(h(1,1))
+      play: a=draw(h(1,2)) b=noop
+      expect:
+      - holds: control(b)
+      - holds: score(a,0)
+
+  - id: no_scoring
+    rule: scoring
+    kind: coverage
+    reuses: no_scoring
+    summary: Completing a box scores nothing, so every game ends 0-0, a draw. Completing
+      still grants another turn. (The targeted variant, reused exactly.)
+    edits:
+    - remove: 'next(score(P,N2)) :- does(P,draw(L)) & true(score(P,N)) & completed
+        & ~double & succ(N,N2)
+
+        '
+    - remove: 'next(score(P,N2)) :- does(P,draw(L)) & true(score(P,N)) & double &
+        plus2(N,N2)
+
+        '
+    - replace: 'next(score(P,N)) :- true(score(P,N)) & ~scorer(P)
+
+        '
+      with: 'next(score(P,N)) :- true(score(P,N))
+
+        '
+    probes:
+    - id: a_completion_scores_nothing
+      role: changed
+      says: completing a box leaves the score unchanged
+      state: control(a) score(a,0) score(b,0) drawn(h(1,1)) drawn(h(1,2)) drawn(v(1,1))
+      play: a=draw(v(2,1)) b=noop
+      expect:
+      - holds: score(a,0)
+      - holds: control(a)
+    - id: b_double_scores_nothing
+      role: changed
+      says: completing two boxes leaves the score unchanged
+      state: control(b) score(a,1) score(b,0) drawn(h(1,1)) drawn(h(2,1)) drawn(h(1,2))
+        drawn(h(2,2)) drawn(v(1,1)) drawn(v(3,1))
+      play: b=draw(v(2,1)) a=noop
+      expect:
+      - holds: score(b,0)
+      - holds: score(a,1)
+    - id: c_extra_turn_unchanged
+      role: unchanged
+      says: completing a box still grants another turn
+      state: control(b) score(a,0) score(b,0) drawn(h(1,1)) drawn(h(1,2)) drawn(v(1,1))
+      play: b=draw(v(2,1)) a=noop
+      expect:
+      - holds: control(b)
+    - id: d_end_unchanged
+      role: unchanged
+      says: the game still ends when every line is drawn, and a tie is a draw
+      state: control(a) score(a,2) score(b,2) drawn(h(1,1)) drawn(h(2,1)) drawn(h(1,2))
+        drawn(h(2,2)) drawn(h(1,3)) drawn(h(2,3)) drawn(v(1,1)) drawn(v(2,1)) drawn(v(3,1))
+        drawn(v(1,2)) drawn(v(2,2)) drawn(v(3,2))
+      expect:
+      - terminal: true
+      - goal: a 50
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: a draws every line and b only waits.
+      Scoring and the ending are unchanged.
+    edits:
+      - replace: "next(control(Q)) :- does(P,draw(L)) & ~completed & opponent(P,Q)"
+        with: "next(control(P)) :- does(P,draw(L)) & ~completed"
+    probes:
+      - id: a_a_keeps_move
+        role: changed
+        says: after a line that completes nothing, a still has the move
+        state: control(a) score(a,0) score(b,0)
+        play: a=draw(h(1,1)) b=noop
+        expect:
+          - holds: control(a)
+          - holds: drawn(h(1,1))
+      - id: b_completion_scores
+        role: unchanged
+        says: completing a box still scores a point and keeps the move
+        state: control(a) score(a,0) score(b,0) drawn(h(1,1)) drawn(h(1,2)) drawn(v(1,1))
+        play: a=draw(v(2,1)) b=noop
+        expect:
+          - holds: score(a,1)
+          - holds: control(a)
+
+  - id: full_no_game_end
+    rule: game_end
+    kind: coverage
+    summary: >-
+      The game never ends: with every line drawn, the player to move
+      passes (PASS) and the move goes to the other player. Nobody is
+      scored a result.
+    edits:
+      - replace: "terminal :- ~undrawn"
+        with: "legal(P,noop) :- true(control(P)) & ~undrawn\nnext(control(Q)) :- true(control(P)) & ~undrawn & opponent(P,Q)"
+    probes:
+      - id: a_full_grid_goes_on
+        role: changed
+        says: with every line drawn the game does not end; a passes
+        state: control(a) score(a,3) score(b,1) drawn(h(1,1)) drawn(h(2,1)) drawn(h(1,2)) drawn(h(2,2)) drawn(h(1,3)) drawn(h(2,3)) drawn(v(1,1)) drawn(v(2,1)) drawn(v(3,1)) drawn(v(1,2)) drawn(v(2,2)) drawn(v(3,2))
+        expect:
+          - terminal: false
+          - moves: a
+            are: noop
+      - id: b_drawing_unchanged
+        role: unchanged
+        says: a line that completes nothing passes the move
+        state: control(a) score(a,0) score(b,0)
+        play: a=draw(h(1,1)) b=noop
+        expect:
+          - holds: control(b)
+          - holds: drawn(h(1,1))
+
+  - id: full_no_winner
+    rule: winner
+    kind: coverage
+    summary: >-
+      Nobody is ranked: the game ends as before, but no role has a goal
+      value.
+    edits:
+      - remove: "goal(P,100) :- ~undrawn & opponent(P,Q) & true(score(P,N)) & true(score(Q,M)) & more(N,M)\n"
+      - remove: "goal(P,50) :- ~undrawn & opponent(P,Q) & true(score(P,N)) & true(score(Q,N))\n"
+      - remove: "goal(P,0) :- ~undrawn & opponent(P,Q) & true(score(P,N)) & true(score(Q,M)) & more(M,N)\n"
+    probes:
+      - id: a_no_payoff
+        role: changed
+        says: at the end neither player has a goal value
+        state: control(a) score(a,3) score(b,1) drawn(h(1,1)) drawn(h(2,1)) drawn(h(1,2)) drawn(h(2,2)) drawn(h(1,3)) drawn(h(2,3)) drawn(v(1,1)) drawn(v(2,1)) drawn(v(3,1)) drawn(v(1,2)) drawn(v(2,2)) drawn(v(3,2))
+        expect:
+          - terminal: true
+          - goals: a
+            are: ''
+          - goals: b
+            are: ''
+      - id: b_scoring_unchanged
+        role: unchanged
+        says: completing a box still scores a point
+        state: control(a) score(a,0) score(b,0) drawn(h(1,1)) drawn(h(1,2)) drawn(v(1,1))
+        play: a=draw(v(2,1)) b=noop
+        expect:
+          - holds: score(a,1)
