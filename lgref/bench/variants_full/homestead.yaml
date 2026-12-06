@@ -1506,9 +1506,12 @@ changes:
   - id: full_no_ending
     rule: ending
     kind: coverage
-    summary: 'The game never ends: neither the end of round 8 nor 8 fame ends it. The round count runs on past the calendar (rounds 9 to 11 have no season; after round 11 the description has no round number, so no round-dependent action or event remains: chop, quarry and harvest need a round). Nobody is scored.'
+    summary: 'The game never ends: neither the end of round 8 nor 8 fame ends it. The round count runs on past the calendar: rounds 9 to 11 have no season, and since the number table ends at 11, round 11 then lasts for ever (one added statement keeps it; without it the round fact would vanish and with it every round-dependent yield). Nobody is scored.'
     edits:
-    - remove: 'terminal :- true(round(9))
+    - replace: 'terminal :- true(round(9))
+
+        '
+      with: 'next(round(11)) :- true(round(11))
 
         '
     - remove: 'terminal :- famous(P)
@@ -1528,7 +1531,15 @@ changes:
       state: control(red) round(3) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,0) fame(red,8) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
       expect:
       - terminal: false
-    - id: c_rest_unchanged
+    - id: c_round_eleven_lasts
+      role: changed
+      says: after the feeding step of round 11 it is still round 11
+      state: phase(feeding) round(11) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+      play: red=noop blue=noop
+      expect:
+      - holds: round(11)
+      - terminal: false
+    - id: d_rest_unchanged
       role: unchanged
       says: resting still gives a coin
       state: control(red) round(3) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
@@ -1563,9 +1574,12 @@ changes:
     rule: ending
     kind: alternative
     alternative_for: ending
-    summary: 'Alternative reading (the two endings as two rules): the end of round 8 no longer ends the game; 8 fame still does. The round count runs on as in full_no_ending.'
+    summary: 'Alternative reading (the two endings as two rules): the end of round 8 no longer ends the game; 8 fame still does. The round count runs on as in full_no_ending (round 11 lasts for ever).'
     edits:
-    - remove: 'terminal :- true(round(9))
+    - replace: 'terminal :- true(round(9))
+
+        '
+      with: 'next(round(11)) :- true(round(11))
 
         '
     probes:

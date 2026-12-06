@@ -80,6 +80,10 @@ Conventions, applied in every game:
   its movement removed; otherwise the start would already be over.
 - **Turn order.** "Without alternation" is read the same way everywhere:
   the player who has the move keeps it.
+- **Number range.** Homestead's number table ends at 11. Its no-cap
+  variant extends the table (language, so that counts above 11 exist),
+  and its no-round-end variants keep round 11 for ever, so that the
+  round fact (which every round-dependent yield reads) does not vanish.
 - **Payoff rules.** A removed payoff leaves the roles with **no** goal
   value (not a draw). A new probe expectation, `goals`, lists all of a
   role's goal values, possibly none.
@@ -222,6 +226,8 @@ minutes; the Homestead random walk is marked `slow`):
   in its variant and fails in the base; every unchanged probe holds in
   both;
 - well-formedness: start not terminal and every role can move;
-  exhaustive walks up to 3,000 states, else 20 seeded random games;
+  exhaustive walks up to 3,000 states, else 20 seeded random games
+  (Homestead: 10, in the slow test; checked once with 40 games per
+  variant, no problem);
 - reused variants are exact copies; the not-covered whole removals
   really start terminal; the targeted set is untouched.
