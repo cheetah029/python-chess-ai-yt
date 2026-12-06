@@ -1,4 +1,18 @@
-# LGREF V2.2: the frozen method
+# LGREF V2.2: a WITHDRAWN pre-decision draft freeze
+
+**WITHDRAWN (2026-12-05).** This document and its commit 521bc85 do
+**not** count as V2.2's freeze. They were written before the user had
+made all the decisions V2.2 must build in (amendment 1 of
+`lgref-v22-declaration.md`). At the user's decision, V2.2 is frozen
+once, only after all of those decisions are built in and the
+coordinator confirms they are final. The text below is kept unchanged
+as the record of that draft (it was `lgref-v22-freeze.md`); its method
+is `lgref_v22_f1` and its runs are `runs/v22_exp4_dev.json` and
+`runs/v22_rule_level_dev.json`.
+
+---
+
+# (draft) LGREF V2.2: the frozen method
 
 **Status (2026-12-05).** Frozen on development evidence only. **Not yet
 run on the test set**, and **not the representative**: V2.1 represents

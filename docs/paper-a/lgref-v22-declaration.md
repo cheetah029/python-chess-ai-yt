@@ -1,6 +1,6 @@
 # LGREF V2.2: declaration before building (#499)
 
-**Status (2026-12-05).** Every development criterion below held in the official run, and V2.2 was frozen (`lgref-v22-freeze.md`). Not yet run on the test set; V2.1 stays the representative until the user decides.
+**Status (2026-12-05, later).** Not frozen. A first freeze (521bc85, `lgref-v22-withdrawn-draft-freeze.md`) was made before the user had made all of V2.2's decisions; it is **withdrawn** as a pre-decision draft. Amendment 1 (below) declares the user's later decisions. V2.2 will be frozen once, after all of them are built in, checked on the development set, and confirmed final by the user. V2.1 stays the representative.
 
 Written **before any V2.2 method code is committed and before the
 official V2.2 run**, as `docs/strictly-better-method.md` asks: the
@@ -338,3 +338,233 @@ beside V2.2.
 - A subject is whatever constant the description puts in an action's
   discriminator slot. When that constant is a parameter (a number of
   steps, a count), V2.2 splits the action by it, as on Corridor and Nim.
+
+---
+
+## Amendment 1 (2026-12-05): pre-test corrections, declared before their code
+
+Written **after the early freeze (521bc85), now withdrawn, and before
+any V2.2 run on a test game or on Royal Chess**, and committed **before
+any code of these decisions**. It folds in the decisions the user made
+after that freeze, relayed by the coordinator.
+
+**The early freeze is withdrawn.** At the user's decision, V2.2 is
+frozen **once**, only after all of the user's decisions are built in, a
+design that was not final is not "frozen then amended". 521bc85 and its
+document (now `lgref-v22-withdrawn-draft-freeze.md`, marked withdrawn,
+history not rewritten) are a **pre-decision draft**. Its runs
+(`runs/v22_exp4_dev.json`, `runs/v22_rule_level_dev.json`) and its
+method (kept as `lgref_v22_f1`) stay on record. `lgref_v22` becomes the
+method with every decision built in. **It is not frozen** until (1)
+every criterion below holds on the development set, and (2) the
+coordinator relays the user's confirmation that the decisions are final.
+No test-set or Royal Chess run happens before that.
+
+### Disclosure for this amendment
+
+Two of the items below (patterns A and B, item 6) were **hypothesised
+from the coordinator's inspection of V2.1 on Royal Chess**, at the
+user's direction. The author of this amendment did not open anything
+about Royal Chess; every choice and threshold here is set on the
+development games only. Royal Chess's later run will therefore be
+labelled **"held out from tuning, but inspected before design"**.
+
+The new scoring (item 5) uses the blind full-coverage references of
+#505 (PR #506, merged into this branch at a1526c8 before this
+amendment): `lgref/bench/variants_full/<game>.yaml`, loaded by
+`probes.load_full_variants`. The author did not read or change those
+files; only their loader and their rule names are used. The official
+development numbers will be taken after #506 is merged into main.
+
+### The decisions, one by one
+
+| # | decision | status |
+|---|---|---|
+| 1 | no overlap in membership | folded in now |
+| 2 | an "also used by" note, display only | folded in now |
+| 3 | the displayed groups as extra ablation candidates | folded in now |
+| 4 | the framing, and the order of criteria and reporting | folded in now |
+| 5 | the displayed-group removal measure, scored against the full references, with a dev criterion | folded in now |
+| 6 | patterns A and B: dev shows both; A is fixed by C13 (below); B is measured, and no general fix tried reduced it, so B is not fixed | folded in now (A); measured, not fixed (B) |
+
+**1. No overlap.** C11′ as first frozen made a fragment tied between
+groups of 2+ a shared member of each. Corrected: it joins **one** of
+them, the one whose **tie hash** is smallest: SHA-256 of the fragment's
+text followed by the sorted texts of the group's statements (the infix
+text of each statement, as the description states it). The rule reads
+content only, never a position or an id, so it does not depend on the
+order of statements, groups or ties (tested on hand-built and random
+cases). Every statement is then in **exactly one** displayed group; C10
+is unchanged (community shared members are listed apart, as before).
+
+**2. The "also used by" note (display only).** Beside a statement in
+its group, the other displayed groups that **directly** depend on it:
+a group depends on statement s when one of its statements calls the
+predicate s defines (s a derived statement or a fact: V1's `predicate`
+edge), or when s is shared infrastructure that V1's overlap step would
+have duplicated (s is a shared member of a consensus community, and the
+group holds part of that community's core). Direct dependents only,
+from the description's dependency structure; no name is read. It
+changes no membership, candidate, intervention or metric: a test checks
+that the groups, candidates, contexts and every intervention text are
+identical with and without it, so Metrics 1-12 are identical. It is
+shown by `show_groups` (the line "(also used by G03, G07)"), and the
+development games' V2.2 groupings are written to
+`docs/paper-a/groupings-v22/<game>.md` (the test games are not rendered:
+that would be a test-set run).
+
+**3. The ablation pool.** The pool is V2.0's candidates (C1-C4) and
+their ownership contexts, **plus one candidate per displayed group**
+(the setup group excepted), split by ownership against the rule level
+(every displayed group a unit) or deleted whole: the existing machinery
+(`interventions.build_candidates`). A displayed-group candidate whose
+build fails is recorded as an empty intervention that names the error,
+which is invalid and never a closest ablation, and the run goes on; a
+test injects a failure and checks nothing raises. An evaluation that
+raises in the displayed-group measure is recorded as invalid ("build
+failed: ..."), also tested.
+
+*Ties with an existing candidate.* The closest-ablation choice keeps its
+rule (`report.closest_ablation`: smallest exactness, then collateral,
+then group order). The displayed-group candidates come after the whole
+pool, so a displayed group that ties an existing candidate loses the
+tie, and one whose intervention is identical to an existing one is not
+made again (the existing one stands for both).
+
+*Reported both ways.* Metrics 1-10 **pool only** (the candidates before
+the displayed groups: V2.0's, like for like with V2.0 and V2.1) and
+**pool plus groups** (what the displayed groups ADD to ablation). Pool
+plus groups differs from V2.0 by construction; the criterion
+"candidates and contexts equal V2.0's" applies to the pool-only part.
+
+**4. Framing (exact wording, used in every V2.2 document from here).**
+- *Evidence of rule-grouping effectiveness* = (a) the removals of the
+  displayed groups only, plus (b) supporting evidence: consistency
+  (Metric 11), the reference-sheet match (Metric 12) and the human
+  check.
+- *Pool-only Metrics 1-10* = the baseline: ablation capability, like
+  for like with V2.0 and V2.1.
+- *Pool plus groups* = what the groups ADD to ablation.
+- Neither pool result is presented as a measure of grouping
+  effectiveness.
+- Order of the criteria and of all reporting: displayed-group removals
+  first; then Metric 11, Metric 12 and the human check; then the pool
+  metrics.
+- *Limitation:* before this addition, the displayed grouping was judged
+  only by its stability (Metric 11) and by references Claude made
+  (Metric 12, and the blind ratings).
+
+**5. The displayed-group removal measure** (`lgref/bench/v22_display.py`).
+Each displayed group (the setup group excepted) is removed by ownership
+against the rule level and by deletion. Each removal is scored against
+every full reference removal of the game on the full references' own
+state set (the probes of every full variant, plus every reachable state
+up to 10,000, else 200 random games of the game and 50 of each full
+variant): validity, exactness (Metric 1, and Metrics 2-4 by kind),
+collateral and breakage (Metric 6), fragility (Metric 7), shortfall
+(Metric 8), and play-outs (Metric 9, 20 games of at most 60 plies,
+`traces.play_out`, at each rule's closest removal; no-effect readings
+are not played). Rule by rule, a method's **closest displayed-group
+removal** is the valid, non-empty, changing one with the smallest
+exactness against ANY admissible reading of the rule (its coverage
+variant, its predeclared alternatives, or its no-effect variant), ties
+broken by collateral, then group order. A rule with no valid removal is
+worse than any value; two missing values tie.
+
+**6. Patterns A and B, measured on the development games against the
+reference sheets** (seed 0, `runs/v22_amendment_dev.json.gz` with its
+scripts). Definitions, applied to the displayed groups (the setup group
+excepted):
+
+- *Pattern A* (a derived predicate placed with the relations it is
+  built from, rather than with the rule that consumes it): a derived
+  statement d with at least one reference rule, whose displayed group
+  holds a statement defining a predicate d calls, shares no reference
+  rule with any other member of that group, and shares a reference rule
+  with some statement that calls d.
+- *Pattern B* (an odd single-statement attachment): a statement with at
+  least one reference rule, added to a group of 2+ by the completion or
+  by C13 (not in that group's part of the keyed level), that shares no
+  reference rule with that part.
+
+Counted as distinct statements over the 8 dev games:
+
+| design | pattern A | pattern B | purity, homestead | purity, 7 frozen | BCubed, 7 frozen | BCubed, homestead |
+|---|---|---|---|---|---|---|
+| V2.1 | 6 | 25 | 14.07 | 1.432 | 0.680 | 0.410 |
+| withdrawn draft (C12, C11′ with overlap) | 5 | 15 | 4.39 | 1.355 | 0.682 | 0.535 |
+| C12, C11′ with no overlap | 5 | 15 | 4.36 | 1.340 | 0.683 | 0.542 |
+| + C13, callers in one group (statements in groups only) | 4 | 18 | 3.83 | 1.431 | 0.690 | 0.611 |
+| + C13, keyed callers first (in groups only) | 4 | 16 | 3.81 | 1.418 | 0.696 | 0.610 |
+| **+ C13, keyed callers first, fragments too (chosen)** | **2** | **16** | **3.97** | **1.399** | **0.697** | **0.604** |
+| + the same, facts too | 1 | 18 | 4.08 | 1.447 | 0.697 | 0.615 |
+
+**Dev shows both patterns.** A: Breakthrough's `straight`, `diagonal`
+and `capture` (step helpers placed with the board relations, not with
+the moves that use them) and homestead's `cut` and `short`. B: mostly
+homestead's `once(B)` facts attached to the generic `build` group, and
+`gain` / `has` helpers.
+
+**C13, consumer placement (new, fixes A).** Before C11′, on the keyed
+level: a statement with no key, outside the setup group, that defines a
+derived predicate moves to the group of its direct callers (the
+statements whose body calls its predicate) when, among the groups of 2+,
+those callers lie in exactly one; when they lie in several but its
+KEYED callers lie in exactly one, it moves there. Every move is decided
+on the keyed level as given, at once (one pass, no order). A group left
+with one statement becomes a fragment for C11′. It reads the call
+structure and C12's keys only. Of its 58 moves on the dev games, 46
+put the statement with a group sharing one of its reference rules, 10
+move statements the sheets give no rule, and 2 go to a group sharing
+none of their rules. It halves pattern
+A (5 to 2) and costs one pattern B instance (15 to 16).
+
+**B is not fixed.** No general change tried reduces it: consumer
+placement moves the `once(B)` facts nowhere (their caller is the
+generic `built` statement), and keying facts by subject (the first
+grid's "facts by subject") fails the 7-game purity bar. A blind fix
+would fit the sheets; B is reported, with a bar only against V2.1.
+
+The consistency of C13 is not yet measured (the grid run is queued);
+R1′ below decides it.
+
+### The criteria of V2.2 with every decision built in (declared now; any failure refuses)
+
+On the 8 development games, in the declared order:
+
+- **D, displayed-group removals (first; not yet diagnosed).** Ownership procedure, Metric 1
+  at the closest displayed-group removal of each covered rule of the 8
+  dev games: V2.2 against V2.1, **no more losses than wins**.
+  Reported beside it, deciding nothing: the same for Metrics 2-4, 6-8
+  and for deletion; rules with an exact closest removal; the validity of
+  the removals; play-outs.
+- **R1′ (Metric 11):** consistency on the 7 frozen dev games at least
+  V1's 0.9564.
+- **P1, P2, B (Metric 12 and purity, subjective):** homestead purity at
+  most 5.0; 7-frozen mean purity at most V2.1's 1.432; BCubed no lower
+  than V2.1's (7-frozen mean 0.680, homestead 0.410). As first declared.
+  Diagnosed: 3.97, 1.399, 0.697 and 0.604.
+- **M (pool):** the pool-only candidates and contexts equal V2.0's on
+  all 8 dev games.
+- **C:** every statement in exactly one displayed group; no two groups
+  of 2+ of the level C11′ receives (after C13) fused; one-statement
+  groups no more than V2.1's.
+- **A/B (patterns, subjective):** pattern A on the 8 dev games fewer
+  than without C13 (the same design with C13 off; diagnosed 2 against
+  5); pattern B no more than V2.1's (diagnosed 16 against 25).
+- The human check is the user's, after the refreeze; it is not run here.
+
+Pool metrics (Metrics 1-10 both ways, on the dev games with targeted
+reference variants) are reported, not criteria.
+
+**What counts as failure.** Any criterion above fails: V2.2 is not
+frozen; the result is reported to the coordinator and goes back to the
+user. Nothing is retuned on the spot. All pass: the decision-by-decision
+table and the development results go to the coordinator, and V2.2 is
+frozen (one freeze document) only after the explicit go.
+
+What decides V2.2 on the test set is as declared above, with the
+displayed-group removals added first: the same comparison D against
+V2.1 on the test games, reported first; then consistency (at least V1's
+0.9401), purity and BCubed beside V2.1's; then the pool metrics both
+ways, the pool-only candidates equal to V2.0's on every test game.

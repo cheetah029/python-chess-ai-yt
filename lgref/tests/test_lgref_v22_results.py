@@ -90,7 +90,7 @@ def test_purity_on_a_hand_built_case():
 
 
 def test_freeze_doc_shows_the_saved_verdicts():
-    path = os.path.join(RUNS, '..', 'lgref-v22-freeze.md')
+    path = os.path.join(RUNS, '..', 'lgref-v22-withdrawn-draft-freeze.md')
     text = open(path).read()
     for name, block in r.BLOCKS.items():
         begin = '<!-- {}:begin -->\n'.format(name)
