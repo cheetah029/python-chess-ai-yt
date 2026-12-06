@@ -633,6 +633,34 @@ def random_matched_v21_a1(nodes, seed=0, reference=None, **_kw):
         _label='random_matched_v21_a1')
 
 
+def lgref_v22(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2 (#499; lgref-v22-declaration.md): V2.0's candidates and
+    contexts; the rule level re-cut by C12's rule keys (one group per
+    action and subject, read from `legal` and `does`), the rest of each
+    consensus community kept whole, the setup group apart, then C11', a
+    completion that never fuses two groups."""
+    from lgref.identify import v2
+    result = v2.identify(nodes, seed=seed, together=together, keyed=True)
+    return CandidateGrouping(
+        'lgref_v22', result.rule_level, [n.node_id for n in nodes],
+        result.candidates, result.contexts,
+        info={'communities': [sorted(c) for c, _s in result.communities],
+              'shared_apart': result.shared_apart,
+              'setup': sorted(result.setup),
+              'n_candidates': len(result.candidates),
+              'keyed': len(result.keyed),
+              'attach_shared': list(result.attach_shared),
+              'orphans': result.orphans})
+
+
+def random_matched_v22(nodes, seed=0, reference=None, **_kw):
+    """V0 re-drawn to V2.2's shapes: `random_matched_v2`'s permutation
+    applied to V2.2's output. `reference` defaults to V2.2 at seed 0."""
+    return random_matched_v2(
+        nodes, seed=seed, reference=reference or lgref_v22(nodes, seed=0),
+        _label='random_matched_v22')
+
+
 V2_METHODS = collections.OrderedDict([
     ('lgref_v2', lgref_v2),
     ('random_matched_v2', random_matched_v2),
@@ -643,6 +671,8 @@ V2_METHODS = collections.OrderedDict([
     ('random_matched_v21_a1', random_matched_v21_a1),
     ('lgref_v21_ra', lgref_v21_ra),
     ('random_matched_v21_ra', random_matched_v21_ra),
+    ('lgref_v22', lgref_v22),
+    ('random_matched_v22', random_matched_v22),
 ])
 
 SEEDED = SEEDED | frozenset(V2_METHODS)
