@@ -23,7 +23,11 @@ THE THREE THINGS A FLUENT CONTRIBUTES, each derived rather than chosen:
               belongs to that role; anything else belongs to nobody.
               That is what lets `differentials` make the evaluation
               antisymmetric, which TD requires. `at(white, 3)` is
-              white's; `pile(5)` is the game's.
+              white's; `pile(5)` is the game's. A role-less fluent that
+              names the PLACE of a role's piece (`queen_form(b,1,rook)`
+              where `cell(b,1,white,queen)` holds) is also credited to
+              that piece's owner, as added `Of:` columns
+              (`located_owners`, #483).
   PRESENCE    the relation name, counted. "How many `at` fluents do I
               have" is a question worth asking before knowing what
               `at` means.
@@ -579,6 +583,113 @@ def relaxations(game, ownership=None, cap=4000):
     return dict(counts)
 
 
+#: Prefix of the columns `located_owners` adds. Listed in
+#: `features.DERIVED_PREFIXES`, so decorrelation drops one of these before
+#: the column it duplicates (an owner's `queen_form` count is its queen
+#: count) and never the other way round.
+LOCATED = 'Of:'
+
+
+def _count(counts, owner, relation, arguments, known):
+    """Add one fluent's columns -- presence, magnitudes, indicators --
+    to `counts` under `owner`."""
+    counts[(owner, relation)] += 1
+    position = 0
+    for item in arguments:
+        if item in known:
+            continue        # the role is the owner, not a value
+        if _is_number(item):
+            # BOTH READINGS, because the rules do not say which one
+            # the game wants and the learner can be left to find
+            # out. The magnitude orders positions -- a token on
+            # square 5 is further along than one on square 3. The
+            # indicator does not, and it is the only way to express
+            # a quantity whose value is not monotone in its size:
+            # nim is decided by the pile's PARITY, which no linear
+            # weight on the pile's size can represent.
+            counts[(owner, '{0}@{1}'.format(relation, position))] += \
+                float(item)
+            counts[(owner, '{0}@{1}is{2}'.format(relation, position,
+                                                 item))] += 1
+        else:
+            counts[(owner, '{0}@{1}={2}'.format(relation, position,
+                                                item))] += 1
+        position += 1
+
+
+def located_owners(terms, known, ownership):
+    """`[(owner, 'Of:relation^offset', arguments)]`: each role-less
+    fluent read again as the property of whoever owns the place it names.
+
+    THE GAP, measured (#483). A fluent that names no role is given to
+    the side to move, which is right for a shared quantity (`pile(5)`)
+    and wrong for a property of one side's piece. `queen_form(b,1,rook)`
+    names a square, and the queen on that square has an owner -- but
+    read as the mover's, "my queen is in rook form" and "the opponent's
+    queen is in rook form" gave IDENTICAL features, so no learner could
+    price a transformation for the side that made it. The same held for
+    which piece is frozen, invulnerable or armed, and whose queen is
+    royal.
+
+    THE INFERENCE, from the state's structure alone. An owned fluent
+    whose role argument is at position p >= 1 is KEYED by the arguments
+    before it: `cell(b,1,white,queen)` keys `(b,1)` to white. A role-less
+    fluent whose arguments contain such a key as a contiguous run, at
+    any offset, names that key's place, and the run's owner is credited
+    with a copy of the fluent's columns, under `Of:<relation>^<offset>`.
+    A fluent naming two places (`reactive_armed(BF,BR,TF,TR)`) gets one
+    copy per place, each under its own owner. A key held by two roles at
+    once is ambiguous and credits nobody.
+
+    NOTHING IS NAMED: no relation, piece or square of any game. A game
+    with no role-less fluent naming an owned place gets no columns from
+    here, so its features are unchanged.
+
+    ADDITIONS ONLY. The shared columns stay exactly as they were, so any
+    evaluation that could be written before can still be written.
+
+    `terms` is the state as `_flatten` gives it, `[(relation, [args])]`;
+    `known` the role names; `ownership` the constant-to-role bindings of
+    `infer_ownership`.
+    """
+    keyed = {}
+    unowned = []
+    for relation, arguments in terms:
+        roles = [index for index, item in enumerate(arguments)
+                 if item in known]
+        if roles:
+            if len(roles) != 1:
+                continue
+            index, owner = roles[0], arguments[roles[0]]
+        else:
+            implied = [index for index, item in enumerate(arguments)
+                       if item in ownership]
+            owners = set(ownership[arguments[index]] for index in implied)
+            if not owners:
+                unowned.append((relation, arguments))
+                continue
+            if len(owners) != 1:
+                continue
+            index, owner = implied[0], owners.pop()
+        if index >= 1:      # nothing before the role: not a place
+            keyed.setdefault(tuple(arguments[:index]), set()).add(owner)
+    if not keyed or not unowned:
+        return []
+    lengths = sorted(set(len(key) for key in keyed))
+    found = []
+    for relation, arguments in unowned:
+        for length in lengths:
+            for offset in range(len(arguments) - length + 1):
+                owners = keyed.get(tuple(arguments[offset:offset + length]))
+                if owners is None or len(owners) != 1:
+                    continue
+                found.append((next(iter(owners)),
+                              '{0}{1}^{2}'.format(LOCATED, relation,
+                                                  offset),
+                              arguments))
+    return found
+
+
 def features(game, roles=None, ownership=None, derived=False,
              relaxed=True):
     """`{(owner, name): value}` for a GDL state. The extractor protocol.
@@ -616,8 +727,10 @@ def features(game, roles=None, ownership=None, derived=False,
     # SORTED for the same reason the move list is: a set's order is not
     # stable across processes, and a Counter built in a different order
     # can differ in its floating-point sums.
+    flat = []
     for term in sorted(state, key=repr):
         relation, arguments = _flatten(term)
+        flat.append((relation, arguments))
         owners = [item for item in arguments if item in known]
         if len(owners) != 1:
             # NO ROLE NAMED DIRECTLY. A constant the game has bound to a
@@ -629,28 +742,12 @@ def features(game, roles=None, ownership=None, derived=False,
                           if item in ownership)
             owners = sorted(implied) if len(implied) == 1 else []
         owner = owners[0] if len(owners) == 1 else shared
-        counts[(owner, relation)] += 1
-        position = 0
-        for item in arguments:
-            if item in known:
-                continue        # the role is the owner, not a value
-            if _is_number(item):
-                # BOTH READINGS, because the rules do not say which one
-                # the game wants and the learner can be left to find
-                # out. The magnitude orders positions -- a token on
-                # square 5 is further along than one on square 3. The
-                # indicator does not, and it is the only way to express
-                # a quantity whose value is not monotone in its size:
-                # nim is decided by the pile's PARITY, which no linear
-                # weight on the pile's size can represent.
-                counts[(owner, '{0}@{1}'.format(relation, position))] += \
-                    float(item)
-                counts[(owner, '{0}@{1}is{2}'.format(relation, position,
-                                                     item))] += 1
-            else:
-                counts[(owner, '{0}@{1}={2}'.format(relation, position,
-                                                    item))] += 1
-            position += 1
+        _count(counts, owner, relation, arguments, known)
+    # OWNERSHIP BY LOCATION (#483), ADDED BESIDE the columns above, never
+    # instead of them.
+    for owner, relation, arguments in located_owners(flat, known,
+                                                     ownership):
+        _count(counts, owner, relation, arguments, known)
     if derived:
         _derived_counts(game, ownership, known, shared, counts)
     if relaxed:
