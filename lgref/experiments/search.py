@@ -1426,4 +1426,3 @@ class Searcher:
             if alpha >= beta:
                 break
         return value
-
