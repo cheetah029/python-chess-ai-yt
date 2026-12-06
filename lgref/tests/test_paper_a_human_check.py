@@ -489,12 +489,19 @@ def test_the_departure_supersedes_the_ten_minute_entry():
     assert 'supersedes' in text and '#507' in text
 
 
-def test_foils_are_just_under_a_third_of_each_set(built):
-    for part, key, flag in (('1', 'b', 'foil'), ('3', 'i', 'foil'),
-                            ('2', 'g', 'foil')):
+def test_foils_are_just_under_a_third_of_the_total(built):
+    """The user's rule: deliberately wrong answers are slightly less than
+    a third of the TOTAL of the membership and description sets (6 of 19);
+    each set has some, and none has more than a third."""
+    foils = total = 0
+    for part, key in (('1', 'b'), ('3', 'i'), ('2', 'g')):
         rows = _items(built, part, key)
-        share = sum(r[flag] for r in rows) / float(len(rows))
-        assert 0 < share < 1 / 3.0 + 1e-9, (key, share)
+        got = sum(r['foil'] for r in rows)
+        assert 0 < got and got / float(len(rows)) <= 1 / 3.0 + 1e-9, key
+        foils += got
+        total += len(rows)
+    assert foils / float(total) < 1 / 3.0, (foils, total)
+    assert '{} of {}'.format(foils, total) in built['analysis']['attention']
 
 
 def test_harder_pairs_are_noted(built):

@@ -807,7 +807,10 @@ def analysis(d_items=()):
             'of b and i foils answered "no", of g foils answered "no", and '
             'of c intruders found, per annotator. An annotator below 2/3 on '
             'these is reported, with their other answers kept but '
-            'flagged.'),
+            'flagged. Deliberately wrong answers (the b, g and i foils) are '
+            'just under a third of their TOTAL, the user\'s rule: 6 of 19 '
+            '(0.316): b 2 of 6, g 1 of 3, i 3 of 10. The c intruders (3 of '
+            '4 groups, one with none) are a separate control.'),
         'a_coherence': (
             'Mean and median rating (1-5) per source: {} against {}, V1 '
             'and random ({}\'s shapes). A group several methods display '

@@ -133,3 +133,8 @@ check does **not** give inter-annotator agreement on whole sheets.
 
 `timing` gives the estimated seconds per item and the total (about 17.5
 minutes).
+
+**Deliberately wrong answers.** Just under a third of the total of the
+membership and description sets, as the user set it: 6 of 19 (0.316),
+namely b 2 of 6, g 1 of 3 and i 3 of 10. The odd-one-out intruders
+(3 of 4 groups carry one, one has none) are a separate control.
