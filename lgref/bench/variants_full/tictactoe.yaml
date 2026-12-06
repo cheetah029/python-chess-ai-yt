@@ -1,0 +1,207 @@
+# Full-coverage reference variants for tic-tac-toe (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules
+# (lgref/bench/annotation.py RULES) and the description only. See
+# docs/paper-a/reference-coverage.md for the authoring conditions and
+# the conventions below.
+#
+# One `coverage` variant per rule of the reference sheet (`setup`
+# excluded): "the game without rule X", as a rulebook reader would
+# understand it. Convention PASS: where removing a rule would leave the
+# player to move with no legal move and the game has no rule for that
+# case, that player passes (noop) instead, so the variant stays a
+# well-formed game.
+#
+# cell(M,N,W): M is the row, N the column; W is x, o or b (blank).
+game: tictactoe
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, ending, lines, marking]
+targeted:
+  lines: no_diagonal_line and no_column_line remove only part of the rule; not reused
+not_covered: {}
+changes:
+
+  - id: full_no_marking
+    rule: marking
+    kind: coverage
+    summary: >-
+      No mark is ever placed: the player to move can only pass (PASS
+      convention), and the board keeps its cells. Turns still alternate;
+      since the board never fills and no line forms, the game never ends.
+    edits:
+      - replace: "legal(P,mark(M,N)) :- true(control(P)) & true(cell(M,N,b))"
+        with: "legal(P,noop) :- true(control(P))"
+      - remove: "next(cell(M,N,x)) :- does(xplayer,mark(M,N))\n"
+      - remove: "next(cell(M,N,o)) :- does(oplayer,mark(M,N))\n"
+      - replace: "next(cell(M,N,W)) :- true(cell(M,N,W)) & distinct(W,b)"
+        with: "next(cell(M,N,W)) :- true(cell(M,N,W))"
+      - remove: "next(cell(M,N,b)) :- true(cell(M,N,b)) & does(P,mark(J,K)) & distinct(M,J)\n"
+      - remove: "next(cell(M,N,b)) :- true(cell(M,N,b)) & does(P,mark(J,K)) & distinct(N,K)\n"
+    probes:
+      - id: a_only_pass_at_start
+        role: changed
+        says: at the start x can only pass
+        state: >-
+          control(xplayer) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b)
+          cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+        expect:
+          - moves: xplayer
+            are: noop
+      - id: b_pass_keeps_board_and_turn_passes
+        role: changed
+        says: x passes; the cells are as they were and it is o's turn
+        state: >-
+          control(xplayer) cell(1,1,x) cell(1,2,o) cell(1,3,b) cell(2,1,b)
+          cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+        play: xplayer=noop oplayer=noop
+        expect:
+          - holds: control(oplayer)
+          - holds: cell(1,1,x)
+          - holds: cell(1,3,b)
+      - id: c_line_still_wins
+        role: unchanged
+        says: a row of x still ends the game and x wins (and o is not credited)
+        state: >-
+          control(oplayer) cell(1,1,x) cell(1,2,x) cell(1,3,x) cell(2,1,o)
+          cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+        expect:
+          - terminal: true
+          - goal: xplayer 100
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: the player who has the move keeps it, so x
+      marks every turn and o only waits. Marking, lines and the ending
+      are unchanged.
+    edits:
+      - replace: "next(control(xplayer)) :- true(control(oplayer))"
+        with: "next(control(oplayer)) :- true(control(oplayer))"
+      - replace: "next(control(oplayer)) :- true(control(xplayer))"
+        with: "next(control(xplayer)) :- true(control(xplayer))"
+    probes:
+      - id: a_x_moves_again
+        role: changed
+        says: after x marks, x still has the move
+        state: >-
+          control(xplayer) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b)
+          cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+        play: xplayer=mark(2,2) oplayer=noop
+        expect:
+          - holds: control(xplayer)
+          - legal: xplayer mark(1,1)
+      - id: b_mark_still_placed
+        role: unchanged
+        says: the mark is still placed on the chosen cell
+        state: >-
+          control(xplayer) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b)
+          cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+        play: xplayer=mark(2,2) oplayer=noop
+        expect:
+          - holds: cell(2,2,x)
+          - holds: cell(1,1,b)
+      - id: c_line_still_wins
+        role: unchanged
+        says: a column of o still ends the game and o wins
+        state: >-
+          control(xplayer) cell(1,1,o) cell(1,2,x) cell(1,3,x) cell(2,1,o)
+          cell(2,2,x) cell(2,3,b) cell(3,1,o) cell(3,2,b) cell(3,3,b)
+        expect:
+          - terminal: true
+          - goal: oplayer 100
+
+  - id: full_no_lines
+    rule: lines
+    kind: coverage
+    summary: >-
+      No three-in-a-line counts: rows, columns and diagonals neither end
+      the game nor win. The game ends only when the grid is full, with
+      no winner.
+    edits:
+      - remove: "line(W) :- row(M,W)\n"
+      - remove: "line(W) :- column(N,W)\n"
+      - remove: "line(W) :- diagonal(W)\n"
+    probes:
+      - id: a_row_does_not_end
+        role: changed
+        says: three x in a row does not end the game
+        state: >-
+          control(oplayer) cell(1,1,x) cell(1,2,x) cell(1,3,x) cell(2,1,o)
+          cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+        expect:
+          - terminal: false
+          - legal: oplayer mark(2,3)
+      - id: b_diagonal_does_not_end
+        role: changed
+        says: three o on a diagonal does not end the game
+        state: >-
+          control(xplayer) cell(1,1,o) cell(1,2,x) cell(1,3,x) cell(2,1,b)
+          cell(2,2,o) cell(2,3,x) cell(3,1,b) cell(3,2,b) cell(3,3,o)
+        expect:
+          - terminal: false
+      - id: c_full_board_ends
+        role: unchanged
+        says: a full grid with no line still ends the game
+        state: >-
+          control(oplayer) cell(1,1,x) cell(1,2,o) cell(1,3,x) cell(2,1,x)
+          cell(2,2,o) cell(2,3,o) cell(3,1,o) cell(3,2,x) cell(3,3,x)
+        expect:
+          - terminal: true
+      - id: d_marking_unchanged
+        role: unchanged
+        says: every blank cell can be marked by the player to move
+        state: >-
+          control(xplayer) cell(1,1,x) cell(1,2,o) cell(1,3,b) cell(2,1,b)
+          cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+        expect:
+          - moves: xplayer
+            are: >-
+              mark(1,3) mark(2,1) mark(2,2) mark(2,3) mark(3,1) mark(3,2)
+              mark(3,3)
+
+  - id: full_no_ending
+    rule: ending
+    kind: coverage
+    summary: >-
+      The game never ends and nobody wins: neither a line nor a full
+      grid ends it. Once the grid is full, the player to move passes
+      (PASS convention). Marking and turns are unchanged.
+    edits:
+      - replace: "terminal :- line(x)\n"
+        with: "legal(P,noop) :- true(control(P)) & ~open\n"
+      - remove: "terminal :- line(o)\n"
+      - remove: "terminal :- ~open\n"
+      - remove: "goal(xplayer,100) :- line(x)\n"
+      - remove: "goal(oplayer,100) :- line(o)\n"
+    probes:
+      - id: a_row_does_not_end
+        role: changed
+        says: three x in a row does not end the game
+        state: >-
+          control(oplayer) cell(1,1,x) cell(1,2,x) cell(1,3,x) cell(2,1,o)
+          cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+        expect:
+          - terminal: false
+          - legal: oplayer mark(2,3)
+      - id: b_full_board_passes
+        role: changed
+        says: a full grid does not end the game; the player to move passes
+        state: >-
+          control(oplayer) cell(1,1,x) cell(1,2,o) cell(1,3,x) cell(2,1,x)
+          cell(2,2,o) cell(2,3,o) cell(3,1,o) cell(3,2,x) cell(3,3,x)
+        expect:
+          - terminal: false
+          - moves: oplayer
+            are: noop
+      - id: c_marking_unchanged
+        role: unchanged
+        says: a mark is placed and the turn passes
+        state: >-
+          control(xplayer) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b)
+          cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+        play: xplayer=mark(1,1) oplayer=noop
+        expect:
+          - holds: cell(1,1,x)
+          - holds: control(oplayer)

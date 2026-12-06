@@ -217,6 +217,11 @@ def check_references(game_name, base_text=None):
         with open(game_path(game_name)) as handle:
             base_text = handle.read()
     _meta, changes = load_variants(game_name)
+    return _check_changes(changes, base_text)
+
+
+def _check_changes(changes, base_text):
+    """The problems `check_references` reports, for any list of changes."""
     problems = []
     seen = set()
     for change in changes:
@@ -258,3 +263,92 @@ def check_references(game_name, base_text=None):
                                 'the unmodified game: {}'.format(
                                     change.id, pid, base_reason))
     return problems
+
+
+# ---- full-coverage reference variants (#505) ---------------------------
+#
+# The variants above are TARGETED: a few chosen changes per game. The
+# full-coverage set gives EVERY rule of every development and test
+# game's reference sheet one reference removal ("the game without rule
+# X"), so that any group a method displays can be compared with the
+# removal of its closest rule. It was written BLIND, by a fresh Claude
+# agent that had seen no grouping and no result (docs/paper-a/
+# reference-coverage.md), and it lives in its own directory, read only
+# by the functions below, so that every runner and saved result that
+# reads `variants/` is unchanged.
+
+FULL_VARIANT_DIR = os.path.join(HERE, 'variants_full')
+
+#: `coverage`: THE reference removal of one rule. `alternative`: a
+#: predeclared second reading of the same rule (its granularity, or what
+#: "without X" means, is genuinely ambiguous). `no_effect`: a coverage
+#: variant of a rule whose removal changes no play.
+FULL_KINDS = ('coverage', 'alternative', 'no_effect')
+
+
+class FullChange(Change):
+    """A full-coverage variant: a `Change` that names its rule."""
+
+    __slots__ = ('rule', 'alternative_for', 'reuses')
+
+    def __init__(self, game, spec):
+        Change.__init__(self, game, spec)
+        self.rule = spec['rule']
+        self.alternative_for = spec.get('alternative_for')
+        self.reuses = spec.get('reuses')
+
+    def __repr__(self):
+        return '<FullChange {}:{} ({})>'.format(self.game, self.id,
+                                               self.rule)
+
+
+def load_full_variants(game):
+    """(metadata, [FullChange]) for one game's full-coverage variants.
+
+    The metadata holds `rules` (every rule of the sheet, `setup`
+    excluded), `not_covered` ({rule: reason}) and `targeted` ({rule:
+    id of the targeted variant that removes it}, where one exists).
+    """
+    path = os.path.join(FULL_VARIANT_DIR, game + '.yaml')
+    with open(path) as handle:
+        data = yaml.safe_load(handle)
+    if data.get('game') != game:
+        raise ValueError('{} declares game {!r}'.format(path,
+                                                        data.get('game')))
+    return data, [FullChange(game, spec)
+                  for spec in data.get('changes') or []]
+
+
+def games_with_full_variants():
+    return sorted(name[:-5] for name in os.listdir(FULL_VARIANT_DIR)
+                  if name.endswith('.yaml'))
+
+
+def check_full_references(game_name, base_text=None):
+    """`check_references` for the full-coverage set, plus its own
+    bookkeeping: every change names a rule of the file's list, has a
+    known kind, and an alternative names the rule it is an alternative
+    for."""
+    from lgref.bench.catalog import game_path
+
+    if base_text is None:
+        with open(game_path(game_name)) as handle:
+            base_text = handle.read()
+    meta, changes = load_full_variants(game_name)
+    rules = set(meta.get('rules') or [])
+    problems = []
+    for change in changes:
+        if change.kind not in FULL_KINDS:
+            problems.append('{}: kind {!r} is not one of {}'.format(
+                change.id, change.kind, FULL_KINDS))
+        if change.rule not in rules:
+            problems.append('{}: rule {!r} is not in the rule list'.format(
+                change.id, change.rule))
+        if (change.kind == 'alternative') != bool(change.alternative_for):
+            problems.append('{}: an alternative, and only an alternative, '
+                            'names alternative_for'.format(change.id))
+        if change.alternative_for and change.alternative_for != change.rule:
+            problems.append('{}: alternative_for {!r} is not its rule {!r}'
+                            .format(change.id, change.alternative_for,
+                                    change.rule))
+    return problems + _check_changes(changes, base_text)
