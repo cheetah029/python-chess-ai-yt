@@ -181,3 +181,91 @@ only each reference's changed atoms are kept (tested equal to
 Experiment 1's metrics), and the record is written after each game. The
 homestead run still reaches about 10 GB, from the candidate behaviours
 over its large state set.
+
+
+---
+
+# Development iteration 2 (amendment 2): a tie rule that reads no text
+
+**Result: meets R1′ (0.9620), but D on the 7 frozen games is unchanged
+(5 / 12 / 17) and C fails on homestead (one one-statement group against
+V2.1's none).** Homestead's D was not run for this iteration (6-8 hours;
+only after the coordinator agrees), so D covers 7 of 8 games. Runs:
+`runs/v22i2_exp4_dev.json` (7 frozen games), `runs/v22i2_display_dev.json`
+(7 frozen games, one process per game, merged),
+`runs/v22i2_rule_level_dev.json` (8 games). Printed by
+`python -m lgref.bench.v22_results print --iteration 2`.
+
+<!-- display:begin -->
+| procedure | rule changes (Metric 1) | in legal moves (Metric 2) | in endings (Metric 3) | in payoffs (Metric 4) | breakage (Metric 6) | fragility (Metric 7) | shortfall (Metric 8) | exact rules V2.2 / V2.1 | valid removals V2.2 / V2.1 |
+|---|---|---|---|---|---|---|---|---|---|
+| ownership | 5 / 12 / 17 | 3 / 19 / 12 | 3 / 22 / 9 | 3 / 20 / 11 | 3 / 26 / 5 | 7 / 20 / 7 | 3 / 16 / 15 | 3 / 4 | 13/54 / 15/55 |
+| delete_group | 0 / 14 / 20 | 0 / 17 / 17 | 1 / 16 / 17 | 2 / 16 / 16 | 0 / 23 / 11 | 0 / 16 / 18 | 3 / 16 / 15 | 3 / 3 | 9/54 / 16/55 |
+
+Cells: V2.2 wins / ties / losses against V2.1, over 34 covered rules of 7 games.
+<!-- display:end -->
+<!-- criteria_all:begin -->
+| criterion | V2.2 | bar | holds |
+|---|---|---|---|
+| D displayed-group removals, Metric 1, ownership: V2.2 against V2.1 (wins / ties / losses; 7 of 8 dev games) | 5 / 12 / 17 | losses <= wins | **no** |
+| R1' consistency, 7 frozen mean (at least V1) | 0.9620 | 0.9564 | yes |
+| P1 purity, homestead (at most 5.0) | 3.9669 | 5.0000 | yes |
+| P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
+| B BCubed, 7 frozen mean (no lower than V2.1) | 0.6971 | 0.6803 | yes |
+| B BCubed, homestead (no lower than V2.1) | 0.6047 | 0.4097 | yes |
+| M pool-only candidates and contexts equal V2.0 (games) | 8 | 8 | yes |
+| C exactly one group each, no fusing, I4 (games) | 8 | 8 | yes |
+| C one-statement groups, 7 frozen (no more than V2.1) | 1 | 1 | yes |
+| C one-statement groups, large (no more than V2.1) | 1 | 0 | **no** |
+| A pattern A, 8 dev games (fewer than without C13) | 2 | 5 | yes |
+| B pattern B, 8 dev games (no more than V2.1) | 16 | 25 | yes |
+<!-- criteria_all:end -->
+<!-- games_all:begin -->
+| game | statements | purity V2.1 -> V2.2 | largest group | groups | one-statement groups | BCubed V2.1 -> V2.2 | consistency V2.2 | pattern A V2.1 / without C13 / V2.2 | pattern B V2.1 / V2.2 | C13 moves | ties | displayed candidates |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| breakthrough5 | 75 | 2.173 -> 1.880 | 21 -> 21 | 10 -> 9 | 0 -> 0 | 0.741 -> 0.822 | 0.9657 | 3 / 3 / 0 | 2 / 0 | 4 | 0 | 8 |
+| corridor | 44 | 1.318 -> 1.477 | 8 -> 8 | 10 -> 10 | 0 -> 0 | 0.663 -> 0.606 | 0.9766 | 0 / 0 / 0 | 0 / 1 | 1 | 0 | 9 |
+| dropthree | 45 | 1.778 -> 1.600 | 13 -> 13 | 7 -> 8 | 0 -> 0 | 0.663 -> 0.704 | 0.9955 | 0 / 0 / 0 | 0 / 2 | 5 | 0 | 7 |
+| homestead | 303 | 14.066 -> 3.967 | 91 -> 26 | 27 -> 46 | 0 -> 1 | 0.410 -> 0.605 | not run | 3 / 2 / 2 | 23 / 12 | 31 | 3 | 45 |
+| montyhall | 30 | 1.172 -> 0.966 | 6 -> 4 | 10 -> 11 | 1 -> 1 | 0.731 -> 0.775 | 0.9957 | 0 / 0 / 0 | 0 / 0 | 0 | 0 | 10 |
+| nim | 22 | 0.682 -> 1.000 | 5 -> 6 | 8 -> 7 | 0 -> 0 | 0.720 -> 0.650 | 0.9121 | 0 / 0 / 0 | 0 / 0 | 2 | 5 | 6 |
+| othello4 | 75 | 1.360 -> 1.267 | 16 -> 17 | 10 -> 10 | 0 -> 0 | 0.590 -> 0.620 | 0.9164 | 0 / 0 / 0 | 0 / 1 | 13 | 0 | 9 |
+| tictactoe | 35 | 1.543 -> 1.600 | 11 -> 13 | 7 -> 6 | 0 -> 0 | 0.654 -> 0.702 | 0.9718 | 0 / 0 / 0 | 0 / 0 | 2 | 0 | 5 |
+<!-- games_all:end -->
+<!-- support:begin -->
+| game | V2.2 groups | V2.2 valid | V2.2 invalid: why | V2.1 groups | V2.1 valid | V2.1 invalid: why | D here |
+|---|---|---|---|---|---|---|---|
+| tictactoe | 5 | 0 | ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 6 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | weak: one method has 0 valid |
+| nim | 6 | 1 | ill-formed in its own play 2, roles removed 1, stuck state 1, unplayable at the start 1 | 7 | 0 | empty (nothing removable) 1, ill-formed in its own play 2, roles removed 1, stuck state 1, unplayable at the start 2 | weak: one method has 0 valid |
+| corridor | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | 9 | 5 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, unplayable at the start 1 | supported |
+| breakthrough5 | 8 | 3 | ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | supported |
+| othello4 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, unplayable at the start 2 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, two goal values 1, unplayable at the start 1 | supported |
+| dropthree | 7 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 6 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | weak: one method has 1 valid |
+| montyhall | 10 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 3, unplayable at the start 2 | 9 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 2, unplayable at the start 2 | supported |
+<!-- support:end -->
+
+**Why C fails.** The structural tie rule leaves a fragment alone when
+two tied groups are structurally identical. On homestead that is
+`purse(P) :- true(has(P,coin,N)) & atleast(N,2)`, tied between the
+`(buy, subject)` groups, which have the same structure. Iteration 1's
+text hash put it in one of them arbitrarily.
+
+**Why D did not move.** The 7 frozen games' displayed groups are the
+same as iteration 1's at seed 0 (the tie rule changes groups only where
+there are ties: Nim's 5, broken the same way at seed 0 by both keys), so
+the removals, and D, are the same.
+
+**Time per step** (wall clock, this round; the 7 games' D in parallel;
+cache cold):
+
+```
+display_nim 0 2s
+display_montyhall 0 2s
+display_corridor 0 6s
+display_tictactoe 0 41s
+display_dropthree 0 74s
+exp4 0 283s
+display_othello4 0 246s
+display_breakthrough5 0 300s
+snapshot 12s
+```

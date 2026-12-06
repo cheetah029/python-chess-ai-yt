@@ -454,13 +454,15 @@ def games_table_all(split='dev', runs=RUNS, stem='v22c'):
     for g, row in snap.items():
         a, b = row['v21_counts'], row['v22_counts']
         lines.append('| {} | {} | {:.3f} -> {:.3f} | {} -> {} | {} -> {} | '
-                     '{} -> {} | {:.3f} -> {:.3f} | {:.4f} | {} / {} / {} | '
+                     '{} -> {} | {:.3f} -> {:.3f} | {} | {} / {} / {} | '
                      '{} / {} | {} | {} | {} |'.format(
                          g, b['statements'], row['v21_purity'],
                          row['v22_purity'], a['largest'], b['largest'],
                          a['groups'], b['groups'], a['singletons'],
                          b['singletons'], row['v21_bcubed'],
-                         row['v22_bcubed'], cons[g],
+                         row['v22_bcubed'],
+                         '{:.4f}'.format(cons[g]) if g in cons
+                         else 'not run',
                          len(row['pattern_a_v21']),
                          len(row['pattern_a_without_c13']),
                          len(row['pattern_a']), len(row['pattern_b_v21']),
