@@ -558,7 +558,21 @@ def tie_hash(texts, fragment, group):
     return h.hexdigest()
 
 
-def attach(rule_level, setup, node_ids, g, texts=None, strict=False):
+def _secondary(fragment, tied, big, g):
+    """Round 3's order-free secondary tie key (amendment 3): of the
+    tied groups, those with the largest total C7 edge weight to the
+    fragment, then the largest. Reads no text and no order."""
+    def total(j):
+        return round(sum(g[fragment][y]['weight'] for y in big[j]
+                         if g.has_edge(fragment, y)), _DIGITS)
+    best = max(total(j) for j in tied)
+    tied = [j for j in tied if total(j) == best]
+    size = max(len(big[j]) for j in tied)
+    return [j for j in tied if len(big[j]) == size]
+
+
+def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
+           secondary=False):
     """C11' (V2.2, SUBJECTIVE SUPPORT ONLY; lgref-v22-declaration.md),
     the completion that never fuses groups.
 
@@ -620,12 +634,15 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False):
         if len(tied) > 1:
             shared.append(f)
             if texts is not None:               # no overlap (corrected)
-                ranked = sorted((tie_hash(texts, f, big[j]), j)
-                                for j in tied)
-                if strict and ranked[0][0] == ranked[1][0]:
-                    alone.append(f)             # iteration 2: no pick
-                    continue
-                tied = [ranked[0][1]]
+                if secondary:                   # round 3 (amendment 3)
+                    tied = _secondary(f, tied, big, g)
+                if len(tied) > 1:
+                    ranked = sorted((tie_hash(texts, f, big[j]), j)
+                                    for j in tied)
+                    if strict and ranked[0][0] == ranked[1][0]:
+                        alone.append(f)         # iteration 2: no pick
+                        continue
+                    tied = [ranked[0][1]]
         for j in tied:
             added[j].add(f)
     groups = [set(u) | added[j] for j, u in enumerate(big)]
@@ -726,7 +743,7 @@ class Result(object):
 def identify(nodes, seed=0, threshold=None, split_rule=None,
              together=None, completion=False, affinity_name='share_weight',
              token_split=True, bridge=True, keyed=False, overlap=True,
-             consumer=False, tie_keys='text'):
+             consumer=False, tie_keys='text', secondary=False):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -742,7 +759,9 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     before C11'. `tie_keys` is what the no-overlap tie rule hashes:
     'text' (iteration 1) or 'structure' (iteration 2, amendment 2:
     `structural_keys`, and a tie the smallest hash cannot break leaves
-    the fragment alone). None of these changes the candidates."""
+    the fragment alone). `secondary` is round 3's tie key (amendment 3:
+    total C7 weight, then group size, before the hash). None of these
+    changes the candidates."""
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
     def ordered(groups):
@@ -809,7 +828,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             texts=None if overlap else (
                 structural_keys(nodes) if tie_keys == 'structure'
                 else statement_texts(nodes)),
-            strict=tie_keys == 'structure')
+            strict=tie_keys == 'structure', secondary=secondary)
         return Result(communities, candidates, contexts, ordered(attached),
                       dict(shared_apart), setup, together, rule_level_v20,
                       keyed=keys, attach_shared=shared, orphans=orphans)

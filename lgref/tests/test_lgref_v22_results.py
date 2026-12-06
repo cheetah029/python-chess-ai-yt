@@ -109,7 +109,7 @@ def test_all_decisions_verdict_is_refused_on_r1():
     assert round(value, 4) == 0.9559 and round(bar, 4) == 0.9564
     assert not r.all_decisions_hold('dev')
     # the declared order: displayed-group removals first
-    assert r.criteria_all('dev')[0][0].startswith('D displayed-group')
+    assert r.criteria_all('dev')[0][0].startswith('D(b) displayed-group')
 
 
 def test_all_decisions_runs_made_with_the_code():
@@ -156,7 +156,7 @@ def test_iteration_two_results():
     by = {name.split(' (')[0].split(',')[0]: holds
           for name, holds, _v, _b in rows}
     assert by["R1' consistency"]
-    assert not by['D displayed-group removals']
+    assert not by['D(b) displayed-group removals']
     text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
     part = text[text.index('# Development iteration 2'):]
     for name, block in r.BLOCKS_I2.items():

@@ -654,7 +654,7 @@ def lgref_v22_f1(nodes, seed=0, together=None, **_kw):
 
 
 def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
-               _label='lgref_v22'):
+               _label='lgref_v22', _secondary=True):
     """LGREF V2.2 (#499; lgref-v22-declaration.md with its pre-test
     corrections). The rule level: C12's rule keys (one group per action
     and subject, read from `legal` and `does`), the rest of each
@@ -674,7 +674,8 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
     `info['also_used_by']` is the display-only note (`v2.also_used_by`)."""
     from lgref.identify import v2
     result = v2.identify(nodes, seed=seed, together=together, keyed=True,
-                         overlap=False, consumer=True, tie_keys=_tie_keys)
+                         overlap=False, consumer=True, tie_keys=_tie_keys,
+                         secondary=_secondary)
     contexts = list(result.contexts)
     level_context = [(frozenset(g), frozenset()) for g in result.rule_level]
     display = [v2.Candidate(g, (), 'display', len(contexts))
@@ -698,10 +699,19 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
 
 
 def lgref_v22(nodes, seed=0, together=None, **_kw):
-    """LGREF V2.2, in development (#499): iteration 2 (amendment 2 of
-    lgref-v22-declaration.md): iteration 1 with C11''s tie rule hashing
-    `v2.structural_keys` (no text) instead of statement text."""
+    """LGREF V2.2, in development (#499): round 3 (amendment 3 of
+    lgref-v22-declaration.md): C11''s tie between groups goes to the
+    largest total C7 weight, then the largest group, then the structural
+    hash of iteration 2 (amendment 2)."""
     return _lgref_v22(nodes, seed=seed, together=together)
+
+
+def lgref_v22_i2(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2 development iteration 2 (amendment 2, d253a43): the
+    structural hash without the secondary key. Kept for its runs
+    (runs/v22i2_*_dev.json, labelled lgref_v22)."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_i2', _secondary=False)
 
 
 def lgref_v22_i1(nodes, seed=0, together=None, **_kw):
@@ -709,7 +719,8 @@ def lgref_v22_i1(nodes, seed=0, together=None, **_kw):
     rule hashes statement text. Kept so its runs (runs/v22c_*_dev.json,
     labelled lgref_v22) keep meaning what they say."""
     return _lgref_v22(nodes, seed=seed, together=together,
-                      _tie_keys='text', _label='lgref_v22_i1')
+                      _tie_keys='text', _label='lgref_v22_i1',
+                      _secondary=False)
 
 
 def random_matched_v22(nodes, seed=0, reference=None, **_kw):
@@ -732,6 +743,7 @@ V2_METHODS = collections.OrderedDict([
     ('random_matched_v21_ra', random_matched_v21_ra),
     ('lgref_v22_f1', lgref_v22_f1),
     ('lgref_v22_i1', lgref_v22_i1),
+    ('lgref_v22_i2', lgref_v22_i2),
     ('lgref_v22', lgref_v22),
     ('random_matched_v22', random_matched_v22),
 ])

@@ -586,6 +586,79 @@ def test_merge_keeps_every_game_once():
         vd.merge([a, dict(b, seed=1)])
 
 
+# ---- round 3 (amendment 3): a secondary tie key; D(b)
+
+def test_secondary_key_prefers_total_weight_then_size():
+    nodes = ['a', 'b', 'c', 'd', 'e', 'p', 'q', 'f']
+    keys = {n: 'same' for n in nodes}
+    # mean weight 1.0 to {a, b} (total 2.0) and to {c, d, e} only via
+    # c, d, e each 1.0 (total 3.0): equal means, larger total wins
+    edges = {('f', 'a'): 1.0, ('f', 'b'): 1.0, ('f', 'c'): 1.0,
+             ('f', 'd'): 1.0, ('f', 'e'): 1.0}
+    groups, _s, _o = v2.attach([{'a', 'b'}, {'c', 'd', 'e'}, {'p', 'q'}],
+                               set(), nodes, _graph(edges, nodes),
+                               texts=keys, strict=True, secondary=True)
+    assert ['c', 'd', 'e', 'f'] in sorted(sorted(g) for g in groups)
+    # equal total and size, identical structure: alone
+    edges = {('f', 'a'): 1.0, ('f', 'p'): 1.0}
+    groups, _s, _o = v2.attach([{'a', 'b'}, {'p', 'q'}], set(), nodes[:2]
+                               + ['p', 'q', 'f'], _graph(edges, nodes),
+                               texts=keys, strict=True, secondary=True)
+    assert ['f'] in sorted(sorted(g) for g in groups)
+
+
+@pytest.mark.parametrize('rewrite', ['scramble', 'reorder', 'permute'])
+def test_round_three_grouping_survives_rename_reorder_permute(rewrite):
+    """The displayed grouping of nim, projected back through each
+    rewrite's provenance, is the same partition (seed 0)."""
+    from ggp.infix import parse_infix
+    from lgref.bench import experiments as ex
+    from lgref.bench import rewrites
+    forms = parse_infix(open(catalog.game_path('nim')).read())
+    nodes = normalize(forms)
+    new_forms, provenance = rewrites.rewrite(rewrite, forms, seed=0)
+    new_nodes = normalize(new_forms)
+    before = methods.lgref_v22(nodes, seed=0)
+    after = methods.lgref_v22(new_nodes, seed=0)
+    ref = ex._with_singletons({i: {('g', x) for x in gs} for i, gs in
+                               enumerate(before.membership()[n.node_id]
+                                         for n in nodes)})
+    proj = ex._with_singletons(ex.project(after, provenance, len(nodes)))
+    assert ex._partition(proj) == ex._partition(ref)
+
+
+def test_d_both_valid_counts_only_rules_both_reach():
+    from lgref.bench import v22_display as vd
+
+    def row(method, game, group, valid, exact, cid):
+        return {'method': method, 'procedure': 'ownership', 'game': game,
+                'group': group, 'valid': valid, 'empty': False,
+                'changes': True,
+                'changes_by_ref': {cid: {'ablation': {
+                    'exactness': exact, 'collateral': 0,
+                    'exactness_by_kind': {'legal': exact, 'terminal': 0,
+                                          'goal': 0},
+                    'shortfall': 0}}}}
+    record = {'setup': {'g': {'changes': {
+        'r1': {'rule': 'one', 'kind': 'coverage'},
+        'r2': {'rule': 'two', 'kind': 'coverage'},
+        'r3': {'rule': 'three', 'kind': 'coverage'}}}},
+        'rows': [row('A', 'g', 0, True, 1, 'r1'),
+                 row('B', 'g', 0, True, 3, 'r1'),
+                 row('A', 'g', 1, True, 0, 'r2'),
+                 row('B', 'g', 1, False, 0, 'r2'),
+                 row('A', 'g', 2, False, 0, 'r3'),
+                 row('B', 'g', 2, False, 0, 'r3')]}
+    w, t, lost, per_game = vd.wins_ties_losses_both_valid(
+        record, 'A', 'B', 'ownership', 'exact')
+    assert (w, t, lost) == (1, 0, 0) and per_game == {'g': 1}
+    # the old D counts rule two as a win and rule three as a tie
+    assert vd.wins_ties_losses(record, 'A', 'B', 'ownership',
+                               'exact') == (2, 1, 0)
+    rates, total = vd.validity_by_game(record, 'B', 'ownership')
+    assert rates == {'g': (1, 3)} and total == (1, 3)
+
+
 # ---- the development games
 
 def _pool(grouping):

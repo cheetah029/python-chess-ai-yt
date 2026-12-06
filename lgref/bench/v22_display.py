@@ -466,6 +466,39 @@ def wins_ties_losses(record, a, b, procedure, key, games=None):
     return got.count(1), got.count(0), got.count(-1)
 
 
+def wins_ties_losses_both_valid(record, a, b, procedure, key, games=None):
+    """D(b) (amendment 3): (wins, ties, losses, {game: both-valid rules})
+    of method `a` against `b`, counted ONLY on the covered rules where
+    both methods have a valid closest displayed-group removal."""
+    value = dict((m[0], m[2]) for m in METRICS)[key]
+    ca = closest_by_rule(record, a, procedure)
+    cb = closest_by_rule(record, b, procedure)
+    got, per_game = [], {}
+    for rule in rules_of(record, games):
+        per_game.setdefault(rule[0], 0)
+        if rule not in ca or rule not in cb:
+            continue
+        per_game[rule[0]] += 1
+        got.append(outcome(value(ca[rule][1]), value(cb[rule][1])))
+    return got.count(1), got.count(0), got.count(-1), per_game
+
+
+def validity_by_game(record, method, procedure):
+    """{game: (valid removals, displayed groups)} and the total, the
+    validity rate reported beside D(b). A removal is valid when the game
+    it leaves is valid and something was removed."""
+    out = {}
+    for row in record['rows']:
+        if row['method'] != method or row['procedure'] != procedure:
+            continue
+        valid, total = out.get(row['game'], (0, 0))
+        out[row['game']] = (valid + int(bool(row['valid'])
+                                        and not row['empty']), total + 1)
+    total = (sum(v for v, _n in out.values()),
+             sum(n for _v, n in out.values()))
+    return out, total
+
+
 def exact_rules(record, method, procedure, games=None):
     """Rules whose closest displayed-group removal is exact."""
     c = closest_by_rule(record, method, procedure)

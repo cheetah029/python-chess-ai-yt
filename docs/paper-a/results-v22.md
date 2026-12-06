@@ -1,6 +1,9 @@
 # LGREF V2.2 with every decision built in: the development check (#499)
 
-**Iteration 1 (amendment 1): did not meet R1′ (0.9559 < 0.9564).** V2.2
+**Iteration 1 (amendment 1): did not meet R1′ (0.9559 < 0.9564).**
+Criterion D is now D(b) (amendment 3, decided by the user **after**
+these results were seen; every D below is recomputed under it from the
+saved runs, and the first-declared D is kept beside it). V2.2
 is **in development** (the user's decision, 2026-12-06): it keeps being
 developed on the dev games until the user approves it; iteration 2 is
 amendment 2 of the declaration. Nothing was run on the test set or Royal
@@ -48,7 +51,7 @@ effectiveness.
 <!-- criteria_all:begin -->
 | criterion | V2.2 | bar | holds |
 |---|---|---|---|
-| D displayed-group removals, Metric 1, ownership: V2.2 against V2.1 (wins / ties / losses; 7 of 8 dev games) | 5 / 12 / 17 | losses <= wins | **no** |
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games) | 2 / 12 / 13 | losses <= wins | **no** |
 | R1' consistency, 7 frozen mean (at least V1) | 0.9559 | 0.9564 | **no** |
 | P1 purity, homestead (at most 5.0) | 3.9703 | 5.0000 | yes |
 | P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
@@ -66,6 +69,31 @@ effectiveness.
 
 Closest displayed-group removal per covered rule (best over the rule's
 admissible readings), V2.2 against V2.1:
+
+**D(b)** (amendment 3, decided by the user after these results were seen, because D was mostly measuring validity): only rules where both methods have a valid closest removal are compared; validity rates and the both-valid rules per game beside it.
+
+<!-- d_b:begin -->
+| procedure | game | covered rules | both-valid rules | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
+|---|---|---|---|---|---|---|
+| ownership | tictactoe | 4 | 0 | 0/5 | 1/6 | nothing to compare |
+| ownership | nim | 3 | 0 | 1/6 | 0/7 | nothing to compare |
+| ownership | corridor | 6 | 6 | 3/9 | 5/9 | 0 / 3 / 3 |
+| ownership | breakthrough5 | 5 | 5 | 3/8 | 3/9 | 2 / 0 / 3 |
+| ownership | othello4 | 6 | 6 | 3/9 | 3/9 | 0 / 4 / 2 |
+| ownership | dropthree | 5 | 5 | 1/7 | 1/6 | 0 / 0 / 5 |
+| ownership | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
+| ownership | **total** | 34 | 27 | 13/54 (24%) | 15/55 (27%) | **2 / 12 / 13** |
+| delete_group | tictactoe | 4 | 0 | 0/5 | 2/6 | nothing to compare |
+| delete_group | nim | 3 | 0 | 0/6 | 0/7 | nothing to compare |
+| delete_group | corridor | 6 | 6 | 5/9 | 6/9 | 0 / 4 / 2 |
+| delete_group | breakthrough5 | 5 | 0 | 0/8 | 2/9 | nothing to compare |
+| delete_group | othello4 | 6 | 6 | 1/9 | 2/9 | 0 / 0 / 6 |
+| delete_group | dropthree | 5 | 5 | 1/7 | 2/6 | 0 / 2 / 3 |
+| delete_group | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
+| delete_group | **total** | 34 | 22 | 9/54 (17%) | 16/55 (29%) | **0 / 11 / 11** |
+<!-- d_b:end -->
+
+The first-declared D, over all covered rules (reported, superseded):
 
 <!-- display:begin -->
 | procedure | rule changes (Metric 1) | in legal moves (Metric 2) | in endings (Metric 3) | in payoffs (Metric 4) | breakage (Metric 6) | fragility (Metric 7) | shortfall (Metric 8) | exact rules V2.2 / V2.1 | valid removals V2.2 / V2.1 |
@@ -188,13 +216,38 @@ over its large state set.
 # Development iteration 2 (amendment 2): a tie rule that reads no text
 
 **Result: meets R1′ (0.9620), but D on the 7 frozen games is unchanged
-(5 / 12 / 17) and C fails on homestead (one one-statement group against
+(first-declared D 5 / 12 / 17; D(b) 2 / 12 / 13 on 27 both-valid rules) and C fails on homestead (one one-statement group against
 V2.1's none).** Homestead's D was not run for this iteration (6-8 hours;
 only after the coordinator agrees), so D covers 7 of 8 games. Runs:
 `runs/v22i2_exp4_dev.json` (7 frozen games), `runs/v22i2_display_dev.json`
 (7 frozen games, one process per game, merged),
 `runs/v22i2_rule_level_dev.json` (8 games). Printed by
 `python -m lgref.bench.v22_results print --iteration 2`.
+
+**D(b)** (amendment 3, decided by the user after these results were seen, because D was mostly measuring validity): only rules where both methods have a valid closest removal are compared; validity rates and the both-valid rules per game beside it.
+
+<!-- d_b:begin -->
+| procedure | game | covered rules | both-valid rules | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
+|---|---|---|---|---|---|---|
+| ownership | tictactoe | 4 | 0 | 0/5 | 1/6 | nothing to compare |
+| ownership | nim | 3 | 0 | 1/6 | 0/7 | nothing to compare |
+| ownership | corridor | 6 | 6 | 3/9 | 5/9 | 0 / 3 / 3 |
+| ownership | breakthrough5 | 5 | 5 | 3/8 | 3/9 | 2 / 0 / 3 |
+| ownership | othello4 | 6 | 6 | 3/9 | 3/9 | 0 / 4 / 2 |
+| ownership | dropthree | 5 | 5 | 1/7 | 1/6 | 0 / 0 / 5 |
+| ownership | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
+| ownership | **total** | 34 | 27 | 13/54 (24%) | 15/55 (27%) | **2 / 12 / 13** |
+| delete_group | tictactoe | 4 | 0 | 0/5 | 2/6 | nothing to compare |
+| delete_group | nim | 3 | 0 | 0/6 | 0/7 | nothing to compare |
+| delete_group | corridor | 6 | 6 | 5/9 | 6/9 | 0 / 4 / 2 |
+| delete_group | breakthrough5 | 5 | 0 | 0/8 | 2/9 | nothing to compare |
+| delete_group | othello4 | 6 | 6 | 1/9 | 2/9 | 0 / 0 / 6 |
+| delete_group | dropthree | 5 | 5 | 1/7 | 2/6 | 0 / 2 / 3 |
+| delete_group | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
+| delete_group | **total** | 34 | 22 | 9/54 (17%) | 16/55 (29%) | **0 / 11 / 11** |
+<!-- d_b:end -->
+
+The first-declared D, over all covered rules (reported, superseded):
 
 <!-- display:begin -->
 | procedure | rule changes (Metric 1) | in legal moves (Metric 2) | in endings (Metric 3) | in payoffs (Metric 4) | breakage (Metric 6) | fragility (Metric 7) | shortfall (Metric 8) | exact rules V2.2 / V2.1 | valid removals V2.2 / V2.1 |
@@ -207,7 +260,7 @@ Cells: V2.2 wins / ties / losses against V2.1, over 34 covered rules of 7 games.
 <!-- criteria_all:begin -->
 | criterion | V2.2 | bar | holds |
 |---|---|---|---|
-| D displayed-group removals, Metric 1, ownership: V2.2 against V2.1 (wins / ties / losses; 7 of 8 dev games) | 5 / 12 / 17 | losses <= wins | **no** |
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games) | 2 / 12 / 13 | losses <= wins | **no** |
 | R1' consistency, 7 frozen mean (at least V1) | 0.9620 | 0.9564 | yes |
 | P1 purity, homestead (at most 5.0) | 3.9669 | 5.0000 | yes |
 | P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |

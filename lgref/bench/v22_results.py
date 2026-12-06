@@ -37,6 +37,9 @@ from lgref.bench.v21_results import (RUNS, _fingerprint, _mean, _read,
 #: snapshot of `lgref_v22` uses them. Iteration 1's snapshot
 #: (`v22c_rule_level_dev.json`) was made with 'text'.
 TIE_KEYS = 'structure'
+#: Round 3's secondary tie key (amendment 3). Iteration 2's snapshot was
+#: made without it.
+SECONDARY = True
 
 #: P1, declared before the official run (lgref-v22-declaration.md).
 PURITY_BAR = 5.0
@@ -156,9 +159,11 @@ def corrected_snapshot(game, nodes, together, old, v21, sheet):
     member = sheet.membership()
     new = lgref_v22(nodes, together=together)
     result = v2.identify(nodes, seed=0, together=together, keyed=True,
-                         overlap=False, consumer=True, tie_keys=TIE_KEYS)
+                         overlap=False, consumer=True, tie_keys=TIE_KEYS,
+                         secondary=SECONDARY)
     plain = v2.identify(nodes, seed=0, together=together, keyed=True,
-                        overlap=False, tie_keys=TIE_KEYS)
+                        overlap=False, tie_keys=TIE_KEYS,
+                        secondary=SECONDARY)
     keyed = v2.key_level(result.communities, result.setup, result.keyed)
     placed, moves = v2.consumer_place(keyed, result.setup, result.keyed,
                                       nodes)
@@ -306,13 +311,14 @@ def criteria_all(split='dev', runs=RUNS, stem='v22c'):
     frozen_games = snap['frozen']
     large = [g for g in games if g not in frozen_games]
     out = []
-    w, t, lost = vd.wins_ties_losses(display, 'lgref_v22', 'lgref_v21_ra',
-                                     'ownership', 'exact')
-    out.append(('D displayed-group removals, Metric 1, ownership: '
-                'V2.2 against V2.1 (wins / ties / losses; {} of {} dev '
-                'games)'.format(len(display['games']), len(games)),
-                lost <= w,
-                '{} / {} / {}'.format(w, t, lost), 'losses <= wins'))
+    w, t, lost, both = vd.wins_ties_losses_both_valid(
+        display, 'lgref_v22', 'lgref_v21_ra', 'ownership', 'exact')
+    out.append(('D(b) displayed-group removals, Metric 1, ownership, '
+                'both-valid rules only: V2.2 against V2.1 (wins / ties / '
+                'losses; {} both-valid rules of {} dev games)'.format(
+                    sum(both.values()), len(display['games'])),
+                lost <= w, '{} / {} / {}'.format(w, t, lost),
+                'losses <= wins'))
     cons = per_game(_read('{}_exp4_{}.json'.format(stem, split),
                           runs)['rows'], 'lgref_v22')
     c22 = _mean({g: cons[g] for g in frozen_games})
@@ -566,6 +572,43 @@ def support_table(split='dev', runs=RUNS, procedure='ownership',
     return '\n'.join(lines)
 
 
+def d_b_table(split='dev', runs=RUNS, stem='v22c'):
+    """D(b) (amendment 3) beside its support: per game, the both-valid
+    rules (the rules D(b) compares) of all covered rules, each method's
+    validity rate (valid removals / displayed groups), and D(b) there;
+    both procedures' totals."""
+    from lgref.bench import v22_display as vd
+    rec = _read('{}_display_{}.json'.format(stem, split), runs)
+    lines = ['| procedure | game | covered rules | both-valid rules | '
+             'V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs '
+             'V2.1 |', '|---' * 7 + '|']
+    covered = {}
+    for game, _rule in vd.rules_of(rec):
+        covered[game] = covered.get(game, 0) + 1
+    for procedure in vd.PROCEDURES:
+        va, ta = vd.validity_by_game(rec, 'lgref_v22', procedure)
+        vb, tb = vd.validity_by_game(rec, 'lgref_v21_ra', procedure)
+        for game in rec['games']:
+            w, t, lost, both = vd.wins_ties_losses_both_valid(
+                rec, 'lgref_v22', 'lgref_v21_ra', procedure, 'exact',
+                games=[game])
+            lines.append('| {} | {} | {} | {} | {}/{} | {}/{} | {} |'.format(
+                procedure, game, covered.get(game, 0), both.get(game, 0),
+                va.get(game, (0, 0))[0], va.get(game, (0, 0))[1],
+                vb.get(game, (0, 0))[0], vb.get(game, (0, 0))[1],
+                '{} / {} / {}'.format(w, t, lost)
+                if both.get(game) else 'nothing to compare'))
+        w, t, lost, both = vd.wins_ties_losses_both_valid(
+            rec, 'lgref_v22', 'lgref_v21_ra', procedure, 'exact')
+        lines.append('| {} | **total** | {} | {} | {}/{} ({:.0%}) | {}/{} '
+                     '({:.0%}) | **{} / {} / {}** |'.format(
+                         procedure, sum(covered.values()),
+                         sum(both.values()), ta[0], ta[1],
+                         ta[0] / float(ta[1] or 1), tb[0], tb[1],
+                         tb[0] / float(tb[1] or 1), w, t, lost))
+    return '\n'.join(lines)
+
+
 def all_decisions_hold(split='dev', runs=RUNS, stem='v22c'):
     return all(holds for _n, holds, _v, _b in criteria_all(split, runs,
                                                            stem))
@@ -577,14 +620,25 @@ BLOCKS = {'criteria': criteria_table, 'games': games_table}
 #: Development iteration 2 (amendment 2; runs `v22i2_*`). Its pool is
 #: iteration 1's (the same candidates), so the pool block is not rerun.
 BLOCKS_I2 = {
+    'd_b': lambda: d_b_table(stem='v22i2'),
     'display': lambda: display_table(stem='v22i2'),
     'criteria_all': lambda: criteria_table(
         rows=criteria_all(stem='v22i2')),
     'games_all': lambda: games_table_all(stem='v22i2'),
     'support': lambda: support_table(stem='v22i2')}
 
+#: Round 3 (amendment 3; runs `v22i3_*`).
+BLOCKS_I3 = {
+    'd_b': lambda: d_b_table(stem='v22i3'),
+    'display': lambda: display_table(stem='v22i3'),
+    'criteria_all': lambda: criteria_table(
+        rows=criteria_all(stem='v22i3')),
+    'games_all': lambda: games_table_all(stem='v22i3'),
+    'support': lambda: support_table(stem='v22i3')}
+
 #: V2.2 with every decision built in (amendment 1; runs `v22c_*`).
 BLOCKS_ALL = {
+    'd_b': d_b_table,
     'display': display_table,
     'criteria_all': lambda: criteria_table(rows=criteria_all()),
     'games_all': games_table_all,
@@ -610,8 +664,8 @@ def main(argv=None):
         with open(args.out, 'w') as handle:
             json.dump(record, handle, indent=1, sort_keys=True)
         return
-    blocks = BLOCKS if args.draft else (
-        BLOCKS_I2 if args.iteration == 2 else BLOCKS_ALL)
+    blocks = BLOCKS if args.draft else {
+        1: BLOCKS_ALL, 2: BLOCKS_I2, 3: BLOCKS_I3}[args.iteration]
     for name, block in blocks.items():
         print('<!-- {}:begin -->'.format(name))
         print(block())
