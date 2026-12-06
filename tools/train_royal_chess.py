@@ -16,7 +16,9 @@ reference role's frame (`gdl_engine+frame`, #474), so they are the same
 for both colours.
 
 `--lean` applies the measured ablation in `LEAN` (overridable with
-`ABLATE`). Note what it does NOT drop: the aggregate `Pinned`. A piece
+`ABLATE`), to the hand-written extractor only: it is refused with
+`--gdl`, because the GDL extractors may not be made blind (#481).
+Note what it does NOT drop: the aggregate `Pinned`. A piece
 standing on an enemy bishop's clear diagonal is not attacked by
 anything, and cannot make a spatial move without being captured on the
 bishop's next turn -- and regular pieces have no actions, so they must
@@ -89,6 +91,11 @@ def main():
             from lgref.experiments.gdl_engine import frame_features
             base, name = frame_features, 'gdl_engine+frame'
     if '--lean' in sys.argv:
+        if '--gdl' in sys.argv:
+            # The loader refuses an ablated GDL payload (#481), so stop
+            # before hours of training produce one nobody can play.
+            sys.exit('--lean cannot be combined with --gdl: the GDL '
+                     'extractors may not be ablated (#481).')
         base = drop_prefixes(base, LEAN)
     ext, dropped = decorrelate(base, make_engine)
     print('decorrelation dropped {0} columns: {1}'.format(

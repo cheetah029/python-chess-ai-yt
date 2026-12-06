@@ -56,7 +56,6 @@ from lgref.experiments.discover import NEUTRAL_OWNERS
 CONSUMED_FLAGS = frozenset(('is_royal', 'is_transformed'))
 
 
-
 def _is_reactive_captor(piece):
     """Does this piece capture by waiting rather than by attacking?
 
@@ -522,7 +521,6 @@ def royal_chess(engine, skip=(), see_intersection_boulder=False):
         for side in ('white', 'black'):
             for flag in flag_names:
                 counts.setdefault((side, 'Flag:' + flag), 0)
-
 
     # ---- PINNED: standing where moving is answered by a capture -----
     #
@@ -1010,6 +1008,20 @@ def without(extractor, names):
 #: was lost in the first place.
 DERIVED_PREFIXES = ('Missing:', 'Has:', 'More:')
 
+#: Columns decorrelation never drops, and never drops a partner of.
+#: `Of:` marks the columns `gdl.located_owners` adds (#483): a role-less
+#: fluent re-read as the property of whoever owns the place it names.
+#: Their dependencies on other columns are mostly RULE-SHAPED BUT NOT
+#: EXACT -- a bishop armed for a reactive capture belongs to the side to
+#: move in 94 of 97 sampled positions, not all -- so a sample of 16 games
+#: finds dependencies a larger one breaks, and dropping on them would
+#: throw away exactly the ownership these columns were added to show.
+#: Keeping a true duplicate costs only interpretation (two weights share
+#: one signal, `replicate.dependent_columns`); dropping a false one
+#: blinds the evaluation. Skipping the whole pair also leaves every drop
+#: among the other columns exactly as it was.
+NEVER_DROPPED_PREFIXES = ('Of:',)
+
 
 def dedupe_by_features(extractor, perspective_of=None):
     """`(engine, turns) -> turns`, keeping one move per distinct feature
@@ -1201,6 +1213,9 @@ def decorrelate(extractor, make_engine, games=16, plies=140, seed=5):
     for first, second, _slope in dependent_columns(vectors):
         if first in dropped or second in dropped:
             continue
+        if any(name.startswith(NEVER_DROPPED_PREFIXES)
+               for name in (first, second)):
+            continue
         dropped.add(first if rank(first) < rank(second) else second)
     return without(extractor, sorted(dropped)), sorted(dropped)
 
@@ -1363,6 +1378,19 @@ def capture_ranker(weights, scales):
     return rank
 
 
+#: Every extractor name a weights payload may give, so a player can be
+#: built with it. `lgref/tests/test_evaluation_blindness.py` requires
+#: each one to be audited for blind spots or to have its blind spots
+#: recorded (#481): a new name cannot reach a player unaudited.
+EXTRACTOR_NAMES = ('royal_chess', 'with_threshold(royal_chess)',
+                   'with_presence(royal_chess)', 'legacy', 'gdl_engine',
+                   'gdl_engine+frame')
+
+#: The extractors read from the game description. They see every part
+#: of the state, and must stay that way: a payload may not ablate them.
+GDL_EXTRACTORS = ('gdl_engine', 'gdl_engine+frame')
+
+
 def royal_chess_extractor(payload, path='<payload>'):
     """The extractor a saved run's weights were fitted on, rebuilt.
 
@@ -1418,11 +1446,27 @@ def royal_chess_extractor(payload, path='<payload>'):
                 'legacy': _legacy(),
                 'gdl_engine': _gdl_engine(),
                 'gdl_engine+frame': _gdl_engine_frame()}
+    assert set(builders) == set(EXTRACTOR_NAMES), sorted(builders)
     if name not in builders:
         raise ValueError(
             'weights at {0} name an extractor this loader does not '
             'know: {1!r}. Known: {2}.'.format(path, name,
                                               sorted(builders)))
+    # NO DELIBERATE BLIND SPOTS (#481, user rule 2026-12-05). Ablating a
+    # family of features makes the evaluation blind to that part of the
+    # state, and a blind spot is invisible in play. The GDL extractors
+    # see every fluent (the blindness test proves it), so they refuse
+    # it. Decorrelation's `dropped` columns are different: each is an
+    # exact affine function of a kept column, which the blindness test
+    # also checks, so dropping one loses nothing.
+    if name in GDL_EXTRACTORS and payload.get('drop_prefixes'):
+        raise ValueError(
+            'weights at {0} ablate {1} from {2!r}, which would make the '
+            'evaluation blind to part of the state. The GDL extractors '
+            'may not be ablated (#481): let the learner weigh every '
+            'feature instead.'.format(path,
+                                      list(payload['drop_prefixes']),
+                                      name))
     extractor = drop_prefixes(builders[name],
                               payload.get('drop_prefixes', ()))
     return without(extractor, payload.get('dropped', ()))

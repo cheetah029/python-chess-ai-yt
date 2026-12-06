@@ -96,3 +96,95 @@ Each of these mutants of the extractor fails the test:
 - skip `distance_count`;
 - skip the repetition counts;
 - skip only the `cell` fluents in one column (caught only by check 3).
+
+## Every extractor a player can be built with (#481)
+
+User rule (2026-12-05): never leave the evaluation blind to anything.
+The audit above covered only the plain `gdl_engine` features. A player
+could still be blind in three other ways, and each is now tested:
+
+1. **An extractor nobody audited.** `features.EXTRACTOR_NAMES` lists
+   every name a weights payload may give. Each one must either pass the
+   full fluent audit (`gdl_engine`, and `gdl_engine+frame`, the
+   colour-fixed features of #474) or have its blind spots recorded. The
+   hand-written names are recorded:
+
+   | extractor | blind to |
+   |---|---|
+   | `legacy` (shipped V7) | boulder cooldown, boulder no-return memory, manipulation freeze, invulnerable, moved last turn, reactive armed, tiny endgame distance counts, repetition counts |
+   | `royal_chess`, `with_threshold(royal_chess)`, `with_presence(royal_chess)` | boulder cooldown, boulder no-return memory, tiny endgame distance counts, repetition counts |
+
+2. **A decorrelation drop that throws information away.** Training drops
+   one column of each pair that is exactly affinely dependent on its
+   sample (25 columns for both GDL extractors). On positions that
+   decorrelation never saw, every dropped column must still be an exact
+   affine function of a kept column. The per-fluent audit can't judge a
+   drop, because removing one fluent can make a state no game reaches.
+   `boulder_at` is the case: alone it looks unseen after the drops, but
+   in real play it only ever changes together with a kept column.
+   Checked by hand on 2,429 held-out positions: every dropped column of
+   frame_w71 is recovered to about 1e-13.
+3. **A deliberate ablation.** `drop_prefixes` (the trainer's `--lean`)
+   removes whole feature families. The loader refuses it for the GDL
+   extractors, and the trainer refuses `--lean --gdl` before training.
+
+Mutation checks, each done in a scratch clone and reverted:
+
+- a colour-fixed extractor that skips `queen_form` fails its fluent
+  audit;
+- a new extractor name that is neither audited nor recorded fails the
+  registry test;
+- decorrelation on too small a sample (4 games of up to 60 plies) drops
+  columns that the held-out check reports as lost, for both
+  extractors;
+- removing the loader's ablation refusal fails its test.
+
+An in-file test also drops the pawn count on purpose and checks that it
+is reported.
+
+## Whose piece a fluent describes (#483)
+
+The fluent audit asks whether each fluent is *seen*. It could not ask whether a fluent is
+seen as the right side's.
+
+A fluent that names no role is credited to the side to move. That suits a shared quantity
+such as `pile(5)`. It is wrong for a property of one side's piece:
+- `queen_form(b,1,rook)` names a square, and the queen on that square belongs to someone.
+- Credited to the mover, "my queen is in rook form" and "the opponent's queen is in rook
+  form" gave **identical** features.
+- The same held for `queen_royal`, `invulnerable`, `manipulation_freeze`, `reactive_armed`,
+  `spatial_move_last_turn` and `boulder_last`.
+
+**The fix is general** (`gdl.located_owners`). An owned fluent whose role argument has
+arguments before it keys that place to the role: `cell(b,1,white,queen)` keys `(b,1)` to
+white. A role-less fluent that contains a keyed place gets a copy of its columns under that
+owner, named `Of:<relation>^<offset>`. One copy is made per place it names. A place held by
+both roles credits nobody. No relation, piece or square is named.
+
+**Additions only.**
+- The shared columns are unchanged: checked on 1,689 Royal Chess positions.
+- Every other perfect-information game in the repository gets no `Of:` column, with or
+  without inferred ownership.
+- Saved players have no weights on the new columns, so they evaluate exactly as before.
+- Decorrelation never drops an `Of:` column, nor its partner (`NEVER_DROPPED_PREFIXES`).
+  The 25 recorded drops are unchanged.
+
+Why decorrelation must not drop them: their dependencies on other columns follow the rules'
+shape but are not exact. An armed bishop belongs to the side to move in 94 of 97 sampled
+positions, not in all of them. A 16-game sample finds dependencies that a 48-game sample
+breaks.
+
+**The test** (`test_royal_chess_features_see_whose_piece_a_fluent_describes`, both GDL
+extractors):
+- For every role-less fluent that names a square holding a role's piece, swap that
+  piece's owner and change nothing else.
+- The change in the features must differ between the state with the fluent and the state
+  without it.
+- On the code before #483, all seven relations came out BLIND TO OWNER.
+- `test_the_ownership_audit_catches_an_owner_blind_extractor` keeps that mutation check in
+  the suite.
+
+**Not blind before, and still not:** in reachable play, an invulnerable piece always
+belongs to the side that just moved, and a frozen one to the side to move. So the shared
+columns already carried those two by rule. The queen's form and royal status had no such
+link: about half of the sampled cases fell each way. Those were the real gap.
