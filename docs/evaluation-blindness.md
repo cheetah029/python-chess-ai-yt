@@ -96,3 +96,48 @@ Each of these mutants of the extractor fails the test:
 - skip `distance_count`;
 - skip the repetition counts;
 - skip only the `cell` fluents in one column (caught only by check 3).
+
+## Every extractor a player can be built with (#481)
+
+User rule (2026-12-05): never leave the evaluation blind to anything.
+The audit above covered only the plain `gdl_engine` features. A player
+could still be blind in three other ways, and each is now tested:
+
+1. **An extractor nobody audited.** `features.EXTRACTOR_NAMES` lists
+   every name a weights payload may give. Each one must either pass the
+   full fluent audit (`gdl_engine`, and `gdl_engine+frame`, the
+   colour-fixed features of #474) or have its blind spots recorded. The
+   hand-written names are recorded:
+
+   | extractor | blind to |
+   |---|---|
+   | `legacy` (shipped V7) | boulder cooldown, boulder no-return memory, manipulation freeze, invulnerable, moved last turn, reactive armed, tiny endgame distance counts, repetition counts |
+   | `royal_chess`, `with_threshold(royal_chess)`, `with_presence(royal_chess)` | boulder cooldown, boulder no-return memory, tiny endgame distance counts, repetition counts |
+
+2. **A decorrelation drop that throws information away.** Training drops
+   one column of each pair that is exactly affinely dependent on its
+   sample (25 columns for both GDL extractors). On positions that
+   decorrelation never saw, every dropped column must still be an exact
+   affine function of a kept column. The per-fluent audit can't judge a
+   drop, because removing one fluent can make a state no game reaches.
+   `boulder_at` is the case: alone it looks unseen after the drops, but
+   in real play it only ever changes together with a kept column.
+   Checked by hand on 2,429 held-out positions: every dropped column of
+   frame_w71 is recovered to about 1e-13.
+3. **A deliberate ablation.** `drop_prefixes` (the trainer's `--lean`)
+   removes whole feature families. The loader refuses it for the GDL
+   extractors, and the trainer refuses `--lean --gdl` before training.
+
+Mutation checks, each done in a scratch clone and reverted:
+
+- a colour-fixed extractor that skips `queen_form` fails its fluent
+  audit;
+- a new extractor name that is neither audited nor recorded fails the
+  registry test;
+- decorrelation on too small a sample (4 games of up to 60 plies) drops
+  columns that the held-out check reports as lost, for both
+  extractors;
+- removing the loader's ablation refusal fails its test.
+
+An in-file test also drops the pawn count on purpose and checks that it
+is reported.

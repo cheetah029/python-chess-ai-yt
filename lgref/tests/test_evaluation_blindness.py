@@ -269,7 +269,32 @@ def _royal_states(count=14, seed=5):
 ROYAL_NOT_STATE = {}
 
 
-def test_royal_chess_gdl_features_see_every_fluent():
+def _royal_reader(name):
+    """`features(state, mover)` for a GDL extractor name: exactly what
+    that extractor computes for an engine position whose GDL facts are
+    `state`, so the extractor audited is the one that is played."""
+    from lgref.experiments import gdl_engine
+
+    if name == 'gdl_engine+frame':
+        return gdl_engine.frame_features_of
+    assert name == 'gdl_engine', name
+    constants = gdl_engine.description_constants()
+
+    def features(state, mover):
+        return gdl_engine.named_by_the_rules(
+            gdl.features(gdl_engine.StateView(state, mover),
+                         roles=gdl_engine.ROLES, relaxed=False),
+            constants)
+    return features
+
+
+#: Every GDL extractor a player can be built with (#481). Each is
+#: audited by the tests below; `features.GDL_EXTRACTORS` must match.
+ROYAL_AUDITED = ('gdl_engine', 'gdl_engine+frame')
+
+
+@pytest.mark.parametrize('name', ROYAL_AUDITED)
+def test_royal_chess_gdl_features_see_every_fluent(name):
     from ggp.game import GGPGame
 
     from lgref.experiments import gdl_engine
@@ -279,16 +304,7 @@ def test_royal_chess_gdl_features_see_every_fluent():
     engines = _royal_states()
     states = [(gdl_engine.engine_facts(e), e.current_player)
               for e in engines]
-
-    constants = gdl_engine.description_constants()
-
-    def features(state, mover):
-        # Exactly what `gdl_engine.features` computes for an engine
-        # position, so the extractor audited is the one that is played.
-        return gdl_engine.named_by_the_rules(
-            gdl.features(gdl_engine.StateView(state, mover),
-                         roles=gdl_engine.ROLES, relaxed=False),
-            constants)
+    features = _royal_reader(name)
 
     wanted = declared(kb) - set(ROYAL_NOT_STATE)
     verdicts = audit(states, wanted, features, set(gdl_engine.ROLES))
@@ -307,28 +323,23 @@ def test_every_royal_not_state_entry_is_declared():
         set(ROYAL_NOT_STATE) - declared(kb))
 
 
-def test_royal_chess_features_see_the_hosts_repetition_counts():
+@pytest.mark.parametrize('name', ROYAL_AUDITED)
+def test_royal_chess_features_see_the_hosts_repetition_counts(name):
     """The repetition rule is enforced by the host, not declared by the
     GDL (#421), so the audit above does not ask for it. `gdl_engine`
     adds the host's counts so the evaluation is not blind to them; this
     checks they register: dropping them changes the features."""
     from lgref.experiments import gdl_engine
 
+    read = _royal_reader(name)
     checked = 0
     for engine in _royal_states(count=4):
         state = gdl_engine.engine_facts(engine)
         counts = [t for t in state if t[0] == 'state_repetition_count']
         if not counts:
             continue
-
-        def features(facts):
-            return gdl_engine.named_by_the_rules(
-                gdl.features(gdl_engine.StateView(facts,
-                                                  engine.current_player),
-                             roles=gdl_engine.ROLES, relaxed=False),
-                gdl_engine.description_constants())
-
-        assert features(state - set(counts)) != features(state)
+        mover = engine.current_player
+        assert read(state - set(counts), mover) != read(state, mover)
         checked += 1
     assert checked > 0
 
@@ -369,14 +380,21 @@ HAND_WRITTEN_BLIND = {
 def test_the_hand_written_evaluation_blind_spots_are_recorded():
     import json
 
-    from lgref.experiments.discover import differentials
-    from lgref.experiments.fastcopy import clone
     from lgref.experiments.features import royal_chess_extractor
-    from piece import Bishop, Boulder, Knight
 
     with open(os.path.join(ROOT, 'lgref', 'weights',
                            'td_royal_chess.json')) as handle:
         extractor = royal_chess_extractor(json.load(handle))
+    blind = _hand_written_blind_spots(extractor)
+    assert blind == HAND_WRITTEN_BLIND, (blind ^ HAND_WRITTEN_BLIND)
+
+
+def _hand_written_blind_spots(extractor):
+    """The parts of the engine's state, among those listed below, that
+    changing does not change `extractor`'s features."""
+    from lgref.experiments.discover import differentials
+    from lgref.experiments.fastcopy import clone
+    from piece import Bishop, Boulder, Knight
 
     def feats(engine):
         return differentials(extractor(engine), engine.current_player)
@@ -433,7 +451,7 @@ def test_the_hand_written_evaluation_blind_spots_are_recorded():
                 break
         if not seen:
             blind.add(name)
-    assert blind == HAND_WRITTEN_BLIND, (blind ^ HAND_WRITTEN_BLIND)
+    return blind
 
 
 def test_a_state_identity_is_never_read_as_a_number():
@@ -455,3 +473,163 @@ def test_a_state_identity_is_never_read_as_a_number():
     engine = _royal_states(count=1, seed=2)[-1]
     for value in gdl_engine.features(engine).values():
         assert not math.isnan(value) and not math.isinf(value)
+
+
+# ---- every extractor a player can be built with (#481) --------------
+#
+# User rule, 2026-12-05: never leave the evaluation blind to anything.
+# The audits above prove the GDL features see every fluent; the tests
+# below close the three ways a PLAYER could still be blind:
+# 1. an extractor name nobody audited;
+# 2. a decorrelation drop that throws information away;
+# 3. a deliberate ablation (`drop_prefixes`).
+
+#: Every hand-written extractor name, with the blind spots it has
+#: (measured by `_hand_written_blind_spots`). RECORDED, not endorsed,
+#: like `HAND_WRITTEN_BLIND`: if one starts being seen, the test says so.
+HAND_WRITTEN_BLIND_BY_NAME = {
+    'legacy': HAND_WRITTEN_BLIND,
+    'royal_chess': {'boulder cooldown', 'boulder no-return memory',
+                    'repetition counts', 'tiny endgame distance counts'},
+    'with_threshold(royal_chess)': {
+        'boulder cooldown', 'boulder no-return memory',
+        'repetition counts', 'tiny endgame distance counts'},
+    'with_presence(royal_chess)': {
+        'boulder cooldown', 'boulder no-return memory',
+        'repetition counts', 'tiny endgame distance counts'},
+}
+
+
+def test_every_player_extractor_is_audited_or_recorded():
+    """A new extractor name cannot reach a player without either a full
+    fluent audit or a record of what it cannot see."""
+    from lgref.experiments.features import (EXTRACTOR_NAMES,
+                                            GDL_EXTRACTORS,
+                                            royal_chess_extractor)
+
+    assert set(GDL_EXTRACTORS) == set(ROYAL_AUDITED)
+    assert not set(ROYAL_AUDITED) & set(HAND_WRITTEN_BLIND_BY_NAME)
+    assert set(EXTRACTOR_NAMES) == (set(ROYAL_AUDITED)
+                                    | set(HAND_WRITTEN_BLIND_BY_NAME))
+    # ...and the loader knows exactly those names.
+    with pytest.raises(ValueError) as refused:
+        royal_chess_extractor({'extractor': 'no-such-extractor'})
+    for name in EXTRACTOR_NAMES:
+        assert repr(name) in str(refused.value)
+        royal_chess_extractor({'extractor': name})
+
+
+@pytest.mark.parametrize('name', sorted(HAND_WRITTEN_BLIND_BY_NAME))
+def test_each_hand_written_extractor_has_its_blind_spots_recorded(name):
+    from lgref.experiments.features import royal_chess_extractor
+
+    blind = _hand_written_blind_spots(
+        royal_chess_extractor({'extractor': name}))
+    assert blind == HAND_WRITTEN_BLIND_BY_NAME[name], (
+        blind ^ HAND_WRITTEN_BLIND_BY_NAME[name])
+
+
+def _held_out_vectors(base, games=16, plies=140, seed=481):
+    """Differential vectors on positions decorrelation never saw:
+    sampled exactly as `features.decorrelate` samples, other seed."""
+    from experiments.variants import make_engine
+    from lgref.experiments.discover import differentials
+    from lgref.experiments.random_play import build
+
+    vectors, rng = [], random.Random(seed)
+    for index in range(games):
+        engine = make_engine('full', max_turns=400)
+        mover = build('random', random.Random(seed * 1000 + index), 0)
+        for _ply in range(rng.randint(max(1, plies // 4), plies)):
+            turns = engine.get_all_legal_turns()
+            if not turns or engine.is_game_over():
+                break
+            engine.execute_turn(mover.choose_turn(turns, engine))
+            vectors.append(differentials(base(engine),
+                                         engine.current_player))
+    return vectors
+
+
+def _unrecoverable(dropped, vectors):
+    """The dropped columns that are NOT an exact affine function of a
+    kept column on `vectors` -- information the drop threw away. A
+    column that never varies on `vectors` cannot be checked, so it is
+    reported too: the sample must be big enough to test every drop."""
+    from lgref.experiments.replicate import dependent_columns
+
+    dropped = set(dropped)
+    partners = collections.defaultdict(set)
+    for first, second, _slope in dependent_columns(vectors):
+        partners[first].add(second)
+        partners[second].add(first)
+    lost = []
+    for name in sorted(dropped):
+        column = [v.get(name, 0.0) for v in vectors]
+        if max(column) == min(column) or not partners[name] - dropped:
+            lost.append(name)
+    return lost
+
+
+@pytest.mark.parametrize('name', ROYAL_AUDITED)
+def test_decorrelation_drops_lose_no_information(name):
+    """Decorrelation drops one column of each pair that is affinely
+    dependent ON ITS SAMPLE. On positions it never saw, every dropped
+    column must still be an exact affine function of a column that is
+    kept; otherwise the drop made the player blind to something.
+
+    (The per-fluent audit cannot judge a drop: removing one fluent can
+    make a state no game reaches. `boulder_at` is the case: alone it
+    looks unseen after the drops, but it only ever changes together with
+    a kept column.)"""
+    from experiments.variants import make_engine
+    from lgref.experiments.features import decorrelate
+
+    from lgref.experiments import gdl_engine
+
+    base = (gdl_engine.frame_features if name == 'gdl_engine+frame'
+            else gdl_engine.features)
+    # Exactly as `tools/train_royal_chess.py` calls it.
+    _filtered, dropped = decorrelate(base, make_engine)
+    assert dropped
+    assert _unrecoverable(dropped, _held_out_vectors(base)) == []
+
+
+def test_a_drop_that_loses_information_is_caught():
+    """BITE: dropping a column that is NOT redundant -- the pawn count --
+    is reported."""
+    from experiments.variants import make_engine
+    from lgref.experiments import gdl_engine
+    from lgref.experiments.features import decorrelate
+
+    base = gdl_engine.features
+    _filtered, dropped = decorrelate(base, make_engine)
+    vectors = _held_out_vectors(base)
+    assert _unrecoverable(list(dropped) + ['cell@2=pawn'],
+                          vectors) == ['cell@2=pawn']
+
+
+@pytest.mark.parametrize('name', ROYAL_AUDITED)
+def test_a_gdl_extractor_may_not_be_ablated(name):
+    """`drop_prefixes` would blind the evaluation to a whole family of
+    features, so the loader refuses it for the GDL extractors."""
+    from lgref.experiments.features import royal_chess_extractor
+
+    with pytest.raises(ValueError, match='blind'):
+        royal_chess_extractor({'extractor': name,
+                               'drop_prefixes': ['cell']})
+    royal_chess_extractor({'extractor': name, 'drop_prefixes': []})
+
+
+def test_the_trainer_refuses_to_ablate_a_gdl_extractor(tmp_path):
+    """`--lean` with `--gdl` stops before any training: the loader would
+    refuse the payload anyway, so hours of training would be wasted."""
+    import subprocess
+
+    out = tmp_path / 'weights.json'
+    done = subprocess.run(
+        [sys.executable, os.path.join(ROOT, 'tools', 'train_royal_chess.py'),
+         '1', str(out), '1', '1', '--gdl', '--lean'],
+        capture_output=True, text=True, timeout=120, cwd=ROOT)
+    assert done.returncode != 0
+    assert '#481' in done.stderr
+    assert not out.exists()

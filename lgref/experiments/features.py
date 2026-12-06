@@ -1363,6 +1363,19 @@ def capture_ranker(weights, scales):
     return rank
 
 
+#: Every extractor name a weights payload may give, so a player can be
+#: built with it. `lgref/tests/test_evaluation_blindness.py` requires
+#: each one to be audited for blind spots or to have its blind spots
+#: recorded (#481): a new name cannot reach a player unaudited.
+EXTRACTOR_NAMES = ('royal_chess', 'with_threshold(royal_chess)',
+                   'with_presence(royal_chess)', 'legacy', 'gdl_engine',
+                   'gdl_engine+frame')
+
+#: The extractors read from the game description. They see every part
+#: of the state, and must stay that way: a payload may not ablate them.
+GDL_EXTRACTORS = ('gdl_engine', 'gdl_engine+frame')
+
+
 def royal_chess_extractor(payload, path='<payload>'):
     """The extractor a saved run's weights were fitted on, rebuilt.
 
@@ -1418,11 +1431,27 @@ def royal_chess_extractor(payload, path='<payload>'):
                 'legacy': _legacy(),
                 'gdl_engine': _gdl_engine(),
                 'gdl_engine+frame': _gdl_engine_frame()}
+    assert set(builders) == set(EXTRACTOR_NAMES), sorted(builders)
     if name not in builders:
         raise ValueError(
             'weights at {0} name an extractor this loader does not '
             'know: {1!r}. Known: {2}.'.format(path, name,
                                               sorted(builders)))
+    # NO DELIBERATE BLIND SPOTS (#481, user rule 2026-12-05). Ablating a
+    # family of features makes the evaluation blind to that part of the
+    # state, and a blind spot is invisible in play. The GDL extractors
+    # see every fluent (the blindness test proves it), so they refuse
+    # it. Decorrelation's `dropped` columns are different: each is an
+    # exact affine function of a kept column, which the blindness test
+    # also checks, so dropping one loses nothing.
+    if name in GDL_EXTRACTORS and payload.get('drop_prefixes'):
+        raise ValueError(
+            'weights at {0} ablate {1} from {2!r}, which would make the '
+            'evaluation blind to part of the state. The GDL extractors '
+            'may not be ablated (#481): let the learner weigh every '
+            'feature instead.'.format(path,
+                                      list(payload['drop_prefixes']),
+                                      name))
     extractor = drop_prefixes(builders[name],
                               payload.get('drop_prefixes', ()))
     return without(extractor, payload.get('dropped', ()))
