@@ -46,7 +46,9 @@ table. V2.1 was declared in `lgref-v21-declaration.md` before its code:
 one step, C11, that completes the rule level (every one-statement unit
 joins the unit it has the highest affinity with: the mean C5
 co-assignment share, then the mean C7 edge weight; ties join all tied
-units; the setup group is untouched). It changes only the displayed rule
+units; the setup group is untouched). That is C11 as first declared;
+the frozen V2.1 (the retry, below) uses the C7 edge weight alone and
+shows each community whole, with no C9 token split. It changes only the displayed rule
 level, so its candidates and contexts are V2.0's (checked on every
 development game below), and Metrics 1-10 are V2.0's.
 
@@ -142,11 +144,12 @@ lower than V2.0's, from the same runner at the same seeds
 | test | synth_redundant | 0.983 | not run | not run | 0.965 |
 <!-- consistency_games:end -->
 
-**R1 refuses V2.1**: 0.951 against V2.0's 0.979, lower on all 7
-development games (by 0.001 on drop-three, up to 0.070 on Nim). By the
-declaration, V2.1 is not frozen and is not run on the test set, and the
-trade-off between a complete display and a stable one goes back to the
-user.
+**R1 refuses V2.1 as first designed**: 0.951 against V2.0's 0.979,
+lower on all 7 development games (by 0.001 on drop-three, up to 0.070 on
+Nim). By the declaration, that design was not frozen and was not run on
+the test set, and the trade-off between a complete display and a stable
+one went back to the user. (The later V2.1 retry was frozen and run on
+the test set: the last two sections.)
 
 **Why it is less stable (development diagnosis, not a result).** Mean
 F1 by rewrite over the 7 games, V2.0 -> V2.1: scramble 0.997 -> 1.000,
@@ -200,7 +203,8 @@ does the group the fragment joins. V2.0 is stable there because it
 leaves those statements as one-statement groups, which no rewrite can
 split. On the development set, a completion that groups every
 statement has not been found that is as stable as V2.0's fragments.
-V2.1 therefore stops here, and the question goes back to the user.
+V2.1 stopped there, and the question went back to the user, who asked
+for the retry below.
 
 ## The V2.1 retry (2026-11-30)
 
