@@ -9,10 +9,12 @@ The same items for both annotators (the user and their mentor), about
 18 minutes each, on small games only. Three parts:
 
 PART 1, LGREF's groupings (the main part, about 10 minutes). Groups are
-the DISPLAYED RULE LEVEL of V2.2 (`lgref_v22`), V2.1 (`lgref_v21_ra`),
-V1 (`lgref`) and, as a control, a random grouping (`random_matched_v22`,
-V2.2's shapes re-drawn at random),
-all at seed 0, shown blind and shuffled.
+the DISPLAYED RULE LEVEL of the REPRESENTATIVE V2 build (a parameter,
+`--representative`; V2.1, `lgref_v21_ra`, by default), the V2 build
+before it, V1 (`lgref`) and, as a control, the representative's null:
+its own shapes re-drawn at random (`random_matched_v21_ra` for V2.1,
+`random_matched_v22` for V2.2), all at seed 0, shown blind and shuffled.
+See REPRESENTATIVES.
 
   a  coherence, 1-5: "does this group make sense as ONE rule?"
   b  membership, yes/no: "does statement S belong with the rule this
@@ -50,11 +52,13 @@ arithmetic -- is not a rule by the user's convention of 2026-11-27). A
 group several methods display is asked about once and counts for each
 (`sources`). No group is used by two of the formats a, b, c, e, f.
 
-PART 1 DEPENDS ON V2.2's FROZEN GROUPS. `v22_fingerprint` records the
-V2.2 groups the items were drawn from; after any change to V2.2,
-regenerate with the command above (the pinning test fails until then).
+PART 1 DEPENDS ON THE REPRESENTATIVE's FROZEN GROUPS. `representative`
+and `fingerprint` record the build and the groups the items were drawn
+from; if the user adopts a later V2 build, regenerate with
+`--representative <method>` (the pinning test fails until then).
 """
 
+import argparse
 import hashlib
 import json
 import random
@@ -71,22 +75,48 @@ PART1_GAMES = ('tictactoe', 'nim', 'chomp_3x3', 'synth_independent',
 PART2_GAMES = ('tictactoe', 'nim', 'chomp_3x3')
 SHEET_GAMES = ('tictactoe', 'nim', 'chomp_3x3')
 
-V22, V21, V1, RANDOM = 'lgref_v22', 'lgref_v21_ra', 'lgref', \
-    'random_matched_v22'
-METHODS = (V22, V21, V1, RANDOM)
-LABELS = {V22: 'V2.2', V21: 'V2.1', V1: 'V1 (V1.8)',
-          RANDOM: 'random (V2.2\'s shapes)'}
+V1 = 'lgref'
+V20, V21, V22 = 'lgref_v2', 'lgref_v21_ra', 'lgref_v22'
 
-#: Items drawn per source, per format.
-COHERENCE = ((V22, 3), (V21, 1), (V1, 2), (RANDOM, 2))
-MEMBERSHIP_TRUE = ((V22, 2), (V21, 1), (V1, 1))
-MEMBERSHIP_FOIL = ((V22, 1), (V1, 1))
-ODD_INTRUDER = (V22, V21, V1)
-ODD_CLEAN = (V22,)
-#: (comparator, V2.2 shown as side A?): each comparison once each way.
-PREFERENCE = ((V1, True), (V1, False), (V21, True), (V21, False))
-SPLIT = (V22, V22, V1)
-NAMING = (V22, V22)
+#: The representative V2 build -> (its label, the V2 build before it,
+#: that build's label, the representative's random null). Add V2.3 here
+#: when it exists.
+REPRESENTATIVES = {
+    V21: ('V2.1', V20, 'V2.0', 'random_matched_v21_ra'),
+    V22: ('V2.2', V21, 'V2.1', 'random_matched_v22'),
+}
+DEFAULT_REPRESENTATIVE = V21
+
+
+def configure(representative=DEFAULT_REPRESENTATIVE):
+    """Set the sources and every per-source quota for `representative`
+    (module state, so each draw below reads one plan)."""
+    global REP, OTHER, RANDOM, METHODS, LABELS, COHERENCE, \
+        MEMBERSHIP_TRUE, MEMBERSHIP_FOIL, ODD_INTRUDER, ODD_CLEAN, \
+        PREFERENCE, SPLIT, NAMING
+    if representative not in REPRESENTATIVES:
+        raise ValueError('representative {!r} is not one of {}'.format(
+            representative, sorted(REPRESENTATIVES)))
+    label, OTHER, other_label, RANDOM = REPRESENTATIVES[representative]
+    REP = representative
+    METHODS = (REP, OTHER, V1, RANDOM)
+    LABELS = {REP: label, OTHER: other_label, V1: 'V1 (V1.8)',
+              RANDOM: 'random ({}\'s shapes)'.format(label)}
+    #: Items drawn per source, per format.
+    COHERENCE = ((REP, 3), (OTHER, 1), (V1, 2), (RANDOM, 2))
+    MEMBERSHIP_TRUE = ((REP, 2), (OTHER, 1), (V1, 1))
+    MEMBERSHIP_FOIL = ((REP, 1), (V1, 1))
+    ODD_INTRUDER = (REP, OTHER, V1)
+    ODD_CLEAN = (REP,)
+    #: (comparator, representative shown as side A?): each comparison
+    #: once each way.
+    PREFERENCE = ((V1, True), (V1, False), (OTHER, True), (OTHER, False))
+    SPLIT = (REP, REP, V1)
+    NAMING = (REP, REP)
+    _GAMES.clear()
+
+
+_GAMES = {}
 
 #: Part 3 counts per game: 7 true assignments and 3 foils.
 SHEET_TRUE = (3, 2, 2)
@@ -231,9 +261,6 @@ class Game(object):
 
     def shown(self, group):
         return [{'statement': i, 'text': self.text[i]} for i in group]
-
-
-_GAMES = {}
 
 
 def game(name):
@@ -431,12 +458,12 @@ def differs_enough(mine, theirs):
 
 
 def _preference():
-    candidates = {V1: [], V21: []}
+    candidates = {V1: [], OTHER: []}
     for name in PART1_GAMES:
         g = game(name)
         rules = sorted(set(r for i in g.member for r in g.rules(i)))
         for rule in rules:
-            mine = _side(g, V22, rule)
+            mine = _side(g, REP, rule)
             for other in candidates:
                 theirs = _side(g, other, rule)
                 size = sum(map(len, mine)) + sum(map(len, theirs))
@@ -445,7 +472,7 @@ def _preference():
                     candidates[other].append((name, rule, mine, theirs))
     rng = _rng('d')
     items, seen_games = [], set()
-    for other, v22_first in PREFERENCE:
+    for other, rep_first in PREFERENCE:
         pool = [c for c in candidates[other]
                 if (c[0], c[1]) not in {(i['game'], i['rule'])
                                         for i in items}]
@@ -453,16 +480,17 @@ def _preference():
         name, rule, mine, theirs = rng.choice(fresh or pool)
         seen_games.add(name)
         g = game(name)
-        sides = {'A': (V22, mine), 'B': (other, theirs)} if v22_first \
-            else {'A': (other, theirs), 'B': (V22, mine)}
+        sides = {'A': (REP, mine), 'B': (other, theirs)} if rep_first \
+            else {'A': (other, theirs), 'B': (REP, mine)}
         items.append({
             'game': name, 'rule': rule,
             'A': [g.shown(grp) for grp in sides['A'][1]],
             'B': [g.shown(grp) for grp in sides['B'][1]],
             'sides': {'A': sides['A'][0], 'B': sides['B'][0]},
-            'side_order': 'v22_first' if v22_first else 'v22_second',
-            'source': '{} vs {}'.format(V22, other),
-            'sources': [V22, other]})
+            'side_order': ('representative_first' if rep_first
+                           else 'representative_second'),
+            'source': '{} vs {}'.format(REP, other),
+            'sources': [REP, other]})
     return items
 
 
@@ -734,100 +762,139 @@ def part3():
 
 # ---- the declared analysis ---------------------------------------------
 
-ANALYSIS = {
-    'attention': (
-        'Foil and intruder accuracy is the attention check: the share of '
-        'b and i foils answered "no", of g foils answered "no", and of c '
-        'intruders found, per annotator. An annotator below 2/3 on these '
-        'is reported, with their other answers kept but flagged.'),
-    'a_coherence': (
-        'Mean and median rating (1-5) per source: V2.2 against V2.1, V1 '
-        'and random. A group several methods display counts for each '
-        'source in `sources`. With 2-5 groups per source the comparison '
-        'is descriptive only: no test, no claim that one method is more '
-        'coherent in general; random sits as the floor a rater should '
-        'give an incoherent group.'),
-    'b_membership': (
-        'Accuracy against the method (yes on true members, no on foils), '
-        'reported separately for true members (the endorsement of the '
-        'method\'s own memberships, per source) and for foils (attention).'
-        ),
-    'c_odd_one_out': (
-        'Intruder found (attention, per source of the host group); on the '
-        'clean V2.2 group, the share answering "none" (endorsement), and '
-        'any statement picked instead is reported by name as a possible '
-        'misplaced member.'),
-    'd_preference': (
-        'The share of choices for V2.2 over all four items and per '
-        'comparator (V1, V2.1), read through `sides`; a side-order effect '
-        '(choices for A) is reported. Four items per person: descriptive. '
-        'A pair is eligible only if its two groupings differ BY PARTITION '
-        'in at least max(3 statements, 20% of the smaller grouping): of '
-        'the statements shown in the pair, those whose co-members (the '
-        'other statements of its group) are not the same in the two '
-        'groupings, a statement shown on one side only counting. A pure '
-        're-grouping of the same statements counts. The tic-tac-toe '
-        '"ending" pair (1d03 in this draw) is an expected harder item: its '
-        'two groupings differ only in whether the two diagonal statements '
-        'belong to the ending rule, a real difference under the partition '
-        'measure and a fair question for a person.'),
-    'e_split': (
-        'The share answering "split", per source, and agreement with '
-        '`sheet_says_split` (the provisional sheet gives the group more '
-        'than one rule).'),
-    'f_naming': (
-        'Not scored. The two people\'s names are compared with each other '
-        'and with `sheet_rules` by reading only, for agreement.'),
-    'g_description': (
-        'Endorsement rate of the ablation references: the share of true '
-        'descriptions answered "yes"; the foil is an attention check.'),
-    'h_probe': (
-        'Accuracy against the engine\'s answer in the variant, counting '
-        '"Not sure" as neither right nor wrong and reporting it apart '
-        '(right / wrong / not sure, out of 4).'),
-    'i_sheet': (
-        'Endorsement rate of the reference sheets: the share of the '
-        'sheet\'s own assignments answered "yes"; the foils are the '
-        'attention check.'),
-    'agreement': (
-        'Between the two people, per format and overall: raw agreement '
-        'on every scored item, and Cohen\'s kappa on the yes/no formats '
-        'pooled (b, e, g, i: 22 items) and on the ratings (a, weighted '
-        'kappa, 8 items). Kappa on so few items has a wide interval and '
-        'is reported with that caveat; for c, d and h only raw '
-        'agreement.'),
-    'comments': (
-        'Analysed qualitatively only: read for reference errors and '
-        'ambiguous items, and may be quoted in the paper. Never scored, '
-        'never used to change an answer.'),
-    'can_claim': [
-        'Two people endorse (or not) a stated share of the provisional '
-        'sheets\' assignments and of the ablation references\' '
-        'descriptions and probe answers, with an attention check.',
-        'How two people rated a small sample of V2.2, V2.1, V1 and random '
-        'groups, and which of two groupings of the same rule they '
-        'preferred.',
-        'Specific groups, memberships or references a person flagged, '
-        'with their comment.'],
-    'cannot_claim': [
-        'Inter-annotator agreement on whole reference sheets: nobody '
-        'labels a whole sheet. BCubed stays scored against the '
-        'provisional sheets.',
-        'That V2.2 is more coherent than V1, V2.1 or random in general: '
-        '2-5 groups per source, on five small games.',
-        'Anything about large games, the test set, or games other than '
-        'those shown.',
-        'That the references are correct: an endorsement by two people is '
-        'not a proof.'],
-}
+def harder_pairs(d_items):
+    """Preference items whose two sides show nearly the same statements
+    (one or two, fewer than PREFERENCE_MIN_DIFF, on one side only): they
+    pass the partition rule because those few statements move every
+    other statement's group, so they are expected harder items. A pure
+    re-grouping (no statement on one side only) is a plain difference,
+    not a harder item."""
+    out = []
+    for item in d_items:
+        a, b = [set(s['statement'] for grp in item[k] for s in grp)
+                for k in 'AB']
+        if 0 < len(a ^ b) < PREFERENCE_MIN_DIFF:
+            out.append((item, sorted(a ^ b)))
+    return out
+
+
+def _harder_note(d_items):
+    notes = []
+    for item, diff in harder_pairs(d_items):
+        what = ('whether statement(s) {} belong to the "{}" rule'
+                .format(', '.join(map(str, diff)), item['rule']))
+        notes.append(
+            ' The {} "{}" pair ({} in this draw) is an expected harder '
+            'item: its two groupings differ only in {}, a real difference '
+            'under the partition measure and a fair question for a person.'
+            .format(item['game'], item['rule'], item['item'], what))
+    return ''.join(notes)
+
+
+def analysis(d_items=()):
+    """The declared analysis, naming the representative."""
+    rep, other = LABELS[REP], LABELS[OTHER]
+    return {
+        'representative': (
+            'The representative V2 build is {} (`{}`): Part 1\'s main '
+            'source, compared with {} (`{}`, the V2 build before it), V1 '
+            '(`{}`) and its own random null (`{}`). It is a generator '
+            'parameter; if the user adopts a later V2 build, the items are '
+            'regenerated before anyone answers.'.format(
+                rep, REP, other, OTHER, V1, RANDOM)),
+        'attention': (
+            'Foil and intruder accuracy is the attention check: the share '
+            'of b and i foils answered "no", of g foils answered "no", and '
+            'of c intruders found, per annotator. An annotator below 2/3 on '
+            'these is reported, with their other answers kept but '
+            'flagged.'),
+        'a_coherence': (
+            'Mean and median rating (1-5) per source: {} against {}, V1 '
+            'and random ({}\'s shapes). A group several methods display '
+            'counts for each source in `sources`. With 2-5 groups per '
+            'source the comparison is descriptive only: no test, no claim '
+            'that one method is more coherent in general; random sits as '
+            'the floor a rater should give an incoherent group.'.format(
+                rep, other, rep)),
+        'b_membership': (
+            'Accuracy against the method (yes on true members, no on '
+            'foils), reported separately for true members (the endorsement '
+            'of the method\'s own memberships, per source) and for foils '
+            '(attention).'),
+        'c_odd_one_out': (
+            'Intruder found (attention, per source of the host group); on '
+            'the clean {} group, the share answering "none" (endorsement), '
+            'and any statement picked instead is reported by name as a '
+            'possible misplaced member.'.format(rep)),
+        'd_preference': (
+            'The share of choices for {} over all four items and per '
+            'comparator (V1, {}), read through `sides`; a side-order effect '
+            '(choices for A) is reported. Four items per person: '
+            'descriptive. A pair is eligible only if its two groupings '
+            'differ BY PARTITION in at least max(3 statements, 20% of the '
+            'smaller grouping): of the statements shown in the pair, those '
+            'whose co-members (the other statements of its group) are not '
+            'the same in the two groupings, a statement shown on one side '
+            'only counting. A pure re-grouping of the same statements '
+            'counts.'.format(rep, other) + _harder_note(d_items)),
+        'e_split': (
+            'The share answering "split", per source, and agreement with '
+            '`sheet_says_split` (the provisional sheet gives the group more '
+            'than one rule).'),
+        'f_naming': (
+            'Not scored. The two people\'s names are compared with each '
+            'other and with `sheet_rules` by reading only, for agreement.'),
+        'g_description': (
+            'Endorsement rate of the ablation references: the share of true '
+            'descriptions answered "yes"; the foil is an attention check.'),
+        'h_probe': (
+            'Accuracy against the engine\'s answer in the variant, counting '
+            '"Not sure" as neither right nor wrong and reporting it apart '
+            '(right / wrong / not sure, out of 4).'),
+        'i_sheet': (
+            'Endorsement rate of the reference sheets: the share of the '
+            'sheet\'s own assignments answered "yes"; the foils are the '
+            'attention check.'),
+        'agreement': (
+            'Between the two people, per format and overall: raw agreement '
+            'on every scored item, and Cohen\'s kappa on the yes/no formats '
+            'pooled (b, e, g, i: 22 items) and on the ratings (a, weighted '
+            'kappa, 8 items). Kappa on so few items has a wide interval and '
+            'is reported with that caveat; for c, d and h only raw '
+            'agreement.'),
+        'comments': (
+            'Analysed qualitatively only: read for reference errors and '
+            'ambiguous items, and may be quoted in the paper. Never scored, '
+            'never used to change an answer.'),
+        'can_claim': [
+            'Two people endorse (or not) a stated share of the provisional '
+            'sheets\' assignments and of the ablation references\' '
+            'descriptions and probe answers, with an attention check.',
+            'How two people rated a small sample of {}, {}, V1 and random '
+            'groups, and which of two groupings of the same rule they '
+            'preferred.'.format(rep, other),
+            'Specific groups, memberships or references a person flagged, '
+            'with their comment.'],
+        'cannot_claim': [
+            'Inter-annotator agreement on whole reference sheets: nobody '
+            'labels a whole sheet. BCubed stays scored against the '
+            'provisional sheets.',
+            'That {} is more coherent than V1, {} or random in general: '
+            '2-5 groups per source, on five small games.'.format(rep, other),
+            'Anything about large games, the test set, or games other than '
+            'those shown.',
+            'That the references are correct: an endorsement by two people '
+            'is not a proof.'],
+    }
 
 
 # ---- assembly ----------------------------------------------------------
 
-def v22_fingerprint():
-    """sha256 of V2.2's displayed groups on the Part 1 games: changes
-    whenever V2.2's refreeze changes any group the items draw from."""
-    blob = json.dumps({name: game(name).groups[V22] for name in PART1_GAMES},
+def fingerprint():
+    """sha256 of the representative's displayed groups on the Part 1
+    games: changes whenever a refreeze changes any group the items draw
+    from."""
+    blob = json.dumps({name: game(name).groups[REP] for name in PART1_GAMES},
                       sort_keys=True)
     return hashlib.sha256(blob.encode('utf-8')).hexdigest()
 
@@ -856,7 +923,8 @@ def timing(parts):
             'minutes_total': round(total / 60.0, 1)}
 
 
-def build():
+def build(representative=DEFAULT_REPRESENTATIVE):
+    configure(representative)
     parts = {'1': _number('1', part1()), '2': _number('2', part2()),
              '3': _number('3', {'i': part3()})}
     games = sorted(set(PART1_GAMES) | set(PART2_GAMES) | set(SHEET_GAMES))
@@ -865,9 +933,10 @@ def build():
                 'redesign of 2026-12-05, superseding #496/#497); fixed '
                 'before any answer',
         'seed': SEED,
-        'command': 'python -m lgref.bench.human_check > '
-                   'docs/paper-a/human-check/items.json',
-        'v22_fingerprint': v22_fingerprint(),
+        'command': 'python -m lgref.bench.human_check --representative {} '
+                   '> docs/paper-a/human-check/items.json'.format(REP),
+        'representative': REP,
+        'fingerprint': fingerprint(),
         'games': {g: annotation.RULES[g] for g in games},
         'conventions': CONVENTION_NOTE,
         'sources': {m: LABELS[m] for m in METHODS},
@@ -890,15 +959,24 @@ def build():
                            'stays optional'},
             'annotator': 'name, date and minutes spent, once per file'},
         'hidden_from_annotators': sorted(HIDDEN),
-        'analysis': ANALYSIS,
+        'analysis': analysis(parts['1']['d']),
         'timing': timing(parts),
     }
 
 
-def main():
-    json.dump(build(), sys.stdout, indent=1, sort_keys=True)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--representative', default=DEFAULT_REPRESENTATIVE,
+                        choices=sorted(REPRESENTATIVES),
+                        help='the representative V2 build (default: '
+                             '%(default)s)')
+    args = parser.parse_args(argv)
+    json.dump(build(args.representative), sys.stdout, indent=1,
+              sort_keys=True)
     sys.stdout.write('\n')
 
+
+configure()
 
 if __name__ == '__main__':
     main()

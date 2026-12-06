@@ -16,9 +16,16 @@ DOC = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
                    'paper-a', 'human-check', 'items.json')
 
 
-@pytest.fixture(scope='module')
-def built():
-    return human_check.build()
+REPRESENTATIVES = sorted(human_check.REPRESENTATIVES)
+
+
+@pytest.fixture(scope='module', params=REPRESENTATIVES)
+def built(request):
+    """Every validity test runs on BOTH representative paths (V2.1, the
+    committed one, and V2.2); the module state is left at the default."""
+    out = human_check.build(request.param)
+    yield out
+    human_check.configure()
 
 
 def _items(built, part, key):
@@ -35,20 +42,51 @@ def _all(built):
 # ---- fixed and deterministic -------------------------------------------
 
 def test_items_are_the_generator_output(built):
-    """Fails after any change to V2.2's groups (its refreeze, #499):
-    regenerate with the command in `built['command']`."""
+    """The committed file is the V2.1-representative output. Fails after
+    any change to V2.1's groups: regenerate with the command in
+    `built['command']`."""
+    if built['representative'] != human_check.DEFAULT_REPRESENTATIVE:
+        pytest.skip('only the default representative is committed')
     with open(DOC) as handle:
         committed = json.load(handle)
-    assert committed['v22_fingerprint'] == built['v22_fingerprint'], (
-        'V2.2 changed since items.json was generated: run '
+    assert committed['representative'] == 'lgref_v21_ra'
+    assert committed['fingerprint'] == built['fingerprint'], (
+        'the representative changed since items.json was generated: run '
         + built['command'])
     assert committed == json.loads(json.dumps(built, sort_keys=True))
 
 
 def test_seeded_and_deterministic(built):
+    rep = built['representative']
     human_check._GAMES.clear()
-    assert json.dumps(human_check.build(), sort_keys=True) == \
+    assert json.dumps(human_check.build(rep), sort_keys=True) == \
         json.dumps(built, sort_keys=True)
+
+
+def test_the_representative_is_named(built):
+    rep = built['representative']
+    label = human_check.REPRESENTATIVES[rep][0]
+    assert built['command'].endswith(
+        '--representative {} > docs/paper-a/human-check/items.json'
+        .format(rep))
+    assert set(built['sources']) == set(human_check.METHODS)
+    assert rep in built['sources'] and human_check.RANDOM in built['sources']
+    assert '`{}`'.format(rep) in built['analysis']['representative']
+    assert 'choices for {} '.format(label) in \
+        built['analysis']['d_preference']
+
+
+def test_the_command_line_picks_the_representative(capsys):
+    try:
+        human_check.main(['--representative', 'lgref_v22'])
+        assert json.loads(capsys.readouterr().out)['representative'] == \
+            'lgref_v22'
+        with pytest.raises(SystemExit):
+            human_check.main(['--representative', 'lgref_v9'])
+        with pytest.raises(ValueError):
+            human_check.configure('lgref_v9')
+    finally:
+        human_check.configure()
 
 
 def test_the_rng_is_seeded_per_draw():
@@ -135,7 +173,7 @@ def test_part1_draws_from_every_source(built):
     got = collections.Counter(r['source'] for r in _items(built, '1', 'a'))
     assert got == {m: n for m, n in human_check.COHERENCE}
     assert {r['source'] for r in _items(built, '1', 'b')} == \
-        {human_check.V22, human_check.V21, human_check.V1}
+        {human_check.REP, human_check.OTHER, human_check.V1}
 
 
 def test_no_group_is_used_by_two_formats(built):
@@ -195,21 +233,22 @@ def test_odd_one_out_intruders(built):
         else:
             assert row['answer_key'] == 'none'
             assert sorted(shown) == list(host)
-            assert row['source'] == human_check.V22
+            assert row['source'] == human_check.REP
 
 
 def test_preference_sides_are_balanced(built):
     rows = _items(built, '1', 'd')
-    v22 = human_check.V22
+    rep = human_check.REP
     assert collections.Counter(r['side_order'] for r in rows) == \
-        {'v22_first': 2, 'v22_second': 2}
-    for other in (human_check.V1, human_check.V21):
+        {'representative_first': 2, 'representative_second': 2}
+    for other in (human_check.V1, human_check.OTHER):
         mine = [r for r in rows if other in r['sides'].values()]
         assert sorted(r['side_order'] for r in mine) == \
-            ['v22_first', 'v22_second']
+            ['representative_first', 'representative_second']
     for row in rows:
-        side = 'A' if row['side_order'] == 'v22_first' else 'B'
-        assert row['sides'][side] == v22
+        side = 'A' if row['side_order'] == 'representative_first' \
+            else 'B'
+        assert row['sides'][side] == rep
         g = human_check.game(row['game'])
         for letter in 'AB':
             want = human_check._side(g, row['sides'][letter], row['rule'])
@@ -268,8 +307,13 @@ def test_the_difference_rule_by_hand():
     assert pd([(1, 2), (1, 3)], [(1, 2, 3)]) == (2, 3)
 
 
-def test_the_random_control_has_v22_shapes(built):
-    assert human_check.RANDOM == 'random_matched_v22'
+def test_the_random_control_is_the_representatives_null(built):
+    assert human_check.RANDOM == {
+        'lgref_v21_ra': 'random_matched_v21_ra',
+        'lgref_v22': 'random_matched_v22'}[built['representative']]
+    assert human_check.OTHER == {
+        'lgref_v21_ra': 'lgref_v2',
+        'lgref_v22': 'lgref_v21_ra'}[built['representative']]
     rows = [r for r in _items(built, '1', 'a')
             if r['source'] == human_check.RANDOM]
     assert len(rows) == 2
@@ -443,3 +487,41 @@ def test_the_departure_supersedes_the_ten_minute_entry():
     with open(path) as handle:
         text = handle.read()
     assert 'supersedes' in text and '#507' in text
+
+
+def test_foils_are_just_under_a_third_of_each_set(built):
+    for part, key, flag in (('1', 'b', 'foil'), ('3', 'i', 'foil'),
+                            ('2', 'g', 'foil')):
+        rows = _items(built, part, key)
+        share = sum(r[flag] for r in rows) / float(len(rows))
+        assert 0 < share < 1 / 3.0 + 1e-9, (key, share)
+
+
+def test_harder_pairs_are_noted(built):
+    """A preference pair whose sides show nearly the same statements is
+    named in the declared analysis as an expected harder item."""
+    note = built['analysis']['d_preference']
+    rows = _items(built, '1', 'd')
+    harder = human_check.harder_pairs(rows)
+    for item, _diff in harder:
+        assert '({} in this draw) is an expected harder item'.format(
+            item['item']) in note
+    assert note.count('expected harder item') == len(harder)
+    if built['representative'] == 'lgref_v21_ra':
+        # the committed draw: tic-tac-toe ending (14, 15) and hex placing
+        assert sorted((i['game'], d) for i, d in harder) == [
+            ('hex_3x3', [17, 18]), ('tictactoe', [14, 15])]
+
+
+def test_harder_pairs_by_hand():
+    def item(a, b):
+        return {'item': '1d09', 'game': 'g', 'rule': 'r',
+                'A': [[{'statement': s} for s in grp] for grp in a],
+                'B': [[{'statement': s} for s in grp] for grp in b]}
+    # Two statements on one side only: harder.
+    near = item([(1, 2, 3)], [(1, 2, 3, 4, 5)])
+    assert human_check.harder_pairs([near]) == [(near, [4, 5])]
+    # A pure re-grouping, or three statements on one side only: not.
+    assert human_check.harder_pairs([item([(1,), (2,), (3,)],
+                                          [(1, 2, 3)])]) == []
+    assert human_check.harder_pairs([item([(1,)], [(1, 2, 3, 4)])]) == []
