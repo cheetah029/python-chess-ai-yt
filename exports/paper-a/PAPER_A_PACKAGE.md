@@ -665,9 +665,9 @@ Reported in `results-dev.md`, `results-test.md` and
 
 - **The unit is the game.** Each method is paired with LGREF game by
   game. Means over games carry 95% percentile bootstrap intervals,
-  resampling games (seeded; 10,000 resamples in the protocol's
-  summaries, 2,000 in the version tables' comparison lines and in V0's
-  over-draw intervals). With 5 dev games (10 test) with variants, the
+  resampling games (seed 0, 10,000 resamples, including the version
+  tables' comparison lines; V0's intervals over its 30 draws in the
+  version-table cells use 2,000 resamples). With 5 dev games (10 test) with variants, the
   intervals are wide, and are reported as such.
 - **Seeds.** Louvain, Leiden and the random baselines run on 30 seeds
   (0-29) for groupings (Experiment 2); the consistency runs use 5 seeds;
