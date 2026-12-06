@@ -741,3 +741,26 @@ python -m pytest -q lgref/tests/test_paper_a_test_games.py
   - Exactness, now called "rule changes", stays primary (the user's
     decision).
   - Nothing existing changed.
+- **2026-12-05, at the user's decision, after all test results: the
+  human check is a fixed 10-minute spot check, not full annotation.**
+  Full annotation of the 22 games (1,245 statements, several hours per
+  person) is not feasible, so each of two people (the user and their
+  mentor) answers the same fixed items, at most 10 minutes each. The
+  items were generated with seed 0 by `lgref.bench.human_check` and
+  committed in `docs/paper-a/human-check/items.json` **before anyone
+  answered**; `lgref/tests/test_paper_a_human_check.py` pins them.
+  - Part A: 20 yes/no items on tic-tac-toe, Nim and 3x3 Chomp, "does
+    statement S belong to rule R?": 14 are the provisional reference
+    sheet's own assignments and 6 are foils (a rule of the game the
+    sheet does not give S). Language, setup and `init` statements are
+    not asked about.
+  - Part B: 6 ratings (1-5), "does this group make sense as ONE rule?",
+    of the largest non-setup group of V1 (V1.8) and of V2 (V2.1) on each
+    of the three games, shown without method names in a seeded order.
+  - What it can support: an endorsement rate of the provisional sheets'
+    assignments by two humans, with a foil check, and agreement between
+    the two people on 20 items; a small human rating of V1 against V2.1
+    groups. It does **not** give inter-annotator agreement on whole
+    sheets, and BCubed stays scored against the provisional sheets. The
+    full-annotation packets (`docs/paper-a/annotation/`) remain for any
+    later annotator.
