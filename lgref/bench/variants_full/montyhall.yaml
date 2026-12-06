@@ -1,0 +1,242 @@
+# Full-coverage reference variants for Monty Hall (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). Monty Hall had
+# no targeted variants (hidden information). Its probes test legal
+# moves, facts of the state, the ending and the payoff; the probe
+# language has no percept check, so what the candidate SEES is not
+# probed. Convention PASS: a player left with no legal move by a
+# removal passes (noop).
+#
+# step(N) is the stage, 1..4; car(D), chosen(D) and closed(D) are doors.
+game: montyhall
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [choosing, hiding, opening, payoff, sequence, switching]
+targeted: {}
+not_covered:
+  sequence: >-
+    The stage counter is the game's clock: it orders hiding and
+    choosing, opening, and switching, and its last stage is the end.
+    Without it no action has a stage in which it is legal, so no role
+    has a legal move at the start; any repair (all actions at once, or
+    no end) is a different game, not the game without this rule.
+changes:
+
+  - id: full_no_opening
+    rule: opening
+    kind: coverage
+    summary: >-
+      The host opens no door: at the second stage the host passes (PASS
+      convention) and the candidate learns nothing. Switching to "the
+      other closed door" then names two doors, so the candidate
+      switches to a door of their choice, switch(D), among the closed
+      doors they did not pick (a replace: the switch must name its
+      door once two are left). Hiding, choosing and the payoff are
+      unchanged.
+    edits:
+      - replace: "legal(random,open_door(D)) :- true(step(2)) & true(closed(D)) & ~true(car(D)) & ~true(chosen(D))"
+        with: "legal(random,noop) :- true(step(2))"
+      - remove: "sees(candidate,opened(D)) :- does(random,open_door(D))\n"
+      - replace: "legal(candidate,switch) :- true(step(3))"
+        with: "legal(candidate,switch(D)) :- true(step(3)) & true(closed(D)) & ~true(chosen(D))"
+      - replace: "next(chosen(D)) :- true(chosen(D)) & ~does(candidate,switch)"
+        with: "next(chosen(D)) :- true(chosen(D)) & ~switched\nswitched :- does(candidate,switch(E))"
+      - replace: "next(chosen(D)) :- does(candidate,switch) & true(closed(D)) & ~true(chosen(D))"
+        with: "next(chosen(D)) :- does(candidate,switch(D))"
+    probes:
+      - id: a_host_passes
+        role: changed
+        says: at the second stage the host can only pass
+        state: step(2) car(1) chosen(2) closed(1) closed(2) closed(3)
+        expect:
+          - moves: random
+            are: noop
+      - id: b_all_doors_stay_closed
+        role: changed
+        says: after the second stage every door is still closed
+        state: step(2) car(1) chosen(2) closed(1) closed(2) closed(3)
+        play: random=noop candidate=noop
+        expect:
+          - holds: closed(3)
+          - holds: closed(1)
+          - holds: step(3)
+      - id: c_switch_names_a_door
+        role: changed
+        says: the candidate may stay or switch to either unpicked door
+        state: step(3) car(1) chosen(2) closed(1) closed(2) closed(3)
+        expect:
+          - moves: candidate
+            are: noop switch(1) switch(3)
+      - id: d_first_stage_unchanged
+        role: unchanged
+        says: the host hides the car behind any door and the candidate picks any door
+        state: step(1) closed(1) closed(2) closed(3)
+        expect:
+          - moves: random
+            are: hide_car(1) hide_car(2) hide_car(3)
+          - moves: candidate
+            are: choose(1) choose(2) choose(3)
+      - id: e_payoff_unchanged
+        role: unchanged
+        says: ending on the car's door wins
+        state: step(4) car(1) chosen(1) closed(1) closed(2)
+        expect:
+          - terminal: true
+          - goal: candidate 100
+
+  - id: full_no_hiding
+    rule: hiding
+    kind: coverage
+    summary: >-
+      No car is hidden: at the first stage the host passes (PASS
+      convention) and no door ever hides a car, so the host may open any
+      closed door the candidate did not pick, and the candidate always
+      ends on a door without the car and gets 0.
+    edits:
+      - replace: "legal(random,hide_car(D)) :- true(step(1)) & door(D)"
+        with: "legal(random,noop) :- true(step(1))"
+      - remove: "next(car(D)) :- does(random,hide_car(D))\n"
+      - remove: "next(car(D)) :- true(car(D))\n"
+    probes:
+      - id: a_host_passes_first
+        role: changed
+        says: at the first stage the host can only pass
+        state: step(1) closed(1) closed(2) closed(3)
+        expect:
+          - moves: random
+            are: noop
+      - id: b_no_car_after_first_stage
+        role: changed
+        says: after the first stage there is no car and the candidate's pick holds
+        state: step(1) closed(1) closed(2) closed(3)
+        play: random=noop candidate=choose(2)
+        expect:
+          - holds: car(1)
+            is: false
+          - holds: chosen(2)
+      - id: c_choose_unchanged
+        role: unchanged
+        says: the candidate still picks any door
+        state: step(1) closed(1) closed(2) closed(3)
+        expect:
+          - moves: candidate
+            are: choose(1) choose(2) choose(3)
+      - id: d_switch_unchanged
+        role: unchanged
+        says: at the third stage the candidate may stay or switch
+        state: step(3) car(1) chosen(2) closed(1) closed(2)
+        expect:
+          - moves: candidate
+            are: noop switch
+
+  - id: full_no_choosing
+    rule: choosing
+    kind: coverage
+    summary: >-
+      The candidate does not choose a door: at the first stage they pass
+      (PASS convention) and hold door 1 from the start (a replace: the
+      rest of the game needs a held door, and "switch to the other
+      closed door" names one door only when one is held). Hiding,
+      opening, switching and the payoff are unchanged.
+    edits:
+      - replace: "legal(candidate,choose(D)) :- true(step(1)) & door(D)"
+        with: "legal(candidate,noop) :- true(step(1))"
+      - replace: "next(chosen(D)) :- does(candidate,choose(D))\n"
+        with: "init(chosen(1))\n"
+    probes:
+      - id: a_candidate_passes_first
+        role: changed
+        says: at the first stage the candidate can only pass
+        state: step(1) chosen(1) closed(1) closed(2) closed(3)
+        expect:
+          - moves: candidate
+            are: noop
+      - id: b_door_one_kept
+        role: changed
+        says: after the first stage the candidate holds door 1
+        state: step(1) chosen(1) closed(1) closed(2) closed(3)
+        play: random=hide_car(3) candidate=noop
+        expect:
+          - holds: chosen(1)
+          - holds: car(3)
+      - id: c_opening_unchanged
+        role: unchanged
+        says: the host opens the one closed door that is neither picked nor the car
+        state: step(2) car(3) chosen(1) closed(1) closed(2) closed(3)
+        expect:
+          - moves: random
+            are: open_door(2)
+      - id: d_switch_unchanged
+        role: unchanged
+        says: switching moves to the other closed door
+        state: step(3) car(3) chosen(1) closed(1) closed(3)
+        play: random=noop candidate=switch
+        expect:
+          - holds: chosen(3)
+          - holds: chosen(1)
+            is: false
+
+  - id: full_no_switching
+    rule: switching
+    kind: coverage
+    summary: >-
+      The candidate may not switch: at the third stage they can only
+      stay. Everything else is unchanged.
+    edits:
+      - remove: "legal(candidate,switch) :- true(step(3))\n"
+      - remove: "next(chosen(D)) :- does(candidate,switch) & true(closed(D)) & ~true(chosen(D))\n"
+    probes:
+      - id: a_only_stay
+        role: changed
+        says: at the third stage the candidate can only stay
+        state: step(3) car(1) chosen(2) closed(1) closed(2)
+        expect:
+          - moves: candidate
+            are: noop
+      - id: b_stay_unchanged
+        role: unchanged
+        says: staying keeps the picked door and ends the game
+        state: step(3) car(1) chosen(2) closed(1) closed(2)
+        play: random=noop candidate=noop
+        expect:
+          - holds: chosen(2)
+          - terminal: true
+          - goal: candidate 0
+      - id: c_opening_unchanged
+        role: unchanged
+        says: the host opens a closed door that is neither picked nor the car
+        state: step(2) car(1) chosen(2) closed(1) closed(2) closed(3)
+        expect:
+          - moves: random
+            are: open_door(3)
+
+  - id: full_no_payoff
+    rule: payoff
+    kind: coverage
+    summary: >-
+      Nobody is paid: the game ends as before, but no role has a goal
+      value. Play is unchanged.
+    edits:
+      - remove: "goal(candidate,100) :- true(chosen(D)) & true(car(D))\n"
+      - remove: "goal(candidate,0) :- true(chosen(D)) & ~true(car(D))\n"
+      - remove: "goal(random,0)\n"
+    probes:
+      - id: a_no_payoff
+        role: changed
+        says: ending on the car's door gives the candidate no goal value
+        state: step(4) car(1) chosen(1) closed(1) closed(2)
+        expect:
+          - terminal: true
+          - goals: candidate
+            are: ''
+          - goals: random
+            are: ''
+      - id: b_play_unchanged
+        role: unchanged
+        says: the third stage still offers stay or switch, and the game ends after it
+        state: step(3) car(1) chosen(2) closed(1) closed(2)
+        play: random=noop candidate=switch
+        expect:
+          - holds: chosen(1)
+          - terminal: true

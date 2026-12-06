@@ -365,7 +365,10 @@ What this says, plainly:
     attempts, 1 of 12) shows that size alone does not do it.
   - The comparison that isolates *grouping* rather than *number of
     tries* is still missing. It would need one intervention per method
-    per change, chosen without the probes. Stage 5 designs it.
+    per change, chosen without the probes. It was later built for V2
+    only, as the budget-matched V2 (`lgref_v2_top_k`: V2's top k
+    interventions by focus, k = V1's count; `results-v2.md`). No
+    budget-matched comparison exists for the baselines.
 - **The infrastructure trap in Breakthrough works as intended.**
   Deleting only the capture permission (`legal … capture`) is invalid:
   black is left with no legal move in a non-terminal state. Deleting the
@@ -739,7 +742,7 @@ python -m lgref.bench.setup
 - `exp4` ran on the #358 tree (`ab7b33b+uncommitted`). It reads only
   groupings, which #363 did not change.
 - `exp1`–`exp3` ran before the two fixes to the rewritten-description
-  evaluator (see "Validation pass" below), which only `exp10` uses.
+  evaluator (see "Validation pass" above), which only `exp10` uses.
   `exp10` was re-run after them. The final files of this PR give the
   same rows for every experiment.
 

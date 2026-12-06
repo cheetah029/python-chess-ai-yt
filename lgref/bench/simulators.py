@@ -704,6 +704,326 @@ class TallyRace(object):
         return frozenset(facts)
 
 
+class Homestead(object):
+    """Homestead (#491), the large economy game: written a second time
+    from the rules in plain words (the description's header)."""
+
+    roles = ('red', 'blue')
+    RES = ('wood', 'stone', 'grain', 'coin', 'wool', 'fruit', 'cloth')
+    SEASON = {1: 'spring', 2: 'spring', 3: 'summer', 4: 'summer',
+              5: 'autumn', 6: 'autumn', 7: 'winter', 8: 'winter'}
+    COST = {'farm': {'wood': 2}, 'house': {'wood': 1, 'stone': 2},
+            'well': {'stone': 2, 'coin': 1}, 'wall': {'wood': 3},
+            'mill': {'wood': 2, 'stone': 1}, 'boat': {'wood': 2},
+            'orchard': {'wood': 1, 'grain': 1},
+            'chapel': {'wood': 2, 'stone': 2, 'coin': 1}}
+    FAME = {'farm': 1, 'house': 2, 'well': 1, 'wall': 1, 'mill': 1,
+            'boat': 0, 'orchard': 1, 'chapel': 3}
+    ONCE = ('well', 'wall', 'mill', 'boat', 'orchard', 'chapel')
+    FLAGS = ('hired', 'guarded', 'sailed', 'celebrated', 'gifted',
+             'borrowed', 'repaid')
+
+    def initial(self):
+        start = {'wood': 2, 'stone': 1, 'grain': 1, 'coin': 1}
+        s = {'control': 'red', 'feeding': False, 'round': 1, 'forest': 4,
+             'price': 2, 'has': {}, 'farms': {}, 'houses': {},
+             'flock': {}, 'fame': {}, 'built': set(), 'flags': set()}
+        for p in self.roles:
+            for r in self.RES:
+                s['has'][(p, r)] = start.get(r, 0)
+            for key in ('farms', 'houses', 'flock', 'fame'):
+                s[key][p] = 0
+        return self._encode(s)
+
+    # ---- state <-> facts
+    def _decode(self, state):
+        s = {'control': None, 'feeding': False, 'has': {}, 'farms': {},
+             'houses': {}, 'flock': {}, 'fame': {}, 'built': set(),
+             'flags': set()}
+        for f in state:
+            k = f[0]
+            if k == 'control':
+                s['control'] = f[1]
+            elif k == 'phase':
+                s['feeding'] = True
+            elif k in ('round', 'forest', 'price'):
+                s[k] = int(f[1])
+            elif k == 'has':
+                s['has'][(f[1], f[2])] = int(f[3])
+            elif k in ('farms', 'houses', 'flock', 'fame'):
+                s[k][f[1]] = int(f[2])
+            elif k == 'built':
+                s['built'].add((f[1], f[2]))
+            elif k in self.FLAGS:
+                s['flags'].add((k, f[1]))
+        return s
+
+    def _encode(self, s):
+        facts = {('round', _num(s['round'])), ('forest', _num(s['forest'])),
+                 ('price', _num(s['price']))}
+        if s['feeding']:
+            facts.add(('phase', 'feeding'))
+        else:
+            facts.add(('control', s['control']))
+        for (p, r), n in s['has'].items():
+            facts.add(('has', p, r, _num(n)))
+        for key in ('farms', 'houses', 'flock', 'fame'):
+            for p, n in s[key].items():
+                facts.add((key, p, _num(n)))
+        facts |= {('built', p, b) for p, b in s['built']}
+        facts |= {(k, p) for k, p in s['flags']}
+        return frozenset(facts)
+
+    @staticmethod
+    def _other(p):
+        return 'blue' if p == 'red' else 'red'
+
+    def _season(self, s):
+        return self.SEASON.get(s['round'])
+
+    def _price(self, s, p, r):
+        if r == 'grain':
+            return s['price'] + (1 if (p, 'mill') in s['built'] else 0)
+        return {'wood': 1, 'wool': 2, 'fruit': 1, 'cloth': 3}.get(r)
+
+    def _cut(self, s):
+        return 1 if self._season(s) == 'winter' else 2
+
+    # ---- the rules
+    def legal(self, state, role):
+        s = self._decode(state)
+        h = s['has']
+        if s['feeding']:
+            if s['houses'][role] == 0:
+                return ['noop']
+            out = [('feed', r) for r in ('grain', 'fruit') if h[(role, r)]]
+            return sorted(out, key=repr) or ['starve']
+        if s['control'] != role:
+            return ['noop']
+        p, season, flags = role, self._season(s), s['flags']
+        out = ['rest', 'quarry']
+        if s['forest'] >= self._cut(s):
+            out.append('chop')
+        if season != 'winter' and s['farms'][p] >= 1:
+            out.append('harvest')
+        boat = (p, 'boat') in s['built']
+        if boat and season != 'winter':
+            out.append('fish')
+        if boat and season == 'summer' and ('sailed', p) not in flags:
+            out.append('voyage')
+        if ('guarded', p) in flags and season == 'winter':
+            out.append('hunt')
+        if h[(p, 'wool')] >= 2:
+            out.append('weave')
+        for r in ('grain', 'wood', 'wool', 'fruit', 'cloth'):
+            if h[(p, r)] >= 1:
+                out.append(('sell', r))
+        if h[(p, 'coin')] >= 2:
+            out.append(('buy', 'stone'))
+            if s['flock'][p] < 3:
+                out.append(('buy', 'sheep'))
+            if ('hired', p) not in flags:
+                out.append(('buy', 'woodcutter'))
+            if ('guarded', p) not in flags:
+                out.append(('buy', 'dog'))
+        for r in ('wood', 'stone', 'grain'):
+            if h[(p, r)] >= 2:
+                out += [('trade', r, x) for x in ('wood', 'stone', 'grain')
+                        if x != r]
+        for b, cost in self.COST.items():
+            if any(h[(p, r)] < k for r, k in cost.items()):
+                continue
+            if b == 'farm' and s['farms'][p] >= 2:
+                continue
+            if b == 'house' and s['houses'][p] >= 3:
+                continue
+            if b in self.ONCE and (p, b) in s['built']:
+                continue
+            if b == 'chapel' and s['houses'][p] < 2:
+                continue
+            out.append(('build', b))
+        q = self._other(p)
+        if (season in ('summer', 'autumn') and (q, 'wall') not in s['built']
+                and h[(q, 'grain')] >= 1 and h[(p, 'coin')] >= 1):
+            out.append('raid')
+        if (('celebrated', p) not in flags and h[(p, 'grain')] >= 2
+                and h[(p, 'coin')] >= 2):
+            out.append('festival')
+        if ('gifted', p) not in flags:
+            out += [('gift', r) for r in ('grain', 'fruit') if h[(p, r)]]
+        if ('borrowed', p) not in flags:
+            out.append('borrow')
+        elif ('repaid', p) not in flags and h[(p, 'coin')] >= 3:
+            out.append('repay')
+        return sorted(out, key=repr)
+
+    def _standing(self, s, p):
+        value = s['fame'][p] + (1 if s['has'][(p, 'cloth')] >= 2 else 0)
+        if ('borrowed', p) in s['flags'] and ('repaid', p) not in s['flags']:
+            value = max(value - 2, 0)
+        return value
+
+    def terminal(self, state):
+        s = self._decode(state)
+        return s['round'] == 9 or any(v >= 8 for v in s['fame'].values())
+
+    def goals(self, state):
+        s = self._decode(state)
+        a, b = (self._standing(s, p) for p in self.roles)
+        if a == b:
+            a, b = (s['has'][(p, 'coin')] for p in self.roles)
+        if a == b:
+            return {p: {50} for p in self.roles}
+        win = self.roles[0] if a > b else self.roles[1]
+        return {p: ({100} if p == win else {0}) for p in self.roles}
+
+    def next(self, state, moves):
+        s = self._decode(state)
+        h = dict(s['has'])
+        s['has'] = h
+        flags = set(s['flags'])
+        s['flags'] = flags
+
+        def add(p, r, k):
+            h[(p, r)] = min(h[(p, r)] + k, 4)
+
+        if s['feeding']:
+            season = self._season(s)
+            for p in self.roles:
+                move = moves[p]
+                hurt = 0
+                if move == ('feed', 'grain'):
+                    h[(p, 'grain')] -= 1
+                if move == 'starve':
+                    hurt += 1
+                if season == 'winter' and s['houses'][p] >= 1:
+                    if h[(p, 'wood')] >= 1:
+                        h[(p, 'wood')] -= 1
+                    else:
+                        hurt += 1
+                s['fame'][p] = max(s['fame'][p] - hurt, 0)
+                fruit = h[(p, 'fruit')] - (1 if move == ('feed', 'fruit')
+                                           else 0)
+                ripe = ((p, 'orchard') in s['built'] and season != 'winter')
+                h[(p, 'fruit')] = min(fruit + (1 if ripe else 0), 4)
+                add(p, 'wool', s['flock'][p])
+                if season == 'spring' and s['flock'][p] == 2:
+                    s['flock'][p] = 3
+                elif (season == 'winter' and s['flock'][p] >= 1
+                      and (p, 'wall') not in s['built']
+                      and ('guarded', p) not in flags):
+                    s['flock'][p] -= 1
+                coins = h[(p, 'coin')]
+                toll = 0
+                if ('hired', p) in flags:
+                    if coins >= 1:
+                        toll += 1
+                    else:
+                        flags.discard(('hired', p))
+                if (season == 'autumn' and coins >= 3
+                        and (p, 'chapel') not in s['built']):
+                    toll += 1
+                if (s['round'] == 4 and coins >= 1
+                        and (p, 'wall') not in s['built']):
+                    toll += 1
+                h[(p, 'coin')] = max(coins - toll, 0)
+            if season != 'winter':
+                s['forest'] = min(s['forest'] + 1, 4)
+            s['price'] = 2
+            s['round'] += 1
+            s['feeding'] = False
+            s['control'] = 'red'
+            return self._encode(s)
+
+        p = s['control']
+        q = self._other(p)
+        move = moves[p]
+        name = move if isinstance(move, str) else move[0]
+        season = self._season(s)
+        if name == 'rest':
+            add(p, 'coin', 1)
+        elif name == 'chop':
+            cut = self._cut(s)
+            if s['forest'] == cut:
+                s['fame'][p] = max(s['fame'][p] - 1, 0)
+            s['forest'] -= cut
+            add(p, 'wood', cut + (1 if ('hired', p) in flags else 0))
+        elif name == 'quarry':
+            add(p, 'stone', 2 if season == 'summer' else 1)
+        elif name == 'harvest':
+            y = (s['farms'][p] + (1 if (p, 'well') in s['built'] else 0)
+                 + (1 if season == 'autumn' else 0)
+                 - (1 if s['round'] == 3 else 0))
+            add(p, 'grain', y)
+        elif name in ('fish', 'hunt'):
+            add(p, 'grain', 1)
+        elif name == 'voyage':
+            add(p, 'coin', 3)
+            add(p, 'stone', 1)
+            flags.add(('sailed', p))
+        elif name == 'weave':
+            h[(p, 'wool')] -= 2
+            add(p, 'cloth', 1)
+        elif name == 'sell':
+            r = move[1]
+            price = self._price(s, p, r)
+            h[(p, r)] -= 1
+            add(p, 'coin', price)
+            if r == 'grain':
+                s['price'] = 1
+        elif name == 'buy':
+            h[(p, 'coin')] -= 2
+            good = move[1]
+            if good == 'stone':
+                add(p, 'stone', 1)
+            elif good == 'sheep':
+                s['flock'][p] += 1
+            elif good == 'woodcutter':
+                flags.add(('hired', p))
+            else:
+                flags.add(('guarded', p))
+        elif name == 'trade':
+            h[(p, move[1])] -= 2
+            add(p, move[2], 1)
+        elif name == 'build':
+            b = move[1]
+            for r, k in self.COST[b].items():
+                h[(p, r)] -= k
+            if b == 'farm':
+                s['farms'][p] += 1
+            elif b == 'house':
+                s['houses'][p] += 1
+            else:
+                s['built'] = s['built'] | {(p, b)}
+            s['fame'][p] += self.FAME[b]
+        elif name == 'raid':
+            h[(p, 'coin')] -= 1
+            add(p, 'grain', 1)
+            h[(q, 'grain')] -= 1
+        elif name == 'festival':
+            h[(p, 'grain')] -= 2
+            h[(p, 'coin')] -= 2
+            s['fame'][p] += 2
+            flags.add(('celebrated', p))
+        elif name == 'gift':
+            r = move[1]
+            h[(p, r)] -= 1
+            add(q, r, 1)
+            s['fame'][p] += 1
+            flags.add(('gifted', p))
+        elif name == 'borrow':
+            add(p, 'coin', 3)
+            flags.add(('borrowed', p))
+        elif name == 'repay':
+            h[(p, 'coin')] -= 3
+            flags.add(('repaid', p))
+        if p == 'blue':
+            s['feeding'] = True
+        else:
+            s['control'] = 'blue'
+        return self._encode(s)
+
+
 SIMULATORS = {
     'breakthrough5': lambda: Breakthrough(5),
     'othello4': lambda: Othello(4),
@@ -716,4 +1036,5 @@ SIMULATORS = {
     'synth_independent': TallyRace,
     'synth_shared': TallyRace,
     'synth_redundant': TallyRace,
+    'homestead': Homestead,
 }

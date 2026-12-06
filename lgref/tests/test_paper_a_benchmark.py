@@ -3,9 +3,11 @@ probes and reference sheets.
 
 What is pinned here, and why:
 
-  - the DEV split is exactly the five games the plan names, and no game
-    family spans dev and test, so a test game can never share its
-    statements with a game the method was developed on;
+  - the DEV split is exactly the plan's five games, the two games a
+    choice was made on before Paper A, and the large games added on
+    2026-12-05 (#491); no game family spans dev and test, so a test game
+    can never share its statements with a game the method was developed
+    on;
   - both pilots are infix GDL that load, play, terminate, and agree
     with an independent plain-Python implementation in every visited
     state -- and that comparison FAILS on a mutated description, so it
@@ -25,12 +27,16 @@ import lgref  # noqa: F401  (puts src/ on the path)
 from lgref.bench import annotation, catalog, probes, wellformed
 from lgref.bench.simulators import SIMULATORS
 
-DEV = {'tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4',
-       'dropthree', 'montyhall'}
+#: The development set at the V1, V2.0 and V2.1 freezes.
+FROZEN_DEV = {'tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4',
+              'dropthree', 'montyhall'}
+#: Large development games, added after the V2.1 freeze (#491).
+LARGE_DEV = {'homestead'}
+DEV = FROZEN_DEV | LARGE_DEV
 #: Dev games with reference variants and probes. Drop-three and Monty
 #: Hall joined dev in #358 and are scored on groupings only.
 VARIANT_GAMES = {'tictactoe', 'nim', 'corridor', 'breakthrough5',
-                 'othello4'}
+                 'othello4'} | LARGE_DEV
 TEST_SEEN = {'skirmish', 'muddychildren', 'kuhnpoker', 'leducholdem',
              'russiancards', 'cherylsbirthday'}
 EXCLUDED = {'breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4'}
@@ -46,6 +52,16 @@ def _text(game):
 
 def test_dev_split_is_the_plan():
     assert set(catalog.in_split('dev')) == DEV
+
+
+def test_the_frozen_dev_set_is_kept():
+    """Every V1, V2.0 and V2.1 result was measured on the seven games of
+    the freezes; the large games joined development afterwards (#491)."""
+    assert set(catalog.FROZEN_DEV) == FROZEN_DEV
+    assert len(catalog.FROZEN_DEV) == 7
+    assert set(catalog.LARGE_DEV) == LARGE_DEV
+    assert catalog.frozen_split('dev') == list(catalog.FROZEN_DEV)
+    assert catalog.frozen_split('test') == catalog.in_split('test')
 
 
 def test_two_sets_and_the_exclusions():

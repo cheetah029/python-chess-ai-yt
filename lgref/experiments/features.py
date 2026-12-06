@@ -1162,7 +1162,9 @@ def decorrelate(extractor, make_engine, games=16, plies=140, seed=5):
     reach = {}
     rng = _random.Random(seed)
     for index in range(games):
-        engine = make_engine('full', max_turns=400)
+        # No move cap (user rule, 2026-12-05): the sample stops after
+        # `plies` positions, never because an engine cap ended the game.
+        engine = make_engine('full', max_turns=10 ** 9)
         mover = build('random', _random.Random(seed * 1000 + index), 0)
         for _ply in range(rng.randint(max(1, plies // 4), plies)):
             turns = engine.get_all_legal_turns()
@@ -1389,6 +1391,36 @@ EXTRACTOR_NAMES = ('royal_chess', 'with_threshold(royal_chess)',
 #: The extractors read from the game description. They see every part
 #: of the state, and must stay that way: a payload may not ablate them.
 GDL_EXTRACTORS = ('gdl_engine', 'gdl_engine+frame')
+
+
+def training_columns(name, base, make_engine):
+    """`(extractor, dropped)`: the columns a trainer fits for extractor
+    `name`. Decorrelation for the hand-written vocabularies; NOTHING
+    dropped for a GDL extractor (#490).
+
+    WHY A GDL EXTRACTOR KEEPS EVERY COLUMN. `decorrelate` finds
+    redundancy on a 16-game random-play sample, and a dependency seen
+    on a sample is not one the rules impose. Measured on held-out
+    samples from the same sampler: 16 games confirm all 25 drops, 32
+    games refute `captured_friendly@0=bishop` (the flag that unlocks the
+    queen's bishop form), and 64 games refute `queen_form` and three of
+    its position columns -- even when the drops were chosen on 96
+    games, because a promoted queen is rare in random play and breaks
+    the dependency whenever it appears. No finite sample can promise
+    that a rare position never separates two columns, so a sample-based
+    drop is a blind spot waiting for that position. Keeping a true
+    duplicate costs only interpretation (`replicate.dependent_columns`:
+    two weights share one signal), and removal prices
+    (`validate.removal_price`) are unaffected by how a signal is split.
+
+    The hand-written vocabularies keep decorrelation: their drops are
+    the structural reparameterisations (`Missing:X` beside a count that
+    never reaches two) it was written for, and their blind spots are
+    recorded separately (#481).
+    """
+    if name in GDL_EXTRACTORS:
+        return base, []
+    return decorrelate(base, make_engine)
 
 
 def royal_chess_extractor(payload, path='<payload>'):

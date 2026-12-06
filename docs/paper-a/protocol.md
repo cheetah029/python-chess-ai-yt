@@ -29,9 +29,11 @@ circularity, and the user must review it.
 |---|---|---|
 | LGREF (`lgref/identify/`) | Claude, across earlier sessions | the method under test |
 | pilot games (`lgref/bench/games/`) | Claude, #347 | checked against a second implementation (below) |
+| large development games (`lgref/bench/games/`) | Claude, #491 (2026-12-05) | checked against a second implementation (below) |
 | reference groupings (`lgref/bench/references/*.csv`) | Claude | **provisional**. Not human annotations |
 | reference variants and probes (`lgref/bench/variants/*.yaml`) | Claude | executable specifications, derived from each game's stated rules |
 | annotation packet (`docs/paper-a/annotation/`) | Claude | blank; for human annotators |
+| full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
 
 - **Reference groupings.** The controls' sheets are converted mechanically
   from `lgref/identify/testgames/ground_truth.py`. An earlier Claude
@@ -62,8 +64,11 @@ it is written, and every results table names its set. The sets are cut
 by **family**: two encodings of one game, or a game and its variants,
 are always in the same set.
 
-**Development (7 games).** The method may be developed, tuned and
-debugged on these.
+**Development (8 games).** The method may be developed, tuned and
+debugged on these. The first seven are the development set of the V1,
+V2.0 and V2.1 freezes (`catalog.FROZEN_DEV`), and every result of those
+versions was measured on them alone. Homestead joined on 2026-12-05
+(#491), after those freezes; see "Departures".
 
 | game | why it is in development |
 |---|---|
@@ -74,6 +79,7 @@ debugged on these.
 | 4x4 Othello | a pilot that establishes the protocol |
 | drop-three | used before Paper A to make a choice: a #315 tuning game. A game a choice was made on cannot be a test game |
 | Monty Hall | used before Paper A to make a choice: the #315 adoption decision was decided on it |
+| Homestead | a LARGE game (303 statements, 46 reference rules), added after the V2.1 freeze so that the development set has a description large enough to show oversized groups (#491) |
 
 **Test (15 games).** No choice is ever made on these. They are scored
 only after the freeze.
@@ -162,6 +168,37 @@ by hand-built positions (tested) and, in stage 5, by probes.
 
 No grouping method was run on these games before they were committed.
 
+### The large development games (#491)
+
+Every development game of the freezes has at most 75 statements, so none
+can show whether a method lumps many rules into one group. On 2026-12-05,
+after the V1, V2.0 and V2.1 freezes and after their test runs, the user
+decided to add large development games (see "Departures"). Homestead was
+written by Claude in infix HRF, from rules first stated in plain words,
+before any grouping method was run on it. It is a two-player economy
+game (no board): seven goods capped at 4, seventeen kinds of action
+(gathering, a market whose grain price falls after a sale, buying,
+trading, eight buildings, raids, a festival, a gift, a loan), a feeding
+step with seasonal events (starving, heating, lambing, wolves, wages,
+tax, bandits, forest regrowth), and an ending by round or by fame. Its
+statements come from many distinct rules that share helpers (the
+storage cap, the goods counters, fame), not from bulk geometry: 20 of
+its 303 statements are language (arithmetic) and 26 are `init` facts.
+
+It is checked, as the pilots were, against a plain-Python implementation
+(`lgref.bench.simulators.Homestead`) in every visited state: legal moves,
+successors, ending and payoff. The check fails on seven mutated
+descriptions (tested), and hand-built positions cover the rules random
+play rarely reaches (a chapel, a lamb, a wage on top of tax, starving
+and freezing at once, a loan at the end).
+
+| game | statements | reference rules | check | result |
+|---|---|---|---|---|
+| homestead | 303 | 46 | 3,000 random games, 60,507 distinct states | 0 problems |
+
+A second large game, three-a-side football, was drafted but stopped at
+151 statements, short of the 300 asked for; it was not added.
+
 ## Reference variants and probes
 
 Each dev game has prespecified changes, written as exact text edits.
@@ -195,6 +232,15 @@ reference variant must itself be a well-formed game.
 | corridor | `no_blocking` | targeted | 2 / 1 |
 | corridor | `no_tempo` | targeted | 1 / 2 |
 | corridor | `no_boundary`: the redundant guard lifted | **no_effect** | 0 / 2 |
+| homestead | `no_raid`: no settler may raid | targeted | 2 / 2 |
+| homestead | `no_wolves`: wolves never take a sheep | targeted | 2 / 2 |
+| homestead | `no_drought`: no round-3 drought | targeted; **replaces** a statement | 2 / 2 |
+| homestead | `no_heating`: no winter heating or freezing | targeted | 2 / 2 |
+
+Homestead's four changes (#491) were chosen from the game's own stated
+mechanisms before any grouping method was run on it. Each variant is
+well-formed (500 random games each) and every probe discriminates
+(tested).
 
 **The first experiment** is Breakthrough `no_capture`, with the plan's
 three probes:
@@ -695,6 +741,8 @@ python -m lgref.bench.synth               # rewrites the synthetic games
 python -m lgref.bench.wellformed kalah_mini --exhaustive   # and so on
 python -m lgref.bench.wellformed foxgeese_mini --games 3000
 python -m pytest -q lgref/tests/test_paper_a_test_games.py
+python -m lgref.bench.wellformed homestead --games 3000   # #491
+python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
 ```
 
 ## Departures
@@ -741,3 +789,41 @@ python -m pytest -q lgref/tests/test_paper_a_test_games.py
   - Exactness, now called "rule changes", stays primary (the user's
     decision).
   - Nothing existing changed.
+- **2026-12-05 (#491), at the user's decision, after the V1, V2.0 and
+  V2.1 freezes and after their test runs.**
+  - *The development set grew* from 7 games to 8: Homestead, a large
+    game of 303 statements, was added. The user had inspected V2.1 on a
+    large held-out game (not one of Paper A's games; it stays unseen)
+    and seen one displayed group of 169 of its 597 statements. No
+    development game had more than 75 statements, so the development set
+    had no large description on which to diagnose that. A second large
+    game was drafted and dropped (151 statements, too few).
+  - *No frozen number changes.* Every V1, V2.0 and V2.1 result, and
+    every table built from them, was measured on the seven games of the
+    freezes and stays as it was. Code and tests that reproduce or pin
+    those results now name that set explicitly (`catalog.FROZEN_DEV`,
+    `catalog.frozen_split`) instead of reading the grown development
+    set.
+  - *No grouping method was run on Homestead before it was committed.*
+    Its reference sheet, kinds, fixed-table verdicts, variants and
+    probes were written by Claude from its plain-words rules and are
+    provisional, like every other reference.
+  - *V2.2, if any, will be designed on development evidence only*,
+    including Homestead; the test set is unchanged and still decides
+    nothing.
+- **2026-12-05 (#505), at the user's decision, after all test results.**
+  - *Full reference coverage* was added for the displayed-group
+    ablations: one reference removal per rule of every development and
+    test game's reference sheet (175 rules: 156 coverage variants, 10
+    predeclared alternatives, 19 rules not covered, each with a reason),
+    in `lgref/bench/variants_full/`, read only by
+    `probes.load_full_variants`.
+  - *Written blind*, by a fresh Claude agent that had seen no grouping
+    and no result, from the plain-words rules and the game descriptions
+    only. Its authoring conditions, conventions and the rules it could
+    not cover are recorded in `docs/paper-a/reference-coverage.md`.
+  - *The targeted variants and every result that used them are
+    unchanged.* A probe expectation `goals` (all of a role's goal
+    values, possibly none) was added; no targeted probe uses it. An old
+    bug was fixed: a probe could not state or test a fact of no
+    arguments; no targeted probe used one, so no state set changes.

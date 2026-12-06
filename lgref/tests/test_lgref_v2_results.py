@@ -101,7 +101,7 @@ def test_results_doc_numbers_in_prose():
     assert top['exact'][0] == 20 and top['legal'][2] == 5
     assert 'loses 5 legal-move comparisons' in text
     from lgref.bench import catalog, v2_review
-    _c, dev = v2_review.tally('v2_v1', catalog.in_split('dev'))
+    _c, dev = v2_review.tally('v2_v1', catalog.FROZEN_DEV)
     _c, tst = v2_review.tally('v2_v1', catalog.in_split('test'))
     assert (dev[2], tst[2]) == (4, 11)
     assert '4 of 7 development games and 11 of 15' in text
@@ -136,8 +136,14 @@ def test_results_doc_grouping_numbers_match_the_tables():
         text = h.read()
     # V2.1 represents V2 since #456; V2.0's lines on the grouping
     # metrics (11, 12) are labelled V2.0 and keep their values
-    found = re.findall(r'^- V2.0 − V0 \(V2 shapes\), test: the same, '
-                       r'against the pooled draws: (\S+)', tables,
-                       re.MULTILINE)
+    # (since #485 in the appendix "Superseded versions", one section per
+    # metric; Metrics 11 and 12 are the grouping metrics)
+    found = []
+    for metric in (11, 12):
+        section = re.search(r'^### Metric {}:.*? · V2\.0$(.*?)^#'.format(
+            metric), tables, re.MULTILINE | re.DOTALL).group(1)
+        found += re.findall(r'^- V2.0 − V0 \(V2 shapes\), test: the same, '
+                            r'against the pooled draws: (\S+)', section,
+                            re.MULTILINE)
     assert found == ['+0.249', '+0.136']
     assert 'consistency +0.249, BCubed\n+0.136' in text

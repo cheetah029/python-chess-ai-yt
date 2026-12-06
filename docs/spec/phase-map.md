@@ -52,7 +52,7 @@ B, C, D and E, which validate what Phases 1 and 3 built.
 
 | Track | Issue(s) | Brief phase it serves | Programme phase it is | What it changes on this map |
 |---|---|---|---|---|
-| **Paper A**: does LGREF recover a game's rules? Groupings compared with 10 other methods on development games, then frozen and tested on held-out games. | #347, #350, #351, #358 | **1** (rule discovery) and **3** (its ablations), measured rather than assumed | **B** (benchmarks with recorded statement-to-rule mappings and dev/test splits, which is Paper A's stage 1), **D** (the freeze, stage 4), **E** (held-out games, stage 5) | B moves from *partial* toward *done*. D and E get built for the rule-identification half. Stages 1–3 are merged; stage 4 is running. |
+| **Paper A**: does LGREF recover a game's rules? Groupings compared with 10 other methods on development games, then frozen and tested on held-out games. | #347, #350, #351, #358 | **1** (rule discovery) and **3** (its ablations), measured rather than assumed | **B** (benchmarks with recorded statement-to-rule mappings and dev/test splits, which is Paper A's stage 1), **D** (the freeze, stage 4), **E** (held-out games, stage 5) | B moves from *partial* toward *done*. D and E get built for the rule-identification half. **Status 2026-12-05:** stages 1–5 are done: V1 frozen at ab7b33b and run on the 15 test games; V2.0 and V2.1 declared, frozen and run once on the test set (`docs/paper-a/`). What remains open is listed in the Paper A export (`exports/paper-a/`). |
 | **Version tables**: every player version against fixed baselines on Royal Chess, three m,n,k boards, Nim and the GDL-II games. | #282, #349 | **3**: the search arm "has never been run with a valid agent", and these tables say which agent is valid where | **C** (document which games the player handles reliably, before using it as an instrument) and **G** (measured cost per game) | C gains a measured strength envelope per game. Filling every cell to n=100 first takes about 2 days, then 200, 300, 400. |
 | **Depth 4 (V7)** and search speed | #278, #279 | **3**: a stronger and cheaper agent for the search arm | **C** (the player is the instrument) | V7 (depth 4) beat depth 3 at 92.5% [80.1, 97.4]. Search changes 13–19 are merged, the last one 1.81× faster by compiling. The game window switches to depth 4 after a per-phase check. |
 
@@ -71,8 +71,8 @@ Phase 7.
 | A | develop the framework using Royal Chess | **done** — this is what brief Phases 0–5 built |
 | B | construct independent capability benchmarks | **partial, in progress (Paper A)** — one solvable game (tic-tac-toe) with an exact solver exists. The *set* of small games with recorded statement-to-rule mappings, shared statements, redundant and interacting rules, and dev/validation/held-out splits does NOT |
 | C | develop and validate the MCTS evaluator | **partial, in progress (version tables, V7)** — exact-vs-search accuracy tests exist on the solvable game. Budget selection is not frozen, optimal-action rate and exact value loss are not reported, and the reliable envelope is not documented |
-| D | freeze LGREF v1.0 | **in progress for rule identification (Paper A stage 4)** |
-| E | test on held-out games | **planned (Paper A stage 5)** |
+| D | freeze LGREF v1.0 | **done for rule identification** (Paper A: V1.8 frozen 2026-11-27 at ab7b33b; V2.0 and V2.1 frozen before their test runs; `docs/lgref-versions.md`) |
+| E | test on held-out games | **done for rule identification** (Paper A stage 5: 15 test games, 9 written after the freeze; `docs/paper-a/results-test.md`, `results-v2.md`, `results-v21.md`) |
 | F | analyse Royal Chess as a case study | **in progress** — the ablation work is this |
 | G | measure resources and report impact | **partial** — `lgref/core/cost.py` tracks runtime and cost per run; no consolidated report |
 

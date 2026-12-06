@@ -1,0 +1,175 @@
+# Full-coverage reference variants for Kuhn poker (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). Hidden
+# information: the game had no targeted variants. A rule gets a
+# variant where a behaviour-level probe (legal moves, facts of the
+# state, ending, payoff) can tell it apart; the probe language has no
+# percept check. Convention PASS: a role left with no legal move passes.
+#
+# holds(P,C): P's card; control(P): P to act; bet_by(P): P bet last
+# turn; showdown(1) after two checks, showdown(2) after a call;
+# folded(P).
+game: kuhnpoker
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, betting, dealing, folding, nature, seeing, showdown]
+targeted: {}
+not_covered:
+  nature: >-
+    Its one statement gives the random role its wait move after the
+    deal. That is role bookkeeping, not a rule a player would name;
+    removing it leaves the random role with no legal move in every state
+    after the deal, so the variant is not a well-formed game (and the
+    PASS repair would restore exactly the removed statement).
+  seeing: >-
+    Its statements are percepts (each player sees their own card, the
+    other's actions, and the cards at a showdown). Removing them changes
+    only what the players see; the probe language checks no percepts.
+changes:
+
+  - id: full_no_dealing
+    rule: dealing
+    kind: coverage
+    summary: >-
+      No cards are dealt: nature passes at the deal (PASS), nobody holds
+      a card, and so a showdown finds no higher card and pays nobody.
+      Betting, folding and the fold payoff are unchanged.
+    edits:
+      - replace: "legal(random,deal(C,D)) :- true(dealing) & card(C) & card(D) & distinct(C,D)"
+        with: "legal(random,noop) :- true(dealing)"
+      - remove: "next(holds(player1,C)) :- does(random,deal(C,D))\n"
+      - remove: "next(holds(player2,D)) :- does(random,deal(C,D))\n"
+    probes:
+      - id: a_nature_passes
+        role: changed
+        says: at the deal nature can only pass
+        state: dealing
+        expect:
+          - moves: random
+            are: noop
+      - id: b_no_card_held
+        role: changed
+        says: after the deal nobody holds a card and player1 is to act
+        state: dealing
+        play: random=noop player1=noop player2=noop
+        expect:
+          - holds: holds(player1,k)
+            is: false
+          - holds: holds(player1,j)
+            is: false
+          - holds: control(player1)
+      - id: c_fold_payoff_unchanged
+        role: unchanged
+        says: a fold still ends the hand with 25 to the folder and 75 to the other
+        state: folded(player2) holds(player1,k) holds(player2,q)
+        expect:
+          - terminal: true
+          - goal: player2 25
+          - goal: player1 75
+
+  - id: full_no_betting
+    rule: betting
+    kind: coverage
+    summary: >-
+      Nobody may bet: a player can only check, so the hand always goes
+      to a showdown after two checks (calling and folding, which answer
+      a bet, never arise).
+    edits:
+      - remove: "legal(P,bet) :- true(control(P)) & ~facing(P)\n"
+    probes:
+      - id: a_only_check
+        role: changed
+        says: player1 can only check
+        state: control(player1) holds(player1,k) holds(player2,q)
+        expect:
+          - moves: player1
+            are: check
+      - id: b_showdown_unchanged
+        role: unchanged
+        says: after two checks the higher card wins 75
+        state: showdown(1) holds(player1,k) holds(player2,q)
+        expect:
+          - terminal: true
+          - goal: player1 75
+          - goal: player2 25
+
+  - id: full_no_folding
+    rule: folding
+    kind: coverage
+    summary: >-
+      Nobody may fold: a player facing a bet must call. Everything else
+      is unchanged.
+    edits:
+      - remove: "legal(P,fold) :- true(control(P)) & facing(P)\n"
+    probes:
+      - id: a_must_call
+        role: changed
+        says: player2 facing a bet can only call
+        state: control(player2) holds(player1,k) holds(player2,q) bet_by(player1)
+        expect:
+          - moves: player2
+            are: call
+      - id: b_open_unchanged
+        role: unchanged
+        says: player1 may still check or bet
+        state: control(player1) holds(player1,k) holds(player2,q)
+        expect:
+          - moves: player1
+            are: check bet
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: player1 acts every turn and player2 only
+      waits. A showdown then needs player2's check or a call, so the
+      hand never ends.
+    edits:
+      - replace: "next(control(Q)) :- true(control(P)) & opponent(P,Q)"
+        with: "next(control(P)) :- true(control(P))"
+    probes:
+      - id: a_player1_keeps_move
+        role: changed
+        says: after player1 checks, player1 is still to act
+        state: control(player1) holds(player1,k) holds(player2,q)
+        play: player1=check player2=noop random=noop
+        expect:
+          - holds: control(player1)
+      - id: b_moves_unchanged
+        role: unchanged
+        says: player1 may still check or bet
+        state: control(player1) holds(player1,k) holds(player2,q)
+        expect:
+          - moves: player1
+            are: check bet
+
+  - id: full_no_showdown
+    rule: showdown
+    kind: coverage
+    summary: >-
+      The cards are never compared: the hand still ends after two checks
+      or a call, but nobody is paid for it. The fold payoff is unchanged.
+    edits:
+      - remove: "best(P) :- opponent(P,Q) & true(holds(P,C)) & true(holds(Q,D)) & higher(C,D)\n"
+      - remove: "goal(P,100) :- best(P) & true(showdown(2))\n"
+      - remove: "goal(P,75) :- best(P) & true(showdown(1))\n"
+      - remove: "goal(P,25) :- opponent(P,Q) & best(Q) & true(showdown(1))\n"
+      - remove: "goal(P,0) :- opponent(P,Q) & best(Q) & true(showdown(2))\n"
+    probes:
+      - id: a_no_showdown_payoff
+        role: changed
+        says: after two checks neither player has a goal value
+        state: showdown(1) holds(player1,k) holds(player2,q)
+        expect:
+          - terminal: true
+          - goals: player1
+            are: ''
+          - goals: player2
+            are: ''
+      - id: b_fold_unchanged
+        role: unchanged
+        says: a fold still pays 75 to the other player
+        state: folded(player2) holds(player1,k) holds(player2,q)
+        expect:
+          - goal: player1 75

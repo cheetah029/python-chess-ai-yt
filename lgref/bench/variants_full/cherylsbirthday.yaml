@@ -1,0 +1,202 @@
+# Full-coverage reference variants for Cheryl's birthday (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). Hidden
+# information: the game had no targeted variants. A rule gets a
+# variant where a behaviour-level probe (legal moves, facts of the
+# state, ending, payoff) can tell it apart; the probe language has no
+# percept check. No probe depends on how the engine reads `knows` in a
+# single state: a removed claim is probed by "the speaker can only
+# pass", which fails in the unmodified game whatever the speaker knows
+# (there they must say yes or no). Convention PASS: a role left with no
+# legal move passes.
+#
+# round(N), 0..4; birthday(M,D): the date nature chose.
+game: cherylsbirthday
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [choosing, first_claim, knowledge, nature, payoff, second_claim, sequence, telling, third_claim]
+targeted: {}
+not_covered:
+  sequence: >-
+    The round counter is the game's clock: it orders the choice and the
+    three claims, and its last value is the end. Without it no move has
+    a stage in which it is legal; any repair is a different game.
+  nature: >-
+    Its one statement gives the random role its wait move after the
+    choice. That is role bookkeeping, not a rule a player would name;
+    removing it leaves the random role with no legal move after round 0,
+    so the variant is not a well-formed game (and the PASS repair would
+    restore exactly the removed statement).
+  telling: >-
+    Its statements are percepts (Albert is told the month, Bernard the
+    day, and both hear the claims). Removing them changes only what the
+    listeners see; the probe language checks no percepts.
+  knowledge: >-
+    Not a rule a player would name: it defines what it is for a
+    listener to know the date, the term in which the claims and the
+    payoff are stated. It has no effect of its own to remove; removing
+    it would remove parts of the claims and the payoff instead.
+changes:
+
+  - id: full_no_choosing
+    rule: choosing
+    kind: coverage
+    summary: >-
+      No birthday is chosen: at round 0 nature passes (PASS) and there
+      is no date to know. The claims, the rounds and the payoff are
+      stated as before.
+    edits:
+      - replace: "legal(random,birthday(M,D)) :- true(round(0)) & date(M,D)"
+        with: "legal(random,noop) :- true(round(0))"
+      - remove: "next(birthday(M,D)) :- does(random,birthday(M,D))\n"
+    probes:
+      - id: a_nature_passes
+        role: changed
+        says: at round 0 nature can only pass
+        state: round(0)
+        expect:
+          - moves: random
+            are: noop
+      - id: b_no_birthday
+        role: changed
+        says: after round 0 there is no birthday
+        state: round(0)
+        play: random=noop albert=noop bernard=noop
+        expect:
+          - holds: round(1)
+          - holds: birthday(july,16)
+            is: false
+      - id: c_end_unchanged
+        role: unchanged
+        says: round 4 still ends the game
+        state: round(4) birthday(july,16)
+        expect:
+          - terminal: true
+
+  - id: full_no_first_claim
+    rule: first_claim
+    kind: coverage
+    summary: >-
+      The first claim is never made: at round 1 albert says nothing and
+      can only pass (PASS). The other claims, the rounds and the payoff
+      are unchanged.
+    edits:
+      - replace: "legal(albert,say(yes)) :- true(round(1)) & firstClaim"
+        with: "legal(albert,noop) :- true(round(1))"
+      - remove: "legal(albert,say(no)) :- true(round(1)) & ~firstClaim\n"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at round 1 albert can only pass
+        state: round(1) birthday(july,16)
+        expect:
+          - moves: albert
+            are: noop
+      - id: b_other_waits
+        role: unchanged
+        says: at round 1 bernard still waits
+        state: round(1) birthday(july,16)
+        expect:
+          - moves: bernard
+            are: noop
+      - id: c_end_unchanged
+        role: unchanged
+        says: round 4 still ends the game
+        state: round(4) birthday(july,16)
+        expect:
+          - terminal: true
+
+  - id: full_no_second_claim
+    rule: second_claim
+    kind: coverage
+    summary: >-
+      The second claim is never made: at round 2 bernard says nothing and
+      can only pass (PASS). The other claims, the rounds and the payoff
+      are unchanged.
+    edits:
+      - replace: "legal(bernard,say(yes)) :- true(round(2)) & knowsDate(bernard)"
+        with: "legal(bernard,noop) :- true(round(2))"
+      - remove: "legal(bernard,say(no)) :- true(round(2)) & ~knowsDate(bernard)\n"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at round 2 bernard can only pass
+        state: round(2) birthday(july,16)
+        expect:
+          - moves: bernard
+            are: noop
+      - id: b_other_waits
+        role: unchanged
+        says: at round 2 albert still waits
+        state: round(2) birthday(july,16)
+        expect:
+          - moves: albert
+            are: noop
+      - id: c_end_unchanged
+        role: unchanged
+        says: round 4 still ends the game
+        state: round(4) birthday(july,16)
+        expect:
+          - terminal: true
+
+  - id: full_no_third_claim
+    rule: third_claim
+    kind: coverage
+    summary: >-
+      The third claim is never made: at round 3 albert says nothing and
+      can only pass (PASS). The other claims, the rounds and the payoff
+      are unchanged.
+    edits:
+      - replace: "legal(albert,say(yes)) :- true(round(3)) & knowsDate(albert)"
+        with: "legal(albert,noop) :- true(round(3))"
+      - remove: "legal(albert,say(no)) :- true(round(3)) & ~knowsDate(albert)\n"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at round 3 albert can only pass
+        state: round(3) birthday(july,16)
+        expect:
+          - moves: albert
+            are: noop
+      - id: b_other_waits
+        role: unchanged
+        says: at round 3 bernard still waits
+        state: round(3) birthday(july,16)
+        expect:
+          - moves: bernard
+            are: noop
+      - id: c_end_unchanged
+        role: unchanged
+        says: round 4 still ends the game
+        state: round(4) birthday(july,16)
+        expect:
+          - terminal: true
+
+  - id: full_no_payoff
+    rule: payoff
+    kind: coverage
+    summary: >-
+      Nobody is paid: the game ends as before, but no listener has a
+      goal value. (Nature's constant 0, an unassigned statement, stays.)
+    edits:
+      - remove: "goal(R,100) :- listener(R) & knowsDate(R)\n"
+      - remove: "goal(R,0) :- listener(R) & ~knowsDate(R)\n"
+    probes:
+      - id: a_no_payoff
+        role: changed
+        says: at the end neither listener has a goal value
+        state: round(4) birthday(july,16)
+        expect:
+          - terminal: true
+          - goals: albert
+            are: ''
+          - goals: bernard
+            are: ''
+      - id: b_choice_unchanged
+        role: unchanged
+        says: nature still chooses among the ten dates
+        state: round(0)
+        expect:
+          - legal: random birthday(july,16)
+          - legal: random birthday(may,15)

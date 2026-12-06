@@ -190,8 +190,11 @@ EXPECTED = {
 
 #: Two-role GDL-I games with no verified symmetry, and why that is
 #: right: fox and geese is asymmetric; hex's symmetry is a transpose
-#: of the board, which is not a candidate, so nothing changes there.
-NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl')
+#: of the board, which is not a candidate, so nothing changes there;
+#: homestead's round is red, blue, then the feeding step, which follows
+#: BLUE's turn only (`next(phase(feeding)) :- true(control(blue))`), so
+#: swapping the roles is not a symmetry of its rules.
+NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl', 'homestead.gdl')
 
 
 @pytest.mark.parametrize('path', _paths(), ids=os.path.basename)

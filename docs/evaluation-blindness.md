@@ -188,3 +188,26 @@ extractors):
 belongs to the side that just moved, and a frozen one to the side to move. So the shared
 columns already carried those two by rule. The queen's form and royal status had no such
 link: about half of the sampled cases fell each way. Those were the real gap.
+
+## A GDL extractor keeps every column (#490)
+
+Item 2 above checked decorrelation's drops on a 16-game held-out sample. Larger samples
+from the same sampler refute some of the drops:
+- **32 games:** `captured_friendly@0=bishop` is lost. This is the flag that unlocks the
+  queen's bishop form.
+- **64 games:** `queen_form` and three of its position columns are lost, even when the
+  drops are chosen on 96 games. A promoted queen is rare in random play, and it breaks
+  the dependency whenever it appears.
+
+No finite sample can promise that a rare position never separates two columns. So the
+trainer now drops **nothing** from a GDL extractor (`features.training_columns`).
+
+Keeping a true duplicate costs only interpretation: two weights share one signal. Removal
+prices are unaffected, because they do not depend on how a signal is split.
+
+The hand-written vocabularies keep decorrelation, since their drops are structural
+reparameterisations.
+
+Old payloads still replay the drops they record. That leaves gdl_w71 and frame_w71
+partly blind to these rare positions, and only a retrain fixes it.
+`test_sample_drops_are_refuted_by_a_larger_sample` keeps the measurement in the suite.

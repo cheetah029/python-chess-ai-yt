@@ -47,7 +47,17 @@ from lgref.bench import catalog  # noqa: E402
 from lgref.experiments import gdl  # noqa: E402
 
 #: (game, relation) -> why it is never reached by random play.
-NOT_REACHED = {}
+NOT_REACHED = {
+    # Homestead (#491): once-a-game flags that the first 40 sampled
+    # states of random play do not reach (a festival, a dog, a hired
+    # woodcutter, a repaid loan, a voyage). Each is a plain fact the
+    # GDL features read like every other `next` relation.
+    ('homestead', 'celebrated'): 'a festival is not held in the sample',
+    ('homestead', 'guarded'): 'no dog is bought in the sample',
+    ('homestead', 'hired'): 'no woodcutter is hired in the sample',
+    ('homestead', 'repaid'): 'no loan is repaid in the sample',
+    ('homestead', 'sailed'): 'no voyage is sailed in the sample',
+}
 
 #: (game, relation) -> why the evaluation cannot see it yet.
 KNOWN_BLIND = {}
@@ -571,27 +581,37 @@ def _unrecoverable(dropped, vectors):
 
 
 @pytest.mark.parametrize('name', ROYAL_AUDITED)
-def test_decorrelation_drops_lose_no_information(name):
-    """Decorrelation drops one column of each pair that is affinely
-    dependent ON ITS SAMPLE. On positions it never saw, every dropped
-    column must still be an exact affine function of a column that is
-    kept; otherwise the drop made the player blind to something.
-
-    (The per-fluent audit cannot judge a drop: removing one fluent can
-    make a state no game reaches. `boulder_at` is the case: alone it
-    looks unseen after the drops, but it only ever changes together with
-    a kept column.)"""
+def test_a_gdl_extractor_is_trained_on_every_column(name):
+    """#490: the trainer drops NOTHING from a GDL extractor. Exactly as
+    `tools/train_royal_chess.py` calls it."""
     from experiments.variants import make_engine
-    from lgref.experiments.features import decorrelate
-
     from lgref.experiments import gdl_engine
+    from lgref.experiments.features import training_columns
 
     base = (gdl_engine.frame_features if name == 'gdl_engine+frame'
             else gdl_engine.features)
-    # Exactly as `tools/train_royal_chess.py` calls it.
+    filtered, dropped = training_columns(name, base, make_engine)
+    assert dropped == [] and filtered is base
+
+
+def test_sample_drops_are_refuted_by_a_larger_sample():
+    """WHY #490 keeps every column, kept as a measurement. Decorrelation
+    drops one column of each pair that is affinely dependent ON ITS
+    SAMPLE. On a larger held-out sample some of those drops are no
+    longer an exact affine function of any kept column: the drop made
+    the player blind to a rare position (a promoted queen breaks the
+    `queen_form` dependency; a captured bishop the
+    `captured_friendly@0=bishop` one). If this ever passes with nothing
+    lost, sample drops may be safe again and #490 can be revisited."""
+    from experiments.variants import make_engine
+    from lgref.experiments import gdl_engine
+    from lgref.experiments.features import decorrelate
+
+    base = gdl_engine.features
     _filtered, dropped = decorrelate(base, make_engine)
     assert dropped
-    assert _unrecoverable(dropped, _held_out_vectors(base)) == []
+    lost = _unrecoverable(dropped, _held_out_vectors(base, games=64))
+    assert 'queen_form' in lost, lost
 
 
 def test_a_drop_that_loses_information_is_caught():
@@ -839,7 +859,7 @@ def test_decorrelation_keeps_every_ownership_column(name):
 
     Without the exemption, decorrelation dropped 80-111 `Of:` columns on
     dependencies its 16-game sample showed and a 48-game sample breaks,
-    and `test_decorrelation_drops_lose_no_information` failed."""
+    and the #482 held-out check of the drops failed."""
     from experiments.variants import make_engine
     from lgref.experiments import gdl_engine
     from lgref.experiments.features import decorrelate
