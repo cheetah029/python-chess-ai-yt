@@ -1150,7 +1150,9 @@ def decorrelate(extractor, make_engine, games=16, plies=140, seed=5):
     reach = {}
     rng = _random.Random(seed)
     for index in range(games):
-        engine = make_engine('full', max_turns=400)
+        # No move cap (user rule, 2026-12-05): the sample stops after
+        # `plies` positions, never because an engine cap ended the game.
+        engine = make_engine('full', max_turns=10 ** 9)
         mover = build('random', _random.Random(seed * 1000 + index), 0)
         for _ply in range(rng.randint(max(1, plies // 4), plies)):
             turns = engine.get_all_legal_turns()

@@ -7,16 +7,17 @@ and free to drift from the gate that judges it. A build nobody can
 reproduce is a build nobody can check.
 
     python3 tools/train_royal_chess.py <seed> <out.json> [rounds] [per]
-        [--lean] [--gdl [--frame]] [--cap N] [--random-starts SHARE]
+        [--lean] [--gdl [--frame]] [--random-starts SHARE]
         [--greedy-targets]
 
 The learning fixes of #484 (`docs/learning-fixes.md`), each off by
 default so an old build reproduces exactly:
 
-- `--cap N` sets the ply cap of a training game (default 250). A
-  capped game is not learned from at all, and under 250 frame_w71 lost
-  206 of its 360 games that way, though such games end on their own
-  (L0).
+- NO MOVE CAP (L0, and the user's rule of 2026-12-05: never truncate a
+  game unless the user says so). Every training game runs until the
+  rules end it. The old cap of 250 threw away 206 of frame_w71's 360
+  games, though such games end on their own. Each game's length is
+  printed per round and saved in the payload's `stats`.
 - `--random-starts SHARE` starts that share of games after 2-30
   uniformly random legal plies (L1).
 - `--greedy-targets` fits a state from which an exploratory move was
@@ -112,12 +113,21 @@ def main():
     support = {}
     t0 = time.time()
 
+    stats = {}
+
     def show(record):
         top = sorted(record.weights.items(), key=lambda kv: -abs(kv[1]))[:6]
         print('[tdroot seed {0} round {1}] {2} games {3:.0f}s  {4}'.format(
             seed, record.round, record.games, time.time() - t0,
             ', '.join('{0}={1:+.3f}'.format(k, v) for k, v in top)),
             flush=True)
+        # Every game's length, so a very long one is visible (no cap).
+        lengths = stats.get('game_plies', [])[-per:]
+        print('    plies per game: {0}  (longest {1}, learned from '
+              '{2} of {3} so far)'.format(
+                  ' '.join(str(n) for n in lengths),
+                  max(lengths) if lengths else 0, stats.get('finished'),
+                  stats.get('games')), flush=True)
 
     # A FRACTION OF GAMES STARTING FROM A THIN POSITION, because the
     # learner never otherwise sees the regime where some of these
@@ -140,7 +150,7 @@ def main():
         picker = _random.Random(seed * 7919 + 13)
         plain_engine = make_engine
 
-        def make_engine(variant='full', max_turns=400):
+        def make_engine(variant='full', max_turns=10 ** 9):
             engine = plain_engine(variant, max_turns=max_turns)
             if picker.random() >= share:
                 return engine
@@ -160,16 +170,14 @@ def main():
             return default
         return kind(sys.argv[sys.argv.index(flag) + 1])
 
-    cap = option('--cap', 250, int)
     start_share = option('--random-starts', 0.0, float)
     greedy = '--greedy-targets' in sys.argv
-    recipe = {'cap': cap,
+    recipe = {'cap': None,
               'random_starts': [start_share, 2, 30] if start_share else None,
               'greedy_targets': greedy}
     print('recipe', recipe, flush=True)
-    stats = {}
     history = run(make_engine, ext, rounds=rounds, games_per_round=per,
-                  alpha=0.06, epsilon=0.25, seed=seed, max_turns=cap,
+                  alpha=0.06, epsilon=0.25, seed=seed, max_turns=None,
                   progress=show, scales=scales,
                   support=support,
                   starts=(start_share, 2, 30) if start_share else None,

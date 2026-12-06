@@ -359,11 +359,14 @@ def test_a_game_ending_under_a_cap_is_learned_identically_under_a_longer_one():
 
 
 def test_a_capped_game_is_counted_and_not_learned_from():
+    """Only a caller can ask for a cap (no default caps, #484); when one
+    is asked for, the cut game is counted and not learned from."""
     stats = {}
     weights = {}
     play_and_learn(_make_mnk, mnk_features, weights, random.Random(0),
                    max_turns=3, epsilon=0.3, stats=stats)
-    assert stats == {'games': 1, 'finished': 0, 'updates': 0}
+    assert stats == {'games': 1, 'finished': 0, 'updates': 0,
+                     'game_plies': [3]}
     assert weights == {}
     play_and_learn(_make_mnk, mnk_features, weights, random.Random(0),
                    max_turns=40, epsilon=0.3, stats=stats)

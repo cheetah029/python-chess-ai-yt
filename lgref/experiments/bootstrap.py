@@ -79,6 +79,16 @@ import random
 
 Snapshot = collections.namedtuple('Snapshot', 'round games weights score')
 
+#: NO MOVE CAPS (user rule, 2026-12-05): "Never truncate a game unless
+#: the user says so. The only reason to pause or stop one without asking
+#: is preventing memory overload." A training game runs to its real end;
+#: Royal Chess is finite under its own rules (the repetition rule and the
+#: decisive endings), and no game run so far has passed about 2,000
+#: turns. `max_turns=None` is the default everywhere here and means no
+#: cap. An engine that takes a cap as a number is given this one, which
+#: no game reaches -- the value the races use.
+UNCAPPED = 10 ** 9
+
 
 def normalise(features, scales, decay=0.01, update=True):
     """Features divided by a running estimate of their own RANGE.
@@ -216,7 +226,7 @@ def _best(engine, turns, weights, extractor, scales=None):
 
 
 def play_and_learn(make_engine, extractor, weights, rng, variant='full',
-                   max_turns=400, alpha=0.05, epsilon=0.15, scales=None,
+                   max_turns=None, alpha=0.05, epsilon=0.15, scales=None,
                    accumulator=None, searcher=None, support=None,
                    greedy_targets=False, stats=None):
     """One self-play game, updating `weights` in place by TD(0).
@@ -265,13 +275,19 @@ def play_and_learn(make_engine, extractor, weights, rng, variant='full',
     `choose` makes, so the game played is identical either way.
 
     `stats`, if given, counts `games`, `finished` (games that reached a
-    result and were learned from) and `updates`.
+    result and were learned from) and `updates`, and lists each game's
+    length in plies under `game_plies`, so a very long game is visible.
+
+    `max_turns=None` (the default) is NO CAP: the game runs until the
+    rules end it (`UNCAPPED`). A number is a cap only a caller can ask for.
     """
-    engine = make_engine(variant, max_turns=max_turns)
+    engine = make_engine(variant, max_turns=(UNCAPPED if max_turns is None
+                                             else max_turns))
     agent = searcher(weights, scales) if searcher is not None else None
     trajectory = []
     plies = 0
-    while not engine.is_game_over() and plies < max_turns:
+    while not engine.is_game_over() and (max_turns is None
+                                         or plies < max_turns):
         turns = engine.get_all_legal_turns()
         if not turns:
             break
@@ -340,6 +356,7 @@ def play_and_learn(make_engine, extractor, weights, rng, variant='full',
     updates = 0
     if stats is not None:
         stats['games'] = stats.get('games', 0) + 1
+        stats.setdefault('game_plies', []).append(plies)
         stats['finished'] = stats.get('finished', 0) + (
             1 if finished and trajectory else 0)
     for index in range(len(trajectory) - 1, -1, -1):
@@ -427,7 +444,9 @@ def random_starts(make_engine, share, low, high, rng, tries=20):
     (`tries` times), then the plain initial position is used. `rng` is
     the caller's own, so the learner's stream is untouched.
     """
-    def make(variant='full', max_turns=400):
+    def make(variant='full', max_turns=UNCAPPED):
+        if max_turns is None:
+            max_turns = UNCAPPED
         if rng.random() >= share:
             return make_engine(variant, max_turns=max_turns)
         for _try in range(tries):
@@ -444,7 +463,7 @@ def random_starts(make_engine, share, low, high, rng, tries=20):
 
 
 def run(make_engine, extractor, rounds=6, games_per_round=20,
-        variant='full', max_turns=400, alpha=0.05, epsilon=0.15,
+        variant='full', max_turns=None, alpha=0.05, epsilon=0.15,
         seed=0, evaluate_round=None, progress=None, scales=None,
         adaptive=True, searcher=None, budget_seconds=None,
         support=None, starts=None, greedy_targets=False, stats=None):

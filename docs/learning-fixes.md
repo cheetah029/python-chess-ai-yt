@@ -191,7 +191,7 @@ normal run.
 
 | # | change | addresses | expected effect | extra cost | general? | blindness |
 |---|---|---|---|---|---|---|
-| **L0** | **Raise the training cap from 250 to 1,500 plies.** This is the offline-accuracy rule: one-time data collection is never capped for speed. | Cause 1, (a), (b) | **Highest.** The capped games mostly end on their own: 4 of 4 ended, the longest at 1,179 plies. Each one is an outcome label the learner now throws away. | 2–3x per frame game: per-ply cost grows with game length, so the 1,179-ply game took 776 s; ≈ 0 for gdl | Yes: a stop condition, nothing about the game | No change |
+| **L0** | **No move cap: every training game runs to its real end.** *Amended 2026-12-05 before any code, from "raise the cap to 1,500", by the user's rule (below).* | Cause 1, (a), (b) | **Highest.** The capped games mostly end on their own: 4 of 4 ended, the longest at 1,179 plies. Each one is an outcome label the learner now throws away. | 2–3x per frame game: per-ply cost grows with game length, so the 1,179-ply game took 776 s; ≈ 0 for gdl | Yes: removes a stop condition, nothing about the game | No change |
 | **L1** | **Random-ply starts.** A declared share (50%) of training games starts after K uniformly random legal plies from the initial state, with K uniform on [2, 30]. | (a), (b) | **Medium–high.** Supplies the imbalances (b) lacks: leads of up to 8 appeared in the sample. With the current weights it did not end the shuffle on its own (2/12 finished), so it is paired with L0. | ≈ 0; games are likely shorter | Yes: needs only legal moves. `positions.py` is NOT used, because it names Royal Chess pieces. | No change |
 | **L2** | **#483: ownership by co-location.** A role-less fluent that names the location of exactly one owned fluent gets an extra column under that owner. The shared column stays. | (c) | **High for (c).** A transformation, freeze or invulnerability becomes something the learner can price for its owner. | small extraction cost | Yes: a join on shared arguments in the state; nothing named | **Adds** columns, removes none |
 | **L3** | **Greedy target on exploratory plies.** When the move from s_t was random, fit s_t to the one-ply greedy value that `choose` already computes, not to V(s_{t+1}). | (a), (b) | **Medium.** Stops a 10–25% random policy from diluting what a lead is worth: SARSA → Q-learning at the root. | +10–25% evaluation on exploratory plies only | Yes | No change |
@@ -240,8 +240,8 @@ So, for the player:
 ### Step 2: the recipe L0 + L1 + L3 (with L2 present), three frame seeds
 
 - **Claims:**
-  0. With L0, every game that finished under the old cap finishes the same way, and games
-     the old cap cut off at 250 now teach when they end by 1,500.
+  0. With L0, every game that finished under the old cap finishes the same way, and every
+     game the old cap cut off at 250 now teaches, because it runs until the rules end it.
   1. With L1, the training set contains finished games with large material imbalances.
      Its start-state support strictly contains the old one, since the initial position is
      still used for 50% of games.
@@ -268,8 +268,9 @@ So, for the player:
 **Pre-race measurements: refusal gates, all declared now.** Each is measured on every seed
 unless marked.
 - **M1, games finish.** In 12 self-play games from the initial position (epsilon 0.1),
-  at least **9/12 finish within 250 plies**, the old cap. This is measured at the old cap on
-  purpose: it tests whether the new weights stopped shuffling, not whether the longer cap
+  at least **9/12 finish within 250 plies**. The games run uncapped; 250 is only where
+  their LENGTH is read, never a stop. It tests whether the new weights stopped shuffling,
+  not whether the absent cap
   hides it.
   - Now: frame_w71 1/12, gdl_w71 12/12.
   - Also, in training, **≥ 90% of games end with an outcome** (are learned from).
@@ -338,7 +339,7 @@ unless marked.
   - `run(..., starts=(share, low, high), greedy_targets=, stats=)`;
   - `random_starts(...)` (L1), which uses its own random stream;
   - `play_and_learn(..., greedy_targets=, stats=)` (L3, TD-root only).
-- `tools/train_royal_chess.py`: `--cap N` (L0), `--random-starts SHARE` (L1, K on [2, 30])
+- `tools/train_royal_chess.py`: no move cap (L0), `--random-starts SHARE` (L1, K on [2, 30])
   and `--greedy-targets` (L3). The payload records `recipe` and `stats` (`games`,
   `finished`, `updates`). M1's "games learned from" is read from `stats`.
 - **Every option is off by default.** A test checks that the off values reproduce the
@@ -372,5 +373,45 @@ unless marked.
 
 **Phase 2 command, per seed**, run in a clean clone of main with the compiled build:
 
-    tools/train_royal_chess.py SEED OUT 6 60 --gdl --frame --cap 1500 \
+    tools/train_royal_chess.py SEED OUT 6 60 --gdl --frame \
         --random-starts 0.5 --greedy-targets
+
+### Amendment: NO MOVE CAPS (user rule, 2026-12-05), made before training
+
+> Never truncate a game unless the user says so. The only reason to pause or stop one
+> without asking is preventing memory overload.
+
+No Royal Chess game run so far has passed about 2,000 turns. Every game is finite under the
+rules: the repetition rule plus the decisive endings. So **L0 is now "no cap"**, replacing
+"raise the cap to 1,500".
+
+**What changes:**
+- `bootstrap.play_and_learn` and `bootstrap.run` default to `max_turns=None`, which means
+  no cap. An engine that takes a cap as a number gets `bootstrap.UNCAPPED = 10 ** 9`, the
+  value the races use. The Royal Chess engine needs a number (`turn_number >= max_turns`),
+  so `None` cannot reach it.
+- The trainer passes no cap. Its thin-position factory and the `decorrelate` sampler use
+  the uncapped engine. The `--cap` option is gone.
+- A cap remains possible only where a caller writes one explicitly.
+
+**What is measured:**
+- Each game's length in plies goes to the log (one line per round) and to the payload's
+  `stats['game_plies']`, so very long games are visible.
+- No watchdog stops a game. memguard's memory watchdog is the only stop.
+- M1's "finish within 250 plies" now measures game length only. The M1, M3 and M4
+  self-play samples run uncapped too.
+
+**Certificate.** L0's class is unchanged, MONOTONE in outcome-labelled data per game, and
+it is now stronger: no game goes unlabelled for length.
+
+**Test.** `lgref/tests/test_no_move_caps.py`:
+- A 5,000-ply game ends only by its rules.
+- `run` and the random starts pass no cap.
+- The Royal Chess trainer, captured without training, asks for no cap. Its engine, plain
+  or thin, is not over at ply 5,000 with no winner.
+- Mutation checks: each of four caps (the trainer's `max_turns`, both bootstrap defaults,
+  and the thin-position factory) fails the test.
+
+**Compute.** Uncapped games are as long as the rules make them. In the phase-1 sample,
+frame_w71's longest game ran 1,179 plies in 776 s. A seed that shuffles can take several
+times longer than under the old cap. That is accepted: accuracy comes first for training.
