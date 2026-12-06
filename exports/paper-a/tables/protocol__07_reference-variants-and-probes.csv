@@ -12,3 +12,7 @@ nim,`last_taker_wins`,targeted,1 / 2
 corridor,`no_blocking`,targeted,2 / 1
 corridor,`no_tempo`,targeted,1 / 2
 corridor,`no_boundary`: the redundant guard lifted,no_effect,0 / 2
+homestead,`no_raid`: no settler may raid,targeted,2 / 2
+homestead,`no_wolves`: wolves never take a sheep,targeted,2 / 2
+homestead,`no_drought`: no round-3 drought,targeted; replaces a statement,2 / 2
+homestead,`no_heating`: no winter heating or freezing,targeted,2 / 2

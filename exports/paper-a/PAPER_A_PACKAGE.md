@@ -162,6 +162,7 @@ debugged on these.
 | 4x4 Othello | a pilot that establishes the protocol |
 | drop-three | used before Paper A to make a choice: a #315 tuning game. A game a choice was made on cannot be a test game |
 | Monty Hall | used before Paper A to make a choice: the #315 adoption decision was decided on it |
+| Homestead | a LARGE game (303 statements, 46 reference rules), added after the V2.1 freeze so that the development set has a description large enough to show oversized groups (#491) |
 
 *Source: `docs/paper-a/protocol.md`, table 2 (under "The benchmark: two sets, development and test"); CSV `tables/protocol__02_the-benchmark-two-sets-development-and-test.csv`.*
 
@@ -175,6 +176,55 @@ scored only after the freeze.
 | kalah_mini, dotsboxes_2x2, hex_3x3, checkers_4x4, foxgeese_mini, chomp_3x3, synth_independent, synth_shared, synth_redundant | written **after** the freeze. Named now, so the list cannot be chosen after the results are seen |
 
 *Source: `docs/paper-a/protocol.md`, table 3 (under "The benchmark: two sets, development and test"); CSV `tables/protocol__03_the-benchmark-two-sets-development-and-test.csv`.*
+
+**A large development game added after the V2.1 freeze (2026-12-05).**
+`homestead`, a two-player economy game of 303 statements with 46
+reference rules, written by a fresh Claude agent that ran no grouping
+method on it before committing it, checked against a plain-Python
+implementation over 3,000 random games (60,507 states, 0 problems). It
+was added at the user's decision because no development game was large
+enough to show the oversized-group defect the user saw on a held-out
+game. The frozen V1, V2.0 and V2.1 results were measured on the 7
+original development games and are unchanged (`catalog.FROZEN_DEV`).
+
+**Full-coverage reference removals (2026-12-05).** Besides the targeted
+changes below, one reference removal per rule of every game (the 7 frozen
+development games, homestead and the 15 test games), written BLIND by a
+fresh Claude agent that never saw any grouping, run output or result
+table, from each game's plain-words rules and its GDL only, with probes
+and well-formedness checks; a few admissible alternatives where a rule's
+granularity is ambiguous. They score the displayed-group removals
+(Section 7.0). The targeted variants and every result that used them are
+unchanged.
+
+| game | set | rules | coverage | alternatives | not covered | reused |
+|---|---|---|---|---|---|---|
+| tictactoe | dev | 4 | 4 | — | — | — |
+| nim | dev | 3 | 3 | — | — | — |
+| corridor | dev | 6 | 6 (1 no_effect) | — | — | no_boundary, no_blocking |
+| breakthrough5 | dev | 5 | 4 | 2 for ordinary_movement (`alt_no_straight_move`, `no_diagonal_move`) | ordinary_movement | no_capture, no_far_row_win, no_diagonal_move |
+| othello4 | dev | 6 | 5 | 1 for placement (`place_anywhere`) | placement | no_flip, end_on_pass, place_anywhere |
+| dropthree | dev | 5 | 5 | — | — | — |
+| montyhall | dev | 6 | 5 | — | sequence | — |
+| homestead | dev | 45 | 45 | 5: calendar (`alt_no_seasons`), turns (`alt_turns_red_only`), buying (`alt_no_buying_stone`), ending (`alt_no_fame_end`, `alt_no_round_end`) | — | no_raid, no_wolves, no_drought, no_heating |
+| skirmish | test | 6 | 6 | 2 for ending (`alt_no_guard_capture_win`, `alt_no_turn_limit`) | — | no_lancer, no_capture |
+| muddychildren | test | 6 | 3 | — | rounds, observing, knowledge | — |
+| kuhnpoker | test | 7 | 5 | — | nature, seeing | — |
+| leducholdem | test | 10 | 9 | — | seeing | — |
+| russiancards | test | 6 | 3 | — | sequence, seeing, bob_announcement | — |
+| cherylsbirthday | test | 9 | 5 | — | sequence, nature, telling, knowledge | — |
+| kalah_mini | test | 6 | 6 | — | — | no_extra_turn, no_capture |
+| dotsboxes_2x2 | test | 6 | 6 | — | — | no_extra_turn, no_scoring |
+| hex_3x3 | test | 4 | 4 | — | — | — |
+| checkers_4x4 | test | 8 | 6 | — | stepping, man_movement | no_forced_capture, no_promotion |
+| foxgeese_mini | test | 7 | 6 | — | geese_movement | no_fox_capture |
+| chomp_3x3 | test | 4 | 4 | — | — | single_square |
+| synth_independent | test | 5 | 5 | — | — | no_jump, no_light |
+| synth_shared | test | 5 | 5 | — | — | no_jump, no_light |
+| synth_redundant | test | 6 | 6 (1 no_effect) | — | — | no_jump, no_light, no_lit_step |
+| **total** | | **175** | **156** | **10** | **19** | **29** |
+
+*Source: `docs/paper-a/reference-coverage.md`, table 1 (under "Per game"); CSV `tables/reference-coverage__01_per-game.csv`.*
 
 **Excluded (3 games)**, relatives of a development game: 3x4
 Breakthrough (in the 5x5 pilot's family); Kriegspiel tic-tac-toe and
@@ -241,6 +291,16 @@ game. `check_references` enforces all of this.
 
 Development set:
 
+| game | statements | reference rules | check | result |
+|---|---|---|---|---|
+| homestead | 303 | 46 | 3,000 random games, 60,507 distinct states | 0 problems |
+
+*Source: `docs/paper-a/protocol.md`, table 6 (under "The large development games (#491)"); CSV `tables/protocol__06_the-large-development-games-491.csv`.*
+
+Test set (written 2026-11-27, after the freeze, before any grouping of
+those games was seen; the 5 hidden-information test games have no
+variants, as Monty Hall on dev):
+
 | game | change | kind | probes (changed / unchanged) |
 |---|---|---|---|
 | breakthrough5 | `no_capture`: diagonal captures disabled | targeted | 3 / 5 |
@@ -256,33 +316,12 @@ Development set:
 | corridor | `no_blocking` | targeted | 2 / 1 |
 | corridor | `no_tempo` | targeted | 1 / 2 |
 | corridor | `no_boundary`: the redundant guard lifted | **no_effect** | 0 / 2 |
+| homestead | `no_raid`: no settler may raid | targeted | 2 / 2 |
+| homestead | `no_wolves`: wolves never take a sheep | targeted | 2 / 2 |
+| homestead | `no_drought`: no round-3 drought | targeted; **replaces** a statement | 2 / 2 |
+| homestead | `no_heating`: no winter heating or freezing | targeted | 2 / 2 |
 
-*Source: `docs/paper-a/protocol.md`, table 6 (under "Reference variants and probes"); CSV `tables/protocol__06_reference-variants-and-probes.csv`.*
-
-Test set (written 2026-11-27, after the freeze, before any grouping of
-those games was seen; the 5 hidden-information test games have no
-variants, as Monty Hall on dev):
-
-| game | change | kind | probes (changed / unchanged) |
-|---|---|---|---|
-| skirmish | `no_lancer`: no lancer moves; lancers leave the start (placement convention) | targeted | 2 / 2 |
-| skirmish | `no_capture`: no piece lands on an enemy | targeted | 2 / 2 |
-| skirmish | `guard_orthogonal`: the guard never steps diagonally | targeted | 2 / 2 |
-| kalah_mini | `no_extra_turn` | targeted; drops a conjunct | 2 / 2 |
-| kalah_mini | `no_capture` | targeted | 2 / 2 |
-| dotsboxes_2x2 | `no_extra_turn` | targeted; drops a conjunct | 2 / 1 |
-| dotsboxes_2x2 | `no_scoring` | targeted; drops a conjunct | 2 / 2 |
-| hex_3x3 | `misere`: joining your edges loses | targeted; **replaces** statements | 2 / 2 |
-| checkers_4x4 | `no_forced_capture` | targeted; drops a conjunct | 2 / 2 |
-| checkers_4x4 | `no_promotion` | targeted; drops a conjunct | 2 / 2 |
-| foxgeese_mini | `no_fox_capture` | targeted | 2 / 2 |
-| foxgeese_mini | `geese_no_sideways` | targeted | 2 / 2 |
-| chomp_3x3 | `single_square`: a bite eats one square | targeted; **replaces** a statement | 2 / 1 |
-| chomp_3x3 | `poison_wins` | targeted; **replaces** statements | 1 / 1 |
-| synth_* (each) | `no_jump`, `no_light` | targeted | 2 / 1 each |
-| synth_redundant | `no_lit_step`: the redundant rule removed | **no_effect** | 0 / 2 |
-
-*Source: `docs/paper-a/protocol.md`, table 7 (under "The test set's references (stage 5, #373)"); CSV `tables/protocol__07_the-test-set-s-references-stage-5-373.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 7 (under "Reference variants and probes"); CSV `tables/protocol__07_reference-variants-and-probes.csv`.*
 
 The first experiment is Breakthrough `no_capture`: the capture is
 illegal; the ordinary diagonal move is still legal; a move onto the far
@@ -297,9 +336,11 @@ capture in the ending's mobility test.
 |---|---|---|
 | LGREF (`lgref/identify/`) | Claude, across earlier sessions | the method under test |
 | pilot games (`lgref/bench/games/`) | Claude, #347 | checked against a second implementation (below) |
+| large development games (`lgref/bench/games/`) | Claude, #491 (2026-12-05) | checked against a second implementation (below) |
 | reference groupings (`lgref/bench/references/*.csv`) | Claude | **provisional**. Not human annotations |
 | reference variants and probes (`lgref/bench/variants/*.yaml`) | Claude | executable specifications, derived from each game's stated rules |
 | annotation packet (`docs/paper-a/annotation/`) | Claude | blank; for human annotators |
+| full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
 
 *Source: `docs/paper-a/protocol.md`, table 1 (under "Who wrote what"); CSV `tables/protocol__01_who-wrote-what.csv`.*
 
@@ -491,6 +532,88 @@ V2.1 was reached after two designs refused by its own declared gate
 (Section 9). **V2.0 is superseded**: it is reported in the appendix
 "Superseded versions" of the version tables (Appendix B), never as V2.
 
+**V2.2, a refused attempt (2026-12-05/06).** Motivated by the user's
+inspection of V2.1 on Royal Chess, a held-out game that is not one of
+Paper A's games (one displayed group of 169 of 597 statements mixing
+several rules), V2.2 was designed on development evidence only, after a
+large development game (homestead, 303 statements, 46 reference rules)
+was added because no development game was large enough to show the
+defect. On homestead V2.1's largest displayed group held 91 statements
+spanning 34 of 46 reference rules: three consensus communities fused by
+55 one-statement units chained by C11. V2.2 built in six decisions: no
+overlap (ties broken by a content hash), an "also used by" note (display
+only), the pool plus the displayed groups as extra candidates, the
+framing above, displayed-group removals scored against the blind
+references, and Patterns A and B (A fixed by C13, a derived helper moved
+to the group of its callers; B measured). Patterns A and B were
+hypothesised from the coordinator's inspection of V2.1 on Royal Chess at
+the user's direction; every choice and threshold was set on development
+games only. An early freeze made before all decisions were in was
+withdrawn and kept as a dated draft. **V2.2 was refused on its declared
+development criterion R1′** (rule-level consistency on the 7 frozen
+development games at least V1's 0.9564): 0.9559. The loss is on Nim
+under the argument-permutation rewrite (1.000 → 0.770): only the
+combination of the content-hash tie rule and C13 loses consistency.
+Criterion D (displayed-group removals against V2.1, ownership, Metric 1)
+on the 7 frozen development games: 5 wins / 12 ties / 17 losses;
+including homestead: **[PENDING: v22_homestead_d]**. V2.1 remains V2's
+representative. Nothing of V2.2 ran on the test set or Royal Chess.
+
+| # | decision | handled |
+|---|---|---|
+| 1 | no overlap | built (d447c59): a tie between groups goes to the smallest SHA-256 of the statements' text; every statement in exactly one group on 8 of 8 games |
+| 2 | "also used by" note | built: display only, tested to change no intervention; shown in `docs/paper-a/groupings-v22/` for the 8 dev games (test games not rendered) |
+| 3 | pool + displayed groups | built: failures recorded, never raised (tested); pool-only results equal V2.0's saved run on all 13 targeted rules, both procedures |
+| 4 | framing | declared in amendment 1 with the user's wording and reporting order, used here |
+| 5 | displayed-group removals against the #505 references | built (`lgref/bench/v22_display.py`); criterion D |
+| 6 | patterns A and B | measured; dev shows both; A fixed by C13 (consumer placement), B measured, not fixed; the Royal Chess disclosure is in the declaration |
+
+*Source: `docs/paper-a/results-v22.md`, table 1 (under "The decisions, and how each was handled"); CSV `tables/results-v22__01_the-decisions-and-how-each-was-handled.csv`.*
+
+| criterion | V2.2 | bar | holds |
+|---|---|---|---|
+| D displayed-group removals, Metric 1, ownership: V2.2 against V2.1 (wins / ties / losses; 7 of 8 dev games) | 5 / 12 / 17 | losses <= wins | **no** |
+| R1' consistency, 7 frozen mean (at least V1) | 0.9559 | 0.9564 | **no** |
+| P1 purity, homestead (at most 5.0) | 3.9703 | 5.0000 | yes |
+| P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
+| B BCubed, 7 frozen mean (no lower than V2.1) | 0.6971 | 0.6803 | yes |
+| B BCubed, homestead (no lower than V2.1) | 0.6041 | 0.4097 | yes |
+| M pool-only candidates and contexts equal V2.0 (games) | 8 | 8 | yes |
+| C exactly one group each, no fusing, I4 (games) | 8 | 8 | yes |
+| C one-statement groups, 7 frozen (no more than V2.1) | 1 | 1 | yes |
+| C one-statement groups, large (no more than V2.1) | 0 | 0 | yes |
+| A pattern A, 8 dev games (fewer than without C13) | 2 | 5 | yes |
+| B pattern B, 8 dev games (no more than V2.1) | 16 | 25 | yes |
+
+*Source: `docs/paper-a/results-v22.md`, table 2 (under "The criteria, in the declared order"); CSV `tables/results-v22__02_the-criteria-in-the-declared-order.csv`.*
+
+D's support per development game:
+
+| game | V2.2 groups | V2.2 valid | V2.2 invalid: why | V2.1 groups | V2.1 valid | V2.1 invalid: why | D here |
+|---|---|---|---|---|---|---|---|
+| tictactoe | 5 | 0 | ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 6 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | weak: one method has 0 valid |
+| nim | 6 | 1 | ill-formed in its own play 2, roles removed 1, stuck state 1, unplayable at the start 1 | 7 | 0 | empty (nothing removable) 1, ill-formed in its own play 2, roles removed 1, stuck state 1, unplayable at the start 2 | weak: one method has 0 valid |
+| corridor | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | 9 | 5 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, unplayable at the start 1 | supported |
+| breakthrough5 | 8 | 3 | ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | supported |
+| othello4 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, unplayable at the start 2 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, two goal values 1, unplayable at the start 1 | supported |
+| dropthree | 7 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 6 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | weak: one method has 1 valid |
+| montyhall | 10 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 3, unplayable at the start 2 | 9 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 2, unplayable at the start 2 | supported |
+
+*Source: `docs/paper-a/results-v22.md`, table 4 (under "D's support per game (ownership)"); CSV `tables/results-v22__04_d-s-support-per-game-ownership.csv`.*
+
+The Nim diagnosis:
+
+| rewrite | no C13, ties shared | no C13, content hash | C13, ties shared | C13, content hash (V2.2) |
+|---|---|---|---|---|
+| scramble | 1.000 | 1.000 | 1.000 | 1.000 |
+| reorder | 1.000 | 1.000 | 1.000 | 1.000 |
+| extract | 0.854 | 0.829 | 0.931 | 0.793 |
+| inline | 0.838 | 0.838 | 0.849 | 0.835 |
+| duplicate | 0.915 | 0.917 | 0.846 | 0.798 |
+| permute | 1.000 | 1.000 | 1.000 | 0.770 |
+
+*Source: `docs/paper-a/results-v22.md`, table 5 (under "2. Consistency (Metric 11): why R1′ fails"); CSV `tables/results-v22__05_2-consistency-metric-11-why-r1-fails.csv`.*
+
 **Frozen configurations, SHAs and dates.**
 
 | version | role | frozen | code SHA | on `main` |
@@ -530,7 +653,10 @@ The V2 columns (not all are versions):
 | method | what it is | overlap | seeded |
 |---|---|---|---|
 | `lgref_v21_ra` | **V2.1, V2's representative in Paper A** (#453, #456): V2.0's candidates and interventions; the rule level without C9's token split, completed by C11 so every statement is in a group (`lgref-v21-freeze.md`) | as V2.0 | yes |
-| `lgref_v2` | V2.0 (above), kept beside V2.1 | candidates nest and overlap; the rule level has none | yes |
+| `lgref_v22` | V2.2 (#499, `lgref-v22-declaration.md` with amendment 1), **not frozen**: V2.0's candidates and interventions PLUS one candidate per displayed group (split by ownership against the rule level, or deleted whole); the rule level re-cut by C12's rule keys (one group per action and subject, read from `legal` and `does`), the rest of each community whole, the setup group apart, C13's consumer placement (a derived helper with its callers), then C11′, a completion that never fuses or overlaps (a tie goes to one group by a content hash). `info['also_used_by']` is a display-only note. Not the representative | none; each statement in exactly one group | yes |
+| `lgref_v22_f1` | V2.2's withdrawn pre-decision draft, kept for its saved runs: C12 and C11′ with a tied fragment shared by each tied group, V2.0's candidates only | a tied fragment is in each tied group | yes |
+| `random_matched_v22` | V0 re-drawn to V2.2's shapes: `random_matched_v2`'s permutation applied to V2.2's output | as V2.2 | yes |
+| `lgref_v2` | V2.0 (above), superseded by V2.1; reported in the tables' appendix "Superseded versions" (#485) | candidates nest and overlap; the rule level has none | yes |
 | `random_matched_v21_ra` | V0 re-drawn to V2.1's shapes: `random_matched_v2`'s permutation applied to V2.1's output | as V2.1 | yes |
 | `random_matched_v2` | V0 re-drawn to V2's shapes: V2's candidates, ownership contexts and rule level under one seeded permutation of the statements. Its leaves are V2's leaves | as V2 | yes |
 | `v2_community_level` | V2's consensus communities with V1's overlap step: the level the C5 threshold is fixed on | post-processing | yes |
@@ -550,21 +676,7 @@ different `PYTHONHASHSEED` values. Leiden comes from `igraph==0.11.8`.
 Groups proposed on the dev games (seed 0; groups / statements in two or
 more groups / statements in no group):
 
-| method | tictactoe | nim | corridor | breakthrough5 | othello4 |
-|---|---|---|---|---|---|
-| lgref | 6 / 6 / 0 | 8 / 11 / 0 | 10 / 8 / 0 | 8 / 6 / 0 | 8 / 13 / 0 |
-| louvain_hard | 5 / 0 / 13 | 8 / 0 / 0 | 10 / 0 / 0 | 8 / 0 / 1 | 8 / 0 / 0 |
-| leiden | 6 / 6 / 0 | 8 / 11 / 0 | 9 / 6 / 0 | 8 / 6 / 0 | 8 / 13 / 0 |
-| leiden_hard | 5 / 0 / 13 | 8 / 0 / 0 | 9 / 0 / 2 | 8 / 0 / 1 | 8 / 0 / 0 |
-| link_communities | 11 / 12 / 0 | 6 / 6 / 0 | 20 / 29 / 0 | 19 / 16 / 0 | 27 / 58 / 0 |
-| dependency_louvain | 4 / 0 / 22 | 3 / 0 / 8 | 3 / 0 / 19 | 5 / 0 / 28 | 4 / 0 / 10 |
-| components | 4 / 0 / 0 | 3 / 0 / 0 | 4 / 0 / 0 | 3 / 0 / 0 | 2 / 0 / 0 |
-| name_tokens | 11 / 0 / 0 | 10 / 1 / 0 | 12 / 0 / 6 | 20 / 0 / 0 | 26 / 0 / 0 |
-| singletons | 35 / 0 / 0 | 22 / 0 / 0 | 44 / 0 / 0 | 75 / 0 / 0 | 75 / 0 / 0 |
-| one_group | 1 / 0 / 0 | 1 / 0 / 0 | 1 / 0 / 0 | 1 / 0 / 0 | 1 / 0 / 0 |
-| random_matched | 6 / 6 / 0 | 8 / 11 / 0 | 10 / 8 / 0 | 8 / 6 / 0 | 8 / 13 / 0 |
-
-*Source: `docs/paper-a/methods.md`, table 3 (under "The groups each method proposes on the dev games"); CSV `tables/methods__03_the-groups-each-method-proposes-on-the-dev-games.csv`.*
+(Counts per dev game: `tables/methods__03_*.csv`.)
 
 ## 5. Metrics (exact definitions)
 
@@ -682,15 +794,26 @@ The protocol (`docs/paper-a/protocol.md`) was recorded on 2026-11-26,
 before any Paper A result existed. Later stages may add to it but not
 change what it says about the split, the scoring or the freeze.
 
-| exp | question | games | stage |
+| game | change | kind | probes (changed / unchanged) |
 |---|---|---|---|
-| 1 | reproduce the prespecified changes; probes for every grouping method | dev, then test | 4, 5 |
-| 2 | LGREF against name-token grouping, plain dependency clustering, Louvain with and without the overlap step, Leiden (same graph, objective and overlap step), link communities (same edges), one group per statement, matched-size random groups | dev, then test | 2 builds them, 4 runs them |
-| 3 | sensitivity: edge weights, hub filtering, resolution, overlap threshold, each edge type removed; spread over seeds | dev only | 4 |
-| 4 | representation invariance: scrambled names, reordered statements, helper extraction and inlining, split or combined definitions, restructured predicates; behaviour preserved, checked exhaustively on small games and by testing on larger ones | dev, then test | 5 |
-| 5 | functional interventions against the reference variants over *S*: validity, targeted agreement, failures caused by shared infrastructure | dev, then test | 5 |
+| skirmish | `no_lancer`: no lancer moves; lancers leave the start (placement convention) | targeted | 2 / 2 |
+| skirmish | `no_capture`: no piece lands on an enemy | targeted | 2 / 2 |
+| skirmish | `guard_orthogonal`: the guard never steps diagonally | targeted | 2 / 2 |
+| kalah_mini | `no_extra_turn` | targeted; drops a conjunct | 2 / 2 |
+| kalah_mini | `no_capture` | targeted | 2 / 2 |
+| dotsboxes_2x2 | `no_extra_turn` | targeted; drops a conjunct | 2 / 1 |
+| dotsboxes_2x2 | `no_scoring` | targeted; drops a conjunct | 2 / 2 |
+| hex_3x3 | `misere`: joining your edges loses | targeted; **replaces** statements | 2 / 2 |
+| checkers_4x4 | `no_forced_capture` | targeted; drops a conjunct | 2 / 2 |
+| checkers_4x4 | `no_promotion` | targeted; drops a conjunct | 2 / 2 |
+| foxgeese_mini | `no_fox_capture` | targeted | 2 / 2 |
+| foxgeese_mini | `geese_no_sideways` | targeted | 2 / 2 |
+| chomp_3x3 | `single_square`: a bite eats one square | targeted; **replaces** a statement | 2 / 1 |
+| chomp_3x3 | `poison_wins` | targeted; **replaces** statements | 1 / 1 |
+| synth_* (each) | `no_jump`, `no_light` | targeted | 2 / 1 each |
+| synth_redundant | `no_lit_step`: the redundant rule removed | **no_effect** | 0 / 2 |
 
-*Source: `docs/paper-a/protocol.md`, table 8 (under "The experiments"); CSV `tables/protocol__08_the-experiments.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 8 (under "The test set's references (stage 5, #373)"); CSV `tables/protocol__08_the-test-set-s-references-stage-5-373.csv`.*
 
 **Order.** Experiments 1-3 on the development games set the protocol.
 Then the method was frozen (2026-11-27, `ab7b33b`), and only then were
@@ -730,10 +853,56 @@ away. Section 7.7 lists them.
 
 ## 7. Results
 
+**How grouping effectiveness is judged (the user's framing, use it
+exactly).** Evidence of rule-grouping effectiveness = (a) removals of
+the DISPLAYED groups only (Section 7.0), plus (b) supporting evidence:
+consistency (M11), the reference-sheet match (M12) and the human check
+(Section 8.3). The pool metrics M1-M10 of the version tables measure
+**ablation capability** (whether a method's candidate pool can cut out
+each rule), the like-for-like baseline between versions. Neither pool
+result may be presented as a measure of grouping effectiveness. Report in
+this order: displayed-group removals, then M11, M12 and the human check,
+then the pool metrics.
+
+### 7.0 Displayed-group removals: the primary measure of grouping effectiveness
+
+Each group a method DISPLAYS as one of the game's rules is removed with
+the existing machinery (the ownership split against the displayed rule
+level, and whole-group deletion), and scored against the closest rule of
+the **blind full-coverage references** (Section 3: one reference removal
+per rule of every game, written by a fresh agent that never saw any
+grouping or result; admissible alternatives where a rule's granularity is
+ambiguous). Scores: validity, then for the closest valid removal of each
+rule, exactness (rule changes), collateral, breakage, fragility, shortfall
+and play-outs, as Metrics 1-9. For V1, V2.0 and V2.1 this is a
+**post-freeze analysis**: all three were frozen before it existed, and it
+changes no frozen result.
+
+**V1, V2.0 and V2.1 on the development and test sets** (post-freeze
+analysis; per version and game: displayed groups, valid and invalid
+removals with reasons, and the comparison):
+
+**[PENDING: `docs/paper-a/results-displayed-removals.md` is not written yet]**
+
+**[PENDING: `docs/paper-a/results-displayed-removals.md` is not written yet]**
+
+**The finding so far** (development set, V2.1 and V2.2,
+`results-v22.md`): removing a whole displayed group mostly leaves an
+INVALID game (a role removed, no legal move at the start, a stuck state,
+or ill-formed in its own play), for V2.1 as for V2.2. On tic-tac-toe,
+Nim and drop-three only 0 or 1 displayed group per method gives a valid
+removal, so a comparison there rests on a single group. Before this
+measure was added, the displayed grouping was judged only by its
+stability (M11) and by references Claude made (M12, blind ratings).
+
 All numbers below are copied from the generated documents named under
 each table. "Objective" results come first.
 
-### 7.1 Headline: the version tables, totals per set
+### 7.1 Ablation capability: the version tables (pool metrics), totals per set
+
+These tables measure ablation capability (the candidate pool), not
+grouping effectiveness (see the framing above); M11 and M12 are the
+supporting grouping evidence.
 
 The version tables compare LGREF's versions by their representatives
 (V0, V1, V2 = V2.1) with V2's budget-matched result, V2's nulls, the
@@ -755,7 +924,6 @@ budget-matched column on grouping metrics.
 | V0 (V0.0) | 0.33 [0.17, 0.50]/12 | 4.20 [3.63, 4.73]/12 | 3.20 [2.67, 3.70]/12 | 1.77 [1.33, 2.20]/12 | 0.50 [0.30, 0.70]/12 | 8.87 [8.23, 9.47]/9.6 | 0.47 [0.39, 0.54] (9.6) | 9.23 [8.57, 9.87]/9.6 | 0.30 [0.13, 0.47]/12 | 0.262 | 0.622 | 0.358 |
 | V1 (V1.8) | 1/12 | 1/12 | 3/12 | 2/12 | 1/12 | 9/10 | 0.40 (10) | 9/10 | 1/12 | 0.225 | 0.956 | 0.702 |
 | V2 (V2.1) | 8/12 | 10/12 | 10/12 | 9/12 | 9/12 | 3/12 | 0.00 (12) | 4/12 | 8/12 | 0.565 | 0.960 | 0.680 |
-| V2.0 | 8/12 | 10/12 | 10/12 | 9/12 | 9/12 | 3/12 | 0.00 (12) | 4/12 | 8/12 | 0.565 | 0.979 | 0.562 |
 | V2 top-k | 1/12 | 7/12 | 5/12 | 1/12 | 2/12 | 10/12 | 0.25 (12) | 11/12 | 1/12 | 0.875 | not a grouping | not a grouping |
 | V0 (V2 shapes) | 7.03 [7.00, 7.10]/12 | 9.03 [9.00, 9.10]/12 | 10.00 [10.00, 10.00]/12 | 9.00 [9.00, 9.00]/12 | 8.03 [8.00, 8.10]/12 | 3.97 [3.90, 4.00]/12.0 | 0.00 [0.00, 0.00] (12.0) | 4.97 [4.90, 5.00]/12.0 | 7.03 [7.00, 7.10]/12 | 0.562 | 0.721 | 0.326 |
 | V0 (V2.1 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | 0.620 | 0.344 |
@@ -781,7 +949,6 @@ Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal move
 | V0 (V0.0) | 0.87 [0.50, 1.30]/20 | 7.10 [6.43, 7.77]/20 | 14.80 [14.00, 15.53]/20 | 8.40 [7.37, 9.43]/20 | 1.83 [1.30, 2.40]/20 | 14.73 [13.73, 15.70]/17.2 | 0.38 [0.34, 0.42] (17.2) | 15.70 [14.73, 16.67]/17.2 | 0.83 [0.47, 1.27]/20 | 0.247 | 0.608 | 0.352 |
 | V1 (V1.8) | 0/20 | 10/20 | 15/20 | 12/20 | 0/20 | 17/17 | 0.59 (17) | 12/17 | 5/20 | 0.148 | 0.940 | 0.609 |
 | V2 (V2.1) | 13/20 | 19/20 | 20/20 | 18/20 | 15/20 | 3/20 | 0.00 (20) | 7/20 | 13/20 | 0.583 | 0.948 | 0.574 |
-| V2.0 | 13/20 | 19/20 | 20/20 | 18/20 | 15/20 | 3/20 | 0.00 (20) | 7/20 | 13/20 | 0.583 | 0.976 | 0.471 |
 | V2 top-k | 1/20 | 9/20 | 18/20 | 15/20 | 3/20 | 11/20 | 0.15 (20) | 19/20 | 1/20 | 1.000 | not a grouping | not a grouping |
 | V0 (V2 shapes) | 13.03 [13.00, 13.10]/20 | 19.03 [19.00, 19.10]/20 | 20.00 [20.00, 20.00]/20 | 17.97 [17.90, 18.00]/20 | 15.07 [15.00, 15.17]/20 | 3.00 [3.00, 3.00]/20.0 | 0.00 [0.00, 0.00] (20.0) | 6.93 [6.83, 7.00]/20.0 | 13.03 [13.00, 13.13]/20 | 0.565 | 0.727 | 0.335 |
 | V0 (V2.1 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | 0.611 | 0.341 |
@@ -846,24 +1013,12 @@ Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal move
 | M10 | test | V2 − V0 (V2 shapes) | +0.018 [-0.012, +0.045] |
 | M11 | dev | V2 − V1 | +0.003 [-0.009, +0.020] |
 | M11 | dev | V2 − V0 (V2.1 shapes) | +0.340 [+0.271, +0.396] |
-| M11 | dev | V2.0 − V1 | +0.023 [+0.008, +0.038] |
-| M11 | dev | V2.0 − V0 (V2 shapes) | +0.258 [+0.190, +0.321] |
-| M11 | dev | V2 − V2.0 | -0.019 [-0.033, -0.007] |
 | M11 | test | V2 − V1 | +0.008 [-0.003, +0.018] |
 | M11 | test | V2 − V0 (V2.1 shapes) | +0.337 [+0.309, +0.364] |
-| M11 | test | V2.0 − V1 | +0.035 [+0.025, +0.047] |
-| M11 | test | V2.0 − V0 (V2 shapes) | +0.249 [+0.221, +0.277] |
-| M11 | test | V2 − V2.0 | -0.028 [-0.038, -0.017] |
 | M12 | dev | V2 − V1 | -0.021 [-0.108, +0.073] |
 | M12 | dev | V2 − V0 (V2.1 shapes) | +0.336 [+0.302, +0.382] |
-| M12 | dev | V2.0 − V1 | -0.140 [-0.237, -0.042] |
-| M12 | dev | V2.0 − V0 (V2 shapes) | +0.236 [+0.170, +0.305] |
-| M12 | dev | V2 − V2.0 | +0.119 [+0.076, +0.172] |
 | M12 | test | V2 − V1 | -0.035 [-0.092, +0.032] |
 | M12 | test | V2 − V0 (V2.1 shapes) | +0.233 [+0.196, +0.275] |
-| M12 | test | V2.0 − V1 | -0.138 [-0.200, -0.074] |
-| M12 | test | V2.0 − V0 (V2 shapes) | +0.136 [+0.093, +0.186] |
-| M12 | test | V2 − V2.0 | +0.103 [+0.066, +0.143] |
 
 Values: for M1-M9, wins / ties / losses of the first column against the second over the targeted rules (a win is a smaller per-rule value; against a drawn null, the mean over its 30 draws); for M10-M12, the mean over games of the per-game difference, with a 95% bootstrap interval over games in brackets.
 
@@ -871,27 +1026,27 @@ Values: for M1-M9, wins / ties / losses of the first column against the second o
 
 The primary per-game table (M1, ownership):
 
-| game | V0 (V0.0) | V1 (V1.8) | V2 (V2.1) | V2.0 | V2 top-k | V0 (V2 shapes) | V0 (V2.1 shapes) | ‖ | lgref_postfreeze_noterminal † | singletons | name_tokens | link_communities | louvain_hard | leiden | leiden_hard | dependency_louvain | components | one_group |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Development games** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| tictactoe | 0.00 [0.00, 0.00]/2 | 0/2 | 2/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
-| nim | 0.30 [0.13, 0.47]/2 | 1/2 | 1/2 | 1/2 | 1/2 | 1.00 [1.00, 1.00]/2 | same interventions as V0 (V2 shapes) |  | 1/2 | 1/2 | 0/2 | 1/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
-| corridor | 0.00 [0.00, 0.00]/2 | 0/2 | 1/2 | 1/2 | 0/2 | 0.03 [0.00, 0.10]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
-| breakthrough5 | 0.00 [0.00, 0.00]/3 | 0/3 | 3/3 | 3/3 | 0/3 | 3.00 [3.00, 3.00]/3 | same interventions as V0 (V2 shapes) |  | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
-| othello4 | 0.03 [0.00, 0.10]/3 | 0/3 | 1/3 | 1/3 | 0/3 | 1.00 [1.00, 1.00]/3 | same interventions as V0 (V2 shapes) |  | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
-| **dev total** | 0.33 [0.17, 0.50]/12 | 1/12 | 8/12 | 8/12 | 1/12 | 7.03 [7.00, 7.10]/12 | same interventions as V0 (V2 shapes) |  | 1/12 | 1/12 | 1/12 | 1/12 | 1/12 | 0/12 | 0/12 | 0/12 | 0/12 | 0/12 |
-| **Test games** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
-| skirmish | 0.07 [0.00, 0.17]/3 | 0/3 | 2/3 | 2/3 | 1/3 | 2.03 [2.00, 2.10]/3 | same interventions as V0 (V2 shapes) |  | 0/3 | 0/3 | 0/3 | 2/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
-| kalah_mini | 0.03 [0.00, 0.10]/2 | 0/2 | 2/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
-| dotsboxes_2x2 | 0.00 [0.00, 0.00]/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0.00 [0.00, 0.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
-| hex_3x3 | 0.00 [0.00, 0.00]/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0.00 [0.00, 0.00]/1 | same interventions as V0 (V2 shapes) |  | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
-| checkers_4x4 | 0.17 [0.03, 0.30]/2 | 0/2 | 1/2 | 1/2 | 0/2 | 1.00 [1.00, 1.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 1/2 | 1/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
-| foxgeese_mini | 0.00 [0.00, 0.00]/2 | 0/2 | 2/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
-| chomp_3x3 | 0.00 [0.00, 0.00]/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0.00 [0.00, 0.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
-| synth_independent | 0.27 [0.13, 0.43]/2 | 0/2 | 2/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
-| synth_shared | 0.20 [0.07, 0.40]/2 | 0/2 | 2/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
-| synth_redundant | 0.13 [0.03, 0.27]/2 | 0/2 | 2/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
-| **test total** | 0.87 [0.50, 1.30]/20 | 0/20 | 13/20 | 13/20 | 1/20 | 13.03 [13.00, 13.10]/20 | same interventions as V0 (V2 shapes) |  | 0/20 | 7/20 | 1/20 | 5/20 | 0/20 | 0/20 | 0/20 | 0/20 | 0/20 | 0/20 |
+| game | V0 (V0.0) | V1 (V1.8) | V2 (V2.1) | V2 top-k | V0 (V2 shapes) | V0 (V2.1 shapes) | ‖ | lgref_postfreeze_noterminal † | singletons | name_tokens | link_communities | louvain_hard | leiden | leiden_hard | dependency_louvain | components | one_group |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Development games** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| tictactoe | 0.00 [0.00, 0.00]/2 | 0/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| nim | 0.30 [0.13, 0.47]/2 | 1/2 | 1/2 | 1/2 | 1.00 [1.00, 1.00]/2 | same interventions as V0 (V2 shapes) |  | 1/2 | 1/2 | 0/2 | 1/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| corridor | 0.00 [0.00, 0.00]/2 | 0/2 | 1/2 | 0/2 | 0.03 [0.00, 0.10]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| breakthrough5 | 0.00 [0.00, 0.00]/3 | 0/3 | 3/3 | 0/3 | 3.00 [3.00, 3.00]/3 | same interventions as V0 (V2 shapes) |  | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| othello4 | 0.03 [0.00, 0.10]/3 | 0/3 | 1/3 | 0/3 | 1.00 [1.00, 1.00]/3 | same interventions as V0 (V2 shapes) |  | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| **dev total** | 0.33 [0.17, 0.50]/12 | 1/12 | 8/12 | 1/12 | 7.03 [7.00, 7.10]/12 | same interventions as V0 (V2 shapes) |  | 1/12 | 1/12 | 1/12 | 1/12 | 1/12 | 0/12 | 0/12 | 0/12 | 0/12 | 0/12 |
+| **Test games** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| skirmish | 0.07 [0.00, 0.17]/3 | 0/3 | 2/3 | 1/3 | 2.03 [2.00, 2.10]/3 | same interventions as V0 (V2 shapes) |  | 0/3 | 0/3 | 0/3 | 2/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| kalah_mini | 0.03 [0.00, 0.10]/2 | 0/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| dotsboxes_2x2 | 0.00 [0.00, 0.00]/2 | 0/2 | 0/2 | 0/2 | 0.00 [0.00, 0.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| hex_3x3 | 0.00 [0.00, 0.00]/1 | 0/1 | 0/1 | 0/1 | 0.00 [0.00, 0.00]/1 | same interventions as V0 (V2 shapes) |  | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| checkers_4x4 | 0.17 [0.03, 0.30]/2 | 0/2 | 1/2 | 0/2 | 1.00 [1.00, 1.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 1/2 | 1/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| foxgeese_mini | 0.00 [0.00, 0.00]/2 | 0/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| chomp_3x3 | 0.00 [0.00, 0.00]/2 | 0/2 | 0/2 | 0/2 | 0.00 [0.00, 0.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| synth_independent | 0.27 [0.13, 0.43]/2 | 0/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| synth_shared | 0.20 [0.07, 0.40]/2 | 0/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| synth_redundant | 0.13 [0.03, 0.27]/2 | 0/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| **test total** | 0.87 [0.50, 1.30]/20 | 0/20 | 13/20 | 1/20 | 13.03 [13.00, 13.10]/20 | same interventions as V0 (V2 shapes) |  | 0/20 | 7/20 | 1/20 | 5/20 | 0/20 | 0/20 | 0/20 | 0/20 | 0/20 | 0/20 |
 
 *Source: `docs/paper-a/grouping-version-tables.md`, Metric 1 (main, ownership); CSV `tables/vt_main_ownership_m01_rule-changes-exactness-primary.csv`.*
 
@@ -1020,37 +1175,9 @@ What the test set says (from `results-test.md`):
 
 Development detail (ownership, then delete-group):
 
-| method | rules with a valid ablation | exact (1) | breakage rate: collateral > 0 (4) | rules broken per ablation, mean = fragility (2, 5) | shortfall > 0 (3) | median collateral / shortfall atoms | ending or payoff atoms wrong (9) | repaired: exact / unrepaired: exact (8) |
-|---|---|---|---|---|---|---|---|---|
-| lgref | 10 / 12 | 1 | 9/10 | 0.40 | 9/10 | 59626 / 5832 | 9535 | 7: 0 / 3: 1 |
-| louvain_hard | 10 / 12 | 1 | 9/10 | 0.30 | 9/10 | 5524 / 5948 | 9562 | 7: 0 / 3: 1 |
-| leiden | 8 / 12 | 0 | 8/8 | 0.38 | 8/8 | 59932 / 11966 | 9531 | 7: 0 / 1: 0 |
-| leiden_hard | 8 / 12 | 0 | 8/8 | 0.25 | 8/8 | 5582 / 12212 | 9558 | 7: 0 / 1: 0 |
-| link_communities | 10 / 12 | 1 | 9/10 | 0.40 | 9/10 | 5524 / 3207 | 8885 | 5: 0 / 5: 1 |
-| dependency_louvain | 10 / 12 | 0 | 10/10 | 0.90 | 9/10 | 8964 / 1016 | 3864 | 6: 0 / 4: 0 |
-| components | 2 / 12 | 0 | 2/2 | 0.00 | 2/2 | 140 / 80 | 128 | 0: 0 / 2: 0 |
-| name_tokens | 12 / 12 | 1 | 10/12 | 0.58 | 11/12 | 455 / 984 | 16110 | 1: 1 / 11: 0 |
-| singletons | 12 / 12 | 1 | 9/12 | 0.17 | 11/12 | 32 / 1106 | 6537 | 0: 0 / 12: 1 |
-| one_group | 0 / 12 | 0 | n/a | n/a | n/a | n/a / n/a | 0 | 0: 0 / 0: 0 |
-| random_matched | 7 / 12 | 0 | 6/7 | 0.29 | 7/7 | 2541 / 1362 | 10389 | 4: 0 / 3: 0 |
+(Dev ownership summary: `tables/results-dev__01_*.csv`.)
 
-*Source: `docs/paper-a/results-dev.md`, table 1 (under "Procedure `ownership` (delete what a group owns, relax its guards)"); CSV `tables/results-dev__01_procedure-ownership-delete-what-a-group-owns-rel.csv`.*
-
-| method | rules with a valid ablation | exact (1) | breakage rate: collateral > 0 (4) | rules broken per ablation, mean = fragility (2, 5) | shortfall > 0 (3) | median collateral / shortfall atoms | ending or payoff atoms wrong (9) | repaired: exact / unrepaired: exact (8) |
-|---|---|---|---|---|---|---|---|---|
-| lgref | 7 / 12 | 1 | 6/7 | 0.43 | 6/7 | 352 / 932 | 3237 | 0: 0 / 7: 1 |
-| louvain_hard | 9 / 12 | 2 | 7/9 | 0.44 | 7/9 | 140 / 84 | 3241 | 0: 0 / 9: 2 |
-| leiden | 7 / 12 | 1 | 6/7 | 0.43 | 6/7 | 352 / 932 | 3237 | 0: 0 / 7: 1 |
-| leiden_hard | 7 / 12 | 1 | 6/7 | 0.43 | 6/7 | 352 / 932 | 3237 | 0: 0 / 7: 1 |
-| link_communities | 12 / 12 | 7 | 5/12 | 0.17 | 5/12 | 0 / 0 | 1652 | 0: 0 / 12: 7 |
-| dependency_louvain | 7 / 12 | 0 | 7/7 | 0.86 | 5/7 | 812 / 76 | 14502 | 0: 0 / 7: 0 |
-| components | 2 / 12 | 0 | 2/2 | 0.00 | 2/2 | 140 / 80 | 128 | 0: 0 / 2: 0 |
-| name_tokens | 12 / 12 | 7 | 4/12 | 0.00 | 5/12 | 0 / 0 | 1010 | 0: 0 / 12: 7 |
-| singletons | 12 / 12 | 7 | 4/12 | 0.00 | 5/12 | 0 / 0 | 826 | 0: 0 / 12: 7 |
-| one_group | 0 / 12 | 0 | n/a | n/a | n/a | n/a / n/a | 0 | 0: 0 / 0: 0 |
-| random_matched | 10 / 12 | 0 | 9/10 | 0.50 | 10/10 | 200 / 6163 | 11681 | 0: 0 / 10: 0 |
-
-*Source: `docs/paper-a/results-dev.md`, table 5 (under "Procedure `delete-group`"); CSV `tables/results-dev__05_procedure-delete-group.csv`.*
+(Dev delete-group summary: `tables/results-dev__05_*.csv`.)
 
 Rejections, scatter and per-game breakage for both sets and both
 procedures are in `tables/results-dev__*.csv` and
@@ -1058,23 +1185,7 @@ procedures are in `tables/results-dev__*.csv` and
 reach (the fragility floor; dev: only Othello's `end_on_pass` and
 `place_anywhere` reach each other):
 
-| game | rule | other reference rules its changes reach |
-|---|---|---|
-| tictactoe | no_column_line | none |
-| tictactoe | no_diagonal_line | none |
-| nim | last_taker_wins | none |
-| nim | take_one_only | none |
-| corridor | no_blocking | none |
-| corridor | no_boundary | none |
-| corridor | no_tempo | none |
-| breakthrough5 | no_capture | none |
-| breakthrough5 | no_diagonal_move | none |
-| breakthrough5 | no_far_row_win | none |
-| othello4 | end_on_pass | place_anywhere |
-| othello4 | no_flip | none |
-| othello4 | place_anywhere | end_on_pass |
-
-*Source: `docs/paper-a/results-dev.md`, table 9 (under "The reference ablations' own reach (fragility floor)"); CSV `tables/results-dev__09_the-reference-ablations-own-reach-fragility-floo.csv`.*
+(Fragility floor per rule: `tables/results-dev__09_*.csv`.)
 
 **Random draws (#396).** The test-set "random beats LGREF" result was
 one draw, and the maximum of 30:
@@ -1101,21 +1212,7 @@ Consistency and BCubed per game for every method, and V2.1 against V2.0,
 are in the totals above (M11, M12), with their comparison lines. Per
 rewrite on dev (V1 and baselines; identical-run counts in brackets):
 
-| method | scramble | reorder | extract | inline | duplicate | permute | mean over rewrites |
-|---|---|---|---|---|---|---|---|
-| lgref | 1.00 [1.00, 1.00] (35/35) | 0.98 [0.97, 1.00] (24/35) | 0.95 [0.92, 0.98] (5/35) | 0.89 [0.79, 0.97] (10/35) | 0.91 [0.88, 0.95] (5/35) | 1.00 [1.00, 1.00] (35/35) | 0.96 [0.93, 0.98] |
-| louvain_hard | 1.00 [1.00, 1.00] (35/35) | 0.95 [0.90, 0.98] (12/35) | 0.93 [0.88, 0.97] (8/35) | 0.91 [0.87, 0.95] (6/35) | 0.86 [0.80, 0.91] (1/35) | 1.00 [1.00, 1.00] (35/35) | 0.94 [0.91, 0.96] |
-| leiden | 1.00 [1.00, 1.00] (35/35) | 0.98 [0.97, 1.00] (21/35) | 0.96 [0.92, 0.98] (5/35) | 0.88 [0.79, 0.97] (10/35) | 0.90 [0.86, 0.95] (5/35) | 1.00 [1.00, 1.00] (35/35) | 0.95 [0.93, 0.98] |
-| leiden_hard | 1.00 [1.00, 1.00] (35/35) | 0.94 [0.88, 0.98] (11/35) | 0.93 [0.87, 0.97] (6/35) | 0.90 [0.86, 0.95] (8/35) | 0.86 [0.81, 0.91] (2/35) | 1.00 [1.00, 1.00] (35/35) | 0.94 [0.91, 0.96] |
-| link_communities | 1.00 [1.00, 1.00] (7/7) | 1.00 [1.00, 1.00] (7/7) | 0.98 [0.96, 1.00] (1/7) | 0.85 [0.75, 0.93] (1/7) | 0.90 [0.84, 0.96] (1/7) | 1.00 [1.00, 1.00] (7/7) | 0.95 [0.93, 0.98] |
-| dependency_louvain | 1.00 [1.00, 1.00] (35/35) | 0.96 [0.90, 1.00] (24/35) | 0.93 [0.89, 0.97] (5/35) | 0.90 [0.84, 0.96] (5/35) | 0.90 [0.85, 0.94] (0/35) | 1.00 [1.00, 1.00] (35/35) | 0.95 [0.92, 0.98] |
-| components | 1.00 [1.00, 1.00] (7/7) | 1.00 [1.00, 1.00] (7/7) | 1.00 [1.00, 1.00] (7/7) | 0.95 [0.88, 0.99] (4/7) | 0.99 [0.98, 1.00] (6/7) | 1.00 [1.00, 1.00] (7/7) | 0.99 [0.98, 1.00] |
-| name_tokens | 0.99 [0.97, 1.00] (5/7) | 1.00 [1.00, 1.00] (7/7) | 0.99 [0.98, 0.99] (2/7) | 0.95 [0.92, 0.97] (1/7) | 0.85 [0.77, 0.93] (2/7) | 1.00 [1.00, 1.00] (7/7) | 0.96 [0.95, 0.98] |
-| singletons | 1.00 [1.00, 1.00] (7/7) | 1.00 [1.00, 1.00] (7/7) | 0.98 [0.97, 0.99] (7/7) | 0.95 [0.93, 0.98] (1/7) | 0.92 [0.88, 0.95] (7/7) | 1.00 [1.00, 1.00] (7/7) | 0.98 [0.97, 0.98] |
-| one_group | 1.00 [1.00, 1.00] (7/7) | 1.00 [1.00, 1.00] (7/7) | 1.00 [1.00, 1.00] (7/7) | 1.00 [1.00, 1.00] (7/7) | 1.00 [1.00, 1.00] (7/7) | 1.00 [1.00, 1.00] (7/7) | 1.00 [1.00, 1.00] |
-| random_matched | 1.00 [1.00, 1.00] (35/35) | 0.46 [0.44, 0.49] (6/35) | 0.45 [0.34, 0.64] (5/35) | 0.47 [0.34, 0.66] (5/35) | 0.35 [0.31, 0.38] (0/35) | 1.00 [1.00, 1.00] (35/35) | 0.62 [0.57, 0.69] |
-
-*Source: `docs/paper-a/results-dev.md`, table 18 (under "Experiment 4: consistency per rewrite"); CSV `tables/results-dev__18_experiment-4-consistency-per-rewrite.csv`.*
+(Per rewrite, dev: `tables/results-dev__18_*.csv`.)
 
 Reordering statements changes V1's grouping in 11 of 35 runs (Louvain
 breaks ties by position); extracting, inlining and duplicating helpers
@@ -1300,6 +1397,33 @@ corrected, since a test result cannot change V2.1. Each of V2.1's 12
 remaining one-statement groups on test has edge weight 0 with every
 statement outside the setup group.
 
+**Runs added after the freeze that measure the frozen V2 builds** (#498,
+approved by the user; they change no frozen result). V2's community
+level on the test set, which the V2 declaration promised beside the rule
+level:
+
+| set | games | V2 community level | V1 (V1.8) | V2.0 rule level | V2.1 rule level | community level − V1 [95%] |
+|---|---|---|---|---|---|---|
+| test | 15 | 0.952 | 0.940 | 0.976 | 0.948 | +0.012 [+0.005, +0.019] |
+
+*Source: `docs/paper-a/results-v2.md`, table 5 (under "Runs added after the freeze (#498, 2026-12-05)"); CSV `tables/results-v2__05_runs-added-after-the-freeze-498-2026-12-05.csv`.*
+
+Protocol metric 10 (ablation stability under rewrites) for V2; V2.0 and
+V2.1 build identical interventions on every rewrite of every game with
+reference variants, so these are both builds' numbers. Test set,
+ownership (dev and delete-group: `tables/results-v2__0*.csv`):
+
+| rewrite | changes with an ablation (original -> rewritten) | same exactness/collateral/shortfall | exact: original -> rewritten |
+|---|---|---|---|
+| scramble | 20 -> 20 of 20 | 20 | 13 -> 13 |
+| reorder | 20 -> 20 of 20 | 20 | 13 -> 13 |
+| extract | 20 -> 20 of 20 | 20 | 13 -> 13 |
+| inline | 20 -> 20 of 20 | 18 | 13 -> 13 |
+| duplicate | 20 -> 20 of 20 | 12 | 13 -> 8 |
+| permute | 20 -> 20 of 20 | 20 | 13 -> 13 |
+
+*Source: `docs/paper-a/results-v2.md`, table 8 (under "Runs added after the freeze (#498, 2026-12-05)"); CSV `tables/results-v2__08_runs-added-after-the-freeze-498-2026-12-05.csv`.*
+
 ### 7.6 Post-freeze variant and amendments (labelled POST-FREEZE)
 
 **Terminal edge off (#394)**, `lgref_postfreeze_noterminal`, V1.8 with
@@ -1309,37 +1433,9 @@ test: 13 against 17 under ownership, 15 against 17 under delete-group).
 BCubed (subjective): +0.045 [0.003, 0.090] on dev, where it was chosen,
 and +0.023 [0.004, 0.043] on test. Not adopted.
 
-| metric | procedure | FROZEN lgref | POST-FREEZE terminal-edge-off |
-|---|---|---|---|
-| rules with a valid ablation | ownership | 10 / 12 | 10 / 12 |
-| exact (all atom kinds) | ownership | 1 | 1 |
-| breakage: collateral > 0 | ownership | 9/10 | 9/10 |
-| fragility: rules broken per ablation | ownership | 0.40 | 0.30 |
-| rules with a valid ablation | delete_group | 7 / 12 | 7 / 12 |
-| exact (all atom kinds) | delete_group | 1 | 1 |
-| breakage: collateral > 0 | delete_group | 6/7 | 6/7 |
-| fragility: rules broken per ablation | delete_group | 0.43 | 0.43 |
-| BCubed F1 vs reference sheets (SUBJECTIVE), mean over games | - | 0.702 [0.616, 0.779] | 0.747 [0.672, 0.820] |
-| paired difference, post-freeze minus frozen | - | - | 0.045 [0.003, 0.090] |
-| consistency over rewrites, mean BCubed F1 | - | 0.956 [0.935, 0.978] | 0.965 [0.947, 0.980] |
+(Dev table: `tables/results-postfreeze__01_*.csv`.)
 
-*Source: `docs/paper-a/results-postfreeze.md`, table 1 (under "Development set"); CSV `tables/results-postfreeze__01_development-set.csv`.*
-
-| metric | procedure | FROZEN lgref | POST-FREEZE terminal-edge-off |
-|---|---|---|---|
-| rules with a valid ablation | ownership | 17 / 20 | 13 / 20 |
-| exact (all atom kinds) | ownership | 0 | 0 |
-| breakage: collateral > 0 | ownership | 17/17 | 13/13 |
-| fragility: rules broken per ablation | ownership | 0.59 | 0.46 |
-| rules with a valid ablation | delete_group | 17 / 20 | 15 / 20 |
-| exact (all atom kinds) | delete_group | 2 | 2 |
-| breakage: collateral > 0 | delete_group | 15/17 | 13/15 |
-| fragility: rules broken per ablation | delete_group | 0.65 | 0.67 |
-| BCubed F1 vs reference sheets (SUBJECTIVE), mean over games | - | 0.603 [0.568, 0.638] | 0.625 [0.589, 0.665] |
-| paired difference, post-freeze minus frozen | - | - | 0.023 [0.004, 0.043] |
-| consistency over rewrites, mean BCubed F1 | - | 0.940 [0.930, 0.949] | 0.948 [0.939, 0.957] |
-
-*Source: `docs/paper-a/results-postfreeze.md`, table 6 (under "Test set"); CSV `tables/results-postfreeze__06_test-set.csv`.*
+(Test table: `tables/results-postfreeze__06_*.csv`.)
 
 **Fixed tables (#400), the user's decision 3 option (c).** A fixed table
 (a predicate with no state dependence at any depth) counts as a rule
@@ -1482,6 +1578,30 @@ so only the test ratings are an independent check):
 
 *Source: `docs/paper-a/results-v21.md`, table 6 (under "The V2.1 retry (2026-11-30)"); CSV `tables/results-v21__06_the-v2-1-retry-2026-11-30.csv`.*
 
+### 8.3 The human check (user and mentor; about 18 minutes each)
+
+Fixed before anyone answers (`docs/paper-a/human-check/items.json`,
+generated with a seed and pinned by a test; declared in `protocol.md`
+Departures). About 18 minutes per person; the main weight is on LGREF's
+groupings, drawn blind from V2's representative, V1 and a random control
+with the representative's shapes. Formats: (a) coherence ratings 1-5,
+(b) membership yes/no with foils, (c) odd-one-out with planted intruders
+and one item with none, (d) blind A/B preference between two groupings of
+the same rule (sides order-balanced; a pair must differ in at least
+max(3, 20% of the smaller grouping) statements by partition), (e) split
+yes/no, (f) optional naming; then ablation references: (g) "is this a
+correct description of the game without rule X?" and (h) probes with ONE
+question each (Legal / Illegal / Not sure; Game ends / Game continues /
+Not sure; who wins); then (i) reference-sheet membership yes/no. Wrong
+answers planted on purpose are just under a third of each membership
+set. Every item has an optional comment, read only qualitatively. It can
+support endorsement rates with an attention check, small-sample ratings
+and preferences, and agreement between the two people on these items; it
+does NOT give inter-annotator agreement on whole sheets. Human check
+status: pending.
+
+**[PENDING: `docs/paper-a/results-human-check.md` is not written yet]**
+
 ## 9. Refused designs and departures (reported honestly)
 
 **Refused or not adopted:**
@@ -1618,7 +1738,12 @@ so only the test ratings are an independent check):
   V0, V1 and baseline test tables; V2's own numbers were unseen until
   after its freeze.
 - **The V2.1 bar was changed** after two refusals (recorded).
-- **Some recorded run commits no longer resolve** (Section 11).
+- **Removing a whole displayed group mostly leaves an invalid game**
+  (Section 7.0), so the primary measure often rests on few groups per
+  game.
+- **Before the displayed-group removal measure,** the displayed grouping
+  was judged only by stability (M11) and by references Claude made (M12,
+  blind ratings).
 
 ## 11. Reproducibility
 
@@ -1671,15 +1796,13 @@ commit that is **not on `main`**, because its branch was merged by a
 merge that rewrote it (the problem of issue #195):
 
 - `22a83aa` (`exp4_dev`, `exp4_test`, `exp10_dev`, `exp10_test`) and
-  `7e08c2c` (`po_exp1_dev`, `po_exp4_dev`) **no longer exist** locally
-  or on GitHub;
+  `7e08c2c` (`po_exp1_dev`, `po_exp4_dev`) no longer exist. All six runs
+  were **re-run on `main` (5824a28) and are identical row for row**
+  (timing, the last digit of the scatter entropy and how an invalid state
+  prints excepted; `docs/paper-a/runs/reproduced-2026-12-05.json`).
 - `6a659b9`, `b3f7f95`, `4935333`, `d452253`, `594e0a1` and `bc99428`
-  (the `pf_*`, `traces_*`, `draws_*` and `v2_fix_threshold_dev` runs)
-  exist only as unreferenced local objects.
-
-The rows are reproducible from `main` because the code paths they use
-are unchanged (the docs state this per run), but the recorded SHAs do
-not prove it for the runs listed above.
+  (the `pf_*`, `traces_*`, `draws_*` and `v2_fix_threshold_dev` runs) are
+  kept by tags pushed to GitHub: `paper-a-run-<sha>`.
 
 ## Appendix A. The delete-group procedure (version-table totals)
 
@@ -1690,7 +1813,6 @@ not prove it for the runs listed above.
 | V0 (V0.0) | 0.27 [0.10, 0.43]/12 | 2.77 [2.27, 3.33]/12 | 2.43 [2.00, 2.87]/12 | 1.63 [1.23, 2.03]/12 | 0.30 [0.13, 0.47]/12 | 8.57 [8.03, 9.10]/9.1 | 0.92 [0.82, 1.02] (9.1) | 8.60 [8.07, 9.13]/9.1 | 0.10 [0.00, 0.23]/12 | 0.195 |
 | V1 (V1.8) | 1/12 | 4/12 | 2/12 | 1/12 | 1/12 | 6/7 | 0.43 (7) | 6/7 | 1/12 | 0.198 |
 | V2 (V2.1) | 7/12 | 9/12 | 10/12 | 9/12 | 8/12 | 4/12 | 0.00 (12) | 5/12 | 7/12 | 0.546 |
-| V2.0 | 7/12 | 9/12 | 10/12 | 9/12 | 8/12 | 4/12 | 0.00 (12) | 5/12 | 7/12 | 0.546 |
 | V2 top-k | 1/12 | 7/12 | 5/12 | 1/12 | 2/12 | 10/12 | 0.25 (12) | 11/12 | 1/12 | 0.875 |
 | V0 (V2 shapes) | 7.00 [7.00, 7.00]/12 | 9.00 [9.00, 9.00]/12 | 10.00 [10.00, 10.00]/12 | 9.00 [9.00, 9.00]/12 | 8.00 [8.00, 8.00]/12 | 4.00 [4.00, 4.00]/12.0 | 0.00 [0.00, 0.00] (12.0) | 5.00 [5.00, 5.00]/12.0 | 7.00 [7.00, 7.00]/12 | 0.527 |
 | V0 (V2.1 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) |
@@ -1716,7 +1838,6 @@ Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal move
 | V0 (V0.0) | 0.13 [0.00, 0.30]/20 | 3.30 [2.63, 3.97]/20 | 8.47 [7.33, 9.57]/20 | 5.20 [4.33, 6.13]/20 | 0.47 [0.23, 0.77]/20 | 12.93 [12.03, 13.83]/13.9 | 0.81 [0.74, 0.88] (13.9) | 13.03 [12.17, 13.93]/13.9 | 0.17 [0.03, 0.33]/20 | 0.130 |
 | V1 (V1.8) | 2/20 | 12/20 | 15/20 | 14/20 | 2/20 | 15/17 | 0.65 (17) | 10/17 | 6/20 | 0.238 |
 | V2 (V2.1) | 15/20 | 20/20 | 20/20 | 18/20 | 17/20 | 3/20 | 0.00 (20) | 5/20 | 14/20 | 0.557 |
-| V2.0 | 15/20 | 20/20 | 20/20 | 18/20 | 17/20 | 3/20 | 0.00 (20) | 5/20 | 14/20 | 0.557 |
 | V2 top-k | 2/20 | 10/20 | 18/20 | 15/20 | 4/20 | 10/20 | 0.15 (20) | 18/20 | 2/20 | 1.000 |
 | V0 (V2 shapes) | 13.03 [13.00, 13.10]/20 | 19.00 [18.90, 19.10]/20 | 19.97 [19.90, 20.00]/20 | 17.87 [17.73, 17.97]/20 | 15.03 [15.00, 15.10]/20 | 3.03 [3.00, 3.10]/20.0 | 0.00 [0.00, 0.00] (20.0) | 6.97 [6.90, 7.00]/20.0 | 13.00 [13.00, 13.00]/20 | 0.495 |
 | V0 (V2.1 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) |
@@ -1791,24 +1912,102 @@ game); it differs on M11-M12, the displayed rule level.
 
 **Ownership, development set:**
 
-| method |  |
-|---|
+| method | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 | M11 | M12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| V1 (V1.8) | 1/12 | 1/12 | 3/12 | 2/12 | 1/12 | 9/10 | 0.40 (10) | 9/10 | 1/12 | 0.225 | 0.956 | 0.702 |
+| V2 (V2.1) | 8/12 | 10/12 | 10/12 | 9/12 | 9/12 | 3/12 | 0.00 (12) | 4/12 | 8/12 | 0.565 | 0.960 | 0.680 |
+| V2.0 | 8/12 | 10/12 | 10/12 | 9/12 | 9/12 | 3/12 | 0.00 (12) | 4/12 | 8/12 | 0.565 | 0.979 | 0.562 |
 
-Columns: .
+Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal moves; M3 = Rule changes in endings; M4 = Rule changes in payoffs; M5 = Rule changes in successors (representation-dependent); M6 = Breakage (collateral > 0); M7 = Fragility (other rules broken); M8 = Shortfall (atoms of the rule not removed); M9 = Play-out differences; M10 = Valid intervention rate; M11 = Consistency across equivalent encodings; M12 = BCubed F1 against the provisional reference sheets (SUBJECTIVE, kind a).
 
 *Source: `docs/paper-a/grouping-version-tables.md`, the "dev total" rows of every superseded ownership table; per-game rows in `tables/vt_superseded_ownership_m*.csv`.*
 
 **Ownership, test set:**
 
-| method |  |
-|---|
+| method | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 | M11 | M12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| V1 (V1.8) | 0/20 | 10/20 | 15/20 | 12/20 | 0/20 | 17/17 | 0.59 (17) | 12/17 | 5/20 | 0.148 | 0.940 | 0.609 |
+| V2 (V2.1) | 13/20 | 19/20 | 20/20 | 18/20 | 15/20 | 3/20 | 0.00 (20) | 7/20 | 13/20 | 0.583 | 0.948 | 0.574 |
+| V2.0 | 13/20 | 19/20 | 20/20 | 18/20 | 15/20 | 3/20 | 0.00 (20) | 7/20 | 13/20 | 0.583 | 0.976 | 0.471 |
 
-Columns: .
+Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal moves; M3 = Rule changes in endings; M4 = Rule changes in payoffs; M5 = Rule changes in successors (representation-dependent); M6 = Breakage (collateral > 0); M7 = Fragility (other rules broken); M8 = Shortfall (atoms of the rule not removed); M9 = Play-out differences; M10 = Valid intervention rate; M11 = Consistency across equivalent encodings; M12 = BCubed F1 against the provisional reference sheets (SUBJECTIVE, kind a).
 
 *Source: `docs/paper-a/grouping-version-tables.md`, the "test total" rows of every superseded ownership table; per-game rows in `tables/vt_superseded_ownership_m*.csv`.*
 
 | metric | set | comparison | value |
 |---|---|---|---|
+| M1 | dev | V2.0 − V1 | 11 / 1 / 0 |
+| M1 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M1 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M1 | test | V2.0 − V1 | 20 / 0 / 0 |
+| M1 | test | V2.0 − V0 (V2 shapes) | 1.9 / 18.0 / 0.1 |
+| M1 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M2 | dev | V2.0 − V1 | 10 / 1 / 1 |
+| M2 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M2 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M2 | test | V2.0 − V1 | 10 / 10 / 0 |
+| M2 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
+| M2 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M3 | dev | V2.0 − V1 | 9 / 3 / 0 |
+| M3 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M3 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M3 | test | V2.0 − V1 | 5 / 15 / 0 |
+| M3 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
+| M3 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M4 | dev | V2.0 − V1 | 10 / 2 / 0 |
+| M4 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M4 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M4 | test | V2.0 − V1 | 8 / 12 / 0 |
+| M4 | test | V2.0 − V0 (V2 shapes) | 2.0 / 18.0 / 0.0 |
+| M4 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M5 | dev | V2.0 − V1 | 11 / 1 / 0 |
+| M5 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M5 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M5 | test | V2.0 − V1 | 20 / 0 / 0 |
+| M5 | test | V2.0 − V0 (V2 shapes) | 0.0 / 19.9 / 0.1 |
+| M5 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M6 | dev | V2.0 − V1 | 8 / 4 / 0 |
+| M6 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M6 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M6 | test | V2.0 − V1 | 18 / 2 / 0 |
+| M6 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
+| M6 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M7 | dev | V2.0 − V1 | 5 / 7 / 0 |
+| M7 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M7 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M7 | test | V2.0 − V1 | 13 / 7 / 0 |
+| M7 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
+| M7 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M8 | dev | V2.0 − V1 | 8 / 2 / 2 |
+| M8 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M8 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M8 | test | V2.0 − V1 | 13 / 5 / 2 |
+| M8 | test | V2.0 − V0 (V2 shapes) | 1.9 / 18.0 / 0.1 |
+| M8 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M9 | dev | V2.0 − V1 | 10 / 1 / 1 |
+| M9 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M9 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M9 | test | V2.0 − V1 | 15 / 5 / 0 |
+| M9 | test | V2.0 − V0 (V2 shapes) | 0.0 / 19.9 / 0.1 |
+| M9 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M10 | dev | V2.0 − V1 | +0.340 [+0.147, +0.520] |
+| M10 | dev | V2.0 − V0 (V2 shapes) | +0.003 [-0.012, +0.023] |
+| M10 | dev | V2 − V2.0 | +0.000 [+0.000, +0.000] |
+| M10 | test | V2.0 − V1 | +0.435 [+0.353, +0.519] |
+| M10 | test | V2.0 − V0 (V2 shapes) | +0.018 [-0.012, +0.045] |
+| M10 | test | V2 − V2.0 | +0.000 [+0.000, +0.000] |
+| M11 | dev | V2.0 − V1 | +0.023 [+0.008, +0.038] |
+| M11 | dev | V2.0 − V0 (V2 shapes) | +0.258 [+0.190, +0.321] |
+| M11 | dev | V2 − V2.0 | -0.019 [-0.033, -0.007] |
+| M11 | test | V2.0 − V1 | +0.035 [+0.025, +0.047] |
+| M11 | test | V2.0 − V0 (V2 shapes) | +0.249 [+0.221, +0.277] |
+| M11 | test | V2 − V2.0 | -0.028 [-0.038, -0.017] |
+| M12 | dev | V2.0 − V1 | -0.140 [-0.237, -0.042] |
+| M12 | dev | V2.0 − V0 (V2 shapes) | +0.236 [+0.170, +0.305] |
+| M12 | dev | V2 − V2.0 | +0.119 [+0.076, +0.172] |
+| M12 | test | V2.0 − V1 | -0.138 [-0.200, -0.074] |
+| M12 | test | V2.0 − V0 (V2 shapes) | +0.136 [+0.093, +0.186] |
+| M12 | test | V2 − V2.0 | +0.103 [+0.066, +0.143] |
 
 Values: for M1-M9, wins / ties / losses of the first column against the second over the targeted rules (a win is a smaller per-rule value; against a drawn null, the mean over its 30 draws); for M10-M12, the mean over games of the per-game difference, with a 95% bootstrap interval over games in brackets.
 
@@ -1816,24 +2015,90 @@ Values: for M1-M9, wins / ties / losses of the first column against the second o
 
 **Delete-group, development set:**
 
-| method |  |
-|---|
+| method | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| V1 (V1.8) | 1/12 | 4/12 | 2/12 | 1/12 | 1/12 | 6/7 | 0.43 (7) | 6/7 | 1/12 | 0.198 |
+| V2 (V2.1) | 7/12 | 9/12 | 10/12 | 9/12 | 8/12 | 4/12 | 0.00 (12) | 5/12 | 7/12 | 0.546 |
+| V2.0 | 7/12 | 9/12 | 10/12 | 9/12 | 8/12 | 4/12 | 0.00 (12) | 5/12 | 7/12 | 0.546 |
 
-Columns: .
+Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal moves; M3 = Rule changes in endings; M4 = Rule changes in payoffs; M5 = Rule changes in successors (representation-dependent); M6 = Breakage (collateral > 0); M7 = Fragility (other rules broken); M8 = Shortfall (atoms of the rule not removed); M9 = Play-out differences; M10 = Valid intervention rate.
 
 *Source: `docs/paper-a/grouping-version-tables.md`, the "dev total" rows of every superseded delete_group table; per-game rows in `tables/vt_superseded_delete_group_m*.csv`.*
 
 **Delete-group, test set:**
 
-| method |  |
-|---|
+| method | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| V1 (V1.8) | 2/20 | 12/20 | 15/20 | 14/20 | 2/20 | 15/17 | 0.65 (17) | 10/17 | 6/20 | 0.238 |
+| V2 (V2.1) | 15/20 | 20/20 | 20/20 | 18/20 | 17/20 | 3/20 | 0.00 (20) | 5/20 | 14/20 | 0.557 |
+| V2.0 | 15/20 | 20/20 | 20/20 | 18/20 | 17/20 | 3/20 | 0.00 (20) | 5/20 | 14/20 | 0.557 |
 
-Columns: .
+Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal moves; M3 = Rule changes in endings; M4 = Rule changes in payoffs; M5 = Rule changes in successors (representation-dependent); M6 = Breakage (collateral > 0); M7 = Fragility (other rules broken); M8 = Shortfall (atoms of the rule not removed); M9 = Play-out differences; M10 = Valid intervention rate.
 
 *Source: `docs/paper-a/grouping-version-tables.md`, the "test total" rows of every superseded delete_group table; per-game rows in `tables/vt_superseded_delete_group_m*.csv`.*
 
 | metric | set | comparison | value |
 |---|---|---|---|
+| M1 | dev | V2.0 − V1 | 11 / 1 / 0 |
+| M1 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M1 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M1 | test | V2.0 − V1 | 16 / 4 / 0 |
+| M1 | test | V2.0 − V0 (V2 shapes) | 3.9 / 16.0 / 0.1 |
+| M1 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M2 | dev | V2.0 − V1 | 5 / 5 / 2 |
+| M2 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M2 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M2 | test | V2.0 − V1 | 8 / 12 / 0 |
+| M2 | test | V2.0 − V0 (V2 shapes) | 1.0 / 19.0 / 0.0 |
+| M2 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M3 | dev | V2.0 − V1 | 8 / 4 / 0 |
+| M3 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M3 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M3 | test | V2.0 − V1 | 5 / 15 / 0 |
+| M3 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
+| M3 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M4 | dev | V2.0 − V1 | 11 / 1 / 0 |
+| M4 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M4 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M4 | test | V2.0 − V1 | 6 / 14 / 0 |
+| M4 | test | V2.0 − V0 (V2 shapes) | 2.1 / 17.9 / 0.0 |
+| M4 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M5 | dev | V2.0 − V1 | 9 / 3 / 0 |
+| M5 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M5 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M5 | test | V2.0 − V1 | 16 / 4 / 0 |
+| M5 | test | V2.0 − V0 (V2 shapes) | 2.0 / 17.9 / 0.1 |
+| M5 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M6 | dev | V2.0 − V1 | 7 / 5 / 0 |
+| M6 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M6 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M6 | test | V2.0 − V1 | 15 / 5 / 0 |
+| M6 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
+| M6 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M7 | dev | V2.0 − V1 | 8 / 4 / 0 |
+| M7 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M7 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M7 | test | V2.0 − V1 | 13 / 7 / 0 |
+| M7 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
+| M7 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M8 | dev | V2.0 − V1 | 7 / 4 / 1 |
+| M8 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M8 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M8 | test | V2.0 − V1 | 10 / 7 / 3 |
+| M8 | test | V2.0 − V0 (V2 shapes) | 3.9 / 16.0 / 0.1 |
+| M8 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M9 | dev | V2.0 − V1 | 9 / 1 / 2 |
+| M9 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M9 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M9 | test | V2.0 − V1 | 12 / 8 / 0 |
+| M9 | test | V2.0 − V0 (V2 shapes) | 2.1 / 17.9 / 0.0 |
+| M9 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M10 | dev | V2.0 − V1 | +0.348 [+0.159, +0.537] |
+| M10 | dev | V2.0 − V0 (V2 shapes) | +0.019 [-0.006, +0.057] |
+| M10 | dev | V2 − V2.0 | +0.000 [+0.000, +0.000] |
+| M10 | test | V2.0 − V1 | +0.319 [+0.265, +0.377] |
+| M10 | test | V2.0 − V0 (V2 shapes) | +0.062 [+0.044, +0.080] |
+| M10 | test | V2 − V2.0 | +0.000 [+0.000, +0.000] |
 
 Values: for M1-M9, wins / ties / losses of the first column against the second over the targeted rules (a win is a smaller per-rule value; against a drawn null, the mean over its 30 draws); for M10-M12, the mean over games of the per-game difference, with a 95% bootstrap interval over games in brackets.
 
@@ -1845,7 +2110,7 @@ Every Markdown table of the Paper A results documents is exported as one
 CSV in `tables/`, named `<document>__<NN>_<heading>.csv` (NN = the
 table's position in the document):
 
-- `docs/paper-a/protocol.md`: 8 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__08_the-experiments.csv`
+- `docs/paper-a/protocol.md`: 9 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__09_the-experiments.csv`
 - `docs/paper-a/methods.md`: 3 tables, `tables/methods__01_paper-a-the-grouping-methods-compared.csv` to `tables/methods__03_the-groups-each-method-proposes-on-the-dev-games.csv`
 - `docs/paper-a/freeze.md`: 1 tables, `tables/freeze__01_what-is-frozen.csv` to `tables/freeze__01_what-is-frozen.csv`
 - `docs/paper-a/results-dev.md`: 26 tables, `tables/results-dev__01_procedure-ownership-delete-what-a-group-owns-rel.csv` to `tables/results-dev__26_experiment-3-sensitivity-of-lgref-development-se.csv`
@@ -1854,16 +2119,18 @@ table's position in the document):
 - `docs/paper-a/results-logic.md`: 9 tables, `tables/results-logic__01_how-moves-and-fluents-are-mapped.csv` to `tables/results-logic__09_test-set-procedure-delete-group.csv`
 - `docs/paper-a/results-postfreeze.md`: 10 tables, `tables/results-postfreeze__01_development-set.csv` to `tables/results-postfreeze__10_test-set.csv`
 - `docs/paper-a/results-random-draws.md`: 1 tables, `tables/results-random-draws__01_thirty-draws.csv` to `tables/results-random-draws__01_thirty-draws.csv`
-- `docs/paper-a/fixed-tables.md`: 22 tables, `tables/fixed-tables__01_nim.csv` to `tables/fixed-tables__22_effect-on-metric-11-setup-language-classificatio.csv`
+- `docs/paper-a/fixed-tables.md`: 23 tables, `tables/fixed-tables__01_nim.csv` to `tables/fixed-tables__23_effect-on-metric-11-setup-language-classificatio.csv`
 - `docs/paper-a/lgref-v2-proposal.md`: 8 tables, `tables/lgref-v2-proposal__01_development-set-evidence.csv` to `tables/lgref-v2-proposal__08_evidence-deliberately-not-used.csv`
 - `docs/paper-a/lgref-v2-declaration.md`: 1 tables, `tables/lgref-v2-declaration__01_open-settings-and-how-each-is-fixed-development.csv` to `tables/lgref-v2-declaration__01_open-settings-and-how-each-is-fixed-development.csv`
 - `docs/paper-a/lgref-v2-freeze.md`: 3 tables, `tables/lgref-v2-freeze__01_what-is-frozen.csv` to `tables/lgref-v2-freeze__03_how-the-open-settings-were-fixed-development-gam.csv`
-- `docs/paper-a/results-v2.md`: 4 tables, `tables/results-v2__01_the-declared-comparison.csv` to `tables/results-v2__04_blind-per-pair-rating-v2-against-v1-kind-b.csv`
+- `docs/paper-a/results-v2.md`: 9 tables, `tables/results-v2__01_the-declared-comparison.csv` to `tables/results-v2__09_runs-added-after-the-freeze-498-2026-12-05.csv`
 - `docs/paper-a/lgref-v21-declaration.md`: 4 tables, `tables/lgref-v21-declaration__01_the-defect-as-a-measurement.csv` to `tables/lgref-v21-declaration__04_the-dev-evidence-that-chose-the-design.csv`
 - `docs/paper-a/lgref-v21-freeze.md`: 2 tables, `tables/lgref-v21-freeze__01_what-v2-1-is.csv` to `tables/lgref-v21-freeze__02_the-development-check-it-passed.csv`
 - `docs/paper-a/results-v21.md`: 7 tables, `tables/results-v21__01_paper-a-lgref-v2-1-beside-v2-0-453.csv` to `tables/results-v21__07_the-frozen-v2-1-on-the-test-set-run-once.csv`
+- `docs/paper-a/results-v22.md`: 7 tables, `tables/results-v22__01_the-decisions-and-how-each-was-handled.csv` to `tables/results-v22__07_4-the-pool-baseline-not-grouping-effectiveness.csv`
+- `docs/paper-a/reference-coverage.md`: 1 tables, `tables/reference-coverage__01_per-game.csv` to `tables/reference-coverage__01_per-game.csv`
 - `docs/lgref-versions.md`: 7 tables, `tables/lgref-versions__01_baselines-are-not-versions.csv` to `tables/lgref-versions__07_v2-a-hierarchy-of-candidate-groups-423.csv`
-- `docs/paper-a/grouping-version-tables.md`: one CSV per metric table, `tables/vt_<part>_<procedure>_m<NN>_<metric>.csv` (22 files), and `tables/vt_comparison_lines.csv`
+- `docs/paper-a/grouping-version-tables.md`: one CSV per metric table, `tables/vt_<part>_<procedure>_m<NN>_<metric>.csv` (44 files), and `tables/vt_comparison_lines.csv`
 
 ## Appendix D. Glossary
 

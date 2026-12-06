@@ -24,7 +24,13 @@ Directives in `template.md` (each alone on its line):
   the grouping-version tables, one row per column (method);
 - `@@vt_table PART PROCEDURE N`: one whole grouping-version table;
 - `@@vt_lines PART PROCEDURE`: that part's comparison lines;
-- `@@csv_index`: where each source document's tables went.
+- `@@csv_index`: where each source document's tables went;
+- `@@if KEY=VALUE` ... `@@endif`: the lines between are kept only when
+  `decisions.json` has KEY equal to VALUE (no nesting);
+- `@@value KEY`: the value of KEY in `decisions.json`, or a PENDING marker
+  when it is null;
+- `@@table_opt DOC N`: as `@@table`, or a PENDING marker when DOC does not
+  exist yet (`OPTIONAL`).
 
 PART is `main` or `superseded`; PROCEDURE is `ownership` or
 `delete_group`; SET is `dev` or `test`.
@@ -54,8 +60,18 @@ SOURCES = (
     'results-postfreeze.md', 'results-random-draws.md', 'fixed-tables.md',
     'lgref-v2-proposal.md', 'lgref-v2-declaration.md', 'lgref-v2-freeze.md',
     'results-v2.md', 'lgref-v21-declaration.md', 'lgref-v21-freeze.md',
-    'results-v21.md', '../lgref-versions.md',
+    'results-v21.md', 'results-v22.md', 'reference-coverage.md',
+    '../lgref-versions.md',
 )
+
+#: Documents that do not exist yet when the package is first built (their
+#: work is still running or unmerged). Their tables are exported when the
+#: file exists; until then the package shows a PENDING marker.
+OPTIONAL = ('results-displayed-removals.md', 'results-human-check.md')
+
+#: The decisions the package depends on (`decisions.json`): which build
+#: represents V2, what happened to V2.2, and values still being measured.
+DECISIONS = os.path.join(HERE, 'decisions.json')
 
 #: The package must stay readable in one upload.
 MAX_PACKAGE_BYTES = 150 * 1024
@@ -277,7 +293,8 @@ def csv_files():
                           comparison, value, line.replace('*', '')])
     files['vt_comparison_lines.csv'] = to_csv([[str(c) for c in r]
                                               for r in lines])
-    for source in SOURCES:
+    for source in SOURCES + tuple(
+            o for o in OPTIONAL if os.path.exists(doc_path(o))):
         stem = os.path.basename(source)[:-3]
         for index, (headings, lines) in enumerate(
                 tables_of(read(source)), start=1):
@@ -289,7 +306,8 @@ def csv_files():
 
 def csv_index(files):
     """Where each source table went, for the package's appendix."""
-    for source in SOURCES:
+    for source in SOURCES + tuple(
+            o for o in OPTIONAL if os.path.exists(doc_path(o))):
         stem = os.path.basename(source)[:-3]
         names = sorted(n for n in files if n.startswith(stem + '__'))
         yield source, names
@@ -301,14 +319,61 @@ def source_note(text):
     return '\n\n*Source: {}.*'.format(text)
 
 
-def expand(template, files):
+def pending(what):
+    return '**[PENDING: {}]**'.format(what)
+
+
+def decisions():
+    import json
+    with open(DECISIONS) as handle:
+        return json.load(handle)
+
+
+def select(template, chosen):
+    """The template with every `@@if KEY=VALUE` block kept or dropped."""
+    out, keep = [], None
+    for line in template.split('\n'):
+        if line.startswith('@@if '):
+            if keep is not None:
+                raise ValueError('nested @@if: ' + line)
+            key, _eq, value = line[5:].strip().partition('=')
+            if key not in chosen:
+                raise ValueError('unknown decision: ' + key)
+            keep = str(chosen[key]) == value
+            continue
+        if line.strip() == '@@endif':
+            if keep is None:
+                raise ValueError('@@endif without @@if')
+            keep = None
+            continue
+        if keep is not False:
+            out.append(line)
+    if keep is not None:
+        raise ValueError('@@if without @@endif')
+    return '\n'.join(out)
+
+
+def expand(template, files, chosen=None):
+    chosen = decisions() if chosen is None else chosen
+    template = select(template, chosen)
     out = []
     for line in template.split('\n'):
+        if '@@value ' in line:
+            def value(match):
+                got = chosen.get(match.group(1))
+                return pending(match.group(1)) if got is None else str(got)
+            line = re.sub(r'@@value (\w+)', value, line)
         words = line.split()
         if not words or not words[0].startswith('@@'):
             out.append(line)
             continue
         directive = words[0]
+        if directive == '@@table_opt':
+            if not os.path.exists(doc_path(words[1])):
+                out.append(pending('`docs/paper-a/{}` is not written '
+                                   'yet'.format(words[1])))
+                continue
+            directive = '@@table'
         if directive == '@@table':
             doc, number = words[1], int(words[2])
             found = tables_of(read(doc))
@@ -373,6 +438,8 @@ def build():
                              PACKAGE, len(package.encode('utf-8')),
                              MAX_PACKAGE_BYTES))
     out = {PACKAGE: package.encode('utf-8')}
+    with open(DECISIONS, 'rb') as handle:
+        out['decisions.json'] = handle.read()
     for name, text in files.items():
         out[os.path.join(TABLES, name)] = text.encode('utf-8')
     with open(os.path.join(HERE, 'README.md'), 'rb') as handle:
@@ -393,6 +460,8 @@ def stale(out):
     """The outputs whose file differs from `out`, and stray CSVs."""
     bad = []
     for name, data in out.items():
+        if name == 'decisions.json':
+            continue
         path = os.path.join(HERE, name)
         if not os.path.exists(path):
             bad.append(name)
@@ -415,6 +484,8 @@ def write(out):
         if os.path.join(TABLES, name) not in out:
             os.remove(os.path.join(folder, name))
     for name, data in out.items():
+        if name == 'decisions.json':
+            continue
         with open(os.path.join(HERE, name), 'wb') as handle:
             handle.write(data)
 

@@ -197,3 +197,36 @@ def test_no_personal_data(out):
         assert not re.search(r'[\w.+-]+@[\w-]+\.[\w.]+', text), name
         assert '/Users/' not in text and '/home/' not in text, name
         assert 'cheetah' not in text.lower(), name
+
+
+# ---- the decision switch (#488) ---------------------------------------
+
+def test_if_blocks_follow_the_decisions():
+    text = 'a\n@@if v22=refused\nb\n@@endif\nc\n@@if v22=v23\nd\n@@endif'
+    assert build.select(text, {'v22': 'refused'}) == 'a\nb\nc'
+    assert build.select(text, {'v22': 'v23'}) == 'a\nc\nd'
+    with pytest.raises(ValueError):
+        build.select('@@if x=1\n@@if x=2\n@@endif', {'x': 1})
+    with pytest.raises(ValueError):
+        build.select('@@if nope=1\n@@endif', {'x': 1})
+
+
+def test_values_and_optional_tables_say_pending():
+    out = build.expand('n = @@value d\n@@table_opt no-such-doc.md 1',
+                       {}, {'d': None})
+    assert out.startswith('n = **[PENDING: d]**')
+    assert '**[PENDING: `docs/paper-a/no-such-doc.md`' in out
+    assert build.expand('n = @@value d', {}, {'d': '7 / 1 / 2'}) == \
+        'n = 7 / 1 / 2'
+
+
+def test_the_package_states_the_framing_and_the_v22_decision(out):
+    text = out[build.PACKAGE].decode('utf-8')
+    chosen = build.decisions()
+    assert 'Neither pool\nresult may be presented as a measure of grouping' \
+        in text
+    assert text.index('### 7.0') < text.index('### 7.1')
+    if chosen['v22'] == 'refused':
+        assert 'V2.2 was refused on its declared' in text
+    if chosen['v22_homestead_d'] is None:
+        assert '**[PENDING: v22_homestead_d]**' in text

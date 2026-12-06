@@ -160,6 +160,28 @@ scored only after the freeze.
 
 @@table protocol.md 3
 
+**A large development game added after the V2.1 freeze (2026-12-05).**
+`homestead`, a two-player economy game of 303 statements with 46
+reference rules, written by a fresh Claude agent that ran no grouping
+method on it before committing it, checked against a plain-Python
+implementation over 3,000 random games (60,507 states, 0 problems). It
+was added at the user's decision because no development game was large
+enough to show the oversized-group defect the user saw on a held-out
+game. The frozen V1, V2.0 and V2.1 results were measured on the 7
+original development games and are unchanged (`catalog.FROZEN_DEV`).
+
+**Full-coverage reference removals (2026-12-05).** Besides the targeted
+changes below, one reference removal per rule of every game (the 7 frozen
+development games, homestead and the 15 test games), written BLIND by a
+fresh Claude agent that never saw any grouping, run output or result
+table, from each game's plain-words rules and its GDL only, with probes
+and well-formedness checks; a few admissible alternatives where a rule's
+granularity is ambiguous. They score the displayed-group removals
+(Section 7.0). The targeted variants and every result that used them are
+unchanged.
+
+@@table reference-coverage.md 1
+
 **Excluded (3 games)**, relatives of a development game: 3x4
 Breakthrough (in the 5x5 pilot's family); Kriegspiel tic-tac-toe and
 Kriegspiel 5,5,4 (in tic-tac-toe's family).
@@ -368,6 +390,47 @@ V2.1 was reached after two designs refused by its own declared gate
 (Section 9). **V2.0 is superseded**: it is reported in the appendix
 "Superseded versions" of the version tables (Appendix B), never as V2.
 
+@@if v22=refused
+**V2.2, a refused attempt (2026-12-05/06).** Motivated by the user's
+inspection of V2.1 on Royal Chess, a held-out game that is not one of
+Paper A's games (one displayed group of 169 of 597 statements mixing
+several rules), V2.2 was designed on development evidence only, after a
+large development game (homestead, 303 statements, 46 reference rules)
+was added because no development game was large enough to show the
+defect. On homestead V2.1's largest displayed group held 91 statements
+spanning 34 of 46 reference rules: three consensus communities fused by
+55 one-statement units chained by C11. V2.2 built in six decisions: no
+overlap (ties broken by a content hash), an "also used by" note (display
+only), the pool plus the displayed groups as extra candidates, the
+framing above, displayed-group removals scored against the blind
+references, and Patterns A and B (A fixed by C13, a derived helper moved
+to the group of its callers; B measured). Patterns A and B were
+hypothesised from the coordinator's inspection of V2.1 on Royal Chess at
+the user's direction; every choice and threshold was set on development
+games only. An early freeze made before all decisions were in was
+withdrawn and kept as a dated draft. **V2.2 was refused on its declared
+development criterion R1′** (rule-level consistency on the 7 frozen
+development games at least V1's 0.9564): 0.9559. The loss is on Nim
+under the argument-permutation rewrite (1.000 → 0.770): only the
+combination of the content-hash tie rule and C13 loses consistency.
+Criterion D (displayed-group removals against V2.1, ownership, Metric 1)
+on the 7 frozen development games: 5 wins / 12 ties / 17 losses;
+including homestead: @@value v22_homestead_d. V2.1 remains V2's
+representative. Nothing of V2.2 ran on the test set or Royal Chess.
+
+@@table results-v22.md 1
+
+@@table results-v22.md 2
+
+D's support per development game:
+
+@@table results-v22.md 4
+
+The Nim diagnosis:
+
+@@table results-v22.md 5
+
+@@endif
 **Frozen configurations, SHAs and dates.**
 
 | version | role | frozen | code SHA | on `main` |
@@ -404,7 +467,7 @@ different `PYTHONHASHSEED` values. Leiden comes from `igraph==0.11.8`.
 Groups proposed on the dev games (seed 0; groups / statements in two or
 more groups / statements in no group):
 
-@@table methods.md 3
+(Counts per dev game: `tables/methods__03_*.csv`.)
 
 ## 5. Metrics (exact definitions)
 
@@ -562,10 +625,56 @@ away. Section 7.7 lists them.
 
 ## 7. Results
 
+**How grouping effectiveness is judged (the user's framing, use it
+exactly).** Evidence of rule-grouping effectiveness = (a) removals of
+the DISPLAYED groups only (Section 7.0), plus (b) supporting evidence:
+consistency (M11), the reference-sheet match (M12) and the human check
+(Section 8.3). The pool metrics M1-M10 of the version tables measure
+**ablation capability** (whether a method's candidate pool can cut out
+each rule), the like-for-like baseline between versions. Neither pool
+result may be presented as a measure of grouping effectiveness. Report in
+this order: displayed-group removals, then M11, M12 and the human check,
+then the pool metrics.
+
+### 7.0 Displayed-group removals: the primary measure of grouping effectiveness
+
+Each group a method DISPLAYS as one of the game's rules is removed with
+the existing machinery (the ownership split against the displayed rule
+level, and whole-group deletion), and scored against the closest rule of
+the **blind full-coverage references** (Section 3: one reference removal
+per rule of every game, written by a fresh agent that never saw any
+grouping or result; admissible alternatives where a rule's granularity is
+ambiguous). Scores: validity, then for the closest valid removal of each
+rule, exactness (rule changes), collateral, breakage, fragility, shortfall
+and play-outs, as Metrics 1-9. For V1, V2.0 and V2.1 this is a
+**post-freeze analysis**: all three were frozen before it existed, and it
+changes no frozen result.
+
+**V1, V2.0 and V2.1 on the development and test sets** (post-freeze
+analysis; per version and game: displayed groups, valid and invalid
+removals with reasons, and the comparison):
+
+@@table_opt results-displayed-removals.md 1
+
+@@table_opt results-displayed-removals.md 2
+
+**The finding so far** (development set, V2.1 and V2.2,
+`results-v22.md`): removing a whole displayed group mostly leaves an
+INVALID game (a role removed, no legal move at the start, a stuck state,
+or ill-formed in its own play), for V2.1 as for V2.2. On tic-tac-toe,
+Nim and drop-three only 0 or 1 displayed group per method gives a valid
+removal, so a comparison there rests on a single group. Before this
+measure was added, the displayed grouping was judged only by its
+stability (M11) and by references Claude made (M12, blind ratings).
+
 All numbers below are copied from the generated documents named under
 each table. "Objective" results come first.
 
-### 7.1 Headline: the version tables, totals per set
+### 7.1 Ablation capability: the version tables (pool metrics), totals per set
+
+These tables measure ablation capability (the candidate pool), not
+grouping effectiveness (see the framing above); M11 and M12 are the
+supporting grouping evidence.
 
 The version tables compare LGREF's versions by their representatives
 (V0, V1, V2 = V2.1) with V2's budget-matched result, V2's nulls, the
@@ -668,9 +777,9 @@ What the test set says (from `results-test.md`):
 
 Development detail (ownership, then delete-group):
 
-@@table results-dev.md 1
+(Dev ownership summary: `tables/results-dev__01_*.csv`.)
 
-@@table results-dev.md 5
+(Dev delete-group summary: `tables/results-dev__05_*.csv`.)
 
 Rejections, scatter and per-game breakage for both sets and both
 procedures are in `tables/results-dev__*.csv` and
@@ -678,7 +787,7 @@ procedures are in `tables/results-dev__*.csv` and
 reach (the fragility floor; dev: only Othello's `end_on_pass` and
 `place_anywhere` reach each other):
 
-@@table results-dev.md 9
+(Fragility floor per rule: `tables/results-dev__09_*.csv`.)
 
 **Random draws (#396).** The test-set "random beats LGREF" result was
 one draw, and the maximum of 30:
@@ -698,7 +807,7 @@ Consistency and BCubed per game for every method, and V2.1 against V2.0,
 are in the totals above (M11, M12), with their comparison lines. Per
 rewrite on dev (V1 and baselines; identical-run counts in brackets):
 
-@@table results-dev.md 18
+(Per rewrite, dev: `tables/results-dev__18_*.csv`.)
 
 Reordering statements changes V1's grouping in 11 of 35 runs (Louvain
 breaks ties by position); extracting, inlining and duplicating helpers
@@ -776,6 +885,20 @@ corrected, since a test result cannot change V2.1. Each of V2.1's 12
 remaining one-statement groups on test has edge weight 0 with every
 statement outside the setup group.
 
+**Runs added after the freeze that measure the frozen V2 builds** (#498,
+approved by the user; they change no frozen result). V2's community
+level on the test set, which the V2 declaration promised beside the rule
+level:
+
+@@table results-v2.md 5
+
+Protocol metric 10 (ablation stability under rewrites) for V2; V2.0 and
+V2.1 build identical interventions on every rewrite of every game with
+reference variants, so these are both builds' numbers. Test set,
+ownership (dev and delete-group: `tables/results-v2__0*.csv`):
+
+@@table results-v2.md 8
+
 ### 7.6 Post-freeze variant and amendments (labelled POST-FREEZE)
 
 **Terminal edge off (#394)**, `lgref_postfreeze_noterminal`, V1.8 with
@@ -785,9 +908,9 @@ test: 13 against 17 under ownership, 15 against 17 under delete-group).
 BCubed (subjective): +0.045 [0.003, 0.090] on dev, where it was chosen,
 and +0.023 [0.004, 0.043] on test. Not adopted.
 
-@@table results-postfreeze.md 1
+(Dev table: `tables/results-postfreeze__01_*.csv`.)
 
-@@table results-postfreeze.md 6
+(Test table: `tables/results-postfreeze__06_*.csv`.)
 
 **Fixed tables (#400), the user's decision 3 option (c).** A fixed table
 (a predicate with no state dependence at any depth) counts as a rule
@@ -890,6 +1013,30 @@ so only the test ratings are an independent check):
 
 @@table results-v21.md 6
 
+### 8.3 The human check (user and mentor; about 18 minutes each)
+
+Fixed before anyone answers (`docs/paper-a/human-check/items.json`,
+generated with a seed and pinned by a test; declared in `protocol.md`
+Departures). About 18 minutes per person; the main weight is on LGREF's
+groupings, drawn blind from V2's representative, V1 and a random control
+with the representative's shapes. Formats: (a) coherence ratings 1-5,
+(b) membership yes/no with foils, (c) odd-one-out with planted intruders
+and one item with none, (d) blind A/B preference between two groupings of
+the same rule (sides order-balanced; a pair must differ in at least
+max(3, 20% of the smaller grouping) statements by partition), (e) split
+yes/no, (f) optional naming; then ablation references: (g) "is this a
+correct description of the game without rule X?" and (h) probes with ONE
+question each (Legal / Illegal / Not sure; Game ends / Game continues /
+Not sure; who wins); then (i) reference-sheet membership yes/no. Wrong
+answers planted on purpose are just under a third of each membership
+set. Every item has an optional comment, read only qualitatively. It can
+support endorsement rates with an attention check, small-sample ratings
+and preferences, and agreement between the two people on these items; it
+does NOT give inter-annotator agreement on whole sheets. Human check
+status: @@value human_check.
+
+@@table_opt results-human-check.md 1
+
 ## 9. Refused designs and departures (reported honestly)
 
 **Refused or not adopted:**
@@ -987,7 +1134,12 @@ so only the test ratings are an independent check):
   V0, V1 and baseline test tables; V2's own numbers were unseen until
   after its freeze.
 - **The V2.1 bar was changed** after two refusals (recorded).
-- **Some recorded run commits no longer resolve** (Section 11).
+- **Removing a whole displayed group mostly leaves an invalid game**
+  (Section 7.0), so the primary measure often rests on few groups per
+  game.
+- **Before the displayed-group removal measure,** the displayed grouping
+  was judged only by stability (M11) and by references Claude made (M12,
+  blind ratings).
 
 ## 11. Reproducibility
 
@@ -1040,15 +1192,13 @@ commit that is **not on `main`**, because its branch was merged by a
 merge that rewrote it (the problem of issue #195):
 
 - `22a83aa` (`exp4_dev`, `exp4_test`, `exp10_dev`, `exp10_test`) and
-  `7e08c2c` (`po_exp1_dev`, `po_exp4_dev`) **no longer exist** locally
-  or on GitHub;
+  `7e08c2c` (`po_exp1_dev`, `po_exp4_dev`) no longer exist. All six runs
+  were **re-run on `main` (5824a28) and are identical row for row**
+  (timing, the last digit of the scatter entropy and how an invalid state
+  prints excepted; `docs/paper-a/runs/reproduced-2026-12-05.json`).
 - `6a659b9`, `b3f7f95`, `4935333`, `d452253`, `594e0a1` and `bc99428`
-  (the `pf_*`, `traces_*`, `draws_*` and `v2_fix_threshold_dev` runs)
-  exist only as unreferenced local objects.
-
-The rows are reproducible from `main` because the code paths they use
-are unchanged (the docs state this per run), but the recorded SHAs do
-not prove it for the runs listed above.
+  (the `pf_*`, `traces_*`, `draws_*` and `v2_fix_threshold_dev` runs) are
+  kept by tags pushed to GitHub: `paper-a-run-<sha>`.
 
 ## Appendix A. The delete-group procedure (version-table totals)
 

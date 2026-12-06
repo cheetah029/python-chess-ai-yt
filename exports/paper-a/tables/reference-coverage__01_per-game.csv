@@ -1,0 +1,25 @@
+game,set,rules,coverage,alternatives,not covered,reused
+tictactoe,dev,4,4,—,—,—
+nim,dev,3,3,—,—,—
+corridor,dev,6,6 (1 no_effect),—,—,"no_boundary, no_blocking"
+breakthrough5,dev,5,4,"2 for ordinary_movement (`alt_no_straight_move`, `no_diagonal_move`)",ordinary_movement,"no_capture, no_far_row_win, no_diagonal_move"
+othello4,dev,6,5,1 for placement (`place_anywhere`),placement,"no_flip, end_on_pass, place_anywhere"
+dropthree,dev,5,5,—,—,—
+montyhall,dev,6,5,—,sequence,—
+homestead,dev,45,45,"5: calendar (`alt_no_seasons`), turns (`alt_turns_red_only`), buying (`alt_no_buying_stone`), ending (`alt_no_fame_end`, `alt_no_round_end`)",—,"no_raid, no_wolves, no_drought, no_heating"
+skirmish,test,6,6,"2 for ending (`alt_no_guard_capture_win`, `alt_no_turn_limit`)",—,"no_lancer, no_capture"
+muddychildren,test,6,3,—,"rounds, observing, knowledge",—
+kuhnpoker,test,7,5,—,"nature, seeing",—
+leducholdem,test,10,9,—,seeing,—
+russiancards,test,6,3,—,"sequence, seeing, bob_announcement",—
+cherylsbirthday,test,9,5,—,"sequence, nature, telling, knowledge",—
+kalah_mini,test,6,6,—,—,"no_extra_turn, no_capture"
+dotsboxes_2x2,test,6,6,—,—,"no_extra_turn, no_scoring"
+hex_3x3,test,4,4,—,—,—
+checkers_4x4,test,8,6,—,"stepping, man_movement","no_forced_capture, no_promotion"
+foxgeese_mini,test,7,6,—,geese_movement,no_fox_capture
+chomp_3x3,test,4,4,—,—,single_square
+synth_independent,test,5,5,—,—,"no_jump, no_light"
+synth_shared,test,5,5,—,—,"no_jump, no_light"
+synth_redundant,test,6,6 (1 no_effect),—,—,"no_jump, no_light, no_lit_step"
+total,,175,156,10,19,29

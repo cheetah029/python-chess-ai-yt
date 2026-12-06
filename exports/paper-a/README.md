@@ -15,6 +15,21 @@ outputs by hand.
 | `template.md` | the package's narrative, with `@@` directives where `build.py` inserts tables. Edit this, not the package. |
 | `build.py` | the generator. |
 
+## The decision switch
+
+`decisions.json` records what the package depends on, so that each
+outcome is one command away:
+
+| key | values | effect |
+|---|---|---|
+| `representative` | `V2.1` (or a later V2 build, if adopted) | which build the text names as V2's representative |
+| `v22` | `refused` | include V2.2's development refusal, its decision table and D's support per game |
+| `v22_homestead_d` | null, or the final D numbers as text | homestead's part of criterion D; null prints a PENDING marker |
+| `displayed_removals`, `human_check` | `pending` / `done` | status lines; their tables appear once `results-displayed-removals.md` / `results-human-check.md` exist |
+
+Edit `decisions.json`, then rebuild. Any remaining **[PENDING: ...]**
+marker in the package says exactly what is still missing.
+
 ## Rebuilding
 
 ```bash
