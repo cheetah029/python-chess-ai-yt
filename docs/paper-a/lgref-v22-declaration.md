@@ -627,3 +627,46 @@ official check is the declared one (5 seeds).
 **Order of the iteration's runs (cost).** R1′ on the 7 frozen games
 first; then D on the 7 frozen games; the homestead D run (6-8 hours) only
 if those look acceptable, and only after telling the coordinator.
+
+---
+
+## Amendment 3 (2026-12-06): D compared on both-valid rules; round 3, a secondary tie key
+
+Both changes were **decided by the user after seeing the development
+results** of iterations 1 and 2 (`results-v22.md`), and are declared here
+before their code.
+
+**1. Criterion D becomes D(b).** Why: D as first declared was mostly
+measuring how often a whole displayed group can be removed and leave a
+playable game, not how well a group matches a rule. Removing a whole
+displayed group usually gives an invalid game: 13 of 54 of V2.2's and
+15 of 55 of V2.1's removals (ownership, 7 frozen games) were valid, and
+a rule's closest removal must be valid, so on a game where a method has
+0 or 1 valid removals one group decided every rule (tic-tac-toe: V2.2
+had none valid and lost all 4 rules without any exactness compared).
+
+D(b): V2.2 against V2.1 is compared **only on the covered rules where
+both methods have a valid closest displayed-group removal** (displayed
+groups only, as before), Metric 1 at the closest removal, ownership;
+it holds when V2.2 has no more losses than wins there. Reported beside
+it, each as its own number: each method's **validity rate** (valid
+removals / displayed groups, the setup group excepted) per game and in
+total, and the **count of both-valid rules per game**, so a thin
+comparison is visible. The same D(b) is applied to every version (V1,
+V2.0, V2.1, V2.2) wherever displayed-group removals are reported, and
+iterations 1 and 2 are recomputed under it from their saved runs.
+
+**2. Round 3: an order-free secondary tie key for C11′.** Iteration 2
+left a fragment alone when two tied groups were structurally identical
+(homestead's `purse`), which broke criterion C. Round 3: among the
+groups of 2+ tied at the highest mean C7 edge weight, the fragment joins
+the one with the **largest total C7 edge weight** to it; then the
+**largest group**; then the smallest structural hash (amendment 2);
+only if all three tie does it stay alone. Total weight and group size
+read no text and no order, so the rule stays invariant under renaming,
+reordering and argument permutation; tests check that, and that
+homestead has no one-statement group.
+
+Round 3 runs R1′, D(b), purity, BCubed, the patterns and C (homestead
+through the snapshot) on the development games; homestead's D only after
+the coordinator agrees. The other criteria are unchanged.
