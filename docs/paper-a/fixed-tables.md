@@ -63,6 +63,25 @@ No fixed table shapes play.
 |---|---|---|---|
 | `door` | legal | **language** | vocabulary: the three doors |
 
+## homestead
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `atleast` | goal, legal, next, terminal | **language** | counting comparison |
+| `cost` | legal, next | **rule** | what each building costs: part of that building's rule |
+| `food` | legal | **rule** | what may feed a house (and be given): the feeding rule's content |
+| `gain` | next | **rule** | a gain capped at 4: the storage limit, not plain arithmetic |
+| `goods` | legal | **rule** | which goods may be traded: the trading rule's content |
+| `less` | goal, legal, next, terminal | **language** | counting comparison |
+| `num` | goal, legal, next, terminal | **language** | the numbers |
+| `once` | next | **rule** | which buildings are built once: part of those buildings' rules |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `plus` | goal, legal, next | **language** | addition |
+| `renown` | next | **rule** | the fame each building gives: rule content |
+| `season` | legal, next | **rule** | which season each round is in: the calendar rule itself |
+| `stored` | next | **rule** | at most 4 of a good: the storage limit |
+| `succ` | goal, legal, next, terminal | **language** | successor table: counting |
+
 ## skirmish
 
 | table | reaches | verdict | why |
@@ -227,6 +246,7 @@ LGREF's two verdicts are scored for "language, not an ablation candidate": the f
 | othello4 | 1.00 / 1.00 -> 1.00 / 1.00 | 1.00 / 0.71 -> 1.00 / 0.71 | none |
 | dropthree | 1.00 / 1.00 -> 1.00 / 1.00 | n/a / 0.00 -> n/a / 0.00 | none |
 | montyhall | 1.00 / 1.00 -> 1.00 / 1.00 | n/a / 0.00 -> n/a / 0.00 | none |
+| homestead | 0.31 / 1.00 -> 0.31 / 1.00 | 0.00 / 0.00 -> 0.00 / 0.00 | stored#22, stored#23, gain#24, season#25, season#26, season#27, season#28, season#29, season#30, season#31, season#32, goods#127, goods#128, goods#129, cost#135, cost#136, cost#137, cost#138, cost#139, cost#140, cost#141, cost#142, cost#143, cost#144, cost#145, cost#146, cost#147, cost#148, once#164, once#165, once#166, once#167, once#168, once#169, food#207, food#208, renown#237, renown#238, renown#239, renown#240, renown#241, renown#242, renown#243, renown#244 |
 | skirmish | 0.86 / 1.00 -> 0.86 / 1.00 | 0.85 / 0.89 -> 0.85 / 0.89 | kingstep#15, kingstep#16, kingstep#17 |
 | muddychildren | 0.67 / 1.00 -> 0.67 / 1.00 | n/a / 0.00 -> n/a / 0.00 | oneMuddy#9, oneMuddy#10 |
 | kuhnpoker | 0.79 / 1.00 -> 0.79 / 1.00 | 0.50 / 0.27 -> 0.50 / 0.27 | higher#10, higher#11, higher#12 |

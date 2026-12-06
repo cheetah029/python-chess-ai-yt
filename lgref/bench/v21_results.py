@@ -91,7 +91,8 @@ def snapshot(split):
     from lgref.bench import catalog
     from lgref.bench import experiments as ex
     return {'commit': ex.commit(), 'split': split,
-            'games': {g: snapshot_game(g) for g in catalog.in_split(split)}}
+            'games': {g: snapshot_game(g)
+                      for g in catalog.frozen_split(split)}}
 
 
 # ---- the blocks -------------------------------------------------------------
@@ -110,7 +111,7 @@ def defect_table(runs=RUNS):
         from lgref.bench import catalog
         games = _read(name, runs)['games']
         total = collections.Counter()
-        for game in catalog.in_split(split):
+        for game in catalog.frozen_split(split):
             g = games[game]
             a, b = g['v20_counts'], g['v21_counts']
             lines.append('| {} | {} | {} | {} -> {} | {} -> {} | {} -> {} | '
@@ -276,7 +277,7 @@ def a1_defect_table(runs=RUNS):
                 ('V2.1, retry', 'r_counts', 'r_ties', 'r_bridges')]
         for label, key, ties, bridges in rows:
             tot = collections.Counter()
-            for game in catalog.in_split(split):
+            for game in catalog.frozen_split(split):
                 for k in ('groups', 'singletons', 'in_no_group'):
                     tot[k] += games[game][key][k]
                 if ties:
@@ -336,7 +337,7 @@ def rating_table(review_dir=None):
              'other better | identical | criterion | per game |',
              '|---' * 9 + '|']
     for study, split, other in RETRY_STUDIES:
-        games = catalog.in_split(split)
+        games = catalog.frozen_split(split)
         try:
             cells, got = v2_review.tally(study, games, review_dir)
         except (OSError, KeyError):
