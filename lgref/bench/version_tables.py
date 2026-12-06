@@ -12,6 +12,10 @@ LAYOUT (the user's decision, 2026-11-28):
   their representatives, with V2's budget-matched result and V0 re-drawn
   to V2's shapes beside them; then, separated, the labelled post-freeze
   variant and the comparison methods;
+- superseded builds of a version (V2.0, superseded by V2.1; the user's
+  decision, 2026-12-05, #485) are not in the main tables: the last
+  appendix, "Superseded versions", gives their columns and comparison
+  lines for each metric;
 - each cell is that column's OWN value on that game;
 - under each table, one comparison line per set: V2 - V1, as per-rule
   wins / ties / losses (count metrics) or a difference with a 95%
@@ -42,11 +46,6 @@ VERSIONS = (('V0', 'V0.0', 'random_matched', '8d8a0ed'),
 #: Columns that belong with the versions but are not versions:
 #: (method, label, note).
 VERSION_EXTRAS = (
-    ('lgref_v2', 'V2.0',
-     "V2.0, V2's first frozen build (`lgref-v2-freeze.md`), kept beside "
-     "V2.1: the two have the same candidates and interventions, so their "
-     'cells on Metrics 1-10 are identical by construction (checked on '
-     'every game); they differ on Metrics 11-12, the displayed rule level'),
     ('lgref_v2_top_k', 'V2 top-k',
      "V2's top k interventions by focus, k = V1's intervention count on "
      'the game (C6, `lgref/bench/v2_budget.py`); the same for V2.0 and '
@@ -67,8 +66,25 @@ VERSION_EXTRAS = (
 SAME_INTERVENTIONS = {'random_matched_v21_ra':
                       'same interventions as V0 (V2 shapes)'}
 
-#: V2's representative (V2.1) and V2.0, beside it.
+#: V2's representative (V2.1) and V2.0, the build it superseded.
 REP, V20 = 'lgref_v21_ra', 'lgref_v2'
+
+#: Superseded builds of a version (#485): (method, label, note). They are
+#: never columns of the main tables; the appendix "Superseded versions"
+#: gives their columns beside V1 and their version's representative.
+SUPERSEDED = (
+    (V20, 'V2.0',
+     "V2's first frozen build (`lgref-v2-freeze.md`), superseded by V2.1 "
+     '(the user\'s decision, 2026-12-01, #456). The two have the same '
+     'candidates and interventions, so their cells on Metrics 1-10 are '
+     'identical by construction (checked on every game); they differ on '
+     'Metrics 11-12, the displayed rule level'),)
+
+#: The heading of the appendix that holds the superseded builds.
+SUPERSEDED_HEADING = '## Appendix: Superseded versions'
+
+#: The suffix of each of that appendix's metric headings.
+SUPERSEDED_SUFFIX = ' · V2.0'
 
 #: Labelled post-freeze variants: columns, never versions.
 VARIANTS = (('lgref_postfreeze_noterminal',
@@ -418,10 +434,17 @@ def continuous_games(data, metric):
 
 # ---- tables --------------------------------------------------------------
 
-def columns():
+def columns(superseded=False):
     """[(label, method, group)]: the versions with their extras, then the
-    variants and the comparison methods."""
+    variants and the comparison methods. With `superseded`, the columns of
+    the appendix "Superseded versions": V1, V2's representative and the
+    superseded V2.0 (#485)."""
     by = dict((v[2], v) for v in VERSIONS)
+    if superseded:
+        return ([('V1 ({})'.format(by['lgref'][1]), 'lgref', 'version'),
+                 ('V2 ({})'.format(by[REP][1]), REP, 'version')]
+                + [(label, method, 'version')
+                   for method, label, _n in SUPERSEDED])
     cols = [('V0 ({})'.format(by['random_matched'][1]), 'random_matched',
              'version'),
             ('V1 ({})'.format(by['lgref'][1]), 'lgref', 'version'),
@@ -434,6 +457,10 @@ def columns():
 
 
 SEPARATOR = '‖'
+
+#: The labels of V2's two nulls in comparison lines.
+NULL_LABELS = {'random_matched_v2': 'V0 (V2 shapes)',
+               'random_matched_v21_ra': 'V0 (V2.1 shapes)'}
 
 #: The budget-matched column is a choice of V2's interventions, not a
 #: grouping: grouping metrics have nothing of its own to show.
@@ -505,9 +532,45 @@ def _fmt_diff(mean, low, high, digits=3):
                                                      d=digits)
 
 
-def count_table(datasets, metric, procedure):
+def _count_lines(values, rules, split):
+    """The main comparison lines of a rule metric."""
+    wtl = (wins_ties_losses(values[REP], values['lgref'], rules)
+           if values[REP] else None)
+    null = (wins_ties_losses(values[REP], values['random_matched_v2'], rules)
+            if values[REP] and values['random_matched_v2'] else None)
+    return ['- **V2 − V1, {}**: wins / ties / losses over the {} '
+            'targeted rules: {}'.format(split, len(rules), _fmt_wtl(wtl)),
+            '- V2 − V0 (V2 shapes), {}: mean wins / ties / losses '
+            'over draws: {}'.format(
+                split, 'pending' if null is None else
+                '{:.1f} / {:.1f} / {:.1f}'.format(*null))]
+
+
+def _superseded_count_lines(values, rules, split):
+    """V2.0's comparison lines of a rule metric (appendix, #485)."""
+    def wtl(a, b):
+        return (wins_ties_losses(values[a], values[b], rules)
+                if values[a] and values[b] else None)
+    null = wtl(V20, 'random_matched_v2')
+    return ['- **V2.0 − V1, {}**: wins / ties / losses over the {} '
+            'targeted rules: {}'.format(split, len(rules),
+                                        _fmt_wtl(wtl(V20, 'lgref'))),
+            '- V2.0 − V0 (V2 shapes), {}: mean wins / ties / losses '
+            'over draws: {}'.format(
+                split, 'pending' if null is None else
+                '{:.1f} / {:.1f} / {:.1f}'.format(*null)),
+            '- V2 − V2.0, {}: wins / ties / losses over the {} targeted '
+            'rules: {}'.format(split, len(rules),
+                               _fmt_wtl(wtl(REP, V20)))]
+
+
+#: The methods every comparison line may read, whether or not a column.
+COMPARED = ('lgref', REP, V20, 'random_matched_v2')
+
+
+def count_table(datasets, metric, procedure, superseded=False):
     cell = dict((m[0], m[4]) for m in COUNT_METRICS)[metric]
-    cols = columns()
+    cols = columns(superseded)
     lines = ['| game | ' + ' | '.join(_header(cols)) + ' |',
              '|---' * (len(_header(cols)) + 1) + '|']
     compare = []
@@ -515,7 +578,9 @@ def count_table(datasets, metric, procedure):
         data = datasets[split]
         values = {m: (rule_values(data, m, procedure, metric)
                       if has(data, m, metric) else [])
-                  for _l, m, _g in cols if m not in SAME_INTERVENTIONS}
+                  for m in dict.fromkeys([m for _l, m, _g in cols]
+                                         + list(COMPARED))
+                  if m not in SAME_INTERVENTIONS}
         rules = targeted(data)
         games = list(dict.fromkeys(g for g, _c in rules))
         lines.append(_set_heading(split, cols))
@@ -532,24 +597,13 @@ def count_table(datasets, metric, procedure):
             label = game or '**{} total**'.format(split)
             lines.append('| {} | '.format(label)
                          + ' | '.join(_row(cells, cols)) + ' |')
-        wtl = (wins_ties_losses(values[REP], values['lgref'], rules)
-               if values[REP] else None)
-        compare.append('- **V2 − V1, {}**: wins / ties / losses over the {} '
-                       'targeted rules: {}'.format(split, len(rules),
-                                                   _fmt_wtl(wtl)))
-        null = (wins_ties_losses(values[REP],
-                                 values['random_matched_v2'], rules)
-                if values[REP] and values['random_matched_v2']
-                else None)
-        compare.append('- V2 − V0 (V2 shapes), {}: mean wins / ties / losses '
-                       'over draws: {}'.format(
-                           split, 'pending' if null is None else
-                           '{:.1f} / {:.1f} / {:.1f}'.format(*null)))
+        compare += (_superseded_count_lines if superseded
+                    else _count_lines)(values, rules, split)
     return '\n'.join(lines) + '\n\n' + '\n'.join(compare)
 
 
-def continuous_table(datasets, metric, procedure):
-    cols = columns()
+def continuous_table(datasets, metric, procedure, superseded=False):
+    cols = columns(superseded)
     lines = ['| game | ' + ' | '.join(_header(cols)) + ' |',
              '|---' * (len(_header(cols)) + 1) + '|']
     compare = []
@@ -559,6 +613,11 @@ def continuous_table(datasets, metric, procedure):
         per_game = collections.defaultdict(dict)
         lines.append(_set_heading(split, cols))
         for game in games:
+            for m in COMPARED + ('random_matched_v21_ra',):
+                got = (units(data, m, metric, procedure, game)
+                       if has(data, m, metric) else [])
+                if got:
+                    per_game[m][game] = sum(got) / float(len(got))
             cells = []
             for _l, m, _g in cols:
                 got = (units(data, m, metric, procedure, game)
@@ -598,29 +657,33 @@ def continuous_table(datasets, metric, procedure):
             return _fmt_diff(*(metrics.bootstrap_interval(
                 list(diffs.values())) if diffs else (None, None, None)))
 
+        if superseded:
+            compare.append('- **V2.0 − V1, {}**: the mean over games of the '
+                           'per-game difference, with a 95% bootstrap '
+                           'interval over games: {}'.format(
+                               split, line(V20, 'lgref')))
+            compare.append('- V2.0 − V0 (V2 shapes), {}: the same, against '
+                           'the pooled draws: {}'.format(
+                               split, line(V20, 'random_matched_v2')))
+            compare.append('- V2 − V2.0, {}: the same: {}'.format(
+                split, line(REP, V20)))
+            continue
         null = 'random_matched_v2' if metric == 'valid' \
             else 'random_matched_v21_ra'
         compare.append('- **V2 − V1, {}**: the mean over games of the '
                        'per-game difference, with a 95% bootstrap interval '
                        'over games: {}'.format(split, line(REP, 'lgref')))
         compare.append('- V2 − {}, {}: the same, against the pooled draws: '
-                       '{}'.format(dict((m, lab) for lab, m, _g in cols)[null],
-                                   split, line(REP, null)))
-        if metric != 'valid':
-            compare.append('- V2.0 − V1, {}: the same: {}'.format(
-                split, line(V20, 'lgref')))
-            compare.append('- V2.0 − V0 (V2 shapes), {}: the same, against '
-                           'the pooled draws: {}'.format(
-                               split, line(V20, 'random_matched_v2')))
-            compare.append('- V2 − V2.0, {}: the same: {}'.format(
-                split, line(REP, V20)))
+                       '{}'.format(NULL_LABELS[null], split,
+                                   line(REP, null)))
     return '\n'.join(lines) + '\n\n' + '\n'.join(compare)
 
 
 HEADER = """# Paper A: grouping-version tables
 
-Issues #410 and #446. **Generated by `python -m lgref.bench.version_tables`
-from the saved runs in `docs/paper-a/runs/`. Do not edit by hand**:
+Issues #410, #446 and #485. **Generated by
+`python -m lgref.bench.version_tables` from the saved runs in
+`docs/paper-a/runs/`. Do not edit by hand**:
 `lgref/tests/test_paper_a_version_tables.py` regenerates this file and
 fails if it differs.
 
@@ -637,6 +700,10 @@ one table per metric.
   with {extras}; then, after **‖**, the labelled post-freeze variant (†)
   and the comparison methods (`docs/lgref-versions.md`, "Baselines are
   not versions"). A column whose runs do not exist yet says "pending".
+- **Superseded builds are not in the main tables** (#485). V2.0, which
+  V2.1 superseded, is in the last appendix, "Superseded versions": for
+  each metric, its column beside V1 and V2 (V2.1), and its comparison
+  lines.
 - **Cells are the column's own value**, at each method's closest
   ablation of each rule (the valid, non-empty, changing intervention
   with the smallest exactness; ties by smaller collateral, then group
@@ -657,8 +724,7 @@ one table per metric.
 - **Under each table, one comparison line per set: V2 − V1**, then a
   second against the null for V2, V0 re-drawn to V2's shapes (against
   draws, the mean over draws; on Metrics 11-12, V0 re-drawn to V2.1's
-  shapes). On Metrics 11-12, where V2.0 and V2.1 differ, V2.0's two
-  lines and V2 − V2.0 follow. For rule
+  shapes). For rule
   metrics, wins / ties / losses over the targeted rules on the metric's
   per-rule value (a win is a smaller value; a rule with no valid
   ablation is worse than any value, and two such rules tie). For rates
@@ -667,7 +733,8 @@ one table per metric.
   declared in `lgref-v2-declaration.md` (Metrics 1-4, ownership, test
   set).
 - **Ownership** (the primary procedure) gives the main tables;
-  **delete-group** follows in the appendix.
+  **delete-group** follows in the first appendix, and **superseded
+  versions** (V2.0) in the second.
 - Objective metrics first. The subjective ones (BCubed; the blind
   ratings in `results-v2.md`) are labelled SUBJECTIVE.
 - † `lgref_postfreeze_noterminal`: {variant}.
@@ -690,8 +757,30 @@ def build(runs=RUNS):
     for key, title, definition in SUBJECTIVE_METRICS:
         n += 1
         sections.append((n, key, title, definition, 'subjective', None))
+    out += _body(datasets, sections, superseded=False)
+    out.append(SUPERSEDED_HEADING + '\n\n' + SUPERSEDED_INTRO)
+    out += _body(datasets, sections, superseded=True)
+    return '\n'.join(out)
+
+
+SUPERSEDED_INTRO = (
+    'V2.0 ({note}).\n\n'
+    'Every metric of the main tables and of the delete-group appendix, '
+    'with three columns: V1 (V1.8), V2 (V2.1) and V2.0, each cell as in '
+    'the main tables. Under each table, per set: V2.0 − V1, V2.0 − V0 '
+    '(V2 shapes) (V0 re-drawn to V2.0\'s shapes, the null V2.0 was '
+    'declared against), and V2 − V2.0, computed as in the main tables. '
+    'On Metrics 1-10 V2.0 equals V2 (V2.1) by construction, so its lines '
+    'there repeat V2\'s.\n').format(note=SUPERSEDED[0][2])
+
+
+def _body(datasets, sections, superseded):
+    """The metric sections under both procedures: the main tables and
+    the delete-group appendix, or (`superseded`) the same sections for
+    the superseded builds, under the appendix "Superseded versions"."""
+    out = []
     for procedure, label in PROCEDURES:
-        if procedure == 'delete_group':
+        if procedure == 'delete_group' and not superseded:
             out.append('## Appendix: the delete-group procedure\n\n'
                        'The same tables, with every intervention built by '
                        'deleting the whole group (`interventions.py`). '
@@ -701,18 +790,22 @@ def build(runs=RUNS):
             if procedure == 'delete_group' and kind != 'count' \
                     and key != 'valid':
                 continue
-            level = '##' if procedure == 'ownership' else '###'
-            out.append('{} Metric {}: {}{}\n\n{}{}\n'.format(
+            level = ('##' if procedure == 'ownership' and not superseded
+                     else '###')
+            out.append('{} Metric {}: {}{}{}\n\n{}{}\n'.format(
                 level, number, title,
                 '' if procedure == 'ownership' else ' · delete-group',
-                definition,
+                SUPERSEDED_SUFFIX if superseded else '',
+                ('Defined under Metric {} of the main tables.'.format(number)
+                 if superseded else definition),
                 '' if cell is None else ' Cell: {}.'.format(CELLS[cell])))
             if kind == 'count':
-                out.append(count_table(datasets, key, procedure) + '\n')
+                out.append(count_table(datasets, key, procedure,
+                                       superseded) + '\n')
             else:
-                out.append(continuous_table(datasets, key, procedure)
-                           + '\n')
-    return '\n'.join(out)
+                out.append(continuous_table(datasets, key, procedure,
+                                            superseded) + '\n')
+    return out
 
 
 def main(argv=None):

@@ -1,0 +1,138 @@
+# Full-coverage reference variants for muddy children (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). Hidden
+# information: the game had no targeted variants. A rule gets a
+# variant where a behaviour-level probe (legal moves, facts of the
+# state, ending, payoff) can tell it apart; the probe language has no
+# percept check, so a rule that only changes what a role SEES is not
+# covered. No probe reads a value that depends on `knows` (the payoff
+# probe checks only that no goal value exists). Convention PASS: a role
+# left with no legal move passes.
+#
+# round(N): the round, 0..3; has(C,mud): child C is muddy.
+game: muddychildren
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [announcing, dealing, knowledge, observing, payoff, rounds]
+targeted: {}
+not_covered:
+  rounds: >-
+    The round counter is the game's clock: it separates the dealing
+    from the three rounds of answers, and its last value is the end.
+    Without it no move has a stage in which it is legal (no role can
+    move at the start); any repair is a different game.
+  observing: >-
+    Both of its statements are percepts (what each child sees of the
+    other's forehead and hears the other say). Removing them changes
+    only what the children see, and so what they come to know over the
+    rounds; the probe language checks no percepts, and a probe state
+    carries no history of percepts, so no behaviour-level probe can tell
+    the variant apart.
+  knowledge: >-
+    Not a rule a player would name: it defines what being muddy or
+    clean means and what counts as knowing one's own state, the terms in
+    which the announcements and the payoff are stated. It has no effect
+    of its own to remove; removing it would remove parts of announcing
+    and payoff instead (recorded in the coverage report).
+changes:
+
+  - id: full_no_dealing
+    rule: dealing
+    kind: coverage
+    summary: >-
+      Nature makes nobody muddy: at round 0 it passes (PASS), and no
+      child is ever muddy. Rounds, answers and the payoff are unchanged.
+    edits:
+      - replace: "legal(random,muddy(A,B)) :- true(round(0)) & yesno(A) & yesno(B) & oneMuddy(A,B)"
+        with: "legal(random,noop) :- true(round(0))"
+      - remove: "next(has(ann,mud)) :- does(random,muddy(1,B))\n"
+      - remove: "next(has(bob,mud)) :- does(random,muddy(A,1))\n"
+    probes:
+      - id: a_nature_passes
+        role: changed
+        says: at round 0 nature can only pass
+        state: round(0)
+        expect:
+          - moves: random
+            are: noop
+      - id: b_nobody_muddy
+        role: changed
+        says: after round 0 nobody is muddy
+        state: round(0)
+        play: random=noop ann=noop bob=noop
+        expect:
+          - holds: has(ann,mud)
+            is: false
+          - holds: has(bob,mud)
+            is: false
+          - holds: round(1)
+      - id: c_children_wait
+        role: unchanged
+        says: at round 0 the children only wait
+        state: round(0)
+        expect:
+          - moves: ann
+            are: noop
+
+  - id: full_no_announcing
+    rule: announcing
+    kind: coverage
+    summary: >-
+      The children say nothing: in rounds 1 to 3 each child can only
+      pass (PASS). Dealing, the rounds and the payoff are unchanged.
+    edits:
+      - replace: "legal(C,say(yes)) :- child(C) & ~true(round(0)) & knows(C,isMuddy(C))"
+        with: "legal(C,noop) :- child(C) & ~true(round(0))"
+      - remove: "legal(C,say(no)) :- child(C) & ~true(round(0)) & ~knows(C,isMuddy(C))\n"
+    probes:
+      - id: a_child_passes
+        role: changed
+        says: in round 1 a child can only pass
+        state: round(1) has(ann,mud)
+        expect:
+          - moves: ann
+            are: noop
+          - moves: bob
+            are: noop
+      - id: b_rounds_unchanged
+        role: unchanged
+        says: round 3 still ends the game
+        state: round(3) has(ann,mud)
+        expect:
+          - terminal: true
+      - id: c_dealing_unchanged
+        role: unchanged
+        says: nature still makes at least one child muddy
+        state: round(0)
+        expect:
+          - moves: random
+            are: muddy(0,1) muddy(1,0) muddy(1,1)
+
+  - id: full_no_payoff
+    rule: payoff
+    kind: coverage
+    summary: >-
+      Nobody is paid: the game ends as before, but no child has a goal
+      value. (Nature's constant 0, an unassigned statement, stays.)
+    edits:
+      - remove: "goal(C,100) :- child(C) & knowsOwn(C)\n"
+      - remove: "goal(C,0) :- child(C) & ~knowsOwn(C)\n"
+    probes:
+      - id: a_no_payoff
+        role: changed
+        says: at the end neither child has a goal value
+        state: round(3) has(ann,mud)
+        expect:
+          - terminal: true
+          - goals: ann
+            are: ''
+          - goals: bob
+            are: ''
+      - id: b_play_unchanged
+        role: unchanged
+        says: nature's moves at round 0 are unchanged
+        state: round(0)
+        expect:
+          - moves: random
+            are: muddy(0,1) muddy(1,0) muddy(1,1)

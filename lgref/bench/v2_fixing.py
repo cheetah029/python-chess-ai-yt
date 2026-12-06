@@ -25,7 +25,8 @@ from lgref.bench import catalog, metrics
 from lgref.bench import experiments as ex
 from lgref.identify import v2
 
-DEV = tuple(catalog.in_split('dev'))
+#: V2's settings were fixed on the development set of the time (#491).
+DEV = catalog.FROZEN_DEV
 
 
 def _dev_only(games):

@@ -40,11 +40,19 @@ def test_numbering_and_tables_agree():
     assert 'Representative' in rows['V2.1']
     assert 'Representative' not in rows['V2.0']
     tables = _read(PAPER, 'grouping-version-tables.md')
-    headers = re.findall(r'^\| game \|(.*)$', tables, re.MULTILINE)
+    main, superseded = tables.split(vt.SUPERSEDED_HEADING)
+    headers = re.findall(r'^\| game \|(.*)$', main, re.MULTILINE)
     assert headers
     for header in headers:
         cols = [c.strip() for c in header.split('|')]
-        assert cols[2:4] == ['V2 (V2.1)', 'V2.0'], cols[:5]
+        assert cols[:4] == ['V0 (V0.0)', 'V1 (V1.8)', 'V2 (V2.1)',
+                            'V2 top-k'], cols[:5]
+    # V2.0 is superseded: its columns are in the appendix only (#485)
+    headers = re.findall(r'^\| game \|(.*)$', superseded, re.MULTILINE)
+    assert headers
+    for header in headers:
+        cols = [c.strip() for c in header.split('|')]
+        assert cols[:3] == ['V1 (V1.8)', 'V2 (V2.1)', 'V2.0'], cols
 
 
 def test_results_v21_summary_is_the_runs():

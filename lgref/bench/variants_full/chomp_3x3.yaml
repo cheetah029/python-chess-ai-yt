@@ -1,0 +1,163 @@
+# Full-coverage reference variants for 3x3 Chomp (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded). Convention PASS:
+# a player left with no legal move by a removal passes (noop).
+#
+# square(X,Y): the square at column X, row Y is still there; (1,1) is
+# poisoned. A bite at (X,Y) eats every square at or above and right.
+game: chomp_3x3
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, biting, poison, region_removal]
+targeted:
+  region_removal: single_square -- reused exactly (a bite eats only the chosen square)
+  poison: poison_wins replaces the payoff, it does not remove the rule; not reused
+not_covered: {}
+changes:
+
+  - id: full_no_biting
+    rule: biting
+    kind: coverage
+    summary: >-
+      Nobody bites: the player to move can only pass (PASS). The bar
+      never changes, so the game never ends.
+    edits:
+      - replace: "legal(P,bite(X,Y)) :- true(control(P)) & true(square(X,Y))"
+        with: "legal(P,noop) :- true(control(P))"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at the start the first player can only pass
+        state: control(first) square(1,1) square(1,2) square(1,3) square(2,1) square(2,2) square(2,3) square(3,1) square(3,2) square(3,3)
+        expect:
+          - moves: first
+            are: noop
+      - id: b_pass_keeps_bar
+        role: changed
+        says: after a pass every square is still there and the other player moves
+        state: control(first) square(1,1) square(1,2) square(1,3) square(2,1) square(2,2) square(2,3) square(3,1) square(3,2) square(3,3)
+        play: first=noop second=noop
+        expect:
+          - holds: square(3,3)
+          - holds: control(second)
+      - id: c_poison_unchanged
+        role: unchanged
+        says: with the poisoned square gone, the game is over and the player to move wins
+        state: control(first) square(1,2)
+        expect:
+          - terminal: true
+          - goal: first 100
+
+  - id: single_square
+    rule: region_removal
+    kind: coverage
+    reuses: single_square
+    summary: A bite eats only the chosen square, not the region above and to its right.
+      Choosing, alternation and the poison are unchanged. (The targeted variant, reused
+      exactly.)
+    edits:
+    - replace: 'eaten(X2,Y2) :- does(P,bite(X,Y)) & atmost(X,X2) & atmost(Y,Y2)
+
+        '
+      with: 'eaten(X,Y) :- does(P,bite(X,Y))
+
+        '
+    probes:
+    - id: a_only_the_square
+      role: changed
+      says: biting (2,2) leaves (2,3), (3,2) and (3,3)
+      state: control(first) square(1,1) square(1,2) square(2,1) square(2,2) square(2,3)
+        square(3,2) square(3,3)
+      play: first=bite(2,2) second=noop
+      expect:
+      - holds: square(3,3)
+      - holds: square(2,3)
+      - holds: square(2,2)
+        is: false
+    - id: b_bite_at_the_corner
+      role: changed
+      says: biting (1,2) leaves (1,3) and (2,2)
+      state: control(second) square(1,1) square(1,2) square(1,3) square(2,1) square(2,2)
+      play: second=bite(1,2) first=noop
+      expect:
+      - holds: square(1,3)
+    - id: c_poison_unchanged
+      role: unchanged
+      says: eating the poisoned square still loses
+      state: control(first) square(1,1)
+      play: first=bite(1,1) second=noop
+      expect:
+      - terminal: true
+      - goal: first 0
+      - goal: second 100
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: the first player bites every turn and the
+      second only waits. Biting and the poison are unchanged.
+    edits:
+      - replace: "next(control(first)) :- true(control(second))"
+        with: "next(control(second)) :- true(control(second))"
+      - replace: "next(control(second)) :- true(control(first))"
+        with: "next(control(first)) :- true(control(first))"
+    probes:
+      - id: a_first_keeps_move
+        role: changed
+        says: after the first player bites, they still have the move
+        state: control(first) square(1,1) square(1,2) square(1,3) square(2,1) square(2,2) square(2,3) square(3,1) square(3,2) square(3,3)
+        play: first=bite(3,3) second=noop
+        expect:
+          - holds: control(first)
+          - holds: square(3,3)
+            is: false
+      - id: b_region_unchanged
+        role: unchanged
+        says: a bite at (2,2) eats every square at or above and right of it
+        state: control(first) square(1,1) square(1,2) square(1,3) square(2,1) square(2,2) square(2,3) square(3,1) square(3,2) square(3,3)
+        play: first=bite(2,2) second=noop
+        expect:
+          - holds: square(3,3)
+            is: false
+          - holds: square(2,1)
+          - holds: square(1,2)
+
+  - id: full_no_poison
+    rule: poison
+    kind: coverage
+    summary: >-
+      No square is poisoned: eating (1,1) neither ends the game nor
+      loses. The game never ends; once the bar is gone the player to
+      move passes (PASS).
+    edits:
+      - replace: "terminal :- poisoned"
+        with: "legal(P,noop) :- true(control(P)) & ~left\nleft :- true(square(X,Y))"
+      - remove: "goal(P,100) :- poisoned & true(control(P))\n"
+      - remove: "goal(P,0) :- poisoned & true(control(Q)) & opponent(P,Q)\n"
+    probes:
+      - id: a_poison_eaten_goes_on
+        role: changed
+        says: with (1,1) eaten the game goes on
+        state: control(first) square(1,2)
+        expect:
+          - terminal: false
+          - moves: first
+            are: bite(1,2)
+      - id: b_empty_bar_passes
+        role: changed
+        says: with no square left, the player to move passes
+        state: control(second)
+        expect:
+          - terminal: false
+          - moves: second
+            are: noop
+      - id: c_biting_unchanged
+        role: unchanged
+        says: every remaining square can be bitten
+        state: control(first) square(1,1) square(1,2) square(2,1)
+        expect:
+          - moves: first
+            are: bite(1,1) bite(1,2) bite(2,1)

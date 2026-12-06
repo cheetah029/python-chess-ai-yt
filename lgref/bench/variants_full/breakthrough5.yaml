@@ -1,0 +1,320 @@
+# Full-coverage reference variants for 5x5 Breakthrough (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One `coverage`
+# variant per rule of the reference sheet (`setup` excluded), except
+# ordinary movement, whose whole removal is not a well-formed game (see
+# not_covered). It has two predeclared alternatives instead: its
+# granularity is genuinely ambiguous, since the plain words list the
+# straight step and the diagonal step onto an empty square as two
+# separate options.
+# Convention PASS: a player left with no legal move by a removal, where
+# the game has no rule for it, passes (noop).
+#
+# Board: columns x = 1..5, rows y = 1..5. White moves up (+y), black
+# down. A probe's state lists every fact.
+game: breakthrough5
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, capture, far_row_win, no_move_loss, ordinary_movement]
+targeted:
+  capture: no_capture -- reused exactly as the coverage variant
+  far_row_win: no_far_row_win -- reused exactly as the coverage variant
+  ordinary_movement: >-
+    no_diagonal_move removes only the diagonal step onto an empty
+    square; reused exactly as an ALTERNATIVE for ordinary_movement
+not_covered:
+  ordinary_movement: >-
+    Removing the whole rule (no move onto an empty square, straight or
+    diagonal) leaves white with no legal move at the start, so white
+    loses before playing: the start is terminal and the variant is not
+    a well-formed game. The rule is covered only by its two predeclared
+    partial readings, alt_no_straight_move and no_diagonal_move.
+changes:
+
+  - id: alt_no_straight_move
+    rule: ordinary_movement
+    kind: alternative
+    alternative_for: ordinary_movement
+    summary: >-
+      Alternative reading (the straight step as a rule of its own): a
+      pawn may no longer step straight ahead. Diagonal moves onto empty
+      squares and captures are unchanged.
+    edits:
+      - remove: "legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & straight(P,X,Y,X2,Y2)\n"
+      - remove: "mobile(P) :- straight(P,X,Y,X2,Y2)\n"
+    probes:
+      - id: a_straight_illegal
+        role: changed
+        says: a pawn with an empty square ahead may not step straight
+        state: control(white) cell(2,2,white) cell(5,5,black)
+        expect:
+          - moves: white
+            are: move(2,2,1,3) move(2,2,3,3)
+      - id: b_black_straight_illegal
+        role: changed
+        says: black may not step straight either
+        state: control(black) cell(3,4,black) cell(1,1,white)
+        expect:
+          - legal: black move(3,4,3,3)
+            is: false
+      - id: c_capture_and_diagonal_unchanged
+        role: unchanged
+        says: the capture and the diagonal step are still legal
+        state: control(white) cell(2,2,white) cell(3,3,black) cell(5,5,black)
+        expect:
+          - legal: white move(2,2,3,3)
+          - legal: white move(2,2,1,3)
+
+  - id: no_diagonal_move
+    rule: ordinary_movement
+    kind: alternative
+    reuses: no_diagonal_move
+    alternative_for: ordinary_movement
+    summary: A pawn may no longer move diagonally onto an EMPTY square; it moves straight
+      onto an empty square or captures diagonally. Everything else is unchanged. (The
+      targeted variant, reused exactly.)
+    edits:
+    - remove: 'legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & diagonal(P,X,Y,X2,Y2)
+
+        '
+    - remove: 'mobile(P) :- diagonal(P,X,Y,X2,Y2)
+
+        '
+    probes:
+    - id: a_diagonal_move_illegal
+      role: changed
+      says: a diagonal move onto an empty square is illegal
+      state: control(white) cell(2,2,white) cell(3,4,black) cell(5,5,black)
+      expect:
+      - legal: white move(2,2,3,3)
+        is: false
+    - id: b_capture_still_legal
+      role: unchanged
+      says: a diagonal capture is still legal
+      state: control(white) cell(2,2,white) cell(3,3,black) cell(5,5,black)
+      expect:
+      - legal: white move(2,2,3,3)
+    - id: c_straight_still_legal
+      role: unchanged
+      says: a straight move onto an empty square is still legal
+      state: control(white) cell(2,2,white) cell(3,3,black) cell(5,5,black)
+      expect:
+      - legal: white move(2,2,2,3)
+    - id: d_capture_onto_far_row_wins
+      role: unchanged
+      says: a capture onto the far row still wins
+      state: control(white) cell(2,4,white) cell(3,5,black) cell(1,5,black)
+      play: white=move(2,4,3,5) black=noop
+      expect:
+      - terminal: true
+      - goal: white 100
+    - id: e_blocked_pawn_has_no_move
+      role: changed
+      says: a pawn blocked ahead with empty diagonals now has no move, so its player
+        loses
+      state: control(white) cell(3,3,white) cell(3,4,black) cell(5,5,black)
+      expect:
+      - terminal: true
+      - goal: white 0
+
+  - id: no_capture
+    rule: capture
+    kind: coverage
+    reuses: no_capture
+    summary: Diagonal captures are disabled. Straight and diagonal moves onto empty
+      squares, the far-row win and the no-move loss are unchanged. A player whose
+      only forward options were captures now has no legal move, and so loses. (The
+      targeted variant, reused exactly.)
+    edits:
+    - remove: 'legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & capture(P,X,Y,X2,Y2)
+
+        '
+    - remove: 'mobile(P) :- capture(P,X,Y,X2,Y2)
+
+        '
+    probes:
+    - id: a_capture_illegal
+      role: changed
+      says: with an enemy pawn on the diagonal destination, the capture is illegal
+      state: control(white) cell(2,2,white) cell(3,3,black) cell(5,5,black)
+      expect:
+      - legal: white move(2,2,3,3)
+        is: false
+    - id: b_diagonal_move_still_legal
+      role: unchanged
+      says: with the diagonal destination empty, the ordinary diagonal move is legal
+      state: control(white) cell(2,2,white) cell(3,4,black) cell(5,5,black)
+      expect:
+      - legal: white move(2,2,3,3)
+    - id: c_far_rank_still_wins
+      role: unchanged
+      says: a legal straight move onto the far row still ends the game and wins
+      state: control(white) cell(2,4,white) cell(4,5,black) cell(5,5,black)
+      play: white=move(2,4,2,5) black=noop
+      expect:
+      - terminal: true
+      - goal: white 100
+      - goal: black 0
+    - id: c2_far_rank_diagonal_still_wins
+      role: unchanged
+      says: a legal diagonal move onto an empty far-row square still wins
+      state: control(black) cell(3,2,black) cell(1,1,white) cell(5,4,white)
+      play: black=move(3,2,4,1) white=noop
+      expect:
+      - terminal: true
+      - goal: black 100
+      - goal: white 0
+    - id: d_black_capture_illegal
+      role: changed
+      says: captures are disabled for black too
+      state: control(black) cell(3,4,black) cell(2,3,white) cell(1,1,white)
+      expect:
+      - legal: black move(3,4,2,3)
+        is: false
+    - id: e_capture_only_means_no_move
+      role: changed
+      says: a pawn blocked ahead whose diagonals hold enemies has no move, so its
+        player loses
+      state: control(white) cell(3,3,white) cell(2,4,black) cell(3,4,black) cell(4,4,black)
+      expect:
+      - terminal: true
+      - goal: white 0
+      - goal: black 100
+    - id: f_straight_unchanged
+      role: unchanged
+      says: a straight move onto an empty square is legal
+      state: control(white) cell(3,3,white) cell(2,4,black) cell(4,4,black)
+      expect:
+      - legal: white move(3,3,3,4)
+    - id: g_no_straight_capture
+      role: unchanged
+      says: a pawn still never moves straight onto an enemy
+      state: control(white) cell(3,3,white) cell(3,4,black) cell(5,5,black)
+      expect:
+      - legal: white move(3,3,3,4)
+        is: false
+
+  - id: no_far_row_win
+    rule: far_row_win
+    kind: coverage
+    reuses: no_far_row_win
+    summary: Reaching the far row no longer ends the game. The game ends only when
+      the player to move has no legal move, and that player loses. A pawn on the far
+      row cannot move. (The targeted variant, reused exactly.)
+    edits:
+    - remove: 'terminal :- arrived(P)
+
+        '
+    - remove: 'goal(P,100) :- arrived(P)
+
+        '
+    - remove: 'goal(P,0) :- opponent(P,Q) & arrived(Q)
+
+        '
+    probes:
+    - id: a_arrival_does_not_end
+      role: changed
+      says: a move onto the far row does not end the game
+      state: control(white) cell(2,4,white) cell(4,5,black) cell(5,5,black)
+      play: white=move(2,4,2,5) black=noop
+      expect:
+      - terminal: false
+    - id: b_ordinary_move_continues
+      role: unchanged
+      says: an ordinary move short of the far row does not end the game
+      state: control(white) cell(3,3,white) cell(3,4,black) cell(1,5,black)
+      play: white=move(3,3,2,4) black=noop
+      expect:
+      - terminal: false
+    - id: c_stuck_loses
+      role: unchanged
+      says: 'the player to move with no legal move loses (in this game that means
+        no pawns left: the rearmost pawn off its far row always has a diagonal square
+        that is empty or holds an enemy)'
+      state: control(black) cell(3,3,white) cell(1,1,white)
+      expect:
+      - terminal: true
+      - goal: black 0
+      - goal: white 100
+    - id: d_pawn_on_far_row_is_stuck
+      role: changed
+      says: with every own pawn on the far row, the player to move loses
+      state: control(white) cell(2,5,white) cell(4,4,black)
+      expect:
+      - terminal: true
+      - goal: white 0
+      - goal: black 100
+    - id: e_moves_unchanged
+      role: unchanged
+      says: the capture, the diagonal and the straight move are all still legal
+      state: control(white) cell(2,2,white) cell(3,3,black) cell(5,5,black)
+      expect:
+      - moves: white
+        are: move(2,2,1,3) move(2,2,2,3) move(2,2,3,3)
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: white moves every turn and black only
+      waits. Moves, captures and both endings are unchanged.
+    edits:
+      - replace: "next(control(white)) :- true(control(black))"
+        with: "next(control(black)) :- true(control(black))"
+      - replace: "next(control(black)) :- true(control(white))"
+        with: "next(control(white)) :- true(control(white))"
+    probes:
+      - id: a_white_keeps_move
+        role: changed
+        says: after white moves, white still has the move
+        state: control(white) cell(2,2,white) cell(5,5,black)
+        play: white=move(2,2,2,3) black=noop
+        expect:
+          - holds: control(white)
+          - holds: cell(2,3,white)
+      - id: b_moves_unchanged
+        role: unchanged
+        says: white's moves are unchanged
+        state: control(white) cell(2,2,white) cell(3,3,black) cell(5,5,black)
+        expect:
+          - moves: white
+            are: move(2,2,1,3) move(2,2,2,3) move(2,2,3,3)
+
+  - id: full_no_move_loss
+    rule: no_move_loss
+    kind: coverage
+    summary: >-
+      A player with no legal move no longer loses: the game does not end
+      and that player passes (PASS convention). Moves, captures and the
+      far-row win are unchanged.
+    edits:
+      - replace: "terminal :- stuck(P)\n"
+        with: "legal(P,noop) :- stuck(P)\n"
+      - remove: "goal(P,100) :- opponent(P,Q) & stuck(Q)\n"
+      - remove: "goal(P,0) :- stuck(P)\n"
+    probes:
+      - id: a_no_pawns_does_not_end
+        role: changed
+        says: white to move with no pawns does not lose; white passes
+        state: control(white) cell(3,3,black)
+        expect:
+          - terminal: false
+          - moves: white
+            are: noop
+      - id: b_far_row_still_wins
+        role: unchanged
+        says: a straight move onto the far row still wins
+        state: control(white) cell(2,4,white) cell(4,5,black) cell(5,5,black)
+        play: white=move(2,4,2,5) black=noop
+        expect:
+          - terminal: true
+          - goal: white 100
+          - goal: black 0
+      - id: c_moves_unchanged
+        role: unchanged
+        says: white's moves are unchanged
+        state: control(white) cell(2,2,white) cell(3,3,black) cell(5,5,black)
+        expect:
+          - moves: white
+            are: move(2,2,1,3) move(2,2,2,3) move(2,2,3,3)

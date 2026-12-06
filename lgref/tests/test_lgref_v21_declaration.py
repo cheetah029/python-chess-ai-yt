@@ -18,7 +18,8 @@ REPO = os.path.join(os.path.dirname(__file__), '..', '..')
 DOC = os.path.join(REPO, 'docs', 'paper-a', 'lgref-v21-declaration.md')
 FIXTURE = os.path.join(REPO, 'docs', 'paper-a', 'runs',
                        'v2_rule_level_dev.json')
-DEV = tuple(catalog.in_split('dev'))
+#: V2.1 was certified on the development set of its freeze (#491).
+DEV = catalog.FROZEN_DEV
 
 
 def _text():

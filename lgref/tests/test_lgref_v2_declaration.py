@@ -39,8 +39,10 @@ def test_every_component_is_named():
 
 def test_development_games_are_the_catalog_dev_set():
     text = _text()
-    dev = catalog.in_split('dev')
-    assert len(dev) == 7
+    # The V2 declaration names the development set of its time: the
+    # seven games of FROZEN_DEV, all still in development (#491).
+    dev = catalog.FROZEN_DEV
+    assert len(dev) == 7 and set(dev) <= set(catalog.in_split('dev'))
     start = text.index('Development games:')
     line = ' '.join(text[start:text.index('\n\n', start)].split())
     for name, shown in (('tictactoe', 'tic-tac-toe'), ('nim', 'Nim'),
