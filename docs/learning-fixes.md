@@ -415,3 +415,99 @@ it is now stronger: no game goes unlabelled for length.
 **Compute.** Uncapped games are as long as the rules make them. In the phase-1 sample,
 frame_w71's longest game ran 1,179 plies in 776 s. A seed that shuffles can take several
 times longer than under the old cap. That is accepted: accuracy comes first for training.
+
+---
+
+## Amendment 2 (#510): a discounted TD target pulled toward even. Declared before any code.
+
+**Why this amendment exists.** The L0 + L1 + L3 seeds learned from every game, and their
+prices and loss-awareness improved a lot. The gates still refused the race. The headline
+failure is M4:
+- 21.8% and 24.2% of plies were at an already-seen state;
+- 85–93% of transformations were undone within 4 turns;
+- a queen flipped between knight and base form dozens of times a game.
+
+`why_transform.py` traced the cause. A transformation wins by a near-tie (0.795 against
+0.793) because it works as a pass: no piece moves, so the opponent never sees
+`spatial_move_last_turn`. This is cause (c2). The undiscounted TD target is indifferent to
+tempo: a win in 400 plies is worth exactly as much as a win in 4, so stalling costs nothing.
+
+The user chose this option (option 1) first. TD-leaf (option 2) follows only by the rule
+below.
+
+### The change, L4: discount toward even
+
+Let `raw_t` be the target the learner uses today for the state `s_t` recorded before
+mover `m_t` plays. It is one of three things, from `m_t`'s point of view:
+- the game's outcome, if `s_t` is the last recorded state of a finished game;
+- the greedy one-ply value, if the move from `s_t` was exploratory (L3);
+- otherwise `1 − V(s_{t+1})`, or `V(s_{t+1})` when the same side moves again.
+
+The new target is
+
+    target_t = 0.5 + γ · (raw_t − 0.5)
+
+**Each ply moves the target a factor γ closer to even (0.5).** The value of a position
+then becomes the discounted value of its outcome. For a game that ends k plies after
+`s_t`, with no exploration, the fixed point is
+
+    V(s_t) = 0.5 + γ^k · (outcome − 0.5)
+
+- **A forced win in k plies** is worth `0.5 + γ^k / 2`, so a win in 1 beats a win in 3.
+- **A forced loss in k plies** is worth `0.5 − γ^k / 2`, so the losing side prefers delay.
+  That is the correct value of resisting, not a reward for stalling: the winning side now
+  pays for every wasted ply, so it is the one that has to make progress.
+- **Terminal values** are unchanged. The engine's own result anchors the last recorded
+  state, and the discount applies to it like any other target, so the state before a win
+  is worth `0.5 + γ/2`. One-ply choice still reads a terminal child exactly (1, 0.5 or
+  0): taking a win now is always best.
+- **Draws:** an outcome of 0.5 stays 0.5 at every distance, because the pull is toward
+  0.5. A draw is not made better or worse by being far away.
+- **Truncation:** none. There are no caps (user rule), so every game has an outcome.
+- **Nothing hand-written.** No action, piece or form gets a penalty or payoff. The
+  discount is a property of the target, the same for every game, and every weight is
+  still learned. No feature is removed.
+
+### The discount value, fixed now and not tuned
+
+**γ = 0.995 per ply.** That gives an effective horizon of 1/(1−γ) = 200 plies, close to the
+mean length of the L0–L3 training games (154, 175 and 364 plies). So a game's outcome still
+reaches back to its opening, and each wasted ply costs 0.5% of the distance from even.
+
+γ will not be changed in response to M results or races. If it fails, the next step is
+option 2, not a different γ.
+
+### Certificate
+
+**MONOTONE in tempo.** For two lines that reach the same outcome, the shorter one is worth
+strictly more to the winner and strictly less to the loser, whenever the outcome ≠ 0.5 and
+γ < 1. The undiscounted target scored them equal.
+
+The premise is that the fixed point above holds for the learner's target. It is discharged
+by hand-built tests:
+1. A forced win in 1 scores above a forced win in 3.
+2. In a winning position, a pass that loops back scores below the move that makes
+   progress.
+3. Both properties fail with γ = 1. That is the mutation check, and it shows the tests
+   actually measure the discount.
+
+### Generality
+
+The code names nothing from Royal Chess. It is checked on m,n,k: the existing learned-value
+test must still beat chance with γ = 0.995. M5 reruns with the discount added.
+
+### Gates: unchanged thresholds, with M4 as the headline
+
+The gates are M1–M5 exactly as declared above, with the same thresholds, the same
+uncapped samples and the same seeds (71, 601 and 72). The recipe is L0 + L1 + L3 + L4.
+**M4's repeated-state plies ≤ 5% is the headline gate.** The race against gdl_w71 runs
+only if every gate passes on every seed, with the same seed-selection rule and the same
+GDL race rule.
+
+### When to move on to option 2
+
+- **If M4's repeated-state share is above 5% on any seed,** option 1 has failed its
+  purpose. Amendment 3 then declares TD-leaf targets from search (option 2), declaration
+  first. Training L4 + TD-leaf follows only after that.
+- **If M4 passes but another gate fails,** the results go to the user for a decision.
+  Option 2 is not started automatically.
