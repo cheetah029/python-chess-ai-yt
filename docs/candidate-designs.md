@@ -1588,3 +1588,32 @@ version worker) now builds the player with `neutral_ties=True`;
 no-harm race (#488, V7 on vs off, depth 4), 38 moves (30%) had an exact
 root tie, and the neutral pick changed 10 of them. The no-harm race
 keeps running and is reported on #488.
+
+**Corrected the same day, before merging (#494).** The first version
+discarded real evidence. Among exactly tied root moves the move searched
+FIRST used to win, and `order_turns` puts first the shallower iteration's
+best move, then captures by learned value, killers and history; the
+generator's board order decides only when none of those separate the
+moves. So the colour bias lived only in that last fallback (and in any
+shallower tie it had settled). The neutral pick threw all of it away;
+the no-harm race (#488) stood at 2 wins in 9 for it when this was found.
+
+The corrected rule, posted on #494 before this code: among moves tied
+exactly at the search depth (no proof settling it), keep those with the
+highest exact value one ply shallower, then the next, down to one ply,
+each probed with a full window on FRESH tables (a deeper entry could
+otherwise answer the shallower query, and killers and history would
+carry this decision's own order in). Only moves still tied at every
+depth reach the seeded neutral pick, which now replaces just the
+board-order fallback. The posted draft also kept the learned capture
+rank as a tier; it was dropped before coding, because as a TIE-BREAK it
+says "a capture is better than a quiet move", a hand-signed preference
+of exactly the kind this section rules out.
+
+Still CONFINED: every probe runs inside the tie, on copied and restored
+tables, and the move taken is valued exactly as the one it replaces.
+Proved by `test_shallower_depths_decide_before_the_neutral_pick`
+(30 sampled m,n,k positions at depth 3: the chosen move is tied at depth
+3, best among the tied moves at depth 2, and unchanged when the move list
+is reversed; some position must actually be narrowed). Mutation: with
+the narrowing loop removed, that test fails.

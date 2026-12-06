@@ -732,6 +732,7 @@ class Searcher:
                                 outcome, allowance)
 
         exact = []
+        narrowed = [best_index]
         try:
             below = top - self.pvs_epsilon
             exact = [index for index in range(len(turns))
@@ -759,6 +760,30 @@ class Searcher:
                             if forces(index, 'loss') is False:
                                 chosen = index
                                 break
+            if exact and self.neutral_ties and chosen == best_index:
+                # NO PROOF SETTLED THE TIE. Before anything arbitrary,
+                # ask the search itself (#494): among the moves tied
+                # exactly at this depth, keep those valued highest at the
+                # next shallower depth, then the next, down to one ply.
+                # Full-window values, so each is exact. This is the
+                # evidence the old first-searched rule mostly used (the
+                # shallower iteration's best move is searched first), but
+                # applied to EVERY tied move, so a shallower tie is not
+                # quietly settled by board order either.
+                narrowed = [best_index] + exact
+                # FRESH TABLES for these probes: an entry from the deeper
+                # search could otherwise answer a shallower query and hide
+                # the shallower value, and killers and history would carry
+                # this decision's search order into it. Everything is
+                # restored in `finally`, as for the proofs.
+                self.tt, self.killers, self.history = {}, {}, {}
+                for plies in range(depth - 1, 0, -1):
+                    if len(narrowed) == 1:
+                        break
+                    scored = [(value(index, plies, 0.0, 1.0), index)
+                              for index in narrowed]
+                    top_shallow = max(v for v, _i in scored)
+                    narrowed = [i for v, i in scored if v == top_shallow]
         finally:
             spent = self.nodes - saved[3]
             (self.tt, self.killers, self.history, self.nodes,
@@ -767,11 +792,11 @@ class Searcher:
         if chosen != best_index:
             self.ties_resolved += 1
         elif exact and self.neutral_ties:
-            # NO PROOF SETTLED THE TIE, so the evaluation and the game
-            # (within the horizon) both have nothing to say: choose
-            # neutrally (#476, see `neutral_ties` in __init__).
-            chosen = self._neutral_choice(engine, turns,
-                                          [best_index] + exact)
+            # Still tied at every depth: the evaluation and the game
+            # (within the horizon) have nothing to say, so choose
+            # neutrally (#476, see `neutral_ties` in __init__). This now
+            # replaces ONLY the generator's board-order fallback (#494).
+            chosen = self._neutral_choice(engine, turns, narrowed)
             if chosen != best_index:
                 self.ties_neutral += 1
         return chosen

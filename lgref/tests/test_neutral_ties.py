@@ -173,3 +173,55 @@ def probe_value(s, game, turns, turn, depth):
         return 1.0 - s._search(child, depth - 1, 0.0, 1.0, me)
     finally:
         s._ascend(sim, token)
+
+
+def _fresh_value(game, turns, turn, plies):
+    """The full-window value of `turn` at `plies`, on fresh tables -- what
+    the narrowing step compares."""
+    s = searcher(False, lines, depth=plies)
+    return probe_value(s, game, turns, turn, plies)
+
+
+def _positions(count, seed):
+    rng = random.Random(seed)
+    out = []
+    while len(out) < count:
+        m = rng.choice([4, 5])
+        game = MNK(m=m, n=m, k=3 if m == 4 else 4)
+        for _ply in range(rng.randint(0, 6)):
+            if game.is_game_over():
+                break
+            game.execute_turn(rng.choice(game.get_all_legal_turns()))
+        if not game.is_game_over():
+            out.append(game)
+    return out
+
+
+def test_shallower_depths_decide_before_the_neutral_pick():
+    """#494. Among moves tied exactly at the search depth, the one taken
+    is valued highest at the next shallower depth (then the next), on
+    fresh tables. Only moves tied at every depth reach the seeded pick,
+    so the search's own evidence is never thrown away -- and the answer
+    does not depend on the order the moves are listed in."""
+    narrowed_somewhere = 0
+    for game in _positions(30, seed=494):
+        turns = list(game.get_all_legal_turns())
+        on = searcher(True, lines, depth=3)
+        chosen = on.choose_turn(turns, game)
+        if on.ties_seen == 0:
+            continue
+        # Every move tied with the chosen one at depth 3...
+        top = _fresh_value(game, turns, chosen, 3)
+        tied = [t for t in turns if _fresh_value(game, turns, t, 3) == top]
+        assert chosen in tied
+        # ...the chosen one is best among them one ply shallower...
+        shallow = {describe(t): _fresh_value(game, turns, t, 2)
+                   for t in tied}
+        assert shallow[describe(chosen)] == max(shallow.values())
+        if len(set(shallow.values())) > 1:
+            narrowed_somewhere += 1
+        # ...and listing the moves in another order changes nothing.
+        backwards = list(reversed(turns))
+        again = searcher(True, lines, depth=3).choose_turn(backwards, game)
+        assert describe(again) == describe(chosen)
+    assert narrowed_somewhere > 0
