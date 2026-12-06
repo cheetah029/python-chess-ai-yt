@@ -31,9 +31,15 @@ THE LABELS the proposal gives are kept here, as the declaration asks:
   C11  completion of the rule level (V2.1)      SUBJECTIVE SUPPORT ONLY
                                                 (display only; off in
                                                 V2.0)
+  C12  rule keys: one group per action and      SUBJECTIVE SUPPORT ONLY
+       subject (V2.2)                           (display only)
+  C11' completion that never fuses groups       SUBJECTIVE SUPPORT ONLY
+       (V2.2)                                   (display only)
 
 No step here reads a statement's name except C3 and C9, which read
 head-predicate name tokens by design (the `name_tokens` baseline), and
+C12, which reads only the GDL keywords `legal` and `does` and V1's
+discovered action subjects (never a predicate's own name), and
 no step depends on statement order except through the consensus, which
 averages it away.
 """
@@ -391,6 +397,136 @@ def complete(rule_level, setup, node_ids, together, g,
     return groups, ties, bridges
 
 
+# ---- C12 and C11' (V2.2): one rule per displayed group --------------------
+
+def rule_keys(nodes):
+    """C12 (V2.2, SUBJECTIVE SUPPORT ONLY; lgref-v22-declaration.md):
+    {statement id: (action, subject)} for every statement that is about
+    exactly ONE action, read from the GDL keywords only: a `legal`
+    statement is about the action it makes legal, and any statement is
+    about the actions it reads through `does`. The subject is the one
+    subject of that action the statement mentions (V1's discovered
+    discriminator constants of the action, #314), or None when it
+    mentions none or several. Statements about no action, or about two
+    or more, have no key. Reads no name and no order."""
+    subjects = collections.defaultdict(set)
+    for n in nodes:
+        if n.head_kind == 'legal' and n.action_type:
+            subjects[n.action_type] |= set(n.action_subjects)
+    keys = {}
+    for n in nodes:
+        about = set(n.actions_read)
+        if n.head_kind == 'legal' and n.action_type:
+            about.add(n.action_type)
+        if len(about) != 1:
+            continue
+        action = next(iter(about))
+        mentioned = set(n.piece_types) & subjects.get(action, set())
+        keys[n.node_id] = (action, next(iter(mentioned))
+                           if len(mentioned) == 1 else None)
+    return keys
+
+
+def key_level(communities, setup, keys):
+    """C12: the rule level before completion. One group per key, of every
+    statement outside the setup group with that key; each community's
+    core keeps the statements that have no key. Setup statements are
+    never keyed (C8 keeps them apart)."""
+    setup = frozenset(setup)
+    by_key = collections.defaultdict(set)
+    for n, key in keys.items():
+        if n not in setup:
+            by_key[key].add(n)
+    keyed = set().union(*by_key.values()) if by_key else set()
+    parts = [by_key[k] for k in sorted(by_key, key=lambda k: (
+        k[0], k[1] is not None, k[1] or ''))]
+    for core, _shared in communities:
+        rest = set(core) - setup - keyed
+        if rest:
+            parts.append(rest)
+    return parts
+
+
+def attach(rule_level, setup, node_ids, g):
+    """C11' (V2.2, SUBJECTIVE SUPPORT ONLY; lgref-v22-declaration.md),
+    the completion that never fuses groups.
+
+    Units: the groups of `rule_level` other than the setup group.
+    FRAGMENTS: its one-statement groups and every statement (outside the
+    setup) in no group. Each fragment joins, all at once, every group of
+    2+ statements at its highest mean C7 edge weight, if that weight is
+    positive; on a tie it becomes a member of EACH tied group (a shared
+    member, listed apart), so a fragment never fuses two groups and
+    never joins another fragment. A fragment with weight 0 to every
+    group of 2+ (an ORPHAN) is joined with every orphan at its highest
+    positive weight, and the orphans' groups are the connected
+    components of those joins: no group of 2+ takes part, so no
+    existing group grows. An orphan with weight 0 to every orphan stays
+    alone.
+
+    Returns (groups, shared, orphans): groups as sets (setup group
+    last-in, untouched), `shared` the fragments placed in two or more
+    groups, `orphans` the number of orphans. Every statement is in at
+    least one group (I1); groups of 2+ never merge with each other; and
+    the result does not depend on the order of anything.
+    """
+    setup = frozenset(setup)
+    units = [frozenset(u) for u in rule_level if frozenset(u) != setup]
+    placed = set().union(*units) if units else set()
+    big = sorted((u for u in units if len(u) > 1), key=sorted)
+    fragments = sorted({next(iter(u)) for u in units if len(u) == 1}
+                       | {n for n in node_ids
+                          if n not in placed and n not in setup})
+
+    def best_of(f, targets):
+        best, tied = None, []
+        for j, other in enumerate(targets):
+            if f in other:
+                continue
+            a = affinity_weight(frozenset([f]), other, None, g)
+            if a <= (0.0,):
+                continue
+            if best is None or a > best:
+                best, tied = a, [j]
+            elif a == best:
+                tied.append(j)
+        return tied
+
+    added = collections.defaultdict(set)
+    shared, orphans = [], []
+    for f in fragments:                    # all decided before any join
+        tied = best_of(f, big)
+        if not tied:
+            orphans.append(f)
+            continue
+        for j in tied:
+            added[j].add(f)
+        if len(tied) > 1:
+            shared.append(f)
+    groups = [set(u) | added[j] for j, u in enumerate(big)]
+    lone = [frozenset([o]) for o in orphans]
+    parent = list(range(len(orphans)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for i, o in enumerate(orphans):
+        for j in best_of(o, lone):
+            ri, rj = find(i), find(j)
+            if ri != rj:
+                parent[max(ri, rj)] = min(ri, rj)
+    comps = collections.defaultdict(set)
+    for i, o in enumerate(orphans):
+        comps[find(i)].add(o)
+    groups.extend(comps[r] for r in sorted(comps))
+    if setup:
+        groups.append(set(setup))
+    return groups, sorted(shared), len(orphans)
+
+
 # ---- the whole method -----------------------------------------------------
 
 class Result(object):
@@ -398,11 +534,13 @@ class Result(object):
 
     __slots__ = ('communities', 'candidates', 'contexts', 'rule_level',
                  'shared_apart', 'setup', 'together', 'rule_level_v20',
-                 'completion_ties', 'completion_bridges')
+                 'completion_ties', 'completion_bridges', 'keyed',
+                 'attach_shared', 'orphans')
 
     def __init__(self, communities, candidates, contexts, rule_level,
                  shared_apart, setup, together, rule_level_v20=None,
-                 completion_ties=0, completion_bridges=0):
+                 completion_ties=0, completion_bridges=0, keyed=None,
+                 attach_shared=(), orphans=0):
         self.communities = communities
         self.candidates = candidates
         self.contexts = contexts
@@ -414,18 +552,24 @@ class Result(object):
                                else rule_level_v20)
         self.completion_ties = completion_ties
         self.completion_bridges = completion_bridges
+        self.keyed = dict(keyed or {})
+        self.attach_shared = list(attach_shared)
+        self.orphans = orphans
 
 
 def identify(nodes, seed=0, threshold=None, split_rule=None,
              together=None, completion=False, affinity_name='share_weight',
-             token_split=True, bridge=True):
+             token_split=True, bridge=True, keyed=False):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
     (V2.1) to the rule level, with the affinity `AFFINITIES[affinity_name]`;
     off, this is V2.0. `token_split=False` keeps each community whole
     instead of C9's split (the V2.1 retry); `bridge` is `complete`'s.
-    None of these changes the candidates."""
+    `keyed=True` is V2.2 (lgref-v22-declaration.md): no C9, the rule
+    level re-cut by C12's keys (`rule_keys`, `key_level`), then C11'
+    (`attach`) in place of C11; `completion` and its options are then
+    ignored. None of these changes the candidates."""
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
     def ordered(groups):
@@ -481,6 +625,15 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
         for n in sorted(shared, key=position.__getitem__):
             shared_apart[n].append(index)
     rule_level_v20, ties, bridges = rule_level, 0, 0
+    if keyed:                                                   # V2.2
+        keys = rule_keys(nodes)                                 # C12
+        level = key_level(communities, setup, keys)
+        attached, shared, orphans = attach(                     # C11'
+            level + ([setup] if setup else []), setup,
+            [n.node_id for n in nodes], g)
+        return Result(communities, candidates, contexts, ordered(attached),
+                      dict(shared_apart), setup, together, rule_level_v20,
+                      keyed=keys, attach_shared=shared, orphans=orphans)
     if completion:                                              # C11
         completed, ties, bridges = complete(
             rule_level, setup, [n.node_id for n in nodes], together, g,

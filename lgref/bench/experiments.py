@@ -109,6 +109,8 @@ def grouping_for(method, nodes, seed, **kw):
         kw['reference'] = _methods.lgref_v21_ra(nodes, seed=seed)
     if method == 'random_matched_v21_a1' and 'reference' not in kw:
         kw['reference'] = _methods.lgref_v21_a1(nodes, seed=seed)
+    if method == 'random_matched_v22' and 'reference' not in kw:
+        kw['reference'] = _methods.lgref_v22(nodes, seed=seed)
     return _methods.run(method, nodes, seed=seed, **kw)
 
 
