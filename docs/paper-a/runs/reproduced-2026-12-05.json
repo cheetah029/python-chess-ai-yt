@@ -1,0 +1,61 @@
+{
+ "what": "Paper A runs whose recorded commit no longer resolves, re-run on main and compared row for row (2026-12-05)",
+ "rerun_commit": "5824a28",
+ "compared_without_fields": [
+  "seconds",
+  "scatter",
+  "invalid_reason",
+  "draw"
+ ],
+ "note": "scatter (last digit of an entropy) and invalid_reason (how a state prints) are not scored; seconds is timing",
+ "runs": [
+  {
+   "file": "docs/paper-a/runs/exp4_dev.json",
+   "recorded_commit": "22a83aa6fdf01a81b4b4f6ae3376b2ba8897ca8f",
+   "rows": 1470,
+   "rerun_rows": 1470,
+   "identical": true,
+   "rows_sha256": "8348807b97f0203d9a53acb19c2f9dc8d7f317a9e0454d6c20c56e0046c36a41"
+  },
+  {
+   "file": "docs/paper-a/runs/exp4_test.json",
+   "recorded_commit": "22a83aa6fdf01a81b4b4f6ae3376b2ba8897ca8f",
+   "rows": 3150,
+   "rerun_rows": 3150,
+   "identical": true,
+   "rows_sha256": "ae5fd5149acff45222d27f6c817e5e297008bb234289677678455eb910ee386d"
+  },
+  {
+   "file": "docs/paper-a/runs/exp10_dev.json",
+   "recorded_commit": "22a83aa6fdf01a81b4b4f6ae3376b2ba8897ca8f",
+   "rows": 488,
+   "rerun_rows": 488,
+   "identical": true,
+   "rows_sha256": "54433c75736c461c9acd9c9f5855fe020a752900e2a05a107bbb064e6cb6ee29"
+  },
+  {
+   "file": "docs/paper-a/runs/exp10_test.json",
+   "recorded_commit": "22a83aa6fdf01a81b4b4f6ae3376b2ba8897ca8f",
+   "rows": 1162,
+   "rerun_rows": 1162,
+   "identical": true,
+   "rows_sha256": "124ecff3442f2c57dbd141b352b9f14e7c30d3e496742dc68b4bb8bde22a89aa"
+  },
+  {
+   "file": "docs/paper-a/runs/po_exp1_dev.json",
+   "recorded_commit": "7e08c2c0d4e8a6acd0090b22e4da7a85c6f0edaf+uncommitted",
+   "rows": 80,
+   "rerun_rows": 80,
+   "identical": true,
+   "rows_sha256": "5e7bc0f1cc347b621ab5ddf1c0123cbd3a900d60308a60dcb4fcdd2cc561737e"
+  },
+  {
+   "file": "docs/paper-a/runs/po_exp4_dev.json",
+   "recorded_commit": "7e08c2c0d4e8a6acd0090b22e4da7a85c6f0edaf+uncommitted",
+   "rows": 210,
+   "rerun_rows": 210,
+   "identical": true,
+   "rows_sha256": "44ae96772bbdcae7010ae3c022cfe4dd685ccabaf2cc1ad8eec2f1f3a7e0224b"
+  }
+ ]
+}

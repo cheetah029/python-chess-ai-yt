@@ -311,3 +311,19 @@ python -m lgref.bench.review <the 15 test games>            # packets
 python -m lgref.bench.review --table <the 15 test games>
 python -m lgref.bench.setup <the 15 test games>
 ```
+
+**Traceability of the recorded commits (2026-12-05, #503).** Some runs
+record a commit that is not on `main` (issue #195: their branches were
+merged by a merge that rewrote them).
+- `22a83aa` (`exp4_dev`, `exp4_test`, `exp10_dev`, `exp10_test`) and
+  `7e08c2c` (`po_exp1_dev`, `po_exp4_dev`) no longer exist anywhere.
+  All six runs were re-run on `main` at 5824a28 and compared row for
+  row (timing, the last digit of the scatter entropy and how an invalid
+  state prints excepted): **all six are identical**
+  (`runs/reproduced-2026-12-05.json`).
+- The six run commits that still existed only as unreferenced objects
+  are kept by tags pushed to GitHub: `paper-a-run-6a659b9`,
+  `paper-a-run-b3f7f95` (`pf_*`), `paper-a-run-4935333`,
+  `paper-a-run-d452253` (`traces_*`, `pf_traces_*`, `traces_draws_*`),
+  `paper-a-run-594e0a1` (`v2_fix_threshold_dev`) and
+  `paper-a-run-bc99428` (`draws_exp1_*`).
