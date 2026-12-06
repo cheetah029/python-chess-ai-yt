@@ -1,40 +1,388 @@
-"""The 10-minute human check (2026-12-05) is fixed before any answer:
-the committed items are exactly what the seeded generator writes."""
+"""The human check of Paper A (the user's redesign of 2026-12-05,
+superseding #496's 10-minute design) is fixed before any answer: the
+committed items are exactly what the seeded generator writes, and every
+flag and answer key is right against the sheets, the groupings and the
+variants' own probes."""
 
+import collections
 import json
 import os
 
-from lgref.bench import annotation, human_check
+import pytest
+
+from lgref.bench import annotation, human_check, probes
 
 DOC = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
                    'paper-a', 'human-check', 'items.json')
 
 
-def test_items_are_the_generator_output():
+@pytest.fixture(scope='module')
+def built():
+    return human_check.build()
+
+
+def _items(built, part, key):
+    return built['parts'][part]['items'][key]
+
+
+def _all(built):
+    for part in built['parts'].values():
+        for key, rows in part['items'].items():
+            for row in rows:
+                yield key, row
+
+
+# ---- fixed and deterministic -------------------------------------------
+
+def test_items_are_the_generator_output(built):
+    """Fails after any change to V2.2's groups (its refreeze, #499):
+    regenerate with the command in `built['command']`."""
     with open(DOC) as handle:
-        assert json.load(handle) == json.loads(json.dumps(
-            human_check.build(), sort_keys=True))
+        committed = json.load(handle)
+    assert committed['v22_fingerprint'] == built['v22_fingerprint'], (
+        'V2.2 changed since items.json was generated: run '
+        + built['command'])
+    assert committed == json.loads(json.dumps(built, sort_keys=True))
 
 
-def test_part_a_has_14_true_items_and_6_foils_and_they_are_right():
-    items = human_check.part_a()
-    assert len(items) == 20
-    assert sum(i['sheet_says'] for i in items) == 14
-    for item in items:
-        member = annotation.reference(item['game']).membership()
-        assert (item['rule'] in member[item['statement']]) \
-            == item['sheet_says']
-        assert item['rule'] not in human_check.EXCLUDED
-        assert not item['text'].startswith('init(')
-    assert len({(i['game'], i['statement']) for i in items}) == 20
+def test_seeded_and_deterministic(built):
+    human_check._GAMES.clear()
+    assert json.dumps(human_check.build(), sort_keys=True) == \
+        json.dumps(built, sort_keys=True)
 
 
-def test_part_b_one_group_per_method_per_game():
-    items = human_check.part_b()
-    assert sorted((i['game'], i['method']) for i in items) == sorted(
-        (g, m) for g in human_check.GAMES for m, _l in human_check.METHODS)
-    assert all(len(i['statements']) >= 2 for i in items)
+def test_the_rng_is_seeded_per_draw():
+    a = human_check._rng('x').random()
+    assert a == human_check._rng('x').random()
+    assert a != human_check._rng('y').random()
 
 
-def test_seeded():
-    assert human_check.part_a() == human_check.part_a()
+# ---- counts, ids, timing -----------------------------------------------
+
+def test_counts_per_format(built):
+    counts = {k: len(r) for p in built['parts'].values()
+              for k, r in p['items'].items()}
+    assert counts == {'a': 8, 'b': 6, 'c': 4, 'd': 4, 'e': 3, 'f': 2,
+                      'g': 3, 'h': 4, 'i': 10}
+
+
+def test_item_ids_are_unique_and_name_their_part_and_format(built):
+    ids = []
+    for part, block in built['parts'].items():
+        for key, rows in block['items'].items():
+            for row in rows:
+                assert row['item'].startswith(part + key)
+                ids.append(row['item'])
+    assert len(ids) == len(set(ids))
+
+
+def test_timing_is_within_15_to_20_minutes(built):
+    t = built['timing']
+    assert t['seconds_total'] == sum(t['seconds_per_format'].values()) + \
+        t['seconds_reading_rules'] + t['seconds_instructions']
+    assert 15 * 60 <= t['seconds_total'] <= 20 * 60
+    part1 = sum(t['seconds_per_format'][k] for k in 'abcdef')
+    assert 9 * 60 <= part1 <= 11 * 60
+
+
+# ---- hidden fields -----------------------------------------------------
+
+SHOWN = {'item', 'game', 'statements', 'statement', 'text', 'rule', 'A',
+         'B', 'description', 'position', 'question', 'options', 'kind',
+         'role', 'move', 'facts'}
+
+
+def test_every_field_is_shown_or_hidden(built):
+    hidden = set(built['hidden_from_annotators'])
+    assert not hidden & SHOWN
+    for _key, row in _all(built):
+        assert set(row) <= SHOWN | hidden, set(row) - SHOWN - hidden
+
+
+def test_the_answer_keys_and_sources_are_hidden(built):
+    for field in ('source', 'sources', 'foil', 'intruder', 'answer_key',
+                  'side_order', 'sides'):
+        assert field in built['hidden_from_annotators']
+
+
+def test_no_shown_text_names_a_method(built):
+    for key, row in _all(built):
+        shown = json.dumps({k: v for k, v in row.items() if k in SHOWN})
+        for word in ('lgref', 'V2.2', 'V2.1', 'V1', 'random'):
+            assert word not in shown, (row['item'], word)
+
+
+# ---- part 1 ------------------------------------------------------------
+
+def _texts(game, indices):
+    text = dict(annotation.statements(game))
+    return [text[i] for i in indices]
+
+
+def test_part1_groups_are_displayed_by_their_sources(built):
+    for key in 'aef':
+        for row in _items(built, '1', key):
+            g = human_check.game(row['game'])
+            group = tuple(s['statement'] for s in row['statements'])
+            assert row['source'] in row['sources']
+            assert row['sources'] == g.sources(group)
+            assert group in g.eligible(row['source'])
+            assert [s['text'] for s in row['statements']] == \
+                _texts(row['game'], group)
+
+
+def test_part1_draws_from_every_source(built):
+    got = collections.Counter(r['source'] for r in _items(built, '1', 'a'))
+    assert got == {m: n for m, n in human_check.COHERENCE}
+    assert {r['source'] for r in _items(built, '1', 'b')} == \
+        {human_check.V22, human_check.V21, human_check.V1}
+
+
+def test_no_group_is_used_by_two_formats(built):
+    seen = []
+    for key in 'abcef':
+        for row in _items(built, '1', key):
+            if 'host_statements' in row:
+                group = tuple(sorted(row['host_statements']))
+            else:
+                group = tuple(s['statement'] for s in row['statements'])
+            seen.append((row['game'], group))
+    assert len(seen) == len(set(seen))
+
+
+def test_membership_foils_and_true_members(built):
+    rows = _items(built, '1', 'b')
+    assert sum(r['foil'] for r in rows) == 2      # just under a third
+    for row in rows:
+        g = human_check.game(row['game'])
+        host = tuple(row['host_statements'])
+        shown = [s['statement'] for s in row['statements']]
+        assert host in g.groups[row['source']]
+        if row['foil']:
+            assert row['answer_key'] == 'no'
+            assert row['statement'] not in host and shown == list(host)
+            # From ANOTHER group of the same method, and of a rule no
+            # statement of the host has on the sheet.
+            assert any(row['statement'] in other
+                       for other in g.groups[row['source']] if other != host)
+            assert not g.rules(row['statement']) & set(g.group_rules(host))
+        else:
+            assert row['answer_key'] == 'yes'
+            assert row['statement'] in host
+            assert shown == [i for i in host if i != row['statement']]
+            assert not row['text'].startswith(('init(', 'role('))
+    assert len({(r['game'], r['statement']) for r in rows}) == len(rows)
+
+
+def test_odd_one_out_intruders(built):
+    rows = _items(built, '1', 'c')
+    assert sum(r['intruder'] for r in rows) == 3
+    assert sum(not r['intruder'] for r in rows) == 1
+    for row in rows:
+        g = human_check.game(row['game'])
+        host = tuple(row['host_statements'])
+        shown = [s['statement'] for s in row['statements']]
+        letters = [s['letter'] for s in row['statements']]
+        assert letters == list('ABCDEFG'[:len(shown)])
+        assert host in g.groups[row['source']]
+        if row['intruder']:
+            assert sorted(shown) == sorted(host + (row['intruder_statement'],))
+            assert row['answer_key'] == \
+                letters[shown.index(row['intruder_statement'])]
+            assert g.pure(host)
+            assert not g.rules(row['intruder_statement']) & \
+                set(g.group_rules(host))
+        else:
+            assert row['answer_key'] == 'none'
+            assert sorted(shown) == list(host)
+            assert row['source'] == human_check.V22
+
+
+def test_preference_sides_are_balanced(built):
+    rows = _items(built, '1', 'd')
+    v22 = human_check.V22
+    assert collections.Counter(r['side_order'] for r in rows) == \
+        {'v22_first': 2, 'v22_second': 2}
+    for other in (human_check.V1, human_check.V21):
+        mine = [r for r in rows if other in r['sides'].values()]
+        assert sorted(r['side_order'] for r in mine) == \
+            ['v22_first', 'v22_second']
+    for row in rows:
+        side = 'A' if row['side_order'] == 'v22_first' else 'B'
+        assert row['sides'][side] == v22
+        g = human_check.game(row['game'])
+        for letter in 'AB':
+            want = human_check._side(g, row['sides'][letter], row['rule'])
+            assert [[s['statement'] for s in grp] for grp in row[letter]] \
+                == [list(grp) for grp in want]
+        assert row['A'] != row['B']
+
+
+def test_split_key_is_the_sheet(built):
+    for row in _items(built, '1', 'e'):
+        assert len(row['statements']) >= human_check.SPLIT_MIN
+        assert row['sheet_says_split'] == (len(row['sheet_rules']) > 1)
+
+
+def test_part1_skips_setup_and_language_groups(built):
+    for key in 'aef':
+        for row in _items(built, '1', key):
+            g = human_check.game(row['game'])
+            group = tuple(s['statement'] for s in row['statements'])
+            assert group != g.setup[row['source']]
+            assert row['sheet_rules']
+
+
+# ---- part 2 ------------------------------------------------------------
+
+def _change(game, change_id):
+    _meta, changes = probes.load_full_variants(game)
+    return [c for c in changes if c.id == change_id][0]
+
+
+def test_description_items_and_their_foil(built):
+    rows = _items(built, '2', 'g')
+    assert sum(r['foil'] for r in rows) == 1
+    for row in rows:
+        about = _change(row['game'], row['change'])
+        shown = _change(row['game'], row['shown_change'])
+        assert about.kind == shown.kind == 'coverage'
+        assert about.rule == row['rule']
+        assert row['description'] == ' '.join(shown.summary.split())
+        if row['foil']:
+            assert shown.rule != about.rule and row['answer_key'] == 'no'
+        else:
+            assert shown.id == about.id and row['answer_key'] == 'yes'
+
+
+def test_probe_items_mix_the_kinds(built):
+    rows = _items(built, '2', 'h')
+    assert sorted(r['kind'] for r in rows) == \
+        ['ending', 'legality', 'legality', 'payoff']
+    assert sorted(r['answer_key'] for r in rows
+                  if r['kind'] == 'legality') == ['Illegal', 'Legal']
+    for row in rows:
+        assert row['answer_key'] in row['options']
+        assert row['options'][-1] == 'Not sure'
+        assert len({r['change'] for r in rows}) == len(rows)
+
+
+def test_every_probe_answer_matches_its_variant(built):
+    """The engine, in the variant, gives the key; and the probe the item
+    came from holds in its own variant."""
+    from lgref.bench.catalog import game_path
+    for row in _items(built, '2', 'h'):
+        change = _change(row['game'], row['change'])
+        with open(game_path(row['game'])) as handle:
+            text = probes.variant_text(handle.read(), change)
+        assert probes.run_probes(text, change)[row['probe']][0]
+        probe = [p for p in change.probes if p['id'] == row['probe']][0]
+        assert not probe.get('play')
+        game = probes._open(text)
+        game.state = probes._state(probe['state'])
+        if row['kind'] == 'ending':
+            assert row['answer_key'] == (
+                'Game ends' if game.is_terminal() else 'Game continues')
+            assert any('terminal' in e for e in probe['expect'])
+        elif row['kind'] == 'legality':
+            legal = probes._term(row['move']) in game.legal_moves(row['role'])
+            assert row['answer_key'] == ('Legal' if legal else 'Illegal')
+        else:
+            assert game.is_terminal()
+            assert row['answer_key'] == human_check._winner(game)
+            goals = [e['goal'] for e in probe['expect'] if 'goal' in e]
+            role, value = goals[0].split()
+            if int(value) == 100:
+                assert row['answer_key'] == '{} wins'.format(
+                    human_check.ROLE_WORDS[role])
+
+
+def test_hand_built_positions():
+    """Known answers, by hand: tic-tac-toe without marking, x can only
+    pass; Nim without the ending, an empty pile goes on; Chomp's board
+    puts row 1 at the bottom."""
+    q = {'game': 'tictactoe', 'rule': 'marking', 'kind': 'legality',
+         'role': 'xplayer', 'move': 'mark(1,2)',
+         'facts': ['control(xplayer)', 'cell(1,2,b)']}
+    shown = human_check._render(q)
+    assert 'x marks the cell in row 1, column 2.' in shown['question']
+    assert shown['position'].endswith('x to move.')
+    tictactoe = _change('tictactoe', 'full_no_marking')
+    from lgref.bench.catalog import game_path
+    with open(game_path('tictactoe')) as handle:
+        game = probes._open(probes.variant_text(handle.read(), tictactoe))
+    game.state = probes._state(
+        'control(xplayer) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b) '
+        'cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)')
+    assert human_check._legal(game, 'xplayer', 'noop') == 'Legal'
+    assert human_check._legal(game, 'xplayer',
+                              probes._term('mark(1,1)')) == 'Illegal'
+    nim = _change('nim', 'full_no_ending')
+    with open(game_path('nim')) as handle:
+        game = probes._open(probes.variant_text(handle.read(), nim))
+    game.state = probes._state('pile(0) control(second)')
+    assert not game.is_terminal()
+    board = human_check._board_chomp(['square(1,1)', 'square(3,1)'])
+    assert board.splitlines()[2] == 'row 1    P . #'
+    assert board.splitlines()[0] == 'row 3    . . .'
+
+
+def test_winner_hand_built():
+    class Fake(object):
+        roles = ['first', 'second']
+
+        def __init__(self, values):
+            self.values = values
+
+    import lgref.bench.wellformed as wf
+    real = wf.goal_values
+    try:
+        wf.goal_values = lambda game, role: set(game.values[role])
+        assert human_check._winner(Fake({'first': [100], 'second': [0]})) \
+            == 'first wins'
+        assert human_check._winner(Fake({'first': [50], 'second': [50]})) \
+            == 'Draw'
+        assert human_check._winner(Fake({'first': [], 'second': [100]})) \
+            == 'second wins'
+        assert human_check._winner(Fake({'first': [], 'second': []})) \
+            is None
+        assert human_check._winner(Fake({'first': [0, 100],
+                                         'second': [0]})) is None
+    finally:
+        wf.goal_values = real
+
+
+# ---- part 3 ------------------------------------------------------------
+
+def test_sheet_items_seven_true_and_three_foils(built):
+    rows = _items(built, '3', 'i')
+    assert sum(not r['foil'] for r in rows) == 7
+    assert sum(r['foil'] for r in rows) == 3
+    for row in rows:
+        member = annotation.reference(row['game']).membership()
+        assert (row['rule'] in member[row['statement']]) == (not row['foil'])
+        assert row['answer_key'] == ('no' if row['foil'] else 'yes')
+        assert row['rule'] not in human_check.EXCLUDED
+        assert not row['text'].startswith('init(')
+        assert member[row['statement']] - human_check.EXCLUDED
+    assert len({(r['game'], r['statement']) for r in rows}) == len(rows)
+
+
+# ---- the declared analysis ---------------------------------------------
+
+def test_the_analysis_is_declared_for_every_format(built):
+    analysis = built['analysis']
+    for key in ('a_coherence', 'b_membership', 'c_odd_one_out',
+                'd_preference', 'e_split', 'f_naming', 'g_description',
+                'h_probe', 'i_sheet', 'attention', 'agreement', 'comments',
+                'can_claim', 'cannot_claim'):
+        assert analysis[key]
+    assert any('whole reference sheets' in c
+               for c in analysis['cannot_claim'])
+
+
+def test_the_departure_supersedes_the_ten_minute_entry():
+    path = os.path.join(os.path.dirname(DOC), '..', 'protocol.md')
+    with open(path) as handle:
+        text = handle.read()
+    assert 'supersedes' in text and '#507' in text
