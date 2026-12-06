@@ -1,0 +1,591 @@
+"""LGREF V2.2 (#499): C12, the rule keys, and C11', the completion that
+never fuses groups (docs/paper-a/lgref-v22-declaration.md).
+
+Hand-built cases whose answer is known; the invariants (I1: every
+statement in at least one group; no two groups of 2+ ever merge; a
+fragment never joins a fragment while a group of 2+ is available);
+order independence; and the certificate's premise on the development
+games: V2.2's candidates and contexts are V2.0's.
+"""
+
+import itertools
+import random
+
+import networkx as nx
+import pytest
+
+from lgref.bench import catalog, methods
+from lgref.bench.v21_results import _fingerprint
+from lgref.identify import v2
+from lgref.identify.clauses import load, normalize
+
+DEV = tuple(catalog.FROZEN_DEV) + tuple(catalog.LARGE_DEV)
+
+
+def _nodes(text):
+    from ggp.infix import parse_infix
+    return normalize(parse_infix(text))
+
+
+def _graph(edges, nodes):
+    g = nx.Graph()
+    g.add_nodes_from(nodes)
+    for (a, b), w in edges.items():
+        g.add_edge(a, b, weight=w)
+    return g
+
+
+def _attach(level, nodes, edges=None, setup=()):
+    groups, shared, orphans = v2.attach(level, set(setup), nodes,
+                                        _graph(edges or {}, nodes))
+    return sorted(sorted(g) for g in groups), shared, orphans
+
+
+# ---- C12: the rule keys -----------------------------------------------------
+
+GAME = """
+role(red)
+role(blue)
+legal(P,rest) :- true(control(P))
+legal(P,build(farm)) :- true(control(P)) & true(wood(P))
+legal(P,build(mill)) :- true(control(P)) & true(stone(P))
+next(farms(P)) :- does(P,build(farm))
+next(mills(P)) :- does(P,build(mill))
+next(spent(P)) :- does(P,build(B))
+next(coin(P)) :- does(P,rest)
+next(busy(P)) :- does(P,rest) & does(Q,build(farm))
+renown(farm)
+next(control(blue)) :- true(control(red))
+init(control(red))
+"""
+
+
+def test_rule_keys_read_legal_does_and_the_subject():
+    nodes = _nodes(GAME)
+    keys = v2.rule_keys(nodes)
+    by_text = {n.node_id: keys.get(n.node_id) for n in nodes}
+    expect = {
+        'role#0': None, 'role#1': None,
+        'legal#2': ('rest', None),
+        'legal#3': ('build', 'farm'),
+        'legal#4': ('build', 'mill'),
+        'farms#5': ('build', 'farm'),
+        'mills#6': ('build', 'mill'),
+        'spent#7': ('build', None),      # generic over the subject
+        'coin#8': ('rest', None),
+        'busy#9': None,                  # about two actions: no key
+        'renown#10': None,               # about no action
+        'control#11': None,
+        'control#12': None,              # setup
+    }
+    assert by_text == expect
+
+
+def test_rule_keys_do_not_depend_on_order():
+    lines = [x for x in GAME.strip().split('\n')]
+    base = v2.rule_keys(_nodes(GAME))
+    by_raw = {}
+    for n in _nodes(GAME):
+        by_raw[str(n.raw)] = base.get(n.node_id)
+    for seed in range(5):
+        shuffled = list(lines)
+        random.Random(seed).shuffle(shuffled)
+        nodes = _nodes('\n'.join(shuffled))
+        keys = v2.rule_keys(nodes)
+        assert {str(n.raw): keys.get(n.node_id) for n in nodes} == by_raw
+
+
+def test_key_level_pulls_keyed_statements_out_of_communities():
+    keys = {'a1': ('x', None), 'a2': ('x', None), 'b1': ('y', 'p'),
+            'b2': ('y', 'p'), 's': ('x', None)}
+    communities = [(frozenset({'a1', 'b1', 'h1', 'h2'}), frozenset()),
+                   (frozenset({'a2', 'b2', 'h3', 's'}), frozenset())]
+    parts = v2.key_level(communities, {'s'}, keys)
+    assert sorted(sorted(p) for p in parts) == [
+        ['a1', 'a2'], ['b1', 'b2'], ['h1', 'h2'], ['h3']]
+
+
+# ---- C11': the completion that never fuses groups ---------------------------
+
+def test_fragment_joins_its_best_group():
+    nodes = ['a', 'b', 'c', 'd', 'f']
+    groups, shared, orphans = _attach(
+        [{'a', 'b'}, {'c', 'd'}, {'f'}], nodes,
+        {('f', 'a'): 1.0, ('f', 'c'): 2.0, ('f', 'd'): 2.0})
+    assert groups == [['a', 'b'], ['c', 'd', 'f']]
+    assert shared == [] and orphans == 0
+
+
+def test_a_tie_shares_the_fragment_and_never_fuses():
+    nodes = ['a', 'b', 'c', 'd', 'f']
+    groups, shared, _ = _attach([{'a', 'b'}, {'c', 'd'}], nodes,
+                                {('f', 'a'): 1.0, ('f', 'b'): 1.0,
+                                 ('f', 'c'): 2.0})
+    # mean weight 1.0 with each group: f is in both, the groups stay apart
+    assert groups == [['a', 'b', 'f'], ['c', 'd', 'f']] and shared == ['f']
+
+
+def test_no_chaining_of_fragments_across_communities():
+    """V2.1's defect on homestead: f1-f2-f3 chain from one community to
+    another. Here every fragment has a positive weight to some group of
+    2+, so each joins a group and never a fragment, however strongly the
+    fragments are linked to each other."""
+    nodes = ['a', 'b', 'c', 'd', 'f1', 'f2', 'f3']
+    edges = {('f1', 'a'): 5.0, ('f3', 'c'): 4.0, ('f2', 'd'): 0.25,
+             ('f1', 'f2'): 2.0, ('f2', 'f3'): 2.0}
+    groups, _, orphans = _attach([{'a', 'b'}, {'c', 'd'}], nodes, edges)
+    assert groups == [['a', 'b', 'f1'], ['c', 'd', 'f2', 'f3']]
+    assert orphans == 0
+    # V2.1's C11 fuses all of them through the fragment chain
+    old = v2.complete([{'a', 'b'}, {'c', 'd'}], set(), nodes, {},
+                      _graph(edges, nodes),
+                      affinity_of=v2.affinity_weight)[0]
+    assert len(old) == 1
+
+
+def test_orphans_join_each_other_only():
+    nodes = ['a', 'b', 'o1', 'o2', 'o3', 'z']
+    groups, _, orphans = _attach([{'a', 'b'}], nodes,
+                                 {('o1', 'o2'): 1.0, ('o2', 'o3'): 2.0})
+    assert groups == [['a', 'b'], ['o1', 'o2', 'o3'], ['z']]
+    assert orphans == 4
+
+
+def test_setup_is_untouched_and_never_a_target():
+    nodes = ['a', 'b', 's1', 's2', 'f']
+    groups, _, _ = _attach([{'a', 'b'}, {'s1', 's2'}], nodes,
+                           {('f', 's1'): 9.0, ('f', 'a'): 0.5},
+                           setup={'s1', 's2'})
+    assert groups == [['a', 'b', 'f'], ['s1', 's2']]
+
+
+def test_one_statement_group_is_a_fragment():
+    nodes = ['a', 'b', 'f']
+    groups, _, _ = _attach([{'a', 'b'}, {'f'}], nodes, {('f', 'b'): 1.0})
+    assert groups == [['a', 'b', 'f']]
+
+
+def _random_case(seed):
+    rng = random.Random(seed)
+    nodes = ['n{}'.format(i) for i in range(rng.randint(4, 14))]
+    pool = list(nodes)
+    rng.shuffle(pool)
+    level, i = [], 0
+    while i < len(pool):
+        k = rng.choice([1, 1, 2, 3])
+        if rng.random() < 0.25:
+            i += 1                       # a statement in no group
+            continue
+        level.append(set(pool[i:i + k]))
+        i += k
+    edges = {}
+    for a, b in itertools.combinations(nodes, 2):
+        if rng.random() < 0.3:
+            edges[(a, b)] = rng.choice([0.5, 1.0, 2.0])
+    return nodes, level, edges
+
+
+@pytest.mark.parametrize('case', range(60))
+def test_invariants_and_order_on_random_cases(case):
+    nodes, level, edges = _random_case(case)
+    groups, shared, _ = _attach(level, nodes, edges)
+    placed = [n for g in groups for n in g]
+    assert set(placed) == set(nodes)                       # I1
+    for n in nodes:                                        # only ties share
+        assert (placed.count(n) > 1) == (n in shared)
+    big = [g for g in level if len(g) > 1]
+    for g in groups:                                       # no fusing
+        assert sum(1 for b in big if b <= set(g)) <= 1
+    for b in big:
+        assert sum(1 for g in groups if b <= set(g)) == 1
+    rng = random.Random(case)
+    for _ in range(3):
+        order = list(level)
+        rng.shuffle(order)
+        names = list(nodes)
+        rng.shuffle(names)
+        assert _attach(order, names, edges) == (groups, shared,
+                                                _attach(level, nodes,
+                                                        edges)[2])
+
+
+# ---- pre-test corrections: no overlap, the note, displayed candidates
+
+def test_a_tie_goes_to_one_group_by_content_hash():
+    nodes = ['a', 'b', 'c', 'd', 'f']
+    texts = {n: 'text of ' + n for n in nodes}
+    edges = {('f', 'a'): 1.0, ('f', 'b'): 1.0, ('f', 'c'): 2.0}
+    groups, shared, _ = v2.attach([{'a', 'b'}, {'c', 'd'}], set(), nodes,
+                                  _graph(edges, nodes), texts=texts)
+    groups = sorted(sorted(g) for g in groups)
+    assert shared == ['f']
+    want = min(({'a', 'b'}, {'c', 'd'}),
+               key=lambda g: v2.tie_hash(texts, 'f', g))
+    assert sorted(want | {'f'}) in groups
+    assert sum(g.count('f') for g in groups) == 1
+
+
+def test_tie_hash_reads_content_not_names_or_order():
+    texts = {'x': 'p(1)', 'y': 'q(2)', 'z': 'r(3)', 'f': 's(4)'}
+    renamed = {'x2': 'p(1)', 'y2': 'q(2)', 'z2': 'r(3)', 'f2': 's(4)'}
+    assert v2.tie_hash(texts, 'f', {'x', 'y'}) == v2.tie_hash(
+        renamed, 'f2', {'y2', 'x2'})
+    assert v2.tie_hash(texts, 'f', {'x', 'y'}) != v2.tie_hash(
+        texts, 'f', {'x', 'z'})
+
+
+@pytest.mark.parametrize('case', range(60))
+def test_no_overlap_and_order_on_random_cases(case):
+    nodes, level, edges = _random_case(case)
+    texts = {n: 'statement ' + n for n in nodes}
+
+    def run(order, names):
+        got = v2.attach(order, set(), names, _graph(edges, names),
+                        texts=texts)
+        return sorted(sorted(g) for g in got[0]), got[1], got[2]
+    groups, _shared, _ = run(level, nodes)
+    placed = [n for g in groups for n in g]
+    assert sorted(placed) == sorted(nodes)          # exactly one group
+    big = [g for g in level if len(g) > 1]
+    for g in groups:
+        assert sum(1 for b in big if b <= set(g)) <= 1
+    rng = random.Random(case)
+    for _ in range(3):
+        order = list(level)
+        rng.shuffle(order)
+        names = list(nodes)
+        rng.shuffle(names)
+        assert run(order, names) == run(level, nodes)
+
+
+NOTE_GAME = """
+role(a)
+role(b)
+step(1,2)
+step(2,3)
+reach(X,Y) :- step(X,Y)
+legal(P,go(Y)) :- true(at(P,X)) & reach(X,Y)
+next(at(P,Y)) :- does(P,go(Y))
+terminal :- true(at(a,3))
+init(at(a,1))
+"""
+
+
+def test_also_used_by_lists_direct_dependents_only():
+    nodes = _nodes(NOTE_GAME)
+    ids = {n.node_id for n in nodes}
+    groups = [{'step#2', 'step#3', 'reach#4'}, {'legal#5', 'at#6'},
+              {'terminal#7'}, {'role#0', 'role#1'}, {'at#8'}]
+    assert set().union(*groups) == ids
+    note = v2.also_used_by(nodes, groups)
+    # reach is called by legal (group 1); step only by reach, in its own
+    # group, so it is not listed; nothing calls the others
+    assert note == {'reach#4': [1]}
+
+
+def test_also_used_by_lists_shared_infrastructure():
+    nodes = _nodes(NOTE_GAME)
+    groups = [{'step#2', 'step#3', 'reach#4'}, {'legal#5', 'at#6'},
+              {'terminal#7', 'role#0', 'role#1', 'at#8'}]
+    communities = [(frozenset({'legal#5', 'at#6'}), frozenset({'role#0'})),
+                   (frozenset({'terminal#7'}), frozenset())]
+    note = v2.also_used_by(nodes, groups, {'role#0': [0]}, communities)
+    assert note['role#0'] == [1]
+
+
+def _boom(*_args, **_kw):
+    raise RuntimeError('cannot build this removal')
+
+
+def test_failed_display_candidate_never_raises(monkeypatch):
+    from lgref.bench import interventions as iv
+    nodes = load(catalog.game_path('nim'))
+    grouping = methods.lgref_v22(nodes, seed=0)
+    first = grouping.info['n_pool']
+    before = {p: iv.build(nodes, grouping, p) for p in iv.PROCEDURES}
+    real = iv.ablate_forms
+
+    def flaky(nodes_, removed, relaxed=None):
+        if set(removed) == set(grouping.candidates[first].core):
+            raise RuntimeError('cannot build this removal')
+        return real(nodes_, removed, relaxed)
+    monkeypatch.setattr(iv, 'ablate_forms', flaky)
+    for procedure in iv.PROCEDURES:
+        items = iv.build(nodes, grouping, procedure)
+        failed = [i for i in items if i.group == first]
+        if procedure == 'delete_group':
+            assert len(failed) == 1 and failed[0].empty
+            assert 'cannot build' in failed[0].error
+        # every other intervention is built as before
+        others = [(i.group, i.text) for i in items if i.group != first]
+        assert others == [(i.group, i.text) for i in before[procedure]
+                          if i.group != first]
+
+
+def test_display_measure_never_raises(monkeypatch):
+    from lgref.bench import v22_display as vd
+    import lgref.bench.experiments as ex
+    nodes = load(catalog.game_path('nim'))
+    grouping = methods.lgref_v22(nodes, seed=0)
+    monkeypatch.setattr(vd, 'ablate_forms', _boom)
+    for procedure in vd.PROCEDURES:
+        got = vd.display_interventions(nodes, grouping, procedure)
+        assert got and all(item is None and 'cannot build' in error
+                           for _k, item, error in got)
+    monkeypatch.setattr(vd.behaviour, 'behaviour', _boom)
+    import types
+    refs = types.SimpleNamespace(states=[], base=None, base_atoms=None,
+                                 changes={}, changed={}, touched={},
+                                 owners={})
+    out = vd.evaluate(refs, ('nim', 'm', 'ownership', 3, '', set(),
+                             False, 0, 0, None))
+    assert out['valid'] is False
+    assert out['invalid_reason'].startswith('build failed')
+    assert 'cannot build' in out['invalid_reason']
+    del ex
+
+
+def test_compare_from_changed_sets_equals_compare():
+    from lgref.bench import ablation_metrics as am
+    from lgref.bench import v22_display as vd
+    rng = random.Random(7)
+    universe = [('legal', i, 'r', 'm') for i in range(12)] + \
+        [('terminal', i) for i in range(6)] + \
+        [('goal', i, 'r', 100) for i in range(6)]
+    for _ in range(50):
+        base = frozenset(x for x in universe if rng.random() < 0.5)
+        a = frozenset(x for x in universe if rng.random() < 0.5)
+        r = frozenset(x for x in universe if rng.random() < 0.5)
+        owners = {'o1': am.changed(r, base),
+                  'o2': frozenset(x for x in universe if rng.random() < .3)}
+        assert vd.compare_changed(am.changed(a, base), am.changed(r, base),
+                                  owners, 'o1') == am.compare(
+            a, r, base, owners, 'o1')
+
+
+def test_light_evaluation_matches_experiment_one_on_nim():
+    """The memory-light evaluator gives Experiment 1's validity and
+    ablation metrics for the same removal and references."""
+    from lgref.bench import behaviour, probes
+    from lgref.bench import experiments as ex
+    from lgref.bench import v22_display as vd
+    game = 'nim'
+    base_text = open(catalog.game_path(game)).read()
+    nodes = load(catalog.game_path(game))
+    states, _how = vd.full_state_set(game, base_text)
+    refs = vd._Refs(game, base_text, states)
+    full = {}
+    for change in probes.load_full_variants(game)[1]:
+        text = probes.variant_text(base_text, change)
+        full[change.id] = (change, behaviour.behaviour(text, states),
+                           ex.edited_statements(base_text, text))
+    ex._share(states, behaviour.behaviour(base_text, states), full, False)
+    grouping = methods.lgref_v22(nodes, seed=0)
+    for procedure in vd.PROCEDURES:
+        for k, item, _e in vd.display_interventions(nodes, grouping,
+                                                    procedure):
+            touched = {int(n.split('#')[1]) for n in item.removed}
+            job = ('nim', 'm', procedure, k, item.text, touched,
+                   item.empty, 0, 0, None)
+            light, heavy = vd.evaluate(refs, job), ex._evaluate(job)
+            for key in ('valid', 'invalid_reason', 'changes',
+                        'n_changed_atoms', 'scatter'):
+                assert light[key] == heavy[key], key
+            for cid in full:
+                a = light['changes_by_ref'][cid]
+                b = heavy['changes_by_ref'][cid]
+                assert a['ablation'] == b['ablation']
+                assert a['probes_passed'] == b['probes_passed']
+
+
+C13_GAME = """
+role(a)
+role(b)
+step(1,2)
+step(2,3)
+reach(X,Y) :- step(X,Y)
+far(X,Z) :- reach(X,Y) & reach(Y,Z)
+legal(P,go(Y)) :- true(at(P,X)) & reach(X,Y)
+next(at(P,Y)) :- does(P,go(Y))
+stuck(P) :- true(at(P,X)) & ~reach(X,Y)
+terminal :- stuck(a)
+init(at(a,1))
+"""
+
+
+def test_consumer_place_moves_a_helper_to_its_callers():
+    nodes = _nodes(C13_GAME)
+    keys = v2.rule_keys(nodes)
+    assert keys['legal#6'] == ('go', None) and keys['at#7'] == ('go', None)
+    level = [{'legal#6', 'at#7'},                       # the go key
+             {'step#2', 'step#3', 'reach#4', 'far#5'},  # relations
+             {'stuck#8', 'terminal#9'}]
+    placed, moves = v2.consumer_place(level, {'at#10'}, keys, nodes)
+    # reach is called by far (relations), legal (go) and stuck (ending):
+    # three groups, but its only KEYED caller is in the go group
+    assert moves == {'reach#4': 0}
+    # far has no callers; stuck's caller is in its own group; nothing else
+    assert sorted(sorted(u) for u in placed) == [
+        ['at#7', 'legal#6', 'reach#4'], ['far#5', 'step#2', 'step#3'],
+        ['stuck#8', 'terminal#9']]
+
+
+def test_consumer_place_is_one_pass_and_order_free():
+    nodes = _nodes(C13_GAME)
+    keys = v2.rule_keys(nodes)
+    level = [{'legal#6', 'at#7'}, {'step#2', 'step#3', 'reach#4', 'far#5'},
+             {'stuck#8', 'terminal#9'}]
+    want = sorted(sorted(u) for u in v2.consumer_place(level, set(), keys,
+                                                       nodes)[0])
+    rng = random.Random(4)
+    for _ in range(5):
+        order = [set(u) for u in level]
+        rng.shuffle(order)
+        shuffled = list(nodes)
+        rng.shuffle(shuffled)
+        got = v2.consumer_place(order, set(), keys, shuffled)[0]
+        assert sorted(sorted(u) for u in got) == want
+
+
+def test_consumer_place_leaves_keyed_setup_and_facts():
+    nodes = _nodes(C13_GAME)
+    keys = v2.rule_keys(nodes)
+    level = [{'legal#6', 'at#7'}, {'step#2', 'step#3'},
+             {'reach#4', 'far#5', 'stuck#8', 'terminal#9'}]
+    _placed, moves = v2.consumer_place(level, set(), keys, nodes)
+    # step facts are facts, not derived: never moved
+    assert 'step#2' not in moves and 'step#3' not in moves
+    assert 'legal#6' not in moves and 'at#7' not in moves
+
+
+def test_patterns_on_a_hand_built_case():
+    from lgref.bench.v22_results import patterns
+    nodes = _nodes(C13_GAME)
+    pos = {n.node_id: i for i, n in enumerate(nodes)}
+    rules = {'step#2': {'board'}, 'step#3': {'board'},
+             'reach#4': {'moving'}, 'legal#6': {'moving'},
+             'at#7': {'moving'}, 'far#5': {'board'},
+             'stuck#8': {'ending'}, 'terminal#9': {'ending'},
+             'role#0': {'roles'}, 'role#1': {'roles'}}
+    member = {pos[s]: frozenset(r) for s, r in rules.items()}
+    # A: reach sits with the step relations it is built from, shares no
+    # rule with them, and shares 'moving' with its caller legal
+    a, _b = patterns(nodes, [{'step#2', 'step#3', 'reach#4'},
+                             {'legal#6', 'at#7'}], [], member)
+    assert a == ['reach#4']
+    a, _b = patterns(nodes, [{'step#2', 'step#3'},
+                             {'legal#6', 'at#7', 'reach#4'}], [], member)
+    assert a == []
+    # B: role#0 attached to the ending group, which shares no rule with it
+    pre = [{'stuck#8', 'terminal#9'}]
+    _a, b = patterns(nodes, [{'stuck#8', 'terminal#9', 'role#0'}], pre,
+                     member)
+    assert b == ['role#0']
+    _a, b = patterns(nodes, [{'stuck#8', 'terminal#9', 'far#5'}], pre,
+                     {**member, pos['far#5']: frozenset({'ending'})})
+    assert b == []
+
+
+# ---- the development games
+
+def _pool(grouping):
+    """The ablation pool part of a V2.2 grouping, as a plain object
+    `_fingerprint` reads."""
+    class Pool(object):
+        pass
+    pool = Pool()
+    pool.candidates = grouping.candidates[:grouping.info['n_pool']]
+    pool.contexts = grouping.contexts[:grouping.info['n_pool_contexts']]
+    return pool
+
+
+@pytest.fixture(scope='module')
+def dev_runs():
+    out = {}
+    for game in DEV:
+        nodes = load(catalog.game_path(game))
+        together = v2.co_assignment(nodes, seed=0)
+        out[game] = (nodes, methods.lgref_v2(nodes, together=together),
+                     methods.lgref_v22(nodes, together=together))
+    return out
+
+
+def test_pool_candidates_and_contexts_are_v20s(dev_runs):
+    for game, (_nodes_, old, new) in dev_runs.items():
+        assert _fingerprint(old) == _fingerprint(_pool(new)), game
+
+
+def test_displayed_groups_are_the_extra_candidates(dev_runs):
+    for game, (_nodes_, _old, new) in dev_runs.items():
+        extra = new.candidates[new.info['n_pool']:]
+        setup = frozenset(new.info['setup'])
+        shown = sorted(sorted(g) for g in new.groups if g != setup)
+        assert sorted(sorted(c.core) for c in extra) == shown, game
+        assert all(c.level == 'display' and not c.shared for c in extra)
+        assert {c.context for c in extra} == {len(new.contexts) - 1}
+        assert sorted(sorted(c) for c, _s in new.contexts[-1]) == sorted(
+            sorted(g) for g in new.groups)
+
+
+def test_every_statement_in_exactly_one_group_on_development_games(
+        dev_runs):
+    for game, (nodes, _old, new) in dev_runs.items():
+        member = new.membership()
+        assert all(len(member[n.node_id]) == 1 for n in nodes), game
+        setup = set(new.info['setup'])
+        assert (not setup) or frozenset(setup) in set(new.groups), game
+
+
+def test_keyed_statements_group_by_key(dev_runs):
+    """Every key of 2+ statements outside the setup group is inside
+    exactly one displayed group."""
+    for game, (nodes, _old, new) in dev_runs.items():
+        keys = v2.rule_keys(nodes)
+        setup = set(new.info['setup'])
+        by_key = {}
+        for n, k in keys.items():
+            if n not in setup:
+                by_key.setdefault(k, set()).add(n)
+        for k, members in by_key.items():
+            if len(members) < 2:
+                continue
+            holders = [g for g in new.groups if members <= g]
+            assert len(holders) == 1, (game, k)
+
+
+def test_note_changes_nothing_else(dev_runs):
+    """The note is display only: without it, the groups, candidates,
+    contexts and interventions are the same."""
+    from lgref.bench import interventions as iv
+    for game in ('nim', 'tictactoe'):
+        nodes, _old, new = dev_runs[game]
+        bare = methods.CandidateGrouping(
+            'x', new.groups, new.node_ids, new.candidates, new.contexts,
+            info=dict((k, v) for k, v in new.info.items()
+                      if k != 'also_used_by'))
+        for procedure in iv.PROCEDURES:
+            a = [(i.group, i.text) for i in iv.build(nodes, new, procedure)]
+            b = [(i.group, i.text) for i in iv.build(nodes, bare,
+                                                     procedure)]
+            assert a == b
+        assert bare.membership() == new.membership()
+
+
+def test_withdrawn_draft_kept_for_its_runs(dev_runs):
+    for game, (nodes, old, new) in dev_runs.items():
+        first = methods.lgref_v22_f1(nodes)
+        assert _fingerprint(first) == _fingerprint(old), game
+        member = first.membership()
+        assert all(member[n.node_id] for n in nodes), game
+
+
+def test_null_for_v22_permutes_v22():
+    nodes = load(catalog.game_path('nim'))
+    ref = methods.lgref_v22(nodes, seed=0)
+    null = methods.random_matched_v22(nodes, seed=3, reference=ref)
+    assert sorted(len(g) for g in null.groups) == sorted(
+        len(g) for g in ref.groups)
+    assert len(null.candidates) == len(ref.candidates)
+    ident = methods.random_matched_v2(nodes, seed=3, reference=ref)
+    assert sorted(map(sorted, ident.groups)) == sorted(
+        map(sorted, null.groups))

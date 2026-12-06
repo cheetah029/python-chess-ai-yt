@@ -42,7 +42,10 @@ change to them is not a new version.
 - The **representative** of a major version is its **latest
   sub-version**. It is the version's column in the grouping-version
   tables (`docs/paper-a/grouping-version-tables.md`, #410; one table per
-  metric since #446).
+  metric since #446). One exception: a sub-version built after the
+  representative was chosen by the user is marked **awaiting the
+  user's decision**, and the earlier representative stays until the
+  user decides (V2.2, #499).
 - Every SHA below was checked against `git log` on 2026-11-27 (the
   doc test re-checks it). Dates are commit dates.
 
@@ -73,11 +76,12 @@ appears in tables only under its own label.
 `lgref_plus_overlap` (#411: V1.8's groups plus at most one extra shared
 membership per statement) was built only to be rated, to isolate
 overlap from fragmentation, and is never a candidate for adoption.
-Three V2 columns are not versions either: `lgref_v2_top_k` is V2
+Four V2 columns are not versions either: `lgref_v2_top_k` is V2
 scored on its top k interventions by focus, k = V1's count (C6, the
-budget-matched result; V2.0 and V2.1 have the same interventions), and
-`random_matched_v2` and `random_matched_v21_ra` are V0 re-drawn to
-V2.0's and to V2.1's shapes, the nulls for V2.
+budget-matched result; V2.0, V2.1 and V2.2 have the same
+interventions), and `random_matched_v2`, `random_matched_v21_ra` and
+`random_matched_v22` are V0 re-drawn to V2.0's, V2.1's and V2.2's
+shapes, the nulls for V2.
 
 ## Summary: major versions only
 
@@ -189,6 +193,7 @@ recorded fingerprints.
 |---|---|---|---|
 | **V2.0** | 2026-11-28 | 7aa677b | The proposal (`paper-a/lgref-v2-proposal.md`, #411), declared (`paper-a/lgref-v2-declaration.md`) and frozen (`paper-a/lgref-v2-freeze.md`; frozen code 0ed85de, merged in 7aa677b). Candidates from single statements up: every statement (C1), average-linkage merges inside each community (C2), the communities, which are a consensus of 16 runs of V1's pipeline with the terminal edge off (C5, C7), and the name-token groups (C3). A statement is deleted; every other candidate is split by ownership against its own level or deleted whole (C4, with a pre-test correction). Shown as the game's rules: a setup group plus each community split along name tokens, no overlap (C8-C10). Settings fixed on the development set: consensus threshold 0.9, split rule (a), focus tie-break by fewer changed atoms (C6). Superseded by V2.1: reported in the appendix "Superseded versions" of the grouping-version tables (#485). |
 | **V2.1** | 2026-11-30 | fe9af9c | Declared (`paper-a/lgref-v21-declaration.md`, #453) and frozen (`paper-a/lgref-v21-freeze.md`; frozen code 048268c, merged in fe9af9c) after two refused designs and a bar changed on the record. V2.0's candidates, interventions and settings, so Metrics 1-10 are identical to V2.0's. The rule level only: no C9 token split, and a completion (C11) that joins each one-statement unit to the unit it has the highest mean C7 edge weight with, so every statement is in a group. **Representative** (the user's decision, 2026-12-01). |
+| **V2.2** | 2026-12-05 | 5c42553 | In progress, **not frozen** (#499). Declared in 72fbf3e before its code (`paper-a/lgref-v22-declaration.md`), first built in 5c42553: V2.0's candidates and interventions; the rule level re-cut by C12's rule keys (one group per action and subject, read from `legal` and `does`) and completed by C11′, which never fuses groups. A freeze made before the user's later decisions (521bc85) is **withdrawn** as a pre-decision draft (`paper-a/lgref-v22-withdrawn-draft-freeze.md`); amendment 1 of the declaration adds those decisions. V2.2 is frozen once, after they are built in and confirmed final. Not run on the test set. **Awaiting the user's decision**: V2.1 stays the representative. |
 
 V2 changes what decides which statements go together (a hierarchy of
 candidates, not one partition), so it is a new major version. It reads

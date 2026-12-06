@@ -1,0 +1,99 @@
+"""LGREF V2.2's development check (#499), recomputed from the saved runs
+(docs/paper-a/runs/v22_exp4_dev.json, v22_rule_level_dev.json), against
+the criteria declared in docs/paper-a/lgref-v22-declaration.md."""
+
+import json
+import os
+import subprocess
+
+import pytest
+
+from lgref.bench import catalog
+from lgref.bench import v22_results as r
+
+RUNS = r.RUNS
+CODE = '5c42553'          # the V2.2 code commit
+DECLARATION = '72fbf3e'   # the declaration, committed before the code
+
+
+def _git(*args):
+    root = os.path.join(os.path.dirname(__file__), '..', '..')
+    return subprocess.run(['git', '-C', root] + list(args),
+                          capture_output=True, text=True)
+
+
+def test_declaration_preceded_the_code():
+    ancestor = _git('merge-base', '--is-ancestor', DECLARATION, CODE)
+    if ancestor.returncode == 128:
+        pytest.skip('history not available')
+    assert ancestor.returncode == 0
+    changed = _git('show', '--name-only', '--format=', DECLARATION).stdout
+    assert 'lgref/' not in changed      # the declaration added no code
+
+
+def test_runs_were_made_with_the_code():
+    for name in ('v22_exp4_dev.json', 'v22_rule_level_dev.json'):
+        commit = json.load(open(os.path.join(RUNS, name)))['commit']
+        ok = _git('merge-base', '--is-ancestor', CODE, commit.split('+')[0])
+        if ok.returncode == 128:
+            pytest.skip('history not available')
+        assert ok.returncode == 0, name
+
+
+def test_runs_cover_the_development_set():
+    snap = json.load(open(os.path.join(RUNS, 'v22_rule_level_dev.json')))
+    assert sorted(snap['games']) == sorted(catalog.in_split('dev'))
+    assert snap['frozen'] == list(catalog.FROZEN_DEV)
+    rows = json.load(open(os.path.join(RUNS, 'v22_exp4_dev.json')))['rows']
+    assert {x['game'] for x in rows} >= set(catalog.FROZEN_DEV)
+    assert {x['seed'] for x in rows} == set(range(5))
+
+
+def test_every_declared_criterion_holds():
+    rows = r.criteria('dev')
+    assert len(rows) == 9
+    failed = [name for name, holds, _v, _b in rows if not holds]
+    assert failed == [], failed
+    assert r.frozen('dev')
+
+
+def test_declared_numbers():
+    by = {name: (value, bar) for name, _h, value, bar in r.criteria('dev')}
+    assert r.PURITY_BAR == 5.0
+    assert by["R1' consistency, 7 frozen mean (at least V1)"][1] == \
+        pytest.approx(0.9564, abs=5e-5)
+    assert by['P2 purity, 7 frozen mean (no higher than V2.1)'][1] == \
+        pytest.approx(1.432, abs=5e-4)
+    assert by['B BCubed, 7 frozen mean (no lower than V2.1)'][1] == \
+        pytest.approx(0.680, abs=5e-4)
+
+
+def test_snapshot_recomputes_on_a_small_game():
+    saved = json.load(open(os.path.join(
+        RUNS, 'v22_rule_level_dev.json')))['games']['nim']
+    assert r.snapshot_game('nim', first=True) == saved
+
+
+def test_purity_on_a_hand_built_case():
+    from lgref.bench.methods import Grouping
+
+    class Sheet(object):
+        def membership(self):
+            return {0: frozenset({'x'}), 1: frozenset({'x', 'y'}),
+                    2: frozenset(), 3: frozenset({'z'})}
+
+    g = Grouping('t', [{'a', 'b', 'c'}, {'d'}], ['a', 'b', 'c', 'd'])
+    # one group of 3 with rules {x, y}; the one-statement group is out
+    assert r.purity(g, Sheet()) == 2.0
+    g = Grouping('t', [{'a', 'b'}, {'c', 'd'}], ['a', 'b', 'c', 'd'])
+    assert r.purity(g, Sheet()) == 1.5
+
+
+def test_freeze_doc_shows_the_saved_verdicts():
+    path = os.path.join(RUNS, '..', 'lgref-v22-withdrawn-draft-freeze.md')
+    text = open(path).read()
+    for name, block in r.BLOCKS.items():
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = text[text.index(begin) + len(begin):
+                     text.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == block().strip(), name
