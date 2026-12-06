@@ -72,7 +72,7 @@ edge off (C7). **C7 to C10 are supported by subjective evidence only**
 | method | what it is | overlap | seeded |
 |---|---|---|---|
 | `lgref_v21_ra` | **V2.1, V2's representative in Paper A** (#453, #456): V2.0's candidates and interventions; the rule level without C9's token split, completed by C11 so every statement is in a group (`lgref-v21-freeze.md`) | as V2.0 | yes |
-| `lgref_v2` | V2.0 (above), kept beside V2.1 | candidates nest and overlap; the rule level has none | yes |
+| `lgref_v2` | V2.0 (above), superseded by V2.1; reported in the tables' appendix "Superseded versions" (#485) | candidates nest and overlap; the rule level has none | yes |
 | `random_matched_v21_ra` | V0 re-drawn to V2.1's shapes: `random_matched_v2`'s permutation applied to V2.1's output | as V2.1 | yes |
 | `random_matched_v2` | V0 re-drawn to V2's shapes: V2's candidates, ownership contexts and rule level under one seeded permutation of the statements. Its leaves are V2's leaves | as V2 | yes |
 | `v2_community_level` | V2's consensus communities with V1's overlap step: the level the C5 threshold is fixed on | post-processing | yes |

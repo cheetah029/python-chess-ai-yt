@@ -1,8 +1,9 @@
 # Paper A: LGREF V2.1 beside V2.0 (#453)
 
 **V2.1 represents V2 in Paper A** (the user's decision, 2026-12-01, #456).
-V2.0 stays beside it in every table (`grouping-version-tables.md`: the
-column "V2 (V2.1)" is the representative and "V2.0" follows it).
+V2.0 is superseded: in `grouping-version-tables.md` the column "V2 (V2.1)"
+is the representative, and V2.0's columns and comparison lines are in the
+appendix "Superseded versions" (#485).
 
 **What is the same.** V2.1 and V2.0 have the same candidates and
 interventions, checked on every development and test game. So Metrics
