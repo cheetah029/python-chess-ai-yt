@@ -155,3 +155,27 @@ widen what can be PROVED, never what is accepted without proof:
   symmetry of a static relation it reads, read from that relation's
   extension: `manhattan(F1,R1,F2,R2,D)` is the same with the two squares
   exchanged.
+
+## Both sides are scored consistently (#479)
+
+The search turns one side's value into the other's as `1 - value`. TD
+training with a searcher reads the principal-variation leaf from the
+root mover's perspective, whoever is to move there. Both are exact only
+if the evaluation is antisymmetric in the perspective:
+V(s, white) + V(s, black) == 1 for every position, with either side to
+move.
+
+The frame keeps this property because it is chosen from the position
+(the side to move), never from the side being scored, so both
+perspectives read the same features. #478 proposed choosing it by the
+scored side and was closed as not a defect: the agent only ever scores
+the side to move, where the two designs coincide (300 of 300 positions
+identical). Where they differ, the scored-side design breaks the
+property (mean error 0.055, max 0.227).
+
+`lgref/tests/test_symmetry.py` now checks the property through the real
+player evaluation (`load_royal_chess_searcher`) and through the
+trainer's feature path (`bootstrap._features`), for `gdl_engine` and
+`gdl_engine+frame`, on positions with both colours to move. Mutation
+check: making either path choose the frame by the scored side fails
+its test, and an in-file test shows that design breaks the property.
