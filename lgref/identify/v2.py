@@ -512,6 +512,40 @@ def statement_texts(nodes):
     return {n.node_id: to_text([n.raw]).strip() for n in nodes}
 
 
+def _shape(term):
+    """A term's shape with every name dropped: a variable is 'v', a
+    constant 'c', a compound ('f', arity, its children's shapes SORTED),
+    so renaming and argument order are invisible."""
+    if isinstance(term, str):
+        return 'v' if term.startswith('?') else 'c'
+    return ('f', len(term) - 1,
+            tuple(sorted((_shape(t) for t in term[1:]), key=repr)))
+
+
+def structural_signature(node):
+    """V2.2 iteration 2 (amendment 2): a statement's signature with no
+    text in it: head kind and form, body size, negations, the counts of
+    predicates called, fluents read and written, actions read and
+    subjects, and the name-free shapes of its head and body literals."""
+    raw = node.raw
+    rule = node.kind == 'rule'
+    head = raw[1] if rule else raw
+    body = list(raw[2:]) if rule else []
+    negated = sum(1 for goal in body
+                  if isinstance(goal, tuple) and goal and goal[0] == 'not')
+    return repr((node.head_kind, node.kind, repr(_shape(head)), len(body),
+                 negated, len(node.body_predicates), len(node.fluents_read),
+                 len(node.fluents_written), len(node.actions_read),
+                 len(node.action_subjects), len(node.piece_types),
+                 tuple(sorted(repr(_shape(goal)) for goal in body))))
+
+
+def structural_keys(nodes):
+    """{statement id: `structural_signature`}: the tie keys of iteration
+    2, which no renaming, reordering or argument permutation changes."""
+    return {n.node_id: structural_signature(n) for n in nodes}
+
+
 def tie_hash(texts, fragment, group):
     """C11' (corrected, V2.2): the order-free tie rule. A SHA-256 of
     the fragment's text and the sorted texts of the group's statements;
@@ -524,7 +558,7 @@ def tie_hash(texts, fragment, group):
     return h.hexdigest()
 
 
-def attach(rule_level, setup, node_ids, g, texts=None):
+def attach(rule_level, setup, node_ids, g, texts=None, strict=False):
     """C11' (V2.2, SUBJECTIVE SUPPORT ONLY; lgref-v22-declaration.md),
     the completion that never fuses groups.
 
@@ -577,7 +611,7 @@ def attach(rule_level, setup, node_ids, g, texts=None):
         return tied
 
     added = collections.defaultdict(set)
-    shared, orphans = [], []
+    shared, orphans, alone = [], [], []
     for f in fragments:                    # all decided before any join
         tied = best_of(f, big)
         if not tied:
@@ -586,7 +620,12 @@ def attach(rule_level, setup, node_ids, g, texts=None):
         if len(tied) > 1:
             shared.append(f)
             if texts is not None:               # no overlap (corrected)
-                tied = [min(tied, key=lambda j: tie_hash(texts, f, big[j]))]
+                ranked = sorted((tie_hash(texts, f, big[j]), j)
+                                for j in tied)
+                if strict and ranked[0][0] == ranked[1][0]:
+                    alone.append(f)             # iteration 2: no pick
+                    continue
+                tied = [ranked[0][1]]
         for j in tied:
             added[j].add(f)
     groups = [set(u) | added[j] for j, u in enumerate(big)]
@@ -608,6 +647,7 @@ def attach(rule_level, setup, node_ids, g, texts=None):
     for i, o in enumerate(orphans):
         comps[find(i)].add(o)
     groups.extend(comps[r] for r in sorted(comps))
+    groups.extend({f} for f in alone)
     if setup:
         groups.append(set(setup))
     return groups, sorted(shared), len(orphans)
@@ -686,7 +726,7 @@ class Result(object):
 def identify(nodes, seed=0, threshold=None, split_rule=None,
              together=None, completion=False, affinity_name='share_weight',
              token_split=True, bridge=True, keyed=False, overlap=True,
-             consumer=False):
+             consumer=False, tie_keys='text'):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -699,7 +739,10 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     ignored. `overlap=False` is V2.2 as corrected before its test run
     (no overlap: a tie goes to one group by `tie_hash`); `overlap=True`
     is its withdrawn draft. `consumer=True` adds C13 (`consumer_place`)
-    before C11'. None of these changes the candidates."""
+    before C11'. `tie_keys` is what the no-overlap tie rule hashes:
+    'text' (iteration 1) or 'structure' (iteration 2, amendment 2:
+    `structural_keys`, and a tie the smallest hash cannot break leaves
+    the fragment alone). None of these changes the candidates."""
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
     def ordered(groups):
@@ -763,7 +806,10 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
         attached, shared, orphans = attach(                     # C11'
             level + ([setup] if setup else []), setup,
             [n.node_id for n in nodes], g,
-            texts=None if overlap else statement_texts(nodes))
+            texts=None if overlap else (
+                structural_keys(nodes) if tie_keys == 'structure'
+                else statement_texts(nodes)),
+            strict=tie_keys == 'structure')
         return Result(communities, candidates, contexts, ordered(attached),
                       dict(shared_apart), setup, together, rule_level_v20,
                       keyed=keys, attach_shared=shared, orphans=orphans)

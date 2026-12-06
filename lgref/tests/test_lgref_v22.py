@@ -486,6 +486,63 @@ def test_patterns_on_a_hand_built_case():
     assert b == []
 
 
+# ---- iteration 2 (amendment 2): a tie rule that reads no text
+
+@pytest.mark.parametrize('game', ['nim', 'tictactoe', 'corridor'])
+@pytest.mark.parametrize('rewrite', ['scramble', 'reorder', 'permute'])
+def test_structural_keys_survive_rename_reorder_permute(game, rewrite):
+    from ggp.infix import parse_infix
+    from lgref.bench import rewrites
+    forms = parse_infix(open(catalog.game_path(game)).read())
+    nodes = normalize(forms)
+    new_forms, provenance = rewrites.rewrite(rewrite, forms, seed=0)
+    new_nodes = normalize(new_forms)
+    before = v2.structural_keys(nodes)
+    after = v2.structural_keys(new_nodes)
+    ids = [n.node_id for n in nodes]
+    for position, node in enumerate(new_nodes):
+        for original in provenance.get(position, ()):
+            assert after[node.node_id] == before[ids[original]]
+
+
+def test_structural_keys_differ_by_structure_not_name():
+    a = _nodes('p(X) :- q(X) & ~r(X)')[0]
+    b = _nodes('s(Y) :- t(Y) & ~u(Y)')[0]
+    c = _nodes('p(X) :- q(X) & r(X)')[0]
+    assert v2.structural_signature(a) == v2.structural_signature(b)
+    assert v2.structural_signature(a) != v2.structural_signature(c)
+
+
+def test_strict_tie_between_identical_groups_leaves_the_fragment_alone():
+    nodes = ['a', 'b', 'c', 'd', 'f']
+    keys = {'a': 'K1', 'b': 'K2', 'c': 'K1', 'd': 'K2', 'f': 'F'}
+    edges = {('f', 'a'): 1.0, ('f', 'c'): 1.0}
+    groups, shared, _ = v2.attach([{'a', 'b'}, {'c', 'd'}], set(), nodes,
+                                  _graph(edges, nodes), texts=keys,
+                                  strict=True)
+    assert sorted(sorted(g) for g in groups) == [['a', 'b'], ['c', 'd'],
+                                                 ['f']]
+    assert shared == ['f']
+    # different structure: the smallest hash decides
+    keys['d'] = 'K3'
+    groups, _s, _ = v2.attach([{'a', 'b'}, {'c', 'd'}], set(), nodes,
+                              _graph(edges, nodes), texts=keys, strict=True)
+    want = min(({'a', 'b'}, {'c', 'd'}),
+               key=lambda g: v2.tie_hash(keys, 'f', g))
+    assert sorted(want | {'f'}) in sorted(sorted(g) for g in groups)
+
+
+def test_iteration_one_kept_for_its_runs():
+    nodes = load(catalog.game_path('nim'))
+    together = v2.co_assignment(nodes, seed=0)
+    one = methods.lgref_v22_i1(nodes, together=together)
+    two = methods.lgref_v22(nodes, together=together)
+    assert one.method == 'lgref_v22_i1' and two.method == 'lgref_v22'
+    assert _fingerprint(_pool(one)) == _fingerprint(_pool(two))
+    member = two.membership()
+    assert all(len(member[n.node_id]) == 1 for n in nodes)
+
+
 # ---- the development games
 
 def _pool(grouping):

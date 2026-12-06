@@ -33,6 +33,11 @@ import sys
 from lgref.bench.v21_results import (RUNS, _fingerprint, _mean, _read,
                                      counts, per_game, v1_consistency)
 
+#: The tie keys of the current development iteration (amendment 2); the
+#: snapshot of `lgref_v22` uses them. Iteration 1's snapshot
+#: (`v22c_rule_level_dev.json`) was made with 'text'.
+TIE_KEYS = 'structure'
+
 #: P1, declared before the official run (lgref-v22-declaration.md).
 PURITY_BAR = 5.0
 
@@ -151,9 +156,9 @@ def corrected_snapshot(game, nodes, together, old, v21, sheet):
     member = sheet.membership()
     new = lgref_v22(nodes, together=together)
     result = v2.identify(nodes, seed=0, together=together, keyed=True,
-                         overlap=False, consumer=True)
+                         overlap=False, consumer=True, tie_keys=TIE_KEYS)
     plain = v2.identify(nodes, seed=0, together=together, keyed=True,
-                        overlap=False)
+                        overlap=False, tie_keys=TIE_KEYS)
     keyed = v2.key_level(result.communities, result.setup, result.keyed)
     placed, moves = v2.consumer_place(keyed, result.setup, result.keyed,
                                       nodes)
@@ -288,15 +293,15 @@ def criteria(split='dev', runs=RUNS):
     return out
 
 
-def criteria_all(split='dev', runs=RUNS):
+def criteria_all(split='dev', runs=RUNS, stem='v22c'):
     """[(name, holds, value, bar)] for V2.2 with every decision built in
     (amendment 1), in the declared order: displayed-group removals
     first, then Metric 11, then Metric 12 and purity, then the pool, the
     completeness and the patterns. Runs: `v22c_display_<split>.json`,
     `v22c_exp4_<split>.json`, `v22c_rule_level_<split>.json`."""
     from lgref.bench import v22_display as vd
-    display = _read('v22c_display_{}.json'.format(split), runs)
-    snap = _read('v22c_rule_level_{}.json'.format(split), runs)
+    display = _read('{}_display_{}.json'.format(stem, split), runs)
+    snap = _read('{}_rule_level_{}.json'.format(stem, split), runs)
     games = snap['games']
     frozen_games = snap['frozen']
     large = [g for g in games if g not in frozen_games]
@@ -308,7 +313,7 @@ def criteria_all(split='dev', runs=RUNS):
                 'games)'.format(len(display['games']), len(games)),
                 lost <= w,
                 '{} / {} / {}'.format(w, t, lost), 'losses <= wins'))
-    cons = per_game(_read('v22c_exp4_{}.json'.format(split),
+    cons = per_game(_read('{}_exp4_{}.json'.format(stem, split),
                           runs)['rows'], 'lgref_v22')
     c22 = _mean({g: cons[g] for g in frozen_games})
     c1 = _mean({g: v for g, v in v1_consistency(split, runs).items()
@@ -323,7 +328,7 @@ def criteria_all(split='dev', runs=RUNS):
     p21 = _mean({g: games[g]['v21_purity'] for g in frozen_games})
     out.append(('P2 purity, 7 frozen mean (no higher than V2.1)',
                 p22 <= p21 + 1e-12, p22, p21))
-    v21_b = per_game_bcubed(split, runs, 'v22c')
+    v21_b = per_game_bcubed(split, runs, stem)
     b22 = _mean({g: games[g]['v22_bcubed'] for g in frozen_games})
     b21 = _mean({g: v21_b[g] for g in frozen_games})
     out.append(('B BCubed, 7 frozen mean (no lower than V2.1)',
@@ -408,12 +413,12 @@ def frozen(split='dev', runs=RUNS):
     return all(holds for _n, holds, _v, _b in criteria(split, runs))
 
 
-def display_table(split='dev', runs=RUNS):
+def display_table(split='dev', runs=RUNS, stem='v22c'):
     """The displayed-group removals (reported first): per procedure and
     metric, V2.2 against V2.1 over the covered rules of the 8 dev games;
     exact rules; valid removals."""
     from lgref.bench import v22_display as vd
-    rec = _read('v22c_display_{}.json'.format(split), runs)
+    rec = _read('{}_display_{}.json'.format(stem, split), runs)
     lines = ['| procedure | ' + ' | '.join(m[1] for m in vd.METRICS)
              + ' | exact rules V2.2 / V2.1 | valid removals V2.2 / V2.1 |',
              '|---' * (len(vd.METRICS) + 3) + '|']
@@ -435,9 +440,11 @@ def display_table(split='dev', runs=RUNS):
     return '\n'.join(lines)
 
 
-def games_table_all(split='dev', runs=RUNS):
-    snap = _read('v22c_rule_level_{}.json'.format(split), runs)['games']
-    cons = per_game(_read('v22c_exp4_{}.json'.format(split), runs)['rows'],
+def games_table_all(split='dev', runs=RUNS, stem='v22c'):
+    snap = _read('{}_rule_level_{}.json'.format(stem, split),
+                 runs)['games']
+    cons = per_game(_read('{}_exp4_{}.json'.format(stem, split),
+                          runs)['rows'],
                     'lgref_v22')
     lines = ['| game | statements | purity V2.1 -> V2.2 | largest group | '
              'groups | one-statement groups | BCubed V2.1 -> V2.2 | '
@@ -524,13 +531,14 @@ def pool_table(split='dev', runs=RUNS):
 WEAK_SUPPORT = 2
 
 
-def support_table(split='dev', runs=RUNS, procedure='ownership'):
+def support_table(split='dev', runs=RUNS, procedure='ownership',
+                  stem='v22c'):
     """Criterion D's support per game: displayed groups (the setup group
     excepted), valid removals and why the others are invalid
     (`report.rejection`), for V2.2 and V2.1."""
     import collections
     from lgref.bench import report
-    rec = _read('v22c_display_{}.json'.format(split), runs)
+    rec = _read('{}_display_{}.json'.format(stem, split), runs)
     lines = ['| game | V2.2 groups | V2.2 valid | V2.2 invalid: why | '
              'V2.1 groups | V2.1 valid | V2.1 invalid: why | D here |',
              '|---' * 8 + '|']
@@ -556,12 +564,22 @@ def support_table(split='dev', runs=RUNS, procedure='ownership'):
     return '\n'.join(lines)
 
 
-def all_decisions_hold(split='dev', runs=RUNS):
-    return all(holds for _n, holds, _v, _b in criteria_all(split, runs))
+def all_decisions_hold(split='dev', runs=RUNS, stem='v22c'):
+    return all(holds for _n, holds, _v, _b in criteria_all(split, runs,
+                                                           stem))
 
 
 #: The withdrawn draft's blocks (its saved runs, `v22_*`).
 BLOCKS = {'criteria': criteria_table, 'games': games_table}
+
+#: Development iteration 2 (amendment 2; runs `v22i2_*`). Its pool is
+#: iteration 1's (the same candidates), so the pool block is not rerun.
+BLOCKS_I2 = {
+    'display': lambda: display_table(stem='v22i2'),
+    'criteria_all': lambda: criteria_table(
+        rows=criteria_all(stem='v22i2')),
+    'games_all': lambda: games_table_all(stem='v22i2'),
+    'support': lambda: support_table(stem='v22i2')}
 
 #: V2.2 with every decision built in (amendment 1; runs `v22c_*`).
 BLOCKS_ALL = {
@@ -582,6 +600,7 @@ def main(argv=None):
                    help='the withdrawn draft (lgref_v22_f1)')
     p = sub.add_parser('print')
     p.add_argument('--draft', action='store_true')
+    p.add_argument('--iteration', type=int, default=1)
     args = parser.parse_args(argv)
     if args.what == 'snapshot':
         record = snapshot(args.split, first=args.draft)
@@ -589,7 +608,9 @@ def main(argv=None):
         with open(args.out, 'w') as handle:
             json.dump(record, handle, indent=1, sort_keys=True)
         return
-    for name, block in (BLOCKS if args.draft else BLOCKS_ALL).items():
+    blocks = BLOCKS if args.draft else (
+        BLOCKS_I2 if args.iteration == 2 else BLOCKS_ALL)
+    for name, block in blocks.items():
         print('<!-- {}:begin -->'.format(name))
         print(block())
         print('<!-- {}:end -->'.format(name))

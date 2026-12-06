@@ -653,7 +653,8 @@ def lgref_v22_f1(nodes, seed=0, together=None, **_kw):
               'orphans': result.orphans})
 
 
-def lgref_v22(nodes, seed=0, together=None, **_kw):
+def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
+               _label='lgref_v22'):
     """LGREF V2.2 (#499; lgref-v22-declaration.md with its pre-test
     corrections). The rule level: C12's rule keys (one group per action
     and subject, read from `legal` and `does`), the rest of each
@@ -673,7 +674,7 @@ def lgref_v22(nodes, seed=0, together=None, **_kw):
     `info['also_used_by']` is the display-only note (`v2.also_used_by`)."""
     from lgref.identify import v2
     result = v2.identify(nodes, seed=seed, together=together, keyed=True,
-                         overlap=False, consumer=True)
+                         overlap=False, consumer=True, tie_keys=_tie_keys)
     contexts = list(result.contexts)
     level_context = [(frozenset(g), frozenset()) for g in result.rule_level]
     display = [v2.Candidate(g, (), 'display', len(contexts))
@@ -682,7 +683,7 @@ def lgref_v22(nodes, seed=0, together=None, **_kw):
     note = v2.also_used_by(nodes, result.rule_level, result.shared_apart,
                            result.communities)
     return CandidateGrouping(
-        'lgref_v22', result.rule_level, [n.node_id for n in nodes],
+        _label, result.rule_level, [n.node_id for n in nodes],
         candidates, contexts + [level_context],
         info={'communities': [sorted(c) for c, _s in result.communities],
               'shared_apart': result.shared_apart,
@@ -694,6 +695,21 @@ def lgref_v22(nodes, seed=0, together=None, **_kw):
               'ties': list(result.attach_shared),
               'orphans': result.orphans,
               'also_used_by': note})
+
+
+def lgref_v22(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2, in development (#499): iteration 2 (amendment 2 of
+    lgref-v22-declaration.md): iteration 1 with C11''s tie rule hashing
+    `v2.structural_keys` (no text) instead of statement text."""
+    return _lgref_v22(nodes, seed=seed, together=together)
+
+
+def lgref_v22_i1(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2 development iteration 1 (amendment 1, d447c59): the tie
+    rule hashes statement text. Kept so its runs (runs/v22c_*_dev.json,
+    labelled lgref_v22) keep meaning what they say."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _tie_keys='text', _label='lgref_v22_i1')
 
 
 def random_matched_v22(nodes, seed=0, reference=None, **_kw):
@@ -715,6 +731,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v21_ra', lgref_v21_ra),
     ('random_matched_v21_ra', random_matched_v21_ra),
     ('lgref_v22_f1', lgref_v22_f1),
+    ('lgref_v22_i1', lgref_v22_i1),
     ('lgref_v22', lgref_v22),
     ('random_matched_v22', random_matched_v22),
 ])
