@@ -766,7 +766,11 @@ ANALYSIS = {
         'the statements shown in the pair, those whose co-members (the '
         'other statements of its group) are not the same in the two '
         'groupings, a statement shown on one side only counting. A pure '
-        're-grouping of the same statements counts.'),
+        're-grouping of the same statements counts. The tic-tac-toe '
+        '"ending" pair (1d03 in this draw) is an expected harder item: its '
+        'two groupings differ only in whether the two diagonal statements '
+        'belong to the ending rule, a real difference under the partition '
+        'measure and a fair question for a person.'),
     'e_split': (
         'The share answering "split", per source, and agreement with '
         '`sheet_says_split` (the provisional sheet gives the group more '

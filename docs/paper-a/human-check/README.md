@@ -53,6 +53,10 @@ pair, count those whose co-members (the other statements of its group)
 are not the same in the two groupings; a statement shown on one side
 only counts. A pure re-grouping of the same statements counts; a pair
 that moves one statement between two-statement groups does not.
+The tic-tac-toe "ending" pair (1d03 in this draw) is an expected harder
+item: its two groupings differ only in whether the two diagonal
+statements belong to the ending rule. That is a real difference under
+the partition measure and a fair question for a person.
 
 What each format shows:
 
