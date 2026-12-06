@@ -126,30 +126,115 @@ def failed_row(game, method, procedure, group, reason):
             'changes_by_ref': {}, 'scatter': None, 'n_changed_atoms': None}
 
 
-def _evaluate_safe(job):
+def compare_changed(ca, cr, owners=None, rule=None):
+    """`ablation_metrics.compare` from CHANGED sets only: with a and r
+    the atoms of the candidate and of the reference, and ca = a ^ base,
+    cr = r ^ base, a ^ r = ca ^ cr, so the same numbers come from the
+    small changed sets, without keeping any whole behaviour."""
+    from lgref.bench import ablation_metrics as am
+    collateral = ca - cr
+    shortfall = cr - ca
+    diff = ca ^ cr
+    out = {'exactness': len(diff), 'collateral': len(collateral),
+           'shortfall': len(shortfall),
+           'exactness_by_kind': am.kind_counts(diff),
+           'collateral_by_kind': am.kind_counts(collateral),
+           'shortfall_by_kind': am.kind_counts(shortfall)}
+    if owners is not None:
+        damaged, unowned = {}, 0
+        for atom in collateral:
+            hit = [o for o, atoms_o in owners.items()
+                   if o != rule and atom in atoms_o]
+            if not hit:
+                unowned += 1
+            for o in hit:
+                damaged[o] = damaged.get(o, 0) + 1
+        out['rules_broken'] = sorted(damaged)
+        out['damage_by_rule'] = damaged
+        out['collateral_unowned'] = unowned
+    return out
+
+
+class _Refs(object):
+    """What the measure keeps of one game's references: each reference
+    removal's CHANGED atoms (r ^ base) and its change, and the base
+    behaviour and atoms. The whole reference behaviours are dropped as
+    soon as their changed atoms are known (homestead's 50 references
+    held whole took over 7 GB, 2026-12-06)."""
+
+    def __init__(self, game, base_text, states):
+        from lgref.bench import ablation_metrics as am
+        self.states = states
+        self.base = behaviour.behaviour(base_text, states)
+        self.base_atoms = am.atoms(self.base)
+        self.changes, self.changed, self.touched = {}, {}, {}
+        for change in probes.load_full_variants(game)[1]:
+            text = probes.variant_text(base_text, change)
+            atoms = am.atoms(behaviour.behaviour(text, states))
+            self.changes[change.id] = change
+            self.changed[change.id] = (None if atoms is None else
+                                       am.changed(atoms, self.base_atoms))
+            self.touched[change.id] = ex.edited_statements(base_text, text)
+            del atoms
+        self.owners = {cid: c for cid, c in self.changed.items()
+                       if c is not None}
+
+
+def evaluate(refs, job):
+    """One removal's row, as `experiments._evaluate` measures it, minus
+    the behavioural agreement (precision and recall against each
+    reference), which no declared metric reads and which needs the
+    whole reference behaviours. Never raises."""
+    from lgref.bench import ablation_metrics as am
+    (game, method, procedure, index, text, touched, empty, n_relaxed,
+     n_protected, draw) = job
     try:
-        return ex._evaluate(job)
+        cand = behaviour.behaviour(text, refs.states)
+        valid, reason = (False, 'empty') if empty else behaviour.validity(
+            text, refs.states, cand, base=refs.base)
+        row = {'game': game, 'method': method, 'procedure': procedure,
+               'draw': draw, 'group': index, 'empty': empty,
+               'valid': valid, 'invalid_reason': None if valid else reason,
+               'changes': (not empty) and behaviour.changes_anything(
+                   refs.base, cand),
+               'touched': sorted(touched), 'n_relaxed': n_relaxed,
+               'n_protected': n_protected, 'changes_by_ref': {}}
+        cand_atoms = am.atoms(cand)
+        del cand
+        ca = (am.changed(cand_atoms, refs.base_atoms)
+              if cand_atoms is not None else None)
+        row['scatter'] = (am.scatter(ca, refs.owners)
+                          if ca is not None else None)
+        row['n_changed_atoms'] = len(ca) if ca is not None else None
+        for cid, change in refs.changes.items():
+            results = probes.run_probes(text, change)
+            passed = sorted(p for p, (ok, _r) in results.items() if ok)
+            ref_touched = refs.touched[cid]
+            union = set(touched) | ref_touched
+            cr = refs.changed[cid]
+            row['changes_by_ref'][cid] = {
+                'probes_passed': passed, 'n_probes': len(results),
+                'all_probes': len(passed) == len(results),
+                'edit_jaccard': (len(set(touched) & ref_touched)
+                                 / float(len(union)) if union else None),
+                'ablation': (compare_changed(ca, cr, refs.owners, cid)
+                             if ca is not None and cr is not None
+                             else None)}
+        return row
     except Exception as error:                    # noqa: BLE001
-        return failed_row(job[0], job[1], job[2], job[3],
+        return failed_row(game, method, procedure, index,
                           '{}: {}'.format(type(error).__name__, error))
 
 
-def game_rows(game, groupings, evaluate=None):
+def game_rows(game, groupings):
     """(rows, setup) for one game; `groupings` is {method: Grouping}.
     Identical removal texts are evaluated once."""
     from lgref.bench import catalog
-    evaluate = evaluate or _evaluate_safe
     with open(catalog.game_path(game)) as handle:
         base_text = handle.read()
     nodes = ex._nodes(game)
     states, how = full_state_set(game, base_text)
-    base_beh = behaviour.behaviour(base_text, states)
-    refs = {}
-    for change in probes.load_full_variants(game)[1]:
-        text = probes.variant_text(base_text, change)
-        refs[change.id] = (change, behaviour.behaviour(text, states),
-                           ex.edited_statements(base_text, text))
-    ex._share(states, base_beh, refs, False)
+    refs = _Refs(game, base_text, states)
     rows, cache = [], {}
     for method, grouping in groupings.items():
         for procedure in PROCEDURES:
@@ -166,7 +251,7 @@ def game_rows(game, groupings, evaluate=None):
                        sum(len(p) for p in item.relaxed.values()),
                        len(item.protected), None)
                 if item.text not in cache:
-                    cache[item.text] = evaluate(job)
+                    cache[item.text] = evaluate(refs, job)
                 row = dict(cache[item.text])
                 row.update(game=game, method=method, procedure=procedure,
                            group=k, touched=sorted(touched),
@@ -178,25 +263,40 @@ def game_rows(game, groupings, evaluate=None):
                 rows.append(row)
     setup = {'state_set': how, 'n_states': len(states),
              'changes': {cid: {'kind': c.kind, 'rule': c.rule,
-                               'touched': sorted(t)}
-                         for cid, (c, _b, t) in refs.items()}}
+                               'touched': sorted(refs.touched[cid])}
+                         for cid, c in refs.changes.items()}}
     return rows, setup
 
 
-def run(games, methods, seed=0):
+def run(games, methods, seed=0, out=None):
+    """The record for `games`. With `out`, the record is written after
+    every game, and games already in an existing `out` (same methods)
+    are kept, not run again, so a stopped run resumes."""
     from lgref.bench.experiments import grouping_for
-    record = {'commit': ex.commit(), 'games': list(games),
-              'methods': list(methods), 'seed': seed, 'rows': [],
-              'setup': {}}
+    record = {'commit': ex.commit(), 'games': [], 'methods': list(methods),
+              'seed': seed, 'rows': [], 'setup': {}}
+    if out and os.path.exists(out):
+        with open(out) as handle:
+            old = json.load(handle)
+        if old.get('methods') == list(methods) and old.get('seed') == seed:
+            record = old
+            record.setdefault('resumed_at', []).append(ex.commit())
     for game in games:
+        if game in record['setup']:
+            continue
         started = time.time()
         nodes = ex._nodes(game)
         groupings = {m: grouping_for(m, nodes, seed) for m in methods}
         rows, setup = game_rows(game, groupings)
         record['rows'].extend(rows)
         record['setup'][game] = setup
+        record['games'].append(game)
         ex._progress('{}: {} removals, {:.0f}s'.format(
             game, len(rows), time.time() - started))
+        if out:
+            with open(out, 'w') as handle:
+                json.dump(record, handle, indent=1, sort_keys=True,
+                          default=list)
     return record
 
 
@@ -327,9 +427,9 @@ def main(argv=None):
         return
     games = args.games.split(',') if args.games else \
         catalog.in_split(args.split)
-    record = run(games, args.methods.split(','))
-    record['command'] = ' '.join(sys.argv)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    record = run(games, args.methods.split(','), out=args.out)
+    record['command'] = ' '.join(sys.argv)
     with open(args.out, 'w') as handle:
         json.dump(record, handle, indent=1, sort_keys=True, default=list)
 

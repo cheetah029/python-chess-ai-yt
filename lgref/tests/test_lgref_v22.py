@@ -332,12 +332,70 @@ def test_display_measure_never_raises(monkeypatch):
         got = vd.display_interventions(nodes, grouping, procedure)
         assert got and all(item is None and 'cannot build' in error
                            for _k, item, error in got)
-    monkeypatch.setattr(ex, '_evaluate', _boom)
-    out = vd._evaluate_safe(('nim', 'm', 'ownership', 3, '', set(),
+    monkeypatch.setattr(vd.behaviour, 'behaviour', _boom)
+    import types
+    refs = types.SimpleNamespace(states=[], base=None, base_atoms=None,
+                                 changes={}, changed={}, touched={},
+                                 owners={})
+    out = vd.evaluate(refs, ('nim', 'm', 'ownership', 3, '', set(),
                              False, 0, 0, None))
     assert out['valid'] is False
     assert out['invalid_reason'].startswith('build failed')
     assert 'cannot build' in out['invalid_reason']
+    del ex
+
+
+def test_compare_from_changed_sets_equals_compare():
+    from lgref.bench import ablation_metrics as am
+    from lgref.bench import v22_display as vd
+    rng = random.Random(7)
+    universe = [('legal', i, 'r', 'm') for i in range(12)] + \
+        [('terminal', i) for i in range(6)] + \
+        [('goal', i, 'r', 100) for i in range(6)]
+    for _ in range(50):
+        base = frozenset(x for x in universe if rng.random() < 0.5)
+        a = frozenset(x for x in universe if rng.random() < 0.5)
+        r = frozenset(x for x in universe if rng.random() < 0.5)
+        owners = {'o1': am.changed(r, base),
+                  'o2': frozenset(x for x in universe if rng.random() < .3)}
+        assert vd.compare_changed(am.changed(a, base), am.changed(r, base),
+                                  owners, 'o1') == am.compare(
+            a, r, base, owners, 'o1')
+
+
+def test_light_evaluation_matches_experiment_one_on_nim():
+    """The memory-light evaluator gives Experiment 1's validity and
+    ablation metrics for the same removal and references."""
+    from lgref.bench import behaviour, probes
+    from lgref.bench import experiments as ex
+    from lgref.bench import v22_display as vd
+    game = 'nim'
+    base_text = open(catalog.game_path(game)).read()
+    nodes = load(catalog.game_path(game))
+    states, _how = vd.full_state_set(game, base_text)
+    refs = vd._Refs(game, base_text, states)
+    full = {}
+    for change in probes.load_full_variants(game)[1]:
+        text = probes.variant_text(base_text, change)
+        full[change.id] = (change, behaviour.behaviour(text, states),
+                           ex.edited_statements(base_text, text))
+    ex._share(states, behaviour.behaviour(base_text, states), full, False)
+    grouping = methods.lgref_v22(nodes, seed=0)
+    for procedure in vd.PROCEDURES:
+        for k, item, _e in vd.display_interventions(nodes, grouping,
+                                                    procedure):
+            touched = {int(n.split('#')[1]) for n in item.removed}
+            job = ('nim', 'm', procedure, k, item.text, touched,
+                   item.empty, 0, 0, None)
+            light, heavy = vd.evaluate(refs, job), ex._evaluate(job)
+            for key in ('valid', 'invalid_reason', 'changes',
+                        'n_changed_atoms', 'scatter'):
+                assert light[key] == heavy[key], key
+            for cid in full:
+                a = light['changes_by_ref'][cid]
+                b = heavy['changes_by_ref'][cid]
+                assert a['ablation'] == b['ablation']
+                assert a['probes_passed'] == b['probes_passed']
 
 
 C13_GAME = """
