@@ -1008,6 +1008,20 @@ def without(extractor, names):
 #: was lost in the first place.
 DERIVED_PREFIXES = ('Missing:', 'Has:', 'More:')
 
+#: Columns decorrelation never drops, and never drops a partner of.
+#: `Of:` marks the columns `gdl.located_owners` adds (#483): a role-less
+#: fluent re-read as the property of whoever owns the place it names.
+#: Their dependencies on other columns are mostly RULE-SHAPED BUT NOT
+#: EXACT -- a bishop armed for a reactive capture belongs to the side to
+#: move in 94 of 97 sampled positions, not all -- so a sample of 16 games
+#: finds dependencies a larger one breaks, and dropping on them would
+#: throw away exactly the ownership these columns were added to show.
+#: Keeping a true duplicate costs only interpretation (two weights share
+#: one signal, `replicate.dependent_columns`); dropping a false one
+#: blinds the evaluation. Skipping the whole pair also leaves every drop
+#: among the other columns exactly as it was.
+NEVER_DROPPED_PREFIXES = ('Of:',)
+
 
 def dedupe_by_features(extractor, perspective_of=None):
     """`(engine, turns) -> turns`, keeping one move per distinct feature
@@ -1198,6 +1212,9 @@ def decorrelate(extractor, make_engine, games=16, plies=140, seed=5):
 
     for first, second, _slope in dependent_columns(vectors):
         if first in dropped or second in dropped:
+            continue
+        if any(name.startswith(NEVER_DROPPED_PREFIXES)
+               for name in (first, second)):
             continue
         dropped.add(first if rank(first) < rank(second) else second)
     return without(extractor, sorted(dropped)), sorted(dropped)

@@ -141,3 +141,50 @@ Mutation checks, each done in a scratch clone and reverted:
 
 An in-file test also drops the pawn count on purpose and checks that it
 is reported.
+
+## Whose piece a fluent describes (#483)
+
+The fluent audit asks whether each fluent is *seen*. It could not ask whether a fluent is
+seen as the right side's.
+
+A fluent that names no role is credited to the side to move. That suits a shared quantity
+such as `pile(5)`. It is wrong for a property of one side's piece:
+- `queen_form(b,1,rook)` names a square, and the queen on that square belongs to someone.
+- Credited to the mover, "my queen is in rook form" and "the opponent's queen is in rook
+  form" gave **identical** features.
+- The same held for `queen_royal`, `invulnerable`, `manipulation_freeze`, `reactive_armed`,
+  `spatial_move_last_turn` and `boulder_last`.
+
+**The fix is general** (`gdl.located_owners`). An owned fluent whose role argument has
+arguments before it keys that place to the role: `cell(b,1,white,queen)` keys `(b,1)` to
+white. A role-less fluent that contains a keyed place gets a copy of its columns under that
+owner, named `Of:<relation>^<offset>`. One copy is made per place it names. A place held by
+both roles credits nobody. No relation, piece or square is named.
+
+**Additions only.**
+- The shared columns are unchanged: checked on 1,689 Royal Chess positions.
+- Every other perfect-information game in the repository gets no `Of:` column, with or
+  without inferred ownership.
+- Saved players have no weights on the new columns, so they evaluate exactly as before.
+- Decorrelation never drops an `Of:` column, nor its partner (`NEVER_DROPPED_PREFIXES`).
+  The 25 recorded drops are unchanged.
+
+Why decorrelation must not drop them: their dependencies on other columns follow the rules'
+shape but are not exact. An armed bishop belongs to the side to move in 94 of 97 sampled
+positions, not in all of them. A 16-game sample finds dependencies that a 48-game sample
+breaks.
+
+**The test** (`test_royal_chess_features_see_whose_piece_a_fluent_describes`, both GDL
+extractors):
+- For every role-less fluent that names a square holding a role's piece, swap that
+  piece's owner and change nothing else.
+- The change in the features must differ between the state with the fluent and the state
+  without it.
+- On the code before #483, all seven relations came out BLIND TO OWNER.
+- `test_the_ownership_audit_catches_an_owner_blind_extractor` keeps that mutation check in
+  the suite.
+
+**Not blind before, and still not:** in reachable play, an invulnerable piece always
+belongs to the side that just moved, and a frozen one to the side to move. So the shared
+columns already carried those two by rule. The queen's form and royal status had no such
+link: about half of the sampled cases fell each way. Those were the real gap.
