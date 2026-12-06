@@ -1,7 +1,8 @@
 # Paper A: LGREF V2.0 against V1, development and test sets
 
 **V2.1 represents V2 in Paper A** (the user's decision, 2026-12-01, #456). This
-document reports **V2.0**, which is kept beside V2.1 in every table. The
+document reports **V2.0**, which V2.1 superseded; V2.0's columns are in
+the appendix "Superseded versions" of `grouping-version-tables.md` (#485). The
 two have the same candidates and interventions, so every objective
 result below (Metrics 1-10, the declared comparison, exact rules and the
 null) is V2's whichever build represents it. What differs is the
