@@ -315,8 +315,8 @@ class FullChange(Change):
         self.reuses = spec.get('reuses')
 
     def __repr__(self):
-        return '<FullChange {}:{} ({})>'.format(self.game, self.id,
-                                               self.rule)
+        return '<FullChange {}:{} ({})>'.format(
+            self.game, self.id, self.rule)
 
 
 def load_full_variants(game):
