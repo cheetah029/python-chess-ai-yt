@@ -22,6 +22,9 @@ default so an old build reproduces exactly:
   uniformly random legal plies (L1).
 - `--greedy-targets` fits a state from which an exploratory move was
   played to its one-ply greedy value (L3).
+- `--discount G` pulls every TD target toward even by G per ply (L4,
+  #510): a faster win is worth more, so stalling costs the winning side.
+  Amendment 2 fixes G = 0.995.
 
 The payload records the recipe and how many games were learned from.
 
@@ -180,16 +183,17 @@ def main():
 
     start_share = option('--random-starts', 0.0, float)
     greedy = '--greedy-targets' in sys.argv
+    discount = option('--discount', 1.0, float)
     recipe = {'cap': None,
               'random_starts': [start_share, 2, 30] if start_share else None,
-              'greedy_targets': greedy}
+              'greedy_targets': greedy, 'discount': discount}
     print('recipe', recipe, flush=True)
     history = run(make_engine, ext, rounds=rounds, games_per_round=per,
                   alpha=0.06, epsilon=0.25, seed=seed, max_turns=None,
                   progress=show, scales=scales,
                   support=support,
                   starts=(start_share, 2, 30) if start_share else None,
-                  greedy_targets=greedy, stats=stats)
+                  greedy_targets=greedy, stats=stats, discount=discount)
     print('games {0}, learned from {1}, updates {2}'.format(
         stats.get('games'), stats.get('finished'), stats.get('updates')),
         flush=True)

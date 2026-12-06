@@ -407,3 +407,158 @@ def test_random_starts_leave_the_learners_stream_alone():
     c = run(_make_mnk, mnk_features, starts=(1.0, 2, 6), **kwargs)
     assert a[-1].weights == b[-1].weights
     assert a[-1].weights != c[-1].weights
+
+
+# --- L4 (#510): the discounted target, on cases known by hand --------------
+
+
+class _Chain(object):
+    """A forced line: `a` wins after `length` plies of single moves. State
+    `k` (k plies played) carries the feature `c<length>_<k>` only, so each
+    state's value is its own weight."""
+
+    LENGTH = 1
+
+    def __init__(self, variant='full', max_turns=None):
+        self.plies, self.winner, self.current_player = 0, None, 'a'
+
+    def get_all_legal_turns(self):
+        return [] if self.winner else ['on']
+
+    def execute_turn(self, turn):
+        self.plies += 1
+        self.current_player = 'b' if self.current_player == 'a' else 'a'
+        if self.plies >= self.LENGTH:
+            self.winner = 'a'
+
+    def is_game_over(self):
+        return self.winner is not None
+
+
+class _ChainOf1(_Chain):
+    LENGTH = 1
+
+
+class _ChainOf3(_Chain):
+    LENGTH = 3
+
+
+def _chain_features(engine):
+    if engine.is_game_over():
+        return {}
+    return {(engine.current_player,
+             'c{0}_{1}'.format(engine.LENGTH, engine.plies)): 1}
+
+
+def _start_value(game, discount, games=400):
+    weights = {}
+    for seed in range(games):
+        play_and_learn(game, _chain_features, weights, random.Random(seed),
+                       epsilon=0.0, alpha=0.3, discount=discount)
+    return value(weights, {'c{0}_0'.format(game.LENGTH): 1})
+
+
+def _chain_values_match(discount, gamma=0.9):
+    """Do the start values of a forced win in 1 and in 3 sit at L4's
+    fixed point for `gamma`, 0.5 + gamma**k / 2 (0.95 and 0.8645)?"""
+    near, far = _start_value(_ChainOf1, discount), _start_value(_ChainOf3,
+                                                                discount)
+    return (abs(near - (0.5 + gamma / 2)) < 0.01
+            and abs(far - (0.5 + gamma ** 3 / 2)) < 0.01 and near > far)
+
+
+def test_a_forced_win_in_1_is_worth_more_than_a_forced_win_in_3():
+    """L4's fixed point: a win k plies away is worth 0.5 + gamma**k / 2,
+    so with gamma = 0.9 a win in 1 is worth 0.95 and a win in 3 0.8645."""
+    assert _chain_values_match(0.9)
+
+
+def test_the_forced_win_test_fails_without_the_discount():
+    """Mutation check: with gamma = 1 (the old target) the same test
+    fails -- both lines head toward 1, so the test measures L4."""
+    assert not _chain_values_match(1.0)
+
+
+class _PassOrProgress(object):
+    """`a`, to move at `home`, may `go` (b must then reply, and a wins on
+    the next ply) or `pass` (b must reply and the position is `home`
+    again). Each state carries one feature naming it."""
+
+    def __init__(self, variant='full', max_turns=None):
+        self.where, self.winner, self.current_player = 'home', None, 'a'
+
+    def get_all_legal_turns(self):
+        if self.winner:
+            return []
+        return ['go', 'pass'] if self.where == 'home' else ['reply']
+
+    def execute_turn(self, turn):
+        if self.where == 'home':
+            self.where = 'gone' if turn == 'go' else 'passed'
+        elif self.where == 'gone':
+            self.where = 'won'
+        elif self.where == 'won':
+            self.winner = 'a'
+        else:
+            self.where = 'home'
+        self.current_player = 'b' if self.current_player == 'a' else 'a'
+
+    def is_game_over(self):
+        return self.winner is not None
+
+
+def _place_features(engine):
+    if engine.is_game_over():
+        return {}
+    return {(engine.current_player, engine.where): 1}
+
+
+def _pass_and_progress(discount):
+    """a's value of `go` and of `pass` (1 - V of the state each leads to),
+    after training with exploration (and greedy targets, L3, so the
+    explored pass does not dilute `home`)."""
+    weights = {}
+    for seed in range(800):
+        play_and_learn(_PassOrProgress, _place_features, weights,
+                       random.Random(seed), epsilon=0.5, alpha=0.2,
+                       discount=discount, greedy_targets=True)
+    return (1.0 - value(weights, {'gone': 1}),
+            1.0 - value(weights, {'passed': 1}))
+
+
+def _pass_values_match(discount, gamma=0.9):
+    """L4's fixed point for `gamma`: `go` wins 2 plies later, worth
+    0.5 + gamma**2 / 2 = 0.905; `pass` returns home (whose best line wins
+    in 3) 2 plies later, worth 0.5 + gamma**4 / 2 = 0.828."""
+    go, pass_ = _pass_and_progress(discount)
+    return (abs(go - (0.5 + gamma ** 2 / 2)) < 0.015
+            and abs(pass_ - (0.5 + gamma ** 4 / 2)) < 0.015 and go > pass_)
+
+
+def test_a_pass_when_winning_scores_below_the_move_that_progresses():
+    assert _pass_values_match(0.9)
+
+
+def test_the_pass_test_fails_without_the_discount():
+    """Mutation check: with gamma = 1 the pass costs nothing at the fixed
+    point, and the test above fails."""
+    assert not _pass_values_match(1.0)
+
+
+def test_the_discount_is_general_on_mnk():
+    """Nothing in L4 names a game: on m,n,k with the declared gamma the
+    learned value still plays far above chance against exact play."""
+    extractor = with_mobility(mnk_features)
+    scales = {}
+    history = run(_make_mnk, extractor, rounds=4, games_per_round=25,
+                  alpha=0.08, epsilon=0.25, seed=1, scales=scales,
+                  discount=0.995)
+    weights = history[-1].weights
+
+    def policy(game, rng):
+        return choose(game, game.get_all_legal_turns(), weights,
+                      extractor, rng, 0.0, scales)
+
+    learned = optimal_action_rate(_make_mnk, optimal_moves, policy,
+                                  trials=120, seed=99)
+    assert learned.rate > 2.0 * learned.chance

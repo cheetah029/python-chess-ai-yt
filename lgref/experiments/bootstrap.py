@@ -228,7 +228,7 @@ def _best(engine, turns, weights, extractor, scales=None):
 def play_and_learn(make_engine, extractor, weights, rng, variant='full',
                    max_turns=None, alpha=0.05, epsilon=0.15, scales=None,
                    accumulator=None, searcher=None, support=None,
-                   greedy_targets=False, stats=None):
+                   greedy_targets=False, stats=None, discount=1.0):
     """One self-play game, updating `weights` in place by TD(0).
 
     Returns the number of updates applied. The update is the logistic
@@ -277,6 +277,11 @@ def play_and_learn(make_engine, extractor, weights, rng, variant='full',
     `stats`, if given, counts `games`, `finished` (games that reached a
     result and were learned from) and `updates`, and lists each game's
     length in plies under `game_plies`, so a very long game is visible.
+
+    `discount` (#510, L4) pulls every target toward even by that factor
+    per ply: `target = 0.5 + discount * (raw - 0.5)`. The default 1.0 is
+    the plain, tempo-blind target; below 1 a faster win is worth more.
+    The same for every game: nothing about any action is named.
 
     `max_turns=None` (the default) is NO CAP: the game runs until the
     rules end it (`UNCAPPED`). A number is a cap only a caller can ask for.
@@ -380,6 +385,11 @@ def play_and_learn(make_engine, extractor, weights, rng, variant='full',
             # Perspectives alternate, so flip when the mover changed.
             target = (next_value if next_mover == mover
                       else 1.0 - next_value)
+        # L4 (#510): every ply pulls the target a factor `discount`
+        # toward even, so a win k plies away is worth 0.5 + discount**k/2
+        # and a wasted ply costs the side that is winning. A draw (0.5)
+        # is unchanged at any distance. 1.0 is the plain target.
+        target = 0.5 + discount * (target - 0.5)
         prediction = value(weights, feats)
         error = target - prediction
         for name, amount in feats.items():
@@ -466,7 +476,8 @@ def run(make_engine, extractor, rounds=6, games_per_round=20,
         variant='full', max_turns=None, alpha=0.05, epsilon=0.15,
         seed=0, evaluate_round=None, progress=None, scales=None,
         adaptive=True, searcher=None, budget_seconds=None,
-        support=None, starts=None, greedy_targets=False, stats=None):
+        support=None, starts=None, greedy_targets=False, stats=None,
+        discount=1.0):
     """Rounds of TD self-play from ZERO weights.
 
     `evaluate_round(weights)` may return a score to record per round --
@@ -542,7 +553,7 @@ def run(make_engine, extractor, rounds=6, games_per_round=20,
                            alpha=step, epsilon=spread, scales=scales,
                            accumulator=accumulator, searcher=searcher,
                            support=support, greedy_targets=greedy_targets,
-                           stats=stats)
+                           stats=stats, discount=discount)
         average_count += 1
         for name, w in weights.items():
             previous = averaged.get(name, 0.0)
