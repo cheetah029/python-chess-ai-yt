@@ -1,0 +1,305 @@
+# Full-coverage reference variants for Leduc hold'em (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). Hidden
+# information: the game had no targeted variants. A rule gets a
+# variant where a behaviour-level probe (legal moves, facts of the
+# state, ending, payoff) can tell it apart; the probe language has no
+# percept check. Convention PASS: a role left with no legal move passes.
+#
+# holds(P,C): P's private card; board(C): the public card; round(R);
+# control(P); bets(K): bets and raises so far this round; bet_by(P);
+# stake(S): the pot size before this round; showdown(X) and
+# folded(P,X) end the hand for a pot of X.
+game: leducholdem
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, betting, dealing, folding, raising, revealing, round_end, seeing, showdown, stakes]
+targeted: {}
+not_covered:
+  seeing: >-
+    Its statements are percepts (each player learns their card's rank,
+    the public card and the other's actions, and the cards at a
+    showdown). Removing them changes only what the players see; the
+    probe language checks no percepts.
+changes:
+
+  - id: full_no_dealing
+    rule: dealing
+    kind: coverage
+    summary: >-
+      No private cards are dealt: at the deal nature passes (PASS), and
+      the first betting round starts as before, but nobody holds a card.
+      A showdown then has no higher or paired card, so it always splits
+      the pot (50 each). The public card is still turned.
+    edits:
+      - replace: "legal(random,deal(C,D)) :- true(dealing) & card(C) & card(D) & distinct(C,D)"
+        with: "legal(random,noop) :- true(dealing)"
+      - remove: "next(holds(player1,C)) :- does(random,deal(C,D))\n"
+      - remove: "next(holds(player2,D)) :- does(random,deal(C,D))\n"
+      - replace: "next(round(1)) :- does(random,deal(C,D))"
+        with: "next(round(1)) :- true(dealing)"
+      - replace: "next(control(player1)) :- does(random,deal(C,D))"
+        with: "next(control(player1)) :- true(dealing)"
+      - replace: "next(bets(0)) :- does(random,deal(C,D))"
+        with: "next(bets(0)) :- true(dealing)"
+    probes:
+      - id: a_nature_passes
+        role: changed
+        says: at the deal nature can only pass
+        state: dealing stake(1)
+        expect:
+          - moves: random
+            are: noop
+      - id: b_round_starts_without_cards
+        role: changed
+        says: after the deal the first round starts and nobody holds a card
+        state: dealing stake(1)
+        play: random=noop player1=noop player2=noop
+        expect:
+          - holds: round(1)
+          - holds: control(player1)
+          - holds: holds(player1,k1)
+            is: false
+      - id: c_fold_unchanged
+        role: unchanged
+        says: a fold still pays by the pot
+        state: folded(player2,3) round(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - terminal: true
+          - goal: player1 59
+          - goal: player2 41
+
+  - id: full_no_revealing
+    rule: revealing
+    kind: coverage
+    summary: >-
+      No public card is turned: when the first betting round ends, the
+      second starts at once with player1 to act. With no public card no
+      hand is paired, so the higher private card wins the showdown.
+    edits:
+      - remove: "legal(random,reveal(C)) :- true(revealing) & card(C) & ~dealt(C)\n"
+      - replace: "revealed_now :- does(random,reveal(C))"
+        with: "revealed_now :- true(round(1)) & round_ends"
+      - remove: "next(board(C)) :- does(random,reveal(C))\n"
+      - replace: "next(round(2)) :- does(random,reveal(C))"
+        with: "next(round(2)) :- revealed_now"
+      - remove: "next(revealing) :- true(round(1)) & round_ends\n"
+      - replace: "next(control(player1)) :- does(random,reveal(C))"
+        with: "next(control(player1)) :- revealed_now"
+      - replace: "next(bets(0)) :- does(random,reveal(C))"
+        with: "next(bets(0)) :- revealed_now"
+    probes:
+      - id: a_second_round_at_once
+        role: changed
+        says: after a call in round 1, round 2 starts with player1 to act
+        state: round(1) control(player2) bets(1) bet_by(player1) stake(1) holds(player1,k1) holds(player2,q1)
+        play: player2=call player1=noop random=noop
+        expect:
+          - holds: round(2)
+          - holds: control(player1)
+          - holds: revealing
+            is: false
+      - id: b_round_one_unchanged
+        role: unchanged
+        says: the call still grows the stake
+        state: round(1) control(player2) bets(1) bet_by(player1) stake(1) holds(player1,k1) holds(player2,q1)
+        play: player2=call player1=noop random=noop
+        expect:
+          - holds: stake(3)
+      - id: c_betting_unchanged
+        role: unchanged
+        says: player1 may still check or bet
+        state: round(1) control(player1) bets(0) stake(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - moves: player1
+            are: bet check
+
+  - id: full_no_betting
+    rule: betting
+    kind: coverage
+    summary: >-
+      Nobody may bet: a player can only check, so each round ends after
+      two checks (calling, raising and folding answer a bet and never
+      arise).
+    edits:
+      - remove: "legal(P,bet) :- true(control(P)) & ~facing(P)\n"
+    probes:
+      - id: a_only_check
+        role: changed
+        says: player1 can only check
+        state: round(1) control(player1) bets(0) stake(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - moves: player1
+            are: check
+      - id: b_fold_unchanged
+        role: unchanged
+        says: a fold still pays by the pot
+        state: folded(player2,3) round(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - goal: player1 59
+
+  - id: full_no_raising
+    rule: raising
+    kind: coverage
+    summary: >-
+      Nobody may raise: facing a bet, a player calls or folds.
+    edits:
+      - remove: "legal(P,raise) :- true(control(P)) & facing(P) & true(bets(1))\n"
+    probes:
+      - id: a_no_raise
+        role: changed
+        says: player2 facing the first bet may call or fold only
+        state: round(1) control(player2) bets(1) bet_by(player1) stake(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - moves: player2
+            are: call fold
+      - id: b_betting_unchanged
+        role: unchanged
+        says: player1 may still check or bet
+        state: round(1) control(player1) bets(0) stake(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - moves: player1
+            are: bet check
+
+  - id: full_no_folding
+    rule: folding
+    kind: coverage
+    summary: >-
+      Nobody may fold: facing a bet, a player calls or raises.
+    edits:
+      - remove: "legal(P,fold) :- true(control(P)) & facing(P)\n"
+    probes:
+      - id: a_no_fold
+        role: changed
+        says: player2 facing the first bet may call or raise only
+        state: round(1) control(player2) bets(1) bet_by(player1) stake(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - moves: player2
+            are: call raise
+      - id: b_betting_unchanged
+        role: unchanged
+        says: player1 may still check or bet
+        state: round(1) control(player1) bets(0) stake(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - moves: player1
+            are: bet check
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: the player to act keeps acting. A round
+      then ends only on player2's check or a call, which player1 alone
+      cannot give, so the hand never ends.
+    edits:
+      - replace: "next(control(Q)) :- true(control(P)) & opponent(P,Q) & ~round_ends & ~folding"
+        with: "next(control(P)) :- true(control(P)) & ~round_ends & ~folding"
+    probes:
+      - id: a_player1_keeps_move
+        role: changed
+        says: after player1 checks, player1 is still to act
+        state: round(1) control(player1) bets(0) stake(1) holds(player1,k1) holds(player2,q1)
+        play: player1=check player2=noop random=noop
+        expect:
+          - holds: control(player1)
+      - id: b_moves_unchanged
+        role: unchanged
+        says: player1 may still check or bet
+        state: round(1) control(player1) bets(0) stake(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - moves: player1
+            are: bet check
+
+  - id: full_no_round_end
+    rule: round_end
+    kind: coverage
+    summary: >-
+      A betting round never ends: two checks or a call do not close it,
+      so play stays in round 1, the turn keeps passing, and the hand ends
+      only by a fold.
+    edits:
+      - remove: "round_ends :- does(P,call)\n"
+      - remove: "round_ends :- does(player2,check)\n"
+    probes:
+      - id: a_call_does_not_close
+        role: changed
+        says: after a call in round 1 the turn passes and the public card is not turned
+        state: round(1) control(player2) bets(1) bet_by(player1) stake(1) holds(player1,k1) holds(player2,q1)
+        play: player2=call player1=noop random=noop
+        expect:
+          - holds: control(player1)
+          - holds: revealing
+            is: false
+      - id: b_fold_unchanged
+        role: unchanged
+        says: a fold still ends the hand and pays by the pot
+        state: folded(player2,3) round(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - terminal: true
+          - goal: player2 41
+
+  - id: full_no_stakes
+    rule: stakes
+    kind: coverage
+    summary: >-
+      The pot never grows: every hand is played for the ante alone, so a
+      showdown or a fold always pays from a pot of 1 (53 to the winner,
+      47 to the loser).
+    edits:
+      - replace: "next(stake(X)) :- true(stake(S)) & does(P,call) & true(round(R)) & true(bets(K)) & amount(R,S,K,X)"
+        with: "next(stake(S)) :- true(stake(S)) & does(P,call)"
+      - replace: "next(showdown(X)) :- true(round(2)) & does(P,call) & true(stake(S)) & true(bets(K)) & amount(2,S,K,X)"
+        with: "next(showdown(S)) :- true(round(2)) & does(P,call) & true(stake(S))"
+      - replace: "next(folded(P,X)) :- does(P,fold) & true(round(R)) & true(stake(S)) & true(bets(K)) & succ(J,K) & amount(R,S,J,X)"
+        with: "next(folded(P,S)) :- does(P,fold) & true(stake(S))"
+    probes:
+      - id: a_call_keeps_stake
+        role: changed
+        says: a call in round 1 leaves the stake at 1
+        state: round(1) control(player2) bets(1) bet_by(player1) stake(1) holds(player1,k1) holds(player2,q1)
+        play: player2=call player1=noop random=noop
+        expect:
+          - holds: stake(1)
+      - id: b_fold_for_the_ante
+        role: changed
+        says: folding to a raise in round 1 ends the hand with a pot of 1
+        state: round(1) control(player2) bets(2) bet_by(player1) stake(1) holds(player1,k1) holds(player2,q1)
+        play: player2=fold player1=noop random=noop
+        expect:
+          - holds: folded(player2,1)
+      - id: c_moves_unchanged
+        role: unchanged
+        says: player2 facing a bet may call, raise or fold
+        state: round(1) control(player2) bets(1) bet_by(player1) stake(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - moves: player2
+            are: call fold raise
+
+  - id: full_no_showdown
+    rule: showdown
+    kind: coverage
+    summary: >-
+      The cards are never compared: the hand still ends after round 2,
+      but nobody is paid for it. The fold payoff is unchanged.
+    edits:
+      - remove: "goal(P,W) :- beats(P) & true(showdown(X)) & payoff(X,W,L)\n"
+      - remove: "goal(P,L) :- opponent(P,Q) & beats(Q) & true(showdown(X)) & payoff(X,W,L)\n"
+      - remove: "goal(P,50) :- player(P) & true(showdown(X)) & split\n"
+    probes:
+      - id: a_no_showdown_payoff
+        role: changed
+        says: at a showdown neither player has a goal value
+        state: showdown(3) round(2) board(j1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - terminal: true
+          - goals: player1
+            are: ''
+          - goals: player2
+            are: ''
+      - id: b_fold_unchanged
+        role: unchanged
+        says: a fold still pays by the pot
+        state: folded(player2,3) round(1) holds(player1,k1) holds(player2,q1)
+        expect:
+          - goal: player1 59

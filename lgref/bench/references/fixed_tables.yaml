@@ -42,6 +42,21 @@ fixed_tables:
     right: {verdict: language, why: "board geometry: the column to the right"}
   montyhall:
     door: {verdict: language, why: "vocabulary: the three doors"}
+  homestead:
+    atleast: {verdict: language, why: "counting comparison"}
+    cost: {verdict: rule, why: "what each building costs: part of that building's rule"}
+    food: {verdict: rule, why: "what may feed a house (and be given): the feeding rule's content"}
+    gain: {verdict: rule, why: "a gain capped at 4: the storage limit, not plain arithmetic"}
+    goods: {verdict: rule, why: "which goods may be traded: the trading rule's content"}
+    less: {verdict: language, why: "counting comparison"}
+    num: {verdict: language, why: "the numbers"}
+    once: {verdict: rule, why: "which buildings are built once: part of those buildings' rules"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    plus: {verdict: language, why: "addition"}
+    renown: {verdict: rule, why: "the fame each building gives: rule content"}
+    season: {verdict: rule, why: "which season each round is in: the calendar rule itself"}
+    stored: {verdict: rule, why: "at most 4 of a good: the storage limit"}
+    succ: {verdict: language, why: "successor table: counting"}
   skirmish:
     close: {verdict: language, why: "board geometry: adjacent coordinates"}
     coord: {verdict: language, why: "board coordinates"}

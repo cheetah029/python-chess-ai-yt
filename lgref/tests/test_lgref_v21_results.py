@@ -89,7 +89,7 @@ def test_retry_floor_is_v1s(tmp_path):
 def test_v20_against_v1_is_the_published_tally():
     from lgref.bench import v2_review
     for split, (better, n) in vr.V20_AGAINST_V1.items():
-        games = catalog.in_split(split)
+        games = catalog.frozen_split(split)   # as published (#491)
         _cells, got = v2_review.tally('v2_v1', games)
         assert (got[0], len(games)) == (better, n)
 
@@ -101,8 +101,9 @@ def test_snapshot_is_what_the_code_gives(split):
         pytest.skip('no {} snapshot yet'.format(split))
     with open(path) as handle:
         saved = json.load(handle)['games']
-    assert sorted(saved) == sorted(catalog.in_split(split))
-    for game in catalog.in_split(split):
+    # The snapshot covers the sets of the V2.1 freeze (#491).
+    assert sorted(saved) == sorted(catalog.frozen_split(split))
+    for game in catalog.frozen_split(split):
         assert vr.snapshot_game(game) == saved[game], game
 
 

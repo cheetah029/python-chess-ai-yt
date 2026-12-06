@@ -40,8 +40,11 @@ def test_a_rule_marked_language_is_named():
 
 
 def test_report_covers_every_dev_game():
-    text = setup.format_report(setup.report(in_split('dev')))
-    for game in in_split('dev'):
+    # The report runs LGREF; it pins the development set of the
+    # freezes (#491), so the large games stay unseen by this test.
+    from lgref.bench.catalog import FROZEN_DEV
+    text = setup.format_report(setup.report(FROZEN_DEV))
+    for game in FROZEN_DEV:
         assert '| {} |'.format(game) in text
 
 
