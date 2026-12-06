@@ -17,7 +17,7 @@
    "That the references are correct: an endorsement by two people is not a proof."
   ],
   "comments": "Analysed qualitatively only: read for reference errors and ambiguous items, and may be quoted in the paper. Never scored, never used to change an answer.",
-  "d_preference": "The share of choices for V2.2 over all four items and per comparator (V1, V2.1), read through `sides`; a side-order effect (choices for A) is reported. Four items per person: descriptive.",
+  "d_preference": "The share of choices for V2.2 over all four items and per comparator (V1, V2.1), read through `sides`; a side-order effect (choices for A) is reported. Four items per person: descriptive. A pair is eligible only if its two groupings differ in at least max(3 statements, 20% of the smaller grouping), counting the statements in exactly one of the two; a pair that only re-cuts the same statements is therefore never asked.",
   "e_split": "The share answering \"split\", per source, and agreement with `sheet_says_split` (the provisional sheet gives the group more than one rule).",
   "f_naming": "Not scored. The two people's names are compared with each other and with `sheet_rules` by reading only, for agreement.",
   "g_description": "Endorsement rate of the ablation references: the share of true descriptions answered \"yes\"; the foil is an attention check.",
@@ -218,61 +218,82 @@
       ]
      },
      {
-      "game": "nim",
+      "game": "tictactoe",
       "item": "1a06",
       "sheet_rules": [
        "ending",
-       "taking"
+       "lines",
+       "marking"
       ],
-      "source": "random_matched",
+      "source": "random_matched_v22",
       "sources": [
-       "random_matched"
+       "random_matched_v22"
       ],
       "statements": [
        {
-        "statement": 0,
-        "text": "role(first)"
-       },
-       {
         "statement": 2,
-        "text": "legal(P,take(1)) :- true(control(P)) & true(pile(N)) & positive(N)"
+        "text": "legal(P,mark(M,N)) :- true(control(P)) & true(cell(M,N,b))"
        },
        {
-        "statement": 6,
-        "text": "next(pile(M)) :- does(P,take(1)) & true(pile(N)) & succ(M,N)"
+        "statement": 9,
+        "text": "next(cell(M,N,b)) :- true(cell(M,N,b)) & does(P,mark(J,K)) & distinct(N,K)"
        },
        {
-        "statement": 13,
-        "text": "positive(N) :- succ(M,N)"
+        "statement": 12,
+        "text": "row(M,W) :- true(cell(M,1,W)) & true(cell(M,2,W)) & true(cell(M,3,W))"
        },
        {
-        "statement": 18,
-        "text": "terminal :- empty_pile"
+        "statement": 15,
+        "text": "diagonal(W) :- true(cell(1,3,W)) & true(cell(2,2,W)) & true(cell(3,1,W))"
        },
        {
-        "statement": 19,
-        "text": "goal(P,100) :- empty_pile & true(control(P))"
+        "statement": 16,
+        "text": "line(W) :- row(M,W)"
+       },
+       {
+        "statement": 24,
+        "text": "goal(oplayer,100) :- line(o)"
+       },
+       {
+        "statement": 25,
+        "text": "init(cell(1,1,b))"
+       },
+       {
+        "statement": 26,
+        "text": "init(cell(1,2,b))"
+       },
+       {
+        "statement": 30,
+        "text": "init(cell(2,3,b))"
+       },
+       {
+        "statement": 31,
+        "text": "init(cell(3,1,b))"
        }
       ]
      },
      {
-      "game": "hex_3x3",
+      "game": "synth_independent",
       "item": "1a07",
       "sheet_rules": [
-       "placing"
+       "light"
       ],
-      "source": "random_matched",
+      "source": "random_matched_v22",
       "sources": [
-       "random_matched"
+       "random_matched_v22"
       ],
       "statements": [
        {
-        "statement": 12,
-        "text": "touches(X,Y,X2,Y2) :- succ(X2,X) & succ(Y,Y2)"
+        "statement": 3,
+        "text": "plus(1,1,2)"
        },
        {
-        "statement": 15,
-        "text": "legal(P,place(X,Y)) :- true(control(P)) & index(X) & index(Y) & ~taken(X,Y)"
+        "statement": 9,
+        "text": "plus(1,2,3)"
+       },
+       {
+        "statement": 21,
+        "text": "next(lit(P)) :- does(P,light)"
        }
       ]
      },
@@ -820,56 +841,86 @@
       "A": [
        [
         {
-         "statement": 15,
-         "text": "legal(P,place(X,Y)) :- true(control(P)) & index(X) & index(Y) & ~taken(X,Y)"
+         "statement": 2,
+         "text": "atmost(1,1)"
         },
         {
-         "statement": 16,
-         "text": "taken(X,Y) :- true(cell(X,Y,P))"
+         "statement": 3,
+         "text": "atmost(1,2)"
         },
         {
-         "statement": 19,
-         "text": "legal(red,noop) :- true(control(blue))"
+         "statement": 4,
+         "text": "atmost(1,3)"
         },
         {
-         "statement": 20,
-         "text": "legal(blue,noop) :- true(control(red))"
+         "statement": 5,
+         "text": "atmost(2,2)"
+        },
+        {
+         "statement": 6,
+         "text": "atmost(2,3)"
+        },
+        {
+         "statement": 7,
+         "text": "atmost(3,3)"
+        },
+        {
+         "statement": 10,
+         "text": "legal(P,bite(X,Y)) :- true(control(P)) & true(square(X,Y))"
+        },
+        {
+         "statement": 11,
+         "text": "eaten(X2,Y2) :- does(P,bite(X,Y)) & atmost(X,X2) & atmost(Y,Y2)"
+        },
+        {
+         "statement": 12,
+         "text": "next(square(X,Y)) :- true(square(X,Y)) & ~eaten(X,Y)"
+        },
+        {
+         "statement": 13,
+         "text": "legal(first,noop) :- true(control(second))"
+        },
+        {
+         "statement": 14,
+         "text": "legal(second,noop) :- true(control(first))"
         }
        ],
        [
         {
-         "statement": 17,
-         "text": "next(cell(X,Y,P)) :- does(P,place(X,Y))"
+         "statement": 15,
+         "text": "next(control(first)) :- true(control(second))"
         },
         {
-         "statement": 18,
-         "text": "next(cell(X,Y,P)) :- true(cell(X,Y,P))"
+         "statement": 16,
+         "text": "next(control(second)) :- true(control(first))"
         }
        ]
       ],
       "B": [
        [
         {
+         "statement": 13,
+         "text": "legal(first,noop) :- true(control(second))"
+        },
+        {
+         "statement": 14,
+         "text": "legal(second,noop) :- true(control(first))"
+        }
+       ],
+       [
+        {
          "statement": 15,
-         "text": "legal(P,place(X,Y)) :- true(control(P)) & index(X) & index(Y) & ~taken(X,Y)"
+         "text": "next(control(first)) :- true(control(second))"
         },
         {
          "statement": 16,
-         "text": "taken(X,Y) :- true(cell(X,Y,P))"
-        },
-        {
-         "statement": 17,
-         "text": "next(cell(X,Y,P)) :- does(P,place(X,Y))"
-        },
-        {
-         "statement": 18,
-         "text": "next(cell(X,Y,P)) :- true(cell(X,Y,P))"
+         "text": "next(control(second)) :- true(control(first))"
         }
        ]
       ],
-      "game": "hex_3x3",
+      "game": "chomp_3x3",
       "item": "1d01",
-      "rule": "placing",
+      "rule": "alternation",
       "side_order": "v22_second",
       "sides": {
        "A": "lgref_v21_ra",
@@ -885,50 +936,144 @@
       "A": [
        [
         {
+         "statement": 17,
+         "text": "legal(P,add(2)) :- true(control(P)) & true(tally(N)) & plus(N,2,M) & true(token(P))"
+        },
+        {
+         "statement": 19,
+         "text": "next(token(P)) :- true(token(P)) & ~does(P,add(2))"
+        },
+        {
+         "statement": 30,
+         "text": "init(token(red))"
+        },
+        {
+         "statement": 31,
+         "text": "init(token(blue))"
+        }
+       ],
+       [
+        {
+         "statement": 18,
+         "text": "next(tally(M)) :- does(P,add(2)) & true(tally(N)) & plus(N,2,M)"
+        },
+        {
+         "statement": 23,
+         "text": "next(tally(N)) :- true(tally(N)) & does(P,light)"
+        },
+        {
+         "statement": 26,
+         "text": "terminal :- true(tally(6))"
+        },
+        {
+         "statement": 29,
+         "text": "init(tally(0))"
+        }
+       ]
+      ],
+      "B": [
+       [
+        {
+         "statement": 17,
+         "text": "legal(P,add(2)) :- true(control(P)) & true(tally(N)) & plus(N,2,M) & true(token(P))"
+        },
+        {
+         "statement": 18,
+         "text": "next(tally(M)) :- does(P,add(2)) & true(tally(N)) & plus(N,2,M)"
+        },
+        {
+         "statement": 19,
+         "text": "next(token(P)) :- true(token(P)) & ~does(P,add(2))"
+        }
+       ]
+      ],
+      "game": "synth_independent",
+      "item": "1d02",
+      "rule": "jump",
+      "side_order": "v22_second",
+      "sides": {
+       "A": "lgref",
+       "B": "lgref_v22"
+      },
+      "source": "lgref_v22 vs lgref",
+      "sources": [
+       "lgref_v22",
+       "lgref"
+      ]
+     },
+     {
+      "A": [
+       [
+        {
+         "statement": 15,
+         "text": "next(control(first)) :- true(control(second))"
+        },
+        {
+         "statement": 16,
+         "text": "next(control(second)) :- true(control(first))"
+        }
+       ]
+      ],
+      "B": [
+       [
+        {
+         "statement": 15,
+         "text": "next(control(first)) :- true(control(second))"
+        },
+        {
+         "statement": 16,
+         "text": "next(control(second)) :- true(control(first))"
+        },
+        {
+         "statement": 17,
+         "text": "empty_pile :- true(pile(0))"
+        },
+        {
+         "statement": 18,
+         "text": "terminal :- empty_pile"
+        },
+        {
+         "statement": 19,
+         "text": "goal(P,100) :- empty_pile & true(control(P))"
+        },
+        {
+         "statement": 21,
+         "text": "init(control(first))"
+        }
+       ]
+      ],
+      "game": "nim",
+      "item": "1d03",
+      "rule": "alternation",
+      "side_order": "v22_first",
+      "sides": {
+       "A": "lgref_v22",
+       "B": "lgref"
+      },
+      "source": "lgref_v22 vs lgref",
+      "sources": [
+       "lgref_v22",
+       "lgref"
+      ]
+     },
+     {
+      "A": [
+       [
+        {
+         "statement": 10,
+         "text": "legal(P,bite(X,Y)) :- true(control(P)) & true(square(X,Y))"
+        },
+        {
          "statement": 11,
          "text": "eaten(X2,Y2) :- does(P,bite(X,Y)) & atmost(X,X2) & atmost(Y,Y2)"
         },
         {
          "statement": 12,
          "text": "next(square(X,Y)) :- true(square(X,Y)) & ~eaten(X,Y)"
-        },
-        {
-         "statement": 21,
-         "text": "init(square(1,1))"
-        },
-        {
-         "statement": 22,
-         "text": "init(square(1,2))"
-        },
-        {
-         "statement": 23,
-         "text": "init(square(1,3))"
-        },
-        {
-         "statement": 24,
-         "text": "init(square(2,1))"
-        },
-        {
-         "statement": 25,
-         "text": "init(square(2,2))"
-        },
-        {
-         "statement": 26,
-         "text": "init(square(2,3))"
-        },
-        {
-         "statement": 27,
-         "text": "init(square(3,1))"
-        },
-        {
-         "statement": 28,
-         "text": "init(square(3,2))"
-        },
-        {
-         "statement": 29,
-         "text": "init(square(3,3))"
         }
-       ],
+       ]
+      ],
+      "B": [
        [
         {
          "statement": 2,
@@ -955,18 +1100,16 @@
          "text": "atmost(3,3)"
         },
         {
-         "statement": 11,
-         "text": "eaten(X2,Y2) :- does(P,bite(X,Y)) & atmost(X,X2) & atmost(Y,Y2)"
-        }
-       ],
-       [
-        {
          "statement": 10,
          "text": "legal(P,bite(X,Y)) :- true(control(P)) & true(square(X,Y))"
         },
         {
          "statement": 11,
          "text": "eaten(X2,Y2) :- does(P,bite(X,Y)) & atmost(X,X2) & atmost(Y,Y2)"
+        },
+        {
+         "statement": 12,
+         "text": "next(square(X,Y)) :- true(square(X,Y)) & ~eaten(X,Y)"
         },
         {
          "statement": 13,
@@ -978,225 +1121,9 @@
         }
        ]
       ],
-      "B": [
-       [
-        {
-         "statement": 10,
-         "text": "legal(P,bite(X,Y)) :- true(control(P)) & true(square(X,Y))"
-        },
-        {
-         "statement": 11,
-         "text": "eaten(X2,Y2) :- does(P,bite(X,Y)) & atmost(X,X2) & atmost(Y,Y2)"
-        },
-        {
-         "statement": 12,
-         "text": "next(square(X,Y)) :- true(square(X,Y)) & ~eaten(X,Y)"
-        }
-       ]
-      ],
       "game": "chomp_3x3",
-      "item": "1d02",
-      "rule": "region_removal",
-      "side_order": "v22_second",
-      "sides": {
-       "A": "lgref",
-       "B": "lgref_v22"
-      },
-      "source": "lgref_v22 vs lgref",
-      "sources": [
-       "lgref_v22",
-       "lgref"
-      ]
-     },
-     {
-      "A": [
-       [
-        {
-         "statement": 12,
-         "text": "row(M,W) :- true(cell(M,1,W)) & true(cell(M,2,W)) & true(cell(M,3,W))"
-        },
-        {
-         "statement": 13,
-         "text": "column(N,W) :- true(cell(1,N,W)) & true(cell(2,N,W)) & true(cell(3,N,W))"
-        },
-        {
-         "statement": 16,
-         "text": "line(W) :- row(M,W)"
-        },
-        {
-         "statement": 17,
-         "text": "line(W) :- column(N,W)"
-        },
-        {
-         "statement": 18,
-         "text": "line(W) :- diagonal(W)"
-        },
-        {
-         "statement": 19,
-         "text": "open :- true(cell(M,N,b))"
-        },
-        {
-         "statement": 20,
-         "text": "terminal :- line(x)"
-        },
-        {
-         "statement": 21,
-         "text": "terminal :- line(o)"
-        },
-        {
-         "statement": 22,
-         "text": "terminal :- ~open"
-        },
-        {
-         "statement": 23,
-         "text": "goal(xplayer,100) :- line(x)"
-        },
-        {
-         "statement": 24,
-         "text": "goal(oplayer,100) :- line(o)"
-        }
-       ]
-      ],
-      "B": [
-       [
-        {
-         "statement": 12,
-         "text": "row(M,W) :- true(cell(M,1,W)) & true(cell(M,2,W)) & true(cell(M,3,W))"
-        },
-        {
-         "statement": 13,
-         "text": "column(N,W) :- true(cell(1,N,W)) & true(cell(2,N,W)) & true(cell(3,N,W))"
-        },
-        {
-         "statement": 14,
-         "text": "diagonal(W) :- true(cell(1,1,W)) & true(cell(2,2,W)) & true(cell(3,3,W))"
-        },
-        {
-         "statement": 15,
-         "text": "diagonal(W) :- true(cell(1,3,W)) & true(cell(2,2,W)) & true(cell(3,1,W))"
-        },
-        {
-         "statement": 16,
-         "text": "line(W) :- row(M,W)"
-        },
-        {
-         "statement": 17,
-         "text": "line(W) :- column(N,W)"
-        },
-        {
-         "statement": 18,
-         "text": "line(W) :- diagonal(W)"
-        },
-        {
-         "statement": 19,
-         "text": "open :- true(cell(M,N,b))"
-        },
-        {
-         "statement": 20,
-         "text": "terminal :- line(x)"
-        },
-        {
-         "statement": 21,
-         "text": "terminal :- line(o)"
-        },
-        {
-         "statement": 22,
-         "text": "terminal :- ~open"
-        },
-        {
-         "statement": 23,
-         "text": "goal(xplayer,100) :- line(x)"
-        },
-        {
-         "statement": 24,
-         "text": "goal(oplayer,100) :- line(o)"
-        }
-       ]
-      ],
-      "game": "tictactoe",
-      "item": "1d03",
-      "rule": "ending",
-      "side_order": "v22_first",
-      "sides": {
-       "A": "lgref_v22",
-       "B": "lgref"
-      },
-      "source": "lgref_v22 vs lgref",
-      "sources": [
-       "lgref_v22",
-       "lgref"
-      ]
-     },
-     {
-      "A": [
-       [
-        {
-         "statement": 13,
-         "text": "opponent(red,blue)"
-        },
-        {
-         "statement": 14,
-         "text": "opponent(blue,red)"
-        },
-        {
-         "statement": 25,
-         "text": "next(control(Q)) :- true(control(P)) & opponent(P,Q)"
-        },
-        {
-         "statement": 27,
-         "text": "goal(P,100) :- true(tally(6)) & opponent(P,Q) & true(control(Q))"
-        },
-        {
-         "statement": 28,
-         "text": "goal(P,0) :- true(tally(6)) & true(control(P))"
-        }
-       ],
-       [
-        {
-         "statement": 15,
-         "text": "legal(P,add(1)) :- true(control(P)) & true(tally(N)) & plus(N,1,M)"
-        },
-        {
-         "statement": 16,
-         "text": "next(tally(M)) :- does(P,add(1)) & true(tally(N)) & plus(N,1,M)"
-        },
-        {
-         "statement": 24,
-         "text": "legal(Q,noop) :- true(control(P)) & opponent(P,Q)"
-        }
-       ]
-      ],
-      "B": [
-       [
-        {
-         "statement": 13,
-         "text": "opponent(red,blue)"
-        },
-        {
-         "statement": 14,
-         "text": "opponent(blue,red)"
-        },
-        {
-         "statement": 24,
-         "text": "legal(Q,noop) :- true(control(P)) & opponent(P,Q)"
-        },
-        {
-         "statement": 25,
-         "text": "next(control(Q)) :- true(control(P)) & opponent(P,Q)"
-        },
-        {
-         "statement": 27,
-         "text": "goal(P,100) :- true(tally(6)) & opponent(P,Q) & true(control(Q))"
-        },
-        {
-         "statement": 28,
-         "text": "goal(P,0) :- true(tally(6)) & true(control(P))"
-        }
-       ]
-      ],
-      "game": "synth_independent",
       "item": "1d04",
-      "rule": "alternation",
+      "rule": "region_removal",
       "side_order": "v22_first",
       "sides": {
        "A": "lgref_v22",
@@ -1709,7 +1636,7 @@
   "lgref": "V1 (V1.8)",
   "lgref_v21_ra": "V2.1",
   "lgref_v22": "V2.2",
-  "random_matched": "random (matched to V1)"
+  "random_matched_v22": "random (V2.2's shapes)"
  },
  "timing": {
   "items": {

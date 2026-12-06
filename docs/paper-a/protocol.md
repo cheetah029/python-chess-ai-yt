@@ -803,14 +803,18 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   fields and the answer format: `docs/paper-a/human-check/README.md`.
   - *Part 1, LGREF's groupings (about 10 minutes).* Groups of the
     displayed rule level of V2.2 (`lgref_v22`), V2.1 (`lgref_v21_ra`), V1
-    (`lgref`) and a random control (`random_matched`), seed 0, shown blind
+    (`lgref`) and a random control (`random_matched_v22`, V2.2's shapes
+    re-drawn at random), seed 0, shown blind
     and shuffled: (a) 8 coherence ratings, 1-5 (3 V2.2, 1 V2.1, 2 V1, 2
     random); (b) 6 membership items, yes/no, 4 true members and 2 foils
     from another group; (c) 4 odd-one-out items, 3 with a planted
     intruder and 1 V2.2 group with none ("none" allowed); (d) 4 pairwise
     preferences of V2.2 against V1 (2) and V2.1 (2), V2.2 shown as A in
     exactly one of each pair of items (4, not 3, so that the order is
-    balanced); (e) 3 split items, yes/no; (f) 2 optional naming items,
+    balanced; a pair is asked only if its two groupings differ in at
+    least max(3 statements, 20% of the smaller grouping), counting the
+    statements in exactly one of the two, so near-identical pairs and
+    pure re-cuts of the same statements are never asked); (e) 3 split items, yes/no; (f) 2 optional naming items,
     never scored. A group is asked about when it has 2-11 statements, is
     not the method's setup group and holds a statement the sheet gives a
     rule; a group several methods display counts for each; no group is

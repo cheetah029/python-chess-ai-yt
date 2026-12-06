@@ -45,6 +45,13 @@ gives each format's title and question.
 | 2h positions | 4 | One question on the position (legality, ending or payoff) | one of `options` |
 | 3i sheet membership | 10 | Does statement S belong to rule R? | yes / no |
 
+Part 1's random control is `random_matched_v22`: V2.2's group shapes
+re-drawn over the statements at random. A preference pair (1d) is asked
+only if its two groupings differ in at least max(3 statements, 20% of
+the smaller grouping), counting the statements in exactly one of the
+two, so a pair that differs in one or two statements, or only re-cuts
+the same statements, is never asked.
+
 What each format shows:
 
 - **1a, 1e, 1f:** `statements`, a list of `{statement, text}` (the

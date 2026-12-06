@@ -10,7 +10,8 @@ The same items for both annotators (the user and their mentor), about
 
 PART 1, LGREF's groupings (the main part, about 10 minutes). Groups are
 the DISPLAYED RULE LEVEL of V2.2 (`lgref_v22`), V2.1 (`lgref_v21_ra`),
-V1 (`lgref`) and, as a control, a random grouping (`random_matched`),
+V1 (`lgref`) and, as a control, a random grouping (`random_matched_v22`,
+V2.2's shapes re-drawn at random),
 all at seed 0, shown blind and shuffled.
 
   a  coherence, 1-5: "does this group make sense as ONE rule?"
@@ -71,10 +72,10 @@ PART2_GAMES = ('tictactoe', 'nim', 'chomp_3x3')
 SHEET_GAMES = ('tictactoe', 'nim', 'chomp_3x3')
 
 V22, V21, V1, RANDOM = 'lgref_v22', 'lgref_v21_ra', 'lgref', \
-    'random_matched'
+    'random_matched_v22'
 METHODS = (V22, V21, V1, RANDOM)
 LABELS = {V22: 'V2.2', V21: 'V2.1', V1: 'V1 (V1.8)',
-          RANDOM: 'random (matched to V1)'}
+          RANDOM: 'random (V2.2\'s shapes)'}
 
 #: Items drawn per source, per format.
 COHERENCE = ((V22, 3), (V21, 1), (V1, 2), (RANDOM, 2))
@@ -96,6 +97,11 @@ MIN_GROUP, MAX_GROUP = 2, 11
 ODD_HOST = (3, 6)
 SPLIT_MIN = 4
 PREFERENCE_MAX = 28        # statements on both sides together
+#: A preference pair must differ in at least max(3 statements, 20% of
+#: the smaller side), counting the statements on exactly one side
+#: (the coordinator's rule for #508, fixed before any answer): a pair
+#: that differs in one or two statements is too subtle to judge.
+PREFERENCE_MIN_DIFF, PREFERENCE_MIN_SHARE = 3, 0.2
 
 EXCLUDED = frozenset(['setup'])
 
@@ -391,6 +397,23 @@ def _side(g, method, rule):
                    for i in grp)]
 
 
+def _statements(side):
+    return set().union(*side) if side else set()
+
+
+def preference_difference(mine, theirs):
+    """(statements on exactly one side, the least that is enough)."""
+    a, b = _statements(mine), _statements(theirs)
+    need = max(PREFERENCE_MIN_DIFF,
+               PREFERENCE_MIN_SHARE * min(len(a), len(b)))
+    return len(a ^ b), need
+
+
+def differs_enough(mine, theirs):
+    got, need = preference_difference(mine, theirs)
+    return got >= need
+
+
 def _preference():
     candidates = {V1: [], V21: []}
     for name in PART1_GAMES:
@@ -401,8 +424,8 @@ def _preference():
             for other in candidates:
                 theirs = _side(g, other, rule)
                 size = sum(map(len, mine)) + sum(map(len, theirs))
-                if mine and theirs and sorted(mine) != sorted(theirs) \
-                        and size <= PREFERENCE_MAX:
+                if mine and theirs and size <= PREFERENCE_MAX \
+                        and differs_enough(mine, theirs):
                     candidates[other].append((name, rule, mine, theirs))
     rng = _rng('d')
     items, seen_games = [], set()
@@ -721,8 +744,11 @@ ANALYSIS = {
     'd_preference': (
         'The share of choices for V2.2 over all four items and per '
         'comparator (V1, V2.1), read through `sides`; a side-order effect '
-        '(choices for A) is reported. Four items per person: descriptive.'
-        ),
+        '(choices for A) is reported. Four items per person: descriptive. '
+        'A pair is eligible only if its two groupings differ in at least '
+        'max(3 statements, 20% of the smaller grouping), counting the '
+        'statements in exactly one of the two; a pair that only re-cuts '
+        'the same statements is therefore never asked.'),
     'e_split': (
         'The share answering "split", per source, and agreement with '
         '`sheet_says_split` (the provisional sheet gives the group more '

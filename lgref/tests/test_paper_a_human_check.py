@@ -218,6 +218,40 @@ def test_preference_sides_are_balanced(built):
         assert row['A'] != row['B']
 
 
+def test_every_preference_pair_differs_enough(built):
+    """max(3 statements, 20% of the smaller grouping), counting the
+    statements on exactly one side (the coordinator's rule for #508)."""
+    for row in _items(built, '1', 'd'):
+        sides = [set(s['statement'] for grp in row[k] for s in grp)
+                 for k in 'AB']
+        got = len(sides[0] ^ sides[1])
+        assert got >= 3, row['item']
+        assert got >= 0.2 * min(len(sides[0]), len(sides[1])), row['item']
+
+
+def test_the_difference_rule_by_hand():
+    """Tic-tac-toe's ending: V2.2 and V1 differ only in the two
+    diagonal statements, so the pair is never asked; a re-cut of the
+    same statements differs in none."""
+    v22 = [(12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24)]
+    v1 = [tuple(range(12, 25))]
+    assert human_check.preference_difference(v22, v1) == (2, 3)
+    assert not human_check.differs_enough(v22, v1)
+    assert not human_check.differs_enough([(2, 6), (3, 7)], [(2, 3, 6, 7)])
+    big = [tuple(range(20))]
+    assert human_check.preference_difference(big, [tuple(range(17))]) \
+        == (3, 3.4000000000000004)
+    assert not human_check.differs_enough(big, [tuple(range(17))])
+    assert human_check.differs_enough(big, [tuple(range(16))])
+
+
+def test_the_random_control_has_v22_shapes(built):
+    assert human_check.RANDOM == 'random_matched_v22'
+    rows = [r for r in _items(built, '1', 'a')
+            if r['source'] == human_check.RANDOM]
+    assert len(rows) == 2
+
+
 def test_split_key_is_the_sheet(built):
     for row in _items(built, '1', 'e'):
         assert len(row['statements']) >= human_check.SPLIT_MIN
