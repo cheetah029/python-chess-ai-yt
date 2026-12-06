@@ -1,0 +1,8 @@
+Date,SHA,Why not
+2026-09-22,1d52ee3,Relax and remove as ablation operations in `lgref/ablate/`. In `lgref/identify/` it changes only how networkx is imported.
+2026-09-23,c4255f7,"A turn cap in the validation gate (`gate.py`), not in grouping."
+2026-11-18,7c5b67c,Fixes the `trace_only` validation baseline (05881c1); production LGREF and every other baseline are tested unchanged.
+2026-11-19,96e2dab,"The validation protocol on eight labelled games (e857eac: `protocol.py`, new test games). Scoring only."
+2026-11-19,078d04e,"Adds the `co_use` signal at weight 0, so it is never used (076c246, #321: neither play signal was adopted)."
+2026-11-26,8d8a0ed,"The methods interface (379b67d, #350). LGREF through it is tested equal to production clustering, so V1 is unchanged. (The same commit introduces V0.0.)"
+2026-11-27,b9646d4,"After the freeze (ca00aff, #363). `interventions.py` records which statements the ownership split protected; the interventions themselves are unchanged."

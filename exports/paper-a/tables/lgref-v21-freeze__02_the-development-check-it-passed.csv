@@ -1,0 +1,6 @@
+criterion (declared before the run),result
+R1′: rule-level consistency ≥ V1's 0.9564,0.9597 (`runs/v21r_exp4_dev.json`). Cost against V2.0's 0.9791: −0.019
+Metrics 1-10 not worse,candidates and contexts equal V2.0's on 7 of 7 games
+better than V1 on a majority of the dev games,6 of 7 (`review-v2/r21a_v1/`)
+no worse than V2.0,"6 better, 1 tie, 0 worse (`review-v2/r21a_v2/`)"
+"I1, I2",hold on every dev game (tests)

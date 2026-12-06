@@ -1,0 +1,9 @@
+table,reaches,verdict,why
+`farrow`,next,rule,the promotion row: the promotion rule
+`forward`,"goal, legal, terminal",language,board geometry: the row ahead for each side
+`heading`,"goal, legal, terminal",rule,"which way men and kings may move: the movement rule, not shared geometry"
+`index`,"goal, legal, terminal",language,board coordinates
+`near`,"goal, legal, terminal",language,board geometry: adjacent coordinates
+`opponent`,"goal, legal, terminal",language,vocabulary: who the other player is
+`straddle`,"goal, legal, next, terminal",language,board geometry: the square jumped over
+`succ`,next,language,successor table: geometry

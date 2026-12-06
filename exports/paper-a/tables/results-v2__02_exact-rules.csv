@@ -1,0 +1,5 @@
+set,procedure,V1 (V1.8),V2 (V2.0),V2 top-k (budget-matched)
+test,ownership,"0 exact, 17 valid, of 20","13 exact, 20 valid, of 20","1 exact, 20 valid, of 20"
+test,delete-group,"2 exact, 17 valid, of 20","15 exact, 20 valid, of 20","2 exact, 20 valid, of 20"
+dev,ownership,"1 exact, 10 valid, of 12","8 exact, 12 valid, of 12","1 exact, 12 valid, of 12"
+dev,delete-group,"1 exact, 7 valid, of 12","7 exact, 12 valid, of 12","1 exact, 12 valid, of 12"

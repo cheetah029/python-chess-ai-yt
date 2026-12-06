@@ -1,0 +1,12 @@
+method,skirmish,kalah_mini,dotsboxes_2x2,hex_3x3,checkers_4x4,foxgeese_mini,chomp_3x3,synth_independent,synth_shared,synth_redundant
+lgref,3/3,2/2,2/2,n/a,2/2,2/2,n/a,2/2,2/2,2/2
+louvain_hard,3/3,2/2,2/2,n/a,2/2,2/2,2/2,2/2,2/2,2/2
+leiden,3/3,2/2,2/2,n/a,2/2,2/2,n/a,2/2,2/2,2/2
+leiden_hard,3/3,2/2,2/2,n/a,2/2,2/2,2/2,2/2,2/2,2/2
+link_communities,1/3,2/2,2/2,1/1,1/2,2/2,2/2,1/2,2/2,1/2
+dependency_louvain,3/3,n/a,2/2,0/1,2/2,2/2,1/2,n/a,n/a,n/a
+components,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a
+name_tokens,3/3,2/2,2/2,0/1,1/2,2/2,1/2,2/2,2/2,2/2
+singletons,1/3,2/2,2/2,0/1,1/2,2/2,1/2,0/2,0/2,0/2
+one_group,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a,n/a
+random_matched,1/3,2/2,2/2,1/1,1/2,2/2,n/a,1/2,0/2,n/a

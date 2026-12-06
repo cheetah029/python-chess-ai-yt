@@ -1,0 +1,28 @@
+threshold (display),C9 split,completion,consistency,BCubed,groups,one-statement groups,in no group,largest group
+0.9,by token (V2.0),none,0.9791,0.562,107,42,34,21
+0.9,by token (V2.0),edge weight,0.9637,0.682,62,1,0,41
+0.9,by token (V2.0),"edge weight, no fusing",0.9599,0.690,72,2,0,23
+0.9,only if every part has 2+,none,0.9603,0.648,59,4,34,21
+0.9,only if every part has 2+,edge weight,0.9540,0.683,64,1,0,21
+0.9,only if every part has 2+,"edge weight, no fusing",0.9525,0.683,66,2,0,21
+0.9,none,none,0.9651,0.645,57,4,34,21
+0.9,none,edge weight,0.9597,0.680,62,1,0,21
+0.9,none,"edge weight, no fusing",0.9580,0.680,64,2,0,21
+0.7,by token (V2.0),none,0.9745,0.562,109,44,32,21
+0.7,by token (V2.0),edge weight,0.9585,0.682,62,1,0,41
+0.7,by token (V2.0),"edge weight, no fusing",0.9514,0.690,72,2,0,23
+0.7,only if every part has 2+,none,0.9551,0.648,59,4,32,21
+0.7,only if every part has 2+,edge weight,0.9529,0.685,64,1,0,21
+0.7,only if every part has 2+,"edge weight, no fusing",0.9500,0.684,66,2,0,21
+0.7,none,none,0.9597,0.645,57,4,32,21
+0.7,none,edge weight,0.9577,0.682,62,1,0,21
+0.7,none,"edge weight, no fusing",0.9548,0.681,64,2,0,21
+0.5,by token (V2.0),none,0.9691,0.567,113,46,23,21
+0.5,by token (V2.0),edge weight,0.9505,0.670,61,1,0,41
+0.5,by token (V2.0),"edge weight, no fusing",0.9386,0.678,73,2,0,23
+0.5,only if every part has 2+,none,0.9478,0.651,62,5,23,21
+0.5,only if every part has 2+,edge weight,0.9480,0.668,64,1,0,21
+0.5,only if every part has 2+,"edge weight, no fusing",0.9472,0.667,66,2,0,21
+0.5,none,none,0.9516,0.649,60,5,23,21
+0.5,none,edge weight,0.9514,0.665,62,1,0,21
+0.5,none,"edge weight, no fusing",0.9506,0.665,64,2,0,21

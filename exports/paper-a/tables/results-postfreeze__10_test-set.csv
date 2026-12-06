@@ -1,0 +1,7 @@
+rewrite,changes with an ablation (original -> rewritten),same exactness/collateral/shortfall,exact: original -> rewritten
+scramble,15 -> 15 of 20,15,2 -> 2
+reorder,15 -> 15 of 20,15,2 -> 2
+extract,15 -> 17 of 20,9,2 -> 1
+inline,15 -> 16 of 20,7,2 -> 3
+duplicate,15 -> 16 of 20,9,2 -> 1
+permute,15 -> 15 of 20,15,2 -> 2

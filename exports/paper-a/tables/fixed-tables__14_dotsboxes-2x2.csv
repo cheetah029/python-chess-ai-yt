@@ -1,0 +1,8 @@
+table,reaches,verdict,why
+`bounds`,next,language,board geometry: the four lines around a box
+`box`,next,language,board geometry: the boxes
+`line`,"goal, legal, terminal",language,board geometry: the lines
+`more`,goal,language,counting comparison
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`plus2`,next,language,counting arithmetic
+`succ`,"goal, next",language,successor table: counting

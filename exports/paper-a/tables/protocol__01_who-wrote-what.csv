@@ -1,0 +1,6 @@
+artefact,author,status
+LGREF (`lgref/identify/`),"Claude, across earlier sessions",the method under test
+pilot games (`lgref/bench/games/`),"Claude, #347",checked against a second implementation (below)
+reference groupings (`lgref/bench/references/*.csv`),Claude,provisional. Not human annotations
+reference variants and probes (`lgref/bench/variants/*.yaml`),Claude,"executable specifications, derived from each game's stated rules"
+annotation packet (`docs/paper-a/annotation/`),Claude,blank; for human annotators

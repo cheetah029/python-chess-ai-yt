@@ -1,0 +1,11 @@
+setting,value,how it was set
+edge weights,"V1's, terminal 0 (C7, subjective support only)",the proposal
+consensus runs,"16, seeds `16 * seed + i`, each with its own statement order",a priori (declaration)
+consensus threshold t (C5),0.9,"fixed on dev, below"
+community steps,"V1's overlap step (25%) and generic reattachment, communities of 2+",the proposal
+hierarchy (C2),"average linkage, tied pairs merged in one step",a priori
+"candidates (C1, C3)",every statement; every merge and community; the name-token groups,the proposal
+procedures (C4),"a leaf deleted; every other candidate, of any size, split by ownership against its own level, or deleted whole; identical interventions made once","the proposal, with the pre-test correction below; context a priori"
+"rule level (C8-C10, subjective support only)","one setup group of every `init` statement; each community split by rule (a), token components; no overlap, shared members listed apart","the proposal; split rule fixed on dev, below"
+ranking (C6),"usable first, then focus, then fewer changed atoms, then candidate order; budget k = V1's intervention count","fixed on dev, below"
+seeds,0 for groupings and interventions; V0-for-V2 draws 0-29,as V1

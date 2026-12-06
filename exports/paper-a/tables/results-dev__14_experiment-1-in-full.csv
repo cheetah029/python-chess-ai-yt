@@ -1,0 +1,12 @@
+method,targeted changes reproduced,attempted,empty,valid rate,valid and changing,no-effect controls reproduced
+lgref,1 / 12,40,7,0.275,11,0 / 1
+louvain_hard,1 / 12,39,7,0.282,11,0 / 1
+leiden,0 / 12,39,7,0.231,9,0 / 1
+leiden_hard,0 / 12,38,7,0.237,9,0 / 1
+link_communities,1 / 12,83,22,0.265,21,1 / 1
+dependency_louvain,2 / 12,19,0,0.526,10,0 / 1
+components,0 / 12,16,0,0.062,1,0 / 1
+name_tokens,1 / 12,79,38,0.203,15,1 / 1
+singletons,2 / 12,251,122,0.315,42,0 / 1
+one_group,0 / 12,5,0,0.000,0,0 / 1
+random_matched,0 / 12,40,3,0.125,5,0 / 1

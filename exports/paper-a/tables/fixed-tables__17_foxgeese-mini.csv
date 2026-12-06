@@ -1,0 +1,9 @@
+table,reaches,verdict,why
+`beside`,"goal, legal, terminal",language,board geometry: adjacent coordinates
+`hop`,"goal, legal, next, terminal",language,board geometry: a jump over one square
+`index`,"goal, legal, next, terminal",language,board coordinates
+`orth`,"goal, legal, terminal",language,board geometry: orthogonal neighbours
+`straddle`,"goal, legal, next, terminal",language,board geometry: the square jumped over
+`succ`,next,language,successor table: geometry
+`up`,"goal, legal, terminal",language,board geometry: the row ahead
+`waddle`,"goal, legal, terminal",rule,"how geese move (forward or sideways, never back): the geese movement rule"

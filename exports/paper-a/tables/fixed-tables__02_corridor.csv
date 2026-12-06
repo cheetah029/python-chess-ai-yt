@@ -1,0 +1,4 @@
+table,reaches,verdict,why
+`inside`,legal,rule,the corridor limit IS the boundary rule (squares 0-7); not geometry any other rule needs
+`plus2`,"legal, next",language,arithmetic: two steps along the corridor
+`succ`,"legal, next",language,successor table: the corridor's geometry

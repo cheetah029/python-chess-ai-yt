@@ -1,0 +1,9 @@
+rule,exact for (method: procedure),reached in V2 by
+breakthrough5 `no_capture`,link_communities: del; name_tokens: del; singletons: del,"C1 + C4 (single statement, deleted)"
+breakthrough5 `no_diagonal_move`,link_communities: del; name_tokens: del; singletons: del,"C1 + C4 (single statement, deleted)"
+breakthrough5 `no_far_row_win`,link_communities: del; name_tokens: del; singletons: del,"C1 + C4 (single statement, deleted)"
+corridor `no_blocking`,name_tokens: own,"C3 + C4 (name-token group, ownership split)"
+nim `take_one_only`,V1 (`lgref`): own; louvain_hard: own; louvain_hard: del; link_communities: own; link_communities: del; name_tokens: del; singletons: own; singletons: del,"C1 + C4 (single statement, deleted)"
+othello4 `no_flip`,link_communities: del; name_tokens: del; singletons: del,"C1 + C4 (single statement, deleted)"
+tictactoe `no_column_line`,link_communities: del; name_tokens: del; singletons: del,"C1 + C4 (single statement, deleted)"
+tictactoe `no_diagonal_line`,V1 (`lgref`): del; louvain_hard: del; leiden: del; leiden_hard: del; link_communities: del; name_tokens: del; singletons: del,"C1 + C4 (single statement, deleted)"
