@@ -71,7 +71,7 @@ def test_declared_numbers():
 def test_snapshot_recomputes_on_a_small_game():
     saved = json.load(open(os.path.join(
         RUNS, 'v22_rule_level_dev.json')))['games']['nim']
-    assert r.snapshot_game('nim') == saved
+    assert r.snapshot_game('nim', first=True) == saved
 
 
 def test_purity_on_a_hand_built_case():

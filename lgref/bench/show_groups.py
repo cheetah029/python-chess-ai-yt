@@ -92,6 +92,9 @@ def render(title, path, nodes, groupings):
             texts[i].replace('|', '\\|'), ' | '.join(cells)))
     for label, grouping in groupings.items():
         member, names = labelled[label]
+        # V2.2's display-only note (#499): the other groups that
+        # directly depend on a statement, where the method gives one.
+        used_by = grouping.info.get('also_used_by') or {}
         out += ['', '## {} by group'.format(label), '']
         for name, group in zip(names, grouping.groups):
             out.append('### {} {} ({} statements)'.format(
@@ -101,10 +104,13 @@ def render(title, path, nodes, groupings):
                 if node_id not in group:
                     continue
                 others = [g for g in member[node_id] if g != name]
-                out.append('- line {}: `{}`{}'.format(
+                users = [names[k] for k in used_by.get(node_id, ())]
+                out.append('- line {}: `{}`{}{}'.format(
                     lines_of[i] if lines_of[i] is not None else '?',
                     texts[i], ' (also in {})'.format(', '.join(others))
-                    if others else ''))
+                    if others else '',
+                    ' (also used by {})'.format(', '.join(users))
+                    if users else ''))
             out.append('')
         loose = [i for i, n in enumerate(ids) if not member[n]]
         if loose:

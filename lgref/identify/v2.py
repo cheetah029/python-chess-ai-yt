@@ -447,7 +447,84 @@ def key_level(communities, setup, keys):
     return parts
 
 
-def attach(rule_level, setup, node_ids, g):
+def callers_of(nodes):
+    """{statement id: ids of the statements whose body calls the
+    predicate it defines} (V1's `predicate` edge, derived statements and
+    facts)."""
+    defines = collections.defaultdict(set)
+    for n in nodes:
+        if n.head_kind in ('derived', 'fact') and n.head_predicate:
+            defines[n.head_predicate].add(n.node_id)
+    out = collections.defaultdict(set)
+    for n in nodes:
+        for predicate in n.body_predicates:
+            for d in defines.get(predicate, ()):
+                if d != n.node_id:
+                    out[d].add(n.node_id)
+    return out
+
+
+def consumer_place(level, setup, keys, nodes):
+    """C13 (V2.2, amendment 1; SUBJECTIVE SUPPORT ONLY): consumer
+    placement, against pattern A.
+
+    On the keyed level (C12's groups and each community's rest), a
+    statement with no key, outside the setup group, that defines a
+    DERIVED predicate moves to the group of its direct callers when,
+    among the groups of 2+, those callers lie in exactly one; when they
+    lie in several but its KEYED callers lie in exactly one, it moves
+    there. Every move is decided on the level as given, at once, so no
+    order matters. A group left with one statement is a fragment for
+    C11'. Returns (level, {statement: index of the group it moved to})."""
+    setup = set(setup)
+    byid = {n.node_id: n for n in nodes}
+    level = [set(u) for u in level]
+    unit_of = {}
+    for k, u in enumerate(level):
+        if len(u) > 1:
+            for s in u:
+                unit_of[s] = k
+    callers = callers_of(nodes)
+    moves = {}
+    for n in nodes:
+        s = n.node_id
+        if s in setup or s in keys or byid[s].head_kind != 'derived':
+            continue
+        cs = callers.get(s, set()) - {s}
+        targets = {unit_of[c] for c in cs if c in unit_of}
+        keyed = {unit_of[c] for c in cs if c in unit_of and c in keys}
+        if len(targets) > 1 and len(keyed) == 1:
+            targets = keyed
+        if len(targets) == 1:
+            t = next(iter(targets))
+            if unit_of.get(s) != t:
+                moves[s] = t
+    for s, t in moves.items():
+        for u in level:
+            u.discard(s)
+        level[t].add(s)
+    return [u for u in level if u], moves
+
+
+def statement_texts(nodes):
+    """{statement id: its text}, the content C11''s tie rule hashes."""
+    from lgref.bench.interventions import to_text
+    return {n.node_id: to_text([n.raw]).strip() for n in nodes}
+
+
+def tie_hash(texts, fragment, group):
+    """C11' (corrected, V2.2): the order-free tie rule. A SHA-256 of
+    the fragment's text and the sorted texts of the group's statements;
+    of the tied groups, the fragment joins the one with the smallest
+    hash. It reads content only, never a position or an id."""
+    import hashlib
+    h = hashlib.sha256(texts[fragment].encode('utf-8'))
+    for text in sorted(texts[s] for s in group):
+        h.update(b'\n' + text.encode('utf-8'))
+    return h.hexdigest()
+
+
+def attach(rule_level, setup, node_ids, g, texts=None):
     """C11' (V2.2, SUBJECTIVE SUPPORT ONLY; lgref-v22-declaration.md),
     the completion that never fuses groups.
 
@@ -464,9 +541,16 @@ def attach(rule_level, setup, node_ids, g):
     existing group grows. An orphan with weight 0 to every orphan stays
     alone.
 
+    PRE-TEST CORRECTION (#499, 2026-12-05; the user chose no overlap):
+    with `texts` given, a fragment tied between groups of 2+ joins ONE
+    of them, the one with the smallest `tie_hash`, so every statement is
+    in exactly one group. Without `texts` it is the withdrawn draft's rule
+    (a shared member of each), kept for its saved runs.
+
     Returns (groups, shared, orphans): groups as sets (setup group
-    last-in, untouched), `shared` the fragments placed in two or more
-    groups, `orphans` the number of orphans. Every statement is in at
+    last-in, untouched), `shared` the fragments that were tied between
+    two or more groups (placed in all of them only in the first
+    freeze), `orphans` the number of orphans. Every statement is in at
     least one group (I1); groups of 2+ never merge with each other; and
     the result does not depend on the order of anything.
     """
@@ -499,10 +583,12 @@ def attach(rule_level, setup, node_ids, g):
         if not tied:
             orphans.append(f)
             continue
-        for j in tied:
-            added[j].add(f)
         if len(tied) > 1:
             shared.append(f)
+            if texts is not None:               # no overlap (corrected)
+                tied = [min(tied, key=lambda j: tie_hash(texts, f, big[j]))]
+        for j in tied:
+            added[j].add(f)
     groups = [set(u) | added[j] for j, u in enumerate(big)]
     lone = [frozenset([o]) for o in orphans]
     parent = list(range(len(orphans)))
@@ -525,6 +611,46 @@ def attach(rule_level, setup, node_ids, g):
     if setup:
         groups.append(set(setup))
     return groups, sorted(shared), len(orphans)
+
+
+def also_used_by(nodes, groups, shared_apart=None, communities=None):
+    """The "also used by" note (V2.2, pre-test correction; DISPLAY ONLY:
+    it changes no membership, candidate, intervention or metric).
+
+    {statement id: sorted indices of the OTHER displayed groups that
+    directly depend on it}, only for statements that have any. A group
+    depends on statement s when
+      (a) one of its statements calls the predicate s defines (s is a
+          derived statement or a fact; V1's `predicate` edge), or
+      (b) s is shared infrastructure that V1's overlap step would have
+          duplicated (`shared_apart`: s is a shared member of a
+          consensus community) and the group holds part of that
+          community's core.
+    Direct dependents only, from the description's dependency structure;
+    no name is read."""
+    groups = [frozenset(g) for g in groups]
+    group_of = {}
+    for k, g in enumerate(groups):
+        for n in g:
+            group_of[n] = k
+    defines = collections.defaultdict(set)
+    for n in nodes:
+        if n.head_kind in ('derived', 'fact') and n.head_predicate:
+            defines[n.head_predicate].add(n.node_id)
+    out = collections.defaultdict(set)
+    for n in nodes:
+        for predicate in n.body_predicates:
+            for s in defines.get(predicate, ()):
+                k = group_of.get(n.node_id)
+                if k is not None and k != group_of.get(s):
+                    out[s].add(k)
+    for s, indices in (shared_apart or {}).items():
+        for i in indices:
+            core = communities[i][0]
+            for k, g in enumerate(groups):
+                if k != group_of.get(s) and g & core:
+                    out[s].add(k)
+    return {s: sorted(ks) for s, ks in out.items() if ks}
 
 
 # ---- the whole method -----------------------------------------------------
@@ -559,7 +685,8 @@ class Result(object):
 
 def identify(nodes, seed=0, threshold=None, split_rule=None,
              together=None, completion=False, affinity_name='share_weight',
-             token_split=True, bridge=True, keyed=False):
+             token_split=True, bridge=True, keyed=False, overlap=True,
+             consumer=False):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -569,7 +696,10 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     `keyed=True` is V2.2 (lgref-v22-declaration.md): no C9, the rule
     level re-cut by C12's keys (`rule_keys`, `key_level`), then C11'
     (`attach`) in place of C11; `completion` and its options are then
-    ignored. None of these changes the candidates."""
+    ignored. `overlap=False` is V2.2 as corrected before its test run
+    (no overlap: a tie goes to one group by `tie_hash`); `overlap=True`
+    is its withdrawn draft. `consumer=True` adds C13 (`consumer_place`)
+    before C11'. None of these changes the candidates."""
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
     def ordered(groups):
@@ -628,9 +758,12 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     if keyed:                                                   # V2.2
         keys = rule_keys(nodes)                                 # C12
         level = key_level(communities, setup, keys)
+        if consumer:                                            # C13
+            level, _moves = consumer_place(level, setup, keys, nodes)
         attached, shared, orphans = attach(                     # C11'
             level + ([setup] if setup else []), setup,
-            [n.node_id for n in nodes], g)
+            [n.node_id for n in nodes], g,
+            texts=None if overlap else statement_texts(nodes))
         return Result(communities, candidates, contexts, ordered(attached),
                       dict(shared_apart), setup, together, rule_level_v20,
                       keyed=keys, attach_shared=shared, orphans=orphans)

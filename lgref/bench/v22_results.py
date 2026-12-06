@@ -54,11 +54,14 @@ def purity(grouping, sheet):
     return weighted / float(total) if total else None
 
 
-def invariants(result, nodes):
-    """(I1, I3, I4) of a V2.2 `v2.Result`, recomputed from its parts."""
+def invariants(result, nodes, level=None):
+    """(I1, I3, I4) of a V2.2 `v2.Result`, recomputed from its parts.
+    `level` is the level C11' received (default: the keyed level, as in
+    the withdrawn draft, which had no C13)."""
     from lgref.identify import v2
     keys = result.keyed
-    level = v2.key_level(result.communities, result.setup, keys)
+    if level is None:
+        level = v2.key_level(result.communities, result.setup, keys)
     groups = [set(g) for g in result.rule_level]
     ids = [n.node_id for n in nodes]
     i1 = all(any(n in g for g in groups) for n in ids)
@@ -80,7 +83,125 @@ def invariants(result, nodes):
     return i1, i3, i4
 
 
-def snapshot_game(game):
+def patterns(nodes, groups, pre_level, member):
+    """(pattern A statements, pattern B statements), sorted, for the
+    displayed `groups` (setup group excluded by the caller), against the
+    reference sheet's `member` ({index: rules}). Definitions as declared
+    (lgref-v22-declaration.md, amendment 1, item 6):
+
+    A  a derived statement d with a reference rule, whose group holds a
+       statement defining a predicate d calls, shares no rule with any
+       other member of its group, and shares a rule with a caller of d;
+    B  a statement with a reference rule, added to a group of 2+ beyond
+       the group's part(s) of `pre_level` (the level before completion
+       and consumer placement), sharing no rule with that part."""
+    from lgref.identify import v2
+    pos = {n.node_id: i for i, n in enumerate(nodes)}
+
+    def rules(s):
+        return set(member.get(pos[s], ()))
+    defines = {}
+    for n in nodes:
+        if n.head_kind in ('derived', 'fact') and n.head_predicate:
+            defines.setdefault(n.head_predicate, set()).add(n.node_id)
+    callers = v2.callers_of(nodes)
+    groups = [set(g) for g in groups]
+    a = set()
+    for n in nodes:
+        d = n.node_id
+        if n.head_kind != 'derived' or not rules(d):
+            continue
+        producers = set()
+        for predicate in n.body_predicates:
+            producers |= defines.get(predicate, set())
+        producers.discard(d)
+        for g in groups:
+            if d not in g:
+                continue
+            rest = g - {d}
+            if not rest & producers:
+                continue
+            if rules(d) & set().union(*(rules(s) for s in rest)):
+                continue
+            if any(rules(d) & rules(c) for c in callers.get(d, ())):
+                a.add(d)
+    pre = [set(u) for u in pre_level if len(u) > 1]
+    b = set()
+    for g in groups:
+        if len(g) < 2:
+            continue
+        core = [u for u in pre if u <= g]
+        if not core:
+            continue
+        inside = set().union(*core)
+        base = set().union(*(rules(s) for s in inside))
+        for s in g - inside:
+            if rules(s) and not rules(s) & base:
+                b.add(s)
+    return sorted(a), sorted(b)
+
+
+def corrected_snapshot(game, nodes, together, old, v21, sheet):
+    """One game's snapshot of V2.2 with every decision built in
+    (amendment 1): runs `v22c_*`."""
+    from lgref.bench import metrics
+    from lgref.bench.methods import lgref_v22
+    from lgref.identify import v2
+    ids = [n.node_id for n in nodes]
+    member = sheet.membership()
+    new = lgref_v22(nodes, together=together)
+    result = v2.identify(nodes, seed=0, together=together, keyed=True,
+                         overlap=False, consumer=True)
+    plain = v2.identify(nodes, seed=0, together=together, keyed=True,
+                        overlap=False)
+    keyed = v2.key_level(result.communities, result.setup, result.keyed)
+    placed, moves = v2.consumer_place(keyed, result.setup, result.keyed,
+                                      nodes)
+    i1, i3, i4 = invariants(result, nodes, placed)
+    setup = frozenset(result.setup)
+    mem = new.membership()
+
+    def shown(groups):
+        return [set(g) for g in groups if frozenset(g) != setup]
+    pa, pb = patterns(nodes, shown(new.groups), keyed, member)
+    qa, qb = patterns(nodes, shown(plain.rule_level), keyed, member)
+    ra, rb = patterns(nodes, shown(v21.groups),
+                      [set(c) - setup for c, _s in result.communities],
+                      member)
+    return {'v22': sorted(sorted(g) for g in new.groups),
+            'v22_counts': counts(new), 'v21_counts': counts(v21),
+            'v22_purity': purity(new, sheet), 'v21_purity': purity(v21, sheet),
+            'v22_bcubed': metrics.score_grouping(new, sheet, ids)['f1'],
+            'v21_bcubed': metrics.score_grouping(v21, sheet, ids)['f1'],
+            'keyed': new.info['keyed'], 'ties': new.info['ties'],
+            'orphans': new.info['orphans'], 'moves': sorted(moves),
+            'exactly_one': all(len(mem[n]) == 1 for n in ids),
+            'i1': i1, 'i3': i3, 'i4': i4,
+            'pattern_a': pa, 'pattern_b': pb,
+            'pattern_a_without_c13': qa, 'pattern_b_without_c13': qb,
+            'pattern_a_v21': ra, 'pattern_b_v21': rb,
+            'n_pool': new.info['n_pool'],
+            'n_display_candidates': len(new.candidates) - new.info['n_pool'],
+            'candidates_equal': _fingerprint(old) == _pool_fingerprint(new),
+            'fingerprint': _pool_fingerprint(new),
+            'also_used_by': new.info['also_used_by']}
+
+
+def _pool_fingerprint(grouping):
+    """The fingerprint of a corrected V2.2 grouping's ablation pool: its
+    first `n_pool` candidates and `n_pool_contexts` contexts."""
+    class Pool(object):
+        pass
+    pool = Pool()
+    pool.candidates = grouping.candidates[:grouping.info['n_pool']]
+    pool.contexts = grouping.contexts[:grouping.info['n_pool_contexts']]
+    return _fingerprint(pool)
+
+
+def snapshot_game(game, first=False):
+    """One game's snapshot. `first` is V2.2's withdrawn draft
+    (`lgref_v22_f1`, its saved runs `v22_*`); otherwise V2.2 as
+    corrected before its test run (`lgref_v22`, runs `v22c_*`)."""
     from lgref.bench import annotation, catalog, methods, metrics
     from lgref.identify import v2
     from lgref.identify.clauses import load
@@ -89,30 +210,34 @@ def snapshot_game(game):
     together = v2.co_assignment(nodes, seed=0)
     old = methods.lgref_v2(nodes, together=together)
     v21 = methods.lgref_v21_ra(nodes, together=together)
-    new = methods.lgref_v22(nodes, together=together)
-    result = v2.identify(nodes, seed=0, together=together, keyed=True)
     sheet = annotation.reference(game)
-    i1, i3, i4 = invariants(result, nodes)
-    return {'v22': sorted(sorted(g) for g in new.groups),
-            'v22_counts': counts(new), 'v21_counts': counts(v21),
-            'v22_purity': purity(new, sheet), 'v21_purity': purity(v21, sheet),
-            'v22_bcubed': metrics.score_grouping(new, sheet, ids)['f1'],
-            'v21_bcubed': metrics.score_grouping(v21, sheet, ids)['f1'],
-            'keyed': new.info['keyed'],
-            'attach_shared': new.info['attach_shared'],
-            'orphans': new.info['orphans'],
-            'i1': i1, 'i3': i3, 'i4': i4,
-            'candidates_equal': _fingerprint(old) == _fingerprint(new),
-            'fingerprint': _fingerprint(new)}
+    if first:
+        new = methods.lgref_v22_f1(nodes, together=together)
+        result = v2.identify(nodes, seed=0, together=together, keyed=True)
+        i1, i3, i4 = invariants(result, nodes)
+        return {'v22': sorted(sorted(g) for g in new.groups),
+                'v22_counts': counts(new), 'v21_counts': counts(v21),
+                'v22_purity': purity(new, sheet),
+                'v21_purity': purity(v21, sheet),
+                'v22_bcubed': metrics.score_grouping(new, sheet, ids)['f1'],
+                'v21_bcubed': metrics.score_grouping(v21, sheet, ids)['f1'],
+                'keyed': new.info['keyed'],
+                'attach_shared': new.info['attach_shared'],
+                'orphans': new.info['orphans'],
+                'i1': i1, 'i3': i3, 'i4': i4,
+                'candidates_equal': _fingerprint(old) == _fingerprint(new),
+                'fingerprint': _fingerprint(new)}
+    return corrected_snapshot(game, nodes, together, old, v21, sheet)
 
 
-def snapshot(split):
+def snapshot(split, first=False):
     from lgref.bench import catalog
     from lgref.bench import experiments as ex
     games = catalog.in_split(split)
     return {'commit': ex.commit(), 'split': split,
             'frozen': catalog.frozen_split(split),
-            'games': {g: snapshot_game(g) for g in games}}
+            'version': 'withdrawn draft' if first else 'all decisions',
+            'games': {g: snapshot_game(g, first) for g in games}}
 
 
 # ---- the verdicts -----------------------------------------------------------
@@ -163,22 +288,89 @@ def criteria(split='dev', runs=RUNS):
     return out
 
 
-def per_game_bcubed(split, runs=RUNS):
+def criteria_all(split='dev', runs=RUNS):
+    """[(name, holds, value, bar)] for V2.2 with every decision built in
+    (amendment 1), in the declared order: displayed-group removals
+    first, then Metric 11, then Metric 12 and purity, then the pool, the
+    completeness and the patterns. Runs: `v22c_display_<split>.json`,
+    `v22c_exp4_<split>.json`, `v22c_rule_level_<split>.json`."""
+    from lgref.bench import v22_display as vd
+    display = _read('v22c_display_{}.json'.format(split), runs)
+    snap = _read('v22c_rule_level_{}.json'.format(split), runs)
+    games = snap['games']
+    frozen_games = snap['frozen']
+    large = [g for g in games if g not in frozen_games]
+    out = []
+    w, t, lost = vd.wins_ties_losses(display, 'lgref_v22', 'lgref_v21_ra',
+                                     'ownership', 'exact')
+    out.append(('D displayed-group removals, Metric 1, ownership: '
+                'V2.2 against V2.1 (wins / ties / losses)', lost <= w,
+                '{} / {} / {}'.format(w, t, lost), 'losses <= wins'))
+    cons = per_game(_read('v22c_exp4_{}.json'.format(split),
+                          runs)['rows'], 'lgref_v22')
+    c22 = _mean({g: cons[g] for g in frozen_games})
+    c1 = _mean({g: v for g, v in v1_consistency(split, runs).items()
+                if g in frozen_games})
+    out.append(("R1' consistency, 7 frozen mean (at least V1)",
+                c22 >= c1 - 1e-12, c22, c1))
+    for g in large:
+        p = games[g]['v22_purity']
+        out.append(('P1 purity, {} (at most {})'.format(g, PURITY_BAR),
+                    p <= PURITY_BAR, p, PURITY_BAR))
+    p22 = _mean({g: games[g]['v22_purity'] for g in frozen_games})
+    p21 = _mean({g: games[g]['v21_purity'] for g in frozen_games})
+    out.append(('P2 purity, 7 frozen mean (no higher than V2.1)',
+                p22 <= p21 + 1e-12, p22, p21))
+    v21_b = per_game_bcubed(split, runs, 'v22c')
+    b22 = _mean({g: games[g]['v22_bcubed'] for g in frozen_games})
+    b21 = _mean({g: v21_b[g] for g in frozen_games})
+    out.append(('B BCubed, 7 frozen mean (no lower than V2.1)',
+                b22 >= b21 - 1e-12, b22, b21))
+    for g in large:
+        out.append(('B BCubed, {} (no lower than V2.1)'.format(g),
+                    games[g]['v22_bcubed'] >= games[g]['v21_bcubed'] - 1e-12,
+                    games[g]['v22_bcubed'], games[g]['v21_bcubed']))
+    equal = sum(1 for g in games.values() if g['candidates_equal'])
+    out.append(('M pool-only candidates and contexts equal V2.0 (games)',
+                equal == len(games), equal, len(games)))
+    inv = sum(1 for g in games.values() if g['exactly_one'] and g['i3']
+              and g['i4'])
+    out.append(('C exactly one group each, no fusing, I4 (games)',
+                inv == len(games), inv, len(games)))
+    for label, names in (('7 frozen', frozen_games), ('large', large)):
+        a = sum(games[g]['v22_counts']['singletons'] for g in names)
+        b = sum(games[g]['v21_counts']['singletons'] for g in names)
+        out.append(('C one-statement groups, {} (no more than V2.1)'.format(
+            label), a <= b, a, b))
+    pa = sum(len(g['pattern_a']) for g in games.values())
+    qa = sum(len(g['pattern_a_without_c13']) for g in games.values())
+    out.append(('A pattern A, 8 dev games (fewer than without C13)',
+                pa < qa, pa, qa))
+    pb = sum(len(g['pattern_b']) for g in games.values())
+    rb = sum(len(g['pattern_b_v21']) for g in games.values())
+    out.append(('B pattern B, 8 dev games (no more than V2.1)', pb <= rb,
+                pb, rb))
+    return out
+
+
+def per_game_bcubed(split, runs=RUNS, stem='v22'):
     """V2.1's seed-0 BCubed per game: its frozen Experiment 2 run on the
     games it covers, the snapshot's recomputation on the others."""
     rows = _read('v21r_exp2_{}.json'.format(split), runs)['rows']
     out = {r['game']: r['f1'] for r in rows
            if r['method'] == 'lgref_v21_ra' and r['seed'] == 0
            and r.get('variant', 'default') == 'default'}
-    snap = _read('v22_rule_level_{}.json'.format(split), runs)['games']
+    snap = _read('{}_rule_level_{}.json'.format(stem, split),
+                 runs)['games']
     for g, row in snap.items():
         out.setdefault(g, row['v21_bcubed'])
     return out
 
 
-def criteria_table(split='dev', runs=RUNS):
+def criteria_table(split='dev', runs=RUNS, rows=None):
     lines = ['| criterion | V2.2 | bar | holds |', '|---|---|---|---|']
-    for name, holds, value, bar in criteria(split, runs):
+    for name, holds, value, bar in (rows if rows is not None
+                                    else criteria(split, runs)):
         fmt = '{:.4f}' if isinstance(value, float) else '{}'
         lines.append('| {} | {} | {} | {} |'.format(
             name, fmt.format(value), fmt.format(bar) if isinstance(
@@ -214,7 +406,72 @@ def frozen(split='dev', runs=RUNS):
     return all(holds for _n, holds, _v, _b in criteria(split, runs))
 
 
+def display_table(split='dev', runs=RUNS):
+    """The displayed-group removals (reported first): per procedure and
+    metric, V2.2 against V2.1 over the covered rules of the 8 dev games;
+    exact rules; valid removals."""
+    from lgref.bench import v22_display as vd
+    rec = _read('v22c_display_{}.json'.format(split), runs)
+    lines = ['| procedure | ' + ' | '.join(m[1] for m in vd.METRICS)
+             + ' | exact rules V2.2 / V2.1 | valid removals V2.2 / V2.1 |',
+             '|---' * (len(vd.METRICS) + 3) + '|']
+    for procedure in vd.PROCEDURES:
+        cells = ['{} / {} / {}'.format(*vd.wins_ties_losses(
+            rec, 'lgref_v22', 'lgref_v21_ra', procedure, key))
+            for key, _label, _f in vd.METRICS]
+        va = vd.validity(rec, 'lgref_v22', procedure)
+        vb = vd.validity(rec, 'lgref_v21_ra', procedure)
+        lines.append('| {} | {} | {} / {} | {}/{} / {}/{} |'.format(
+            procedure, ' | '.join(cells),
+            vd.exact_rules(rec, 'lgref_v22', procedure),
+            vd.exact_rules(rec, 'lgref_v21_ra', procedure),
+            va[0], va[1], vb[0], vb[1]))
+    lines.append('')
+    lines.append('Cells: V2.2 wins / ties / losses against V2.1, over {} '
+                 'covered rules of {} games.'.format(
+                     len(vd.rules_of(rec)), len(rec['games'])))
+    return '\n'.join(lines)
+
+
+def games_table_all(split='dev', runs=RUNS):
+    snap = _read('v22c_rule_level_{}.json'.format(split), runs)['games']
+    cons = per_game(_read('v22c_exp4_{}.json'.format(split), runs)['rows'],
+                    'lgref_v22')
+    lines = ['| game | statements | purity V2.1 -> V2.2 | largest group | '
+             'groups | one-statement groups | BCubed V2.1 -> V2.2 | '
+             'consistency V2.2 | pattern A V2.1 / without C13 / V2.2 | '
+             'pattern B V2.1 / V2.2 | C13 moves | ties | displayed '
+             'candidates |', '|---' * 13 + '|']
+    for g, row in snap.items():
+        a, b = row['v21_counts'], row['v22_counts']
+        lines.append('| {} | {} | {:.3f} -> {:.3f} | {} -> {} | {} -> {} | '
+                     '{} -> {} | {:.3f} -> {:.3f} | {:.4f} | {} / {} / {} | '
+                     '{} / {} | {} | {} | {} |'.format(
+                         g, b['statements'], row['v21_purity'],
+                         row['v22_purity'], a['largest'], b['largest'],
+                         a['groups'], b['groups'], a['singletons'],
+                         b['singletons'], row['v21_bcubed'],
+                         row['v22_bcubed'], cons[g],
+                         len(row['pattern_a_v21']),
+                         len(row['pattern_a_without_c13']),
+                         len(row['pattern_a']), len(row['pattern_b_v21']),
+                         len(row['pattern_b']), len(row['moves']),
+                         len(row['ties']), row['n_display_candidates']))
+    return '\n'.join(lines)
+
+
+def all_decisions_hold(split='dev', runs=RUNS):
+    return all(holds for _n, holds, _v, _b in criteria_all(split, runs))
+
+
+#: The withdrawn draft's blocks (its saved runs, `v22_*`).
 BLOCKS = {'criteria': criteria_table, 'games': games_table}
+
+#: V2.2 with every decision built in (amendment 1; runs `v22c_*`).
+BLOCKS_ALL = {
+    'display': display_table,
+    'criteria_all': lambda: criteria_table(rows=criteria_all()),
+    'games_all': games_table_all}
 
 
 def main(argv=None):
@@ -223,15 +480,18 @@ def main(argv=None):
     p = sub.add_parser('snapshot')
     p.add_argument('--split', required=True)
     p.add_argument('--out', required=True)
-    sub.add_parser('print')
+    p.add_argument('--draft', action='store_true',
+                   help='the withdrawn draft (lgref_v22_f1)')
+    p = sub.add_parser('print')
+    p.add_argument('--draft', action='store_true')
     args = parser.parse_args(argv)
     if args.what == 'snapshot':
-        record = snapshot(args.split)
+        record = snapshot(args.split, first=args.draft)
         record['command'] = ' '.join(sys.argv)
         with open(args.out, 'w') as handle:
             json.dump(record, handle, indent=1, sort_keys=True)
         return
-    for name, block in BLOCKS.items():
+    for name, block in (BLOCKS if args.draft else BLOCKS_ALL).items():
         print('<!-- {}:begin -->'.format(name))
         print(block())
         print('<!-- {}:end -->'.format(name))

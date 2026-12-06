@@ -1,0 +1,338 @@
+"""The displayed-group removal measure (#499, V2.2's pre-test
+corrections; lgref-v22-declaration.md, amendment 1).
+
+The evidence of how well a method's DISPLAYED rule groups work as rules:
+each displayed group (the setup group excepted) is removed with the
+existing machinery, by ownership against the rule level and by
+deletion, and the removal is scored against the blind full-coverage
+reference removals (`probes.load_full_variants`, #505): validity,
+exactness (Metric 1 and its kinds), collateral and breakage, fragility,
+shortfall, and play-outs.
+
+Rule by rule, the CLOSEST displayed-group removal is the valid,
+non-empty, changing one with the smallest exactness against ANY
+admissible reading of the rule (its coverage variant, its predeclared
+alternatives, or its no-effect variant), ties broken by smaller
+collateral, then by group order: `report.closest_ablation`'s rule over
+one method's displayed groups only. A removal that cannot be built, or
+whose evaluation raises, is recorded as invalid ('build failed: ...')
+and skipped; it never stops the run.
+
+The state set is the full-coverage set's own: the probes of every full
+variant, plus every reachable state when there are at most
+`behaviour.EXHAUSTIVE_LIMIT`, else `behaviour.BASE_GAMES` random games of
+the game and `behaviour.VARIANT_GAMES` of each full variant.
+
+    python -m lgref.bench.v22_display run --split dev \\
+        --methods lgref_v21_ra,lgref_v22 --out RUN.json
+"""
+
+import argparse
+import json
+import os
+import sys
+import time
+
+from lgref.bench import behaviour, probes, wellformed
+from lgref.bench import experiments as ex
+from lgref.bench.interventions import Intervention, to_text
+from lgref.identify.intervention import ablate_forms, removed_by_ablation
+
+PROCEDURES = ('ownership', 'delete_group')
+
+#: (key, label, value of an ablation's metrics); lower is better. The
+#: names follow `v2_results.METRICS`.
+METRICS = (
+    ('exact', 'rule changes (Metric 1)', lambda ab: ab['exactness']),
+    ('legal', 'in legal moves (Metric 2)',
+     lambda ab: ab['exactness_by_kind']['legal']),
+    ('terminal', 'in endings (Metric 3)',
+     lambda ab: ab['exactness_by_kind']['terminal']),
+    ('goal', 'in payoffs (Metric 4)',
+     lambda ab: ab['exactness_by_kind']['goal']),
+    ('breakage', 'breakage (Metric 6)',
+     lambda ab: int(ab['collateral'] > 0)),
+    ('fragility', 'fragility (Metric 7)',
+     lambda ab: len(ab.get('rules_broken', ()))),
+    ('shortfall', 'shortfall (Metric 8)', lambda ab: ab['shortfall']),
+)
+
+
+def full_state_set(game, base_text):
+    """(states, how) for the full-coverage references of `game`."""
+    states = set()
+    _meta, changes = probes.load_full_variants(game)
+    for change in changes:
+        for probe in change.probes:
+            states.add(frozenset(probes._state(probe['state'])))
+    found, mode = wellformed.walk(base_text, exhaustive=True,
+                                  limit=behaviour.EXHAUSTIVE_LIMIT)
+    if mode == 'exhaustive':
+        states.update(found)
+        how = 'full probes + all {} reachable states'.format(len(found))
+    else:
+        found, _m = wellformed.walk(base_text, games=behaviour.BASE_GAMES,
+                                    seed=0)
+        states.update(found)
+        for change in changes:
+            more, _m = wellformed.walk(
+                probes.variant_text(base_text, change),
+                games=behaviour.VARIANT_GAMES, seed=1)
+            states.update(more)
+        how = 'full probes + {} base games + {} per full variant'.format(
+            behaviour.BASE_GAMES, behaviour.VARIANT_GAMES)
+    return sorted(states, key=lambda s: sorted(map(repr, s))), how
+
+
+def display_interventions(nodes, grouping, procedure):
+    """[(group index, Intervention or None, error or None)] for every
+    displayed group of `grouping` except its setup group. Ownership is
+    split against the rule level (every displayed group a unit). Never
+    raises: a failure is returned as its error text."""
+    from lgref.identify.v2 import OwnershipIndex
+    setup = frozenset(grouping.info.get('setup') or ())
+    context = [(frozenset(g), frozenset()) for g in grouping.groups]
+    index = None
+    out = []
+    for k, group in enumerate(grouping.groups):
+        if setup and frozenset(group) == setup:
+            continue
+        try:
+            protected = ()
+            if procedure == 'delete_group':
+                removed, relaxed = set(group), {}
+            else:
+                if index is None:
+                    index = OwnershipIndex(nodes)
+                rule = index.split(frozenset(group), frozenset(), context)
+                removed, relaxed = removed_by_ablation(rule)
+                protected = rule.protected_clause_ids
+            forms = ablate_forms(nodes, set(removed), relaxed or None)
+            out.append((k, Intervention(k, removed, relaxed,
+                                        to_text(forms), procedure,
+                                        protected), None))
+        except Exception as error:                # noqa: BLE001
+            out.append((k, None, '{}: {}'.format(type(error).__name__,
+                                                 error)))
+    return out
+
+
+def failed_row(game, method, procedure, group, reason):
+    """The row of a removal that could not be built or evaluated."""
+    return {'game': game, 'method': method, 'procedure': procedure,
+            'draw': None, 'group': group, 'empty': False, 'valid': False,
+            'invalid_reason': 'build failed: ' + reason, 'changes': False,
+            'touched': [], 'n_relaxed': 0, 'n_protected': 0,
+            'changes_by_ref': {}, 'scatter': None, 'n_changed_atoms': None}
+
+
+def _evaluate_safe(job):
+    try:
+        return ex._evaluate(job)
+    except Exception as error:                    # noqa: BLE001
+        return failed_row(job[0], job[1], job[2], job[3],
+                          '{}: {}'.format(type(error).__name__, error))
+
+
+def game_rows(game, groupings, evaluate=None):
+    """(rows, setup) for one game; `groupings` is {method: Grouping}.
+    Identical removal texts are evaluated once."""
+    from lgref.bench import catalog
+    evaluate = evaluate or _evaluate_safe
+    with open(catalog.game_path(game)) as handle:
+        base_text = handle.read()
+    nodes = ex._nodes(game)
+    states, how = full_state_set(game, base_text)
+    base_beh = behaviour.behaviour(base_text, states)
+    refs = {}
+    for change in probes.load_full_variants(game)[1]:
+        text = probes.variant_text(base_text, change)
+        refs[change.id] = (change, behaviour.behaviour(text, states),
+                           ex.edited_statements(base_text, text))
+    ex._share(states, base_beh, refs, False)
+    rows, cache = [], {}
+    for method, grouping in groupings.items():
+        for procedure in PROCEDURES:
+            for k, item, error in display_interventions(nodes, grouping,
+                                                        procedure):
+                if item is None:
+                    rows.append(failed_row(game, method, procedure, k,
+                                           error))
+                    continue
+                touched = {int(n.split('#')[1]) for n in item.removed}
+                touched |= {int(n.split('#')[1]) for n in item.relaxed}
+                job = (game, method, procedure, k, item.text, touched,
+                       item.empty,
+                       sum(len(p) for p in item.relaxed.values()),
+                       len(item.protected), None)
+                if item.text not in cache:
+                    cache[item.text] = evaluate(job)
+                row = dict(cache[item.text])
+                row.update(game=game, method=method, procedure=procedure,
+                           group=k, touched=sorted(touched),
+                           empty=item.empty,
+                           n_relaxed=job[7], n_protected=job[8])
+                if item.empty:
+                    row.update(valid=False, invalid_reason='empty',
+                               changes=False)
+                rows.append(row)
+    setup = {'state_set': how, 'n_states': len(states),
+             'changes': {cid: {'kind': c.kind, 'rule': c.rule,
+                               'touched': sorted(t)}
+                         for cid, (c, _b, t) in refs.items()}}
+    return rows, setup
+
+
+def run(games, methods, seed=0):
+    from lgref.bench.experiments import grouping_for
+    record = {'commit': ex.commit(), 'games': list(games),
+              'methods': list(methods), 'seed': seed, 'rows': [],
+              'setup': {}}
+    for game in games:
+        started = time.time()
+        nodes = ex._nodes(game)
+        groupings = {m: grouping_for(m, nodes, seed) for m in methods}
+        rows, setup = game_rows(game, groupings)
+        record['rows'].extend(rows)
+        record['setup'][game] = setup
+        ex._progress('{}: {} removals, {:.0f}s'.format(
+            game, len(rows), time.time() - started))
+    return record
+
+
+# ---- scoring ----------------------------------------------------------------
+
+def rules_of(record, games=None):
+    """[(game, rule)] with at least one full reference variant."""
+    return sorted({(g, c['rule']) for g, s in record['setup'].items()
+                   for c in s['changes'].values()
+                   if games is None or g in games})
+
+
+def closest_by_rule(record, method, procedure):
+    """{(game, rule): (row, ablation metrics, change id)}."""
+    best = {}
+    for row in record['rows']:
+        if row['method'] != method or row['procedure'] != procedure \
+                or not row['valid'] or row['empty'] or not row['changes']:
+            continue
+        changes = record['setup'][row['game']]['changes']
+        for cid, agree in row['changes_by_ref'].items():
+            ablation = agree.get('ablation')
+            if ablation is None:
+                continue
+            key = (row['game'], changes[cid]['rule'])
+            rank = (ablation['exactness'], ablation['collateral'],
+                    row['group'])
+            if key not in best or rank < best[key][0]:
+                best[key] = (rank, row, ablation, cid)
+    return {k: v[1:] for k, v in best.items()}
+
+
+def outcome(a, b):
+    """+1 if a is better (smaller) than b, 0 a tie, -1 worse; a missing
+    value (no valid removal) is worse than any value."""
+    ra = (1, 0) if a is None else (0, a)
+    rb = (1, 0) if b is None else (0, b)
+    return (ra < rb) - (ra > rb)
+
+
+def wins_ties_losses(record, a, b, procedure, key, games=None):
+    value = dict((m[0], m[2]) for m in METRICS)[key]
+    ca = closest_by_rule(record, a, procedure)
+    cb = closest_by_rule(record, b, procedure)
+    got = []
+    for rule in rules_of(record, games):
+        va = value(ca[rule][1]) if rule in ca else None
+        vb = value(cb[rule][1]) if rule in cb else None
+        got.append(outcome(va, vb))
+    return got.count(1), got.count(0), got.count(-1)
+
+
+def exact_rules(record, method, procedure, games=None):
+    """Rules whose closest displayed-group removal is exact."""
+    c = closest_by_rule(record, method, procedure)
+    return sum(1 for r in rules_of(record, games)
+               if r in c and c[r][1]['exactness'] == 0)
+
+
+def validity(record, method, procedure, games=None):
+    """(valid removals, removals)."""
+    rows = [r for r in record['rows'] if r['method'] == method
+            and r['procedure'] == procedure
+            and (games is None or r['game'] in games)]
+    return sum(1 for r in rows if r['valid']), len(rows)
+
+
+def playout_rows(record, games=20, max_plies=60):
+    """Play-outs (Metric 9) of every method's closest displayed-group
+    removal of each rule against that rule's reference removal (the
+    reading it was closest to), as `experiments.trace_rows` does for
+    the targeted rules. No-effect readings are not played."""
+    from lgref.bench import catalog, traces
+    from lgref.bench.experiments import grouping_for
+    rows, built = [], {}
+    seed = record.get('seed', 0)
+    for method in record['methods']:
+        for procedure in PROCEDURES:
+            closest = closest_by_rule(record, method, procedure)
+            for (game, rule), (row, _ab, cid) in sorted(closest.items()):
+                kinds = record['setup'][game]['changes']
+                if kinds[cid]['kind'] == 'no_effect':
+                    continue
+                key = (game, method, procedure)
+                if key not in built:
+                    nodes = ex._nodes(game)
+                    built[key] = {k: item for k, item, _e in
+                                  display_interventions(
+                                      nodes, grouping_for(method, nodes,
+                                                          seed),
+                                      procedure) if item is not None}
+                with open(catalog.game_path(game)) as handle:
+                    base_text = handle.read()
+                change = {c.id: c for c in
+                          probes.load_full_variants(game)[1]}[cid]
+                got = traces.play_out(probes.variant_text(base_text,
+                                                          change),
+                                      built[key][row['group']].text,
+                                      games=games, max_plies=max_plies)
+                got.update(game=game, method=method, procedure=procedure,
+                           rule=rule, change=cid, group=row['group'],
+                           exact=traces.exact(got))
+                rows.append(got)
+    return rows
+
+
+def main(argv=None):
+    from lgref.bench import catalog
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    sub = parser.add_subparsers(dest='what', required=True)
+    p = sub.add_parser('run')
+    p.add_argument('--split', default='dev')
+    p.add_argument('--games', default='')
+    p.add_argument('--methods', required=True)
+    p.add_argument('--out', required=True)
+    p = sub.add_parser('playouts')
+    p.add_argument('--record', required=True)
+    p.add_argument('--out', required=True)
+    args = parser.parse_args(argv)
+    if args.what == 'playouts':
+        with open(args.record) as handle:
+            record = json.load(handle)
+        out = {'commit': ex.commit(), 'source': args.record,
+               'rows': playout_rows(record),
+               'command': ' '.join(sys.argv)}
+        with open(args.out, 'w') as handle:
+            json.dump(out, handle, indent=1, sort_keys=True, default=list)
+        return
+    games = args.games.split(',') if args.games else \
+        catalog.in_split(args.split)
+    record = run(games, args.methods.split(','))
+    record['command'] = ' '.join(sys.argv)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    with open(args.out, 'w') as handle:
+        json.dump(record, handle, indent=1, sort_keys=True, default=list)
+
+
+if __name__ == '__main__':
+    main()
