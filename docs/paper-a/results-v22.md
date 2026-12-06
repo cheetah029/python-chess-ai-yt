@@ -1,9 +1,10 @@
 # LGREF V2.2 with every decision built in: the development check (#499)
 
-**Dev verdict: REFUSED: R1′ 0.9559 < 0.9564.** V2.2 is not frozen.
-Nothing was retuned, and nothing was run on the test set or Royal Chess.
-What happens next is the user's decision. V2.1 stays V2's
-representative.
+**Iteration 1 (amendment 1): did not meet R1′ (0.9559 < 0.9564).** V2.2
+is **in development** (the user's decision, 2026-12-06): it keeps being
+developed on the dev games until the user approves it; iteration 2 is
+amendment 2 of the declaration. Nothing was run on the test set or Royal
+Chess. V2.1 stays V2's representative.
 
 The design and its criteria are declared in `lgref-v22-declaration.md`
 (amendment 1, f0ae8af, committed before the code d447c59). An early

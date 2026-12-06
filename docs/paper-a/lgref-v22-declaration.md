@@ -1,6 +1,6 @@
 # LGREF V2.2: declaration before building (#499)
 
-**Status (2026-12-06).** **Refused on the development set: R1′ 0.9559 < 0.9564** (`results-v22.md`). Not frozen; nothing retuned; no test-set or Royal Chess run. An early freeze (521bc85, `lgref-v22-withdrawn-draft-freeze.md`) made before the user had made all of V2.2's decisions is withdrawn as a pre-decision draft. Amendment 1 (below) declares those decisions. What happens next is the user's decision; V2.1 stays the representative.
+**Status (2026-12-06).** **In development** on the development games (the user's decision): V2.2 keeps being developed, without new version numbers, until the user approves it. Iteration 1 (amendment 1) did not meet R1′ (0.9559 < 0.9564; `results-v22.md`); iteration 2 is amendment 2. Not frozen; no test-set or Royal Chess run. An early freeze (521bc85) is withdrawn as a pre-decision draft (`lgref-v22-withdrawn-draft-freeze.md`). V2.1 stays the representative until the user decides.
 
 Written **before any V2.2 method code is committed and before the
 official V2.2 run**, as `docs/strictly-better-method.md` asks: the
@@ -568,3 +568,62 @@ displayed-group removals added first: the same comparison D against
 V2.1 on the test games, reported first; then consistency (at least V1's
 0.9401), purity and BCubed beside V2.1's; then the pool metrics both
 ways, the pool-only candidates equal to V2.0's on every test game.
+
+
+---
+
+## Amendment 2 (2026-12-06): development iteration 2, a tie rule that reads no text
+
+**Process, the user's decision (2026-12-06).** V2.2 was never frozen and
+never ran on test data, so it keeps being developed **as V2.2** on the
+development games until the user approves it; dev iterations get no new
+version number. Each iteration gets a short dated amendment here before
+its code, and its dev results are committed. The criteria stay as
+declared: they are the design targets on dev. Paper A will report these
+iterations. Iteration 1 (amendment 1, d447c59) did not meet R1′ (0.9559
+< 0.9564; `results-v22.md`). No freeze, test-set run or Royal Chess run
+before the user approves V2.2 and the coordinator gives an explicit go.
+
+**Disclosure.** This change was designed **after** iteration 1's
+development results, from its Nim diagnosis
+(`runs/v22c_nim_diagnosis_dev.json`): under `permute` only the content-hash
+tie rule together with C13 lost consistency (1.000 to 0.770), because
+`permute` rotates helper arguments and so changes the text the hash reads.
+
+**The change (C11′'s tie rule only).** A fragment tied between groups of
+2+ still joins exactly one of them, but the key it hashes reads **no
+text**: each statement's **structural signature**: its head kind and
+form, the number of body literals and of negated ones, the counts of
+predicates called, fluents read and written, actions read and subjects,
+and the shape of its head and of each body literal with every name
+dropped, variables anonymised and arguments sorted. So the key is the
+same under renaming (`scramble`), statement order (`reorder`) and
+argument order (`permute`) by construction. Of the tied groups, the
+fragment joins the one whose SHA-256 of (its signature, the sorted
+signatures of the group) is smallest; if two or more tied groups share
+that smallest value (structurally identical candidates), it joins none
+and stays a group of its own. Nothing else changes: C12, C13, the pool,
+the note, and every criterion.
+
+**The dev diagnosis that motivates it** (seed 0, the Experiment 4
+computation, 6 rewrites; `runs/v22_iteration2_diagnosis_dev.json.gz`,
+with its scripts):
+
+| game | content hash (iteration 1) | name-free key (iteration 2) |
+|---|---|---|
+| tictactoe | 0.9760 | 0.9718 |
+| nim | 0.8660 | 0.9117 |
+| corridor | 0.9766 | 0.9766 |
+| breakthrough5 | 0.9657 | 0.9657 |
+| othello4 | 0.9161 | 0.9161 |
+| dropthree | 0.9955 | 0.9955 |
+| montyhall | 0.9957 | 0.9957 |
+| **mean** | **0.9560** | **0.9619** |
+
+Nim under `permute`: 0.770 to 1.000; 5 ties on Nim at seed 0, none left
+alone. The 7-game mean at seed 0 rises from 0.9559 to 0.9619. The
+official check is the declared one (5 seeds).
+
+**Order of the iteration's runs (cost).** R1′ on the 7 frozen games
+first; then D on the 7 frozen games; the homestead D run (6-8 hours) only
+if those look acceptable, and only after telling the coordinator.
