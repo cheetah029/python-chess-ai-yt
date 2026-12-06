@@ -1,5 +1,7 @@
 # LGREF V2.2: declaration before building (#499)
 
+**Status (2026-12-05).** Every development criterion below held in the official run, and V2.2 was frozen (`lgref-v22-freeze.md`). Not yet run on the test set; V2.1 stays the representative until the user decides.
+
 Written **before any V2.2 method code is committed and before the
 official V2.2 run**, as `docs/strictly-better-method.md` asks: the
 defect measured on the development set, the change, the development
