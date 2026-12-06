@@ -101,7 +101,7 @@ def test_results_doc_numbers_in_prose():
     assert top['exact'][0] == 20 and top['legal'][2] == 5
     assert 'loses 5 legal-move comparisons' in text
     from lgref.bench import catalog, v2_review
-    _c, dev = v2_review.tally('v2_v1', catalog.in_split('dev'))
+    _c, dev = v2_review.tally('v2_v1', catalog.FROZEN_DEV)
     _c, tst = v2_review.tally('v2_v1', catalog.in_split('test'))
     assert (dev[2], tst[2]) == (4, 11)
     assert '4 of 7 development games and 11 of 15' in text

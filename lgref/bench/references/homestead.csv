@@ -1,0 +1,309 @@
+# author: Claude (claude-opus-5-5), provisional; NOT a human annotation
+# date: 2026-12-05
+# game: homestead
+# how: written by hand from the rules in plain words, before any grouping method was run on this game; geometry and arithmetic are language; a starting placement belongs to its rule (starting goods: setup)
+# issue: #491
+index,statement,rules,ambiguous,note
+0,role(red),,,role declaration: no rule
+1,role(blue),,,role declaration: no rule
+2,"opponent(red,blue)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+3,"opponent(blue,red)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+4,num(0),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,"num(N) :- succ(M,N)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"succ(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"less(A,B) :- succ(A,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"less(A,C) :- succ(A,B) & less(B,C)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"plus(A,0,A) :- num(A)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"plus(A,B,C) :- succ(B0,B) & succ(A,A1) & plus(A1,B0,C)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,"atleast(N,K) :- num(N) & num(K) & ~less(N,K)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,"stored(N,N) :- num(N) & ~less(4,N)",stocks,,the storage limit: at most 4 of a good
+23,"stored(N,4) :- less(4,N)",stocks,,the storage limit: at most 4 of a good
+24,"gain(N,K,M) :- plus(N,K,S) & stored(S,M)",stocks,y,"a gain, capped at 4: arithmetic, or the storage limit"
+25,"season(1,spring)",calendar,,which season each round is in
+26,"season(2,spring)",calendar,,which season each round is in
+27,"season(3,summer)",calendar,,which season each round is in
+28,"season(4,summer)",calendar,,which season each round is in
+29,"season(5,autumn)",calendar,,which season each round is in
+30,"season(6,autumn)",calendar,,which season each round is in
+31,"season(7,winter)",calendar,,which season each round is in
+32,"season(8,winter)",calendar,,which season each round is in
+33,"now(S) :- true(round(N)) & season(N,S)",calendar,,
+34,"next(round(N2)) :- true(phase(feeding)) & true(round(N)) & succ(N,N2)",calendar,,
+35,next(round(N)) :- true(round(N)) & ~true(phase(feeding)),calendar,,
+36,next(control(blue)) :- true(control(red)),turns,,
+37,next(phase(feeding)) :- true(control(blue)),turns;feeding,y,the feeding step comes after blue's turn
+38,next(control(red)) :- true(phase(feeding)),turns;feeding,y,the feeding step comes after blue's turn
+39,"legal(P,noop) :- true(control(Q)) & opponent(P,Q)",turns,,
+40,"next(has(P,R,N)) :- true(has(P,R,N)) & ~alters(P,R)",stocks,y,goods persist unless some rule changes them: shared by every rule that changes a stock
+41,"legal(P,rest) :- true(control(P))",rest,,
+42,"alters(P,coin) :- does(P,rest)",rest,,
+43,"next(has(P,coin,M)) :- does(P,rest) & true(has(P,coin,N)) & gain(N,1,M)",rest,,
+44,cut(1) :- now(winter),chop,,"2 trees, 1 in winter"
+45,cut(2) :- true(round(N)) & ~now(winter),chop,,"2 trees, 1 in winter"
+46,"legal(P,chop) :- true(control(P)) & cut(K) & true(forest(F)) & atleast(F,K)",chop,,
+47,"handbonus(P,1) :- true(hired(P))",woodcutter,,a hired woodcutter adds 1 wood to a chop
+48,"handbonus(P,0) :- role(P) & ~true(hired(P))",woodcutter,,a hired woodcutter adds 1 wood to a chop
+49,"woodyield(P,Y) :- cut(K) & handbonus(P,H) & plus(K,H,Y)",chop;woodcutter,,
+50,"alters(P,wood) :- does(P,chop)",chop,,
+51,"next(has(P,wood,M)) :- does(P,chop) & woodyield(P,Y) & true(has(P,wood,N)) & gain(N,Y,M)",chop,,
+52,"felled :- does(P,chop)",chop;regrowth,y,chopping and regrowth both change the forest
+53,"next(forest(M)) :- does(P,chop) & cut(K) & true(forest(F)) & plus(M,K,F)",chop,,
+54,regrows :- true(phase(feeding)) & ~now(winter),regrowth,,
+55,"next(forest(M)) :- regrows & true(forest(F)) & gain(F,1,M)",regrowth,,
+56,next(forest(F)) :- true(forest(F)) & ~felled & ~regrows,chop;regrowth,y,the forest frame
+57,dig(2) :- now(summer),quarry,,
+58,dig(1) :- true(round(N)) & ~now(summer),quarry,,
+59,"legal(P,quarry) :- true(control(P))",quarry,,
+60,"alters(P,stone) :- does(P,quarry)",quarry,,
+61,"next(has(P,stone,M)) :- does(P,quarry) & dig(K) & true(has(P,stone,N)) & gain(N,K,M)",quarry,,
+62,"wellbonus(P,1) :- true(built(P,well))",well,,a well adds 1 to a harvest
+63,"wellbonus(P,0) :- role(P) & ~true(built(P,well))",well,,a well adds 1 to a harvest
+64,autumnbonus(1) :- now(autumn),harvest,,+1 in autumn
+65,autumnbonus(0) :- true(round(N)) & ~now(autumn),harvest,,+1 in autumn
+66,drought(1) :- true(round(3)),drought,,
+67,"drought(0) :- true(round(N)) & distinct(N,3)",drought,,
+68,"crop(P,Y) :- true(farms(P,F)) & wellbonus(P,W) & autumnbonus(A) & drought(D) & plus(F,W,S) & plus(S,A,T) & plus(Y,D,T)",harvest;well;drought,,"the yield combines farms, well, autumn and drought"
+69,"legal(P,harvest) :- true(control(P)) & true(farms(P,F)) & distinct(F,0) & ~now(winter)",harvest,,
+70,"alters(P,grain) :- does(P,harvest)",harvest,,
+71,"next(has(P,grain,M)) :- does(P,harvest) & crop(P,Y) & true(has(P,grain,N)) & gain(N,Y,M)",harvest,,
+72,"legal(P,voyage) :- true(control(P)) & true(built(P,boat)) & now(summer) & ~true(sailed(P))",voyage,,
+73,"alters(P,coin) :- does(P,voyage)",voyage,,
+74,"alters(P,stone) :- does(P,voyage)",voyage,,
+75,"next(has(P,coin,M)) :- does(P,voyage) & true(has(P,coin,N)) & gain(N,3,M)",voyage,,
+76,"next(has(P,stone,M)) :- does(P,voyage) & true(has(P,stone,N)) & gain(N,1,M)",voyage,,
+77,"next(sailed(P)) :- does(P,voyage)",voyage,,
+78,next(sailed(P)) :- true(sailed(P)),voyage,,
+79,"legal(P,fish) :- true(control(P)) & true(built(P,boat)) & ~now(winter)",fish,,
+80,"alters(P,grain) :- does(P,fish)",fish,,
+81,"next(has(P,grain,M)) :- does(P,fish) & true(has(P,grain,N)) & gain(N,1,M)",fish,,
+82,"legal(P,hunt) :- true(control(P)) & true(guarded(P)) & now(winter)",hunt,,
+83,"alters(P,grain) :- does(P,hunt)",hunt,,
+84,"next(has(P,grain,M)) :- does(P,hunt) & true(has(P,grain,N)) & gain(N,1,M)",hunt,,
+85,"millbonus(P,1) :- true(built(P,mill))",mill,,
+86,"millbonus(P,0) :- role(P) & ~true(built(P,mill))",mill,,
+87,"price(P,grain,K) :- true(price(B)) & millbonus(P,M) & plus(B,M,K)",market;grain_price;mill,,
+88,"price(P,wood,1) :- role(P)",market,,
+89,"price(P,wool,2) :- role(P)",market,,
+90,"price(P,fruit,1) :- role(P)",market,,
+91,"price(P,cloth,3) :- role(P)",market,,
+92,"legal(P,weave) :- true(control(P)) & true(has(P,wool,N)) & atleast(N,2)",weave,,
+93,"alters(P,wool) :- does(P,weave)",weave,,
+94,"alters(P,cloth) :- does(P,weave)",weave,,
+95,"next(has(P,wool,M)) :- does(P,weave) & true(has(P,wool,N)) & plus(M,2,N)",weave,,
+96,"next(has(P,cloth,M)) :- does(P,weave) & true(has(P,cloth,N)) & gain(N,1,M)",weave,,
+97,"legal(P,sell(R)) :- true(control(P)) & price(P,R,K) & true(has(P,R,N)) & distinct(N,0)",market,,
+98,"alters(P,R) :- does(P,sell(R))",market,,
+99,"alters(P,coin) :- does(P,sell(R))",market,,
+100,"next(has(P,R,M)) :- does(P,sell(R)) & true(has(P,R,N)) & succ(M,N)",market,,
+101,"next(has(P,coin,M)) :- does(P,sell(R)) & price(P,R,K) & true(has(P,coin,N)) & gain(N,K,M)",market,,
+102,"grainsold :- does(P,sell(grain))",grain_price,,
+103,next(price(1)) :- grainsold,grain_price,,
+104,next(price(2)) :- true(phase(feeding)),grain_price,,
+105,next(price(B)) :- true(price(B)) & ~grainsold & ~true(phase(feeding)),grain_price,,
+106,"purse(P) :- true(has(P,coin,N)) & atleast(N,2)",buying;festival,y,"having 2 coins: a purchase, and the festival"
+107,"legal(P,buy(stone)) :- true(control(P)) & purse(P)",buying,,
+108,"legal(P,buy(sheep)) :- true(control(P)) & purse(P) & true(flock(P,S)) & less(S,3)",buying;sheep,,
+109,"legal(P,buy(woodcutter)) :- true(control(P)) & purse(P) & ~true(hired(P))",buying;woodcutter,,
+110,"legal(P,buy(dog)) :- true(control(P)) & purse(P) & ~true(guarded(P))",buying;dog,,
+111,"alters(P,coin) :- does(P,buy(G))",buying,y,"the 2-coin payment of every purchase (stone, sheep, woodcutter, dog)"
+112,"next(has(P,coin,M)) :- does(P,buy(G)) & true(has(P,coin,N)) & plus(M,2,N)",buying,y,"the 2-coin payment of every purchase (stone, sheep, woodcutter, dog)"
+113,"alters(P,stone) :- does(P,buy(stone))",buying,,
+114,"next(has(P,stone,M)) :- does(P,buy(stone)) & true(has(P,stone,N)) & gain(N,1,M)",buying,,
+115,"next(hired(P)) :- does(P,buy(woodcutter))",woodcutter,,
+116,next(hired(P)) :- true(hired(P)) & ~quits(P),woodcutter;wages,y,an unpaid woodcutter leaves
+117,"next(guarded(P)) :- does(P,buy(dog))",dog,,
+118,next(guarded(P)) :- true(guarded(P)),dog,,
+119,"next(flock(P,M)) :- does(P,buy(sheep)) & true(flock(P,S)) & succ(S,M)",sheep,,
+120,"wolves(P) :- true(phase(feeding)) & now(winter) & true(flock(P,S)) & distinct(S,0) & ~true(built(P,wall)) & ~true(guarded(P))",wolves;wall;dog,y,a wall or a dog keeps the wolves off
+121,"next(flock(P,M)) :- wolves(P) & true(flock(P,S)) & succ(M,S)",wolves,,
+122,"lambs(P) :- true(phase(feeding)) & now(spring) & true(flock(P,2))",lambing,,
+123,"next(flock(P,3)) :- lambs(P)",lambing,,
+124,"next(flock(P,S)) :- true(flock(P,S)) & ~does(P,buy(sheep)) & ~wolves(P) & ~lambs(P)",sheep;wolves;lambing,y,the flock frame
+125,"alters(P,wool) :- true(phase(feeding)) & role(P)",wool,,
+126,"next(has(P,wool,M)) :- true(phase(feeding)) & true(flock(P,S)) & true(has(P,wool,N)) & gain(N,S,M)",wool,,
+127,goods(wood),trade,,
+128,goods(stone),trade,,
+129,goods(grain),trade,,
+130,"legal(P,trade(R,S)) :- true(control(P)) & goods(R) & goods(S) & distinct(R,S) & true(has(P,R,N)) & atleast(N,2)",trade,,
+131,"alters(P,R) :- does(P,trade(R,S))",trade,,
+132,"alters(P,S) :- does(P,trade(R,S))",trade,,
+133,"next(has(P,R,M)) :- does(P,trade(R,S)) & true(has(P,R,N)) & plus(M,2,N)",trade,,
+134,"next(has(P,S,M)) :- does(P,trade(R,S)) & true(has(P,S,N)) & gain(N,1,M)",trade,,
+135,"cost(farm,wood,2)",farm,,what it costs
+136,"cost(house,wood,1)",house,,what it costs
+137,"cost(house,stone,2)",house,,what it costs
+138,"cost(well,stone,2)",well,,what it costs
+139,"cost(well,coin,1)",well,,what it costs
+140,"cost(wall,wood,3)",wall,,what it costs
+141,"cost(mill,wood,2)",mill,,what it costs
+142,"cost(mill,stone,1)",mill,,what it costs
+143,"cost(boat,wood,2)",boat,,what it costs
+144,"cost(orchard,wood,1)",orchard,,what it costs
+145,"cost(orchard,grain,1)",orchard,,what it costs
+146,"cost(chapel,wood,2)",chapel,,what it costs
+147,"cost(chapel,stone,2)",chapel,,what it costs
+148,"cost(chapel,coin,1)",chapel,,what it costs
+149,"short(P,B) :- cost(B,R,K) & true(has(P,R,N)) & less(N,K)",building,,affording a building
+150,"legal(P,build(farm)) :- true(control(P)) & ~short(P,farm) & true(farms(P,N)) & less(N,2)",farm;building,y,"this building's permission, through the shared affordability test"
+151,"legal(P,build(house)) :- true(control(P)) & ~short(P,house) & true(houses(P,N)) & less(N,3)",house;building,y,"this building's permission, through the shared affordability test"
+152,"legal(P,build(well)) :- true(control(P)) & ~short(P,well) & ~true(built(P,well))",well;building,y,"this building's permission, through the shared affordability test"
+153,"legal(P,build(wall)) :- true(control(P)) & ~short(P,wall) & ~true(built(P,wall))",wall;building,y,"this building's permission, through the shared affordability test"
+154,"legal(P,build(mill)) :- true(control(P)) & ~short(P,mill) & ~true(built(P,mill))",mill;building,y,"this building's permission, through the shared affordability test"
+155,"legal(P,build(boat)) :- true(control(P)) & ~short(P,boat) & ~true(built(P,boat))",boat;building,y,"this building's permission, through the shared affordability test"
+156,"legal(P,build(orchard)) :- true(control(P)) & ~short(P,orchard) & ~true(built(P,orchard))",orchard;building,y,"this building's permission, through the shared affordability test"
+157,"legal(P,build(chapel)) :- true(control(P)) & ~short(P,chapel) & ~true(built(P,chapel)) & true(houses(P,H)) & atleast(H,2)",chapel;building,y,"this building's permission, through the shared affordability test"
+158,"alters(P,R) :- does(P,build(B)) & cost(B,R,K)",building,,paying a building's cost
+159,"next(has(P,R,M)) :- does(P,build(B)) & cost(B,R,K) & true(has(P,R,N)) & plus(M,K,N)",building,,paying a building's cost
+160,"next(farms(P,M)) :- does(P,build(farm)) & true(farms(P,N)) & succ(N,M)",farm,,
+161,"next(farms(P,N)) :- true(farms(P,N)) & ~does(P,build(farm))",farm,,
+162,"next(houses(P,M)) :- does(P,build(house)) & true(houses(P,N)) & succ(N,M)",house,,
+163,"next(houses(P,N)) :- true(houses(P,N)) & ~does(P,build(house))",house,,
+164,once(well),well,,built once
+165,once(wall),wall,,built once
+166,once(mill),mill,,built once
+167,once(boat),boat,,built once
+168,once(orchard),orchard,,built once
+169,once(chapel),chapel,,built once
+170,"next(built(P,B)) :- does(P,build(B)) & once(B)",building,,
+171,"next(built(P,B)) :- true(built(P,B))",building,,
+172,lawless :- now(summer),raid,,
+173,lawless :- now(autumn),raid,,
+174,"legal(P,raid) :- true(control(P)) & lawless & opponent(P,Q) & ~true(built(Q,wall)) & true(has(Q,grain,G)) & distinct(G,0) & true(has(P,coin,C)) & distinct(C,0)",raid;wall,y,a wall stops a raid
+175,"alters(P,coin) :- does(P,raid)",raid,,
+176,"alters(P,grain) :- does(P,raid)",raid,,
+177,"alters(Q,grain) :- does(P,raid) & opponent(P,Q)",raid,,
+178,"next(has(P,coin,M)) :- does(P,raid) & true(has(P,coin,N)) & succ(M,N)",raid,,
+179,"next(has(P,grain,M)) :- does(P,raid) & true(has(P,grain,N)) & gain(N,1,M)",raid,,
+180,"next(has(Q,grain,M)) :- does(P,raid) & opponent(P,Q) & true(has(Q,grain,N)) & succ(M,N)",raid,,
+181,"legal(P,festival) :- true(control(P)) & ~true(celebrated(P)) & true(has(P,grain,G)) & atleast(G,2) & purse(P)",festival,,
+182,"alters(P,grain) :- does(P,festival)",festival,,
+183,"alters(P,coin) :- does(P,festival)",festival,,
+184,"next(has(P,grain,M)) :- does(P,festival) & true(has(P,grain,N)) & plus(M,2,N)",festival,,
+185,"next(has(P,coin,M)) :- does(P,festival) & true(has(P,coin,N)) & plus(M,2,N)",festival,,
+186,"next(celebrated(P)) :- does(P,festival)",festival,,
+187,next(celebrated(P)) :- true(celebrated(P)),festival,,
+188,"legal(P,gift(R)) :- true(control(P)) & food(R) & true(has(P,R,N)) & distinct(N,0) & ~true(gifted(P))",gift,,
+189,"alters(P,R) :- does(P,gift(R))",gift,,
+190,"alters(Q,R) :- does(P,gift(R)) & opponent(P,Q)",gift,,
+191,"next(has(P,R,M)) :- does(P,gift(R)) & true(has(P,R,N)) & succ(M,N)",gift,,
+192,"next(has(Q,R,M)) :- does(P,gift(R)) & opponent(P,Q) & true(has(Q,R,N)) & gain(N,1,M)",gift,,
+193,"next(gifted(P)) :- does(P,gift(R))",gift,,
+194,next(gifted(P)) :- true(gifted(P)),gift,,
+195,"legal(P,borrow) :- true(control(P)) & ~true(borrowed(P))",loan,,
+196,"alters(P,coin) :- does(P,borrow)",loan,,
+197,"next(has(P,coin,M)) :- does(P,borrow) & true(has(P,coin,N)) & gain(N,3,M)",loan,,
+198,"next(borrowed(P)) :- does(P,borrow)",loan,,
+199,next(borrowed(P)) :- true(borrowed(P)),loan,,
+200,indebt(P) :- true(borrowed(P)) & ~true(repaid(P)),loan,,
+201,"legal(P,repay) :- true(control(P)) & indebt(P) & true(has(P,coin,N)) & atleast(N,3)",loan,,
+202,"alters(P,coin) :- does(P,repay)",loan,,
+203,"next(has(P,coin,M)) :- does(P,repay) & true(has(P,coin,N)) & plus(M,3,N)",loan,,
+204,"next(repaid(P)) :- does(P,repay)",loan,,
+205,next(repaid(P)) :- true(repaid(P)),loan,,
+206,"housed(P) :- true(houses(P,N)) & distinct(N,0)",feeding;heating,y,having a house: feeding and heating
+207,food(grain),feeding;gift,y,"grain and fruit: what feeds, and what may be given"
+208,food(fruit),feeding;gift,y,"grain and fruit: what feeds, and what may be given"
+209,"legal(P,feed(R)) :- true(phase(feeding)) & housed(P) & food(R) & true(has(P,R,N)) & distinct(N,0)",feeding,,
+210,"legal(P,starve) :- true(phase(feeding)) & housed(P) & true(has(P,grain,0)) & true(has(P,fruit,0))",feeding,,
+211,"legal(P,noop) :- true(phase(feeding)) & role(P) & ~housed(P)",feeding;turns,y,a settler with no house waits during the feeding step
+212,"alters(P,grain) :- does(P,feed(grain))",feeding,,
+213,"next(has(P,grain,M)) :- does(P,feed(grain)) & true(has(P,grain,N)) & succ(M,N)",feeding,,
+214,"ripe(P,1) :- true(built(P,orchard)) & ~now(winter)",orchard,,"an orchard gives fruit, except in winter"
+215,"ripe(P,0) :- role(P) & ~true(built(P,orchard))",orchard,,"an orchard gives fruit, except in winter"
+216,"ripe(P,0) :- role(P) & now(winter)",orchard,,"an orchard gives fruit, except in winter"
+217,"eaten(P,1) :- does(P,feed(fruit))",feeding,,feeding with fruit
+218,"eaten(P,0) :- role(P) & ~does(P,feed(fruit))",feeding,,feeding with fruit
+219,"alters(P,fruit) :- true(phase(feeding)) & role(P)",orchard;feeding,y,fruit changes by both
+220,"next(has(P,fruit,M)) :- true(phase(feeding)) & true(has(P,fruit,N)) & eaten(P,E) & plus(L,E,N) & ripe(P,K) & gain(L,K,M)",orchard;feeding,y,fruit eaten and fruit grown in one step
+221,"heats(P) :- true(phase(feeding)) & now(winter) & housed(P) & true(has(P,wood,N)) & distinct(N,0)",heating,,
+222,"freezes(P) :- true(phase(feeding)) & now(winter) & housed(P) & true(has(P,wood,0))",heating,,
+223,"alters(P,wood) :- heats(P)",heating,,
+224,"next(has(P,wood,M)) :- heats(P) & true(has(P,wood,N)) & succ(M,N)",heating,,
+225,"taxed(P) :- true(phase(feeding)) & now(autumn) & true(has(P,coin,N)) & atleast(N,3) & ~true(built(P,chapel))",tax;chapel,y,a chapel exempts from the tax
+226,"robbed(P) :- true(phase(feeding)) & true(round(4)) & ~true(built(P,wall)) & true(has(P,coin,N)) & distinct(N,0)",bandits;wall,y,a wall keeps the bandits off
+227,"wage(P) :- true(phase(feeding)) & true(hired(P)) & true(has(P,coin,N)) & distinct(N,0)",wages,,
+228,"quits(P) :- true(phase(feeding)) & true(hired(P)) & true(has(P,coin,0))",wages,,
+229,"toll(P,2) :- wage(P) & taxed(P)",wages;tax,,
+230,"toll(P,2) :- wage(P) & robbed(P)",wages;bandits,,
+231,"toll(P,1) :- wage(P) & ~taxed(P) & ~robbed(P)",wages,,
+232,"toll(P,1) :- taxed(P) & ~wage(P)",tax,,
+233,"toll(P,1) :- robbed(P) & ~wage(P)",bandits,,
+234,"alters(P,coin) :- toll(P,K)",wages;tax;bandits,y,"the coins lost in the feeding step, all three together"
+235,"next(has(P,coin,M)) :- toll(P,K) & true(has(P,coin,N)) & plus(M,K,N)",wages;tax;bandits,y,"the coins lost in the feeding step, all three together"
+236,"next(has(P,coin,0)) :- toll(P,K) & true(has(P,coin,N)) & less(N,K)",wages;tax;bandits,y,"the coins lost in the feeding step, all three together"
+237,"renown(farm,1)",farm;fame,y,"the fame a building gives: the building, or fame"
+238,"renown(house,2)",house;fame,y,"the fame a building gives: the building, or fame"
+239,"renown(well,1)",well;fame,y,"the fame a building gives: the building, or fame"
+240,"renown(wall,1)",wall;fame,y,"the fame a building gives: the building, or fame"
+241,"renown(mill,1)",mill;fame,y,"the fame a building gives: the building, or fame"
+242,"renown(boat,0)",boat;fame,y,"the fame a building gives: the building, or fame"
+243,"renown(orchard,1)",orchard;fame,y,"the fame a building gives: the building, or fame"
+244,"renown(chapel,3)",chapel;fame,y,"the fame a building gives: the building, or fame"
+245,"famed(P) :- does(P,build(B))",fame;building,,
+246,"famed(P) :- does(P,festival)",fame;festival,,
+247,famed(P) :- clearcut(P),fame;clearcut,,
+248,"famed(P) :- does(P,gift(R))",fame;gift,,
+249,"famed(P) :- hurt(P,L)",fame;feeding;heating,,
+250,"next(fame(P,M)) :- does(P,build(B)) & renown(B,K) & true(fame(P,N)) & plus(N,K,M)",fame;building,,
+251,"next(fame(P,M)) :- does(P,festival) & true(fame(P,N)) & plus(N,2,M)",fame;festival,,
+252,"next(fame(P,M)) :- does(P,gift(R)) & true(fame(P,N)) & succ(N,M)",fame;gift,,
+253,"hurt(P,2) :- does(P,starve) & freezes(P)",feeding;heating,y,"starving and freezing, each losing 1 fame"
+254,"hurt(P,1) :- does(P,starve) & ~freezes(P)",feeding;heating,y,"starving and freezing, each losing 1 fame"
+255,"hurt(P,1) :- freezes(P) & ~does(P,starve)",feeding;heating,y,"starving and freezing, each losing 1 fame"
+256,"next(fame(P,M)) :- hurt(P,L) & true(fame(P,N)) & plus(M,L,N)",fame;feeding;heating,,
+257,"next(fame(P,0)) :- hurt(P,L) & true(fame(P,N)) & less(N,L)",fame;feeding;heating,,
+258,"clearcut(P) :- does(P,chop) & cut(K) & true(forest(K))",clearcut,,
+259,"next(fame(P,M)) :- clearcut(P) & true(fame(P,N)) & succ(M,N)",clearcut;fame,,
+260,"next(fame(P,0)) :- clearcut(P) & true(fame(P,0))",clearcut;fame,,
+261,"next(fame(P,N)) :- true(fame(P,N)) & ~famed(P)",fame,,
+262,"famous(P) :- true(fame(P,N)) & atleast(N,8)",ending,,
+263,terminal :- true(round(9)),ending,,
+264,terminal :- famous(P),ending,,
+265,"clothbonus(P,1) :- true(has(P,cloth,N)) & atleast(N,2)",scoring,,2 cloth add 1 to standing
+266,"clothbonus(P,0) :- true(has(P,cloth,N)) & less(N,2)",scoring,,2 cloth add 1 to standing
+267,"worth(P,W) :- true(fame(P,F)) & clothbonus(P,B) & plus(F,B,W)",scoring,,
+268,"standing(P,W) :- worth(P,W) & ~indebt(P)",scoring;loan,,
+269,"standing(P,S) :- indebt(P) & worth(P,W) & plus(S,2,W)",scoring;loan,,an unpaid loan costs 2 standing
+270,"standing(P,0) :- indebt(P) & worth(P,W) & less(W,2)",scoring;loan,,an unpaid loan costs 2 standing
+271,"ahead(P) :- opponent(P,Q) & standing(P,A) & standing(Q,B) & less(B,A)",scoring,,
+272,"ahead(P) :- opponent(P,Q) & standing(P,A) & standing(Q,A) & true(has(P,coin,C)) & true(has(Q,coin,D)) & less(D,C)",scoring,,
+273,decided :- ahead(P),scoring,,
+274,"goal(P,100) :- ahead(P)",scoring,,
+275,"goal(P,0) :- opponent(P,Q) & ahead(Q)",scoring,,
+276,"goal(P,50) :- role(P) & ~decided",scoring,,
+277,init(control(red)),turns,,red moves first
+278,init(round(1)),calendar,,
+279,init(forest(4)),chop,,the forest's 4 trees
+280,init(price(2)),grain_price,,
+281,"init(has(red,wood,2))",setup,,starting goods
+282,"init(has(red,stone,1))",setup,,starting goods
+283,"init(has(red,grain,1))",setup,,starting goods
+284,"init(has(red,coin,1))",setup,,starting goods
+285,"init(has(red,wool,0))",setup,,starting goods
+286,"init(has(red,fruit,0))",setup,,starting goods
+287,"init(has(red,cloth,0))",setup,,starting goods
+288,"init(has(blue,wood,2))",setup,,starting goods
+289,"init(has(blue,stone,1))",setup,,starting goods
+290,"init(has(blue,grain,1))",setup,,starting goods
+291,"init(has(blue,coin,1))",setup,,starting goods
+292,"init(has(blue,wool,0))",setup,,starting goods
+293,"init(has(blue,fruit,0))",setup,,starting goods
+294,"init(has(blue,cloth,0))",setup,,starting goods
+295,"init(farms(red,0))",farm,,
+296,"init(farms(blue,0))",farm,,
+297,"init(houses(red,0))",house,,
+298,"init(houses(blue,0))",house,,
+299,"init(flock(red,0))",sheep,,
+300,"init(flock(blue,0))",sheep,,
+301,"init(fame(red,0))",fame,,
+302,"init(fame(blue,0))",fame,,

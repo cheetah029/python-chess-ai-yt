@@ -1,0 +1,400 @@
+% ============================================================
+% Homestead -- Paper A LARGE development game, infix HRF (the
+% project's OFFICIAL dialect, issue #190). Written for #491 on
+% 2026-12-05, after the V1, V2.0 and V2.1 freezes, so that the
+% development set has a description of more than 300 statements.
+%
+% Two settlers, red and blue, each keep wood, stone, grain, coin,
+% wool, fruit and cloth (0 to 4 of each; a gain beyond 4 is lost).
+% Red moves first; the two alternate, and after blue's turn comes a
+% feeding step for both. Eight rounds: 1-2 spring, 3-4 summer, 5-6
+% autumn, 7-8 winter. The shared forest starts with 4 trees.
+%
+% On a turn a settler does ONE of:
+%   rest        gain 1 coin.
+%   chop        take 2 trees from the forest (1 in winter) as wood;
+%               a hired woodcutter adds 1 more wood. Needs that many
+%               trees. A chop that empties the forest costs 1 fame.
+%   quarry      gain 1 stone (2 in summer).
+%   harvest     not in winter, with a farm: 1 grain per farm, +1 with
+%               a well, +1 in autumn, -1 in round 3 (drought).
+%   fish        with a boat, not in winter: gain 1 grain.
+%   voyage      with a boat, in summer, once: gain 3 coins and 1 stone.
+%   hunt        with a dog, in winter: gain 1 grain.
+%   weave       turn 2 wool into 1 cloth.
+%   sell(R)     sell 1 of grain, wood, wool, fruit or cloth. Grain
+%               fetches the market price (2; it falls to 1 for the
+%               rest of the round once anyone sells grain), +1 with a
+%               mill. Wood and fruit fetch 1, wool 2, cloth 3.
+%   buy(G)      pay 2 coins for a stone, a sheep (at most 3 sheep), a
+%               woodcutter (once) or a dog (once).
+%   trade(R,S)  give 2 of wood, stone or grain for 1 of another.
+%   build(B)    farm (2 wood; at most 2), house (1 wood, 2 stone; at
+%               most 3), well (2 stone, 1 coin), wall (3 wood), mill
+%               (2 wood, 1 stone), boat (2 wood), orchard (1 wood, 1
+%               grain), chapel (2 wood, 2 stone, 1 coin; needs 2
+%               houses); each of the last six once. Fame: house 2,
+%               chapel 3, boat 0, the others 1.
+%   raid        in summer or autumn, pay 1 coin to take 1 grain from
+%               the other settler, unless they have a wall.
+%   festival    once: pay 2 grain and 2 coins for 2 fame.
+%   gift(R)     once: give the other settler 1 grain or 1 fruit, for
+%               1 fame.
+%   borrow      once: gain 3 coins; the loan stays until repaid.
+%   repay       pay 3 coins to clear the loan.
+%
+% The feeding step, both settlers at once. A settler with a house
+% feeds it 1 grain or 1 fruit; one with neither starves and loses 1
+% fame. In winter a settler with a house burns 1 wood, and one with
+% no wood freezes and loses 1 fame. (Fame never falls below 0.)
+% Each sheep gives 1 wool. An orchard gives 1 fruit, except in
+% winter. In spring a flock of exactly 2 sheep has a lamb. In winter,
+% wolves take one sheep from a settler with neither a wall nor a
+% dog. A hired woodcutter is paid 1 coin, and leaves if unpaid. In
+% autumn a settler with 3 or more coins and no chapel pays 1 coin of
+% tax; at the end of round 4, bandits take 1 coin from a settler
+% without a wall (coins never fall below 0). Outside winter one tree
+% regrows (at most 4). The grain price returns to 2.
+%
+% The game ends after the eighth feeding step, or at once when a
+% settler has 8 fame. A settler's standing is their fame, +1 when
+% holding 2 or more cloth, -2 (not below 0) for an unpaid loan.
+% Higher standing wins; equal standing goes to more coins; otherwise
+% it is a draw.
+% ============================================================
+
+role(red)
+role(blue)
+opponent(red,blue)
+opponent(blue,red)
+
+num(0)
+num(N) :- succ(M,N)
+succ(0,1)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+succ(4,5)
+succ(5,6)
+succ(6,7)
+succ(7,8)
+succ(8,9)
+succ(9,10)
+succ(10,11)
+less(A,B) :- succ(A,B)
+less(A,C) :- succ(A,B) & less(B,C)
+plus(A,0,A) :- num(A)
+plus(A,B,C) :- succ(B0,B) & succ(A,A1) & plus(A1,B0,C)
+atleast(N,K) :- num(N) & num(K) & ~less(N,K)
+
+stored(N,N) :- num(N) & ~less(4,N)
+stored(N,4) :- less(4,N)
+gain(N,K,M) :- plus(N,K,S) & stored(S,M)
+
+season(1,spring)
+season(2,spring)
+season(3,summer)
+season(4,summer)
+season(5,autumn)
+season(6,autumn)
+season(7,winter)
+season(8,winter)
+now(S) :- true(round(N)) & season(N,S)
+next(round(N2)) :- true(phase(feeding)) & true(round(N)) & succ(N,N2)
+next(round(N)) :- true(round(N)) & ~true(phase(feeding))
+
+next(control(blue)) :- true(control(red))
+next(phase(feeding)) :- true(control(blue))
+next(control(red)) :- true(phase(feeding))
+legal(P,noop) :- true(control(Q)) & opponent(P,Q)
+
+next(has(P,R,N)) :- true(has(P,R,N)) & ~alters(P,R)
+
+legal(P,rest) :- true(control(P))
+alters(P,coin) :- does(P,rest)
+next(has(P,coin,M)) :- does(P,rest) & true(has(P,coin,N)) & gain(N,1,M)
+
+cut(1) :- now(winter)
+cut(2) :- true(round(N)) & ~now(winter)
+legal(P,chop) :- true(control(P)) & cut(K) & true(forest(F)) & atleast(F,K)
+handbonus(P,1) :- true(hired(P))
+handbonus(P,0) :- role(P) & ~true(hired(P))
+woodyield(P,Y) :- cut(K) & handbonus(P,H) & plus(K,H,Y)
+alters(P,wood) :- does(P,chop)
+next(has(P,wood,M)) :- does(P,chop) & woodyield(P,Y) & true(has(P,wood,N)) & gain(N,Y,M)
+felled :- does(P,chop)
+next(forest(M)) :- does(P,chop) & cut(K) & true(forest(F)) & plus(M,K,F)
+
+regrows :- true(phase(feeding)) & ~now(winter)
+next(forest(M)) :- regrows & true(forest(F)) & gain(F,1,M)
+next(forest(F)) :- true(forest(F)) & ~felled & ~regrows
+
+dig(2) :- now(summer)
+dig(1) :- true(round(N)) & ~now(summer)
+legal(P,quarry) :- true(control(P))
+alters(P,stone) :- does(P,quarry)
+next(has(P,stone,M)) :- does(P,quarry) & dig(K) & true(has(P,stone,N)) & gain(N,K,M)
+
+wellbonus(P,1) :- true(built(P,well))
+wellbonus(P,0) :- role(P) & ~true(built(P,well))
+autumnbonus(1) :- now(autumn)
+autumnbonus(0) :- true(round(N)) & ~now(autumn)
+drought(1) :- true(round(3))
+drought(0) :- true(round(N)) & distinct(N,3)
+crop(P,Y) :- true(farms(P,F)) & wellbonus(P,W) & autumnbonus(A) & drought(D) & plus(F,W,S) & plus(S,A,T) & plus(Y,D,T)
+legal(P,harvest) :- true(control(P)) & true(farms(P,F)) & distinct(F,0) & ~now(winter)
+alters(P,grain) :- does(P,harvest)
+next(has(P,grain,M)) :- does(P,harvest) & crop(P,Y) & true(has(P,grain,N)) & gain(N,Y,M)
+
+legal(P,voyage) :- true(control(P)) & true(built(P,boat)) & now(summer) & ~true(sailed(P))
+alters(P,coin) :- does(P,voyage)
+alters(P,stone) :- does(P,voyage)
+next(has(P,coin,M)) :- does(P,voyage) & true(has(P,coin,N)) & gain(N,3,M)
+next(has(P,stone,M)) :- does(P,voyage) & true(has(P,stone,N)) & gain(N,1,M)
+next(sailed(P)) :- does(P,voyage)
+next(sailed(P)) :- true(sailed(P))
+
+legal(P,fish) :- true(control(P)) & true(built(P,boat)) & ~now(winter)
+alters(P,grain) :- does(P,fish)
+next(has(P,grain,M)) :- does(P,fish) & true(has(P,grain,N)) & gain(N,1,M)
+
+legal(P,hunt) :- true(control(P)) & true(guarded(P)) & now(winter)
+alters(P,grain) :- does(P,hunt)
+next(has(P,grain,M)) :- does(P,hunt) & true(has(P,grain,N)) & gain(N,1,M)
+
+millbonus(P,1) :- true(built(P,mill))
+millbonus(P,0) :- role(P) & ~true(built(P,mill))
+price(P,grain,K) :- true(price(B)) & millbonus(P,M) & plus(B,M,K)
+price(P,wood,1) :- role(P)
+price(P,wool,2) :- role(P)
+price(P,fruit,1) :- role(P)
+price(P,cloth,3) :- role(P)
+legal(P,weave) :- true(control(P)) & true(has(P,wool,N)) & atleast(N,2)
+alters(P,wool) :- does(P,weave)
+alters(P,cloth) :- does(P,weave)
+next(has(P,wool,M)) :- does(P,weave) & true(has(P,wool,N)) & plus(M,2,N)
+next(has(P,cloth,M)) :- does(P,weave) & true(has(P,cloth,N)) & gain(N,1,M)
+legal(P,sell(R)) :- true(control(P)) & price(P,R,K) & true(has(P,R,N)) & distinct(N,0)
+alters(P,R) :- does(P,sell(R))
+alters(P,coin) :- does(P,sell(R))
+next(has(P,R,M)) :- does(P,sell(R)) & true(has(P,R,N)) & succ(M,N)
+next(has(P,coin,M)) :- does(P,sell(R)) & price(P,R,K) & true(has(P,coin,N)) & gain(N,K,M)
+
+grainsold :- does(P,sell(grain))
+next(price(1)) :- grainsold
+next(price(2)) :- true(phase(feeding))
+next(price(B)) :- true(price(B)) & ~grainsold & ~true(phase(feeding))
+
+purse(P) :- true(has(P,coin,N)) & atleast(N,2)
+legal(P,buy(stone)) :- true(control(P)) & purse(P)
+legal(P,buy(sheep)) :- true(control(P)) & purse(P) & true(flock(P,S)) & less(S,3)
+legal(P,buy(woodcutter)) :- true(control(P)) & purse(P) & ~true(hired(P))
+legal(P,buy(dog)) :- true(control(P)) & purse(P) & ~true(guarded(P))
+alters(P,coin) :- does(P,buy(G))
+next(has(P,coin,M)) :- does(P,buy(G)) & true(has(P,coin,N)) & plus(M,2,N)
+alters(P,stone) :- does(P,buy(stone))
+next(has(P,stone,M)) :- does(P,buy(stone)) & true(has(P,stone,N)) & gain(N,1,M)
+next(hired(P)) :- does(P,buy(woodcutter))
+next(hired(P)) :- true(hired(P)) & ~quits(P)
+next(guarded(P)) :- does(P,buy(dog))
+next(guarded(P)) :- true(guarded(P))
+
+next(flock(P,M)) :- does(P,buy(sheep)) & true(flock(P,S)) & succ(S,M)
+wolves(P) :- true(phase(feeding)) & now(winter) & true(flock(P,S)) & distinct(S,0) & ~true(built(P,wall)) & ~true(guarded(P))
+next(flock(P,M)) :- wolves(P) & true(flock(P,S)) & succ(M,S)
+lambs(P) :- true(phase(feeding)) & now(spring) & true(flock(P,2))
+next(flock(P,3)) :- lambs(P)
+next(flock(P,S)) :- true(flock(P,S)) & ~does(P,buy(sheep)) & ~wolves(P) & ~lambs(P)
+alters(P,wool) :- true(phase(feeding)) & role(P)
+next(has(P,wool,M)) :- true(phase(feeding)) & true(flock(P,S)) & true(has(P,wool,N)) & gain(N,S,M)
+
+goods(wood)
+goods(stone)
+goods(grain)
+legal(P,trade(R,S)) :- true(control(P)) & goods(R) & goods(S) & distinct(R,S) & true(has(P,R,N)) & atleast(N,2)
+alters(P,R) :- does(P,trade(R,S))
+alters(P,S) :- does(P,trade(R,S))
+next(has(P,R,M)) :- does(P,trade(R,S)) & true(has(P,R,N)) & plus(M,2,N)
+next(has(P,S,M)) :- does(P,trade(R,S)) & true(has(P,S,N)) & gain(N,1,M)
+
+cost(farm,wood,2)
+cost(house,wood,1)
+cost(house,stone,2)
+cost(well,stone,2)
+cost(well,coin,1)
+cost(wall,wood,3)
+cost(mill,wood,2)
+cost(mill,stone,1)
+cost(boat,wood,2)
+cost(orchard,wood,1)
+cost(orchard,grain,1)
+cost(chapel,wood,2)
+cost(chapel,stone,2)
+cost(chapel,coin,1)
+short(P,B) :- cost(B,R,K) & true(has(P,R,N)) & less(N,K)
+legal(P,build(farm)) :- true(control(P)) & ~short(P,farm) & true(farms(P,N)) & less(N,2)
+legal(P,build(house)) :- true(control(P)) & ~short(P,house) & true(houses(P,N)) & less(N,3)
+legal(P,build(well)) :- true(control(P)) & ~short(P,well) & ~true(built(P,well))
+legal(P,build(wall)) :- true(control(P)) & ~short(P,wall) & ~true(built(P,wall))
+legal(P,build(mill)) :- true(control(P)) & ~short(P,mill) & ~true(built(P,mill))
+legal(P,build(boat)) :- true(control(P)) & ~short(P,boat) & ~true(built(P,boat))
+legal(P,build(orchard)) :- true(control(P)) & ~short(P,orchard) & ~true(built(P,orchard))
+legal(P,build(chapel)) :- true(control(P)) & ~short(P,chapel) & ~true(built(P,chapel)) & true(houses(P,H)) & atleast(H,2)
+alters(P,R) :- does(P,build(B)) & cost(B,R,K)
+next(has(P,R,M)) :- does(P,build(B)) & cost(B,R,K) & true(has(P,R,N)) & plus(M,K,N)
+next(farms(P,M)) :- does(P,build(farm)) & true(farms(P,N)) & succ(N,M)
+next(farms(P,N)) :- true(farms(P,N)) & ~does(P,build(farm))
+next(houses(P,M)) :- does(P,build(house)) & true(houses(P,N)) & succ(N,M)
+next(houses(P,N)) :- true(houses(P,N)) & ~does(P,build(house))
+once(well)
+once(wall)
+once(mill)
+once(boat)
+once(orchard)
+once(chapel)
+next(built(P,B)) :- does(P,build(B)) & once(B)
+next(built(P,B)) :- true(built(P,B))
+
+lawless :- now(summer)
+lawless :- now(autumn)
+legal(P,raid) :- true(control(P)) & lawless & opponent(P,Q) & ~true(built(Q,wall)) & true(has(Q,grain,G)) & distinct(G,0) & true(has(P,coin,C)) & distinct(C,0)
+alters(P,coin) :- does(P,raid)
+alters(P,grain) :- does(P,raid)
+alters(Q,grain) :- does(P,raid) & opponent(P,Q)
+next(has(P,coin,M)) :- does(P,raid) & true(has(P,coin,N)) & succ(M,N)
+next(has(P,grain,M)) :- does(P,raid) & true(has(P,grain,N)) & gain(N,1,M)
+next(has(Q,grain,M)) :- does(P,raid) & opponent(P,Q) & true(has(Q,grain,N)) & succ(M,N)
+
+legal(P,festival) :- true(control(P)) & ~true(celebrated(P)) & true(has(P,grain,G)) & atleast(G,2) & purse(P)
+alters(P,grain) :- does(P,festival)
+alters(P,coin) :- does(P,festival)
+next(has(P,grain,M)) :- does(P,festival) & true(has(P,grain,N)) & plus(M,2,N)
+next(has(P,coin,M)) :- does(P,festival) & true(has(P,coin,N)) & plus(M,2,N)
+next(celebrated(P)) :- does(P,festival)
+next(celebrated(P)) :- true(celebrated(P))
+
+legal(P,gift(R)) :- true(control(P)) & food(R) & true(has(P,R,N)) & distinct(N,0) & ~true(gifted(P))
+alters(P,R) :- does(P,gift(R))
+alters(Q,R) :- does(P,gift(R)) & opponent(P,Q)
+next(has(P,R,M)) :- does(P,gift(R)) & true(has(P,R,N)) & succ(M,N)
+next(has(Q,R,M)) :- does(P,gift(R)) & opponent(P,Q) & true(has(Q,R,N)) & gain(N,1,M)
+next(gifted(P)) :- does(P,gift(R))
+next(gifted(P)) :- true(gifted(P))
+
+legal(P,borrow) :- true(control(P)) & ~true(borrowed(P))
+alters(P,coin) :- does(P,borrow)
+next(has(P,coin,M)) :- does(P,borrow) & true(has(P,coin,N)) & gain(N,3,M)
+next(borrowed(P)) :- does(P,borrow)
+next(borrowed(P)) :- true(borrowed(P))
+indebt(P) :- true(borrowed(P)) & ~true(repaid(P))
+legal(P,repay) :- true(control(P)) & indebt(P) & true(has(P,coin,N)) & atleast(N,3)
+alters(P,coin) :- does(P,repay)
+next(has(P,coin,M)) :- does(P,repay) & true(has(P,coin,N)) & plus(M,3,N)
+next(repaid(P)) :- does(P,repay)
+next(repaid(P)) :- true(repaid(P))
+
+housed(P) :- true(houses(P,N)) & distinct(N,0)
+food(grain)
+food(fruit)
+legal(P,feed(R)) :- true(phase(feeding)) & housed(P) & food(R) & true(has(P,R,N)) & distinct(N,0)
+legal(P,starve) :- true(phase(feeding)) & housed(P) & true(has(P,grain,0)) & true(has(P,fruit,0))
+legal(P,noop) :- true(phase(feeding)) & role(P) & ~housed(P)
+alters(P,grain) :- does(P,feed(grain))
+next(has(P,grain,M)) :- does(P,feed(grain)) & true(has(P,grain,N)) & succ(M,N)
+
+ripe(P,1) :- true(built(P,orchard)) & ~now(winter)
+ripe(P,0) :- role(P) & ~true(built(P,orchard))
+ripe(P,0) :- role(P) & now(winter)
+eaten(P,1) :- does(P,feed(fruit))
+eaten(P,0) :- role(P) & ~does(P,feed(fruit))
+alters(P,fruit) :- true(phase(feeding)) & role(P)
+next(has(P,fruit,M)) :- true(phase(feeding)) & true(has(P,fruit,N)) & eaten(P,E) & plus(L,E,N) & ripe(P,K) & gain(L,K,M)
+
+heats(P) :- true(phase(feeding)) & now(winter) & housed(P) & true(has(P,wood,N)) & distinct(N,0)
+freezes(P) :- true(phase(feeding)) & now(winter) & housed(P) & true(has(P,wood,0))
+alters(P,wood) :- heats(P)
+next(has(P,wood,M)) :- heats(P) & true(has(P,wood,N)) & succ(M,N)
+
+taxed(P) :- true(phase(feeding)) & now(autumn) & true(has(P,coin,N)) & atleast(N,3) & ~true(built(P,chapel))
+
+robbed(P) :- true(phase(feeding)) & true(round(4)) & ~true(built(P,wall)) & true(has(P,coin,N)) & distinct(N,0)
+wage(P) :- true(phase(feeding)) & true(hired(P)) & true(has(P,coin,N)) & distinct(N,0)
+quits(P) :- true(phase(feeding)) & true(hired(P)) & true(has(P,coin,0))
+toll(P,2) :- wage(P) & taxed(P)
+toll(P,2) :- wage(P) & robbed(P)
+toll(P,1) :- wage(P) & ~taxed(P) & ~robbed(P)
+toll(P,1) :- taxed(P) & ~wage(P)
+toll(P,1) :- robbed(P) & ~wage(P)
+alters(P,coin) :- toll(P,K)
+next(has(P,coin,M)) :- toll(P,K) & true(has(P,coin,N)) & plus(M,K,N)
+next(has(P,coin,0)) :- toll(P,K) & true(has(P,coin,N)) & less(N,K)
+
+renown(farm,1)
+renown(house,2)
+renown(well,1)
+renown(wall,1)
+renown(mill,1)
+renown(boat,0)
+renown(orchard,1)
+renown(chapel,3)
+famed(P) :- does(P,build(B))
+famed(P) :- does(P,festival)
+famed(P) :- clearcut(P)
+famed(P) :- does(P,gift(R))
+famed(P) :- hurt(P,L)
+next(fame(P,M)) :- does(P,build(B)) & renown(B,K) & true(fame(P,N)) & plus(N,K,M)
+next(fame(P,M)) :- does(P,festival) & true(fame(P,N)) & plus(N,2,M)
+next(fame(P,M)) :- does(P,gift(R)) & true(fame(P,N)) & succ(N,M)
+hurt(P,2) :- does(P,starve) & freezes(P)
+hurt(P,1) :- does(P,starve) & ~freezes(P)
+hurt(P,1) :- freezes(P) & ~does(P,starve)
+next(fame(P,M)) :- hurt(P,L) & true(fame(P,N)) & plus(M,L,N)
+next(fame(P,0)) :- hurt(P,L) & true(fame(P,N)) & less(N,L)
+clearcut(P) :- does(P,chop) & cut(K) & true(forest(K))
+next(fame(P,M)) :- clearcut(P) & true(fame(P,N)) & succ(M,N)
+next(fame(P,0)) :- clearcut(P) & true(fame(P,0))
+next(fame(P,N)) :- true(fame(P,N)) & ~famed(P)
+
+famous(P) :- true(fame(P,N)) & atleast(N,8)
+terminal :- true(round(9))
+terminal :- famous(P)
+
+clothbonus(P,1) :- true(has(P,cloth,N)) & atleast(N,2)
+clothbonus(P,0) :- true(has(P,cloth,N)) & less(N,2)
+worth(P,W) :- true(fame(P,F)) & clothbonus(P,B) & plus(F,B,W)
+standing(P,W) :- worth(P,W) & ~indebt(P)
+standing(P,S) :- indebt(P) & worth(P,W) & plus(S,2,W)
+standing(P,0) :- indebt(P) & worth(P,W) & less(W,2)
+ahead(P) :- opponent(P,Q) & standing(P,A) & standing(Q,B) & less(B,A)
+ahead(P) :- opponent(P,Q) & standing(P,A) & standing(Q,A) & true(has(P,coin,C)) & true(has(Q,coin,D)) & less(D,C)
+decided :- ahead(P)
+goal(P,100) :- ahead(P)
+goal(P,0) :- opponent(P,Q) & ahead(Q)
+goal(P,50) :- role(P) & ~decided
+
+init(control(red))
+init(round(1))
+init(forest(4))
+init(price(2))
+init(has(red,wood,2))
+init(has(red,stone,1))
+init(has(red,grain,1))
+init(has(red,coin,1))
+init(has(red,wool,0))
+init(has(red,fruit,0))
+init(has(red,cloth,0))
+init(has(blue,wood,2))
+init(has(blue,stone,1))
+init(has(blue,grain,1))
+init(has(blue,coin,1))
+init(has(blue,wool,0))
+init(has(blue,fruit,0))
+init(has(blue,cloth,0))
+init(farms(red,0))
+init(farms(blue,0))
+init(houses(red,0))
+init(houses(blue,0))
+init(flock(red,0))
+init(flock(blue,0))
+init(fame(red,0))
+init(fame(blue,0))

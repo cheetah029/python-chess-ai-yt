@@ -38,6 +38,12 @@ game_kinds:
   montyhall:
     language: [door]
     ambiguous: []
+  # ---- LARGE development games (#491), written on 2026-12-05 after the
+  # V1, V2.0 and V2.1 freezes and before any method was run on them.
+  # Same conventions, same author (Claude), same provisional status.
+  homestead:
+    language: [atleast, less, num, opponent, plus, succ]
+    ambiguous: [cost, food, gain, goods, once, renown, season, stored]
   # ---- TEST set (#373, stage 5), written after the freeze (ab7b33b)
   # and before any method was run on these games. Same conventions,
   # same author (Claude), same provisional status. `ambiguous` again
