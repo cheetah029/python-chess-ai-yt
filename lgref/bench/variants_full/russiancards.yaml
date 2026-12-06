@@ -1,0 +1,144 @@
+# Full-coverage reference variants for Russian cards (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). Hidden
+# information: the game had no targeted variants. A rule gets a
+# variant where a behaviour-level probe (legal moves, facts of the
+# state, ending, payoff) can tell it apart; the probe language has no
+# percept check, and a probe state carries no history of percepts, so
+# a move that is legal only when a role KNOWS something learnt from
+# that history cannot be probed. Convention PASS: a role left with no
+# legal move passes.
+#
+# round(N), 0..3; hand(A1,A2,A3): Alice's hand; holds(P,X): P holds card X.
+game: russiancards
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alice_announcement, bob_announcement, dealing, safety, seeing, sequence]
+targeted: {}
+not_covered:
+  sequence: >-
+    The round counter is the game's clock: it separates the deal from
+    the two announcements, and its last value is the end. Without it no
+    move has a stage in which it is legal; any repair is a different
+    game.
+  seeing: >-
+    Its statements are percepts (each player sees their own cards and
+    hears the announcements). Removing them changes only what the
+    players see; the probe language checks no percepts.
+  bob_announcement: >-
+    Bob may name Cath's card only when he KNOWS it, which he learns from
+    the history of percepts (his cards and Alice's announcement). A
+    probe, like the benchmark's behaviour atoms, evaluates one state
+    without that history, and there the engine never grants the move,
+    so removing it changes nothing a probe can see. (Bob's pass is part
+    of the same rule but is his only move once the naming is gone, so
+    it stays by PASS.)
+changes:
+
+  - id: full_no_dealing
+    rule: dealing
+    kind: coverage
+    summary: >-
+      No cards are dealt: at the deal nature passes (PASS) and nobody
+      holds a card, so Alice can only pass when she announces. The
+      rounds and the payoff are unchanged.
+    edits:
+      - replace: "legal(random,deal(A1,A2,A3,B1,B2,B3,C)) :- true(round(0)) & lt(A1,A2) & lt(A2,A3) & lt(B1,B2) & lt(B2,B3) & distinct(B1,A1) & distinct(B1,A2) & distinct(B1,A3) & distinct(B2,A1) & distinct(B2,A2) & distinct(B2,A3) & distinct(B3,A1) & distinct(B3,A2) & distinct(B3,A3) & card(C) & distinct(C,A1) & distinct(C,A2) & distinct(C,A3) & distinct(C,B1) & distinct(C,B2) & distinct(C,B3)"
+        with: "legal(random,noop) :- true(round(0))"
+      - remove: "next(hand(A1,A2,A3)) :- does(random,deal(A1,A2,A3,B1,B2,B3,C))\n"
+      - remove: "next(holds(alice,X)) :- does(random,deal(X,A2,A3,B1,B2,B3,C))\n"
+      - remove: "next(holds(alice,X)) :- does(random,deal(A1,X,A3,B1,B2,B3,C))\n"
+      - remove: "next(holds(alice,X)) :- does(random,deal(A1,A2,X,B1,B2,B3,C))\n"
+      - remove: "next(holds(bob,X)) :- does(random,deal(A1,A2,A3,X,B2,B3,C))\n"
+      - remove: "next(holds(bob,X)) :- does(random,deal(A1,A2,A3,B1,X,B3,C))\n"
+      - remove: "next(holds(bob,X)) :- does(random,deal(A1,A2,A3,B1,B2,X,C))\n"
+      - remove: "next(holds(cath,X)) :- does(random,deal(A1,A2,A3,B1,B2,B3,X))\n"
+    probes:
+      - id: a_nature_passes
+        role: changed
+        says: at round 0 nature can only pass
+        state: round(0)
+        expect:
+          - moves: random
+            are: noop
+      - id: b_no_cards
+        role: changed
+        says: after round 0 nobody holds a card and Alice has no hand
+        state: round(0)
+        play: random=noop alice=noop bob=noop cath=noop
+        expect:
+          - holds: round(1)
+          - holds: holds(cath,6)
+            is: false
+          - holds: hand(0,1,2)
+            is: false
+      - id: c_announcement_unchanged
+        role: unchanged
+        says: Alice holding 0, 1 and 2 may still announce her sum, her hand or nothing
+        state: round(1) hand(0,1,2) holds(alice,0) holds(alice,1) holds(alice,2) holds(bob,3) holds(bob,4) holds(bob,5) holds(cath,6)
+        expect:
+          - moves: alice
+            are: announce(hand(0,1,2)) announce(pass) announce(sum(3))
+
+  - id: full_no_alice_announcement
+    rule: alice_announcement
+    kind: coverage
+    summary: >-
+      Alice announces nothing: at round 1 she can only pass.
+      Everything else is unchanged.
+    edits:
+      - remove: "legal(alice,announce(sum(S))) :- true(round(1)) & aliceSum(S)\n"
+      - remove: "legal(alice,announce(hand(A1,A2,A3))) :- true(round(1)) & true(hand(A1,A2,A3))\n"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at round 1 Alice can only pass
+        state: round(1) hand(0,1,2) holds(alice,0) holds(alice,1) holds(alice,2) holds(bob,3) holds(bob,4) holds(bob,5) holds(cath,6)
+        expect:
+          - moves: alice
+            are: announce(pass)
+      - id: b_bob_unchanged
+        role: unchanged
+        says: at round 2 Bob may still pass
+        state: round(2) hand(0,1,2) holds(alice,0) holds(alice,1) holds(alice,2) holds(bob,3) holds(bob,4) holds(bob,5) holds(cath,6)
+        expect:
+          - legal: bob announce(pass)
+      - id: c_end_unchanged
+        role: unchanged
+        says: round 3 still ends the game
+        state: round(3) hand(0,1,2) holds(alice,0) holds(alice,1) holds(alice,2) holds(bob,3) holds(bob,4) holds(bob,5) holds(cath,6)
+        expect:
+          - terminal: true
+
+  - id: full_no_safety
+    rule: safety
+    kind: coverage
+    summary: >-
+      Nobody is scored: the game ends as before, but no player has a
+      goal value.
+    edits:
+      - remove: "goal(alice,100) :- safe\n"
+      - remove: "goal(alice,0) :- ~safe\n"
+      - remove: "goal(bob,100) :- safe\n"
+      - remove: "goal(bob,0) :- ~safe\n"
+      - remove: "goal(cath,100) :- ~safe\n"
+      - remove: "goal(cath,0) :- safe\n"
+    probes:
+      - id: a_no_payoff
+        role: changed
+        says: at the end no player has a goal value
+        state: round(3) hand(0,1,2) holds(alice,0) holds(alice,1) holds(alice,2) holds(bob,3) holds(bob,4) holds(bob,5) holds(cath,6)
+        expect:
+          - terminal: true
+          - goals: alice
+            are: ''
+          - goals: cath
+            are: ''
+      - id: b_play_unchanged
+        role: unchanged
+        says: Alice's announcement options are unchanged
+        state: round(1) hand(0,1,2) holds(alice,0) holds(alice,1) holds(alice,2) holds(bob,3) holds(bob,4) holds(bob,5) holds(cath,6)
+        expect:
+          - moves: alice
+            are: announce(hand(0,1,2)) announce(pass) announce(sum(3))

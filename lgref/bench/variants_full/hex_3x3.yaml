@@ -1,0 +1,157 @@
+# Full-coverage reference variants for 3x3 Hex (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded). Convention PASS:
+# a player left with no legal move by a removal passes (noop). Hex has
+# no full-board ending (a full board always holds a chain), so once no
+# chain can end the game, a full board needs PASS to stay well-formed.
+#
+# The targeted variant `misere` replaces the payoff; it removes no rule
+# and is not reused. full_no_connection and full_no_ending have the
+# same behaviour: in this game a chain does nothing but end and win the
+# game (recorded in the coverage report).
+#
+# cell(X,Y,P): a P stone on column X, row Y. Red joins row 1 to row 3,
+# blue column 1 to column 3.
+game: hex_3x3
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, connection, ending, placing]
+targeted:
+  ending: misere replaces the payoff (joining loses); it does not remove the rule; not reused
+not_covered: {}
+changes:
+
+  - id: full_no_placing
+    rule: placing
+    kind: coverage
+    summary: >-
+      Nobody places a stone: the player to move can only pass (PASS).
+      Turns alternate; no chain ever forms, so the game never ends.
+    edits:
+      - replace: "legal(P,place(X,Y)) :- true(control(P)) & index(X) & index(Y) & ~taken(X,Y)"
+        with: "legal(P,noop) :- true(control(P))"
+      - remove: "next(cell(X,Y,P)) :- does(P,place(X,Y))\n"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at the start red can only pass
+        state: control(red)
+        expect:
+          - moves: red
+            are: noop
+      - id: b_pass_keeps_board
+        role: changed
+        says: after red passes, the stones are kept and blue is to move
+        state: control(red) cell(2,2,blue)
+        play: red=noop blue=noop
+        expect:
+          - holds: control(blue)
+          - holds: cell(2,2,blue)
+      - id: c_chain_still_wins
+        role: unchanged
+        says: a red chain from row 1 to row 3 still ends the game and red wins
+        state: control(blue) cell(1,1,red) cell(1,2,red) cell(1,3,red) cell(2,1,blue) cell(2,2,blue)
+        expect:
+          - terminal: true
+          - goal: red 100
+          - goal: blue 0
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: red places every stone and blue only waits.
+      Chains and the ending are unchanged.
+    edits:
+      - replace: "next(control(red)) :- true(control(blue))"
+        with: "next(control(blue)) :- true(control(blue))"
+      - replace: "next(control(blue)) :- true(control(red))"
+        with: "next(control(red)) :- true(control(red))"
+    probes:
+      - id: a_red_keeps_move
+        role: changed
+        says: after red places, red still has the move
+        state: control(red)
+        play: red=place(2,2) blue=noop
+        expect:
+          - holds: control(red)
+          - holds: cell(2,2,red)
+      - id: b_chain_still_wins
+        role: unchanged
+        says: a red chain still wins
+        state: control(blue) cell(1,1,red) cell(1,2,red) cell(1,3,red) cell(2,1,blue) cell(2,2,blue)
+        expect:
+          - terminal: true
+          - goal: red 100
+
+  - id: full_no_connection
+    rule: connection
+    kind: coverage
+    summary: >-
+      No chain joins anything: stones are placed as before, but no chain
+      counts as joining a player's edges, so nobody ever wins and the
+      game never ends. On a full board the player to move passes (PASS).
+    edits:
+      - replace: "joined(P) :- reach(P,X,Y) & lastedge(P,X,Y)"
+        with: "legal(P,noop) :- true(control(P)) & ~free\nfree :- index(X) & index(Y) & ~taken(X,Y)"
+    probes:
+      - id: a_chain_does_not_end
+        role: changed
+        says: a red chain from row 1 to row 3 does not end the game
+        state: control(blue) cell(1,1,red) cell(1,2,red) cell(1,3,red) cell(2,1,blue) cell(2,2,blue)
+        expect:
+          - terminal: false
+          - legal: blue place(3,3)
+      - id: b_full_board_passes
+        role: changed
+        says: on a full board the player to move passes
+        state: control(red) cell(1,1,red) cell(2,1,blue) cell(3,1,red) cell(1,2,blue) cell(2,2,red) cell(3,2,blue) cell(1,3,blue) cell(2,3,red) cell(3,3,blue)
+        expect:
+          - terminal: false
+          - moves: red
+            are: noop
+      - id: c_placing_unchanged
+        role: unchanged
+        says: a stone is placed on the chosen empty cell and the turn passes
+        state: control(red)
+        play: red=place(2,2) blue=noop
+        expect:
+          - holds: cell(2,2,red)
+          - holds: control(blue)
+
+  - id: full_no_ending
+    rule: ending
+    kind: coverage
+    summary: >-
+      Joining no longer ends the game or wins: the game never ends and
+      nobody is scored. On a full board the player to move passes (PASS).
+    edits:
+      - replace: "terminal :- joined(P)"
+        with: "legal(P,noop) :- true(control(P)) & ~free\nfree :- index(X) & index(Y) & ~taken(X,Y)"
+      - remove: "goal(P,100) :- joined(P)\n"
+      - remove: "goal(P,0) :- opponent(P,Q) & joined(Q)\n"
+    probes:
+      - id: a_chain_does_not_end
+        role: changed
+        says: a red chain from row 1 to row 3 does not end the game
+        state: control(blue) cell(1,1,red) cell(1,2,red) cell(1,3,red) cell(2,1,blue) cell(2,2,blue)
+        expect:
+          - terminal: false
+      - id: b_full_board_passes
+        role: changed
+        says: on a full board the player to move passes
+        state: control(red) cell(1,1,red) cell(2,1,blue) cell(3,1,red) cell(1,2,blue) cell(2,2,red) cell(3,2,blue) cell(1,3,blue) cell(2,3,red) cell(3,3,blue)
+        expect:
+          - terminal: false
+          - moves: red
+            are: noop
+      - id: c_placing_unchanged
+        role: unchanged
+        says: a stone is placed on the chosen empty cell and the turn passes
+        state: control(red)
+        play: red=place(2,2) blue=noop
+        expect:
+          - holds: cell(2,2,red)
+          - holds: control(blue)
