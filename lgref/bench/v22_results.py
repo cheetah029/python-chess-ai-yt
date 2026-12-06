@@ -460,6 +460,62 @@ def games_table_all(split='dev', runs=RUNS):
     return '\n'.join(lines)
 
 
+def pool_records(split='dev', runs=RUNS):
+    """(pool only, pool plus groups) Experiment 1 records of V2.2 on the
+    dev games with targeted reference variants: `v22c_exp1_<split>.json`
+    (the 5 frozen games) and, when present,
+    `v22c_exp1_homestead_<split>.json`. Pool only keeps the rows of
+    candidates before the displayed groups (`n_pool` of the snapshot)."""
+    import os
+    snap = _read('v22c_rule_level_{}.json'.format(split), runs)['games']
+    record = _read('v22c_exp1_{}.json'.format(split), runs)
+    extra = os.path.join(runs, 'v22c_exp1_homestead_{}.json'.format(split))
+    if os.path.exists(extra):
+        more = _read(os.path.basename(extra), runs)
+        record = dict(record, games=record['games'] + more['games'],
+                      rows=record['rows'] + more['rows'],
+                      setup=dict(record['setup'], **more['setup']))
+    pool = dict(record, rows=[r for r in record['rows']
+                              if r['group'] < snap[r['game']]['n_pool']])
+    return pool, record
+
+
+def pool_table(split='dev', runs=RUNS):
+    """Metrics 1-8 at the closest ablation of each targeted rule (the
+    baseline: ablation capability), pool only and pool plus groups,
+    against V1's frozen run: wins / ties / losses; and the rules where
+    the displayed groups improve the closest ablation (what the groups
+    ADD to ablation). Not a measure of grouping effectiveness."""
+    from lgref.bench import report
+    from lgref.bench import v2_results as v2r
+    pool, both = pool_records(split, runs)
+    v1 = _read('exp1_{}.json'.format(split), runs)
+    lines = ['| procedure | metric | pool only vs V1 | pool + groups vs V1 '
+             '| rules improved by the groups |', '|---|---|---|---|---|']
+    for procedure in ('ownership', 'delete_group'):
+        cp = report.closest_ablation(pool, procedure)
+        cb = report.closest_ablation(both, procedure)
+        c1 = report.closest_ablation(v1, procedure)
+        targeted = report._targeted(both)
+        for key, label, value in v2r.METRICS:
+            def val(closest, method, rule):
+                found = closest.get((rule[0], method, rule[1]))
+                return None if found is None else value(found[1])
+            cells = []
+            for closest in (cp, cb):
+                got = [v2r.outcome(val(closest, 'lgref_v22', r),
+                                   val(c1, 'lgref', r)) for r in targeted
+                       if r[0] in v1['setup']]
+                cells.append('{} / {} / {}'.format(
+                    got.count(1), got.count(0), got.count(-1)))
+            better = sum(1 for r in targeted if v2r.outcome(
+                val(cb, 'lgref_v22', r), val(cp, 'lgref_v22', r)) == 1)
+            lines.append('| {} | {} | {} | {} | {} of {} |'.format(
+                procedure, label, cells[0], cells[1], better,
+                len(targeted)))
+    return '\n'.join(lines)
+
+
 def all_decisions_hold(split='dev', runs=RUNS):
     return all(holds for _n, holds, _v, _b in criteria_all(split, runs))
 
@@ -471,7 +527,8 @@ BLOCKS = {'criteria': criteria_table, 'games': games_table}
 BLOCKS_ALL = {
     'display': display_table,
     'criteria_all': lambda: criteria_table(rows=criteria_all()),
-    'games_all': games_table_all}
+    'games_all': games_table_all,
+    'pool': pool_table}
 
 
 def main(argv=None):
