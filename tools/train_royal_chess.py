@@ -61,7 +61,7 @@ sys.path[:0] = ['.', 'src']
 def main():
     from experiments.variants import make_engine
     from lgref.experiments.bootstrap import run
-    from lgref.experiments.features import (decorrelate, drop_prefixes,
+    from lgref.experiments.features import (drop_prefixes, training_columns,
                                             royal_chess, with_threshold)
 
     seed, out = int(sys.argv[1]), sys.argv[2]
@@ -113,7 +113,8 @@ def main():
             sys.exit('--lean cannot be combined with --gdl: the GDL '
                      'extractors may not be ablated (#481).')
         base = drop_prefixes(base, LEAN)
-    ext, dropped = decorrelate(base, make_engine)
+    # A GDL extractor keeps every column (#490): see `training_columns`.
+    ext, dropped = training_columns(name, base, make_engine)
     print('decorrelation dropped {0} columns: {1}'.format(
         len(dropped), ', '.join(dropped)), flush=True)
     scales = {}
