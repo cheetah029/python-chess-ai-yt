@@ -1,0 +1,254 @@
+# Full-coverage reference variants for mini Kalah (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded). Convention PASS:
+# a player left with no legal move by a removal passes (noop), and a
+# pass hands the move to the other player.
+#
+# seeds(B,N): N seeds in pit B; store(P,N): P's store.
+game: kalah_mini
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, capture, extra_turn, game_end, scoring, sowing]
+targeted:
+  extra_turn: no_extra_turn -- reused exactly
+  capture: no_capture -- reused exactly
+not_covered: {}
+changes:
+
+  - id: full_no_sowing
+    rule: sowing
+    kind: coverage
+    summary: >-
+      Nobody sows: the player to move can only pass (PASS), and the
+      move passes to the other player. Seeds and stores never change, so
+      the game never ends.
+    edits:
+      - replace: "legal(P,sow(S)) :- true(control(P)) & side(P,S) & true(seeds(S,N)) & more(N,0)"
+        with: "legal(P,noop) :- true(control(P))"
+      - replace: "next(control(Q)) :- does(P,sow(S)) & ~again(P) & opponent(P,Q)"
+        with: "next(control(Q)) :- true(control(P)) & opponent(P,Q)"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at the start south can only pass
+        state: control(south) seeds(s1,1) seeds(s2,1) seeds(s3,1) seeds(n1,1) seeds(n2,1) seeds(n3,1) store(south,0) store(north,0)
+        expect:
+          - moves: south
+            are: noop
+      - id: b_pass_keeps_seeds
+        role: changed
+        says: after south passes the seeds are unchanged and north is to move
+        state: control(south) seeds(s1,1) seeds(s2,1) seeds(s3,1) seeds(n1,1) seeds(n2,1) seeds(n3,1) store(south,0) store(north,0)
+        play: south=noop north=noop
+        expect:
+          - holds: seeds(s1,1)
+          - holds: store(south,0)
+          - holds: control(north)
+      - id: c_ending_unchanged
+        role: unchanged
+        says: the player to move with empty pits still ends the game, scored by totals
+        state: control(south) seeds(s1,0) seeds(s2,0) seeds(s3,0) seeds(n1,2) seeds(n2,1) seeds(n3,0) store(south,2) store(north,1)
+        expect:
+          - terminal: true
+          - goal: north 100
+          - goal: south 0
+
+  - id: no_extra_turn
+    rule: extra_turn
+    kind: coverage
+    reuses: no_extra_turn
+    summary: 'A last seed in the player''s own store no longer grants another turn:
+      control always passes. Sowing, the store''s seed and capture are unchanged.
+      (The targeted variant, reused exactly.)'
+    edits:
+    - remove: 'next(control(P)) :- again(P)
+
+        '
+    - replace: 'next(control(Q)) :- does(P,sow(S)) & ~again(P) & opponent(P,Q)
+
+        '
+      with: 'next(control(Q)) :- does(P,sow(S)) & opponent(P,Q)
+
+        '
+    probes:
+    - id: a_store_landing_passes
+      role: changed
+      says: south's last seed lands in south's store, and north moves next
+      state: control(south) seeds(s1,1) seeds(s2,0) seeds(s3,1) seeds(n1,1) seeds(n2,1)
+        seeds(n3,1) store(south,0) store(north,0)
+      play: south=sow(s3) north=noop
+      expect:
+      - holds: control(north)
+      - holds: store(south,1)
+    - id: b_north_store_landing_passes
+      role: changed
+      says: the same for north
+      state: control(north) seeds(s1,1) seeds(s2,1) seeds(s3,1) seeds(n1,0) seeds(n2,2)
+        seeds(n3,0) store(south,0) store(north,1)
+      play: north=sow(n2) south=noop
+      expect:
+      - holds: control(south)
+      - holds: store(north,2)
+    - id: c_capture_unchanged
+      role: unchanged
+      says: a last seed in an own empty pit opposite seeds still captures
+      state: control(south) seeds(s1,1) seeds(s2,0) seeds(s3,0) seeds(n1,1) seeds(n2,2)
+        seeds(n3,1) store(south,0) store(north,1)
+      play: south=sow(s1) north=noop
+      expect:
+      - holds: store(south,3)
+      - holds: seeds(n2,0)
+      - holds: control(north)
+    - id: d_plain_sow_unchanged
+      role: unchanged
+      says: an ordinary sowing still passes the turn
+      state: control(south) seeds(s1,1) seeds(s2,1) seeds(s3,0) seeds(n1,1) seeds(n2,1)
+        seeds(n3,1) store(south,0) store(north,1)
+      play: south=sow(s1) north=noop
+      expect:
+      - holds: seeds(s2,2)
+      - holds: control(north)
+
+  - id: no_capture
+    rule: capture
+    kind: coverage
+    reuses: no_capture
+    summary: 'Landing the last seed in an own empty pit no longer captures: the seed
+      simply stays there. Sowing, the extra turn and the ending are unchanged. (The
+      targeted variant, reused exactly.)'
+    edits:
+    - remove: 'capture(P,B,O,M) :- last(B) & does(P,sow(S)) & side(P,B) & true(seeds(B,0))
+        & opposite(B,O) & sown(O,M) & more(M,0)
+
+        '
+    probes:
+    - id: a_no_capture
+      role: changed
+      says: the last seed stays in the empty pit and the opposite pit keeps its seeds
+      state: control(south) seeds(s1,1) seeds(s2,0) seeds(s3,0) seeds(n1,1) seeds(n2,2)
+        seeds(n3,1) store(south,0) store(north,1)
+      play: south=sow(s1) north=noop
+      expect:
+      - holds: seeds(s2,1)
+      - holds: seeds(n2,2)
+      - holds: store(south,0)
+    - id: b_north_no_capture
+      role: changed
+      says: the same for north, after passing south's pits
+      state: control(north) seeds(s1,0) seeds(s2,0) seeds(s3,1) seeds(n1,0) seeds(n2,0)
+        seeds(n3,5) store(south,0) store(north,0)
+      play: north=sow(n3) south=noop
+      expect:
+      - holds: seeds(n1,1)
+      - holds: seeds(s3,2)
+      - holds: store(north,1)
+    - id: c_extra_turn_unchanged
+      role: unchanged
+      says: a last seed in the own store still grants another turn
+      state: control(south) seeds(s1,1) seeds(s2,0) seeds(s3,1) seeds(n1,1) seeds(n2,1)
+        seeds(n3,1) store(south,0) store(north,0)
+      play: south=sow(s3) north=noop
+      expect:
+      - holds: control(south)
+    - id: d_ending_unchanged
+      role: unchanged
+      says: the game still ends when the player to move has no seeds
+      state: control(north) seeds(s1,2) seeds(s2,0) seeds(s3,0) seeds(n1,0) seeds(n2,0)
+        seeds(n3,0) store(south,1) store(north,3)
+      expect:
+      - terminal: true
+      - goal: north 50
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: south sows every turn and north only waits.
+      Sowing, capture, the extra turn and the ending are unchanged.
+    edits:
+      - replace: "next(control(Q)) :- does(P,sow(S)) & ~again(P) & opponent(P,Q)"
+        with: "next(control(P)) :- does(P,sow(S)) & ~again(P)"
+    probes:
+      - id: a_south_keeps_move
+        role: changed
+        says: after a sowing that does not end in the store, south still has the move
+        state: control(south) seeds(s1,1) seeds(s2,1) seeds(s3,1) seeds(n1,1) seeds(n2,1) seeds(n3,1) store(south,0) store(north,0)
+        play: south=sow(s1) north=noop
+        expect:
+          - holds: control(south)
+          - holds: seeds(s2,2)
+      - id: b_extra_turn_unchanged
+        role: unchanged
+        says: a sowing that ends in the store still gives the move again
+        state: control(south) seeds(s1,1) seeds(s2,1) seeds(s3,1) seeds(n1,1) seeds(n2,1) seeds(n3,1) store(south,0) store(north,0)
+        play: south=sow(s3) north=noop
+        expect:
+          - holds: control(south)
+          - holds: store(south,1)
+
+  - id: full_no_game_end
+    rule: game_end
+    kind: coverage
+    summary: >-
+      The game never ends: a player to move with empty pits passes (PASS)
+      and the move goes to the other player. Nobody is scored.
+    edits:
+      - replace: "terminal :- over"
+        with: "legal(P,noop) :- over & true(control(P))\nnext(control(Q)) :- over & true(control(P)) & opponent(P,Q)"
+    probes:
+      - id: a_empty_pits_pass
+        role: changed
+        says: south to move with empty pits does not end the game; south passes
+        state: control(south) seeds(s1,0) seeds(s2,0) seeds(s3,0) seeds(n1,2) seeds(n2,1) seeds(n3,0) store(south,2) store(north,1)
+        expect:
+          - terminal: false
+          - moves: south
+            are: noop
+      - id: b_pass_hands_over
+        role: changed
+        says: after the pass north is to move and nothing else changes
+        state: control(south) seeds(s1,0) seeds(s2,0) seeds(s3,0) seeds(n1,2) seeds(n2,1) seeds(n3,0) store(south,2) store(north,1)
+        play: south=noop north=noop
+        expect:
+          - holds: control(north)
+          - holds: seeds(n1,2)
+          - holds: store(south,2)
+      - id: c_sowing_unchanged
+        role: unchanged
+        says: sowing still moves seeds and passes the turn
+        state: control(south) seeds(s1,1) seeds(s2,1) seeds(s3,1) seeds(n1,1) seeds(n2,1) seeds(n3,1) store(south,0) store(north,0)
+        play: south=sow(s1) north=noop
+        expect:
+          - holds: seeds(s1,0)
+          - holds: seeds(s2,2)
+          - holds: control(north)
+
+  - id: full_no_scoring
+    rule: scoring
+    kind: coverage
+    summary: >-
+      Nobody is scored: the game ends as before, but no role has a goal
+      value.
+    edits:
+      - remove: "goal(P,100) :- over & opponent(P,Q) & total(P,T) & total(Q,U) & more(T,U)\n"
+      - remove: "goal(P,50) :- over & opponent(P,Q) & total(P,T) & total(Q,T)\n"
+      - remove: "goal(P,0) :- over & opponent(P,Q) & total(P,T) & total(Q,U) & more(U,T)\n"
+    probes:
+      - id: a_no_payoff
+        role: changed
+        says: at the end neither player has a goal value
+        state: control(south) seeds(s1,0) seeds(s2,0) seeds(s3,0) seeds(n1,2) seeds(n2,1) seeds(n3,0) store(south,2) store(north,1)
+        expect:
+          - terminal: true
+          - goals: north
+            are: ''
+          - goals: south
+            are: ''
+      - id: b_ending_unchanged
+        role: unchanged
+        says: the start is not an ending
+        state: control(south) seeds(s1,1) seeds(s2,1) seeds(s3,1) seeds(n1,1) seeds(n2,1) seeds(n3,1) store(south,0) store(north,0)
+        expect:
+          - terminal: false
