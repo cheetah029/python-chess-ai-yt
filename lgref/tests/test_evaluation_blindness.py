@@ -849,7 +849,7 @@ def test_decorrelation_keeps_every_ownership_column(name):
 
     Without the exemption, decorrelation dropped 80-111 `Of:` columns on
     dependencies its 16-game sample showed and a 48-game sample breaks,
-    and `test_decorrelation_drops_lose_no_information` failed."""
+    and the #482 held-out check of the drops failed."""
     from experiments.variants import make_engine
     from lgref.experiments import gdl_engine
     from lgref.experiments.features import decorrelate
