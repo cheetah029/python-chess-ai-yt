@@ -7,7 +7,22 @@ and free to drift from the gate that judges it. A build nobody can
 reproduce is a build nobody can check.
 
     python3 tools/train_royal_chess.py <seed> <out.json> [rounds] [per]
-        [--lean] [--gdl [--frame]]
+        [--lean] [--gdl [--frame]] [--cap N] [--random-starts SHARE]
+        [--greedy-targets]
+
+The learning fixes of #484 (`docs/learning-fixes.md`), each off by
+default so an old build reproduces exactly:
+
+- `--cap N` sets the ply cap of a training game (default 250). A
+  capped game is not learned from at all, and under 250 frame_w71 lost
+  206 of its 360 games that way, though such games end on their own
+  (L0).
+- `--random-starts SHARE` starts that share of games after 2-30
+  uniformly random legal plies (L1).
+- `--greedy-targets` fits a state from which an exploratory move was
+  played to its one-ply greedy value (L3).
+
+The payload records the recipe and how many games were learned from.
 
 `--gdl` trains on the features read from the game description
 (`lgref/experiments/gdl_engine.py`, #397) instead of the hand-written
@@ -140,10 +155,28 @@ def main():
         print('mixing in {0:.0%} thin-position starts'.format(share),
               flush=True)
 
+    def option(flag, default, kind):
+        if flag not in sys.argv:
+            return default
+        return kind(sys.argv[sys.argv.index(flag) + 1])
+
+    cap = option('--cap', 250, int)
+    start_share = option('--random-starts', 0.0, float)
+    greedy = '--greedy-targets' in sys.argv
+    recipe = {'cap': cap,
+              'random_starts': [start_share, 2, 30] if start_share else None,
+              'greedy_targets': greedy}
+    print('recipe', recipe, flush=True)
+    stats = {}
     history = run(make_engine, ext, rounds=rounds, games_per_round=per,
-                  alpha=0.06, epsilon=0.25, seed=seed, max_turns=250,
+                  alpha=0.06, epsilon=0.25, seed=seed, max_turns=cap,
                   progress=show, scales=scales,
-                  support=support)
+                  support=support,
+                  starts=(start_share, 2, 30) if start_share else None,
+                  greedy_targets=greedy, stats=stats)
+    print('games {0}, learned from {1}, updates {2}'.format(
+        stats.get('games'), stats.get('finished'), stats.get('updates')),
+        flush=True)
     final = history[-1].weights
     eff = {k: final[k] / (scales.get(k, 1.0) or 1.0) for k in final}
     print('\nEFFECTIVE, TD-root seed {0}:'.format(seed))
@@ -156,7 +189,7 @@ def main():
     # followed was reported as a verdict.
     from lgref.experiments.record import record
     payload = {'weights': final, 'scales': scales, 'effective': eff,
-               'support': support}
+               'support': support, 'recipe': recipe, 'stats': stats}
     payload.update(record(name,
                           drop_prefixes=(LEAN if '--lean' in sys.argv
                                          else ()),

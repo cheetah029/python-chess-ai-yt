@@ -259,3 +259,148 @@ def test_without_a_searcher_the_trainer_is_unchanged():
                              epsilon=0.0, scales=scales)
     assert updates > 0
     assert weights, 'the one-ply path learned nothing'
+
+
+# --- the learning fixes of #484 (docs/learning-fixes.md) -------------------
+
+
+class _Fork(object):
+    """Two plies, known by hand. `a` to move at s0 may `win` at once or
+    `stall`; after `stall`, `b`'s only move `end` wins for `b`. Feature
+    `s0` is present only at s0 and `s1` only at s1 (`_fork_features`)."""
+
+    def __init__(self, variant='full', max_turns=None):
+        self.current_player, self.winner, self.plies = 'a', None, 0
+
+    def get_all_legal_turns(self):
+        if self.is_game_over():
+            return []
+        return ['win', 'stall'] if self.plies == 0 else ['end']
+
+    def execute_turn(self, turn):
+        if turn == 'win':
+            self.winner = 'a'
+        elif turn == 'end':
+            self.winner = 'b'
+        self.plies += 1
+        self.current_player = 'b' if self.current_player == 'a' else 'a'
+
+    def is_game_over(self):
+        return self.winner is not None
+
+
+def _fork_features(engine):
+    if engine.is_game_over():
+        return {}
+    return {(engine.current_player, 's{0}'.format(engine.plies)): 1}
+
+
+class _StallFirst(random.Random):
+    """Always explores, and always explores the SECOND legal turn."""
+
+    def random(self):
+        return 0.0
+
+    def choice(self, seq):
+        return seq[-1]
+
+
+def test_greedy_targets_fit_the_greedy_value_not_the_random_move():
+    """L3, on a case whose right answer is known. At s0 the greedy move
+    wins outright, so s0's greedy value is 1; the exploratory `stall`
+    leads to a loss. With the plain target s0 learns it is LOSING (it
+    bootstraps from the random move's result); with greedy targets it
+    learns it is winning."""
+    plain, greedy = {}, {}
+    play_and_learn(_Fork, _fork_features, plain, _StallFirst(),
+                   epsilon=1.0, alpha=0.5)
+    play_and_learn(_Fork, _fork_features, greedy, _StallFirst(),
+                   epsilon=1.0, alpha=0.5, greedy_targets=True)
+    assert plain['s0'] < 0 < greedy['s0']
+    # s1's greedy value (its only move wins for b) equals the outcome, so
+    # it learns the same either way.
+    assert plain['s1'] == greedy['s1'] > 0
+
+
+def test_greedy_targets_change_nothing_when_nothing_is_explored():
+    """L3 acts on exploratory plies only: at epsilon 0 the run is
+    identical, weight for weight."""
+    kwargs = dict(rounds=2, games_per_round=8, alpha=0.08, epsilon=0.0,
+                  seed=3, max_turns=40)
+    a = run(_make_mnk, mnk_features, **kwargs)
+    b = run(_make_mnk, mnk_features, greedy_targets=True, **kwargs)
+    assert a[-1].weights == b[-1].weights
+
+
+def test_the_fixes_off_are_exactly_the_plain_run():
+    """Every new option at its off value reproduces the old trainer."""
+    kwargs = dict(rounds=2, games_per_round=8, alpha=0.08, epsilon=0.25,
+                  seed=3, max_turns=40)
+    a = run(_make_mnk, mnk_features, **kwargs)
+    b = run(_make_mnk, mnk_features, starts=(0.0, 2, 30),
+            greedy_targets=False, stats={}, **kwargs)
+    assert a[-1].weights == b[-1].weights
+
+
+def test_a_game_ending_under_a_cap_is_learned_identically_under_a_longer_one():
+    """L0's premise: the cap is only a stop condition. A 4x4 game ends
+    within 16 plies, so caps of 16 and 1500 give the same game and the
+    same update, weight for weight."""
+    for seed in range(5):
+        short, long_ = {}, {}
+        n1 = play_and_learn(_make_mnk, mnk_features, short,
+                            random.Random(seed), max_turns=16,
+                            epsilon=0.3)
+        n2 = play_and_learn(_make_mnk, mnk_features, long_,
+                            random.Random(seed), max_turns=1500,
+                            epsilon=0.3)
+        assert n1 == n2 > 0
+        assert short == long_
+
+
+def test_a_capped_game_is_counted_and_not_learned_from():
+    stats = {}
+    weights = {}
+    play_and_learn(_make_mnk, mnk_features, weights, random.Random(0),
+                   max_turns=3, epsilon=0.3, stats=stats)
+    assert stats == {'games': 1, 'finished': 0, 'updates': 0}
+    assert weights == {}
+    play_and_learn(_make_mnk, mnk_features, weights, random.Random(0),
+                   max_turns=40, epsilon=0.3, stats=stats)
+    assert stats['games'] == 2 and stats['finished'] == 1
+    assert stats['updates'] > 0
+
+
+def test_random_starts_cover_the_declared_share_from_legal_plies():
+    """L1: a share of games starts after K random legal plies, K in
+    [low, high]; the rest start at the initial position, and a start is
+    never a finished game."""
+    from lgref.experiments.bootstrap import random_starts
+
+    def marks(engine):
+        return sum(1 for c in engine.cells if c)
+
+    every = random_starts(_make_mnk, 1.0, 3, 3, random.Random(1))
+    assert all(marks(every()) == 3 for _ in range(20))
+    none = random_starts(_make_mnk, 0.0, 3, 3, random.Random(1))
+    assert all(marks(none()) == 0 for _ in range(20))
+    half = random_starts(_make_mnk, 0.5, 2, 30, random.Random(2))
+    started = [marks(half()) for _ in range(400)]
+    shifted = sum(1 for k in started if k)
+    assert 0.40 < shifted / 400.0 < 0.60
+    assert all(0 <= k < 16 for k in started)
+    for _ in range(200):
+        engine = half()
+        assert not engine.is_game_over() and engine.get_all_legal_turns()
+
+
+def test_random_starts_leave_the_learners_stream_alone():
+    """The starts draw from their own stream: with share 0 the run is
+    identical; with share 1 the games differ."""
+    kwargs = dict(rounds=1, games_per_round=6, alpha=0.08, epsilon=0.25,
+                  seed=5, max_turns=40)
+    a = run(_make_mnk, mnk_features, **kwargs)
+    b = run(_make_mnk, mnk_features, starts=(0.0, 2, 6), **kwargs)
+    c = run(_make_mnk, mnk_features, starts=(1.0, 2, 6), **kwargs)
+    assert a[-1].weights == b[-1].weights
+    assert a[-1].weights != c[-1].weights

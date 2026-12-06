@@ -328,3 +328,49 @@ unless marked.
 - **Race:** about 50 min per game at depth 4, run 2 at a time. That is **about 8 h for 20
   games** and about 16 h if it extends to 40.
 - **Step 1 (L2):** code and tests only, about 1 h of suites.
+
+---
+
+## Implementation (#484 PR) and amendments made before training
+
+**Built:**
+- `lgref/experiments/bootstrap.py`:
+  - `run(..., starts=(share, low, high), greedy_targets=, stats=)`;
+  - `random_starts(...)` (L1), which uses its own random stream;
+  - `play_and_learn(..., greedy_targets=, stats=)` (L3, TD-root only).
+- `tools/train_royal_chess.py`: `--cap N` (L0), `--random-starts SHARE` (L1, K on [2, 30])
+  and `--greedy-targets` (L3). The payload records `recipe` and `stats` (`games`,
+  `finished`, `updates`). M1's "games learned from" is read from `stats`.
+- **Every option is off by default.** A test checks that the off values reproduce the
+  plain run weight for weight.
+
+**Tests** (`lgref/tests/test_bootstrap.py`), with mutation checks:
+- **L3** on a hand-built two-ply game: the greedy move wins and the explored move loses.
+  The plain target learns s0 is losing; the greedy target learns it is winning.
+  Mutation: ignoring the greedy target fails this test.
+- **L3** at epsilon 0 is identical to the plain run.
+- **L0's premise:** a game that ends under a cap is learned identically under a longer cap.
+  A capped game is counted and not learned from.
+- **L1:** the declared share, the K range, a start is never a finished game, and the
+  learner's random stream is untouched. Mutation: sharing the learner's stream fails two
+  tests.
+
+**Amendments, all decided before any training:**
+1. **#483 is merged first**, so the retrained seeds carry the `Of:` ownership columns.
+   - Decorrelation never drops them (`NEVER_DROPPED_PREFIXES`), and the other 25 drops
+     are unchanged.
+   - What Step 1 claimed still holds: columns were only added.
+   - Removal prices in M2 are still taken by removing the piece. They now also include
+     any `Of:` column the removed piece carried (a queen's form), which is correct.
+2. **Old bug #490.** Decorrelation drops `captured_friendly@0=bishop` on a 16-game
+   coincidence, and a 32-game held-out sample shows it is not redundant. If #490 is fixed
+   before training starts, the seeds are trained with the fix. Otherwise the payload's
+   `dropped` list is reported beside M2, and the bishop-form flag is named as a known
+   blind spot of these seeds.
+3. **M1's training-side measure** reads `stats['finished'] / stats['games']`. The
+   `support['turn_number@0is1']` proxy undercounts once random starts skip turn 1.
+
+**Phase 2 command, per seed**, run in a clean clone of main with the compiled build:
+
+    tools/train_royal_chess.py SEED OUT 6 60 --gdl --frame --cap 1500 \
+        --random-starts 0.5 --greedy-targets

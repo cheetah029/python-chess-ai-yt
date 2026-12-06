@@ -182,10 +182,17 @@ def choose(engine, turns, weights, extractor, rng, epsilon,
     estimated, because an estimate of a decided position is strictly
     worse than the decision.
     """
-    from lgref.experiments.fastcopy import clone_with_turns
-
     if epsilon > 0 and rng.random() < epsilon:
         return rng.choice(turns)
+    return _best(engine, turns, weights, extractor, scales)[0]
+
+
+def _best(engine, turns, weights, extractor, scales=None):
+    """`(turn, value)`: the one-ply greedy choice and the mover's value
+    of it -- `choose` without exploration, plus the number it maximised.
+    """
+    from lgref.experiments.fastcopy import clone_with_turns
+
     mover = engine.current_player
     best, best_value = None, float('-inf')
     for turn in turns:
@@ -205,12 +212,13 @@ def choose(engine, turns, weights, extractor, rng, epsilon,
                                            sim.current_player, scales))
         if scored > best_value:
             best_value, best = scored, turn
-    return best if best is not None else turns[0]
+    return (best if best is not None else turns[0]), best_value
 
 
 def play_and_learn(make_engine, extractor, weights, rng, variant='full',
                    max_turns=400, alpha=0.05, epsilon=0.15, scales=None,
-                   accumulator=None, searcher=None, support=None):
+                   accumulator=None, searcher=None, support=None,
+                   greedy_targets=False, stats=None):
     """One self-play game, updating `weights` in place by TD(0).
 
     Returns the number of updates applied. The update is the logistic
@@ -244,6 +252,20 @@ def play_and_learn(make_engine, extractor, weights, rng, variant='full',
     root's perspective IS the root-relative value the search reported.
     No sign bookkeeping is needed and the backward pass below is
     untouched.
+
+    `greedy_targets` (#484, L3): a state from which an EXPLORATORY move
+    was played is fitted to the one-ply GREEDY value of that state --
+    the number `choose` maximises, computed when the move is drawn --
+    instead of to the value of the state the random move reached.
+    Bootstrapping across a random move assumes the next state follows
+    the policy being evaluated, and on an exploratory ply it does not:
+    with 10-25% random moves the old target learned what a lead is
+    worth to a player that throws a quarter of its moves away. TD-root
+    only; the searcher path is unchanged. The draw itself is the one
+    `choose` makes, so the game played is identical either way.
+
+    `stats`, if given, counts `games`, `finished` (games that reached a
+    result and were learned from) and `updates`.
     """
     engine = make_engine(variant, max_turns=max_turns)
     agent = searcher(weights, scales) if searcher is not None else None
@@ -254,10 +276,18 @@ def play_and_learn(make_engine, extractor, weights, rng, variant='full',
         if not turns:
             break
         mover = engine.current_player
+        greedy = None
         if agent is None:
             feats = _features(extractor, engine, mover, scales, update=True)
-            chosen = choose(engine, turns, weights, extractor, rng,
-                            epsilon, scales)
+            # The same draw `choose` makes, so the game is unchanged.
+            if epsilon > 0 and rng.random() < epsilon:
+                chosen = rng.choice(turns)
+                if greedy_targets:
+                    greedy = _best(engine, turns, weights, extractor,
+                                   scales)[1]
+            else:
+                chosen = _best(engine, turns, weights, extractor,
+                               scales)[0]
         elif epsilon > 0 and rng.random() < epsilon:
             # Exploration still happens at the ROOT, and the state is
             # recorded at the root too: an explored move is deliberately
@@ -275,7 +305,7 @@ def play_and_learn(make_engine, extractor, weights, rng, variant='full',
             _line, leaf = agent.principal_variation(engine)
             # From the ROOT mover's perspective -- see the docstring.
             feats = _features(extractor, leaf, mover, scales, update=True)
-        trajectory.append((feats, mover))
+        trajectory.append((feats, mover, greedy))
         engine.execute_turn(chosen)
         plies += 1
 
@@ -308,9 +338,18 @@ def play_and_learn(make_engine, extractor, weights, rng, variant='full',
     # one within the same pass, which is what makes credit travel.
     following = None
     updates = 0
+    if stats is not None:
+        stats['games'] = stats.get('games', 0) + 1
+        stats['finished'] = stats.get('finished', 0) + (
+            1 if finished and trajectory else 0)
     for index in range(len(trajectory) - 1, -1, -1):
-        feats, mover = trajectory[index]
-        if following is None:
+        feats, mover, greedy = trajectory[index]
+        if greedy is not None and finished:
+            # L3: the greedy value, not the random move's result. Only in
+            # a finished game, so what is learned from stays the same set
+            # of games either way.
+            target = greedy
+        elif following is None:
             # The last recorded state: anchor on the real outcome if the
             # game finished, and skip it entirely if it was cut off.
             if not finished:
@@ -319,7 +358,7 @@ def play_and_learn(make_engine, extractor, weights, rng, variant='full',
             target = (0.5 if winner is None
                       else 1.0 if winner == mover else 0.0)
         else:
-            next_feats, next_mover = trajectory[index + 1]
+            next_feats, next_mover, _greedy = trajectory[index + 1]
             next_value = value(weights, next_feats)
             # Perspectives alternate, so flip when the mover changed.
             target = (next_value if next_mover == mover
@@ -367,14 +406,48 @@ def play_and_learn(make_engine, extractor, weights, rng, variant='full',
                              / (accumulator[name] ** 0.5 + 1e-8))
         updates += 1
         following = index
+    if stats is not None:
+        stats['updates'] = stats.get('updates', 0) + updates
     return updates
+
+
+def random_starts(make_engine, share, low, high, rng, tries=20):
+    """`make_engine`, except that a `share` of games starts from the state
+    after K uniformly random legal plies, K uniform on [low, high] (#484,
+    L1).
+
+    COVERAGE, from the rules alone: nothing is chosen except legal moves,
+    so it applies to any game. Self-play between two equal greedy players
+    rarely builds a large lead, so the learner never saw what one is
+    worth; random plies create leads, and the game that follows says how
+    they end. The initial position keeps the rest of the starts, so every
+    start state of the plain recipe keeps positive probability.
+
+    A start that is already over, or has no legal turn, is drawn again
+    (`tries` times), then the plain initial position is used. `rng` is
+    the caller's own, so the learner's stream is untouched.
+    """
+    def make(variant='full', max_turns=400):
+        if rng.random() >= share:
+            return make_engine(variant, max_turns=max_turns)
+        for _try in range(tries):
+            engine = make_engine(variant, max_turns=max_turns)
+            for _ply in range(rng.randint(low, high)):
+                turns = engine.get_all_legal_turns()
+                if not turns or engine.is_game_over():
+                    break
+                engine.execute_turn(rng.choice(turns))
+            if not engine.is_game_over() and engine.get_all_legal_turns():
+                return engine
+        return make_engine(variant, max_turns=max_turns)
+    return make
 
 
 def run(make_engine, extractor, rounds=6, games_per_round=20,
         variant='full', max_turns=400, alpha=0.05, epsilon=0.15,
         seed=0, evaluate_round=None, progress=None, scales=None,
         adaptive=True, searcher=None, budget_seconds=None,
-        support=None):
+        support=None, starts=None, greedy_targets=False, stats=None):
     """Rounds of TD self-play from ZERO weights.
 
     `evaluate_round(weights)` may return a score to record per round --
@@ -394,12 +467,22 @@ def run(make_engine, extractor, rounds=6, games_per_round=20,
     minutes on another. A budget is the quantity a caller actually has.
     Rounds already in progress are always finished, so the averaged
     vector is never built from a partial round.
+
+    `starts=(share, low, high)` starts that share of games after random
+    plies (`random_starts`, L1), drawn from a stream of their own seeded
+    from `seed`. `greedy_targets` is L3 (`play_and_learn`). `stats`
+    collects `games`, `finished` and `updates` over the run. All three
+    default off, and the run is then exactly the plain one.
     """
     import time as _time
 
     deadline = (None if budget_seconds is None
                 else _time.time() + budget_seconds)
     rng = random.Random(seed)
+    if starts is not None:
+        share, low, high = starts
+        make_engine = random_starts(make_engine, share, low, high,
+                                    random.Random(seed * 7919 + 101))
     weights = {}
     if scales is None:
         scales = {}
@@ -439,7 +522,8 @@ def run(make_engine, extractor, rounds=6, games_per_round=20,
                            variant=variant, max_turns=max_turns,
                            alpha=step, epsilon=spread, scales=scales,
                            accumulator=accumulator, searcher=searcher,
-                           support=support)
+                           support=support, greedy_targets=greedy_targets,
+                           stats=stats)
         average_count += 1
         for name, w in weights.items():
             previous = averaged.get(name, 0.0)
