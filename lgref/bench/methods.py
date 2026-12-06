@@ -633,6 +633,77 @@ def random_matched_v21_a1(nodes, seed=0, reference=None, **_kw):
         _label='random_matched_v21_a1')
 
 
+def lgref_v22_f1(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2's withdrawn pre-decision draft (#499;
+    lgref-v22-withdrawn-draft-freeze.md): C12 and C11' with a tied
+    fragment shared by each tied group, and V2.0's candidates only.
+    Kept so its saved runs (runs/v22_*_dev.json) keep meaning what they
+    say; superseded by amendment 1 of lgref-v22-declaration.md."""
+    from lgref.identify import v2
+    result = v2.identify(nodes, seed=seed, together=together, keyed=True)
+    return CandidateGrouping(
+        'lgref_v22_f1', result.rule_level, [n.node_id for n in nodes],
+        result.candidates, result.contexts,
+        info={'communities': [sorted(c) for c, _s in result.communities],
+              'shared_apart': result.shared_apart,
+              'setup': sorted(result.setup),
+              'n_candidates': len(result.candidates),
+              'keyed': len(result.keyed),
+              'attach_shared': list(result.attach_shared),
+              'orphans': result.orphans})
+
+
+def lgref_v22(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2 (#499; lgref-v22-declaration.md with its pre-test
+    corrections). The rule level: C12's rule keys (one group per action
+    and subject, read from `legal` and `does`), the rest of each
+    consensus community kept whole, the setup group apart, C13's
+    consumer placement (a derived helper with its callers), then C11',
+    which never fuses groups and, corrected, never overlaps: a tie goes
+    to one group by a content hash.
+
+    The ablation pool: V2.0's candidates and ownership contexts (the
+    first `info['n_pool']` candidates and `info['n_pool_contexts']`
+    contexts, equal to V2.0's), PLUS one candidate per displayed group
+    other than the setup group (level 'display'), split by ownership
+    against the rule level (the last context) or deleted whole. An
+    intervention identical to an earlier one is made once, so a
+    displayed group identical to a pool candidate is the pool's.
+
+    `info['also_used_by']` is the display-only note (`v2.also_used_by`)."""
+    from lgref.identify import v2
+    result = v2.identify(nodes, seed=seed, together=together, keyed=True,
+                         overlap=False, consumer=True)
+    contexts = list(result.contexts)
+    level_context = [(frozenset(g), frozenset()) for g in result.rule_level]
+    display = [v2.Candidate(g, (), 'display', len(contexts))
+               for g in result.rule_level if frozenset(g) != result.setup]
+    candidates = list(result.candidates) + display
+    note = v2.also_used_by(nodes, result.rule_level, result.shared_apart,
+                           result.communities)
+    return CandidateGrouping(
+        'lgref_v22', result.rule_level, [n.node_id for n in nodes],
+        candidates, contexts + [level_context],
+        info={'communities': [sorted(c) for c, _s in result.communities],
+              'shared_apart': result.shared_apart,
+              'setup': sorted(result.setup),
+              'n_candidates': len(candidates),
+              'n_pool': len(result.candidates),
+              'n_pool_contexts': len(contexts),
+              'keyed': len(result.keyed),
+              'ties': list(result.attach_shared),
+              'orphans': result.orphans,
+              'also_used_by': note})
+
+
+def random_matched_v22(nodes, seed=0, reference=None, **_kw):
+    """V0 re-drawn to V2.2's shapes: `random_matched_v2`'s permutation
+    applied to V2.2's output. `reference` defaults to V2.2 at seed 0."""
+    return random_matched_v2(
+        nodes, seed=seed, reference=reference or lgref_v22(nodes, seed=0),
+        _label='random_matched_v22')
+
+
 V2_METHODS = collections.OrderedDict([
     ('lgref_v2', lgref_v2),
     ('random_matched_v2', random_matched_v2),
@@ -643,6 +714,9 @@ V2_METHODS = collections.OrderedDict([
     ('random_matched_v21_a1', random_matched_v21_a1),
     ('lgref_v21_ra', lgref_v21_ra),
     ('random_matched_v21_ra', random_matched_v21_ra),
+    ('lgref_v22_f1', lgref_v22_f1),
+    ('lgref_v22', lgref_v22),
+    ('random_matched_v22', random_matched_v22),
 ])
 
 SEEDED = SEEDED | frozenset(V2_METHODS)
