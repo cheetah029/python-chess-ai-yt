@@ -115,8 +115,16 @@ def _terms(text):
     return [_term(t) for t in str(text).split()]
 
 
+def _fact(term):
+    """A state fact as the engine holds it. A fact of no arguments, such
+    as `dealing`, is held as the 1-tuple ('dealing',), while `_term`
+    unwraps it to the bare string (right for moves such as `noop`), so a
+    probe could neither put such a fact in a state nor test it (#505)."""
+    return (term,) if isinstance(term, str) else term
+
+
 def _state(facts):
-    return set(_terms(facts))
+    return set(_fact(t) for t in _terms(facts))
 
 
 def _role_and(text):
@@ -164,7 +172,7 @@ def _check(game, expectation):
             role, sorted(got))
     if 'holds' in expectation:
         want = bool(expectation.get('is', True))
-        got = _term(expectation['holds']) in game.state
+        got = _fact(_term(expectation['holds'])) in game.state
         return got == want, '{} holds: {}'.format(expectation['holds'], got)
     if 'moves' in expectation:
         role = expectation['moves']
