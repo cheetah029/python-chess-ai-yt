@@ -1,0 +1,187 @@
+# Full-coverage reference variants for synth_shared (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded). Convention PASS:
+# a player left with no legal move by a removal passes (noop).
+#
+# tally(N): the shared tally; token(P): P may still add 2; lit(P): P's
+# lamp is lit; control(P): P is to move.
+game: synth_shared
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, ending, jump, light, step]
+targeted:
+  jump: no_jump -- reused exactly
+  light: no_light -- reused exactly
+not_covered: {}
+changes:
+
+  - id: full_no_step
+    rule: step
+    kind: coverage
+    summary: >-
+      The step (add 1) is removed. Jumping, lighting and the ending are
+      unchanged. A player with no move left (lamp lit and no jump
+      possible) passes (PASS), and the tally stays.
+    edits:
+      - replace: "legal(P,add(1)) :- room(P,1,M)\n"
+        with: "legal(P,noop) :- true(control(P)) & true(lit(P)) & ~jumpable(P)\njumpable(P) :- true(tally(N)) & plus(N,2,M) & true(token(P))\nnext(tally(N)) :- true(tally(N)) & true(control(P)) & does(P,noop)\n"
+    probes:
+      - id: a_step_illegal
+        role: changed
+        says: the moves left are jump and light
+        state: control(red) tally(1) token(red) token(blue)
+        expect:
+          - moves: red
+            are: add(2) light
+      - id: b_stuck_passes
+        role: changed
+        says: a lit player with no jump passes and the tally stays
+        state: control(red) tally(5) token(red) token(blue) lit(red)
+        play: red=noop blue=noop
+        expect:
+          - holds: tally(5)
+          - holds: control(blue)
+      - id: c_jump_wins
+        role: unchanged
+        says: jumping to 6 still wins
+        state: control(red) tally(4) token(red) token(blue)
+        play: red=add(2) blue=noop
+        expect:
+          - terminal: true
+          - goal: red 100
+
+  - id: no_jump
+    rule: jump
+    kind: coverage
+    reuses: no_jump
+    summary: Jumping (adding 2) is removed. Stepping, lighting and the ending are
+      unchanged. (The targeted variant, reused exactly.)
+    edits:
+    - remove: 'legal(P,add(2)) :- room(P,2,M) & true(token(P))
+
+        '
+    probes:
+    - id: a_jump_illegal
+      role: changed
+      says: a player holding the jump token may not add 2
+      state: control(red) tally(1) token(red) token(blue)
+      expect:
+      - legal: red add(2)
+        is: false
+    - id: b_moves
+      role: changed
+      says: the moves left are step and light
+      state: control(blue) tally(3) token(red) token(blue)
+      expect:
+      - moves: blue
+        are: add(1) light
+    - id: c_step_unchanged
+      role: unchanged
+      says: stepping to 6 still wins
+      state: control(red) tally(5) token(red) token(blue)
+      play: red=add(1) blue=noop
+      expect:
+      - terminal: true
+      - goal: red 100
+
+  - id: no_light
+    rule: light
+    kind: coverage
+    reuses: no_light
+    summary: Lighting the lamp is removed. Stepping, jumping and the ending are unchanged.
+      (The targeted variant, reused exactly.)
+    edits:
+    - remove: 'legal(P,light) :- true(control(P)) & ~true(lit(P))
+
+        '
+    probes:
+    - id: a_light_illegal
+      role: changed
+      says: a player with an unlit lamp may not light it
+      state: control(red) tally(0) token(red) token(blue)
+      expect:
+      - legal: red light
+        is: false
+    - id: b_moves
+      role: changed
+      says: the moves left are step and jump
+      state: control(blue) tally(1) token(blue)
+      expect:
+      - moves: blue
+        are: add(1) add(2)
+    - id: c_jump_unchanged
+      role: unchanged
+      says: jumping still adds 2 and spends the token
+      state: control(red) tally(2) token(red) token(blue)
+      play: red=add(2) blue=noop
+      expect:
+      - holds: tally(4)
+      - holds: token(red)
+        is: false
+
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: red acts every turn and blue only waits.
+      Adding, lighting and the ending are unchanged.
+    edits:
+      - replace: "next(control(Q)) :- true(control(P)) & opponent(P,Q)"
+        with: "next(control(P)) :- true(control(P))"
+    probes:
+      - id: a_red_keeps_move
+        role: changed
+        says: after red adds 1, red still has the move
+        state: control(red) tally(0) token(red) token(blue)
+        play: red=add(1) blue=noop
+        expect:
+          - holds: control(red)
+          - holds: tally(1)
+      - id: b_ending_unchanged
+        role: unchanged
+        says: a tally of 6 ends the game and the player who brought it there wins
+        state: control(blue) tally(6) token(red) token(blue)
+        expect:
+          - terminal: true
+          - goal: red 100
+          - goal: blue 0
+
+  - id: full_no_ending
+    rule: ending
+    kind: coverage
+    summary: >-
+      Reaching 6 neither ends the game nor wins; the game never ends.
+      With the tally at 6 the player to move may pass (PASS; lighting a
+      lamp is still allowed) and the tally stays at 6.
+    edits:
+      - replace: "terminal :- true(tally(6))"
+        with: "legal(P,noop) :- true(control(P)) & true(tally(6))\nnext(tally(6)) :- true(tally(6))"
+      - remove: "goal(P,100) :- true(tally(6)) & opponent(P,Q) & true(control(Q))\n"
+      - remove: "goal(P,0) :- true(tally(6)) & true(control(P))\n"
+    probes:
+      - id: a_six_goes_on
+        role: changed
+        says: a tally of 6 does not end the game; blue may pass
+        state: control(blue) tally(6) token(red) token(blue) lit(blue)
+        expect:
+          - terminal: false
+          - moves: blue
+            are: noop
+      - id: b_six_stays
+        role: changed
+        says: after the pass the tally is still 6 and red is to move
+        state: control(blue) tally(6) token(red) token(blue) lit(blue)
+        play: blue=noop red=noop
+        expect:
+          - holds: tally(6)
+          - holds: control(red)
+      - id: c_moves_unchanged
+        role: unchanged
+        says: below 6 the moves are unchanged
+        state: control(red) tally(1) token(red) token(blue)
+        expect:
+          - moves: red
+            are: add(1) add(2) light

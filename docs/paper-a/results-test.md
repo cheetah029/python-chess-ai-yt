@@ -170,9 +170,10 @@ Procedure `delete_group`:
     unchanged in every one of its 4,620 rows: groupings never depended
     on the rotated action terms. The development set's metric 10 is
     also unchanged.
-  - The re-run's game records are in the session scratchpad
-    (`paper-a/run6/results/game-records/paper-a/permute-386/`, 1.1 MB),
-    not in the checkout.
+  - The re-run's game records were written to the session scratchpad
+    and rescued on 2026-12-03 to
+    `.agents/scratch-rescue-2026-12-03/paper-a/run6/results/game-records/paper-a/permute-386/`
+    (1.1 MB). That folder is local to the checkout and not in git.
 
 ## Setup statements and the language verdict (test set)
 
@@ -242,6 +243,12 @@ the development set it was 3.57. This is an opinion, not a verdict.
 
 ### BCubed F1 against the provisional test sheets
 
+Each cell is the mean over games of each game's mean over the 30 seeds.
+`grouping-version-tables.md` (Metric 12) scores seeded methods at seed
+0 only, so its cells can differ in the third decimal: LGREF's test
+mean is 0.603 here and 0.609 there, from the same run
+(`runs/exp2_test.json`).
+
 | method | dev, mean [95% CI] | test, mean [95% CI] | test, paired vs lgref [95% CI] |
 |---|---|---|---|
 | lgref | 0.702 [0.614, 0.780] | 0.603 [0.568, 0.639] | - |
@@ -304,3 +311,19 @@ python -m lgref.bench.review <the 15 test games>            # packets
 python -m lgref.bench.review --table <the 15 test games>
 python -m lgref.bench.setup <the 15 test games>
 ```
+
+**Traceability of the recorded commits (2026-12-05, #503).** Some runs
+record a commit that is not on `main` (issue #195: their branches were
+merged by a merge that rewrote them).
+- `22a83aa` (`exp4_dev`, `exp4_test`, `exp10_dev`, `exp10_test`) and
+  `7e08c2c` (`po_exp1_dev`, `po_exp4_dev`) no longer exist anywhere.
+  All six runs were re-run on `main` at 5824a28 and compared row for
+  row (timing, the last digit of the scatter entropy and how an invalid
+  state prints excepted): **all six are identical**
+  (`runs/reproduced-2026-12-05.json`).
+- The six run commits that still existed only as unreferenced objects
+  are kept by tags pushed to GitHub: `paper-a-run-6a659b9`,
+  `paper-a-run-b3f7f95` (`pf_*`), `paper-a-run-4935333`,
+  `paper-a-run-d452253` (`traces_*`, `pf_traces_*`, `traces_draws_*`),
+  `paper-a-run-594e0a1` (`v2_fix_threshold_dev`) and
+  `paper-a-run-bc99428` (`draws_exp1_*`).

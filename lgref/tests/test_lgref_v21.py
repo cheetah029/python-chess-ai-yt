@@ -18,7 +18,8 @@ from lgref.bench import v2_review as vr
 from lgref.identify import v2
 from lgref.identify.clauses import load
 
-DEV = tuple(catalog.in_split('dev'))
+#: V2.1 was certified on the development set of its freeze (#491).
+DEV = catalog.FROZEN_DEV
 R = v2.CONSENSUS_RUNS
 
 

@@ -1,0 +1,161 @@
+# Reference variants and probes for Homestead (Paper A LARGE
+# development game, #491).
+#
+# WRITTEN BY CLAUDE, the author of the identification method, from the
+# game's stated rules, on 2026-12-05, after the V1, V2.0 and V2.1
+# freezes. PROVISIONAL. Each change is one of the game's own stated
+# mechanisms (a raid, the wolves, the round-3 drought, winter heating),
+# chosen before any grouping method was run on this game.
+#
+# A state lists every fact: control(red|blue) or feeding, round(n),
+# forest(n), price(n), has(p,good,n) for the seven goods, farms(p,n),
+# houses(p,n), flock(p,n), fame(p,n), and built(p,b) and the flags
+# hired, guarded, sailed, celebrated, gifted, borrowed, repaid.
+game: homestead
+author: Claude (claude-opus-5-5), 2026-12-05, issue #491
+changes:
+  - id: no_raid
+    summary: >-
+      Raids are gone: no settler may take grain from the other. Walls,
+      selling and every other action are unchanged.
+    edits:
+      - remove: "legal(P,raid) :- true(control(P)) & lawless & opponent(P,Q) & ~true(built(Q,wall)) & true(has(Q,grain,G)) & distinct(G,0) & true(has(P,coin,C)) & distinct(C,0)\n"
+    probes:
+      - id: a_summer_raid_illegal
+        role: changed
+        says: red may not raid in summer
+        state: control(red) round(3) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,2) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,2) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        expect:
+          - legal: red raid
+            is: false
+      - id: b_autumn_raid_illegal
+        role: changed
+        says: blue may not raid in autumn
+        state: control(blue) round(5) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,3) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        expect:
+          - legal: blue raid
+            is: false
+      - id: c_selling_unchanged
+        role: unchanged
+        says: red still sells grain
+        state: control(red) round(3) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,2) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,2) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        expect:
+          - legal: red sell(grain)
+      - id: d_wall_still_stops_wolves
+        role: unchanged
+        says: a wall still keeps the wolves off
+        state: phase(feeding) round(7) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,1) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0) built(red,wall)
+        play: red=noop blue=noop
+        expect:
+          - holds: flock(red,1)
+
+  - id: no_wolves
+    summary: >-
+      Wolves never take a sheep. Wool, lambing, the wall and the dog are
+      otherwise unchanged.
+    edits:
+      - remove: "wolves(P) :- true(phase(feeding)) & now(winter) & true(flock(P,S)) & distinct(S,0) & ~true(built(P,wall)) & ~true(guarded(P))\n"
+    probes:
+      - id: a_flock_kept_in_winter
+        role: changed
+        says: an unguarded flock of 2 keeps both sheep in winter
+        state: phase(feeding) round(7) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,2) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        play: red=noop blue=noop
+        expect:
+          - holds: flock(red,2)
+      - id: b_single_sheep_kept
+        role: changed
+        says: an unguarded single sheep survives the winter
+        state: phase(feeding) round(8) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,1) fame(blue,0)
+        play: red=noop blue=noop
+        expect:
+          - holds: flock(blue,1)
+      - id: c_wool_unchanged
+        role: unchanged
+        says: each sheep still gives 1 wool
+        state: phase(feeding) round(7) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,2) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        play: red=noop blue=noop
+        expect:
+          - holds: has(red,wool,2)
+      - id: d_lambing_unchanged
+        role: unchanged
+        says: a flock of 2 still has a lamb in spring
+        state: phase(feeding) round(2) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,2) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        play: red=noop blue=noop
+        expect:
+          - holds: flock(red,3)
+
+  - id: no_drought
+    summary: >-
+      No drought: a harvest in round 3 yields as in any other summer
+      round. Farms, the well and the autumn bonus are unchanged.
+    edits:
+      - remove: "drought(1) :- true(round(3))\n"
+      - replace: "drought(0) :- true(round(N)) & distinct(N,3)\n"
+        with: "drought(0) :- true(round(N))\n"
+    probes:
+      - id: a_round3_full_yield
+        role: changed
+        says: one farm yields 1 grain in round 3
+        state: control(red) round(3) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,1) houses(red,0) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        play: red=harvest blue=noop
+        expect:
+          - holds: has(red,grain,2)
+      - id: b_round3_well
+        role: changed
+        says: two farms and a well yield 3 grain in round 3
+        state: control(blue) round(3) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,0) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,2) houses(blue,0) flock(blue,0) fame(blue,0) built(blue,well)
+        play: blue=harvest red=noop
+        expect:
+          - holds: has(blue,grain,3)
+      - id: c_round4_unchanged
+        role: unchanged
+        says: one farm still yields 1 grain in round 4
+        state: control(red) round(4) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,1) houses(red,0) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        play: red=harvest blue=noop
+        expect:
+          - holds: has(red,grain,2)
+      - id: d_autumn_unchanged
+        role: unchanged
+        says: one farm still yields 2 grain in autumn
+        state: control(red) round(5) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,1) houses(red,0) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        play: red=harvest blue=noop
+        expect:
+          - holds: has(red,grain,3)
+
+  - id: no_heating
+    summary: >-
+      No winter heating: a house burns no wood in winter, and nobody
+      freezes. Feeding and starving are unchanged.
+    edits:
+      - remove: "heats(P) :- true(phase(feeding)) & now(winter) & housed(P) & true(has(P,wood,N)) & distinct(N,0)\n"
+      - remove: "freezes(P) :- true(phase(feeding)) & now(winter) & housed(P) & true(has(P,wood,0))\n"
+    probes:
+      - id: a_no_freezing
+        role: changed
+        says: a housed settler with no wood keeps their fame in winter
+        state: phase(feeding) round(7) forest(4) price(2) has(red,wood,0) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,1) flock(red,0) fame(red,3) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        play: red=feed(grain) blue=noop
+        expect:
+          - holds: fame(red,3)
+      - id: b_no_wood_burnt
+        role: changed
+        says: a housed settler keeps their wood in winter
+        state: phase(feeding) round(8) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,1) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,0) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,1) flock(blue,0) fame(blue,0)
+        play: red=noop blue=feed(grain)
+        expect:
+          - holds: has(blue,wood,2)
+      - id: c_starving_unchanged
+        role: unchanged
+        says: starving still costs 1 fame
+        state: phase(feeding) round(7) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,0) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,1) flock(red,0) fame(red,2) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        play: red=starve blue=noop
+        expect:
+          - holds: fame(red,1)
+      - id: d_feeding_unchanged
+        role: unchanged
+        says: feeding still eats 1 grain
+        state: phase(feeding) round(5) forest(4) price(2) has(red,wood,2) has(red,stone,1) has(red,grain,3) has(red,coin,1) has(red,wool,0) has(red,fruit,0) has(red,cloth,0) farms(red,0) houses(red,1) flock(red,0) fame(red,0) has(blue,wood,2) has(blue,stone,1) has(blue,grain,1) has(blue,coin,1) has(blue,wool,0) has(blue,fruit,0) has(blue,cloth,0) farms(blue,0) houses(blue,0) flock(blue,0) fame(blue,0)
+        play: red=feed(grain) blue=noop
+        expect:
+          - holds: has(red,grain,2)
