@@ -210,7 +210,7 @@ def rating_table():
     lines = ['| set | games | V2 better | tie | V1 better | identical | '
              'per game |', '|---' * 7 + '|']
     for split in ('dev', 'test'):
-        games = catalog.in_split(split)
+        games = catalog.frozen_split(split)
         cells, counts = v2_review.tally('v2_v1', games)
         lines.append('| {} | {} | {} | {} | {} | {} | {} |'.format(
             split, len(games), counts[0], counts[1], counts[2], counts[3],

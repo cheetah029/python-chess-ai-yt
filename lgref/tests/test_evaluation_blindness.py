@@ -47,7 +47,17 @@ from lgref.bench import catalog  # noqa: E402
 from lgref.experiments import gdl  # noqa: E402
 
 #: (game, relation) -> why it is never reached by random play.
-NOT_REACHED = {}
+NOT_REACHED = {
+    # Homestead (#491): once-a-game flags that the first 40 sampled
+    # states of random play do not reach (a festival, a dog, a hired
+    # woodcutter, a repaid loan, a voyage). Each is a plain fact the
+    # GDL features read like every other `next` relation.
+    ('homestead', 'celebrated'): 'a festival is not held in the sample',
+    ('homestead', 'guarded'): 'no dog is bought in the sample',
+    ('homestead', 'hired'): 'no woodcutter is hired in the sample',
+    ('homestead', 'repaid'): 'no loan is repaid in the sample',
+    ('homestead', 'sailed'): 'no voyage is sailed in the sample',
+}
 
 #: (game, relation) -> why the evaluation cannot see it yet.
 KNOWN_BLIND = {}

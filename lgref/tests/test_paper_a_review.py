@@ -55,7 +55,8 @@ def test_parse_and_summarize():
 
 
 def test_recorded_reviews_cover_every_dev_game_and_method():
-    from lgref.bench.catalog import in_split
-    text = review.table(in_split('dev'))
+    from lgref.bench.catalog import FROZEN_DEV
+    # The reviews were recorded on the development set of the time.
+    text = review.table(FROZEN_DEV)
     for method in M.METHODS:
         assert '| {} |'.format(method) in text
