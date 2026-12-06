@@ -444,3 +444,109 @@ def test_derived_relations_are_refused_in_another_frame():
     assert game.current_player == 'second'
     with pytest.raises(ValueError):
         gdl.frame_features(game, derived=True)
+
+
+# ---- both sides are scored consistently (#479) ----------------------
+#
+# The search turns one side's value into the other's as `1 - value`,
+# and TD training with a searcher reads the principal-variation leaf
+# from the ROOT mover's perspective, whoever is to move there
+# (`bootstrap.play_and_learn`). Both are exact only if the evaluation
+# is antisymmetric in the perspective:
+#
+#     V(s, white) + V(s, black) == 1   for every s, either side to move.
+#
+# The frame keeps this because it is chosen from the POSITION (the side
+# to move), never from the side being scored, so both perspectives read
+# the same features. #478 proposed choosing it by the scored side; that
+# breaks the property whenever the scored side is not to move (measured
+# mean error 0.055, max 0.227). These tests fail if any change makes
+# the features depend on the perspective.
+
+
+def _payload_for(extractor_name, positions, seed=479):
+    """A playable payload with random weights over every feature the
+    positions show. Scales are 1, so the value is the plain sigmoid of
+    the weighted differentials."""
+    from lgref.experiments.features import royal_chess_extractor
+
+    extract = royal_chess_extractor({'extractor': extractor_name})
+    names = set()
+    for engine, _facts, mover in positions:
+        for who in ('white', 'black'):
+            names |= set(differentials(extract(engine), who))
+    rng = random.Random(seed)
+    names = sorted(names)
+    return {'extractor': extractor_name,
+            'weights': dict((n, rng.uniform(-1, 1)) for n in names),
+            'scales': dict((n, 1.0) for n in names),
+            'dropped': ['(none: built for the #479 test)']}
+
+
+def _both_movers(count=16, seed=479):
+    positions = _royal_positions(count=count, seed=seed)
+    movers = set(mover for _e, _f, mover in positions)
+    assert movers == {'white', 'black'}, movers
+    return positions
+
+
+@pytest.mark.parametrize('extractor_name', ['gdl_engine', 'gdl_engine+frame'])
+def test_the_player_scores_both_sides_consistently(extractor_name, tmp_path):
+    """Through the REAL evaluation the window and the race use."""
+    import json
+
+    from lgref.experiments.features import load_royal_chess_searcher
+
+    positions = _both_movers()
+    path = tmp_path / 'weights.json'
+    path.write_text(json.dumps(_payload_for(extractor_name, positions)))
+    evaluate = load_royal_chess_searcher(str(path), max_depth=1).evaluate
+    for engine, _facts, mover in positions:
+        white, black = evaluate(engine, 'white'), evaluate(engine, 'black')
+        assert abs(white + black - 1.0) < 1e-12, (mover, white, black)
+    # The weights are not degenerate: the value really moves away from
+    # 0.5 somewhere, so the check is not passing on 0.5 + 0.5.
+    assert any(abs(evaluate(e, 'white') - 0.5) > 1e-3
+               for e, _f, _m in positions)
+
+
+@pytest.mark.parametrize('extractor_name', ['gdl_engine', 'gdl_engine+frame'])
+def test_training_reads_both_sides_consistently(extractor_name):
+    """Through the trainer's own feature path (`bootstrap._features`):
+    the two perspectives see exactly negated differentials."""
+    from lgref.experiments.bootstrap import _features
+    from lgref.experiments.features import royal_chess_extractor
+
+    extract = royal_chess_extractor({'extractor': extractor_name})
+    for engine, _facts, _mover in _both_movers():
+        white = _features(extract, engine, 'white')
+        black = _features(extract, engine, 'black')
+        assert white
+        assert set(white) == set(black)
+        assert all(white[k] == -black[k] for k in white)
+
+
+def test_a_frame_chosen_by_the_scored_side_breaks_the_property():
+    """THE MUTATION CHECK: the design #478 proposed -- read s for white,
+    relabel(features(sigma(s))) for black, whoever is to move -- must
+    fail the property above, on positions where the scored side is not
+    to move. Otherwise the tests above could not catch it."""
+    from lgref.experiments import gdl_engine
+
+    def by_scored_side(facts, perspective):
+        # `frame_features_of` turns the board when its second argument
+        # is the non-reference role; handing it the SCORED side instead
+        # of the side to move is exactly the #478 design.
+        return gdl_engine.frame_features_of(facts, perspective)
+
+    positions = _both_movers()
+    payload = _payload_for('gdl_engine+frame', positions)
+    weights = payload['weights']
+    broken = 0
+    for _engine, facts, mover in positions:
+        white = _value(weights, differentials(by_scored_side(facts, 'white'),
+                                              'white'))
+        black = _value(weights, differentials(by_scored_side(facts, 'black'),
+                                              'black'))
+        broken += abs(white + black) > 1e-9
+    assert broken > 0
