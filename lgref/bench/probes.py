@@ -153,6 +153,15 @@ def _check(game, expectation):
         got = _goal_values(game, role)
         return got == {int(value)}, 'goal({}) is {}'.format(role,
                                                             sorted(got))
+    if 'goals' in expectation:
+        # The full set of goal values, which may be empty (#505): a
+        # removed payoff leaves a role with none.
+        role = expectation['goals']
+        want = set(int(v) for v in str(expectation.get('are') or '')
+                   .split())
+        got = _goal_values(game, role)
+        return got == want, 'goal values of {} are {}'.format(
+            role, sorted(got))
     if 'holds' in expectation:
         want = bool(expectation.get('is', True))
         got = _term(expectation['holds']) in game.state
