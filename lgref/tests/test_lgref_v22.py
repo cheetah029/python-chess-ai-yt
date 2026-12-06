@@ -9,6 +9,7 @@ games: V2.2's candidates and contexts are V2.0's.
 """
 
 import itertools
+import json
 import random
 
 import networkx as nx
@@ -541,6 +542,48 @@ def test_iteration_one_kept_for_its_runs():
     assert _fingerprint(_pool(one)) == _fingerprint(_pool(two))
     member = two.membership()
     assert all(len(member[n.node_id]) == 1 for n in nodes)
+
+
+def test_cached_display_rows_equal_a_fresh_run(tmp_path):
+    """The reference side and the rows read back from the cache give the
+    same record as a fresh run (nim, two methods)."""
+    from lgref.bench import v22_display as vd
+    nodes = load(catalog.game_path('nim'))
+    groupings = {'lgref_v21_ra': methods.lgref_v21_ra(nodes, seed=0),
+                 'lgref_v22': methods.lgref_v22(nodes, seed=0)}
+    fresh, fresh_setup = vd.game_rows('nim', groupings)
+    cache = str(tmp_path)
+    first, first_setup = vd.game_rows('nim', groupings, cache)
+    again, again_setup = vd.game_rows('nim', groupings, cache)
+    assert not first_setup['references_cached']
+    assert again_setup['references_cached']
+    assert again_setup['removals_evaluated'] == 0
+    assert again_setup['removals_reused'] > 0
+
+    def strip(setup):
+        return {k: v for k, v in setup.items()
+                if k in ('state_set', 'n_states', 'changes')}
+    assert strip(fresh_setup) == strip(first_setup) == strip(again_setup)
+
+    def as_json(rows):
+        return json.loads(json.dumps(rows, default=list, sort_keys=True))
+    assert as_json(fresh) == as_json(first) == as_json(again)
+
+
+def test_merge_keeps_every_game_once():
+    from lgref.bench import v22_display as vd
+    a = {'commit': 'x', 'methods': ['m'], 'seed': 0, 'games': ['nim'],
+         'rows': [{'game': 'nim', 'k': 1}], 'setup': {'nim': {}}}
+    b = {'commit': 'x', 'methods': ['m'], 'seed': 0,
+         'games': ['tictactoe'], 'rows': [{'game': 'tictactoe', 'k': 2}],
+         'setup': {'tictactoe': {}}}
+    out = vd.merge([b, a])
+    assert out['games'] == ['tictactoe', 'nim'] or out['games'] == [
+        'nim', 'tictactoe']
+    assert sorted(out['games']) == ['nim', 'tictactoe']
+    assert len(out['rows']) == 2 and out['commit'] == 'x'
+    with pytest.raises(ValueError):
+        vd.merge([a, dict(b, seed=1)])
 
 
 # ---- the development games

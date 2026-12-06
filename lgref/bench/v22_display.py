@@ -226,16 +226,103 @@ def evaluate(refs, job):
                           '{}: {}'.format(type(error).__name__, error))
 
 
-def game_rows(game, groupings):
+# ---- the cache of the reference side (#499, round time) --------------------
+#
+# The state set, the base behaviour and each full reference's changed
+# atoms depend only on the game's description, its full references and
+# the measuring code, never on the method measured. They are stored once
+# per KEY and reused; so is each removal's row, by its text. A changed
+# description, reference file or measuring module gives a new key, so a
+# stale entry is never read.
+
+_KEYED_SOURCES = ('behaviour.py', 'probes.py', 'wellformed.py',
+                  'ablation_metrics.py', 'v22_display.py')
+
+
+def cache_key(game, base_text):
+    """SHA-256 of everything the reference side depends on."""
+    import hashlib
+    h = hashlib.sha256(base_text.encode('utf-8'))
+    with open(os.path.join(probes.FULL_VARIANT_DIR, game + '.yaml'),
+              'rb') as handle:
+        h.update(handle.read())
+    here = os.path.dirname(os.path.abspath(__file__))
+    for name in _KEYED_SOURCES:
+        with open(os.path.join(here, name), 'rb') as handle:
+            h.update(handle.read())
+    return h.hexdigest()[:16]
+
+
+def _load_refs(game, base_text, cache):
+    """(states, how, refs, seconds, from cache)."""
+    import gzip
+    import pickle  # nosec B403: our own cache files, written below
+    started = time.time()
+    path = None
+    if cache:
+        os.makedirs(cache, exist_ok=True)
+        path = os.path.join(cache, 'refs_{}_{}.pkl.gz'.format(
+            game, cache_key(game, base_text)))
+        if os.path.exists(path):
+            with gzip.open(path, 'rb') as handle:
+                states, how, refs = pickle.load(handle)  # nosec B301
+            return states, how, refs, time.time() - started, True
+    states, how = full_state_set(game, base_text)
+    refs = _Refs(game, base_text, states)
+    if path:
+        with gzip.open(path + '.tmp', 'wb') as handle:
+            pickle.dump((states, how, refs), handle, protocol=4)
+        os.replace(path + '.tmp', path)
+    return states, how, refs, time.time() - started, False
+
+
+class _RowCache(object):
+    """Rows by removal text, kept in a JSON-lines file per game and key."""
+
+    def __init__(self, cache, game, key):
+        import hashlib
+        self._hash = lambda text: hashlib.sha256(
+            text.encode('utf-8')).hexdigest()
+        self.rows, self.path = {}, None
+        if cache:
+            self.path = os.path.join(cache, 'rows_{}_{}.jsonl'.format(
+                game, key))
+            if os.path.exists(self.path):
+                with open(self.path) as handle:
+                    for line in handle:
+                        entry = json.loads(line)
+                        self.rows[entry['text']] = entry['row']
+
+    def get(self, text):
+        return self.rows.get(self._hash(text))
+
+    def put(self, text, row):
+        digest = self._hash(text)
+        self.rows[digest] = row
+        failed = str(row.get('invalid_reason') or '').startswith(
+            'build failed')
+        if self.path and not failed:
+            with open(self.path, 'a') as handle:
+                handle.write(json.dumps({'text': digest, 'row': row},
+                                        default=list) + '\n')
+
+
+def game_rows(game, groupings, cache=None):
     """(rows, setup) for one game; `groupings` is {method: Grouping}.
-    Identical removal texts are evaluated once."""
+    Identical removal texts are evaluated once. With `cache` (a
+    directory), the reference side and every removal's row are read
+    from it when present and stored otherwise; the rows are the same
+    either way (tested)."""
     from lgref.bench import catalog
+    started = time.time()
     with open(catalog.game_path(game)) as handle:
         base_text = handle.read()
     nodes = ex._nodes(game)
-    states, how = full_state_set(game, base_text)
-    refs = _Refs(game, base_text, states)
-    rows, cache = [], {}
+    states, how, refs, ref_seconds, cached = _load_refs(game, base_text,
+                                                        cache)
+    store = _RowCache(cache, game, cache_key(game, base_text)
+                      if cache else None)
+    rows, evaluated, reused = [], 0, 0
     for method, grouping in groupings.items():
         for procedure in PROCEDURES:
             for k, item, error in display_interventions(nodes, grouping,
@@ -250,9 +337,14 @@ def game_rows(game, groupings):
                        item.empty,
                        sum(len(p) for p in item.relaxed.values()),
                        len(item.protected), None)
-                if item.text not in cache:
-                    cache[item.text] = evaluate(refs, job)
-                row = dict(cache[item.text])
+                found = store.get(item.text)
+                if found is None:
+                    found = evaluate(refs, job)
+                    store.put(item.text, found)
+                    evaluated += 1
+                else:
+                    reused += 1
+                row = dict(found)
                 row.update(game=game, method=method, procedure=procedure,
                            group=k, touched=sorted(touched),
                            empty=item.empty,
@@ -264,11 +356,15 @@ def game_rows(game, groupings):
     setup = {'state_set': how, 'n_states': len(states),
              'changes': {cid: {'kind': c.kind, 'rule': c.rule,
                                'touched': sorted(refs.touched[cid])}
-                         for cid, c in refs.changes.items()}}
+                         for cid, c in refs.changes.items()},
+             'seconds': round(time.time() - started, 1),
+             'reference_seconds': round(ref_seconds, 1),
+             'references_cached': cached,
+             'removals_evaluated': evaluated, 'removals_reused': reused}
     return rows, setup
 
 
-def run(games, methods, seed=0, out=None):
+def run(games, methods, seed=0, out=None, cache=None):
     """The record for `games`. With `out`, the record is written after
     every game, and games already in an existing `out` (same methods)
     are kept, not run again, so a stopped run resumes."""
@@ -287,7 +383,7 @@ def run(games, methods, seed=0, out=None):
         started = time.time()
         nodes = ex._nodes(game)
         groupings = {m: grouping_for(m, nodes, seed) for m in methods}
-        rows, setup = game_rows(game, groupings)
+        rows, setup = game_rows(game, groupings, cache)
         record['rows'].extend(rows)
         record['setup'][game] = setup
         record['games'].append(game)
@@ -298,6 +394,27 @@ def run(games, methods, seed=0, out=None):
                 json.dump(record, handle, indent=1, sort_keys=True,
                           default=list)
     return record
+
+
+def merge(parts):
+    """One record from per-game records of the same methods and seed
+    (games run in parallel), in the order of `catalog`'s games."""
+    from lgref.bench import catalog
+    first = parts[0]
+    for part in parts[1:]:
+        if (part['methods'], part['seed']) != (first['methods'],
+                                               first['seed']):
+            raise ValueError('parts measure different methods or seeds')
+    order = [g for g in catalog.existing()
+             if any(g in p['setup'] for p in parts)]
+    out = {'commit': ','.join(sorted({p['commit'] for p in parts})),
+           'methods': first['methods'], 'seed': first['seed'],
+           'games': order, 'rows': [], 'setup': {}}
+    for game in order:
+        part = next(p for p in parts if game in p['setup'])
+        out['rows'].extend(r for r in part['rows'] if r['game'] == game)
+        out['setup'][game] = part['setup'][game]
+    return out
 
 
 # ---- scoring ----------------------------------------------------------------
@@ -412,6 +529,11 @@ def main(argv=None):
     p.add_argument('--games', default='')
     p.add_argument('--methods', required=True)
     p.add_argument('--out', required=True)
+    p.add_argument('--cache', default=None,
+                   help='directory caching the reference side and rows')
+    p = sub.add_parser('merge')
+    p.add_argument('--out', required=True)
+    p.add_argument('parts', nargs='+')
     p = sub.add_parser('playouts')
     p.add_argument('--record', required=True)
     p.add_argument('--out', required=True)
@@ -425,10 +547,16 @@ def main(argv=None):
         with open(args.out, 'w') as handle:
             json.dump(out, handle, indent=1, sort_keys=True, default=list)
         return
+    if args.what == 'merge':
+        with open(args.out, 'w') as handle:
+            json.dump(merge([json.load(open(p)) for p in args.parts]),
+                      handle, indent=1, sort_keys=True, default=list)
+        return
     games = args.games.split(',') if args.games else \
         catalog.in_split(args.split)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    record = run(games, args.methods.split(','), out=args.out)
+    record = run(games, args.methods.split(','), out=args.out,
+                 cache=args.cache)
     record['command'] = ' '.join(sys.argv)
     with open(args.out, 'w') as handle:
         json.dump(record, handle, indent=1, sort_keys=True, default=list)
