@@ -97,10 +97,13 @@ MIN_GROUP, MAX_GROUP = 2, 11
 ODD_HOST = (3, 6)
 SPLIT_MIN = 4
 PREFERENCE_MAX = 28        # statements on both sides together
-#: A preference pair must differ in at least max(3 statements, 20% of
-#: the smaller side), counting the statements on exactly one side
-#: (the coordinator's rule for #508, fixed before any answer): a pair
-#: that differs in one or two statements is too subtle to judge.
+#: A preference pair must differ, BY PARTITION, in at least max(3
+#: statements, 20% of the smaller side): of the statements shown in the
+#: pair, count those whose co-members (the other statements of its
+#: group or groups) are not the same in the two groupings; a statement
+#: shown on one side only counts. (The coordinator's rule for #508,
+#: fixed before any answer: a pair that differs in one or two
+#: statements is too subtle to judge, and a pure re-grouping counts.)
 PREFERENCE_MIN_DIFF, PREFERENCE_MIN_SHARE = 3, 0.2
 
 EXCLUDED = frozenset(['setup'])
@@ -401,12 +404,25 @@ def _statements(side):
     return set().union(*side) if side else set()
 
 
+def _co_members(side):
+    """{statement: frozenset of the other statements of its groups}."""
+    out = {}
+    for group in side:
+        for s in group:
+            out[s] = out.get(s, frozenset()) | (frozenset(group) - {s})
+    return out
+
+
 def preference_difference(mine, theirs):
-    """(statements on exactly one side, the least that is enough)."""
-    a, b = _statements(mine), _statements(theirs)
+    """(statements whose co-members differ, the least that is enough).
+    A statement on one side only has no co-member set on the other, so
+    it always counts."""
+    a, b = _co_members(mine), _co_members(theirs)
+    got = sum(1 for s in set(a) | set(b) if a.get(s) != b.get(s))
     need = max(PREFERENCE_MIN_DIFF,
-               PREFERENCE_MIN_SHARE * min(len(a), len(b)))
-    return len(a ^ b), need
+               PREFERENCE_MIN_SHARE * min(len(_statements(mine)),
+                                          len(_statements(theirs))))
+    return got, need
 
 
 def differs_enough(mine, theirs):
@@ -745,10 +761,12 @@ ANALYSIS = {
         'The share of choices for V2.2 over all four items and per '
         'comparator (V1, V2.1), read through `sides`; a side-order effect '
         '(choices for A) is reported. Four items per person: descriptive. '
-        'A pair is eligible only if its two groupings differ in at least '
-        'max(3 statements, 20% of the smaller grouping), counting the '
-        'statements in exactly one of the two; a pair that only re-cuts '
-        'the same statements is therefore never asked.'),
+        'A pair is eligible only if its two groupings differ BY PARTITION '
+        'in at least max(3 statements, 20% of the smaller grouping): of '
+        'the statements shown in the pair, those whose co-members (the '
+        'other statements of its group) are not the same in the two '
+        'groupings, a statement shown on one side only counting. A pure '
+        're-grouping of the same statements counts.'),
     'e_split': (
         'The share answering "split", per source, and agreement with '
         '`sheet_says_split` (the provisional sheet gives the group more '

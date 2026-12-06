@@ -811,10 +811,12 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     intruder and 1 V2.2 group with none ("none" allowed); (d) 4 pairwise
     preferences of V2.2 against V1 (2) and V2.1 (2), V2.2 shown as A in
     exactly one of each pair of items (4, not 3, so that the order is
-    balanced; a pair is asked only if its two groupings differ in at
-    least max(3 statements, 20% of the smaller grouping), counting the
-    statements in exactly one of the two, so near-identical pairs and
-    pure re-cuts of the same statements are never asked); (e) 3 split items, yes/no; (f) 2 optional naming items,
+    balanced; a pair is asked only if its two groupings differ by
+    partition in at least max(3 statements, 20% of the smaller
+    grouping): of the statements shown in the pair, those whose
+    co-members, the other statements of its group, are not the same in
+    the two groupings, a statement shown on one side only counting; a
+    pure re-grouping counts); (e) 3 split items, yes/no; (f) 2 optional naming items,
     never scored. A group is asked about when it has 2-11 statements, is
     not the method's setup group and holds a statement the sheet gives a
     rule; a group several methods display counts for each; no group is

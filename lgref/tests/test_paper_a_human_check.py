@@ -218,31 +218,54 @@ def test_preference_sides_are_balanced(built):
         assert row['A'] != row['B']
 
 
+def _co(side):
+    out = {}
+    for group in side:
+        for s in group:
+            out[s] = out.get(s, set()) | (set(group) - {s})
+    return out
+
+
 def test_every_preference_pair_differs_enough(built):
-    """max(3 statements, 20% of the smaller grouping), counting the
-    statements on exactly one side (the coordinator's rule for #508)."""
+    """By partition: of the statements shown, at least max(3, 20% of the
+    smaller grouping) have co-members that differ (the coordinator's
+    rule for #508), recomputed here independently of the generator."""
     for row in _items(built, '1', 'd'):
-        sides = [set(s['statement'] for grp in row[k] for s in grp)
+        sides = [[[s['statement'] for s in grp] for grp in row[k]]
                  for k in 'AB']
-        got = len(sides[0] ^ sides[1])
+        a, b = _co(sides[0]), _co(sides[1])
+        got = sum(1 for s in set(a) | set(b) if a.get(s) != b.get(s))
         assert got >= 3, row['item']
-        assert got >= 0.2 * min(len(sides[0]), len(sides[1])), row['item']
+        assert got >= 0.2 * min(len(a), len(b)), row['item']
+        assert (got, max(3, 0.2 * min(len(a), len(b)))) == \
+            human_check.preference_difference(*sides)
 
 
 def test_the_difference_rule_by_hand():
-    """Tic-tac-toe's ending: V2.2 and V1 differ only in the two
-    diagonal statements, so the pair is never asked; a re-cut of the
-    same statements differs in none."""
-    v22 = [(12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24)]
-    v1 = [tuple(range(12, 25))]
-    assert human_check.preference_difference(v22, v1) == (2, 3)
-    assert not human_check.differs_enough(v22, v1)
-    assert not human_check.differs_enough([(2, 6), (3, 7)], [(2, 3, 6, 7)])
-    big = [tuple(range(20))]
-    assert human_check.preference_difference(big, [tuple(range(17))]) \
-        == (3, 3.4000000000000004)
-    assert not human_check.differs_enough(big, [tuple(range(17))])
-    assert human_check.differs_enough(big, [tuple(range(16))])
+    pd, ok = human_check.preference_difference, human_check.differs_enough
+    # A pure re-grouping of the same statements now counts: Nim's
+    # taking, V2.2 [2,6] [3,7] against V2.1 [2,3,6,7].
+    assert pd([(2, 6), (3, 7)], [(2, 3, 6, 7)]) == (4, 3)
+    assert ok([(2, 6), (3, 7)], [(2, 3, 6, 7)])
+    # Near-identical: one statement split off a pair changes only two
+    # co-member sets.
+    assert pd([(1, 2), (3, 4), (5, 6)], [(1, 2), (3,), (4,), (5, 6)]) \
+        == (2, 3)
+    assert not ok([(1, 2), (3, 4), (5, 6)], [(1, 2), (3,), (4,), (5, 6)])
+    # Identical groupings, in any order, differ in nothing.
+    assert pd([(1, 2), (3, 4)], [(3, 4), (1, 2)])[0] == 0
+    # A statement on one side only counts, and so do its group-mates.
+    assert pd([(1, 2)], [(1, 2, 3)]) == (3, 3)
+    # The 20% bound: 16 vs 17 shared statements in one group each;
+    # 17 differ (16 lose a co-member, 1 is new) against 3.2 needed.
+    assert pd([tuple(range(16))], [tuple(range(17))]) == (17, 3.2)
+    # Twenty statements, two groups each of ten, swapping one statement
+    # each way: 20 differ.
+    left = [tuple(range(10)), tuple(range(10, 20))]
+    right = [tuple(range(9)) + (10,), (9,) + tuple(range(11, 20))]
+    assert pd(left, right) == (20, 4.0)
+    # Overlapping groups (V1): co-members are the union over groups.
+    assert pd([(1, 2), (1, 3)], [(1, 2, 3)]) == (2, 3)
 
 
 def test_the_random_control_has_v22_shapes(built):
