@@ -9,6 +9,7 @@ games: V2.2's candidates and contexts are V2.0's.
 """
 
 import itertools
+import os
 import json
 import random
 
@@ -568,6 +569,28 @@ def test_cached_display_rows_equal_a_fresh_run(tmp_path):
     def as_json(rows):
         return json.loads(json.dumps(rows, default=list, sort_keys=True))
     assert as_json(fresh) == as_json(first) == as_json(again)
+
+
+def test_cache_written_by_the_command_line_reads_back(tmp_path):
+    """A reference cache written by `python -m lgref.bench.v22_display`
+    (where the module is __main__) is read back by an import."""
+    import subprocess
+    import sys as _sys
+    from lgref.bench import v22_display as vd
+    root = os.path.join(os.path.dirname(__file__), '..', '..')
+    cache = str(tmp_path / 'cache')
+    out = str(tmp_path / 'nim.json')
+    subprocess.run([_sys.executable, '-m', 'lgref.bench.v22_display', 'run',
+                    '--games', 'nim', '--methods', 'lgref_v22',
+                    '--cache', cache, '--out', out], cwd=root, check=True,
+                   capture_output=True)
+    nodes = load(catalog.game_path('nim'))
+    rows, setup = vd.game_rows('nim', {'lgref_v22': methods.lgref_v22(
+        nodes, seed=0)}, cache)
+    assert setup['references_cached'] and setup['removals_evaluated'] == 0
+    saved = json.load(open(out))['rows']
+    assert json.loads(json.dumps(rows, default=list, sort_keys=True)) == \
+        json.loads(json.dumps(saved, default=list, sort_keys=True))
 
 
 def test_merge_keeps_every_game_once():

@@ -265,13 +265,18 @@ def _load_refs(game, base_text, cache):
             game, cache_key(game, base_text)))
         if os.path.exists(path):
             with gzip.open(path, 'rb') as handle:
-                states, how, refs = pickle.load(handle)  # nosec B301
+                states, how, fields = pickle.load(handle)  # nosec B301
+            refs = _Refs.__new__(_Refs)
+            refs.__dict__.update(fields)
             return states, how, refs, time.time() - started, True
     states, how = full_state_set(game, base_text)
     refs = _Refs(game, base_text, states)
     if path:
+        # Plain data only: an instance pickled while this module runs as
+        # __main__ (python -m) could not be read back from an import.
         with gzip.open(path + '.tmp', 'wb') as handle:
-            pickle.dump((states, how, refs), handle, protocol=4)
+            pickle.dump((states, how, dict(refs.__dict__)), handle,
+                        protocol=4)
         os.replace(path + '.tmp', path)
     return states, how, refs, time.time() - started, False
 
