@@ -218,7 +218,11 @@ def test_round_five_results():
 def test_round_five_b_and_six_results(stem, head):
     rows = r.criteria_all('dev', stem=stem)
     failed = [name for name, holds, _v, _b in rows if not holds]
-    assert len(failed) == 1 and failed[0].startswith('D(b)')
+    if stem == 'v22r6':           # homestead measured: 8-game verdict
+        assert failed == []
+        assert rows[0][2] == '40 / 28 / 4'
+    else:
+        assert len(failed) == 1 and failed[0].startswith('D(b)')
     blocks = r.BLOCKS_R5B if stem == 'v22r5b' else r.BLOCKS_R6
     text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
     part = text[text.index(head):]

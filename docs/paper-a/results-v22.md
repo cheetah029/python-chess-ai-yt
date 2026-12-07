@@ -53,7 +53,7 @@ effectiveness.
 <!-- criteria_all:begin -->
 | criterion | V2.2 | bar | holds |
 |---|---|---|---|
-| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 72 both-valid rules of 8 dev games; 12 neither matches) | 15 / 52 / 5 | losses <= wins | yes |
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 72 both-valid rules of 8 dev games; 39 neither matches) | 15 / 52 / 5 | losses <= wins | yes |
 | R1' consistency, 7 frozen mean (at least V1) | 0.9559 | 0.9564 | **no** |
 | P1 purity, homestead (at most 5.0) | 3.9703 | 5.0000 | yes |
 | P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
@@ -84,8 +84,8 @@ admissible readings), V2.2 against V2.1:
 | ownership | othello4 | 6 | 6 | 0 | 3/9 | 3/9 | 0 / 4 / 2 |
 | ownership | dropthree | 5 | 5 | 5 | 1/7 | 1/6 | 0 / 5 / 0 |
 | ownership | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
-| ownership | homestead | 45 | 45 | 0 | 30/44 | 17/26 | 15 / 30 / 0 |
-| ownership | **total** | 79 | 72 | 12 | 43/98 (44%) | 32/81 (40%) | **15 / 52 / 5** |
+| ownership | homestead | 45 | 45 | 27 | 30/44 | 17/26 | 15 / 30 / 0 |
+| ownership | **total** | 79 | 72 | 39 | 43/98 (44%) | 32/81 (40%) | **15 / 52 / 5** |
 | delete_group | tictactoe | 4 | 0 | 0 | 0/5 | 2/6 | nothing to compare |
 | delete_group | nim | 3 | 0 | 0 | 0/6 | 0/7 | nothing to compare |
 | delete_group | corridor | 6 | 6 | 0 | 5/9 | 6/9 | 0 / 4 / 2 |
@@ -770,8 +770,17 @@ at seed 0; on homestead 9 groups change (purity 4.41 to 3.86, pattern B
 16 to 10). Royal Chess (the user's inspection page, my run, 13.8 s):
 **88.1% alignment, 50 of 75 one-category groups, largest 41, no
 one-statement group** (round 5b: 86.9%, 49 of 75, 41, none). Everything
-holds except D(b) on the 7 frozen games; the 8-game verdict waits for
-homestead's removal check.
+holds on the dev games. **Homestead's removal check finished (14,270 s,
+220 removals, `runs/v22r6_display_homestead_dev.json`), and over all 8
+dev games the removal check holds:** ownership, V2.2 against V2.1,
+43 / 19 / 10 on 72 both-valid rules; with "neither matches" 40 / 28 / 4
+(14 neither); deletion 39 / 23 / 10, with "neither matches" 39 / 26 / 7.
+Homestead alone: 41 / 3 / 1 (with "neither matches" 40 / 5 / 0), valid
+removals 36 of 56 for V2.2 against 17 of 26 for V2.1. On the 7 small
+games alone it is still 2 / 16 / 9 (0 / 23 / 4 with "neither matches");
+the declared verdict is the 8-game one. **Every declared development
+criterion holds for round 6.** Nothing is frozen: the user's approval is
+pending.
 
 <!-- d_b:begin -->
 | procedure | game | covered rules | both-valid rules | neither matches | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
@@ -783,7 +792,8 @@ homestead's removal check.
 | ownership | othello4 | 6 | 6 | 0 | 3/9 | 3/9 | 0 / 4 / 2 |
 | ownership | dropthree | 5 | 5 | 5 | 1/7 | 1/6 | 0 / 5 / 0 |
 | ownership | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
-| ownership | **total** | 34 | 27 | 12 | 15/56 (27%) | 15/55 (27%) | **0 / 23 / 4** |
+| ownership | homestead | 45 | 45 | 2 | 36/56 | 17/26 | 40 / 5 / 0 |
+| ownership | **total** | 79 | 72 | 14 | 51/112 (46%) | 32/81 (40%) | **40 / 28 / 4** |
 | delete_group | tictactoe | 4 | 0 | 0 | 0/5 | 2/6 | nothing to compare |
 | delete_group | nim | 3 | 0 | 0 | 1/6 | 0/7 | nothing to compare |
 | delete_group | corridor | 6 | 6 | 0 | 6/10 | 6/9 | 0 / 5 / 1 |
@@ -791,7 +801,8 @@ homestead's removal check.
 | delete_group | othello4 | 6 | 6 | 3 | 1/9 | 2/9 | 0 / 3 / 3 |
 | delete_group | dropthree | 5 | 5 | 0 | 1/7 | 2/6 | 0 / 2 / 3 |
 | delete_group | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
-| delete_group | **total** | 34 | 27 | 7 | 12/56 (21%) | 16/55 (29%) | **0 / 20 / 7** |
+| delete_group | homestead | 45 | 45 | 0 | 42/56 | 18/26 | 39 / 6 / 0 |
+| delete_group | **total** | 79 | 72 | 7 | 54/112 (48%) | 34/81 (42%) | **39 / 26 / 7** |
 
 Control for "neither matches": V0 (random_matched, seed 0), one draw.
 <!-- d_b:end -->
@@ -799,7 +810,7 @@ Control for "neither matches": V0 (random_matched, seed 0), one draw.
 <!-- criteria_all:begin -->
 | criterion | V2.2 | bar | holds |
 |---|---|---|---|
-| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games; 12 neither matches) | 0 / 23 / 4 | losses <= wins | **no** |
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 72 both-valid rules of 8 dev games; 14 neither matches) | 40 / 28 / 4 | losses <= wins | yes |
 | R1' consistency, 7 frozen mean (at least V1) | 0.9672 | 0.9564 | yes |
 | P1 purity, homestead (at most 5.0) | 3.8581 | 5.0000 | yes |
 | P2 purity, 7 frozen mean (no higher than V2.1) | 1.3636 | 1.4323 | yes |

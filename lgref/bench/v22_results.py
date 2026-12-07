@@ -349,7 +349,11 @@ def criteria(split='dev', runs=RUNS):
 #: Development rounds whose homestead displayed-group removals were
 #: measured in one separate run (`v22r4_display_homestead_<split>.json`,
 #: amendment 5's documented reuse), merged into their 7-game records.
-HOMESTEAD_RUN_STEMS = ('v22i3', 'v22r4i', 'v22r4iii')
+HOMESTEAD_RUN_STEMS = {
+    'v22i3': 'v22r4_display_homestead_{}.json',
+    'v22r4i': 'v22r4_display_homestead_{}.json',
+    'v22r4iii': 'v22r4_display_homestead_{}.json',
+    'v22r6': 'v22r6_display_homestead_{}.json'}
 
 
 def load_display(stem, split='dev', runs=RUNS, games=None):
@@ -358,8 +362,8 @@ def load_display(stem, split='dev', runs=RUNS, games=None):
     (the 7-game view)."""
     import os
     record = _read('{}_display_{}.json'.format(stem, split), runs)
-    extra = os.path.join(runs, 'v22r4_display_homestead_{}.json'.format(
-        split))
+    extra = os.path.join(runs, HOMESTEAD_RUN_STEMS.get(
+        stem, 'none_{}.json').format(split))
     if stem in HOMESTEAD_RUN_STEMS and os.path.exists(extra) \
             and 'homestead' not in record['setup']:
         more = _read(os.path.basename(extra), runs)
