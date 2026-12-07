@@ -179,3 +179,20 @@ def test_iteration_three_results():
         shown = part[part.index(begin) + len(begin):
                      part.index('<!-- {}:end -->'.format(name))]
         assert shown.strip() == block().strip(), name
+
+
+@pytest.mark.parametrize('stem,head', [
+    ('v22r4i', '## (i) majority for every helper'),
+    ('v22r4iii', '# Development iteration 4 (iii)')])
+def test_round_four_results(stem, head):
+    rows = r.criteria_all('dev', stem=stem)
+    failed = [name for name, holds, _v, _b in rows if not holds]
+    assert len(failed) == 1 and failed[0].startswith('D(b)')
+    blocks = r.BLOCKS_R4I if stem == 'v22r4i' else r.BLOCKS_R4III
+    text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
+    part = text[text.index(head):]
+    for name in ('d_b', 'criteria_all', 'games_all'):
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = part[part.index(begin) + len(begin):
+                     part.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == blocks[name]().strip(), name
