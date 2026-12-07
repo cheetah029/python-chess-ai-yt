@@ -838,3 +838,25 @@ removal check or metric (tested: every grouping and intervention is
 identical with and without it). The number of headings per dev game,
 and of groups under each, is reported; no "merge near-identical groups"
 step is built.
+
+---
+
+## Amendment 7 (2026-12-06): round 5b, change 2 only for pure helpers
+
+Declared before its code. Found because round 5's change 2 merged all 23
+`alters` statements on homestead (one per action) into one group
+(homestead purity 6.27, `results-v22.md`): the user meant "one
+definition stays whole" for pure helper definitions (for example a step
+relation whose clauses are different directions), not for helpers
+written once per action, which are action-linked bookkeeping like
+`next` and `legal`.
+
+**The fix.** Change 2 applies only to head predicates that are not
+**action-linked**. A predicate is action-linked when any of its clauses
+reads an action through `does` directly, or calls a predicate all of
+whose clauses are action-linked (computed to a fixpoint, so an
+action-only helper body counts). Action-linked predicates keep the
+action and fact rules, including change 1's families. Nothing else
+changes; nothing is tunable. Round 5b also checks whether this removes
+round 5's conflict with amendment 1's no-fusing invariant (I3/I4); any
+pure-helper case that still conflicts is reported, not resolved.
