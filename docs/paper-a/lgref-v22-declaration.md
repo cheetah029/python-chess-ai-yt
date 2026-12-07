@@ -860,3 +860,31 @@ action and fact rules, including change 1's families. Nothing else
 changes; nothing is tunable. Round 5b also checks whether this removes
 round 5's conflict with amendment 1's no-fusing invariant (I3/I4); any
 pure-helper case that still conflicts is reported, not resolved.
+
+---
+
+## Amendment 8 (2026-12-06): the user's decisions after round 5b; round 6
+
+Declared before any round-6 code. **Decisions, direct from the user:**
+
+- **V2.2 goes forward with round 5b** (amendment 6 with amendment 7's
+  restriction): `lgref_v22_r5b` is V2.2's design from here.
+- **The othello4 conflict is decided:** for plain helper definitions
+  (predicates that are not action-linked, amendment 7) "one definition
+  stays whole" (change 2) **wins over** amendment 1's no-fusing
+  safeguard (I3/I4). I3/I4 are checked for every other statement; a
+  plain helper definition moved whole is not counted as a fusion.
+
+**Round 6 (still V2.2, no new number), motivated by the user's
+inspection of Royal Chess groupings under round 5b** (disclosed): two
+problems the user saw there are investigated, (a) a plain helper
+definition kept whole but placed with a rule that does not use it most,
+and (b) one attack-map group mixing every piece's rules. Any fix must be
+**general** (read from the rule shapes, never from Royal Chess's names),
+is declared in a further dated amendment before its code, and is adopted
+only if it makes none of the 8 dev games worse (consistency, purity, no
+one-statement groups, no merging of two different rules); a fix that
+cannot meet that is reported, not forced. Each candidate is also run on
+Royal Chess (alignment with the inspection page's rough categories,
+one-category groups, largest group, one-statement groups), reported
+beside round 5b's.
