@@ -826,3 +826,15 @@ patterns A/B, one-statement groups, pool equality, the displayed-group
 removal check with "neither matches", both procedures, validity rates,
 and the groups that change on each game); homestead's removal check
 after the round-4 homestead run ends, with the cache.
+
+**Amendment 6, addition (2026-12-06, before its code): fact headings,
+display only.** When two or more displayed groups update the same fact,
+that is, contain statements with the same head predicate among their
+`next(...)` statements or their derived statements that read an action
+through `does`, the display lists those groups together under one
+heading named after the fact, for example "has (6 cases)". Like the
+"also used by" note, it changes no group, intervention, ablation pool,
+removal check or metric (tested: every grouping and intervention is
+identical with and without it). The number of headings per dev game,
+and of groups under each, is reported; no "merge near-identical groups"
+step is built.
