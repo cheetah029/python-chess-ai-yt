@@ -39,8 +39,8 @@ STEM_METHODS = {'v22c': 'lgref_v22', 'v22i2': 'lgref_v22',
                 'v22r4iii': 'lgref_v22_maj_alone'}
 
 #: amendment 4's switch for each method (identify's `majority`).
-MAJORITY = {'lgref_v22': None, 'lgref_v22_maj_all': 'all',
-            'lgref_v22_maj_alone': 'alone'}
+MAJORITY = {'lgref_v22': 'alone', 'lgref_v22_r3': None,
+            'lgref_v22_maj_all': 'all', 'lgref_v22_maj_alone': 'alone'}
 
 
 def method_for(stem):

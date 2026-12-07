@@ -740,3 +740,22 @@ reuse: homestead's references are computed once and cached, and only
 removals new since iteration 1 are evaluated (the evaluator is unchanged
 since d0cd9d8; iteration 1's 108 evaluated rows are seeded into the row
 cache by their texts, recomputed from iteration 1's groupings).
+
+---
+
+## Note (2026-12-06): the user's choices after round 4
+
+- **Amendment 4: the user picked (iii)**, the majority-action rule only
+  for fragments C11′'s tie keys leave alone. It is V2.2's setting from
+  here (`lgref_v22`). Alternative (i)'s results stay in the record as the
+  measured alternative (`lgref_v22_maj_all`, runs `v22r4i_*`), and the
+  paper reports both. Round 3 stays available as `lgref_v22_r3`.
+- **Amendment 5's details are confirmed:** one V0 control draw at seed 0,
+  the same for every version; a removal that only equals the control does
+  not beat it. Because one draw can be unrepresentative, a sensitivity
+  check is reported (not a criterion): on the 7 small dev games, D(b) is
+  rescored with control draws 1-4 (permutation seeds 1-4 of V1's seed-0
+  grouping, as Paper A's draws are defined), and any change of verdict
+  or of the win / tie / loss counts is reported.
+- Design changes 1 and 2 (scratch grid only) are not declared; the user
+  decides.

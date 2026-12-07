@@ -699,11 +699,22 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
 
 
 def lgref_v22(nodes, seed=0, together=None, **_kw):
-    """LGREF V2.2, in development (#499): round 3 (amendment 3 of
-    lgref-v22-declaration.md): C11''s tie between groups goes to the
-    largest total C7 weight, then the largest group, then the structural
-    hash of iteration 2 (amendment 2)."""
-    return _lgref_v22(nodes, seed=seed, together=together)
+    """LGREF V2.2, in development (#499), with the user's choice after
+    round 4 (lgref-v22-declaration.md, note of 2026-12-06): round 3 plus
+    amendment 4's alternative (iii), the majority-action rule only for
+    fragments the tie keys leave alone. The same as
+    `lgref_v22_maj_alone`, under V2.2's own name."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _majority='alone')
+
+
+def lgref_v22_r3(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2 round 3 (amendment 3, 48ee0f0): C11''s tie between
+    groups goes to the largest total C7 weight, then the largest group,
+    then the structural hash. Kept for its runs (runs/v22i3_*, labelled
+    lgref_v22)."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_r3')
 
 
 def lgref_v22_maj_all(nodes, seed=0, together=None, **_kw):
@@ -758,6 +769,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v22_f1', lgref_v22_f1),
     ('lgref_v22_i1', lgref_v22_i1),
     ('lgref_v22_i2', lgref_v22_i2),
+    ('lgref_v22_r3', lgref_v22_r3),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),

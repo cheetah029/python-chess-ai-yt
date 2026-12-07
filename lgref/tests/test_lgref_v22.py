@@ -765,7 +765,7 @@ def test_round_four_leaves_no_one_statement_group_on_homestead(
     member = grouping.membership()
     assert all(len(member[n.node_id]) == 1 for n in nodes)
     # round 3 leaves purse alone
-    round3 = methods.lgref_v22(nodes, together=together)
+    round3 = methods.lgref_v22_r3(nodes, together=together)
     assert frozenset({'purse#106'}) in round3.groups
 
 
@@ -887,6 +887,14 @@ def test_withdrawn_draft_kept_for_its_runs(dev_runs):
         assert _fingerprint(first) == _fingerprint(old), game
         member = first.membership()
         assert all(member[n.node_id] for n in nodes), game
+
+
+def test_v22_is_the_users_choice_iii(homestead_together):
+    nodes, together = homestead_together
+    a = methods.lgref_v22(nodes, together=together)
+    b = methods.lgref_v22_maj_alone(nodes, together=together)
+    assert sorted(map(sorted, a.groups)) == sorted(map(sorted, b.groups))
+    assert a.method == 'lgref_v22'
 
 
 def test_null_for_v22_permutes_v22():
