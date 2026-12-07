@@ -769,6 +769,33 @@ def test_round_four_leaves_no_one_statement_group_on_homestead(
     assert frozenset({'purse#106'}) in round3.groups
 
 
+def test_neither_matches_ties_against_the_control():
+    from lgref.bench import v22_display as vd
+
+    def row(method, group, exact, cid='r1'):
+        return {'method': method, 'procedure': 'ownership', 'game': 'g',
+                'group': group, 'valid': True, 'empty': False,
+                'changes': True, 'changes_by_ref': {cid: {'ablation': {
+                    'exactness': exact, 'collateral': 0,
+                    'exactness_by_kind': {'legal': exact, 'terminal': 0,
+                                          'goal': 0}, 'shortfall': 0}}}}
+    setup = {'g': {'changes': {'r1': {'rule': 'one', 'kind': 'coverage'}}}}
+    record = {'setup': setup, 'rows': [row('A', 0, 50), row('B', 0, 60)]}
+    plain = vd.d_b(record, 'A', 'B', 'ownership')
+    assert (plain['wins'], plain['ties'], plain['losses']) == (1, 0, 0)
+    control = {'setup': setup, 'rows': [row(vd.CONTROL, 0, 40)]}
+    got = vd.d_b(record, 'A', 'B', 'ownership', control=control)
+    assert (got['wins'], got['ties'], got['losses']) == (0, 1, 0)
+    assert got['no_match'] == {'g': 1} and got['both'] == {'g': 1}
+    control['rows'] = [row(vd.CONTROL, 0, 55)]   # A beats the control
+    got = vd.d_b(record, 'A', 'B', 'ownership', control=control)
+    assert (got['wins'], got['no_match']) == (1, {'g': 0})
+    # equal to the control is not closer: neither matches
+    control['rows'] = [row(vd.CONTROL, 0, 50)]
+    got = vd.d_b(record, 'A', 'B', 'ownership', control=control)
+    assert got['no_match'] == {'g': 1}
+
+
 # ---- the development games
 
 def _pool(grouping):

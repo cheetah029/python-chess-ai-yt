@@ -488,6 +488,41 @@ def wins_ties_losses_both_valid(record, a, b, procedure, key, games=None):
     return got.count(1), got.count(0), got.count(-1), per_game
 
 
+#: The random-grouping control of "neither matches" (amendment 5).
+CONTROL = 'random_matched'
+
+
+def d_b(record, a, b, procedure, key='exact', control=None, games=None):
+    """D(b) with "neither matches" (amendments 3 and 5): over the rules
+    where both methods have a valid closest displayed-group removal; a
+    rule where neither method's value is smaller than the control's
+    closest valid removal (a record of `CONTROL`'s displayed-group
+    removals) is a tie and counted as "neither matches". Without a
+    control record it is amendment 3's D(b). Returns {'wins', 'ties',
+    'losses', 'both': {game: n}, 'no_match': {game: n}}."""
+    value = dict((m[0], m[2]) for m in METRICS)[key]
+    ca = closest_by_rule(record, a, procedure)
+    cb = closest_by_rule(record, b, procedure)
+    cc = closest_by_rule(control, CONTROL, procedure) if control else {}
+    out = {'wins': 0, 'ties': 0, 'losses': 0, 'both': {}, 'no_match': {}}
+    for rule in rules_of(record, games):
+        out['both'].setdefault(rule[0], 0)
+        out['no_match'].setdefault(rule[0], 0)
+        if rule not in ca or rule not in cb:
+            continue
+        out['both'][rule[0]] += 1
+        va, vb = value(ca[rule][1]), value(cb[rule][1])
+        if rule in cc:
+            vc = value(cc[rule][1])
+            if not (va < vc or vb < vc):
+                out['no_match'][rule[0]] += 1
+                out['ties'] += 1
+                continue
+        o = outcome(va, vb)
+        out['wins' if o == 1 else 'ties' if o == 0 else 'losses'] += 1
+    return out
+
+
 def validity_by_game(record, method, procedure):
     """{game: (valid removals, displayed groups)} and the total, the
     validity rate reported beside D(b). A removal is valid when the game
