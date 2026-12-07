@@ -322,3 +322,108 @@ display_othello4 0 246s
 display_breakthrough5 0 300s
 snapshot 12s
 ```
+
+
+---
+
+# Development iteration 3 (amendment 3): a secondary tie key
+
+**Result: R1′ met (0.9618); D(b) on the 7 frozen games 2 / 12 / 13 (27
+both-valid rules): not met; C still fails on homestead.** The declared
+secondary key (total C7 weight, then group size) does not resolve
+homestead's `purse`: its two tied groups, (buy, woodcutter) and (buy,
+dog), have the same mean and total weight, the same size and the same
+structure, so by the declared rule it stays alone. A name-free,
+order-free key cannot separate two groups that differ only in names. The
+7 frozen games' groupings are unchanged, so D(b) is too. Homestead's D
+not run. Runs: `runs/v22i3_exp4_dev.json`, `runs/v22i3_display_dev.json`,
+`runs/v22i3_rule_level_dev.json`; printed by
+`python -m lgref.bench.v22_results print --iteration 3`.
+
+<!-- d_b:begin -->
+| procedure | game | covered rules | both-valid rules | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
+|---|---|---|---|---|---|---|
+| ownership | tictactoe | 4 | 0 | 0/5 | 1/6 | nothing to compare |
+| ownership | nim | 3 | 0 | 1/6 | 0/7 | nothing to compare |
+| ownership | corridor | 6 | 6 | 3/9 | 5/9 | 0 / 3 / 3 |
+| ownership | breakthrough5 | 5 | 5 | 3/8 | 3/9 | 2 / 0 / 3 |
+| ownership | othello4 | 6 | 6 | 3/9 | 3/9 | 0 / 4 / 2 |
+| ownership | dropthree | 5 | 5 | 1/7 | 1/6 | 0 / 0 / 5 |
+| ownership | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
+| ownership | **total** | 34 | 27 | 13/54 (24%) | 15/55 (27%) | **2 / 12 / 13** |
+| delete_group | tictactoe | 4 | 0 | 0/5 | 2/6 | nothing to compare |
+| delete_group | nim | 3 | 0 | 0/6 | 0/7 | nothing to compare |
+| delete_group | corridor | 6 | 6 | 5/9 | 6/9 | 0 / 4 / 2 |
+| delete_group | breakthrough5 | 5 | 0 | 0/8 | 2/9 | nothing to compare |
+| delete_group | othello4 | 6 | 6 | 1/9 | 2/9 | 0 / 0 / 6 |
+| delete_group | dropthree | 5 | 5 | 1/7 | 2/6 | 0 / 2 / 3 |
+| delete_group | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
+| delete_group | **total** | 34 | 22 | 9/54 (17%) | 16/55 (29%) | **0 / 11 / 11** |
+<!-- d_b:end -->
+
+<!-- display:begin -->
+| procedure | rule changes (Metric 1) | in legal moves (Metric 2) | in endings (Metric 3) | in payoffs (Metric 4) | breakage (Metric 6) | fragility (Metric 7) | shortfall (Metric 8) | exact rules V2.2 / V2.1 | valid removals V2.2 / V2.1 |
+|---|---|---|---|---|---|---|---|---|---|
+| ownership | 5 / 12 / 17 | 3 / 19 / 12 | 3 / 22 / 9 | 3 / 20 / 11 | 3 / 26 / 5 | 7 / 20 / 7 | 3 / 16 / 15 | 3 / 4 | 13/54 / 15/55 |
+| delete_group | 0 / 14 / 20 | 0 / 17 / 17 | 1 / 16 / 17 | 2 / 16 / 16 | 0 / 23 / 11 | 0 / 16 / 18 | 3 / 16 / 15 | 3 / 3 | 9/54 / 16/55 |
+
+Cells: V2.2 wins / ties / losses against V2.1, over 34 covered rules of 7 games.
+<!-- display:end -->
+
+<!-- criteria_all:begin -->
+| criterion | V2.2 | bar | holds |
+|---|---|---|---|
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games) | 2 / 12 / 13 | losses <= wins | **no** |
+| R1' consistency, 7 frozen mean (at least V1) | 0.9618 | 0.9564 | yes |
+| P1 purity, homestead (at most 5.0) | 3.9768 | 5.0000 | yes |
+| P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
+| B BCubed, 7 frozen mean (no lower than V2.1) | 0.6971 | 0.6803 | yes |
+| B BCubed, homestead (no lower than V2.1) | 0.6044 | 0.4097 | yes |
+| M pool-only candidates and contexts equal V2.0 (games) | 8 | 8 | yes |
+| C exactly one group each, no fusing, I4 (games) | 8 | 8 | yes |
+| C one-statement groups, 7 frozen (no more than V2.1) | 1 | 1 | yes |
+| C one-statement groups, large (no more than V2.1) | 1 | 0 | **no** |
+| A pattern A, 8 dev games (fewer than without C13) | 2 | 5 | yes |
+| B pattern B, 8 dev games (no more than V2.1) | 16 | 25 | yes |
+<!-- criteria_all:end -->
+
+<!-- games_all:begin -->
+| game | statements | purity V2.1 -> V2.2 | largest group | groups | one-statement groups | BCubed V2.1 -> V2.2 | consistency V2.2 | pattern A V2.1 / without C13 / V2.2 | pattern B V2.1 / V2.2 | C13 moves | ties | displayed candidates |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| breakthrough5 | 75 | 2.173 -> 1.880 | 21 -> 21 | 10 -> 9 | 0 -> 0 | 0.741 -> 0.822 | 0.9657 | 3 / 3 / 0 | 2 / 0 | 4 | 0 | 8 |
+| corridor | 44 | 1.318 -> 1.477 | 8 -> 8 | 10 -> 10 | 0 -> 0 | 0.663 -> 0.606 | 0.9766 | 0 / 0 / 0 | 0 / 1 | 1 | 0 | 9 |
+| dropthree | 45 | 1.778 -> 1.600 | 13 -> 13 | 7 -> 8 | 0 -> 0 | 0.663 -> 0.704 | 0.9955 | 0 / 0 / 0 | 0 / 2 | 5 | 0 | 7 |
+| homestead | 303 | 14.066 -> 3.977 | 91 -> 26 | 27 -> 46 | 0 -> 1 | 0.410 -> 0.604 | not run | 3 / 2 / 2 | 23 / 12 | 31 | 3 | 45 |
+| montyhall | 30 | 1.172 -> 0.966 | 6 -> 4 | 10 -> 11 | 1 -> 1 | 0.731 -> 0.775 | 0.9957 | 0 / 0 / 0 | 0 / 0 | 0 | 0 | 10 |
+| nim | 22 | 0.682 -> 1.000 | 5 -> 6 | 8 -> 7 | 0 -> 0 | 0.720 -> 0.650 | 0.9118 | 0 / 0 / 0 | 0 / 0 | 2 | 5 | 6 |
+| othello4 | 75 | 1.360 -> 1.267 | 16 -> 17 | 10 -> 10 | 0 -> 0 | 0.590 -> 0.620 | 0.9157 | 0 / 0 / 0 | 0 / 1 | 13 | 0 | 9 |
+| tictactoe | 35 | 1.543 -> 1.600 | 11 -> 13 | 7 -> 6 | 0 -> 0 | 0.654 -> 0.702 | 0.9718 | 0 / 0 / 0 | 0 / 0 | 2 | 0 | 5 |
+<!-- games_all:end -->
+
+<!-- support:begin -->
+| game | V2.2 groups | V2.2 valid | V2.2 invalid: why | V2.1 groups | V2.1 valid | V2.1 invalid: why | D here |
+|---|---|---|---|---|---|---|---|
+| tictactoe | 5 | 0 | ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 6 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | weak: one method has 0 valid |
+| nim | 6 | 1 | ill-formed in its own play 2, roles removed 1, stuck state 1, unplayable at the start 1 | 7 | 0 | empty (nothing removable) 1, ill-formed in its own play 2, roles removed 1, stuck state 1, unplayable at the start 2 | weak: one method has 0 valid |
+| corridor | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | 9 | 5 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, unplayable at the start 1 | supported |
+| breakthrough5 | 8 | 3 | ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | supported |
+| othello4 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, unplayable at the start 2 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, two goal values 1, unplayable at the start 1 | supported |
+| dropthree | 7 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 6 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | weak: one method has 1 valid |
+| montyhall | 10 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 3, unplayable at the start 2 | 9 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 2, unplayable at the start 2 | supported |
+<!-- support:end -->
+
+**Time per step** (wall clock; the 7 games' D in parallel, reference
+cache cold because the measuring module changed; R1′ and the snapshot
+alongside):
+
+```
+display_nim 0 2s
+display_montyhall 0 2s
+display_corridor 0 6s
+snapshot 0 19s
+display_tictactoe 0 42s
+display_dropthree 0 75s
+display_othello4 0 301s
+exp4 0 358s
+display_breakthrough5 0 372s
+```

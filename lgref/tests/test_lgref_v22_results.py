@@ -164,3 +164,18 @@ def test_iteration_two_results():
         shown = part[part.index(begin) + len(begin):
                      part.index('<!-- {}:end -->'.format(name))]
         assert shown.strip() == block().strip(), name
+
+
+def test_iteration_three_results():
+    rows = r.criteria_all('dev', stem='v22i3')
+    by = {name.split(' (')[0].split(',')[0]: holds
+          for name, holds, _v, _b in rows}
+    assert by["R1' consistency"]
+    assert not by['D(b) displayed-group removals']
+    text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
+    part = text[text.index('# Development iteration 3'):]
+    for name, block in r.BLOCKS_I3.items():
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = part[part.index(begin) + len(begin):
+                     part.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == block().strip(), name
