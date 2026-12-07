@@ -53,7 +53,7 @@ effectiveness.
 <!-- criteria_all:begin -->
 | criterion | V2.2 | bar | holds |
 |---|---|---|---|
-| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 72 both-valid rules of 8 dev games) | 17 / 42 / 13 | losses <= wins | yes |
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 72 both-valid rules of 8 dev games; 12 neither matches) | 15 / 52 / 5 | losses <= wins | yes |
 | R1' consistency, 7 frozen mean (at least V1) | 0.9559 | 0.9564 | **no** |
 | P1 purity, homestead (at most 5.0) | 3.9703 | 5.0000 | yes |
 | P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
@@ -75,26 +75,28 @@ admissible readings), V2.2 against V2.1:
 **D(b)** (amendment 3, decided by the user after these results were seen, because D was mostly measuring validity): only rules where both methods have a valid closest removal are compared; validity rates and the both-valid rules per game beside it.
 
 <!-- d_b:begin -->
-| procedure | game | covered rules | both-valid rules | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
-|---|---|---|---|---|---|---|
-| ownership | tictactoe | 4 | 0 | 0/5 | 1/6 | nothing to compare |
-| ownership | nim | 3 | 0 | 1/6 | 0/7 | nothing to compare |
-| ownership | corridor | 6 | 6 | 3/9 | 5/9 | 0 / 3 / 3 |
-| ownership | breakthrough5 | 5 | 5 | 3/8 | 3/9 | 2 / 0 / 3 |
-| ownership | othello4 | 6 | 6 | 3/9 | 3/9 | 0 / 4 / 2 |
-| ownership | dropthree | 5 | 5 | 1/7 | 1/6 | 0 / 0 / 5 |
-| ownership | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| ownership | homestead | 45 | 45 | 30/44 | 17/26 | 15 / 30 / 0 |
-| ownership | **total** | 79 | 72 | 43/98 (44%) | 32/81 (40%) | **17 / 42 / 13** |
-| delete_group | tictactoe | 4 | 0 | 0/5 | 2/6 | nothing to compare |
-| delete_group | nim | 3 | 0 | 0/6 | 0/7 | nothing to compare |
-| delete_group | corridor | 6 | 6 | 5/9 | 6/9 | 0 / 4 / 2 |
-| delete_group | breakthrough5 | 5 | 0 | 0/8 | 2/9 | nothing to compare |
-| delete_group | othello4 | 6 | 6 | 1/9 | 2/9 | 0 / 0 / 6 |
-| delete_group | dropthree | 5 | 5 | 1/7 | 2/6 | 0 / 2 / 3 |
-| delete_group | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| delete_group | homestead | 45 | 45 | 33/44 | 18/26 | 39 / 6 / 0 |
-| delete_group | **total** | 79 | 67 | 42/98 (43%) | 34/81 (42%) | **39 / 17 / 11** |
+| procedure | game | covered rules | both-valid rules | neither matches | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
+|---|---|---|---|---|---|---|---|
+| ownership | tictactoe | 4 | 0 | 0 | 0/5 | 1/6 | nothing to compare |
+| ownership | nim | 3 | 0 | 0 | 1/6 | 0/7 | nothing to compare |
+| ownership | corridor | 6 | 6 | 3 | 3/9 | 5/9 | 0 / 4 / 2 |
+| ownership | breakthrough5 | 5 | 5 | 4 | 3/8 | 3/9 | 0 / 4 / 1 |
+| ownership | othello4 | 6 | 6 | 0 | 3/9 | 3/9 | 0 / 4 / 2 |
+| ownership | dropthree | 5 | 5 | 5 | 1/7 | 1/6 | 0 / 5 / 0 |
+| ownership | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
+| ownership | homestead | 45 | 45 | 0 | 30/44 | 17/26 | 15 / 30 / 0 |
+| ownership | **total** | 79 | 72 | 12 | 43/98 (44%) | 32/81 (40%) | **15 / 52 / 5** |
+| delete_group | tictactoe | 4 | 0 | 0 | 0/5 | 2/6 | nothing to compare |
+| delete_group | nim | 3 | 0 | 0 | 0/6 | 0/7 | nothing to compare |
+| delete_group | corridor | 6 | 6 | 0 | 5/9 | 6/9 | 0 / 4 / 2 |
+| delete_group | breakthrough5 | 5 | 0 | 0 | 0/8 | 2/9 | nothing to compare |
+| delete_group | othello4 | 6 | 6 | 3 | 1/9 | 2/9 | 0 / 3 / 3 |
+| delete_group | dropthree | 5 | 5 | 0 | 1/7 | 2/6 | 0 / 2 / 3 |
+| delete_group | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
+| delete_group | homestead | 45 | 45 | 0 | 33/44 | 18/26 | 39 / 6 / 0 |
+| delete_group | **total** | 79 | 67 | 3 | 42/98 (43%) | 34/81 (42%) | **39 / 20 / 8** |
+
+Control for "neither matches": V0 (random_matched, seed 0), one draw.
 <!-- d_b:end -->
 
 The first-declared D, over all covered rules (reported, superseded):
@@ -232,24 +234,26 @@ only after the coordinator agrees), so D covers 7 of 8 games. Runs:
 **D(b)** (amendment 3, decided by the user after these results were seen, because D was mostly measuring validity): only rules where both methods have a valid closest removal are compared; validity rates and the both-valid rules per game beside it.
 
 <!-- d_b:begin -->
-| procedure | game | covered rules | both-valid rules | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
-|---|---|---|---|---|---|---|
-| ownership | tictactoe | 4 | 0 | 0/5 | 1/6 | nothing to compare |
-| ownership | nim | 3 | 0 | 1/6 | 0/7 | nothing to compare |
-| ownership | corridor | 6 | 6 | 3/9 | 5/9 | 0 / 3 / 3 |
-| ownership | breakthrough5 | 5 | 5 | 3/8 | 3/9 | 2 / 0 / 3 |
-| ownership | othello4 | 6 | 6 | 3/9 | 3/9 | 0 / 4 / 2 |
-| ownership | dropthree | 5 | 5 | 1/7 | 1/6 | 0 / 0 / 5 |
-| ownership | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| ownership | **total** | 34 | 27 | 13/54 (24%) | 15/55 (27%) | **2 / 12 / 13** |
-| delete_group | tictactoe | 4 | 0 | 0/5 | 2/6 | nothing to compare |
-| delete_group | nim | 3 | 0 | 0/6 | 0/7 | nothing to compare |
-| delete_group | corridor | 6 | 6 | 5/9 | 6/9 | 0 / 4 / 2 |
-| delete_group | breakthrough5 | 5 | 0 | 0/8 | 2/9 | nothing to compare |
-| delete_group | othello4 | 6 | 6 | 1/9 | 2/9 | 0 / 0 / 6 |
-| delete_group | dropthree | 5 | 5 | 1/7 | 2/6 | 0 / 2 / 3 |
-| delete_group | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| delete_group | **total** | 34 | 22 | 9/54 (17%) | 16/55 (29%) | **0 / 11 / 11** |
+| procedure | game | covered rules | both-valid rules | neither matches | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
+|---|---|---|---|---|---|---|---|
+| ownership | tictactoe | 4 | 0 | 0 | 0/5 | 1/6 | nothing to compare |
+| ownership | nim | 3 | 0 | 0 | 1/6 | 0/7 | nothing to compare |
+| ownership | corridor | 6 | 6 | 3 | 3/9 | 5/9 | 0 / 4 / 2 |
+| ownership | breakthrough5 | 5 | 5 | 4 | 3/8 | 3/9 | 0 / 4 / 1 |
+| ownership | othello4 | 6 | 6 | 0 | 3/9 | 3/9 | 0 / 4 / 2 |
+| ownership | dropthree | 5 | 5 | 5 | 1/7 | 1/6 | 0 / 5 / 0 |
+| ownership | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
+| ownership | **total** | 34 | 27 | 12 | 13/54 (24%) | 15/55 (27%) | **0 / 22 / 5** |
+| delete_group | tictactoe | 4 | 0 | 0 | 0/5 | 2/6 | nothing to compare |
+| delete_group | nim | 3 | 0 | 0 | 0/6 | 0/7 | nothing to compare |
+| delete_group | corridor | 6 | 6 | 0 | 5/9 | 6/9 | 0 / 4 / 2 |
+| delete_group | breakthrough5 | 5 | 0 | 0 | 0/8 | 2/9 | nothing to compare |
+| delete_group | othello4 | 6 | 6 | 3 | 1/9 | 2/9 | 0 / 3 / 3 |
+| delete_group | dropthree | 5 | 5 | 0 | 1/7 | 2/6 | 0 / 2 / 3 |
+| delete_group | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
+| delete_group | **total** | 34 | 22 | 3 | 9/54 (17%) | 16/55 (29%) | **0 / 14 / 8** |
+
+Control for "neither matches": V0 (random_matched, seed 0), one draw.
 <!-- d_b:end -->
 
 The first-declared D, over all covered rules (reported, superseded):
@@ -265,7 +269,7 @@ Cells: V2.2 wins / ties / losses against V2.1, over 34 covered rules of 7 games.
 <!-- criteria_all:begin -->
 | criterion | V2.2 | bar | holds |
 |---|---|---|---|
-| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games) | 2 / 12 / 13 | losses <= wins | **no** |
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games; 12 neither matches) | 0 / 22 / 5 | losses <= wins | **no** |
 | R1' consistency, 7 frozen mean (at least V1) | 0.9620 | 0.9564 | yes |
 | P1 purity, homestead (at most 5.0) | 3.9669 | 5.0000 | yes |
 | P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
@@ -346,24 +350,26 @@ not run. Runs: `runs/v22i3_exp4_dev.json`, `runs/v22i3_display_dev.json`,
 `python -m lgref.bench.v22_results print --iteration 3`.
 
 <!-- d_b:begin -->
-| procedure | game | covered rules | both-valid rules | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
-|---|---|---|---|---|---|---|
-| ownership | tictactoe | 4 | 0 | 0/5 | 1/6 | nothing to compare |
-| ownership | nim | 3 | 0 | 1/6 | 0/7 | nothing to compare |
-| ownership | corridor | 6 | 6 | 3/9 | 5/9 | 0 / 3 / 3 |
-| ownership | breakthrough5 | 5 | 5 | 3/8 | 3/9 | 2 / 0 / 3 |
-| ownership | othello4 | 6 | 6 | 3/9 | 3/9 | 0 / 4 / 2 |
-| ownership | dropthree | 5 | 5 | 1/7 | 1/6 | 0 / 0 / 5 |
-| ownership | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| ownership | **total** | 34 | 27 | 13/54 (24%) | 15/55 (27%) | **2 / 12 / 13** |
-| delete_group | tictactoe | 4 | 0 | 0/5 | 2/6 | nothing to compare |
-| delete_group | nim | 3 | 0 | 0/6 | 0/7 | nothing to compare |
-| delete_group | corridor | 6 | 6 | 5/9 | 6/9 | 0 / 4 / 2 |
-| delete_group | breakthrough5 | 5 | 0 | 0/8 | 2/9 | nothing to compare |
-| delete_group | othello4 | 6 | 6 | 1/9 | 2/9 | 0 / 0 / 6 |
-| delete_group | dropthree | 5 | 5 | 1/7 | 2/6 | 0 / 2 / 3 |
-| delete_group | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| delete_group | **total** | 34 | 22 | 9/54 (17%) | 16/55 (29%) | **0 / 11 / 11** |
+| procedure | game | covered rules | both-valid rules | neither matches | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
+|---|---|---|---|---|---|---|---|
+| ownership | tictactoe | 4 | 0 | 0 | 0/5 | 1/6 | nothing to compare |
+| ownership | nim | 3 | 0 | 0 | 1/6 | 0/7 | nothing to compare |
+| ownership | corridor | 6 | 6 | 3 | 3/9 | 5/9 | 0 / 4 / 2 |
+| ownership | breakthrough5 | 5 | 5 | 4 | 3/8 | 3/9 | 0 / 4 / 1 |
+| ownership | othello4 | 6 | 6 | 0 | 3/9 | 3/9 | 0 / 4 / 2 |
+| ownership | dropthree | 5 | 5 | 5 | 1/7 | 1/6 | 0 / 5 / 0 |
+| ownership | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
+| ownership | **total** | 34 | 27 | 12 | 13/54 (24%) | 15/55 (27%) | **0 / 22 / 5** |
+| delete_group | tictactoe | 4 | 0 | 0 | 0/5 | 2/6 | nothing to compare |
+| delete_group | nim | 3 | 0 | 0 | 0/6 | 0/7 | nothing to compare |
+| delete_group | corridor | 6 | 6 | 0 | 5/9 | 6/9 | 0 / 4 / 2 |
+| delete_group | breakthrough5 | 5 | 0 | 0 | 0/8 | 2/9 | nothing to compare |
+| delete_group | othello4 | 6 | 6 | 3 | 1/9 | 2/9 | 0 / 3 / 3 |
+| delete_group | dropthree | 5 | 5 | 0 | 1/7 | 2/6 | 0 / 2 / 3 |
+| delete_group | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
+| delete_group | **total** | 34 | 22 | 3 | 9/54 (17%) | 16/55 (29%) | **0 / 14 / 8** |
+
+Control for "neither matches": V0 (random_matched, seed 0), one draw.
 <!-- d_b:end -->
 
 <!-- display:begin -->
@@ -378,7 +384,7 @@ Cells: V2.2 wins / ties / losses against V2.1, over 34 covered rules of 7 games.
 <!-- criteria_all:begin -->
 | criterion | V2.2 | bar | holds |
 |---|---|---|---|
-| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games) | 2 / 12 / 13 | losses <= wins | **no** |
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games; 12 neither matches) | 0 / 22 / 5 | losses <= wins | **no** |
 | R1' consistency, 7 frozen mean (at least V1) | 0.9618 | 0.9564 | yes |
 | P1 purity, homestead (at most 5.0) | 3.9768 | 5.0000 | yes |
 | P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
@@ -457,30 +463,32 @@ run. Runs: `runs/v22r4i_*_dev.json`, `runs/v22r4iii_*_dev.json`.
 ## (i) majority for every helper
 
 <!-- d_b:begin -->
-| procedure | game | covered rules | both-valid rules | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
-|---|---|---|---|---|---|---|
-| ownership | tictactoe | 4 | 0 | 0/5 | 1/6 | nothing to compare |
-| ownership | nim | 3 | 0 | 1/6 | 0/7 | nothing to compare |
-| ownership | corridor | 6 | 6 | 3/9 | 5/9 | 0 / 3 / 3 |
-| ownership | breakthrough5 | 5 | 5 | 3/8 | 3/9 | 2 / 0 / 3 |
-| ownership | othello4 | 6 | 6 | 3/9 | 3/9 | 0 / 4 / 2 |
-| ownership | dropthree | 5 | 5 | 1/7 | 1/6 | 0 / 0 / 5 |
-| ownership | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| ownership | **total** | 34 | 27 | 13/54 (24%) | 15/55 (27%) | **2 / 12 / 13** |
-| delete_group | tictactoe | 4 | 0 | 0/5 | 2/6 | nothing to compare |
-| delete_group | nim | 3 | 0 | 0/6 | 0/7 | nothing to compare |
-| delete_group | corridor | 6 | 6 | 5/9 | 6/9 | 0 / 4 / 2 |
-| delete_group | breakthrough5 | 5 | 0 | 0/8 | 2/9 | nothing to compare |
-| delete_group | othello4 | 6 | 6 | 1/9 | 2/9 | 0 / 0 / 6 |
-| delete_group | dropthree | 5 | 5 | 1/7 | 2/6 | 0 / 2 / 3 |
-| delete_group | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| delete_group | **total** | 34 | 22 | 9/54 (17%) | 16/55 (29%) | **0 / 11 / 11** |
+| procedure | game | covered rules | both-valid rules | neither matches | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
+|---|---|---|---|---|---|---|---|
+| ownership | tictactoe | 4 | 0 | 0 | 0/5 | 1/6 | nothing to compare |
+| ownership | nim | 3 | 0 | 0 | 1/6 | 0/7 | nothing to compare |
+| ownership | corridor | 6 | 6 | 3 | 3/9 | 5/9 | 0 / 4 / 2 |
+| ownership | breakthrough5 | 5 | 5 | 4 | 3/8 | 3/9 | 0 / 4 / 1 |
+| ownership | othello4 | 6 | 6 | 0 | 3/9 | 3/9 | 0 / 4 / 2 |
+| ownership | dropthree | 5 | 5 | 5 | 1/7 | 1/6 | 0 / 5 / 0 |
+| ownership | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
+| ownership | **total** | 34 | 27 | 12 | 13/54 (24%) | 15/55 (27%) | **0 / 22 / 5** |
+| delete_group | tictactoe | 4 | 0 | 0 | 0/5 | 2/6 | nothing to compare |
+| delete_group | nim | 3 | 0 | 0 | 0/6 | 0/7 | nothing to compare |
+| delete_group | corridor | 6 | 6 | 0 | 5/9 | 6/9 | 0 / 4 / 2 |
+| delete_group | breakthrough5 | 5 | 0 | 0 | 0/8 | 2/9 | nothing to compare |
+| delete_group | othello4 | 6 | 6 | 3 | 1/9 | 2/9 | 0 / 3 / 3 |
+| delete_group | dropthree | 5 | 5 | 0 | 1/7 | 2/6 | 0 / 2 / 3 |
+| delete_group | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
+| delete_group | **total** | 34 | 22 | 3 | 9/54 (17%) | 16/55 (29%) | **0 / 14 / 8** |
+
+Control for "neither matches": V0 (random_matched, seed 0), one draw.
 <!-- d_b:end -->
 
 <!-- criteria_all:begin -->
 | criterion | V2.2 | bar | holds |
 |---|---|---|---|
-| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games) | 2 / 12 / 13 | losses <= wins | **no** |
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games; 12 neither matches) | 0 / 22 / 5 | losses <= wins | **no** |
 | R1' consistency, 7 frozen mean (at least V1) | 0.9618 | 0.9564 | yes |
 | P1 purity, homestead (at most 5.0) | 4.0066 | 5.0000 | yes |
 | P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
@@ -524,30 +532,32 @@ exp4 0 286s
 # Development iteration 4 (iii): majority only for fragments left alone
 
 <!-- d_b:begin -->
-| procedure | game | covered rules | both-valid rules | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
-|---|---|---|---|---|---|---|
-| ownership | tictactoe | 4 | 0 | 0/5 | 1/6 | nothing to compare |
-| ownership | nim | 3 | 0 | 1/6 | 0/7 | nothing to compare |
-| ownership | corridor | 6 | 6 | 3/9 | 5/9 | 0 / 3 / 3 |
-| ownership | breakthrough5 | 5 | 5 | 3/8 | 3/9 | 2 / 0 / 3 |
-| ownership | othello4 | 6 | 6 | 3/9 | 3/9 | 0 / 4 / 2 |
-| ownership | dropthree | 5 | 5 | 1/7 | 1/6 | 0 / 0 / 5 |
-| ownership | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| ownership | **total** | 34 | 27 | 13/54 (24%) | 15/55 (27%) | **2 / 12 / 13** |
-| delete_group | tictactoe | 4 | 0 | 0/5 | 2/6 | nothing to compare |
-| delete_group | nim | 3 | 0 | 0/6 | 0/7 | nothing to compare |
-| delete_group | corridor | 6 | 6 | 5/9 | 6/9 | 0 / 4 / 2 |
-| delete_group | breakthrough5 | 5 | 0 | 0/8 | 2/9 | nothing to compare |
-| delete_group | othello4 | 6 | 6 | 1/9 | 2/9 | 0 / 0 / 6 |
-| delete_group | dropthree | 5 | 5 | 1/7 | 2/6 | 0 / 2 / 3 |
-| delete_group | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| delete_group | **total** | 34 | 22 | 9/54 (17%) | 16/55 (29%) | **0 / 11 / 11** |
+| procedure | game | covered rules | both-valid rules | neither matches | V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs V2.1 |
+|---|---|---|---|---|---|---|---|
+| ownership | tictactoe | 4 | 0 | 0 | 0/5 | 1/6 | nothing to compare |
+| ownership | nim | 3 | 0 | 0 | 1/6 | 0/7 | nothing to compare |
+| ownership | corridor | 6 | 6 | 3 | 3/9 | 5/9 | 0 / 4 / 2 |
+| ownership | breakthrough5 | 5 | 5 | 4 | 3/8 | 3/9 | 0 / 4 / 1 |
+| ownership | othello4 | 6 | 6 | 0 | 3/9 | 3/9 | 0 / 4 / 2 |
+| ownership | dropthree | 5 | 5 | 5 | 1/7 | 1/6 | 0 / 5 / 0 |
+| ownership | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
+| ownership | **total** | 34 | 27 | 12 | 13/54 (24%) | 15/55 (27%) | **0 / 22 / 5** |
+| delete_group | tictactoe | 4 | 0 | 0 | 0/5 | 2/6 | nothing to compare |
+| delete_group | nim | 3 | 0 | 0 | 0/6 | 0/7 | nothing to compare |
+| delete_group | corridor | 6 | 6 | 0 | 5/9 | 6/9 | 0 / 4 / 2 |
+| delete_group | breakthrough5 | 5 | 0 | 0 | 0/8 | 2/9 | nothing to compare |
+| delete_group | othello4 | 6 | 6 | 3 | 1/9 | 2/9 | 0 / 3 / 3 |
+| delete_group | dropthree | 5 | 5 | 0 | 1/7 | 2/6 | 0 / 2 / 3 |
+| delete_group | montyhall | 5 | 5 | 0 | 2/10 | 2/9 | 0 / 5 / 0 |
+| delete_group | **total** | 34 | 22 | 3 | 9/54 (17%) | 16/55 (29%) | **0 / 14 / 8** |
+
+Control for "neither matches": V0 (random_matched, seed 0), one draw.
 <!-- d_b:end -->
 
 <!-- criteria_all:begin -->
 | criterion | V2.2 | bar | holds |
 |---|---|---|---|
-| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games) | 2 / 12 / 13 | losses <= wins | **no** |
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games; 12 neither matches) | 0 / 22 / 5 | losses <= wins | **no** |
 | R1' consistency, 7 frozen mean (at least V1) | 0.9618 | 0.9564 | yes |
 | P1 purity, homestead (at most 5.0) | 3.9901 | 5.0000 | yes |
 | P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |

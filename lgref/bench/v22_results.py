@@ -318,6 +318,46 @@ def criteria(split='dev', runs=RUNS):
     return out
 
 
+#: Development rounds whose homestead displayed-group removals were
+#: measured in one separate run (`v22r4_display_homestead_<split>.json`,
+#: amendment 5's documented reuse), merged into their 7-game records.
+HOMESTEAD_RUN_STEMS = ('v22i3', 'v22r4i', 'v22r4iii')
+
+
+def load_display(stem, split='dev', runs=RUNS, games=None):
+    """A round's displayed-group record, with homestead's rows merged in
+    when they were measured separately; `games` keeps only those games
+    (the 7-game view)."""
+    import os
+    record = _read('{}_display_{}.json'.format(stem, split), runs)
+    extra = os.path.join(runs, 'v22r4_display_homestead_{}.json'.format(
+        split))
+    if stem in HOMESTEAD_RUN_STEMS and os.path.exists(extra) \
+            and 'homestead' not in record['setup']:
+        more = _read(os.path.basename(extra), runs)
+        keep = {method_for(stem), 'lgref_v21_ra'}
+        rows = [r for r in more['rows'] if r['method'] in keep]
+        record = dict(record, games=record['games'] + ['homestead'],
+                      rows=record['rows'] + rows,
+                      setup=dict(record['setup'],
+                                 homestead=more['setup']['homestead']))
+    if games is not None:
+        record = dict(record, games=[g for g in record['games']
+                                     if g in games],
+                      rows=[r for r in record['rows'] if r['game'] in games],
+                      setup={g: v for g, v in record['setup'].items()
+                             if g in games})
+    return record
+
+
+def load_control(split='dev', runs=RUNS):
+    """The V0 control's displayed-group record (amendment 5), or None."""
+    import os
+    path = os.path.join(runs, 'v22ctl_display_{}.json'.format(split))
+    return _read(os.path.basename(path), runs) if os.path.exists(path) \
+        else None
+
+
 def criteria_all(split='dev', runs=RUNS, stem='v22c'):
     """[(name, holds, value, bar)] for V2.2 with every decision built in
     (amendment 1), in the declared order: displayed-group removals
@@ -325,18 +365,21 @@ def criteria_all(split='dev', runs=RUNS, stem='v22c'):
     completeness and the patterns. Runs: `v22c_display_<split>.json`,
     `v22c_exp4_<split>.json`, `v22c_rule_level_<split>.json`."""
     from lgref.bench import v22_display as vd
-    display = _read('{}_display_{}.json'.format(stem, split), runs)
+    display = load_display(stem, split, runs)
     snap = _read('{}_rule_level_{}.json'.format(stem, split), runs)
     games = snap['games']
     frozen_games = snap['frozen']
     large = [g for g in games if g not in frozen_games]
     out = []
-    w, t, lost, both = vd.wins_ties_losses_both_valid(
-        display, method_for(stem), 'lgref_v21_ra', 'ownership', 'exact')
+    got = vd.d_b(display, method_for(stem), 'lgref_v21_ra', 'ownership',
+                 control=load_control(split, runs))
+    w, t, lost = got['wins'], got['ties'], got['losses']
     out.append(('D(b) displayed-group removals, Metric 1, ownership, '
                 'both-valid rules only: V2.2 against V2.1 (wins / ties / '
-                'losses; {} both-valid rules of {} dev games)'.format(
-                    sum(both.values()), len(display['games'])),
+                'losses; {} both-valid rules of {} dev games; {} neither '
+                'matches)'.format(sum(got['both'].values()),
+                                  len(display['games']),
+                                  sum(got['no_match'].values())),
                 lost <= w, '{} / {} / {}'.format(w, t, lost),
                 'losses <= wins'))
     cons = per_game(_read('{}_exp4_{}.json'.format(stem, split),
@@ -444,7 +487,7 @@ def display_table(split='dev', runs=RUNS, stem='v22c'):
     metric, V2.2 against V2.1 over the covered rules of the 8 dev games;
     exact rules; valid removals."""
     from lgref.bench import v22_display as vd
-    rec = _read('{}_display_{}.json'.format(stem, split), runs)
+    rec = load_display(stem, split, runs)
     lines = ['| procedure | ' + ' | '.join(m[1] for m in vd.METRICS)
              + ' | exact rules V2.2 / V2.1 | valid removals V2.2 / V2.1 |',
              '|---' * (len(vd.METRICS) + 3) + '|']
@@ -566,7 +609,7 @@ def support_table(split='dev', runs=RUNS, procedure='ownership',
     (`report.rejection`), for V2.2 and V2.1."""
     import collections
     from lgref.bench import report
-    rec = _read('{}_display_{}.json'.format(stem, split), runs)
+    rec = load_display(stem, split, runs)
     lines = ['| game | V2.2 groups | V2.2 valid | V2.2 invalid: why | '
              'V2.1 groups | V2.1 valid | V2.1 invalid: why | D here |',
              '|---' * 8 + '|']
@@ -592,40 +635,53 @@ def support_table(split='dev', runs=RUNS, procedure='ownership',
     return '\n'.join(lines)
 
 
-def d_b_table(split='dev', runs=RUNS, stem='v22c'):
-    """D(b) (amendment 3) beside its support: per game, the both-valid
-    rules (the rules D(b) compares) of all covered rules, each method's
-    validity rate (valid removals / displayed groups), and D(b) there;
-    both procedures' totals."""
+def d_b_table(split='dev', runs=RUNS, stem='v22c', games=None):
+    """D(b) (amendments 3 and 5) beside its support: per game, the
+    covered rules, the both-valid rules D(b) compares, the "neither
+    matches" ties against the V0 control, each method's validity rate,
+    and D(b) there; each procedure's total. `games` restricts the view
+    (the 7 frozen games)."""
     from lgref.bench import v22_display as vd
-    rec = _read('{}_display_{}.json'.format(stem, split), runs)
+    rec = load_display(stem, split, runs, games)
+    control = load_control(split, runs)
+    m = method_for(stem)
     lines = ['| procedure | game | covered rules | both-valid rules | '
-             'V2.2 valid / groups | V2.1 valid / groups | D(b) V2.2 vs '
-             'V2.1 |', '|---' * 7 + '|']
+             'neither matches | V2.2 valid / groups | V2.1 valid / groups '
+             '| D(b) V2.2 vs V2.1 |', '|---' * 8 + '|']
     covered = {}
     for game, _rule in vd.rules_of(rec):
         covered[game] = covered.get(game, 0) + 1
     for procedure in vd.PROCEDURES:
-        va, ta = vd.validity_by_game(rec, method_for(stem), procedure)
+        va, ta = vd.validity_by_game(rec, m, procedure)
         vb, tb = vd.validity_by_game(rec, 'lgref_v21_ra', procedure)
         for game in rec['games']:
-            w, t, lost, both = vd.wins_ties_losses_both_valid(
-                rec, method_for(stem), 'lgref_v21_ra', procedure, 'exact',
-                games=[game])
-            lines.append('| {} | {} | {} | {} | {}/{} | {}/{} | {} |'.format(
-                procedure, game, covered.get(game, 0), both.get(game, 0),
-                va.get(game, (0, 0))[0], va.get(game, (0, 0))[1],
-                vb.get(game, (0, 0))[0], vb.get(game, (0, 0))[1],
-                '{} / {} / {}'.format(w, t, lost)
-                if both.get(game) else 'nothing to compare'))
-        w, t, lost, both = vd.wins_ties_losses_both_valid(
-            rec, method_for(stem), 'lgref_v21_ra', procedure, 'exact')
-        lines.append('| {} | **total** | {} | {} | {}/{} ({:.0%}) | {}/{} '
-                     '({:.0%}) | **{} / {} / {}** |'.format(
+            got = vd.d_b(rec, m, 'lgref_v21_ra', procedure,
+                         control=control, games=[game])
+            both = got['both'].get(game, 0)
+            lines.append('| {} | {} | {} | {} | {} | {}/{} | {}/{} | {} |'
+                         .format(procedure, game, covered.get(game, 0),
+                                 both, got['no_match'].get(game, 0),
+                                 va.get(game, (0, 0))[0],
+                                 va.get(game, (0, 0))[1],
+                                 vb.get(game, (0, 0))[0],
+                                 vb.get(game, (0, 0))[1],
+                                 '{} / {} / {}'.format(
+                                     got['wins'], got['ties'],
+                                     got['losses'])
+                                 if both else 'nothing to compare'))
+        got = vd.d_b(rec, m, 'lgref_v21_ra', procedure, control=control)
+        lines.append('| {} | **total** | {} | {} | {} | {}/{} ({:.0%}) | '
+                     '{}/{} ({:.0%}) | **{} / {} / {}** |'.format(
                          procedure, sum(covered.values()),
-                         sum(both.values()), ta[0], ta[1],
+                         sum(got['both'].values()),
+                         sum(got['no_match'].values()), ta[0], ta[1],
                          ta[0] / float(ta[1] or 1), tb[0], tb[1],
-                         tb[0] / float(tb[1] or 1), w, t, lost))
+                         tb[0] / float(tb[1] or 1), got['wins'],
+                         got['ties'], got['losses']))
+    lines.append('')
+    lines.append('Control for "neither matches": {}.'.format(
+        'V0 (random_matched, seed 0), one draw' if control
+        else 'not run'))
     return '\n'.join(lines)
 
 
