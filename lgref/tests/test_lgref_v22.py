@@ -912,6 +912,36 @@ def test_fact_headings_list_groups_updating_one_fact():
     assert v2.fact_headings(nodes, groups) == {}
 
 
+def test_action_linked_predicates_keep_the_action_rules():
+    nodes = _nodes(FAMILY_GAME + """
+dir(1,2)
+dir(2,1)
+near(X,Y) :- dir(X,Y)
+busy(P) :- moved(P)
+""")
+    linked = v2.action_linked(nodes)
+    assert 'moved' in linked              # reads does directly
+    assert 'busy' in linked               # calls an action-only helper
+    assert 'dir' not in linked and 'near' not in linked and \
+        'spot' not in linked
+    ids = [n.node_id for n in nodes]
+    moved = [i for i in ids if i.startswith('moved#')]
+    dirs = [i for i in ids if i.startswith('dir#')]
+    rest = [i for i in ids if i not in moved + dirs]
+    groups = [{moved[0], dirs[0]}, {moved[1], moved[2], dirs[1]},
+              set(rest)]
+    texts = v2.structural_keys(nodes)
+    g = _graph({}, ids)
+    pure = v2.definitions_whole(groups, nodes, set(), g, texts,
+                                pure_only=True)
+    every = v2.definitions_whole(groups, nodes, set(), g, texts)
+    # pure helpers (dir) end whole; action-linked `moved` stays split
+    assert any(set(dirs) <= set(x) for x in pure)
+    assert not any(set(moved) <= set(x) for x in pure)
+    # mutation: without pure_only, `moved` is merged too
+    assert any(set(moved) <= set(x) for x in every)
+
+
 # ---- the development games
 
 def _pool(grouping):

@@ -643,7 +643,30 @@ _NOT_DEFINITIONS = ('legal', 'fluent_write', 'fluent_init', 'goal',
                     'terminal')
 
 
-def definitions_whole(groups, nodes, setup, g, texts):
+def action_linked(nodes):
+    """Amendment 7: the head predicates that are action-linked: some
+    clause reads `does` directly, or calls a predicate all of whose
+    clauses are action-linked (to a fixpoint)."""
+    clauses = collections.defaultdict(list)
+    for n in nodes:
+        if n.head_predicate:
+            clauses[n.head_predicate].append(n)
+    linked_clause = {n.node_id: bool(n.actions_read) for n in nodes}
+    changed = True
+    while changed:
+        changed = False
+        linked = {p for p, cs in clauses.items()
+                  if cs and all(linked_clause[c.node_id] for c in cs)}
+        for n in nodes:
+            if not linked_clause[n.node_id] and \
+                    n.body_predicates & linked:
+                linked_clause[n.node_id] = True
+                changed = True
+    return {p for p, cs in clauses.items()
+            if any(linked_clause[c.node_id] for c in cs)}
+
+
+def definitions_whole(groups, nodes, setup, g, texts, pure_only=False):
     """Amendment 6, change 2: every definition (statements with the same
     head predicate, other than legal / next / init / goal / terminal
     statements) ends in one group. A definition split across groups
@@ -651,7 +674,8 @@ def definitions_whole(groups, nodes, setup, g, texts):
     the largest total C7 weight from its statements, then the largest
     group, then the smallest structural hash of (definition, group); if
     all tie, it becomes its own group. All decided on the groups as
-    given."""
+    given. With `pure_only` (amendment 7), action-linked predicates
+    (`action_linked`) are left to the action and fact rules."""
     import hashlib
     groups = [set(x) for x in groups]
     setup = set(setup)
@@ -660,9 +684,11 @@ def definitions_whole(groups, nodes, setup, g, texts):
         for s in x:
             where[s] = k
     defs = collections.defaultdict(set)
+    skip = action_linked(nodes) if pure_only else set()
     for n in nodes:
         if n.head_kind not in _NOT_DEFINITIONS and n.head_predicate \
-                and n.node_id not in setup:
+                and n.node_id not in setup \
+                and n.head_predicate not in skip:
             defs[n.head_predicate].add(n.node_id)
     moves = []
     for _name, members in sorted(defs.items(),
@@ -967,7 +993,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
              together=None, completion=False, affinity_name='share_weight',
              token_split=True, bridge=True, keyed=False, overlap=True,
              consumer=False, tie_keys='text', secondary=False,
-             majority=None, round5=False):
+             majority=None, round5=False, pure_only=False):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -989,7 +1015,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     (alternative (iii), only for fragments the tie keys leave alone);
     None is round 3. `round5` adds amendment 6: subjects from positive
     literals only (3), action families as groups (1) and definitions
-    kept whole (2). None of these
+    kept whole (2); `pure_only` restricts (2) to predicates that are not
+    action-linked (amendment 7, round 5b). None of these
     changes the candidates."""
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
@@ -1065,7 +1092,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             attached = place_alone(attached, setup, keys, nodes)
         if round5:                                  # amendment 6 (2)
             attached = definitions_whole(attached, nodes, setup, g,
-                                         structural_keys(nodes))
+                                         structural_keys(nodes),
+                                         pure_only=pure_only)
         return Result(communities, candidates, contexts, ordered(attached),
                       dict(shared_apart), setup, together, rule_level_v20,
                       keyed=keys, attach_shared=shared, orphans=orphans)
