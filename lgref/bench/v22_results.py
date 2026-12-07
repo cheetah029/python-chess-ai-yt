@@ -85,10 +85,12 @@ def purity(grouping, sheet):
     return weighted / float(total) if total else None
 
 
-def invariants(result, nodes, level=None):
+def invariants(result, nodes, level=None, exempt=()):
     """(I1, I3, I4) of a V2.2 `v2.Result`, recomputed from its parts.
     `level` is the level C11' received (default: the keyed level, as in
-    the withdrawn draft, which had no C13)."""
+    the withdrawn draft, which had no C13). `exempt` statements (plain
+    helper definitions moved whole, amendment 8: they win over the
+    no-fusing safeguard) are left out of I3 and I4."""
     from lgref.identify import v2
     keys = result.keyed
     if level is None:
@@ -96,7 +98,8 @@ def invariants(result, nodes, level=None):
     groups = [set(g) for g in result.rule_level]
     ids = [n.node_id for n in nodes]
     i1 = all(any(n in g for g in groups) for n in ids)
-    big = [set(u) for u in level if len(u) > 1]
+    exempt = set(exempt)
+    big = [set(u) - exempt for u in level if len(set(u) - exempt) > 1]
     i3 = (all(sum(1 for b in big if b <= g) <= 1 for g in groups)
           and all(sum(1 for g in groups if b <= g) == 1 for b in big))
     # I4: a group with no part of 2+ in it (fragments only) is made of
@@ -200,7 +203,13 @@ def corrected_snapshot(game, nodes, together, old, v21, sheet,
     keyed = v2.key_level(result.communities, result.setup, result.keyed)
     placed, moves = v2.consumer_place(keyed, result.setup, result.keyed,
                                       nodes, majority=majority == 'all')
-    i1, i3, i4 = invariants(result, nodes, placed)
+    exempt = ()
+    if PURE_ONLY.get(method, False):            # amendment 8
+        linked = v2.action_linked(nodes)
+        exempt = {n.node_id for n in nodes
+                  if n.head_kind not in v2._NOT_DEFINITIONS
+                  and n.head_predicate and n.head_predicate not in linked}
+    i1, i3, i4 = invariants(result, nodes, placed, exempt)
     setup = frozenset(result.setup)
     mem = new.membership()
 
