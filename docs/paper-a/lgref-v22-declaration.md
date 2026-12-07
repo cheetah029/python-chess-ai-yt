@@ -759,3 +759,70 @@ cache by their texts, recomputed from iteration 1's groupings).
   or of the win / tie / loss counts is reported.
 - Design changes 1 and 2 (scratch grid only) are not declared; the user
   decides.
+
+---
+
+## Note (2026-12-06): Royal Chess was inspected before approval
+
+At the user's explicit request, the coordinator ran V2.2 (`lgref_v22` at
+ea0dd43, the round-4 design with (iii)) on Royal Chess, after that design
+was finished, so the user could judge it before approving. The user saw
+57 groups, the largest 41 (V2.1's largest: 169), grouping in 20.8 s, and
+an alignment with the rulebook's rough categories of 81% (V2.1 71%, V1
+53%, random 21%). The author of this declaration did not open the Royal
+Chess output. The user's approval rests on those Royal Chess groups and
+on the V2.2-against-V2.1 comparison. **Later reports label Royal Chess
+"inspected before approval (and patterns A/B hypothesised from V2.1 on
+it), held out from tuning".**
+
+---
+
+## Amendment 6 (2026-12-06): round 5, three general changes
+
+**Disclosure: these changes were motivated by the user's inspection of
+Royal Chess groupings** (note above). They are general, read only the
+GDL structure, and **nothing in them is tunable**: no threshold, no
+setting. Declared before any code. The criteria are unchanged.
+
+**Change 1, same rule for different actions (C14).** Two statements are
+**the same rule** when they are identical after (a) every action term
+inside `does(R, A)` is replaced by one placeholder, the whole term A,
+whatever its arity and arguments, so differing arities and argument
+positions do not matter, and (b) variables are renamed canonically by
+first occurrence in the statement as written. Only statements that read
+an action through `does` are compared. Every class of two or more such
+statements is a **family**, and a family **becomes its own group**: its
+statements leave their C12 key groups and community parts and form one
+unit on the keyed level, before C13 and C11′. Why its own group rather
+than "the group of the fact it updates": the group of a fact is not
+defined before placement (a fact's statements are spread over action
+groups and communities), and choosing one would depend on the order of
+placement; a family as its own unit needs no choice. Dev families (seed
+independent): corridor 2, breakthrough5 1, homestead 10, the other four
+games 0.
+
+**Change 2, one definition stays whole.** All statements with the same
+head predicate, except `legal`, `next`, `init`, `goal` and `terminal`
+statements (which stay grouped by action or fact as now), always end in
+one displayed group. As the last step, a definition split across groups
+moves whole to the group holding the most of its statements; on a tie,
+the existing tie rules decide, applied to the definition as a whole: the
+largest total C7 weight from the definition's statements, then the
+largest group, then the smallest structural hash; if all tie, the
+definition becomes its own group. Moves are decided on the groups as
+given, at once.
+
+**Change 3, exclusion mentions don't count.** A constant that appears in
+a statement only inside `distinct(...)` or inside a negated literal does
+not make the statement about that constant: C12's subject of a statement
+is read only from its positive, non-`distinct` literals (and its head).
+
+Tests for each: invariance under renaming, reordering and argument
+permutation; a small hand-built description with a known answer; and a
+mutation check (with the change switched off, its test fails).
+
+The round is run on the 7 small dev games (consistency, purity, BCubed,
+patterns A/B, one-statement groups, pool equality, the displayed-group
+removal check with "neither matches", both procedures, validity rates,
+and the groups that change on each game); homestead's removal check
+after the round-4 homestead run ends, with the cache.
