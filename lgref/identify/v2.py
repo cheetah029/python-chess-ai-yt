@@ -464,7 +464,29 @@ def callers_of(nodes):
     return out
 
 
-def consumer_place(level, setup, keys, nodes):
+def majority_action(statement, callers, keys):
+    """Amendment 4: the action that a strict majority of the statement's
+    KEYED direct callers are about (C12's keys), or None."""
+    actions = collections.Counter(keys[c][0] for c in callers.get(
+        statement, ()) if c in keys and c != statement)
+    total = sum(actions.values())
+    for action, count in actions.items():
+        if 2 * count > total:
+            return action
+    return None
+
+
+def generic_group(level, keys, action):
+    """Index of the group of 2+ in `level` holding the action's
+    subject-free keyed statements, (action, None), or None."""
+    for k, unit in enumerate(level):
+        if len(unit) > 1 and any(keys.get(s) == (action, None)
+                                 for s in unit):
+            return k
+    return None
+
+
+def consumer_place(level, setup, keys, nodes, majority=False):
     """C13 (V2.2, amendment 1; SUBJECTIVE SUPPORT ONLY): consumer
     placement, against pattern A.
 
@@ -475,7 +497,10 @@ def consumer_place(level, setup, keys, nodes):
     lie in several but its KEYED callers lie in exactly one, it moves
     there. Every move is decided on the level as given, at once, so no
     order matters. A group left with one statement is a fragment for
-    C11'. Returns (level, {statement: index of the group it moved to})."""
+    C11'. With `majority` (amendment 4, alternative (i)), a statement
+    whose callers lie in two or more groups, and that has a
+    `majority_action` with a subject-free key group, moves there.
+    Returns (level, {statement: index of the group it moved to})."""
     setup = set(setup)
     byid = {n.node_id: n for n in nodes}
     level = [set(u) for u in level]
@@ -499,11 +524,39 @@ def consumer_place(level, setup, keys, nodes):
             t = next(iter(targets))
             if unit_of.get(s) != t:
                 moves[s] = t
+        elif len(targets) > 1 and majority:
+            action = majority_action(s, callers, keys)
+            t = generic_group(level, keys, action) if action else None
+            if t is not None and unit_of.get(s) != t:
+                moves[s] = t
     for s, t in moves.items():
         for u in level:
             u.discard(s)
         level[t].add(s)
     return [u for u in level if u], moves
+
+
+def place_alone(groups, setup, keys, nodes):
+    """Amendment 4, alternative (iii): a one-statement group (outside the
+    setup group) whose statement has a `majority_action` with a
+    subject-free key group of 2+ joins that group. All decided on the
+    groups as given."""
+    callers = callers_of(nodes)
+    groups = [set(g) for g in groups]
+    setup = set(setup)
+    moves = []
+    for k, g in enumerate(groups):
+        if len(g) != 1 or g == setup:
+            continue
+        s = next(iter(g))
+        action = majority_action(s, callers, keys)
+        t = generic_group(groups, keys, action) if action else None
+        if t is not None and t != k:
+            moves.append((k, s, t))
+    for k, s, t in moves:
+        groups[k].discard(s)
+        groups[t].add(s)
+    return [g for g in groups if g]
 
 
 def statement_texts(nodes):
@@ -743,7 +796,8 @@ class Result(object):
 def identify(nodes, seed=0, threshold=None, split_rule=None,
              together=None, completion=False, affinity_name='share_weight',
              token_split=True, bridge=True, keyed=False, overlap=True,
-             consumer=False, tie_keys='text', secondary=False):
+             consumer=False, tie_keys='text', secondary=False,
+             majority=None):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -760,7 +814,10 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     'text' (iteration 1) or 'structure' (iteration 2, amendment 2:
     `structural_keys`, and a tie the smallest hash cannot break leaves
     the fragment alone). `secondary` is round 3's tie key (amendment 3:
-    total C7 weight, then group size, before the hash). None of these
+    total C7 weight, then group size, before the hash). `majority` is
+    amendment 4's switch: 'all' (alternative (i), in C13) or 'alone'
+    (alternative (iii), only for fragments the tie keys leave alone);
+    None is round 3. None of these
     changes the candidates."""
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
@@ -821,7 +878,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
         keys = rule_keys(nodes)                                 # C12
         level = key_level(communities, setup, keys)
         if consumer:                                            # C13
-            level, _moves = consumer_place(level, setup, keys, nodes)
+            level, _moves = consumer_place(level, setup, keys, nodes,
+                                           majority=majority == 'all')
         attached, shared, orphans = attach(                     # C11'
             level + ([setup] if setup else []), setup,
             [n.node_id for n in nodes], g,
@@ -829,6 +887,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
                 structural_keys(nodes) if tie_keys == 'structure'
                 else statement_texts(nodes)),
             strict=tie_keys == 'structure', secondary=secondary)
+        if majority == 'alone':                     # amendment 4 (iii)
+            attached = place_alone(attached, setup, keys, nodes)
         return Result(communities, candidates, contexts, ordered(attached),
                       dict(shared_apart), setup, together, rule_level_v20,
                       keyed=keys, attach_shared=shared, orphans=orphans)

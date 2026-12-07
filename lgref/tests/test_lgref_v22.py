@@ -659,6 +659,93 @@ def test_d_both_valid_counts_only_rules_both_reach():
     assert rates == {'g': (1, 3)} and total == (1, 3)
 
 
+# ---- round 4 (amendment 4): the majority-action alternatives
+
+MAJ_GAME = """
+role(a)
+role(b)
+purse(P) :- true(coin(P))
+legal(P,buy(x)) :- purse(P) & true(control(P))
+legal(P,buy(y)) :- purse(P) & true(control(P))
+legal(P,feast) :- purse(P)
+next(coin(P)) :- does(P,buy(G))
+next(spent(P)) :- does(P,buy(G))
+next(fed(P)) :- does(P,feast)
+next(had(P)) :- does(P,feast)
+next(xs(P)) :- does(P,buy(x))
+next(ys(P)) :- does(P,buy(y))
+"""
+
+
+def test_majority_action_is_a_strict_majority_of_keyed_callers():
+    nodes = _nodes(MAJ_GAME)
+    keys = v2.rule_keys(nodes)
+    callers = v2.callers_of(nodes)
+    assert v2.majority_action('purse#2', callers, keys) == 'buy'
+    keys2 = dict(keys)
+    keys2['legal#3'] = ('other', None)
+    assert v2.majority_action('purse#2', callers, keys2) is None
+
+
+def test_both_alternatives_place_the_helper_with_the_generic_group():
+    nodes = _nodes(MAJ_GAME)
+    keys = v2.rule_keys(nodes)
+    level = v2.key_level([], set(), keys) + [
+        {'purse#2', 'role#0', 'role#1'}]
+    placed, moves = v2.consumer_place(level, set(), keys, nodes,
+                                      majority=True)
+    generic = [u for u in placed if 'coin#6' in u][0]
+    assert 'purse#2' in generic and moves['purse#2'] is not None
+    placed, moves = v2.consumer_place(level, set(), keys, nodes)
+    assert 'purse#2' not in moves
+    alone = v2.place_alone([{'purse#2'}, {'coin#6', 'spent#7'},
+                            {'legal#3', 'xs#10'}, {'legal#4', 'ys#11'}],
+                           set(), keys, nodes)
+    assert sorted(sorted(g) for g in alone) == [
+        ['coin#6', 'purse#2', 'spent#7'], ['legal#3', 'xs#10'],
+        ['legal#4', 'ys#11']]
+
+
+@pytest.mark.parametrize('method', ['lgref_v22_maj_all',
+                                    'lgref_v22_maj_alone'])
+@pytest.mark.parametrize('rewrite', ['scramble', 'reorder', 'permute'])
+def test_round_four_survives_rename_reorder_permute(method, rewrite):
+    from ggp.infix import parse_infix
+    from lgref.bench import experiments as ex
+    from lgref.bench import rewrites
+    forms = parse_infix(open(catalog.game_path('nim')).read())
+    nodes = normalize(forms)
+    new_forms, provenance = rewrites.rewrite(rewrite, forms, seed=0)
+    new_nodes = normalize(new_forms)
+    before = methods.run(method, nodes, seed=0)
+    after = methods.run(method, new_nodes, seed=0)
+    ref = ex._with_singletons({i: {('g', x) for x in gs} for i, gs in
+                               enumerate(before.membership()[n.node_id]
+                                         for n in nodes)})
+    proj = ex._with_singletons(ex.project(after, provenance, len(nodes)))
+    assert ex._partition(proj) == ex._partition(ref)
+
+
+@pytest.fixture(scope='module')
+def homestead_together():
+    nodes = load(catalog.game_path('homestead'))
+    return nodes, v2.co_assignment(nodes, seed=0)
+
+
+@pytest.mark.parametrize('method', ['lgref_v22_maj_all',
+                                    'lgref_v22_maj_alone'])
+def test_round_four_leaves_no_one_statement_group_on_homestead(
+        method, homestead_together):
+    nodes, together = homestead_together
+    grouping = methods.run(method, nodes, seed=0, together=together)
+    assert [g for g in grouping.groups if len(g) == 1] == []
+    member = grouping.membership()
+    assert all(len(member[n.node_id]) == 1 for n in nodes)
+    # round 3 leaves purse alone
+    round3 = methods.lgref_v22(nodes, together=together)
+    assert frozenset({'purse#106'}) in round3.groups
+
+
 # ---- the development games
 
 def _pool(grouping):
