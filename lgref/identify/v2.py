@@ -475,7 +475,58 @@ def action_families(nodes):
     return out
 
 
-def rule_keys(nodes, exclusions=False):
+def _head_constants(node):
+    head = node.raw[1] if node.kind == 'rule' else node.raw
+    out = set()
+
+    def walk(term):
+        if isinstance(term, str):
+            if not term.startswith('?'):
+                out.add(term)
+            return
+        for child in term[1:]:
+            walk(child)
+    walk(head)
+    return out
+
+
+def subject_parts(nodes):
+    """Amendment 9 (b): {statement: (predicate, subject, actions)} for
+    the plain helper definitions (not action-linked, not legal / next /
+    init / goal / terminal) whose every clause names exactly one
+    discovered action subject among its head's constants, with at least
+    two different subjects; `actions` are the actions that subject
+    belongs to."""
+    subjects = collections.defaultdict(set)
+    for n in nodes:
+        if n.head_kind == 'legal' and n.action_type:
+            subjects[n.action_type] |= set(n.action_subjects)
+    owner = collections.defaultdict(set)
+    for action, ps in subjects.items():
+        for p in ps:
+            owner[p].add(action)
+    linked = action_linked(nodes)
+    defs = collections.defaultdict(list)
+    for n in nodes:
+        if n.head_kind not in _NOT_DEFINITIONS and n.head_predicate \
+                and n.head_predicate not in linked:
+            defs[n.head_predicate].append(n)
+    out = {}
+    for pred, clauses in defs.items():
+        found = []
+        for c in clauses:
+            ps = _head_constants(c) & set(owner)
+            if len(ps) != 1:
+                break
+            found.append(next(iter(ps)))
+        else:
+            if len(set(found)) >= 2:
+                for c, p in zip(clauses, found):
+                    out[c.node_id] = (pred, p, frozenset(owner[p]))
+    return out
+
+
+def rule_keys(nodes, exclusions=False, parts=False):
     """C12 (V2.2, SUBJECTIVE SUPPORT ONLY; lgref-v22-declaration.md):
     {statement id: (action, subject)} for every statement that is about
     exactly ONE action, read from the GDL keywords only: a `legal`
@@ -503,6 +554,15 @@ def rule_keys(nodes, exclusions=False):
                      else set(n.piece_types)) & subjects.get(action, set())
         keys[n.node_id] = (action, next(iter(mentioned))
                            if len(mentioned) == 1 else None)
+    if parts:                                   # amendment 9 (b)
+        import hashlib
+        for s_id, (pred, p, actions) in subject_parts(nodes).items():
+            if s_id in keys:
+                continue
+            keys[s_id] = (next(iter(actions)), p) if len(actions) == 1 \
+                else ('part:' + hashlib.sha256(
+                    (pred + '|' + p).encode('utf-8')).hexdigest()[:10],
+                    None)
     return keys
 
 
@@ -666,7 +726,8 @@ def action_linked(nodes):
             if any(linked_clause[c.node_id] for c in cs)}
 
 
-def definitions_whole(groups, nodes, setup, g, texts, pure_only=False):
+def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
+                      round6=False):
     """Amendment 6, change 2: every definition (statements with the same
     head predicate, other than legal / next / init / goal / terminal
     statements) ends in one group. A definition split across groups
@@ -675,7 +736,12 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False):
     group, then the smallest structural hash of (definition, group); if
     all tie, it becomes its own group. All decided on the groups as
     given. With `pure_only` (amendment 7), action-linked predicates
-    (`action_linked`) are left to the action and fact rules."""
+    (`action_linked`) are left to the action and fact rules. With
+    `round6` (amendment 9): definitions split by `subject_parts` are
+    units per subject; (a) a unit already in a group holding one of its
+    keyed direct callers moves whole to the group holding the most
+    distinct keys among its keyed callers; (a') a plain helper left
+    alone joins the group holding most of its direct callers."""
     import hashlib
     groups = [set(x) for x in groups]
     setup = set(setup)
@@ -685,19 +751,39 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False):
             where[s] = k
     defs = collections.defaultdict(set)
     skip = action_linked(nodes) if pure_only else set()
+    parts = subject_parts(nodes) if round6 else {}
     for n in nodes:
         if n.head_kind not in _NOT_DEFINITIONS and n.head_predicate \
                 and n.node_id not in setup \
                 and n.head_predicate not in skip:
-            defs[n.head_predicate].add(n.node_id)
+            unit = (n.head_predicate, parts[n.node_id][1]) \
+                if n.node_id in parts else (n.head_predicate, None)
+            defs[unit].add(n.node_id)
+    keys = rule_keys(nodes, exclusions=True, parts=True) if round6 else {}
+    callers = callers_of(nodes) if round6 else {}
     moves = []
     for _name, members in sorted(defs.items(),
                                  key=lambda kv: sorted(kv[1])):
         homes = collections.Counter(where[s] for s in members if s in where)
-        if len(homes) < 2:
-            continue
-        top = max(homes.values())
-        tied = [k for k, c in homes.items() if c == top]
+        tied = None
+        if round6:                              # amendment 9 (a)
+            users = set().union(*(callers.get(m, set())
+                                  for m in members)) - members
+            by_group = collections.defaultdict(set)
+            for c in users:
+                if c in keys and c in where:
+                    by_group[where[c]].add(keys[c])
+            if set(homes) & set(by_group):
+                top = max(len(v) for v in by_group.values())
+                tied = [k for k, v in by_group.items() if len(v) == top]
+                if len(tied) > 1:
+                    best = max(homes.get(k, 0) for k in tied)
+                    tied = [k for k in tied if homes.get(k, 0) == best]
+        if tied is None:
+            if len(homes) < 2:
+                continue
+            top = max(homes.values())
+            tied = [k for k, c in homes.items() if c == top]
         if len(tied) > 1:
             def total(k):
                 return round(sum(g[a][b]['weight'] for a in members
@@ -718,7 +804,10 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False):
                 return h.hexdigest()
             ranked = sorted((digest(k), k) for k in tied)
             tied = [ranked[0][1]] if ranked[0][0] != ranked[1][0] else []
-        moves.append((members, tied[0] if tied else None))
+        target = tied[0] if tied else None
+        if target is not None and set(homes) == {target}:
+            continue
+        moves.append((members, target))
     extra = []
     for members, target in moves:
         for x in groups:
@@ -727,7 +816,43 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False):
             extra.append(set(members))
         else:
             groups[target] |= members
-    return [x for x in groups + extra if x]
+    groups = [x for x in groups + extra if x]
+    if round6:                                  # amendment 9 (a')
+        groups = _strays(groups, nodes, setup, skip)
+    return groups
+
+
+def _strays(groups, nodes, setup, skip):
+    """Amendment 9 (a'): a plain helper statement left as a one-statement
+    group joins the group holding most of its direct callers (ties: the
+    larger group; otherwise it stays). Decided at once."""
+    byid = {n.node_id: n for n in nodes}
+    callers = callers_of(nodes)
+    where = {s: k for k, x in enumerate(groups) for s in x}
+    moves = []
+    for k, x in enumerate(groups):
+        if len(x) != 1:
+            continue
+        s = next(iter(x))
+        n = byid[s]
+        if s in setup or n.head_kind in _NOT_DEFINITIONS or \
+                n.head_predicate in skip:
+            continue
+        count = collections.Counter(where[c] for c in callers.get(s, ())
+                                    if c in where and where[c] != k)
+        if not count:
+            continue
+        top = max(count.values())
+        tied = [j for j, v in count.items() if v == top]
+        if len(tied) > 1:
+            size = max(len(groups[j]) for j in tied)
+            tied = [j for j in tied if len(groups[j]) == size]
+        if len(tied) == 1:
+            moves.append((k, s, tied[0]))
+    for k, s, t in moves:
+        groups[k].discard(s)
+        groups[t].add(s)
+    return [x for x in groups if x]
 
 
 def statement_texts(nodes):
@@ -993,7 +1118,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
              together=None, completion=False, affinity_name='share_weight',
              token_split=True, bridge=True, keyed=False, overlap=True,
              consumer=False, tie_keys='text', secondary=False,
-             majority=None, round5=False, pure_only=False):
+             majority=None, round5=False, pure_only=False, round6=False):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -1016,7 +1141,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     None is round 3. `round5` adds amendment 6: subjects from positive
     literals only (3), action families as groups (1) and definitions
     kept whole (2); `pure_only` restricts (2) to predicates that are not
-    action-linked (amendment 7, round 5b). None of these
+    action-linked (amendment 7, round 5b); `round6` adds amendment 9.
+    None of these
     changes the candidates."""
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
@@ -1074,7 +1200,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             shared_apart[n].append(index)
     rule_level_v20, ties, bridges = rule_level, 0, 0
     if keyed:                                                   # V2.2
-        keys = rule_keys(nodes, exclusions=round5)              # C12
+        keys = rule_keys(nodes, exclusions=round5, parts=round6)  # C12
         if round5:                                  # amendment 6 (1)
             keys.update(action_families(nodes))
         level = key_level(communities, setup, keys)
@@ -1093,7 +1219,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
         if round5:                                  # amendment 6 (2)
             attached = definitions_whole(attached, nodes, setup, g,
                                          structural_keys(nodes),
-                                         pure_only=pure_only)
+                                         pure_only=pure_only,
+                                         round6=round6)
         return Result(communities, candidates, contexts, ordered(attached),
                       dict(shared_apart), setup, together, rule_level_v20,
                       keyed=keys, attach_shared=shared, orphans=orphans)

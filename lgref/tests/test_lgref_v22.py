@@ -942,6 +942,125 @@ busy(P) :- moved(P)
     assert any(set(moved) <= set(x) for x in every)
 
 
+# ---- round 6 (amendment 9)
+
+R6_GAME = """
+role(a)
+role(b)
+legal(P,move(ox,X)) :- true(control(P)) & reach(ox,X) & step(X)
+legal(P,move(cat,X)) :- true(control(P)) & reach(cat,X) & step(X)
+next(at(P,X)) :- does(P,move(Q,X))
+reach(ox,X) :- spot(X)
+reach(cat,X) :- spot(X) & near(X)
+step(X) :- spot(X)
+near(X) :- spot(X)
+spot(1)
+spot(2)
+"""
+
+
+def test_subject_parts_split_a_per_subject_helper():
+    nodes = _nodes(R6_GAME)
+    parts = v2.subject_parts(nodes)
+    assert parts['reach#5'][:2] == ('reach', 'ox')
+    assert parts['reach#6'][:2] == ('reach', 'cat')
+    assert 'step#7' not in parts and 'spot#9' not in parts
+    keys = v2.rule_keys(nodes, exclusions=True, parts=True)
+    assert keys['reach#5'] == ('move', 'ox')
+    assert keys['reach#6'] == ('move', 'cat')
+    off = v2.rule_keys(nodes, exclusions=True)       # mutation: parts off
+    assert 'reach#5' not in off and 'reach#6' not in off
+
+
+def test_round_six_places_parts_and_strays_with_their_users():
+    nodes = _nodes(R6_GAME)
+    together = v2.co_assignment(nodes, seed=0)
+    on = methods.lgref_v22_r6(nodes, together=together)
+    where = {s: k for k, g in enumerate(on.groups) for s in g}
+    assert where['reach#5'] == where['legal#2']        # ox's part
+    assert where['reach#6'] == where['legal#3']        # cat's part
+    assert all(len(g) > 1 for g in on.groups)
+    off = methods.lgref_v22_r5b(nodes, together=together)
+    w = {s: k for k, g in enumerate(off.groups) for s in g}
+    assert w['reach#5'] == w['reach#6']                # mutation: kept whole
+
+
+def test_helper_goes_with_its_main_user_and_strays_follow():
+    class N(object):
+        def __init__(self, i, head, kind='derived', body=()):
+            self.node_id, self.head_predicate, self.head_kind = i, head, kind
+            self.body_predicates = set(body)
+            self.actions_read = set()
+            self.raw = ('h',)
+            self.kind = 'fact'
+            self.action_type = None
+            self.action_subjects = set()
+    fake = [N('ks#1', 'ks', body={'adj'}), N('ks#2', 'ks', body={'adj'}),
+            N('adj#3', 'adj', kind='fact'),
+            N('lk#4', 'legal', kind='legal', body={'ks'}),
+            N('lq#5', 'legal', kind='legal', body={'ks'}),
+            N('lb#6', 'legal', kind='legal', body={'ks'}),
+            N('x#7', 'x', kind='fact'), N('y#8', 'y', kind='fact')]
+    groups = [{'ks#1', 'ks#2', 'adj#3', 'lb#6', 'y#8'},
+              {'lk#4', 'lq#5', 'x#7'}]
+    import unittest.mock as mock
+    keys = {'lk#4': ('move', 'k'), 'lq#5': ('move', 'q'),
+            'lb#6': ('move', 'b')}
+    with mock.patch.object(v2, 'rule_keys', lambda *a, **k: keys), \
+            mock.patch.object(v2, 'subject_parts', lambda n: {}), \
+            mock.patch.object(v2, 'action_linked', lambda n: set()):
+        got = v2.definitions_whole(groups, fake, set(),
+                                   _graph({}, [n.node_id for n in fake]),
+                                   {n.node_id: n.node_id for n in fake},
+                                   pure_only=True, round6=True)
+        off = v2.definitions_whole(groups, fake, set(),
+                                   _graph({}, [n.node_id for n in fake]),
+                                   {n.node_id: n.node_id for n in fake},
+                                   pure_only=True)
+    got = {s: k for k, g in enumerate(got) for s in g}
+    # ks has keyed users in both groups: 2 keys (k, q) beat 1 (b)
+    assert got['ks#1'] == got['ks#2'] == got['lk#4']
+    off = {s: k for k, g in enumerate(off) for s in g}
+    assert off['ks#1'] == off['lb#6']                  # mutation
+    # (a'): a plain helper left alone joins the group of its callers
+    strays = v2._strays([{'adj#3'}, {'ks#1', 'ks#2'}, {'x#7', 'y#8'}],
+                        fake, set(), set())
+    assert sorted(sorted(g) for g in strays) == [
+        ['adj#3', 'ks#1', 'ks#2'], ['x#7', 'y#8']]
+    assert sorted(sorted(g) for g in v2._strays(
+        [{'x#7'}, {'y#8', 'adj#3'}], fake, set(), set())) == [
+        ['adj#3', 'y#8'], ['x#7']]                     # no callers: stays
+
+
+@pytest.mark.parametrize('rewrite', ['scramble', 'reorder', 'permute'])
+def test_round_six_survives_rename_reorder_permute_on_homestead(
+        rewrite, homestead_together):
+    from ggp.infix import parse_infix
+    from lgref.bench import experiments as ex
+    from lgref.bench import rewrites
+    nodes, together = homestead_together
+    forms = parse_infix(open(catalog.game_path('homestead')).read())
+    new_forms, provenance = rewrites.rewrite(rewrite, forms, seed=0)
+    new_nodes = normalize(new_forms)
+    before = methods.lgref_v22_r6(nodes, together=together)
+    after = methods.lgref_v22_r6(new_nodes, seed=0)
+    ref = ex._with_singletons({i: {('g', x) for x in gs} for i, gs in
+                               enumerate(before.membership()[n.node_id]
+                                         for n in nodes)})
+    proj = ex._with_singletons(ex.project(after, provenance, len(nodes)))
+    # consensus can differ under a rewrite; the round-6 rules must not
+    # add differences: the agreement equals round 5b's on the same pair
+    base_before = methods.lgref_v22_r5b(nodes, together=together)
+    base_after = methods.lgref_v22_r5b(new_nodes, seed=0)
+    ref5 = ex._with_singletons({i: {('g', x) for x in gs} for i, gs in
+                                enumerate(base_before.membership()[
+                                    n.node_id] for n in nodes)})
+    proj5 = ex._with_singletons(ex.project(base_after, provenance,
+                                           len(nodes)))
+    if ex._partition(proj5) == ex._partition(ref5):
+        assert ex._partition(proj) == ex._partition(ref)
+
+
 # ---- the development games
 
 def _pool(grouping):
