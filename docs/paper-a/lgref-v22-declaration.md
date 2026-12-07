@@ -670,3 +670,39 @@ homestead has no one-statement group.
 Round 3 runs R1′, D(b), purity, BCubed, the patterns and C (homestead
 through the snapshot) on the development games; homestead's D only after
 the coordinator agrees. The other criteria are unchanged.
+
+---
+
+## Amendment 4 (2026-12-06): round 4, two alternatives for C
+
+Declared before any code; decided after round 3's development results
+(C still failed on homestead: `purse`, tied between the structurally
+identical (buy, woodcutter) and (buy, dog) groups, stayed alone, and no
+name-free, order-free key can separate two groups that differ only in
+names). **Both alternatives are built behind one switch; the user picks
+one after seeing their development results, and the paper reports
+both.** The criteria are unchanged.
+
+A helper's **action** is read from C12's keys: for a statement with no
+key, the actions of its KEYED direct callers (statements whose body
+calls its predicate). Its **majority action** is the action that a
+strict majority of those keyed callers are about, if there is one.
+
+- **(i) majority, for every helper.** In C13, after its existing rules,
+  every unkeyed derived statement outside the setup group whose callers
+  lie in two or more groups, and that has a majority action with a
+  subject-free key group (action, None) of 2+ statements, moves to that
+  group. `purse` has keyed callers (buy, stone), (buy, sheep), (buy,
+  woodcutter), (buy, dog) and (festival, None): buy is the majority (4
+  of 5), so it joins the generic buy group (`alters#111`, `has#112`).
+- **(iii) majority, only for fragments the tie keys leave alone.** The
+  same rule, applied only to a fragment that C11′'s tie keys (amendment
+  3) could not place; every other statement is placed as in round 3.
+
+Both read only C12's keys and the call structure, so they are invariant
+to renaming, statement order and argument order; tests check that, and
+that homestead has no one-statement group under each. Each is run on the
+development games with every criterion, side by side, with the list of
+displayed groups that change against round 3 on each game. The D(b)
+diagnosis of round 3 (`runs/v22i3_db_diagnosis_dev.txt`) is reported
+with them.
