@@ -99,7 +99,9 @@ def invariants(result, nodes, level=None, exempt=()):
     ids = [n.node_id for n in nodes]
     i1 = all(any(n in g for g in groups) for n in ids)
     exempt = set(exempt)
-    big = [set(u) - exempt for u in level if len(set(u) - exempt) > 1]
+    # parts of 2+ of the level, each without its exempt statements
+    big = [set(u) - exempt for u in level
+           if len(u) > 1 and set(u) - exempt]
     i3 = (all(sum(1 for b in big if b <= g) <= 1 for g in groups)
           and all(sum(1 for g in groups if b <= g) == 1 for b in big))
     # I4: a group with no part of 2+ in it (fragments only) is made of
