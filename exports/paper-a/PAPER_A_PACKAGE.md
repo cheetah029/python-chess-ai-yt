@@ -541,6 +541,17 @@ V2.1 was reached after two designs refused by its own declared gate
 (Section 9). **V2.0 is superseded**: it is reported in the appendix
 "Superseded versions" of the version tables (Appendix B), never as V2.
 
+**Royal Chess and V2.2 (disclosure).** Royal Chess is not one of Paper
+A's games. Patterns A and B were hypothesised from inspecting V2.1 on it,
+and at the user's explicit request V2.2's final development design
+(`lgref_v22` at ea0dd43) was run on it once AFTER the design was finished,
+so that the user could judge it before approving: 57 groups, the largest
+of 41 statements (V2.1: 169); rule alignment by a rough categorisation,
+81% (V2.1 71%, V1 53%, random 21%). The user's approval rests on these
+Royal Chess groups and on the V2.2-vs-V2.1 comparison on the development
+games. Royal Chess is therefore reported as "held out from tuning, but
+inspected before approval", never as an unseen game.
+
 **V2.2, under development on the development games (not frozen).**
 Its first full development check (2026-12-06) is recorded below. It is
 an interim result of a method still being developed, not a final one.
