@@ -654,7 +654,8 @@ def lgref_v22_f1(nodes, seed=0, together=None, **_kw):
 
 
 def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
-               _label='lgref_v22', _secondary=True, _majority=None):
+               _label='lgref_v22', _secondary=True, _majority=None,
+               _round5=False):
     """LGREF V2.2 (#499; lgref-v22-declaration.md with its pre-test
     corrections). The rule level: C12's rule keys (one group per action
     and subject, read from `legal` and `does`), the rest of each
@@ -675,7 +676,8 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
     from lgref.identify import v2
     result = v2.identify(nodes, seed=seed, together=together, keyed=True,
                          overlap=False, consumer=True, tie_keys=_tie_keys,
-                         secondary=_secondary, majority=_majority)
+                         secondary=_secondary, majority=_majority,
+                         round5=_round5)
     contexts = list(result.contexts)
     level_context = [(frozenset(g), frozenset()) for g in result.rule_level]
     display = [v2.Candidate(g, (), 'display', len(contexts))
@@ -706,6 +708,15 @@ def lgref_v22(nodes, seed=0, together=None, **_kw):
     `lgref_v22_maj_alone`, under V2.2's own name."""
     return _lgref_v22(nodes, seed=seed, together=together,
                       _majority='alone')
+
+
+def lgref_v22_r5(nodes, seed=0, together=None, **_kw):
+    """V2.2 development round 5 (amendment 6): V2.2 (round 3 plus (iii))
+    with subjects from positive literals only, action families as their
+    own groups, and definitions kept whole."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_r5', _majority='alone',
+                      _round5=True)
 
 
 def lgref_v22_r3(nodes, seed=0, together=None, **_kw):
@@ -770,6 +781,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v22_i1', lgref_v22_i1),
     ('lgref_v22_i2', lgref_v22_i2),
     ('lgref_v22_r3', lgref_v22_r3),
+    ('lgref_v22_r5', lgref_v22_r5),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),

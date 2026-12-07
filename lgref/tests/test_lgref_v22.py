@@ -796,6 +796,109 @@ def test_neither_matches_ties_against_the_control():
     assert got['no_match'] == {'g': 1}
 
 
+# ---- round 5 (amendment 6): families, whole definitions, exclusions
+
+FAMILY_GAME = """
+role(a)
+role(b)
+legal(P,rest) :- true(control(P))
+legal(P,dig(X)) :- true(control(P)) & spot(X)
+legal(P,fly(X,Y)) :- true(control(P)) & spot(X) & spot(Y)
+moved(P) :- does(P,rest)
+moved(P) :- does(P,dig(X))
+moved(Q) :- does(Q,fly(X,Y))
+next(gold(P)) :- does(P,dig(X)) & spot(X)
+next(tired(P)) :- does(P,fly(X,Y))
+spot(1)
+spot(2)
+"""
+
+
+def test_families_ignore_the_action_term_and_variable_names():
+    nodes = _nodes(FAMILY_GAME)
+    fam = v2.action_families(nodes)
+    # the three `moved` statements are one rule for different actions,
+    # whatever the action's arity and the variables' names
+    assert {fam.get('moved#5'), fam.get('moved#6'),
+            fam.get('moved#7')} == {fam['moved#5']}
+    assert fam['moved#5'][0].startswith(v2.FAMILY)
+    # different bodies are not the same rule
+    assert 'gold#8' not in fam and 'tired#9' not in fam
+
+
+def test_family_is_its_own_group_and_needs_the_rule():
+    nodes = _nodes(FAMILY_GAME)
+    on = v2.identify(nodes, seed=0, keyed=True, overlap=False,
+                     consumer=True, tie_keys='structure', secondary=True,
+                     majority='alone', round5=True)
+    groups = [set(g) for g in on.rule_level]
+    family = {'moved#5', 'moved#6', 'moved#7'}
+    assert any(family <= g for g in groups)
+    off = v2.identify(nodes, seed=0, keyed=True, overlap=False,
+                      consumer=True, tie_keys='structure', secondary=True,
+                      majority='alone')
+    assert not any(family <= set(g) for g in off.rule_level)  # mutation
+
+
+def test_definitions_end_whole():
+    nodes = ['h1', 'h2', 'h3', 'x', 'y', 'z', 'w']
+
+    class N(object):
+        def __init__(self, i, head, kind='derived'):
+            self.node_id, self.head_predicate, self.head_kind = i, head, kind
+    fake = [N('h1', 'h'), N('h2', 'h'), N('h3', 'h'), N('x', 'x'),
+            N('y', 'y'), N('z', 'z', 'fluent_write'),
+            N('w', 'z', 'fluent_write')]
+    texts = {n: 't' + n for n in nodes}
+    groups = [{'h1', 'h2', 'x'}, {'h3', 'y'}, {'z'}, {'w'}]
+    got = v2.definitions_whole(groups, fake, set(), _graph({}, nodes),
+                               texts)
+    got = sorted(sorted(g) for g in got)
+    assert ['h1', 'h2', 'h3', 'x'] in got and ['y'] in got
+    # next(...) statements (fluent_write) are not merged by head
+    assert ['w'] in got and ['z'] in got
+
+
+def test_exclusion_mentions_do_not_set_the_subject():
+    nodes = _nodes("""
+role(a)
+legal(P,buy(x)) :- true(c(P))
+legal(P,buy(y)) :- true(c(P))
+next(n(P)) :- does(P,buy(G)) & distinct(G,x)
+next(m(P)) :- does(P,buy(G)) & ~same(G,y)
+next(k(P)) :- does(P,buy(x))
+same(y,y)
+""")
+    with_rule = v2.rule_keys(nodes, exclusions=True)
+    without = v2.rule_keys(nodes)
+    assert with_rule['n#3'] == ('buy', None)
+    assert with_rule['m#4'] == ('buy', None)
+    assert with_rule['k#5'] == ('buy', 'x')
+    assert without['n#3'] == ('buy', 'x')      # mutation: the rule off
+    assert without['m#4'] == ('buy', 'y')
+
+
+@pytest.mark.parametrize('game', ['corridor', 'breakthrough5'])
+@pytest.mark.parametrize('rewrite', ['scramble', 'reorder', 'permute'])
+def test_round_five_survives_rename_reorder_permute(game, rewrite):
+    from ggp.infix import parse_infix
+    from lgref.bench import experiments as ex
+    from lgref.bench import rewrites
+    forms = parse_infix(open(catalog.game_path(game)).read())
+    nodes = normalize(forms)
+    new_forms, provenance = rewrites.rewrite(rewrite, forms, seed=0)
+    new_nodes = normalize(new_forms)
+    together = v2.co_assignment(nodes, seed=0)
+    new_together = v2.co_assignment(new_nodes, seed=0)
+    before = methods.lgref_v22_r5(nodes, together=together)
+    after = methods.lgref_v22_r5(new_nodes, together=new_together)
+    ref = ex._with_singletons({i: {('g', x) for x in gs} for i, gs in
+                               enumerate(before.membership()[n.node_id]
+                                         for n in nodes)})
+    proj = ex._with_singletons(ex.project(after, provenance, len(nodes)))
+    assert ex._partition(proj) == ex._partition(ref)
+
+
 # ---- the development games
 
 def _pool(grouping):

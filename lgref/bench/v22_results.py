@@ -36,11 +36,15 @@ from lgref.bench.v21_results import (RUNS, _fingerprint, _mean, _read,
 #: The method each run stem measured (its rows' method name).
 STEM_METHODS = {'v22c': 'lgref_v22', 'v22i2': 'lgref_v22',
                 'v22i3': 'lgref_v22', 'v22r4i': 'lgref_v22_maj_all',
-                'v22r4iii': 'lgref_v22_maj_alone'}
+                'v22r4iii': 'lgref_v22_maj_alone', 'v22r5': 'lgref_v22_r5'}
 
 #: amendment 4's switch for each method (identify's `majority`).
 MAJORITY = {'lgref_v22': 'alone', 'lgref_v22_r3': None,
-            'lgref_v22_maj_all': 'all', 'lgref_v22_maj_alone': 'alone'}
+            'lgref_v22_maj_all': 'all', 'lgref_v22_maj_alone': 'alone',
+            'lgref_v22_r5': 'alone'}
+
+#: amendment 6's switch for each method (identify's `round5`).
+ROUND5 = {'lgref_v22_r5': True}
 
 
 def method_for(stem):
@@ -177,11 +181,13 @@ def corrected_snapshot(game, nodes, together, old, v21, sheet,
     new = _m.run(method, nodes, seed=0, together=together)
     result = v2.identify(nodes, seed=0, together=together, keyed=True,
                          overlap=False, consumer=True, tie_keys=TIE_KEYS,
-                         secondary=SECONDARY, majority=majority)
+                         secondary=SECONDARY, majority=majority,
+                         round5=ROUND5.get(method, False))
     plain = v2.identify(nodes, seed=0, together=together, keyed=True,
                         overlap=False, tie_keys=TIE_KEYS,
                         secondary=SECONDARY,
-                        majority='alone' if majority == 'alone' else None)
+                        majority='alone' if majority == 'alone' else None,
+                        round5=ROUND5.get(method, False))
     keyed = v2.key_level(result.communities, result.setup, result.keyed)
     placed, moves = v2.consumer_place(keyed, result.setup, result.keyed,
                                       nodes, majority=majority == 'all')
@@ -716,6 +722,7 @@ def _blocks(stem):
 #: Round 4, amendment 4's alternatives (i) and (iii).
 BLOCKS_R4I = _blocks('v22r4i')
 BLOCKS_R4III = _blocks('v22r4iii')
+BLOCKS_R5 = _blocks('v22r5')
 
 #: Round 3 (amendment 3; runs `v22i3_*`).
 BLOCKS_I3 = {
@@ -758,7 +765,7 @@ def main(argv=None):
         return
     blocks = BLOCKS if args.draft else {
         1: BLOCKS_ALL, 2: BLOCKS_I2, 3: BLOCKS_I3, 41: BLOCKS_R4I,
-        43: BLOCKS_R4III}[args.iteration]
+        43: BLOCKS_R4III, 5: BLOCKS_R5}[args.iteration]
     for name, block in blocks.items():
         print('<!-- {}:begin -->'.format(name))
         print(block())
