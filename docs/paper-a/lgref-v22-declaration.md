@@ -888,3 +888,55 @@ cannot meet that is reported, not forced. Each candidate is also run on
 Royal Chess (alignment with the inspection page's rough categories,
 one-category groups, largest group, one-statement groups), reported
 beside round 5b's.
+
+---
+
+## Amendment 9 (2026-12-06): round 6, three rules (before code)
+
+**Motivated by the user's inspection of Royal Chess groupings under
+round 5b** (disclosed); prototyped on Royal Chess and the dev games in
+scratch before this declaration (`amend/royal6.py`), so the rules below
+were chosen with that evidence. Each reads only rule shapes; nothing is
+tunable.
+
+**(b) A helper defined per subject is split by subject.** A plain helper
+definition (change 2's unit: not action-linked, not legal / next / init
+/ goal / terminal) whose **every** clause names exactly one discovered
+action subject (C12's subjects) among the constants of its **head**,
+with at least two different subjects across its clauses, is split by
+that subject. Each part is keyed to (action, subject) when the subject
+is a subject of exactly one action, so it joins that action-subject's
+group; otherwise the part is a unit of its own. Change 2 then keeps each
+part whole instead of the whole predicate. (The "every clause" condition
+keeps out definitions where a subject constant appears only by chance,
+such as numbers in an arithmetic table.)
+
+**(a) A whole helper definition goes with the rule that uses it most.**
+In change 2, a plain helper definition (or part) that already sits in a
+group holding at least one of its keyed direct callers moves whole to
+the group holding the most **distinct (action, subject) keys** among its
+keyed direct callers; ties go to the group already holding most of the
+definition, then the largest total C7 weight, then the larger group, then
+the smallest structural hash; if all tie it becomes a group of its own.
+Definitions with no keyed caller in their own group follow change 2 as
+before.
+
+**(a′) A plain helper left alone follows its users.** After change 2, a
+plain helper statement left as a one-statement group joins the group
+holding most of its direct callers (ties: the larger group; otherwise it
+stays). All decided at once.
+
+**Prototype evidence (seed 0).** Royal Chess (inspection page): round
+5b 86.9% alignment, 49 of 75 one-category groups, largest 41, no
+one-statement group; with (b) alone 88.6%, 51 of 76, largest 41, **1**
+one-statement group; with (a), (a′) and (b) **88.1%, 50 of 75, largest
+41, none**. Dev games: only homestead's groups change (9 groups; purity
+4.41 to 3.86, BCubed 0.492 to 0.495, no one-statement group); the other
+7 games are unchanged at seed 0. (a) alone over every definition, not
+only those already with a user, was tried and rejected (Royal Chess
+72%, largest 92; dev purity worse on corridor, breakthrough5,
+drop-three).
+
+Round 6 is checked like every round (consistency, purity, BCubed,
+patterns, one-statement groups, pool equality, the removal check with
+"neither matches"), and homestead's removal check through memguard.
