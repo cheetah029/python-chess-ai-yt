@@ -23,11 +23,13 @@ pool, at ee82250), `runs/v22c_nim_diagnosis_dev.json` (diagnosis). The
 tables below are printed by `python -m lgref.bench.v22_results print`
 and checked against it by `lgref/tests/test_lgref_v22_results.py`.
 
-**Homestead's part of D is pending**: its displayed-group removal run is
-still running (over 5 hours). D below covers the 7 frozen games (34
-rules). It already has 17 losses against 5 wins; homestead's 45 rules
-would need 12 more wins than losses to reverse it. R1′ refuses V2.2
-either way.
+**Homestead's part of D is now in** (its displayed-group removal run
+finished after about 15 hours, `runs/v22c_display_dev.json`, at d0cd9d8).
+Over the 8 dev games, **D(b) holds for iteration 1: 17 / 42 / 13 on 72
+both-valid rules** (ownership; homestead alone: 15 / 30 / 0 on 45 rules,
+validity 30/44 for V2.2 against 17/26 for V2.1). The first-declared D
+over all covered rules is 20 / 42 / 17. Iteration 1 still did not meet
+R1′ (0.9559), which is why iteration 2 followed.
 
 ## The decisions, and how each was handled
 
@@ -51,7 +53,7 @@ effectiveness.
 <!-- criteria_all:begin -->
 | criterion | V2.2 | bar | holds |
 |---|---|---|---|
-| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games) | 2 / 12 / 13 | losses <= wins | **no** |
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 72 both-valid rules of 8 dev games) | 17 / 42 / 13 | losses <= wins | yes |
 | R1' consistency, 7 frozen mean (at least V1) | 0.9559 | 0.9564 | **no** |
 | P1 purity, homestead (at most 5.0) | 3.9703 | 5.0000 | yes |
 | P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
@@ -82,7 +84,8 @@ admissible readings), V2.2 against V2.1:
 | ownership | othello4 | 6 | 6 | 3/9 | 3/9 | 0 / 4 / 2 |
 | ownership | dropthree | 5 | 5 | 1/7 | 1/6 | 0 / 0 / 5 |
 | ownership | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| ownership | **total** | 34 | 27 | 13/54 (24%) | 15/55 (27%) | **2 / 12 / 13** |
+| ownership | homestead | 45 | 45 | 30/44 | 17/26 | 15 / 30 / 0 |
+| ownership | **total** | 79 | 72 | 43/98 (44%) | 32/81 (40%) | **17 / 42 / 13** |
 | delete_group | tictactoe | 4 | 0 | 0/5 | 2/6 | nothing to compare |
 | delete_group | nim | 3 | 0 | 0/6 | 0/7 | nothing to compare |
 | delete_group | corridor | 6 | 6 | 5/9 | 6/9 | 0 / 4 / 2 |
@@ -90,7 +93,8 @@ admissible readings), V2.2 against V2.1:
 | delete_group | othello4 | 6 | 6 | 1/9 | 2/9 | 0 / 0 / 6 |
 | delete_group | dropthree | 5 | 5 | 1/7 | 2/6 | 0 / 2 / 3 |
 | delete_group | montyhall | 5 | 5 | 2/10 | 2/9 | 0 / 5 / 0 |
-| delete_group | **total** | 34 | 22 | 9/54 (17%) | 16/55 (29%) | **0 / 11 / 11** |
+| delete_group | homestead | 45 | 45 | 33/44 | 18/26 | 39 / 6 / 0 |
+| delete_group | **total** | 79 | 67 | 42/98 (43%) | 34/81 (42%) | **39 / 17 / 11** |
 <!-- d_b:end -->
 
 The first-declared D, over all covered rules (reported, superseded):
@@ -98,10 +102,10 @@ The first-declared D, over all covered rules (reported, superseded):
 <!-- display:begin -->
 | procedure | rule changes (Metric 1) | in legal moves (Metric 2) | in endings (Metric 3) | in payoffs (Metric 4) | breakage (Metric 6) | fragility (Metric 7) | shortfall (Metric 8) | exact rules V2.2 / V2.1 | valid removals V2.2 / V2.1 |
 |---|---|---|---|---|---|---|---|---|---|
-| ownership | 5 / 12 / 17 | 3 / 19 / 12 | 3 / 22 / 9 | 3 / 20 / 11 | 3 / 26 / 5 | 7 / 20 / 7 | 3 / 16 / 15 | 3 / 4 | 13/54 / 15/55 |
-| delete_group | 0 / 14 / 20 | 0 / 17 / 17 | 1 / 16 / 17 | 2 / 16 / 16 | 0 / 23 / 11 | 0 / 16 / 18 | 3 / 16 / 15 | 3 / 3 | 9/54 / 16/55 |
+| ownership | 20 / 42 / 17 | 18 / 22 / 39 | 3 / 67 / 9 | 3 / 65 / 11 | 17 / 57 / 5 | 19 / 53 / 7 | 18 / 46 / 15 | 17 / 6 | 43/98 / 32/81 |
+| delete_group | 39 / 20 / 20 | 12 / 23 / 44 | 1 / 61 / 17 | 35 / 28 / 16 | 10 / 58 / 11 | 16 / 22 / 41 | 14 / 43 / 22 | 17 / 8 | 42/98 / 34/81 |
 
-Cells: V2.2 wins / ties / losses against V2.1, over 34 covered rules of 7 games.
+Cells: V2.2 wins / ties / losses against V2.1, over 79 covered rules of 8 games.
 <!-- display:end -->
 
 ### D's support per game (ownership)
@@ -116,6 +120,7 @@ Cells: V2.2 wins / ties / losses against V2.1, over 34 covered rules of 7 games.
 | othello4 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, unplayable at the start 2 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, two goal values 1, unplayable at the start 1 | supported |
 | dropthree | 7 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 6 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | weak: one method has 1 valid |
 | montyhall | 10 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 3, unplayable at the start 2 | 9 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 2, unplayable at the start 2 | supported |
+| homestead | 44 | 30 | empty (nothing removable) 6, ill-formed in its own play 2, roles removed 1, stuck state 2, two goal values 2, unplayable at the start 1 | 26 | 17 | empty (nothing removable) 3, roles removed 1, stuck state 3, two goal values 1, unplayable at the start 1 | supported |
 <!-- support:end -->
 
 Most removals of a whole displayed group leave an invalid game: a role
