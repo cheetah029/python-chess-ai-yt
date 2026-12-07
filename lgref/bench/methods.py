@@ -697,7 +697,8 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
               'keyed': len(result.keyed),
               'ties': list(result.attach_shared),
               'orphans': result.orphans,
-              'also_used_by': note})
+              'also_used_by': note,
+              'fact_headings': v2.fact_headings(nodes, result.rule_level)})
 
 
 def lgref_v22(nodes, seed=0, together=None, **_kw):

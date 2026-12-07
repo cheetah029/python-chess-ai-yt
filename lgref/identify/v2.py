@@ -908,6 +908,31 @@ def also_used_by(nodes, groups, shared_apart=None, communities=None):
     return {s: sorted(ks) for s, ks in out.items() if ks}
 
 
+def fact_headings(nodes, groups):
+    """Amendment 6's fact headings (DISPLAY ONLY: no group, intervention,
+    pool or metric reads them). {fact: sorted indices of the displayed
+    groups updating it}, for every fact two or more groups update. A
+    group updates a fact when it holds a `next(...)` statement writing
+    it, or a derived statement with that head that reads an action
+    through `does`."""
+    updates = collections.defaultdict(set)
+    where = {}
+    for k, g in enumerate(groups):
+        for s in g:
+            where[s] = k
+    for n in nodes:
+        if n.node_id not in where:
+            continue
+        if n.head_kind == 'fluent_write':
+            for fact in n.fluents_written:
+                updates[fact].add(where[n.node_id])
+        elif n.head_kind == 'derived' and n.actions_read \
+                and n.head_predicate:
+            updates[n.head_predicate].add(where[n.node_id])
+    return {fact: sorted(ks) for fact, ks in sorted(updates.items())
+            if len(ks) > 1}
+
+
 # ---- the whole method -----------------------------------------------------
 
 class Result(object):

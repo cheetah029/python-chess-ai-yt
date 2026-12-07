@@ -96,6 +96,14 @@ def render(title, path, nodes, groupings):
         # directly depend on a statement, where the method gives one.
         used_by = grouping.info.get('also_used_by') or {}
         out += ['', '## {} by group'.format(label), '']
+        # V2.2's fact headings (amendment 6, display only): groups that
+        # update the same fact, listed together under its name.
+        headings = grouping.info.get('fact_headings') or {}
+        for fact, indices in headings.items():
+            out.append('- **{} ({} cases)**: {}'.format(
+                fact, len(indices), ', '.join(names[k] for k in indices)))
+        if headings:
+            out.append('')
         for name, group in zip(names, grouping.groups):
             out.append('### {} {} ({} statements)'.format(
                 label, name, len(group)))

@@ -196,3 +196,18 @@ def test_round_four_results(stem, head):
         shown = part[part.index(begin) + len(begin):
                      part.index('<!-- {}:end -->'.format(name))]
         assert shown.strip() == blocks[name]().strip(), name
+
+
+def test_round_five_results():
+    rows = r.criteria_all('dev', stem='v22r5')
+    by = {name.split(' (')[0].split(',')[0]: holds
+          for name, holds, _v, _b in rows}
+    assert by["R1' consistency"]
+    assert not by['D(b) displayed-group removals']
+    text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
+    part = text[text.index('# Development round 5'):]
+    for name in ('d_b', 'criteria_all', 'games_all'):
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = part[part.index(begin) + len(begin):
+                     part.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == r.BLOCKS_R5[name]().strip(), name

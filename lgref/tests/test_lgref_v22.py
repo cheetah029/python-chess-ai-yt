@@ -899,6 +899,19 @@ def test_round_five_survives_rename_reorder_permute(game, rewrite):
     assert ex._partition(proj) == ex._partition(ref)
 
 
+def test_fact_headings_list_groups_updating_one_fact():
+    nodes = _nodes(FAMILY_GAME)
+    ids = {n.node_id for n in nodes}
+    groups = [{'moved#5', 'legal#2'}, {'moved#6', 'gold#8', 'legal#3'},
+              {'moved#7', 'tired#9', 'legal#4'}, ids - {
+                  'moved#5', 'legal#2', 'moved#6', 'gold#8', 'legal#3',
+                  'moved#7', 'tired#9', 'legal#4'}]
+    assert v2.fact_headings(nodes, groups) == {'moved': [0, 1, 2]}
+    groups = [{'moved#5', 'moved#6', 'moved#7'}, ids - {
+        'moved#5', 'moved#6', 'moved#7'}]
+    assert v2.fact_headings(nodes, groups) == {}
+
+
 # ---- the development games
 
 def _pool(grouping):
@@ -975,7 +988,7 @@ def test_note_changes_nothing_else(dev_runs):
         bare = methods.CandidateGrouping(
             'x', new.groups, new.node_ids, new.candidates, new.contexts,
             info=dict((k, v) for k, v in new.info.items()
-                      if k != 'also_used_by'))
+                      if k not in ('also_used_by', 'fact_headings')))
         for procedure in iv.PROCEDURES:
             a = [(i.group, i.text) for i in iv.build(nodes, new, procedure)]
             b = [(i.group, i.text) for i in iv.build(nodes, bare,
