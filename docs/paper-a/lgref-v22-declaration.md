@@ -706,3 +706,37 @@ development games with every criterion, side by side, with the list of
 displayed groups that change against round 3 on each game. The D(b)
 diagnosis of round 3 (`runs/v22i3_db_diagnosis_dev.txt`) is reported
 with them.
+
+---
+
+## Amendment 5 (2026-12-06): "neither matches" in D(b)
+
+Decided by the user **after the development diagnosis of round 3**
+(`runs/v22i3_db_diagnosis_dev.txt`): 8 of V2.2's 13 D(b) losses were on
+breakthrough5 and drop-three rules whose own groups cannot be removed
+validly by either method, so both methods' closest valid removals were
+unrelated helper groups more than 20,000 atoms from the reference. Such
+a rule says nothing about either grouping. Declared before its code.
+
+**The rule.** For a both-valid rule, if NEITHER method's closest valid
+displayed-group removal has a smaller Metric 1 than the random-grouping
+control's closest valid displayed-group removal (same procedure, same
+rule, same readings), the rule scores as a **tie, "neither matches"**.
+When the control has no valid removal for the rule, the comparison is as
+before. The count of "neither matches" rules is reported per game.
+
+**The control** is V0, `random_matched`: V1's grouping at seed 0 under
+its seeded permutation (seed 0), the Paper A null; its displayed groups
+are removed by the same procedure and scored by the same measure. One
+version-independent control is used for every comparison, so the rule
+applies the same way to every version (V1, V2.0, V2.1, V2.2) and to item
+8. (One draw, not the 30-draw mean, because each draw costs a full
+displayed-group run; this is stated wherever the rule is reported.)
+
+Rounds 1-4 are recomputed under it from their saved runs, on the 7
+frozen games and on all 8 (homestead) where homestead was measured. The
+round-4 homestead D is run for both (i) and (iii) with the documented
+reuse: homestead's references are computed once and cached, and only
+removals new since iteration 1 are evaluated (the evaluator is unchanged
+since d0cd9d8; iteration 1's 108 evaluated rows are seeded into the row
+cache by their texts, recomputed from iteration 1's groupings).
