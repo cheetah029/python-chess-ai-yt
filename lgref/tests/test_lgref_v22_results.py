@@ -211,3 +211,19 @@ def test_round_five_results():
         shown = part[part.index(begin) + len(begin):
                      part.index('<!-- {}:end -->'.format(name))]
         assert shown.strip() == r.BLOCKS_R5[name]().strip(), name
+
+
+@pytest.mark.parametrize('stem,head', [
+    ('v22r5b', '# Development round 5b'), ('v22r6', '# Development round 6')])
+def test_round_five_b_and_six_results(stem, head):
+    rows = r.criteria_all('dev', stem=stem)
+    failed = [name for name, holds, _v, _b in rows if not holds]
+    assert len(failed) == 1 and failed[0].startswith('D(b)')
+    blocks = r.BLOCKS_R5B if stem == 'v22r5b' else r.BLOCKS_R6
+    text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
+    part = text[text.index(head):]
+    for name in ('d_b', 'criteria_all', 'games_all'):
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = part[part.index(begin) + len(begin):
+                     part.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == blocks[name]().strip(), name

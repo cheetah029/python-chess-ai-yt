@@ -1,6 +1,6 @@
 {
  "command": "/Users/ag/Code/python-chess-ai-yt/.agents/paper-a-v22/repo/lgref/bench/v22_results.py snapshot --split dev --method lgref_v22_r5b --out docs/paper-a/runs/v22r5b_rule_level_dev.json",
- "commit": "1201ad3bb217291b05fbc1a14b0fe1c5e2e1fcf3",
+ "commit": "300fa4914ddc6486a08ea46965a5e8798b296987",
  "frozen": [
   "tictactoe",
   "nim",
@@ -2814,8 +2814,8 @@
    "exactly_one": true,
    "fingerprint": "d74b00ce2021ada235955aac3b5202dd131ed8fdc40158c0cfac676ad9de8b49",
    "i1": true,
-   "i3": false,
-   "i4": false,
+   "i3": true,
+   "i4": true,
    "keyed": 7,
    "moves": [
     "after#55",
