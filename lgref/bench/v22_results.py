@@ -108,9 +108,11 @@ def invariants(result, nodes, level=None, exempt=()):
     setup = set(result.setup)
     i4 = True
     for g in groups:
-        if g == setup or any(b <= g for b in big) or len(g) < 2:
+        rest = g - exempt
+        if g == setup or any(b <= g for b in big) or len(g) < 2 \
+                or not rest:
             continue
-        for n in g:
+        for n in rest:
             if any(v2.affinity_weight(frozenset([n]), frozenset(b), None,
                                       g7) > (0.0,) for b in big):
                 i4 = False
