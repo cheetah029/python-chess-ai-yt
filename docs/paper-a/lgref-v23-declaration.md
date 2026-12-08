@@ -221,3 +221,59 @@ Two causes were seen:
   - kuhnpoker's and Leduc's `sees` statements read no action in V2.3 and still read `?m` in
     V2.2;
   - switching off each of (a), (b) and (c) makes its test fail.
+
+---
+
+## Amendment 3 (2026-12-08): unused transition copies grouped with their twins
+
+Declared after amendment 2's measurement (`lgref_v23_r2`, 3ac4203 with 77bca04), and before
+any code of this amendment. This is the user's decision of 2026-12-08. Method:
+**`lgref_v23_r3`** = `lgref_v23_r2` plus the rule below. `lgref_v23_r1` and `lgref_v23_r2`
+stay runnable.
+
+**Why.** `lgref_v23_r2` reached 1.000 on form A, `next` through a helper and `legal` through a
+helper on all 8 dev games. But form B (the duplicated successor block) got clearly worse on two
+games:
+- dropthree: 0.954 → 0.909;
+- homestead: 0.855 → 0.820.
+
+Rule 3 now reads each copy correctly, so the copy gets its original's action key. The copy and
+its live twin then pair off and split the original's group. On dropthree, the 8-statement drop
+group broke into four pairs.
+
+**The rule.**
+- A statement viewed by rule 3 (an unused transition copy) has a **twin** when exactly one
+  live statement has the same form once both are canonicalised. Canonicalised means:
+  - variables are renamed in order of first appearance;
+  - every relation name is replaced by its class under amendment 2 (b), identical up to name;
+  - for the copy, its view form is used; for the live statement, its own form, or its view
+    form if it has one.
+- A live statement is any statement not viewed by rule 3.
+- A copy with a twin is set aside during grouping, exactly as amendment 2 (a) sets aside
+  plumbing.
+  - It is in no pool candidate.
+  - It is re-attached to its twin's displayed group, so every statement is still in exactly
+    one group.
+- A copy with no twin, or with two or more equally matching statements, stays in the grouping
+  as in `lgref_v23_r2`.
+- Copies of threaded helpers (rule 2 views of `_after`-style relations) have twins in the same
+  way. Their class under amendment 2 (b) already joins them with the original helper, when
+  that original exists.
+
+**Acceptance.** The declared strictly-better rule, against frozen V2.2.
+
+**Measures:**
+- consistency under all 11 rewrites (8 dev games, 5 seeds);
+- the small-game checks;
+- consistency under the five **blind rewordings** of PR #537 (`rewrites.BLIND_REWRITES`), for
+  V2.2 and V2.3. They were written by an agent that never saw V2.3. They are read only to run
+  them; V2.3 is not tuned to them in this round, and a failure on one is reported, not fixed;
+- one removal check on homestead for the final version;
+- Experiment 1 (pool metrics) for homestead.
+
+**Tests added:**
+- form B on a hand-built game, where every copy finds its twin and the groups equal the
+  original's;
+- a copy with two equal candidate twins stays in the grouping;
+- a twin found through a relation class (an `_after` helper);
+- switching the rule off brings back `lgref_v23_r2`'s grouping.
