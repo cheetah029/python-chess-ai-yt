@@ -826,6 +826,8 @@ SEEDED = SEEDED | frozenset(V2_METHODS)
 
 
 def run(method, nodes, seed=0, **kw):
+    from lgref.identify.heldout_guard import refuse_heldout
+    refuse_heldout(nodes)       # Paper A's held-out games stay unseen
     if method in V2_METHODS:
         return V2_METHODS[method](nodes, seed=seed, **kw)
     if method in POSTFREEZE:

@@ -171,7 +171,7 @@ debugged on these.
 | Monty Hall | used before Paper A to make a choice: the #315 adoption decision was decided on it |
 | Homestead | a LARGE game (303 statements, 46 reference rules), added after the V2.1 freeze so that the development set has a description large enough to show oversized groups (#491) |
 
-*Source: `docs/paper-a/protocol.md`, table 2 (under "The benchmark: two sets, development and test"); CSV `tables/protocol__02_the-benchmark-two-sets-development-and-test.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 2 (under "The benchmark: development, test and held-out sets"); CSV `tables/protocol__02_the-benchmark-development-test-and-held-out-sets.csv`.*
 
 **Test set (15 games).** No choice is ever made on these; they were
 scored only after the freeze.
@@ -182,7 +182,7 @@ scored only after the freeze.
 | Kuhn poker, Leduc hold'em, Russian cards, Cheryl's birthday | in the repository before Paper A. Never scored against a grouping, never used for any choice |
 | kalah_mini, dotsboxes_2x2, hex_3x3, checkers_4x4, foxgeese_mini, chomp_3x3, synth_independent, synth_shared, synth_redundant | written **after** the freeze. Named now, so the list cannot be chosen after the results are seen |
 
-*Source: `docs/paper-a/protocol.md`, table 3 (under "The benchmark: two sets, development and test"); CSV `tables/protocol__03_the-benchmark-two-sets-development-and-test.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 3 (under "The benchmark: development, test and held-out sets"); CSV `tables/protocol__03_the-benchmark-development-test-and-held-out-sets.csv`.*
 
 **A large development game added after the V2.1 freeze (2026-12-05).**
 `homestead`, a two-player economy game of 303 statements with 46
@@ -308,27 +308,16 @@ Test set (written 2026-11-27, after the freeze, before any grouping of
 those games was seen; the 5 hidden-information test games have no
 variants, as Monty Hall on dev):
 
-| game | change | kind | probes (changed / unchanged) |
-|---|---|---|---|
-| breakthrough5 | `no_capture`: diagonal captures disabled | targeted | 3 / 5 |
-| breakthrough5 | `no_diagonal_move`: no diagonal move onto an empty square | targeted | 2 / 3 |
-| breakthrough5 | `no_far_row_win`: reaching the far row does not end the game | targeted | 2 / 3 |
-| othello4 | `no_flip`: nothing flips; placements must still outflank | targeted | 1 / 3 |
-| othello4 | `place_anywhere`: outflanking no longer required to place | targeted | 4 / 2 |
-| othello4 | `end_on_pass`: the game ends when the player to move cannot place | targeted | 1 / 3 |
-| tictactoe | `no_diagonal_line` | targeted | 1 / 3 |
-| tictactoe | `no_column_line` | targeted | 1 / 2 |
-| nim | `take_one_only` | targeted | 1 / 2 |
-| nim | `last_taker_wins` | targeted | 1 / 2 |
-| corridor | `no_blocking` | targeted | 2 / 1 |
-| corridor | `no_tempo` | targeted | 1 / 2 |
-| corridor | `no_boundary`: the redundant guard lifted | **no_effect** | 0 / 2 |
-| homestead | `no_raid`: no settler may raid | targeted | 2 / 2 |
-| homestead | `no_wolves`: wolves never take a sheep | targeted | 2 / 2 |
-| homestead | `no_drought`: no round-3 drought | targeted; **replaces** a statement | 2 / 2 |
-| homestead | `no_heating`: no winter heating or freezing | targeted | 2 / 2 |
+| game | statements | kind | check | result |
+|---|---|---|---|---|
+| lightsout_3x3 | 37 | one player, toggles, six presses | all 769 reachable states | 0 problems |
+| goofspiel_3 | 64 | simultaneous bids, scores | all 53 reachable states | 0 problems |
+| pentago_lite | 72 | place then turn a quadrant | 3,000 random games, 36,981 states | 0 problems |
+| battleship_mini | 42 | GDL-II, hidden ships, shots | first 200,000 states (breadth first) | 0 problems |
+| snakesladders_mini | 83 | GDL-II, random die, ladder and snake | all 337 reachable states | 0 problems |
+| domineering_4x4 | 41 | asymmetric dominoes | all 2,443 reachable states | 0 problems |
 
-*Source: `docs/paper-a/protocol.md`, table 7 (under "Reference variants and probes"); CSV `tables/protocol__07_reference-variants-and-probes.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 7 (under "The held-out games (2026-12-08)"); CSV `tables/protocol__07_the-held-out-games-2026-12-08.csv`.*
 
 The first experiment is Breakthrough `no_capture`: the capture is
 illegal; the ordinary diagonal move is still legal; a move onto the far
@@ -347,6 +336,8 @@ capture in the ending's mobility test.
 | reference groupings (`lgref/bench/references/*.csv`) | Claude | **provisional**. Not human annotations |
 | reference variants and probes (`lgref/bench/variants/*.yaml`) | Claude | executable specifications, derived from each game's stated rules |
 | annotation packet (`docs/paper-a/annotation/`) | Claude | blank; for human annotators |
+| held-out games and their simulators (`lgref/bench/games/`, `lgref/bench/simulators.py`, 2026-12-08) | Claude | checked against a second implementation; no grouping method has seen them (see "The held-out games") |
+| held-out reference sheets and full-coverage removals | a fresh Claude agent, blind to every grouping and result (to be written) | not yet written |
 | full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
 
 *Source: `docs/paper-a/protocol.md`, table 1 (under "Who wrote what"); CSV `tables/protocol__01_who-wrote-what.csv`.*
@@ -804,24 +795,25 @@ change what it says about the split, the scoring or the freeze.
 
 | game | change | kind | probes (changed / unchanged) |
 |---|---|---|---|
-| skirmish | `no_lancer`: no lancer moves; lancers leave the start (placement convention) | targeted | 2 / 2 |
-| skirmish | `no_capture`: no piece lands on an enemy | targeted | 2 / 2 |
-| skirmish | `guard_orthogonal`: the guard never steps diagonally | targeted | 2 / 2 |
-| kalah_mini | `no_extra_turn` | targeted; drops a conjunct | 2 / 2 |
-| kalah_mini | `no_capture` | targeted | 2 / 2 |
-| dotsboxes_2x2 | `no_extra_turn` | targeted; drops a conjunct | 2 / 1 |
-| dotsboxes_2x2 | `no_scoring` | targeted; drops a conjunct | 2 / 2 |
-| hex_3x3 | `misere`: joining your edges loses | targeted; **replaces** statements | 2 / 2 |
-| checkers_4x4 | `no_forced_capture` | targeted; drops a conjunct | 2 / 2 |
-| checkers_4x4 | `no_promotion` | targeted; drops a conjunct | 2 / 2 |
-| foxgeese_mini | `no_fox_capture` | targeted | 2 / 2 |
-| foxgeese_mini | `geese_no_sideways` | targeted | 2 / 2 |
-| chomp_3x3 | `single_square`: a bite eats one square | targeted; **replaces** a statement | 2 / 1 |
-| chomp_3x3 | `poison_wins` | targeted; **replaces** statements | 1 / 1 |
-| synth_* (each) | `no_jump`, `no_light` | targeted | 2 / 1 each |
-| synth_redundant | `no_lit_step`: the redundant rule removed | **no_effect** | 0 / 2 |
+| breakthrough5 | `no_capture`: diagonal captures disabled | targeted | 3 / 5 |
+| breakthrough5 | `no_diagonal_move`: no diagonal move onto an empty square | targeted | 2 / 3 |
+| breakthrough5 | `no_far_row_win`: reaching the far row does not end the game | targeted | 2 / 3 |
+| othello4 | `no_flip`: nothing flips; placements must still outflank | targeted | 1 / 3 |
+| othello4 | `place_anywhere`: outflanking no longer required to place | targeted | 4 / 2 |
+| othello4 | `end_on_pass`: the game ends when the player to move cannot place | targeted | 1 / 3 |
+| tictactoe | `no_diagonal_line` | targeted | 1 / 3 |
+| tictactoe | `no_column_line` | targeted | 1 / 2 |
+| nim | `take_one_only` | targeted | 1 / 2 |
+| nim | `last_taker_wins` | targeted | 1 / 2 |
+| corridor | `no_blocking` | targeted | 2 / 1 |
+| corridor | `no_tempo` | targeted | 1 / 2 |
+| corridor | `no_boundary`: the redundant guard lifted | **no_effect** | 0 / 2 |
+| homestead | `no_raid`: no settler may raid | targeted | 2 / 2 |
+| homestead | `no_wolves`: wolves never take a sheep | targeted | 2 / 2 |
+| homestead | `no_drought`: no round-3 drought | targeted; **replaces** a statement | 2 / 2 |
+| homestead | `no_heating`: no winter heating or freezing | targeted | 2 / 2 |
 
-*Source: `docs/paper-a/protocol.md`, table 8 (under "The test set's references (stage 5, #373)"); CSV `tables/protocol__08_the-test-set-s-references-stage-5-373.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 8 (under "Reference variants and probes"); CSV `tables/protocol__08_reference-variants-and-probes.csv`.*
 
 **Order.** Experiments 1-3 on the development games set the protocol.
 Then the method was frozen (2026-11-27, `ab7b33b`), and only then were
@@ -2149,7 +2141,7 @@ Every Markdown table of the Paper A results documents is exported as one
 CSV in `tables/`, named `<document>__<NN>_<heading>.csv` (NN = the
 table's position in the document):
 
-- `docs/paper-a/protocol.md`: 9 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__09_the-experiments.csv`
+- `docs/paper-a/protocol.md`: 10 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__10_the-experiments.csv`
 - `docs/paper-a/methods.md`: 3 tables, `tables/methods__01_paper-a-the-grouping-methods-compared.csv` to `tables/methods__03_the-groups-each-method-proposes-on-the-dev-games.csv`
 - `docs/paper-a/freeze.md`: 1 tables, `tables/freeze__01_what-is-frozen.csv` to `tables/freeze__01_what-is-frozen.csv`
 - `docs/paper-a/results-dev.md`: 26 tables, `tables/results-dev__01_procedure-ownership-delete-what-a-group-owns-rel.csv` to `tables/results-dev__26_experiment-3-sensitivity-of-lgref-development-se.csv`

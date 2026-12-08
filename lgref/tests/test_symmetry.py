@@ -177,10 +177,12 @@ EXPECTED = {
     'corridor.gdl': [],
     'dotsboxes_2x2.gdl': [],
     'dropthree.gdl': ['r->y', 'y->r'],
+    'goofspiel_3.gdl': [],
     'kalah_mini.gdl': ['n1->s1', 'n2->s2', 'n3->s3', 'nstore->sstore',
                        's1->n1', 's2->n2', 's3->n3', 'sstore->nstore'],
     'nim.gdl': [],
     'othello4.gdl': [],
+    'pentago_lite.gdl': ['b->w', 'w->b'],
     'skirmish.gdl': [],
     'synth_independent.gdl': [],
     'synth_redundant.gdl': [],
@@ -193,8 +195,11 @@ EXPECTED = {
 #: of the board, which is not a candidate, so nothing changes there;
 #: homestead's round is red, blue, then the feeding step, which follows
 #: BLUE's turn only (`next(phase(feeding)) :- true(control(blue))`), so
-#: swapping the roles is not a symmetry of its rules.
-NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl', 'homestead.gdl')
+#: swapping the roles is not a symmetry of its rules. Of the held-out
+#: games, lights out has one role, and domineering's symmetry is a
+#: transpose of the board (upright <-> across), not a candidate, as in hex.
+NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl', 'homestead.gdl',
+        'lightsout_3x3.gdl', 'domineering_4x4.gdl')
 
 
 @pytest.mark.parametrize('path', _paths(), ids=os.path.basename)
@@ -267,9 +272,16 @@ def _states(make, rng, games=3, plies=24):
     return out
 
 
+#: Symmetric games where both roles move at once: there is no single
+#: mover, so the mirror checks below (which compare the mover's view of
+#: s with the swapped mover's view of sigma(s)) do not apply.
+SIMULTANEOUS = ('goofspiel_3.gdl',)
+
+
 def _symmetric_games():
     out = [(os.path.basename(p), p) for p in _paths()
-           if os.path.basename(p) in EXPECTED]
+           if os.path.basename(p) in EXPECTED
+           and os.path.basename(p) not in SIMULTANEOUS]
     out += [('mnk_{0}_{1}_{2}'.format(*s), s)
             for s in ((3, 3, 3), (4, 6, 3))]
     return out

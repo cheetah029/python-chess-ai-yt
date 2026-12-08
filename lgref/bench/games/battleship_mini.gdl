@@ -1,0 +1,65 @@
+% ============================================================
+% Battleship-mini -- Paper A HELD-OUT game, GDL-II (hidden
+% information), infix HRF. Written on 2026-12-08 and never grouped by
+% any method before V2.3's freeze (the bench refuses it).
+%
+% Two players, red and blue, each have a hidden 3x3 sea. First, both
+% players at the same time place one ship two cells long in their own
+% sea, lying across (h) or upright (v). Neither sees where the other
+% put it. Then they take turns, red first, firing a shot at a cell of
+% the opponent's sea they have not fired at before. The shooter sees
+% "hit" or "miss"; the target sees where the shot fell. When both
+% cells of a ship have been hit, that ship is sunk and its owner loses
+% (0); the shooter wins (100).
+% ============================================================
+
+role(red)
+role(blue)
+opponent(red,blue)
+opponent(blue,red)
+
+cell(1,1)
+cell(1,2)
+cell(1,3)
+cell(2,1)
+cell(2,2)
+cell(2,3)
+cell(3,1)
+cell(3,2)
+cell(3,3)
+succ(1,2)
+succ(2,3)
+fits(1,Y,h) :- cell(1,Y)
+fits(2,Y,h) :- cell(2,Y)
+fits(X,1,v) :- cell(X,1)
+fits(X,2,v) :- cell(X,2)
+
+legal(P,place(X,Y,D)) :- role(P) & true(phase(setup)) & fits(X,Y,D)
+legal(P,shoot(X,Y)) :- true(control(P)) & cell(X,Y) & opponent(P,Q) & ~true(shot(Q,X,Y))
+legal(P,noop) :- opponent(P,Q) & true(control(Q))
+
+next(ship(P,X,Y)) :- does(P,place(X,Y,D))
+next(ship(P,X2,Y)) :- does(P,place(X,Y,h)) & succ(X,X2)
+next(ship(P,X,Y2)) :- does(P,place(X,Y,v)) & succ(Y,Y2)
+next(ship(P,X,Y)) :- true(ship(P,X,Y))
+
+next(shot(Q,X,Y)) :- does(P,shoot(X,Y)) & opponent(P,Q)
+next(shot(Q,X,Y)) :- true(shot(Q,X,Y))
+
+sees(P,hit(X,Y)) :- does(P,shoot(X,Y)) & opponent(P,Q) & true(ship(Q,X,Y))
+sees(P,miss(X,Y)) :- does(P,shoot(X,Y)) & opponent(P,Q) & ~true(ship(Q,X,Y))
+sees(Q,incoming(X,Y)) :- does(P,shoot(X,Y)) & opponent(P,Q)
+
+next(control(red)) :- true(phase(setup))
+next(control(Q)) :- true(control(P)) & opponent(P,Q)
+next(phase(play)) :- true(phase(setup))
+next(phase(play)) :- true(phase(play))
+
+afloat(P) :- true(ship(P,X,Y)) & ~true(shot(P,X,Y))
+sunk(P) :- role(P) & true(phase(play)) & ~afloat(P)
+terminal :- sunk(P)
+goal(P,100) :- opponent(P,Q) & sunk(Q)
+goal(P,0) :- sunk(P)
+goal(P,0) :- role(P) & ~sunk(P) & opponent(P,Q) & ~sunk(Q)
+
+init(phase(setup))
