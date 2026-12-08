@@ -1,6 +1,7 @@
 {
  "games": [
   "skirmish",
+  "muddychildren",
   "kuhnpoker",
   "leducholdem",
   "russiancards",
@@ -15,14 +16,13 @@
   "synth_shared",
   "synth_redundant"
  ],
- "missing_item8": [],
  "setup_differs": [],
- "identical_removals_equal": 162,
+ "identical_removals_equal": 173,
  "identical_removals_differ": 0,
  "verdicts": {
   "ownership vs lgref_v21_ra": {
-   "w/t/l": "17 / 27 / 17",
-   "both_valid": 61,
+   "w/t/l": "17 / 27 / 20",
+   "both_valid": 64,
    "neither": 0,
    "per_game_both": {
     "checkers_4x4": 6,
@@ -34,6 +34,7 @@
     "kalah_mini": 6,
     "kuhnpoker": 5,
     "leducholdem": 9,
+    "muddychildren": 3,
     "russiancards": 3,
     "skirmish": 6,
     "synth_independent": 5,
@@ -42,9 +43,9 @@
    }
   },
   "ownership vs lgref_v21_ra +neither": {
-   "w/t/l": "13 / 41 / 7",
-   "both_valid": 61,
-   "neither": 25,
+   "w/t/l": "9 / 46 / 9",
+   "both_valid": 64,
+   "neither": 30,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
@@ -55,6 +56,7 @@
     "kalah_mini": 6,
     "kuhnpoker": 5,
     "leducholdem": 9,
+    "muddychildren": 3,
     "russiancards": 3,
     "skirmish": 6,
     "synth_independent": 5,
@@ -63,8 +65,8 @@
    }
   },
   "ownership vs lgref_v2": {
-   "w/t/l": "4 / 27 / 30",
-   "both_valid": 61,
+   "w/t/l": "4 / 27 / 33",
+   "both_valid": 64,
    "neither": 0,
    "per_game_both": {
     "checkers_4x4": 6,
@@ -76,6 +78,7 @@
     "kalah_mini": 6,
     "kuhnpoker": 5,
     "leducholdem": 9,
+    "muddychildren": 3,
     "russiancards": 3,
     "skirmish": 6,
     "synth_independent": 5,
@@ -84,9 +87,9 @@
    }
   },
   "ownership vs lgref_v2 +neither": {
-   "w/t/l": "4 / 34 / 23",
-   "both_valid": 61,
-   "neither": 15,
+   "w/t/l": "4 / 35 / 25",
+   "both_valid": 64,
+   "neither": 20,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
@@ -97,6 +100,7 @@
     "kalah_mini": 6,
     "kuhnpoker": 5,
     "leducholdem": 9,
+    "muddychildren": 3,
     "russiancards": 3,
     "skirmish": 6,
     "synth_independent": 5,
@@ -105,8 +109,8 @@
    }
   },
   "delete_group vs lgref_v21_ra": {
-   "w/t/l": "12 / 38 / 17",
-   "both_valid": 67,
+   "w/t/l": "14 / 37 / 19",
+   "both_valid": 70,
    "neither": 0,
    "per_game_both": {
     "checkers_4x4": 6,
@@ -118,6 +122,7 @@
     "kalah_mini": 6,
     "kuhnpoker": 5,
     "leducholdem": 9,
+    "muddychildren": 3,
     "russiancards": 3,
     "skirmish": 6,
     "synth_independent": 5,
@@ -126,9 +131,9 @@
    }
   },
   "delete_group vs lgref_v21_ra +neither": {
-   "w/t/l": "10 / 50 / 7",
-   "both_valid": 67,
-   "neither": 24,
+   "w/t/l": "12 / 50 / 8",
+   "both_valid": 70,
+   "neither": 23,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
@@ -139,6 +144,7 @@
     "kalah_mini": 6,
     "kuhnpoker": 5,
     "leducholdem": 9,
+    "muddychildren": 3,
     "russiancards": 3,
     "skirmish": 6,
     "synth_independent": 5,
@@ -147,8 +153,8 @@
    }
   },
   "delete_group vs lgref_v2": {
-   "w/t/l": "0 / 27 / 44",
-   "both_valid": 71,
+   "w/t/l": "1 / 29 / 44",
+   "both_valid": 74,
    "neither": 0,
    "per_game_both": {
     "checkers_4x4": 6,
@@ -160,6 +166,7 @@
     "kalah_mini": 6,
     "kuhnpoker": 5,
     "leducholdem": 9,
+    "muddychildren": 3,
     "russiancards": 3,
     "skirmish": 6,
     "synth_independent": 5,
@@ -168,9 +175,9 @@
    }
   },
   "delete_group vs lgref_v2 +neither": {
-   "w/t/l": "0 / 34 / 37",
-   "both_valid": 71,
-   "neither": 9,
+   "w/t/l": "1 / 33 / 40",
+   "both_valid": 74,
+   "neither": 6,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
@@ -181,6 +188,7 @@
     "kalah_mini": 6,
     "kuhnpoker": 5,
     "leducholdem": 9,
+    "muddychildren": 3,
     "russiancards": 3,
     "skirmish": 6,
     "synth_independent": 5,
@@ -203,14 +211,6 @@
     13,
     25
    ],
-   "russiancards": [
-    6,
-    14
-   ],
-   "cherylsbirthday": [
-    1,
-    9
-   ],
    "kalah_mini": [
     5,
     13
@@ -246,43 +246,27 @@
    "synth_redundant": [
     2,
     6
+   ],
+   "cherylsbirthday": [
+    1,
+    9
+   ],
+   "russiancards": [
+    6,
+    14
+   ],
+   "muddychildren": [
+    5,
+    10
    ]
   },
   [
-   47,
-   155
+   52,
+   165
   ]
  ],
  "valid_ownership_lgref_v21_ra": [
   {
-   "skirmish": [
-    3,
-    15
-   ],
-   "kuhnpoker": [
-    8,
-    13
-   ],
-   "leducholdem": [
-    14,
-    24
-   ],
-   "russiancards": [
-    4,
-    10
-   ],
-   "cherylsbirthday": [
-    2,
-    7
-   ],
-   "kalah_mini": [
-    2,
-    11
-   ],
-   "dotsboxes_2x2": [
-    2,
-    8
-   ],
    "hex_3x3": [
     2,
     10
@@ -290,6 +274,14 @@
    "checkers_4x4": [
     3,
     12
+   ],
+   "synth_redundant": [
+    2,
+    7
+   ],
+   "skirmish": [
+    3,
+    15
    ],
    "foxgeese_mini": [
     5,
@@ -299,54 +291,50 @@
     0,
     4
    ],
-   "synth_independent": [
+   "kalah_mini": [
     2,
-    7
+    11
+   ],
+   "leducholdem": [
+    14,
+    24
    ],
    "synth_shared": [
     1,
     6
    ],
-   "synth_redundant": [
+   "kuhnpoker": [
+    8,
+    13
+   ],
+   "synth_independent": [
     2,
     7
+   ],
+   "dotsboxes_2x2": [
+    2,
+    8
+   ],
+   "cherylsbirthday": [
+    2,
+    7
+   ],
+   "russiancards": [
+    4,
+    10
+   ],
+   "muddychildren": [
+    6,
+    11
    ]
   },
   [
-   50,
-   146
+   56,
+   157
   ]
  ],
  "valid_ownership_lgref_v2": [
   {
-   "skirmish": [
-    7,
-    23
-   ],
-   "kuhnpoker": [
-    17,
-    26
-   ],
-   "leducholdem": [
-    24,
-    43
-   ],
-   "russiancards": [
-    6,
-    37
-   ],
-   "cherylsbirthday": [
-    2,
-    12
-   ],
-   "kalah_mini": [
-    5,
-    30
-   ],
-   "dotsboxes_2x2": [
-    3,
-    14
-   ],
    "hex_3x3": [
     2,
     14
@@ -354,6 +342,14 @@
    "checkers_4x4": [
     8,
     28
+   ],
+   "synth_redundant": [
+    5,
+    11
+   ],
+   "skirmish": [
+    7,
+    23
    ],
    "foxgeese_mini": [
     7,
@@ -363,22 +359,46 @@
     2,
     9
    ],
-   "synth_independent": [
+   "kalah_mini": [
     5,
-    12
+    30
+   ],
+   "leducholdem": [
+    24,
+    43
    ],
    "synth_shared": [
     5,
     12
    ],
-   "synth_redundant": [
+   "kuhnpoker": [
+    17,
+    26
+   ],
+   "synth_independent": [
     5,
-    11
+    12
+   ],
+   "dotsboxes_2x2": [
+    3,
+    14
+   ],
+   "cherylsbirthday": [
+    2,
+    12
+   ],
+   "russiancards": [
+    6,
+    37
+   ],
+   "muddychildren": [
+    5,
+    12
    ]
   },
   [
-   98,
-   301
+   103,
+   313
   ]
  ],
  "valid_delete_group_lgref_v22": [
@@ -395,14 +415,6 @@
     19,
     25
    ],
-   "russiancards": [
-    6,
-    14
-   ],
-   "cherylsbirthday": [
-    1,
-    9
-   ],
    "kalah_mini": [
     7,
     13
@@ -438,43 +450,27 @@
    "synth_redundant": [
     1,
     6
+   ],
+   "cherylsbirthday": [
+    1,
+    9
+   ],
+   "russiancards": [
+    6,
+    14
+   ],
+   "muddychildren": [
+    6,
+    10
    ]
   },
   [
-   63,
-   155
+   69,
+   165
   ]
  ],
  "valid_delete_group_lgref_v21_ra": [
   {
-   "skirmish": [
-    7,
-    15
-   ],
-   "kuhnpoker": [
-    9,
-    13
-   ],
-   "leducholdem": [
-    20,
-    24
-   ],
-   "russiancards": [
-    4,
-    10
-   ],
-   "cherylsbirthday": [
-    2,
-    7
-   ],
-   "kalah_mini": [
-    6,
-    11
-   ],
-   "dotsboxes_2x2": [
-    4,
-    8
-   ],
    "hex_3x3": [
     2,
     10
@@ -482,6 +478,14 @@
    "checkers_4x4": [
     5,
     12
+   ],
+   "synth_redundant": [
+    2,
+    7
+   ],
+   "skirmish": [
+    7,
+    15
    ],
    "foxgeese_mini": [
     4,
@@ -491,54 +495,50 @@
     0,
     4
    ],
-   "synth_independent": [
-    2,
-    7
+   "kalah_mini": [
+    6,
+    11
+   ],
+   "leducholdem": [
+    20,
+    24
    ],
    "synth_shared": [
     1,
     6
    ],
-   "synth_redundant": [
+   "kuhnpoker": [
+    9,
+    13
+   ],
+   "synth_independent": [
     2,
     7
+   ],
+   "dotsboxes_2x2": [
+    4,
+    8
+   ],
+   "cherylsbirthday": [
+    2,
+    7
+   ],
+   "russiancards": [
+    4,
+    10
+   ],
+   "muddychildren": [
+    5,
+    11
    ]
   },
   [
-   68,
-   146
+   73,
+   157
   ]
  ],
  "valid_delete_group_lgref_v2": [
   {
-   "skirmish": [
-    12,
-    23
-   ],
-   "kuhnpoker": [
-    21,
-    26
-   ],
-   "leducholdem": [
-    37,
-    43
-   ],
-   "russiancards": [
-    32,
-    37
-   ],
-   "cherylsbirthday": [
-    7,
-    12
-   ],
-   "kalah_mini": [
-    20,
-    30
-   ],
-   "dotsboxes_2x2": [
-    8,
-    14
-   ],
    "hex_3x3": [
     3,
     14
@@ -546,6 +546,14 @@
    "checkers_4x4": [
     15,
     28
+   ],
+   "synth_redundant": [
+    6,
+    11
+   ],
+   "skirmish": [
+    12,
+    23
    ],
    "foxgeese_mini": [
     14,
@@ -555,22 +563,46 @@
     4,
     9
    ],
-   "synth_independent": [
-    6,
-    12
+   "kalah_mini": [
+    20,
+    30
+   ],
+   "leducholdem": [
+    37,
+    43
    ],
    "synth_shared": [
     6,
     12
    ],
-   "synth_redundant": [
+   "kuhnpoker": [
+    21,
+    26
+   ],
+   "synth_independent": [
     6,
-    11
+    12
+   ],
+   "dotsboxes_2x2": [
+    8,
+    14
+   ],
+   "cherylsbirthday": [
+    7,
+    12
+   ],
+   "russiancards": [
+    32,
+    37
+   ],
+   "muddychildren": [
+    6,
+    12
    ]
   },
   [
-   191,
-   301
+   197,
+   313
   ]
  ]
 }

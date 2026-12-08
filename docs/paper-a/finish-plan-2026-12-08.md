@@ -41,6 +41,17 @@ below starts until the user approves the decisions in section 1.
 games were seen; 1.3 **consistency first** (including the new representation rewrites), then the
 removal check, never worse on reference agreement, singletons or merged rules.
 
+**REVISED by the user, 2026-12-08 (later):** 1.3 is replaced by **strictly better, no weights,
+no priority order**: a change to V2.2 is adopted into V2.3 only if it is at least as good on every
+measure (consistency under every rewrite including the new representations; the removal check;
+no one-statement groups, no ungrouped statements, no merged rules), within seed noise, and clearly
+better on at least one. The reference sheets break ties only. Candidates that trade off are shown
+to the user to decide. **V2.3 is V2.2 plus the changes that pass this rule:** settings are varied
+around V2.2's values and algorithms are swapped one at a time inside V2.2's pipeline; nothing is
+rebuilt. **The removal check gains two corrections** (computed from existing records, the old
+numbers kept beside them): how much of each rule its closest group covers, and a version where
+every method is held to the same number of groups, so cutting rules into pieces cannot win it alone.
+
 1. **Version name for the method after these changes.**
    - V2.2's freeze record says a change after the test run is V2.3.
    - The user prefers not to add version numbers for minor changes. But these changes are not

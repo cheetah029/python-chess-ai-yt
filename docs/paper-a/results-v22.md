@@ -898,56 +898,65 @@ Homestead's removal check was therefore not run.
 # The test-set run of frozen V2.2 (2026-12-07)
 
 Run **once**, after the freeze (`lgref-v22-freeze.md`), at the frozen
-commit e5edb3b (every run records it), one step at a time under the
+commit e5edb3b (every run records its commit), one step at a time under the
 memory guard. Runs: `runs/v22_rule_level_test.json` (snapshot),
 `runs/v22_display_test.json` (displayed-group removals),
 `runs/v22_exp4_test.json` (consistency, 5 seeds, 1,354 s),
 `runs/v22_exp2_test.json` (BCubed, 30 draws, 606 s).
 
-**Held: muddychildren's displayed-group removals.** foxgeese_mini was
-held too, then run (77 s, at 3a0b289, whose code equals the frozen
-commit's: only documents differ) once the coordinator found it was only
-stopped by the memory watchdog. The removal check below covers **14
-test games**. Every other measure covers all 15.
+**The displayed-group removals cover all 15 test games.**
+- foxgeese_mini was held with muddychildren, then run (77 s, at
+  3a0b289, whose code equals the frozen commit's: only documents
+  differ) once it was found to have been stopped only by the memory
+  watchdog.
+- Issue #513, found after the first run: for the three GDL-III games
+  (muddychildren, cherylsbirthday, russiancards) the measurement code
+  read knowledge against the wrong play history, for every version. It
+  was fixed by #516. The three games were then rerun for every version
+  and the control at 10028fe, with a fresh reference cache (#518, 11
+  min in all; V2.2's method code is unchanged since the freeze), and
+  their rows replace the earlier ones. Groupings, consistency and BCubed
+  do not read behaviour and were unaffected.
 
-**Caveat (issue #513, found after this run).** For the three GDL-III
-test games (muddychildren, cherylsbirthday, russiancards) the
-measurement code evaluated knowledge against the wrong play history,
-for every version. So the cherylsbirthday and russiancards rows below,
-V2.2's and the earlier versions' alike, are to be rerun once #513's fix
-merges; muddychildren is run then. Groupings, consistency and BCubed do
-not read behaviour and are unaffected.
+## 1. Displayed-group removals (15 test games)
 
-## 1. Displayed-group removals (14 test games)
-
-V2.2's removals are this run's. V2.0's and V2.1's rows, and the V0
-control (`random_matched`, seed 0) for "neither matches", are the
-post-freeze item-8 test runs (48ee0f0, the same measuring code). Where
-both runs made the same intervention (same game, procedure, statements,
-protected and relaxed counts), all **162 rows are equal**; the
-reference side (changes, state counts) is equal on every game.
-Scored by `runs/v22_display_test_score.py` into
+V2.2's removals are this run's; V2.0's and V2.1's rows and the V0
+control (`random_matched`, seed 0) for "neither matches" are item 8's
+(`runs/disp_test.json.gz`, `runs/disp_ctl_test.json.gz`), measured
+with the same code. Where both made the same intervention (same game,
+procedure, statements, protected and relaxed counts), all **173 rows
+are equal**, and the reference side (changes, state counts) is equal on
+every game. Scored by `runs/v22_display_test_score.py` into
 `runs/v22_display_test_scored.json`. Wins / ties / losses for V2.2 on
 the both-valid rules (D(b)):
 
 | procedure | against | both-valid rules | D(b) | with "neither matches" |
 |---|---|---|---|---|
-| ownership | V2.1 | 61 | **17 / 27 / 17** | **13 / 41 / 7** (25 neither) |
-| ownership | V2.0 | 61 | 4 / 27 / 30 | 4 / 34 / 23 (15 neither) |
-| delete group | V2.1 | 67 | 12 / 38 / 17 | 10 / 50 / 7 (24 neither) |
-| delete group | V2.0 | 71 | 0 / 27 / 44 | 0 / 34 / 37 (9 neither) |
+| ownership | V2.1 | 64 | **17 / 27 / 20** | **9 / 46 / 9** (30 neither) |
+| ownership | V2.0 | 64 | 4 / 27 / 33 | 4 / 35 / 25 (20 neither) |
+| delete group | V2.1 | 70 | 14 / 37 / 19 | 12 / 50 / 8 (23 neither) |
+| delete group | V2.0 | 74 | 1 / 29 / 44 | 1 / 33 / 40 (6 neither) |
 
-Valid removals / displayed groups: ownership V2.2 47 / 155, V2.1
-50 / 146, V2.0 98 / 301; delete group V2.2 63 / 155, V2.1 68 / 146,
-V2.0 191 / 301. (On the first 13 games, before foxgeese_mini: ownership
-against V2.1 17 / 26 / 12, with "neither matches" 13 / 39 / 3.)
+Valid removals / displayed groups: ownership V2.2 52 / 165, V2.1
+56 / 157, V2.0 103 / 313; delete group V2.2 69 / 165, V2.1 73 / 157,
+V2.0 197 / 313.
+
+Before #513's fix, on 14 games (muddychildren held), ownership against
+V2.1 was 17 / 27 / 17, with "neither matches" 13 / 41 / 7. The three
+GDL-III games, ownership against V2.1, before and after:
+
+| game | before | after | "neither matches", before | "neither matches", after |
+|---|---|---|---|---|
+| cherylsbirthday | 5 / 0 / 0 | 4 / 0 / 1 | 5 / 0 / 0 | 0 / 5 / 0 |
+| russiancards | 0 / 3 / 0 | 1 / 2 / 0 | 0 / 3 / 0 | 1 / 2 / 0 |
+| muddychildren | held | 0 / 1 / 2 | held | 0 / 1 / 2 |
 
 So on the test games, under ownership (the declared procedure), V2.2
-ties V2.1 on wins and losses (17 each) and beats it with "neither
-matches" (13 against 7); under whole-group deletion it loses to V2.1
-without the control (12 / 17) and beats it with it (10 / 7). Against
-V2.0, whose many smaller groups give more and closer valid removals,
-V2.2 loses on both procedures.
+loses to V2.1 slightly without the control (17 wins, 20 losses) and
+ties it with "neither matches" (9 and 9). Under whole-group deletion it
+loses to V2.1 without the control (14 / 19) and beats it with it
+(12 / 8). Against V2.0, whose many smaller groups give more and closer
+valid removals, V2.2 loses on both procedures.
 
 ## 2. The objective claim
 

@@ -5,9 +5,9 @@ dev,ownership,V2.0 vs V1 (V1.8),61 of 79,58 / 3 / 0,24 / 37 / 0 (35),"dropthree,
 dev,deletion,V2.1 vs V1 (V1.8),71 of 79,55 / 16 / 0,53 / 18 / 0 (4),"breakthrough5, nim"
 dev,deletion,V2.1 vs V2.0,76 of 79,1 / 18 / 57,1 / 19 / 56 (1),nim
 dev,deletion,V2.0 vs V1 (V1.8),71 of 79,65 / 6 / 0,65 / 6 / 0 (0),"breakthrough5, nim"
-test,ownership,V2.1 vs V1 (V1.8),63 of 76,26 / 18 / 19,21 / 28 / 14 (19),"chomp_3x3, hex_3x3, synth_shared"
-test,ownership,V2.1 vs V2.0,72 of 76,7 / 18 / 47,3 / 29 / 40 (18),chomp_3x3
-test,ownership,V2.0 vs V1 (V1.8),67 of 76,45 / 16 / 6,40 / 21 / 6 (12),"hex_3x3, synth_shared"
-test,deletion,V2.1 vs V1 (V1.8),63 of 76,22 / 31 / 10,17 / 38 / 8 (23),"chomp_3x3, hex_3x3, synth_shared"
-test,deletion,V2.1 vs V2.0,72 of 76,3 / 20 / 49,3 / 26 / 43 (9),chomp_3x3
-test,deletion,V2.0 vs V1 (V1.8),67 of 76,46 / 19 / 2,41 / 24 / 2 (9),"hex_3x3, synth_shared"
+test,ownership,V2.1 vs V1 (V1.8),66 of 79,29 / 17 / 20,20 / 31 / 15 (23),"chomp_3x3, hex_3x3, synth_shared"
+test,ownership,V2.1 vs V2.0,75 of 79,7 / 22 / 46,3 / 37 / 35 (23),chomp_3x3
+test,ownership,V2.0 vs V1 (V1.8),70 of 79,47 / 16 / 7,38 / 25 / 7 (16),"hex_3x3, synth_shared"
+test,deletion,V2.1 vs V1 (V1.8),66 of 79,25 / 31 / 10,20 / 38 / 8 (22),"chomp_3x3, hex_3x3, synth_shared"
+test,deletion,V2.1 vs V2.0,75 of 79,3 / 22 / 50,3 / 25 / 47 (6),chomp_3x3
+test,deletion,V2.0 vs V1 (V1.8),70 of 79,49 / 19 / 2,47 / 21 / 2 (6),"hex_3x3, synth_shared"
