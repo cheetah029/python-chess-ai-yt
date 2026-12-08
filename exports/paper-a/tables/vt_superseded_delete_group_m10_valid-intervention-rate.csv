@@ -1,20 +1,20 @@
-game,V1 (V1.8),V2 (V2.1),V2.0
-Development games,,,
-tictactoe,0.167,0.592,0.592
-nim,0.000,0.100,0.100
-corridor,0.700,0.785,0.785
-breakthrough5,0.000,0.644,0.644
-othello4,0.125,0.611,0.611
-dev total,0.198,0.546,0.546
-Test games,,,
-skirmish,0.375,0.579,0.579
-kalah_mini,0.417,0.734,0.734
-dotsboxes_2x2,0.286,0.713,0.713
-hex_3x3,0.000,0.228,0.228
-checkers_4x4,0.200,0.647,0.647
-foxgeese_mini,0.400,0.726,0.726
-chomp_3x3,0.200,0.558,0.558
-synth_independent,0.250,0.455,0.455
-synth_shared,0.000,0.431,0.431
-synth_redundant,0.250,0.500,0.500
-test total,0.238,0.557,0.557
+game,V1 (V1.8),V2 (V2.2),V2.0,V2.1
+Development games,,,,
+tictactoe,0.167,0.592,0.592,0.592
+nim,0.000,0.100,0.100,0.100
+corridor,0.700,0.785,0.785,0.785
+breakthrough5,0.000,0.644,0.644,0.644
+othello4,0.125,0.611,0.611,0.611
+dev total,0.198,0.546,0.546,0.546
+Test games,,,,
+skirmish,0.375,0.579,0.579,0.579
+kalah_mini,0.417,0.734,0.734,0.734
+dotsboxes_2x2,0.286,0.713,0.713,0.713
+hex_3x3,0.000,0.228,0.228,0.228
+checkers_4x4,0.200,0.647,0.647,0.647
+foxgeese_mini,0.400,0.726,0.726,0.726
+chomp_3x3,0.200,0.558,0.558,0.558
+synth_independent,0.250,0.455,0.455,0.455
+synth_shared,0.000,0.431,0.431,0.431
+synth_redundant,0.250,0.500,0.500,0.500
+test total,0.238,0.557,0.557,0.557

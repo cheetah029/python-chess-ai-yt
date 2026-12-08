@@ -1,4 +1,4 @@
-game,V0 (V0.0),V1 (V1.8),V2 (V2.1),V2 top-k,V0 (V2 shapes),V0 (V2.1 shapes),‖,lgref_postfreeze_noterminal †,singletons,name_tokens,link_communities,louvain_hard,leiden,leiden_hard,dependency_louvain,components,one_group
+game,V0 (V0.0),V1 (V1.8),V2 (V2.2),V2 top-k,V0 (V2 shapes),V0 (V2.2 shapes),‖,lgref_postfreeze_noterminal †,singletons,name_tokens,link_communities,louvain_hard,leiden,leiden_hard,dependency_louvain,components,one_group
 Development games,,,,,,,,,,,,,,,,,
 tictactoe,"1.33 [1.03, 1.63]/1.5",1/2,0/2,2/2,"0.00 [0.00, 0.00]/2.0",same interventions as V0 (V2 shapes),,1/2,0/2,0/2,0/2,1/2,1/2,1/2,2/2,0/0,0/0
 nim,"0.07 [0.00, 0.17]/0.1",0/0,0/2,0/2,"0.00 [0.00, 0.00]/2.0",same interventions as V0 (V2 shapes),,0/0,0/2,0/2,1/2,1/2,0/0,0/0,0/0,0/0,0/0

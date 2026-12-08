@@ -41,21 +41,21 @@ RUNS = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
 #: doc test checks these against docs/lgref-versions.md.
 VERSIONS = (('V0', 'V0.0', 'random_matched', '8d8a0ed'),
             ('V1', 'V1.8', 'lgref', 'ab7b33b'),
-            ('V2', 'V2.1', 'lgref_v21_ra', 'fe9af9c'))
+            ('V2', 'V2.2', 'lgref_v22', '99d89c4'))
 
 #: Columns that belong with the versions but are not versions:
 #: (method, label, note).
 VERSION_EXTRAS = (
     ('lgref_v2_top_k', 'V2 top-k',
      "V2's top k interventions by focus, k = V1's intervention count on "
-     'the game (C6, `lgref/bench/v2_budget.py`); the same for V2.0 and '
-     'V2.1'),
+     'the game (C6, `lgref/bench/v2_budget.py`); the same for V2.0, V2.1 '
+     'and V2.2 (the same candidate pool)'),
     ('random_matched_v2', 'V0 (V2 shapes)',
      "V0 re-drawn to V2's shapes: V2's candidates, ownership contexts and "
      'rule level under a random permutation, 30 draws; with V2.0\'s rule '
      'level'),
-    ('random_matched_v21_ra', 'V0 (V2.1 shapes)',
-     "the same with V2.1's rule level; its interventions are V0 (V2 "
+    ('random_matched_v22', 'V0 (V2.2 shapes)',
+     "the same with V2.2's rule level; its interventions are V0 (V2 "
      "shapes)'s, so it is measured on Metrics 11-12 only"),
 )
 
@@ -64,10 +64,18 @@ VERSION_EXTRAS = (
 #: column takes V2.0's intervention rows (relabelled) when the saved
 #: snapshot confirms that, and V2.1's null shows this instead.
 SAME_INTERVENTIONS = {'random_matched_v21_ra':
+                      'same interventions as V0 (V2 shapes)',
+                      'random_matched_v22':
                       'same interventions as V0 (V2 shapes)'}
 
-#: V2's representative (V2.1) and V2.0, the build it superseded.
-REP, V20 = 'lgref_v21_ra', 'lgref_v2'
+#: V2's representative (V2.2, the user's decision 2026-12-07) and the
+#: two builds it superseded.
+REP, V21, V20 = 'lgref_v22', 'lgref_v21_ra', 'lgref_v2'
+
+#: Each superseded build's own null (V0 re-drawn to its shapes) for the
+#: grouping metrics.
+NULLS = {V20: 'random_matched_v2', V21: 'random_matched_v21_ra',
+         REP: 'random_matched_v22'}
 
 #: Superseded builds of a version (#485): (method, label, note). They are
 #: never columns of the main tables; the appendix "Superseded versions"
@@ -75,16 +83,24 @@ REP, V20 = 'lgref_v21_ra', 'lgref_v2'
 SUPERSEDED = (
     (V20, 'V2.0',
      "V2's first frozen build (`lgref-v2-freeze.md`), superseded by V2.1 "
-     '(the user\'s decision, 2026-12-01, #456). The two have the same '
-     'candidates and interventions, so their cells on Metrics 1-10 are '
-     'identical by construction (checked on every game); they differ on '
-     'Metrics 11-12, the displayed rule level'),)
+     '(the user\'s decision, 2026-12-01, #456)'),
+    (V21, 'V2.1',
+     "V2's representative from 2026-12-01, superseded by V2.2 (the "
+     "user's decision, 2026-12-07, #499: its 169-statement catch-all "
+     'group on Royal Chess)'),)
+
+#: What the superseded builds share with the representative.
+SUPERSEDED_SHARED = (
+    'V2.0, V2.1 and V2.2 have the same candidates and interventions, so '
+    'their cells on Metrics 1-10 are identical by construction (checked '
+    'on every game); they differ on Metrics 11-12, the displayed rule '
+    'level')
 
 #: The heading of the appendix that holds the superseded builds.
 SUPERSEDED_HEADING = '## Appendix: Superseded versions'
 
 #: The suffix of each of that appendix's metric headings.
-SUPERSEDED_SUFFIX = ' · V2.0'
+SUPERSEDED_SUFFIX = ' · superseded'
 
 #: Labelled post-freeze variants: columns, never versions.
 VARIANTS = (('lgref_postfreeze_noterminal',
@@ -98,7 +114,7 @@ BASELINES = ('singletons', 'name_tokens', 'link_communities',
 DRAWN = ('random_matched', 'random_matched_v2')
 
 #: Drawn methods whose BCubed is pooled over draws (exp2 only).
-POOLED = DRAWN + ('random_matched_v21_ra',)
+POOLED = DRAWN + ('random_matched_v21_ra', 'random_matched_v22')
 
 PROCEDURES = (('ownership', 'ownership (primary)'),
               ('delete_group', 'delete-group'))
@@ -216,6 +232,28 @@ def _v21_shares_v20(runs, split):
                               for g in snap['games'].values())
 
 
+#: V2.2's snapshot of its frozen build per split (development round 6 on
+#: the development set, the frozen run on the test set): each game
+#: records whether V2.2's candidates and contexts equal V2.0's.
+V22_SNAPSHOTS = {'dev': 'v22r6_rule_level_dev.json',
+                 'test': 'v22_rule_level_test.json'}
+
+#: V2.2's grouping runs (frozen build). The development files named
+#: `v22_*_dev.json` are the WITHDRAWN draft's, so the frozen build's
+#: development runs have their own names (#517).
+V22_GROUPING_RUNS = {
+    'exp4': {'dev': 'v22f_exp4_dev.json', 'test': 'v22_exp4_test.json'},
+    'exp2': {'dev': 'v22f_exp2_dev.json', 'test': 'v22_exp2_test.json'}}
+
+
+def _v22_shares_v20(runs, split):
+    """Whether V2.2's saved snapshot shows its candidates and contexts
+    equal to V2.0's on every game of the split."""
+    snap = _maybe(os.path.join(runs, V22_SNAPSHOTS[split]))
+    return bool(snap) and all(g['candidates_equal']
+                              for g in snap['games'].values())
+
+
 def load(runs=RUNS, split='dev'):
     """Everything one split's tables need, from the saved runs:
     {'games', 'setup', 'exp1': {method: [rows per draw]},
@@ -244,10 +282,13 @@ def load(runs=RUNS, split='dev'):
         by_method['lgref_v2_top_k'] = v2_budget.top_k_rows(
             {'rows': by_method['lgref'] + by_method['lgref_v2']})
     exp1_rows = {m: [rows] for m, rows in by_method.items()}
-    alias = _v21_shares_v20(runs, split) and bool(by_method.get('lgref_v2'))
-    if alias:
-        exp1_rows['lgref_v21_ra'] = [[dict(r, method='lgref_v21_ra')
-                                      for r in by_method['lgref_v2']]]
+    aliases = [m for m, shares in (
+        (V21, _v21_shares_v20(runs, split)),
+        (REP, _v22_shares_v20(runs, split)))
+        if shares and by_method.get(V20)]
+    for method in aliases:
+        exp1_rows[method] = [[dict(r, method=method)
+                              for r in by_method[V20]]]
     n_draws = {}
     for method, name in (('random_matched', 'draws_exp1_{}.json.gz'),
                          ('random_matched_v2', 'v2_draws_exp1_{}.json.gz')):
@@ -262,14 +303,14 @@ def load(runs=RUNS, split='dev'):
 
     exp4 = collections.defaultdict(list)
     for name in ('exp4_{}.json', 'pf_exp4_{}.json', 'v2_exp4_{}.json',
-                 'v21r_exp4_{}.json'):
+                 'v21r_exp4_{}.json', V22_GROUPING_RUNS['exp4'][split]):
         got = _maybe(path(name))
         for row in (got or {}).get('rows', ()):
             exp4[row['method']].append(row)
 
     exp2 = collections.defaultdict(list)
     for name in ('exp2_{}.json', 'pf_exp2_{}.json', 'v2_exp2_{}.json',
-                 'v21r_exp2_{}.json'):
+                 'v21r_exp2_{}.json', V22_GROUPING_RUNS['exp2'][split]):
         got = _maybe(path(name))
         for row in (got or {}).get('rows', ()):
             exp2[row['method']].append(row)
@@ -287,10 +328,10 @@ def load(runs=RUNS, split='dev'):
         got = _maybe(path(name))
         for row in (got or {}).get('rows', ()):
             traces[(method, row['draw'])].append(row)
-    if alias:
-        traces[('lgref_v21_ra', None)] = [
-            dict(r, method='lgref_v21_ra')
-            for r in traces.get(('lgref_v2', None), ())]
+    for method in aliases:
+        traces[(method, None)] = [
+            dict(r, method=method)
+            for r in traces.get((V20, None), ())]
     return {'games': exp1['games'], 'setup': exp1['setup'],
             'exp1': exp1_rows, 'exp4': dict(exp4), 'exp2': dict(exp2),
             'traces': dict(traces), 'n_draws': n_draws.get(
@@ -438,7 +479,7 @@ def columns(superseded=False):
     """[(label, method, group)]: the versions with their extras, then the
     variants and the comparison methods. With `superseded`, the columns of
     the appendix "Superseded versions": V1, V2's representative and the
-    superseded V2.0 (#485)."""
+    superseded V2.0 and V2.1 (#485, #517)."""
     by = dict((v[2], v) for v in VERSIONS)
     if superseded:
         return ([('V1 ({})'.format(by['lgref'][1]), 'lgref', 'version'),
@@ -460,7 +501,11 @@ SEPARATOR = '‖'
 
 #: The labels of V2's two nulls in comparison lines.
 NULL_LABELS = {'random_matched_v2': 'V0 (V2 shapes)',
-               'random_matched_v21_ra': 'V0 (V2.1 shapes)'}
+               'random_matched_v21_ra': 'V0 (V2.1 shapes)',
+               'random_matched_v22': 'V0 (V2.2 shapes)'}
+
+#: Each superseded build's label.
+LABELS = dict((m, label) for m, label, _n in SUPERSEDED)
 
 #: The budget-matched column is a choice of V2's interventions, not a
 #: grouping: grouping metrics have nothing of its own to show.
@@ -547,25 +592,42 @@ def _count_lines(values, rules, split):
 
 
 def _superseded_count_lines(values, rules, split):
-    """V2.0's comparison lines of a rule metric (appendix, #485)."""
+    """Each superseded build's comparison lines of a rule metric
+    (appendix, #485, #517): against V1, against V0 re-drawn to V2's
+    shapes (its interventions' null), and V2 against it."""
     def wtl(a, b):
         return (wins_ties_losses(values[a], values[b], rules)
                 if values[a] and values[b] else None)
-    null = wtl(V20, 'random_matched_v2')
-    return ['- **V2.0 − V1, {}**: wins / ties / losses over the {} '
-            'targeted rules: {}'.format(split, len(rules),
-                                        _fmt_wtl(wtl(V20, 'lgref'))),
-            '- V2.0 − V0 (V2 shapes), {}: mean wins / ties / losses '
-            'over draws: {}'.format(
-                split, 'pending' if null is None else
-                '{:.1f} / {:.1f} / {:.1f}'.format(*null)),
-            '- V2 − V2.0, {}: wins / ties / losses over the {} targeted '
-            'rules: {}'.format(split, len(rules),
-                               _fmt_wtl(wtl(REP, V20)))]
+    out = []
+    for method, label, _n in SUPERSEDED:
+        null = wtl(method, 'random_matched_v2')
+        out += ['- **{} − V1, {}**: wins / ties / losses over the {} '
+                'targeted rules: {}'.format(label, split, len(rules),
+                                            _fmt_wtl(wtl(method, 'lgref'))),
+                '- {} − V0 (V2 shapes), {}: mean wins / ties / losses '
+                'over draws: {}'.format(
+                    label, split, 'pending' if null is None else
+                    '{:.1f} / {:.1f} / {:.1f}'.format(*null)),
+                '- V2 − {}, {}: wins / ties / losses over the {} targeted '
+                'rules: {}'.format(label, split, len(rules),
+                                   _fmt_wtl(wtl(REP, method)))]
+        out += ['- {} − {}, {}: wins / ties / losses over the {} '
+                'targeted rules: {}'.format(label, LABELS[earlier], split,
+                                            len(rules),
+                                            _fmt_wtl(wtl(method, earlier)))
+                for earlier in _earlier(method)]
+    return out
+
+
+def _earlier(method):
+    """The superseded builds before `method` (V2.1 was compared with
+    V2.0 when it represented V2; that line is kept)."""
+    order = [m for m, _l, _n in SUPERSEDED]
+    return order[:order.index(method)]
 
 
 #: The methods every comparison line may read, whether or not a column.
-COMPARED = ('lgref', REP, V20, 'random_matched_v2')
+COMPARED = ('lgref', REP, V20, V21, 'random_matched_v2')
 
 
 def count_table(datasets, metric, procedure, superseded=False):
@@ -613,7 +675,8 @@ def continuous_table(datasets, metric, procedure, superseded=False):
         per_game = collections.defaultdict(dict)
         lines.append(_set_heading(split, cols))
         for game in games:
-            for m in COMPARED + ('random_matched_v21_ra',):
+            for m in COMPARED + ('random_matched_v21_ra',
+                                 'random_matched_v22'):
                 got = (units(data, m, metric, procedure, game)
                        if has(data, m, metric) else [])
                 if got:
@@ -658,18 +721,26 @@ def continuous_table(datasets, metric, procedure, superseded=False):
                 list(diffs.values())) if diffs else (None, None, None)))
 
         if superseded:
-            compare.append('- **V2.0 − V1, {}**: the mean over games of the '
-                           'per-game difference, with a 95% bootstrap '
-                           'interval over games: {}'.format(
-                               split, line(V20, 'lgref')))
-            compare.append('- V2.0 − V0 (V2 shapes), {}: the same, against '
-                           'the pooled draws: {}'.format(
-                               split, line(V20, 'random_matched_v2')))
-            compare.append('- V2 − V2.0, {}: the same: {}'.format(
-                split, line(REP, V20)))
+            for method, label, _n in SUPERSEDED:
+                null = 'random_matched_v2' if metric == 'valid' \
+                    else NULLS[method]
+                compare.append('- **{} − V1, {}**: the mean over games of '
+                               'the per-game difference, with a 95% '
+                               'bootstrap interval over games: {}'.format(
+                                   label, split, line(method, 'lgref')))
+                compare.append('- {} − {}, {}: the same, against the '
+                               'pooled draws: {}'.format(
+                                   label, NULL_LABELS[null], split,
+                                   line(method, null)))
+                compare.append('- V2 − {}, {}: the same: {}'.format(
+                    label, split, line(REP, method)))
+                for earlier in _earlier(method):
+                    compare.append('- {} − {}, {}: the same: {}'.format(
+                        label, LABELS[earlier], split,
+                        line(method, earlier)))
             continue
         null = 'random_matched_v2' if metric == 'valid' \
-            else 'random_matched_v21_ra'
+            else NULLS[REP]
         compare.append('- **V2 − V1, {}**: the mean over games of the '
                        'per-game difference, with a 95% bootstrap interval '
                        'over games: {}'.format(split, line(REP, 'lgref')))
@@ -681,7 +752,7 @@ def continuous_table(datasets, metric, procedure, superseded=False):
 
 HEADER = """# Paper A: grouping-version tables
 
-Issues #410, #446 and #485. **Generated by
+Issues #410, #446, #485 and #517. **Generated by
 `python -m lgref.bench.version_tables` from the saved runs in
 `docs/paper-a/runs/`. Do not edit by hand**:
 `lgref/tests/test_paper_a_version_tables.py` regenerates this file and
@@ -696,14 +767,20 @@ one table per metric.
   with targeted rules (5 dev, 10 test); rates and scores a row per game
   measured.
 - **Columns**: the versions V0, V1 and V2 by their representatives
-  (V2's is V2.1, chosen by the user on 2026-12-01; `results-v21.md`),
+  (V2's is V2.2, chosen by the user on 2026-12-07; `results-v22.md`),
   with {extras}; then, after **‖**, the labelled post-freeze variant (†)
   and the comparison methods (`docs/lgref-versions.md`, "Baselines are
   not versions"). A column whose runs do not exist yet says "pending".
-- **Superseded builds are not in the main tables** (#485). V2.0, which
-  V2.1 superseded, is in the last appendix, "Superseded versions": for
-  each metric, its column beside V1 and V2 (V2.1), and its comparison
+- **Superseded builds are not in the main tables** (#485, #517). V2.0
+  and V2.1 are in the last appendix, "Superseded versions": for each
+  metric, their columns beside V1 and V2 (V2.2), and their comparison
   lines.
+- **These tables measure ablation capability, not grouping
+  effectiveness** (the user's framing): Metrics 1-10 score each
+  method's candidate pool. The primary evidence of grouping
+  effectiveness is the removal of the DISPLAYED groups
+  (`results-displayed-removals.md`, `results-v22.md`); Metrics 11-12
+  (consistency, BCubed) are supporting evidence.
 - **Cells are the column's own value**, at each method's closest
   ablation of each rule (the valid, non-empty, changing intervention
   with the smallest exactness; ties by smaller collateral, then group
@@ -723,7 +800,7 @@ one table per metric.
   runs have 5 seeds, not 30 draws, and its cell is the pooled mean.
 - **Under each table, one comparison line per set: V2 − V1**, then a
   second against the null for V2, V0 re-drawn to V2's shapes (against
-  draws, the mean over draws; on Metrics 11-12, V0 re-drawn to V2.1's
+  draws, the mean over draws; on Metrics 11-12, V0 re-drawn to V2.2's
   shapes). For rule
   metrics, wins / ties / losses over the targeted rules on the metric's
   per-rule value (a win is a smaller value; a rule with no valid
@@ -734,7 +811,7 @@ one table per metric.
   set).
 - **Ownership** (the primary procedure) gives the main tables;
   **delete-group** follows in the first appendix, and **superseded
-  versions** (V2.0) in the second.
+  versions** (V2.0, V2.1) in the second.
 - Objective metrics first. The subjective ones (BCubed; the blind
   ratings in `results-v2.md`) are labelled SUBJECTIVE.
 - † `lgref_postfreeze_noterminal`: {variant}.
@@ -764,14 +841,17 @@ def build(runs=RUNS):
 
 
 SUPERSEDED_INTRO = (
-    'V2.0 ({note}).\n\n'
+    '\n'.join('- {}: {}.'.format(label, note)
+              for _m, label, note in SUPERSEDED) + '\n\n'
+    + SUPERSEDED_SHARED + '.\n\n'
     'Every metric of the main tables and of the delete-group appendix, '
-    'with three columns: V1 (V1.8), V2 (V2.1) and V2.0, each cell as in '
-    'the main tables. Under each table, per set: V2.0 − V1, V2.0 − V0 '
-    '(V2 shapes) (V0 re-drawn to V2.0\'s shapes, the null V2.0 was '
-    'declared against), and V2 − V2.0, computed as in the main tables. '
-    'On Metrics 1-10 V2.0 equals V2 (V2.1) by construction, so its lines '
-    'there repeat V2\'s.\n').format(note=SUPERSEDED[0][2])
+    'with four columns: V1 (V1.8), V2 (V2.2), V2.0 and V2.1, each cell as '
+    'in the main tables. Under each table, per set and per superseded '
+    'build: its difference from V1, from its null (on Metrics 1-10, V0 '
+    're-drawn to V2\'s shapes; on Metrics 11-12, V0 re-drawn to its own '
+    'rule level\'s shapes), and V2 − that build, computed as in the main '
+    'tables. On Metrics 1-10 the three builds have the same '
+    'interventions, so these lines repeat V2\'s.\n')
 
 
 def _body(datasets, sections, superseded):

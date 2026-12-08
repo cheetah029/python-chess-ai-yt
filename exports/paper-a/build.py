@@ -176,7 +176,7 @@ def vt_sections(text=None):
             if part == 'superseded':
                 procedure = ('delete_group' if ' · delete-group' in title
                              else 'ownership')
-            title = re.sub(r' · (delete-group|V2\.0)', '', title)
+            title = re.sub(r' · (delete-group|V2\.0|superseded)', '', title)
             section = {'part': part, 'procedure': procedure,
                        'number': int(heading.group(1)), 'title': title,
                        'table': [], 'lines': []}
