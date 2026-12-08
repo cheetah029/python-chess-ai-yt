@@ -359,6 +359,52 @@ RULES = {
         'Players take turns choosing a remaining square and eating it '
         'together with every square above it and to its right. The player '
         'who eats the poisoned square loses.'),
+    # ---- the held-out games (2026-12-08; never grouped before V2.3) ----
+    'lightsout_3x3': (
+        'One player, the solver, faces a 3x3 panel of lights; four start '
+        'lit. Pressing a light toggles it and the lights directly above, '
+        'below, left and right of it (on becomes off, off becomes on). The '
+        'solver has at most six presses. The solver wins when every light '
+        'is off, and loses if a light is still on after the sixth press.'),
+    'goofspiel_3': (
+        'Two players, east and west, each hold the cards 1, 2 and 3. There '
+        'are three rounds with prizes worth 3, 1 and 2 points in that '
+        'order. In every round both players choose one card from their '
+        'hand at the same time, and the card is spent. The higher card '
+        'wins the round\'s prize; on equal cards nobody scores. After the '
+        'third round the player with more points wins; equal points is a '
+        'draw.'),
+    'pentago_lite': (
+        'A 4x4 board made of four 2x2 quadrants. White moves first. A turn '
+        'has two parts: the player places a stone of their colour on an '
+        'empty cell, then turns any one quadrant a quarter turn clockwise, '
+        'the stones moving with it. The game ends after a turn that leaves '
+        'three stones of one colour in a line (a row, a column or a '
+        'diagonal of adjacent cells), or when the board is full. A player '
+        'with a line whose opponent has none wins; otherwise it is a '
+        'draw.'),
+    'battleship_mini': (
+        'Two players, red and blue, each have a hidden 3x3 sea. First, both '
+        'players at the same time place one ship two cells long in their '
+        'own sea, lying across or upright; neither sees the other\'s ship. '
+        'Then they take turns, red first, firing at a cell of the '
+        'opponent\'s sea they have not fired at before. The shooter learns '
+        '"hit" or "miss"; the target learns where the shot fell. A player '
+        'whose ship has both cells hit loses, and the shooter wins.'),
+    'snakesladders_mini': (
+        'Two players, amber and green, race along squares 1 to 9, both '
+        'starting on square 1, amber first. On a turn the mover says "go" '
+        'and a die showing 1 or 2 is rolled by chance; both players see '
+        'the roll. The mover advances that many squares, but a roll that '
+        'would pass square 9 leaves them where they are. Landing on square '
+        '3 climbs a ladder to square 6; landing on square 8 slides down a '
+        'snake to square 4. The first to reach square 9 wins. After twenty '
+        'turns without a winner the game is a draw.'),
+    'domineering_4x4': (
+        'Two players, upright and across, share an empty 4x4 board; '
+        'upright moves first. On a turn, upright covers two empty cells '
+        'one above the other; across covers two empty cells side by side. '
+        'A player who cannot cover two such cells on their turn loses.'),
     'synth_independent': _SYNTH_RULES,
     'synth_shared': _SYNTH_RULES,
     'synth_redundant': _SYNTH_RULES + (

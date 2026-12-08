@@ -33,6 +33,8 @@ circularity, and the user must review it.
 | reference groupings (`lgref/bench/references/*.csv`) | Claude | **provisional**. Not human annotations |
 | reference variants and probes (`lgref/bench/variants/*.yaml`) | Claude | executable specifications, derived from each game's stated rules |
 | annotation packet (`docs/paper-a/annotation/`) | Claude | blank; for human annotators |
+| held-out games and their simulators (`lgref/bench/games/`, `lgref/bench/simulators.py`, 2026-12-08) | Claude | checked against a second implementation; no grouping method has seen them (see "The held-out games") |
+| held-out reference sheets and full-coverage removals | a fresh Claude agent, blind to every grouping and result (to be written) | not yet written |
 | full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
 
 - **Reference groupings.** The controls' sheets are converted mechanically
@@ -54,10 +56,13 @@ circularity, and the user must review it.
   passing) before any method was run on the pilots. The user should still
   review them.
 
-## The benchmark: two sets, development and test
+## The benchmark: development, test and held-out sets
 
-There are exactly **two** sets, development and test. Every game is in
-one of them, or is excluded with a reason. The sets are recorded in
+There were **two** sets, development and test, until 2026-12-08, when
+the user added a third, **held-out** set of six new games as a clean
+final test (see "The held-out games" and "Departures"). Every game is in
+one of them, or is excluded with a reason. Held-out results are never
+pooled with test results. The sets are recorded in
 `lgref/bench/catalog.py` and pinned by
 `lgref/tests/test_paper_a_benchmark.py`. A game's set never changes once
 it is written, and every results table names its set. The sets are cut
@@ -198,6 +203,62 @@ and freezing at once, a loan at the end).
 
 A second large game, three-a-side football, was drafted but stopped at
 151 statements, short of the 300 asked for; it was not added.
+
+### The held-out games (2026-12-08)
+
+Every V2.x result on the 15 test games is known, so the test set can no
+longer show how the method does on games nobody has looked at. On
+2026-12-08 the user decided to keep tuning on development games only,
+disclose that the test games were seen, and add six NEW games as a
+clean final test (`finish-plan-2026-12-08.md`, decision 1.2(b)). They
+form the `heldout` set in `lgref/bench/catalog.py`, chosen to widen the
+kinds of game covered: a one-player puzzle, simultaneous bidding, a
+two-part turn, hidden placement (GDL-II), a random role (GDL-II) and
+asymmetric moves.
+
+| game | statements | kind | check | result |
+|---|---|---|---|---|
+| lightsout_3x3 | 37 | one player, toggles, six presses | all 769 reachable states | 0 problems |
+| goofspiel_3 | 64 | simultaneous bids, scores | all 53 reachable states | 0 problems |
+| pentago_lite | 72 | place then turn a quadrant | 3,000 random games, 36,981 states | 0 problems |
+| battleship_mini | 42 | GDL-II, hidden ships, shots | first 200,000 states (breadth first) | 0 problems |
+| snakesladders_mini | 83 | GDL-II, random die, ladder and snake | all 337 reachable states | 0 problems |
+| domineering_4x4 | 41 | asymmetric dominoes | all 2,443 reachable states | 0 problems |
+
+Each was written by Claude in infix HRF from rules first stated in plain
+words (`annotation.RULES`), and is checked, as the other games are,
+against a plain-Python implementation (`lgref.bench.simulators`) in
+every visited state: legal moves, successors, ending and payoff
+(percepts are not compared). Both implementations were written by the
+same author, so agreement rules out encoding slips, not a shared
+misreading of the rules. The check fails on two mutated descriptions
+per game (`lgref/tests/test_paper_a_heldout_games.py`).
+
+**They stay unseen until V2.3 is frozen.** No grouping method (V1 to
+V2.3, or any baseline) may run on them before the declared final run:
+
+- `lgref.identify.heldout_guard` fingerprints a game's statements by
+  their shapes, independent of statement order, goal order, argument
+  order and names, and every grouping entry point
+  (`lgref.identify.graph.ClauseGraph` and `lgref.bench.methods.run`)
+  refuses a held-out game. A renamed, reordered or argument-permuted
+  copy is refused too; rewrites that change the number of statements
+  are not caught (the guard prevents mistakes, not disguises).
+- The final run is permitted only when
+  `docs/paper-a/heldout-final-run.md` names the frozen V2.3 commit on a
+  line `Frozen commit: <SHA>` AND the environment variable
+  `LGREF_HELDOUT_FINAL_RUN` equals that SHA. That file is written only
+  after the freeze.
+- `catalog.existing()` with no set named leaves them out.
+- Listing statements, simulators, the well-formedness check and the
+  probes group nothing and are allowed.
+
+**Their references.** Only full-coverage rule removals are written for
+them (one removal per rule of the sheet), no targeted variants. The
+reference sheets and the removals are written by a fresh Claude agent
+that has seen no grouping and no result, from the plain words and the
+GDL only, as for the full-coverage removals of the other games (#505).
+The annotation packets (`docs/paper-a/annotation/<game>/`) are blank.
 
 ## Reference variants and probes
 
@@ -940,3 +1001,16 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     version. The reference cache keys include these sources, so no
     stale row is reused. Groupings, consistency and BCubed do not read
     behaviour and do not change.
+- **2026-12-08, six held-out games added, after every V2.x test
+  result.**
+  - *Why.* The 15 test games have been seen: every V2.x result on them
+    is known, and V2.3 is being developed after those results. The
+    paper discloses this. The user decided (finish plan, decision
+    1.2(b)) to add six new games, never grouped by any method, as a
+    clean final test.
+  - *What.* A third set, `heldout`, of six games (see "The held-out
+    games"). The development and test sets do not change.
+  - *Blindness.* A guard refuses every grouping method on them until
+    the declared final run after V2.3's freeze; their reference sheets
+    and full-coverage removals are written by a fresh blind agent.
+    Their results are reported separately, never pooled with test.

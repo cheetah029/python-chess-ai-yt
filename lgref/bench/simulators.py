@@ -1038,3 +1038,347 @@ SIMULATORS = {
     'synth_redundant': TallyRace,
     'homestead': Homestead,
 }
+
+
+# ---- held-out games (2026-12-08): never grouped before V2.3's freeze ------
+
+class LightsOut(object):
+    """Lights Out 3x3: one solver, six presses, toggle a cell and its
+    orthogonal neighbours; all lights off wins."""
+
+    roles = ('solver',)
+
+    def initial(self):
+        return frozenset({('lit', '1', '1'), ('lit', '2', '2'),
+                          ('lit', '3', '2'), ('lit', '2', '3'),
+                          ('step', '0')})
+
+    @staticmethod
+    def _read(state):
+        lit = {(int(f[1]), int(f[2])) for f in state if f[0] == 'lit'}
+        step = [int(f[1]) for f in state if f[0] == 'step'][0]
+        return lit, step
+
+    def legal(self, state, role):
+        return sorted(('press', _num(x), _num(y))
+                      for x in (1, 2, 3) for y in (1, 2, 3))
+
+    def terminal(self, state):
+        lit, step = self._read(state)
+        return not lit or step == 6
+
+    def goals(self, state):
+        lit, _s = self._read(state)
+        return {'solver': {0 if lit else 100}}
+
+    def next(self, state, moves):
+        lit, step = self._read(state)
+        _p, x, y = moves['solver']
+        x, y = int(x), int(y)
+        toggled = {(x, y)} | {(a, b) for a, b in
+                              ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+                              if 1 <= a <= 3 and 1 <= b <= 3}
+        lit = lit ^ toggled
+        return frozenset({('lit', _num(a), _num(b)) for a, b in lit}
+                         | {('step', _num(step + 1))})
+
+
+class Goofspiel(object):
+    """Goofspiel with cards 1-3, prizes 3, 1, 2, simultaneous bids."""
+
+    roles = ('east', 'west')
+    PRIZES = {1: 3, 2: 1, 3: 2}
+
+    def initial(self):
+        return frozenset({('hand', p, _num(c)) for p in self.roles
+                          for c in (1, 2, 3)}
+                         | {('score', p, '0') for p in self.roles}
+                         | {('round', '1')})
+
+    @staticmethod
+    def _read(state):
+        hands = {(f[1], int(f[2])) for f in state if f[0] == 'hand'}
+        scores = {f[1]: int(f[2]) for f in state if f[0] == 'score'}
+        rnd = [int(f[1]) for f in state if f[0] == 'round'][0]
+        return hands, scores, rnd
+
+    def legal(self, state, role):
+        hands, _s, _r = self._read(state)
+        return sorted(('bid', _num(c)) for p, c in hands if p == role)
+
+    def terminal(self, state):
+        return self._read(state)[2] == 4
+
+    def goals(self, state):
+        _h, s, _r = self._read(state)
+        e, w = s['east'], s['west']
+        if e == w:
+            return {'east': {50}, 'west': {50}}
+        return {'east': {100 if e > w else 0}, 'west': {100 if w > e else 0}}
+
+    def next(self, state, moves):
+        hands, scores, rnd = self._read(state)
+        bid = {p: int(moves[p][1]) for p in self.roles}
+        hands = {(p, c) for p, c in hands if bid[p] != c}
+        if bid['east'] != bid['west']:
+            win = 'east' if bid['east'] > bid['west'] else 'west'
+            scores = dict(scores)
+            scores[win] += self.PRIZES[rnd]
+        return frozenset({('hand', p, _num(c)) for p, c in hands}
+                         | {('score', p, _num(v)) for p, v in scores.items()}
+                         | {('round', _num(rnd + 1))})
+
+
+class PentagoLite(object):
+    """4x4, place a stone then turn a 2x2 quadrant clockwise; three in
+    a row after a turn."""
+
+    roles = ('white', 'black')
+    STONE = {'white': 'w', 'black': 'b'}
+    QUAD = {1: (1, 1), 2: (3, 1), 3: (1, 3), 4: (3, 3)}
+
+    def initial(self):
+        return frozenset({('cell', _num(x), _num(y), 'e')
+                          for x in range(1, 5) for y in range(1, 5)}
+                         | {('control', 'white'), ('phase', 'place')})
+
+    @staticmethod
+    def _read(state):
+        board = {(int(f[1]), int(f[2])): f[3] for f in state
+                 if f[0] == 'cell'}
+        control = [f[1] for f in state if f[0] == 'control'][0]
+        phase = [f[1] for f in state if f[0] == 'phase'][0]
+        return board, control, phase
+
+    @staticmethod
+    def _line(board, s):
+        for x in range(1, 5):
+            for y in range(1, 5):
+                for dx, dy in ((1, 0), (0, 1), (1, 1), (1, -1)):
+                    cells = [(x + k * dx, y + k * dy) for k in range(3)]
+                    if all(board.get(c) == s for c in cells):
+                        return True
+        return False
+
+    def legal(self, state, role):
+        board, control, phase = self._read(state)
+        if role != control:
+            return ['noop']
+        if phase == 'place':
+            return sorted(('place', _num(x), _num(y))
+                          for (x, y), v in board.items() if v == 'e')
+        return sorted(('turn', _num(q)) for q in (1, 2, 3, 4))
+
+    def terminal(self, state):
+        board, _c, phase = self._read(state)
+        if phase != 'place':
+            return False
+        return (self._line(board, 'w') or self._line(board, 'b')
+                or 'e' not in board.values())
+
+    def goals(self, state):
+        board, _c, _p = self._read(state)
+        lw, lb = self._line(board, 'w'), self._line(board, 'b')
+        if lw == lb:
+            return {'white': {50}, 'black': {50}}
+        return {'white': {100 if lw else 0}, 'black': {100 if lb else 0}}
+
+    def next(self, state, moves):
+        board, control, phase = self._read(state)
+        board = dict(board)
+        move = moves[control]
+        if phase == 'place':
+            board[(int(move[1]), int(move[2]))] = self.STONE[control]
+            nphase, ncontrol = 'turn', control
+        else:
+            x0, y0 = self.QUAD[int(move[1])]
+            a, b, c, d = ((x0, y0), (x0, y0 + 1), (x0 + 1, y0 + 1),
+                          (x0 + 1, y0))       # clockwise: a->b->c->d->a
+            va, vb, vc, vd = board[a], board[b], board[c], board[d]
+            board[b], board[c], board[d], board[a] = va, vb, vc, vd
+            nphase = 'place'
+            ncontrol = 'black' if control == 'white' else 'white'
+        return frozenset({('cell', _num(x), _num(y), v)
+                          for (x, y), v in board.items()}
+                         | {('control', ncontrol), ('phase', nphase)})
+
+
+class BattleshipMini(object):
+    """Two hidden 3x3 seas, one 2-cell ship each, alternate shots."""
+
+    roles = ('red', 'blue')
+
+    def initial(self):
+        return frozenset({('phase', 'setup')})
+
+    @staticmethod
+    def _read(state):
+        ships = {(f[1], int(f[2]), int(f[3])) for f in state
+                 if f[0] == 'ship'}
+        shots = {(f[1], int(f[2]), int(f[3])) for f in state
+                 if f[0] == 'shot'}
+        control = [f[1] for f in state if f[0] == 'control']
+        phase = [f[1] for f in state if f[0] == 'phase'][0]
+        return ships, shots, (control[0] if control else None), phase
+
+    @staticmethod
+    def _other(p):
+        return 'blue' if p == 'red' else 'red'
+
+    def _sunk(self, state, p):
+        ships, shots, _c, phase = self._read(state)
+        return phase == 'play' and all((p, x, y) in shots
+                                       for q, x, y in ships if q == p)
+
+    def legal(self, state, role):
+        ships, shots, control, phase = self._read(state)
+        if phase == 'setup':
+            out = [('place', '1', _num(y), 'h') for y in (1, 2, 3)]
+            out += [('place', '2', _num(y), 'h') for y in (1, 2, 3)]
+            out += [('place', _num(x), '1', 'v') for x in (1, 2, 3)]
+            out += [('place', _num(x), '2', 'v') for x in (1, 2, 3)]
+            return sorted(out)
+        if role != control:
+            return ['noop']
+        q = self._other(role)
+        return sorted(('shoot', _num(x), _num(y))
+                      for x in (1, 2, 3) for y in (1, 2, 3)
+                      if (q, x, y) not in shots)
+
+    def terminal(self, state):
+        return any(self._sunk(state, p) for p in self.roles)
+
+    def goals(self, state):
+        out = {}
+        for p in self.roles:
+            if self._sunk(state, p):
+                out[p] = {0}
+            elif self._sunk(state, self._other(p)):
+                out[p] = {100}
+            else:
+                out[p] = {0}
+        return out
+
+    def next(self, state, moves):
+        ships, shots, control, phase = self._read(state)
+        if phase == 'setup':
+            for p in self.roles:
+                _m, x, y, d = moves[p]
+                x, y = int(x), int(y)
+                ships.add((p, x, y))
+                ships.add((p, x + 1, y) if d == 'h' else (p, x, y + 1))
+            control = 'red'
+        else:
+            _m, x, y = moves[control]
+            shots.add((self._other(control), int(x), int(y)))
+            control = self._other(control)
+        return frozenset({('ship', p, _num(x), _num(y)) for p, x, y in ships}
+                         | {('shot', p, _num(x), _num(y))
+                            for p, x, y in shots}
+                         | {('control', control), ('phase', 'play')})
+
+
+class SnakesLadders(object):
+    """Track 1-9, die 1-2 rolled by nature, ladder 3->6, snake 8->4,
+    exact finish, draw after 20 turns."""
+
+    roles = ('amber', 'green', 'random')
+    JUMP = {3: 6, 8: 4}
+
+    def initial(self):
+        return frozenset({('at', 'amber', '1'), ('at', 'green', '1'),
+                          ('control', 'amber'), ('turn', '0')})
+
+    @staticmethod
+    def _read(state):
+        at = {f[1]: int(f[2]) for f in state if f[0] == 'at'}
+        control = [f[1] for f in state if f[0] == 'control'][0]
+        turn = [int(f[1]) for f in state if f[0] == 'turn'][0]
+        return at, control, turn
+
+    def legal(self, state, role):
+        _a, control, _t = self._read(state)
+        if role == 'random':
+            return [('roll', '1'), ('roll', '2')]
+        return ['go'] if role == control else ['noop']
+
+    def terminal(self, state):
+        at, _c, turn = self._read(state)
+        return 9 in at.values() or turn == 20
+
+    def goals(self, state):
+        at, _c, _t = self._read(state)
+        home = {p for p, s in at.items() if s == 9}
+        out = {'random': {0}}
+        for p in ('amber', 'green'):
+            out[p] = {100} if p in home else ({0} if home else {50})
+        return out
+
+    def next(self, state, moves):
+        at, control, turn = self._read(state)
+        at = dict(at)
+        target = at[control] + int(moves['random'][1])
+        if target <= 9:
+            at[control] = self.JUMP.get(target, target)
+        other = 'green' if control == 'amber' else 'amber'
+        return frozenset({('at', p, _num(s)) for p, s in at.items()}
+                         | {('control', other), ('turn', _num(turn + 1))})
+
+
+class Domineering(object):
+    """Domineering 4x4: upright covers (x,y),(x,y+1); across covers
+    (x,y),(x+1,y); a player who cannot move loses."""
+
+    roles = ('upright', 'across')
+
+    def initial(self):
+        return frozenset({('free', _num(x), _num(y))
+                          for x in range(1, 5) for y in range(1, 5)}
+                         | {('control', 'upright')})
+
+    @staticmethod
+    def _read(state):
+        free = {(int(f[1]), int(f[2])) for f in state if f[0] == 'free'}
+        control = [f[1] for f in state if f[0] == 'control'][0]
+        return free, control
+
+    @staticmethod
+    def _covers(free, role):
+        dx, dy = (0, 1) if role == 'upright' else (1, 0)
+        return sorted((x, y) for x, y in free if (x + dx, y + dy) in free)
+
+    def legal(self, state, role):
+        free, control = self._read(state)
+        if role != control:
+            return ['noop']
+        return sorted(('cover', _num(x), _num(y))
+                      for x, y in self._covers(free, role))
+
+    def terminal(self, state):
+        free, control = self._read(state)
+        return not self._covers(free, control)
+
+    def goals(self, state):
+        _f, control = self._read(state)
+        other = 'across' if control == 'upright' else 'upright'
+        return {control: {0}, other: {100}}
+
+    def next(self, state, moves):
+        free, control = self._read(state)
+        _m, x, y = moves[control]
+        x, y = int(x), int(y)
+        dx, dy = (0, 1) if control == 'upright' else (1, 0)
+        free = free - {(x, y), (x + dx, y + dy)}
+        other = 'across' if control == 'upright' else 'upright'
+        return frozenset({('free', _num(a), _num(b)) for a, b in free}
+                         | {('control', other)})
+
+
+SIMULATORS.update({
+    'lightsout_3x3': LightsOut,
+    'goofspiel_3': Goofspiel,
+    'pentago_lite': PentagoLite,
+    'battleship_mini': BattleshipMini,
+    'snakesladders_mini': SnakesLadders,
+    'domineering_4x4': Domineering,
+})
