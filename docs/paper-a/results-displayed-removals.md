@@ -32,13 +32,14 @@ control is `random_matched` at seed 0 (`v22ctl_display_dev.json`,
 `disp_ctl_test.json.gz`); draws 1-4 are in `disp_ctl_draws_dev.json.gz`.
 "pending" marks a method whose run is missing.
 
-**Issue #513 (a pre-existing measurement bug, found 2026-12-07).** For
-GDL-III games (knowledge), the benchmark never sets or resets the play
-history that knowledge is evaluated against, so knowledge can be read
-against the wrong history. Muddy children is HELD (not in these
-tables) until #513 is fixed; Cheryl's birthday and Russian cards are
-included but PROVISIONAL, and the test-set totals and D(b) counts that
-include them may move. This affects every version alike.
+**Issue #513 (a pre-existing measurement bug, found 2026-12-07, fixed
+by #516).** For the three GDL-III games (knowledge), the benchmark did
+not set or reset the play history that knowledge is evaluated against,
+so knowledge could be read against the wrong history, for every
+version alike. After the fix, Cheryl's birthday, Russian cards and
+Muddy children were rerun for every version and the V0 control at
+10028fe with a fresh reference cache (#518); their rows replace the
+earlier ones, and Muddy children, held until then, is included.
 
 ## Validity of the displayed-group removals
 
@@ -55,21 +56,22 @@ Valid removals / displayed groups (setup group excluded), per game and in total.
 | dev | dropthree | 0 / 6 | 1 / 6 | 2 / 14 | 7 / 14 | 1 / 6 | 2 / 6 |
 | dev | homestead | 3 / 28 | 11 / 28 | 38 / 85 | 63 / 85 | 17 / 26 | 18 / 26 |
 | dev | **total** | 11 / 81 | 22 / 81 | 64 / 185 | 114 / 185 | 32 / 81 | 34 / 81 |
-| test | hex_3x3 | 0 / 8 | 0 / 8 | 2 / 14 | 3 / 14 | 2 / 10 | 2 / 10 |
-| test | cherylsbirthday (provisional, #513) | 2 / 8 | 2 / 8 | 2 / 12 | 7 / 12 | 2 / 7 | 2 / 7 |
-| test | checkers_4x4 | 3 / 10 | 2 / 10 | 8 / 28 | 15 / 28 | 3 / 12 | 5 / 12 |
-| test | synth_redundant | 2 / 8 | 2 / 8 | 5 / 11 | 6 / 11 | 2 / 7 | 2 / 7 |
 | test | skirmish | 3 / 16 | 6 / 16 | 7 / 23 | 12 / 23 | 3 / 15 | 7 / 15 |
+| test | muddychildren | 3 / 6 | 1 / 6 | 5 / 12 | 6 / 12 | 6 / 11 | 5 / 11 |
+| test | kuhnpoker | 9 / 15 | 10 / 15 | 17 / 26 | 21 / 26 | 8 / 13 | 9 / 13 |
+| test | leducholdem | 14 / 22 | 17 / 22 | 24 / 43 | 37 / 43 | 14 / 24 | 20 / 24 |
+| test | russiancards | 1 / 6 | 1 / 6 | 6 / 37 | 32 / 37 | 4 / 10 | 4 / 10 |
+| test | cherylsbirthday | 1 / 8 | 1 / 8 | 2 / 12 | 7 / 12 | 2 / 7 | 2 / 7 |
+| test | kalah_mini | 2 / 12 | 5 / 12 | 5 / 30 | 20 / 30 | 2 / 11 | 6 / 11 |
+| test | dotsboxes_2x2 | 1 / 7 | 2 / 7 | 3 / 14 | 8 / 14 | 2 / 8 | 4 / 8 |
+| test | hex_3x3 | 0 / 8 | 0 / 8 | 2 / 14 | 3 / 14 | 2 / 10 | 2 / 10 |
+| test | checkers_4x4 | 3 / 10 | 2 / 10 | 8 / 28 | 15 / 28 | 3 / 12 | 5 / 12 |
 | test | foxgeese_mini | 4 / 10 | 2 / 10 | 7 / 30 | 14 / 30 | 5 / 12 | 4 / 12 |
 | test | chomp_3x3 | 1 / 5 | 1 / 5 | 2 / 9 | 4 / 9 | 0 / 4 | 0 / 4 |
-| test | kalah_mini | 2 / 12 | 5 / 12 | 5 / 30 | 20 / 30 | 2 / 11 | 6 / 11 |
-| test | leducholdem | 14 / 22 | 17 / 22 | 24 / 43 | 37 / 43 | 14 / 24 | 20 / 24 |
-| test | synth_shared | 0 / 6 | 0 / 6 | 5 / 12 | 6 / 12 | 1 / 6 | 1 / 6 |
-| test | russiancards (provisional, #513) | 1 / 6 | 1 / 6 | 6 / 37 | 32 / 37 | 4 / 10 | 4 / 10 |
-| test | kuhnpoker | 9 / 15 | 10 / 15 | 17 / 26 | 21 / 26 | 8 / 13 | 9 / 13 |
 | test | synth_independent | 2 / 8 | 2 / 8 | 5 / 12 | 6 / 12 | 2 / 7 | 2 / 7 |
-| test | dotsboxes_2x2 | 1 / 7 | 2 / 7 | 3 / 14 | 8 / 14 | 2 / 8 | 4 / 8 |
-| test | **total** | 44 / 141 | 52 / 141 | 98 / 301 | 191 / 301 | 50 / 146 | 68 / 146 |
+| test | synth_shared | 0 / 6 | 0 / 6 | 5 / 12 | 6 / 12 | 1 / 6 | 1 / 6 |
+| test | synth_redundant | 2 / 8 | 2 / 8 | 5 / 11 | 6 / 11 | 2 / 7 | 2 / 7 |
+| test | **total** | 46 / 147 | 52 / 147 | 103 / 313 | 197 / 313 | 56 / 157 | 73 / 157 |
 
 ## D(b): pairwise comparisons
 
@@ -83,12 +85,12 @@ Wins / ties / losses of the first method against the second, over the covered ru
 | dev | deletion | V2.1 vs V1 (V1.8) | 71 of 79 | 55 / 16 / 0 | 53 / 18 / 0 (4) | breakthrough5, nim |
 | dev | deletion | V2.1 vs V2.0 | 76 of 79 | 1 / 18 / 57 | 1 / 19 / 56 (1) | nim |
 | dev | deletion | V2.0 vs V1 (V1.8) | 71 of 79 | 65 / 6 / 0 | 65 / 6 / 0 (0) | breakthrough5, nim |
-| test | ownership | V2.1 vs V1 (V1.8) | 63 of 76 | 26 / 18 / 19 | 21 / 28 / 14 (19) | chomp_3x3, hex_3x3, synth_shared |
-| test | ownership | V2.1 vs V2.0 | 72 of 76 | 7 / 18 / 47 | 3 / 29 / 40 (18) | chomp_3x3 |
-| test | ownership | V2.0 vs V1 (V1.8) | 67 of 76 | 45 / 16 / 6 | 40 / 21 / 6 (12) | hex_3x3, synth_shared |
-| test | deletion | V2.1 vs V1 (V1.8) | 63 of 76 | 22 / 31 / 10 | 17 / 38 / 8 (23) | chomp_3x3, hex_3x3, synth_shared |
-| test | deletion | V2.1 vs V2.0 | 72 of 76 | 3 / 20 / 49 | 3 / 26 / 43 (9) | chomp_3x3 |
-| test | deletion | V2.0 vs V1 (V1.8) | 67 of 76 | 46 / 19 / 2 | 41 / 24 / 2 (9) | hex_3x3, synth_shared |
+| test | ownership | V2.1 vs V1 (V1.8) | 66 of 79 | 29 / 17 / 20 | 20 / 31 / 15 (23) | chomp_3x3, hex_3x3, synth_shared |
+| test | ownership | V2.1 vs V2.0 | 75 of 79 | 7 / 22 / 46 | 3 / 37 / 35 (23) | chomp_3x3 |
+| test | ownership | V2.0 vs V1 (V1.8) | 70 of 79 | 47 / 16 / 7 | 38 / 25 / 7 (16) | hex_3x3, synth_shared |
+| test | deletion | V2.1 vs V1 (V1.8) | 66 of 79 | 25 / 31 / 10 | 20 / 38 / 8 (22) | chomp_3x3, hex_3x3, synth_shared |
+| test | deletion | V2.1 vs V2.0 | 75 of 79 | 3 / 22 / 50 | 3 / 25 / 47 (6) | chomp_3x3 |
+| test | deletion | V2.0 vs V1 (V1.8) | 70 of 79 | 49 / 19 / 2 | 47 / 21 / 2 (6) | hex_3x3, synth_shared |
 
 ## Sensitivity to the control draw (7 frozen development games)
 

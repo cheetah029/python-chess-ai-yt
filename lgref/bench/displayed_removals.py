@@ -38,11 +38,13 @@ SPLITS = ('dev', 'test')
 PROCEDURES = (('ownership', 'ownership'), ('delete_group', 'deletion'))
 PENDING = 'pending'
 
-#: GDL-III games affected by issue #513 (lgref/bench never sets or resets
-#: the play history that knowledge is evaluated against). Held: not run
-#: until #513 is fixed. Provisional: run, but their numbers may move.
-HELD = {'muddychildren': '#513'}
-PROVISIONAL = {'cherylsbirthday': '#513', 'russiancards': '#513'}
+#: Games held out of the tables, or shown as provisional, with the issue
+#: that holds them. Issue #513 (GDL-III knowledge read against the wrong
+#: play history) held muddychildren and made cherylsbirthday and
+#: russiancards provisional; it was fixed by #516 and the three games
+#: were rerun for every version (#518), so nothing is held now.
+HELD = {}
+PROVISIONAL = {}
 
 
 def _read(path):
@@ -237,13 +239,14 @@ control is `random_matched` at seed 0 (`v22ctl_display_dev.json`,
 `disp_ctl_test.json.gz`); draws 1-4 are in `disp_ctl_draws_dev.json.gz`.
 "pending" marks a method whose run is missing.
 
-**Issue #513 (a pre-existing measurement bug, found 2026-12-07).** For
-GDL-III games (knowledge), the benchmark never sets or resets the play
-history that knowledge is evaluated against, so knowledge can be read
-against the wrong history. Muddy children is HELD (not in these
-tables) until #513 is fixed; Cheryl's birthday and Russian cards are
-included but PROVISIONAL, and the test-set totals and D(b) counts that
-include them may move. This affects every version alike.
+**Issue #513 (a pre-existing measurement bug, found 2026-12-07, fixed
+by #516).** For the three GDL-III games (knowledge), the benchmark did
+not set or reset the play history that knowledge is evaluated against,
+so knowledge could be read against the wrong history, for every
+version alike. After the fix, Cheryl's birthday, Russian cards and
+Muddy children were rerun for every version and the V0 control at
+10028fe with a fresh reference cache (#518); their rows replace the
+earlier ones, and Muddy children, held until then, is included.
 """
 
 

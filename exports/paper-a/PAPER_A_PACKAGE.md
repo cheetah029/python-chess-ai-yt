@@ -554,16 +554,18 @@ inspected before approval", never as an unseen game.
 development rounds, each declared before its code (`results-v22.md`,
 rounds index below), the user approved development round 6 and it was
 frozen at e5edb3b (`lgref-v22-freeze.md`; method `lgref_v22`). It was
-then run ONCE on the test set at that commit. On the test games, by the
-primary measure (removing each displayed group; ownership; only rules
-where both versions have a valid removal), V2.2 beats V2.1 (17 / 26 / 12
-wins / ties / losses; 13 / 39 / 3 when a rule that neither version
-removes better than the random control counts as a tie) and loses to
-V2.0, whose many smaller groups give more and closer valid removals.
-Its consistency on the test set is 0.961 (V1 0.940, V2.1 0.948, V2.0
-0.976). Muddy children's displayed-group removals were held in that
-run, and Cheryl's birthday and Russian cards are being rerun, after the
-GDL-III play-history fix (issue #513, merged 2026-12-07).
+then run ONCE on the test set at that commit. On the 15 test games, by
+the primary measure (removing each displayed group; ownership; only
+rules where both versions have a valid removal), V2.2 slightly loses to
+V2.1 (17 / 27 / 20 wins / ties / losses) and ties it (9 / 46 / 9) when
+a rule that neither version removes better than the random control
+counts as a tie; it loses to V2.0, whose many smaller groups give more
+and closer valid removals. Its consistency on the test set is 0.961
+(V1 0.940, V2.1 0.948, V2.0 0.976). The three knowledge games (Muddy
+children, Cheryl's birthday, Russian cards) were measured after the
+GDL-III play-history fix (issue #513, merged 2026-12-07), for every
+version alike; before it, on 14 games, the first tally was 17 / 27 / 17
+(13 / 41 / 7).
 
 | round | method | code | what it changed | headline |
 |---|---|---|---|---|
@@ -612,12 +614,12 @@ The test-set run:
 
 | procedure | against | both-valid rules | D(b) | with "neither matches" |
 |---|---|---|---|---|
-| ownership | V2.1 | 61 | **17 / 27 / 17** | **13 / 41 / 7** (25 neither) |
-| ownership | V2.0 | 61 | 4 / 27 / 30 | 4 / 34 / 23 (15 neither) |
-| delete group | V2.1 | 67 | 12 / 38 / 17 | 10 / 50 / 7 (24 neither) |
-| delete group | V2.0 | 71 | 0 / 27 / 44 | 0 / 34 / 37 (9 neither) |
+| ownership | V2.1 | 64 | **17 / 27 / 20** | **9 / 46 / 9** (30 neither) |
+| ownership | V2.0 | 64 | 4 / 27 / 33 | 4 / 35 / 25 (20 neither) |
+| delete group | V2.1 | 70 | 14 / 37 / 19 | 12 / 50 / 8 (23 neither) |
+| delete group | V2.0 | 74 | 1 / 29 / 44 | 1 / 33 / 40 (6 neither) |
 
-*Source: `docs/paper-a/results-v22.md`, table 35 (under "1. Displayed-group removals (14 test games)"); CSV `tables/results-v22__35_1-displayed-group-removals-14-test-games.csv`.*
+*Source: `docs/paper-a/results-v22.md`, table 35 (under "1. Displayed-group removals (15 test games)"); CSV `tables/results-v22__35_1-displayed-group-removals-15-test-games.csv`.*
 
 **Frozen configurations, SHAs and dates.**
 
@@ -898,12 +900,12 @@ removals with reasons, and the comparison):
 | dev | deletion | V2.1 vs V1 (V1.8) | 71 of 79 | 55 / 16 / 0 | 53 / 18 / 0 (4) | breakthrough5, nim |
 | dev | deletion | V2.1 vs V2.0 | 76 of 79 | 1 / 18 / 57 | 1 / 19 / 56 (1) | nim |
 | dev | deletion | V2.0 vs V1 (V1.8) | 71 of 79 | 65 / 6 / 0 | 65 / 6 / 0 (0) | breakthrough5, nim |
-| test | ownership | V2.1 vs V1 (V1.8) | 63 of 76 | 26 / 18 / 19 | 21 / 28 / 14 (19) | chomp_3x3, hex_3x3, synth_shared |
-| test | ownership | V2.1 vs V2.0 | 72 of 76 | 7 / 18 / 47 | 3 / 29 / 40 (18) | chomp_3x3 |
-| test | ownership | V2.0 vs V1 (V1.8) | 67 of 76 | 45 / 16 / 6 | 40 / 21 / 6 (12) | hex_3x3, synth_shared |
-| test | deletion | V2.1 vs V1 (V1.8) | 63 of 76 | 22 / 31 / 10 | 17 / 38 / 8 (23) | chomp_3x3, hex_3x3, synth_shared |
-| test | deletion | V2.1 vs V2.0 | 72 of 76 | 3 / 20 / 49 | 3 / 26 / 43 (9) | chomp_3x3 |
-| test | deletion | V2.0 vs V1 (V1.8) | 67 of 76 | 46 / 19 / 2 | 41 / 24 / 2 (9) | hex_3x3, synth_shared |
+| test | ownership | V2.1 vs V1 (V1.8) | 66 of 79 | 29 / 17 / 20 | 20 / 31 / 15 (23) | chomp_3x3, hex_3x3, synth_shared |
+| test | ownership | V2.1 vs V2.0 | 75 of 79 | 7 / 22 / 46 | 3 / 37 / 35 (23) | chomp_3x3 |
+| test | ownership | V2.0 vs V1 (V1.8) | 70 of 79 | 47 / 16 / 7 | 38 / 25 / 7 (16) | hex_3x3, synth_shared |
+| test | deletion | V2.1 vs V1 (V1.8) | 66 of 79 | 25 / 31 / 10 | 20 / 38 / 8 (22) | chomp_3x3, hex_3x3, synth_shared |
+| test | deletion | V2.1 vs V2.0 | 75 of 79 | 3 / 22 / 50 | 3 / 25 / 47 (6) | chomp_3x3 |
+| test | deletion | V2.0 vs V1 (V1.8) | 70 of 79 | 49 / 19 / 2 | 47 / 21 / 2 (6) | hex_3x3, synth_shared |
 
 *Source: `docs/paper-a/results-displayed-removals.md`, table 2 (under "D(b): pairwise comparisons"); CSV `tables/results-displayed-removals__02_d-b-pairwise-comparisons.csv`.*
 
@@ -2164,7 +2166,7 @@ table's position in the document):
 - `docs/paper-a/lgref-v21-declaration.md`: 4 tables, `tables/lgref-v21-declaration__01_the-defect-as-a-measurement.csv` to `tables/lgref-v21-declaration__04_the-dev-evidence-that-chose-the-design.csv`
 - `docs/paper-a/lgref-v21-freeze.md`: 2 tables, `tables/lgref-v21-freeze__01_what-v2-1-is.csv` to `tables/lgref-v21-freeze__02_the-development-check-it-passed.csv`
 - `docs/paper-a/results-v21.md`: 7 tables, `tables/results-v21__01_paper-a-lgref-v2-1-beside-v2-0-453.csv` to `tables/results-v21__07_the-frozen-v2-1-on-the-test-set-run-once.csv`
-- `docs/paper-a/results-v22.md`: 35 tables, `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv` to `tables/results-v22__35_1-displayed-group-removals-14-test-games.csv`
+- `docs/paper-a/results-v22.md`: 36 tables, `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv` to `tables/results-v22__36_1-displayed-group-removals-15-test-games.csv`
 - `docs/paper-a/reference-coverage.md`: 1 tables, `tables/reference-coverage__01_per-game.csv` to `tables/reference-coverage__01_per-game.csv`
 - `docs/lgref-versions.md`: 7 tables, `tables/lgref-versions__01_baselines-are-not-versions.csv` to `tables/lgref-versions__07_v2-a-hierarchy-of-candidate-groups-423.csv`
 - `docs/paper-a/results-displayed-removals.md`: 3 tables, `tables/results-displayed-removals__01_validity-of-the-displayed-group-removals.csv` to `tables/results-displayed-removals__03_sensitivity-to-the-control-draw-7-frozen-develop.csv`
