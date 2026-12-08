@@ -69,8 +69,8 @@ def test_difference_interval():
 def test_columns_versions_first_then_the_others():
     cols = vt.columns()
     methods = [m for _l, m, _g in cols]
-    versions = ['random_matched', 'lgref', 'lgref_v21_ra',
-                'lgref_v2_top_k', 'random_matched_v2', 'random_matched_v21_ra']
+    versions = ['random_matched', 'lgref', 'lgref_v22',
+                'lgref_v2_top_k', 'random_matched_v2', 'random_matched_v22']
     k = len(versions)
     assert methods[:k] == versions
     assert methods[k:] == ([m for m, _ in vt.VARIANTS]
@@ -83,17 +83,18 @@ def test_columns_versions_first_then_the_others():
 
 
 def test_superseded_builds_are_never_main_columns():
-    """#485: V2.0 is in the appendix "Superseded versions" only."""
+    """#485, #517: V2.0 and V2.1 are in the appendix "Superseded
+    versions" only; V2.2 represents V2."""
     superseded = {m for m, _l, _n in vt.SUPERSEDED}
-    assert superseded == {'lgref_v2'}
+    assert superseded == {'lgref_v2', 'lgref_v21_ra'}
     main = vt.columns()
     assert not superseded & {m for _l, m, _g in main}
-    assert 'V2.0' not in {label for label, _m, _g in main}
+    assert not {'V2.0', 'V2.1'} & {label for label, _m, _g in main}
     cols = vt.columns(superseded=True)
     assert [m for _l, m, _g in cols] == [
-        'lgref', 'lgref_v21_ra', 'lgref_v2']
-    assert [label for label, _m, _g in cols] == ['V1 (V1.8)', 'V2 (V2.1)',
-                                                 'V2.0']
+        'lgref', 'lgref_v22', 'lgref_v2', 'lgref_v21_ra']
+    assert [label for label, _m, _g in cols] == [
+        'V1 (V1.8)', 'V2 (V2.2)', 'V2.0', 'V2.1']
     assert vt.SEPARATOR not in vt._header(cols)
 
 
@@ -262,8 +263,8 @@ def check_no_superseded_in_main(main, delete_group):
     for part in (main, delete_group):
         for table in _tables(part):
             header = [c.strip() for c in table.splitlines()[0].split('|')]
-            assert 'V2.0' not in header, header
-        assert not re.search(r'^- (\*\*)?(V2\.0 − |V2 − V2\.0)', part,
+            assert not {'V2.0', 'V2.1'} & set(header), header
+        assert not re.search(r'^- (\*\*)?(V2\.[01] − |V2 − V2\.[01])', part,
                              re.MULTILINE)
 
 
@@ -276,11 +277,11 @@ def test_the_main_table_check_catches_a_superseded_column():
     """Mutation check: put V2.0 back as a main column, or its lines under
     a main table, and the check fails."""
     main, delete_group, _superseded = _parts()
-    back = main.replace('| V2 (V2.1) |', '| V2 (V2.1) | V2.0 |', 1)
+    back = main.replace('| V2 (V2.2) |', '| V2 (V2.2) | V2.1 |', 1)
     assert back != main
     with pytest.raises(AssertionError):
         check_no_superseded_in_main(back, delete_group)
-    line = '\n- V2.0 − V1, test: the same: +0.035 [+0.025, +0.047]\n'
+    line = '\n- V2.1 − V1, test: the same: +0.008 [-0.003, +0.018]\n'
     with pytest.raises(AssertionError):
         check_no_superseded_in_main(main + line, delete_group)
     with pytest.raises(AssertionError):
@@ -323,7 +324,7 @@ def test_one_table_per_metric_with_both_sets_totals_and_comparison():
         == n_metrics
     assert len(re.findall(r'^### Metric \d+:', appendix, re.MULTILINE)) \
         == n_appendix
-    assert len(re.findall(r'^### Metric \d+:.* · V2\.0$', superseded,
+    assert len(re.findall(r'^### Metric \d+:.* · superseded$', superseded,
                           re.MULTILINE)) == n_metrics + n_appendix
     assert not re.search(r'^## Metric', superseded, re.MULTILINE)
     tables = _tables(main + '\n\n' + appendix)
@@ -334,29 +335,32 @@ def test_one_table_per_metric_with_both_sets_totals_and_comparison():
     for split in ('dev', 'test'):
         assert text.count('- **V2 − V1, {}**'.format(split)) == len(tables)
         assert (text.count('- V2 − V0 (V2 shapes), {}'.format(split))
-                + text.count('- V2 − V0 (V2.1 shapes), {}'.format(split))) \
+                + text.count('- V2 − V0 (V2.2 shapes), {}'.format(split))) \
             == len(tables)
     old = _tables(superseded)
     assert len(old) == n_metrics + n_appendix
     for table in old:
-        assert _check_table(table) == ['V1 (V1.8)', 'V2 (V2.1)', 'V2.0']
+        assert _check_table(table) == ['V1 (V1.8)', 'V2 (V2.2)', 'V2.0',
+                                       'V2.1']
     for split in ('dev', 'test'):
         for label in ('- **V2.0 − V1, {}**', '- V2.0 − V0 (V2 shapes), {}',
-                      '- V2 − V2.0, {}'):
+                      '- V2 − V2.0, {}', '- **V2.1 − V1, {}**',
+                      '- V2 − V2.1, {}', '- V2.1 − V2.0, {}'):
             assert superseded.count(label.format(split)) == len(old), label
 
 
 def test_superseded_cells_equal_the_main_cells():
-    """The appendix's V1 and V2 (V2.1) columns repeat the main tables',
-    and on Metrics 1-10 V2.0's cells equal V2.1's (same interventions)."""
+    """The appendix's V1 and V2 (V2.2) columns repeat the main tables',
+    and on Metrics 1-10 V2.0's and V2.1's cells equal V2.2's (the same
+    interventions)."""
     from lgref.tests.test_lgref_v21_tables import parse
     with open(DOC) as handle:
         cells, _lines = parse(handle.read())
-    old = [k for k in cells if k[2] == 'V2.0']
+    old = [k for k in cells if k[2] in ('V2.0', 'V2.1')]
     assert old
-    for section, row, _col in old:
-        for col in ('V1 (V1.8)', 'V2 (V2.1)'):
-            assert (section, row, col) in cells
+    for section, row, col in old:
+        for main in ('V1 (V1.8)', 'V2 (V2.2)'):
+            assert (section, row, main) in cells
         if not section.startswith(('Metric 11:', 'Metric 12:')):
-            assert cells[(section, row, 'V2.0')] \
-                == cells[(section, row, 'V2 (V2.1)')], (section, row)
+            assert cells[(section, row, col)] \
+                == cells[(section, row, 'V2 (V2.2)')], (section, row, col)

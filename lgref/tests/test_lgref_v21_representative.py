@@ -30,29 +30,33 @@ def test_every_paper_a_document_names_v21():
 
 
 def test_numbering_and_tables_agree():
+    """V2.1 represented V2 from 2026-12-01 (#456) until V2.2 superseded
+    it on 2026-12-07 (#517): the numbering and the tables say so."""
     v2 = [v for v in vt.VERSIONS if v[0] == 'V2']
-    assert v2 == [('V2', 'V2.1', 'lgref_v21_ra', 'fe9af9c')]
+    assert v2 == [('V2', 'V2.2', 'lgref_v22', '99d89c4')]
     text = _read(REPO, 'docs', 'lgref-versions.md')
-    assert ("| **V2** | V2.1 (fe9af9c) |" in text
-            and "V2_METHODS['lgref_v21_ra']" in text)
+    assert ("| **V2** | V2.2 (99d89c4) |" in text
+            and "V2_METHODS['lgref_v22']" in text)
     rows = {m.group(1): m.group(0) for m in re.finditer(
         r'^\| \*\*(V2\.\d)\*\* \|.*$', text, re.MULTILINE)}
-    assert 'Representative' in rows['V2.1']
+    assert 'Representative' in rows['V2.2']
+    assert 'Representative' not in rows['V2.1']
     assert 'Representative' not in rows['V2.0']
+    assert 'represented V2 from 2026-12-01' in rows['V2.1']
     tables = _read(PAPER, 'grouping-version-tables.md')
     main, superseded = tables.split(vt.SUPERSEDED_HEADING)
     headers = re.findall(r'^\| game \|(.*)$', main, re.MULTILINE)
     assert headers
     for header in headers:
         cols = [c.strip() for c in header.split('|')]
-        assert cols[:4] == ['V0 (V0.0)', 'V1 (V1.8)', 'V2 (V2.1)',
+        assert cols[:4] == ['V0 (V0.0)', 'V1 (V1.8)', 'V2 (V2.2)',
                             'V2 top-k'], cols[:5]
-    # V2.0 is superseded: its columns are in the appendix only (#485)
+    # V2.0 and V2.1 are superseded: their columns are in the appendix
     headers = re.findall(r'^\| game \|(.*)$', superseded, re.MULTILINE)
     assert headers
     for header in headers:
         cols = [c.strip() for c in header.split('|')]
-        assert cols[:3] == ['V1 (V1.8)', 'V2 (V2.1)', 'V2.0'], cols
+        assert cols[:4] == ['V1 (V1.8)', 'V2 (V2.2)', 'V2.0', 'V2.1'], cols
 
 
 def test_results_v21_summary_is_the_runs():
