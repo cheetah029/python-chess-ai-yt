@@ -777,15 +777,15 @@ BLOCKS_ALL = {
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = parser.add_subparsers(dest='what', required=True)
-    p = sub.add_parser('snapshot')
-    p.add_argument('--split', required=True)
-    p.add_argument('--out', required=True)
-    p.add_argument('--draft', action='store_true',
-                   help='the withdrawn draft (lgref_v22_f1)')
-    p.add_argument('--method', default='lgref_v22')
-    p = sub.add_parser('print')
-    p.add_argument('--draft', action='store_true')
-    p.add_argument('--iteration', type=int, default=1)
+    snap_p = sub.add_parser('snapshot')
+    snap_p.add_argument('--split', required=True)
+    snap_p.add_argument('--out', required=True)
+    snap_p.add_argument('--draft', action='store_true',
+                        help='the withdrawn draft (lgref_v22_f1)')
+    snap_p.add_argument('--method', default='lgref_v22')
+    print_p = sub.add_parser('print')
+    print_p.add_argument('--draft', action='store_true')
+    print_p.add_argument('--iteration', type=int, default=1)
     args = parser.parse_args(argv)
     if args.what == 'snapshot':
         record = snapshot(args.split, first=args.draft,
