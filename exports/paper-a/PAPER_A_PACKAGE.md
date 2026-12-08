@@ -612,12 +612,12 @@ The test-set run:
 
 | procedure | against | both-valid rules | D(b) | with "neither matches" |
 |---|---|---|---|---|
-| ownership | V2.1 | 55 | **17 / 26 / 12** | **13 / 39 / 3** (24 neither) |
-| ownership | V2.0 | 55 | 4 / 26 / 25 | 4 / 33 / 18 (15 neither) |
-| delete group | V2.1 | 61 | 12 / 33 / 16 | 10 / 45 / 6 (23 neither) |
-| delete group | V2.0 | 65 | 0 / 25 / 40 | 0 / 32 / 33 (9 neither) |
+| ownership | V2.1 | 61 | **17 / 27 / 17** | **13 / 41 / 7** (25 neither) |
+| ownership | V2.0 | 61 | 4 / 27 / 30 | 4 / 34 / 23 (15 neither) |
+| delete group | V2.1 | 67 | 12 / 38 / 17 | 10 / 50 / 7 (24 neither) |
+| delete group | V2.0 | 71 | 0 / 27 / 44 | 0 / 34 / 37 (9 neither) |
 
-*Source: `docs/paper-a/results-v22.md`, table 35 (under "1. Displayed-group removals (13 test games)"); CSV `tables/results-v22__35_1-displayed-group-removals-13-test-games.csv`.*
+*Source: `docs/paper-a/results-v22.md`, table 35 (under "1. Displayed-group removals (14 test games)"); CSV `tables/results-v22__35_1-displayed-group-removals-14-test-games.csv`.*
 
 **Frozen configurations, SHAs and dates.**
 
@@ -2148,7 +2148,7 @@ table's position in the document):
 - `docs/paper-a/lgref-v21-declaration.md`: 4 tables, `tables/lgref-v21-declaration__01_the-defect-as-a-measurement.csv` to `tables/lgref-v21-declaration__04_the-dev-evidence-that-chose-the-design.csv`
 - `docs/paper-a/lgref-v21-freeze.md`: 2 tables, `tables/lgref-v21-freeze__01_what-v2-1-is.csv` to `tables/lgref-v21-freeze__02_the-development-check-it-passed.csv`
 - `docs/paper-a/results-v21.md`: 7 tables, `tables/results-v21__01_paper-a-lgref-v2-1-beside-v2-0-453.csv` to `tables/results-v21__07_the-frozen-v2-1-on-the-test-set-run-once.csv`
-- `docs/paper-a/results-v22.md`: 35 tables, `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv` to `tables/results-v22__35_1-displayed-group-removals-13-test-games.csv`
+- `docs/paper-a/results-v22.md`: 35 tables, `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv` to `tables/results-v22__35_1-displayed-group-removals-14-test-games.csv`
 - `docs/paper-a/reference-coverage.md`: 1 tables, `tables/reference-coverage__01_per-game.csv` to `tables/reference-coverage__01_per-game.csv`
 - `docs/lgref-versions.md`: 7 tables, `tables/lgref-versions__01_baselines-are-not-versions.csv` to `tables/lgref-versions__07_v2-a-hierarchy-of-candidate-groups-423.csv`
 - `docs/paper-a/results-displayed-removals.md`: 3 tables, `tables/results-displayed-removals__01_validity-of-the-displayed-group-removals.csv` to `tables/results-displayed-removals__03_sensitivity-to-the-control-draw-7-frozen-develop.csv`
