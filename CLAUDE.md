@@ -221,6 +221,37 @@ Rules:
   the time, not only near 80%: compaction can happen at any moment, even in the
   middle of a response.
 
+# Plan first, vary everything, invariance, watch long jobs (user rule, 2026-12-08)
+
+After a run of large oversights, the user set these rules for ALL decisions
+and implementations:
+
+- **Plan comprehensively before any decision or implementation.** List
+  every factor and trade-off, everything the change touches (code, GDL,
+  tests, docs, results, export, other agents' work), all tests needed, and
+  the measured time. Write the plan down, check it for oversights, get the
+  user's decisions, then implement. No "see a problem, fix it" loops.
+- **Vary and test every hand-chosen value** (weights, thresholds,
+  tolerances, run counts, consensus shares, search bounds, cut fractions,
+  tie rules) and **compare every reasonable alternative algorithm** (for
+  example Louvain, Leiden, Infomap and others), on development data only.
+  Choose final values from the results, iterate, and report the evidence.
+  "A design choice" is never a justification on its own.
+- **The grouping method must be invariant to logically equivalent GDL.**
+  An equivalent way of writing a game must not degrade the grouping.
+  Never write the GDL to suit the method; fix the method. Equivalent
+  representations belong in the invariance rewrites.
+- **Every job over 20 minutes is checked often** against its measured rate
+  (a progress line per unit); a stalled or runaway job is inspected and
+  stopped, never left running.
+- **Explain proactively:** say in plain terms what each step changes in the
+  method or the claims before running it, and report any finding that could
+  change a number at once.
+- **Time estimates are measured, not inflated;** run only the tests a change
+  can affect, and the full suites before merging.
+
+The current plan is `docs/paper-a/finish-plan-2026-12-08.md`.
+
 # Validate every implementation immediately after finishing it
 
 This applies to absolutely everything: code, tests, scripts, experiments,

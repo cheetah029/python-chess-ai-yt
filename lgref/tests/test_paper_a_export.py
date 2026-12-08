@@ -162,10 +162,11 @@ def test_numbers_are_the_generated_documents(out):
 def test_main_tables_never_show_the_superseded_build(out):
     text = out[build.PACKAGE].decode('utf-8')
     main = text[text.index('### 7.1'):text.index('### 7.2')]
-    assert not re.search(r'^\| V2\.0 \|', main, re.MULTILINE)
+    assert not re.search(r'^\| V2\.[01] \|', main, re.MULTILINE)
     appendix = text[text.index('## Appendix B.'):
                     text.index('## Appendix C.')]
     assert re.search(r'^\| V2\.0 \|', appendix, re.MULTILINE)
+    assert re.search(r'^\| V2\.1 \|', appendix, re.MULTILINE)
 
 
 def test_one_csv_per_table(out):

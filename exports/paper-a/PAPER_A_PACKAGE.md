@@ -17,13 +17,13 @@ differs. Per-game rows that are too bulky for this file are in
 `tables/*.csv`; their index is in Appendix C.
 
 **Status.** Built from the repository's `main` branch.
-**V2's representative for Paper A: **[PENDING: representative]**.** The user
+**V2's representative for Paper A: V2.2.** The user
 decided (2026-12-06) that V2.1 cannot be Paper A's method while it
 produces oversized catch-all groups, and that V2.2 be developed on the
 development games until the user approved it, and only then frozen and
-run on the test set. V2.2 status: frozen. The version tables below
-still show V2.1 in V2's column until they are regenerated with the
-representative; V2.0 is in the appendix of superseded versions.
+run on the test set. V2.2 status: frozen. The version tables show
+V2's representative in V2's column; V2.0 and V2.1 are in their appendix
+of superseded versions.
 The working title keeps the word "mechanics" as given. Everywhere else
 the project's terminology is used (Section 2).
 
@@ -380,7 +380,7 @@ groups or interventions within that source of information. The
 |---|---|---|---|
 | **V0** | V0.0 (8d8a0ed) | at random, matched to V1's group sizes and overlap pattern | `lgref.bench.methods.METHODS['random_matched']`; `lgref identify --compare random` |
 | **V1** | V1.8 (ab7b33b) | modularity community detection on the typed statement graph, with an overlap step and the ownership split | `lgref.bench.methods.METHODS['lgref']`; `lgref identify` |
-| **V2** | V2.1 (fe9af9c) | a hierarchy of candidate groups from single statements up (consensus communities, average-linkage merges, name-token groups), each ablated against its own level; a separate rule level for display, with every statement in a group | `lgref.bench.methods.V2_METHODS['lgref_v21_ra']` |
+| **V2** | V2.2 (99d89c4) | a hierarchy of candidate groups from single statements up (consensus communities, average-linkage merges, name-token groups), each ablated against its own level; a separate rule level for display, one group per rule as far as possible (rule keys from `legal` and `does`, helpers placed with their users), every statement in exactly one group | `lgref.bench.methods.V2_METHODS['lgref_v22']` |
 
 *Source: `docs/lgref-versions.md`, table 2 (under "Summary: major versions only"); CSV `tables/lgref-versions__02_summary-major-versions-only.csv`.*
 
@@ -512,9 +512,8 @@ exact). The correction: only the leaves (C1) are deletion-only. The
 other settings were rechecked under the correction (C5 and C9 read only
 groupings, untouched by C4; C6's tie-breaks all score +11 again).
 
-**V2.1 (V2's representative from 2026-12-01; under the user's decision
-of 2026-12-06 it is to be superseded by an approved V2.2; the user's decision,
-2026-12-01).** V2.0's candidates, interventions and settings, so its
+**V2.1 (V2's representative from 2026-12-01, the user's decision;
+superseded by V2.2 on 2026-12-07).** V2.0's candidates, interventions and settings, so its
 Metrics 1-10 equal V2.0's on every game. Only the rule level changes:
 no C9 token split (each consensus community shown whole), and a
 completion step C11: every one-statement unit (a group of one, or a
@@ -627,8 +626,8 @@ The test-set run:
 | V0.0 | null (random, shape-matched) | 2026-11-26 | 379b67d | 8d8a0ed |
 | V1.8 | V1's representative; the Paper A freeze | 2026-11-27 | ab7b33b | ab7b33b (merge of PR #357) |
 | V2.0 | superseded by V2.1 | 2026-11-28 | 0ed85de | 7aa677b |
-| V2.1 | V2's representative until an approved V2.2 (see Status) | 2026-11-30 | 048268c | fe9af9c |
-| V2.2 | frozen (see Status) | 2026-12-07 | e5edb3b | **[PENDING: v22_main_sha]** |
+| V2.1 | V2's representative 2026-12-01 to 2026-12-07; superseded by V2.2 | 2026-11-30 | 048268c | fe9af9c |
+| V2.2 | frozen (see Status) | 2026-12-07 | e5edb3b | 99d89c4 |
 
 *Source: `docs/lgref-versions.md`, `docs/paper-a/freeze.md`,
 `lgref-v2-freeze.md`, `lgref-v21-freeze.md`.*
@@ -927,7 +926,7 @@ grouping effectiveness (see the framing above); M11 and M12 are the
 supporting grouping evidence.
 
 The version tables compare LGREF's versions by their representatives
-(V0, V1, V2 = V2.1) with V2's budget-matched result, V2's nulls, the
+(V0, V1, V2 = V2.2) with V2's budget-matched result, V2's nulls, the
 labelled post-freeze variant (†) and the nine baselines. Each total is
 the set's total row: for M1-M5 and M9, **k/n = rules with 0
 differences of n targeted rules** (12 dev, 20 test); for M6 and M8,
@@ -935,7 +934,7 @@ differences of n targeted rules** (12 dev, 20 test); for M6 and M8,
 ablation**; for M7 the mean (m in brackets); for M10-M12 the mean over
 games. V0 cells are means over 30 draws with a 95% interval over draws.
 "same as V0 (V2 shapes)" (in the source: "same interventions as V0
-(V2 shapes)") marks the V2.1 null, which shares V2's null's
+(V2 shapes)") marks the representative's null, which shares V2's null's
 interventions; "not a grouping" marks the
 budget-matched column on grouping metrics.
 
@@ -945,10 +944,10 @@ budget-matched column on grouping metrics.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | V0 (V0.0) | 0.33 [0.17, 0.50]/12 | 4.20 [3.63, 4.73]/12 | 3.20 [2.67, 3.70]/12 | 1.77 [1.33, 2.20]/12 | 0.50 [0.30, 0.70]/12 | 8.87 [8.23, 9.47]/9.6 | 0.47 [0.39, 0.54] (9.6) | 9.23 [8.57, 9.87]/9.6 | 0.30 [0.13, 0.47]/12 | 0.262 | 0.622 | 0.358 |
 | V1 (V1.8) | 1/12 | 1/12 | 3/12 | 2/12 | 1/12 | 9/10 | 0.40 (10) | 9/10 | 1/12 | 0.225 | 0.956 | 0.702 |
-| V2 (V2.1) | 8/12 | 10/12 | 10/12 | 9/12 | 9/12 | 3/12 | 0.00 (12) | 4/12 | 8/12 | 0.565 | 0.960 | 0.680 |
+| V2 (V2.2) | 8/12 | 10/12 | 10/12 | 9/12 | 9/12 | 3/12 | 0.00 (12) | 4/12 | 8/12 | 0.565 | 0.967 | 0.696 |
 | V2 top-k | 1/12 | 7/12 | 5/12 | 1/12 | 2/12 | 10/12 | 0.25 (12) | 11/12 | 1/12 | 0.875 | not a grouping | not a grouping |
 | V0 (V2 shapes) | 7.03 [7.00, 7.10]/12 | 9.03 [9.00, 9.10]/12 | 10.00 [10.00, 10.00]/12 | 9.00 [9.00, 9.00]/12 | 8.03 [8.00, 8.10]/12 | 3.97 [3.90, 4.00]/12.0 | 0.00 [0.00, 0.00] (12.0) | 4.97 [4.90, 5.00]/12.0 | 7.03 [7.00, 7.10]/12 | 0.562 | 0.721 | 0.326 |
-| V0 (V2.1 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | 0.620 | 0.344 |
+| V0 (V2.2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | 0.628 | 0.353 |
 | lgref_postfreeze_noterminal † | 1/12 | 3/12 | 4/12 | 2/12 | 1/12 | 9/10 | 0.30 (10) | 9/10 | 1/12 | 0.242 | 0.965 | 0.746 |
 | singletons | 1/12 | 7/12 | 5/12 | 2/12 | 2/12 | 9/12 | 0.17 (12) | 11/12 | 1/12 | 0.312 | 0.976 | 0.276 |
 | name_tokens | 1/12 | 7/12 | 5/12 | 1/12 | 2/12 | 10/12 | 0.58 (12) | 11/12 | 1/12 | 0.199 | 0.963 | 0.671 |
@@ -970,10 +969,10 @@ Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal move
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | V0 (V0.0) | 0.87 [0.50, 1.30]/20 | 7.10 [6.43, 7.77]/20 | 14.80 [14.00, 15.53]/20 | 8.40 [7.37, 9.43]/20 | 1.83 [1.30, 2.40]/20 | 14.73 [13.73, 15.70]/17.2 | 0.38 [0.34, 0.42] (17.2) | 15.70 [14.73, 16.67]/17.2 | 0.83 [0.47, 1.27]/20 | 0.247 | 0.608 | 0.352 |
 | V1 (V1.8) | 0/20 | 10/20 | 15/20 | 12/20 | 0/20 | 17/17 | 0.59 (17) | 12/17 | 5/20 | 0.148 | 0.940 | 0.609 |
-| V2 (V2.1) | 13/20 | 19/20 | 20/20 | 18/20 | 15/20 | 3/20 | 0.00 (20) | 7/20 | 13/20 | 0.583 | 0.948 | 0.574 |
+| V2 (V2.2) | 13/20 | 19/20 | 20/20 | 18/20 | 15/20 | 3/20 | 0.00 (20) | 7/20 | 13/20 | 0.583 | 0.961 | 0.627 |
 | V2 top-k | 1/20 | 9/20 | 18/20 | 15/20 | 3/20 | 11/20 | 0.15 (20) | 19/20 | 1/20 | 1.000 | not a grouping | not a grouping |
 | V0 (V2 shapes) | 13.03 [13.00, 13.10]/20 | 19.03 [19.00, 19.10]/20 | 20.00 [20.00, 20.00]/20 | 17.97 [17.90, 18.00]/20 | 15.07 [15.00, 15.17]/20 | 3.00 [3.00, 3.00]/20.0 | 0.00 [0.00, 0.00] (20.0) | 6.93 [6.83, 7.00]/20.0 | 13.03 [13.00, 13.13]/20 | 0.565 | 0.727 | 0.335 |
-| V0 (V2.1 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | 0.611 | 0.341 |
+| V0 (V2.2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | 0.615 | 0.343 |
 | lgref_postfreeze_noterminal † | 0/20 | 8/20 | 11/20 | 10/20 | 0/20 | 13/13 | 0.46 (13) | 9/13 | 4/20 | 0.138 | 0.948 | 0.628 |
 | singletons | 7/20 | 15/20 | 18/20 | 13/20 | 9/20 | 9/20 | 0.10 (20) | 13/20 | 7/20 | 0.244 | 0.976 | 0.295 |
 | name_tokens | 1/20 | 9/20 | 18/20 | 4/20 | 3/20 | 17/20 | 0.05 (20) | 19/20 | 1/20 | 0.257 | 0.961 | 0.504 |
@@ -1033,14 +1032,14 @@ Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal move
 | M10 | dev | V2 − V0 (V2 shapes) | +0.003 [-0.012, +0.023] |
 | M10 | test | V2 − V1 | +0.435 [+0.353, +0.519] |
 | M10 | test | V2 − V0 (V2 shapes) | +0.018 [-0.012, +0.045] |
-| M11 | dev | V2 − V1 | +0.003 [-0.009, +0.020] |
-| M11 | dev | V2 − V0 (V2.1 shapes) | +0.340 [+0.271, +0.396] |
-| M11 | test | V2 − V1 | +0.008 [-0.003, +0.018] |
-| M11 | test | V2 − V0 (V2.1 shapes) | +0.337 [+0.309, +0.364] |
-| M12 | dev | V2 − V1 | -0.021 [-0.108, +0.073] |
-| M12 | dev | V2 − V0 (V2.1 shapes) | +0.336 [+0.302, +0.382] |
-| M12 | test | V2 − V1 | -0.035 [-0.092, +0.032] |
-| M12 | test | V2 − V0 (V2.1 shapes) | +0.233 [+0.196, +0.275] |
+| M11 | dev | V2 − V1 | +0.011 [-0.008, +0.028] |
+| M11 | dev | V2 − V0 (V2.2 shapes) | +0.339 [+0.276, +0.389] |
+| M11 | test | V2 − V1 | +0.021 [+0.007, +0.035] |
+| M11 | test | V2 − V0 (V2.2 shapes) | +0.346 [+0.321, +0.369] |
+| M12 | dev | V2 − V1 | -0.005 [-0.098, +0.102] |
+| M12 | dev | V2 − V0 (V2.2 shapes) | +0.343 [+0.280, +0.409] |
+| M12 | test | V2 − V1 | +0.018 [-0.034, +0.077] |
+| M12 | test | V2 − V0 (V2.2 shapes) | +0.284 [+0.247, +0.326] |
 
 Values: for M1-M9, wins / ties / losses of the first column against the second over the targeted rules (a win is a smaller per-rule value; against a drawn null, the mean over its 30 draws); for M10-M12, the mean over games of the per-game difference, with a 95% bootstrap interval over games in brackets.
 
@@ -1048,7 +1047,7 @@ Values: for M1-M9, wins / ties / losses of the first column against the second o
 
 The primary per-game table (M1, ownership):
 
-| game | V0 (V0.0) | V1 (V1.8) | V2 (V2.1) | V2 top-k | V0 (V2 shapes) | V0 (V2.1 shapes) | ‖ | lgref_postfreeze_noterminal † | singletons | name_tokens | link_communities | louvain_hard | leiden | leiden_hard | dependency_louvain | components | one_group |
+| game | V0 (V0.0) | V1 (V1.8) | V2 (V2.2) | V2 top-k | V0 (V2 shapes) | V0 (V2.2 shapes) | ‖ | lgref_postfreeze_noterminal † | singletons | name_tokens | link_communities | louvain_hard | leiden | leiden_hard | dependency_louvain | components | one_group |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **Development games** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | tictactoe | 0.00 [0.00, 0.00]/2 | 0/2 | 2/2 | 0/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
@@ -1329,7 +1328,7 @@ its interval on the revised sheets: the terminal edge off, +0.045
 [0.003, 0.090] (on the original sheets +0.031 [−0.000, 0.066]). Not
 adopted (Section 4.1). All 35 variants: `tables/results-dev__26_*.csv`.
 
-### 7.5 V2.1, the representative display (objective gate, subjective ratings)
+### 7.5 V2.1's display (V2's representative 2026-12-01 to 2026-12-07)
 
 | | V2.0 | V2.1 (representative) |
 |---|---|---|
@@ -1834,10 +1833,10 @@ merge that rewrote it (the problem of issue #195):
 |---|---|---|---|---|---|---|---|---|---|---|
 | V0 (V0.0) | 0.27 [0.10, 0.43]/12 | 2.77 [2.27, 3.33]/12 | 2.43 [2.00, 2.87]/12 | 1.63 [1.23, 2.03]/12 | 0.30 [0.13, 0.47]/12 | 8.57 [8.03, 9.10]/9.1 | 0.92 [0.82, 1.02] (9.1) | 8.60 [8.07, 9.13]/9.1 | 0.10 [0.00, 0.23]/12 | 0.195 |
 | V1 (V1.8) | 1/12 | 4/12 | 2/12 | 1/12 | 1/12 | 6/7 | 0.43 (7) | 6/7 | 1/12 | 0.198 |
-| V2 (V2.1) | 7/12 | 9/12 | 10/12 | 9/12 | 8/12 | 4/12 | 0.00 (12) | 5/12 | 7/12 | 0.546 |
+| V2 (V2.2) | 7/12 | 9/12 | 10/12 | 9/12 | 8/12 | 4/12 | 0.00 (12) | 5/12 | 7/12 | 0.546 |
 | V2 top-k | 1/12 | 7/12 | 5/12 | 1/12 | 2/12 | 10/12 | 0.25 (12) | 11/12 | 1/12 | 0.875 |
 | V0 (V2 shapes) | 7.00 [7.00, 7.00]/12 | 9.00 [9.00, 9.00]/12 | 10.00 [10.00, 10.00]/12 | 9.00 [9.00, 9.00]/12 | 8.00 [8.00, 8.00]/12 | 4.00 [4.00, 4.00]/12.0 | 0.00 [0.00, 0.00] (12.0) | 5.00 [5.00, 5.00]/12.0 | 7.00 [7.00, 7.00]/12 | 0.527 |
-| V0 (V2.1 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) |
+| V0 (V2.2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) |
 | lgref_postfreeze_noterminal † | 1/12 | 4/12 | 2/12 | 1/12 | 1/12 | 6/7 | 0.43 (7) | 6/7 | 1/12 | 0.196 |
 | singletons | 7/12 | 9/12 | 10/12 | 9/12 | 8/12 | 4/12 | 0.00 (12) | 5/12 | 7/12 | 0.640 |
 | name_tokens | 7/12 | 9/12 | 10/12 | 7/12 | 8/12 | 4/12 | 0.00 (12) | 5/12 | 7/12 | 0.456 |
@@ -1859,10 +1858,10 @@ Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal move
 |---|---|---|---|---|---|---|---|---|---|---|
 | V0 (V0.0) | 0.13 [0.00, 0.30]/20 | 3.30 [2.63, 3.97]/20 | 8.47 [7.33, 9.57]/20 | 5.20 [4.33, 6.13]/20 | 0.47 [0.23, 0.77]/20 | 12.93 [12.03, 13.83]/13.9 | 0.81 [0.74, 0.88] (13.9) | 13.03 [12.17, 13.93]/13.9 | 0.17 [0.03, 0.33]/20 | 0.130 |
 | V1 (V1.8) | 2/20 | 12/20 | 15/20 | 14/20 | 2/20 | 15/17 | 0.65 (17) | 10/17 | 6/20 | 0.238 |
-| V2 (V2.1) | 15/20 | 20/20 | 20/20 | 18/20 | 17/20 | 3/20 | 0.00 (20) | 5/20 | 14/20 | 0.557 |
+| V2 (V2.2) | 15/20 | 20/20 | 20/20 | 18/20 | 17/20 | 3/20 | 0.00 (20) | 5/20 | 14/20 | 0.557 |
 | V2 top-k | 2/20 | 10/20 | 18/20 | 15/20 | 4/20 | 10/20 | 0.15 (20) | 18/20 | 2/20 | 1.000 |
 | V0 (V2 shapes) | 13.03 [13.00, 13.10]/20 | 19.00 [18.90, 19.10]/20 | 19.97 [19.90, 20.00]/20 | 17.87 [17.73, 17.97]/20 | 15.03 [15.00, 15.10]/20 | 3.03 [3.00, 3.10]/20.0 | 0.00 [0.00, 0.00] (20.0) | 6.97 [6.90, 7.00]/20.0 | 13.00 [13.00, 13.00]/20 | 0.495 |
-| V0 (V2.1 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) |
+| V0 (V2.2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) | same as V0 (V2 shapes) |
 | lgref_postfreeze_noterminal † | 2/20 | 9/20 | 11/20 | 10/20 | 2/20 | 13/15 | 0.67 (15) | 9/15 | 4/20 | 0.235 |
 | singletons | 13/20 | 19/20 | 20/20 | 18/20 | 15/20 | 3/20 | 0.00 (20) | 7/20 | 13/20 | 0.635 |
 | name_tokens | 7/20 | 12/20 | 19/20 | 9/20 | 9/20 | 11/20 | 0.05 (20) | 12/20 | 6/20 | 0.443 |
@@ -1920,25 +1919,29 @@ Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal move
 | M10 | dev | V2 − V0 (V2 shapes) | +0.019 [-0.006, +0.057] |
 | M10 | test | V2 − V1 | +0.319 [+0.265, +0.377] |
 | M10 | test | V2 − V0 (V2 shapes) | +0.062 [+0.044, +0.080] |
+| M10 | V2.0 |  | V2's first frozen build (`lgref-v2-freeze.md`), superseded by V2.1 (the user's decision, 2026-12-01, #456). |
+| M10 | V2.1 |  | its 169-statement catch-all group on Royal Chess). |
 
 Values: for M1-M9, wins / ties / losses of the first column against the second over the targeted rules (a win is a smaller per-rule value; against a drawn null, the mean over its 30 draws); for M10-M12, the mean over games of the per-game difference, with a 95% bootstrap interval over games in brackets.
 
 *Source: `docs/paper-a/grouping-version-tables.md`, the lines under each main delete_group table; also `tables/vt_comparison_lines.csv`.*
 
-## Appendix B. Superseded versions: V2.0
+## Appendix B. Superseded versions: V2.0 and V2.1
 
 V2.0 is V2's first frozen build, superseded by V2.1 (the user's
-decision, 2026-12-01). It has the same candidates and interventions as
-V2.1, so its M1-M10 equal V2.1's by construction (checked on every
-game); it differs on M11-M12, the displayed rule level.
+decision, 2026-12-01); V2.1 was superseded by V2.2 (the user's
+decision, 2026-12-07). V2.0, V2.1 and V2.2 have the same candidates and
+interventions, so their M1-M10 are equal by construction (checked on
+every game); they differ on M11-M12, the displayed rule level.
 
 **Ownership, development set:**
 
 | method | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 | M11 | M12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | V1 (V1.8) | 1/12 | 1/12 | 3/12 | 2/12 | 1/12 | 9/10 | 0.40 (10) | 9/10 | 1/12 | 0.225 | 0.956 | 0.702 |
-| V2 (V2.1) | 8/12 | 10/12 | 10/12 | 9/12 | 9/12 | 3/12 | 0.00 (12) | 4/12 | 8/12 | 0.565 | 0.960 | 0.680 |
+| V2 (V2.2) | 8/12 | 10/12 | 10/12 | 9/12 | 9/12 | 3/12 | 0.00 (12) | 4/12 | 8/12 | 0.565 | 0.967 | 0.696 |
 | V2.0 | 8/12 | 10/12 | 10/12 | 9/12 | 9/12 | 3/12 | 0.00 (12) | 4/12 | 8/12 | 0.565 | 0.979 | 0.562 |
+| V2.1 | 8/12 | 10/12 | 10/12 | 9/12 | 9/12 | 3/12 | 0.00 (12) | 4/12 | 8/12 | 0.565 | 0.960 | 0.680 |
 
 Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal moves; M3 = Rule changes in endings; M4 = Rule changes in payoffs; M5 = Rule changes in successors (representation-dependent); M6 = Breakage (collateral > 0); M7 = Fragility (other rules broken); M8 = Shortfall (atoms of the rule not removed); M9 = Play-out differences; M10 = Valid intervention rate; M11 = Consistency across equivalent encodings; M12 = BCubed F1 against the provisional reference sheets (SUBJECTIVE, kind a).
 
@@ -1949,8 +1952,9 @@ Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal move
 | method | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 | M11 | M12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | V1 (V1.8) | 0/20 | 10/20 | 15/20 | 12/20 | 0/20 | 17/17 | 0.59 (17) | 12/17 | 5/20 | 0.148 | 0.940 | 0.609 |
-| V2 (V2.1) | 13/20 | 19/20 | 20/20 | 18/20 | 15/20 | 3/20 | 0.00 (20) | 7/20 | 13/20 | 0.583 | 0.948 | 0.574 |
+| V2 (V2.2) | 13/20 | 19/20 | 20/20 | 18/20 | 15/20 | 3/20 | 0.00 (20) | 7/20 | 13/20 | 0.583 | 0.961 | 0.627 |
 | V2.0 | 13/20 | 19/20 | 20/20 | 18/20 | 15/20 | 3/20 | 0.00 (20) | 7/20 | 13/20 | 0.583 | 0.976 | 0.471 |
+| V2.1 | 13/20 | 19/20 | 20/20 | 18/20 | 15/20 | 3/20 | 0.00 (20) | 7/20 | 13/20 | 0.583 | 0.948 | 0.574 |
 
 Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal moves; M3 = Rule changes in endings; M4 = Rule changes in payoffs; M5 = Rule changes in successors (representation-dependent); M6 = Breakage (collateral > 0); M7 = Fragility (other rules broken); M8 = Shortfall (atoms of the rule not removed); M9 = Play-out differences; M10 = Valid intervention rate; M11 = Consistency across equivalent encodings; M12 = BCubed F1 against the provisional reference sheets (SUBJECTIVE, kind a).
 
@@ -1961,170 +1965,181 @@ Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal move
 | M1 | dev | V2.0 − V1 | 11 / 1 / 0 |
 | M1 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
 | M1 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M1 | dev | V2.1 − V1 | 11 / 1 / 0 |
+| M1 | dev | V2.1 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M1 | dev | V2 − V2.1 | 0 / 12 / 0 |
+| M1 | dev | V2.1 − V2.0 | 0 / 12 / 0 |
 | M1 | test | V2.0 − V1 | 20 / 0 / 0 |
 | M1 | test | V2.0 − V0 (V2 shapes) | 1.9 / 18.0 / 0.1 |
 | M1 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M1 | test | V2.1 − V1 | 20 / 0 / 0 |
+| M1 | test | V2.1 − V0 (V2 shapes) | 1.9 / 18.0 / 0.1 |
+| M1 | test | V2 − V2.1 | 0 / 20 / 0 |
+| M1 | test | V2.1 − V2.0 | 0 / 20 / 0 |
 | M2 | dev | V2.0 − V1 | 10 / 1 / 1 |
 | M2 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
 | M2 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M2 | dev | V2.1 − V1 | 10 / 1 / 1 |
+| M2 | dev | V2.1 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M2 | dev | V2 − V2.1 | 0 / 12 / 0 |
+| M2 | dev | V2.1 − V2.0 | 0 / 12 / 0 |
 | M2 | test | V2.0 − V1 | 10 / 10 / 0 |
 | M2 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
 | M2 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M2 | test | V2.1 − V1 | 10 / 10 / 0 |
+| M2 | test | V2.1 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
+| M2 | test | V2 − V2.1 | 0 / 20 / 0 |
+| M2 | test | V2.1 − V2.0 | 0 / 20 / 0 |
 | M3 | dev | V2.0 − V1 | 9 / 3 / 0 |
 | M3 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
 | M3 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M3 | dev | V2.1 − V1 | 9 / 3 / 0 |
+| M3 | dev | V2.1 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M3 | dev | V2 − V2.1 | 0 / 12 / 0 |
+| M3 | dev | V2.1 − V2.0 | 0 / 12 / 0 |
 | M3 | test | V2.0 − V1 | 5 / 15 / 0 |
 | M3 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
 | M3 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M3 | test | V2.1 − V1 | 5 / 15 / 0 |
+| M3 | test | V2.1 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
+| M3 | test | V2 − V2.1 | 0 / 20 / 0 |
+| M3 | test | V2.1 − V2.0 | 0 / 20 / 0 |
 | M4 | dev | V2.0 − V1 | 10 / 2 / 0 |
 | M4 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
 | M4 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M4 | dev | V2.1 − V1 | 10 / 2 / 0 |
+| M4 | dev | V2.1 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M4 | dev | V2 − V2.1 | 0 / 12 / 0 |
+| M4 | dev | V2.1 − V2.0 | 0 / 12 / 0 |
 | M4 | test | V2.0 − V1 | 8 / 12 / 0 |
 | M4 | test | V2.0 − V0 (V2 shapes) | 2.0 / 18.0 / 0.0 |
 | M4 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M4 | test | V2.1 − V1 | 8 / 12 / 0 |
+| M4 | test | V2.1 − V0 (V2 shapes) | 2.0 / 18.0 / 0.0 |
+| M4 | test | V2 − V2.1 | 0 / 20 / 0 |
+| M4 | test | V2.1 − V2.0 | 0 / 20 / 0 |
 | M5 | dev | V2.0 − V1 | 11 / 1 / 0 |
 | M5 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
 | M5 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M5 | dev | V2.1 − V1 | 11 / 1 / 0 |
+| M5 | dev | V2.1 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M5 | dev | V2 − V2.1 | 0 / 12 / 0 |
+| M5 | dev | V2.1 − V2.0 | 0 / 12 / 0 |
 | M5 | test | V2.0 − V1 | 20 / 0 / 0 |
 | M5 | test | V2.0 − V0 (V2 shapes) | 0.0 / 19.9 / 0.1 |
 | M5 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M5 | test | V2.1 − V1 | 20 / 0 / 0 |
+| M5 | test | V2.1 − V0 (V2 shapes) | 0.0 / 19.9 / 0.1 |
+| M5 | test | V2 − V2.1 | 0 / 20 / 0 |
+| M5 | test | V2.1 − V2.0 | 0 / 20 / 0 |
 | M6 | dev | V2.0 − V1 | 8 / 4 / 0 |
 | M6 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
 | M6 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M6 | dev | V2.1 − V1 | 8 / 4 / 0 |
+| M6 | dev | V2.1 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M6 | dev | V2 − V2.1 | 0 / 12 / 0 |
+| M6 | dev | V2.1 − V2.0 | 0 / 12 / 0 |
 | M6 | test | V2.0 − V1 | 18 / 2 / 0 |
 | M6 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
 | M6 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M6 | test | V2.1 − V1 | 18 / 2 / 0 |
+| M6 | test | V2.1 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
+| M6 | test | V2 − V2.1 | 0 / 20 / 0 |
+| M6 | test | V2.1 − V2.0 | 0 / 20 / 0 |
 | M7 | dev | V2.0 − V1 | 5 / 7 / 0 |
 | M7 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
 | M7 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M7 | dev | V2.1 − V1 | 5 / 7 / 0 |
+| M7 | dev | V2.1 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
+| M7 | dev | V2 − V2.1 | 0 / 12 / 0 |
+| M7 | dev | V2.1 − V2.0 | 0 / 12 / 0 |
 | M7 | test | V2.0 − V1 | 13 / 7 / 0 |
 | M7 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
 | M7 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M7 | test | V2.1 − V1 | 13 / 7 / 0 |
+| M7 | test | V2.1 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
+| M7 | test | V2 − V2.1 | 0 / 20 / 0 |
+| M7 | test | V2.1 − V2.0 | 0 / 20 / 0 |
 | M8 | dev | V2.0 − V1 | 8 / 2 / 2 |
 | M8 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
 | M8 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M8 | dev | V2.1 − V1 | 8 / 2 / 2 |
+| M8 | dev | V2.1 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M8 | dev | V2 − V2.1 | 0 / 12 / 0 |
+| M8 | dev | V2.1 − V2.0 | 0 / 12 / 0 |
 | M8 | test | V2.0 − V1 | 13 / 5 / 2 |
 | M8 | test | V2.0 − V0 (V2 shapes) | 1.9 / 18.0 / 0.1 |
 | M8 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M8 | test | V2.1 − V1 | 13 / 5 / 2 |
+| M8 | test | V2.1 − V0 (V2 shapes) | 1.9 / 18.0 / 0.1 |
+| M8 | test | V2 − V2.1 | 0 / 20 / 0 |
+| M8 | test | V2.1 − V2.0 | 0 / 20 / 0 |
 | M9 | dev | V2.0 − V1 | 10 / 1 / 1 |
 | M9 | dev | V2.0 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
 | M9 | dev | V2 − V2.0 | 0 / 12 / 0 |
+| M9 | dev | V2.1 − V1 | 10 / 1 / 1 |
+| M9 | dev | V2.1 − V0 (V2 shapes) | 1.0 / 11.0 / 0.0 |
+| M9 | dev | V2 − V2.1 | 0 / 12 / 0 |
+| M9 | dev | V2.1 − V2.0 | 0 / 12 / 0 |
 | M9 | test | V2.0 − V1 | 15 / 5 / 0 |
 | M9 | test | V2.0 − V0 (V2 shapes) | 0.0 / 19.9 / 0.1 |
 | M9 | test | V2 − V2.0 | 0 / 20 / 0 |
+| M9 | test | V2.1 − V1 | 15 / 5 / 0 |
+| M9 | test | V2.1 − V0 (V2 shapes) | 0.0 / 19.9 / 0.1 |
+| M9 | test | V2 − V2.1 | 0 / 20 / 0 |
+| M9 | test | V2.1 − V2.0 | 0 / 20 / 0 |
 | M10 | dev | V2.0 − V1 | +0.340 [+0.147, +0.520] |
 | M10 | dev | V2.0 − V0 (V2 shapes) | +0.003 [-0.012, +0.023] |
 | M10 | dev | V2 − V2.0 | +0.000 [+0.000, +0.000] |
+| M10 | dev | V2.1 − V1 | +0.340 [+0.147, +0.520] |
+| M10 | dev | V2.1 − V0 (V2 shapes) | +0.003 [-0.012, +0.023] |
+| M10 | dev | V2 − V2.1 | +0.000 [+0.000, +0.000] |
+| M10 | dev | V2.1 − V2.0 | +0.000 [+0.000, +0.000] |
 | M10 | test | V2.0 − V1 | +0.435 [+0.353, +0.519] |
 | M10 | test | V2.0 − V0 (V2 shapes) | +0.018 [-0.012, +0.045] |
 | M10 | test | V2 − V2.0 | +0.000 [+0.000, +0.000] |
+| M10 | test | V2.1 − V1 | +0.435 [+0.353, +0.519] |
+| M10 | test | V2.1 − V0 (V2 shapes) | +0.018 [-0.012, +0.045] |
+| M10 | test | V2 − V2.1 | +0.000 [+0.000, +0.000] |
+| M10 | test | V2.1 − V2.0 | +0.000 [+0.000, +0.000] |
 | M11 | dev | V2.0 − V1 | +0.023 [+0.008, +0.038] |
 | M11 | dev | V2.0 − V0 (V2 shapes) | +0.258 [+0.190, +0.321] |
-| M11 | dev | V2 − V2.0 | -0.019 [-0.033, -0.007] |
+| M11 | dev | V2 − V2.0 | -0.012 [-0.028, -0.000] |
+| M11 | dev | V2.1 − V1 | +0.003 [-0.009, +0.020] |
+| M11 | dev | V2.1 − V0 (V2.1 shapes) | +0.340 [+0.271, +0.396] |
+| M11 | dev | V2 − V2.1 | +0.007 [-0.005, +0.021] |
+| M11 | dev | V2.1 − V2.0 | -0.019 [-0.033, -0.007] |
 | M11 | test | V2.0 − V1 | +0.035 [+0.025, +0.047] |
 | M11 | test | V2.0 − V0 (V2 shapes) | +0.249 [+0.221, +0.277] |
-| M11 | test | V2 − V2.0 | -0.028 [-0.038, -0.017] |
+| M11 | test | V2 − V2.0 | -0.015 [-0.024, -0.004] |
+| M11 | test | V2.1 − V1 | +0.008 [-0.003, +0.018] |
+| M11 | test | V2.1 − V0 (V2.1 shapes) | +0.337 [+0.309, +0.364] |
+| M11 | test | V2 − V2.1 | +0.013 [+0.005, +0.022] |
+| M11 | test | V2.1 − V2.0 | -0.028 [-0.038, -0.017] |
 | M12 | dev | V2.0 − V1 | -0.140 [-0.237, -0.042] |
 | M12 | dev | V2.0 − V0 (V2 shapes) | +0.236 [+0.170, +0.305] |
-| M12 | dev | V2 − V2.0 | +0.119 [+0.076, +0.172] |
+| M12 | dev | V2 − V2.0 | +0.135 [+0.090, +0.169] |
+| M12 | dev | V2.1 − V1 | -0.021 [-0.108, +0.073] |
+| M12 | dev | V2.1 − V0 (V2.1 shapes) | +0.336 [+0.302, +0.382] |
+| M12 | dev | V2 − V2.1 | +0.016 [-0.017, +0.042] |
+| M12 | dev | V2.1 − V2.0 | +0.119 [+0.076, +0.172] |
 | M12 | test | V2.0 − V1 | -0.138 [-0.200, -0.074] |
 | M12 | test | V2.0 − V0 (V2 shapes) | +0.136 [+0.093, +0.186] |
-| M12 | test | V2 − V2.0 | +0.103 [+0.066, +0.143] |
+| M12 | test | V2 − V2.0 | +0.156 [+0.120, +0.191] |
+| M12 | test | V2.1 − V1 | -0.035 [-0.092, +0.032] |
+| M12 | test | V2.1 − V0 (V2.1 shapes) | +0.233 [+0.196, +0.275] |
+| M12 | test | V2 − V2.1 | +0.053 [+0.023, +0.086] |
+| M12 | test | V2.1 − V2.0 | +0.103 [+0.066, +0.143] |
 
 Values: for M1-M9, wins / ties / losses of the first column against the second over the targeted rules (a win is a smaller per-rule value; against a drawn null, the mean over its 30 draws); for M10-M12, the mean over games of the per-game difference, with a 95% bootstrap interval over games in brackets.
 
 *Source: `docs/paper-a/grouping-version-tables.md`, the lines under each superseded ownership table; also `tables/vt_comparison_lines.csv`.*
 
-**Delete-group, development set:**
+**Delete-group** (development and test sets):
 
-| method | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| V1 (V1.8) | 1/12 | 4/12 | 2/12 | 1/12 | 1/12 | 6/7 | 0.43 (7) | 6/7 | 1/12 | 0.198 |
-| V2 (V2.1) | 7/12 | 9/12 | 10/12 | 9/12 | 8/12 | 4/12 | 0.00 (12) | 5/12 | 7/12 | 0.546 |
-| V2.0 | 7/12 | 9/12 | 10/12 | 9/12 | 8/12 | 4/12 | 0.00 (12) | 5/12 | 7/12 | 0.546 |
+(Per-game and total cells: `tables/vt_superseded_delete_group_m*.csv`.)
 
-Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal moves; M3 = Rule changes in endings; M4 = Rule changes in payoffs; M5 = Rule changes in successors (representation-dependent); M6 = Breakage (collateral > 0); M7 = Fragility (other rules broken); M8 = Shortfall (atoms of the rule not removed); M9 = Play-out differences; M10 = Valid intervention rate.
-
-*Source: `docs/paper-a/grouping-version-tables.md`, the "dev total" rows of every superseded delete_group table; per-game rows in `tables/vt_superseded_delete_group_m*.csv`.*
-
-**Delete-group, test set:**
-
-| method | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| V1 (V1.8) | 2/20 | 12/20 | 15/20 | 14/20 | 2/20 | 15/17 | 0.65 (17) | 10/17 | 6/20 | 0.238 |
-| V2 (V2.1) | 15/20 | 20/20 | 20/20 | 18/20 | 17/20 | 3/20 | 0.00 (20) | 5/20 | 14/20 | 0.557 |
-| V2.0 | 15/20 | 20/20 | 20/20 | 18/20 | 17/20 | 3/20 | 0.00 (20) | 5/20 | 14/20 | 0.557 |
-
-Columns: M1 = Rule changes (exactness), primary; M2 = Rule changes in legal moves; M3 = Rule changes in endings; M4 = Rule changes in payoffs; M5 = Rule changes in successors (representation-dependent); M6 = Breakage (collateral > 0); M7 = Fragility (other rules broken); M8 = Shortfall (atoms of the rule not removed); M9 = Play-out differences; M10 = Valid intervention rate.
-
-*Source: `docs/paper-a/grouping-version-tables.md`, the "test total" rows of every superseded delete_group table; per-game rows in `tables/vt_superseded_delete_group_m*.csv`.*
-
-| metric | set | comparison | value |
-|---|---|---|---|
-| M1 | dev | V2.0 − V1 | 11 / 1 / 0 |
-| M1 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
-| M1 | dev | V2 − V2.0 | 0 / 12 / 0 |
-| M1 | test | V2.0 − V1 | 16 / 4 / 0 |
-| M1 | test | V2.0 − V0 (V2 shapes) | 3.9 / 16.0 / 0.1 |
-| M1 | test | V2 − V2.0 | 0 / 20 / 0 |
-| M2 | dev | V2.0 − V1 | 5 / 5 / 2 |
-| M2 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
-| M2 | dev | V2 − V2.0 | 0 / 12 / 0 |
-| M2 | test | V2.0 − V1 | 8 / 12 / 0 |
-| M2 | test | V2.0 − V0 (V2 shapes) | 1.0 / 19.0 / 0.0 |
-| M2 | test | V2 − V2.0 | 0 / 20 / 0 |
-| M3 | dev | V2.0 − V1 | 8 / 4 / 0 |
-| M3 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
-| M3 | dev | V2 − V2.0 | 0 / 12 / 0 |
-| M3 | test | V2.0 − V1 | 5 / 15 / 0 |
-| M3 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
-| M3 | test | V2 − V2.0 | 0 / 20 / 0 |
-| M4 | dev | V2.0 − V1 | 11 / 1 / 0 |
-| M4 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
-| M4 | dev | V2 − V2.0 | 0 / 12 / 0 |
-| M4 | test | V2.0 − V1 | 6 / 14 / 0 |
-| M4 | test | V2.0 − V0 (V2 shapes) | 2.1 / 17.9 / 0.0 |
-| M4 | test | V2 − V2.0 | 0 / 20 / 0 |
-| M5 | dev | V2.0 − V1 | 9 / 3 / 0 |
-| M5 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
-| M5 | dev | V2 − V2.0 | 0 / 12 / 0 |
-| M5 | test | V2.0 − V1 | 16 / 4 / 0 |
-| M5 | test | V2.0 − V0 (V2 shapes) | 2.0 / 17.9 / 0.1 |
-| M5 | test | V2 − V2.0 | 0 / 20 / 0 |
-| M6 | dev | V2.0 − V1 | 7 / 5 / 0 |
-| M6 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
-| M6 | dev | V2 − V2.0 | 0 / 12 / 0 |
-| M6 | test | V2.0 − V1 | 15 / 5 / 0 |
-| M6 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
-| M6 | test | V2 − V2.0 | 0 / 20 / 0 |
-| M7 | dev | V2.0 − V1 | 8 / 4 / 0 |
-| M7 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
-| M7 | dev | V2 − V2.0 | 0 / 12 / 0 |
-| M7 | test | V2.0 − V1 | 13 / 7 / 0 |
-| M7 | test | V2.0 − V0 (V2 shapes) | 0.0 / 20.0 / 0.0 |
-| M7 | test | V2 − V2.0 | 0 / 20 / 0 |
-| M8 | dev | V2.0 − V1 | 7 / 4 / 1 |
-| M8 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
-| M8 | dev | V2 − V2.0 | 0 / 12 / 0 |
-| M8 | test | V2.0 − V1 | 10 / 7 / 3 |
-| M8 | test | V2.0 − V0 (V2 shapes) | 3.9 / 16.0 / 0.1 |
-| M8 | test | V2 − V2.0 | 0 / 20 / 0 |
-| M9 | dev | V2.0 − V1 | 9 / 1 / 2 |
-| M9 | dev | V2.0 − V0 (V2 shapes) | 0.0 / 12.0 / 0.0 |
-| M9 | dev | V2 − V2.0 | 0 / 12 / 0 |
-| M9 | test | V2.0 − V1 | 12 / 8 / 0 |
-| M9 | test | V2.0 − V0 (V2 shapes) | 2.1 / 17.9 / 0.0 |
-| M9 | test | V2 − V2.0 | 0 / 20 / 0 |
-| M10 | dev | V2.0 − V1 | +0.348 [+0.159, +0.537] |
-| M10 | dev | V2.0 − V0 (V2 shapes) | +0.019 [-0.006, +0.057] |
-| M10 | dev | V2 − V2.0 | +0.000 [+0.000, +0.000] |
-| M10 | test | V2.0 − V1 | +0.319 [+0.265, +0.377] |
-| M10 | test | V2.0 − V0 (V2 shapes) | +0.062 [+0.044, +0.080] |
-| M10 | test | V2 − V2.0 | +0.000 [+0.000, +0.000] |
-
-Values: for M1-M9, wins / ties / losses of the first column against the second over the targeted rules (a win is a smaller per-rule value; against a drawn null, the mean over its 30 draws); for M10-M12, the mean over games of the per-game difference, with a 95% bootstrap interval over games in brackets.
-
-*Source: `docs/paper-a/grouping-version-tables.md`, the lines under each superseded delete_group table; also `tables/vt_comparison_lines.csv`.*
+(The superseded builds' comparison lines under delete-group: `tables/vt_comparison_lines.csv`, part `superseded`, procedure `delete_group`.)
 
 ## Appendix C. Index of the CSV tables
 
@@ -2192,4 +2207,4 @@ table's position in the document):
 - **Statement**: one computer-readable GDL rule or fact.
 - **V0, V1, V2**: LGREF's identification versions (random null; static
   statement graph; hierarchy of candidates). V2's representative is
-  V2.1; V2.0 is superseded.
+  V2.2; V2.0 and V2.1 are superseded.

@@ -1,4 +1,4 @@
 Version,Representative,How it groups statements,Run it today
 V0,V0.0 (8d8a0ed),"at random, matched to V1's group sizes and overlap pattern",`lgref.bench.methods.METHODS['random_matched']`; `lgref identify --compare random`
 V1,V1.8 (ab7b33b),"modularity community detection on the typed statement graph, with an overlap step and the ownership split",`lgref.bench.methods.METHODS['lgref']`; `lgref identify`
-V2,V2.1 (fe9af9c),"a hierarchy of candidate groups from single statements up (consensus communities, average-linkage merges, name-token groups), each ablated against its own level; a separate rule level for display, with every statement in a group",`lgref.bench.methods.V2_METHODS['lgref_v21_ra']`
+V2,V2.2 (99d89c4),"a hierarchy of candidate groups from single statements up (consensus communities, average-linkage merges, name-token groups), each ablated against its own level; a separate rule level for display, one group per rule as far as possible (rule keys from `legal` and `does`, helpers placed with their users), every statement in exactly one group",`lgref.bench.methods.V2_METHODS['lgref_v22']`
