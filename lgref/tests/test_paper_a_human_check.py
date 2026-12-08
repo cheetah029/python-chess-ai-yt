@@ -43,7 +43,8 @@ def _all(built):
 
 def test_items_are_the_generator_output(built):
     """The committed file is the V2.2-representative output (V2.2 frozen
-    2026-12-07). Fails after any change to V2.2's groups: regenerate with the command in
+    2026-12-07). Fails after any change to V2.2's groups: regenerate
+    with the command in
     `built['command']`."""
     if built['representative'] != human_check.DEFAULT_REPRESENTATIVE:
         pytest.skip('only the default representative is committed')
