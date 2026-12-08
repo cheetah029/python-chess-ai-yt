@@ -413,16 +413,18 @@ inspected before approval", never as an unseen game.
 development rounds, each declared before its code (`results-v22.md`,
 rounds index below), the user approved development round 6 and it was
 frozen at e5edb3b (`lgref-v22-freeze.md`; method `lgref_v22`). It was
-then run ONCE on the test set at that commit. On the test games, by the
-primary measure (removing each displayed group; ownership; only rules
-where both versions have a valid removal), V2.2 beats V2.1 (17 / 26 / 12
-wins / ties / losses; 13 / 39 / 3 when a rule that neither version
-removes better than the random control counts as a tie) and loses to
-V2.0, whose many smaller groups give more and closer valid removals.
-Its consistency on the test set is 0.961 (V1 0.940, V2.1 0.948, V2.0
-0.976). Muddy children's displayed-group removals were held in that
-run, and Cheryl's birthday and Russian cards are being rerun, after the
-GDL-III play-history fix (issue #513, merged 2026-12-07).
+then run ONCE on the test set at that commit. On the 15 test games, by
+the primary measure (removing each displayed group; ownership; only
+rules where both versions have a valid removal), V2.2 slightly loses to
+V2.1 (17 / 27 / 20 wins / ties / losses) and ties it (9 / 46 / 9) when
+a rule that neither version removes better than the random control
+counts as a tie; it loses to V2.0, whose many smaller groups give more
+and closer valid removals. Its consistency on the test set is 0.961
+(V1 0.940, V2.1 0.948, V2.0 0.976). The three knowledge games (Muddy
+children, Cheryl's birthday, Russian cards) were measured after the
+GDL-III play-history fix (issue #513, merged 2026-12-07), for every
+version alike; before it, on 14 games, the first tally was 17 / 27 / 17
+(13 / 41 / 7).
 
 @@table results-v22.md 1
 

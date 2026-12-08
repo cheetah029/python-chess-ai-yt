@@ -1,0 +1,5 @@
+procedure,against,both-valid rules,D(b),"with ""neither matches"""
+ownership,V2.1,64,17 / 27 / 20,9 / 46 / 9 (30 neither)
+ownership,V2.0,64,4 / 27 / 33,4 / 35 / 25 (20 neither)
+delete group,V2.1,70,14 / 37 / 19,12 / 50 / 8 (23 neither)
+delete group,V2.0,74,1 / 29 / 44,1 / 33 / 40 (6 neither)
