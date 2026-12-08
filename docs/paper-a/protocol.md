@@ -1034,3 +1034,37 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     change when the same game is written differently. They are a
     development measurement for V2.3, not a result of any frozen
     version.
+- **2026-12-08 (#535), blind rewrites for the invariance test.**
+  - *Five more behaviour-preserving rewrite families* were added in their
+    own list (`rewrites.BLIND_REWRITES`, table `BLIND_FUNCTIONS`):
+    - `case_split`: a rule that reads a small fixed table (a predicate
+      defined only by ground facts, at most 8) becomes one rule per fact;
+    - `unfold_cases`: a call to a helper with two to 8 definitions is
+      unfolded into one copy of the caller per definition;
+    - `implied_legal`: beside every `does(R, M)`, the implied condition
+      `legal(R, M)`;
+    - `keyword_reads`: every `true` and `does` read goes through a
+      one-line helper (`holds`, `played`);
+    - `share_condition`: a condition written in two or more rules moves
+      into one helper that all of them call.
+  - *Written blind*, by a fresh Claude agent that had seen no grouping,
+    not the method, and no result, from GDL keywords and rule shapes
+    only. Only `rewrites.py` and section 3a of the finish plan were read
+    for the task.
+  - Each is checked exact by `rewrites.verify` on all eight development
+    games: on every reachable state of tic-tac-toe, Nim, Corridor,
+    drop-three and Monty Hall, and on the states of 200 seeded random
+    games of Breakthrough, Othello and Homestead; also on played states
+    of seven hidden-information and larger test games (behaviour only).
+    A deliberately broken version of each is caught. Plumbing (the
+    helpers of `keyword_reads` and `share_condition`) has empty
+    provenance.
+  - Two defects were found and fixed while writing them, before
+    anything was committed: `unfold_cases` dropped a helper still called
+    by another helper's kept definition (found on Homestead), and
+    `keyword_reads` routed a fluent of no arguments through a variable,
+    which the engine holds differently (found on Kuhn poker; the Leduc
+    case of `_after_rule`).
+  - `REWRITES`, `REPRESENTATION_REWRITES` and `FUNCTIONS` are unchanged,
+    so nothing that iterates them runs the new families unasked; no
+    grouping method was run with them.

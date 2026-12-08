@@ -734,9 +734,363 @@ FUNCTIONS = {
 }
 
 
+# ---- blind rewrites (#535) -----------------------------------------------
+#
+# Five more behaviour-preserving families, written by an agent blind to
+# every grouping, to the method and to every result, from GDL keywords
+# and rule shapes only. They are kept in their OWN list and their own
+# table, out of `REWRITES`, `REPRESENTATION_REWRITES` and `FUNCTIONS`, so
+# that nothing that iterates those runs them unasked; `rewrite` and
+# `verify` find them by name.
+#
+#   case_split       a rule that reads a small fixed table (a predicate
+#                    defined only by ground facts) is split into one
+#                    rule per fact, the table literal resolved away
+#   unfold_cases     a call to a helper with several definitions is
+#                    unfolded into one copy of the caller per definition
+#   implied_legal    every `does(R, M)` read gets the redundant, implied
+#                    condition `legal(R, M)` beside it
+#   keyword_reads    every `true(F)` and `does(R, M)` read goes through a
+#                    one-line helper (`holds(F)`, `played(R, M)`)
+#   share_condition  a condition written in two or more rules (the same
+#                    literal up to variable names) moves into ONE helper
+#                    that all of them call
+#
+# Exactness: `case_split` and `unfold_cases` are one step of resolution
+# on a positive literal against a predicate whose definition is kept
+# (or dropped only once nothing calls it), so the rule's consequences
+# are the same; `keyword_reads` and `share_condition` replace a literal
+# by a call to its own one-rule definition; `implied_legal` adds a
+# literal every played move satisfies (a move played is legal). Each is
+# checked by `verify`. Plumbing (the helpers of `keyword_reads` and
+# `share_condition`) gets EMPTY provenance, as in #526.
+
+BLIND_REWRITES = ('case_split', 'unfold_cases', 'implied_legal',
+                  'keyword_reads', 'share_condition')
+
+#: A table with more facts than this is not split (a rule would become
+#: dozens of copies); a helper with more definitions is not unfolded.
+CASE_SPLIT_MAX = 8
+UNFOLD_MAX = 8
+
+
+def _rename_apart(form, counter, tag):
+    """`form` with every variable renamed to a fresh one."""
+    mapping = {}
+    for var in sorted(_variables(form)):
+        counter[0] += 1
+        mapping[var] = '{}_{}{}'.format(var, tag, counter[0])
+    return _substitute(form, mapping)
+
+
+def _rule(head, body):
+    """A statement: a bare fact when the body is empty."""
+    return ('<=', head) + tuple(body) if body else head
+
+
+def _positive_call(goal, names):
+    """Is `goal` a top-level positive call to one of `names`?"""
+    if isinstance(goal, tuple) and goal:
+        return goal[0] in names
+    return isinstance(goal, str) and goal in names
+
+
+def fact_tables(forms):
+    """{name: [(index, fact)]} for every predicate defined only by
+    ground facts of one arity (at least one argument), that is not a
+    GDL keyword, not `role` and never state."""
+    state = _state_names(forms)
+    out, bad = {}, set()
+    for index, form in enumerate(forms):
+        head = _head(form)
+        name = _name(head)
+        if not name or name in KEYWORDS or name in state:
+            continue
+        if (_is_rule(form) or not isinstance(head, tuple)
+                or _variables(head)):
+            bad.add(name)
+            continue
+        out.setdefault(name, []).append((index, head))
+    tables = {}
+    for name, facts in out.items():
+        if name in bad or len({len(f) for _i, f in facts}) != 1:
+            continue
+        tables[name] = facts
+    return tables
+
+
+def case_split(forms, seed=0):
+    """In every rule, the FIRST top-level positive call to a fact table
+    of at most CASE_SPLIT_MAX facts is resolved against each fact: one
+    copy of the rule per fact that unifies, the call removed. A rule no
+    fact unifies with is kept as written (it never fires either way)."""
+    tables = {n: f for n, f in fact_tables(forms).items()
+              if len(f) <= CASE_SPLIT_MAX}
+    out, provenance = [], {}
+    for index, form in enumerate(forms):
+        copies = []
+        if _is_rule(form):
+            body = _body(form)
+            pick = next((i for i, g in enumerate(body)
+                         if isinstance(g, tuple) and g and g[0] in tables
+                         and len(g) == len(tables[g[0]][0][1])), None)
+            if pick is not None:
+                rest = [g for i, g in enumerate(body) if i != pick]
+                for _fi, fact in tables[body[pick][0]]:
+                    mapping = _unify(body[pick], fact, {})
+                    if mapping is None:
+                        continue
+                    copies.append(_rule(
+                        _resolve(_head(form), mapping),
+                        [_resolve(g, mapping) for g in rest]))
+        for new in copies or [form]:
+            provenance[len(out)] = {index}
+            out.append(new)
+    return out, provenance
+
+
+def _dependencies(forms):
+    """{defined name: every name its bodies mention, at any depth of
+    `not` / `or` / `and`}."""
+    deps = {}
+    for form in forms:
+        found = deps.setdefault(_name(_head(form)), set())
+        for goal in _body(form):
+            _collect_names(goal, found)
+    return deps
+
+
+def _reaches(start, goal, deps):
+    seen, todo = set(), list(deps.get(start, ()))
+    while todo:
+        name = todo.pop()
+        if name == goal:
+            return True
+        if name not in seen:
+            seen.add(name)
+            todo.extend(deps.get(name, ()))
+    return False
+
+
+def unfold_cases(forms, seed=0):
+    """Every rule's FIRST top-level positive call to a helper with two to
+    UNFOLD_MAX definitions (at least one a rule; never recursive) is
+    unfolded: one copy of the caller per definition whose head unifies
+    with the call, that definition's body in place of the call. The
+    helper's own definitions are left as written; once nothing calls the
+    helper and every definition was used, they are dropped."""
+    names = set(helpers(forms))
+    where = {}
+    for index, form in enumerate(forms):
+        name = _name(_head(form))
+        if name in names:
+            where.setdefault(name, []).append(index)
+    deps = _dependencies(forms)
+    targets = {n for n, w in where.items()
+               if 2 <= len(w) <= UNFOLD_MAX
+               and any(_is_rule(forms[i]) for i in w)
+               and not _reaches(n, n, deps)}
+    counter, used, staged = [0], set(), []
+    for index, form in enumerate(forms):
+        copies = []
+        if _is_rule(form) and _name(_head(form)) not in targets:
+            body = _body(form)
+            pick = next((i for i, g in enumerate(body)
+                         if _positive_call(g, targets)), None)
+            if pick is not None:
+                for di in where[_name(body[pick])]:
+                    definition = _rename_apart(forms[di], counter, 'u')
+                    mapping = _unify(_head(definition), body[pick], {})
+                    if mapping is None:
+                        continue
+                    new_body = (body[:pick] + _body(definition)
+                                + body[pick + 1:])
+                    copies.append((_rule(
+                        _resolve(_head(form), mapping),
+                        [_resolve(g, mapping) for g in new_body]),
+                        {index, di}))
+                    used.add(di)
+        staged.extend(copies or [(form, {index})])
+    # Drop a helper only when no statement that stays calls it -- the
+    # definitions of another helper that stays included -- so drop to a
+    # fixpoint, starting from nothing dropped.
+    drop = set()
+    while True:
+        called = set()
+        for form, _sources in staged:
+            if _name(_head(form)) not in drop:
+                for goal in _body(form):
+                    _collect_names(goal, called)
+        more = {n for n in targets - drop
+                if n not in called and set(where[n]) <= used}
+        if not more:
+            break
+        drop |= more
+    out, provenance = [], {}
+    for form, sources in staged:
+        if _name(_head(form)) in drop:
+            continue
+        provenance[len(out)] = sources
+        out.append(form)
+    return out, provenance
+
+
+def implied_legal(forms, seed=0):
+    """Beside every top-level `does(R, M)` of a rule (other than a
+    `legal` rule), the condition `legal(R, M)`, which every played move
+    satisfies. Statement for statement, so the provenance is the
+    identity."""
+    out = []
+    for form in forms:
+        if not _is_rule(form) or _name(_head(form)) == 'legal':
+            out.append(form)
+            continue
+        body, new = _body(form), []
+        for goal in body:
+            new.append(goal)
+            if isinstance(goal, tuple) and len(goal) == 3 \
+                    and goal[0] == 'does':
+                guard = ('legal', goal[1], goal[2])
+                if guard not in body:
+                    new.append(guard)
+        out.append(_rule(_head(form), new))
+    return out, _identity(forms)
+
+
+def keyword_reads(forms, seed=0):
+    """Every `true(F)` read through `holds(F) :- true(F)` and every
+    `does(R, M)` read through `played(R, M) :- does(R, M)`, at any depth
+    of `not` / `or` / `and` (fresh names if those are taken). The two
+    definitions are plumbing: empty provenance."""
+    taken = _all_names(forms)
+    holds = _fresh_name('holds', taken)
+    played = _fresh_name('played', taken)
+    used, atoms = set(), []
+
+    def literal(term):
+        if isinstance(term, tuple) and term:
+            if term[0] in ('not', 'or', 'and'):
+                return (term[0],) + tuple(literal(t) for t in term[1:])
+            if term[0] == 'true' and len(term) == 2:
+                # A fluent of no arguments gets its own definition with a
+                # constant head: the engine holds `true(f)` as ('f',) but
+                # binds a variable to the bare string (the Leduc case of
+                # `_after_rule`; found on Kuhn poker).
+                if _is_atom(term[1]):
+                    if term[1] not in atoms:
+                        atoms.append(term[1])
+                else:
+                    used.add(holds)
+                return (holds, term[1])
+            if term[0] == 'does' and len(term) == 3:
+                used.add(played)
+                return (played, term[1], term[2])
+        return term
+
+    out, provenance = [], {}
+    for index, form in enumerate(forms):
+        if _is_rule(form):
+            form = _rule(_head(form), [literal(g) for g in _body(form)])
+        provenance[len(out)] = {index}
+        out.append(form)
+    if holds in used:
+        provenance[len(out)] = set()
+        out.append(('<=', (holds, '?f'), ('true', '?f')))
+    for atom in atoms:
+        provenance[len(out)] = set()
+        out.append(('<=', (holds, atom), ('true', atom)))
+    if played in used:
+        provenance[len(out)] = set()
+        out.append(('<=', (played, '?r', '?m'), ('does', '?r', '?m')))
+    return out, provenance
+
+
+def _ordered_variables(term, out):
+    if is_variable(term):
+        if term not in out:
+            out.append(term)
+    elif isinstance(term, tuple):
+        for child in term:
+            _ordered_variables(child, out)
+    return out
+
+
+def _shape(goal):
+    """A literal with its variables renamed by order of appearance, so
+    two literals that differ only in variable names share a shape."""
+    order = _ordered_variables(goal, [])
+    return _substitute(goal, {v: '?s{}'.format(i)
+                              for i, v in enumerate(order)}), order
+
+
+def _shareable(goal):
+    """A positive top-level literal that may move into a helper: not a
+    connective, and not `distinct` (whose variables must be bound in the
+    same body)."""
+    if isinstance(goal, tuple) and goal:
+        return goal[0] not in ('not', 'or', 'and', 'distinct')
+    return isinstance(goal, str) and not is_variable(goal)
+
+
+def share_condition(forms, seed=0):
+    """Every literal shape written in two or more rules becomes ONE
+    helper, `cond_K(variables) :- literal`, and every rule calls it
+    instead (shapes numbered in order of first appearance)."""
+    rules_with = {}
+    for index, form in enumerate(forms):
+        if not _is_rule(form):
+            continue
+        for goal in _body(form):
+            if _shareable(goal):
+                rules_with.setdefault(_shape(goal)[0], set()).add(index)
+    shared = {}
+    taken = _all_names(forms)
+    for index, form in enumerate(forms):
+        for goal in _body(form) if _is_rule(form) else ():
+            if not _shareable(goal):
+                continue
+            shape = _shape(goal)[0]
+            if len(rules_with[shape]) >= 2 and shape not in shared:
+                shared[shape] = _fresh_name('cond_{}'.format(len(shared)),
+                                            taken)
+
+    def call(goal):
+        if not _shareable(goal):
+            return goal
+        shape, order = _shape(goal)
+        if shape not in shared:
+            return goal
+        return (shared[shape],) + tuple(order) if order else shared[shape]
+
+    out, provenance = [], {}
+    for index, form in enumerate(forms):
+        if _is_rule(form):
+            form = _rule(_head(form), [call(g) for g in _body(form)])
+        provenance[len(out)] = {index}
+        out.append(form)
+    for shape, name in shared.items():
+        order = _ordered_variables(shape, [])
+        head = (name,) + tuple(order) if order else name
+        provenance[len(out)] = set()
+        out.append(('<=', head, shape))
+    return out, provenance
+
+
+BLIND_FUNCTIONS = {
+    'case_split': case_split,
+    'unfold_cases': unfold_cases,
+    'implied_legal': implied_legal,
+    'keyword_reads': keyword_reads,
+    'share_condition': share_condition,
+}
+
+
 def rewrite(name, forms, seed=0):
-    """(new forms, provenance) for one named rewrite."""
-    return FUNCTIONS[name](list(forms), seed=seed)
+    """(new forms, provenance) for one named rewrite (the blind ones,
+    #535, are found by name too)."""
+    function = FUNCTIONS[name] if name in FUNCTIONS else \
+        BLIND_FUNCTIONS[name]
+    return function(list(forms), seed=seed)
 
 
 def state_map(name, forms):
