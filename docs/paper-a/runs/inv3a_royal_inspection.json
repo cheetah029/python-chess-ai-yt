@@ -1,0 +1,121 @@
+{
+ "original": {
+  "statements": 597,
+  "lgref": {
+   "groups": 50,
+   "largest": 58,
+   "one_statement": 0,
+   "alignment_approx": 0.525,
+   "one_category": 13,
+   "seconds": 0.9
+  },
+  "lgref_v2": {
+   "groups": 89,
+   "largest": 41,
+   "one_statement": 22,
+   "alignment_approx": 0.939,
+   "one_category": 76,
+   "seconds": 15.1
+  },
+  "lgref_v21_ra": {
+   "groups": 46,
+   "largest": 169,
+   "one_statement": 0,
+   "alignment_approx": 0.709,
+   "one_category": 26,
+   "seconds": 15.2
+  },
+  "lgref_v22": {
+   "groups": 75,
+   "largest": 41,
+   "one_statement": 0,
+   "alignment_approx": 0.881,
+   "one_category": 50,
+   "seconds": 14.9
+  }
+ },
+ "successor_relation": {
+  "statements": 600,
+  "verify": [],
+  "verify_states": 23,
+  "verify_s": 2.9,
+  "lgref": {
+   "groups": 25,
+   "largest": 96,
+   "one_statement": 0,
+   "alignment_approx": 0.551,
+   "one_category": 10,
+   "seconds": 1.7,
+   "consistency": 0.5309
+  },
+  "lgref_v2": {
+   "groups": 81,
+   "largest": 76,
+   "one_statement": 19,
+   "alignment_approx": 0.799,
+   "one_category": 56,
+   "seconds": 29.4,
+   "consistency": 0.7523
+  },
+  "lgref_v21_ra": {
+   "groups": 28,
+   "largest": 90,
+   "one_statement": 0,
+   "alignment_approx": 0.635,
+   "one_category": 10,
+   "seconds": 30.8,
+   "consistency": 0.6134
+  },
+  "lgref_v22": {
+   "groups": 40,
+   "largest": 126,
+   "one_statement": 0,
+   "alignment_approx": 0.635,
+   "one_category": 24,
+   "seconds": 29.8,
+   "consistency": 0.6148
+  }
+ },
+ "successor_block": {
+  "statements": 721,
+  "verify": [],
+  "verify_states": 23,
+  "verify_s": 1.8,
+  "lgref": {
+   "groups": 26,
+   "largest": 203,
+   "one_statement": 0,
+   "alignment_approx": 0.441,
+   "one_category": 3,
+   "seconds": 2.0,
+   "consistency": 0.5583
+  },
+  "lgref_v2": {
+   "groups": 81,
+   "largest": 76,
+   "one_statement": 23,
+   "alignment_approx": 0.803,
+   "one_category": 62,
+   "seconds": 34.9,
+   "consistency": 0.7448
+  },
+  "lgref_v21_ra": {
+   "groups": 28,
+   "largest": 201,
+   "one_statement": 0,
+   "alignment_approx": 0.562,
+   "one_category": 16,
+   "seconds": 34.2,
+   "consistency": 0.6455
+  },
+  "lgref_v22": {
+   "groups": 63,
+   "largest": 90,
+   "one_statement": 0,
+   "alignment_approx": 0.705,
+   "one_category": 38,
+   "seconds": 35.6,
+   "consistency": 0.6636
+  }
+ }
+}
