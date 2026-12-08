@@ -516,10 +516,13 @@ def view_forms(forms, rules=RULES, plumbing=None):
 
 
 class ViewNode(clauses.ClauseNode):
-    """A ClauseNode whose features come from its view form; identity and
-    text are the original statement's."""
+    """A ClauseNode whose features come from its view form. Its identity
+    (`node_id`) is the original statement's, and so is `original_raw`;
+    `raw` is the view form, because parts of V2.2 read features from the
+    form itself (subject constants, structural signatures, action
+    families), and those must read the view too."""
 
-    __slots__ = ('_original_id',)
+    __slots__ = ('_original_id', 'original_raw')
 
     @property
     def node_id(self):
@@ -561,13 +564,14 @@ def _read(nodes, views):
             for form in views[i]:
                 v = ViewNode(node.index, form, vocabulary)
                 v._original_id = node.node_id
-                v.raw = node.raw
+                v.original_raw = node.raw
                 made.append(v)
             _union_features(made[0], made[1:])
             out.append(made[0])
         else:
             v = ViewNode(node.index, node.raw, vocabulary)
             v._original_id = node.node_id
+            v.original_raw = node.raw
             out.append(v)
     return out, views
 
@@ -605,6 +609,7 @@ def analyse(nodes, rules=RULES_R2):
         for node in nodes:
             v = ViewNode(node.index, node.raw, node._context)
             v._original_id = node.node_id
+            v.original_raw = node.raw
             view.append(v)
     if 'varmove' in rules:
         for node in view:
@@ -619,7 +624,7 @@ def attacher(view, plumbing):
     by_index = {n.index: n for n in view}
     defined = {}
     for n in view:
-        head = _name(_head(n.raw))
+        head = _name(_head(getattr(n, 'original_raw', n.raw)))
         if head:
             defined.setdefault(head, []).append(n.index)
 

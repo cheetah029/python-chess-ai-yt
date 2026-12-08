@@ -23,6 +23,10 @@ def _game(*lines):
     return '\n'.join(lines) + '\n'
 
 
+def _src(node):
+    return getattr(node, 'original_raw', node.raw)
+
+
 def _by_index(nodes):
     return {n.index: n for n in nodes}
 
@@ -49,7 +53,7 @@ def test_form_a_transition_reads_its_action_and_writes_its_fluent():
     assert node.fluents_written == {'cell'}
     assert node.actions_read == {'mark'}
     assert node.node_id == _by_index(nodes)[after[0]].node_id   # identity
-    assert node.raw == forms[after[0]]                          # text
+    assert node.original_raw == forms[after[0]]                 # text
 
 
 def test_frame_rule_through_the_bridge_reads_no_action():
@@ -76,7 +80,7 @@ CHAIN = _game(
 def test_two_deep_stub_chain():
     nodes = _nodes(CHAIN)
     view, views = v23.semantic_view(nodes)
-    b = [n for n in view if n.raw[0] == '<=' and n.raw[1][0] == 'b'][0]
+    b = [n for n in view if _src(n)[0] == '<=' and _src(n)[1][0] == 'b'][0]
     assert b.head_kind == 'fluent_write' and b.fluents_written == {'g'}
     assert b.actions_read == {'m'}
 
@@ -92,7 +96,7 @@ def test_the_guard_a_relation_also_called_elsewhere_keeps_its_reading():
     text = CHAIN.replace('goal(r,100)', 'goal(r,100) :- a(2)')
     view, views = v23.semantic_view(_nodes(text))
     a_rules = [i for i, n in enumerate(view)
-               if n.raw[0] == '<=' and n.raw[1][0] == 'a']
+               if _src(n)[0] == '<=' and _src(n)[1][0] == 'a']
     assert not set(a_rules) & set(views)
 
 
@@ -107,8 +111,8 @@ THREADED = _game(
 
 def test_rule_two_move_carrying_relation():
     view, views = v23.semantic_view(_nodes(THREADED))
-    stepped = [n for n in view if n.raw[0] == '<='
-               and n.raw[1][0] == 'stepped'][0]
+    stepped = [n for n in view if _src(n)[0] == '<='
+               and _src(n)[1][0] == 'stepped'][0]
     assert stepped.index in views
     assert any(g[0] == 'does' for g in views[stepped.index][0][2:])
 
@@ -123,8 +127,8 @@ COPY = _game(
 
 def test_rule_three_unused_transition_copy():
     view, views = v23.semantic_view(_nodes(COPY))
-    cand = [n for n in view if n.raw[0] == '<='
-            and n.raw[1][0] == 'cand'][0]
+    cand = [n for n in view if _src(n)[0] == '<='
+            and _src(n)[1][0] == 'cand'][0]
     assert cand.head_kind == 'fluent_write'
     assert cand.fluents_written == {'n'} and cand.actions_read == {'inc'}
 
@@ -260,3 +264,20 @@ def test_switching_plumbing_off_keeps_the_bridge_in_the_graph():
     _v, _views, none = v23.analyse(nodes, tuple(
         r for r in v23.RULES_R2 if r != 'plumbing'))
     assert plumbing and not none
+
+
+def test_view_form_is_what_raw_reading_parts_of_v22_see():
+    """V2.2 reads some features from the form itself (subject constants,
+    structural signatures). A viewed statement must show them the view:
+    corridor's `legal_via_K(P) :- ...` for `legal(P, step(1))` carries
+    the subject 1 (r2 measurement, 2026-12-08: without this, step(1) and
+    step(2) merged under `legal_helper`)."""
+    from lgref.identify import v2
+    forms = parse_infix(open(catalog.game_path('corridor')).read())
+    new, _p = R.rewrite('legal_helper', forms)
+    view, views, _pl = v23.analyse(normalize(new))
+    subjects = set()
+    for node in view:
+        if node.index in views:
+            subjects |= v2.positive_constants(node)
+    assert {'1', '2'} <= subjects
