@@ -9,6 +9,7 @@
   "dotsboxes_2x2",
   "hex_3x3",
   "checkers_4x4",
+  "foxgeese_mini",
   "chomp_3x3",
   "synth_independent",
   "synth_shared",
@@ -16,18 +17,19 @@
  ],
  "missing_item8": [],
  "setup_differs": [],
- "identical_removals_equal": 146,
+ "identical_removals_equal": 162,
  "identical_removals_differ": 0,
  "verdicts": {
   "ownership vs lgref_v21_ra": {
-   "w/t/l": "17 / 26 / 12",
-   "both_valid": 55,
+   "w/t/l": "17 / 27 / 17",
+   "both_valid": 61,
    "neither": 0,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
     "chomp_3x3": 0,
     "dotsboxes_2x2": 0,
+    "foxgeese_mini": 6,
     "hex_3x3": 4,
     "kalah_mini": 6,
     "kuhnpoker": 5,
@@ -40,14 +42,15 @@
    }
   },
   "ownership vs lgref_v21_ra +neither": {
-   "w/t/l": "13 / 39 / 3",
-   "both_valid": 55,
-   "neither": 24,
+   "w/t/l": "13 / 41 / 7",
+   "both_valid": 61,
+   "neither": 25,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
     "chomp_3x3": 0,
     "dotsboxes_2x2": 0,
+    "foxgeese_mini": 6,
     "hex_3x3": 4,
     "kalah_mini": 6,
     "kuhnpoker": 5,
@@ -60,14 +63,15 @@
    }
   },
   "ownership vs lgref_v2": {
-   "w/t/l": "4 / 26 / 25",
-   "both_valid": 55,
+   "w/t/l": "4 / 27 / 30",
+   "both_valid": 61,
    "neither": 0,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
     "chomp_3x3": 0,
     "dotsboxes_2x2": 0,
+    "foxgeese_mini": 6,
     "hex_3x3": 4,
     "kalah_mini": 6,
     "kuhnpoker": 5,
@@ -80,14 +84,15 @@
    }
   },
   "ownership vs lgref_v2 +neither": {
-   "w/t/l": "4 / 33 / 18",
-   "both_valid": 55,
+   "w/t/l": "4 / 34 / 23",
+   "both_valid": 61,
    "neither": 15,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
     "chomp_3x3": 0,
     "dotsboxes_2x2": 0,
+    "foxgeese_mini": 6,
     "hex_3x3": 4,
     "kalah_mini": 6,
     "kuhnpoker": 5,
@@ -100,14 +105,15 @@
    }
   },
   "delete_group vs lgref_v21_ra": {
-   "w/t/l": "12 / 33 / 16",
-   "both_valid": 61,
+   "w/t/l": "12 / 38 / 17",
+   "both_valid": 67,
    "neither": 0,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
     "chomp_3x3": 0,
     "dotsboxes_2x2": 6,
+    "foxgeese_mini": 6,
     "hex_3x3": 4,
     "kalah_mini": 6,
     "kuhnpoker": 5,
@@ -120,14 +126,15 @@
    }
   },
   "delete_group vs lgref_v21_ra +neither": {
-   "w/t/l": "10 / 45 / 6",
-   "both_valid": 61,
-   "neither": 23,
+   "w/t/l": "10 / 50 / 7",
+   "both_valid": 67,
+   "neither": 24,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
     "chomp_3x3": 0,
     "dotsboxes_2x2": 6,
+    "foxgeese_mini": 6,
     "hex_3x3": 4,
     "kalah_mini": 6,
     "kuhnpoker": 5,
@@ -140,14 +147,15 @@
    }
   },
   "delete_group vs lgref_v2": {
-   "w/t/l": "0 / 25 / 40",
-   "both_valid": 65,
+   "w/t/l": "0 / 27 / 44",
+   "both_valid": 71,
    "neither": 0,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
     "chomp_3x3": 4,
     "dotsboxes_2x2": 6,
+    "foxgeese_mini": 6,
     "hex_3x3": 4,
     "kalah_mini": 6,
     "kuhnpoker": 5,
@@ -160,14 +168,15 @@
    }
   },
   "delete_group vs lgref_v2 +neither": {
-   "w/t/l": "0 / 32 / 33",
-   "both_valid": 65,
+   "w/t/l": "0 / 34 / 37",
+   "both_valid": 71,
    "neither": 9,
    "per_game_both": {
     "checkers_4x4": 6,
     "cherylsbirthday": 5,
     "chomp_3x3": 4,
     "dotsboxes_2x2": 6,
+    "foxgeese_mini": 6,
     "hex_3x3": 4,
     "kalah_mini": 6,
     "kuhnpoker": 5,
@@ -218,6 +227,10 @@
     4,
     13
    ],
+   "foxgeese_mini": [
+    3,
+    15
+   ],
    "chomp_3x3": [
     0,
     6
@@ -236,8 +249,8 @@
    ]
   },
   [
-   44,
-   140
+   47,
+   155
   ]
  ],
  "valid_ownership_lgref_v21_ra": [
@@ -278,6 +291,10 @@
     3,
     12
    ],
+   "foxgeese_mini": [
+    5,
+    12
+   ],
    "chomp_3x3": [
     0,
     4
@@ -296,8 +313,8 @@
    ]
   },
   [
-   45,
-   134
+   50,
+   146
   ]
  ],
  "valid_ownership_lgref_v2": [
@@ -338,6 +355,10 @@
     8,
     28
    ],
+   "foxgeese_mini": [
+    7,
+    30
+   ],
    "chomp_3x3": [
     2,
     9
@@ -356,8 +377,8 @@
    ]
   },
   [
-   91,
-   271
+   98,
+   301
   ]
  ],
  "valid_delete_group_lgref_v22": [
@@ -398,6 +419,10 @@
     6,
     13
    ],
+   "foxgeese_mini": [
+    4,
+    15
+   ],
    "chomp_3x3": [
     1,
     6
@@ -416,8 +441,8 @@
    ]
   },
   [
-   59,
-   140
+   63,
+   155
   ]
  ],
  "valid_delete_group_lgref_v21_ra": [
@@ -458,6 +483,10 @@
     5,
     12
    ],
+   "foxgeese_mini": [
+    4,
+    12
+   ],
    "chomp_3x3": [
     0,
     4
@@ -476,8 +505,8 @@
    ]
   },
   [
-   64,
-   134
+   68,
+   146
   ]
  ],
  "valid_delete_group_lgref_v2": [
@@ -518,6 +547,10 @@
     15,
     28
    ],
+   "foxgeese_mini": [
+    14,
+    30
+   ],
    "chomp_3x3": [
     4,
     9
@@ -536,8 +569,8 @@
    ]
   },
   [
-   177,
-   271
+   191,
+   301
   ]
  ]
 }
