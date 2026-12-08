@@ -95,3 +95,24 @@ game_kinds:
   synth_redundant:
     language: [opponent, plus]
     ambiguous: []
+  # ---- held-out games (2026-12-08, #534): written blind, by a fresh
+  # agent that had seen no grouping and no result, before any grouping
+  # method was run on them
+  lightsout_3x3:
+    language: [cell, beside, succ]
+    ambiguous: []
+  goofspiel_3:
+    language: [opponent, greater, plus, succ]
+    ambiguous: [prize]         # the prize schedule: the scoring rule
+  pentago_lite:
+    language: [opponent, stone, succ]
+    ambiguous: [quadrant, turns, inquadrant]   # the quarter turn: the turning rule
+  battleship_mini:
+    language: [opponent, cell, succ]
+    ambiguous: [fits]          # where a ship fits: the placement rule
+  snakesladders_mini:
+    language: [player, opponent, square, plus, succ]
+    ambiguous: [die, ladder, snake, jumps, plain, moves]   # the die, the ladder, the snake, the overshoot test
+  domineering_4x4:
+    language: [opponent, succ]
+    ambiguous: []

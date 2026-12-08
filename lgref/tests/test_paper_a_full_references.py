@@ -1,11 +1,13 @@
 """The Paper A FULL-COVERAGE reference variants (#505).
 
-One reference removal per rule of every development and test game's
-reference sheet, written BLIND (by an agent that had seen no grouping
-and no result), kept in `lgref/bench/variants_full/` and read only by
-`probes.load_full_variants`. What is pinned here:
+One reference removal per rule of every development, test and
+held-out game's reference sheet, written BLIND (by agents that had seen
+no grouping and no result: #505 for development and test, #534 for the
+six held-out games), kept in `lgref/bench/variants_full/` and read only
+by `probes.load_full_variants`. What is pinned here:
 
-  - every development and test game has a file, and nothing else does;
+  - every development, test and held-out game has a file, and nothing
+    else does;
   - each file's rule list is exactly its sheet's rules, `setup` excluded,
     and every rule has exactly one coverage variant or one explicit
     "not covered" entry with a reason (a not-covered rule may still
@@ -20,7 +22,11 @@ and no result), kept in `lgref/bench/variants_full/` and read only by
     seeded random games; the long Homestead walk is marked slow);
   - a variant that says it reuses a targeted variant copies it exactly;
   - the "not covered" claims that a whole removal is not a well-formed
-    game are checked: each such removal starts in a terminal state;
+    game are checked: each such removal starts in a terminal state, or
+    (Battleship's ship placement) reaches a terminal state with two goal
+    values for one role;
+  - the one held-out no-effect removal (the snakes-and-ladders
+    overshoot) changes no reachable play;
   - the targeted variants are untouched by any of this.
 """
 
@@ -29,7 +35,8 @@ import pytest
 import lgref  # noqa: F401  (puts src/ on the path)
 from lgref.bench import annotation, catalog, probes, wellformed
 
-GAMES = sorted(catalog.in_split('dev') + catalog.in_split('test'))
+GAMES = sorted(catalog.in_split('dev') + catalog.in_split('test')
+               + catalog.in_split('heldout'))
 
 #: Exhaustive walks stop here; past it a game is sampled instead.
 EXHAUSTIVE_LIMIT = 3000
@@ -48,7 +55,7 @@ def _sheet_rules(game):
     return sorted(set().union(*membership.values()) - {'setup'})
 
 
-def test_every_dev_and_test_game_has_a_file():
+def test_every_dev_test_and_heldout_game_has_a_file():
     assert probes.games_with_full_variants() == GAMES
 
 
@@ -176,6 +183,14 @@ WHOLE_REMOVALS = {
         "legal(geese,glide(X,Y,X2,Y2)) :- true(control(geese)) & "
         "glide(X,Y,X2,Y2)\n",
         "mobile(geese) :- glide(X,Y,X2,Y2)\n"],
+    # held-out (#534): upright moves first and cannot move at all
+    ('domineering_4x4', 'upright_move'): [
+        "legal(upright,cover(X,Y)) :- true(control(upright)) & "
+        "true(free(X,Y)) & succ(Y,Y2) & true(free(X,Y2))\n",
+        "covered(X,Y) :- does(upright,cover(X,Y))\n",
+        "covered(X,Y2) :- does(upright,cover(X,Y)) & succ(Y,Y2)\n",
+        "canmove(upright) :- true(free(X,Y)) & succ(Y,Y2) & "
+        "true(free(X,Y2))\n"],
 }
 
 
@@ -208,3 +223,50 @@ def test_the_goals_expectation_reads_every_value():
     wrong = {'state': 'pile(0) control(second)',
              'expect': [{'goals': 'second', 'are': ''}]}
     assert probes.run_probe(game, wrong)[0] is False
+
+
+def test_battleship_whole_ship_placement_removal_is_ill_formed():
+    """Held-out (#534): with no ship placed (the players pass in the
+    setup phase), both players count as sunk once play starts, and that
+    terminal state gives each player two goal values."""
+    meta, _changes = probes.load_full_variants('battleship_mini')
+    assert 'ship_placement' in meta['not_covered']
+    edits = [{'replace': "legal(P,place(X,Y,D)) :- role(P) & "
+                         "true(phase(setup)) & fits(X,Y,D)",
+              'with': "legal(P,noop) :- role(P) & true(phase(setup))"}]
+    edits += [{'remove': r} for r in (
+        "fits(1,Y,h) :- cell(1,Y)\n", "fits(2,Y,h) :- cell(2,Y)\n",
+        "fits(X,1,v) :- cell(X,1)\n", "fits(X,2,v) :- cell(X,2)\n",
+        "next(ship(P,X,Y)) :- does(P,place(X,Y,D))\n",
+        "next(ship(P,X2,Y)) :- does(P,place(X,Y,h)) & succ(X,X2)\n",
+        "next(ship(P,X,Y2)) :- does(P,place(X,Y,v)) & succ(Y,Y2)\n",
+        "next(ship(P,X,Y)) :- true(ship(P,X,Y))\n")]
+    text = probes.apply_edits(_text('battleship_mini'), edits)
+    states, mode = wellformed.walk(text, exhaustive=True)
+    assert mode == 'exhaustive'
+    problems = wellformed.check(text, states)
+    assert len(problems) == 2
+    assert all('goal values [0, 100]' in p for p in problems)
+
+
+def test_snakes_overshoot_removal_changes_no_reachable_play():
+    """Held-out (#534): a roll passes square 9 only from square 8, and
+    the snake moves anyone landing there to 4, so no reachable state
+    has a player on 8 (nor on 3, the ladder's foot), and the overshoot
+    removal agrees with the unmodified game's simulator everywhere."""
+    from lgref.bench.simulators import SIMULATORS
+
+    base = _text('snakesladders_mini')
+    states, mode = wellformed.walk(base, exhaustive=True)
+    assert mode == 'exhaustive'
+    squares = {f[2] for s in states for f in s if f[0] == 'at'}
+    assert squares == {'1', '2', '4', '5', '6', '7', '9'}
+    changes = {c.id: c for c in
+               probes.load_full_variants('snakesladders_mini')[1]}
+    change = changes['full_no_overshoot']
+    assert change.kind == 'no_effect'
+    text = probes.variant_text(base, change)
+    states, mode = wellformed.walk(text, exhaustive=True)
+    assert mode == 'exhaustive' and len(states) == 337
+    assert wellformed.check(
+        text, states, SIMULATORS['snakesladders_mini']()) == []
