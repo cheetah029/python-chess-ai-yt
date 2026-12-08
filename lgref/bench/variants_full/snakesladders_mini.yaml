@@ -1,0 +1,302 @@
+# Full-coverage reference variants for mini Snakes and Ladders (Paper A
+# held-out set, #534). GDL-II: a random role rolls the die, and the
+# players are told the roll through a percept.
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded), or a reason why
+# not. Convention PASS: a role left with no legal move by a removal
+# passes (noop), and the position persists.
+#
+# at(P,S): P stands on square S. control(P): P moves. turn(N): N turns
+# played. Each turn the mover says go and random rolls 1 or 2. Ladder
+# 3 -> 6, snake 8 -> 4, square 9 wins.
+#
+# The overshoot rule is a NO-EFFECT rule here: a roll can pass square 9
+# only from square 8, and no player ever stands on 8 (the snake moves
+# them to 4 at once). An exhaustive walk of the game finds no reachable
+# state with a player on 8 or on 3 (tested).
+game: snakesladders_mini
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-08, issue #534
+rules: [alternation, ladder, moving, overshoot, rolling, seeing, snake, turn_limit, winning]
+targeted: {}
+not_covered:
+  seeing: >-
+    Percepts only: the rolled percept changes nothing a behaviour-level
+    probe can see (legal moves, facts of the state, ending, payoff),
+    and the probe language checks no percepts.
+changes:
+
+  - id: full_no_rolling
+    rule: rolling
+    kind: coverage
+    summary: >-
+      No die is rolled and nobody says go: every role can only pass
+      (PASS), nobody advances, and the turns still pass and count, so
+      after twenty turns the game is a draw.
+    edits:
+      - remove: "die(1)\n"
+      - remove: "die(2)\n"
+      - replace: "legal(random,roll(N)) :- die(N)"
+        with: "legal(random,noop)"
+      - replace: "legal(P,go) :- true(control(P))"
+        with: "legal(P,noop) :- true(control(P))\nnext(at(P,S)) :- true(control(P)) & true(at(P,S))"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at the start the mover and random can only pass
+        state: at(amber,1) at(green,1) control(amber) turn(0)
+        expect:
+          - moves: amber
+            are: noop
+          - moves: random
+            are: noop
+      - id: b_pass_keeps_square
+        role: changed
+        says: after the pass amber is still on 1 and green moves
+        state: at(amber,1) at(green,1) control(amber) turn(0)
+        play: amber=noop green=noop random=noop
+        expect:
+          - holds: at(amber,1)
+          - holds: control(green)
+          - holds: turn(1)
+      - id: c_limit_unchanged
+        role: unchanged
+        says: after twenty turns without a winner the game is a draw
+        state: at(amber,5) at(green,2) control(amber) turn(20)
+        expect:
+          - terminal: true
+          - goal: amber 50
+          - goal: green 50
+
+  - id: full_no_moving
+    rule: moving
+    kind: coverage
+    summary: >-
+      Nobody advances: the roll is made but the mover stays where they
+      are. The starting squares are kept (Placement convention: the
+      tokens are what the winning rule is about). The ladder and the
+      snake, which act on the square a roll reaches, never act; after
+      twenty turns the game is a draw.
+    edits:
+      - remove: "reached(P,T) :- true(control(P)) & true(at(P,S)) & does(random,roll(N)) & plus(S,N,T)\n"
+      - remove: "plain(T) :- square(T) & ~jumps(T)\n"
+      - remove: "next(at(P,T)) :- reached(P,T) & plain(T)\n"
+      - replace: "next(at(Q,S)) :- true(control(P)) & opponent(P,Q) & true(at(Q,S))"
+        with: "next(at(P,S)) :- true(at(P,S))"
+    probes:
+      - id: a_roll_does_not_move
+        role: changed
+        says: amber on 4 rolls 1 and stays on 4
+        state: at(amber,4) at(green,1) control(amber) turn(3)
+        play: amber=go green=noop random=roll(1)
+        expect:
+          - holds: at(amber,4)
+          - holds: at(amber,5)
+            is: false
+      - id: b_no_ladder
+        role: changed
+        says: amber on 1 rolls 2 and does not climb
+        state: at(amber,1) at(green,1) control(amber) turn(0)
+        play: amber=go green=noop random=roll(2)
+        expect:
+          - holds: at(amber,1)
+      - id: c_alternation_unchanged
+        role: unchanged
+        says: after amber's turn green moves and the turn is counted
+        state: at(amber,1) at(green,1) control(amber) turn(0)
+        play: amber=go green=noop random=roll(1)
+        expect:
+          - holds: control(green)
+          - holds: turn(1)
+          - holds: at(green,1)
+
+  - id: full_no_overshoot
+    rule: overshoot
+    kind: no_effect
+    summary: >-
+      The overshoot rule removed: nothing says what happens to a roll
+      that would pass square 9. In this game that roll can come only
+      from square 8, where nobody ever stands (the snake moves them to
+      4), so the removal changes no reachable play.
+    edits:
+      - remove: "stays(P) :- true(control(P)) & true(at(P,S)) & does(random,roll(N)) & ~moves(S,N)\n"
+      - remove: "moves(S,N) :- plus(S,N,T)\n"
+      - remove: "next(at(P,S)) :- stays(P) & true(at(P,S))\n"
+    probes:
+      - id: a_finish_unchanged
+        role: unchanged
+        says: amber on 7 rolls 2 and reaches 9, winning
+        state: at(amber,7) at(green,1) control(amber) turn(5)
+        play: amber=go green=noop random=roll(2)
+        expect:
+          - holds: at(amber,9)
+          - terminal: true
+          - goal: amber 100
+      - id: b_ordinary_move_unchanged
+        role: unchanged
+        says: amber on 7 rolls 1, lands on the snake's head and slides to 4
+        state: at(amber,7) at(green,1) control(amber) turn(5)
+        play: amber=go green=noop random=roll(1)
+        expect:
+          - holds: at(amber,4)
+
+  - id: full_no_ladder
+    rule: ladder
+    kind: coverage
+    summary: >-
+      There is no ladder: square 3 is an ordinary square. Everything
+      else is unchanged.
+    edits:
+      - remove: "ladder(3,6)\n"
+      - remove: "next(at(P,E)) :- reached(P,T) & ladder(T,E)\n"
+      - remove: "jumps(T) :- ladder(T,E)\n"
+    probes:
+      - id: a_stays_on_three
+        role: changed
+        says: amber on 1 rolls 2 and stays on 3
+        state: at(amber,1) at(green,1) control(amber) turn(0)
+        play: amber=go green=noop random=roll(2)
+        expect:
+          - holds: at(amber,3)
+          - holds: at(amber,6)
+            is: false
+      - id: b_snake_unchanged
+        role: unchanged
+        says: amber on 6 rolls 2 and slides from 8 to 4
+        state: at(amber,6) at(green,1) control(amber) turn(2)
+        play: amber=go green=noop random=roll(2)
+        expect:
+          - holds: at(amber,4)
+
+  - id: full_no_snake
+    rule: snake
+    kind: coverage
+    summary: >-
+      There is no snake: square 8 is an ordinary square. Everything else
+      is unchanged (from 8, a roll of 2 would pass 9 and leaves the
+      mover on 8, by the overshoot rule).
+    edits:
+      - remove: "snake(8,4)\n"
+      - remove: "next(at(P,E)) :- reached(P,T) & snake(T,E)\n"
+      - remove: "jumps(T) :- snake(T,E)\n"
+    probes:
+      - id: a_stays_on_eight
+        role: changed
+        says: amber on 6 rolls 2 and stays on 8
+        state: at(amber,6) at(green,1) control(amber) turn(2)
+        play: amber=go green=noop random=roll(2)
+        expect:
+          - holds: at(amber,8)
+          - holds: at(amber,4)
+            is: false
+      - id: b_ladder_unchanged
+        role: unchanged
+        says: amber on 1 rolls 2 and climbs from 3 to 6
+        state: at(amber,1) at(green,1) control(amber) turn(0)
+        play: amber=go green=noop random=roll(2)
+        expect:
+          - holds: at(amber,6)
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: amber moves every turn while green waits
+      (Turn order convention). Rolling, moving and the turn count are
+      unchanged.
+    edits:
+      - replace: "next(control(Q)) :- true(control(P)) & opponent(P,Q)"
+        with: "next(control(P)) :- true(control(P))"
+    probes:
+      - id: a_amber_keeps_move
+        role: changed
+        says: after amber's turn amber still moves
+        state: at(amber,1) at(green,1) control(amber) turn(0)
+        play: amber=go green=noop random=roll(1)
+        expect:
+          - holds: control(amber)
+          - legal: amber go
+      - id: b_move_unchanged
+        role: unchanged
+        says: amber on 1 rolls 1 and moves to 2; green stays
+        state: at(amber,1) at(green,1) control(amber) turn(0)
+        play: amber=go green=noop random=roll(1)
+        expect:
+          - holds: at(amber,2)
+          - holds: at(green,1)
+          - holds: turn(1)
+
+  - id: full_no_turn_limit
+    rule: turn_limit
+    kind: coverage
+    summary: >-
+      There is no limit of twenty turns: nothing counts the turns (the
+      count dies with the rule), the game ends only when someone reaches
+      9, and the draw goes with the limit.
+    edits:
+      - remove: "next(turn(N)) :- true(turn(M)) & succ(M,N)\n"
+      - remove: "terminal :- true(turn(20))\n"
+      - remove: "goal(P,50) :- player(P) & ~home(P) & opponent(P,Q) & ~home(Q)\n"
+      - remove: "init(turn(0))\n"
+    probes:
+      - id: a_twenty_goes_on
+        role: changed
+        says: after twenty turns without a winner the game goes on
+        state: at(amber,5) at(green,2) control(amber) turn(20)
+        expect:
+          - terminal: false
+          - legal: amber go
+      - id: b_not_counted
+        role: changed
+        says: a turn is no longer counted
+        state: at(amber,1) at(green,1) control(amber) turn(0)
+        play: amber=go green=noop random=roll(1)
+        expect:
+          - holds: turn(1)
+            is: false
+      - id: c_winning_unchanged
+        role: unchanged
+        says: amber on 9 has won
+        state: at(amber,9) at(green,4) control(green) turn(7)
+        expect:
+          - terminal: true
+          - goal: amber 100
+          - goal: green 0
+
+  - id: full_no_winning
+    rule: winning
+    kind: coverage
+    summary: >-
+      Reaching square 9 neither ends the game nor wins: a player on 9
+      stays there (a roll from 9 passes 9, the overshoot rule), and
+      after twenty turns the game is a draw for both.
+    edits:
+      - remove: "home(P) :- true(at(P,9))\n"
+      - remove: "terminal :- home(P)\n"
+      - remove: "goal(P,100) :- home(P)\n"
+      - remove: "goal(P,0) :- player(P) & opponent(P,Q) & home(Q)\n"
+    probes:
+      - id: a_nine_goes_on
+        role: changed
+        says: amber on 9 has not won and the game goes on
+        state: at(amber,9) at(green,4) control(green) turn(7)
+        expect:
+          - terminal: false
+          - goal: amber 50
+      - id: b_reaching_nine_goes_on
+        role: changed
+        says: amber on 7 rolls 2, reaches 9 and the game goes on
+        state: at(amber,7) at(green,4) control(amber) turn(8)
+        play: amber=go green=noop random=roll(2)
+        expect:
+          - holds: at(amber,9)
+          - terminal: false
+      - id: c_limit_unchanged
+        role: unchanged
+        says: after twenty turns the game ends as a draw
+        state: at(amber,5) at(green,2) control(amber) turn(20)
+        expect:
+          - terminal: true
+          - goal: green 50

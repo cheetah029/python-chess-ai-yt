@@ -1,0 +1,172 @@
+# Full-coverage reference variants for 3x3 Lights Out (Paper A held-out
+# set, #534).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded). Convention PASS:
+# a role left with no legal move by a removal passes (noop).
+#
+# lit(X,Y): the light at column X, row Y is on. step(N): N presses made.
+# The start has (1,1), (2,2), (3,2) and (2,3) lit.
+game: lightsout_3x3
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-08, issue #534
+rules: [press_limit, pressing, solving, toggling]
+targeted: {}
+not_covered: {}
+changes:
+
+  - id: full_no_pressing
+    rule: pressing
+    kind: coverage
+    summary: >-
+      The solver presses no light: it can only pass (PASS). The panel
+      never changes, the presses still count, and after the sixth pass
+      the game ends with lights on, so the solver loses.
+    edits:
+      - replace: "legal(solver,press(X,Y)) :- cell(X,Y)"
+        with: "legal(solver,noop)"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at the start the solver can only pass
+        state: lit(1,1) lit(2,2) lit(3,2) lit(2,3) step(0)
+        expect:
+          - moves: solver
+            are: noop
+      - id: b_pass_keeps_panel
+        role: changed
+        says: a pass leaves every light as it was and counts as a press
+        state: lit(1,1) lit(2,2) lit(3,2) lit(2,3) step(0)
+        play: solver=noop
+        expect:
+          - holds: lit(2,2)
+          - holds: step(1)
+      - id: c_limit_unchanged
+        role: unchanged
+        says: after the sixth press with a light on the game is over and the solver has 0
+        state: lit(1,1) step(6)
+        expect:
+          - terminal: true
+          - goal: solver 0
+
+  - id: full_no_toggling
+    rule: toggling
+    kind: coverage
+    summary: >-
+      A press toggles nothing: every light keeps its state. Pressing is
+      still legal and still counts against the limit, so with lights on
+      at the start the solver always loses after six presses.
+    edits:
+      - remove: "toggled(X,Y) :- does(solver,press(X,Y))\n"
+      - remove: "toggled(X,Y) :- does(solver,press(A,Y)) & beside(A,X)\n"
+      - remove: "toggled(X,Y) :- does(solver,press(X,B)) & beside(B,Y)\n"
+      - replace: "next(lit(X,Y)) :- true(lit(X,Y)) & ~toggled(X,Y)\n"
+        with: "next(lit(X,Y)) :- true(lit(X,Y))\n"
+      - remove: "next(lit(X,Y)) :- toggled(X,Y) & ~true(lit(X,Y))\n"
+    probes:
+      - id: a_press_changes_nothing
+        role: changed
+        says: pressing (2,2) leaves (2,2) on and (1,2) off
+        state: lit(1,1) lit(2,2) lit(3,2) lit(2,3) step(0)
+        play: solver=press(2,2)
+        expect:
+          - holds: lit(2,2)
+          - holds: lit(1,2)
+            is: false
+          - holds: step(1)
+      - id: b_last_light_stays
+        role: changed
+        says: pressing the only light that is on does not put it out
+        state: lit(3,3) step(2)
+        play: solver=press(3,3)
+        expect:
+          - holds: lit(3,3)
+          - terminal: false
+      - id: c_pressing_unchanged
+        role: unchanged
+        says: every light of the panel may be pressed
+        state: lit(1,1) step(3)
+        expect:
+          - moves: solver
+            are: press(1,1) press(1,2) press(1,3) press(2,1) press(2,2) press(2,3) press(3,1) press(3,2) press(3,3)
+
+  - id: full_no_press_limit
+    rule: press_limit
+    kind: coverage
+    summary: >-
+      There is no limit on presses: nothing counts them (the count dies
+      with the rule), and the game ends only when every light is off,
+      which the solver wins. The loss for lights still on goes with the
+      limit, so an unfinished panel gives no payoff.
+    edits:
+      - remove: "next(step(N)) :- true(step(M)) & succ(M,N)\n"
+      - remove: "terminal :- true(step(6))\n"
+      - remove: "goal(solver,0) :- anylit\n"
+      - remove: "init(step(0))\n"
+    probes:
+      - id: a_seventh_press_allowed
+        role: changed
+        says: with six presses made and a light on, the game goes on
+        state: lit(1,1) step(6)
+        expect:
+          - terminal: false
+          - legal: solver press(1,1)
+      - id: b_no_count
+        role: changed
+        says: a press no longer counts
+        state: lit(1,1) lit(2,2) lit(3,2) lit(2,3) step(0)
+        play: solver=press(1,2)
+        expect:
+          - holds: step(1)
+            is: false
+      - id: c_no_loss_value
+        role: changed
+        says: with a light on, the solver has no goal value
+        state: lit(1,1)
+        expect:
+          - goals: solver
+            are: ''
+      - id: d_solving_unchanged
+        role: unchanged
+        says: putting out the last lights wins (press (1,1) toggles (1,1), (2,1), (1,2))
+        state: lit(1,1) lit(2,1) lit(1,2) step(2)
+        play: solver=press(1,1)
+        expect:
+          - terminal: true
+          - goal: solver 100
+
+  - id: full_no_solving
+    rule: solving
+    kind: coverage
+    summary: >-
+      An empty panel neither ends the game nor wins: play goes on until
+      the sixth press. The win's payoff goes with the rule, so an empty
+      panel at the end gives the solver no goal value; a lit one still
+      loses.
+    edits:
+      - remove: "terminal :- ~anylit\n"
+      - remove: "goal(solver,100) :- ~anylit\n"
+    probes:
+      - id: a_dark_panel_goes_on
+        role: changed
+        says: with every light off before the limit, the game goes on
+        state: step(3)
+        expect:
+          - terminal: false
+          - legal: solver press(2,2)
+      - id: b_no_win_value
+        role: changed
+        says: a dark panel at the limit gives no goal value
+        state: step(6)
+        expect:
+          - terminal: true
+          - goals: solver
+            are: ''
+      - id: c_loss_unchanged
+        role: unchanged
+        says: a light still on after the sixth press loses
+        state: lit(2,3) step(6)
+        expect:
+          - terminal: true
+          - goal: solver 0

@@ -7,7 +7,9 @@ few targeted rules per game (`lgref/bench/variants/`). This document
 records the **full-coverage set**: one reference removal for every rule
 of every development and test game's reference sheet.
 
-- Files: `lgref/bench/variants_full/<game>.yaml`, one per game (23).
+- Files: `lgref/bench/variants_full/<game>.yaml`, one per game (23
+  development and test games, #505; and the six held-out games, #534,
+  below).
 - Loader: `probes.load_full_variants(game)`; checker:
   `probes.check_full_references(game)`. Nothing that reads
   `lgref/bench/variants/` reads these files, so every existing runner
@@ -214,12 +216,141 @@ hold. Fixed in its own commit (`probes._fact`), with a test that fails
 when the fix is reverted. No targeted probe uses such a fact (tested),
 so no state set and no recorded result changes.
 
+## The held-out games (#534)
+
+The six held-out games (`catalog.in_split('heldout')`, added on
+2026-12-08) got their reference sheets, kinds, fixed-table verdicts and
+full-coverage removals from a second blind author, under the same
+conventions as above.
+
+### Authoring conditions
+
+Written on **2026-12-08** by a **fresh Claude agent** (claude-opus-5-5),
+started for this task alone, with no exposure to any method's grouping,
+to the method itself, or to any result. The held-out games had never
+been grouped by any method (the bench refuses them). The author read
+only:
+
+- the six descriptions (`lgref/bench/games/<game>.gdl`, with their
+  header comments), and their statements as listed by
+  `annotation.statements` (`lgref.identify.clauses.load`, used only to
+  list and number statements);
+- the plain-words rules (`annotation.RULES`) and the blank packets
+  (`docs/paper-a/annotation/<game>/`);
+- `lgref/bench/probes.py`, `wellformed.py`, `catalog.py`,
+  `annotation.py`, and in `simulators.py` the snakes-and-ladders
+  simulator and the held-out registry;
+- this document's "Authoring conditions" and conventions (above);
+  `docs/paper-a/protocol.md` sections "Who wrote what", "Reference
+  variants and probes", "The test set's references", "The taxonomy of
+  changes" and "Departures";
+- the reference tests (`test_paper_a_full_references.py`,
+  `test_paper_a_test_references.py`, `test_paper_a_fixed_tables.py`,
+  and the parts of `test_paper_a_heldout_games.py` about the games'
+  sets and packets);
+- for FORMAT only: `lgref/bench/references/chomp_3x3.csv`,
+  `lgref/bench/variants_full/chomp_3x3.yaml`, the header and first
+  entries of `kinds.yaml` and `fixed_tables.yaml`, and the head of
+  `docs/paper-a/fixed-tables.md` (its last section was not read).
+
+The author **never opened, searched or ran**: any `docs/paper-a/results*`
+file, `grouping-version-tables.md`, `methods.md`, `freeze*.md`, any
+`lgref-v2*` document, `docs/lgref-versions.md`, `docs/paper-a/groupings*`,
+`review*/`, `runs/`, `human-check/`, `exports/`, `results/`, the finish
+plan (beyond its section 3a, for the separate rewrite task), any other
+agent's folder under `.agents/`, any grouping or identification code
+path (`lgref identify`, `lgref.bench.methods`, `experiments`,
+`show_groups`, `review`, `setup`, `v22_display`, `displayed_removals`,
+`lgref.identify` beyond listing statements; the held-out guard was not
+read), nor anything of Royal Chess. The repository's own test files, some of
+which call `setup` or the guard on development and test games, were run
+for pass or fail only. One command that compared this
+author's fixed-table candidate rule with the other games' keys in
+`fixed_tables.yaml` was refused by the permission system before it ran;
+nothing was read. Behaviour was established only by running the engine
+on states (`lgref.bench.wellformed`, probes).
+
+### Sheets, kinds and fixed tables
+
+`lgref/bench/references/<game>.csv` (issue `#534`). Role declarations
+and the `language` predicates are unassigned; the fixed tables that are
+a rule's content (`ambiguous` in `kinds.yaml`: Goofspiel's prizes,
+Pentago's quadrant tables, Battleship's ship fits, the die, ladder,
+snake and their derived tests in snakes and ladders) are in their rule.
+Starting cards and starting squares follow the placement convention
+(bidding, moving). The one non-language statement left unassigned is
+snakes and ladders' `goal(random,0)`, the random role's fixed payoff.
+
+The fixed-table candidates were listed **by hand** from the cut's
+definition (`docs/paper-a/fixed-tables.md`), not by running
+`lgref.bench.setup`, which this author did not open: derived predicates
+that are free of state (`fits`, `inquadrant`, `jumps`, `plain`, `moves`)
+are included. **`setup.check_fixed_tables` has not been run on the
+held-out games**; whoever runs it should check that the coded cut lists
+the same predicates (`FIXED_TABLES` in
+`lgref/tests/test_paper_a_heldout_references.py`).
+
+### Per game
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| lightsout_3x3 | 4 | 4 | — | — |
+| goofspiel_3 | 5 | 5 | — | — |
+| pentago_lite | 6 | 6 | 2 for ending (`alt_no_line_end`, `alt_no_full_end`) | — |
+| battleship_mini | 5 | 3 | — | ship_placement, seeing |
+| snakesladders_mini | 9 | 8 (1 no_effect) | — | seeing |
+| domineering_4x4 | 4 | 3 | 2: `alt_upright_passes`, `alt_across_passes` | upright_move |
+| **total** | **33** | **29** | **4** | **4** |
+
+Reading of each rule:
+
+- **Lights Out**: pressing (the choice), toggling (what a press does),
+  the press limit (the count, the end at six, the loss), solving (an
+  empty panel ends and wins).
+- **Goofspiel**: bidding (with the starting hands), spending, scoring
+  (with the prize schedule), rounds (count and end), payoff. Without
+  rounds, the round count is kept, because scoring reads it for the
+  prize (as Homestead's no-round-end variant).
+- **Pentago-lite**: placing, turning (with its tables), turn order (the
+  two parts and the alternation; removed as "the mover keeps the
+  move"), lines, ending (a line or a full board), payoff. The ending
+  states two endings, so each gets an alternative.
+- **Battleship-mini**: ship placement, shooting, seeing (percepts), turn
+  order (phases and alternation), sinking (end and payoff).
+- **Snakes and ladders**: rolling (go and the die), moving (with the
+  starting squares), overshoot, ladder, snake, alternation, seeing
+  (percept), turn limit (count, end, draw), winning.
+- **Domineering**: each player's move, alternation, the no-move loss.
+
+### Not covered, alternatives and a no-effect rule
+
+- **Battleship `ship_placement`**: without ships, both seas have no cell
+  afloat, so both players are sunk once play starts, and that terminal
+  state gives each player 0 and 100 (tested).
+- **Domineering `upright_move`**: upright moves first and could never
+  move, so under the game's own no-move rule the start is terminal
+  (tested). The alternative `alt_upright_passes` reads the removal with
+  PASS (a pass is a move, so upright is never stuck). Across's whole
+  removal IS well-formed (across loses at its first turn) and is its
+  coverage variant; `alt_across_passes` is the symmetric alternative.
+- **`seeing`** (Battleship, snakes and ladders): percepts only.
+- **Snakes and ladders `overshoot` is a no-effect rule.** A roll can
+  pass square 9 only from square 8, and nobody ever stands on 8 (the
+  snake moves them to 4). An exhaustive walk finds no reachable state
+  with a player on 8 (or 3), and the removal agrees with the game's
+  simulator on all 337 reachable states (tested). This is a property of
+  the game as written, reported to the game's author; the description
+  was not changed.
+
 ## Checks
 
-`lgref/tests/test_paper_a_full_references.py` (149 tests, about two
-minutes; the Homestead random walk is marked `slow`):
+`lgref/tests/test_paper_a_full_references.py` (186 tests, about two
+minutes; the Homestead random walk is marked `slow`) and
+`lgref/tests/test_paper_a_heldout_references.py` (40 tests, the
+held-out sheets, kinds and fixed tables):
 
-- one file per development and test game; rule lists equal the sheets;
+- one file per development, test and held-out game; rule lists equal
+  the sheets;
 - every rule has exactly one coverage variant or a reasoned
   not-covered entry; at most two alternatives per rule;
 - `check_full_references`: edits apply once; every changed probe holds
@@ -230,4 +361,6 @@ minutes; the Homestead random walk is marked `slow`):
   (Homestead: 10, in the slow test; checked once with 40 games per
   variant, no problem);
 - reused variants are exact copies; the not-covered whole removals
-  really start terminal; the targeted set is untouched.
+  really start terminal (Battleship's reaches two goal values); the
+  held-out no-effect removal changes no reachable play; the targeted
+  set is untouched.

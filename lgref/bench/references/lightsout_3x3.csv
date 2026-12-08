@@ -1,0 +1,44 @@
+# author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-08
+# game: lightsout_3x3
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, #534); behaviour checked only by running the engine
+# issue: #534
+index,statement,rules,ambiguous,note
+0,role(solver),,,role declaration: no rule
+1,"cell(1,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+2,"cell(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+3,"cell(1,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+4,"cell(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,"cell(2,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,"cell(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,"cell(3,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,"cell(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,"cell(3,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"beside(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"beside(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"beside(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"beside(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"legal(solver,press(X,Y)) :- cell(X,Y)",pressing,y,a coarser reading makes pressing and toggling one rule
+21,"toggled(X,Y) :- does(solver,press(X,Y))",toggling,,the pressed light itself
+22,"toggled(X,Y) :- does(solver,press(A,Y)) & beside(A,X)",toggling,,the neighbours in the same row
+23,"toggled(X,Y) :- does(solver,press(X,B)) & beside(B,Y)",toggling,,the neighbours in the same column
+24,"next(lit(X,Y)) :- true(lit(X,Y)) & ~toggled(X,Y)",toggling,,a light not toggled keeps its state
+25,"next(lit(X,Y)) :- toggled(X,Y) & ~true(lit(X,Y))",toggling,,a toggled light that was off comes on
+26,"next(step(N)) :- true(step(M)) & succ(M,N)",press_limit,,counts the presses
+27,"anylit :- true(lit(X,Y))",solving;press_limit,y,read by the win (no light on) and by the loss (a light still on)
+28,terminal :- ~anylit,solving,,
+29,terminal :- true(step(6)),press_limit,,the sixth press ends the game
+30,"goal(solver,100) :- ~anylit",solving,,
+31,"goal(solver,0) :- anylit",press_limit,y,the loss when the presses run out; or a separate payoff rule
+32,"init(lit(1,1))",setup,,starting position
+33,"init(lit(2,2))",setup,,starting position
+34,"init(lit(3,2))",setup,,starting position
+35,"init(lit(2,3))",setup,,starting position
+36,init(step(0)),press_limit;setup,y,the press count's start: setup or the press limit

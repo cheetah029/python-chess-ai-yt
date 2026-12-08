@@ -1,0 +1,48 @@
+# author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-08
+# game: domineering_4x4
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, #534); behaviour checked only by running the engine
+# issue: #534
+index,statement,rules,ambiguous,note
+0,role(upright),,,role declaration: no rule
+1,role(across),,,role declaration: no rule
+2,"opponent(upright,across)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+3,"opponent(across,upright)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,"legal(upright,cover(X,Y)) :- true(control(upright)) & true(free(X,Y)) & succ(Y,Y2) & true(free(X,Y2))",upright_move,,
+8,"legal(across,cover(X,Y)) :- true(control(across)) & true(free(X,Y)) & succ(X,X2) & true(free(X2,Y))",across_move,,
+9,"legal(P,noop) :- opponent(P,Q) & true(control(Q))",alternation,,the other player waits
+10,"covered(X,Y) :- does(upright,cover(X,Y))",upright_move,,the first cell of the upright domino
+11,"covered(X,Y2) :- does(upright,cover(X,Y)) & succ(Y,Y2)",upright_move,,"the second cell, one above"
+12,"covered(X,Y) :- does(across,cover(X,Y))",across_move,,the first cell of the across domino
+13,"covered(X2,Y) :- does(across,cover(X,Y)) & succ(X,X2)",across_move,,"the second cell, to the side"
+14,"next(free(X,Y)) :- true(free(X,Y)) & ~covered(X,Y)",upright_move;across_move,y,covered cells stop being free: the board update both dominoes share
+15,"next(control(Q)) :- true(control(P)) & opponent(P,Q)",alternation,,
+16,"canmove(upright) :- true(free(X,Y)) & succ(Y,Y2) & true(free(X,Y2))",upright_move;no_move_loss,y,"whether upright can move: its move shape, read by the no-move loss"
+17,"canmove(across) :- true(free(X,Y)) & succ(X,X2) & true(free(X2,Y))",across_move;no_move_loss,y,"whether across can move: its move shape, read by the no-move loss"
+18,stuck(P) :- true(control(P)) & ~canmove(P),no_move_loss,,
+19,terminal :- stuck(P),no_move_loss,,
+20,"goal(P,0) :- stuck(P)",no_move_loss,,
+21,"goal(P,100) :- opponent(P,Q) & stuck(Q)",no_move_loss,,
+22,"goal(P,0) :- true(control(P)) & canmove(P)",no_move_loss,y,no winner while the mover can move; or a separate payoff rule
+23,"goal(P,0) :- opponent(P,Q) & true(control(Q)) & canmove(Q)",no_move_loss,y,no winner while the mover can move; or a separate payoff rule
+24,"init(free(1,1))",setup,,starting position
+25,"init(free(1,2))",setup,,starting position
+26,"init(free(1,3))",setup,,starting position
+27,"init(free(1,4))",setup,,starting position
+28,"init(free(2,1))",setup,,starting position
+29,"init(free(2,2))",setup,,starting position
+30,"init(free(2,3))",setup,,starting position
+31,"init(free(2,4))",setup,,starting position
+32,"init(free(3,1))",setup,,starting position
+33,"init(free(3,2))",setup,,starting position
+34,"init(free(3,3))",setup,,starting position
+35,"init(free(4,1))",setup,,starting position
+36,"init(free(4,2))",setup,,starting position
+37,"init(free(4,3))",setup,,starting position
+38,"init(free(4,4))",setup,,starting position
+39,"init(free(3,4))",setup,,starting position
+40,init(control(upright)),alternation;setup,y,who moves first: setup or alternation
