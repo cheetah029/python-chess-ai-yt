@@ -57,13 +57,15 @@ and re-run both build scripts (issue #190):
     python3 docs/gdl/build_integrated_prefix.py > docs/gdl/integrated_prefix.gdl
     python3 docs/gdl/build_integrated.py
 
-THE REPETITION RULE IS ENFORCED BY THE HOST, not by this file.
-GDL has no position identity: a description cannot name its own
-state, hash it or compare two states, so the "third occurrence"
-test cannot be stated here at a reasonable cost. GGPGame
-(src/ggp/game.py) counts each resulting state and, with
-enforce_repetition=True, filters third-occurrence moves and
-reports the loss. See docs/gdl/repetition-encoding.md (#421).
+THIS FILE IS THE COMPLETE RULES, the Repetition Rule included
+(#450). Transitions are stated as after(F, ROLE, MOVE): "F holds
+after ROLE makes MOVE", generated mechanically from the step files'
+next rules, with next(F) bridged to the turn actually made. That
+gives every candidate turn its resulting state, and
+state_id(S, ID) folds a state into one canonical term, so a turn
+whose resulting identity has already occurred twice is forbidden
+in `legal` itself. GGPGame's enforce_repetition remains only as a
+faster host-side check. See docs/gdl/repetition-encoding.md.
 
 Conversion notes (both semantics-preserving):
 - (or A B) bodies were expanded into one rule per branch, so this

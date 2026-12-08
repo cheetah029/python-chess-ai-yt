@@ -1,0 +1,222 @@
+"""Scenario games for the lockstep check (issue #450).
+
+Random games from the opening reach most rules, but rare paths need a
+start position and a steering policy. A scenario returns
+(engine, ggp, policy) for one seed. The GDL starts from the converted
+position and from then on evolves ONLY by its own `next`. Each scenario
+names the audit rows it exists to exercise.
+"""
+
+import copy
+import random
+
+from .cross_validation import board_to_gdl_facts
+from . import lockstep
+
+#: Whether the ENGINE plays with the Tiny Endgame rule. Off until the
+#: GDL states the rule's activation (it is still a sketch there, so the
+#: GDL never switches the rule on, and a game that reaches a tiny
+#: endgame would disagree for that known reason alone). The activation
+#: change turns this on and adds the tiny-endgame scenarios to the test.
+ENGINE_TINY = False
+
+
+def _sq(name):
+    return 8 - int(name[1]), ord(name[0]) - ord('a')
+
+
+def from_position(gdl_path, pieces, mover='white', turn=10,
+                  captured=None, prepare=None, tiny=None):
+    """An engine on exactly `pieces` ({'e1': King('white'), ...}) and the
+    GDL on the converted position. The repetition histories agree: the
+    engine has counted the current state once, and the GDL's `seen` holds
+    the states BEFORE the current one (none)."""
+    from engine import GameEngine
+    from square import Square
+    from ggp.game import GGPGame
+
+    if tiny is None:
+        tiny = ENGINE_TINY
+    engine = GameEngine(max_turns=10 ** 6, enable_tiny_endgame=tiny)
+    board = engine.board
+    for r in range(8):
+        for c in range(8):
+            board.squares[r][c] = Square(r, c)
+    board.boulder = None
+    board.turn_number = turn
+    engine.turn_number = turn
+    board.captured_pieces = copy.deepcopy(captured or
+                                          {'white': [], 'black': []})
+    for name, piece in pieces.items():
+        r, c = _sq(name)
+        board.squares[r][c] = Square(r, c, copy.deepcopy(piece))
+    engine.current_player = mover
+    if prepare is not None:
+        prepare(board)
+    board.tiny_endgame_active = False
+    board.distance_counts = [0] * 15
+    if tiny and board.is_tiny_endgame():
+        board.init_tiny_endgame()
+    board.state_history = {board.get_state_hash(mover): 1}
+    ggp = GGPGame.from_file(gdl_path)
+    ggp.state = set(board_to_gdl_facts(board, mover))
+    return engine, ggp
+
+
+def capture_policy(rng, bias=0.6):
+    """Captures and promotions first, with probability `bias`."""
+    def choose(terms, engine, ply):
+        board = engine.board
+        taking = [t for t in terms if not lockstep._reversible(board, t)]
+        if taking and rng.random() < bias:
+            return taking[rng.randrange(len(taking))]
+        return terms[rng.randrange(len(terms))]
+    return choose
+
+
+def scenarios():
+    """{name: (builder(gdl_path, seed) -> (engine, ggp, policy), rows)}"""
+    from piece import Bishop, Boulder, King, Knight, Pawn, Queen, Rook
+
+    def boulder_at(name):
+        def prepare(board):
+            b = Boulder()
+            b.first_move = False
+            b.on_intersection = False
+            r, c = _sq(name)
+            board.squares[r][c].piece = b
+        return prepare
+
+    out = {}
+
+    def opening(path, seed):
+        from engine import GameEngine
+        from ggp.game import GGPGame
+        return (GameEngine(max_turns=10 ** 6,
+                           enable_tiny_endgame=ENGINE_TINY),
+                GGPGame.from_file(path),
+                lockstep.random_policy(random.Random(seed)))
+    out['opening'] = (opening, 'every row reached by play from the start')
+
+    def repetition_kings(path, seed):
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'h2': Pawn('white'), 'a7': Pawn('black')})
+        return e, g, lockstep.repetition_seeking_policy(random.Random(seed),
+                                                        seek=0.97)
+    out['repetition_kings'] = (repetition_kings,
+                               'Repetition Rule: third occurrence forbidden')
+
+    def repetition_rooks(path, seed):
+        e, g = from_position(path, {'e1': King('white'), 'e8': King('black'),
+                                    'a1': Rook('white'), 'h1': Rook('white'),
+                                    'h8': Rook('black'), 'a7': Pawn('black')})
+        return e, g, lockstep.repetition_seeking_policy(random.Random(seed),
+                                                        seek=0.97)
+    out['repetition_rooks'] = (repetition_rooks,
+                               'Repetition Rule with sliding pieces')
+
+    def repetition_queens(path, seed):
+        """Base-form queens: manipulation, freeze and the consulted
+        moved-last-turn flag enter the identities that repeat."""
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'c3': Queen('white'), 'f6': Queen('black'),
+                                    'b2': Rook('white'), 'g7': Knight('black'),
+                                    'h2': Pawn('white')})
+        return e, g, lockstep.repetition_seeking_policy(random.Random(seed),
+                                                        seek=0.9)
+    out['repetition_queens'] = (repetition_queens,
+                                'Repetition: identity fields (freeze, '
+                                'moved flag, queen markers)')
+
+    def tiny_balance(path, seed):
+        """K+Q vs K+R+R: r = 1, N_L - N_M = 2, balanced (active). Taking
+        a rook keeps it balanced (reset and re-init); further captures
+        unbalance it (deactivation)."""
+        e, g = from_position(path, {'d1': King('white'), 'e8': King('black'),
+                                    'd4': Queen('white'), 'a8': Rook('black'),
+                                    'h8': Rook('black')})
+        return e, g, capture_policy(random.Random(seed), bias=0.3)
+    out['tiny_balance'] = (tiny_balance,
+                           'Tiny Endgame: activation, reset, re-init, '
+                           'deactivation, limit')
+
+    def tiny_activate_by_capture(path, seed):
+        """K+R+N vs K+R: unbalanced (N 2 vs 1); a capture of the knight
+        balances it and activates the rule."""
+        e, g = from_position(path, {'g1': King('white'), 'g8': King('black'),
+                                    'c3': Rook('white'), 'e4': Knight('white'),
+                                    'c6': Rook('black')})
+        return e, g, capture_policy(random.Random(seed), bias=0.5)
+    out['tiny_activate_by_capture'] = (tiny_activate_by_capture,
+                                       'Tiny Endgame: activation after a '
+                                       'capture')
+
+    def tiny_boulder(path, seed):
+        """Tiny Endgame with the boulder next to a king: a king taking it
+        resets the counts (#407)."""
+        e, g = from_position(path, {'d1': King('white'), 'e8': King('black'),
+                                    'a1': Rook('white'), 'h8': Rook('black')},
+                             prepare=boulder_at('e2'))
+        return e, g, capture_policy(random.Random(seed), bias=0.5)
+    out['tiny_boulder'] = (tiny_boulder,
+                           'Tiny Endgame: king takes boulder resets counts')
+
+    def promotion(path, seed):
+        """Pawns one step from promotion, with a rook and a knight already
+        captured so every form is available to both sides."""
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'c7': Pawn('white'), 'f2': Pawn('black'),
+                                    'd4': Queen('white'), 'e5': Queen('black'),
+                                    'g7': Pawn('black'), 'b2': Pawn('white')},
+                             captured={'white': ['rook', 'knight', 'bishop'],
+                                       'black': ['rook', 'knight', 'bishop']})
+        return e, g, capture_policy(random.Random(seed), bias=0.7)
+    out['promotion'] = (promotion, 'Promotion to each form, manipulated '
+                                   'promotion')
+
+    def double_manipulation_knight(path, seed):
+        """Black to move; White just manipulated Black's rook onto e5,
+        next to White's knight d4; Black's base queen a7 sees d4."""
+        def prepare(board):
+            r, c = _sq('e5')
+            board.squares[r][c].piece.moved_last_turn = True
+            board.squares[r][c].piece.moved_by_queen = True
+        e, g = from_position(path, {'a1': King('white'), 'h1': Queen('white'),
+                                    'h8': King('black'), 'a7': Queen('black'),
+                                    'd4': Knight('white'), 'e5': Rook('black'),
+                                    'b2': Pawn('white'), 'g7': Pawn('black')},
+                             mover='black', prepare=prepare)
+        rng = random.Random(seed)
+        rest = capture_policy(rng, bias=0.5)
+
+        def choose(terms, engine, ply):
+            # Seeds alternate: accept the jump-capture, or decline it.
+            if ply == 0:
+                want = ('manipulate_jump_capture' if seed % 2 == 0
+                        else 'manipulate')
+                pick = [t for t in terms if t[0] == want
+                        and t[1:3] == ('d', '4')]
+                if pick:
+                    return pick[rng.randrange(len(pick))]
+            return rest(terms, engine, ply)
+        return e, g, choose
+    out['double_manipulation_knight'] = (
+        double_manipulation_knight,
+        'Knight jump-capture through a double manipulation')
+
+    def bishops(path, seed):
+        """Bishops and queens-as-bishop: teleport safety, reactive
+        arming and capture, the boulder on the intersection blocking a
+        centre diagonal."""
+        from engine import GameEngine  # noqa: F401
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'c1': Bishop('white'), 'f8': Bishop('black'),
+                                    'd2': Pawn('white'), 'e7': Pawn('black'),
+                                    'b3': Knight('white'), 'g6': Knight('black'),
+                                    'c3': Queen('white'), 'f6': Queen('black')},
+                             captured={'white': ['bishop'],
+                                       'black': ['bishop']})
+        return e, g, capture_policy(random.Random(seed), bias=0.4)
+    out['bishops'] = (bishops, 'Bishop teleport safety, reactive capture, '
+                               'queen-as-bishop')
+    return out

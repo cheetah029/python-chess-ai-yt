@@ -103,53 +103,53 @@
 (<= (friend_at ?mover ?f ?r) (true (cell ?f ?r none boulder)))
 
 ; ---- legal move ----
-(<= (legal ?player (move king ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player king)) (king_step ?ff ?fr ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (center_crossing_blocked ?ff ?fr ?tf ?tr)) (not (tiny_endgame_forbids (move king ?ff ?fr ?tf ?tr))))
-(<= (legal ?player (move queen ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr base)) (king_step ?ff ?fr ?tf ?tr) (not (friend_at ?player ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (center_crossing_blocked ?ff ?fr ?tf ?tr)) (not (tiny_endgame_forbids (move queen ?ff ?fr ?tf ?tr))))
-(<= (legal ?player (move pawn ?ff ?fr ?ff ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (not (last_rank ?player ?tr)) (not (occupied ?ff ?tr)) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move pawn ?ff ?fr ?ff ?tr))))
-(<= (legal ?player (move pawn ?ff ?fr ?tf ?fr)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (file_adj ?ff ?tf) (not (occupied ?tf ?fr)) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move pawn ?ff ?fr ?tf ?fr))))
-(<= (legal ?player (move pawn ?ff ?fr ?ff ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (not (last_rank ?player ?tr)) (enemy_at ?player ?ff ?tr) (not (true (invulnerable ?ff ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move pawn ?ff ?fr ?ff ?tr))))
-(<= (legal ?player (move pawn ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (not (last_rank ?player ?tr)) (file_adj ?ff ?tf) (enemy_at ?player ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (center_crossing_blocked ?ff ?fr ?tf ?tr)) (not (tiny_endgame_forbids (move pawn ?ff ?fr ?tf ?tr))))
-(<= (legal ?player (move rook ?ff ?fr ?mf ?mr)) (true (control ?player)) (true (cell ?ff ?fr ?player rook)) (rook_step ?ff ?fr ?mf ?mr ?dir1) (not (friend_at ?player ?mf ?mr)) (not (true (invulnerable ?mf ?mr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move rook ?ff ?fr ?mf ?mr))))
-(<= (legal ?player (move rook ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player rook)) (rook_step ?ff ?fr ?mf ?mr ?dir1) (not (friend_at ?player ?mf ?mr)) (not (occupied ?mf ?mr)) (perpendicular ?dir1 ?dir2) (sweep_path ?mf ?mr ?tf ?tr ?dir2) (not (friend_at ?player ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move rook ?ff ?fr ?tf ?tr))))
-(<= (legal ?player (move knight ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player knight)) (knight_step ?ff ?fr ?tf ?tr) (not (friend_at ?player ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move knight ?ff ?fr ?tf ?tr))))
-(<= (legal ?player (move bishop ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player bishop)) (file ?tf) (rank ?tr) (or (distinct ?ff ?tf) (distinct ?fr ?tr)) (empty ?tf ?tr) (not (enemy_can_reach ?player ?ff ?fr ?tf ?tr)) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move bishop ?ff ?fr ?tf ?tr))))
-(<= (legal ?player (move boulder intersection ?tf ?tr)) (true (control ?player)) (true (boulder_at intersection)) (true (boulder_first_move)) (true (boulder_cooldown 0)) (boulder_first_dest ?tf ?tr) (or (empty ?tf ?tr) (pawn_at ?tf ?tr)) (not (and_white_and_turn_1 ?player)) (not (tiny_endgame_forbids (move boulder intersection ?tf ?tr))))
-(<= (legal ?player (move boulder ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr none boulder)) (true (boulder_cooldown 0)) (king_step ?ff ?fr ?tf ?tr) (empty ?tf ?tr) (not (true (boulder_last ?tf ?tr))) (not (tiny_endgame_forbids (move boulder ?ff ?fr ?tf ?tr))))
-(<= (legal ?player (move boulder ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr none boulder)) (true (boulder_cooldown 0)) (king_step ?ff ?fr ?tf ?tr) (pawn_at ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (move boulder ?ff ?fr ?tf ?tr))))
-(<= (legal ?player (move queen ?ff ?fr ?mf ?mr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr rook)) (rook_step ?ff ?fr ?mf ?mr ?dir1) (not (friend_at ?player ?mf ?mr)) (not (true (invulnerable ?mf ?mr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move queen ?ff ?fr ?mf ?mr))))
-(<= (legal ?player (move queen ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr rook)) (rook_step ?ff ?fr ?mf ?mr ?dir1) (not (friend_at ?player ?mf ?mr)) (not (occupied ?mf ?mr)) (perpendicular ?dir1 ?dir2) (sweep_path ?mf ?mr ?tf ?tr ?dir2) (not (friend_at ?player ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move queen ?ff ?fr ?tf ?tr))))
-(<= (legal ?player (move queen ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr knight)) (knight_step ?ff ?fr ?tf ?tr) (not (friend_at ?player ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move queen ?ff ?fr ?tf ?tr))))
-(<= (legal ?player (move queen ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr bishop)) (file ?tf) (rank ?tr) (or (distinct ?ff ?tf) (distinct ?fr ?tr)) (empty ?tf ?tr) (not (enemy_can_reach ?player ?ff ?fr ?tf ?tr)) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move queen ?ff ?fr ?tf ?tr))))
+(<= (legal ?player (move king ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player king)) (king_step ?ff ?fr ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (center_crossing_blocked ?ff ?fr ?tf ?tr)) (not (tiny_endgame_forbids (move king ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move king ?ff ?fr ?tf ?tr))))
+(<= (legal ?player (move queen ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr base)) (king_step ?ff ?fr ?tf ?tr) (not (friend_at ?player ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (center_crossing_blocked ?ff ?fr ?tf ?tr)) (not (tiny_endgame_forbids (move queen ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move queen ?ff ?fr ?tf ?tr))))
+(<= (legal ?player (move pawn ?ff ?fr ?ff ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (not (last_rank ?player ?tr)) (not (occupied ?ff ?tr)) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move pawn ?ff ?fr ?ff ?tr))) (not (repetition_forbids ?player (move pawn ?ff ?fr ?ff ?tr))))
+(<= (legal ?player (move pawn ?ff ?fr ?tf ?fr)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (file_adj ?ff ?tf) (not (occupied ?tf ?fr)) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move pawn ?ff ?fr ?tf ?fr))) (not (repetition_forbids ?player (move pawn ?ff ?fr ?tf ?fr))))
+(<= (legal ?player (move pawn ?ff ?fr ?ff ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (not (last_rank ?player ?tr)) (enemy_at ?player ?ff ?tr) (not (true (invulnerable ?ff ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move pawn ?ff ?fr ?ff ?tr))) (not (repetition_forbids ?player (move pawn ?ff ?fr ?ff ?tr))))
+(<= (legal ?player (move pawn ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (not (last_rank ?player ?tr)) (file_adj ?ff ?tf) (enemy_at ?player ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (center_crossing_blocked ?ff ?fr ?tf ?tr)) (not (tiny_endgame_forbids (move pawn ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move pawn ?ff ?fr ?tf ?tr))))
+(<= (legal ?player (move rook ?ff ?fr ?mf ?mr)) (true (control ?player)) (true (cell ?ff ?fr ?player rook)) (rook_step ?ff ?fr ?mf ?mr ?dir1) (not (friend_at ?player ?mf ?mr)) (not (true (invulnerable ?mf ?mr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move rook ?ff ?fr ?mf ?mr))) (not (repetition_forbids ?player (move rook ?ff ?fr ?mf ?mr))))
+(<= (legal ?player (move rook ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player rook)) (rook_step ?ff ?fr ?mf ?mr ?dir1) (not (friend_at ?player ?mf ?mr)) (not (occupied ?mf ?mr)) (perpendicular ?dir1 ?dir2) (sweep_path ?mf ?mr ?tf ?tr ?dir2) (not (friend_at ?player ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move rook ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move rook ?ff ?fr ?tf ?tr))))
+(<= (legal ?player (move knight ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player knight)) (knight_step ?ff ?fr ?tf ?tr) (not (friend_at ?player ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move knight ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move knight ?ff ?fr ?tf ?tr))))
+(<= (legal ?player (move bishop ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player bishop)) (file ?tf) (rank ?tr) (or (distinct ?ff ?tf) (distinct ?fr ?tr)) (empty ?tf ?tr) (not (enemy_can_reach ?player ?ff ?fr ?tf ?tr)) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move bishop ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move bishop ?ff ?fr ?tf ?tr))))
+(<= (legal ?player (move boulder intersection ?tf ?tr)) (true (control ?player)) (true (boulder_at intersection)) (true (boulder_first_move)) (true (boulder_cooldown 0)) (boulder_first_dest ?tf ?tr) (or (empty ?tf ?tr) (pawn_at ?tf ?tr)) (not (and_white_and_turn_1 ?player)) (not (tiny_endgame_forbids (move boulder intersection ?tf ?tr))) (not (repetition_forbids ?player (move boulder intersection ?tf ?tr))))
+(<= (legal ?player (move boulder ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr none boulder)) (true (boulder_cooldown 0)) (king_step ?ff ?fr ?tf ?tr) (empty ?tf ?tr) (not (true (boulder_last ?tf ?tr))) (not (tiny_endgame_forbids (move boulder ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move boulder ?ff ?fr ?tf ?tr))))
+(<= (legal ?player (move boulder ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr none boulder)) (true (boulder_cooldown 0)) (king_step ?ff ?fr ?tf ?tr) (pawn_at ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (move boulder ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move boulder ?ff ?fr ?tf ?tr))))
+(<= (legal ?player (move queen ?ff ?fr ?mf ?mr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr rook)) (rook_step ?ff ?fr ?mf ?mr ?dir1) (not (friend_at ?player ?mf ?mr)) (not (true (invulnerable ?mf ?mr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move queen ?ff ?fr ?mf ?mr))) (not (repetition_forbids ?player (move queen ?ff ?fr ?mf ?mr))))
+(<= (legal ?player (move queen ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr rook)) (rook_step ?ff ?fr ?mf ?mr ?dir1) (not (friend_at ?player ?mf ?mr)) (not (occupied ?mf ?mr)) (perpendicular ?dir1 ?dir2) (sweep_path ?mf ?mr ?tf ?tr ?dir2) (not (friend_at ?player ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move queen ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move queen ?ff ?fr ?tf ?tr))))
+(<= (legal ?player (move queen ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr knight)) (knight_step ?ff ?fr ?tf ?tr) (not (friend_at ?player ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move queen ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move queen ?ff ?fr ?tf ?tr))))
+(<= (legal ?player (move queen ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr bishop)) (file ?tf) (rank ?tr) (or (distinct ?ff ?tf) (distinct ?fr ?tr)) (empty ?tf ?tr) (not (enemy_can_reach ?player ?ff ?fr ?tf ?tr)) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move queen ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move queen ?ff ?fr ?tf ?tr))))
 
 ; ---- legal true ----
 (<= (legal ?player noop) (true (control ?other)) (opponent ?other ?player))
 
-; ---- next cell ----
-(<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (move ?piece ?ff ?fr ?tf ?tr)) (distinct ?piece boulder) (or (distinct ?f ?ff) (distinct ?r ?fr)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
-(<= (next (cell ?tf ?tr ?mover ?piece)) (does ?mover (move ?piece ?ff ?fr ?tf ?tr)) (distinct ?piece boulder) (or (distinct ?piece pawn) (not (last_rank ?mover ?tr))))
-(<= (next (cell ?tf ?tr ?mover queen)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)))
-(<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)) (or (distinct ?f ?ff) (distinct ?r ?fr)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
-(<= (next (cell ?f ?r none boulder)) (true (cell ?f ?r none boulder)) (does ?mover (move ?piece ?ff ?fr ?tf ?tr)) (distinct ?piece boulder) (or (distinct ?f ?tf) (distinct ?r ?tr)))
-(<= (next (cell ?tf ?tr none boulder)) (does ?mover (move boulder ?ff ?fr ?tf ?tr)))
-(<= (next (cell ?tf ?tr none boulder)) (does ?mover (move boulder intersection ?tf ?tr)))
-(<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (move boulder ?ff ?fr ?tf ?tr)) (distinct ?p boulder) (or (distinct ?f ?tf) (distinct ?r ?tr)))
-(<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (move boulder intersection ?tf ?tr)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
-(<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (transform ?qf ?qr ?new_form)))
-(<= (next (cell ?tf ?tr ?owner ?piece)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (cell ?ef ?er ?owner ?piece)))
-(<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (or (distinct ?f ?ef) (distinct ?r ?er)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
-(<= (next (cell ?tf ?tr ?owner queen)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (cell ?ef ?er ?owner pawn)))
-(<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (or (distinct ?f ?ef) (distinct ?r ?er)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
-(<= (next (cell ?tf ?tr ?mover knight)) (does ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (cell ?ff ?fr ?mover knight)))
-(<= (next (cell ?tf ?tr ?mover queen)) (does ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (cell ?ff ?fr ?mover queen)))
-(<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (or (distinct ?f ?ff) (distinct ?r ?fr)) (or (distinct ?f ?tf) (distinct ?r ?tr)) (or (distinct ?f ?jf) (distinct ?r ?jr)))
-(<= (next (cell ?tf ?tr ?player bishop)) (does ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (cell ?bf ?br ?player bishop)))
-(<= (next (cell ?tf ?tr ?player queen)) (does ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (cell ?bf ?br ?player queen)))
-(<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?player (reactive_capture ?bf ?br ?tf ?tr)) (or (distinct ?f ?bf) (distinct ?r ?br)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
-(<= (next (cell ?tf ?tr ?owner ?p)) (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (cell ?ef ?er ?owner ?p)))
-(<= (next (cell ?f ?r ?c ?p)) (true (cell ?f ?r ?c ?p)) (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (or (distinct ?f ?ef) (distinct ?r ?er)) (or (distinct ?f ?jf) (distinct ?r ?jr)))
+; ---- after cell ----
+(<= (after (cell ?f ?r ?c ?p) ?mover (move ?piece ?ff ?fr ?tf ?tr)) (true (cell ?f ?r ?c ?p)) (distinct ?piece boulder) (or (distinct ?f ?ff) (distinct ?r ?fr)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
+(<= (after (cell ?tf ?tr ?mover ?piece) ?mover (move ?piece ?ff ?fr ?tf ?tr)) (distinct ?piece boulder) (or (distinct ?piece pawn) (not (last_rank ?mover ?tr))))
+(<= (after (cell ?tf ?tr ?mover queen) ?mover (promote ?ff ?fr ?tf ?tr ?form)))
+(<= (after (cell ?f ?r ?c ?p) ?mover (promote ?ff ?fr ?tf ?tr ?form)) (true (cell ?f ?r ?c ?p)) (or (distinct ?f ?ff) (distinct ?r ?fr)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
+(<= (after (cell ?f ?r none boulder) ?mover (move ?piece ?ff ?fr ?tf ?tr)) (true (cell ?f ?r none boulder)) (distinct ?piece boulder) (or (distinct ?f ?tf) (distinct ?r ?tr)))
+(<= (after (cell ?tf ?tr none boulder) ?mover (move boulder ?ff ?fr ?tf ?tr)))
+(<= (after (cell ?tf ?tr none boulder) ?mover (move boulder intersection ?tf ?tr)))
+(<= (after (cell ?f ?r ?c ?p) ?mover (move boulder ?ff ?fr ?tf ?tr)) (true (cell ?f ?r ?c ?p)) (distinct ?p boulder) (or (distinct ?f ?tf) (distinct ?r ?tr)))
+(<= (after (cell ?f ?r ?c ?p) ?mover (move boulder intersection ?tf ?tr)) (true (cell ?f ?r ?c ?p)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
+(<= (after (cell ?f ?r ?c ?p) ?mover (transform ?qf ?qr ?new_form)) (true (cell ?f ?r ?c ?p)))
+(<= (after (cell ?tf ?tr ?owner ?piece) ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (cell ?ef ?er ?owner ?piece)))
+(<= (after (cell ?f ?r ?c ?p) ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (cell ?f ?r ?c ?p)) (or (distinct ?f ?ef) (distinct ?r ?er)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
+(<= (after (cell ?tf ?tr ?owner queen) ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (cell ?ef ?er ?owner pawn)))
+(<= (after (cell ?f ?r ?c ?p) ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (cell ?f ?r ?c ?p)) (or (distinct ?f ?ef) (distinct ?r ?er)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
+(<= (after (cell ?tf ?tr ?mover knight) ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (cell ?ff ?fr ?mover knight)))
+(<= (after (cell ?tf ?tr ?mover queen) ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (cell ?ff ?fr ?mover queen)))
+(<= (after (cell ?f ?r ?c ?p) ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (cell ?f ?r ?c ?p)) (or (distinct ?f ?ff) (distinct ?r ?fr)) (or (distinct ?f ?tf) (distinct ?r ?tr)) (or (distinct ?f ?jf) (distinct ?r ?jr)))
+(<= (after (cell ?tf ?tr ?player bishop) ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (cell ?bf ?br ?player bishop)))
+(<= (after (cell ?tf ?tr ?player queen) ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (cell ?bf ?br ?player queen)))
+(<= (after (cell ?f ?r ?c ?p) ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (cell ?f ?r ?c ?p)) (or (distinct ?f ?bf) (distinct ?r ?br)) (or (distinct ?f ?tf) (distinct ?r ?tr)))
+(<= (after (cell ?tf ?tr ?owner ?p) ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (cell ?ef ?er ?owner ?p)))
+(<= (after (cell ?f ?r ?c ?p) ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (cell ?f ?r ?c ?p)) (or (distinct ?f ?ef) (distinct ?r ?er)) (or (distinct ?f ?jf) (distinct ?r ?jr)))
 
-; ---- next control ----
-(<= (next (control ?next)) (true (control ?mover)) (opponent ?mover ?next))
+; ---- after control ----
+(<= (after (control ?next) ?turn_role ?turn_move) (true (control ?mover)) (opponent ?mover ?next))
 
 ; ---- alive ----
 (<= (alive ?player ?piece) (true (cell ?f ?r ?player ?piece)))
@@ -205,22 +205,22 @@
 (<= (promo_form_available ?owner knight) (true (captured_friendly ?owner knight)))
 
 ; ---- legal promote ----
-(<= (legal ?player (promote ?ff ?fr ?ff ?tr ?form)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (last_rank ?player ?tr) (not (occupied ?ff ?tr)) (promo_form_available ?player ?form) (not (true (manipulation_freeze ?ff ?fr))))
-(<= (legal ?player (promote ?ff ?fr ?ff ?tr ?form)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (last_rank ?player ?tr) (enemy_at ?player ?ff ?tr) (not (true (invulnerable ?ff ?tr))) (promo_form_available ?player ?form) (not (true (manipulation_freeze ?ff ?fr))))
-(<= (legal ?player (promote ?ff ?fr ?tf ?tr ?form)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (last_rank ?player ?tr) (file_adj ?ff ?tf) (enemy_at ?player ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (promo_form_available ?player ?form) (not (true (manipulation_freeze ?ff ?fr))) (not (center_crossing_blocked ?ff ?fr ?tf ?tr)))
+(<= (legal ?player (promote ?ff ?fr ?ff ?tr ?form)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (last_rank ?player ?tr) (not (occupied ?ff ?tr)) (promo_form_available ?player ?form) (not (true (manipulation_freeze ?ff ?fr))) (not (repetition_forbids ?player (promote ?ff ?fr ?ff ?tr ?form))))
+(<= (legal ?player (promote ?ff ?fr ?ff ?tr ?form)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (last_rank ?player ?tr) (enemy_at ?player ?ff ?tr) (not (true (invulnerable ?ff ?tr))) (promo_form_available ?player ?form) (not (true (manipulation_freeze ?ff ?fr))) (not (repetition_forbids ?player (promote ?ff ?fr ?ff ?tr ?form))))
+(<= (legal ?player (promote ?ff ?fr ?tf ?tr ?form)) (true (control ?player)) (true (cell ?ff ?fr ?player pawn)) (pawn_forward ?player ?fr ?tr) (last_rank ?player ?tr) (file_adj ?ff ?tf) (enemy_at ?player ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (promo_form_available ?player ?form) (not (true (manipulation_freeze ?ff ?fr))) (not (center_crossing_blocked ?ff ?fr ?tf ?tr)) (not (repetition_forbids ?player (promote ?ff ?fr ?tf ?tr ?form))))
 
-; ---- next queen_form ----
-(<= (next (queen_form ?tf ?tr base)) (does ?mover (promote ?ff ?fr ?tf ?tr queen)))
-(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)) (distinct ?form queen))
-(<= (next (queen_form ?f ?r ?new_form)) (does ?mover (transform ?f ?r ?new_form)))
-(<= (next (queen_form ?f ?r ?form)) (true (queen_form ?f ?r ?form)) (true (cell ?f ?r ?c queen)) (not (queen_was_transformed_at ?f ?r)) (not (square_touched ?f ?r)))
-(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (move queen ?ff ?fr ?tf ?tr)) (true (queen_form ?ff ?fr ?form)))
-(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (queen_form ?ef ?er ?form)))
-(<= (next (queen_form ?tf ?tr ?form)) (does ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (queen_form ?bf ?br ?form)))
-(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (queen_form ?ff ?fr ?form)))
-(<= (next (queen_form ?tf ?tr base)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr queen)))
-(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (distinct ?form queen))
-(<= (next (queen_form ?tf ?tr ?form)) (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (queen_form ?ef ?er ?form)))
+; ---- after queen_form ----
+(<= (after (queen_form ?tf ?tr base) ?mover (promote ?ff ?fr ?tf ?tr queen)))
+(<= (after (queen_form ?tf ?tr ?form) ?mover (promote ?ff ?fr ?tf ?tr ?form)) (distinct ?form queen))
+(<= (after (queen_form ?f ?r ?new_form) ?mover (transform ?f ?r ?new_form)))
+(<= (after (queen_form ?f ?r ?form) ?turn_role ?turn_move) (true (queen_form ?f ?r ?form)) (true (cell ?f ?r ?c queen)) (not (queen_was_transformed_at ?f ?r ?turn_role ?turn_move)) (not (square_touched ?f ?r ?turn_role ?turn_move)))
+(<= (after (queen_form ?tf ?tr ?form) ?mover (move queen ?ff ?fr ?tf ?tr)) (true (queen_form ?ff ?fr ?form)))
+(<= (after (queen_form ?tf ?tr ?form) ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (queen_form ?ef ?er ?form)))
+(<= (after (queen_form ?tf ?tr ?form) ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (queen_form ?bf ?br ?form)))
+(<= (after (queen_form ?tf ?tr ?form) ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (queen_form ?ff ?fr ?form)))
+(<= (after (queen_form ?tf ?tr base) ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr queen)))
+(<= (after (queen_form ?tf ?tr ?form) ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (distinct ?form queen))
+(<= (after (queen_form ?tf ?tr ?form) ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (queen_form ?ef ?er ?form)))
 
 ; ---- rook_step ----
 (<= (rook_step ?ff 1 ?ff 2 n))
@@ -431,42 +431,42 @@
 ; ---- and_white_and_turn_1 ----
 (<= (and_white_and_turn_1 white) (true (turn_number 1)))
 
-; ---- next captured_friendly ----
-(<= (next (captured_friendly ?owner pawn)) (does ?mover (move boulder intersection ?tf ?tr)) (true (cell ?tf ?tr ?owner pawn)))
-(<= (next (captured_friendly ?owner ?piece_type)) (does ?mover (move ?moving_piece ?ff ?fr ?tf ?tr)) (true (cell ?tf ?tr ?owner ?piece_type)) (role ?owner))
-(<= (next (captured_friendly ?owner ?piece_type)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (cell ?tf ?tr ?owner ?piece_type)) (opponent ?ef_owner ?owner) (true (cell ?ef ?er ?ef_owner ?ef_piece)))
-(<= (next (captured_friendly ?owner ?piece_type)) (true (captured_friendly ?owner ?piece_type)))
-(<= (next (captured_friendly ?owner ?piece_type)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)) (true (cell ?tf ?tr ?owner ?piece_type)))
-(<= (next (captured_friendly ?owner ?piece_type)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (cell ?tf ?tr ?owner ?piece_type)))
-(<= (next (captured_friendly ?owner ?piece_type)) (does ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (cell ?jf ?jr ?owner ?piece_type)))
-(<= (next (captured_friendly ?owner ?piece_type)) (does ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?owner ?piece_type)))
-(<= (next (captured_friendly ?owner ?piece_type)) (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (cell ?jf ?jr ?owner ?piece_type)))
+; ---- after captured_friendly ----
+(<= (after (captured_friendly ?owner pawn) ?mover (move boulder intersection ?tf ?tr)) (true (cell ?tf ?tr ?owner pawn)))
+(<= (after (captured_friendly ?owner ?piece_type) ?mover (move ?moving_piece ?ff ?fr ?tf ?tr)) (true (cell ?tf ?tr ?owner ?piece_type)) (role ?owner))
+(<= (after (captured_friendly ?owner ?piece_type) ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (cell ?tf ?tr ?owner ?piece_type)) (opponent ?ef_owner ?owner) (true (cell ?ef ?er ?ef_owner ?ef_piece)))
+(<= (after (captured_friendly ?owner ?piece_type) ?turn_role ?turn_move) (true (captured_friendly ?owner ?piece_type)))
+(<= (after (captured_friendly ?owner ?piece_type) ?mover (promote ?ff ?fr ?tf ?tr ?form)) (true (cell ?tf ?tr ?owner ?piece_type)))
+(<= (after (captured_friendly ?owner ?piece_type) ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (cell ?tf ?tr ?owner ?piece_type)))
+(<= (after (captured_friendly ?owner ?piece_type) ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (cell ?jf ?jr ?owner ?piece_type)))
+(<= (after (captured_friendly ?owner ?piece_type) ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?owner ?piece_type)))
+(<= (after (captured_friendly ?owner ?piece_type) ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (cell ?jf ?jr ?owner ?piece_type)))
 
-; ---- next boulder_at ----
-(<= (next (boulder_at intersection)) (true (boulder_at intersection)) (not (boulder_moved_this_turn)))
+; ---- after boulder_at ----
+(<= (after (boulder_at intersection) ?turn_role ?turn_move) (true (boulder_at intersection)) (not (boulder_moved_this_turn ?turn_role ?turn_move)))
 
-; ---- next boulder_first_move ----
-(<= (next (boulder_first_move)) (true (boulder_first_move)) (not (boulder_moved_this_turn)))
+; ---- after boulder_first_move ----
+(<= (after (boulder_first_move) ?turn_role ?turn_move) (true (boulder_first_move)) (not (boulder_moved_this_turn ?turn_role ?turn_move)))
 
 ; ---- boulder_moved_this_turn ----
-(<= (boulder_moved_this_turn) (does ?mover (move boulder ?ff ?fr ?tf ?tr)))
-(<= (boulder_moved_this_turn) (does ?mover (move boulder intersection ?tf ?tr)))
+(<= (boulder_moved_this_turn ?mover (move boulder ?ff ?fr ?tf ?tr)))
+(<= (boulder_moved_this_turn ?mover (move boulder intersection ?tf ?tr)))
 
 ; ---- boulder_taken_this_turn ----
-(<= (boulder_taken_this_turn) (does ?mover (move king ?ff ?fr ?tf ?tr)) (true (cell ?tf ?tr none boulder)))
+(<= (boulder_taken_this_turn ?mover (move king ?ff ?fr ?tf ?tr)) (true (cell ?tf ?tr none boulder)))
 
-; ---- next boulder_last ----
-(<= (next (boulder_last ?ff ?fr)) (does ?mover (move boulder ?ff ?fr ?tf ?tr)) (distinct ?ff intersection))
-(<= (next (boulder_last ?f ?r)) (true (boulder_last ?f ?r)) (not (boulder_moved_this_turn)) (not (boulder_taken_this_turn)))
+; ---- after boulder_last ----
+(<= (after (boulder_last ?ff ?fr) ?mover (move boulder ?ff ?fr ?tf ?tr)) (distinct ?ff intersection))
+(<= (after (boulder_last ?f ?r) ?turn_role ?turn_move) (true (boulder_last ?f ?r)) (not (boulder_moved_this_turn ?turn_role ?turn_move)) (not (boulder_taken_this_turn ?turn_role ?turn_move)))
 
-; ---- next boulder_cooldown ----
-(<= (next (boulder_cooldown 0)) (true (boulder_cooldown 0)) (not (boulder_moved_this_turn)) (not (boulder_taken_this_turn)))
-(<= (next (boulder_cooldown 0)) (true (boulder_cooldown 1)) (not (boulder_moved_this_turn)) (not (boulder_taken_this_turn)))
-(<= (next (boulder_cooldown 1)) (true (boulder_cooldown 2)) (not (boulder_moved_this_turn)) (not (boulder_taken_this_turn)))
-(<= (next (boulder_cooldown 2)) (boulder_moved_this_turn))
+; ---- after boulder_cooldown ----
+(<= (after (boulder_cooldown 2) ?turn_role ?turn_move) (boulder_moved_this_turn ?turn_role ?turn_move))
+(<= (after (boulder_cooldown 1) ?turn_role ?turn_move) (true (boulder_cooldown 2)) (not (boulder_moved_this_turn ?turn_role ?turn_move)) (not (boulder_taken_this_turn ?turn_role ?turn_move)))
+(<= (after (boulder_cooldown 0) ?turn_role ?turn_move) (true (boulder_cooldown 1)) (not (boulder_moved_this_turn ?turn_role ?turn_move)) (not (boulder_taken_this_turn ?turn_role ?turn_move)))
+(<= (after (boulder_cooldown 0) ?turn_role ?turn_move) (true (boulder_cooldown 0)) (not (boulder_moved_this_turn ?turn_role ?turn_move)) (not (boulder_taken_this_turn ?turn_role ?turn_move)))
 
-; ---- next turn_number ----
-(<= (next (turn_number ?next)) (true (turn_number ?n)) (succ ?n ?next))
+; ---- after turn_number ----
+(<= (after (turn_number ?next) ?turn_role ?turn_move) (true (turn_number ?n)) (succ ?n ?next))
 
 ; ---- succ ----
 (<= (succ 1 2))
@@ -532,8 +532,8 @@
 (<= (allowed_form ?owner base))
 
 ; ---- legal transform ----
-(<= (legal ?player (transform ?f ?r ?new_form)) (true (control ?player)) (true (cell ?f ?r ?player queen)) (true (queen_form ?f ?r ?cur_form)) (allowed_form ?player ?new_form) (distinct ?new_form base) (distinct ?new_form ?cur_form) (not (tiny_endgame_forbids (transform ?f ?r ?new_form))))
-(<= (legal ?player (transform ?f ?r base)) (true (control ?player)) (true (cell ?f ?r ?player queen)) (true (queen_form ?f ?r ?cur_form)) (distinct ?cur_form base) (not (tiny_endgame_forbids (transform ?f ?r base))))
+(<= (legal ?player (transform ?f ?r ?new_form)) (true (control ?player)) (true (cell ?f ?r ?player queen)) (true (queen_form ?f ?r ?cur_form)) (allowed_form ?player ?new_form) (distinct ?new_form base) (distinct ?new_form ?cur_form) (not (tiny_endgame_forbids (transform ?f ?r ?new_form))) (not (repetition_forbids ?player (transform ?f ?r ?new_form))))
+(<= (legal ?player (transform ?f ?r base)) (true (control ?player)) (true (cell ?f ?r ?player queen)) (true (queen_form ?f ?r ?cur_form)) (distinct ?cur_form base) (not (tiny_endgame_forbids (transform ?f ?r base))) (not (repetition_forbids ?player (transform ?f ?r base))))
 
 ; ---- manipulable_target ----
 (<= (manipulable_target ?qmover ?ef ?er) (true (cell ?ef ?er ?owner ?piece)) (opponent ?qmover ?owner) (distinct ?piece king) (distinct ?piece boulder) (not (target_is_base_queen ?ef ?er)) (not (true (spatial_move_last_turn ?ef ?er))))
@@ -542,45 +542,45 @@
 (<= (target_is_base_queen ?f ?r) (true (cell ?f ?r ?c queen)) (true (queen_form ?f ?r base)))
 
 ; ---- legal manipulate ----
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?er)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (file_adj ?ef ?tf) (not (occupied ?tf ?er)) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?er))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?ef ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (not (last_rank ?owner ?tr)) (not (occupied ?ef ?tr)) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?ef ?tr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?ef ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (not (last_rank ?owner ?tr)) (enemy_at ?owner ?ef ?tr) (not (true (invulnerable ?ef ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?ef ?tr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (not (last_rank ?owner ?tr)) (file_adj ?ef ?tf) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (center_crossing_blocked ?ef ?er ?tf ?tr)) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?mf ?mr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner rook)) (rook_step ?ef ?er ?mf ?mr ?dir1) (not (friend_at ?owner ?mf ?mr)) (not (true (invulnerable ?mf ?mr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?mf ?mr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner rook)) (rook_step ?ef ?er ?mf ?mr ?dir1) (not (friend_at ?owner ?mf ?mr)) (not (occupied ?mf ?mr)) (perpendicular ?dir1 ?dir2) (sweep_path ?mf ?mr ?tf ?tr ?dir2) (not (friend_at ?owner ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner knight)) (knight_step ?ef ?er ?tf ?tr) (not (friend_at ?owner ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner bishop)) (file ?tf) (rank ?tr) (or (distinct ?ef ?tf) (distinct ?er ?tr)) (empty ?tf ?tr) (not (enemy_can_reach ?owner ?ef ?er ?tf ?tr)) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?mf ?mr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er rook)) (rook_step ?ef ?er ?mf ?mr ?dir1) (not (friend_at ?owner ?mf ?mr)) (not (true (invulnerable ?mf ?mr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?mf ?mr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er rook)) (rook_step ?ef ?er ?mf ?mr ?dir1) (not (friend_at ?owner ?mf ?mr)) (not (occupied ?mf ?mr)) (perpendicular ?dir1 ?dir2) (sweep_path ?mf ?mr ?tf ?tr ?dir2) (not (friend_at ?owner ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er knight)) (knight_step ?ef ?er ?tf ?tr) (not (friend_at ?owner ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er bishop)) (file ?tf) (rank ?tr) (or (distinct ?ef ?tf) (distinct ?er ?tr)) (empty ?tf ?tr) (not (enemy_can_reach ?owner ?ef ?er ?tf ?tr)) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner bishop)) (true (reactive_armed ?ef ?er ?tf ?tr)) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er bishop)) (true (reactive_armed ?ef ?er ?tf ?tr)) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?er)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (file_adj ?ef ?tf) (not (occupied ?tf ?er)) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?er))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?er))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?ef ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (not (last_rank ?owner ?tr)) (not (occupied ?ef ?tr)) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?ef ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?ef ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?ef ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (not (last_rank ?owner ?tr)) (enemy_at ?owner ?ef ?tr) (not (true (invulnerable ?ef ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?ef ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?ef ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (not (last_rank ?owner ?tr)) (file_adj ?ef ?tf) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (center_crossing_blocked ?ef ?er ?tf ?tr)) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?mf ?mr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner rook)) (rook_step ?ef ?er ?mf ?mr ?dir1) (not (friend_at ?owner ?mf ?mr)) (not (true (invulnerable ?mf ?mr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?mf ?mr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?mf ?mr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner rook)) (rook_step ?ef ?er ?mf ?mr ?dir1) (not (friend_at ?owner ?mf ?mr)) (not (occupied ?mf ?mr)) (perpendicular ?dir1 ?dir2) (sweep_path ?mf ?mr ?tf ?tr ?dir2) (not (friend_at ?owner ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner knight)) (knight_step ?ef ?er ?tf ?tr) (not (friend_at ?owner ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner bishop)) (file ?tf) (rank ?tr) (or (distinct ?ef ?tf) (distinct ?er ?tr)) (empty ?tf ?tr) (not (enemy_can_reach ?owner ?ef ?er ?tf ?tr)) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?mf ?mr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er rook)) (rook_step ?ef ?er ?mf ?mr ?dir1) (not (friend_at ?owner ?mf ?mr)) (not (true (invulnerable ?mf ?mr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?mf ?mr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?mf ?mr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er rook)) (rook_step ?ef ?er ?mf ?mr ?dir1) (not (friend_at ?owner ?mf ?mr)) (not (occupied ?mf ?mr)) (perpendicular ?dir1 ?dir2) (sweep_path ?mf ?mr ?tf ?tr ?dir2) (not (friend_at ?owner ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er knight)) (knight_step ?ef ?er ?tf ?tr) (not (friend_at ?owner ?tf ?tr)) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er bishop)) (file ?tf) (rank ?tr) (or (distinct ?ef ?tf) (distinct ?er ?tr)) (empty ?tf ?tr) (not (enemy_can_reach ?owner ?ef ?er ?tf ?tr)) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner bishop)) (true (reactive_armed ?ef ?er ?tf ?tr)) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er bishop)) (true (reactive_armed ?ef ?er ?tf ?tr)) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
 
 ; ---- queen_was_transformed_at ----
-(<= (queen_was_transformed_at ?f ?r) (does ?mover (transform ?f ?r ?new_form)))
+(<= (queen_was_transformed_at ?f ?r ?mover (transform ?f ?r ?new_form)))
 
-; ---- next queen_royal ----
-(<= (next (queen_royal ?f ?r)) (true (queen_royal ?f ?r)) (true (cell ?f ?r ?c queen)) (not (square_touched ?f ?r)))
-(<= (next (queen_royal ?tf ?tr)) (does ?mover (move queen ?ff ?fr ?tf ?tr)) (true (queen_royal ?ff ?fr)))
-(<= (next (queen_royal ?tf ?tr)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (queen_royal ?ef ?er)))
-(<= (next (queen_royal ?tf ?tr)) (does ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (queen_royal ?bf ?br)))
-(<= (next (queen_royal ?tf ?tr)) (does ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (queen_royal ?ff ?fr)))
-(<= (next (queen_royal ?tf ?tr)) (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (queen_royal ?ef ?er)))
+; ---- after queen_royal ----
+(<= (after (queen_royal ?f ?r) ?turn_role ?turn_move) (true (queen_royal ?f ?r)) (true (cell ?f ?r ?c queen)) (not (square_touched ?f ?r ?turn_role ?turn_move)))
+(<= (after (queen_royal ?tf ?tr) ?mover (move queen ?ff ?fr ?tf ?tr)) (true (queen_royal ?ff ?fr)))
+(<= (after (queen_royal ?tf ?tr) ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (queen_royal ?ef ?er)))
+(<= (after (queen_royal ?tf ?tr) ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (queen_royal ?bf ?br)))
+(<= (after (queen_royal ?tf ?tr) ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (queen_royal ?ff ?fr)))
+(<= (after (queen_royal ?tf ?tr) ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (queen_royal ?ef ?er)))
 
-; ---- next spatial_move_last_turn ----
-(<= (next (spatial_move_last_turn ?tf ?tr)) (does ?mover (move ?piece ?ff ?fr ?tf ?tr)) (distinct ?piece boulder))
-(<= (next (spatial_move_last_turn ?tf ?tr)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)))
-(<= (next (spatial_move_last_turn ?tf ?tr)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)))
-(<= (next (spatial_move_last_turn ?tf ?tr)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)))
-(<= (next (spatial_move_last_turn ?tf ?tr)) (does ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)))
-(<= (next (spatial_move_last_turn ?tf ?tr)) (does ?player (reactive_capture ?bf ?br ?tf ?tr)))
-(<= (next (spatial_move_last_turn ?tf ?tr)) (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)))
+; ---- after spatial_move_last_turn ----
+(<= (after (spatial_move_last_turn ?tf ?tr) ?mover (move ?piece ?ff ?fr ?tf ?tr)) (distinct ?piece boulder))
+(<= (after (spatial_move_last_turn ?tf ?tr) ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)))
+(<= (after (spatial_move_last_turn ?tf ?tr) ?mover (promote ?ff ?fr ?tf ?tr ?form)))
+(<= (after (spatial_move_last_turn ?tf ?tr) ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)))
+(<= (after (spatial_move_last_turn ?tf ?tr) ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)))
+(<= (after (spatial_move_last_turn ?tf ?tr) ?player (reactive_capture ?bf ?br ?tf ?tr)))
+(<= (after (spatial_move_last_turn ?tf ?tr) ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)))
 
-; ---- next manipulation_freeze ----
-(<= (next (manipulation_freeze ?tf ?tr)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)))
-(<= (next (manipulation_freeze ?tf ?tr)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)))
-(<= (next (manipulation_freeze ?tf ?tr)) (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)))
+; ---- after manipulation_freeze ----
+(<= (after (manipulation_freeze ?tf ?tr) ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)))
+(<= (after (manipulation_freeze ?tf ?tr) ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)))
+(<= (after (manipulation_freeze ?tf ?tr) ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)))
 
 ; ---- royal_queen_alive ----
 (<= (royal_queen_alive ?player) (true (cell ?f ?r ?player queen)) (true (queen_royal ?f ?r)))
@@ -589,27 +589,27 @@
 (<= (royal_queen_dead ?player) (not (royal_queen_alive ?player)))
 
 ; ---- square_touched ----
-(<= (square_touched ?f ?r) (does ?m (move ?p ?f ?r ?tf ?tr)))
-(<= (square_touched ?f ?r) (does ?m (move ?p ?ff ?fr ?f ?r)))
-(<= (square_touched ?f ?r) (does ?m (manipulate ?qf ?qr ?f ?r ?tf ?tr)))
-(<= (square_touched ?f ?r) (does ?m (manipulate ?qf ?qr ?ef ?er ?f ?r)))
-(<= (square_touched ?f ?r) (does ?m (jump_capture ?f ?r ?tf ?tr ?jf ?jr)))
-(<= (square_touched ?f ?r) (does ?m (jump_capture ?ff ?fr ?f ?r ?jf ?jr)))
-(<= (square_touched ?f ?r) (does ?m (jump_capture ?ff ?fr ?tf ?tr ?f ?r)))
-(<= (square_touched ?f ?r) (does ?m (reactive_capture ?f ?r ?tf ?tr)))
-(<= (square_touched ?f ?r) (does ?m (reactive_capture ?bf ?br ?f ?r)))
-(<= (square_touched ?f ?r) (does ?m (promote ?f ?r ?tf ?tr ?form)))
-(<= (square_touched ?f ?r) (does ?m (promote ?ff ?fr ?f ?r ?form)))
-(<= (square_touched ?f ?r) (does ?m (manipulate_promote ?qf ?qr ?f ?r ?tf ?tr ?form)))
-(<= (square_touched ?f ?r) (does ?m (manipulate_promote ?qf ?qr ?ef ?er ?f ?r ?form)))
-(<= (square_touched ?f ?r) (does ?m (manipulate_jump_capture ?qf ?qr ?f ?r ?tf ?tr ?jf ?jr)))
-(<= (square_touched ?f ?r) (does ?m (manipulate_jump_capture ?qf ?qr ?ef ?er ?f ?r ?jf ?jr)))
-(<= (square_touched ?f ?r) (does ?m (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?f ?r)))
+(<= (square_touched ?f ?r ?m (move ?p ?f ?r ?tf ?tr)))
+(<= (square_touched ?f ?r ?m (move ?p ?ff ?fr ?f ?r)))
+(<= (square_touched ?f ?r ?m (manipulate ?qf ?qr ?f ?r ?tf ?tr)))
+(<= (square_touched ?f ?r ?m (manipulate ?qf ?qr ?ef ?er ?f ?r)))
+(<= (square_touched ?f ?r ?m (jump_capture ?f ?r ?tf ?tr ?jf ?jr)))
+(<= (square_touched ?f ?r ?m (jump_capture ?ff ?fr ?f ?r ?jf ?jr)))
+(<= (square_touched ?f ?r ?m (jump_capture ?ff ?fr ?tf ?tr ?f ?r)))
+(<= (square_touched ?f ?r ?m (reactive_capture ?f ?r ?tf ?tr)))
+(<= (square_touched ?f ?r ?m (reactive_capture ?bf ?br ?f ?r)))
+(<= (square_touched ?f ?r ?m (promote ?f ?r ?tf ?tr ?form)))
+(<= (square_touched ?f ?r ?m (promote ?ff ?fr ?f ?r ?form)))
+(<= (square_touched ?f ?r ?m (manipulate_promote ?qf ?qr ?f ?r ?tf ?tr ?form)))
+(<= (square_touched ?f ?r ?m (manipulate_promote ?qf ?qr ?ef ?er ?f ?r ?form)))
+(<= (square_touched ?f ?r ?m (manipulate_jump_capture ?qf ?qr ?f ?r ?tf ?tr ?jf ?jr)))
+(<= (square_touched ?f ?r ?m (manipulate_jump_capture ?qf ?qr ?ef ?er ?f ?r ?jf ?jr)))
+(<= (square_touched ?f ?r ?m (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?f ?r)))
 
 ; ---- legal manipulate_promote ----
-(<= (legal ?player (manipulate_promote ?qf ?qr ?ef ?er ?ef ?tr ?form)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (last_rank ?owner ?tr) (not (occupied ?ef ?tr)) (promo_form_available ?owner ?form))
-(<= (legal ?player (manipulate_promote ?qf ?qr ?ef ?er ?ef ?tr ?form)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (last_rank ?owner ?tr) (enemy_at ?owner ?ef ?tr) (not (true (invulnerable ?ef ?tr))) (promo_form_available ?owner ?form))
-(<= (legal ?player (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (last_rank ?owner ?tr) (file_adj ?ef ?tf) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (promo_form_available ?owner ?form) (not (center_crossing_blocked ?ef ?er ?tf ?tr)))
+(<= (legal ?player (manipulate_promote ?qf ?qr ?ef ?er ?ef ?tr ?form)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (last_rank ?owner ?tr) (not (occupied ?ef ?tr)) (promo_form_available ?owner ?form) (not (repetition_forbids ?player (manipulate_promote ?qf ?qr ?ef ?er ?ef ?tr ?form))))
+(<= (legal ?player (manipulate_promote ?qf ?qr ?ef ?er ?ef ?tr ?form)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (last_rank ?owner ?tr) (enemy_at ?owner ?ef ?tr) (not (true (invulnerable ?ef ?tr))) (promo_form_available ?owner ?form) (not (repetition_forbids ?player (manipulate_promote ?qf ?qr ?ef ?er ?ef ?tr ?form))))
+(<= (legal ?player (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner pawn)) (pawn_forward ?owner ?er ?tr) (last_rank ?owner ?tr) (file_adj ?ef ?tf) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (promo_form_available ?owner ?form) (not (center_crossing_blocked ?ef ?er ?tf ?tr)) (not (repetition_forbids ?player (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form))))
 
 ; ---- has_any_legal_turn ----
 (<= (has_any_legal_turn ?player) (legal ?player ?move) (distinct ?move noop))
@@ -650,14 +650,14 @@
 (<= (between_rank 8 6 7))
 
 ; ---- legal jump_capture ----
-(<= (legal ?player (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (control ?player)) (true (cell ?ff ?fr ?player knight)) (knight_step ?ff ?fr ?tf ?tr) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (enemy_at ?player ?jf ?jr) (true (spatial_move_last_turn ?jf ?jr)) (not (true (invulnerable ?jf ?jr))) (not (true (manipulation_freeze ?ff ?fr))))
-(<= (legal ?player (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr knight)) (knight_step ?ff ?fr ?tf ?tr) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (enemy_at ?player ?jf ?jr) (true (spatial_move_last_turn ?jf ?jr)) (not (true (invulnerable ?jf ?jr))) (not (true (manipulation_freeze ?ff ?fr))))
+(<= (legal ?player (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (control ?player)) (true (cell ?ff ?fr ?player knight)) (knight_step ?ff ?fr ?tf ?tr) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (enemy_at ?player ?jf ?jr) (true (spatial_move_last_turn ?jf ?jr)) (not (true (invulnerable ?jf ?jr))) (not (true (manipulation_freeze ?ff ?fr))) (not (repetition_forbids ?player (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr))))
+(<= (legal ?player (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (true (control ?player)) (true (cell ?ff ?fr ?player queen)) (true (queen_form ?ff ?fr knight)) (knight_step ?ff ?fr ?tf ?tr) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (enemy_at ?player ?jf ?jr) (true (spatial_move_last_turn ?jf ?jr)) (not (true (invulnerable ?jf ?jr))) (not (true (manipulation_freeze ?ff ?fr))) (not (repetition_forbids ?player (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr))))
 
-; ---- next invulnerable ----
-(<= (next (invulnerable ?tf ?tr)) (does ?mover (move knight ?ff ?fr ?tf ?tr)) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (jumped_is_friend_or_boulder ?mover ?jf ?jr) (adjacent_enemy_other_than_jumped ?mover ?tf ?tr ?jf ?jr))
-(<= (next (invulnerable ?tf ?tr)) (does ?mover (move knight ?ff ?fr ?tf ?tr)) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (jumped_is_enemy ?mover ?jf ?jr) (adjacent_friendly_or_boulder_other_than_jumped ?mover ?tf ?tr ?jf ?jr))
-(<= (next (invulnerable ?tf ?tr)) (does ?mover (move queen ?ff ?fr ?tf ?tr)) (true (queen_form ?ff ?fr knight)) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (jumped_is_friend_or_boulder ?mover ?jf ?jr) (adjacent_enemy_other_than_jumped ?mover ?tf ?tr ?jf ?jr))
-(<= (next (invulnerable ?tf ?tr)) (does ?mover (move queen ?ff ?fr ?tf ?tr)) (true (queen_form ?ff ?fr knight)) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (jumped_is_enemy ?mover ?jf ?jr) (adjacent_friendly_or_boulder_other_than_jumped ?mover ?tf ?tr ?jf ?jr))
+; ---- after invulnerable ----
+(<= (after (invulnerable ?tf ?tr) ?mover (move knight ?ff ?fr ?tf ?tr)) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (jumped_is_friend_or_boulder ?mover ?jf ?jr) (adjacent_enemy_other_than_jumped ?mover ?tf ?tr ?jf ?jr))
+(<= (after (invulnerable ?tf ?tr) ?mover (move knight ?ff ?fr ?tf ?tr)) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (jumped_is_enemy ?mover ?jf ?jr) (adjacent_friendly_or_boulder_other_than_jumped ?mover ?tf ?tr ?jf ?jr))
+(<= (after (invulnerable ?tf ?tr) ?mover (move queen ?ff ?fr ?tf ?tr)) (true (queen_form ?ff ?fr knight)) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (jumped_is_friend_or_boulder ?mover ?jf ?jr) (adjacent_enemy_other_than_jumped ?mover ?tf ?tr ?jf ?jr))
+(<= (after (invulnerable ?tf ?tr) ?mover (move queen ?ff ?fr ?tf ?tr)) (true (queen_form ?ff ?fr knight)) (empty ?tf ?tr) (knight_jumped_square ?ff ?fr ?tf ?tr ?jf ?jr) (jumped_is_enemy ?mover ?jf ?jr) (adjacent_friendly_or_boulder_other_than_jumped ?mover ?tf ?tr ?jf ?jr))
 
 ; ---- jumped_is_friend_or_boulder ----
 (<= (jumped_is_friend_or_boulder ?mover ?jf ?jr) (true (cell ?jf ?jr ?mover ?piece)))
@@ -676,41 +676,152 @@
 ; ---- bishop_diag_los ----
 (<= (bishop_diag_los ?bf ?br ?tf ?tr) (queen_los_diag ?bf ?br ?tf ?tr))
 
-; ---- next reactive_armed ----
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (move ?piece ?ff ?fr ?tf ?tr)) (distinct ?piece boulder) (opponent ?mover ?enemy) (true (cell ?bf ?br ?enemy bishop)) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (cell ?bf ?br ?mover bishop)) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (opponent ?mover ?enemy) (true (cell ?bf ?br ?enemy bishop)) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (reactive_capture ?of ?or ?tf ?tr)) (opponent ?mover ?enemy) (true (cell ?bf ?br ?enemy bishop)) (bishop_diag_los ?bf ?br ?of ?or) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (move ?piece ?ff ?fr ?tf ?tr)) (distinct ?piece boulder) (opponent ?mover ?enemy) (queen_as_bishop_at ?bf ?br ?enemy) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (queen_as_bishop_at ?bf ?br ?mover) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (opponent ?mover ?enemy) (queen_as_bishop_at ?bf ?br ?enemy) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (reactive_capture ?of ?or ?tf ?tr)) (opponent ?mover ?enemy) (queen_as_bishop_at ?bf ?br ?enemy) (bishop_diag_los ?bf ?br ?of ?or) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)) (opponent ?mover ?enemy) (true (cell ?bf ?br ?enemy bishop)) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)) (opponent ?mover ?enemy) (queen_as_bishop_at ?bf ?br ?enemy) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (cell ?bf ?br ?mover bishop)) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (queen_as_bishop_at ?bf ?br ?mover) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (cell ?bf ?br ?mover bishop)) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br)))
-(<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (queen_as_bishop_at ?bf ?br ?mover) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br)))
+; ---- after reactive_armed ----
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (move ?piece ?ff ?fr ?tf ?tr)) (distinct ?piece boulder) (opponent ?mover ?enemy) (true (cell ?bf ?br ?enemy bishop)) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br ?mover (move ?piece ?ff ?fr ?tf ?tr))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (cell ?bf ?br ?mover bishop)) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (opponent ?mover ?enemy) (true (cell ?bf ?br ?enemy bishop)) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (reactive_capture ?of ?or ?tf ?tr)) (opponent ?mover ?enemy) (true (cell ?bf ?br ?enemy bishop)) (bishop_diag_los ?bf ?br ?of ?or) (not (turn_captures_at ?bf ?br ?mover (reactive_capture ?of ?or ?tf ?tr))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (move ?piece ?ff ?fr ?tf ?tr)) (distinct ?piece boulder) (opponent ?mover ?enemy) (queen_as_bishop_at ?bf ?br ?enemy) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br ?mover (move ?piece ?ff ?fr ?tf ?tr))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (queen_as_bishop_at ?bf ?br ?mover) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (opponent ?mover ?enemy) (queen_as_bishop_at ?bf ?br ?enemy) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (reactive_capture ?of ?or ?tf ?tr)) (opponent ?mover ?enemy) (queen_as_bishop_at ?bf ?br ?enemy) (bishop_diag_los ?bf ?br ?of ?or) (not (turn_captures_at ?bf ?br ?mover (reactive_capture ?of ?or ?tf ?tr))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (promote ?ff ?fr ?tf ?tr ?form)) (opponent ?mover ?enemy) (true (cell ?bf ?br ?enemy bishop)) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br ?mover (promote ?ff ?fr ?tf ?tr ?form))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (promote ?ff ?fr ?tf ?tr ?form)) (opponent ?mover ?enemy) (queen_as_bishop_at ?bf ?br ?enemy) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br ?mover (promote ?ff ?fr ?tf ?tr ?form))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (cell ?bf ?br ?mover bishop)) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (queen_as_bishop_at ?bf ?br ?mover) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (cell ?bf ?br ?mover bishop)) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))))
+(<= (after (reactive_armed ?bf ?br ?tf ?tr) ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (queen_as_bishop_at ?bf ?br ?mover) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br ?mover (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))))
 
 ; ---- turn_captures_at ----
-(<= (turn_captures_at ?f ?r) (does ?m (move ?p ?ff ?fr ?f ?r)) (occupied ?f ?r))
-(<= (turn_captures_at ?f ?r) (does ?m (manipulate ?qf ?qr ?ef ?er ?f ?r)) (occupied ?f ?r))
-(<= (turn_captures_at ?f ?r) (does ?m (promote ?ff ?fr ?f ?r ?form)) (occupied ?f ?r))
-(<= (turn_captures_at ?f ?r) (does ?m (manipulate_promote ?qf ?qr ?ef ?er ?f ?r ?form)) (occupied ?f ?r))
-(<= (turn_captures_at ?f ?r) (does ?m (reactive_capture ?bf ?br ?f ?r)))
-(<= (turn_captures_at ?f ?r) (does ?m (jump_capture ?ff ?fr ?tf ?tr ?f ?r)))
-(<= (turn_captures_at ?f ?r) (does ?m (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?f ?r)))
+(<= (turn_captures_at ?f ?r ?m (move ?p ?ff ?fr ?f ?r)) (occupied ?f ?r))
+(<= (turn_captures_at ?f ?r ?m (manipulate ?qf ?qr ?ef ?er ?f ?r)) (occupied ?f ?r))
+(<= (turn_captures_at ?f ?r ?m (promote ?ff ?fr ?f ?r ?form)) (occupied ?f ?r))
+(<= (turn_captures_at ?f ?r ?m (manipulate_promote ?qf ?qr ?ef ?er ?f ?r ?form)) (occupied ?f ?r))
+(<= (turn_captures_at ?f ?r ?m (reactive_capture ?bf ?br ?f ?r)))
+(<= (turn_captures_at ?f ?r ?m (jump_capture ?ff ?fr ?tf ?tr ?f ?r)))
+(<= (turn_captures_at ?f ?r ?m (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?f ?r)))
 
 ; ---- legal reactive_capture ----
-(<= (legal ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (control ?player)) (true (cell ?bf ?br ?player bishop)) (true (reactive_armed ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?enemy ?piece)) (opponent ?player ?enemy) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?bf ?br))))
-(<= (legal ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (control ?player)) (queen_as_bishop_at ?bf ?br ?player) (true (reactive_armed ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?enemy ?piece)) (opponent ?player ?enemy) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?bf ?br))))
+(<= (legal ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (control ?player)) (true (cell ?bf ?br ?player bishop)) (true (reactive_armed ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?enemy ?piece)) (opponent ?player ?enemy) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?bf ?br))) (not (repetition_forbids ?player (reactive_capture ?bf ?br ?tf ?tr))))
+(<= (legal ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (control ?player)) (queen_as_bishop_at ?bf ?br ?player) (true (reactive_armed ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?enemy ?piece)) (opponent ?player ?enemy) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?bf ?br))) (not (repetition_forbids ?player (reactive_capture ?bf ?br ?tf ?tr))))
 
 ; ---- queen_as_bishop_at ----
 (<= (queen_as_bishop_at ?f ?r ?owner) (true (cell ?f ?r ?owner queen)) (true (queen_form ?f ?r bishop)))
 
 ; ---- legal manipulate_jump_capture ----
-(<= (legal ?player (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner knight)) (knight_step ?ef ?er ?tf ?tr) (empty ?tf ?tr) (knight_jumped_square ?ef ?er ?tf ?tr ?jf ?jr) (enemy_at ?owner ?jf ?jr) (true (spatial_move_last_turn ?jf ?jr)) (not (true (invulnerable ?jf ?jr))))
-(<= (legal ?player (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er knight)) (knight_step ?ef ?er ?tf ?tr) (empty ?tf ?tr) (knight_jumped_square ?ef ?er ?tf ?tr ?jf ?jr) (enemy_at ?owner ?jf ?jr) (true (spatial_move_last_turn ?jf ?jr)) (not (true (invulnerable ?jf ?jr))))
+(<= (legal ?player (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner knight)) (knight_step ?ef ?er ?tf ?tr) (empty ?tf ?tr) (knight_jumped_square ?ef ?er ?tf ?tr ?jf ?jr) (enemy_at ?owner ?jf ?jr) (true (spatial_move_last_turn ?jf ?jr)) (not (true (invulnerable ?jf ?jr))) (not (repetition_forbids ?player (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))))
+(<= (legal ?player (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er knight)) (knight_step ?ef ?er ?tf ?tr) (empty ?tf ?tr) (knight_jumped_square ?ef ?er ?tf ?tr ?jf ?jr) (enemy_at ?owner ?jf ?jr) (true (spatial_move_last_turn ?jf ?jr)) (not (true (invulnerable ?jf ?jr))) (not (repetition_forbids ?player (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))))
+
+; ---- holds ----
+(<= (holds now ?f) (true ?f))
+(<= (holds (after ?role ?move) ?f) (after ?f ?role ?move))
+
+; ---- occupied_in ----
+(<= (occupied_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)))
+
+; ---- crossing_blocked_in ----
+(<= (crossing_blocked_in ?s ?ff ?fr ?tf ?tr) (holds ?s (boulder_at intersection)) (center_diag_pair ?ff ?fr ?tf ?tr))
+
+; ---- orth_ray_in ----
+(<= (orth_ray_in ?s ?qf ?qr ?tf ?tr ?dir) (rook_step ?qf ?qr ?tf ?tr ?dir))
+(<= (orth_ray_in ?s ?qf ?qr ?tf ?tr ?dir) (rook_step ?qf ?qr ?mf ?mr ?dir) (not (occupied_in ?s ?mf ?mr)) (orth_ray_in ?s ?mf ?mr ?tf ?tr ?dir))
+
+; ---- diag_ray_in ----
+(<= (diag_ray_in ?s ?qf ?qr ?tf ?tr ?dir) (diag_step ?qf ?qr ?tf ?tr ?dir) (not (crossing_blocked_in ?s ?qf ?qr ?tf ?tr)))
+(<= (diag_ray_in ?s ?qf ?qr ?tf ?tr ?dir) (diag_step ?qf ?qr ?mf ?mr ?dir) (not (crossing_blocked_in ?s ?qf ?qr ?mf ?mr)) (not (occupied_in ?s ?mf ?mr)) (diag_ray_in ?s ?mf ?mr ?tf ?tr ?dir))
+
+; ---- sees_in ----
+(<= (sees_in ?s ?qf ?qr ?tf ?tr) (orth_ray_in ?s ?qf ?qr ?tf ?tr ?dir))
+(<= (sees_in ?s ?qf ?qr ?tf ?tr) (diag_ray_in ?s ?qf ?qr ?tf ?tr ?dir))
+
+; ---- form_in ----
+(<= (form_in ?s ?f ?r ?form) (holds ?s (queen_form ?f ?r ?form)))
+(<= (form_in ?s ?f ?r none) (not (has_form_in ?s ?f ?r)))
+
+; ---- has_form_in ----
+(<= (has_form_in ?s ?f ?r) (holds ?s (queen_form ?f ?r ?form)))
+
+; ---- royal_in ----
+(<= (royal_in ?s ?f ?r yes) (holds ?s (queen_royal ?f ?r)))
+(<= (royal_in ?s ?f ?r no) (not (holds ?s (queen_royal ?f ?r))))
+
+; ---- frozen_in ----
+(<= (frozen_in ?s ?f ?r yes) (holds ?s (manipulation_freeze ?f ?r)))
+(<= (frozen_in ?s ?f ?r no) (not (holds ?s (manipulation_freeze ?f ?r))))
+
+; ---- invulnerable_in ----
+(<= (invulnerable_in ?s ?f ?r yes) (holds ?s (invulnerable ?f ?r)))
+(<= (invulnerable_in ?s ?f ?r no) (not (holds ?s (invulnerable ?f ?r))))
+
+; ---- armed_in ----
+(<= (armed_in ?s ?f ?r yes) (is_armed_in ?s ?f ?r))
+(<= (armed_in ?s ?f ?r no) (not (is_armed_in ?s ?f ?r)))
+
+; ---- is_armed_in ----
+(<= (is_armed_in ?s ?f ?r) (holds ?s (reactive_armed ?f ?r ?tf ?tr)))
+
+; ---- moved_in ----
+(<= (moved_in ?s ?f ?r yes) (holds ?s (spatial_move_last_turn ?f ?r)) (moved_consulted_in ?s ?f ?r))
+(<= (moved_in ?s ?f ?r no) (not (moved_counts_in ?s ?f ?r)))
+
+; ---- moved_counts_in ----
+(<= (moved_counts_in ?s ?f ?r) (holds ?s (spatial_move_last_turn ?f ?r)) (moved_consulted_in ?s ?f ?r))
+
+; ---- moved_consulted_in ----
+(<= (moved_consulted_in ?s ?f ?r) (holds ?s (reactive_armed ?bf ?br ?tf ?tr)))
+(<= (moved_consulted_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)) (opponent ?c ?e) (holds ?s (cell ?qf ?qr ?e queen)) (holds ?s (queen_form ?qf ?qr base)) (sees_in ?s ?qf ?qr ?f ?r))
+(<= (moved_consulted_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)) (opponent ?c ?e) (holds ?s (cell ?nf ?nr ?e knight)) (king_step ?f ?r ?nf ?nr))
+(<= (moved_consulted_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)) (opponent ?c ?e) (holds ?s (cell ?nf ?nr ?e queen)) (holds ?s (queen_form ?nf ?nr knight)) (king_step ?f ?r ?nf ?nr))
+
+; ---- memory_in ----
+(<= (memory_in ?s ?f ?r (sq ?lf ?lr)) (holds ?s (boulder_last ?lf ?lr)) (holds ?s (boulder_cooldown 0)) (king_step ?f ?r ?lf ?lr) (not (occupied_in ?s ?lf ?lr)))
+(<= (memory_in ?s ?f ?r none) (not (memory_counts_in ?s ?f ?r)))
+
+; ---- memory_counts_in ----
+(<= (memory_counts_in ?s ?f ?r) (holds ?s (boulder_last ?lf ?lr)) (holds ?s (boulder_cooldown 0)) (king_step ?f ?r ?lf ?lr) (not (occupied_in ?s ?lf ?lr)))
+
+; ---- square_in ----
+(<= (square_in ?s ?f ?r empty) (file ?f) (rank ?r) (not (occupied_in ?s ?f ?r)))
+(<= (square_in ?s ?f ?r (pc ?c ?p ?form ?royal ?frozen ?inv ?armed ?moved)) (holds ?s (cell ?f ?r ?c ?p)) (distinct ?p boulder) (form_in ?s ?f ?r ?form) (royal_in ?s ?f ?r ?royal) (frozen_in ?s ?f ?r ?frozen) (invulnerable_in ?s ?f ?r ?inv) (armed_in ?s ?f ?r ?armed) (moved_in ?s ?f ?r ?moved))
+(<= (square_in ?s ?f ?r (bd ?cd ?mem)) (holds ?s (cell ?f ?r none boulder)) (holds ?s (boulder_cooldown ?cd)) (memory_in ?s ?f ?r ?mem))
+
+; ---- rank_in ----
+(<= (rank_in ?s ?r (row ?a ?b ?c ?d ?e ?f ?g ?h)) (square_in ?s a ?r ?a) (square_in ?s b ?r ?b) (square_in ?s c ?r ?c) (square_in ?s d ?r ?d) (square_in ?s e ?r ?e) (square_in ?s f ?r ?f) (square_in ?s g ?r ?g) (square_in ?s h ?r ?h))
+
+; ---- intersection_in ----
+(<= (intersection_in ?s yes) (holds ?s (boulder_at intersection)))
+(<= (intersection_in ?s no) (not (holds ?s (boulder_at intersection))))
+
+; ---- state_id ----
+(<= (state_id ?s (id ?r1 ?r2 ?r3 ?r4 ?r5 ?r6 ?r7 ?r8 ?mover ?centre)) (rank_in ?s 1 ?r1) (rank_in ?s 2 ?r2) (rank_in ?s 3 ?r3) (rank_in ?s 4 ?r4) (rank_in ?s 5 ?r5) (rank_in ?s 6 ?r6) (rank_in ?s 7 ?r7) (rank_in ?s 8 ?r8) (holds ?s (control ?mover)) (intersection_in ?s ?centre))
+
+; ---- irreversible ----
+(<= (irreversible ?move) (capture_turn ?move))
+(<= (irreversible (move pawn ?ff ?fr ?tf ?tr)) (distinct ?fr ?tr))
+(<= (irreversible (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (cell ?ef ?er ?owner pawn)) (distinct ?er ?tr))
+(<= (irreversible (promote ?ff ?fr ?tf ?tr ?form)))
+(<= (irreversible (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)))
+(<= (irreversible (move boulder intersection ?tf ?tr)))
+
+; ---- seen_before ----
+(<= (seen_before ?id) (true (state_repetition_count ?id ?n)))
+
+; ---- current_state_id ----
+(<= (current_state_id ?id) (state_id now ?id))
+
+; ---- next state_repetition_count ----
+(<= (next (state_repetition_count ?id ?n2)) (true (control ?player)) (does ?player ?move) (not (irreversible ?move)) (current_state_id ?id) (true (state_repetition_count ?id ?n)) (succ ?n ?n2))
+(<= (next (state_repetition_count ?id 1)) (true (control ?player)) (does ?player ?move) (not (irreversible ?move)) (current_state_id ?id) (not (seen_before ?id)))
+(<= (next (state_repetition_count ?id ?n)) (true (control ?player)) (does ?player ?move) (not (irreversible ?move)) (true (state_repetition_count ?id ?n)) (not (current_state_id ?id)))
+
+; ---- repetition_limit_reached ----
+(<= (repetition_limit_reached ?id) (true (state_repetition_count ?id 2)))
+
+; ---- some_state_at_limit ----
+(<= (some_state_at_limit) (true (state_repetition_count ?id 2)))
+
+; ---- repetition_forbids ----
+(<= (repetition_forbids ?player ?move) (some_state_at_limit) (not (irreversible ?move)) (state_id (after ?player ?move) ?id) (repetition_limit_reached ?id))
 
 ; ---- pawnless ----
 (<= (pawnless) (not (any_pawn)))
@@ -731,12 +842,12 @@
 (<= (tiny_endgame_position) (pawnless) (non_king_non_boulder_count_at_most 6) (tiny_balanced))
 
 ; ---- turn_made ----
-(<= (turn_made ?move) (true (control ?player)) (does ?player ?move))
+(<= (turn_made ?move ?player ?move) (true (control ?player)))
 
-; ---- next tiny_endgame_active ----
-(<= (next (tiny_endgame_active)) (tiny_endgame_position) (not (true (tiny_endgame_active))))
-(<= (next (tiny_endgame_active)) (true (tiny_endgame_active)) (a_capture_turn) (tiny_endgame_position))
-(<= (next (tiny_endgame_active)) (true (tiny_endgame_active)) (not_a_capture_turn))
+; ---- after tiny_endgame_active ----
+(<= (after (tiny_endgame_active) ?turn_role ?turn_move) (tiny_endgame_position) (not (true (tiny_endgame_active))))
+(<= (after (tiny_endgame_active) ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move))
+(<= (after (tiny_endgame_active) ?turn_role ?turn_move) (true (tiny_endgame_active)) (a_capture_turn ?turn_role ?turn_move) (tiny_endgame_position))
 
 ; ---- was_active_last_turn ----
 (<= (was_active_last_turn) (true (tiny_endgame_active)))
@@ -822,10 +933,10 @@
 (<= (capture_turn (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)))
 
 ; ---- a_capture_turn ----
-(<= (a_capture_turn) (turn_made ?move) (capture_turn ?move))
+(<= (a_capture_turn ?turn_role ?turn_move) (turn_made ?move ?turn_role ?turn_move) (capture_turn ?move))
 
 ; ---- not_a_capture_turn ----
-(<= (not_a_capture_turn) (not (a_capture_turn)))
+(<= (not_a_capture_turn ?turn_role ?turn_move) (not (a_capture_turn ?turn_role ?turn_move)))
 
 ; ---- tiny_endgame_forbids ----
 (<= (tiny_endgame_forbids ?move) (true (tiny_endgame_active)) (resulting_royal_distance ?move ?d) (tiny_endgame_limit_exceeded ?d) (not (capture_turn ?move)))
@@ -834,17 +945,20 @@
 (<= (tiny_endgame_limit_exceeded ?d) (true (distance_count ?d 3)))
 
 ; ---- resulting_distance_of_turn ----
-(<= (resulting_distance_of_turn ?d) (turn_made ?move) (resulting_royal_distance ?move ?d))
+(<= (resulting_distance_of_turn ?d ?turn_role ?turn_move) (turn_made ?move ?turn_role ?turn_move) (resulting_royal_distance ?move ?d))
 
 ; ---- distance_counted ----
 (<= (distance_counted ?d) (true (distance_count ?d ?n)))
 
-; ---- next distance_count ----
-(<= (next (distance_count ?d ?new)) (true (tiny_endgame_active)) (not_a_capture_turn) (resulting_distance_of_turn ?d) (true (distance_count ?d ?old)) (succ ?old ?new))
-(<= (next (distance_count ?d 1)) (true (tiny_endgame_active)) (not_a_capture_turn) (resulting_distance_of_turn ?d) (not (distance_counted ?d)))
-(<= (next (distance_count ?d ?n)) (true (tiny_endgame_active)) (not_a_capture_turn) (true (distance_count ?d ?n)) (not (resulting_distance_of_turn ?d)))
-(<= (next (distance_count ?d 1)) (true (tiny_endgame_active)) (a_capture_turn) (tiny_endgame_position) (resulting_distance_of_turn ?d))
-(<= (next (distance_count ?d 1)) (just_activated) (resulting_distance_of_turn ?d))
+; ---- after distance_count ----
+(<= (after (distance_count ?d ?new) ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move) (resulting_distance_of_turn ?d ?turn_role ?turn_move) (true (distance_count ?d ?old)) (succ ?old ?new))
+(<= (after (distance_count ?d 1) ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move) (resulting_distance_of_turn ?d ?turn_role ?turn_move) (not (distance_counted ?d)))
+(<= (after (distance_count ?d ?n) ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move) (true (distance_count ?d ?n)) (not (resulting_distance_of_turn ?d ?turn_role ?turn_move)))
+(<= (after (distance_count ?d 1) ?turn_role ?turn_move) (true (tiny_endgame_active)) (a_capture_turn ?turn_role ?turn_move) (tiny_endgame_position) (resulting_distance_of_turn ?d ?turn_role ?turn_move))
+(<= (after (distance_count ?d 1) ?turn_role ?turn_move) (just_activated) (resulting_distance_of_turn ?d ?turn_role ?turn_move))
 
 ; ---- just_activated ----
 (<= (just_activated) (tiny_endgame_position) (not (was_active_last_turn)))
+
+; ---- next ?f ----
+(<= (next ?f) (true (control ?turn_role)) (does ?turn_role ?turn_move) (after ?f ?turn_role ?turn_move))

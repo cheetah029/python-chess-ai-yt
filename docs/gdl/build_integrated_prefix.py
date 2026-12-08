@@ -49,10 +49,142 @@ def _normalise(form):
     return '(' + ' '.join(_normalise(c) for c in form) + ')'
 
 
+#: The two parameters every turn-dependent relation gains: the role in
+#: control and the turn it makes.
+TURN_ROLE, TURN_MOVE = '?turn_role', '?turn_move'
+
+#: Fluents whose `next` rules stay `next` rules: the Repetition Rule's
+#: counts. They read the identity of the current state, and an identity
+#: is computed from `after`; turning them into `after` rules would make
+#: `after` depend on itself through negation (not stratified).
+KEEP_AS_NEXT = ('state_repetition_count',)
+
+
+def _pred(term):
+    if isinstance(term, tuple) and term:
+        return term[0]
+    return term
+
+
+def _literals(body):
+    """Every literal of a body, looking inside not / or / and."""
+    for lit in body:
+        if isinstance(lit, tuple) and lit and lit[0] in ('not', 'or', 'and'):
+            for inner in _literals(lit[1:]):
+                yield inner
+        else:
+            yield lit
+
+
+def turn_dependent(forms):
+    """The predicates whose truth depends on `does`, directly or through
+    another such predicate. `next` is handled separately."""
+    rules = [f for f in forms if isinstance(f, tuple) and f and f[0] == '<='
+             and len(f) > 2]
+    dependent = set()
+    changed = True
+    while changed:
+        changed = False
+        for rule in rules:
+            head = _pred(rule[1])
+            if head in dependent or head == 'next':
+                continue
+            if any(_pred(lit) == 'does' or _pred(lit) in dependent
+                   for lit in _literals(rule[2:])):
+                dependent.add(head)
+                changed = True
+    return dependent
+
+
+def _substitute(term, binding):
+    if isinstance(term, str):
+        return binding.get(term, term)
+    return tuple(_substitute(t, binding) for t in term)
+
+
+def _unify_var(term, binding):
+    return binding.get(term, term) if isinstance(term, str) else term
+
+
+def _thread(lit, dependent, role, move):
+    """Append (role, move) to every call of a turn-dependent predicate."""
+    if isinstance(lit, tuple) and lit and lit[0] in ('not', 'or', 'and'):
+        return (lit[0],) + tuple(_thread(x, dependent, role, move)
+                                 for x in lit[1:])
+    if _pred(lit) in dependent:
+        call = lit if isinstance(lit, tuple) else (lit,)
+        return call + (role, move)
+    return lit
+
+
+def move_parameterise(forms):
+    """Rewrite the transition rules as a relation over a CANDIDATE turn.
+
+    WHY (issue #450). The Repetition Rule forbids a turn whose RESULTING
+    state has occurred twice, and the Tiny Endgame judges a turn by its
+    resulting position. Both need the successor of a turn that has not
+    been made. GDL's `next` only describes the successor of the turn
+    actually made (`does`). So every `next` rule becomes
+
+        (after F ?turn_role ?turn_move)
+
+    "F holds after ?turn_role makes ?turn_move", with each `does`
+    literal replaced by those two parameters, and every predicate that
+    reads `does` (square_touched, turn_made, ...) gains the same two
+    parameters. One bridge restores `next`:
+
+        next(F) :- true(control(R)) & does(R, M) & after(F, R, M)
+
+    This is mechanical and exact: `next` is computed from exactly the
+    rules the step files state. The step files keep ordinary `next` /
+    `does` rules; only the integrated description is rewritten, and
+    tests/test_gdl_dialect_consistency.py and the engine cross-
+    validations check the result.
+    """
+    dependent = turn_dependent(forms)
+    out = []
+    for form in forms:
+        if not (isinstance(form, tuple) and form and form[0] == '<='):
+            out.append(form)
+            continue
+        head, body = form[1], list(form[2:])
+        head_pred = _pred(head)
+        if head_pred != 'next' and head_pred not in dependent:
+            out.append(form)
+            continue
+        if head_pred == 'next' and _pred(head[1]) in KEEP_AS_NEXT:
+            out.append(form)
+            continue
+        does = [lit for lit in body if _pred(lit) == 'does']
+        rest = [lit for lit in body if _pred(lit) != 'does']
+        binding = {}
+        if does:
+            role, move = does[0][1], does[0][2]
+            for other in does[1:]:
+                if other != does[0]:
+                    raise ValueError('two different does in ' + str(form))
+        else:
+            role, move = TURN_ROLE, TURN_MOVE
+        rest = [_thread(_substitute(lit, binding), dependent, role, move)
+                for lit in rest]
+        if head_pred == 'next':
+            new_head = ('after', head[1], role, move)
+        else:
+            call = head if isinstance(head, tuple) else (head,)
+            new_head = call + (role, move)
+        out.append(('<=', new_head) + tuple(rest))
+    out.append(('<=', ('next', '?f'),
+                ('true', ('control', TURN_ROLE)),
+                ('does', TURN_ROLE, TURN_MOVE),
+                ('after', '?f', TURN_ROLE, TURN_MOVE)))
+    return out
+
+
 def main():
     here = os.path.dirname(__file__)
     seen = set()
     out_clauses = []
+    parsed = []
 
     for filename in STEP_FILES:
         path = os.path.join(here, filename)
@@ -68,10 +200,18 @@ def main():
             if key in seen:
                 continue
             seen.add(key)
-            out_clauses.append((filename, key))
+            parsed.append((filename, form))
             section_added += 1
         print(f"; {filename}: {section_added} unique clauses",
               file=sys.stderr)
+
+    # The transition rules become a relation over a candidate turn
+    # (`after`), with `next` bridged to it (issue #450).
+    sources = [src for src, _form in parsed]
+    rewritten = move_parameterise([form for _src, form in parsed])
+    sources += ['bridge'] * (len(rewritten) - len(sources))
+    out_clauses = [(src, _normalise(form))
+                   for src, form in zip(sources, rewritten)]
 
     # Emit.
     print('; ============================================================')
@@ -111,7 +251,7 @@ def main():
         try:
             if toks[1] == '<=':
                 head = toks[3] if toks[2] == '(' else toks[2]
-                if head in ('init', 'next'):
+                if head in ('init', 'next', 'after'):
                     return (head, toks[5] if toks[4] == '(' else toks[4])
                 if head == 'legal':
                     # group by the action functor: (legal ?p (act ...))

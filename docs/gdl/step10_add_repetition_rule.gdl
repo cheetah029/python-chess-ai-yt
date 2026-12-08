@@ -8,41 +8,232 @@
 ; their status flags, boulder state, whose turn it is), with some
 ; fields counted only when a rule consults them.
 ;
-; THIS FRAGMENT STATES NO RULES FOR IT, ON PURPOSE (issue #421: option
-; A of docs/gdl/repetition-encoding.md, chosen 2026-11-27).
+; STATED IN FULL HERE (issue #450, option D of
+; docs/gdl/repetition-encoding.md; the user requires the GDL alone to be
+; the complete rules, 2026-11-28). The host's `enforce_repetition` in
+; GGPGame stays as a speed option only.
 ;
-; WHY. Enforcing the rule needs, for every candidate turn, the IDENTITY
-; of the state the turn would produce, compared against every earlier
-; state. GDL has no position identity: a description cannot name its
-; own state as a value, hash it, or compare two states, except by
-; spelling out a successor relation for every move plus a fold of the
-; whole board into a term (options B-D in repetition-encoding.md, about
-; 250 statements and a per-move cost).
+; HOW. GDL has no built-in position identity, so this fragment BUILDS
+; one: (state_id ?s ?id) folds a state ?s into a single term, square by
+; square in a fixed order, plus side to move and the boulder's place.
+; ?s is `now` (the current state) or `(after ?role ?move)` (the state
+; a candidate turn would produce). The successor of a candidate turn
+; comes from `after`, which build_integrated_prefix.py generates from
+; every `next` rule of the step files (move_parameterise), so the
+; resulting state is computed by exactly the rules that make the move.
 ;
-; WHO ENFORCES IT. The host: src/ggp/game.py GGPGame counts each
-; resulting state in step(), filters third-occurrence moves in
-; legal_moves() when `enforce_repetition` is set, and reports the loss
-; through all_moves_repetition_blocked(). Set `enforce_repetition=True`
-; wherever the GDL game must be the rulebook's game; it is off by
-; default (search rollouts leave it off for speed). See
-; tests/test_ggp_repetition_host.py.
+; WHAT THE IDENTITY HOLDS, mirroring the rulebook's "board state" and
+; Board.get_state_hash: every piece (colour, type, queen form, royal
+; marker, manipulation freeze, invulnerability, reactive arming, and
+; the moved-last-turn flag ONLY where a rule consults it); the boulder
+; (square, cooldown, and its no-return memory ONLY where it restricts a
+; move); whether the boulder is still on the intersection; and side to
+; move. NOT held: the turn counter, captured-piece memory, the Tiny
+; Endgame counts and this rule's own counts -- exactly what the
+; rulebook and the engine leave out. (Captured-piece memory cannot
+; differ between two equal boards of one game: it only grows with a
+; capture, which changes the board for good.)
 ;
-; WHAT WAS HERE BEFORE. A sketch of state-hash counting:
-; would_repeat_third_time, legal_after_repetition_filter,
-; all_legal_repetition_blocked, no_legal_after_repetition_filter (and a
-; `lost` clause through it), a state_repetition_count `next` rule and
-; the fluent next_state_hash that fed it. None of it could fire --
-; nothing ever computed next_state_hash or created a
-; state_repetition_count fact -- and legal_after_repetition_filter
-; tested a hash variable never bound to the move, the same bug #389
-; fixed in the Tiny Endgame. It looked like a rule to every reader,
-; LGREF included, while doing nothing, so it was removed.
+; COUNTS. (state_repetition_count ?id ?n) counts the occurrences of ?id among the states
+; BEFORE the current one; each turn adds the state it leaves. A turn is
+; forbidden when its resulting identity already has ?n = 2: with the
+; current state (whose side to move differs, so it can never equal the
+; result) that would be the third occurrence. The history is emptied
+; on an IRREVERSIBLE turn (a capture, a pawn moving to another rank, a
+; promotion, the boulder leaving the intersection): no earlier state
+; can occur again after one, so the counts are unchanged in effect and
+; the state stays small.
+;
+; LOSS. Every legal rule but noop ends with
+; (not (repetition_forbids ?player <its move>)), so a player whose every
+; turn would repeat a state a third time has no legal turn and loses by
+; the ordinary no-legal-turn rule.
 ; ============================================================================
 
 (role white)
 (role black)
 
 ; (init facts and helpers from steps 1-9 carry over.)
+;
+; ---- States: the current one, or the one a candidate turn produces ----
+
+(<= (holds now ?f) (true ?f))
+(<= (holds (after ?role ?move) ?f) (after ?f ?role ?move))
+
+(<= (occupied_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)))
+
+; Lines of sight in state ?s (a base-form queen's, for the moved flag).
+; The boulder on the intersection blocks the two centre diagonals.
+(<= (crossing_blocked_in ?s ?ff ?fr ?tf ?tr)
+    (holds ?s (boulder_at intersection))
+    (center_diag_pair ?ff ?fr ?tf ?tr))
+(<= (orth_ray_in ?s ?qf ?qr ?tf ?tr ?dir) (rook_step ?qf ?qr ?tf ?tr ?dir))
+(<= (orth_ray_in ?s ?qf ?qr ?tf ?tr ?dir)
+    (rook_step ?qf ?qr ?mf ?mr ?dir)
+    (not (occupied_in ?s ?mf ?mr))
+    (orth_ray_in ?s ?mf ?mr ?tf ?tr ?dir))
+(<= (diag_ray_in ?s ?qf ?qr ?tf ?tr ?dir)
+    (diag_step ?qf ?qr ?tf ?tr ?dir)
+    (not (crossing_blocked_in ?s ?qf ?qr ?tf ?tr)))
+(<= (diag_ray_in ?s ?qf ?qr ?tf ?tr ?dir)
+    (diag_step ?qf ?qr ?mf ?mr ?dir)
+    (not (crossing_blocked_in ?s ?qf ?qr ?mf ?mr))
+    (not (occupied_in ?s ?mf ?mr))
+    (diag_ray_in ?s ?mf ?mr ?tf ?tr ?dir))
+(<= (sees_in ?s ?qf ?qr ?tf ?tr) (orth_ray_in ?s ?qf ?qr ?tf ?tr ?dir))
+(<= (sees_in ?s ?qf ?qr ?tf ?tr) (diag_ray_in ?s ?qf ?qr ?tf ?tr ?dir))
+
+; ---- The fields of one square ------------------------------------------
+
+(<= (form_in ?s ?f ?r ?form) (holds ?s (queen_form ?f ?r ?form)))
+(<= (form_in ?s ?f ?r none) (not (has_form_in ?s ?f ?r)))
+(<= (has_form_in ?s ?f ?r) (holds ?s (queen_form ?f ?r ?form)))
+
+(<= (royal_in ?s ?f ?r yes) (holds ?s (queen_royal ?f ?r)))
+(<= (royal_in ?s ?f ?r no) (not (holds ?s (queen_royal ?f ?r))))
+
+(<= (frozen_in ?s ?f ?r yes) (holds ?s (manipulation_freeze ?f ?r)))
+(<= (frozen_in ?s ?f ?r no) (not (holds ?s (manipulation_freeze ?f ?r))))
+
+(<= (invulnerable_in ?s ?f ?r yes) (holds ?s (invulnerable ?f ?r)))
+(<= (invulnerable_in ?s ?f ?r no) (not (holds ?s (invulnerable ?f ?r))))
+
+(<= (armed_in ?s ?f ?r yes) (is_armed_in ?s ?f ?r))
+(<= (armed_in ?s ?f ?r no) (not (is_armed_in ?s ?f ?r)))
+(<= (is_armed_in ?s ?f ?r) (holds ?s (reactive_armed ?f ?r ?tf ?tr)))
+
+; The moved-last-turn flag counts only where a rule consults it: some
+; bishop is armed (the moved piece is its target), or an enemy base-form
+; queen sees the piece (manipulation Restriction 2), or an enemy knight
+; or queen-as-knight stands next to it (jump-capture).
+(<= (moved_in ?s ?f ?r yes)
+    (holds ?s (spatial_move_last_turn ?f ?r))
+    (moved_consulted_in ?s ?f ?r))
+(<= (moved_in ?s ?f ?r no) (not (moved_counts_in ?s ?f ?r)))
+(<= (moved_counts_in ?s ?f ?r)
+    (holds ?s (spatial_move_last_turn ?f ?r))
+    (moved_consulted_in ?s ?f ?r))
+(<= (moved_consulted_in ?s ?f ?r)
+    (holds ?s (reactive_armed ?bf ?br ?tf ?tr)))
+(<= (moved_consulted_in ?s ?f ?r)
+    (holds ?s (cell ?f ?r ?c ?p))
+    (opponent ?c ?e)
+    (holds ?s (cell ?qf ?qr ?e queen))
+    (holds ?s (queen_form ?qf ?qr base))
+    (sees_in ?s ?qf ?qr ?f ?r))
+(<= (moved_consulted_in ?s ?f ?r)
+    (holds ?s (cell ?f ?r ?c ?p))
+    (opponent ?c ?e)
+    (holds ?s (cell ?nf ?nr ?e knight))
+    (king_step ?f ?r ?nf ?nr))
+(<= (moved_consulted_in ?s ?f ?r)
+    (holds ?s (cell ?f ?r ?c ?p))
+    (opponent ?c ?e)
+    (holds ?s (cell ?nf ?nr ?e queen))
+    (holds ?s (queen_form ?nf ?nr knight))
+    (king_step ?f ?r ?nf ?nr))
+
+; The boulder's no-return memory counts only where it restricts a move:
+; the boulder can move (cooldown 0), the remembered square is next to it,
+; and that square is empty.
+(<= (memory_in ?s ?f ?r (sq ?lf ?lr))
+    (holds ?s (boulder_last ?lf ?lr))
+    (holds ?s (boulder_cooldown 0))
+    (king_step ?f ?r ?lf ?lr)
+    (not (occupied_in ?s ?lf ?lr)))
+(<= (memory_in ?s ?f ?r none) (not (memory_counts_in ?s ?f ?r)))
+(<= (memory_counts_in ?s ?f ?r)
+    (holds ?s (boulder_last ?lf ?lr))
+    (holds ?s (boulder_cooldown 0))
+    (king_step ?f ?r ?lf ?lr)
+    (not (occupied_in ?s ?lf ?lr)))
+
+(<= (square_in ?s ?f ?r empty)
+    (file ?f) (rank ?r)
+    (not (occupied_in ?s ?f ?r)))
+(<= (square_in ?s ?f ?r (pc ?c ?p ?form ?royal ?frozen ?inv ?armed ?moved))
+    (holds ?s (cell ?f ?r ?c ?p))
+    (distinct ?p boulder)
+    (form_in ?s ?f ?r ?form)
+    (royal_in ?s ?f ?r ?royal)
+    (frozen_in ?s ?f ?r ?frozen)
+    (invulnerable_in ?s ?f ?r ?inv)
+    (armed_in ?s ?f ?r ?armed)
+    (moved_in ?s ?f ?r ?moved))
+(<= (square_in ?s ?f ?r (bd ?cd ?mem))
+    (holds ?s (cell ?f ?r none boulder))
+    (holds ?s (boulder_cooldown ?cd))
+    (memory_in ?s ?f ?r ?mem))
+
+; ---- The identity ----------------------------------------------------------
+
+(<= (rank_in ?s ?r (row ?a ?b ?c ?d ?e ?f ?g ?h))
+    (square_in ?s a ?r ?a) (square_in ?s b ?r ?b)
+    (square_in ?s c ?r ?c) (square_in ?s d ?r ?d)
+    (square_in ?s e ?r ?e) (square_in ?s f ?r ?f)
+    (square_in ?s g ?r ?g) (square_in ?s h ?r ?h))
+
+(<= (intersection_in ?s yes) (holds ?s (boulder_at intersection)))
+(<= (intersection_in ?s no) (not (holds ?s (boulder_at intersection))))
+
+(<= (state_id ?s (id ?r1 ?r2 ?r3 ?r4 ?r5 ?r6 ?r7 ?r8 ?mover ?centre))
+    (rank_in ?s 1 ?r1) (rank_in ?s 2 ?r2) (rank_in ?s 3 ?r3)
+    (rank_in ?s 4 ?r4) (rank_in ?s 5 ?r5) (rank_in ?s 6 ?r6)
+    (rank_in ?s 7 ?r7) (rank_in ?s 8 ?r8)
+    (holds ?s (control ?mover))
+    (intersection_in ?s ?centre))
+
+; ---- Counting occurrences ------------------------------------------------
+
+; Turns after which no earlier state can occur again.
+(<= (irreversible ?move) (capture_turn ?move))
+(<= (irreversible (move pawn ?ff ?fr ?tf ?tr)) (distinct ?fr ?tr))
+(<= (irreversible (manipulate ?qf ?qr ?ef ?er ?tf ?tr))
+    (true (cell ?ef ?er ?owner pawn))
+    (distinct ?er ?tr))
+(<= (irreversible (promote ?ff ?fr ?tf ?tr ?form)))
+(<= (irreversible (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)))
+(<= (irreversible (move boulder intersection ?tf ?tr)))
+
+(<= (seen_before ?id) (true (state_repetition_count ?id ?n)))
+(<= (current_state_id ?id) (state_id now ?id))
+
+; These three stay `next` rules (build_integrated_prefix.py does not
+; turn them into `after`): the counts are never part of an identity, and
+; keeping them out of `after` keeps the description stratified -- an
+; identity is computed from `after`, so `after` may not depend on one.
+;
+; The state being left is counted once more ...
+(<= (next (state_repetition_count ?id ?n2))
+    (true (control ?player)) (does ?player ?move)
+    (not (irreversible ?move))
+    (current_state_id ?id)
+    (true (state_repetition_count ?id ?n))
+    (succ ?n ?n2))
+(<= (next (state_repetition_count ?id 1))
+    (true (control ?player)) (does ?player ?move)
+    (not (irreversible ?move))
+    (current_state_id ?id)
+    (not (seen_before ?id)))
+; ... and every other count is carried.
+(<= (next (state_repetition_count ?id ?n))
+    (true (control ?player)) (does ?player ?move)
+    (not (irreversible ?move))
+    (true (state_repetition_count ?id ?n))
+    (not (current_state_id ?id)))
+
+; ---- The limit -------------------------------------------------------------
+
+; The rule's threshold: an identity already seen twice before the
+; current state.
+(<= (repetition_limit_reached ?id) (true (state_repetition_count ?id 2)))
+(<= (some_state_at_limit) (true (state_repetition_count ?id 2)))
+
+(<= (repetition_forbids ?player ?move)
+    (some_state_at_limit)
+    (not (irreversible ?move))
+    (state_id (after ?player ?move) ?id)
+    (repetition_limit_reached ?id))
 
 ; ---- Carry-over terminal + goals (uses step-7 royal-queen lost) -------
 
