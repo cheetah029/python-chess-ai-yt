@@ -940,3 +940,32 @@ drop-three).
 Round 6 is checked like every round (consistency, purity, BCubed,
 patterns, one-statement groups, pool equality, the removal check with
 "neither matches"), and homestead's removal check through memguard.
+
+---
+
+## Amendment 10 (2026-12-07): round 7, one narrow try at helper placement
+
+Declared before its code, at the user's request ("run that try"),
+motivated by the user's inspection of Royal Chess (disclosed): under
+round 6 a plain helper definition can sit with none of the rules that
+use it (on Royal Chess, `king_step` sits with board-geometry facts).
+Still V2.2 (`lgref_v22_r7`, built on round 6); nothing is tunable.
+
+**The rule.** After round 6's placement of whole definitions and before
+round 6's stray rule, every plain helper definition (change 2's unit,
+including round 6's per-subject parts) whose groups hold **none** of its
+direct users (statements whose body calls it) is considered. Its users
+are counted per group by **distinct (action, subject) keys** of its
+keyed users, as in round 6. It moves whole to the group with the most,
+**only if that group has strictly more than every other group**, and the
+move is **refused if it would leave a one-statement group** behind. All
+decisions are made on the groups as given, at once.
+
+**Gates (all must hold, else round 7 is dropped and round 6 stays the
+freeze candidate):** Royal Chess alignment on the inspection page better
+than round 6's 88.1% (and not fewer one-category groups, not a larger
+largest group, no one-statement group); and no dev game worse:
+consistency, purity, reference-sheet match, one-statement groups, the
+no-fusing safeguard, and the 7 small games' removal results unchanged or
+better. Homestead's removal check is run only if homestead's groups
+change and everything else holds.
