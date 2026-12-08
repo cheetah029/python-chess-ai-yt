@@ -1,0 +1,12 @@
+method,rules with a valid ablation,exact (1),breakage rate: collateral > 0 (4),"rules broken per ablation, mean = fragility (2, 5)",shortfall > 0 (3),median collateral / shortfall atoms,ending or payoff atoms wrong (9),repaired: exact / unrepaired: exact (8)
+lgref,17 / 20,0,17/17,0.59,12/17,164 / 188,198,4: 0 / 13: 0
+louvain_hard,19 / 20,0,19/19,0.68,13/19,340 / 112,29,7: 0 / 12: 0
+leiden,17 / 20,0,17/17,0.59,12/17,164 / 188,198,4: 0 / 13: 0
+leiden_hard,19 / 20,0,19/19,0.74,13/19,340 / 112,29,7: 0 / 12: 0
+link_communities,20 / 20,5,15/20,0.45,14/20,149 / 64,4008,6: 1 / 14: 4
+dependency_louvain,12 / 20,0,10/12,0.58,11/12,2470 / 970,3011,5: 0 / 7: 0
+components,0 / 20,0,n/a,n/a,n/a,n/a / n/a,0,0: 0 / 0: 0
+name_tokens,20 / 20,1,17/20,0.05,19/20,32 / 151,2983,5: 1 / 15: 0
+singletons,20 / 20,7,9/20,0.10,13/20,0 / 151,3426,2: 1 / 18: 6
+one_group,0 / 20,0,n/a,n/a,n/a,n/a / n/a,0,0: 0 / 0: 0
+random_matched,16 / 20,4,10/16,0.25,12/16,10 / 472,4648,16: 4 / 0: 0

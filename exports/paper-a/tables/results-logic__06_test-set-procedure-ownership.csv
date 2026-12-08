@@ -1,0 +1,12 @@
+method,rules with a valid ablation,exact in legal moves,legal-move collateral > 0,legal-move shortfall > 0,median legal-move differences,terminal differences,goal differences,successor differences (representation-dependent)
+lgref,17 / 20,10,1/17,7/17,0,7,191,196505
+louvain_hard,19 / 20,13,3/19,6/19,0,7,22,197939
+leiden,17 / 20,10,1/17,7/17,0,7,191,196505
+leiden_hard,19 / 20,13,2/19,6/19,0,7,22,205385
+link_communities,20 / 20,13,5/20,6/20,0,8,4000,66292
+dependency_louvain,12 / 20,6,3/12,5/12,260,7,3004,104678
+components,0 / 20,0,n/a,n/a,n/a,n/a,n/a,n/a
+name_tokens,20 / 20,9,0/20,11/20,32,7,2976,38459
+singletons,20 / 20,15,1/20,5/20,0,7,3419,32214
+one_group,0 / 20,0,n/a,n/a,n/a,n/a,n/a,n/a
+random_matched,16 / 20,10,0/16,6/16,0,7,4641,122856

@@ -1,0 +1,17 @@
+procedure,metric,pool only vs V1,pool + groups vs V1,rules improved by the groups
+ownership,Metric 1: rule changes (all kinds),11 / 1 / 0,11 / 1 / 0,0 of 16
+ownership,Metric 2: in legal moves,10 / 1 / 1,10 / 1 / 1,0 of 16
+ownership,Metric 3: in endings,9 / 3 / 0,9 / 3 / 0,0 of 16
+ownership,Metric 4: in payoffs,10 / 2 / 0,10 / 2 / 0,0 of 16
+ownership,Metric 5: in successors (representation-dependent),11 / 1 / 0,11 / 1 / 0,0 of 16
+ownership,Metric 6: breakage (collateral > 0),8 / 4 / 0,8 / 4 / 0,0 of 16
+ownership,Metric 7: fragility (other rules broken),5 / 7 / 0,5 / 7 / 0,0 of 16
+ownership,Metric 8: shortfall,8 / 2 / 2,8 / 2 / 2,0 of 16
+delete_group,Metric 1: rule changes (all kinds),11 / 1 / 0,11 / 1 / 0,0 of 16
+delete_group,Metric 2: in legal moves,5 / 5 / 2,5 / 5 / 2,0 of 16
+delete_group,Metric 3: in endings,8 / 4 / 0,8 / 4 / 0,0 of 16
+delete_group,Metric 4: in payoffs,11 / 1 / 0,11 / 1 / 0,0 of 16
+delete_group,Metric 5: in successors (representation-dependent),9 / 3 / 0,9 / 3 / 0,0 of 16
+delete_group,Metric 6: breakage (collateral > 0),7 / 5 / 0,7 / 5 / 0,0 of 16
+delete_group,Metric 7: fragility (other rules broken),8 / 4 / 0,8 / 4 / 0,0 of 16
+delete_group,Metric 8: shortfall,7 / 4 / 1,7 / 4 / 1,0 of 16

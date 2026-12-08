@@ -1,0 +1,5 @@
+V2.1 retry against,set,games,V2.1 better,tie,other better,identical,criterion,per game
+V1,dev,7,6,0,1,0,met,"tictactoe V2.1, nim V2.1, corridor V2.1, breakthrough5 V2.1, othello4 V2.1, dropthree V1, montyhall V2.1"
+V2.0,dev,7,6,1,0,0,met,"tictactoe V2.1, nim V2.1, corridor V2.1, breakthrough5 V2.1, othello4 V2.1, dropthree tie, montyhall V2.1"
+V1,test,15,12,0,3,0,met,"skirmish V2.1, muddychildren V2.1, kuhnpoker V1, leducholdem V2.1, russiancards V2.1, cherylsbirthday V2.1, kalah_mini V2.1, dotsboxes_2x2 V2.1, hex_3x3 V2.1, checkers_4x4 V1, foxgeese_mini V1, chomp_3x3 V2.1, synth_independent V2.1, synth_shared V2.1, synth_redundant V2.1"
+V2.0,test,15,15,0,0,0,met,"skirmish V2.1, muddychildren V2.1, kuhnpoker V2.1, leducholdem V2.1, russiancards V2.1, cherylsbirthday V2.1, kalah_mini V2.1, dotsboxes_2x2 V2.1, hex_3x3 V2.1, checkers_4x4 V2.1, foxgeese_mini V2.1, chomp_3x3 V2.1, synth_independent V2.1, synth_shared V2.1, synth_redundant V2.1"

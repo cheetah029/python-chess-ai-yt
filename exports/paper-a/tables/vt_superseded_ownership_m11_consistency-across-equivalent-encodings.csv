@@ -1,0 +1,27 @@
+game,V1 (V1.8),V2 (V2.1),V2.0
+Development games,,,
+tictactoe,0.986,0.978,0.983
+nim,0.915,0.924,0.966
+corridor,0.953,0.939,0.972
+breakthrough5,0.922,0.971,0.971
+othello4,0.946,0.933,0.973
+dropthree,0.995,0.994,0.992
+montyhall,0.978,0.979,0.996
+dev total,0.956,0.960,0.979
+Test games,,,
+skirmish,0.941,0.917,0.962
+muddychildren,0.946,0.960,0.990
+kuhnpoker,0.889,0.918,0.979
+leducholdem,0.935,0.953,0.974
+russiancards,0.957,0.961,0.943
+cherylsbirthday,0.973,0.987,0.996
+kalah_mini,0.929,0.916,0.969
+dotsboxes_2x2,0.944,0.943,0.980
+hex_3x3,0.943,0.916,0.968
+checkers_4x4,0.961,0.951,0.978
+foxgeese_mini,0.934,0.928,0.966
+chomp_3x3,0.952,0.996,0.987
+synth_independent,0.941,0.966,0.982
+synth_shared,0.932,0.939,0.975
+synth_redundant,0.925,0.965,0.983
+test total,0.940,0.948,0.976

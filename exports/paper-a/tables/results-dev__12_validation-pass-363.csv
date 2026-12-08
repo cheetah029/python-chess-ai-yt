@@ -1,0 +1,10 @@
+found,effect,fix
+The atom set had no successor atoms,"Othello `no_flip` changes only `next`, so its reference changed nothing and every inert intervention scored as exact",successor atoms added as a fourth kind
+The closest ablation could be inert,"an inert intervention (exactness \|changed(R)\|, no collateral) beat every real attempt, biasing breakage and fragility down",inert and empty interventions excluded
+"Two definitions of ""exact"" (agreement's differing count vs the atom-set count)",the same report could call different interventions closest,"one definition, the atom set; the agreement function keeps only P/R/F1"
+A start state that is already terminal passed validity,an unplayable game counted as valid,rejected as unplayable at the start
+"""Relaxing and exact"" counted inert rows and the no-effect control",overstated repair,"targeted changes only, valid and changing"
+Methods never run printed as measured zeros,looked like results,tables list only the methods in the record
+`verify` ignored GDL-II percepts,a rewrite dropping `sees` passed,percepts compared
+"Successor states were not un-renamed under `scramble`, and joint moves stayed in scrambled role order","metric 10 first showed 0 of 10 rules stable under scramble, against an identical grouping",both mapped back; scramble is now 10 of 10
+A weak test (`n/a` anywhere in a table),would pass on a wrong cell,now checks the cell

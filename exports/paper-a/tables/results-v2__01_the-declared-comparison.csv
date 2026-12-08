@@ -1,0 +1,9 @@
+set,column,procedure,Metric 1: rule changes,Metric 2: legal moves,Metric 3: endings,Metric 4: payoffs,claim
+test,V2 (V2.0),ownership,20 / 0 / 0,10 / 10 / 0,5 / 15 / 0,8 / 12 / 0,holds
+test,V2 (V2.0),delete-group,16 / 4 / 0,8 / 12 / 0,5 / 15 / 0,6 / 14 / 0,holds
+test,V2 top-k (budget-matched),ownership,20 / 0 / 0,8 / 7 / 5,3 / 17 / 0,6 / 14 / 0,holds
+test,V2 top-k (budget-matched),delete-group,15 / 2 / 3,7 / 7 / 6,5 / 15 / 0,6 / 13 / 1,holds
+dev,V2 (V2.0),ownership,11 / 1 / 0,10 / 1 / 1,9 / 3 / 0,10 / 2 / 0,holds
+dev,V2 (V2.0),delete-group,11 / 1 / 0,5 / 5 / 2,8 / 4 / 0,11 / 1 / 0,holds
+dev,V2 top-k (budget-matched),ownership,11 / 1 / 0,10 / 2 / 0,6 / 6 / 0,7 / 3 / 2,holds
+dev,V2 top-k (budget-matched),delete-group,11 / 0 / 1,5 / 7 / 0,8 / 3 / 1,9 / 2 / 1,holds

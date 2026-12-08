@@ -1,0 +1,8 @@
+game,statements: language / init / role / outcome / rule (reference),"definitive indicator: P / R for ""language""",rules it marks language,#202 cluster verdict: P / R,rules it marks language
+tictactoe,0 / 10 / 2 / 5 / 18,n/a / n/a,none,n/a / n/a,none
+nim,7 / 2 / 2 / 2 / 9,1.00 / 1.00,none,1.00 / 1.00,none
+corridor,8 / 5 / 2 / 3 / 26,0.50 / 1.00,"inside#15, inside#16, inside#17, inside#18, inside#19, inside#20, inside#21, inside#22",0.50 / 1.00,"inside#15, inside#16, inside#17, inside#18, inside#19, inside#20, inside#21, inside#22"
+breakthrough5,23 / 21 / 2 / 6 / 23,0.92 / 1.00,"goalrow#41, goalrow#42",n/a / 0.00,none
+othello4,38 / 5 / 2 / 4 / 26,1.00 / 1.00,none,1.00 / 0.71,none
+dropthree,5 / 13 / 2 / 5 / 20,1.00 / 1.00,none,n/a / 0.00,none
+montyhall,3 / 4 / 2 / 4 / 17,1.00 / 1.00,none,n/a / 0.00,none

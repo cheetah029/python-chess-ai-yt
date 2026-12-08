@@ -1,0 +1,6 @@
+table,reaches,verdict,why
+`beside`,"goal, legal, terminal",language,board geometry: adjacent columns
+`forward`,"goal, legal, terminal",language,board geometry: the row ahead for each side (moved to language in #363 under the user's convention)
+`goalrow`,"goal, terminal",rule,which row wins: the far-row win rule itself
+`index`,"goal, legal, terminal",language,board coordinates
+`opponent`,"goal, legal, terminal",language,vocabulary: who the other player is

@@ -1,0 +1,12 @@
+component,evidence,from
+C1 single-statement leaves,"E1, E2",development only
+C2 hierarchy from V1's graph,E2 (and the method's claim; untested),development only
+C3 name-token level,E3,development only
+"C4 split for groups, deletion for statements",E3,development only
+C5 order and seed consensus,E5,development only
+C6 ranking and the budget,E6,development only
+C7 no terminal edge (subjective only),"S2, with E8's objective equality",development only
+C8 separate setup group (subjective only),"S1, S2",development only
+C9 finer rule level (subjective only),S3,development only
+"C10 no extra overlap (subjective, objectively neutral)",S4,development only
+"dropped: Leiden, overlap, rewriting","E4, E5, E7, E8, S1-S4",development only

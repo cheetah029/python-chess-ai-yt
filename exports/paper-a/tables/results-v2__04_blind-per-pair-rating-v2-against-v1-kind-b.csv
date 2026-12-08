@@ -1,0 +1,3 @@
+set,games,V2 better,tie,V1 better,identical,per game
+dev,7,3,0,4,0,"tictactoe V2, nim V1, corridor V1, breakthrough5 V1, othello4 V2, dropthree V1, montyhall V2"
+test,15,4,0,11,0,"skirmish V1, muddychildren V1, kuhnpoker V1, leducholdem V2, russiancards V1, cherylsbirthday V2, kalah_mini V1, dotsboxes_2x2 V1, hex_3x3 V1, checkers_4x4 V1, foxgeese_mini V1, chomp_3x3 V2, synth_independent V1, synth_shared V2, synth_redundant V1"

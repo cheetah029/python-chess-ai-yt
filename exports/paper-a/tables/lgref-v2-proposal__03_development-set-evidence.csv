@@ -1,0 +1,12 @@
+method,"exact, ownership","exact, delete-group",consistency,its exact rules reached by V2
+V1 (`lgref`),1,1,0.956,all 2
+louvain_hard,1,2,0.941,all 2
+leiden,0,1,0.954,all 1
+leiden_hard,0,1,0.937,all 1
+link_communities,1,7,0.955,all 7
+dependency_louvain,0,0,0.948,none to reach
+components,0,0,0.990,none to reach
+name_tokens,1,7,0.963,all 8
+singletons,1,7,0.976,all 7
+one_group,0,0,1.000,none to reach
+V0 (30 draws),0.33,0.27,0.622,none to reach (a mean over draws)

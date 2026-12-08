@@ -1,0 +1,7 @@
+table,reaches,verdict,why
+`close`,legal,language,board geometry: adjacent coordinates
+`coord`,legal,language,board coordinates
+`kingstep`,legal,rule,"how the guard moves (one square in any direction): the guard's movement rule, not shared geometry"
+`opponent`,goal,language,vocabulary: who the other player is
+`succ`,legal,language,successor table: geometry
+`tsucc`,next,language,turn-counter arithmetic

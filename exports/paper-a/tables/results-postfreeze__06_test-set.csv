@@ -1,0 +1,12 @@
+metric,procedure,FROZEN lgref,POST-FREEZE terminal-edge-off
+rules with a valid ablation,ownership,17 / 20,13 / 20
+exact (all atom kinds),ownership,0,0
+breakage: collateral > 0,ownership,17/17,13/13
+fragility: rules broken per ablation,ownership,0.59,0.46
+rules with a valid ablation,delete_group,17 / 20,15 / 20
+exact (all atom kinds),delete_group,2,2
+breakage: collateral > 0,delete_group,15/17,13/15
+fragility: rules broken per ablation,delete_group,0.65,0.67
+"BCubed F1 vs reference sheets (SUBJECTIVE), mean over games",-,"0.603 [0.568, 0.638]","0.625 [0.589, 0.665]"
+"paired difference, post-freeze minus frozen",-,-,"0.023 [0.004, 0.043]"
+"consistency over rewrites, mean BCubed F1",-,"0.940 [0.930, 0.949]","0.948 [0.939, 0.957]"

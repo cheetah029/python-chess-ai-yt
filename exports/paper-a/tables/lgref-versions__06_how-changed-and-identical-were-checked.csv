@@ -1,0 +1,16 @@
+from,to,games compared,groups changed,ownership changed
+V1.0 (6d65258),V1.1 (259a78d),22,22,n/a
+V1.1,1d52ee3,25,0,n/a
+1d52ee3,V1.2 (30d1879),25,23,n/a
+V1.2,V1.3 (ca4f5a0),25,25,n/a
+V1.3,c4255f7,25,0,n/a
+c4255f7,V1.4 (e483a1e),25,1,n/a
+V1.4,7c5b67c,25,0,n/a
+7c5b67c,96e2dab,25,0,n/a
+96e2dab,V1.5 (d34aa7c),25,0,new
+V1.5,V1.6 (733eb9c),25,17,16
+V1.6,V1.7 (a951ac1),25,0,0
+V1.7,078d04e,25,0,0
+078d04e,8d8a0ed,25,0,0
+8d8a0ed,V1.8 (ab7b33b),25,0,0
+V1.8,b9646d4,25,0,0

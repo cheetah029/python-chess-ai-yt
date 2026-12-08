@@ -1,0 +1,9 @@
+table,reaches,verdict,why
+`amount`,next,rule,the bet amounts per round: betting rule content
+`card`,legal,language,vocabulary: the cards
+`higher`,goal,rule,which rank beats which: the showdown rule
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`payoff`,goal,rule,the payoff table: the scoring rule
+`player`,"goal, legal",language,vocabulary: the players
+`rank`,goal,language,vocabulary: the rank of each card
+`succ`,next,language,successor table: arithmetic

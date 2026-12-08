@@ -1,0 +1,7 @@
+#,decision,handled
+1,no overlap,built (d447c59): a tie between groups goes to the smallest SHA-256 of the statements' text; every statement in exactly one group on 8 of 8 games
+2,"""also used by"" note","built: display only, tested to change no intervention; shown in `docs/paper-a/groupings-v22/` for the 8 dev games (test games not rendered)"
+3,pool + displayed groups,"built: failures recorded, never raised (tested); pool-only results equal V2.0's saved run on all 13 targeted rules, both procedures"
+4,framing,"declared in amendment 1 with the user's wording and reporting order, used here"
+5,displayed-group removals against the #505 references,built (`lgref/bench/v22_display.py`); criterion D
+6,patterns A and B,"measured; dev shows both; A fixed by C13 (consumer placement), B measured, not fixed; the Royal Chess disclosure is in the declaration"

@@ -1,0 +1,9 @@
+variant,mean consistency,reorder,extract,inline,duplicate
+V2.0 (no C11),0.9791,1.000,0.980,0.971,0.927
+"first C11: (share, weight)",0.9508,0.969,0.941,0.915,0.880
+weight only,0.9637,1.000,0.950,0.948,0.902
+"(share ≥ 0.5, weight)",0.9541,0.975,0.947,0.927,0.875
+"(share ≥ 0.9, weight)",0.9448,1.000,0.898,0.892,0.879
+"(weight, share ≥ 0.5)",0.9574,0.988,0.933,0.930,0.901
+"groups first, weight only",0.9622,1.000,0.957,0.933,0.896
+"community first, weight only",0.9570,1.000,0.942,0.915,0.885

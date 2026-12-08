@@ -1,0 +1,9 @@
+table,reaches,verdict,why
+`after`,goal,language,counting order over the squares (scoring arithmetic)
+`delta`,"legal, next, terminal",language,board geometry: the eight directions
+`fewer`,goal,language,counting comparison
+`index`,"goal, legal, next, terminal",language,board coordinates
+`opponent`,"goal, legal, next, terminal",language,vocabulary: who the other player is
+`shift`,"legal, next, terminal",language,board geometry: one step along a direction
+`step`,"legal, next, terminal",language,board geometry: the square one step away
+`succ`,"goal, legal, next, terminal",language,successor table: geometry and counting
