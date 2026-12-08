@@ -1,0 +1,12 @@
+table,reaches,verdict,why
+`die`,legal,rule,the die shows 1 or 2: the rolling rule's content
+`jumps`,next,rule,the ladder's foot and the snake's head: read off those two rules
+`ladder`,next,rule,the ladder from 3 to 6: the ladder rule itself
+`moves`,next,rule,whether a roll stays on the track: the overshoot rule's test
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`plain`,next,rule,"an ordinary square, neither ladder nor snake: the moving rule's landing case"
+`player`,goal,language,vocabulary: which roles are players
+`plus`,next,language,addition table along the track
+`snake`,next,rule,the snake from 8 to 4: the snake rule itself
+`square`,next,language,board coordinates: the squares of the track
+`succ`,next,language,successor table: counting the turns

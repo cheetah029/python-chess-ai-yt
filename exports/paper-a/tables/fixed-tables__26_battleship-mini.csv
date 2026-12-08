@@ -1,0 +1,5 @@
+table,reaches,verdict,why
+`cell`,legal,language,board coordinates: the nine cells of a sea
+`fits`,legal,rule,"where a two-cell ship may lie, across or upright: the placement rule's content"
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`succ`,next,language,board geometry: the next cell

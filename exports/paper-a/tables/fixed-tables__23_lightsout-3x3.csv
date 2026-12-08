@@ -1,0 +1,4 @@
+table,reaches,verdict,why
+`beside`,next,language,board geometry: adjacent rows or columns
+`cell`,legal,language,board coordinates: the nine lights of the panel
+`succ`,next,language,successor table: counting the presses
