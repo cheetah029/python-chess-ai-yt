@@ -562,8 +562,9 @@ wins / ties / losses; 13 / 39 / 3 when a rule that neither version
 removes better than the random control counts as a tie) and loses to
 V2.0, whose many smaller groups give more and closer valid removals.
 Its consistency on the test set is 0.961 (V1 0.940, V2.1 0.948, V2.0
-0.976). Two games' displayed-group removals (fox-and-geese, muddy
-children) were held in that run; see Section 7.0 and issue #513.
+0.976). Muddy children's displayed-group removals were held in that
+run, and Cheryl's birthday and Russian cards are being rerun, after the
+GDL-III play-history fix (issue #513, merged 2026-12-07).
 
 | round | method | code | what it changed | headline |
 |---|---|---|---|---|
