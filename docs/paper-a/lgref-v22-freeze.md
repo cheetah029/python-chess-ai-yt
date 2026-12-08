@@ -147,3 +147,12 @@ not the definitive Royal Chess run:** the current description lacks the
 repetition rule (issue #450, required by the user on 2026-11-28). The
 definitive run is made on the corrected description after #450 merges.
 The method stays frozen; only the game description changes.
+
+## Known defect (recorded 2026-12-08, not fixed in V2.2)
+
+V2.2 reads `does(P, M)` with a variable move `M` as reading an action named by that variable
+(`?m`), and likewise a `legal(P, M)` head with a variable `M` (the literal keyword reading in
+`lgref.identify.clauses`, older than V2.2). On the development and test games it touches two
+statements, both on test games: kuhnpoker `sees#28` and leducholdem `sees#70`. V2.2 is frozen
+and its recorded results stand as they are. V2.3 corrects the reading (amendment 2 (c) of
+`lgref-v23-declaration.md`).

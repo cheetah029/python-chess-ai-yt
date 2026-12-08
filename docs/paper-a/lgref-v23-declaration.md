@@ -150,3 +150,74 @@ minus 0.01, and the old six are no worse than V2.2's (0.964 over 8 games, 0.967 
 - So the user has asked for **blind new rewordings, written by a fresh agent that never sees
   this fix**. V2.3 is judged on them too, before any freeze. The author of this fix does not
   write, read or run them.
+
+---
+
+## Amendment 2 (2026-12-08): plumbing out of the grouping, a duplicate-proof guard, and the variable-move reading
+
+Declared after amendment 1's development measurement (`lgref_v23_r1`, e03fb3b) and before any
+code of this amendment. These are the user's decisions of 2026-12-08, relayed by the
+coordinator. Method: **`lgref_v23_r2`** = `lgref_v23_r1` plus (a), (b) and (c) below.
+`lgref_v23_r1` stays runnable.
+
+**Why.** `lgref_v23_r1` raised consistency on the five representation rewrites from 0.921 to
+0.965, with the six old rewrites unchanged at 0.964. But three cells got clearly worse:
+- corridor, `legal` through a helper: 0.940 → 0.906;
+- homestead, form B: 0.855 → 0.822;
+- homestead, duplicate: 0.882 → 0.875.
+
+Two causes were seen:
+- The pass-through statements, which carry no meaning of their own, still sit in the grouping
+  graph and move communities.
+- The guard counts call sites, and `duplicate` changes how many there are: othello4's `flips`
+  qualifies once its call under `not` is renamed.
+
+**(a) Plumbing out of the grouping, then re-attached.**
+- A **plumbing statement** is a pass-through stub (rule 1's definition) whose callee relation
+  gets rule 1's view.
+- The grouping (communities, C5–C13, the ablation pool) is computed on the description with
+  its plumbing statements left out.
+- Each plumbing statement then joins the displayed group that holds the most rules of its
+  callee relation. Ties go to the group holding the lowest-positioned such rule. So every
+  statement is still in exactly one group.
+- A plumbing statement is in no pool candidate. It is in its displayed group's candidate, so a
+  displayed-group removal removes it with its callee.
+
+**(b) Relations identical up to their name count as one for the guard.**
+- Two relations `p` and `q` are **identical up to name** when they have the same arity and the
+  same rules once every occurrence of `p` and of `q` is replaced by one placeholder and
+  variables are renamed canonically. The rules are compared as multisets.
+- Rule 1's guard and rule 2's "every occurrence" are checked over all occurrences of every
+  relation in the class.
+- So copying a helper and renaming some of its calls cannot change whether it is viewed.
+
+**(c) A variable move is not an action name.**
+- V2.2 reads `does(P, M)` with a variable `M` as reading an action named by the variable
+  (`?m`), and likewise a `legal(P, M)` head with a variable `M`.
+- In V2.3 only, a variable is never an action name. Such a literal reads no action, and such a
+  head has no action type.
+- **V2.2 is unchanged and stays as recorded.** The defect is recorded as known in
+  `lgref-v22-freeze.md`.
+- On the development and test games, it occurs in two statements, both test games:
+  kuhnpoker `sees#28` and leducholdem `sees#70`. No development game has it.
+
+**The pool.**
+- With (a) and the views, V2.3's ablation pool is no longer V2.0's on every game. Under the
+  strictly-better rule that is allowed: it means V2.3's pool Metrics 1–10 must be recomputed,
+  not reused from V2.0.
+- The recomputation is Experiment 1 with `lgref_v23_r2` on the games whose pool differs. Its
+  measured cost is reported before it runs.
+
+**Acceptance and tests.**
+- Acceptance is the declared strictly-better rule, against frozen V2.2 and against
+  `lgref_v23_r1`.
+- Added tests:
+  - plumbing is left out and re-attached to its callee's group, and every statement is in
+    exactly one group;
+  - the duplicate rewrite of a stub-called helper does not change which statements are viewed
+    (the othello4 case);
+  - the identical-up-to-name relation is tested hand-built, including a recursive copy that
+    calls the original;
+  - kuhnpoker's and Leduc's `sees` statements read no action in V2.3 and still read `?m` in
+    V2.2;
+  - switching off each of (a), (b) and (c) makes its test fail.
