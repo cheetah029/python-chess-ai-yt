@@ -1014,3 +1014,23 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     the declared final run after V2.3's freeze; their reference sheets
     and full-coverage removals are written by a fresh blind agent.
     Their results are reported separately, never pooled with test.
+- **2026-12-08 (#526), finish plan step 3a, at the user's decision.**
+  - *Five representation rewrites* were added to the behaviour-preserving
+    rewrites, in their own list (`rewrites.REPRESENTATION_REWRITES`):
+    - the successor-relation form (every transition as
+      `after(F, ROLE, MOVE)`, with `next` bridged);
+    - a duplicated successor block (the transitions kept as written,
+      plus an unused candidate-turn copy);
+    - `next` through a helper, and `legal` through a helper;
+    - the argument order of move-reading helpers, reversed.
+  - Each is checked exact by `rewrites.verify`: exhaustively on the
+    small games, on played states elsewhere.
+  - Plumbing (the bridge, the call stubs) is tied to no original
+    statement, so it never pulls groups together.
+  - *The six rewrites of Experiment 4 are unchanged*, and so is every
+    saved run. Experiment 4 takes the new rewrites only when asked
+    (`--rewrites representation` or `all`).
+  - They measure a defect the user found on 2026-12-08: groupings that
+    change when the same game is written differently. They are a
+    development measurement for V2.3, not a result of any frozen
+    version.
