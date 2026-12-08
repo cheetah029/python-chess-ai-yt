@@ -192,7 +192,10 @@ def _check(game, expectation):
 
 def run_probe(game, probe):
     """(passed, reason) for one probe on an opened game."""
-    game.state = _state(probe['state'])
+    # `at` also resets a GDL-III game's play history (#513), so a probe
+    # never inherits the history of the probe run before it.
+    from lgref.bench import wellformed
+    wellformed.at(game, _state(probe['state']))
     play = probe.get('play')
     if play:
         moves = dict((role, _term(move)) for role, _, move in
