@@ -167,8 +167,8 @@ def test_switching_a_rule_off_removes_its_views(rule, builder):
                 for n in view}
     assert with_rule and reading(on) != reading(off)
     if rule == 'stubs':        # the transitions are no longer read as such
-        writes = lambda view: sum(n.head_kind == 'fluent_write'
-                                  for n in view)
+        def writes(view):
+            return sum(n.head_kind == 'fluent_write' for n in view)
         assert writes(off) < writes(on)
 
 
