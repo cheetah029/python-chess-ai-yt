@@ -656,7 +656,7 @@ def lgref_v22_f1(nodes, seed=0, together=None, **_kw):
 def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                _label='lgref_v22', _secondary=True, _majority=None,
                _round5=False, _pure_only=False, _round6=False,
-               _round7=False):
+               _round7=False, _all_nodes=None, _attach=None):
     """LGREF V2.2 (#499; lgref-v22-declaration.md with its pre-test
     corrections). The rule level: C12's rule keys (one group per action
     and subject, read from `legal` and `does`), the rest of each
@@ -680,6 +680,9 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                          secondary=_secondary, majority=_majority,
                          round5=_round5, pure_only=_pure_only,
                          round6=_round6, round7=_round7)
+    if _attach is not None:         # V2.3 amendment 2 (a): plumbing back
+        result.rule_level = _attach(result.rule_level)
+    nodes = _all_nodes or nodes
     contexts = list(result.contexts)
     level_context = [(frozenset(g), frozenset()) for g in result.rule_level]
     display = [v2.Candidate(g, (), 'display', len(contexts))
@@ -798,11 +801,35 @@ def lgref_v23_r1(nodes, seed=0, together=None, **_kw):
     from lgref.identify import v23
     view, views = v23.semantic_view(nodes)
     if views:
-        together = None         # a caller's co-assignment read the literal view
+        together = None     # a caller's co-assignment read the literal view
     grouping = _lgref_v22(view, seed=seed, together=together,
                           _label='lgref_v23_r1', _majority='alone',
                           _round5=True, _pure_only=True, _round6=True)
     grouping.info['views'] = sorted(views)
+    return grouping
+
+
+def lgref_v23_r2(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 2 (#532): amendment 1's value-flow reading,
+    plus (a) plumbing statements left out of the grouping and re-attached
+    to the displayed group holding most of their callee's rules, (b) the
+    guards over relations identical up to name, (c) a variable never read
+    as an action name. With nothing to view, no plumbing and no variable
+    move the grouping is V2.2's."""
+    from lgref.identify import v23
+    view, views, plumbing = v23.analyse(nodes)
+    if not views and not plumbing and view is nodes:
+        return _lgref_v22(nodes, seed=seed, together=together,
+                          _label='lgref_v23_r2', _majority='alone',
+                          _round5=True, _pure_only=True, _round6=True)
+    keep = [n for n in view if n.index not in plumbing]
+    attach = v23.attacher(view, plumbing)
+    grouping = _lgref_v22(keep, seed=seed, together=None,
+                          _label='lgref_v23_r2', _majority='alone',
+                          _round5=True, _pure_only=True, _round6=True,
+                          _all_nodes=view, _attach=attach)
+    grouping.info['views'] = sorted(views)
+    grouping.info['plumbing'] = sorted(plumbing)
     return grouping
 
 
@@ -833,6 +860,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v22_r6', lgref_v22_r6),
     ('lgref_v22_r7', lgref_v22_r7),
     ('lgref_v23_r1', lgref_v23_r1),
+    ('lgref_v23_r2', lgref_v23_r2),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),

@@ -183,3 +183,80 @@ def test_scrambled_description_gets_the_same_views():
 def test_v23_is_registered_and_v22_unchanged():
     assert 'lgref_v23_r1' in methods.V2_METHODS
     assert methods.V2_METHODS['lgref_v22'] is methods.lgref_v22
+
+
+# ---- amendment 2 (lgref_v23_r2) -------------------------------------------
+
+def test_plumbing_is_left_out_and_reattached_to_its_callee():
+    nodes, forms = _form_a(TTT)
+    view, views, plumbing = v23.analyse(nodes)
+    bridge = [i for i, f in enumerate(forms) if f[0] == '<='
+              and f[1][0] == 'next']
+    assert bridge and set(bridge) <= set(plumbing)
+    grouping = methods.lgref_v23_r2(nodes)
+    member = grouping.membership()
+    assert all(len(member[n.node_id]) == 1 for n in nodes)
+    by_id = {n.index: n.node_id for n in nodes}
+    callee = [i for i, f in enumerate(forms) if f[0] == '<='
+              and f[1][0] == plumbing[bridge[0]]]
+    group = next(iter(member[by_id[bridge[0]]]))
+    assert any(group in member[by_id[i]] for i in callee)
+
+
+def test_plumbing_is_in_no_pool_candidate():
+    nodes, forms = _form_a(TTT)
+    _view, _views, plumbing = v23.analyse(nodes)
+    grouping = methods.lgref_v23_r2(nodes)
+    ids = {n.node_id for n in nodes if n.index in plumbing}
+    pool = grouping.candidates[:grouping.info['n_pool']]
+    assert not any(ids & set(c.core) for c in pool)
+
+
+def test_duplicate_does_not_change_what_is_viewed_othello():
+    forms = parse_infix(open(catalog.game_path('othello4')).read())
+    new, _p = R.rewrite('duplicate', forms)
+    assert v23.view_forms(forms, v23.RULES_R2) == {}
+    assert v23.view_forms(new, v23.RULES_R2) == {}
+    assert v23.view_forms(new, v23.RULES) != {}    # r1's guard: it did
+
+
+def test_identical_up_to_name_including_a_recursive_copy():
+    forms = parse_infix(_game(
+        'reach(X,Y) :- edge(X,Y)', 'reach(X,Z) :- edge(X,Y) & reach(Y,Z)',
+        'copy(X,Y) :- edge(X,Y)', 'copy(X,Z) :- edge(X,Y) & reach(Y,Z)',
+        'other(X,Y) :- edge(Y,X)', 'edge(1,2)'))
+    classes = v23.same_up_to_name(forms)
+    assert classes['reach'] == {'reach', 'copy'}
+    assert classes['other'] == {'other'}
+
+
+def test_a_variable_is_not_an_action_in_v23_only():
+    for game, sid in (('kuhnpoker', 'sees#28'), ('leducholdem', 'sees#70')):
+        nodes = load(catalog.game_path(game))
+        old = {n.node_id: n for n in nodes}[sid]
+        assert any(a.startswith('?') for a in old.actions_read)   # V2.2
+        view, _v, _p = v23.analyse(nodes)
+        new = {n.node_id: n for n in view}[sid]
+        assert not any(a.startswith('?') for a in new.actions_read)
+        off, _v, _p = v23.analyse(nodes, tuple(
+            r for r in v23.RULES_R2 if r != 'varmove'))
+        assert off is nodes
+
+
+@pytest.mark.parametrize('game', ('tictactoe', 'nim', 'corridor',
+                                  'breakthrough5', 'othello4', 'dropthree',
+                                  'montyhall'))
+def test_r2_is_v22_where_nothing_changes(game):
+    nodes = load(catalog.game_path(game))
+    view, views, plumbing = v23.analyse(nodes)
+    assert view is nodes and not views and not plumbing
+    a, b = methods.lgref_v22(nodes), methods.lgref_v23_r2(nodes)
+    assert sorted(map(sorted, a.groups)) == sorted(map(sorted, b.groups))
+
+
+def test_switching_plumbing_off_keeps_the_bridge_in_the_graph():
+    nodes, forms = _form_a(TTT)
+    _v, _views, plumbing = v23.analyse(nodes)
+    _v, _views, none = v23.analyse(nodes, tuple(
+        r for r in v23.RULES_R2 if r != 'plumbing'))
+    assert plumbing and not none

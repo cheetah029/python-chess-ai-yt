@@ -42,6 +42,8 @@ _NOT_RELATIONS = frozenset({
     'init', 'goal', 'terminal', 'role', 'sees', 'knows', 'base', 'input'})
 
 RULES = ('stubs', 'moves', 'copies')
+#: amendment 2: (a) plumbing out, (b) classes, (c) no variable actions
+RULES_R2 = RULES + ('plumbing', 'classes', 'varmove')
 
 
 def _is_rule(form):
@@ -150,6 +152,72 @@ def _defined(forms):
     return out
 
 
+def _canonical_rules(forms, indices, names, rep=None):
+    """The rules at `indices` with every name in `names` replaced by one
+    placeholder, every other name by its class representative `rep`, and
+    variables renamed in order of first appearance, as a sorted tuple (a
+    multiset)."""
+    rep = rep or {}
+    out = []
+    for i in indices:
+        mapping = {}
+
+        def walk(term):
+            if _is_var(term):
+                if term not in mapping:
+                    mapping[term] = '?v{}'.format(len(mapping))
+                return mapping[term]
+            if isinstance(term, tuple):
+                return tuple(walk(c) for c in term)
+            if term in names:
+                return '\x00self'
+            return rep.get(term, term)
+        out.append(repr(walk(forms[i])))
+    return tuple(sorted(out))
+
+
+def same_up_to_name(forms):
+    """{relation: frozenset of the relations identical to it up to name}
+    (amendment 2 (b)). Two relations are identical when they have the same
+    arity and the same rules once both names are one placeholder and every
+    other relation is replaced by its class: a fixed point, so copies
+    whose bodies call other copies (or, recursively, the original) match.
+    """
+    defined = _defined(forms)
+    arity = {}
+    for name, where in defined.items():
+        heads = {len(_head(forms[i])) if isinstance(_head(forms[i]), tuple)
+                 else 0 for i in where}
+        arity[name] = heads.pop() if len(heads) == 1 else None
+    names = sorted(defined)
+    classes = {n: {n} for n in names}
+    changed = True
+    while changed:
+        changed = False
+        rep = {n: min(c) for n, c in classes.items()}
+        for i, p in enumerate(names):
+            for q in names[i + 1:]:
+                if q in classes[p] or arity[p] is None or \
+                        arity[p] != arity[q] or \
+                        len(defined[p]) != len(defined[q]):
+                    continue
+                pair = classes[p] | classes[q]
+                if _canonical_rules(forms, defined[p], pair, rep) == \
+                        _canonical_rules(forms, defined[q], pair, rep):
+                    joined = classes[p] | classes[q]
+                    for n in joined:
+                        classes[n] = joined
+                    changed = True
+    return {n: frozenset(c) for n, c in classes.items()}
+
+
+def _class_places(occurrences, classes, name):
+    places = []
+    for member in sorted(classes.get(name, {name})):
+        places.extend(occurrences.get(member, []))
+    return places
+
+
 def _stub(form):
     """(kind, call position, does positions) if `form` is a pass-through
     stub, else None."""
@@ -224,13 +292,15 @@ def _compose(stub_form, stub_info, rule_form, tag):
     return ('<=', head) + tuple(does + rest) if does or rest else head
 
 
-def _rule1(work, views):
-    """Pass-through stubs. Returns True if anything changed."""
+def _rule1(work, views, classes=None, plumbing=None):
+    """Pass-through stubs. Returns True if anything changed. `plumbing`
+    collects {stub index: callee relation} (amendment 2 (a))."""
     occurrences = _occurrences(work)
     defined = _defined(work)
     changed = False
     for name in sorted(defined):
-        places = occurrences.get(name, [])
+        places = (_class_places(occurrences, classes, name) if classes
+                  else occurrences.get(name, []))
         if not places:
             continue
         stubs = []
@@ -255,16 +325,21 @@ def _rule1(work, views):
                 views[rule_index] = composed
                 work[rule_index] = composed[0]
                 changed = True
+        if plumbing is not None and any(i in views for i in defined[name]):
+            for stub_index, _info in stubs:
+                if _name(_body(work[stub_index])[_info[1]]) == name:
+                    plumbing.setdefault(stub_index, name)
     return changed
 
 
-def _rule2(work, views):
+def _rule2(work, views, classes=None):
     """Move-carrying relations. Returns True if anything changed."""
     occurrences = _occurrences(work)
     defined = _defined(work)
     changed = False
     for name in sorted(defined):
-        places = occurrences.get(name, [])
+        places = (_class_places(occurrences, classes, name) if classes
+                  else occurrences.get(name, []))
         if not places or any(p is None for _i, p in places):
             continue
         pairs = None
@@ -418,17 +493,21 @@ def _rule3(work, views):
     return changed
 
 
-def view_forms(forms, rules=RULES):
+def view_forms(forms, rules=RULES, plumbing=None):
     """{statement index: [view forms]} for the statements whose reading
-    changes. Empty when none does. `rules` switches rules off (tests)."""
+    changes. Empty when none does. `rules` switches rules off (tests);
+    'classes' in `rules` (amendment 2 (b)) checks the guards over
+    relations identical up to name. `plumbing`, if a dict, collects the
+    plumbing statements (amendment 2 (a))."""
     work = list(forms)
     views = {}
+    classes = same_up_to_name(forms) if 'classes' in rules else None
     for _round in range(len(forms) + 1):
         changed = False
         if 'stubs' in rules:
-            changed |= _rule1(work, views)
+            changed |= _rule1(work, views, classes, plumbing)
         if 'moves' in rules:
-            changed |= _rule2(work, views)
+            changed |= _rule2(work, views, classes)
         if not changed:
             break
     if 'copies' in rules:
@@ -468,6 +547,11 @@ def semantic_view(nodes, rules=RULES):
     views = view_forms(forms, rules)
     if not views:
         return nodes, views
+    return _read(nodes, views)
+
+
+def _read(nodes, views):
+    forms = [n.raw for n in nodes]
     first = [views[i][0] if i in views else f for i, f in enumerate(forms)]
     vocabulary = clauses.Vocabulary.derive(first)
     out = []
@@ -486,3 +570,80 @@ def semantic_view(nodes, rules=RULES):
             v._original_id = node.node_id
             out.append(v)
     return out, views
+
+
+# ---- amendment 2 ------------------------------------------------------------
+
+def _variable_actions(node):
+    return any(_is_var(a) for a in node.actions_read) or (
+        node.action_type is not None and _is_var(node.action_type))
+
+
+def _no_variable_actions(node):
+    """Amendment 2 (c): a variable is never an action name."""
+    node.actions_read = {a for a in node.actions_read if not _is_var(a)}
+    if node.action_type is not None and _is_var(node.action_type):
+        node.action_type = None
+
+
+def analyse(nodes, rules=RULES_R2):
+    """(nodes read through amendments 1 and 2, {index: view forms},
+    {plumbing statement index: callee relation}). With nothing to change
+    the nodes come back as they are (the same objects)."""
+    forms = [n.raw for n in nodes]
+    plumbing = {} if 'plumbing' in rules else None
+    views = view_forms(forms, rules, plumbing)
+    plumbing = plumbing or {}
+    varmove = 'varmove' in rules and any(_variable_actions(n)
+                                         for n in nodes)
+    if not views and not plumbing and not varmove:
+        return nodes, views, plumbing
+    if views:
+        view, _v = _read(nodes, views)
+    else:
+        view = []
+        for node in nodes:
+            v = ViewNode(node.index, node.raw, node._context)
+            v._original_id = node.node_id
+            view.append(v)
+    if 'varmove' in rules:
+        for node in view:
+            _no_variable_actions(node)
+    return view, views, plumbing
+
+
+def attacher(view, plumbing):
+    """A function giving the rule level with every plumbing statement in
+    the displayed group holding most of its callee relation's rules (ties:
+    the group holding the lowest-positioned such rule)."""
+    by_index = {n.index: n for n in view}
+    defined = {}
+    for n in view:
+        head = _name(_head(n.raw))
+        if head:
+            defined.setdefault(head, []).append(n.index)
+
+    def attach(groups):
+        groups = [set(g) for g in groups]
+        for stub_index in sorted(plumbing):
+            callee = plumbing[stub_index]
+            members = [by_index[i].node_id
+                       for i in sorted(defined.get(callee, []))
+                       if i not in plumbing]
+            best = None
+            for k, group in enumerate(groups):
+                count = sum(1 for m in members if m in group)
+                if not count:
+                    continue
+                first = min(members.index(m) for m in members if m in group)
+                rank = (-count, first)
+                if best is None or rank < best[0]:
+                    best = (rank, k)
+            node_id = by_index[stub_index].node_id
+            if best is None:
+                groups.append({node_id})
+            else:
+                groups[best[1]].add(node_id)
+        return groups
+
+    return attach
