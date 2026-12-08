@@ -1,5 +1,8 @@
 ## python-chess-ai-yt — project memory
 
+> **AFTER A COMPACTION: read `.agents/handoff_live.md` (the 12-03 section: /tmp cleanup moved everything into .agents/), then `.agents/resume-2026-11-27/HANDOFF-2026-11-28.md` in the repo FIRST** (priority order: V2 > V2 grouping tables > GDL race > player tables; HELD tasks that MUST be resumed: version-table slots=0, GDL race queue). Then the scratchpad `handoff_live.md`.
+
+
 > **UPDATE 2026-11-27: edit directly in the user's checkout again (live view) — see feedback_direct_checkout_editing.md.**
 >
 > **WORKFLOW RULE (user directive, 2026-05-21): DO NOT create or work on git worktrees.**
@@ -81,6 +84,10 @@ Then `git log --oneline -20` for recent design context (commit bodies contain ra
 - [Offline accuracy over speed](feedback_offline_accuracy_over_speed.md) — one-time data collection: accuracy first (no Royal Chess turn caps); LGREF runtime: speed first.
 - [Merge when finished](feedback_merge_when_finished.md) — one issue, one branch from main, one PR merged when done; never pile issues onto an open PR (#270 went 153 commits unmerged).
 - [Test in a history clone](feedback_test_in_history_clone.md) — run full suites in a `git clone --shared` scratch clone, never a `git archive` export; git-history tests are not "environmental".
+- [No long-lived scratchpad](feedback_no_long_lived_scratchpad.md) — macOS wipes /private/tmp files after 3 days unmodified; keep checkouts, scripts and results in .agents/.
+- [Job priority: efficiency](feedback_job_priority_efficiency.md) — no background priority (taskpolicy -b) for heavy jobs; speed first, memguard guards memory.
+- [Never touch the user's clipboard/speakers/screen](feedback_never_touch_user_clipboard.md) — verify isolation read-only; run everything through isolated.sh.
+- [Priority and held tasks](project_priority_and_holds.md) — V2 > V2 tables > GDL race > player tables; held tasks must be resumed.
 - [General evaluation](feedback_general_evaluation.md) — evaluation/tie-break changes must come from the GDL's rule shapes, never Royal-Chess-specific; check on a second game and a modified rule.
 - [Analysis rigor](feedback_analysis_rigor.md) — **READ before any rule-strategy / tiny-endgame analysis.** Do NOT jump to under-coverage/stall-prone conclusions; verify reversals with the user BEFORE recording; self-check assumptions against the rulebook + optimal-play definition many times.
 

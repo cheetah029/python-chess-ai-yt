@@ -76,7 +76,7 @@ def test_krieg_is_gdl_ii_and_not_an_identification_gate():
 
 
 def test_a_player_is_told_only_whether_its_own_mark_landed():
-    game = load(KRIEG)
+    game = load(KRIEG, host=True)
     assert game.current_player == 'xplayer'
     game.execute_turn(('xplayer', _mark(2, 2)))
     assert game.view('xplayer').steps == (
@@ -118,7 +118,7 @@ def test_nature_is_drawn_uniformly_not_handed_its_first_move():
     """Before #286 the car was behind door 1 in every game."""
     doors = collections.Counter()
     for seed in range(300):
-        game = load(MONTY, seed=seed)
+        game = load(MONTY, seed=seed, host=True)
         assert game.current_player == 'candidate'
         game.execute_turn(('candidate', ('choose', '1')))
         car = [f for f in game.state if f[0] == 'car']
@@ -130,7 +130,7 @@ def test_nature_is_drawn_uniformly_not_handed_its_first_move():
 
 
 def test_nature_still_reads_as_the_mover_and_the_host_draws_for_it():
-    game = load(MONTY, seed=3)
+    game = load(MONTY, seed=3, host=True)
     game.execute_turn(('candidate', ('choose', '2')))
     # Pinned by the GDL-II fingerprint: unchanged by #286.
     assert game.current_player == 'random'
@@ -140,7 +140,7 @@ def test_nature_still_reads_as_the_mover_and_the_host_draws_for_it():
 
 
 def test_a_view_is_exactly_what_epistemic_indistinguishability_reads():
-    game = load(KRIEG)
+    game = load(KRIEG, host=True)
     rng = random.Random(4)
     history = ()
     while not game.is_game_over():
@@ -172,7 +172,10 @@ def test_a_gdl_i_game_keeps_no_views_and_asks_no_percepts():
 
 
 def test_nature_draws_are_reproducible_and_survive_copy():
-    a, b = load(MONTY, seed=11), load(MONTY, seed=11)
+    # A player's PRIVATE simulation: the host's own game can never be
+    # copied (#447, `test_no_hidden_information.py`).
+    a, b = (GdlGame(GGPGame.from_file(MONTY), seed=11, private=True)
+            for _ in range(2))
     for game in (a, b):
         game.execute_turn(('candidate', ('choose', '3')))
     assert a.state == b.state
@@ -248,7 +251,7 @@ class _Watched(object):
 def test_v6_is_never_handed_the_game_and_never_reads_its_state():
     rules = _rules(KRIEG)
     for seed in range(4):
-        game = _seal(load(KRIEG))
+        game = _seal(load(KRIEG, host=True))
         watched = {}
         players = {}
         for index, role in enumerate(game.roles):
@@ -263,7 +266,7 @@ def test_v6_is_never_handed_the_game_and_never_reads_its_state():
 
 
 def test_the_seal_is_not_vacuous_a_player_that_peeks_is_caught():
-    game = _seal(load(KRIEG))
+    game = _seal(load(KRIEG, host=True))
 
     class Peeker(object):
         def choose(self, view):
@@ -278,7 +281,7 @@ def test_the_seal_is_not_vacuous_a_player_that_peeks_is_caught():
 def test_v6_holds_no_reference_to_any_host_game():
     rules = _rules(KRIEG)
     player = _v6(rules, 'oplayer', 0)
-    game = load(KRIEG)
+    game = load(KRIEG, host=True)
     game.execute_turn(('xplayer', _mark(1, 1)))
     player.choose(game.view('oplayer'))
     reachable = [value for value in vars(player).values()
@@ -293,7 +296,7 @@ def test_two_truths_that_look_the_same_get_the_same_move():
     rules = _rules(KRIEG)
     seen = []
     for o_cell in ((3, 3), (1, 3)):
-        game = load(KRIEG)
+        game = load(KRIEG, host=True)
         game.execute_turn(('xplayer', _mark(2, 2)))
         game.execute_turn(('oplayer', _mark(*o_cell)))
         game.execute_turn(('xplayer', _mark(1, 1)))
@@ -353,7 +356,7 @@ def test_the_belief_is_the_true_posterior_on_monty_hall():
     switched = 0
     shares = []
     for seed in range(6):
-        game = load(MONTY, seed=seed)
+        game = load(MONTY, seed=seed, host=True)
         player = _v6(rules, 'candidate', seed, particles=16, depth=1)
         game.execute_turn(('candidate', player.choose(
             game.view('candidate'))))

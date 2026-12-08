@@ -45,6 +45,7 @@ A turn includes legal boulder moves (either player may move the boulder).
 - **Capture rules:** the boulder may capture only pawns (of either colour); only a king may capture the boulder.
 - **Neutral status:** the boulder is treated as a friendly piece by both sides for most purposes.
 - **Central intersection:** when on the central intersection, the boulder blocks diagonal lines only — not files or ranks.
+- **Untouchable on the intersection:** while the boulder is still on the central intersection, where it starts, nothing can capture it or interact with it, except that it blocks diagonal lines. This lasts until it is moved off the intersection. This includes the king: the king may capture the boulder only once it stands on a square.
 - **Cooldown:** after the boulder moves, both players must make one turn before the boulder may move again.
 - **No-return memory:** the boulder may not return (by non-capturing move) to the immediately last square it occupied. It **may** return to that square to capture a pawn there.
 

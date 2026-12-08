@@ -186,7 +186,11 @@ def test_gdl_game_nature_and_views_are_confined():
         name, seed = case
         path = os.path.join(games, name + '.gdl')
         was = _protocol_trace(before.GdlGame, path, seed)
-        now = _protocol_trace(gdl.GdlGame, path, seed)
+        # The trace copies the game at every ply, which the HOST's game
+        # of a GDL-II description refuses (#447); a private simulation
+        # answers the same protocol and may be copied.
+        now = _protocol_trace(lambda ggp: gdl.GdlGame(ggp, private=True),
+                              path, seed)
         return 0 if was == now else 1
 
     proof = record(certificate.confined(
@@ -2292,6 +2296,42 @@ DECLARED = {
     # the region the claim is correctness, not a gain proved by class:
     # a value is reused only under the history it was computed under.
     'the search key carries the history the rules consult': 'CONFINED',
+    # DECLARED BEFORE THE CODE, 2026-12-04 (#474), in
+    # `docs/seat-symmetry-474.md`, committed first (20bdcca). Measured
+    # defect: the GDL evaluation of Royal Chess values a position and
+    # its colour-swapped, half-turned mirror 0.19 apart in win
+    # probability on average (gdl_w71; 0.48 for armed_w71), always for
+    # black, because coordinate features are named by absolute value.
+    #
+    # THE CHANGE: a role symmetry sigma is derived from the description
+    # and verified (`lgref/experiments/symmetry.py`); a new extractor,
+    # `gdl_engine+frame` (and `gdl.frame_features`), reads a position
+    # with the non-reference role to move as sigma(position) with the
+    # reference role to move, owners swapped back.
+    #
+    # CONFINED. Outside the region -- no verified symmetry, the
+    # reference role to move, or a state in the exception region -- the
+    # new extractor returns exactly the old features. Discharged on
+    # sampled states of every symmetric repository game, the two
+    # two-role games with no symmetry, and Royal Chess (white to move,
+    # and the initial position). Inside the region the claim is
+    # correctness by construction, V(s) == V(sigma(s)) for any weights
+    # (`test_symmetry.py`), not a gain proved by class. Old payloads
+    # name `gdl_engine`, whose code path is untouched.
+    'the GDL evaluation reads the position in the mover\'s frame':
+        'CONFINED',
+    # DECLARED BEFORE THE CODE, 2026-12-04 (#476, `candidate-designs.md`
+    # §27). An exact root tie that no proof settles goes to the first
+    # move SEARCHED, and the search order starts from the generator's
+    # row-major board order, which is not colour-symmetric. THE CHANGE
+    # (`Searcher.neutral_ties`, OFF): choose among the exactly tied
+    # moves by a hash of their descriptions, the position key and a
+    # seed. CONFINED: with no exact tie the move, the node count and
+    # every table are identical; inside a tie the move taken is valued
+    # exactly as the one it replaces. Not a gain proved by class -- it
+    # removes an order dependence, it does not claim strength -- so it
+    # stays OFF until the user approves it.
+    'a tie no proof settles is broken neutrally': 'CONFINED',
 }
 
 #: Switches that reach the player but are OFF. A switch that is off
@@ -6535,6 +6575,16 @@ def test_one_state_hash_can_have_two_sets_of_legal_turns():
     assert after < before, (len(after), len(before))
 
 
+def test_the_mover_frame_is_confined():
+    """CONFINED, declared before the code (#474): outside the region
+    the frame acts on, the canonicalised features are the old ones."""
+    from lgref.tests.test_symmetry import confined_cases
+
+    record(certificate.confined(
+        'the GDL evaluation reads the position in the mover\'s frame',
+        lambda pair: 0 if pair[0] == pair[1] else 1, confined_cases()))
+
+
 def test_every_proven_certificate_matches_the_class_it_was_designed_for():
     """THE CHECK AGAINST FITTING THE ARGUMENT TO THE CODE.
 
@@ -6585,7 +6635,9 @@ def test_every_proven_certificate_matches_the_class_it_was_designed_for():
                     test_the_hot_modules_compiled_by_cython_play_identically,
                     test_gdl_game_nature_and_views_are_confined,
                     test_the_search_key_carrying_history_is_confined,
-                    test_futility_removal_is_an_unsound_premise):
+                    test_futility_removal_is_an_unsound_premise,
+                    test_the_mover_frame_is_confined,
+                    test_a_tie_no_proof_settles_is_broken_neutrally_confined):
         try:
             certify()
         except Exception as trouble:         # pragma: no cover
@@ -6622,6 +6674,12 @@ def test_the_switches_that_say_off_really_are_off():
     from lgref.experiments.features import mnk, royal_chess
 
     assert play.TIE_BREAK_ENABLED is False
+    # #476: declared CONFINED, built, and OFF until the user approves.
+    from lgref.experiments.features import load_royal_chess_searcher
+    from lgref.experiments.search import Searcher
+    assert Searcher(lambda _e, _p: 0.5).neutral_ties is False
+    assert inspect.signature(load_royal_chess_searcher).parameters[
+        'neutral_ties'].default is False
     assert inspect.signature(mnk).parameters['use_reach'].default is False
     assert inspect.signature(royal_chess).parameters[
         'see_intersection_boulder'].default is False
@@ -6647,3 +6705,39 @@ def test_a_gate_may_refuse_but_never_licence():
 
     module = flattened(certificate.__doc__)
     assert 'may never licence' in module or 'may never license' in module
+
+
+def test_a_tie_no_proof_settles_is_broken_neutrally_confined():
+    """CONFINED (#476, §27). Outside the region -- positions with no
+    exact root tie -- `neutral_ties` changes nothing: same move, same
+    node count. Inside it, `test_neutral_ties.py` shows the move taken
+    is valued exactly as the one replaced, and that the choice depends
+    on neither generator nor search order."""
+    from lgref.experiments.mcts import describe
+    from lgref.tests.test_neutral_ties import lines, searcher
+
+    outside, inside = [], 0
+    for game in mnk_positions(count=40, seed=476):
+        if game.is_game_over():
+            continue
+        turns = list(game.get_all_legal_turns())
+        if len(turns) < 2:
+            continue
+        probe = searcher(True, lines)
+        probe.choose_turn(turns, game)
+        if probe.ties_seen:
+            inside += 1
+        else:
+            outside.append((game, turns))
+
+    def effect(case):
+        game, turns = case
+        off, on = searcher(False, lines), searcher(True, lines)
+        a = describe(off.choose_turn(turns, game))
+        b = describe(on.choose_turn(turns, game))
+        return 0 if (a == b and off.nodes == on.nodes) else 1
+
+    proof = record(certificate.confined(
+        'a tie no proof settles is broken neutrally', effect, outside))
+    assert proof.kind == 'CONFINED'
+    assert inside, 'no sampled position had an exact tie'

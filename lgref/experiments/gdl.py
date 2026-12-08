@@ -23,7 +23,11 @@ THE THREE THINGS A FLUENT CONTRIBUTES, each derived rather than chosen:
               belongs to that role; anything else belongs to nobody.
               That is what lets `differentials` make the evaluation
               antisymmetric, which TD requires. `at(white, 3)` is
-              white's; `pile(5)` is the game's.
+              white's; `pile(5)` is the game's. A role-less fluent that
+              names the PLACE of a role's piece (`queen_form(b,1,rook)`
+              where `cell(b,1,white,queen)` holds) is also credited to
+              that piece's owner, as added `Of:` columns
+              (`located_owners`, #483).
   PRESENCE    the relation name, counted. "How many `at` fluents do I
               have" is a question worth asking before knowing what
               `at` means.
@@ -579,6 +583,113 @@ def relaxations(game, ownership=None, cap=4000):
     return dict(counts)
 
 
+#: Prefix of the columns `located_owners` adds. Listed in
+#: `features.DERIVED_PREFIXES`, so decorrelation drops one of these before
+#: the column it duplicates (an owner's `queen_form` count is its queen
+#: count) and never the other way round.
+LOCATED = 'Of:'
+
+
+def _count(counts, owner, relation, arguments, known):
+    """Add one fluent's columns -- presence, magnitudes, indicators --
+    to `counts` under `owner`."""
+    counts[(owner, relation)] += 1
+    position = 0
+    for item in arguments:
+        if item in known:
+            continue        # the role is the owner, not a value
+        if _is_number(item):
+            # BOTH READINGS, because the rules do not say which one
+            # the game wants and the learner can be left to find
+            # out. The magnitude orders positions -- a token on
+            # square 5 is further along than one on square 3. The
+            # indicator does not, and it is the only way to express
+            # a quantity whose value is not monotone in its size:
+            # nim is decided by the pile's PARITY, which no linear
+            # weight on the pile's size can represent.
+            counts[(owner, '{0}@{1}'.format(relation, position))] += \
+                float(item)
+            counts[(owner, '{0}@{1}is{2}'.format(relation, position,
+                                                 item))] += 1
+        else:
+            counts[(owner, '{0}@{1}={2}'.format(relation, position,
+                                                item))] += 1
+        position += 1
+
+
+def located_owners(terms, known, ownership):
+    """`[(owner, 'Of:relation^offset', arguments)]`: each role-less
+    fluent read again as the property of whoever owns the place it names.
+
+    THE GAP, measured (#483). A fluent that names no role is given to
+    the side to move, which is right for a shared quantity (`pile(5)`)
+    and wrong for a property of one side's piece. `queen_form(b,1,rook)`
+    names a square, and the queen on that square has an owner -- but
+    read as the mover's, "my queen is in rook form" and "the opponent's
+    queen is in rook form" gave IDENTICAL features, so no learner could
+    price a transformation for the side that made it. The same held for
+    which piece is frozen, invulnerable or armed, and whose queen is
+    royal.
+
+    THE INFERENCE, from the state's structure alone. An owned fluent
+    whose role argument is at position p >= 1 is KEYED by the arguments
+    before it: `cell(b,1,white,queen)` keys `(b,1)` to white. A role-less
+    fluent whose arguments contain such a key as a contiguous run, at
+    any offset, names that key's place, and the run's owner is credited
+    with a copy of the fluent's columns, under `Of:<relation>^<offset>`.
+    A fluent naming two places (`reactive_armed(BF,BR,TF,TR)`) gets one
+    copy per place, each under its own owner. A key held by two roles at
+    once is ambiguous and credits nobody.
+
+    NOTHING IS NAMED: no relation, piece or square of any game. A game
+    with no role-less fluent naming an owned place gets no columns from
+    here, so its features are unchanged.
+
+    ADDITIONS ONLY. The shared columns stay exactly as they were, so any
+    evaluation that could be written before can still be written.
+
+    `terms` is the state as `_flatten` gives it, `[(relation, [args])]`;
+    `known` the role names; `ownership` the constant-to-role bindings of
+    `infer_ownership`.
+    """
+    keyed = {}
+    unowned = []
+    for relation, arguments in terms:
+        roles = [index for index, item in enumerate(arguments)
+                 if item in known]
+        if roles:
+            if len(roles) != 1:
+                continue
+            index, owner = roles[0], arguments[roles[0]]
+        else:
+            implied = [index for index, item in enumerate(arguments)
+                       if item in ownership]
+            owners = set(ownership[arguments[index]] for index in implied)
+            if not owners:
+                unowned.append((relation, arguments))
+                continue
+            if len(owners) != 1:
+                continue
+            index, owner = implied[0], owners.pop()
+        if index >= 1:      # nothing before the role: not a place
+            keyed.setdefault(tuple(arguments[:index]), set()).add(owner)
+    if not keyed or not unowned:
+        return []
+    lengths = sorted(set(len(key) for key in keyed))
+    found = []
+    for relation, arguments in unowned:
+        for length in lengths:
+            for offset in range(len(arguments) - length + 1):
+                owners = keyed.get(tuple(arguments[offset:offset + length]))
+                if owners is None or len(owners) != 1:
+                    continue
+                found.append((next(iter(owners)),
+                              '{0}{1}^{2}'.format(LOCATED, relation,
+                                                  offset),
+                              arguments))
+    return found
+
+
 def features(game, roles=None, ownership=None, derived=False,
              relaxed=True):
     """`{(owner, name): value}` for a GDL state. The extractor protocol.
@@ -616,8 +727,10 @@ def features(game, roles=None, ownership=None, derived=False,
     # SORTED for the same reason the move list is: a set's order is not
     # stable across processes, and a Counter built in a different order
     # can differ in its floating-point sums.
+    flat = []
     for term in sorted(state, key=repr):
         relation, arguments = _flatten(term)
+        flat.append((relation, arguments))
         owners = [item for item in arguments if item in known]
         if len(owners) != 1:
             # NO ROLE NAMED DIRECTLY. A constant the game has bound to a
@@ -629,34 +742,63 @@ def features(game, roles=None, ownership=None, derived=False,
                           if item in ownership)
             owners = sorted(implied) if len(implied) == 1 else []
         owner = owners[0] if len(owners) == 1 else shared
-        counts[(owner, relation)] += 1
-        position = 0
-        for item in arguments:
-            if item in known:
-                continue        # the role is the owner, not a value
-            if _is_number(item):
-                # BOTH READINGS, because the rules do not say which one
-                # the game wants and the learner can be left to find
-                # out. The magnitude orders positions -- a token on
-                # square 5 is further along than one on square 3. The
-                # indicator does not, and it is the only way to express
-                # a quantity whose value is not monotone in its size:
-                # nim is decided by the pile's PARITY, which no linear
-                # weight on the pile's size can represent.
-                counts[(owner, '{0}@{1}'.format(relation, position))] += \
-                    float(item)
-                counts[(owner, '{0}@{1}is{2}'.format(relation, position,
-                                                     item))] += 1
-            else:
-                counts[(owner, '{0}@{1}={2}'.format(relation, position,
-                                                    item))] += 1
-            position += 1
+        _count(counts, owner, relation, arguments, known)
+    # OWNERSHIP BY LOCATION (#483), ADDED BESIDE the columns above, never
+    # instead of them.
+    for owner, relation, arguments in located_owners(flat, known,
+                                                     ownership):
+        _count(counts, owner, relation, arguments, known)
     if derived:
         _derived_counts(game, ownership, known, shared, counts)
     if relaxed:
         for key, amount in relaxations(game, ownership).items():
             counts[key] += amount
     return dict(counts)
+
+
+class _FrameView(object):
+    """A state read in another frame: what `features` needs, and the
+    game's rules for the relaxations."""
+
+    __slots__ = ('state', 'roles', 'current_player', 'ggp')
+
+    def __init__(self, state, roles, current_player, ggp):
+        self.state = state
+        self.roles = list(roles)
+        self.current_player = current_player
+        self.ggp = ggp
+
+
+def frame_features(game, roles=None, ownership=None, derived=False,
+                   relaxed=True):
+    """`features`, read in the reference role's frame (#474).
+
+    When the description has a verified role symmetry sigma
+    (`lgref.experiments.symmetry`) and the other role is to move, the
+    features are those of sigma(state) with the reference role to move,
+    with each owner swapped back. So a position and its mirror image
+    get the same evaluation for any weights. Everywhere else -- no
+    symmetry, the reference role to move, a state in the symmetry's
+    exception region -- this IS `features`.
+    """
+    from lgref.experiments import symmetry
+
+    ggp = getattr(game, 'ggp', game)
+    state = getattr(game, 'state', None)
+    found = symmetry.of_game(ggp) if state is not None else None
+    framed, mover, swap = symmetry.in_frame(
+        found, state, getattr(game, 'current_player', None))
+    if swap is None:
+        return features(game, roles=roles, ownership=ownership,
+                        derived=derived, relaxed=relaxed)
+    if derived:
+        raise ValueError('derived relations read the game\'s own state, '
+                         'so they cannot be read in another frame')
+    view = _FrameView(framed, roles if roles is not None else
+                      getattr(game, 'roles', ()), mover, ggp)
+    return symmetry.relabel(
+        features(view, roles=roles, ownership=ownership, derived=False,
+                 relaxed=relaxed), swap)
 
 
 class View(collections.namedtuple('View', ('role', 'steps', 'legal'))):
@@ -670,6 +812,40 @@ class View(collections.namedtuple('View', ('role', 'steps', 'legal'))):
     """
 
     __slots__ = ()
+
+
+class HiddenInformationError(Exception):
+    """A player was about to be able to see hidden information (#447).
+
+    Raised when a GDL-II or GDL-III game is built without saying whose
+    game it is, when the HOST's game of such a description is copied,
+    deep-copied or pickled (every search starts by cloning the game it
+    is handed, so no search can run on the truth), and by the
+    perfect-information match runner (`versions.py`, `version_worker`)
+    for any such game. A hidden-information game is played only through
+    `hidden.play`, which hands each player its `View` and nothing else.
+    """
+
+
+def is_hidden_information(ggp):
+    """True for a GDL-II or GDL-III description: some of the game is
+    not seen by every role (a role sees only its own moves and its
+    `sees` percepts), so a player must never hold the true state."""
+    return getattr(ggp, 'dialect', 'GDL-I') != 'GDL-I'
+
+
+#: The files allowed to declare a hidden-information `GdlGame` as the
+#: host's or as a player's private simulation. Each is a referee or a
+#: belief, never a player that searches the truth.
+#: `lgref/tests/test_no_hidden_information.py` fails if `host=True` or
+#: `private=True` appears anywhere else.
+HIDDEN_ACCESS_ALLOWED = (
+    'lgref/experiments/gdl.py',      # `load` passes the flag through
+    'lgref/experiments/hidden.py',   # the host (`match`, `win_rate`) and
+                                     # V6's private samples
+    'lgref/experiments/kuhn.py',     # graders: the host of their matches
+    'lgref/experiments/leduc.py',
+)
 
 
 class GdlGame(object):
@@ -707,6 +883,16 @@ class GdlGame(object):
       at every step, which is everything GDL-II lets a player know. See
       `view`. Kept only for a GDL-II or GDL-III description, so a GDL-I
       game never makes a single percept query.
+
+    NO PLAYER EVER HOLDS THE TRUTH (#447). A GDL-II or GDL-III game must
+    say whose it is. `host=True`: the referee's game, which holds the
+    truth. It is never handed to a player (`hidden.play` hands out
+    `view(role)` only), and it refuses `copy`, `deepcopy` and pickling,
+    so a search that was handed it anyway fails before its first node.
+    `private=True`: a player's own simulation of a state it sampled
+    from its belief (V6), which holds no truth. Neither: refused with
+    `HiddenInformationError`. A GDL-I game needs neither flag and
+    behaves exactly as before.
     """
 
     #: The move a GDL game gives a role that is not to move. Not a
@@ -720,9 +906,25 @@ class GdlGame(object):
     #: path.
     NATURE = 'random'
 
-    def __init__(self, ggp, max_turns=None, seed=None):
+    def __init__(self, ggp, max_turns=None, seed=None, host=False,
+                 private=False):
         import random as _random
 
+        if is_hidden_information(ggp):
+            if host == private:
+                raise HiddenInformationError(
+                    'a {0} game has hidden information: build it with '
+                    'host=True (the referee, `hidden.play`) or '
+                    'private=True (a player\'s own sampled simulation), '
+                    'never as a game a player searches'.format(
+                        getattr(ggp, 'dialect', '?')))
+        elif host or private:
+            host = private = False     # nothing is hidden in GDL-I
+        #: The referee's game of a hidden-information description: it
+        #: holds the truth, so it can never be cloned for a search.
+        #: Read-only (`host`); the audit in
+        #: `test_no_hidden_information.py` refuses any write to it.
+        self._host = bool(host)
         self.ggp = ggp
         self.roles = [str(role) for role in ggp.roles]
         self.max_turns = max_turns
@@ -901,10 +1103,33 @@ class GdlGame(object):
         leaders = [role for role, value in usable.items() if value == best]
         return leaders[0] if len(leaders) == 1 else None
 
+    @property
+    def host(self):
+        """True for the referee's game of a hidden-information
+        description (#447). It cannot be set after construction."""
+        return getattr(self, '_host', False)
+
+    def _refuse_if_host(self, what):
+        if self.host:
+            raise HiddenInformationError(
+                'the host\'s game of a hidden-information description '
+                'cannot be {0}: it holds the truth, and a player gets '
+                'only its view (`hidden.play`)'.format(what))
+
+    def __deepcopy__(self, memo):
+        self._refuse_if_host('deep-copied')
+        return self.copy()
+
+    def __reduce_ex__(self, protocol):
+        self._refuse_if_host('pickled')
+        return object.__reduce_ex__(self, protocol)
+
     def copy(self):
         import copy as _copy
 
+        self._refuse_if_host('copied')
         clone = GdlGame.__new__(GdlGame)
+        clone._host = False
         clone.ggp = _copy.deepcopy(self.ggp)
         clone.roles = list(self.roles)
         clone.max_turns = self.max_turns
@@ -951,9 +1176,13 @@ class GdlGame(object):
         return relation in self.IDLE
 
 
-def load(path, max_turns=None, seed=None):
+def load(path, max_turns=None, seed=None, host=False):
     """A playable game from a GDL file, in either dialect. `seed` drives
-    nature's draws in a GDL-II game with a `random` role."""
+    nature's draws in a GDL-II game with a `random` role.
+
+    A GDL-II or GDL-III file loads only as the HOST's game (`host=True`),
+    which no player may hold (#447, `GdlGame`); without it,
+    `HiddenInformationError`."""
     import os
     import sys
 
@@ -965,4 +1194,4 @@ def load(path, max_turns=None, seed=None):
     from ggp.game import GGPGame
 
     return GdlGame(GGPGame.from_file(path), max_turns=max_turns,
-                   seed=seed)
+                   seed=seed, host=host)

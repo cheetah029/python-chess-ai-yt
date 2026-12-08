@@ -118,6 +118,19 @@ def _node_signature(n):
 _LATER_EDGE_TYPES = ('co_use',)
 
 
+def _earlier_columns(counts):
+    """The feature columns that existed when these records were taken.
+
+    Columns added later are left out, so the records still prove that
+    every column the old reader produced is produced exactly as before:
+    #483 added the `Of:` columns (a role-less fluent credited to the
+    owner of the place it names), BESIDE the shared ones."""
+    from lgref.experiments.gdl import LOCATED
+
+    return {k: v for k, v in counts.items()
+            if not str(k[1]).startswith(LOCATED)}
+
+
 def fingerprint(name):
     path = PATHS[name]
     record = {}
@@ -143,7 +156,7 @@ def fingerprint(name):
     for seed in range(2 if name == 'royal' else 6):
         rng = random.Random(seed)
         ggp = GGPGame.from_file(path)
-        game = GdlGame(ggp)
+        game = GdlGame(ggp, host=True)     # the referee's trace (#447)
         for _ply in range(3 if name == 'royal' else 30):
             legal = {r: sorted(ggp.legal_moves(r), key=repr)
                      for r in ggp.roles}
@@ -151,7 +164,8 @@ def fingerprint(name):
             goals = {r: ggp.goal(r) for r in ggp.roles}
             trace.append((sorted(ggp.state, key=repr), legal, terminal,
                           goals, game.current_player,
-                          sorted(features(game).items(), key=repr)))
+                          sorted(_earlier_columns(features(game)).items(),
+                                 key=repr)))
             if terminal or any(not v for v in legal.values()):
                 break
             ggp.step({r: rng.choice(v) for r, v in legal.items()})

@@ -51,3 +51,9 @@ tests ran in this folder. Both are handled now as described below.
 - Never rename or move the checkout.
 - The user may edit too. They said they won't do it at the same time
   as me, but check `git status` before switching branches.
+
+**Sync loop display (user, 2026-11-27):** don't run the sync loop as a tracked
+background task. The user finds it cluttering. Run it detached:
+`nohup bash <scratchpad>/sync_detached.sh <claude-session-PID> &` (then `disown`).
+It stops itself when that Claude process exits, so it never outlives the session.
+Find the PID as the `claude` process in the parent chain of the shell (`ps -o ppid=`).

@@ -376,7 +376,7 @@ def view_at(path, seat, key):
                 if RANK[d[0 if seat == 'player1' else 1]] == card
                 and (not board or RANK[d[2]] == board))
     h1, _, h2 = text.partition('/')
-    game = load(path)
+    game = load(path, host=True)
     game.execute_turn(('random', ('deal', deal[0], deal[1])))
     for action in [a for a in h1.split(',') if a]:
         game.execute_turn((game.current_player, action))
@@ -419,7 +419,7 @@ def chips(path, make_a, make_b, games, seed=0):
         rules = handle.read()
     out = dict((seat, [0, 0]) for seat in SEATS)
     for index in range(games):
-        game = load(path, seed=seed + index)
+        game = load(path, seed=seed + index, host=True)
         mine = SEATS[index % 2]
         players = {}
         for offset, role in enumerate(SEATS):

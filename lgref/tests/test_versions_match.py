@@ -319,3 +319,19 @@ def test_the_version_cache_is_ignored_by_git():
     ignored = subprocess.run(['git', '-C', root, 'check-ignore', '-q', probe],
                              capture_output=True)
     assert ignored.returncode == 0, '.version-cache/ is not git-ignored'
+
+
+def test_corridor_is_a_held_out_row_played_from_its_rules(tmp_path):
+    """#448: corridor joins Nim as a held-out GDL row. Its settings are
+    Nim's (cap 60, V5 at depth 4), its file is the test game, and a
+    short V0 match runs to recorded results with balanced seats."""
+    args = versions.player_args('v0', 'corridor')
+    assert args['path'].endswith(os.path.join('testgames', 'corridor.gdl'))
+    assert args['cap'] == 60
+    assert versions.player_args('v5', 'corridor')['depth'] == 4
+    assert versions.worker_game('v1', 'corridor') == 'gdl'
+    versions.refuse_hidden_information('corridor')
+    records = _match(tmp_path, 'corridor.jsonl', game='corridor', games=4)
+    assert [r['a_first'] for r in records] == [True, False] * 2
+    assert all(r['result'] in ('A', 'B', 'draw', 'truncated')
+               for r in records)

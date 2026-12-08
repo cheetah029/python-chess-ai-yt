@@ -317,8 +317,8 @@ def test_copy_fen_to_clipboard_action_pushes_fen(monkeypatch):
         return True
     monkeypatch.setattr(Game, '_copy_to_clipboard', staticmethod(fake_copy))
     g = Game()
-    ok = g.copy_fen_to_clipboard_action()
-    assert ok is True
+    g.copy_fen_to_clipboard_action()       # written on the worker (#470)
+    assert g.finish_clipboard() == ('fen', True)
     assert captured['text'] == g.to_fen()
 
 
@@ -326,8 +326,8 @@ def test_copy_fen_action_failure_reports_status(monkeypatch):
     monkeypatch.setattr(
         Game, '_copy_to_clipboard', staticmethod(lambda text: False))
     g = Game()
-    ok = g.copy_fen_to_clipboard_action()
-    assert ok is False
+    g.copy_fen_to_clipboard_action()       # written on the worker (#470)
+    assert g.finish_clipboard() == ('fen', False)
     assert g.pgn_dialog_status is not None
     assert 'fail' in g.pgn_dialog_status.lower() or \
         'unavailable' in g.pgn_dialog_status.lower()

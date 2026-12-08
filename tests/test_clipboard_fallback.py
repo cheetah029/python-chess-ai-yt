@@ -353,8 +353,8 @@ def test_copy_action_succeeds_via_cli_when_pyperclip_missing(monkeypatch):
     g = Game()
     Game._copy_to_clipboard = staticmethod(
         game_module._default_copy_to_clipboard)
-    ok = g.copy_to_clipboard_action()
-    assert ok is True
+    g.copy_to_clipboard_action()           # written on the worker (#470)
+    assert g.finish_clipboard() == ('save', True)
     assert captured['text'] == g.serialize_to_text()
 
 

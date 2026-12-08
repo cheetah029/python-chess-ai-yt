@@ -103,6 +103,12 @@ def grouping_for(method, nodes, seed, **kw):
         kw['reference'] = _methods.lgref(nodes, seed=seed)
     if method == 'random_matched_v2' and 'reference' not in kw:
         kw['reference'] = _methods.lgref_v2(nodes, seed=seed)
+    if method == 'random_matched_v21' and 'reference' not in kw:
+        kw['reference'] = _methods.lgref_v21(nodes, seed=seed)
+    if method == 'random_matched_v21_ra' and 'reference' not in kw:
+        kw['reference'] = _methods.lgref_v21_ra(nodes, seed=seed)
+    if method == 'random_matched_v21_a1' and 'reference' not in kw:
+        kw['reference'] = _methods.lgref_v21_a1(nodes, seed=seed)
     return _methods.run(method, nodes, seed=seed, **kw)
 
 
@@ -372,7 +378,7 @@ def _pop_records(rows, records, game, name, keys):
 
 
 def rewrite_ablation_rows(games, method='lgref', seed=0, workers=1,
-                          records=None):
+                          records=None, dedupe=False):
     """Metric 10: for every behaviour-preserving rewrite, `method`'s
     ablations of the REWRITTEN description scored against the original
     reference ablations on the original state set (mapped through the
@@ -419,20 +425,52 @@ def rewrite_ablation_rows(games, method='lgref', seed=0, workers=1,
                 rewrites.to_text(new_forms), mapped)
             args = (states, mapped, inverse, base_atoms, ref_atoms, owners,
                     rewritten_base, bool(records))
+            # With `dedupe`, each distinct intervention text is evaluated
+            # once and its row copied to every job with that text (as
+            # `intervention_rows --dedupe`): the evaluation reads only the
+            # text, so the rows are the same (tested). V2's candidates
+            # repeat many texts.
+            todo, where = ((_dedupe_rewrite_jobs(jobs)) if dedupe
+                           else (jobs, list(range(len(jobs)))))
             if workers <= 1:
                 _rewrite_share(*args)
-                got = [_evaluate_rewritten(j) for j in jobs]
+                done = [_evaluate_rewritten(j) for j in todo]
             else:
                 with concurrent.futures.ProcessPoolExecutor(
                         max_workers=workers, initializer=_rewrite_share,
                         initargs=args) as pool:
-                    got = list(pool.map(_evaluate_rewritten, jobs))
+                    done = list(pool.map(_evaluate_rewritten, todo))
+            got = [_rewrite_row_for(job, done[where[i]])
+                   for i, job in enumerate(jobs)]
             _pop_records(got, records, game, 'rewrite_ablations',
                          ('rewrite', 'procedure', 'group'))
             rows.extend(got)
             _progress('{} {}: {} interventions'.format(game, name,
                                                        len(jobs)))
     return rows
+
+
+def _dedupe_rewrite_jobs(jobs):
+    """(unique jobs, index of each job's unique job), by intervention
+    text and procedure-independent content: (rewrite, text, empty)."""
+    first, unique, where = {}, [], []
+    for job in jobs:
+        key = (job[1], job[4], job[5])
+        if key not in first:
+            first[key] = len(unique)
+            unique.append(job)
+        where.append(first[key])
+    return unique, where
+
+
+def _rewrite_row_for(job, row):
+    """`row` relabelled as `job`'s (its procedure and group)."""
+    if (row['procedure'], row['group']) == (job[2], job[3]):
+        return row
+    new = dict(row)
+    new.update(procedure=job[2], group=job[3])
+    new.pop('_records', None)
+    return new
 
 
 # ---- #402: play-out agreement of each method's closest ablation ---------
@@ -800,6 +838,10 @@ def main(argv=None):
              'the same LGREF grouping (#396)')
     sub.choices['rewrite_ablations'].add_argument('--workers', type=int,
                                                   default=1)
+    sub.choices['rewrite_ablations'].add_argument(
+        '--dedupe', action='store_true',
+        help='evaluate each distinct intervention text once per rewrite '
+             'and copy its row to every job that proposed it')
     for name in ('interventions', 'rewrite_ablations'):
         sub.choices[name].add_argument(
             '--records', default=None,
@@ -826,7 +868,9 @@ def main(argv=None):
         record['rows'] = rewrite_ablation_rows(games,
                                                method=record['method'],
                                                workers=args.workers,
-                                               records=args.records)
+                                               records=args.records,
+                                               dedupe=args.dedupe)
+        record['dedupe'] = args.dedupe
         record['records'] = args.records
     elif args.what == 'invariance':
         record['seeds'] = list(range(args.seeds))

@@ -15,7 +15,11 @@ the other in test would leak the answer.
             plus the two games already used to MAKE A CHOICE before
             Paper A: drop-three (a #315 tuning game) and Monty Hall (the
             #315 adoption decision). A game a choice was made on cannot
-            be a test game.
+            be a test game. On 2026-12-05 (#491), after the V2.1 freeze
+            and at the user's decision, LARGE games (300 or more
+            statements) were added, because none of the seven had more
+            than 75 statements. The seven are kept as FROZEN_DEV: every
+            V1, V2.0 and V2.1 result was measured on them.
   test      never used for any choice. Games seen before Paper A but
             only ever REPORTED (skirmish, muddy children; the card and
             puzzle games, which were never scored against a grouping),
@@ -82,6 +86,16 @@ GAMES = [
     Game('montyhall', 'dev', 'montyhall', 'used before Paper A',
          _old('montyhall'),
          '#315 validation game: the adoption decision was made on it'),
+    # ---- dev: LARGE games added on 2026-12-05 (#491), after the V1,
+    # V2.0 and V2.1 freezes, at the user's decision. The user saw an
+    # oversized V2.1 group on a held-out game (not a Paper A game); every
+    # earlier dev game has at most 75 statements, so none could show
+    # whether a method lumps many rules into one group. Written before
+    # any grouping method was run on them.
+    Game('homestead', 'dev', 'homestead', 'large',
+         _new('homestead'),
+         'large: an economy of many distinct actions, buildings and '
+         'seasonal events sharing resource counters'),
     # ---- related to a dev game: in neither set
     Game('breakthrough', 'excluded', 'breakthrough', 'excluded',
          _old('breakthrough'), '3x4 Breakthrough, same family as a pilot'),
@@ -126,6 +140,24 @@ GAMES = [
 ]
 
 BY_NAME = {g.name: g for g in GAMES}
+
+#: The development set as it stood at the V1, V2.0 and V2.1 freezes.
+#: Every recorded result of those versions was measured on exactly these
+#: seven games; code and tests that reproduce or pin those results use
+#: this tuple, not `in_split('dev')`, which has grown since (#491).
+FROZEN_DEV = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4',
+              'dropthree', 'montyhall')
+
+
+def frozen_split(split):
+    """The games of `split` as at the V1, V2.0 and V2.1 freezes: the
+    set every recorded result of those versions covers. The test set
+    has not changed; the development set has grown (#491)."""
+    return list(FROZEN_DEV) if split == 'dev' else in_split(split)
+
+
+#: Development games added after the V2.1 freeze (#491, 2026-12-05).
+LARGE_DEV = ('homestead',)
 
 
 def game(name):

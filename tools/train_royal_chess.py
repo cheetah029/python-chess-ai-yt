@@ -6,10 +6,35 @@ which meant the thing that makes a candidate was untracked, untested,
 and free to drift from the gate that judges it. A build nobody can
 reproduce is a build nobody can check.
 
-    python3 tools/train_royal_chess.py <seed> <out.json> [rounds] [per] [--lean]
+    python3 tools/train_royal_chess.py <seed> <out.json> [rounds] [per]
+        [--lean] [--gdl [--frame]] [--random-starts SHARE]
+        [--greedy-targets]
+
+The learning fixes of #484 (`docs/learning-fixes.md`), each off by
+default so an old build reproduces exactly:
+
+- NO MOVE CAP (L0, and the user's rule of 2026-12-05: never truncate a
+  game unless the user says so). Every training game runs until the
+  rules end it. The old cap of 250 threw away 206 of frame_w71's 360
+  games, though such games end on their own. Each game's length is
+  printed per round and saved in the payload's `stats`.
+- `--random-starts SHARE` starts that share of games after 2-30
+  uniformly random legal plies (L1).
+- `--greedy-targets` fits a state from which an exploratory move was
+  played to its one-ply greedy value (L3).
+
+The payload records the recipe and how many games were learned from.
+
+`--gdl` trains on the features read from the game description
+(`lgref/experiments/gdl_engine.py`, #397) instead of the hand-written
+Royal Chess extractor. `--frame` (with `--gdl`) reads them in the
+reference role's frame (`gdl_engine+frame`, #474), so they are the same
+for both colours.
 
 `--lean` applies the measured ablation in `LEAN` (overridable with
-`ABLATE`). Note what it does NOT drop: the aggregate `Pinned`. A piece
+`ABLATE`), to the hand-written extractor only: it is refused with
+`--gdl`, because the GDL extractors may not be made blind (#481).
+Note what it does NOT drop: the aggregate `Pinned`. A piece
 standing on an enemy bishop's clear diagonal is not attacked by
 anything, and cannot make a spatial move without being captured on the
 bishop's next turn -- and regular pieces have no actions, so they must
@@ -36,7 +61,7 @@ sys.path[:0] = ['.', 'src']
 def main():
     from experiments.variants import make_engine
     from lgref.experiments.bootstrap import run
-    from lgref.experiments.features import (decorrelate, drop_prefixes,
+    from lgref.experiments.features import (drop_prefixes, training_columns,
                                             royal_chess, with_threshold)
 
     seed, out = int(sys.argv[1]), sys.argv[2]
@@ -69,14 +94,34 @@ def main():
         'Attacked:,Hanging:,Threatens:,Flag:,RoyalForm:,'
         'PromotedQueenForm:,Pinned:').split(','))
     base = with_threshold(royal_chess)
+    name = 'with_threshold(royal_chess)'
+    if '--gdl' in sys.argv:
+        # THE FEATURES FROM THE GAME DESCRIPTION (#397): every fluent of
+        # docs/gdl/integrated.gdl, read through the general GDL
+        # extractor. Nothing hand-written about Royal Chess.
+        from lgref.experiments.gdl_engine import features as from_gdl
+        base, name = from_gdl, 'gdl_engine'
+        if '--frame' in sys.argv:
+            # READ IN THE REFERENCE ROLE'S FRAME (#474), so a coordinate
+            # feature means the same for both colours.
+            from lgref.experiments.gdl_engine import frame_features
+            base, name = frame_features, 'gdl_engine+frame'
     if '--lean' in sys.argv:
+        if '--gdl' in sys.argv:
+            # The loader refuses an ablated GDL payload (#481), so stop
+            # before hours of training produce one nobody can play.
+            sys.exit('--lean cannot be combined with --gdl: the GDL '
+                     'extractors may not be ablated (#481).')
         base = drop_prefixes(base, LEAN)
-    ext, dropped = decorrelate(base, make_engine)
+    # A GDL extractor keeps every column (#490): see `training_columns`.
+    ext, dropped = training_columns(name, base, make_engine)
     print('decorrelation dropped {0} columns: {1}'.format(
         len(dropped), ', '.join(dropped)), flush=True)
     scales = {}
     support = {}
     t0 = time.time()
+
+    stats = {}
 
     def show(record):
         top = sorted(record.weights.items(), key=lambda kv: -abs(kv[1]))[:6]
@@ -84,6 +129,13 @@ def main():
             seed, record.round, record.games, time.time() - t0,
             ', '.join('{0}={1:+.3f}'.format(k, v) for k, v in top)),
             flush=True)
+        # Every game's length, so a very long one is visible (no cap).
+        lengths = stats.get('game_plies', [])[-per:]
+        print('    plies per game: {0}  (longest {1}, learned from '
+              '{2} of {3} so far)'.format(
+                  ' '.join(str(n) for n in lengths),
+                  max(lengths) if lengths else 0, stats.get('finished'),
+                  stats.get('games')), flush=True)
 
     # A FRACTION OF GAMES STARTING FROM A THIN POSITION, because the
     # learner never otherwise sees the regime where some of these
@@ -106,7 +158,7 @@ def main():
         picker = _random.Random(seed * 7919 + 13)
         plain_engine = make_engine
 
-        def make_engine(variant='full', max_turns=400):
+        def make_engine(variant='full', max_turns=10 ** 9):
             engine = plain_engine(variant, max_turns=max_turns)
             if picker.random() >= share:
                 return engine
@@ -121,10 +173,26 @@ def main():
         print('mixing in {0:.0%} thin-position starts'.format(share),
               flush=True)
 
+    def option(flag, default, kind):
+        if flag not in sys.argv:
+            return default
+        return kind(sys.argv[sys.argv.index(flag) + 1])
+
+    start_share = option('--random-starts', 0.0, float)
+    greedy = '--greedy-targets' in sys.argv
+    recipe = {'cap': None,
+              'random_starts': [start_share, 2, 30] if start_share else None,
+              'greedy_targets': greedy}
+    print('recipe', recipe, flush=True)
     history = run(make_engine, ext, rounds=rounds, games_per_round=per,
-                  alpha=0.06, epsilon=0.25, seed=seed, max_turns=250,
+                  alpha=0.06, epsilon=0.25, seed=seed, max_turns=None,
                   progress=show, scales=scales,
-                  support=support)
+                  support=support,
+                  starts=(start_share, 2, 30) if start_share else None,
+                  greedy_targets=greedy, stats=stats)
+    print('games {0}, learned from {1}, updates {2}'.format(
+        stats.get('games'), stats.get('finished'), stats.get('updates')),
+        flush=True)
     final = history[-1].weights
     eff = {k: final[k] / (scales.get(k, 1.0) or 1.0) for k in final}
     print('\nEFFECTIVE, TD-root seed {0}:'.format(seed))
@@ -137,8 +205,8 @@ def main():
     # followed was reported as a verdict.
     from lgref.experiments.record import record
     payload = {'weights': final, 'scales': scales, 'effective': eff,
-               'support': support}
-    payload.update(record('with_threshold(royal_chess)',
+               'support': support, 'recipe': recipe, 'stats': stats}
+    payload.update(record(name,
                           drop_prefixes=(LEAN if '--lean' in sys.argv
                                          else ()),
                           dropped=dropped))

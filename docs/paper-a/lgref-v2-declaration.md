@@ -1,5 +1,8 @@
 # LGREF V2.0: declaration before building (#423)
 
+**Status (2026-12-01).** V2.0, declared here, was frozen (`lgref-v2-freeze.md`) and run (`results-v2.md`). **V2.1 represents V2 in Paper A** (the user's decision, 2026-12-01, #456). V2.1 keeps V2.0's candidates and changes only the rule level (`lgref-v21-declaration.md`). V2.0 is reported as superseded, in the appendix "Superseded versions" of `grouping-version-tables.md` (#485).
+
+
 Written **before any V2 code exists and before any V2 run**, as
 `docs/strictly-better-method.md` asks: what V2 is, which of its
 settings are still open, how each open setting will be fixed (on the

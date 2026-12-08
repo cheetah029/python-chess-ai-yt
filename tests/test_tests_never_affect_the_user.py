@@ -111,6 +111,10 @@ def test_window_actions_start_no_program_that_reaches_the_user(monkeypatch):
     monkeypatch.setattr(os, 'system', watch('system'))
     assert clipboard.copy_text('mnk save') is True
     assert clipboard.read_text() == 'mnk save'
+    # The window's own route: written on a worker thread (#466).
+    pending = clipboard.copy_text_soon('mnk save, soon')
+    assert pending.wait(5.0) and pending.ok is True
+    assert clipboard.read_text() == 'mnk save, soon'
     assert game._default_copy_to_clipboard('royal save') is True
     assert game._default_read_clipboard() == 'royal save'
     assert started == []

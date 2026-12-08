@@ -273,3 +273,24 @@ def test_metric_10_on_scramble_matches_the_original():
     found = line.split('|')[2].strip()          # 'k -> k of 2'
     same = line.split('|')[3].strip()
     assert found.split(' -> ')[0] == same
+
+
+def test_metric_10_dedupe_gives_the_same_rows():
+    """`rewrite_ablations --dedupe` evaluates each distinct text once and
+    copies its row; on Nim with V2.1 (many repeated candidate texts) the
+    rows equal the undeduplicated run's, row for row."""
+    from lgref.bench import experiments as X
+    plain = X.rewrite_ablation_rows(['nim'], method='lgref_v21_ra')
+    deduped = X.rewrite_ablation_rows(['nim'], method='lgref_v21_ra',
+                                      dedupe=True)
+
+    def key(r):
+        return (r['rewrite'], r['procedure'], r['group'])
+    assert len(plain) == len(deduped)
+    assert sorted(map(repr, sorted(plain, key=key))) == sorted(
+        map(repr, sorted(deduped, key=key)))
+    jobs = [('g', 'reorder', 'ownership', 0, 'T', False),
+            ('g', 'reorder', 'delete_group', 1, 'T', False),
+            ('g', 'reorder', 'ownership', 2, 'U', False)]
+    unique, where = X._dedupe_rewrite_jobs(jobs)
+    assert len(unique) == 2 and where == [0, 0, 1]

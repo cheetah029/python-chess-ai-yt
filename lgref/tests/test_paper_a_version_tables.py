@@ -69,15 +69,32 @@ def test_difference_interval():
 def test_columns_versions_first_then_the_others():
     cols = vt.columns()
     methods = [m for _l, m, _g in cols]
-    assert methods[:5] == ['random_matched', 'lgref', 'lgref_v2',
-                           'lgref_v2_top_k', 'random_matched_v2']
-    assert methods[5:] == ([m for m, _ in vt.VARIANTS]
+    versions = ['random_matched', 'lgref', 'lgref_v21_ra',
+                'lgref_v2_top_k', 'random_matched_v2', 'random_matched_v21_ra']
+    k = len(versions)
+    assert methods[:k] == versions
+    assert methods[k:] == ([m for m, _ in vt.VARIANTS]
                            + list(vt.BASELINES))
     groups = [g for _l, _m, g in cols]
-    assert groups == ['version'] * 5 + ['other'] * (len(cols) - 5)
+    assert groups == ['version'] * k + ['other'] * (len(cols) - k)
     header = vt._header(cols)
     assert header.count(vt.SEPARATOR) == 1
-    assert header.index(vt.SEPARATOR) == 5
+    assert header.index(vt.SEPARATOR) == k
+
+
+def test_superseded_builds_are_never_main_columns():
+    """#485: V2.0 is in the appendix "Superseded versions" only."""
+    superseded = {m for m, _l, _n in vt.SUPERSEDED}
+    assert superseded == {'lgref_v2'}
+    main = vt.columns()
+    assert not superseded & {m for _l, m, _g in main}
+    assert 'V2.0' not in {label for label, _m, _g in main}
+    cols = vt.columns(superseded=True)
+    assert [m for _l, m, _g in cols] == [
+        'lgref', 'lgref_v21_ra', 'lgref_v2']
+    assert [label for label, _m, _g in cols] == ['V1 (V1.8)', 'V2 (V2.1)',
+                                                 'V2.0']
+    assert vt.SEPARATOR not in vt._header(cols)
 
 
 def test_own_value_by_hand():
@@ -224,39 +241,122 @@ def test_columns_are_the_representatives_in_the_numbering():
         assert '| `{}` |'.format(method) in listed
 
 
+def _tables(text):
+    return re.findall(r'^(\| game \|.*?)\n\n', text + '\n\n',
+                      flags=re.MULTILINE | re.DOTALL)
+
+
+def _parts():
+    """(main tables, delete-group appendix, superseded appendix)."""
+    with open(DOC) as handle:
+        text = handle.read()
+    rest, superseded = text.split(vt.SUPERSEDED_HEADING + '\n')
+    main, delete_group = rest.split(
+        '## Appendix: the delete-group procedure')
+    return main, delete_group, superseded
+
+
+def check_no_superseded_in_main(main, delete_group):
+    """V2.0 is in no table header and no comparison line outside the
+    appendix "Superseded versions" (#485)."""
+    for part in (main, delete_group):
+        for table in _tables(part):
+            header = [c.strip() for c in table.splitlines()[0].split('|')]
+            assert 'V2.0' not in header, header
+        assert not re.search(r'^- (\*\*)?(V2\.0 − |V2 − V2\.0)', part,
+                             re.MULTILINE)
+
+
+def test_superseded_versions_are_only_in_their_appendix():
+    main, delete_group, _superseded = _parts()
+    check_no_superseded_in_main(main, delete_group)
+
+
+def test_the_main_table_check_catches_a_superseded_column():
+    """Mutation check: put V2.0 back as a main column, or its lines under
+    a main table, and the check fails."""
+    main, delete_group, _superseded = _parts()
+    back = main.replace('| V2 (V2.1) |', '| V2 (V2.1) | V2.0 |', 1)
+    assert back != main
+    with pytest.raises(AssertionError):
+        check_no_superseded_in_main(back, delete_group)
+    line = '\n- V2.0 − V1, test: the same: +0.035 [+0.025, +0.047]\n'
+    with pytest.raises(AssertionError):
+        check_no_superseded_in_main(main + line, delete_group)
+    with pytest.raises(AssertionError):
+        check_no_superseded_in_main(main, delete_group + line)
+
+
+def _check_table(table):
+    lines = table.splitlines()
+    width = lines[0].count('|')
+    assert all(line.count('|') == width for line in lines)
+    labels = [line.split('|')[1].strip() for line in lines[2:]]
+    order = ['**Development games**', '**dev total**',
+             '**Test games**', '**test total**']
+    assert [lab for lab in labels if lab.startswith('**')] == order
+    assert labels[0] == order[0]
+    assert not any('·' in lab for lab in labels)
+    headings = {lab for lab in order if 'games' in lab}
+    header = [c.strip() for c in lines[0].split('|')[2:-1]]
+    separator = (header.index(vt.SEPARATOR) if vt.SEPARATOR in header
+                 else None)
+    for line, lab in zip(lines[2:], labels):
+        cells = line.split('|')[2:-1]
+        if lab in headings:
+            assert not any(c.strip() for c in cells)
+        else:
+            assert all(c.strip() for i, c in enumerate(cells)
+                       if i != separator), 'a blank cell: say pending'
+    return header
+
+
 def test_one_table_per_metric_with_both_sets_totals_and_comparison():
     with open(DOC) as handle:
         text = handle.read()
     assert 'Baseline V' not in text
-    main, appendix = text.split('## Appendix: the delete-group procedure')
+    main, appendix, superseded = _parts()
     n_metrics = (len(vt.COUNT_METRICS) + len(vt.CONTINUOUS_METRICS)
                  + len(vt.SUBJECTIVE_METRICS))
+    n_appendix = len(vt.COUNT_METRICS) + 1
     assert len(re.findall(r'^## Metric \d+:', main, re.MULTILINE)) \
         == n_metrics
     assert len(re.findall(r'^### Metric \d+:', appendix, re.MULTILINE)) \
-        == len(vt.COUNT_METRICS) + 1
-    tables = re.findall(r'^(\| game \|.*?)\n\n', text + '\n\n',
-                        flags=re.MULTILINE | re.DOTALL)
-    assert len(tables) == n_metrics + len(vt.COUNT_METRICS) + 1
+        == n_appendix
+    assert len(re.findall(r'^### Metric \d+:.* · V2\.0$', superseded,
+                          re.MULTILINE)) == n_metrics + n_appendix
+    assert not re.search(r'^## Metric', superseded, re.MULTILINE)
+    tables = _tables(main + '\n\n' + appendix)
+    assert len(tables) == n_metrics + n_appendix
     for table in tables:
-        lines = table.splitlines()
-        width = lines[0].count('|')
-        assert all(line.count('|') == width for line in lines)
-        labels = [line.split('|')[1].strip() for line in lines[2:]]
-        order = ['**Development games**', '**dev total**',
-                 '**Test games**', '**test total**']
-        assert [lab for lab in labels if lab.startswith('**')] == order
-        assert labels[0] == order[0]
-        assert not any('·' in lab for lab in labels)
-        headings = {lab for lab in order if 'games' in lab}
-        for line, lab in zip(lines[2:], labels):
-            cells = line.split('|')[2:-1]
-            if lab in headings:
-                assert not any(c.strip() for c in cells)
-            else:
-                assert all(c.strip() for i, c in enumerate(cells)
-                           if i != 5), 'a blank cell: say pending'
-    assert text.count('- **V2 − V1, dev**') == len(tables)
-    assert text.count('- **V2 − V1, test**') == len(tables)
-    assert text.count('- V2 − V0 (V2 shapes), dev') == len(tables)
-    assert text.count('- V2 − V0 (V2 shapes), test') == len(tables)
+        header = _check_table(table)
+        assert header.count(vt.SEPARATOR) == 1
+    for split in ('dev', 'test'):
+        assert text.count('- **V2 − V1, {}**'.format(split)) == len(tables)
+        assert (text.count('- V2 − V0 (V2 shapes), {}'.format(split))
+                + text.count('- V2 − V0 (V2.1 shapes), {}'.format(split))) \
+            == len(tables)
+    old = _tables(superseded)
+    assert len(old) == n_metrics + n_appendix
+    for table in old:
+        assert _check_table(table) == ['V1 (V1.8)', 'V2 (V2.1)', 'V2.0']
+    for split in ('dev', 'test'):
+        for label in ('- **V2.0 − V1, {}**', '- V2.0 − V0 (V2 shapes), {}',
+                      '- V2 − V2.0, {}'):
+            assert superseded.count(label.format(split)) == len(old), label
+
+
+def test_superseded_cells_equal_the_main_cells():
+    """The appendix's V1 and V2 (V2.1) columns repeat the main tables',
+    and on Metrics 1-10 V2.0's cells equal V2.1's (same interventions)."""
+    from lgref.tests.test_lgref_v21_tables import parse
+    with open(DOC) as handle:
+        cells, _lines = parse(handle.read())
+    old = [k for k in cells if k[2] == 'V2.0']
+    assert old
+    for section, row, _col in old:
+        for col in ('V1 (V1.8)', 'V2 (V2.1)'):
+            assert (section, row, col) in cells
+        if not section.startswith(('Metric 11:', 'Metric 12:')):
+            assert cells[(section, row, 'V2.0')] \
+                == cells[(section, row, 'V2 (V2.1)')], (section, row)
