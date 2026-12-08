@@ -69,7 +69,7 @@ docs/gdl/repetition-encoding.md.
 
 Conversion notes (both semantics-preserving):
 - (or A B) bodies were expanded into one rule per branch, so this
-  file has MORE statements than the prefix one (667 vs 628). Each
+  file has MORE statements than the prefix one (669 vs 630). Each
   branch is a separate rule here, which is the finer and more
   honest reading.
 - (= ?x c) conjuncts were resolved by constant substitution.

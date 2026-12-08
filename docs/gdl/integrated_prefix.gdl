@@ -445,8 +445,8 @@
 ; ---- after boulder_at ----
 (<= (after (boulder_at intersection) ?turn_role ?turn_move) (true (boulder_at intersection)) (not (boulder_moved_this_turn ?turn_role ?turn_move)))
 
-; ---- after boulder_first_move ----
-(<= (after (boulder_first_move) ?turn_role ?turn_move) (true (boulder_first_move)) (not (boulder_moved_this_turn ?turn_role ?turn_move)))
+; ---- boulder_first_move_after ----
+(<= (boulder_first_move_after ?turn_role ?turn_move) (true (boulder_first_move)) (not (boulder_moved_this_turn ?turn_role ?turn_move)))
 
 ; ---- boulder_moved_this_turn ----
 (<= (boulder_moved_this_turn ?mover (move boulder ?ff ?fr ?tf ?tr)))
@@ -864,10 +864,10 @@
 ; ---- turn_made ----
 (<= (turn_made ?move ?player ?move) (true (control ?player)))
 
-; ---- after tiny_endgame_active ----
-(<= (after (tiny_endgame_active) ?turn_role ?turn_move) (tiny_endgame_position) (not (true (tiny_endgame_active))))
-(<= (after (tiny_endgame_active) ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move))
-(<= (after (tiny_endgame_active) ?turn_role ?turn_move) (true (tiny_endgame_active)) (a_capture_turn ?turn_role ?turn_move) (tiny_endgame_position))
+; ---- tiny_endgame_active_after ----
+(<= (tiny_endgame_active_after ?turn_role ?turn_move) (tiny_endgame_position) (not (true (tiny_endgame_active))))
+(<= (tiny_endgame_active_after ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move))
+(<= (tiny_endgame_active_after ?turn_role ?turn_move) (true (tiny_endgame_active)) (a_capture_turn ?turn_role ?turn_move) (tiny_endgame_position))
 
 ; ---- was_active_last_turn ----
 (<= (was_active_last_turn) (true (tiny_endgame_active)))
@@ -982,3 +982,9 @@
 
 ; ---- next ?f ----
 (<= (next ?f) (true (control ?turn_role)) (does ?turn_role ?turn_move) (after ?f ?turn_role ?turn_move))
+
+; ---- next boulder_first_move ----
+(<= (next (boulder_first_move)) (true (control ?turn_role)) (does ?turn_role ?turn_move) (boulder_first_move_after ?turn_role ?turn_move))
+
+; ---- next tiny_endgame_active ----
+(<= (next (tiny_endgame_active)) (true (control ?turn_role)) (does ?turn_role ?turn_move) (tiny_endgame_active_after ?turn_role ?turn_move))

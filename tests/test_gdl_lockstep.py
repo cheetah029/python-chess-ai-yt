@@ -58,6 +58,13 @@ PLAN = [
     ('repetition_pawns_sideways', range(2), 250),
     ('repetition_transform', range(2), 250),
     ('repetition_manipulate', range(2), 250),
+    ('identity_frozen', range(1), 250),
+    ('identity_invulnerable', range(1), 250),
+    ('identity_armed', range(1), 250),
+    ('identity_moved_queen', range(1), 250),
+    ('identity_moved_knight', range(1), 250),
+    ('identity_boulder_memory', range(1), 250),
+    ('identity_intersection', range(1), 250),
     ('promotion', range(6), 300),
     ('double_manipulation_knight', range(4), 200),
     ('bishops', range(4), 300),
@@ -109,7 +116,7 @@ def test_the_scenarios_reach_what_they_are_for():
 
 
 REPETITION_SCENARIOS = [name for name, _s, _c in PLAN
-                        if name.startswith('repetition_')]
+                        if name.startswith(('repetition_', 'identity_'))]
 
 
 @pytest.mark.parametrize('name', REPETITION_SCENARIOS)

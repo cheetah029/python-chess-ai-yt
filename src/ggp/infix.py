@@ -222,10 +222,6 @@ def _as_predicate(term):
         return (term,)
     if isinstance(term, tuple) and term and term[0] in _PREDICATE_ARG:
         return tuple([term[0]] + [_as_predicate(a) for a in term[1:]])
-    if isinstance(term, tuple) and len(term) > 1 and term[0] == 'after':
-        # `after(F, ROLE, MOVE)` (issue #450): only F is a fluent; the
-        # role and the move stay terms.
-        return (term[0], _as_predicate(term[1])) + tuple(term[2:])
     return term
 
 

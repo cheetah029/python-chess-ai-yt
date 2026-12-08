@@ -142,6 +142,7 @@ def move_parameterise(forms):
     validations check the result.
     """
     dependent = turn_dependent(forms)
+    zero_ary = set()
     out = []
     for form in forms:
         if not (isinstance(form, tuple) and form and form[0] == '<='):
@@ -167,7 +168,22 @@ def move_parameterise(forms):
             role, move = TURN_ROLE, TURN_MOVE
         rest = [_thread(_substitute(lit, binding), dependent, role, move)
                 for lit in rest]
+        zero = None
         if head_pred == 'next':
+            fluent = head[1]
+            if isinstance(fluent, str):
+                zero = fluent
+            elif isinstance(fluent, tuple) and len(fluent) == 1:
+                zero = fluent[0]
+        if head_pred == 'next' and zero is not None:
+            # A fluent with no arguments (`boulder_first_move`,
+            # `tiny_endgame_active`) gets its own candidate-turn relation
+            # and bridge below, so no reader needs to treat `after`'s
+            # first argument specially: a bare name there would be read
+            # as a constant, not as the fluent `next` produces.
+            new_head = (zero + '_after', role, move)
+            zero_ary.add(zero)
+        elif head_pred == 'next':
             new_head = ('after', head[1], role, move)
         else:
             call = head if isinstance(head, tuple) else (head,)
@@ -177,6 +193,11 @@ def move_parameterise(forms):
                 ('true', ('control', TURN_ROLE)),
                 ('does', TURN_ROLE, TURN_MOVE),
                 ('after', '?f', TURN_ROLE, TURN_MOVE)))
+    for name in sorted(zero_ary):
+        out.append(('<=', ('next', (name,)),
+                    ('true', ('control', TURN_ROLE)),
+                    ('does', TURN_ROLE, TURN_MOVE),
+                    (name + '_after', TURN_ROLE, TURN_MOVE)))
     return out
 
 

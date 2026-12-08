@@ -87,8 +87,8 @@ PATHS = {
 # so its forms, nodes and edges change, and every state in the trace
 # carries its state_repetition_count facts.
 BEFORE = {
-    'royal': {'forms': '5564c6eea2bf9edc', 'nodes': 'a4690d3b8949603f',
-              'edges': '648919de818871e1', 'trace': '7922ee8390607e96',
+    'royal': {'forms': '595aad1b3202287a', 'nodes': '1afb10dbf5a94f9a',
+              'edges': 'bfefa1fa08b6aa53', 'trace': '7922ee8390607e96',
               'trace_len': 6},
     'nim': {'forms': '5cd578b991194c67', 'nodes': '27c15717df191d83',
             'edges': '6f68f4578b8b08ee', 'rules': '4f8608fa4a9572e0',

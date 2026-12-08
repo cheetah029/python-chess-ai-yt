@@ -1,5 +1,5 @@
 ; ============================================================================
-; Step 10 GDL-I fragment: REPETITION RULE -- ENFORCED BY THE HOST.
+; Step 10 GDL-I fragment: REPETITION RULE -- STATED IN THE GDL ITSELF.
 ;
 ; RULEBOOK (Repetition Rule): a player may not make a turn that would
 ; cause a board state to appear FOR THE THIRD TIME during the game. If
@@ -8,9 +8,10 @@
 ; their status flags, boulder state, whose turn it is), with some
 ; fields counted only when a rule consults them.
 ;
-; STATED IN FULL HERE (issue #450, option D of
-; docs/gdl/repetition-encoding.md; the user requires the GDL alone to be
-; the complete rules, 2026-11-28). The host's `enforce_repetition` in
+; STATED IN FULL HERE (issue #450; the user requires the GDL alone to be
+; the complete rules, 2026-11-28; every transition stated once as
+; after(F, ROLE, MOVE), user decision 2026-12-08, see
+; docs/gdl/repetition-encoding.md). The host's `enforce_repetition` in
 ; GGPGame stays as a speed option only.
 ;
 ; HOW. GDL has no built-in position identity, so this fragment BUILDS

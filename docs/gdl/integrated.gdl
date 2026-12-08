@@ -29,7 +29,7 @@
 % 
 % Conversion notes (both semantics-preserving):
 % - (or A B) bodies were expanded into one rule per branch, so this
-%   file has MORE statements than the prefix one (667 vs 628). Each
+%   file has MORE statements than the prefix one (669 vs 630). Each
 %   branch is a separate rule here, which is the finer and more
 %   honest reading.
 % - (= ?x c) conjuncts were resolved by constant substitution.
@@ -379,7 +379,7 @@ after(captured_friendly(OWNER,PIECE_TYPE),MOVER,jump_capture(FF,FR,TF,TR,JF,JR))
 after(captured_friendly(OWNER,PIECE_TYPE),PLAYER,reactive_capture(BF,BR,TF,TR)) :- true(cell(TF,TR,OWNER,PIECE_TYPE))
 after(captured_friendly(OWNER,PIECE_TYPE),MOVER,manipulate_jump_capture(QF,QR,EF,ER,TF,TR,JF,JR)) :- true(cell(JF,JR,OWNER,PIECE_TYPE))
 after(boulder_at(intersection),TURN_ROLE,TURN_MOVE) :- true(boulder_at(intersection)) & ~boulder_moved_this_turn(TURN_ROLE,TURN_MOVE)
-after(boulder_first_move,TURN_ROLE,TURN_MOVE) :- true(boulder_first_move) & ~boulder_moved_this_turn(TURN_ROLE,TURN_MOVE)
+boulder_first_move_after(TURN_ROLE,TURN_MOVE) :- true(boulder_first_move) & ~boulder_moved_this_turn(TURN_ROLE,TURN_MOVE)
 boulder_moved_this_turn(MOVER,move(boulder,FF,FR,TF,TR))
 boulder_moved_this_turn(MOVER,move(boulder,intersection,TF,TR))
 boulder_taken_this_turn(MOVER,move(king,FF,FR,TF,TR)) :- true(cell(TF,TR,none,boulder))
@@ -637,9 +637,9 @@ at_least_7_non_king_non_boulder :- counts_at_least_7
 tiny_balanced :- cancel_queens_valuation_balanced
 tiny_endgame_position :- pawnless & non_king_non_boulder_count_at_most(6) & tiny_balanced
 turn_made(MOVE,PLAYER,MOVE) :- true(control(PLAYER))
-after(tiny_endgame_active,TURN_ROLE,TURN_MOVE) :- tiny_endgame_position & ~true(tiny_endgame_active)
-after(tiny_endgame_active,TURN_ROLE,TURN_MOVE) :- true(tiny_endgame_active) & not_a_capture_turn(TURN_ROLE,TURN_MOVE)
-after(tiny_endgame_active,TURN_ROLE,TURN_MOVE) :- true(tiny_endgame_active) & a_capture_turn(TURN_ROLE,TURN_MOVE) & tiny_endgame_position
+tiny_endgame_active_after(TURN_ROLE,TURN_MOVE) :- tiny_endgame_position & ~true(tiny_endgame_active)
+tiny_endgame_active_after(TURN_ROLE,TURN_MOVE) :- true(tiny_endgame_active) & not_a_capture_turn(TURN_ROLE,TURN_MOVE)
+tiny_endgame_active_after(TURN_ROLE,TURN_MOVE) :- true(tiny_endgame_active) & a_capture_turn(TURN_ROLE,TURN_MOVE) & tiny_endgame_position
 was_active_last_turn :- true(tiny_endgame_active)
 royal_at(OWNER,F,R) :- true(cell(F,R,OWNER,king))
 royal_at(OWNER,F,R) :- true(cell(F,R,OWNER,queen)) & true(queen_royal(F,R))
@@ -702,3 +702,5 @@ after(distance_count(D,1),TURN_ROLE,TURN_MOVE) :- true(tiny_endgame_active) & a_
 after(distance_count(D,1),TURN_ROLE,TURN_MOVE) :- just_activated & resulting_distance_of_turn(D,TURN_ROLE,TURN_MOVE)
 just_activated :- tiny_endgame_position & ~was_active_last_turn
 next(F) :- true(control(TURN_ROLE)) & does(TURN_ROLE,TURN_MOVE) & after(F,TURN_ROLE,TURN_MOVE)
+next(boulder_first_move) :- true(control(TURN_ROLE)) & does(TURN_ROLE,TURN_MOVE) & boulder_first_move_after(TURN_ROLE,TURN_MOVE)
+next(tiny_endgame_active) :- true(control(TURN_ROLE)) & does(TURN_ROLE,TURN_MOVE) & tiny_endgame_active_after(TURN_ROLE,TURN_MOVE)

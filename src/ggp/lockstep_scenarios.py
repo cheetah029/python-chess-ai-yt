@@ -63,6 +63,26 @@ def from_position(gdl_path, pieces, mover='white', turn=10,
     return engine, ggp
 
 
+def cycle_policy(rng, white, black):
+    """Each side plays its own fixed cycle of turns (engine terms), so a
+    chosen position recurs until its third occurrence is FORBIDDEN for
+    exactly the cycle's next turn; then a random legal turn is played and
+    the cycle resumes. Used to make the Repetition Rule bite on states
+    that carry a particular identity field (#450, mutation testing)."""
+    index = {'white': 0, 'black': 0}
+    cycles = {'white': list(white), 'black': list(black)}
+
+    def choose(terms, engine, ply):
+        side = engine.current_player
+        cycle = cycles[side]
+        want = cycle[index[side] % len(cycle)]
+        index[side] += 1
+        if want in terms:
+            return want
+        return terms[rng.randrange(len(terms))]
+    return choose
+
+
 def capture_policy(rng, bias=0.6):
     """Captures and promotions first, with probability `bias`."""
     def choose(terms, engine, ply):
@@ -220,6 +240,104 @@ def scenarios():
         return e, g, choose
     out['repetition_manipulate'] = (repetition_manipulate,
                                     'Repetition: manipulations (actions)')
+
+    # Repetition on states that carry each identity field (#450): a
+    # field nobody repeats is a field whose encoding nobody checks.
+    def _cycle(path, seed, pieces, white, black, **kw):
+        e, g = from_position(path, pieces, **kw)
+        return e, g, cycle_policy(random.Random(seed), white, black)
+
+    def _k(a, b):
+        return ('move', 'king', a[0], a[1], b[0], b[1])
+
+    black_king = [_k('h8', 'g8'), _k('g8', 'h8')]
+
+    def identity_frozen(path, seed):
+        """A manipulated rook is frozen in the state that recurs."""
+        return _cycle(path, seed, {'a1': King('white'), 'h8': King('black'),
+                                   'd1': Queen('white'), 'd5': Rook('black')},
+                      [('manipulate', 'd', '5', 'd', '6'),
+                       ('manipulate', 'd', '6', 'd', '5')], black_king)
+    out['identity_frozen'] = (identity_frozen,
+                              'Repetition: states with a frozen piece')
+
+    def identity_invulnerable(path, seed):
+        """A knight vaults its own pawn and lands beside an enemy pawn:
+        invulnerable in the state that recurs."""
+        return _cycle(path, seed, {'a1': King('white'), 'h8': King('black'),
+                                   'c3': Knight('white'), 'c4': Pawn('white'),
+                                   'd6': Pawn('black'), 'd2': Pawn('black')},
+                      [('move', 'knight', 'c', '3', 'c', '5'),
+                       ('move', 'knight', 'c', '5', 'c', '3')], black_king)
+    out['identity_invulnerable'] = (identity_invulnerable,
+                                    'Repetition: states with an '
+                                    'invulnerable knight')
+
+    def identity_armed(path, seed):
+        """A rook leaves a bishop's diagonal: the bishop is armed, and the
+        rook's moved flag is consulted, in the state that recurs."""
+        return _cycle(path, seed, {'h1': King('white'), 'h8': King('black'),
+                                   'd5': Rook('white'), 'a8': Bishop('black')},
+                      [('move', 'rook', 'd', '5', 'd', '4'),
+                       ('move', 'rook', 'd', '4', 'd', '5')],
+                      [_k('h8', 'g8'), _k('g8', 'h8')])
+    out['identity_armed'] = (identity_armed,
+                             'Repetition: states with an armed bishop')
+
+    def identity_moved_queen(path, seed):
+        """A rook moves into an enemy base-form queen's line of sight: its
+        moved flag is consulted (manipulation Restriction 2)."""
+        return _cycle(path, seed, {'a1': King('white'), 'h8': King('black'),
+                                   'd4': Rook('white'), 'h5': Queen('black')},
+                      [('move', 'rook', 'd', '4', 'd', '5'),
+                       ('move', 'rook', 'd', '5', 'd', '4')], black_king)
+    out['identity_moved_queen'] = (identity_moved_queen,
+                                   'Repetition: moved flag consulted by '
+                                   'a queen')
+
+    def identity_moved_knight(path, seed):
+        """A rook moves beside an enemy knight: its moved flag is
+        consulted (jump-capture eligibility)."""
+        return _cycle(path, seed, {'a1': King('white'), 'h8': King('black'),
+                                   'd4': Rook('white'), 'f6': Knight('black')},
+                      [('move', 'rook', 'd', '4', 'e', '4'),
+                       ('move', 'rook', 'e', '4', 'd', '4')], black_king)
+    out['identity_moved_knight'] = (identity_moved_knight,
+                                    'Repetition: moved flag consulted by '
+                                    'a knight')
+
+    def identity_boulder_memory(path, seed):
+        """The boulder goes round three squares, so its no-return memory
+        is part of the states that recur."""
+        return _cycle(path, seed, {'a1': King('white'), 'h8': King('black')},
+                      [('move', 'boulder', 'd', '4', 'd', '5'),
+                       _k('a1', 'a2'),
+                       ('move', 'boulder', 'd', '5', 'e', '5'),
+                       _k('a2', 'a1'),
+                       ('move', 'boulder', 'e', '5', 'd', '4'),
+                       _k('a1', 'a2'),
+                       ('move', 'boulder', 'd', '4', 'd', '5'),
+                       _k('a2', 'a1'),
+                       ('move', 'boulder', 'd', '5', 'e', '5'),
+                       _k('a1', 'a2'),
+                       ('move', 'boulder', 'e', '5', 'd', '4'),
+                       _k('a2', 'a1')], black_king,
+                      prepare=boulder_at('d4'))
+    out['identity_boulder_memory'] = (identity_boulder_memory,
+                                      'Repetition: boulder no-return memory')
+
+    def identity_intersection(path, seed):
+        """Kings shuffle while the boulder still stands on the central
+        intersection."""
+        def on_intersection(board):
+            b = Boulder()
+            b.on_intersection = True
+            board.boulder = b
+        return _cycle(path, seed, {'a1': King('white'), 'h8': King('black')},
+                      [_k('a1', 'a2'), _k('a2', 'a1')], black_king,
+                      prepare=on_intersection)
+    out['identity_intersection'] = (identity_intersection,
+                                    'Repetition: boulder on the intersection')
 
     def tiny_balance(path, seed):
         """K+Q vs K+R+R: r = 1, N_L - N_M = 2, balanced (active). Taking
