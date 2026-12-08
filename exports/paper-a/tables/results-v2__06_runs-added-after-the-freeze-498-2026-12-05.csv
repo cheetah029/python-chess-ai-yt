@@ -1,0 +1,7 @@
+rewrite,changes with an ablation (original -> rewritten),same exactness/collateral/shortfall,exact: original -> rewritten
+scramble,12 -> 12 of 12,12,8 -> 8
+reorder,12 -> 12 of 12,12,8 -> 8
+extract,12 -> 12 of 12,9,8 -> 8
+inline,12 -> 12 of 12,9,8 -> 5
+duplicate,12 -> 12 of 12,4,8 -> 3
+permute,12 -> 12 of 12,12,8 -> 8

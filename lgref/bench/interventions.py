@@ -32,7 +32,7 @@ PROCEDURES = ('ownership', 'delete_group')
 
 class Intervention(object):
     __slots__ = ('group', 'removed', 'relaxed', 'text', 'procedure',
-                 'protected')
+                 'protected', 'error')
 
     def __init__(self, group, removed, relaxed, text, procedure,
                  protected=()):
@@ -44,6 +44,9 @@ class Intervention(object):
         #: statements of the group KEPT because something outside it
         #: needs them -- the ownership split's repair (#313)
         self.protected = frozenset(protected)
+        #: why building it failed (V2.2's displayed-group candidates
+        #: only; such an intervention is empty, so never an ablation)
+        self.error = None
 
     @property
     def empty(self):
@@ -118,6 +121,27 @@ def build_candidates(nodes, grouping, procedure='ownership'):
     index = None
     out, seen = [], set()
     for number, candidate in enumerate(grouping.candidates):
+        if candidate.level == 'display':
+            # V2.2 (#499): a displayed group as an extra candidate. Its
+            # build must never raise: a failure is recorded as an empty
+            # intervention (invalid, never a closest ablation) that
+            # names the error, and the run goes on.
+            try:
+                item = _one(nodes, grouping, candidate, number, procedure,
+                            index)
+            except Exception as error:            # noqa: BLE001
+                failed = Intervention(number, (), {}, '', procedure)
+                failed.error = '{}: {}'.format(type(error).__name__, error)
+                out.append(failed)
+                continue
+            index = item[1]
+            item = item[0]
+            key = _key(item.removed, item.relaxed)
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(item)
+            continue
         statements = candidate.statements
         protected = ()
         if procedure == 'delete_group' or candidate.context is None:
@@ -137,3 +161,23 @@ def build_candidates(nodes, grouping, procedure='ownership'):
         out.append(Intervention(number, removed, relaxed, to_text(forms),
                                 procedure, protected))
     return out
+
+
+def _one(nodes, grouping, candidate, number, procedure, index):
+    """(Intervention, ownership index) for one displayed-group candidate
+    (V2.2): split by ownership against its context, the rule level, or
+    deleted whole."""
+    from lgref.identify.v2 import OwnershipIndex
+    protected = ()
+    if procedure == 'delete_group':
+        removed, relaxed = set(candidate.statements), {}
+    else:
+        if index is None:
+            index = OwnershipIndex(nodes)
+        rule = index.split(candidate.core, candidate.shared,
+                           grouping.contexts[candidate.context])
+        removed, relaxed = removed_by_ablation(rule)
+        protected = rule.protected_clause_ids
+    forms = ablate_forms(nodes, set(removed), relaxed or None)
+    return (Intervention(number, removed, relaxed, to_text(forms),
+                         procedure, protected), index)

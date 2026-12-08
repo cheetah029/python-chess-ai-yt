@@ -1,0 +1,4 @@
+rewrite,move terms,roles,state fluents (including the states in successor atoms)
+scramble,renamed; mapped back through the exact inverse renaming,renamed; mapped back; joint moves re-ordered to the original role order,renamed; every fact of every state mapped back
+permute,"unchanged (since #386 it rotates helper literals only, never action terms)",unchanged,unchanged (fluents are never helpers)
+"reorder, extract, inline, duplicate",unchanged,unchanged,unchanged

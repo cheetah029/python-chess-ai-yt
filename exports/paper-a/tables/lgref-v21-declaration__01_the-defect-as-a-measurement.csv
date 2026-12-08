@@ -1,0 +1,9 @@
+game,statements,groups,one-statement groups,in no group,of which ungrouped,"of which only ""listed apart as shared"""
+tictactoe,35,12,4,4,0,4
+nim,22,9,5,9,7,2
+corridor,44,19,11,1,0,1
+breakthrough5,75,18,6,5,0,5
+othello4,75,26,11,3,0,3
+dropthree,45,15,4,4,0,4
+montyhall,30,8,1,8,3,5
+total,326,107,42,34,10,24

@@ -633,6 +633,171 @@ def random_matched_v21_a1(nodes, seed=0, reference=None, **_kw):
         _label='random_matched_v21_a1')
 
 
+def lgref_v22_f1(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2's withdrawn pre-decision draft (#499;
+    lgref-v22-withdrawn-draft-freeze.md): C12 and C11' with a tied
+    fragment shared by each tied group, and V2.0's candidates only.
+    Kept so its saved runs (runs/v22_*_dev.json) keep meaning what they
+    say; superseded by amendment 1 of lgref-v22-declaration.md."""
+    from lgref.identify import v2
+    result = v2.identify(nodes, seed=seed, together=together, keyed=True)
+    return CandidateGrouping(
+        'lgref_v22_f1', result.rule_level, [n.node_id for n in nodes],
+        result.candidates, result.contexts,
+        info={'communities': [sorted(c) for c, _s in result.communities],
+              'shared_apart': result.shared_apart,
+              'setup': sorted(result.setup),
+              'n_candidates': len(result.candidates),
+              'keyed': len(result.keyed),
+              'attach_shared': list(result.attach_shared),
+              'orphans': result.orphans})
+
+
+def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
+               _label='lgref_v22', _secondary=True, _majority=None,
+               _round5=False, _pure_only=False, _round6=False,
+               _round7=False):
+    """LGREF V2.2 (#499; lgref-v22-declaration.md with its pre-test
+    corrections). The rule level: C12's rule keys (one group per action
+    and subject, read from `legal` and `does`), the rest of each
+    consensus community kept whole, the setup group apart, C13's
+    consumer placement (a derived helper with its callers), then C11',
+    which never fuses groups and, corrected, never overlaps: a tie goes
+    to one group by a content hash.
+
+    The ablation pool: V2.0's candidates and ownership contexts (the
+    first `info['n_pool']` candidates and `info['n_pool_contexts']`
+    contexts, equal to V2.0's), PLUS one candidate per displayed group
+    other than the setup group (level 'display'), split by ownership
+    against the rule level (the last context) or deleted whole. An
+    intervention identical to an earlier one is made once, so a
+    displayed group identical to a pool candidate is the pool's.
+
+    `info['also_used_by']` is the display-only note (`v2.also_used_by`)."""
+    from lgref.identify import v2
+    result = v2.identify(nodes, seed=seed, together=together, keyed=True,
+                         overlap=False, consumer=True, tie_keys=_tie_keys,
+                         secondary=_secondary, majority=_majority,
+                         round5=_round5, pure_only=_pure_only,
+                         round6=_round6, round7=_round7)
+    contexts = list(result.contexts)
+    level_context = [(frozenset(g), frozenset()) for g in result.rule_level]
+    display = [v2.Candidate(g, (), 'display', len(contexts))
+               for g in result.rule_level if frozenset(g) != result.setup]
+    candidates = list(result.candidates) + display
+    note = v2.also_used_by(nodes, result.rule_level, result.shared_apart,
+                           result.communities)
+    return CandidateGrouping(
+        _label, result.rule_level, [n.node_id for n in nodes],
+        candidates, contexts + [level_context],
+        info={'communities': [sorted(c) for c, _s in result.communities],
+              'shared_apart': result.shared_apart,
+              'setup': sorted(result.setup),
+              'n_candidates': len(candidates),
+              'n_pool': len(result.candidates),
+              'n_pool_contexts': len(contexts),
+              'keyed': len(result.keyed),
+              'ties': list(result.attach_shared),
+              'orphans': result.orphans,
+              'also_used_by': note,
+              'fact_headings': v2.fact_headings(nodes, result.rule_level)})
+
+
+def lgref_v22(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2, FROZEN (2026-12-07, lgref-v22-freeze.md): development
+    round 6 (amendment 9), the same grouping as `lgref_v22_r6` under
+    V2.2's own name. Until the freeze this name was round 3 plus
+    amendment 4's (iii); that method is `lgref_v22_maj_alone`, and the
+    saved runs labelled `lgref_v22` before the freeze (stems v22c, v22i2,
+    v22i3) keep their meaning through `v22_results.STEM_METHODS`."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _majority='alone', _round5=True, _pure_only=True,
+                      _round6=True)
+
+
+def lgref_v22_r5(nodes, seed=0, together=None, **_kw):
+    """V2.2 development round 5 (amendment 6): V2.2 (round 3 plus (iii))
+    with subjects from positive literals only, action families as their
+    own groups, and definitions kept whole."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_r5', _majority='alone',
+                      _round5=True)
+
+
+def lgref_v22_r5b(nodes, seed=0, together=None, **_kw):
+    """V2.2 development round 5b (amendment 7): round 5 with change 2
+    applied only to definitions that are not action-linked."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_r5b', _majority='alone',
+                      _round5=True, _pure_only=True)
+
+
+def lgref_v22_r6(nodes, seed=0, together=None, **_kw):
+    """V2.2 development round 6 (amendment 9): round 5b plus the subject
+    split of per-subject helper definitions, a helper placed with its
+    main user, and stray helpers following their users."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_r6', _majority='alone',
+                      _round5=True, _pure_only=True, _round6=True)
+
+
+def lgref_v22_r7(nodes, seed=0, together=None, **_kw):
+    """V2.2 development round 7 (amendment 10): round 6 plus a helper
+    sitting with none of its users moving to its clear main user."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_r7', _majority='alone',
+                      _round5=True, _pure_only=True, _round6=True,
+                      _round7=True)
+
+
+def lgref_v22_r3(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2 round 3 (amendment 3, 48ee0f0): C11''s tie between
+    groups goes to the largest total C7 weight, then the largest group,
+    then the structural hash. Kept for its runs (runs/v22i3_*, labelled
+    lgref_v22)."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_r3')
+
+
+def lgref_v22_maj_all(nodes, seed=0, together=None, **_kw):
+    """V2.2 round 4, amendment 4 alternative (i): round 3 plus C13's
+    majority-action rule for every helper whose callers span groups."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_maj_all', _majority='all')
+
+
+def lgref_v22_maj_alone(nodes, seed=0, together=None, **_kw):
+    """V2.2 round 4, amendment 4 alternative (iii): round 3 plus the
+    majority-action rule for fragments the tie keys leave alone."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_maj_alone', _majority='alone')
+
+
+def lgref_v22_i2(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2 development iteration 2 (amendment 2, d253a43): the
+    structural hash without the secondary key. Kept for its runs
+    (runs/v22i2_*_dev.json, labelled lgref_v22)."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_i2', _secondary=False)
+
+
+def lgref_v22_i1(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.2 development iteration 1 (amendment 1, d447c59): the tie
+    rule hashes statement text. Kept so its runs (runs/v22c_*_dev.json,
+    labelled lgref_v22) keep meaning what they say."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _tie_keys='text', _label='lgref_v22_i1',
+                      _secondary=False)
+
+
+def random_matched_v22(nodes, seed=0, reference=None, **_kw):
+    """V0 re-drawn to V2.2's shapes: `random_matched_v2`'s permutation
+    applied to V2.2's output. `reference` defaults to V2.2 at seed 0."""
+    return random_matched_v2(
+        nodes, seed=seed, reference=reference or lgref_v22(nodes, seed=0),
+        _label='random_matched_v22')
+
+
 V2_METHODS = collections.OrderedDict([
     ('lgref_v2', lgref_v2),
     ('random_matched_v2', random_matched_v2),
@@ -643,6 +808,18 @@ V2_METHODS = collections.OrderedDict([
     ('random_matched_v21_a1', random_matched_v21_a1),
     ('lgref_v21_ra', lgref_v21_ra),
     ('random_matched_v21_ra', random_matched_v21_ra),
+    ('lgref_v22_f1', lgref_v22_f1),
+    ('lgref_v22_i1', lgref_v22_i1),
+    ('lgref_v22_i2', lgref_v22_i2),
+    ('lgref_v22_r3', lgref_v22_r3),
+    ('lgref_v22_r5', lgref_v22_r5),
+    ('lgref_v22_r5b', lgref_v22_r5b),
+    ('lgref_v22_r6', lgref_v22_r6),
+    ('lgref_v22_r7', lgref_v22_r7),
+    ('lgref_v22_maj_all', lgref_v22_maj_all),
+    ('lgref_v22_maj_alone', lgref_v22_maj_alone),
+    ('lgref_v22', lgref_v22),
+    ('random_matched_v22', random_matched_v22),
 ])
 
 SEEDED = SEEDED | frozenset(V2_METHODS)

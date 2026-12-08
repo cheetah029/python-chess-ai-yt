@@ -1,0 +1,12 @@
+method,ablations,action types touched,reference rules touched,concentration,normalised entropy
+lgref,10,2.00,0.40,0.76,0.50
+louvain_hard,11,2.09,0.45,0.77,0.50
+leiden,8,2.12,0.38,0.74,0.51
+leiden_hard,9,2.22,0.44,0.75,0.50
+link_communities,20,2.15,0.65,0.76,0.54
+dependency_louvain,10,2.30,1.30,0.75,0.50
+components,1,4.00,0.00,0.31,0.99
+name_tokens,14,2.00,0.93,0.82,0.37
+singletons,42,1.57,0.67,0.88,0.24
+one_group,0,n/a,n/a,n/a,n/a
+random_matched,4,1.50,0.25,0.79,0.49

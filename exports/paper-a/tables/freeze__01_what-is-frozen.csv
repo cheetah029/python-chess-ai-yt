@@ -1,0 +1,8 @@
+setting,value
+edge weights,"legality 3.0, shared_state 2.5, same_head 2.0, temporal 1.5, predicate 1.0, terminal 0.5, co_activation 0, co_use 0"
+hub filter,fluents read by ≥ 8% of statements (games of ≥ 20 statements) give no shared_state edges
+resolution,"the coverage rule, tolerance 0.03"
+overlap step,a statement joins any community holding ≥ 25% of its edge weight; generic board updates are held out and reattached to every rule they serve
+minimum group size,2
+intervention,primary: the ownership split (`ownership`). Also reported: deleting the whole group (`delete_group`)
+seeds,0–29 for groupings; 0 for interventions

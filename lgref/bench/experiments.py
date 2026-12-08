@@ -109,6 +109,8 @@ def grouping_for(method, nodes, seed, **kw):
         kw['reference'] = _methods.lgref_v21_ra(nodes, seed=seed)
     if method == 'random_matched_v21_a1' and 'reference' not in kw:
         kw['reference'] = _methods.lgref_v21_a1(nodes, seed=seed)
+    if method == 'random_matched_v22' and 'reference' not in kw:
+        kw['reference'] = _methods.lgref_v22(nodes, seed=seed)
     return _methods.run(method, nodes, seed=seed, **kw)
 
 
@@ -236,7 +238,13 @@ def project(grouping, provenance, n_original):
     return out
 
 
-def invariance_rows(games, methods=None, seeds=(0,), rewrite_seed=0):
+def invariance_rows(games, methods=None, seeds=(0,), rewrite_seed=0,
+                    rewrite_names=None):
+    """Experiment 4's rows. `rewrite_names` defaults to the six rewrites
+    of `rewrites.REWRITES`; the representation rewrites (#526) are asked
+    for by name. The grouping of the ORIGINAL description is computed
+    once per (method, seed) and game, not once per rewrite: the same
+    rows, faster."""
     from ggp.infix import parse_infix
 
     from lgref.bench import rewrites
@@ -249,14 +257,18 @@ def invariance_rows(games, methods=None, seeds=(0,), rewrite_seed=0):
             text = handle.read()
         forms = parse_infix(text)
         nodes = normalize(forms)
-        for name in rewrites.REWRITES:
+        originals = {}
+        for name in (rewrite_names or rewrites.REWRITES):
             new_forms, provenance = rewrites.rewrite(name, forms,
                                                      seed=rewrite_seed)
             new_nodes = normalize(new_forms)
             for method in methods:
                 these = seeds if method in _methods.SEEDED else seeds[:1]
                 for seed in these:
-                    before = grouping_for(method, nodes, seed)
+                    if (method, seed) not in originals:
+                        originals[(method, seed)] = grouping_for(
+                            method, nodes, seed)
+                    before = originals[(method, seed)]
                     after = grouping_for(method, new_nodes, seed)
                     reference = _with_singletons({
                         i: {('g', g) for g in groups} for i, groups in
@@ -824,6 +836,11 @@ def main(argv=None):
         '--from', dest='source', required=True,
         help='an Experiment 1 record whose closest ablations to play out')
     sub.choices['invariance'].add_argument('--seeds', type=int, default=5)
+    sub.choices['invariance'].add_argument(
+        '--rewrites', default='',
+        help='comma-separated rewrite names (default: the six of '
+             'rewrites.REWRITES); "representation" for the five of '
+             'rewrites.REPRESENTATION_REWRITES, "all" for all eleven')
     sub.choices['interventions'].add_argument('--seed', type=int,
                                               default=0)
     sub.choices['interventions'].add_argument('--workers', type=int,
@@ -873,9 +890,18 @@ def main(argv=None):
         record['dedupe'] = args.dedupe
         record['records'] = args.records
     elif args.what == 'invariance':
+        from lgref.bench import rewrites as _rewrites
+        names = {'': None,
+                 'representation': _rewrites.REPRESENTATION_REWRITES,
+                 'all': _rewrites.REWRITES
+                 + _rewrites.REPRESENTATION_REWRITES}.get(args.rewrites)
+        if names is None and args.rewrites:
+            names = tuple(args.rewrites.split(','))
         record['seeds'] = list(range(args.seeds))
+        record['rewrites'] = list(names or _rewrites.REWRITES)
         record['rows'] = invariance_rows(games, methods,
-                                         seeds=tuple(range(args.seeds)))
+                                         seeds=tuple(range(args.seeds)),
+                                         rewrite_names=names)
     elif args.what == 'sensitivity':
         record['seeds'] = list(range(args.seeds))
         record['rows'] = sensitivity_rows(games,

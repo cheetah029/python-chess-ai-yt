@@ -390,6 +390,335 @@ def permute(forms, seed=0):
     return out, _identity(forms)
 
 
+# ---- representation rewrites (#526, finish plan step 3a) -----------------
+#
+# Five more behaviour-preserving rewrites, kept OUT of `REWRITES` so that
+# Experiment 4 and every saved run keep their meaning. They change how
+# transitions and legality are WRITTEN, which is where a grouping method
+# that reads the keywords `does` and `next` literally can be fooled.
+#
+# Statements that are pure plumbing -- the `next` bridge of the
+# successor relation, the call stubs of the helper rewrites -- get an
+# EMPTY provenance: they come from no one original statement, so they
+# never pull original statements' groups together.
+
+
+def _fresh_name(base, taken):
+    name = base
+    while name in taken:
+        name += '_'
+    taken.add(name)
+    return name
+
+
+def _all_names(forms):
+    out = set()
+    for form in forms:
+        _collect_all(form, out)
+    return out
+
+
+def _collect_all(term, out):
+    if isinstance(term, tuple):
+        for child in term:
+            _collect_all(child, out)
+    elif isinstance(term, str) and not is_variable(term):
+        out.add(term)
+
+
+def _contains(term, name):
+    """Does `term` contain a literal named `name` anywhere?"""
+    if isinstance(term, tuple) and term:
+        if term[0] == name:
+            return True
+        return any(_contains(child, name) for child in term[1:])
+    return term == name
+
+
+def _calls(goal, names):
+    found = set()
+    _collect_names(goal, found)
+    return found & names
+
+
+def does_readers(forms):
+    """Helpers that read `does`, directly or through another helper."""
+    names = set(helpers(forms))
+    readers = set()
+    changed = True
+    while changed:
+        changed = False
+        for form in forms:
+            name = _name(_head(form))
+            if name not in names or name in readers:
+                continue
+            body = _body(form)
+            if any(_contains(g, 'does') for g in body) or any(
+                    _calls(g, readers) for g in body):
+                readers.add(name)
+                changed = True
+    return readers
+
+
+def _called_under_connective(forms, name):
+    """Is `name` called inside `not` / `or` / `and` anywhere?"""
+    def walk(term, inside):
+        if isinstance(term, tuple) and term:
+            if term[0] in ('not', 'or', 'and'):
+                return any(walk(c, True) for c in term[1:])
+            return inside and term[0] == name
+        return inside and term == name
+    return any(walk(g, False) for f in forms for g in _body(f))
+
+
+def _top_does(body):
+    """Indices of the top-level positive `does` literals of a body."""
+    return [i for i, g in enumerate(body)
+            if isinstance(g, tuple) and g and g[0] == 'does']
+
+
+def _bound_elsewhere(term, body, skip):
+    """Are all of `term`'s variables bound by a positive literal of
+    `body` other than position `skip` (not `not`, not `distinct`)?"""
+    bound = set()
+    for i, goal in enumerate(body):
+        if i == skip or not isinstance(goal, tuple) or not goal:
+            continue
+        if goal[0] in ('not', 'distinct', 'or'):
+            continue
+        _variables(goal, bound)
+    return _variables(term) <= bound
+
+
+def _threadable(forms):
+    """Does-reading helpers whose role and move can be passed in as two
+    extra arguments exactly: every definition is a rule with exactly one
+    top-level `does` and no other `does` anywhere, the helper is never
+    called under a connective, and never calls itself."""
+    out = set()
+    for name in sorted(does_readers(forms)):
+        defs = [f for f in forms if _name(_head(f)) == name]
+        ok = bool(defs)
+        for form in defs:
+            body = _body(form)
+            top = _top_does(body)
+            if not _is_rule(form) or len(top) != 1:
+                ok = False
+                break
+            rest = [g for i, g in enumerate(body) if i != top[0]]
+            if any(_contains(g, 'does') for g in rest) or any(
+                    name in _calls(g, {name}) for g in body):
+                ok = False
+                break
+            if not isinstance(_head(form), tuple):
+                ok = False      # zero arity: keep it simple, leave it
+                break
+        if ok and not _called_under_connective(forms, name):
+            out.add(name)
+    return out
+
+
+def _guarded(head_args, body, skip):
+    """The body with literal `skip` (a `does`) removed. If that leaves a
+    head variable unbound, `legal(R, M)` binds it: exact, because the
+    bridge (or the threaded call) requires `does(R, M)`, which implies
+    `legal(R, M)`."""
+    role, move = head_args
+    rest = [g for i, g in enumerate(body) if i != skip]
+    if _bound_elsewhere((role, move), body, skip):
+        return rest
+    return [('legal', role, move)] + rest
+
+
+def _thread(forms, threaded, rename=None, counter=None):
+    """Definitions of the threaded helpers with (role, move) as two extra
+    arguments, and a function that rewrites a body's calls to them."""
+    rename = rename or {}
+    counter = counter if counter is not None else [0]
+
+    def call(goal):
+        name = _name(goal)
+        if name not in threaded or not isinstance(goal, tuple):
+            return [goal]
+        counter[0] += 1
+        role = '?thr_r{}'.format(counter[0])
+        move = '?thr_m{}'.format(counter[0])
+        return [('does', role, move),
+                (rename.get(name, name),) + goal[1:] + (role, move)]
+
+    def body_of(body):
+        out = []
+        for goal in body:
+            out.extend(call(goal))
+        return out
+
+    def definition(form):
+        head, body = _head(form), _body(form)
+        index = _top_does(body)[0]
+        does = body[index]
+        new_head = (rename.get(head[0], head[0]),) + head[1:] + (does[1],
+                                                                 does[2])
+        new_body = _guarded((does[1], does[2]), body, index)
+        return ('<=', new_head) + tuple(body_of(new_body))
+
+    return definition, body_of
+
+
+def _after_rule(form, after, body_of, counter, atom_after=None):
+    """`next(F) :- body` as `after(F, R, M) :- body'`. A fluent of no
+    arguments goes to `atom_after` instead: the engine holds `next(f)`
+    as the fact ('f',) but a variable bound to `f` as the bare string, so
+    it gets its own bridge with a constant head (found on Leduc)."""
+    fluent, body = _head(form)[1], _body(form)
+    if _is_atom(fluent) and atom_after:
+        after = atom_after
+    top = _top_does(body)
+    if top:
+        does = body[top[0]]
+        role, move = does[1], does[2]
+        new_body = _guarded((role, move), body, top[0])
+    else:
+        counter[0] += 1
+        role = '?aft_r{}'.format(counter[0])
+        move = '?aft_m{}'.format(counter[0])
+        new_body = [('legal', role, move)] + body
+    return ('<=', (after, fluent, role, move)) + tuple(body_of(new_body))
+
+
+def _is_atom(fluent):
+    """A fluent of no arguments (parsed as a string or a 1-tuple)."""
+    return isinstance(fluent, str) or (isinstance(fluent, tuple)
+                                       and len(fluent) == 1)
+
+
+def _is_next_rule(form):
+    head = _head(form)
+    return (_is_rule(form) and isinstance(head, tuple) and head
+            and head[0] == 'next')
+
+
+def successor_relation(forms, seed=0):
+    """Option A: every transition as `after(F, ROLE, MOVE)`, and `next`
+    bridged: `next(F) :- does(R, M) & after(F, R, M)`. Threadable
+    does-reading helpers take the role and move as arguments."""
+    taken = _all_names(forms)
+    after = _fresh_name('after', taken)
+    atom_after = _fresh_name('after_atom', taken)
+    threaded = _threadable(forms)
+    counter = [0]
+    definition, body_of = _thread(forms, threaded, counter=counter)
+    out, provenance = [], {}
+    atoms = []
+    for index, form in enumerate(forms):
+        if _is_next_rule(form):
+            new = _after_rule(form, after, body_of, counter, atom_after)
+            if _is_atom(_head(form)[1]) and _head(form)[1] not in atoms:
+                atoms.append(_head(form)[1])
+        elif _name(_head(form)) in threaded:
+            new = definition(form)
+        elif _is_rule(form):
+            new = ('<=', _head(form)) + tuple(body_of(_body(form)))
+        else:
+            new = form
+        provenance[len(out)] = {index}
+        out.append(new)
+    if any(_is_next_rule(f) and not _is_atom(_head(f)[1]) for f in forms):
+        provenance[len(out)] = set()
+        out.append(('<=', ('next', '?f'), ('does', '?r', '?m'),
+                    (after, '?f', '?r', '?m')))
+    for atom in atoms:
+        provenance[len(out)] = set()
+        out.append(('<=', ('next', atom), ('does', '?r', '?m'),
+                    (atom_after, atom, '?r', '?m')))
+    return out, provenance
+
+
+def successor_block(forms, seed=0):
+    """Option B: every rule kept as written, plus a candidate-turn copy
+    of the transitions, `after(F, ROLE, MOVE)`, with copies of the
+    threadable does-reading helpers under an `_after` suffix. Nothing
+    calls the copy, so the game is unchanged."""
+    taken = _all_names(forms)
+    after = _fresh_name('after', taken)
+    atom_after = _fresh_name('after_atom', taken)
+    threaded = _threadable(forms)
+    rename = {n: _fresh_name(n + '_after', taken) for n in sorted(threaded)}
+    counter = [0]
+    definition, body_of = _thread(forms, threaded, rename=rename,
+                                  counter=counter)
+    out = list(forms)
+    provenance = _identity(forms)
+    for index, form in enumerate(forms):
+        if _is_next_rule(form):
+            provenance[len(out)] = {index}
+            out.append(_after_rule(form, after, body_of, counter,
+                                   atom_after))
+    for index, form in enumerate(forms):
+        if _name(_head(form)) in threaded:
+            provenance[len(out)] = {index}
+            out.append(definition(form))
+    return out, provenance
+
+
+def _through_helper(forms, keyword, base):
+    taken = _all_names(forms)
+    out, provenance = [], {}
+    for index, form in enumerate(forms):
+        head = _head(form)
+        if not (_is_rule(form) and isinstance(head, tuple) and head
+                and head[0] == keyword):
+            provenance[len(out)] = {index}
+            out.append(form)
+            continue
+        name = _fresh_name('{}{}'.format(base, index), taken)
+        exported = sorted(_variables(head))
+        call = (name,) + tuple(exported) if exported else name
+        provenance[len(out)] = set()
+        out.append(('<=', head, call))
+        provenance[len(out)] = {index}
+        out.append(('<=', call) + tuple(_body(form)))
+    return out, provenance
+
+
+def next_helper(forms, seed=0):
+    """Every `next(F) :- body` as `next(F) :- next_via_K(vars of F)`, the
+    body moved into the helper. The stub gets no provenance."""
+    return _through_helper(forms, 'next', 'next_via_')
+
+
+def legal_helper(forms, seed=0):
+    """Every `legal(R, M) :- body` through a helper `legal_via_K`."""
+    return _through_helper(forms, 'legal', 'legal_via_')
+
+
+def permute_does(forms, seed=0):
+    """The arguments of every does-reading helper REVERSED (not rotated,
+    so it differs from `permute`), where it is used as a predicate only
+    (the #386 guard: an action term of the same name is untouched)."""
+    names = does_readers(forms)
+
+    def literal(term):
+        if isinstance(term, tuple) and term:
+            if term[0] in ('not', 'or', 'and'):
+                return (term[0],) + tuple(literal(t) for t in term[1:])
+            if term[0] in names and len(term) > 2:
+                return (term[0],) + tuple(reversed(term[1:]))
+        return term
+
+    out = []
+    for form in forms:
+        if _is_rule(form):
+            out.append(('<=', literal(_head(form)))
+                       + tuple(literal(g) for g in _body(form)))
+        else:
+            out.append(literal(form))
+    return out, _identity(forms)
+
+
+REPRESENTATION_REWRITES = ('successor_relation', 'successor_block',
+                           'next_helper', 'legal_helper', 'permute_does')
+
+
 FUNCTIONS = {
     'scramble': scramble,
     'reorder': reorder,
@@ -397,6 +726,11 @@ FUNCTIONS = {
     'inline': inline,
     'duplicate': duplicate,
     'permute': permute,
+    'successor_relation': successor_relation,
+    'successor_block': successor_block,
+    'next_helper': next_helper,
+    'legal_helper': legal_helper,
+    'permute_does': permute_does,
 }
 
 
@@ -441,6 +775,22 @@ def verify(name, text, states, seed=0):
     if sorted(roles.values()) != sorted(rewritten.roles):
         problems.append('roles differ')
         return problems
+    state_only = mapping
+
+    def mapping(state):
+        """The rewrite's position for `state`: its facts renamed and,
+        for a GDL-III position, its play history renamed into the
+        rewritten game's roles and moves, in that game's role order
+        (#513)."""
+        facts = state_only(state)
+        if not isinstance(state, wellformed.Position):
+            return facts
+        history = []
+        for joint in state.history:
+            moved = dict((roles[r], rename_move(m)) for r, m in joint)
+            history.append(tuple((r, moved.get(r))
+                                 for r in rewritten.roles))
+        return wellformed.Position(facts, history)
     if mapping(frozenset(original.state)) != frozenset(rewritten.state):
         problems.append('initial state differs')
     for state in states:

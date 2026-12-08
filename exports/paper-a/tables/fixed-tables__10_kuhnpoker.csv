@@ -1,0 +1,5 @@
+table,reaches,verdict,why
+`card`,legal,language,vocabulary: the cards
+`higher`,goal,rule,which card beats which: the showdown rule
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`player`,legal,language,vocabulary: the players

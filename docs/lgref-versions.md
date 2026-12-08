@@ -42,7 +42,11 @@ change to them is not a new version.
 - The **representative** of a major version is its **latest
   sub-version**. It is the version's column in the grouping-version
   tables (`docs/paper-a/grouping-version-tables.md`, #410; one table per
-  metric since #446).
+  metric since #446). One exception: a sub-version built after the
+  representative was chosen by the user is marked **awaiting the
+  user's decision**, and the earlier representative stays until the
+  user decides (as V2.2 was, from 2026-12-05 until the user chose it on
+  2026-12-07, #499).
 - Every SHA below was checked against `git log` on 2026-11-27 (the
   doc test re-checks it). Dates are commit dates.
 
@@ -73,11 +77,12 @@ appears in tables only under its own label.
 `lgref_plus_overlap` (#411: V1.8's groups plus at most one extra shared
 membership per statement) was built only to be rated, to isolate
 overlap from fragmentation, and is never a candidate for adoption.
-Three V2 columns are not versions either: `lgref_v2_top_k` is V2
+Four V2 columns are not versions either: `lgref_v2_top_k` is V2
 scored on its top k interventions by focus, k = V1's count (C6, the
-budget-matched result; V2.0 and V2.1 have the same interventions), and
-`random_matched_v2` and `random_matched_v21_ra` are V0 re-drawn to
-V2.0's and to V2.1's shapes, the nulls for V2.
+budget-matched result; V2.0, V2.1 and V2.2 have the same
+interventions), and `random_matched_v2`, `random_matched_v21_ra` and
+`random_matched_v22` are V0 re-drawn to V2.0's, V2.1's and V2.2's
+shapes, the nulls for V2.
 
 ## Summary: major versions only
 
@@ -85,7 +90,7 @@ V2.0's and to V2.1's shapes, the nulls for V2.
 |---|---|---|---|
 | **V0** | V0.0 (8d8a0ed) | at random, matched to V1's group sizes and overlap pattern | `lgref.bench.methods.METHODS['random_matched']`; `lgref identify --compare random` |
 | **V1** | V1.8 (ab7b33b) | modularity community detection on the typed statement graph, with an overlap step and the ownership split | `lgref.bench.methods.METHODS['lgref']`; `lgref identify` |
-| **V2** | V2.1 (fe9af9c) | a hierarchy of candidate groups from single statements up (consensus communities, average-linkage merges, name-token groups), each ablated against its own level; a separate rule level for display, with every statement in a group | `lgref.bench.methods.V2_METHODS['lgref_v21_ra']` |
+| **V2** | V2.2 (99d89c4) | a hierarchy of candidate groups from single statements up (consensus communities, average-linkage merges, name-token groups), each ablated against its own level; a separate rule level for display, one group per rule as far as possible (rule keys from `legal` and `does`, helpers placed with their users), every statement in exactly one group | `lgref.bench.methods.V2_METHODS['lgref_v22']` |
 
 ---
 
@@ -188,7 +193,8 @@ recorded fingerprints.
 | | Date | SHA | What changed in identification |
 |---|---|---|---|
 | **V2.0** | 2026-11-28 | 7aa677b | The proposal (`paper-a/lgref-v2-proposal.md`, #411), declared (`paper-a/lgref-v2-declaration.md`) and frozen (`paper-a/lgref-v2-freeze.md`; frozen code 0ed85de, merged in 7aa677b). Candidates from single statements up: every statement (C1), average-linkage merges inside each community (C2), the communities, which are a consensus of 16 runs of V1's pipeline with the terminal edge off (C5, C7), and the name-token groups (C3). A statement is deleted; every other candidate is split by ownership against its own level or deleted whole (C4, with a pre-test correction). Shown as the game's rules: a setup group plus each community split along name tokens, no overlap (C8-C10). Settings fixed on the development set: consensus threshold 0.9, split rule (a), focus tie-break by fewer changed atoms (C6). Superseded by V2.1: reported in the appendix "Superseded versions" of the grouping-version tables (#485). |
-| **V2.1** | 2026-11-30 | fe9af9c | Declared (`paper-a/lgref-v21-declaration.md`, #453) and frozen (`paper-a/lgref-v21-freeze.md`; frozen code 048268c, merged in fe9af9c) after two refused designs and a bar changed on the record. V2.0's candidates, interventions and settings, so Metrics 1-10 are identical to V2.0's. The rule level only: no C9 token split, and a completion (C11) that joins each one-statement unit to the unit it has the highest mean C7 edge weight with, so every statement is in a group. **Representative** (the user's decision, 2026-12-01). |
+| **V2.1** | 2026-11-30 | fe9af9c | Declared (`paper-a/lgref-v21-declaration.md`, #453) and frozen (`paper-a/lgref-v21-freeze.md`; frozen code 048268c, merged in fe9af9c) after two refused designs and a bar changed on the record. V2.0's candidates, interventions and settings, so Metrics 1-10 are identical to V2.0's. The rule level only: no C9 token split, and a completion (C11) that joins each one-statement unit to the unit it has the highest mean C7 edge weight with, so every statement is in a group. It represented V2 from 2026-12-01 (the user's decision, #456) until 2026-12-07, when V2.2 superseded it. |
+| **V2.2** | 2026-12-07 | 99d89c4 | Declared before its code (`paper-a/lgref-v22-declaration.md`, #499, amendments 1-10), developed on the development games only (seven rounds, each declared before its code; `paper-a/results-v22.md`), and frozen ONCE at the user's approval: development round 6, frozen code e5edb3b (`paper-a/lgref-v22-freeze.md`), merged in 99d89c4. An earlier freeze (521bc85) was withdrawn before any test run (`paper-a/lgref-v22-withdrawn-draft-freeze.md`). V2.0's candidates and interventions (pool-only Metrics 1-10 are V2.0's); the rule level re-cut by rule keys (one group per action and subject, read from `legal` and `does`), helpers placed with their callers, plain helper definitions kept whole, and a completion that never fuses groups or overlaps. Run once on the test set at e5edb3b. Royal Chess was inspected before approval, at the user's request. **Representative** (the user's decision, 2026-12-07). |
 
 V2 changes what decides which statements go together (a hierarchy of
 candidates, not one partition), so it is a new major version. It reads
@@ -197,7 +203,14 @@ V1.8. C7 to C10 are supported by subjective evidence only (the
 proposal's labels). The test-set comparison declared before the run is
 reported in `paper-a/results-v2.md`.
 
-**V2.1 represents V2 in Paper A** (the user's decision, 2026-12-01, #456).
+**V2.2 represents V2 in Paper A** (the user's decision, 2026-12-07,
+#499): the user ruled on 2026-12-06 that V2.1 cannot stay the method
+with its 169-statement catch-all group on Royal Chess, and approved V2.2
+(development round 6) and its freeze on 2026-12-07. V2.1 and V2.0 are
+reported as superseded, in the appendix "Superseded versions" of the
+grouping-version tables.
+
+Before that, **V2.1 represents V2 in Paper A** (the user's decision, 2026-12-01, #456).
 V2.0 is reported as superseded, in the appendix "Superseded versions" of
 the grouping-version tables (#485). On the test set, V2.1's
 consistency is 0.948, against V1's 0.940 and V2.0's 0.976. It was

@@ -1,0 +1,138 @@
+{
+ "note": "Reported sensitivity (declaration note, 2026-12-06): D(b) with control draws 0-4 on the 7 small dev games.",
+ "result": {
+  "v22r4iii": {
+   "ownership": {
+    "0": [
+     0,
+     22,
+     5,
+     12
+    ],
+    "1": [
+     0,
+     20,
+     7,
+     8
+    ],
+    "2": [
+     0,
+     21,
+     6,
+     16
+    ],
+    "3": [
+     0,
+     23,
+     4,
+     13
+    ],
+    "4": [
+     0,
+     18,
+     9,
+     8
+    ]
+   },
+   "delete_group": {
+    "0": [
+     0,
+     14,
+     8,
+     3
+    ],
+    "1": [
+     0,
+     12,
+     10,
+     1
+    ],
+    "2": [
+     0,
+     11,
+     11,
+     3
+    ],
+    "3": [
+     0,
+     11,
+     11,
+     2
+    ],
+    "4": [
+     0,
+     12,
+     10,
+     3
+    ]
+   }
+  },
+  "v22i3": {
+   "ownership": {
+    "0": [
+     0,
+     22,
+     5,
+     12
+    ],
+    "1": [
+     0,
+     20,
+     7,
+     8
+    ],
+    "2": [
+     0,
+     21,
+     6,
+     16
+    ],
+    "3": [
+     0,
+     23,
+     4,
+     13
+    ],
+    "4": [
+     0,
+     18,
+     9,
+     8
+    ]
+   },
+   "delete_group": {
+    "0": [
+     0,
+     14,
+     8,
+     3
+    ],
+    "1": [
+     0,
+     12,
+     10,
+     1
+    ],
+    "2": [
+     0,
+     11,
+     11,
+     3
+    ],
+    "3": [
+     0,
+     11,
+     11,
+     2
+    ],
+    "4": [
+     0,
+     12,
+     10,
+     3
+    ]
+   }
+  }
+ },
+ "script": "\"\"\"Reported sensitivity (declaration note, 2026-12-06): D(b) with control draws 0-4 on the 7 small dev games.\"\"\"\nimport sys, json, time; sys.path.insert(0, '.')\nfrom lgref.bench import v22_display as vd, v22_results as r, catalog, methods\nfrom lgref.bench.experiments import _nodes\nF = list(catalog.FROZEN_DEV)\nt = time.time()\ncontrols = {0: r.load_control()}\nfor d in range(1, 5):\n    rec = {'rows': [], 'setup': {}, 'games': [], 'methods': ['random_matched'], 'seed': 0, 'draw': d}\n    for g in F:\n        nodes = _nodes(g)\n        gr = methods.random_matched(nodes, seed=d, reference=methods.lgref(nodes, seed=0))\n        rows, setup = vd.game_rows(g, {'random_matched': gr}, cache='../cache')\n        rec['rows'] += rows; rec['setup'][g] = setup; rec['games'].append(g)\n    controls[d] = rec\n    print('draw', d, round(time.time() - t), flush=True)\nout = {}\nfor stem in ('v22r4iii', 'v22i3'):\n    disp = r.load_display(stem, games=F); m = r.method_for(stem)\n    for p in vd.PROCEDURES:\n        for d, c in controls.items():\n            x = vd.d_b(disp, m, 'lgref_v21_ra', p, control=c)\n            out.setdefault(stem, {}).setdefault(p, {})[d] = [x['wins'], x['ties'], x['losses'], sum(x['no_match'].values())]\nprint(json.dumps(out, indent=1))\njson.dump({'note': __doc__, 'result': out, 'control_records': {d: c for d, c in controls.items() if d}}, open(sys.argv[1], 'w'), default=list)\n"
+}

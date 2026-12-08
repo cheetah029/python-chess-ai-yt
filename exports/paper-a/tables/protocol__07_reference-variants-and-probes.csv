@@ -1,0 +1,18 @@
+game,change,kind,probes (changed / unchanged)
+breakthrough5,`no_capture`: diagonal captures disabled,targeted,3 / 5
+breakthrough5,`no_diagonal_move`: no diagonal move onto an empty square,targeted,2 / 3
+breakthrough5,`no_far_row_win`: reaching the far row does not end the game,targeted,2 / 3
+othello4,`no_flip`: nothing flips; placements must still outflank,targeted,1 / 3
+othello4,`place_anywhere`: outflanking no longer required to place,targeted,4 / 2
+othello4,`end_on_pass`: the game ends when the player to move cannot place,targeted,1 / 3
+tictactoe,`no_diagonal_line`,targeted,1 / 3
+tictactoe,`no_column_line`,targeted,1 / 2
+nim,`take_one_only`,targeted,1 / 2
+nim,`last_taker_wins`,targeted,1 / 2
+corridor,`no_blocking`,targeted,2 / 1
+corridor,`no_tempo`,targeted,1 / 2
+corridor,`no_boundary`: the redundant guard lifted,no_effect,0 / 2
+homestead,`no_raid`: no settler may raid,targeted,2 / 2
+homestead,`no_wolves`: wolves never take a sheep,targeted,2 / 2
+homestead,`no_drought`: no round-3 drought,targeted; replaces a statement,2 / 2
+homestead,`no_heating`: no winter heating or freezing,targeted,2 / 2

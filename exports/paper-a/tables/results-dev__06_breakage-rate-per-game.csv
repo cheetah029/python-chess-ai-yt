@@ -1,0 +1,12 @@
+method,tictactoe,nim,corridor,breakthrough5,othello4
+lgref,1/2,n/a,2/2,n/a,3/3
+louvain_hard,1/2,1/2,2/2,n/a,3/3
+leiden,1/2,n/a,2/2,n/a,3/3
+leiden_hard,1/2,n/a,2/2,n/a,3/3
+link_communities,0/2,1/2,2/2,0/3,2/3
+dependency_louvain,2/2,n/a,2/2,3/3,n/a
+components,n/a,n/a,2/2,n/a,n/a
+name_tokens,0/2,0/2,2/2,0/3,2/3
+singletons,0/2,0/2,2/2,0/3,2/3
+one_group,n/a,n/a,n/a,n/a,n/a
+random_matched,2/2,n/a,2/2,2/3,3/3

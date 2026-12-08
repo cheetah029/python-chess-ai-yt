@@ -1,0 +1,20 @@
+game,V1 (V1.8),V2 (V2.2),V2.0,V2.1
+Development games,,,,
+tictactoe,1/2,0/2,0/2,0/2
+nim,0/0,1/2,1/2,1/2
+corridor,2/2,2/2,2/2,2/2
+breakthrough5,0/0,0/3,0/3,0/3
+othello4,3/3,2/3,2/3,2/3
+dev total,6/7,5/12,5/12,5/12
+Test games,,,,
+skirmish,2/3,0/3,0/3,0/3
+kalah_mini,1/2,0/2,0/2,0/2
+dotsboxes_2x2,2/2,2/2,2/2,2/2
+hex_3x3,0/0,1/1,1/1,1/1
+checkers_4x4,2/2,0/2,0/2,0/2
+foxgeese_mini,1/2,0/2,0/2,0/2
+chomp_3x3,2/2,2/2,2/2,2/2
+synth_independent,0/2,0/2,0/2,0/2
+synth_shared,0/0,0/2,0/2,0/2
+synth_redundant,0/2,0/2,0/2,0/2
+test total,10/17,5/20,5/20,5/20

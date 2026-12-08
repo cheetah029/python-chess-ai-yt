@@ -1,0 +1,7 @@
+part,V2.0,V2.1
+"C5, C7 (consensus communities)","threshold 0.9, 16 runs, terminal edge off",the same
+"candidates and ownership contexts (C1-C4), C6 ranking",as frozen in `lgref-v2-freeze.md`,"the same, so Metrics 1-10 are V2.0's"
+C8 setup group,every `init` statement in one group,the same
+C9,"each community split by name token, rule (a)",none: each community's core is shown whole
+C10,"one group per statement, shared members listed apart",the same
+C11,none,"every one-statement unit (a group of one or a statement in no group) joins every unit at its highest mean C7 edge weight, all at once. Ties join all tied units, and the setup group is never a target"

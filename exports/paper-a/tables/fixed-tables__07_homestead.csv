@@ -1,0 +1,15 @@
+table,reaches,verdict,why
+`atleast`,"goal, legal, next, terminal",language,counting comparison
+`cost`,"legal, next",rule,what each building costs: part of that building's rule
+`food`,legal,rule,what may feed a house (and be given): the feeding rule's content
+`gain`,next,rule,"a gain capped at 4: the storage limit, not plain arithmetic"
+`goods`,legal,rule,which goods may be traded: the trading rule's content
+`less`,"goal, legal, next, terminal",language,counting comparison
+`num`,"goal, legal, next, terminal",language,the numbers
+`once`,next,rule,which buildings are built once: part of those buildings' rules
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`plus`,"goal, legal, next",language,addition
+`renown`,next,rule,the fame each building gives: rule content
+`season`,"legal, next",rule,which season each round is in: the calendar rule itself
+`stored`,next,rule,at most 4 of a good: the storage limit
+`succ`,"goal, legal, next, terminal",language,successor table: counting

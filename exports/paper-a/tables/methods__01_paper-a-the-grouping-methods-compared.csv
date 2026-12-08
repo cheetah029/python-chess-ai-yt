@@ -1,0 +1,12 @@
+method,what it is,overlap,seeded
+`lgref`,"production LGREF. Louvain on the typed, weighted statement graph at the coverage-calibrated resolution. Generic board updates are held out, then reattached to every rule they serve, and the overlap step runs (a statement joins any community that holds ≥ 25% of its edge weight)",post-processing,yes
+`louvain_hard`,"the same graph and resolution, with no hold-out, no reattachment and no overlap step",none,yes
+`leiden`,"Leiden (igraph 0.11.8) in place of Louvain. Everything else is the same: graph, modularity objective, resolution, hold-out and overlap step",post-processing,yes
+`leiden_hard`,"Leiden with no overlap, as `louvain_hard`",none,yes
+`link_communities`,"Ahn, Bagrow & Lehmann (2010) on the same weighted graph. Edges are clustered by weighted Tanimoto similarity, with single linkage, cut at maximum partition density. A statement is in the community of each of its edges",native,no
+`dependency_louvain`,"basic dependency clustering: Louvain at resolution 1.0 on the plain call graph (predicate edges only, unit weight)",none,yes
+`components`,connected components of the typed graph: what GGP factoring finds on a single game,none,no
+`name_tokens`,statements grouped when their head predicates share a name token (the #315 baseline),through tokens,no
+`singletons`,one group per statement,none,no
+`one_group`,every statement in one group,none,no
+`random_matched`,"LGREF's grouping at the same seed, with the statements randomly permuted. The group count, the sizes and the overlap pattern are kept. Which statements go together is lost",as LGREF,yes

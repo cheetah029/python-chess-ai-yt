@@ -1,0 +1,7 @@
+rewrite,"no C13, ties shared","no C13, content hash","C13, ties shared","C13, content hash (V2.2)"
+scramble,1.000,1.000,1.000,1.000
+reorder,1.000,1.000,1.000,1.000
+extract,0.854,0.829,0.931,0.793
+inline,0.838,0.838,0.849,0.835
+duplicate,0.915,0.917,0.846,0.798
+permute,1.000,1.000,1.000,0.770

@@ -1,0 +1,20 @@
+game,V0 (V0.0),V1 (V1.8),V2 (V2.2),V2 top-k,V0 (V2 shapes),V0 (V2.2 shapes),‖,lgref_postfreeze_noterminal †,singletons,name_tokens,link_communities,louvain_hard,leiden,leiden_hard,dependency_louvain,components,one_group
+Development games,,,,,,,,,,,,,,,,,
+tictactoe,0.222,0.167,0.592,1.000,0.576,same interventions as V0 (V2 shapes),,0.167,0.714,0.455,0.364,0.200,0.167,0.200,0.750,0.000,0.000
+nim,0.008,0.000,0.100,0.375,0.104,same interventions as V0 (V2 shapes),,0.000,0.136,0.200,0.167,0.125,0.000,0.000,0.000,0.000,0.000
+corridor,0.363,0.700,0.785,1.000,0.692,same interventions as V0 (V2 shapes),,0.700,0.818,0.750,0.600,0.700,0.667,0.667,1.000,0.250,0.000
+breakthrough5,0.208,0.000,0.644,1.000,0.656,same interventions as V0 (V2 shapes),,0.000,0.787,0.450,0.368,0.000,0.000,0.000,0.400,0.000,0.000
+othello4,0.175,0.125,0.611,1.000,0.607,same interventions as V0 (V2 shapes),,0.111,0.747,0.423,0.222,0.250,0.125,0.250,0.000,0.000,0.000
+dev total,0.195,0.198,0.546,0.875,0.527,same interventions as V0 (V2 shapes),,0.196,0.640,0.456,0.344,0.255,0.192,0.223,0.430,0.050,0.000
+Test games,,,,,,,,,,,,,,,,,
+skirmish,0.200,0.375,0.579,1.000,0.531,same interventions as V0 (V2 shapes),,0.400,0.683,0.542,0.444,0.444,0.375,0.444,0.500,0.000,0.000
+kalah_mini,0.167,0.417,0.734,1.000,0.706,same interventions as V0 (V2 shapes),,0.500,0.848,0.676,0.618,0.455,0.417,0.455,0.200,0.000,0.000
+dotsboxes_2x2,0.190,0.286,0.713,1.000,0.631,same interventions as V0 (V2 shapes),,0.500,0.764,0.550,0.542,0.500,0.286,0.500,0.667,0.000,0.000
+hex_3x3,0.062,0.000,0.228,1.000,0.189,same interventions as V0 (V2 shapes),,0.000,0.265,0.267,0.062,0.000,0.000,0.000,0.333,0.000,0.000
+checkers_4x4,0.167,0.200,0.647,1.000,0.627,same interventions as V0 (V2 shapes),,0.200,0.778,0.519,0.438,0.200,0.200,0.200,0.250,0.000,0.000
+foxgeese_mini,0.187,0.400,0.726,1.000,0.654,same interventions as V0 (V2 shapes),,0.333,0.813,0.607,0.475,0.300,0.400,0.364,0.400,0.000,0.000
+chomp_3x3,0.127,0.200,0.558,1.000,0.516,same interventions as V0 (V2 shapes),,0.167,0.645,0.400,0.286,0.200,0.200,0.200,0.667,0.000,0.000
+synth_independent,0.071,0.250,0.455,1.000,0.359,same interventions as V0 (V2 shapes),,0.000,0.515,0.300,0.167,0.250,0.250,0.375,0.000,0.000,0.000
+synth_shared,0.017,0.000,0.431,1.000,0.345,same interventions as V0 (V2 shapes),,0.000,0.515,0.273,0.125,0.286,0.000,0.286,0.000,0.000,0.000
+synth_redundant,0.108,0.250,0.500,1.000,0.386,same interventions as V0 (V2 shapes),,0.250,0.529,0.300,0.200,0.250,0.250,0.375,0.000,0.000,0.000
+test total,0.130,0.238,0.557,1.000,0.495,same interventions as V0 (V2 shapes),,0.235,0.635,0.443,0.336,0.288,0.238,0.320,0.302,0.000,0.000

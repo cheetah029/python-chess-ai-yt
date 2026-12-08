@@ -1,0 +1,13 @@
+set,procedure,comparison,both-valid rules (of covered),D(b): wins / ties / losses,"D(b) with ""neither matches"": wins / ties / losses (neither)",games with no both-valid rule
+dev,ownership,V2.1 vs V1 (V1.8),61 of 79,54 / 5 / 2,11 / 50 / 0 (48),"dropthree, nim, othello4, tictactoe"
+dev,ownership,V2.1 vs V2.0,76 of 79,2 / 51 / 23,2 / 54 / 20 (40),nim
+dev,ownership,V2.0 vs V1 (V1.8),61 of 79,58 / 3 / 0,24 / 37 / 0 (35),"dropthree, nim, othello4, tictactoe"
+dev,deletion,V2.1 vs V1 (V1.8),71 of 79,55 / 16 / 0,53 / 18 / 0 (4),"breakthrough5, nim"
+dev,deletion,V2.1 vs V2.0,76 of 79,1 / 18 / 57,1 / 19 / 56 (1),nim
+dev,deletion,V2.0 vs V1 (V1.8),71 of 79,65 / 6 / 0,65 / 6 / 0 (0),"breakthrough5, nim"
+test,ownership,V2.1 vs V1 (V1.8),66 of 79,29 / 17 / 20,20 / 31 / 15 (23),"chomp_3x3, hex_3x3, synth_shared"
+test,ownership,V2.1 vs V2.0,75 of 79,7 / 22 / 46,3 / 37 / 35 (23),chomp_3x3
+test,ownership,V2.0 vs V1 (V1.8),70 of 79,47 / 16 / 7,38 / 25 / 7 (16),"hex_3x3, synth_shared"
+test,deletion,V2.1 vs V1 (V1.8),66 of 79,25 / 31 / 10,20 / 38 / 8 (22),"chomp_3x3, hex_3x3, synth_shared"
+test,deletion,V2.1 vs V2.0,75 of 79,3 / 22 / 50,3 / 25 / 47 (6),chomp_3x3
+test,deletion,V2.0 vs V1 (V1.8),70 of 79,49 / 19 / 2,47 / 21 / 2 (6),"hex_3x3, synth_shared"

@@ -102,10 +102,20 @@ def test_the_representative_is_the_latest_sub_version():
         numbers = [int(n) for _s, n in subs]
         assert numbers == list(range(len(numbers))), (
             '{} sub-versions are not numbered 0, 1, 2, ...'.format(major))
-        latest = [line for line in body.splitlines()
-                  if line.startswith('| **{}.{}**'.format(major,
-                                                          numbers[-1]))]
-        assert 'Representative' in latest[0]
+        # A sub-version frozen after the user chose the representative
+        # is marked as awaiting the user's decision (V2.2, #499); the
+        # representative is then the latest sub-version before those.
+        rows = {int(n): line for line in body.splitlines()
+                for n in re.findall(r'^\| \*\*{}\.(\d+)\*\*'.format(major),
+                                    line)}
+        waiting = [n for n in numbers
+                   if "Awaiting the user's decision" in rows[n]]
+        assert waiting == numbers[len(numbers) - len(waiting):], (
+            'only the newest sub-versions may await a decision')
+        for n in waiting:
+            assert 'Representative' not in rows[n]
+        latest = numbers[len(numbers) - len(waiting) - 1]
+        assert 'Representative' in rows[latest]
 
 
 def test_v1_representative_is_the_paper_a_freeze():

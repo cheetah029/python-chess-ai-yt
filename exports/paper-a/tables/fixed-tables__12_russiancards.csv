@@ -1,0 +1,5 @@
+table,reaches,verdict,why
+`addmod`,legal,language,modular arithmetic
+`card`,"goal, legal",language,vocabulary: the cards
+`lt`,legal,language,order over cards: arithmetic
+`player`,"goal, legal",language,vocabulary: the players

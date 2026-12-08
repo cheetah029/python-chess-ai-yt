@@ -146,3 +146,182 @@ def test_rewrite_preserves_behaviour_on_the_test_games(game, name):
     text = _text(game)
     states, _mode = wellformed.walk(text, games=8, seed=9)
     assert R.verify(name, text, states) == []
+
+
+# ---- representation rewrites (#526, finish plan step 3a) ------------------
+
+ALL_DEV = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4',
+           'dropthree', 'montyhall', 'homestead')
+KNOWLEDGE = ('muddychildren', 'cherylsbirthday', 'russiancards')
+
+
+def test_the_six_rewrites_are_unchanged():
+    """Experiment 4 and every saved run keep their meaning."""
+    assert R.REWRITES == ('scramble', 'reorder', 'extract', 'inline',
+                          'duplicate', 'permute')
+    assert not set(R.REPRESENTATION_REWRITES) & set(R.REWRITES)
+    assert set(R.REPRESENTATION_REWRITES) <= set(R.FUNCTIONS)
+
+
+@pytest.mark.parametrize('game', SMALL)
+@pytest.mark.parametrize('name', R.REPRESENTATION_REWRITES)
+def test_representation_rewrite_exact_on_every_reachable_state(game, name):
+    text = _text(game)
+    states, mode = wellformed.walk(text, exhaustive=True, limit=10000)
+    assert mode == 'exhaustive'
+    assert R.verify(name, text, states) == []
+
+
+@pytest.mark.parametrize('game', ('breakthrough5', 'othello4', 'dropthree',
+                                  'montyhall', 'homestead', 'leducholdem',
+                                  'kuhnpoker', 'checkers_4x4', 'skirmish')
+                         + KNOWLEDGE)
+@pytest.mark.parametrize('name', R.REPRESENTATION_REWRITES)
+def test_representation_rewrite_exact_on_played_states(game, name):
+    text = _text(game)
+    states, _mode = wellformed.walk(text, games=8, seed=9)
+    assert R.verify(name, text, states) == []
+
+
+@pytest.mark.parametrize('game', ALL_DEV)
+@pytest.mark.parametrize('name', R.REPRESENTATION_REWRITES)
+def test_representation_provenance(game, name):
+    """Every new statement has a provenance entry; every original is
+    covered; plumbing (bridges, call stubs) has none."""
+    forms = _forms(game)
+    new, provenance = R.rewrite(name, forms)
+    assert set(provenance) == set(range(len(new)))
+    covered = set()
+    for sources in provenance.values():
+        assert sources <= set(range(len(forms)))
+        covered |= sources
+    assert covered == set(range(len(forms)))
+
+
+@pytest.mark.parametrize('game', ALL_DEV)
+def test_representation_rewrites_change_the_writing_or_say_why(game):
+    forms = _forms(game)
+    for name in R.REPRESENTATION_REWRITES:
+        new, _p = R.rewrite(name, forms)
+        if name == 'permute_does' and not R.does_readers(forms):
+            assert new == forms            # no helper reads a move
+        else:
+            assert new != forms, name
+
+
+def _game(*lines):
+    return '\n'.join(lines) + '\n'
+
+
+#: Two roles move at once; the successor depends on BOTH moves; a frame
+#: axiom reads no move; a zero-arity fluent (the Leduc case); a
+#: does-reading helper called plainly (threadable) and one called under
+#: `not` (left as written); an existing predicate named `after`.
+HAND = _game(
+    'role(a)', 'role(b)',
+    'init(score(0))', 'init(open)',
+    'after(1,0)', 'after(2,1)',
+    'legal(a,go(N)) :- true(open) & after(N,M)',
+    'legal(b,go(N)) :- true(open) & after(N,M)',
+    'legal(a,stop) :- true(open)',
+    'legal(b,stop) :- true(open)',
+    'both_go(N) :- does(a,go(N))',
+    'stopping :- does(P,stop)',
+    'next(score(N)) :- both_go(N) & does(b,go(N))',
+    'next(score(S)) :- true(score(S)) & ~both_go(1) & ~both_go(2)',
+    'next(open) :- true(open) & ~stopping',
+    'terminal :- ~true(open)',
+    'goal(a,100) :- true(score(2))', 'goal(a,0) :- ~true(score(2))',
+    'goal(b,50)')
+
+
+def test_hand_built_game_every_representation_rewrite_is_exact():
+    states, mode = wellformed.walk(HAND, exhaustive=True)
+    assert mode == 'exhaustive' and len(states) > 2
+    for name in R.REPRESENTATION_REWRITES:
+        assert R.verify(name, HAND, states) == [], name
+
+
+def test_hand_built_threading_and_names():
+    from ggp.infix import parse_infix
+    forms = parse_infix(HAND)
+    assert R.does_readers(forms) == {'both_go', 'stopping'}
+    # both_go is called under `not`, stopping has zero arity: neither is
+    # threaded, so both stay exactly as written.
+    assert R._threadable(forms) == set()
+    new, _p = R.rewrite('successor_relation', forms)
+    heads = {f[1][0] for f in new if f[0] == '<='}
+    assert 'after_' in heads            # `after` was taken
+    assert 'after_atom' in heads        # next(open) has no arguments
+    bridges = [f for f in new if f[0] == '<=' and f[1][0] == 'next']
+    assert len(bridges) == 2            # one general, one for `open`
+
+
+def test_threaded_helper_takes_the_move_as_arguments():
+    from ggp.infix import parse_infix
+    text = _game(
+        'role(a)', 'init(n(0))', 'succ(0,1)', 'succ(1,2)',
+        'legal(a,inc) :- true(n(X)) & succ(X,Y)', 'legal(a,stay)',
+        'stepped(Y) :- does(a,inc) & true(n(X)) & succ(X,Y)',
+        'next(n(Y)) :- stepped(Y)',
+        'next(n(X)) :- true(n(X)) & does(a,stay)',
+        'terminal :- true(n(2))', 'goal(a,100)')
+    forms = parse_infix(text)
+    assert R._threadable(forms) == {'stepped'}
+    new, _p = R.rewrite('successor_relation', forms)
+    defs = [f for f in new if f[0] == '<=' and f[1][0] == 'stepped']
+    assert defs and all(len(f[1]) == 4 for f in defs)   # Y, role, move
+    assert not any(g[0] == 'does' for f in defs for g in f[2:])
+    states, mode = wellformed.walk(text, exhaustive=True)
+    for name in R.REPRESENTATION_REWRITES:
+        assert R.verify(name, text, states) == [], name
+
+
+def _broken(name, forms, function):
+    """A deliberately wrong version of each representation rewrite."""
+    new, prov = function(forms)
+    if name == 'successor_relation':      # the bridge dropped
+        keep = [i for i, f in enumerate(new)
+                if not (f[0] == '<=' and f[1][0] == 'next')]
+    elif name == 'successor_block':       # an ORIGINAL next rule dropped
+        first = next(i for i, f in enumerate(new)
+                     if f[0] == '<=' and f[1][0] == 'next')
+        keep = [i for i in range(len(new)) if i != first]
+    elif name in ('next_helper', 'legal_helper'):   # one body dropped
+        prefix = 'next_via_' if name == 'next_helper' else 'legal_via_'
+        first = next(i for i, f in enumerate(new) if f[0] == '<='
+                     and str(R._name(f[1])).startswith(prefix))
+        keep = [i for i in range(len(new)) if i != first]
+    else:                                  # definitions only, not calls
+        readers = R.does_readers(forms)
+        out = []
+        for f in forms:
+            if f[0] == '<=' and R._name(f[1]) in readers \
+                    and isinstance(f[1], tuple) and len(f[1]) > 2:
+                f = ('<=', (f[1][0],) + tuple(reversed(f[1][1:]))) + f[2:]
+            out.append(f)
+        return out, R._identity(out)
+    return [new[i] for i in keep], {j: prov[i] for j, i in enumerate(keep)}
+
+
+@pytest.mark.parametrize('name', R.REPRESENTATION_REWRITES)
+def test_verify_catches_a_broken_representation_rewrite(name, monkeypatch):
+    game = 'breakthrough5' if name == 'permute_does' else 'tictactoe'
+    text = _text(game)
+    states, _ = wellformed.walk(text, games=10, seed=0)
+    assert R.verify(name, text, states) == []
+    original = R.FUNCTIONS[name]
+    monkeypatch.setitem(R.FUNCTIONS, name,
+                        lambda forms, seed=0: _broken(name, forms, original))
+    assert R.verify(name, text, states), name
+    monkeypatch.setitem(R.FUNCTIONS, name, original)
+
+
+def test_invariance_rows_take_the_representation_rewrites():
+    from lgref.bench import experiments as E
+    rows = E.invariance_rows(['nim'], ['lgref_v2'], seeds=(0,),
+                             rewrite_names=R.REPRESENTATION_REWRITES)
+    assert [r['rewrite'] for r in rows] == list(R.REPRESENTATION_REWRITES)
+    assert all(0.0 <= r['f1'] <= 1.0 for r in rows)
+    default = E.invariance_rows(['nim'], ['lgref_v2'], seeds=(0,))
+    assert [r['rewrite'] for r in default] == list(R.REWRITES)

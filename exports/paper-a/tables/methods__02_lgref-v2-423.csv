@@ -1,0 +1,10 @@
+method,what it is,overlap,seeded
+`lgref_v21_ra`,"V2.1, V2's representative in Paper A (#453, #456): V2.0's candidates and interventions; the rule level without C9's token split, completed by C11 so every statement is in a group (`lgref-v21-freeze.md`)",as V2.0,yes
+`lgref_v22`,"V2.2 (#499, `lgref-v22-declaration.md` with amendment 1), not frozen: V2.0's candidates and interventions PLUS one candidate per displayed group (split by ownership against the rule level, or deleted whole); the rule level re-cut by C12's rule keys (one group per action and subject, read from `legal` and `does`), the rest of each community whole, the setup group apart, C13's consumer placement (a derived helper with its callers), then C11′, a completion that never fuses or overlaps (a tie goes to one group by a content hash). `info['also_used_by']` is a display-only note. Not the representative",none; each statement in exactly one group,yes
+`lgref_v22_f1`,"V2.2's withdrawn pre-decision draft, kept for its saved runs: C12 and C11′ with a tied fragment shared by each tied group, V2.0's candidates only",a tied fragment is in each tied group,yes
+`random_matched_v22`,V0 re-drawn to V2.2's shapes: `random_matched_v2`'s permutation applied to V2.2's output,as V2.2,yes
+`lgref_v2`,"V2.0 (above), superseded by V2.1; reported in the tables' appendix ""Superseded versions"" (#485)",candidates nest and overlap; the rule level has none,yes
+`random_matched_v21_ra`,V0 re-drawn to V2.1's shapes: `random_matched_v2`'s permutation applied to V2.1's output,as V2.1,yes
+`random_matched_v2`,"V0 re-drawn to V2's shapes: V2's candidates, ownership contexts and rule level under one seeded permutation of the statements. Its leaves are V2's leaves",as V2,yes
+`v2_community_level`,V2's consensus communities with V1's overlap step: the level the C5 threshold is fixed on,post-processing,yes
+`lgref_v2_top_k`,"not a grouping: V2's top k interventions by focus (C6), k = V1's intervention count, from the same rows (`lgref/bench/v2_budget.py`)",n/a,n/a
