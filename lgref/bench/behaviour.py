@@ -71,7 +71,11 @@ def state_set(game, base_text=None):
         how = ('probes + {} base random games ({} states) + {} per variant '
                '({} states)'.format(BASE_GAMES, n_base, VARIANT_GAMES,
                                     n_variant))
-    ordered = sorted(states, key=lambda s: sorted(map(repr, s)))
+    # A GDL-III position also carries its history (#513): two positions
+    # may share their facts, so the history breaks the tie. For GDL-I
+    # and GDL-II every history is empty and the order is unchanged.
+    ordered = sorted(states, key=lambda s: (
+        sorted(map(repr, s)), repr(getattr(s, 'history', ()))))
     return ordered, how
 
 
