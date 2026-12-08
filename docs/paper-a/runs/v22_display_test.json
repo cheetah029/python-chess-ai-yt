@@ -1,5 +1,5 @@
 {
- "commit": "e5edb3b73749f80915e4228bcaf0c2716d1c0470",
+ "commit": "3a0b289aa77d252f01418bed7a4e1e55729cf9aa,e5edb3b73749f80915e4228bcaf0c2716d1c0470",
  "games": [
   "skirmish",
   "kuhnpoker",
@@ -10,6 +10,7 @@
   "dotsboxes_2x2",
   "hex_3x3",
   "checkers_4x4",
+  "foxgeese_mini",
   "chomp_3x3",
   "synth_independent",
   "synth_shared",
@@ -63949,6 +63950,8075 @@
       },
       "collateral_unowned": 0,
       "damage_by_rule": {},
+      "exactness": 57336,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 57336,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 801,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      },
+      "rules_broken": [],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 19985,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      },
+      "rules_broken": [],
+      "shortfall": 19985,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 35,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      },
+      "rules_broken": [],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 44605,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43798,
+       "terminal": 269
+      },
+      "rules_broken": [],
+      "shortfall": 44605,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43798,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 1618,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      },
+      "rules_broken": [],
+      "shortfall": 1618,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": true,
+   "game": "foxgeese_mini",
+   "group": 0,
+   "invalid_reason": "empty",
+   "method": "lgref_v22",
+   "n_changed_atoms": 0,
+   "n_protected": 20,
+   "n_relaxed": 0,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": null,
+    "entropy": null,
+    "n_action_types": 0,
+    "n_rules": 0
+   },
+   "touched": [],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 24520,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 0,
+       "next": 23275,
+       "terminal": 415
+      },
+      "collateral_unowned": 446,
+      "damage_by_rule": {
+       "full_no_capture_win": 495,
+       "full_no_trap": 21,
+       "full_no_turn_limit": 23558
+      },
+      "exactness": 60809,
+      "exactness_by_kind": {
+       "goal": 830,
+       "legal": 0,
+       "next": 59564,
+       "terminal": 415
+      },
+      "rules_broken": [
+       "full_no_capture_win",
+       "full_no_trap",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 36289,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 36289,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 45072,
+      "collateral_by_kind": {
+       "goal": 592,
+       "legal": 0,
+       "next": 44184,
+       "terminal": 296
+      },
+      "collateral_unowned": 446,
+      "damage_by_rule": {
+       "full_no_alternation": 21047,
+       "full_no_fox_movement": 4597,
+       "full_no_trap": 21,
+       "full_no_turn_limit": 44605,
+       "no_fox_capture": 550
+      },
+      "exactness": 45378,
+      "exactness_by_kind": {
+       "goal": 592,
+       "legal": 0,
+       "next": 44490,
+       "terminal": 296
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 306,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 306,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.06666666666666667,
+     "n_probes": 2,
+     "probes_passed": [
+      "a_second_capture_goes_on"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 40970,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 0,
+       "next": 39725,
+       "terminal": 415
+      },
+      "collateral_unowned": 446,
+      "damage_by_rule": {
+       "full_no_alternation": 16450,
+       "full_no_capture_win": 495,
+       "full_no_trap": 21,
+       "full_no_turn_limit": 40008,
+       "no_fox_capture": 550
+      },
+      "exactness": 56358,
+      "exactness_by_kind": {
+       "goal": 4814,
+       "legal": 7060,
+       "next": 42102,
+       "terminal": 2382
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 15388,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 2377,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0625,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 45546,
+      "collateral_by_kind": {
+       "goal": 816,
+       "legal": 0,
+       "next": 44322,
+       "terminal": 408
+      },
+      "collateral_unowned": 446,
+      "damage_by_rule": {
+       "full_no_alternation": 21047,
+       "full_no_capture_win": 495,
+       "full_no_fox_movement": 4597,
+       "full_no_turn_limit": 44605,
+       "no_fox_capture": 550
+      },
+      "exactness": 45560,
+      "exactness_by_kind": {
+       "goal": 816,
+       "legal": 7,
+       "next": 44329,
+       "terminal": 408
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 14,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 7,
+       "next": 7,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.2,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 962,
+      "collateral_by_kind": {
+       "goal": 292,
+       "legal": 0,
+       "next": 524,
+       "terminal": 146
+      },
+      "collateral_unowned": 446,
+      "damage_by_rule": {
+       "full_no_capture_win": 495,
+       "full_no_trap": 21
+      },
+      "exactness": 962,
+      "exactness_by_kind": {
+       "goal": 292,
+       "legal": 0,
+       "next": 524,
+       "terminal": 146
+      },
+      "rules_broken": [
+       "full_no_capture_win",
+       "full_no_trap"
+      ],
+      "shortfall": 0,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.13333333333333333,
+     "n_probes": 2,
+     "probes_passed": [
+      "a_no_limit"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 45017,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 0,
+       "next": 43772,
+       "terminal": 415
+      },
+      "collateral_unowned": 446,
+      "damage_by_rule": {
+       "full_no_alternation": 20497,
+       "full_no_capture_win": 495,
+       "full_no_fox_movement": 4597,
+       "full_no_trap": 21,
+       "full_no_turn_limit": 44055
+      },
+      "exactness": 46085,
+      "exactness_by_kind": {
+       "goal": 840,
+       "legal": 803,
+       "next": 44022,
+       "terminal": 420
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 1068,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 250,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0625,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 1,
+   "invalid_reason": "state 416: fox has no legal move",
+   "method": "lgref_v22",
+   "n_changed_atoms": 45567,
+   "n_protected": 1,
+   "n_relaxed": 0,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": 0.7448153268812957,
+    "entropy": 0.465595435800653,
+    "n_action_types": 5,
+    "n_rules": 6
+   },
+   "touched": [
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82
+   ],
+   "valid": false
+  },
+  {
+   "changes": false,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 57336,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 57336,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 801,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      },
+      "rules_broken": [],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 19985,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      },
+      "rules_broken": [],
+      "shortfall": 19985,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 35,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      },
+      "rules_broken": [],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 44605,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43798,
+       "terminal": 269
+      },
+      "rules_broken": [],
+      "shortfall": 44605,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43798,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 1618,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      },
+      "rules_broken": [],
+      "shortfall": 1618,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": true,
+   "game": "foxgeese_mini",
+   "group": 3,
+   "invalid_reason": "empty",
+   "method": "lgref_v22",
+   "n_changed_atoms": 0,
+   "n_protected": 7,
+   "n_relaxed": 0,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": null,
+    "entropy": null,
+    "n_action_types": 0,
+    "n_rules": 0
+   },
+   "touched": [],
+   "valid": false
+  },
+  {
+   "changes": false,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 57336,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 57336,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 801,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      },
+      "rules_broken": [],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 19985,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      },
+      "rules_broken": [],
+      "shortfall": 19985,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 35,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      },
+      "rules_broken": [],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 44605,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43798,
+       "terminal": 269
+      },
+      "rules_broken": [],
+      "shortfall": 44605,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43798,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 1618,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      },
+      "rules_broken": [],
+      "shortfall": 1618,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": true,
+   "game": "foxgeese_mini",
+   "group": 4,
+   "invalid_reason": "empty",
+   "method": "lgref_v22",
+   "n_changed_atoms": 0,
+   "n_protected": 6,
+   "n_relaxed": 0,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": null,
+    "entropy": null,
+    "n_action_types": 0,
+    "n_rules": 0
+   },
+   "touched": [],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 28671,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 803,
+       "next": 27868,
+       "terminal": 0
+      },
+      "collateral_unowned": 27868,
+      "damage_by_rule": {
+       "no_fox_capture": 803
+      },
+      "exactness": 57339,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 803,
+       "next": 56536,
+       "terminal": 0
+      },
+      "rules_broken": [
+       "no_fox_capture"
+      ],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 57339,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 803,
+       "next": 56536,
+       "terminal": 0
+      },
+      "collateral_unowned": 27868,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 1603
+      },
+      "exactness": 58140,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 803,
+       "next": 56980,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 50365,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 803,
+       "next": 49562,
+       "terminal": 0
+      },
+      "collateral_unowned": 27868,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_turn_limit": 16450,
+       "no_fox_capture": 1603
+      },
+      "exactness": 63376,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7863,
+       "next": 49562,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 13011,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 57339,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 803,
+       "next": 56536,
+       "terminal": 0
+      },
+      "collateral_unowned": 27868,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 1603
+      },
+      "exactness": 57374,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 810,
+       "next": 56543,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 36292,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 803,
+       "next": 35489,
+       "terminal": 0
+      },
+      "collateral_unowned": 27868,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_fox_movement": 2377,
+       "no_fox_capture": 1053
+      },
+      "exactness": 59850,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 803,
+       "next": 58240,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 23558,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 55736,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 55736,
+       "terminal": 0
+      },
+      "collateral_unowned": 27868,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 20497
+      },
+      "exactness": 55751,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 0,
+       "next": 55736,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 15,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 0,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.14285714285714285,
+     "n_probes": 4,
+     "probes_passed": [
+      "a_jump_illegal",
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 5,
+   "invalid_reason": "state 2: fox has no legal move",
+   "method": "lgref_v22",
+   "n_changed_atoms": 57339,
+   "n_protected": 3,
+   "n_relaxed": 3,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": 0.7287884337013202,
+    "entropy": 0.6139088346090592,
+    "n_action_types": 3,
+    "n_rules": 4
+   },
+   "touched": [
+    32,
+    38,
+    39,
+    41,
+    42,
+    43
+   ],
+   "valid": false
+  },
+  {
+   "changes": false,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 57336,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 57336,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 801,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      },
+      "rules_broken": [],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 19985,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      },
+      "rules_broken": [],
+      "shortfall": 19985,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 35,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      },
+      "rules_broken": [],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 44605,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43798,
+       "terminal": 269
+      },
+      "rules_broken": [],
+      "shortfall": 44605,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43798,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 1618,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      },
+      "rules_broken": [],
+      "shortfall": 1618,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": true,
+   "game": "foxgeese_mini",
+   "group": 6,
+   "invalid_reason": "empty",
+   "method": "lgref_v22",
+   "n_changed_atoms": 0,
+   "n_protected": 4,
+   "n_relaxed": 0,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": null,
+    "entropy": null,
+    "n_action_types": 0,
+    "n_rules": 0
+   },
+   "touched": [],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 23033,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 23033,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 23033,
+      "damage_by_rule": {},
+      "exactness": 59475,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 23033,
+       "next": 36442,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 36442,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 36442,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": []
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 43927,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 23033,
+       "next": 20894,
+       "terminal": 0
+      },
+      "collateral_unowned": 23033,
+      "damage_by_rule": {
+       "full_no_alternation": 20894,
+       "full_no_turn_limit": 15900
+      },
+      "exactness": 44728,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 23033,
+       "next": 21338,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 43927,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 23033,
+       "next": 20894,
+       "terminal": 0
+      },
+      "collateral_unowned": 23033,
+      "damage_by_rule": {
+       "full_no_alternation": 20894,
+       "full_no_turn_limit": 15900
+      },
+      "exactness": 63912,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 30093,
+       "next": 27868,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 19985,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 43927,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 23033,
+       "next": 20894,
+       "terminal": 0
+      },
+      "collateral_unowned": 23033,
+      "damage_by_rule": {
+       "full_no_alternation": 20894,
+       "full_no_turn_limit": 15900
+      },
+      "exactness": 43962,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 23040,
+       "next": 20901,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 28027,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 23033,
+       "next": 4994,
+       "terminal": 0
+      },
+      "collateral_unowned": 23033,
+      "damage_by_rule": {
+       "full_no_alternation": 4994
+      },
+      "exactness": 56732,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 23033,
+       "next": 32892,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation"
+      ],
+      "shortfall": 28705,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 27898,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 43927,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 23033,
+       "next": 20894,
+       "terminal": 0
+      },
+      "collateral_unowned": 23033,
+      "damage_by_rule": {
+       "full_no_alternation": 20894,
+       "full_no_turn_limit": 15900
+      },
+      "exactness": 45545,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 23836,
+       "next": 21694,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 1618,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 7,
+   "invalid_reason": "no legal move for geese at the start",
+   "method": "lgref_v22",
+   "n_changed_atoms": 43927,
+   "n_protected": 1,
+   "n_relaxed": 1,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": 1.0,
+    "entropy": 0.0,
+    "n_action_types": 1,
+    "n_rules": 2
+   },
+   "touched": [
+    29,
+    30,
+    31,
+    32
+   ],
+   "valid": false
+  },
+  {
+   "changes": false,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 57336,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 57336,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 801,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      },
+      "rules_broken": [],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 19985,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      },
+      "rules_broken": [],
+      "shortfall": 19985,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 35,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      },
+      "rules_broken": [],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 44605,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43798,
+       "terminal": 269
+      },
+      "rules_broken": [],
+      "shortfall": 44605,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43798,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 1618,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      },
+      "rules_broken": [],
+      "shortfall": 1618,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": true,
+   "game": "foxgeese_mini",
+   "group": 8,
+   "invalid_reason": "empty",
+   "method": "lgref_v22",
+   "n_changed_atoms": 0,
+   "n_protected": 3,
+   "n_relaxed": 0,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": null,
+    "entropy": null,
+    "n_action_types": 0,
+    "n_rules": 0
+   },
+   "touched": [],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 270997,
+      "collateral_by_kind": {
+       "goal": 12,
+       "legal": 127013,
+       "next": 143966,
+       "terminal": 6
+      },
+      "collateral_unowned": 270979,
+      "damage_by_rule": {
+       "full_no_trap": 18
+      },
+      "exactness": 299665,
+      "exactness_by_kind": {
+       "goal": 12,
+       "legal": 127013,
+       "next": 172634,
+       "terminal": 6
+      },
+      "rules_broken": [
+       "full_no_trap"
+      ],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": []
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 299665,
+      "collateral_by_kind": {
+       "goal": 12,
+       "legal": 127013,
+       "next": 172634,
+       "terminal": 6
+      },
+      "collateral_unowned": 270979,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_trap": 18,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 300466,
+      "exactness_by_kind": {
+       "goal": 250,
+       "legal": 127013,
+       "next": 173078,
+       "terminal": 125
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 292691,
+      "collateral_by_kind": {
+       "goal": 12,
+       "legal": 127013,
+       "next": 165660,
+       "terminal": 6
+      },
+      "collateral_unowned": 270979,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_trap": 18,
+       "full_no_turn_limit": 16450,
+       "no_fox_capture": 800
+      },
+      "exactness": 305702,
+      "exactness_by_kind": {
+       "goal": 3996,
+       "legal": 134073,
+       "next": 165660,
+       "terminal": 1973
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 13011,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 299647,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 127013,
+       "next": 172634,
+       "terminal": 0
+      },
+      "collateral_unowned": 270979,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 299664,
+      "exactness_by_kind": {
+       "goal": 2,
+       "legal": 127020,
+       "next": 172641,
+       "terminal": 1
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 17,
+      "shortfall_by_kind": {
+       "goal": 2,
+       "legal": 7,
+       "next": 7,
+       "terminal": 1
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 278618,
+      "collateral_by_kind": {
+       "goal": 12,
+       "legal": 127013,
+       "next": 151587,
+       "terminal": 6
+      },
+      "collateral_unowned": 270979,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_fox_movement": 2377,
+       "full_no_trap": 18,
+       "no_fox_capture": 250
+      },
+      "exactness": 302176,
+      "exactness_by_kind": {
+       "goal": 550,
+       "legal": 127013,
+       "next": 174338,
+       "terminal": 275
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "no_fox_capture"
+      ],
+      "shortfall": 23558,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": []
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 298865,
+      "collateral_by_kind": {
+       "goal": 12,
+       "legal": 127013,
+       "next": 171834,
+       "terminal": 6
+      },
+      "collateral_unowned": 270979,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_fox_movement": 6974,
+       "full_no_trap": 18,
+       "full_no_turn_limit": 20497
+      },
+      "exactness": 299683,
+      "exactness_by_kind": {
+       "goal": 22,
+       "legal": 127816,
+       "next": 171834,
+       "terminal": 11
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 818,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 9,
+   "invalid_reason": null,
+   "method": "lgref_v22",
+   "n_changed_atoms": 299665,
+   "n_protected": 2,
+   "n_relaxed": 1,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": 0.9480553284501027,
+    "entropy": 0.13787556051473143,
+    "n_action_types": 5,
+    "n_rules": 5
+   },
+   "touched": [
+    28,
+    32
+   ],
+   "valid": true
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 7860,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 800,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_fox_movement": 7060
+      },
+      "exactness": 57422,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 50362,
+       "terminal": 0
+      },
+      "rules_broken": [
+       "full_no_fox_movement"
+      ],
+      "shortfall": 49562,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 49562,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 15634,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 8574,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 7774,
+       "full_no_fox_movement": 14034,
+       "full_no_turn_limit": 5147,
+       "no_fox_capture": 800
+      },
+      "exactness": 16435,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 7060,
+       "next": 9018,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 1600,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 1600,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 800,
+       "full_no_turn_limit": 550,
+       "no_fox_capture": 800
+      },
+      "exactness": 7551,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 0,
+       "next": 1600,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 5951,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 0,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.25,
+     "n_probes": 3,
+     "probes_passed": [
+      "a_step_illegal",
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 15634,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 8574,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 7774,
+       "full_no_fox_movement": 14034,
+       "full_no_turn_limit": 5147,
+       "no_fox_capture": 800
+      },
+      "exactness": 15669,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7067,
+       "next": 8581,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 10487,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 3427,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 2627,
+       "full_no_fox_movement": 9437,
+       "no_fox_capture": 250
+      },
+      "exactness": 49945,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 7060,
+       "next": 42078,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 39458,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 38651,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 14834,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 7774,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 6974,
+       "full_no_fox_movement": 14034,
+       "full_no_turn_limit": 4597
+      },
+      "exactness": 15652,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 7863,
+       "next": 7774,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 818,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 10,
+   "invalid_reason": "state 7: fox has no legal move",
+   "method": "lgref_v22",
+   "n_changed_atoms": 15634,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": 0.8976589484456953,
+    "entropy": 0.47637292633105277,
+    "n_action_types": 2,
+    "n_rules": 4
+   },
+   "touched": [
+    34,
+    35,
+    40
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 6405,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {},
+      "exactness": 35073,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 28668,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 35073,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 28668,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 35874,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 6405,
+       "next": 29112,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 28099,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 21694,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_turn_limit": 16450,
+       "no_fox_capture": 800
+      },
+      "exactness": 41110,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 13465,
+       "next": 21694,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 13011,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 35073,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 28668,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 35108,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 6412,
+       "next": 28675,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 14026,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 7621,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_fox_movement": 2377,
+       "no_fox_capture": 250
+      },
+      "exactness": 37584,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 6405,
+       "next": 30372,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 23558,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 34273,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 27868,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 20497
+      },
+      "exactness": 35091,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 7208,
+       "next": 27868,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 818,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 11,
+   "invalid_reason": "no legal move for fox at the start",
+   "method": "lgref_v22",
+   "n_changed_atoms": 35073,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": 0.5957289082770222,
+    "entropy": 0.7404620549983667,
+    "n_action_types": 4,
+    "n_rules": 4
+   },
+   "touched": [
+    36,
+    44,
+    45
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 44121,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 37301,
+       "next": 5990,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_capture_win": 238,
+       "full_no_fox_movement": 7060,
+       "full_no_trap": 14,
+       "full_no_turn_limit": 538,
+       "no_fox_capture": 803
+      },
+      "exactness": 72789,
+      "exactness_by_kind": {
+       "goal": 830,
+       "legal": 37301,
+       "next": 34658,
+       "terminal": 0
+      },
+      "rules_broken": [
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 72551,
+      "collateral_by_kind": {
+       "goal": 592,
+       "legal": 37301,
+       "next": 34658,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 14034,
+       "full_no_trap": 14,
+       "full_no_turn_limit": 21585,
+       "no_fox_capture": 1603
+      },
+      "exactness": 73114,
+      "exactness_by_kind": {
+       "goal": 592,
+       "legal": 37301,
+       "next": 35102,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 563,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 58755,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 30241,
+       "next": 27684,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_capture_win": 238,
+       "full_no_trap": 14,
+       "full_no_turn_limit": 16988,
+       "no_fox_capture": 1603
+      },
+      "exactness": 64706,
+      "exactness_by_kind": {
+       "goal": 4814,
+       "legal": 30241,
+       "next": 27684,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 5951,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 0,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 72775,
+      "collateral_by_kind": {
+       "goal": 816,
+       "legal": 37301,
+       "next": 34658,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_capture_win": 238,
+       "full_no_fox_movement": 14034,
+       "full_no_turn_limit": 21585,
+       "no_fox_capture": 1603
+      },
+      "exactness": 72796,
+      "exactness_by_kind": {
+       "goal": 816,
+       "legal": 37308,
+       "next": 34665,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 21,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 51204,
+      "collateral_by_kind": {
+       "goal": 292,
+       "legal": 37301,
+       "next": 13611,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_capture_win": 238,
+       "full_no_fox_movement": 9437,
+       "full_no_trap": 14,
+       "no_fox_capture": 1053
+      },
+      "exactness": 74224,
+      "exactness_by_kind": {
+       "goal": 292,
+       "legal": 37301,
+       "next": 36362,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "no_fox_capture"
+      ],
+      "shortfall": 23020,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 71186,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 36498,
+       "next": 33858,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_capture_win": 238,
+       "full_no_fox_movement": 14034,
+       "full_no_trap": 14,
+       "full_no_turn_limit": 21035
+      },
+      "exactness": 71201,
+      "exactness_by_kind": {
+       "goal": 840,
+       "legal": 36498,
+       "next": 33858,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 15,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 0,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 12,
+   "invalid_reason": "roles changed: ['fox', 'geese'] -> []",
+   "method": "lgref_v22",
+   "n_changed_atoms": 72789,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": 0.6034840429185728,
+    "entropy": 0.6566674918209312,
+    "n_action_types": 6,
+    "n_rules": 6
+   },
+   "touched": [
+    0,
+    1
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 48283,
+      "collateral_by_kind": {
+       "goal": 2,
+       "legal": 24279,
+       "next": 24001,
+       "terminal": 1
+      },
+      "collateral_unowned": 48280,
+      "damage_by_rule": {
+       "full_no_trap": 3
+      },
+      "exactness": 105619,
+      "exactness_by_kind": {
+       "goal": 2,
+       "legal": 24279,
+       "next": 81337,
+       "terminal": 1
+      },
+      "rules_broken": [
+       "full_no_trap"
+      ],
+      "shortfall": 57336,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 48283,
+      "collateral_by_kind": {
+       "goal": 2,
+       "legal": 24279,
+       "next": 24001,
+       "terminal": 1
+      },
+      "collateral_unowned": 48280,
+      "damage_by_rule": {
+       "full_no_trap": 3
+      },
+      "exactness": 49084,
+      "exactness_by_kind": {
+       "goal": 240,
+       "legal": 24279,
+       "next": 24445,
+       "terminal": 120
+      },
+      "rules_broken": [
+       "full_no_trap"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": []
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 48283,
+      "collateral_by_kind": {
+       "goal": 2,
+       "legal": 24279,
+       "next": 24001,
+       "terminal": 1
+      },
+      "collateral_unowned": 48280,
+      "damage_by_rule": {
+       "full_no_trap": 3
+      },
+      "exactness": 68268,
+      "exactness_by_kind": {
+       "goal": 3986,
+       "legal": 31339,
+       "next": 30975,
+       "terminal": 1968
+      },
+      "rules_broken": [
+       "full_no_trap"
+      ],
+      "shortfall": 19985,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 48280,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 24279,
+       "next": 24001,
+       "terminal": 0
+      },
+      "collateral_unowned": 48280,
+      "damage_by_rule": {},
+      "exactness": 48312,
+      "exactness_by_kind": {
+       "goal": 12,
+       "legal": 24286,
+       "next": 24008,
+       "terminal": 6
+      },
+      "rules_broken": [],
+      "shortfall": 32,
+      "shortfall_by_kind": {
+       "goal": 12,
+       "legal": 7,
+       "next": 7,
+       "terminal": 6
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 48283,
+      "collateral_by_kind": {
+       "goal": 2,
+       "legal": 24279,
+       "next": 24001,
+       "terminal": 1
+      },
+      "collateral_unowned": 48280,
+      "damage_by_rule": {
+       "full_no_trap": 3
+      },
+      "exactness": 92888,
+      "exactness_by_kind": {
+       "goal": 540,
+       "legal": 24279,
+       "next": 67799,
+       "terminal": 270
+      },
+      "rules_broken": [
+       "full_no_trap"
+      ],
+      "shortfall": 44605,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43798,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 48283,
+      "collateral_by_kind": {
+       "goal": 2,
+       "legal": 24279,
+       "next": 24001,
+       "terminal": 1
+      },
+      "collateral_unowned": 48280,
+      "damage_by_rule": {
+       "full_no_trap": 3
+      },
+      "exactness": 49901,
+      "exactness_by_kind": {
+       "goal": 12,
+       "legal": 25082,
+       "next": 24801,
+       "terminal": 6
+      },
+      "rules_broken": [
+       "full_no_trap"
+      ],
+      "shortfall": 1618,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 13,
+   "invalid_reason": null,
+   "method": "lgref_v22",
+   "n_changed_atoms": 48283,
+   "n_protected": 2,
+   "n_relaxed": 1,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": 0.9999378663297641,
+    "entropy": 0.0006403726452105153,
+    "n_action_types": 3,
+    "n_rules": 1
+   },
+   "touched": [
+    33
+   ],
+   "valid": true
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 28668,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {},
+      "exactness": 57336,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 57336,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 58137,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 57780,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 50362,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 50362,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_turn_limit": 16450,
+       "no_fox_capture": 800
+      },
+      "exactness": 63373,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 50362,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 13011,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 57336,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 57371,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 57343,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 36289,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 36289,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_fox_movement": 2377,
+       "no_fox_capture": 250
+      },
+      "exactness": 59847,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 59040,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 23558,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 56536,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 56536,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 20497
+      },
+      "exactness": 57354,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 56536,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 818,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 14,
+   "invalid_reason": null,
+   "method": "lgref_v22",
+   "n_changed_atoms": 57336,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": 0.728826566206223,
+    "entropy": 0.6137705476611104,
+    "n_action_types": 3,
+    "n_rules": 4
+   },
+   "touched": [
+    42,
+    43
+   ],
+   "valid": true
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 28668,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {},
+      "exactness": 57336,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 1.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 57336,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 58137,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 57780,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 50362,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 50362,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_turn_limit": 16450,
+       "no_fox_capture": 800
+      },
+      "exactness": 63373,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 50362,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 13011,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 57336,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 57371,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 57343,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 36289,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 36289,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_fox_movement": 2377,
+       "no_fox_capture": 250
+      },
+      "exactness": 59847,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 59040,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 23558,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 56536,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 56536,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 20497
+      },
+      "exactness": 57354,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 56536,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 818,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 15,
+   "invalid_reason": "own play: non-terminal state, fox has no legal move: fox(3,4) goose(1,2) goose(2,1) goose(3,1) goose(4,1) lost(0) tick(1)",
+   "method": "lgref_v22",
+   "n_changed_atoms": 57336,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "ownership",
+   "scatter": {
+    "concentration": 0.728826566206223,
+    "entropy": 0.6137705476611104,
+    "n_action_types": 3,
+    "n_rules": 4
+   },
+   "touched": [
+    46,
+    47
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 21297,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 21297,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_turn_limit": 20497
+      },
+      "exactness": 57336,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "rules_broken": [
+       "full_no_turn_limit"
+      ],
+      "shortfall": 36039,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 36039,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 42594,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 42594,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 21297,
+       "full_no_fox_movement": 4597,
+       "full_no_turn_limit": 41544,
+       "no_fox_capture": 800
+      },
+      "exactness": 43395,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 43038,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 37997,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 37997,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 16700,
+       "full_no_turn_limit": 36947,
+       "no_fox_capture": 800
+      },
+      "exactness": 53385,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 40374,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 15388,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 2377,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 42594,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 42594,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 21297,
+       "full_no_fox_movement": 4597,
+       "full_no_turn_limit": 41544,
+       "no_fox_capture": 800
+      },
+      "exactness": 42629,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 42601,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 1050,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 1050,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 250,
+       "no_fox_capture": 250
+      },
+      "exactness": 4111,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 3304,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "no_fox_capture"
+      ],
+      "shortfall": 3061,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 2254,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 41794,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 41794,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 20497,
+       "full_no_fox_movement": 4597,
+       "full_no_turn_limit": 40994
+      },
+      "exactness": 42612,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 41794,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 818,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 0,
+   "invalid_reason": null,
+   "method": "lgref_v22",
+   "n_changed_atoms": 42594,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.7465840259191435,
+    "entropy": 0.6120423401903525,
+    "n_action_types": 3,
+    "n_rules": 4
+   },
+   "touched": [
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67
+   ],
+   "valid": true
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 26897,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 7060,
+       "next": 18592,
+       "terminal": 415
+      },
+      "collateral_unowned": 360,
+      "damage_by_rule": {
+       "full_no_capture_win": 495,
+       "full_no_fox_movement": 7060,
+       "full_no_trap": 21,
+       "full_no_turn_limit": 18961
+      },
+      "exactness": 60809,
+      "exactness_by_kind": {
+       "goal": 830,
+       "legal": 7060,
+       "next": 52504,
+       "terminal": 415
+      },
+      "rules_broken": [
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 33912,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 33912,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 49826,
+      "collateral_by_kind": {
+       "goal": 592,
+       "legal": 7060,
+       "next": 41878,
+       "terminal": 296
+      },
+      "collateral_unowned": 360,
+      "damage_by_rule": {
+       "full_no_alternation": 23424,
+       "full_no_fox_movement": 14034,
+       "full_no_trap": 21,
+       "full_no_turn_limit": 40008,
+       "no_fox_capture": 550
+      },
+      "exactness": 50132,
+      "exactness_by_kind": {
+       "goal": 592,
+       "legal": 7060,
+       "next": 42184,
+       "terminal": 296
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 306,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 306,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0625,
+     "n_probes": 2,
+     "probes_passed": [
+      "a_second_capture_goes_on"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 36287,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 0,
+       "next": 35042,
+       "terminal": 415
+      },
+      "collateral_unowned": 360,
+      "damage_by_rule": {
+       "full_no_alternation": 16450,
+       "full_no_capture_win": 495,
+       "full_no_trap": 21,
+       "full_no_turn_limit": 35411,
+       "no_fox_capture": 550
+      },
+      "exactness": 42238,
+      "exactness_by_kind": {
+       "goal": 4814,
+       "legal": 0,
+       "next": 35042,
+       "terminal": 2382
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 5951,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 0,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.058823529411764705,
+     "n_probes": 3,
+     "probes_passed": [
+      "a_step_illegal",
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 50300,
+      "collateral_by_kind": {
+       "goal": 816,
+       "legal": 7060,
+       "next": 42016,
+       "terminal": 408
+      },
+      "collateral_unowned": 360,
+      "damage_by_rule": {
+       "full_no_alternation": 23424,
+       "full_no_capture_win": 495,
+       "full_no_fox_movement": 14034,
+       "full_no_turn_limit": 40008,
+       "no_fox_capture": 550
+      },
+      "exactness": 50314,
+      "exactness_by_kind": {
+       "goal": 816,
+       "legal": 7067,
+       "next": 42023,
+       "terminal": 408
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 14,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 7,
+       "next": 7,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.1875,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 10313,
+      "collateral_by_kind": {
+       "goal": 292,
+       "legal": 7060,
+       "next": 2815,
+       "terminal": 146
+      },
+      "collateral_unowned": 360,
+      "damage_by_rule": {
+       "full_no_alternation": 2377,
+       "full_no_capture_win": 495,
+       "full_no_fox_movement": 9437,
+       "full_no_trap": 21
+      },
+      "exactness": 14910,
+      "exactness_by_kind": {
+       "goal": 292,
+       "legal": 7060,
+       "next": 7412,
+       "terminal": 146
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_trap"
+      ],
+      "shortfall": 4597,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 4597,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.125,
+     "n_probes": 2,
+     "probes_passed": [
+      "a_no_limit"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 49771,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 7060,
+       "next": 41466,
+       "terminal": 415
+      },
+      "collateral_unowned": 360,
+      "damage_by_rule": {
+       "full_no_alternation": 22874,
+       "full_no_capture_win": 495,
+       "full_no_fox_movement": 14034,
+       "full_no_trap": 21,
+       "full_no_turn_limit": 39458
+      },
+      "exactness": 50839,
+      "exactness_by_kind": {
+       "goal": 840,
+       "legal": 7863,
+       "next": 41716,
+       "terminal": 420
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 1068,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 250,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.058823529411764705,
+     "n_probes": 4,
+     "probes_passed": []
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 1,
+   "invalid_reason": "state 7: fox has no legal move",
+   "method": "lgref_v22",
+   "n_changed_atoms": 50321,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.6744500308022495,
+    "entropy": 0.5050056973649482,
+    "n_action_types": 5,
+    "n_rules": 6
+   },
+   "touched": [
+    33,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 48922,
+      "collateral_by_kind": {
+       "goal": 12036,
+       "legal": 30896,
+       "next": 0,
+       "terminal": 5990
+      },
+      "collateral_unowned": 35093,
+      "damage_by_rule": {
+       "full_no_fox_movement": 13011,
+       "no_fox_capture": 818
+      },
+      "exactness": 77590,
+      "exactness_by_kind": {
+       "goal": 12036,
+       "legal": 30896,
+       "next": 28668,
+       "terminal": 5990
+      },
+      "rules_broken": [
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": []
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 77590,
+      "collateral_by_kind": {
+       "goal": 12036,
+       "legal": 30896,
+       "next": 28668,
+       "terminal": 5990
+      },
+      "collateral_unowned": 35093,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 19985,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 1618
+      },
+      "exactness": 78391,
+      "exactness_by_kind": {
+       "goal": 12274,
+       "legal": 30896,
+       "next": 29112,
+       "terminal": 6109
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 57605,
+      "collateral_by_kind": {
+       "goal": 8052,
+       "legal": 23836,
+       "next": 21694,
+       "terminal": 4023
+      },
+      "collateral_unowned": 35093,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_turn_limit": 16450,
+       "no_fox_capture": 1618
+      },
+      "exactness": 57605,
+      "exactness_by_kind": {
+       "goal": 8052,
+       "legal": 23836,
+       "next": 21694,
+       "terminal": 4023
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 0,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "b_no_jump_means_trapped"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 77590,
+      "collateral_by_kind": {
+       "goal": 12036,
+       "legal": 30896,
+       "next": 28668,
+       "terminal": 5990
+      },
+      "collateral_unowned": 35093,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 19985,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 1618
+      },
+      "exactness": 77625,
+      "exactness_by_kind": {
+       "goal": 12050,
+       "legal": 30903,
+       "next": 28675,
+       "terminal": 5997
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 56543,
+      "collateral_by_kind": {
+       "goal": 12036,
+       "legal": 30896,
+       "next": 7621,
+       "terminal": 5990
+      },
+      "collateral_unowned": 35093,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_fox_movement": 15388,
+       "no_fox_capture": 1068
+      },
+      "exactness": 80101,
+      "exactness_by_kind": {
+       "goal": 12574,
+       "legal": 30896,
+       "next": 30372,
+       "terminal": 6259
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 23558,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 75972,
+      "collateral_by_kind": {
+       "goal": 12026,
+       "legal": 30093,
+       "next": 27868,
+       "terminal": 5985
+      },
+      "collateral_unowned": 35093,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_fox_movement": 19985,
+       "full_no_turn_limit": 20497
+      },
+      "exactness": 75972,
+      "exactness_by_kind": {
+       "goal": 12026,
+       "legal": 30093,
+       "next": 27868,
+       "terminal": 5985
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 0,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "a_jump_illegal",
+      "b_jump_only_means_trapped",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 3,
+   "invalid_reason": "the start state is already terminal",
+   "method": "lgref_v22",
+   "n_changed_atoms": 77590,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.5661425441422864,
+    "entropy": 0.7445683408926903,
+    "n_action_types": 5,
+    "n_rules": 4
+   },
+   "touched": [
+    2,
+    3,
+    4,
+    5,
+    23,
+    24,
+    25
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 27664,
+      "collateral_by_kind": {
+       "goal": 4276,
+       "legal": 21275,
+       "next": 0,
+       "terminal": 2113
+      },
+      "collateral_unowned": 14653,
+      "damage_by_rule": {
+       "full_no_fox_movement": 13011
+      },
+      "exactness": 65184,
+      "exactness_by_kind": {
+       "goal": 4276,
+       "legal": 21275,
+       "next": 37520,
+       "terminal": 2113
+      },
+      "rules_broken": [
+       "full_no_fox_movement"
+      ],
+      "shortfall": 37520,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 37520,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 47480,
+      "collateral_by_kind": {
+       "goal": 4276,
+       "legal": 21275,
+       "next": 19816,
+       "terminal": 2113
+      },
+      "collateral_unowned": 14653,
+      "damage_by_rule": {
+       "full_no_alternation": 19816,
+       "full_no_fox_movement": 19985,
+       "full_no_turn_limit": 14153
+      },
+      "exactness": 48281,
+      "exactness_by_kind": {
+       "goal": 4514,
+       "legal": 21275,
+       "next": 20260,
+       "terminal": 2232
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 27495,
+      "collateral_by_kind": {
+       "goal": 292,
+       "legal": 14215,
+       "next": 12842,
+       "terminal": 146
+      },
+      "collateral_unowned": 14653,
+      "damage_by_rule": {
+       "full_no_alternation": 12842,
+       "full_no_turn_limit": 9556
+      },
+      "exactness": 27495,
+      "exactness_by_kind": {
+       "goal": 292,
+       "legal": 14215,
+       "next": 12842,
+       "terminal": 146
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 0,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      }
+     },
+     "all_probes": true,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "a_step_illegal",
+      "b_no_jump_means_trapped",
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 47480,
+      "collateral_by_kind": {
+       "goal": 4276,
+       "legal": 21275,
+       "next": 19816,
+       "terminal": 2113
+      },
+      "collateral_unowned": 14653,
+      "damage_by_rule": {
+       "full_no_alternation": 19816,
+       "full_no_fox_movement": 19985,
+       "full_no_turn_limit": 14153
+      },
+      "exactness": 47515,
+      "exactness_by_kind": {
+       "goal": 4290,
+       "legal": 21282,
+       "next": 19823,
+       "terminal": 2120
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 33327,
+      "collateral_by_kind": {
+       "goal": 4276,
+       "legal": 21275,
+       "next": 5663,
+       "terminal": 2113
+      },
+      "collateral_unowned": 14653,
+      "damage_by_rule": {
+       "full_no_alternation": 5663,
+       "full_no_fox_movement": 15388
+      },
+      "exactness": 63779,
+      "exactness_by_kind": {
+       "goal": 4814,
+       "legal": 21275,
+       "next": 35308,
+       "terminal": 2382
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement"
+      ],
+      "shortfall": 30452,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 29645,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 47480,
+      "collateral_by_kind": {
+       "goal": 4276,
+       "legal": 21275,
+       "next": 19816,
+       "terminal": 2113
+      },
+      "collateral_unowned": 14653,
+      "damage_by_rule": {
+       "full_no_alternation": 19816,
+       "full_no_fox_movement": 19985,
+       "full_no_turn_limit": 14153
+      },
+      "exactness": 49098,
+      "exactness_by_kind": {
+       "goal": 4286,
+       "legal": 22078,
+       "next": 20616,
+       "terminal": 2118
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 1618,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 4,
+   "invalid_reason": "state 12: fox has two goal values",
+   "method": "lgref_v22",
+   "n_changed_atoms": 47480,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.5698609941027801,
+    "entropy": 0.7473345991005153,
+    "n_action_types": 4,
+    "n_rules": 3
+   },
+   "touched": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 818,
+      "collateral_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "no_fox_capture": 818
+      },
+      "exactness": 57354,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 56536,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "no_fox_capture"
+      ],
+      "shortfall": 56536,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 56536,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 1618,
+      "collateral_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 800,
+       "full_no_turn_limit": 550,
+       "no_fox_capture": 1618
+      },
+      "exactness": 2419,
+      "exactness_by_kind": {
+       "goal": 248,
+       "legal": 803,
+       "next": 1244,
+       "terminal": 124
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 1618,
+      "collateral_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 800,
+       "full_no_turn_limit": 550,
+       "no_fox_capture": 1618
+      },
+      "exactness": 21603,
+      "exactness_by_kind": {
+       "goal": 3994,
+       "legal": 7863,
+       "next": 7774,
+       "terminal": 1972
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 19985,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 1618,
+      "collateral_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 800,
+       "full_no_turn_limit": 550,
+       "no_fox_capture": 1618
+      },
+      "exactness": 1653,
+      "exactness_by_kind": {
+       "goal": 24,
+       "legal": 810,
+       "next": 807,
+       "terminal": 12
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 1068,
+      "collateral_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 250,
+       "terminal": 5
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 250,
+       "no_fox_capture": 1068
+      },
+      "exactness": 45123,
+      "exactness_by_kind": {
+       "goal": 548,
+       "legal": 803,
+       "next": 43498,
+       "terminal": 274
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "no_fox_capture"
+      ],
+      "shortfall": 44055,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43248,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 0,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 0,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      }
+     },
+     "all_probes": true,
+     "edit_jaccard": 0.14285714285714285,
+     "n_probes": 4,
+     "probes_passed": [
+      "a_jump_illegal",
+      "b_jump_only_means_trapped",
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 5,
+   "invalid_reason": null,
+   "method": "lgref_v22",
+   "n_changed_atoms": 1618,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.9907292954264524,
+    "entropy": 0.053270600180992625,
+    "n_action_types": 3,
+    "n_rules": 3
+   },
+   "touched": [
+    21,
+    22,
+    37,
+    38,
+    39,
+    41
+   ],
+   "valid": true
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 818,
+      "collateral_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "no_fox_capture": 818
+      },
+      "exactness": 57354,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 56536,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "no_fox_capture"
+      ],
+      "shortfall": 56536,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 56536,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 1618,
+      "collateral_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 800,
+       "full_no_turn_limit": 550,
+       "no_fox_capture": 1618
+      },
+      "exactness": 2419,
+      "exactness_by_kind": {
+       "goal": 248,
+       "legal": 803,
+       "next": 1244,
+       "terminal": 124
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 1618,
+      "collateral_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 800,
+       "full_no_turn_limit": 550,
+       "no_fox_capture": 1618
+      },
+      "exactness": 21603,
+      "exactness_by_kind": {
+       "goal": 3994,
+       "legal": 7863,
+       "next": 7774,
+       "terminal": 1972
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 19985,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 1618,
+      "collateral_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 800,
+       "full_no_turn_limit": 550,
+       "no_fox_capture": 1618
+      },
+      "exactness": 1653,
+      "exactness_by_kind": {
+       "goal": 24,
+       "legal": 810,
+       "next": 807,
+       "terminal": 12
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 1068,
+      "collateral_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 250,
+       "terminal": 5
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 250,
+       "no_fox_capture": 1068
+      },
+      "exactness": 45123,
+      "exactness_by_kind": {
+       "goal": 548,
+       "legal": 803,
+       "next": 43498,
+       "terminal": 274
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "no_fox_capture"
+      ],
+      "shortfall": 44055,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 43248,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 0,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 0,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      }
+     },
+     "all_probes": true,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "a_jump_illegal",
+      "b_jump_only_means_trapped",
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 6,
+   "invalid_reason": null,
+   "method": "lgref_v22",
+   "n_changed_atoms": 1618,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.9907292954264524,
+    "entropy": 0.053270600180992625,
+    "n_action_types": 3,
+    "n_rules": 3
+   },
+   "touched": [
+    15,
+    16,
+    17,
+    18
+   ],
+   "valid": true
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 32825,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 0,
+       "terminal": 3264
+      },
+      "collateral_unowned": 32825,
+      "damage_by_rule": {},
+      "exactness": 69267,
+      "exactness_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 36442,
+       "terminal": 3264
+      },
+      "rules_broken": [],
+      "shortfall": 36442,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 36442,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": []
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 53719,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 20894,
+       "terminal": 3264
+      },
+      "collateral_unowned": 32825,
+      "damage_by_rule": {
+       "full_no_alternation": 20894,
+       "full_no_turn_limit": 15900
+      },
+      "exactness": 54520,
+      "exactness_by_kind": {
+       "goal": 6766,
+       "legal": 23033,
+       "next": 21338,
+       "terminal": 3383
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 53719,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 20894,
+       "terminal": 3264
+      },
+      "collateral_unowned": 32825,
+      "damage_by_rule": {
+       "full_no_alternation": 20894,
+       "full_no_turn_limit": 15900
+      },
+      "exactness": 73704,
+      "exactness_by_kind": {
+       "goal": 10512,
+       "legal": 30093,
+       "next": 27868,
+       "terminal": 5231
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 19985,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 53719,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 20894,
+       "terminal": 3264
+      },
+      "collateral_unowned": 32825,
+      "damage_by_rule": {
+       "full_no_alternation": 20894,
+       "full_no_turn_limit": 15900
+      },
+      "exactness": 53754,
+      "exactness_by_kind": {
+       "goal": 6542,
+       "legal": 23040,
+       "next": 20901,
+       "terminal": 3271
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 37819,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 4994,
+       "terminal": 3264
+      },
+      "collateral_unowned": 32825,
+      "damage_by_rule": {
+       "full_no_alternation": 4994
+      },
+      "exactness": 66524,
+      "exactness_by_kind": {
+       "goal": 7066,
+       "legal": 23033,
+       "next": 32892,
+       "terminal": 3533
+      },
+      "rules_broken": [
+       "full_no_alternation"
+      ],
+      "shortfall": 28705,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 27898,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 53719,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 20894,
+       "terminal": 3264
+      },
+      "collateral_unowned": 32825,
+      "damage_by_rule": {
+       "full_no_alternation": 20894,
+       "full_no_turn_limit": 15900
+      },
+      "exactness": 55337,
+      "exactness_by_kind": {
+       "goal": 6538,
+       "legal": 23836,
+       "next": 21694,
+       "terminal": 3269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 1618,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 7,
+   "invalid_reason": "the start state is already terminal",
+   "method": "lgref_v22",
+   "n_changed_atoms": 53719,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.8177181258027886,
+    "entropy": 0.5378248739170409,
+    "n_action_types": 3,
+    "n_rules": 2
+   },
+   "touched": [
+    28,
+    29,
+    30,
+    31
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 8845,
+      "collateral_by_kind": {
+       "goal": 18,
+       "legal": 8818,
+       "next": 0,
+       "terminal": 9
+      },
+      "collateral_unowned": 8845,
+      "damage_by_rule": {},
+      "exactness": 58129,
+      "exactness_by_kind": {
+       "goal": 18,
+       "legal": 8818,
+       "next": 49284,
+       "terminal": 9
+      },
+      "rules_broken": [],
+      "shortfall": 49284,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 49284,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": []
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 16897,
+      "collateral_by_kind": {
+       "goal": 18,
+       "legal": 8818,
+       "next": 8052,
+       "terminal": 9
+      },
+      "collateral_unowned": 8845,
+      "damage_by_rule": {
+       "full_no_alternation": 8052,
+       "full_no_turn_limit": 6344
+      },
+      "exactness": 17698,
+      "exactness_by_kind": {
+       "goal": 256,
+       "legal": 8818,
+       "next": 8496,
+       "terminal": 128
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 16897,
+      "collateral_by_kind": {
+       "goal": 18,
+       "legal": 8818,
+       "next": 8052,
+       "terminal": 9
+      },
+      "collateral_unowned": 8845,
+      "damage_by_rule": {
+       "full_no_alternation": 8052,
+       "full_no_turn_limit": 6344
+      },
+      "exactness": 36882,
+      "exactness_by_kind": {
+       "goal": 4002,
+       "legal": 15878,
+       "next": 15026,
+       "terminal": 1976
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 19985,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 16897,
+      "collateral_by_kind": {
+       "goal": 18,
+       "legal": 8818,
+       "next": 8052,
+       "terminal": 9
+      },
+      "collateral_unowned": 8845,
+      "damage_by_rule": {
+       "full_no_alternation": 8052,
+       "full_no_turn_limit": 6344
+      },
+      "exactness": 16932,
+      "exactness_by_kind": {
+       "goal": 32,
+       "legal": 8825,
+       "next": 8059,
+       "terminal": 16
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 10553,
+      "collateral_by_kind": {
+       "goal": 18,
+       "legal": 8818,
+       "next": 1708,
+       "terminal": 9
+      },
+      "collateral_unowned": 8845,
+      "damage_by_rule": {
+       "full_no_alternation": 1708
+      },
+      "exactness": 48814,
+      "exactness_by_kind": {
+       "goal": 556,
+       "legal": 8818,
+       "next": 39162,
+       "terminal": 278
+      },
+      "rules_broken": [
+       "full_no_alternation"
+      ],
+      "shortfall": 38261,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 37454,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 16897,
+      "collateral_by_kind": {
+       "goal": 18,
+       "legal": 8818,
+       "next": 8052,
+       "terminal": 9
+      },
+      "collateral_unowned": 8845,
+      "damage_by_rule": {
+       "full_no_alternation": 8052,
+       "full_no_turn_limit": 6344
+      },
+      "exactness": 18515,
+      "exactness_by_kind": {
+       "goal": 28,
+       "legal": 9621,
+       "next": 8852,
+       "terminal": 14
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 1618,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 8,
+   "invalid_reason": "the start state is already terminal",
+   "method": "lgref_v22",
+   "n_changed_atoms": 16897,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.9984020832100373,
+    "entropy": 0.011744643268634326,
+    "n_action_types": 3,
+    "n_rules": 2
+   },
+   "touched": [
+    6,
+    7,
+    8
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 40599,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 7774,
+       "terminal": 3264
+      },
+      "collateral_unowned": 40599,
+      "damage_by_rule": {},
+      "exactness": 69267,
+      "exactness_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 36442,
+       "terminal": 3264
+      },
+      "rules_broken": [],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": []
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 69267,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 36442,
+       "terminal": 3264
+      },
+      "collateral_unowned": 40599,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 70068,
+      "exactness_by_kind": {
+       "goal": 6766,
+       "legal": 23033,
+       "next": 36886,
+       "terminal": 3383
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 62293,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 29468,
+       "terminal": 3264
+      },
+      "collateral_unowned": 40599,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_turn_limit": 16450,
+       "no_fox_capture": 800
+      },
+      "exactness": 75304,
+      "exactness_by_kind": {
+       "goal": 10512,
+       "legal": 30093,
+       "next": 29468,
+       "terminal": 5231
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 13011,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 69267,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 36442,
+       "terminal": 3264
+      },
+      "collateral_unowned": 40599,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 69302,
+      "exactness_by_kind": {
+       "goal": 6542,
+       "legal": 23040,
+       "next": 36449,
+       "terminal": 3271
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 48220,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 15395,
+       "terminal": 3264
+      },
+      "collateral_unowned": 40599,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_fox_movement": 2377,
+       "no_fox_capture": 250
+      },
+      "exactness": 71778,
+      "exactness_by_kind": {
+       "goal": 7066,
+       "legal": 23033,
+       "next": 38146,
+       "terminal": 3533
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 23558,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 68467,
+      "collateral_by_kind": {
+       "goal": 6528,
+       "legal": 23033,
+       "next": 35642,
+       "terminal": 3264
+      },
+      "collateral_unowned": 40599,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 20497
+      },
+      "exactness": 69285,
+      "exactness_by_kind": {
+       "goal": 6538,
+       "legal": 23836,
+       "next": 35642,
+       "terminal": 3269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 818,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 9,
+   "invalid_reason": "the start state is already terminal",
+   "method": "lgref_v22",
+   "n_changed_atoms": 69267,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.6341692292144888,
+    "entropy": 0.6618009884053478,
+    "n_action_types": 5,
+    "n_rules": 4
+   },
+   "touched": [
+    26,
+    27,
+    32
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 7860,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 800,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_fox_movement": 7060
+      },
+      "exactness": 57422,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 50362,
+       "terminal": 0
+      },
+      "rules_broken": [
+       "full_no_fox_movement"
+      ],
+      "shortfall": 49562,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 49562,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 15634,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 8574,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 7774,
+       "full_no_fox_movement": 14034,
+       "full_no_turn_limit": 5147,
+       "no_fox_capture": 800
+      },
+      "exactness": 16435,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 7060,
+       "next": 9018,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 1600,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 1600,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 800,
+       "full_no_turn_limit": 550,
+       "no_fox_capture": 800
+      },
+      "exactness": 7551,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 0,
+       "next": 1600,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 5951,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 0,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.25,
+     "n_probes": 3,
+     "probes_passed": [
+      "a_step_illegal",
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 15634,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 8574,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 7774,
+       "full_no_fox_movement": 14034,
+       "full_no_turn_limit": 5147,
+       "no_fox_capture": 800
+      },
+      "exactness": 15669,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7067,
+       "next": 8581,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 10487,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 3427,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 2627,
+       "full_no_fox_movement": 9437,
+       "no_fox_capture": 250
+      },
+      "exactness": 49945,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 7060,
+       "next": 42078,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 39458,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 38651,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 14834,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 7060,
+       "next": 7774,
+       "terminal": 0
+      },
+      "collateral_unowned": 800,
+      "damage_by_rule": {
+       "full_no_alternation": 6974,
+       "full_no_fox_movement": 14034,
+       "full_no_turn_limit": 4597
+      },
+      "exactness": 15652,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 7863,
+       "next": 7774,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 818,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 10,
+   "invalid_reason": "state 7: fox has no legal move",
+   "method": "lgref_v22",
+   "n_changed_atoms": 15634,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.8976589484456953,
+    "entropy": 0.47637292633105277,
+    "n_action_types": 2,
+    "n_rules": 4
+   },
+   "touched": [
+    34,
+    35,
+    40
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 6405,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {},
+      "exactness": 35073,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 28668,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 35073,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 28668,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 35874,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 6405,
+       "next": 29112,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 28099,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 21694,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_turn_limit": 16450,
+       "no_fox_capture": 800
+      },
+      "exactness": 41110,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 13465,
+       "next": 21694,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 13011,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 35073,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 28668,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 35108,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 6412,
+       "next": 28675,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 14026,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 7621,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_fox_movement": 2377,
+       "no_fox_capture": 250
+      },
+      "exactness": 37584,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 6405,
+       "next": 30372,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 23558,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 34273,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 6405,
+       "next": 27868,
+       "terminal": 0
+      },
+      "collateral_unowned": 6405,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 20497
+      },
+      "exactness": 35091,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 7208,
+       "next": 27868,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 818,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 11,
+   "invalid_reason": "no legal move for fox at the start",
+   "method": "lgref_v22",
+   "n_changed_atoms": 35073,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.5957289082770222,
+    "entropy": 0.7404620549983667,
+    "n_action_types": 4,
+    "n_rules": 4
+   },
+   "touched": [
+    36,
+    44,
+    45
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 44121,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 37301,
+       "next": 5990,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_capture_win": 238,
+       "full_no_fox_movement": 7060,
+       "full_no_trap": 14,
+       "full_no_turn_limit": 538,
+       "no_fox_capture": 803
+      },
+      "exactness": 72789,
+      "exactness_by_kind": {
+       "goal": 830,
+       "legal": 37301,
+       "next": 34658,
+       "terminal": 0
+      },
+      "rules_broken": [
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 72551,
+      "collateral_by_kind": {
+       "goal": 592,
+       "legal": 37301,
+       "next": 34658,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 14034,
+       "full_no_trap": 14,
+       "full_no_turn_limit": 21585,
+       "no_fox_capture": 1603
+      },
+      "exactness": 73114,
+      "exactness_by_kind": {
+       "goal": 592,
+       "legal": 37301,
+       "next": 35102,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 563,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 58755,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 30241,
+       "next": 27684,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_capture_win": 238,
+       "full_no_trap": 14,
+       "full_no_turn_limit": 16988,
+       "no_fox_capture": 1603
+      },
+      "exactness": 64706,
+      "exactness_by_kind": {
+       "goal": 4814,
+       "legal": 30241,
+       "next": 27684,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_trap",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 5951,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 0,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 72775,
+      "collateral_by_kind": {
+       "goal": 816,
+       "legal": 37301,
+       "next": 34658,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_capture_win": 238,
+       "full_no_fox_movement": 14034,
+       "full_no_turn_limit": 21585,
+       "no_fox_capture": 1603
+      },
+      "exactness": 72796,
+      "exactness_by_kind": {
+       "goal": 816,
+       "legal": 37308,
+       "next": 34665,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 21,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 51204,
+      "collateral_by_kind": {
+       "goal": 292,
+       "legal": 37301,
+       "next": 13611,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_capture_win": 238,
+       "full_no_fox_movement": 9437,
+       "full_no_trap": 14,
+       "no_fox_capture": 1053
+      },
+      "exactness": 74224,
+      "exactness_by_kind": {
+       "goal": 292,
+       "legal": 37301,
+       "next": 36362,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "no_fox_capture"
+      ],
+      "shortfall": 23020,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 71186,
+      "collateral_by_kind": {
+       "goal": 830,
+       "legal": 36498,
+       "next": 33858,
+       "terminal": 0
+      },
+      "collateral_unowned": 35468,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_capture_win": 238,
+       "full_no_fox_movement": 14034,
+       "full_no_trap": 14,
+       "full_no_turn_limit": 21035
+      },
+      "exactness": 71201,
+      "exactness_by_kind": {
+       "goal": 840,
+       "legal": 36498,
+       "next": 33858,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_capture_win",
+       "full_no_fox_movement",
+       "full_no_trap",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 15,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 0,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 12,
+   "invalid_reason": "roles changed: ['fox', 'geese'] -> []",
+   "method": "lgref_v22",
+   "n_changed_atoms": 72789,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.6034840429185728,
+    "entropy": 0.6566674918209312,
+    "n_action_types": 6,
+    "n_rules": 6
+   },
+   "touched": [
+    0,
+    1
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 13011,
+      "collateral_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 0,
+       "terminal": 1967
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_fox_movement": 13011
+      },
+      "exactness": 63373,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 50362,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_fox_movement"
+      ],
+      "shortfall": 50362,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 50362,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 19985,
+      "collateral_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 6974,
+       "full_no_fox_movement": 19985,
+       "full_no_turn_limit": 4597
+      },
+      "exactness": 20786,
+      "exactness_by_kind": {
+       "goal": 4222,
+       "legal": 7060,
+       "next": 7418,
+       "terminal": 2086
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
+      "exactness": 0,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 0,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      }
+     },
+     "all_probes": true,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "a_step_illegal",
+      "b_no_jump_means_trapped",
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 19985,
+      "collateral_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 6974,
+       "full_no_fox_movement": 19985,
+       "full_no_turn_limit": 4597
+      },
+      "exactness": 20020,
+      "exactness_by_kind": {
+       "goal": 3998,
+       "legal": 7067,
+       "next": 6981,
+       "terminal": 1974
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 15388,
+      "collateral_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 2377,
+       "terminal": 1967
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 2377,
+       "full_no_fox_movement": 15388
+      },
+      "exactness": 55396,
+      "exactness_by_kind": {
+       "goal": 4522,
+       "legal": 7060,
+       "next": 41578,
+       "terminal": 2236
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement"
+      ],
+      "shortfall": 40008,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 39201,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 19985,
+      "collateral_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 6974,
+       "terminal": 1967
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {
+       "full_no_alternation": 6974,
+       "full_no_fox_movement": 19985,
+       "full_no_turn_limit": 4597
+      },
+      "exactness": 21603,
+      "exactness_by_kind": {
+       "goal": 3994,
+       "legal": 7863,
+       "next": 7774,
+       "terminal": 1972
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 1618,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 800,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 13,
+   "invalid_reason": "state 12: fox has two goal values",
+   "method": "lgref_v22",
+   "n_changed_atoms": 19985,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.7022266700025018,
+    "entropy": 0.7262975852425188,
+    "n_action_types": 3,
+    "n_rules": 3
+   },
+   "touched": [
+    19,
+    20
+   ],
+   "valid": false
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 28668,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {},
+      "exactness": 57336,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 57336,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 58137,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 57780,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 50362,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 50362,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_turn_limit": 16450,
+       "no_fox_capture": 800
+      },
+      "exactness": 63373,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 50362,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 13011,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 57336,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 57371,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 57343,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": []
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 36289,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 36289,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_fox_movement": 2377,
+       "no_fox_capture": 250
+      },
+      "exactness": 59847,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 59040,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 23558,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 56536,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 56536,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 20497
+      },
+      "exactness": 57354,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 56536,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 818,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 14,
+   "invalid_reason": null,
+   "method": "lgref_v22",
+   "n_changed_atoms": 57336,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.728826566206223,
+    "entropy": 0.6137705476611104,
+    "n_action_types": 3,
+    "n_rules": 4
+   },
+   "touched": [
+    42,
+    43
+   ],
+   "valid": true
+  },
+  {
+   "changes": true,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 28668,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {},
+      "exactness": 57336,
+      "exactness_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "rules_broken": [],
+      "shortfall": 28668,
+      "shortfall_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 28668,
+       "terminal": 0
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 1.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_moves_unchanged"
+     ]
+    },
+    "full_no_capture_win": {
+     "ablation": {
+      "collateral": 57336,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 58137,
+      "exactness_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 57780,
+       "terminal": 119
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 801,
+      "shortfall_by_kind": {
+       "goal": 238,
+       "legal": 0,
+       "next": 444,
+       "terminal": 119
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "full_no_fox_movement": {
+     "ablation": {
+      "collateral": 50362,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 50362,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 21694,
+       "full_no_turn_limit": 16450,
+       "no_fox_capture": 800
+      },
+      "exactness": 63373,
+      "exactness_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 50362,
+       "terminal": 1967
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 13011,
+      "shortfall_by_kind": {
+       "goal": 3984,
+       "legal": 7060,
+       "next": 0,
+       "terminal": 1967
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_geese_unchanged"
+     ]
+    },
+    "full_no_trap": {
+     "ablation": {
+      "collateral": 57336,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 57336,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 28668,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 21047,
+       "no_fox_capture": 800
+      },
+      "exactness": 57371,
+      "exactness_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 57343,
+       "terminal": 7
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit",
+       "no_fox_capture"
+      ],
+      "shortfall": 35,
+      "shortfall_by_kind": {
+       "goal": 14,
+       "legal": 7,
+       "next": 7,
+       "terminal": 7
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 3,
+     "probes_passed": [
+      "c_capture_win_unchanged"
+     ]
+    },
+    "full_no_turn_limit": {
+     "ablation": {
+      "collateral": 36289,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 36289,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 7621,
+       "full_no_fox_movement": 2377,
+       "no_fox_capture": 250
+      },
+      "exactness": 59847,
+      "exactness_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 59040,
+       "terminal": 269
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "no_fox_capture"
+      ],
+      "shortfall": 23558,
+      "shortfall_by_kind": {
+       "goal": 538,
+       "legal": 0,
+       "next": 22751,
+       "terminal": 269
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 2,
+     "probes_passed": [
+      "b_trap_unchanged"
+     ]
+    },
+    "no_fox_capture": {
+     "ablation": {
+      "collateral": 56536,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 56536,
+       "terminal": 0
+      },
+      "collateral_unowned": 28668,
+      "damage_by_rule": {
+       "full_no_alternation": 27868,
+       "full_no_fox_movement": 6974,
+       "full_no_turn_limit": 20497
+      },
+      "exactness": 57354,
+      "exactness_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 56536,
+       "terminal": 5
+      },
+      "rules_broken": [
+       "full_no_alternation",
+       "full_no_fox_movement",
+       "full_no_turn_limit"
+      ],
+      "shortfall": 818,
+      "shortfall_by_kind": {
+       "goal": 10,
+       "legal": 803,
+       "next": 0,
+       "terminal": 5
+      }
+     },
+     "all_probes": false,
+     "edit_jaccard": 0.0,
+     "n_probes": 4,
+     "probes_passed": [
+      "c_step_unchanged",
+      "d_turn_limit_unchanged"
+     ]
+    }
+   },
+   "draw": null,
+   "empty": false,
+   "game": "foxgeese_mini",
+   "group": 15,
+   "invalid_reason": "own play: non-terminal state, fox has no legal move: fox(3,4) goose(1,2) goose(2,1) goose(3,1) goose(4,1) lost(0) tick(1)",
+   "method": "lgref_v22",
+   "n_changed_atoms": 57336,
+   "n_protected": 0,
+   "n_relaxed": 0,
+   "procedure": "delete_group",
+   "scatter": {
+    "concentration": 0.728826566206223,
+    "entropy": 0.6137705476611104,
+    "n_action_types": 3,
+    "n_rules": 4
+   },
+   "touched": [
+    46,
+    47
+   ],
+   "valid": false
+  },
+  {
+   "changes": false,
+   "changes_by_ref": {
+    "full_no_alternation": {
+     "ablation": {
+      "collateral": 0,
+      "collateral_by_kind": {
+       "goal": 0,
+       "legal": 0,
+       "next": 0,
+       "terminal": 0
+      },
+      "collateral_unowned": 0,
+      "damage_by_rule": {},
       "exactness": 340,
       "exactness_by_kind": {
        "goal": 0,
@@ -74646,6 +82716,65 @@
    "removals_reused": 4,
    "seconds": 36.9,
    "state_set": "full probes + all 5349 reachable states"
+  },
+  "foxgeese_mini": {
+   "changes": {
+    "full_no_alternation": {
+     "kind": "coverage",
+     "rule": "alternation",
+     "touched": [
+      46,
+      47
+     ]
+    },
+    "full_no_capture_win": {
+     "kind": "coverage",
+     "rule": "capture_win",
+     "touched": [
+      73
+     ]
+    },
+    "full_no_fox_movement": {
+     "kind": "coverage",
+     "rule": "fox_movement",
+     "touched": [
+      34,
+      70
+     ]
+    },
+    "full_no_trap": {
+     "kind": "coverage",
+     "rule": "trap",
+     "touched": [
+      74,
+      75,
+      76
+     ]
+    },
+    "full_no_turn_limit": {
+     "kind": "coverage",
+     "rule": "turn_limit",
+     "touched": [
+      68,
+      75
+     ]
+    },
+    "no_fox_capture": {
+     "kind": "coverage",
+     "rule": "fox_capture",
+     "touched": [
+      38,
+      71
+     ]
+    }
+   },
+   "n_states": 6405,
+   "reference_seconds": 18.7,
+   "references_cached": false,
+   "removals_evaluated": 21,
+   "removals_reused": 9,
+   "seconds": 74.9,
+   "state_set": "full probes + 200 base games + 50 per full variant"
   },
   "hex_3x3": {
    "changes": {
