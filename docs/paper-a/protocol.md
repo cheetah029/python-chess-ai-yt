@@ -913,3 +913,30 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     values, possibly none) was added; no targeted probe uses it. An old
     bug was fixed: a probe could not state or test a fact of no
     arguments; no targeted probe used one, so no state set changes.
+- **2026-12-07 (#513), an old bug fixed, after all test results.**
+  - *GDL-III positions now carry their play history.* GDL-III answers
+    `knows` against the joint moves played so far, not against the
+    state, but the benchmark handled positions as bare states:
+    - `wellformed.at` set only the state;
+    - `walk` reused one game for all its random games, so the history
+      grew across games;
+    - `check`, `behaviour` and the probes evaluated knowledge at an
+      empty history.
+  - Knowledge in Muddy Children, Cheryl's Birthday and Russian Cards
+    was therefore read against the wrong play.
+  - *The fix.* A GDL-III position is now `wellformed.Position`: the
+    facts plus the history, with the history counted in equality.
+    `at` sets the history (the empty one for a bare state such as a
+    probe's), `successor` and `walk` return positions, and each random
+    game starts fresh. The rewrite check renames the history with the
+    facts.
+  - *GDL-I and GDL-II are unchanged.* Their positions stay plain
+    frozensets, and their state sets and behaviour are byte-identical
+    (checked on five games).
+  - *What it touches.* Only measurements that read behaviour on the
+    three GDL-III test games. They have no targeted variants, so
+    Experiments 1, 5 and 10 and the play-outs never measured them. The
+    displayed-group removals (full coverage, #505) did, for every
+    version. The reference cache keys include these sources, so no
+    stale row is reused. Groupings, consistency and BCubed do not read
+    behaviour and do not change.

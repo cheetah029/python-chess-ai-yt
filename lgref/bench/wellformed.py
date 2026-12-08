@@ -90,9 +90,67 @@ def open_game(text):
     return GGPGame(text)
 
 
+class Position(frozenset):
+    """A GDL-III position: the state's facts AND the play that led there
+    (#513). GDL-III answers `knows` against the play history (the joint
+    moves so far), so a bare state does not fix what a role knows, and
+    two positions with the same facts but different histories are
+    different positions. Equality and hashing include the history.
+
+    GDL-I and GDL-II positions stay plain frozensets: nothing about
+    them depends on history, and they are handled exactly as before.
+    `history` is a tuple of joint moves, each a tuple of (role, move)
+    pairs in the game's role order, as `GGPGame.history` holds them."""
+
+    __slots__ = ('history',)
+
+    def __new__(cls, facts, history=()):
+        self = frozenset.__new__(cls, facts)
+        self.history = tuple(history)
+        return self
+
+    def __eq__(self, other):
+        if isinstance(other, Position):
+            return (self.history == other.history
+                    and frozenset.__eq__(self, other))
+        return NotImplemented if not isinstance(other, frozenset) else False
+
+    def __ne__(self, other):
+        result = self.__eq__(other)
+        return result if result is NotImplemented else not result
+
+    def __hash__(self):
+        return hash((frozenset(self), self.history))
+
+    def __reduce__(self):
+        return (Position, (frozenset(self), self.history))
+
+    def __repr__(self):
+        return 'Position({!r}, history={!r})'.format(
+            sorted(map(repr, self)), self.history)
+
+
+def is_epistemic(game):
+    """True for a GDL-III game, whose positions carry their history."""
+    return getattr(game, '_knowledge', None) is not None
+
+
+def position(game):
+    """The game's current position: a frozenset of its facts, or for a
+    GDL-III game a `Position` that also carries its play history."""
+    if is_epistemic(game):
+        return Position(game.state, game.history)
+    return frozenset(game.state)
+
+
 def at(game, state):
-    """Point `game` at `state` and return it."""
+    """Point `game` at `state` and return it. For a GDL-III game the
+    history is set too: the position's own (#513), or the empty history
+    for a bare state (a probe state, the start), never the history left
+    behind by an earlier query on the same game object."""
     game.state = set(state)
+    if is_epistemic(game):
+        game.history = tuple(getattr(state, 'history', ()))
     return game
 
 
@@ -110,7 +168,7 @@ def goal_values(game, role):
 def successor(game, state, moves):
     at(game, state)
     game.step(moves)
-    return frozenset(game.state)
+    return position(game)
 
 
 def walk(text, exhaustive=False, limit=100000, games=200, seed=0,
@@ -121,7 +179,7 @@ def walk(text, exhaustive=False, limit=100000, games=200, seed=0,
     says so in `mode`, so a truncated census is never read as complete.
     """
     game = open_game(text)
-    root = frozenset(game.state)
+    root = position(game)
     if exhaustive:
         seen, order = {root}, [root]
         queue = collections.deque([root])
