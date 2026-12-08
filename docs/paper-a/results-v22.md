@@ -892,3 +892,72 @@ it is **dropped and round 6 stays the freeze candidate**:
   homestead's purity worsens 3.86 to 4.31 with 6 one-statement groups
   (12 groups change); the other six games do not change.
 Homestead's removal check was therefore not run.
+
+---
+
+# The test-set run of frozen V2.2 (2026-12-07)
+
+Run **once**, after the freeze (`lgref-v22-freeze.md`), at the frozen
+commit e5edb3b (every run records it), one step at a time under the
+memory guard. Runs: `runs/v22_rule_level_test.json` (snapshot),
+`runs/v22_display_test.json` (displayed-group removals),
+`runs/v22_exp4_test.json` (consistency, 5 seeds, 1,354 s),
+`runs/v22_exp2_test.json` (BCubed, 30 draws, 606 s).
+
+**Held: foxgeese_mini and muddychildren's displayed-group removals.**
+Some removals there make the validity check's own-play walk hang in the
+knowledge reasoner (the coordinator's diagnosis; the earlier versions'
+runs on these two games never finished either). The coordinator fixes
+the cause as its own change and reruns both; until then the removal
+check below covers the other **13 test games**. Every other measure
+covers all 15.
+
+## 1. Displayed-group removals (13 test games)
+
+V2.2's removals are this run's. V2.0's and V2.1's rows, and the V0
+control (`random_matched`, seed 0) for "neither matches", are the
+post-freeze item-8 test runs (48ee0f0, the same measuring code). Where
+both runs made the same intervention (same game, procedure, statements,
+protected and relaxed counts), all **146 rows are equal**; the
+reference side (changes, state counts) is equal on every game.
+Scored by `runs/v22_display_test_score.py` into
+`runs/v22_display_test_scored.json`. Wins / ties / losses for V2.2 on
+the both-valid rules (D(b)):
+
+| procedure | against | both-valid rules | D(b) | with "neither matches" |
+|---|---|---|---|---|
+| ownership | V2.1 | 55 | **17 / 26 / 12** | **13 / 39 / 3** (24 neither) |
+| ownership | V2.0 | 55 | 4 / 26 / 25 | 4 / 33 / 18 (15 neither) |
+| delete group | V2.1 | 61 | 12 / 33 / 16 | 10 / 45 / 6 (23 neither) |
+| delete group | V2.0 | 65 | 0 / 25 / 40 | 0 / 32 / 33 (9 neither) |
+
+Valid removals / displayed groups: ownership V2.2 44 / 140, V2.1
+45 / 134, V2.0 91 / 271; delete group V2.2 59 / 140, V2.1 64 / 134,
+V2.0 177 / 271.
+
+So on the test games V2.2 beats V2.1 under ownership (the declared
+procedure) and loses to it under whole-group deletion without the
+control (with it, 10 / 45 / 6); against V2.0, whose many smaller groups
+give more and closer valid removals, V2.2 loses on both procedures.
+
+## 2. The objective claim
+
+- **(a) Pool-only candidates and contexts equal V2.0's on 15 of 15 test
+  games: holds.**
+- **(b) Mean rule-level consistency 0.9608, at least V1's 0.9401:
+  holds.** V2.1 0.9478, V2.0 0.9755; V2.2's null 0.6151. V2.2 is below
+  V2.1 on 4 games (muddychildren, cherylsbirthday, checkers_4x4,
+  chomp_3x3).
+
+## 3. Purity, BCubed, the groups (15 games)
+
+- Purity (subjective; lower is better): mean 1.569 against V2.1's
+  1.835, lower on 11 of 15 games.
+- BCubed (Metric 12, 30 draws): mean 0.629 against V2.1's 0.576; higher
+  on 11 of 15. V0 re-drawn to V2.2's shapes 0.343 (to V2.1's, 0.341).
+- Largest group 49 for both (russiancards); one-statement groups 12 for
+  both; pattern A 1 (V2.1 9), pattern B 13 (V2.1 29).
+- Exactly one group per statement on 15 of 15. **The no-fusing
+  safeguard (I4) does not hold on 2 test games, kuhnpoker and
+  leducholdem** (I1 and I3 hold on all 15). Reported as measured; it
+  changes nothing (frozen).

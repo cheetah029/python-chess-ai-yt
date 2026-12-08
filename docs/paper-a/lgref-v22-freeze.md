@@ -138,5 +138,12 @@ each run, with V2.1's runners and seeds:
    the objective claim (a), pool-only candidates equal V2.0's on every
    test game.
 
-After the test-set run, Royal Chess gets one final run of grouping only,
-reported beside V2.1's.
+**Royal Chess (note of 2026-12-07, after the freeze).** The frozen
+`lgref_v22` was run on the current `docs/gdl/integrated.gdl` (last
+changed at dbdc238, 597 statements; 14.3 s): its groups equal round 6's
+and the inspection page's round-6 groups exactly (88.1% alignment, 50 of
+75 one-category groups, largest 41, no one-statement group). **That is
+not the definitive Royal Chess run:** the current description lacks the
+repetition rule (issue #450, required by the user on 2026-11-28). The
+definitive run is made on the corrected description after #450 merges.
+The method stays frozen; only the game description changes.
