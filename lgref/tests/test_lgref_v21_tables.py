@@ -24,7 +24,9 @@ DOC = os.path.join(REPO, 'docs', 'paper-a', 'grouping-version-tables.md')
 BEFORE_V21 = '73bc61c'
 V21_BESIDE = 'fe9af9c'
 GROUPING_METRICS = ('Metric 11:', 'Metric 12:')
-SUPERSEDED_SUFFIX = ' · V2.0'
+#: The appendix heading suffix: ' · V2.0' before #517, ' · superseded'
+#: since V2.1 joined V2.0 there.
+SUPERSEDED_SUFFIXES = (' · V2.0', ' · superseded')
 
 
 def _published(commit):
@@ -55,8 +57,9 @@ def parse(text):
             # The appendix "Superseded versions" (#485) holds V2.0's
             # column and lines: read them as the metric's own section.
             section, header = heading.group(1), None
-            if section.endswith(SUPERSEDED_SUFFIX):
-                section = section[:-len(SUPERSEDED_SUFFIX)]
+            for suffix in SUPERSEDED_SUFFIXES:
+                if section.endswith(suffix):
+                    section = section[:-len(suffix)]
             continue
         if not raw.strip():
             header = None
@@ -92,27 +95,35 @@ def test_every_cell_published_before_v21_is_unchanged():
         checked += 1
     assert checked > 5000
     for (section, label), value in old_lines.items():
-        if _grouping(section):
-            label = label.replace('V2 − V1', 'V2.0 − V1').replace(
-                'V2 − V0 (V2 shapes)', 'V2.0 − V0 (V2 shapes)')
+        # V2 meant V2.0 then; V2.0's lines are in the appendix
+        # "Superseded versions" (#485, #517) for every metric.
+        label = label.replace('V2 − V1', 'V2.0 − V1').replace(
+            'V2 − V0 (V2 shapes)', 'V2.0 − V0 (V2 shapes)')
         assert lines[(section, label)] == value, (section, label)
 
 
-def test_representative_column_is_v21():
+def test_v21_column_is_kept_in_the_appendix():
+    """V2.1 represented V2 from 2026-12-01 to 2026-12-07 (#456); since
+    #517 its column and lines are in the appendix "Superseded
+    versions", unchanged."""
     published, published_lines = parse(_published(V21_BESIDE))
     cells, lines = parse(_now())
-    rows = {(s, r) for s, r, c in cells if c == 'V2 (V2.1)'}
+    rows = {(s, r) for s, r, c in cells if c == 'V2.1'}
     assert rows
     for section, row in rows:
-        new = cells[(section, row, 'V2 (V2.1)')]
+        new = cells[(section, row, 'V2.1')]
         if _grouping(section):
             assert new == published[(section, row, 'V2.1')], (section, row)
         else:
             # Metrics 1-10 and the valid rate: V2.0's interventions
             assert new == cells[(section, row, 'V2.0')], (section, row)
+    checked = 0
     for (section, label), value in published_lines.items():
         if label.startswith('V2.1 − V1'):
-            assert lines[(section, label.replace('V2.1', 'V2'))] == value
-        if label.startswith('V2.1 − V2'):
-            assert lines[(section, label.replace('V2.1 − V2',
-                                                 'V2 − V2.0'))] == value
+            assert lines[(section, label)] == value
+            checked += 1
+        if label.startswith('V2.1 − V2,'):
+            assert lines[(section, label.replace(
+                'V2.1 − V2,', 'V2.1 − V2.0,'))] == value
+            checked += 1
+    assert checked >= 8

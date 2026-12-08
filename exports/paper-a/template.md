@@ -21,9 +21,9 @@ differs. Per-game rows that are too bulky for this file are in
 decided (2026-12-06) that V2.1 cannot be Paper A's method while it
 produces oversized catch-all groups, and that V2.2 be developed on the
 development games until the user approved it, and only then frozen and
-run on the test set. V2.2 status: @@value v22. The version tables below
-still show V2.1 in V2's column until they are regenerated with the
-representative; V2.0 is in the appendix of superseded versions.
+run on the test set. V2.2 status: @@value v22. The version tables show
+V2's representative in V2's column; V2.0 and V2.1 are in their appendix
+of superseded versions.
 The working title keeps the word "mechanics" as given. Everywhere else
 the project's terminology is used (Section 2).
 
@@ -379,9 +379,8 @@ exact). The correction: only the leaves (C1) are deletion-only. The
 other settings were rechecked under the correction (C5 and C9 read only
 groupings, untouched by C4; C6's tie-breaks all score +11 again).
 
-**V2.1 (V2's representative from 2026-12-01; under the user's decision
-of 2026-12-06 it is to be superseded by an approved V2.2; the user's decision,
-2026-12-01).** V2.0's candidates, interventions and settings, so its
+**V2.1 (V2's representative from 2026-12-01, the user's decision;
+superseded by V2.2 on 2026-12-07).** V2.0's candidates, interventions and settings, so its
 Metrics 1-10 equal V2.0's on every game. Only the rule level changes:
 no C9 token split (each consensus community shown whole), and a
 completion step C11: every one-statement unit (a group of one, or a
@@ -491,7 +490,7 @@ The Nim diagnosis:
 | V0.0 | null (random, shape-matched) | 2026-11-26 | 379b67d | 8d8a0ed |
 | V1.8 | V1's representative; the Paper A freeze | 2026-11-27 | ab7b33b | ab7b33b (merge of PR #357) |
 | V2.0 | superseded by V2.1 | 2026-11-28 | 0ed85de | 7aa677b |
-| V2.1 | V2's representative until an approved V2.2 (see Status) | 2026-11-30 | 048268c | fe9af9c |
+| V2.1 | V2's representative 2026-12-01 to 2026-12-07; superseded by V2.2 | 2026-11-30 | 048268c | fe9af9c |
 | V2.2 | @@value v22 (see Status) | @@value v22_freeze_date | @@value v22_code_sha | @@value v22_main_sha |
 
 *Source: `docs/lgref-versions.md`, `docs/paper-a/freeze.md`,
@@ -731,7 +730,7 @@ grouping effectiveness (see the framing above); M11 and M12 are the
 supporting grouping evidence.
 
 The version tables compare LGREF's versions by their representatives
-(V0, V1, V2 = V2.1) with V2's budget-matched result, V2's nulls, the
+(V0, V1, V2 = @@value representative) with V2's budget-matched result, V2's nulls, the
 labelled post-freeze variant (†) and the nine baselines. Each total is
 the set's total row: for M1-M5 and M9, **k/n = rules with 0
 differences of n targeted rules** (12 dev, 20 test); for M6 and M8,
@@ -739,7 +738,7 @@ differences of n targeted rules** (12 dev, 20 test); for M6 and M8,
 ablation**; for M7 the mean (m in brackets); for M10-M12 the mean over
 games. V0 cells are means over 30 draws with a 95% interval over draws.
 "same as V0 (V2 shapes)" (in the source: "same interventions as V0
-(V2 shapes)") marks the V2.1 null, which shares V2's null's
+(V2 shapes)") marks the representative's null, which shares V2's null's
 interventions; "not a grouping" marks the
 budget-matched column on grouping metrics.
 
@@ -906,7 +905,7 @@ its interval on the revised sheets: the terminal edge off, +0.045
 [0.003, 0.090] (on the original sheets +0.031 [−0.000, 0.066]). Not
 adopted (Section 4.1). All 35 variants: `tables/results-dev__26_*.csv`.
 
-### 7.5 V2.1, the representative display (objective gate, subjective ratings)
+### 7.5 V2.1's display (V2's representative 2026-12-01 to 2026-12-07)
 
 @@table results-v21.md 1
 
@@ -1266,12 +1265,13 @@ merge that rewrote it (the problem of issue #195):
 
 @@vt_lines main delete_group
 
-## Appendix B. Superseded versions: V2.0
+## Appendix B. Superseded versions: V2.0 and V2.1
 
 V2.0 is V2's first frozen build, superseded by V2.1 (the user's
-decision, 2026-12-01). It has the same candidates and interventions as
-V2.1, so its M1-M10 equal V2.1's by construction (checked on every
-game); it differs on M11-M12, the displayed rule level.
+decision, 2026-12-01); V2.1 was superseded by V2.2 (the user's
+decision, 2026-12-07). V2.0, V2.1 and V2.2 have the same candidates and
+interventions, so their M1-M10 are equal by construction (checked on
+every game); they differ on M11-M12, the displayed rule level.
 
 **Ownership, development set:**
 
@@ -1283,15 +1283,11 @@ game); it differs on M11-M12, the displayed rule level.
 
 @@vt_lines superseded ownership
 
-**Delete-group, development set:**
+**Delete-group** (development and test sets):
 
-@@vt_totals superseded delete_group dev
+(Per-game and total cells: `tables/vt_superseded_delete_group_m*.csv`.)
 
-**Delete-group, test set:**
-
-@@vt_totals superseded delete_group test
-
-@@vt_lines superseded delete_group
+(The superseded builds' comparison lines under delete-group: `tables/vt_comparison_lines.csv`, part `superseded`, procedure `delete_group`.)
 
 ## Appendix C. Index of the CSV tables
 
@@ -1338,4 +1334,4 @@ table's position in the document):
 - **Statement**: one computer-readable GDL rule or fact.
 - **V0, V1, V2**: LGREF's identification versions (random null; static
   statement graph; hierarchy of candidates). V2's representative is
-  V2.1; V2.0 is superseded.
+  @@value representative; V2.0 and V2.1 are superseded.

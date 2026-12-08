@@ -140,7 +140,7 @@ def test_results_doc_grouping_numbers_match_the_tables():
     # metric; Metrics 11 and 12 are the grouping metrics)
     found = []
     for metric in (11, 12):
-        section = re.search(r'^### Metric {}:.*? · V2\.0$(.*?)^#'.format(
+        section = re.search(r'^### Metric {}:.*? · superseded$(.*?)^#'.format(
             metric), tables, re.MULTILINE | re.DOTALL).group(1)
         found += re.findall(r'^- V2.0 − V0 \(V2 shapes\), test: the same, '
                             r'against the pooled draws: (\S+)', section,
