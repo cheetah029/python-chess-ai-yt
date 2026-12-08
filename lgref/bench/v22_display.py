@@ -597,19 +597,19 @@ def main(argv=None):
     from lgref.bench import catalog
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = parser.add_subparsers(dest='what', required=True)
-    p = sub.add_parser('run')
-    p.add_argument('--split', default='dev')
-    p.add_argument('--games', default='')
-    p.add_argument('--methods', required=True)
-    p.add_argument('--out', required=True)
-    p.add_argument('--cache', default=None,
-                   help='directory caching the reference side and rows')
-    p = sub.add_parser('merge')
-    p.add_argument('--out', required=True)
-    p.add_argument('parts', nargs='+')
-    p = sub.add_parser('playouts')
-    p.add_argument('--record', required=True)
-    p.add_argument('--out', required=True)
+    run_p = sub.add_parser('run')
+    run_p.add_argument('--split', default='dev')
+    run_p.add_argument('--games', default='')
+    run_p.add_argument('--methods', required=True)
+    run_p.add_argument('--out', required=True)
+    run_p.add_argument('--cache', default=None,
+                       help='directory caching the reference side and rows')
+    merge_p = sub.add_parser('merge')
+    merge_p.add_argument('--out', required=True)
+    merge_p.add_argument('parts', nargs='+')
+    play_p = sub.add_parser('playouts')
+    play_p.add_argument('--record', required=True)
+    play_p.add_argument('--out', required=True)
     args = parser.parse_args(argv)
     if args.what == 'playouts':
         with open(args.record) as handle:
