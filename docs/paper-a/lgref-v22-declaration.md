@@ -1,6 +1,6 @@
 # LGREF V2.2: declaration before building (#499)
 
-**Status (2026-12-06).** **In development** on the development games (the user's decision): V2.2 keeps being developed, without new version numbers, until the user approves it. Iteration 1 (amendment 1) did not meet R1′ (0.9559 < 0.9564; `results-v22.md`); iteration 2 is amendment 2. Not frozen; no test-set or Royal Chess run. An early freeze (521bc85) is withdrawn as a pre-decision draft (`lgref-v22-withdrawn-draft-freeze.md`). V2.1 stays the representative until the user decides.
+**Status (2026-12-07).** **Frozen** as development round 6, at the user's explicit approval (`lgref-v22-freeze.md`); `lgref_v22` is round 6, and every earlier round keeps its own method. Before the freeze: V2.2 was developed on the development games without new version numbers (amendments 1-10); round 7 was tried and withdrawn. The test-set run follows, once, as declared below.
 
 Written **before any V2.2 method code is committed and before the
 official V2.2 run**, as `docs/strictly-better-method.md` asks: the

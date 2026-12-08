@@ -1134,9 +1134,12 @@ def test_every_statement_in_exactly_one_group_on_development_games(
 
 
 def test_keyed_statements_group_by_key(dev_runs):
-    """Every key of 2+ statements outside the setup group is inside
-    exactly one displayed group."""
-    for game, (nodes, _old, new) in dev_runs.items():
+    """Round 3 plus (iii) (V2.2's name before the freeze): every key of
+    2+ statements outside the setup group is inside exactly one displayed
+    group. Round 6, the frozen V2.2, splits per-subject helpers apart
+    (amendment 9), so this holds for the earlier round only."""
+    for game, (nodes, _old, _new) in dev_runs.items():
+        new = methods.lgref_v22_maj_alone(nodes)
         keys = v2.rule_keys(nodes)
         setup = set(new.info['setup'])
         by_key = {}
@@ -1176,12 +1179,25 @@ def test_withdrawn_draft_kept_for_its_runs(dev_runs):
         assert all(member[n.node_id] for n in nodes), game
 
 
-def test_v22_is_the_users_choice_iii(homestead_together):
+def test_frozen_v22_is_round_six(homestead_together, dev_runs):
+    """The freeze (2026-12-07): `lgref_v22` is round 6 under V2.2's own
+    name, on every development game, homestead included; the earlier
+    rounds keep their own names."""
     nodes, together = homestead_together
-    a = methods.lgref_v22(nodes, together=together)
-    b = methods.lgref_v22_maj_alone(nodes, together=together)
-    assert sorted(map(sorted, a.groups)) == sorted(map(sorted, b.groups))
-    assert a.method == 'lgref_v22'
+    pairs = [(nodes, together)] + [
+        (n, v2.co_assignment(n, seed=0)) for n, _o, _x in dev_runs.values()]
+    for nodes, together in pairs:
+        a = methods.lgref_v22(nodes, together=together)
+        b = methods.lgref_v22_r6(nodes, together=together)
+        assert sorted(map(sorted, a.groups)) == sorted(map(sorted, b.groups))
+        assert [(c.core, c.shared, c.level) for c in a.candidates] == [
+            (c.core, c.shared, c.level) for c in b.candidates]
+        assert a.method == 'lgref_v22' and b.method == 'lgref_v22_r6'
+    for name in ('lgref_v22_f1', 'lgref_v22_i1', 'lgref_v22_i2',
+                 'lgref_v22_r3', 'lgref_v22_maj_all', 'lgref_v22_maj_alone',
+                 'lgref_v22_r5', 'lgref_v22_r5b', 'lgref_v22_r6',
+                 'lgref_v22_r7'):
+        assert name in methods.V2_METHODS, name
 
 
 def test_null_for_v22_permutes_v22():

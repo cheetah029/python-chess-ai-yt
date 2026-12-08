@@ -33,7 +33,10 @@ import sys
 from lgref.bench.v21_results import (RUNS, _fingerprint, _mean, _read,
                                      counts, per_game, v1_consistency)
 
-#: The method each run stem measured (its rows' method name).
+#: The method each run stem measured (its rows' method name). Rows
+#: labelled 'lgref_v22' before the freeze (v22c, v22i2, v22i3) were made
+#: by the development rounds of that time (iteration 1, iteration 2,
+#: round 3); since the freeze (2026-12-07) the name is round 6.
 STEM_METHODS = {'v22c': 'lgref_v22', 'v22i2': 'lgref_v22',
                 'v22i3': 'lgref_v22', 'v22r4i': 'lgref_v22_maj_all',
                 'v22r4iii': 'lgref_v22_maj_alone', 'v22r5': 'lgref_v22_r5',
@@ -46,10 +49,10 @@ MAJORITY = {'lgref_v22': 'alone', 'lgref_v22_r3': None,
             'lgref_v22_r6': 'alone'}
 
 #: amendment 6's switch for each method (identify's `round5`).
-ROUND5 = {'lgref_v22_r5': True, 'lgref_v22_r5b': True,
+ROUND5 = {'lgref_v22': True, 'lgref_v22_r5': True, 'lgref_v22_r5b': True,
           'lgref_v22_r6': True}
-PURE_ONLY = {'lgref_v22_r5b': True, 'lgref_v22_r6': True}
-ROUND6 = {'lgref_v22_r6': True}
+PURE_ONLY = {'lgref_v22': True, 'lgref_v22_r5b': True, 'lgref_v22_r6': True}
+ROUND6 = {'lgref_v22': True, 'lgref_v22_r6': True}
 
 
 def method_for(stem):

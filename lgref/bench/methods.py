@@ -704,13 +704,15 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
 
 
 def lgref_v22(nodes, seed=0, together=None, **_kw):
-    """LGREF V2.2, in development (#499), with the user's choice after
-    round 4 (lgref-v22-declaration.md, note of 2026-12-06): round 3 plus
-    amendment 4's alternative (iii), the majority-action rule only for
-    fragments the tie keys leave alone. The same as
-    `lgref_v22_maj_alone`, under V2.2's own name."""
+    """LGREF V2.2, FROZEN (2026-12-07, lgref-v22-freeze.md): development
+    round 6 (amendment 9), the same grouping as `lgref_v22_r6` under
+    V2.2's own name. Until the freeze this name was round 3 plus
+    amendment 4's (iii); that method is `lgref_v22_maj_alone`, and the
+    saved runs labelled `lgref_v22` before the freeze (stems v22c, v22i2,
+    v22i3) keep their meaning through `v22_results.STEM_METHODS`."""
     return _lgref_v22(nodes, seed=seed, together=together,
-                      _majority='alone')
+                      _majority='alone', _round5=True, _pure_only=True,
+                      _round6=True)
 
 
 def lgref_v22_r5(nodes, seed=0, together=None, **_kw):
