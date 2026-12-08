@@ -802,12 +802,11 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   `lgref/tests/test_paper_a_human_check.py` pins them. Formats, hidden
   fields and the answer format: `docs/paper-a/human-check/README.md`.
   - *The representative V2 build is a generator parameter*
-    (`--representative`). The committed items use **V2.1**
-    (`lgref_v21_ra`), because V2.2 was refused on the development set
-    (#499: consistency R1′ 0.9559 against a bar of 0.9564); V2.1 is
-    compared with V2.0 (`lgref_v2`) and its null is
-    `random_matched_v21_ra`. With `--representative lgref_v22`, V2.2 is
-    compared with V2.1 and its null is `random_matched_v22`. If the user
+    (`--representative`). The committed items use **V2.2**
+    (`lgref_v22`, frozen at the user's approval on 2026-12-07, e5edb3b),
+    compared with V2.1 (`lgref_v21_ra`), with its null
+    `random_matched_v22`. An earlier draw used V2.1 while V2.2 was still
+    in development; nobody answered it. If the user
     adopts a later V2 build (V2.2, or a V2.3 retry), the items are
     regenerated with that representative and recommitted before anyone
     answers; `representative` and `fingerprint` in `items.json` record

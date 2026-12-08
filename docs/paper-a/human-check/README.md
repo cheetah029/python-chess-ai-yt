@@ -22,11 +22,12 @@ own random null:
 
 | `--representative` | compared with | random control |
 |---|---|---|
-| `lgref_v21_ra` (V2.1, default, committed) | V2.0 (`lgref_v2`) | `random_matched_v21_ra` |
-| `lgref_v22` (V2.2) | V2.1 (`lgref_v21_ra`) | `random_matched_v22` |
+| `lgref_v22` (V2.2, default, committed) | V2.1 (`lgref_v21_ra`) | `random_matched_v22` |
+| `lgref_v21_ra` (V2.1) | V2.0 (`lgref_v2`) | `random_matched_v21_ra` |
 
-The committed `items.json` uses **V2.1**, since V2.2 was refused on the
-development set (#499). `representative` and `fingerprint` in the file
+The committed `items.json` uses **V2.2**, frozen at the user's approval
+on 2026-12-07 (e5edb3b, development round 6; #499). An earlier draw used
+V2.1 while V2.2 was still being developed; it was never answered. `representative` and `fingerprint` in the file
 record the build and its groups. If the user adopts a later V2 build
 (V2.2, or a V2.3 added to `REPRESENTATIVES`), regenerate with
 `--representative <method>` and commit the result before anyone

@@ -85,7 +85,7 @@ REPRESENTATIVES = {
     V21: ('V2.1', V20, 'V2.0', 'random_matched_v21_ra'),
     V22: ('V2.2', V21, 'V2.1', 'random_matched_v22'),
 }
-DEFAULT_REPRESENTATIVE = V21
+DEFAULT_REPRESENTATIVE = V22
 
 
 def configure(representative=DEFAULT_REPRESENTATIVE):
