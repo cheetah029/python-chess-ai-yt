@@ -1,0 +1,85 @@
+% ============================================================
+% Goofspiel with three cards -- Paper A HELD-OUT game, infix HRF.
+% Written on 2026-12-08 and never grouped by any method before
+% V2.3's freeze (the bench refuses it).
+%
+% Two players, east and west, each hold the cards 1, 2 and 3. There
+% are three rounds, and each round has a prize worth points: 3 in the
+% first round, 1 in the second, 2 in the third. In every round BOTH
+% players choose one card from their hand at the same time; the card
+% is spent. The higher card wins the round's prize; on equal cards
+% nobody scores. After the third round the player with more points
+% wins (100, the other 0); equal points is a draw (50 each).
+% ============================================================
+
+role(east)
+role(west)
+opponent(east,west)
+opponent(west,east)
+
+prize(1,3)
+prize(2,1)
+prize(3,2)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+greater(2,1)
+greater(3,1)
+greater(3,2)
+greater(4,1)
+greater(4,2)
+greater(4,3)
+greater(5,1)
+greater(5,2)
+greater(5,3)
+greater(5,4)
+greater(6,1)
+greater(6,2)
+greater(6,3)
+greater(6,4)
+greater(6,5)
+greater(1,0)
+greater(2,0)
+greater(3,0)
+greater(4,0)
+greater(5,0)
+greater(6,0)
+plus(0,1,1)
+plus(0,2,2)
+plus(0,3,3)
+plus(1,1,2)
+plus(1,2,3)
+plus(1,3,4)
+plus(2,1,3)
+plus(2,2,4)
+plus(2,3,5)
+plus(3,1,4)
+plus(3,2,5)
+plus(3,3,6)
+plus(4,1,5)
+plus(4,2,6)
+
+legal(P,bid(C)) :- true(hand(P,C))
+
+next(hand(P,C)) :- true(hand(P,C)) & ~does(P,bid(C))
+
+wins(P) :- does(P,bid(A)) & opponent(P,Q) & does(Q,bid(B)) & greater(A,B)
+next(score(P,N)) :- true(score(P,M)) & wins(P) & true(round(R)) & prize(R,V) & plus(M,V,N)
+next(score(P,M)) :- true(score(P,M)) & ~wins(P)
+
+next(round(S)) :- true(round(R)) & succ(R,S)
+
+terminal :- true(round(4))
+goal(P,100) :- true(score(P,A)) & opponent(P,Q) & true(score(Q,B)) & greater(A,B)
+goal(P,50) :- true(score(P,A)) & opponent(P,Q) & true(score(Q,A))
+goal(P,0) :- true(score(P,A)) & opponent(P,Q) & true(score(Q,B)) & greater(B,A)
+
+init(hand(east,1))
+init(hand(east,2))
+init(hand(east,3))
+init(hand(west,1))
+init(hand(west,2))
+init(hand(west,3))
+init(score(east,0))
+init(score(west,0))
+init(round(1))

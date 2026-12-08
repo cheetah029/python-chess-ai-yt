@@ -1,0 +1,235 @@
+"""Paper A's six held-out games (2026-12-08): each agrees with its
+plain-Python simulator, the comparison fails on mutants, and NO grouping
+method can run on them until the declared final run (the blindness
+guard, lgref.identify.heldout_guard).
+
+Both implementations of each game were written by Claude, so agreement
+rules out encoding slips, not a shared misreading of the rules.
+"""
+
+import glob
+import json
+import os
+
+import pytest
+
+from ggp.infix import parse_infix
+
+from lgref.bench import catalog, rewrites, wellformed
+from lgref.bench.simulators import SIMULATORS
+from lgref.identify import heldout_guard as guard
+from lgref.identify.clauses import load, normalize
+
+HELDOUT = ('lightsout_3x3', 'goofspiel_3', 'pentago_lite',
+           'battleship_mini', 'snakesladders_mini', 'domineering_4x4')
+
+#: Games small enough to visit every reachable state, and how many.
+REACHABLE = {'lightsout_3x3': 769, 'goofspiel_3': 53,
+             'snakesladders_mini': 337, 'domineering_4x4': 2443}
+
+REPO = os.path.join(os.path.dirname(__file__), '..', '..')
+
+
+def _text(game):
+    with open(catalog.game_path(game)) as handle:
+        return handle.read()
+
+
+def test_the_heldout_set_is_the_catalog_s():
+    assert tuple(catalog.in_split('heldout')) == HELDOUT
+    assert set(catalog.existing('heldout')) == set(HELDOUT)
+    families = {g.family for g in catalog.GAMES if g.split != 'heldout'}
+    assert not families & {catalog.game(g).family for g in HELDOUT}
+    # the other sets are unchanged by the addition
+    assert len(catalog.in_split('test')) == 15
+    assert 'heldout' in catalog.SPLITS
+
+
+@pytest.mark.parametrize('game', HELDOUT)
+def test_infix_loads_and_starts_open(game):
+    text = _text(game)
+    assert '(<=' not in text and 'HELD-OUT' in text
+    assert not wellformed.open_game(text).is_terminal()
+
+
+@pytest.mark.parametrize('game', sorted(REACHABLE))
+def test_agrees_with_simulator_on_every_reachable_state(game):
+    text = _text(game)
+    states, mode = wellformed.walk(text, exhaustive=True, limit=200000)
+    assert mode == 'exhaustive' and len(states) == REACHABLE[game]
+    assert wellformed.check(text, states, SIMULATORS[game]()) == []
+
+
+@pytest.mark.parametrize('game', ['pentago_lite', 'battleship_mini'])
+def test_agrees_with_simulator_on_random_games(game):
+    text = _text(game)
+    states, _mode = wellformed.walk(text, games=150, seed=3)
+    assert len(states) > 150
+    assert wellformed.check(text, states, SIMULATORS[game]()) == []
+
+
+@pytest.mark.parametrize('game,old,new', [
+    ('lightsout_3x3', 'beside(2,3)\n', ''),
+    ('lightsout_3x3', 'terminal :- true(step(6))',
+     'terminal :- true(step(5))'),
+    ('goofspiel_3', 'prize(2,1)\n', 'prize(2,2)\n'),
+    ('goofspiel_3', 'greater(3,2)\n', ''),
+    # a wrong but still one-to-one turn of quadrant 2
+    ('pentago_lite', 'turns(2,3,1,3,2)\nturns(2,3,2,4,2)\n',
+     'turns(2,3,1,4,2)\nturns(2,3,2,3,2)\n'),
+    ('pentago_lite', 'terminal :- true(phase(place)) & anyline\n', ''),
+    ('battleship_mini', ' & ~true(shot(Q,X,Y))', ''),
+    ('battleship_mini', 'fits(2,Y,h) :- cell(2,Y)\n', ''),
+    ('snakesladders_mini', 'ladder(3,6)\n', 'ladder(3,7)\n'),
+    ('snakesladders_mini', 'plus(7,2,9)\n', ''),
+    ('domineering_4x4', 'covered(X2,Y) :- does(across,cover(X,Y)) & '
+     'succ(X,X2)\n', ''),
+    ('domineering_4x4', 'goal(P,0) :- stuck(P)\n', ''),
+])
+def test_simulator_comparison_fails_on_a_mutant(game, old, new):
+    text = _text(game)
+    assert text.count(old) == 1
+    mutant = text.replace(old, new)
+    states, _mode = wellformed.walk(mutant, games=60, seed=0)
+    assert wellformed.check(mutant, states, SIMULATORS[game]())
+
+
+# ---- hand-built positions whose answers follow from the rules -------------
+
+def test_lights_out_press_toggles_the_cross():
+    sim = SIMULATORS['lightsout_3x3']()
+    after = sim.next(sim.initial(), {'solver': ('press', '2', '2')})
+    lit = {(f[1], f[2]) for f in after if f[0] == 'lit'}
+    # (2,2),(3,2),(2,3) were lit and go off; (1,2),(2,1) come on
+    assert lit == {('1', '1'), ('1', '2'), ('2', '1')}
+
+
+def test_goofspiel_equal_bids_score_nothing():
+    sim = SIMULATORS['goofspiel_3']()
+    after = sim.next(sim.initial(), {'east': ('bid', '2'),
+                                     'west': ('bid', '2')})
+    assert ('score', 'east', '0') in after and ('score', 'west', '0') in after
+
+
+def test_pentago_turn_moves_the_stone_clockwise():
+    sim = SIMULATORS['pentago_lite']()
+    s = sim.next(sim.initial(), {'white': ('place', '1', '2'),
+                                 'black': 'noop'})
+    s = sim.next(s, {'white': ('turn', '1'), 'black': 'noop'})
+    assert ('cell', '2', '2', 'w') in s and ('cell', '1', '2', 'e') in s
+
+
+def test_snakes_ladder_and_overshoot():
+    sim = SIMULATORS['snakesladders_mini']()
+    s = sim.next(sim.initial(), {'amber': 'go', 'green': 'noop',
+                                 'random': ('roll', '2')})
+    assert ('at', 'amber', '6') in s                  # 1+2 = 3, ladder 6
+
+
+def test_domineering_stuck_player_loses():
+    sim = SIMULATORS['domineering_4x4']()
+    full = frozenset({('free', '1', '1'), ('control', 'upright')})
+    assert sim.terminal(full)
+    assert sim.goals(full) == {'upright': {0}, 'across': {100}}
+
+
+# ---- the blindness guard ----------------------------------------------------
+
+def test_the_recorded_fingerprints_are_the_games():
+    with open(guard.FINGERPRINTS) as handle:
+        recorded = json.load(handle)
+    assert recorded == {g: guard.fingerprint(load(catalog.game_path(g)))
+                        for g in HELDOUT}
+
+
+def _every_other_game():
+    paths = [catalog.game_path(g) for g in catalog.existing()
+             if g not in HELDOUT]
+    paths += sorted(glob.glob(os.path.join(REPO, 'lgref', 'identify',
+                                           'testgames', '*.gdl')))
+    royal = os.path.join(REPO, 'docs', 'gdl', 'integrated.gdl')
+    return paths + ([royal] if os.path.exists(royal) else [])
+
+
+def test_no_other_game_shares_a_fingerprint():
+    held = set(guard._heldout().values())
+    for path in _every_other_game():
+        assert guard.fingerprint(load(path)) not in held, path
+
+
+@pytest.mark.parametrize('game', HELDOUT)
+def test_every_grouping_entry_point_refuses(game, monkeypatch):
+    from lgref.bench import methods
+    from lgref.identify import v2
+    from lgref.identify.graph import ClauseGraph
+    monkeypatch.delenv(guard.ENV, raising=False)
+    nodes = load(catalog.game_path(game))
+    with pytest.raises(guard.HeldOutGame):
+        ClauseGraph(nodes)
+    with pytest.raises(guard.HeldOutGame):
+        methods.run('lgref', nodes)
+    with pytest.raises(guard.HeldOutGame):
+        methods.run('singletons', nodes)
+    with pytest.raises(guard.HeldOutGame):
+        v2.identify(nodes)
+
+
+@pytest.mark.parametrize('game', HELDOUT)
+@pytest.mark.parametrize('rewrite', ['scramble', 'reorder', 'permute'])
+def test_renamed_or_reordered_copies_are_refused(game, rewrite,
+                                                 monkeypatch):
+    from lgref.identify.graph import ClauseGraph
+    monkeypatch.delenv(guard.ENV, raising=False)
+    forms = parse_infix(_text(game))
+    new_forms, _prov = rewrites.rewrite(rewrite, forms, seed=0)
+    with pytest.raises(guard.HeldOutGame):
+        ClauseGraph(normalize(new_forms))
+
+
+def test_the_shape_ignores_names_and_orders():
+    a = ('<=', ('win', '?p'), ('true', ('cell', '?p', '1')), ('mark', '?p'))
+    b = ('<=', ('lose', '?q'), ('mark', '?q'), ('true', ('cell', '2', '?q')))
+    c = ('<=', ('win', '?p'), ('not', ('mark', '?p')))
+    assert guard.fingerprint_forms([a, c]) == guard.fingerprint_forms([b, c])
+    assert guard.fingerprint_forms([a]) != guard.fingerprint_forms([c])
+
+
+def test_other_games_are_untouched(monkeypatch):
+    from lgref.identify.graph import ClauseGraph
+    monkeypatch.delenv(guard.ENV, raising=False)
+    ClauseGraph(load(catalog.game_path('chomp_3x3')))     # no error
+
+
+def test_the_declared_final_run_is_permitted(tmp_path, monkeypatch):
+    from lgref.identify.graph import ClauseGraph
+    sha = 'a' * 40
+    declaration = tmp_path / 'heldout-final-run.md'
+    declaration.write_text('# final run\n\nFrozen commit: {}\n'.format(sha))
+    monkeypatch.setattr(guard, 'DECLARATION', str(declaration))
+    nodes = load(catalog.game_path('goofspiel_3'))
+    monkeypatch.setenv(guard.ENV, 'b' * 40)          # the wrong commit
+    with pytest.raises(guard.HeldOutGame):
+        ClauseGraph(nodes)
+    monkeypatch.setenv(guard.ENV, sha)
+    ClauseGraph(nodes)                                 # permitted
+
+
+def test_no_declaration_is_committed_yet():
+    assert not os.path.exists(guard.DECLARATION)
+
+
+def test_default_listings_leave_the_heldout_games_out():
+    listed = catalog.existing()
+    assert not set(listed) & set(HELDOUT)
+    assert set(catalog.existing('test')) <= set(listed)
+
+
+@pytest.mark.parametrize('game', HELDOUT)
+def test_plain_words_rules_and_blank_packet(game):
+    from lgref.bench import annotation
+    assert game in annotation.RULES
+    path = os.path.join(annotation.PACKET_DIR, game, 'sheet.csv')
+    sheet = annotation.read_sheet(path, game)
+    assert [r['statement'] for r in sheet.rows] == [
+        t for _i, t in annotation.statements(game)]
+    assert all(not r['rules'] for r in sheet.rows)     # blank: still blind

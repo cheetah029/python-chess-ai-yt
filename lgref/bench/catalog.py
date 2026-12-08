@@ -25,6 +25,10 @@ the other in test would leak the answer.
             puzzle games, which were never scored against a grouping),
             and the nine games written after the freeze, named now so the
             list cannot be chosen after the results are seen.
+  heldout   added on 2026-12-08, after every V2.x result on the test
+            set was known (so the test set had been seen): six new games
+            never grouped by any method until V2.3 is frozen, scored once
+            in the declared final run. Never pooled with test.
   excluded  a relative of a dev game, so it can be in neither set: the
             3x4 Breakthrough and the two Kriegspiel tic-tac-toe games.
 
@@ -64,7 +68,7 @@ def _new(name):
     return os.path.join(NEW_GAMES, name + '.gdl')
 
 
-SPLITS = ('dev', 'test', 'excluded')
+SPLITS = ('dev', 'test', 'heldout', 'excluded')
 
 GAMES = [
     # ---- dev: fixed by the user's plan
@@ -137,6 +141,24 @@ GAMES = [
          _new('synth_shared'), 'generated: rules sharing a helper'),
     Game('synth_redundant', 'test', 'synthetic', 'synthetic',
          _new('synth_redundant'), 'generated: a redundant rule'),
+    # ---- held-out (2026-12-08): written after every grouping method's
+    # runs, never grouped by any method until V2.3 is frozen; the bench
+    # refuses them (lgref.identify.heldout_guard)
+    Game('lightsout_3x3', 'heldout', 'lightsout', 'heldout',
+         _new('lightsout_3x3'), 'one player: a puzzle with a step limit'),
+    Game('goofspiel_3', 'heldout', 'goofspiel', 'heldout',
+         _new('goofspiel_3'), 'simultaneous moves: sealed bids for prizes'),
+    Game('pentago_lite', 'heldout', 'pentago', 'heldout',
+         _new('pentago_lite'), 'two-part turns: place, then turn a '
+         'quadrant'),
+    Game('battleship_mini', 'heldout', 'battleship', 'heldout',
+         _new('battleship_mini'), 'hidden information: secret ships, '
+         'hit/miss percepts'),
+    Game('snakesladders_mini', 'heldout', 'snakesladders', 'heldout',
+         _new('snakesladders_mini'), 'chance: a random role rolls a die'),
+    Game('domineering_4x4', 'heldout', 'domineering', 'heldout',
+         _new('domineering_4x4'), 'asymmetric moves: upright and across '
+         'dominoes'),
 ]
 
 BY_NAME = {g.name: g for g in GAMES}
@@ -174,7 +196,11 @@ def in_split(split):
 
 def existing(split=None):
     """Names of games whose description file exists, optionally in one
-    set. A fresh test game is listed before it is written."""
+    set. A fresh test game is listed before it is written. With no set
+    named, the held-out games are left out: they are listed only when
+    asked for by name (`existing('heldout')`), so no default run reaches
+    them (lgref.identify.heldout_guard refuses them anyway)."""
     return [g.name for g in GAMES
-            if (split is None or g.split == split)
+            if (g.split == split if split is not None
+                else g.split != 'heldout')
             and os.path.exists(g.path)]

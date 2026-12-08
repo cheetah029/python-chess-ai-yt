@@ -64,8 +64,9 @@ def test_the_frozen_dev_set_is_kept():
     assert catalog.frozen_split('test') == catalog.in_split('test')
 
 
-def test_two_sets_and_the_exclusions():
-    assert catalog.SPLITS == ('dev', 'test', 'excluded')
+def test_the_sets_and_the_exclusions():
+    # the held-out set was added on 2026-12-08 (test_paper_a_heldout_games)
+    assert catalog.SPLITS == ('dev', 'test', 'heldout', 'excluded')
     assert set(catalog.in_split('excluded')) == EXCLUDED
     assert TEST_SEEN <= set(catalog.in_split('test'))
     assert len(catalog.in_split('test')) == len(TEST_SEEN) + 9

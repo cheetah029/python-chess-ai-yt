@@ -1,0 +1,7 @@
+game,statements,kind,check,result
+lightsout_3x3,37,"one player, toggles, six presses",all 769 reachable states,0 problems
+goofspiel_3,64,"simultaneous bids, scores",all 53 reachable states,0 problems
+pentago_lite,72,place then turn a quadrant,"3,000 random games, 36,981 states",0 problems
+battleship_mini,42,"GDL-II, hidden ships, shots","first 200,000 states (breadth first)",0 problems
+snakesladders_mini,83,"GDL-II, random die, ladder and snake",all 337 reachable states,0 problems
+domineering_4x4,41,asymmetric dominoes,"all 2,443 reachable states",0 problems
