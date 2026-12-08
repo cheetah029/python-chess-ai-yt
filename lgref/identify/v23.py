@@ -1,0 +1,488 @@
+"""LGREF V2.3, amendment 1: the value-flow reading (#532).
+
+`lgref-v23-declaration.md`. V2.2 reads every feature of a statement from
+the literal keywords: a transition only if its head is `next(...)`,
+legality only if it is `legal(...)`, an action only through
+`does(P, X(...))`. A logically equivalent description that moves those
+keywords away from the statements they describe changes the grouping.
+
+`semantic_view` gives each statement a VIEW FORM in the standard keyword
+shape, derived from how values flow into the keywords, and reads the
+features from it. A statement keeps its identity (`node_id`), its text
+(`raw`) and its position. A statement with no view form is read exactly
+as before, and with no view form anywhere the nodes are returned as
+they are, so V2.3 is V2.2.
+
+The four rules (the declaration's names):
+
+  1  pass-through stubs   a relation EVERY occurrence of which is the
+                          call of a pass-through stub with a `next`
+                          (`legal`) head is a transition (legality)
+                          relation; each of its rules is viewed as the
+                          stub composed with it
+  2  move-carrying        a relation EVERY call of which passes, at two
+                          fixed positions, the role and move variables
+                          of one `does` literal of the calling body is
+                          viewed as reading that `does` itself
+  3  transition copies    an unreachable relation with a fluent-shaped
+                          argument in every rule head is viewed as a
+                          transition (read, never executed)
+  4  vocabulary           derived from the view forms
+
+Only GDL keywords and call structure are read; no predicate or game name.
+"""
+
+import itertools
+
+from lgref.identify import clauses
+
+KEYWORD_HEADS = ('legal', 'next', 'terminal', 'goal', 'sees', 'init')
+_NOT_RELATIONS = frozenset({
+    'true', 'does', 'distinct', 'not', 'or', 'and', 'next', 'legal',
+    'init', 'goal', 'terminal', 'role', 'sees', 'knows', 'base', 'input'})
+
+RULES = ('stubs', 'moves', 'copies')
+
+
+def _is_rule(form):
+    return isinstance(form, tuple) and form and form[0] == '<='
+
+
+def _head(form):
+    return form[1] if _is_rule(form) else form
+
+
+def _body(form):
+    return list(form[2:]) if _is_rule(form) else []
+
+
+def _name(term):
+    if isinstance(term, tuple) and term:
+        return term[0] if isinstance(term[0], str) else None
+    return term if isinstance(term, str) else None
+
+
+def _is_var(term):
+    return clauses.is_variable(term)
+
+
+def _vars(term, out=None):
+    out = set() if out is None else out
+    if _is_var(term):
+        out.add(term)
+    elif isinstance(term, tuple):
+        for child in term:
+            _vars(child, out)
+    return out
+
+
+def _subst(term, mapping):
+    if _is_var(term):
+        while term in mapping:
+            term = mapping[term]
+        return term
+    if isinstance(term, tuple):
+        return tuple(_subst(c, mapping) for c in term)
+    return term
+
+
+def _unify(a, b, mapping):
+    a, b = _subst(a, mapping), _subst(b, mapping)
+    if a == b:
+        return mapping
+    if _is_var(a):
+        out = dict(mapping)
+        out[a] = b
+        return out
+    if _is_var(b):
+        out = dict(mapping)
+        out[b] = a
+        return out
+    if isinstance(a, tuple) and isinstance(b, tuple) and len(a) == len(b):
+        for x, y in zip(a, b):
+            mapping = _unify(x, y, mapping)
+            if mapping is None:
+                return None
+        return mapping
+    return None
+
+
+def _rename(form, tag):
+    mapping = {v: '{}__{}'.format(v, tag) for v in _vars(form)}
+    return _subst(form, mapping)
+
+
+def _occurrences(forms):
+    """{relation: [(form index, top-level body position or None)]}: every
+    place a relation is called; position None means nested under a
+    connective, inside a `knows`, or anywhere other than top level."""
+    out = {}
+
+    def nested(term, index):
+        if isinstance(term, tuple) and term:
+            name = _name(term)
+            if name and name not in _NOT_RELATIONS:
+                out.setdefault(name, []).append((index, None))
+            for child in term[1:]:
+                nested(child, index)
+        elif isinstance(term, str) and term not in _NOT_RELATIONS \
+                and not _is_var(term):
+            out.setdefault(term, []).append((index, None))
+
+    for index, form in enumerate(forms):
+        for position, goal in enumerate(_body(form)):
+            name = _name(goal)
+            if name in ('not', 'or', 'and', 'knows'):
+                for child in goal[1:]:
+                    nested(child, index)
+            elif name and name not in _NOT_RELATIONS:
+                out.setdefault(name, []).append((index, position))
+                # arguments are terms, not calls
+    return out
+
+
+def _defined(forms):
+    out = {}
+    for index, form in enumerate(forms):
+        name = _name(_head(form))
+        if name and name not in _NOT_RELATIONS:
+            out.setdefault(name, []).append(index)
+    return out
+
+
+def _stub(form):
+    """(kind, call position, does positions) if `form` is a pass-through
+    stub, else None."""
+    if not _is_rule(form):
+        return None
+    head = _head(form)
+    kind = _name(head)
+    if kind not in ('next', 'legal') or not isinstance(head, tuple):
+        return None
+    body = _body(form)
+    calls, does = [], []
+    for position, goal in enumerate(body):
+        name = _name(goal)
+        if name == 'does' and isinstance(goal, tuple) and len(goal) == 3:
+            does.append(position)
+        elif name and name not in _NOT_RELATIONS and isinstance(goal, tuple):
+            calls.append(position)
+        elif name and name not in _NOT_RELATIONS:
+            calls.append(position)          # zero-arity call
+        else:
+            return None
+    if len(calls) != 1:
+        return None
+    call = body[calls[0]]
+    args = call[1:] if isinstance(call, tuple) else ()
+    if not all(_is_var(a) for a in args):
+        return None
+    reach = set(args)
+    for position in does:
+        _vars(body[position], reach)
+    if not _vars(head) <= reach:
+        return None
+    return kind, calls[0], does
+
+
+def _drop_implied_legal(body, does_literals):
+    pairs = {(d[1], d[2]) for d in does_literals}
+    return [g for g in body if not (
+        isinstance(g, tuple) and len(g) == 3 and g[0] == 'legal'
+        and (g[1], g[2]) in pairs)]
+
+
+def _without_free_moves(head, does, rest):
+    """Drop a composed `does(R, M)` whose move is a variable occurring
+    nowhere else: it says only "some role moves", which every joint move
+    does, and the literal reading would take the variable for an action
+    name. (A `next` frame axiom written through a bridge.)"""
+    out = []
+    for i, d in enumerate(does):
+        others = [head] + [x for j, x in enumerate(does) if j != i] + rest
+        if _is_var(d[2]) and not any(d[2] in _vars(x) for x in others):
+            continue
+        out.append(d)
+    return out
+
+
+def _compose(stub_form, stub_info, rule_form, tag):
+    """The view of `rule_form` reached through `stub_form`, or None."""
+    _kind, call_at, does_at = stub_info
+    stub = _rename(stub_form, 's' + tag)
+    rule = _rename(rule_form, 'r' + tag)
+    body = _body(stub)
+    call = body[call_at]
+    mapping = _unify(call, _head(rule), {})
+    if mapping is None:
+        return None
+    does = [_subst(body[i], mapping) for i in does_at]
+    rest = [_subst(g, mapping) for g in _body(rule)]
+    rest = _drop_implied_legal(rest, does)
+    head = _subst(_head(stub), mapping)
+    does = _without_free_moves(head, does, rest)
+    return ('<=', head) + tuple(does + rest) if does or rest else head
+
+
+def _rule1(work, views):
+    """Pass-through stubs. Returns True if anything changed."""
+    occurrences = _occurrences(work)
+    defined = _defined(work)
+    changed = False
+    for name in sorted(defined):
+        places = occurrences.get(name, [])
+        if not places:
+            continue
+        stubs = []
+        for index, position in places:
+            info = _stub(work[index])
+            if position is None or info is None or info[1] != position:
+                stubs = None
+                break
+            stubs.append((index, info))
+        if not stubs:
+            continue
+        for rule_index in defined[name]:
+            if rule_index in views:
+                continue
+            composed = []
+            for n, (stub_index, info) in enumerate(stubs):
+                got = _compose(work[stub_index], info, work[rule_index],
+                               '{}_{}'.format(rule_index, n))
+                if got is not None:
+                    composed.append(got)
+            if composed:
+                views[rule_index] = composed
+                work[rule_index] = composed[0]
+                changed = True
+    return changed
+
+
+def _rule2(work, views):
+    """Move-carrying relations. Returns True if anything changed."""
+    occurrences = _occurrences(work)
+    defined = _defined(work)
+    changed = False
+    for name in sorted(defined):
+        places = occurrences.get(name, [])
+        if not places or any(p is None for _i, p in places):
+            continue
+        pairs = None
+        for index, position in places:
+            body = _body(work[index])
+            call = body[position]
+            if not isinstance(call, tuple):
+                pairs = set()
+                break
+            here = set()
+            for goal in body:
+                if isinstance(goal, tuple) and len(goal) == 3 \
+                        and goal[0] == 'does' and _is_var(goal[1]) \
+                        and _is_var(goal[2]):
+                    for i, j in itertools.permutations(
+                            range(1, len(call)), 2):
+                        if call[i] == goal[1] and call[j] == goal[2]:
+                            here.add((i, j))
+            pairs = here if pairs is None else pairs & here
+            if not pairs:
+                break
+        if not pairs or len(pairs) != 1:
+            continue
+        i, j = next(iter(pairs))
+        for rule_index in defined[name]:
+            if rule_index in views:
+                continue
+            form = work[rule_index]
+            head = _head(form)
+            if not isinstance(head, tuple) or len(head) <= max(i, j):
+                continue
+            does = ('does', head[i], head[j])
+            body = _drop_implied_legal(_body(form), [does])
+            view = ('<=', head, does) + tuple(body)
+            views[rule_index] = [view]
+            work[rule_index] = view
+            changed = True
+    return changed
+
+
+def _shapes(forms):
+    """Fluent shapes (functor, arity), action functors and roles, read
+    from `true`/`next`/`init`, `legal` and `role`."""
+    fluents, actions, roles = set(), set(), set()
+
+    def walk(term):
+        if isinstance(term, tuple) and term:
+            if term[0] in ('true', 'next', 'init') and len(term) == 2:
+                inner = term[1]
+                if isinstance(inner, tuple):
+                    fluents.add((inner[0], len(inner) - 1))
+                elif isinstance(inner, str) and not _is_var(inner):
+                    fluents.add((inner, 0))
+            for child in term:
+                walk(child)
+
+    for form in forms:
+        walk(form)
+        head = _head(form)
+        if isinstance(head, tuple) and head[0] == 'legal' and len(head) == 3:
+            move = head[2]
+            if isinstance(move, tuple):
+                actions.add(move[0])
+            elif isinstance(move, str) and not _is_var(move):
+                actions.add(move)
+        if isinstance(head, tuple) and head[0] == 'role' and len(head) == 2:
+            roles.add(head[1])
+    return fluents, actions, roles
+
+
+def _reachable(forms):
+    defined = _defined(forms)
+    seen = set()
+    frontier = []
+    for form in forms:
+        if _name(_head(form)) in KEYWORD_HEADS:
+            frontier.append(form)
+    while frontier:
+        form = frontier.pop()
+        found = set()
+        for goal in _body(form):
+            _collect(goal, found)
+        for name in found:
+            if name in defined and name not in seen:
+                seen.add(name)
+                frontier.extend(forms[i] for i in defined[name])
+    return seen
+
+
+def _collect(term, out):
+    if isinstance(term, tuple) and term:
+        if isinstance(term[0], str) and term[0] not in _NOT_RELATIONS:
+            out.add(term[0])
+        for child in term[1:]:
+            _collect(child, out)
+    elif isinstance(term, str) and not _is_var(term) \
+            and term not in _NOT_RELATIONS:
+        out.add(term)
+
+
+def _fluent_like(term, fluents):
+    if isinstance(term, tuple) and term:
+        return (term[0], len(term) - 1) in fluents
+    return isinstance(term, str) and (term, 0) in fluents
+
+
+def _rule3(work, views):
+    """Unused transition copies. Returns True if anything changed."""
+    fluents, actions, roles = _shapes(work)
+    live = _reachable(work)
+    defined = _defined(work)
+    changed = False
+    for name in sorted(defined):
+        if name in live:
+            continue
+        rules = [work[i] for i in defined[name]]
+        heads = [_head(f) for f in rules]
+        if not all(isinstance(h, tuple) for h in heads):
+            continue
+        arity = len(heads[0]) - 1
+        if any(len(h) - 1 != arity for h in heads):
+            continue
+        fluent_at = [p for p in range(1, arity + 1)
+                     if all(_fluent_like(h[p], fluents) for h in heads)]
+        if len(fluent_at) != 1:
+            continue
+        f = fluent_at[0]
+        role_at = [p for p in range(1, arity + 1) if p != f and all(
+            _is_var(h[p]) or h[p] in roles for h in heads)
+            and any(h[p] in roles for h in heads)]
+        move_at = [p for p in range(1, arity + 1)
+                   if p != f and p not in role_at and all(
+                       _is_var(h[p]) or _name(h[p]) in actions
+                       for h in heads)
+                   and any(_name(h[p]) in actions for h in heads)]
+        for index in defined[name]:
+            if index in views:
+                continue
+            form = work[index]
+            head = _head(form)
+            does = []
+            if len(role_at) == 1 and len(move_at) == 1:
+                does = [('does', head[role_at[0]], head[move_at[0]])]
+            body = _drop_implied_legal(_body(form), does)
+            does = _without_free_moves(('next', head[f]), does, body)
+            view = (('<=', ('next', head[f])) + tuple(does + body)
+                    if does or body else ('next', head[f]))
+            views[index] = [view]
+            work[index] = view
+            changed = True
+    return changed
+
+
+def view_forms(forms, rules=RULES):
+    """{statement index: [view forms]} for the statements whose reading
+    changes. Empty when none does. `rules` switches rules off (tests)."""
+    work = list(forms)
+    views = {}
+    for _round in range(len(forms) + 1):
+        changed = False
+        if 'stubs' in rules:
+            changed |= _rule1(work, views)
+        if 'moves' in rules:
+            changed |= _rule2(work, views)
+        if not changed:
+            break
+    if 'copies' in rules:
+        _rule3(work, views)
+    return views
+
+
+class ViewNode(clauses.ClauseNode):
+    """A ClauseNode whose features come from its view form; identity and
+    text are the original statement's."""
+
+    __slots__ = ('_original_id',)
+
+    @property
+    def node_id(self):
+        return self._original_id
+
+
+def _union_features(node, others):
+    for other in others:
+        for attr in ('body_predicates', 'fluents_read', 'fluents_written',
+                     'actions_read', 'knowledge_read', 'piece_types',
+                     'action_subjects', 'negated_goals'):
+            getattr(node, attr).update(getattr(other, attr))
+        node.generic_effect = node.generic_effect or other.generic_effect
+        node.terminal_dependency = (node.terminal_dependency
+                                    or other.terminal_dependency)
+        if node.action_type is None:
+            node.action_type = other.action_type
+
+
+def semantic_view(nodes, rules=RULES):
+    """(nodes, views): the nodes read through their view forms, and the
+    {index: [view forms]} used. With no view the nodes come back as they
+    are (the same objects)."""
+    forms = [n.raw for n in nodes]
+    views = view_forms(forms, rules)
+    if not views:
+        return nodes, views
+    first = [views[i][0] if i in views else f for i, f in enumerate(forms)]
+    vocabulary = clauses.Vocabulary.derive(first)
+    out = []
+    for i, node in enumerate(nodes):
+        if i in views:
+            made = []
+            for form in views[i]:
+                v = ViewNode(node.index, form, vocabulary)
+                v._original_id = node.node_id
+                v.raw = node.raw
+                made.append(v)
+            _union_features(made[0], made[1:])
+            out.append(made[0])
+        else:
+            v = ViewNode(node.index, node.raw, vocabulary)
+            v._original_id = node.node_id
+            out.append(v)
+    return out, views

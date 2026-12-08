@@ -790,6 +790,22 @@ def lgref_v22_i1(nodes, seed=0, together=None, **_kw):
                       _secondary=False)
 
 
+def lgref_v23_r1(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 1 (#532, lgref-v23-declaration.md): frozen
+    V2.2 (round 6) run on the value-flow reading of the statements
+    (`lgref.identify.v23.semantic_view`). With no view form anywhere the
+    nodes are unchanged and the grouping is V2.2's."""
+    from lgref.identify import v23
+    view, views = v23.semantic_view(nodes)
+    if views:
+        together = None         # a caller's co-assignment read the literal view
+    grouping = _lgref_v22(view, seed=seed, together=together,
+                          _label='lgref_v23_r1', _majority='alone',
+                          _round5=True, _pure_only=True, _round6=True)
+    grouping.info['views'] = sorted(views)
+    return grouping
+
+
 def random_matched_v22(nodes, seed=0, reference=None, **_kw):
     """V0 re-drawn to V2.2's shapes: `random_matched_v2`'s permutation
     applied to V2.2's output. `reference` defaults to V2.2 at seed 0."""
@@ -816,6 +832,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v22_r5b', lgref_v22_r5b),
     ('lgref_v22_r6', lgref_v22_r6),
     ('lgref_v22_r7', lgref_v22_r7),
+    ('lgref_v23_r1', lgref_v23_r1),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
