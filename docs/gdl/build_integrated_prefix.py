@@ -205,8 +205,9 @@ def main():
         print(f"; {filename}: {section_added} unique clauses",
               file=sys.stderr)
 
-    # The transition rules become a relation over a candidate turn
-    # (`after`), with `next` bridged to it (issue #450).
+    # Option A (issue #450, user decision 2026-12-08): every transition
+    # stated ONCE, for a candidate turn (`after`), with `next` bridged to
+    # the turn actually made. No rule is stated twice.
     sources = [src for src, _form in parsed]
     rewritten = move_parameterise([form for _src, form in parsed])
     sources += ['bridge'] * (len(rewritten) - len(sources))

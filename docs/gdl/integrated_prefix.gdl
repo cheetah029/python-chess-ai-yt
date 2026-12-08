@@ -714,7 +714,7 @@
 
 ; ---- holds ----
 (<= (holds now ?f) (true ?f))
-(<= (holds (after ?role ?move) ?f) (after ?f ?role ?move))
+(<= (holds (after_turn ?role ?move) ?f) (after ?f ?role ?move))
 
 ; ---- occupied_in ----
 (<= (occupied_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)))
@@ -780,8 +780,28 @@
 ; ---- memory_counts_in ----
 (<= (memory_counts_in ?s ?f ?r) (holds ?s (boulder_last ?lf ?lr)) (holds ?s (boulder_cooldown 0)) (king_step ?f ?r ?lf ?lr) (not (occupied_in ?s ?lf ?lr)))
 
+; ---- id_file ----
+(id_file a)
+(id_file b)
+(id_file c)
+(id_file d)
+(id_file e)
+(id_file f)
+(id_file g)
+(id_file h)
+
+; ---- id_rank ----
+(id_rank 1)
+(id_rank 2)
+(id_rank 3)
+(id_rank 4)
+(id_rank 5)
+(id_rank 6)
+(id_rank 7)
+(id_rank 8)
+
 ; ---- square_in ----
-(<= (square_in ?s ?f ?r empty) (file ?f) (rank ?r) (not (occupied_in ?s ?f ?r)))
+(<= (square_in ?s ?f ?r empty) (id_file ?f) (id_rank ?r) (not (occupied_in ?s ?f ?r)))
 (<= (square_in ?s ?f ?r (pc ?c ?p ?form ?royal ?frozen ?inv ?armed ?moved)) (holds ?s (cell ?f ?r ?c ?p)) (distinct ?p boulder) (form_in ?s ?f ?r ?form) (royal_in ?s ?f ?r ?royal) (frozen_in ?s ?f ?r ?frozen) (invulnerable_in ?s ?f ?r ?inv) (armed_in ?s ?f ?r ?armed) (moved_in ?s ?f ?r ?moved))
 (<= (square_in ?s ?f ?r (bd ?cd ?mem)) (holds ?s (cell ?f ?r none boulder)) (holds ?s (boulder_cooldown ?cd)) (memory_in ?s ?f ?r ?mem))
 
@@ -821,7 +841,7 @@
 (<= (some_state_at_limit) (true (state_repetition_count ?id 2)))
 
 ; ---- repetition_forbids ----
-(<= (repetition_forbids ?player ?move) (some_state_at_limit) (not (irreversible ?move)) (state_id (after ?player ?move) ?id) (repetition_limit_reached ?id))
+(<= (repetition_forbids ?player ?move) (some_state_at_limit) (not (irreversible ?move)) (state_id (after_turn ?player ?move) ?id) (repetition_limit_reached ?id))
 
 ; ---- pawnless ----
 (<= (pawnless) (not (any_pawn)))

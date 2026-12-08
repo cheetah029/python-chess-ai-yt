@@ -162,9 +162,22 @@ def random_policy(rng):
 
 
 def _reversible(board, t):
-    """A move that captures nothing and moves no pawn forward."""
+    """A turn that captures nothing and moves no pawn forward: a
+    transformation, an ordinary move, or a manipulation (the queen moves
+    an enemy piece onto an empty square, a pawn only sideways)."""
     if t[0] == 'transform':
         return True
+    if t[0] == 'manipulate' and len(t) in (5, 7):
+        # The engine's term is (manipulate, EF, ER, TF, TR); the GDL's
+        # also names the queen's square first.
+        ef, er_, tf, tr_ = t[-4:]
+        er, ec = 8 - int(er_), ord(ef) - ord('a')
+        tr, tc = 8 - int(tr_), ord(tf) - ord('a')
+        if board.squares[tr][tc].piece is not None:
+            return False
+        moved = board.squares[er][ec].piece
+        return not (moved is not None and moved.name == 'pawn'
+                    and er_ != tr_)
     if t[0] == 'move' and len(t) == 6:
         tr, tc = 8 - int(t[5]), ord(t[4]) - ord('a')
         if board.squares[tr][tc].piece is not None:

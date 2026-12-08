@@ -58,18 +58,18 @@ and re-run both build scripts (issue #190):
     python3 docs/gdl/build_integrated.py
 
 THIS FILE IS THE COMPLETE RULES, the Repetition Rule included
-(#450). Transitions are stated as after(F, ROLE, MOVE): "F holds
+(#450, option A, user decision 2026-12-08). Every transition is
+stated ONCE, for a candidate turn: after(F, ROLE, MOVE), "F holds
 after ROLE makes MOVE", generated mechanically from the step files'
-next rules, with next(F) bridged to the turn actually made. That
-gives every candidate turn its resulting state, and
-state_id(S, ID) folds a state into one canonical term, so a turn
-whose resulting identity has already occurred twice is forbidden
-in `legal` itself. GGPGame's enforce_repetition remains only as a
-faster host-side check. See docs/gdl/repetition-encoding.md.
+next rules, with one bridge rule giving next(F) for the turn
+actually made. No rule is stated twice. state_id(S, ID) folds a
+state into one canonical term, so a turn whose resulting identity
+has already occurred twice is forbidden in `legal` itself. See
+docs/gdl/repetition-encoding.md.
 
 Conversion notes (both semantics-preserving):
 - (or A B) bodies were expanded into one rule per branch, so this
-  file has MORE statements than the prefix one (597 vs 558). Each
+  file has MORE statements than the prefix one (667 vs 628). Each
   branch is a separate rule here, which is the finer and more
   honest reading.
 - (= ?x c) conjuncts were resolved by constant substitution.

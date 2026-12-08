@@ -83,23 +83,36 @@ def test_step9_recorded_begin_time_arming_present():
     trail. spatial_move_origin is gone entirely."""
     text = _gdl_text()
     assert 'spatial_move_origin' not in text
-    assert 'next(reactive_armed' in text
+    # #450 (option A): transitions are stated as after(F, ROLE, MOVE).
+    assert 'after(reactive_armed(' in text
 
 
 # ---- Step 10 (repetition rule) ------------------------------------------
 
-def test_step10_repetition_is_left_to_the_host():
-    """Option A (#421): the official description carries none of the
-    old inert repetition sketch, and its header says the host enforces
-    the rule."""
+def test_step10_repetition_is_stated_in_the_gdl():
+    """Option B (#450, user decision 2026-12-08): the official
+    description states the Repetition Rule itself. The old inert sketch
+    (#421 removed it) stays gone; the counts, the identity and the guard
+    on every non-noop legal rule are present; the header says the file is
+    the complete rules."""
     import re
     text = _gdl_text()
-    for name in ('state_repetition_count', 'would_repeat_third_time',
-                 'legal_after_repetition_filter',
+    for name in ('would_repeat_third_time', 'legal_after_repetition_filter',
                  'no_legal_after_repetition_filter',
                  'all_legal_repetition_blocked', 'next_state_hash'):
         assert not re.search(r'\b{}\('.format(name), text), name
-    assert 'THE REPETITION RULE IS ENFORCED BY THE HOST' in text
+    for name in ('state_repetition_count', 'state_id', 'repetition_forbids'):
+        assert re.search(r'\b{}\('.format(name), text), name
+    assert 'THE REPETITION RULE IS ENFORCED BY THE HOST' not in text
+    assert 'COMPLETE RULES' in text
+    guarded = 0
+    for line in text.splitlines():
+        m = re.match(r'legal\((PLAYER|[A-Z_]+),(.*)\) :- ', line)
+        if not m or m.group(2) == 'noop':
+            continue
+        guarded += 1
+        assert '~repetition_forbids(' in line, line
+    assert guarded >= 35, guarded
 
 
 # ---- Step 11 (tiny endgame rule) ----------------------------------------
@@ -137,6 +150,8 @@ def test_step11_tiny_endgame_limit_filter_present():
         if not m:
             continue
         checked += 1
-        assert line.endswith('~tiny_endgame_forbids({})'.format(
-            m.group(1))), line
+        # #450: the Repetition Rule's guard now follows it, last.
+        assert ('~tiny_endgame_forbids({})'.format(m.group(1)) in line
+                and line.endswith('~repetition_forbids(PLAYER,{})'.format(
+                    m.group(1)))), line
     assert checked >= 35, checked

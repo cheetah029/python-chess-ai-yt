@@ -128,6 +128,99 @@ def scenarios():
                                 'Repetition: identity fields (freeze, '
                                 'moved flag, queen markers)')
 
+    # Repetition for every reversible kind of turn (#450, added after
+    # mutation testing showed the guard on most legal rules was never
+    # exercised): each scenario is reached only if the third occurrence
+    # is actually forbidden for that kind of turn.
+    def _seek(seed):
+        return lockstep.repetition_seeking_policy(random.Random(seed),
+                                                  seek=0.97)
+
+    def repetition_queen_moves(path, seed):
+        """Base-form queens that can only step: the enemy king and queen
+        cannot be manipulated, and no other piece stands in a queen's
+        line of sight, so the queens' one-square moves are what repeats."""
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'b3': Queen('white'), 'g6': Queen('black')})
+        rng = random.Random(seed)
+        seek = lockstep.repetition_seeking_policy(rng, seek=0.97)
+
+        def choose(terms, engine, ply):
+            queen = [t for t in terms if t[0] == 'move' and t[1] == 'queen'
+                     and lockstep._reversible(engine.board, t)]
+            if queen and rng.random() < 0.7:
+                return seek(queen, engine, ply)
+            return seek(terms, engine, ply)
+        return e, g, choose
+    out['repetition_queen_moves'] = (repetition_queen_moves,
+                                     'Repetition: base-form queen steps')
+
+    def repetition_knights(path, seed):
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'c3': Knight('white'),
+                                    'f6': Knight('black'),
+                                    'h2': Pawn('white'), 'a7': Pawn('black')})
+        return e, g, _seek(seed)
+    out['repetition_knights'] = (repetition_knights,
+                                 'Repetition: knight moves')
+
+    def repetition_bishops(path, seed):
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'c1': Bishop('white'),
+                                    'f8': Bishop('black'),
+                                    'h2': Pawn('white'), 'a7': Pawn('black')})
+        return e, g, _seek(seed)
+    out['repetition_bishops'] = (repetition_bishops,
+                                 'Repetition: bishop teleports')
+
+    def repetition_boulder(path, seed):
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'h2': Pawn('white'), 'a7': Pawn('black')},
+                             prepare=boulder_at('d4'))
+        return e, g, _seek(seed)
+    out['repetition_boulder'] = (repetition_boulder,
+                                 'Repetition: boulder moves (cooldown, '
+                                 'no-return memory)')
+
+    def repetition_pawns_sideways(path, seed):
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'd3': Pawn('white'), 'e6': Pawn('black')})
+        return e, g, _seek(seed)
+    out['repetition_pawns_sideways'] = (repetition_pawns_sideways,
+                                        'Repetition: sideways pawn moves')
+
+    def repetition_transform(path, seed):
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'c3': Queen('white'), 'f6': Queen('black'),
+                                    'h2': Pawn('white'), 'a7': Pawn('black')},
+                             captured={'white': ['rook', 'knight', 'bishop'],
+                                       'black': ['rook', 'knight', 'bishop']})
+        return e, g, _seek(seed)
+    out['repetition_transform'] = (repetition_transform,
+                                   'Repetition: transformations (actions)')
+
+    def repetition_manipulate(path, seed):
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'd1': Queen('white'), 'e8': Queen('black'),
+                                    'd5': Rook('black'), 'e4': Rook('white'),
+                                    'h2': Pawn('white'), 'a7': Pawn('black')})
+        rng = random.Random(seed)
+        seek = lockstep.repetition_seeking_policy(rng, seek=0.97)
+
+        def choose(terms, engine, ply):
+            # Prefer a reversible manipulation: the seeking policy scores
+            # turns by the engine's spatial-move simulation, which never
+            # ranks a manipulation first, so on its own it never steers
+            # manipulations into repetition.
+            manip = [t for t in terms if t[0] == 'manipulate'
+                     and lockstep._reversible(engine.board, t)]
+            if manip and rng.random() < 0.6:
+                return manip[rng.randrange(len(manip))]
+            return seek(terms, engine, ply)
+        return e, g, choose
+    out['repetition_manipulate'] = (repetition_manipulate,
+                                    'Repetition: manipulations (actions)')
+
     def tiny_balance(path, seed):
         """K+Q vs K+R+R: r = 1, N_L - N_M = 2, balanced (active). Taking
         a rook keeps it balanced (reset and re-init); further captures

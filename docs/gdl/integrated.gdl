@@ -18,18 +18,18 @@
 %     python3 docs/gdl/build_integrated.py
 % 
 % THIS FILE IS THE COMPLETE RULES, the Repetition Rule included
-% (#450). Transitions are stated as after(F, ROLE, MOVE): "F holds
+% (#450, option A, user decision 2026-12-08). Every transition is
+% stated ONCE, for a candidate turn: after(F, ROLE, MOVE), "F holds
 % after ROLE makes MOVE", generated mechanically from the step files'
-% next rules, with next(F) bridged to the turn actually made. That
-% gives every candidate turn its resulting state, and
-% state_id(S, ID) folds a state into one canonical term, so a turn
-% whose resulting identity has already occurred twice is forbidden
-% in `legal` itself. GGPGame's enforce_repetition remains only as a
-% faster host-side check. See docs/gdl/repetition-encoding.md.
+% next rules, with one bridge rule giving next(F) for the turn
+% actually made. No rule is stated twice. state_id(S, ID) folds a
+% state into one canonical term, so a turn whose resulting identity
+% has already occurred twice is forbidden in `legal` itself. See
+% docs/gdl/repetition-encoding.md.
 % 
 % Conversion notes (both semantics-preserving):
 % - (or A B) bodies were expanded into one rule per branch, so this
-%   file has MORE statements than the prefix one (597 vs 558). Each
+%   file has MORE statements than the prefix one (667 vs 628). Each
 %   branch is a separate rule here, which is the finer and more
 %   honest reading.
 % - (= ?x c) conjuncts were resolved by constant substitution.
@@ -562,7 +562,7 @@ queen_as_bishop_at(F,R,OWNER) :- true(cell(F,R,OWNER,queen)) & true(queen_form(F
 legal(PLAYER,manipulate_jump_capture(QF,QR,EF,ER,TF,TR,JF,JR)) :- true(control(PLAYER)) & true(cell(QF,QR,PLAYER,queen)) & true(queen_form(QF,QR,base)) & queen_los(QF,QR,EF,ER) & manipulable_target(PLAYER,EF,ER) & true(cell(EF,ER,OWNER,knight)) & knight_step(EF,ER,TF,TR) & empty(TF,TR) & knight_jumped_square(EF,ER,TF,TR,JF,JR) & enemy_at(OWNER,JF,JR) & true(spatial_move_last_turn(JF,JR)) & ~true(invulnerable(JF,JR)) & ~repetition_forbids(PLAYER,manipulate_jump_capture(QF,QR,EF,ER,TF,TR,JF,JR))
 legal(PLAYER,manipulate_jump_capture(QF,QR,EF,ER,TF,TR,JF,JR)) :- true(control(PLAYER)) & true(cell(QF,QR,PLAYER,queen)) & true(queen_form(QF,QR,base)) & queen_los(QF,QR,EF,ER) & manipulable_target(PLAYER,EF,ER) & true(cell(EF,ER,OWNER,queen)) & true(queen_form(EF,ER,knight)) & knight_step(EF,ER,TF,TR) & empty(TF,TR) & knight_jumped_square(EF,ER,TF,TR,JF,JR) & enemy_at(OWNER,JF,JR) & true(spatial_move_last_turn(JF,JR)) & ~true(invulnerable(JF,JR)) & ~repetition_forbids(PLAYER,manipulate_jump_capture(QF,QR,EF,ER,TF,TR,JF,JR))
 holds(now,F) :- true(F)
-holds(after(ROLE,MOVE),F) :- after(F,ROLE,MOVE)
+holds(after_turn(ROLE,MOVE),F) :- after(F,ROLE,MOVE)
 occupied_in(S,F,R) :- holds(S,cell(F,R,C,P))
 crossing_blocked_in(S,FF,FR,TF,TR) :- holds(S,boulder_at(intersection)) & center_diag_pair(FF,FR,TF,TR)
 orth_ray_in(S,QF,QR,TF,TR,DIR) :- rook_step(QF,QR,TF,TR,DIR)
@@ -593,7 +593,23 @@ moved_consulted_in(S,F,R) :- holds(S,cell(F,R,C,P)) & opponent(C,E) & holds(S,ce
 memory_in(S,F,R,sq(LF,LR)) :- holds(S,boulder_last(LF,LR)) & holds(S,boulder_cooldown(0)) & king_step(F,R,LF,LR) & ~occupied_in(S,LF,LR)
 memory_in(S,F,R,none) :- ~memory_counts_in(S,F,R)
 memory_counts_in(S,F,R) :- holds(S,boulder_last(LF,LR)) & holds(S,boulder_cooldown(0)) & king_step(F,R,LF,LR) & ~occupied_in(S,LF,LR)
-square_in(S,F,R,empty) :- file(F) & rank(R) & ~occupied_in(S,F,R)
+id_file(a)
+id_file(b)
+id_file(c)
+id_file(d)
+id_file(e)
+id_file(f)
+id_file(g)
+id_file(h)
+id_rank(1)
+id_rank(2)
+id_rank(3)
+id_rank(4)
+id_rank(5)
+id_rank(6)
+id_rank(7)
+id_rank(8)
+square_in(S,F,R,empty) :- id_file(F) & id_rank(R) & ~occupied_in(S,F,R)
 square_in(S,F,R,pc(C,P,FORM,ROYAL,FROZEN,INV,ARMED,MOVED)) :- holds(S,cell(F,R,C,P)) & distinct(P,boulder) & form_in(S,F,R,FORM) & royal_in(S,F,R,ROYAL) & frozen_in(S,F,R,FROZEN) & invulnerable_in(S,F,R,INV) & armed_in(S,F,R,ARMED) & moved_in(S,F,R,MOVED)
 square_in(S,F,R,bd(CD,MEM)) :- holds(S,cell(F,R,none,boulder)) & holds(S,boulder_cooldown(CD)) & memory_in(S,F,R,MEM)
 rank_in(S,R,row(A,B,C,D,E,F,G,H)) :- square_in(S,a,R,A) & square_in(S,b,R,B) & square_in(S,c,R,C) & square_in(S,d,R,D) & square_in(S,e,R,E) & square_in(S,f,R,F) & square_in(S,g,R,G) & square_in(S,h,R,H)
@@ -613,7 +629,7 @@ next(state_repetition_count(ID,1)) :- true(control(PLAYER)) & does(PLAYER,MOVE) 
 next(state_repetition_count(ID,N)) :- true(control(PLAYER)) & does(PLAYER,MOVE) & ~irreversible(MOVE) & true(state_repetition_count(ID,N)) & ~current_state_id(ID)
 repetition_limit_reached(ID) :- true(state_repetition_count(ID,2))
 some_state_at_limit :- true(state_repetition_count(ID,2))
-repetition_forbids(PLAYER,MOVE) :- some_state_at_limit & ~irreversible(MOVE) & state_id(after(PLAYER,MOVE),ID) & repetition_limit_reached(ID)
+repetition_forbids(PLAYER,MOVE) :- some_state_at_limit & ~irreversible(MOVE) & state_id(after_turn(PLAYER,MOVE),ID) & repetition_limit_reached(ID)
 pawnless :- ~any_pawn
 any_pawn :- true(cell(F,R,C,pawn))
 non_king_non_boulder_count_at_most(6) :- ~at_least_7_non_king_non_boulder

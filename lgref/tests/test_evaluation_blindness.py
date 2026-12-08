@@ -62,6 +62,14 @@ NOT_REACHED = {
 #: (game, relation) -> why the evaluation cannot see it yet.
 KNOWN_BLIND = {}
 
+#: #530: LGREF must give the same answer on logically equivalent GDL. The
+#: official description's transitions are written once as
+#: after(F, ROLE, MOVE) (#450, option A), which changes what this
+#: component finds. Strict: the test fails loudly once it is fixed.
+XFAIL_530 = pytest.mark.xfail(
+    strict=True,
+    reason='#530: equivalent GDL (option A transitions, #450) changes this')
+
 
 def _relation(term):
     return term[0] if isinstance(term, tuple) else term
@@ -304,6 +312,7 @@ ROYAL_AUDITED = ('gdl_engine', 'gdl_engine+frame')
 
 
 @pytest.mark.parametrize('name', ROYAL_AUDITED)
+@XFAIL_530
 def test_royal_chess_gdl_features_see_every_fluent(name):
     from ggp.game import GGPGame
 

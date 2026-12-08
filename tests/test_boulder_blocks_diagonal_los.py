@@ -308,6 +308,14 @@ def test_every_diagonal_rule_in_the_official_gdl_is_guarded():
             continue                       # presence, not traversal
         if 'move(boulder' in line:
             continue                       # vacuous off the intersection
+        if head.startswith(('moved_consulted_in(', 'memory_in(',
+                            'memory_counts_in(')):
+            # #450's state identity: whether a knight's adjacency reads
+            # the moved-last-turn flag (presence, as above), and whether
+            # the boulder's no-return square restricts a move (the
+            # boulder's own memory, as `move(boulder` above). Neither is
+            # a traversal across the intersection.
+            continue
         if '~center_crossing_blocked' not in line:
             unguarded.append(head[:70])
     assert unguarded == [], (

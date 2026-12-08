@@ -51,6 +51,13 @@ PLAN = [
     ('repetition_kings', range(2), 250),
     ('repetition_rooks', range(2), 250),
     ('repetition_queens', range(2), 250),
+    ('repetition_queen_moves', range(2), 250),
+    ('repetition_knights', range(2), 250),
+    ('repetition_bishops', range(2), 250),
+    ('repetition_boulder', range(2), 250),
+    ('repetition_pawns_sideways', range(2), 250),
+    ('repetition_transform', range(2), 250),
+    ('repetition_manipulate', range(2), 250),
     ('promotion', range(6), 300),
     ('double_manipulation_knight', range(4), 200),
     ('bishops', range(4), 300),
@@ -99,6 +106,24 @@ def test_the_scenarios_reach_what_they_are_for():
     assert total['transforms'] >= 5, total
     assert total['manipulations'] >= 20, total
     assert forms >= {'queen', 'rook', 'bishop', 'knight'}, forms
+
+
+REPETITION_SCENARIOS = [name for name, _s, _c in PLAN
+                        if name.startswith('repetition_')]
+
+
+@pytest.mark.parametrize('name', REPETITION_SCENARIOS)
+def test_each_repetition_scenario_forbids_a_third_occurrence(name):
+    """Every kind of reversible turn is made to repeat (#450): mutation
+    testing showed the guard on most legal rules was never exercised
+    while only kings, rooks and queens repeated."""
+    total, _forms = _totals({name})
+    assert total['repetition_blocks'] >= 1, (name, total)
+
+
+def test_the_manipulation_scenario_manipulates():
+    total, _forms = _totals({'repetition_manipulate'})
+    assert total['manipulations'] >= 20, total
 
 
 def test_a_stale_freeze_is_caught():

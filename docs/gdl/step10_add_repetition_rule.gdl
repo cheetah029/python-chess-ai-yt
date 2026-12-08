@@ -16,7 +16,7 @@
 ; HOW. GDL has no built-in position identity, so this fragment BUILDS
 ; one: (state_id ?s ?id) folds a state ?s into a single term, square by
 ; square in a fixed order, plus side to move and the boulder's place.
-; ?s is `now` (the current state) or `(after ?role ?move)` (the state
+; ?s is `now` (the current state) or `(after_turn ?role ?move)` (the state
 ; a candidate turn would produce). The successor of a candidate turn
 ; comes from `after`, which build_integrated_prefix.py generates from
 ; every `next` rule of the step files (move_parameterise), so the
@@ -58,7 +58,7 @@
 ; ---- States: the current one, or the one a candidate turn produces ----
 
 (<= (holds now ?f) (true ?f))
-(<= (holds (after ?role ?move) ?f) (after ?f ?role ?move))
+(<= (holds (after_turn ?role ?move) ?f) (after ?f ?role ?move))
 
 (<= (occupied_in ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)))
 
@@ -148,8 +148,17 @@
     (king_step ?f ?r ?lf ?lr)
     (not (occupied_in ?s ?lf ?lr)))
 
+; An empty square. Its file and rank come from id_file / id_rank,
+; which hold each coordinate exactly once: `file` and `rank` are
+; derived through the symmetric adjacency relations, so each holds
+; several times over, and a top-down reasoner would multiply those
+; duplicates across the 64 squares of an identity.
+(id_file a) (id_file b) (id_file c) (id_file d)
+(id_file e) (id_file f) (id_file g) (id_file h)
+(id_rank 1) (id_rank 2) (id_rank 3) (id_rank 4)
+(id_rank 5) (id_rank 6) (id_rank 7) (id_rank 8)
 (<= (square_in ?s ?f ?r empty)
-    (file ?f) (rank ?r)
+    (id_file ?f) (id_rank ?r)
     (not (occupied_in ?s ?f ?r)))
 (<= (square_in ?s ?f ?r (pc ?c ?p ?form ?royal ?frozen ?inv ?armed ?moved))
     (holds ?s (cell ?f ?r ?c ?p))
@@ -232,7 +241,7 @@
 (<= (repetition_forbids ?player ?move)
     (some_state_at_limit)
     (not (irreversible ?move))
-    (state_id (after ?player ?move) ?id)
+    (state_id (after_turn ?player ?move) ?id)
     (repetition_limit_reached ?id))
 
 ; ---- Carry-over terminal + goals (uses step-7 royal-queen lost) -------
