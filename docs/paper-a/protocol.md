@@ -34,7 +34,7 @@ circularity, and the user must review it.
 | reference variants and probes (`lgref/bench/variants/*.yaml`) | Claude | executable specifications, derived from each game's stated rules |
 | annotation packet (`docs/paper-a/annotation/`) | Claude | blank; for human annotators |
 | held-out games and their simulators (`lgref/bench/games/`, `lgref/bench/simulators.py`, 2026-12-08) | Claude | checked against a second implementation; no grouping method has seen them (see "The held-out games") |
-| held-out reference sheets and full-coverage removals | a fresh Claude agent, blind to every grouping and result (to be written) | not yet written |
+| held-out reference sheets, kinds, fixed-table verdicts and full-coverage removals (`lgref/bench/references/`, `lgref/bench/variants_full/`, #534) | a fresh Claude agent, blind to every grouping, to the method and to every result, from the plain words and the GDL only (2026-12-08) | **provisional**, like every sheet; 33 rules: 29 coverage variants (1 no_effect), 4 alternatives, 4 not covered; see `docs/paper-a/reference-coverage.md` |
 | full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
 
 - **Reference groupings.** The controls' sheets are converted mechanically
@@ -1034,3 +1034,37 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     change when the same game is written differently. They are a
     development measurement for V2.3, not a result of any frozen
     version.
+- **2026-12-08 (#535), blind rewrites for the invariance test.**
+  - *Five more behaviour-preserving rewrite families* were added in their
+    own list (`rewrites.BLIND_REWRITES`, table `BLIND_FUNCTIONS`):
+    - `case_split`: a rule that reads a small fixed table (a predicate
+      defined only by ground facts, at most 8) becomes one rule per fact;
+    - `unfold_cases`: a call to a helper with two to 8 definitions is
+      unfolded into one copy of the caller per definition;
+    - `implied_legal`: beside every `does(R, M)`, the implied condition
+      `legal(R, M)`;
+    - `keyword_reads`: every `true` and `does` read goes through a
+      one-line helper (`holds`, `played`);
+    - `share_condition`: a condition written in two or more rules moves
+      into one helper that all of them call.
+  - *Written blind*, by a fresh Claude agent that had seen no grouping,
+    not the method, and no result, from GDL keywords and rule shapes
+    only. Only `rewrites.py` and section 3a of the finish plan were read
+    for the task.
+  - Each is checked exact by `rewrites.verify` on all eight development
+    games: on every reachable state of tic-tac-toe, Nim, Corridor,
+    drop-three and Monty Hall, and on the states of 200 seeded random
+    games of Breakthrough, Othello and Homestead; also on played states
+    of seven hidden-information and larger test games (behaviour only).
+    A deliberately broken version of each is caught. Plumbing (the
+    helpers of `keyword_reads` and `share_condition`) has empty
+    provenance.
+  - Two defects were found and fixed while writing them, before
+    anything was committed: `unfold_cases` dropped a helper still called
+    by another helper's kept definition (found on Homestead), and
+    `keyword_reads` routed a fluent of no arguments through a variable,
+    which the engine holds differently (found on Kuhn poker; the Leduc
+    case of `_after_rule`).
+  - `REWRITES`, `REPRESENTATION_REWRITES` and `FUNCTIONS` are unchanged,
+    so nothing that iterates them runs the new families unasked; no
+    grouping method was run with them.

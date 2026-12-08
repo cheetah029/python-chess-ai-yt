@@ -233,6 +233,69 @@ No fixed table shapes play.
 | `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
 | `plus` | legal, next | **language** | addition table |
 
+The six held-out games below (#534, 2026-12-08) were added by hand by the blind reference author, from the cut's definition above, without running `lgref.bench.setup`.
+
+## lightsout_3x3
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `beside` | next | **language** | board geometry: adjacent rows or columns |
+| `cell` | legal | **language** | board coordinates: the nine lights of the panel |
+| `succ` | next | **language** | successor table: counting the presses |
+
+## goofspiel_3
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `greater` | goal, next | **language** | counting comparison: the higher card, the higher score |
+| `opponent` | goal, next | **language** | vocabulary: who the other player is |
+| `plus` | next | **language** | addition table |
+| `prize` | next | **rule** | what each round is worth (3, 1, 2): the scoring rule's content |
+| `succ` | next | **language** | successor table: counting the rounds |
+
+## pentago_lite
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `inquadrant` | next | **rule** | which cells a quadrant holds, read off the turn table: the turning rule |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `quadrant` | legal | **rule** | the quadrants that may be turned: the turning rule's content |
+| `stone` | goal, next, terminal | **language** | vocabulary: each player's colour |
+| `succ` | goal, terminal | **language** | board geometry: adjacent cells along a line |
+| `turns` | next | **rule** | where a quarter turn sends each cell: the turning rule itself |
+
+## battleship_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `cell` | legal | **language** | board coordinates: the nine cells of a sea |
+| `fits` | legal | **rule** | where a two-cell ship may lie, across or upright: the placement rule's content |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `succ` | next | **language** | board geometry: the next cell |
+
+## snakesladders_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `die` | legal | **rule** | the die shows 1 or 2: the rolling rule's content |
+| `jumps` | next | **rule** | the ladder's foot and the snake's head: read off those two rules |
+| `ladder` | next | **rule** | the ladder from 3 to 6: the ladder rule itself |
+| `moves` | next | **rule** | whether a roll stays on the track: the overshoot rule's test |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `plain` | next | **rule** | an ordinary square, neither ladder nor snake: the moving rule's landing case |
+| `player` | goal | **language** | vocabulary: which roles are players |
+| `plus` | next | **language** | addition table along the track |
+| `snake` | next | **rule** | the snake from 8 to 4: the snake rule itself |
+| `square` | next | **language** | board coordinates: the squares of the track |
+| `succ` | next | **language** | successor table: counting the turns |
+
+## domineering_4x4
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `succ` | goal, legal, next, terminal | **language** | board geometry: the next row or column |
+
 ## Effect on metric 11 (setup/language classification)
 
 LGREF's two verdicts are scored for "language, not an ablation candidate": the frozen reference first, then the amended one. The last column lists the rule statements that the definitive indicator (no state dependence at any depth) still marks as language. Under the amendment those are errors.

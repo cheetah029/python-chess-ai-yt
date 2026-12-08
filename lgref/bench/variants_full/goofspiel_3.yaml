@@ -1,0 +1,201 @@
+# Full-coverage reference variants for three-card Goofspiel (Paper A
+# held-out set, #534).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded). Convention PASS:
+# a role left with no legal move by a removal passes (noop).
+#
+# hand(P,C): P still holds card C. score(P,N): P's points. round(R):
+# the round being played (4 once the three rounds are over). Prizes:
+# round 1 is worth 3, round 2 worth 1, round 3 worth 2.
+game: goofspiel_3
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-08, issue #534
+rules: [bidding, payoff, rounds, scoring, spending]
+targeted: {}
+not_covered: {}
+changes:
+
+  - id: full_no_bidding
+    rule: bidding
+    kind: coverage
+    summary: >-
+      Nobody plays a card: both players can only pass (PASS), and the
+      starting hands go with the rule (placement convention). The rounds
+      still pass, nobody scores, and after three rounds the game is a
+      draw.
+    edits:
+      - replace: "legal(P,bid(C)) :- true(hand(P,C))"
+        with: "legal(P,noop) :- opponent(P,Q)"
+      - remove: "init(hand(east,1))\n"
+      - remove: "init(hand(east,2))\n"
+      - remove: "init(hand(east,3))\n"
+      - remove: "init(hand(west,1))\n"
+      - remove: "init(hand(west,2))\n"
+      - remove: "init(hand(west,3))\n"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: with cards in hand, a player can only pass
+        state: hand(east,1) hand(east,2) hand(west,3) score(east,0) score(west,0) round(2)
+        expect:
+          - moves: east
+            are: noop
+      - id: b_round_passes_no_score
+        role: changed
+        says: a round of passes scores nothing and moves to the next round
+        state: score(east,0) score(west,0) round(1)
+        play: east=noop west=noop
+        expect:
+          - holds: round(2)
+          - holds: score(east,0)
+          - holds: score(west,0)
+      - id: c_payoff_unchanged
+        role: unchanged
+        says: after the third round, more points wins
+        state: score(east,3) score(west,1) round(4)
+        expect:
+          - terminal: true
+          - goal: east 100
+          - goal: west 0
+
+  - id: full_no_spending
+    rule: spending
+    kind: coverage
+    summary: >-
+      A played card is not spent: it stays in the hand and may be played
+      again. Bidding, scoring, rounds and payoff are unchanged.
+    edits:
+      - replace: "next(hand(P,C)) :- true(hand(P,C)) & ~does(P,bid(C))"
+        with: "next(hand(P,C)) :- true(hand(P,C))"
+    probes:
+      - id: a_card_kept
+        role: changed
+        says: after playing the 3, east still holds it
+        state: hand(east,1) hand(east,2) hand(east,3) hand(west,1) hand(west,2) hand(west,3) score(east,0) score(west,0) round(1)
+        play: east=bid(3) west=bid(1)
+        expect:
+          - holds: hand(east,3)
+          - legal: east bid(3)
+      - id: b_scoring_unchanged
+        role: unchanged
+        says: the 3 beats the 1 and wins round 1's prize of 3
+        state: hand(east,1) hand(east,2) hand(east,3) hand(west,1) hand(west,2) hand(west,3) score(east,0) score(west,0) round(1)
+        play: east=bid(3) west=bid(1)
+        expect:
+          - holds: score(east,3)
+          - holds: score(west,0)
+          - holds: hand(west,2)
+
+  - id: full_no_scoring
+    rule: scoring
+    kind: coverage
+    summary: >-
+      The higher card wins nothing: nobody ever scores (the prize
+      schedule goes with the rule), so every game ends level and is a
+      draw. Cards are still played and spent, and the game still ends
+      after three rounds.
+    edits:
+      - remove: "prize(1,3)\n"
+      - remove: "prize(2,1)\n"
+      - remove: "prize(3,2)\n"
+      - remove: "wins(P) :- does(P,bid(A)) & opponent(P,Q) & does(Q,bid(B)) & greater(A,B)\n"
+      - remove: "next(score(P,N)) :- true(score(P,M)) & wins(P) & true(round(R)) & prize(R,V) & plus(M,V,N)\n"
+      - replace: "next(score(P,M)) :- true(score(P,M)) & ~wins(P)"
+        with: "next(score(P,M)) :- true(score(P,M))"
+    probes:
+      - id: a_higher_card_scores_nothing
+        role: changed
+        says: the 3 beats the 1 but east still has 0
+        state: hand(east,1) hand(east,2) hand(east,3) hand(west,1) hand(west,2) hand(west,3) score(east,0) score(west,0) round(1)
+        play: east=bid(3) west=bid(1)
+        expect:
+          - holds: score(east,0)
+          - holds: score(east,3)
+            is: false
+      - id: b_last_round_draws
+        role: changed
+        says: winning the last round leaves the scores level, a draw
+        state: hand(east,2) hand(west,1) score(east,0) score(west,0) round(3)
+        play: east=bid(2) west=bid(1)
+        expect:
+          - terminal: true
+          - goal: east 50
+      - id: c_spending_unchanged
+        role: unchanged
+        says: the played card is spent
+        state: hand(east,1) hand(east,2) hand(west,1) hand(west,3) score(east,0) score(west,0) round(2)
+        play: east=bid(2) west=bid(3)
+        expect:
+          - holds: hand(east,2)
+            is: false
+          - holds: hand(east,1)
+          - holds: round(3)
+
+  - id: full_no_rounds
+    rule: rounds
+    kind: coverage
+    summary: >-
+      The game does not end after the third round. As in Homestead's
+      no-round-end variant, the round count is kept, because scoring
+      reads it for the prize; past round 3 no round has a prize and the
+      count stops. With no card left a player passes (PASS), and the
+      game never ends.
+    edits:
+      - replace: "terminal :- true(round(4))"
+        with: "legal(P,noop) :- opponent(P,Q) & ~holding(P)\nholding(P) :- true(hand(P,C))"
+    probes:
+      - id: a_no_end_after_three
+        role: changed
+        says: after the third round the game goes on and both pass
+        state: score(east,3) score(west,1) round(4)
+        expect:
+          - terminal: false
+          - moves: east
+            are: noop
+      - id: b_round_three_still_scores
+        role: unchanged
+        says: round 3's prize of 2 still goes to the higher card
+        state: hand(east,2) hand(west,1) score(east,0) score(west,1) round(3)
+        play: east=bid(2) west=bid(1)
+        expect:
+          - holds: score(east,2)
+          - holds: round(4)
+      - id: c_bidding_unchanged
+        role: unchanged
+        says: a player may play any card still in hand
+        state: hand(east,1) hand(east,3) hand(west,2) score(east,0) score(west,0) round(2)
+        expect:
+          - moves: east
+            are: bid(1) bid(3)
+
+  - id: full_no_payoff
+    rule: payoff
+    kind: coverage
+    summary: >-
+      The points decide nothing: at the end nobody has a goal value
+      (payoff convention). Everything else is unchanged.
+    edits:
+      - remove: "goal(P,100) :- true(score(P,A)) & opponent(P,Q) & true(score(Q,B)) & greater(A,B)\n"
+      - remove: "goal(P,50) :- true(score(P,A)) & opponent(P,Q) & true(score(Q,A))\n"
+      - remove: "goal(P,0) :- true(score(P,A)) & opponent(P,Q) & true(score(Q,B)) & greater(B,A)\n"
+    probes:
+      - id: a_no_goal_value
+        role: changed
+        says: at the end, east with more points has no goal value
+        state: score(east,3) score(west,1) round(4)
+        expect:
+          - terminal: true
+          - goals: east
+            are: ''
+          - goals: west
+            are: ''
+      - id: b_ending_unchanged
+        role: unchanged
+        says: the game still ends after the third round
+        state: hand(east,2) hand(west,1) score(east,0) score(west,1) round(3)
+        play: east=bid(2) west=bid(1)
+        expect:
+          - terminal: true
+          - holds: score(east,2)

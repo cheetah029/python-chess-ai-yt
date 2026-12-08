@@ -1,0 +1,235 @@
+# Full-coverage reference variants for 4x4 Domineering (Paper A
+# held-out set, #534).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded), or a reason why
+# not. Convention PASS: a role left with no legal move by a removal
+# passes (noop).
+#
+# free(X,Y): the cell at column X, row Y is empty. cover(X,Y) by upright
+# covers (X,Y) and (X,Y+1); by across, (X,Y) and (X+1,Y).
+game: domineering_4x4
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-08, issue #534
+rules: [across_move, alternation, no_move_loss, upright_move]
+targeted: {}
+not_covered:
+  upright_move: >-
+    The whole removal is not a well-formed game. Without upright's
+    move, upright (who moves first) can never cover two cells, so under
+    the game's own no-move rule the start is already terminal (tested).
+    The predeclared alternative `alt_upright_passes` reads the removal
+    with the PASS convention instead.
+changes:
+
+  - id: alt_upright_passes
+    rule: upright_move
+    kind: alternative
+    alternative_for: upright_move
+    summary: >-
+      Upright places no domino: on its turn it passes (PASS), and since
+      a pass is a move, upright is never stuck. Across covers as before
+      and loses when it cannot, so upright wins every game.
+    edits:
+      - replace: "legal(upright,cover(X,Y)) :- true(control(upright)) & true(free(X,Y)) & succ(Y,Y2) & true(free(X,Y2))"
+        with: "legal(upright,noop) :- true(control(upright))"
+      - remove: "covered(X,Y) :- does(upright,cover(X,Y))\n"
+      - remove: "covered(X,Y2) :- does(upright,cover(X,Y)) & succ(Y,Y2)\n"
+      - replace: "canmove(upright) :- true(free(X,Y)) & succ(Y,Y2) & true(free(X,Y2))"
+        with: "canmove(upright)"
+    probes:
+      - id: a_upright_only_passes
+        role: changed
+        says: at the start upright can only pass
+        state: control(upright) free(1,1) free(1,2) free(1,3) free(1,4) free(2,1) free(2,2) free(2,3) free(2,4) free(3,1) free(3,2) free(3,3) free(3,4) free(4,1) free(4,2) free(4,3) free(4,4)
+        expect:
+          - moves: upright
+            are: noop
+      - id: b_upright_never_stuck
+        role: changed
+        says: with no vertical pair free, upright is not stuck
+        state: control(upright) free(1,1) free(2,1)
+        expect:
+          - terminal: false
+      - id: c_across_unchanged
+        role: unchanged
+        says: across covers two side-by-side cells
+        state: control(across) free(1,1) free(2,1) free(1,3)
+        expect:
+          - moves: across
+            are: cover(1,1)
+      - id: d_across_stuck_unchanged
+        role: unchanged
+        says: across with no horizontal pair loses
+        state: control(across) free(1,1) free(1,2)
+        expect:
+          - terminal: true
+          - goal: across 0
+          - goal: upright 100
+
+  - id: full_no_across_move
+    rule: across_move
+    kind: coverage
+    summary: >-
+      Across can never cover two cells. Under the game's own no-move
+      rule, across loses at its first turn, after upright's first move.
+      Upright's move and the board update are unchanged.
+    edits:
+      - remove: "legal(across,cover(X,Y)) :- true(control(across)) & true(free(X,Y)) & succ(X,X2) & true(free(X2,Y))\n"
+      - remove: "covered(X,Y) :- does(across,cover(X,Y))\n"
+      - remove: "covered(X2,Y) :- does(across,cover(X,Y)) & succ(X,X2)\n"
+      - remove: "canmove(across) :- true(free(X,Y)) & succ(X,X2) & true(free(X2,Y))\n"
+    probes:
+      - id: a_across_stuck_at_once
+        role: changed
+        says: after upright's first move, across is stuck and loses
+        state: control(upright) free(1,1) free(1,2) free(1,3) free(1,4) free(2,1) free(2,2) free(2,3) free(2,4) free(3,1) free(3,2) free(3,3) free(3,4) free(4,1) free(4,2) free(4,3) free(4,4)
+        play: upright=cover(1,1) across=noop
+        expect:
+          - terminal: true
+          - goal: across 0
+          - goal: upright 100
+      - id: b_no_across_cover
+        role: changed
+        says: with a horizontal pair free, across still has no move and the game is over
+        state: control(across) free(1,1) free(2,1)
+        expect:
+          - terminal: true
+      - id: c_upright_unchanged
+        role: unchanged
+        says: upright covers (1,1) and (1,2)
+        state: control(upright) free(1,1) free(1,2) free(2,2)
+        play: upright=cover(1,1) across=noop
+        expect:
+          - holds: free(1,1)
+            is: false
+          - holds: free(1,2)
+            is: false
+          - holds: free(2,2)
+
+  - id: alt_across_passes
+    rule: across_move
+    kind: alternative
+    alternative_for: across_move
+    summary: >-
+      Across places no domino: on its turn it passes (PASS), and since a
+      pass is a move, across is never stuck. Upright covers until it
+      cannot, then loses, so across wins every game.
+    edits:
+      - replace: "legal(across,cover(X,Y)) :- true(control(across)) & true(free(X,Y)) & succ(X,X2) & true(free(X2,Y))"
+        with: "legal(across,noop) :- true(control(across))"
+      - remove: "covered(X,Y) :- does(across,cover(X,Y))\n"
+      - remove: "covered(X2,Y) :- does(across,cover(X,Y)) & succ(X,X2)\n"
+      - replace: "canmove(across) :- true(free(X,Y)) & succ(X,X2) & true(free(X2,Y))"
+        with: "canmove(across)"
+    probes:
+      - id: a_across_only_passes
+        role: changed
+        says: with a horizontal pair free, across can only pass
+        state: control(across) free(1,1) free(2,1) free(1,2)
+        expect:
+          - moves: across
+            are: noop
+      - id: b_across_never_stuck
+        role: changed
+        says: with no horizontal pair free, across is not stuck
+        state: control(across) free(1,1) free(1,2)
+        expect:
+          - terminal: false
+      - id: c_upright_stuck_unchanged
+        role: unchanged
+        says: upright with no vertical pair loses
+        state: control(upright) free(1,1) free(2,1)
+        expect:
+          - terminal: true
+          - goal: upright 0
+          - goal: across 100
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: upright covers every turn while across
+      waits, until upright is stuck and loses. Moves and the no-move
+      loss are unchanged.
+    edits:
+      - replace: "next(control(Q)) :- true(control(P)) & opponent(P,Q)"
+        with: "next(control(P)) :- true(control(P))"
+    probes:
+      - id: a_upright_keeps_move
+        role: changed
+        says: after upright covers, upright still has the move
+        state: control(upright) free(1,1) free(1,2) free(2,1) free(2,2) free(3,3) free(3,4)
+        play: upright=cover(1,1) across=noop
+        expect:
+          - holds: control(upright)
+          - holds: control(across)
+            is: false
+      - id: b_cover_unchanged
+        role: unchanged
+        says: the covered cells are no longer free
+        state: control(upright) free(1,1) free(1,2) free(2,1) free(2,2)
+        play: upright=cover(2,1) across=noop
+        expect:
+          - holds: free(2,1)
+            is: false
+          - holds: free(2,2)
+            is: false
+          - holds: free(1,1)
+      - id: c_stuck_unchanged
+        role: unchanged
+        says: across with no horizontal pair loses
+        state: control(across) free(3,1) free(3,2)
+        expect:
+          - terminal: true
+          - goal: across 0
+
+  - id: full_no_no_move_loss
+    rule: no_move_loss
+    kind: coverage
+    summary: >-
+      Being unable to move neither ends the game nor loses: a player
+      with no domino to place passes (PASS), and the game never ends.
+      No payoff is given.
+    edits:
+      - replace: "stuck(P) :- true(control(P)) & ~canmove(P)"
+        with: "legal(P,noop) :- true(control(P)) & ~canmove(P)"
+      - remove: "terminal :- stuck(P)\n"
+      - remove: "goal(P,0) :- stuck(P)\n"
+      - remove: "goal(P,100) :- opponent(P,Q) & stuck(Q)\n"
+      - remove: "goal(P,0) :- true(control(P)) & canmove(P)\n"
+      - remove: "goal(P,0) :- opponent(P,Q) & true(control(Q)) & canmove(Q)\n"
+    probes:
+      - id: a_stuck_player_passes
+        role: changed
+        says: across with no horizontal pair passes and the game goes on
+        state: control(across) free(1,1) free(1,2)
+        expect:
+          - terminal: false
+          - moves: across
+            are: noop
+      - id: b_pass_hands_on
+        role: changed
+        says: after the pass upright moves and the cells stay free
+        state: control(across) free(1,1) free(1,2)
+        play: across=noop upright=noop
+        expect:
+          - holds: control(upright)
+          - holds: free(1,2)
+      - id: c_no_goal
+        role: changed
+        says: nobody has a goal value
+        state: control(across) free(1,1) free(1,2)
+        expect:
+          - goals: across
+            are: ''
+          - goals: upright
+            are: ''
+      - id: d_moves_unchanged
+        role: unchanged
+        says: upright's moves are the free vertical pairs
+        state: control(upright) free(1,1) free(1,2) free(2,1) free(3,3) free(3,4)
+        expect:
+          - moves: upright
+            are: cover(1,1) cover(3,3)

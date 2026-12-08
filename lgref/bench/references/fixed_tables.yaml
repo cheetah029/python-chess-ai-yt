@@ -149,3 +149,43 @@ fixed_tables:
   synth_redundant:
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
     plus: {verdict: language, why: "addition table"}
+  # ---- held-out games (2026-12-08, #534), written blind; the candidate
+  # list was derived by hand from the cut's definition, not by running
+  # lgref.bench.setup
+  lightsout_3x3:
+    beside: {verdict: language, why: "board geometry: adjacent rows or columns"}
+    cell: {verdict: language, why: "board coordinates: the nine lights of the panel"}
+    succ: {verdict: language, why: "successor table: counting the presses"}
+  goofspiel_3:
+    greater: {verdict: language, why: "counting comparison: the higher card, the higher score"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    plus: {verdict: language, why: "addition table"}
+    prize: {verdict: rule, why: "what each round is worth (3, 1, 2): the scoring rule's content"}
+    succ: {verdict: language, why: "successor table: counting the rounds"}
+  pentago_lite:
+    inquadrant: {verdict: rule, why: "which cells a quadrant holds, read off the turn table: the turning rule"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    quadrant: {verdict: rule, why: "the quadrants that may be turned: the turning rule's content"}
+    stone: {verdict: language, why: "vocabulary: each player's colour"}
+    succ: {verdict: language, why: "board geometry: adjacent cells along a line"}
+    turns: {verdict: rule, why: "where a quarter turn sends each cell: the turning rule itself"}
+  battleship_mini:
+    cell: {verdict: language, why: "board coordinates: the nine cells of a sea"}
+    fits: {verdict: rule, why: "where a two-cell ship may lie, across or upright: the placement rule's content"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    succ: {verdict: language, why: "board geometry: the next cell"}
+  snakesladders_mini:
+    die: {verdict: rule, why: "the die shows 1 or 2: the rolling rule's content"}
+    jumps: {verdict: rule, why: "the ladder's foot and the snake's head: read off those two rules"}
+    ladder: {verdict: rule, why: "the ladder from 3 to 6: the ladder rule itself"}
+    moves: {verdict: rule, why: "whether a roll stays on the track: the overshoot rule's test"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    plain: {verdict: rule, why: "an ordinary square, neither ladder nor snake: the moving rule's landing case"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    plus: {verdict: language, why: "addition table along the track"}
+    snake: {verdict: rule, why: "the snake from 8 to 4: the snake rule itself"}
+    square: {verdict: language, why: "board coordinates: the squares of the track"}
+    succ: {verdict: language, why: "successor table: counting the turns"}
+  domineering_4x4:
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}

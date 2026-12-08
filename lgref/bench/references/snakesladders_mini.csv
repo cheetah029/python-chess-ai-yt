@@ -1,0 +1,90 @@
+# author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-08
+# game: snakesladders_mini
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, #534); behaviour checked only by running the engine
+# issue: #534
+index,statement,rules,ambiguous,note
+0,role(amber),,,role declaration: no rule
+1,role(green),,,role declaration: no rule
+2,role(random),,,role declaration: no rule
+3,player(amber),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,player(green),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+5,"opponent(amber,green)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+6,"opponent(green,amber)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+7,die(1),rolling,y,the die's faces: a fixed table that is the rolling rule's content
+8,die(2),rolling,y,the die's faces
+9,square(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,square(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,square(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,square(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,square(5),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,square(6),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,square(7),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,square(8),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,square(9),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"plus(1,1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"plus(1,2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"plus(2,1,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,"plus(2,2,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,"plus(3,1,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+23,"plus(3,2,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+24,"plus(4,1,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+25,"plus(4,2,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+26,"plus(5,1,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+27,"plus(5,2,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+28,"plus(6,1,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+29,"plus(6,2,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+30,"plus(7,1,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+31,"plus(7,2,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+32,"plus(8,1,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+33,"ladder(3,6)",ladder,y,the ladder from 3 to 6: a fixed table that is the ladder rule's content
+34,"snake(8,4)",snake,y,the snake from 8 to 4: a fixed table that is the snake rule's content
+35,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+36,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+37,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+38,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+39,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+40,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+41,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+42,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+43,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+44,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+45,"succ(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+46,"succ(11,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+47,"succ(12,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+48,"succ(13,14)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+49,"succ(14,15)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+50,"succ(15,16)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+51,"succ(16,17)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+52,"succ(17,18)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+53,"succ(18,19)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+54,"succ(19,20)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+55,"legal(random,roll(N)) :- die(N)",rolling,,chance rolls 1 or 2
+56,"legal(P,go) :- true(control(P))",rolling,y,the mover says go: part of the roll (or of the turn order)
+57,"legal(P,noop) :- opponent(P,Q) & true(control(Q))",alternation,,the other player waits
+58,"sees(P,rolled(N)) :- player(P) & does(random,roll(N))",seeing,,both players see the roll
+59,"reached(P,T) :- true(control(P)) & true(at(P,S)) & does(random,roll(N)) & plus(S,N,T)",moving,,the square the roll reaches
+60,"next(at(P,E)) :- reached(P,T) & ladder(T,E)",ladder,,
+61,"next(at(P,E)) :- reached(P,T) & snake(T,E)",snake,,
+62,plain(T) :- square(T) & ~jumps(T),moving,y,an ordinary square: neither ladder nor snake
+63,"jumps(T) :- ladder(T,E)",ladder,y,the ladder's foot is no ordinary square
+64,"jumps(T) :- snake(T,E)",snake,y,the snake's head is no ordinary square
+65,"next(at(P,T)) :- reached(P,T) & plain(T)",moving,,landing on an ordinary square
+66,"stays(P) :- true(control(P)) & true(at(P,S)) & does(random,roll(N)) & ~moves(S,N)",overshoot,,a roll that would pass 9
+67,"moves(S,N) :- plus(S,N,T)",overshoot,y,whether a roll stays on the track: arithmetic that is the overshoot rule's content
+68,"next(at(P,S)) :- stays(P) & true(at(P,S))",overshoot,,the mover stays where they are
+69,"next(at(Q,S)) :- true(control(P)) & opponent(P,Q) & true(at(Q,S))",moving,y,the player not moving stays; or part of alternation
+70,"next(control(Q)) :- true(control(P)) & opponent(P,Q)",alternation,,
+71,"next(turn(N)) :- true(turn(M)) & succ(M,N)",turn_limit,,counts the turns
+72,"home(P) :- true(at(P,9))",winning,,a player on square 9
+73,terminal :- home(P),winning,,
+74,terminal :- true(turn(20)),turn_limit,,twenty turns end the game
+75,"goal(P,100) :- home(P)",winning,,
+76,"goal(P,0) :- player(P) & opponent(P,Q) & home(Q)",winning,,
+77,"goal(P,50) :- player(P) & ~home(P) & opponent(P,Q) & ~home(Q)",turn_limit,y,the draw when nobody has won: the turn limit's payoff (or a payoff rule)
+78,"goal(random,0)",,y,"the random role's fixed payoff: role bookkeeping, no rule of play"
+79,"init(at(amber,1))",moving,y,starting square: by the placement convention part of moving (or setup)
+80,"init(at(green,1))",moving,y,starting square
+81,init(control(amber)),alternation;setup,y,who moves first: setup or alternation
+82,init(turn(0)),turn_limit;setup,y,the turn count's start: setup or the turn limit
