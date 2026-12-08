@@ -36,6 +36,11 @@ below starts until the user approves the decisions in section 1.
 
 ## 1. Decisions needed from the user (before anything starts)
 
+**DECIDED by the user, 2026-12-08:** 1.1 the new method is **V2.3** (V2.2 stays as recorded);
+1.2 **(b)**: add 4-6 new held-out games as a clean final test, and disclose that the 15 test
+games were seen; 1.3 **consistency first** (including the new representation rewrites), then the
+removal check, never worse on reference agreement, singletons or merged rules.
+
 1. **Version name for the method after these changes.**
    - V2.2's freeze record says a change after the test run is V2.3.
    - The user prefers not to add version numbers for minor changes. But these changes are not
