@@ -1,11 +1,11 @@
 {
  "representative": null,
- "v22": "developing",
- "v22_first_check": "shown",
+ "v22": "frozen",
+ "v22_first_check": "hidden",
  "v22_homestead_d": null,
- "v22_freeze_date": null,
- "v22_code_sha": null,
+ "v22_freeze_date": "2026-12-07",
+ "v22_code_sha": "e5edb3b",
  "v22_main_sha": null,
- "displayed_removals": "pending",
+ "displayed_removals": "done",
  "human_check": "pending"
 }

@@ -1,0 +1,3 @@
+procedure,rule changes (Metric 1),in legal moves (Metric 2),in endings (Metric 3),in payoffs (Metric 4),breakage (Metric 6),fragility (Metric 7),shortfall (Metric 8),exact rules V2.2 / V2.1,valid removals V2.2 / V2.1
+ownership,5 / 12 / 17,3 / 19 / 12,3 / 22 / 9,3 / 20 / 11,3 / 26 / 5,7 / 20 / 7,3 / 16 / 15,3 / 4,13/54 / 15/55
+delete_group,0 / 14 / 20,0 / 17 / 17,1 / 16 / 17,2 / 16 / 16,0 / 23 / 11,0 / 16 / 18,3 / 16 / 15,3 / 3,9/54 / 16/55

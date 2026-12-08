@@ -19,12 +19,11 @@ differs. Per-game rows that are too bulky for this file are in
 **Status.** Built from the repository's `main` branch.
 **V2's representative for Paper A: @@value representative.** The user
 decided (2026-12-06) that V2.1 cannot be Paper A's method while it
-produces oversized catch-all groups, and that V2.2 is developed further on
-the development games until the user approves it; only then is it frozen
-and run on the test set and Royal Chess. Until then, the version tables
-below still show V2.1 in V2's column, and V2.0 and V2.1 are the
-history of V2 (V2.0 in the appendix of superseded versions). V2.2 status:
-@@value v22.
+produces oversized catch-all groups, and that V2.2 be developed on the
+development games until the user approved it, and only then frozen and
+run on the test set. V2.2 status: @@value v22. The version tables below
+still show V2.1 in V2's column until they are regenerated with the
+representative; V2.0 is in the appendix of superseded versions.
 The working title keeps the word "mechanics" as given. Everywhere else
 the project's terminology is used (Section 2).
 
@@ -410,6 +409,32 @@ Royal Chess groups and on the V2.2-vs-V2.1 comparison on the development
 games. Royal Chess is therefore reported as "held out from tuning, but
 inspected before approval", never as an unseen game.
 
+@@if v22=frozen
+**V2.2, frozen (2026-12-07) and run once on the test set.** After seven
+development rounds, each declared before its code (`results-v22.md`,
+rounds index below), the user approved development round 6 and it was
+frozen at e5edb3b (`lgref-v22-freeze.md`; method `lgref_v22`). It was
+then run ONCE on the test set at that commit. On the test games, by the
+primary measure (removing each displayed group; ownership; only rules
+where both versions have a valid removal), V2.2 beats V2.1 (17 / 26 / 12
+wins / ties / losses; 13 / 39 / 3 when a rule that neither version
+removes better than the random control counts as a tie) and loses to
+V2.0, whose many smaller groups give more and closer valid removals.
+Its consistency on the test set is 0.961 (V1 0.940, V2.1 0.948, V2.0
+0.976). Two games' displayed-group removals (fox-and-geese, muddy
+children) were held in that run; see Section 7.0 and issue #513.
+
+@@table results-v22.md 1
+
+@@table results-v22.md 2
+
+@@table results-v22.md 3
+
+The test-set run:
+
+@@table results-v22.md 35
+
+@@endif
 @@if v22=developing
 **V2.2, under development on the development games (not frozen).**
 Its first full development check (2026-12-06) is recorded below. It is
@@ -466,7 +491,7 @@ The Nim diagnosis:
 | V1.8 | V1's representative; the Paper A freeze | 2026-11-27 | ab7b33b | ab7b33b (merge of PR #357) |
 | V2.0 | superseded by V2.1 | 2026-11-28 | 0ed85de | 7aa677b |
 | V2.1 | V2's representative until an approved V2.2 (see Status) | 2026-11-30 | 048268c | fe9af9c |
-| V2.2 | under development; not frozen | @@value v22_freeze_date | @@value v22_code_sha | @@value v22_main_sha |
+| V2.2 | @@value v22 (see Status) | @@value v22_freeze_date | @@value v22_code_sha | @@value v22_main_sha |
 
 *Source: `docs/lgref-versions.md`, `docs/paper-a/freeze.md`,
 `lgref-v2-freeze.md`, `lgref-v21-freeze.md`.*
@@ -682,7 +707,7 @@ changes no frozen result.
 analysis; per version and game: displayed groups, valid and invalid
 removals with reasons, and the comparison):
 
-@@table_opt results-displayed-removals.md 1
+(Validity per game and method: `docs/paper-a/results-displayed-removals.md`, first table; CSV `tables/results-displayed-removals__01_*.csv`.)
 
 @@table_opt results-displayed-removals.md 2
 

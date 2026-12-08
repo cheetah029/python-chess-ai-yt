@@ -231,5 +231,6 @@ def test_the_package_states_the_framing_and_the_v22_decision(out):
     if chosen['representative'] is None:
         assert "V2's representative for Paper A: **[PENDING: " \
             'representative]**' in text
-    if chosen['v22_homestead_d'] is None:
+    if chosen['v22_homestead_d'] is None and \
+            chosen['v22_first_check'] == 'shown':
         assert '**[PENDING: v22_homestead_d]**' in text

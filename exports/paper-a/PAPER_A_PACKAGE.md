@@ -19,12 +19,11 @@ differs. Per-game rows that are too bulky for this file are in
 **Status.** Built from the repository's `main` branch.
 **V2's representative for Paper A: **[PENDING: representative]**.** The user
 decided (2026-12-06) that V2.1 cannot be Paper A's method while it
-produces oversized catch-all groups, and that V2.2 is developed further on
-the development games until the user approves it; only then is it frozen
-and run on the test set and Royal Chess. Until then, the version tables
-below still show V2.1 in V2's column, and V2.0 and V2.1 are the
-history of V2 (V2.0 in the appendix of superseded versions). V2.2 status:
-developing.
+produces oversized catch-all groups, and that V2.2 be developed on the
+development games until the user approved it, and only then frozen and
+run on the test set. V2.2 status: frozen. The version tables below
+still show V2.1 in V2's column until they are regenerated with the
+representative; V2.0 is in the appendix of superseded versions.
 The working title keeps the word "mechanics" as given. Everywhere else
 the project's terminology is used (Section 2).
 
@@ -552,37 +551,34 @@ Royal Chess groups and on the V2.2-vs-V2.1 comparison on the development
 games. Royal Chess is therefore reported as "held out from tuning, but
 inspected before approval", never as an unseen game.
 
-**V2.2, under development on the development games (not frozen).**
-Its first full development check (2026-12-06) is recorded below. It is
-an interim result of a method still being developed, not a final one.
+**V2.2, frozen (2026-12-07) and run once on the test set.** After seven
+development rounds, each declared before its code (`results-v22.md`,
+rounds index below), the user approved development round 6 and it was
+frozen at e5edb3b (`lgref-v22-freeze.md`; method `lgref_v22`). It was
+then run ONCE on the test set at that commit. On the test games, by the
+primary measure (removing each displayed group; ownership; only rules
+where both versions have a valid removal), V2.2 beats V2.1 (17 / 26 / 12
+wins / ties / losses; 13 / 39 / 3 when a rule that neither version
+removes better than the random control counts as a tie) and loses to
+V2.0, whose many smaller groups give more and closer valid removals.
+Its consistency on the test set is 0.961 (V1 0.940, V2.1 0.948, V2.0
+0.976). Two games' displayed-group removals (fox-and-geese, muddy
+children) were held in that run; see Section 7.0 and issue #513.
 
-**V2.2's first full development check (2026-12-05/06).** Motivated by the user's
-inspection of V2.1 on Royal Chess, a held-out game that is not one of
-Paper A's games (one displayed group of 169 of 597 statements mixing
-several rules), V2.2 was designed on development evidence only, after a
-large development game (homestead, 303 statements, 46 reference rules)
-was added because no development game was large enough to show the
-defect. On homestead V2.1's largest displayed group held 91 statements
-spanning 34 of 46 reference rules: three consensus communities fused by
-55 one-statement units chained by C11. V2.2 built in six decisions: no
-overlap (ties broken by a content hash), an "also used by" note (display
-only), the pool plus the displayed groups as extra candidates, the
-framing above, displayed-group removals scored against the blind
-references, and Patterns A and B (A fixed by C13, a derived helper moved
-to the group of its callers; B measured). Patterns A and B were
-hypothesised from the coordinator's inspection of V2.1 on Royal Chess at
-the user's direction; every choice and threshold was set on development
-games only. An early freeze made before all decisions were in was
-withdrawn and kept as a dated draft. **This draft of V2.2 failed its declared
-development criterion R1′** (rule-level consistency on the 7 frozen
-development games at least V1's 0.9564): 0.9559. The loss is on Nim
-under the argument-permutation rewrite (1.000 → 0.770): only the
-combination of the content-hash tie rule and C13 loses consistency.
-Criterion D (displayed-group removals against V2.1, ownership, Metric 1)
-on the 7 frozen development games: 5 wins / 12 ties / 17 losses;
-including homestead: **[PENDING: v22_homestead_d]**. V2.2 continues to be
-developed on the development games. Nothing of V2.2 ran on the test set
-or Royal Chess.
+| round | method | code | what it changed | headline |
+|---|---|---|---|---|
+| draft (withdrawn) | `lgref_v22_f1` | 5c42553 | rule keys per action and subject; completion that never fuses | consistency 0.9675; withdrawn, decisions not final |
+| 1 | `lgref_v22_i1` | d447c59 | no overlap (text tie hash), "also used by", groups in the pool, consumer placement | consistency 0.9559, below the bar; removal check over 8 games 17 / 42 / 13 |
+| 2 | `lgref_v22_i2` | d253a43 | tie key from statement structure, not text | consistency 0.9620; one homestead statement alone |
+| 3 | `lgref_v22_r3` | 48ee0f0 | secondary tie keys (weight, size) | consistency 0.9618; homestead statement still alone |
+| 4 (i) | `lgref_v22_maj_all` | 3b5c3de | majority action for every helper | all but the 7-game removal check (measured alternative) |
+| 4 (iii) | `lgref_v22_maj_alone` (`lgref_v22` until the freeze) | 3b5c3de | majority action only for stranded statements (the user's pick) | all but the 7-game removal check |
+| 5 | `lgref_v22_r5` | 5bf2acd | same-rule families, whole definitions, exclusion mentions | homestead purity 6.27, above the bar |
+| 5b | `lgref_v22_r5b` | 1201ad3 | whole definitions only for plain helpers (adopted by the user) | all but the 7-game removal check; Royal Chess 86.9% |
+| 6 | `lgref_v22_r6` | e2a1865 | per-subject helpers split; helper with its main user; stray helpers follow users | **every criterion holds** (8-game removal check 40 / 28 / 4); Royal Chess 88.1%, 50 of 75 one-category groups; **frozen as V2.2 (2026-12-07), `lgref_v22`** |
+| 7 | `lgref_v22_r7` | 5466119 | a helper sitting with none of its users moves to a clear main user | **dropped**: no Royal Chess gain (88.1%, one-category 50 to 49), corridor and homestead worse |
+
+*Source: `docs/paper-a/results-v22.md`, table 1 (under "Every round of V2.2 (all kept and runnable)"); CSV `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv`.*
 
 | # | decision | handled |
 |---|---|---|
@@ -593,11 +589,11 @@ or Royal Chess.
 | 5 | displayed-group removals against the #505 references | built (`lgref/bench/v22_display.py`); criterion D |
 | 6 | patterns A and B | measured; dev shows both; A fixed by C13 (consumer placement), B measured, not fixed; the Royal Chess disclosure is in the declaration |
 
-*Source: `docs/paper-a/results-v22.md`, table 1 (under "The decisions, and how each was handled"); CSV `tables/results-v22__01_the-decisions-and-how-each-was-handled.csv`.*
+*Source: `docs/paper-a/results-v22.md`, table 2 (under "The decisions, and how each was handled"); CSV `tables/results-v22__02_the-decisions-and-how-each-was-handled.csv`.*
 
 | criterion | V2.2 | bar | holds |
 |---|---|---|---|
-| D displayed-group removals, Metric 1, ownership: V2.2 against V2.1 (wins / ties / losses; 7 of 8 dev games) | 5 / 12 / 17 | losses <= wins | **no** |
+| D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 72 both-valid rules of 8 dev games; 39 neither matches) | 15 / 52 / 5 | losses <= wins | yes |
 | R1' consistency, 7 frozen mean (at least V1) | 0.9559 | 0.9564 | **no** |
 | P1 purity, homestead (at most 5.0) | 3.9703 | 5.0000 | yes |
 | P2 purity, 7 frozen mean (no higher than V2.1) | 1.3985 | 1.4323 | yes |
@@ -610,34 +606,18 @@ or Royal Chess.
 | A pattern A, 8 dev games (fewer than without C13) | 2 | 5 | yes |
 | B pattern B, 8 dev games (no more than V2.1) | 16 | 25 | yes |
 
-*Source: `docs/paper-a/results-v22.md`, table 2 (under "The criteria, in the declared order"); CSV `tables/results-v22__02_the-criteria-in-the-declared-order.csv`.*
+*Source: `docs/paper-a/results-v22.md`, table 3 (under "The criteria, in the declared order"); CSV `tables/results-v22__03_the-criteria-in-the-declared-order.csv`.*
 
-D's support per development game:
+The test-set run:
 
-| game | V2.2 groups | V2.2 valid | V2.2 invalid: why | V2.1 groups | V2.1 valid | V2.1 invalid: why | D here |
-|---|---|---|---|---|---|---|---|
-| tictactoe | 5 | 0 | ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 6 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | weak: one method has 0 valid |
-| nim | 6 | 1 | ill-formed in its own play 2, roles removed 1, stuck state 1, unplayable at the start 1 | 7 | 0 | empty (nothing removable) 1, ill-formed in its own play 2, roles removed 1, stuck state 1, unplayable at the start 2 | weak: one method has 0 valid |
-| corridor | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | 9 | 5 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, unplayable at the start 1 | supported |
-| breakthrough5 | 8 | 3 | ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | supported |
-| othello4 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, unplayable at the start 2 | 9 | 3 | empty (nothing removable) 2, ill-formed in its own play 1, roles removed 1, two goal values 1, unplayable at the start 1 | supported |
-| dropthree | 7 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 2 | 6 | 1 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 1, unplayable at the start 1 | weak: one method has 1 valid |
-| montyhall | 10 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 3, unplayable at the start 2 | 9 | 2 | empty (nothing removable) 1, ill-formed in its own play 1, roles removed 1, stuck state 2, unplayable at the start 2 | supported |
-
-*Source: `docs/paper-a/results-v22.md`, table 4 (under "D's support per game (ownership)"); CSV `tables/results-v22__04_d-s-support-per-game-ownership.csv`.*
-
-The Nim diagnosis:
-
-| rewrite | no C13, ties shared | no C13, content hash | C13, ties shared | C13, content hash (V2.2) |
+| procedure | against | both-valid rules | D(b) | with "neither matches" |
 |---|---|---|---|---|
-| scramble | 1.000 | 1.000 | 1.000 | 1.000 |
-| reorder | 1.000 | 1.000 | 1.000 | 1.000 |
-| extract | 0.854 | 0.829 | 0.931 | 0.793 |
-| inline | 0.838 | 0.838 | 0.849 | 0.835 |
-| duplicate | 0.915 | 0.917 | 0.846 | 0.798 |
-| permute | 1.000 | 1.000 | 1.000 | 0.770 |
+| ownership | V2.1 | 55 | **17 / 26 / 12** | **13 / 39 / 3** (24 neither) |
+| ownership | V2.0 | 55 | 4 / 26 / 25 | 4 / 33 / 18 (15 neither) |
+| delete group | V2.1 | 61 | 12 / 33 / 16 | 10 / 45 / 6 (23 neither) |
+| delete group | V2.0 | 65 | 0 / 25 / 40 | 0 / 32 / 33 (9 neither) |
 
-*Source: `docs/paper-a/results-v22.md`, table 5 (under "2. Consistency (Metric 11): why R1′ fails"); CSV `tables/results-v22__05_2-consistency-metric-11-why-r1-fails.csv`.*
+*Source: `docs/paper-a/results-v22.md`, table 35 (under "1. Displayed-group removals (13 test games)"); CSV `tables/results-v22__35_1-displayed-group-removals-13-test-games.csv`.*
 
 **Frozen configurations, SHAs and dates.**
 
@@ -647,7 +627,7 @@ The Nim diagnosis:
 | V1.8 | V1's representative; the Paper A freeze | 2026-11-27 | ab7b33b | ab7b33b (merge of PR #357) |
 | V2.0 | superseded by V2.1 | 2026-11-28 | 0ed85de | 7aa677b |
 | V2.1 | V2's representative until an approved V2.2 (see Status) | 2026-11-30 | 048268c | fe9af9c |
-| V2.2 | under development; not frozen | **[PENDING: v22_freeze_date]** | **[PENDING: v22_code_sha]** | **[PENDING: v22_main_sha]** |
+| V2.2 | frozen (see Status) | 2026-12-07 | e5edb3b | **[PENDING: v22_main_sha]** |
 
 *Source: `docs/lgref-versions.md`, `docs/paper-a/freeze.md`,
 `lgref-v2-freeze.md`, `lgref-v21-freeze.md`.*
@@ -908,9 +888,24 @@ changes no frozen result.
 analysis; per version and game: displayed groups, valid and invalid
 removals with reasons, and the comparison):
 
-**[PENDING: `docs/paper-a/results-displayed-removals.md` is not written yet]**
+(Validity per game and method: `docs/paper-a/results-displayed-removals.md`, first table; CSV `tables/results-displayed-removals__01_*.csv`.)
 
-**[PENDING: `docs/paper-a/results-displayed-removals.md` is not written yet]**
+| set | procedure | comparison | both-valid rules (of covered) | D(b): wins / ties / losses | D(b) with "neither matches": wins / ties / losses (neither) | games with no both-valid rule |
+|---|---|---|---|---|---|---|
+| dev | ownership | V2.1 vs V1 (V1.8) | 61 of 79 | 54 / 5 / 2 | 11 / 50 / 0 (48) | dropthree, nim, othello4, tictactoe |
+| dev | ownership | V2.1 vs V2.0 | 76 of 79 | 2 / 51 / 23 | 2 / 54 / 20 (40) | nim |
+| dev | ownership | V2.0 vs V1 (V1.8) | 61 of 79 | 58 / 3 / 0 | 24 / 37 / 0 (35) | dropthree, nim, othello4, tictactoe |
+| dev | deletion | V2.1 vs V1 (V1.8) | 71 of 79 | 55 / 16 / 0 | 53 / 18 / 0 (4) | breakthrough5, nim |
+| dev | deletion | V2.1 vs V2.0 | 76 of 79 | 1 / 18 / 57 | 1 / 19 / 56 (1) | nim |
+| dev | deletion | V2.0 vs V1 (V1.8) | 71 of 79 | 65 / 6 / 0 | 65 / 6 / 0 (0) | breakthrough5, nim |
+| test | ownership | V2.1 vs V1 (V1.8) | 63 of 76 | 26 / 18 / 19 | 21 / 28 / 14 (19) | chomp_3x3, hex_3x3, synth_shared |
+| test | ownership | V2.1 vs V2.0 | 72 of 76 | 7 / 18 / 47 | 3 / 29 / 40 (18) | chomp_3x3 |
+| test | ownership | V2.0 vs V1 (V1.8) | 67 of 76 | 45 / 16 / 6 | 40 / 21 / 6 (12) | hex_3x3, synth_shared |
+| test | deletion | V2.1 vs V1 (V1.8) | 63 of 76 | 22 / 31 / 10 | 17 / 38 / 8 (23) | chomp_3x3, hex_3x3, synth_shared |
+| test | deletion | V2.1 vs V2.0 | 72 of 76 | 3 / 20 / 49 | 3 / 26 / 43 (9) | chomp_3x3 |
+| test | deletion | V2.0 vs V1 (V1.8) | 67 of 76 | 46 / 19 / 2 | 41 / 24 / 2 (9) | hex_3x3, synth_shared |
+
+*Source: `docs/paper-a/results-displayed-removals.md`, table 2 (under "D(b): pairwise comparisons"); CSV `tables/results-displayed-removals__02_d-b-pairwise-comparisons.csv`.*
 
 **The finding so far** (development set, V2.1 and V2.2,
 `results-v22.md`): removing a whole displayed group mostly leaves an
@@ -2153,9 +2148,10 @@ table's position in the document):
 - `docs/paper-a/lgref-v21-declaration.md`: 4 tables, `tables/lgref-v21-declaration__01_the-defect-as-a-measurement.csv` to `tables/lgref-v21-declaration__04_the-dev-evidence-that-chose-the-design.csv`
 - `docs/paper-a/lgref-v21-freeze.md`: 2 tables, `tables/lgref-v21-freeze__01_what-v2-1-is.csv` to `tables/lgref-v21-freeze__02_the-development-check-it-passed.csv`
 - `docs/paper-a/results-v21.md`: 7 tables, `tables/results-v21__01_paper-a-lgref-v2-1-beside-v2-0-453.csv` to `tables/results-v21__07_the-frozen-v2-1-on-the-test-set-run-once.csv`
-- `docs/paper-a/results-v22.md`: 7 tables, `tables/results-v22__01_the-decisions-and-how-each-was-handled.csv` to `tables/results-v22__07_4-the-pool-baseline-not-grouping-effectiveness.csv`
+- `docs/paper-a/results-v22.md`: 35 tables, `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv` to `tables/results-v22__35_1-displayed-group-removals-13-test-games.csv`
 - `docs/paper-a/reference-coverage.md`: 1 tables, `tables/reference-coverage__01_per-game.csv` to `tables/reference-coverage__01_per-game.csv`
 - `docs/lgref-versions.md`: 7 tables, `tables/lgref-versions__01_baselines-are-not-versions.csv` to `tables/lgref-versions__07_v2-a-hierarchy-of-candidate-groups-423.csv`
+- `docs/paper-a/results-displayed-removals.md`: 3 tables, `tables/results-displayed-removals__01_validity-of-the-displayed-group-removals.csv` to `tables/results-displayed-removals__03_sensitivity-to-the-control-draw-7-frozen-develop.csv`
 - `docs/paper-a/grouping-version-tables.md`: one CSV per metric table, `tables/vt_<part>_<procedure>_m<NN>_<metric>.csv` (44 files), and `tables/vt_comparison_lines.csv`
 
 ## Appendix D. Glossary

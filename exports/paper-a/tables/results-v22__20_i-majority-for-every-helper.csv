@@ -1,0 +1,17 @@
+procedure,game,covered rules,both-valid rules,neither matches,V2.2 valid / groups,V2.1 valid / groups,D(b) V2.2 vs V2.1
+ownership,tictactoe,4,0,0,0/5,1/6,nothing to compare
+ownership,nim,3,0,0,1/6,0/7,nothing to compare
+ownership,corridor,6,6,3,3/9,5/9,0 / 4 / 2
+ownership,breakthrough5,5,5,4,3/8,3/9,0 / 4 / 1
+ownership,othello4,6,6,0,3/9,3/9,0 / 4 / 2
+ownership,dropthree,5,5,5,1/7,1/6,0 / 5 / 0
+ownership,montyhall,5,5,0,2/10,2/9,0 / 5 / 0
+ownership,total,34,27,12,13/54 (24%),15/55 (27%),0 / 22 / 5
+delete_group,tictactoe,4,0,0,0/5,2/6,nothing to compare
+delete_group,nim,3,0,0,0/6,0/7,nothing to compare
+delete_group,corridor,6,6,0,5/9,6/9,0 / 4 / 2
+delete_group,breakthrough5,5,0,0,0/8,2/9,nothing to compare
+delete_group,othello4,6,6,3,1/9,2/9,0 / 3 / 3
+delete_group,dropthree,5,5,0,1/7,2/6,0 / 2 / 3
+delete_group,montyhall,5,5,0,2/10,2/9,0 / 5 / 0
+delete_group,total,34,22,3,9/54 (17%),16/55 (29%),0 / 14 / 8

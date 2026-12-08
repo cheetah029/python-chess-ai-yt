@@ -1,10 +1,10 @@
 criterion,V2.2,bar,holds
-"D displayed-group removals, Metric 1, ownership: V2.2 against V2.1 (wins / ties / losses; 7 of 8 dev games)",5 / 12 / 17,losses <= wins,no
-"R1' consistency, 7 frozen mean (at least V1)",0.9559,0.9564,no
-"P1 purity, homestead (at most 5.0)",3.9703,5.0000,yes
+"D(b) displayed-group removals, Metric 1, ownership, both-valid rules only: V2.2 against V2.1 (wins / ties / losses; 27 both-valid rules of 7 dev games; 12 neither matches)",0 / 22 / 5,losses <= wins,no
+"R1' consistency, 7 frozen mean (at least V1)",0.9618,0.9564,yes
+"P1 purity, homestead (at most 5.0)",3.9901,5.0000,yes
 "P2 purity, 7 frozen mean (no higher than V2.1)",1.3985,1.4323,yes
 "B BCubed, 7 frozen mean (no lower than V2.1)",0.6971,0.6803,yes
-"B BCubed, homestead (no lower than V2.1)",0.6041,0.4097,yes
+"B BCubed, homestead (no lower than V2.1)",0.6047,0.4097,yes
 M pool-only candidates and contexts equal V2.0 (games),8,8,yes
 "C exactly one group each, no fusing, I4 (games)",8,8,yes
 "C one-statement groups, 7 frozen (no more than V2.1)",1,1,yes
