@@ -789,6 +789,92 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   - Exactness, now called "rule changes", stays primary (the user's
     decision).
   - Nothing existing changed.
+- **2026-12-05 (#507), at the user's decision, after all test results: the
+  human check is a fixed 18-minute check, not full annotation. This entry
+  supersedes the 10-minute entry of #496 (PR #497), which no one
+  answered.** Full annotation of the 22 games (1,245 statements, several
+  hours per person) is not feasible. Each of two people (the user and
+  their mentor) answers the same fixed items, about 18 minutes each, on
+  small games only (tic-tac-toe, Nim, 3x3 Chomp, the independent
+  synthetic game and 3x3 Hex). The items were generated with seed 0 by
+  `lgref.bench.human_check` and committed in
+  `docs/paper-a/human-check/items.json` **before anyone answered**;
+  `lgref/tests/test_paper_a_human_check.py` pins them. Formats, hidden
+  fields and the answer format: `docs/paper-a/human-check/README.md`.
+  - *The representative V2 build is a generator parameter*
+    (`--representative`). The committed items use **V2.2**
+    (`lgref_v22`, frozen at the user's approval on 2026-12-07, e5edb3b),
+    compared with V2.1 (`lgref_v21_ra`), with its null
+    `random_matched_v22`. An earlier draw used V2.1 while V2.2 was still
+    in development; nobody answered it. If the user
+    adopts a later V2 build (V2.2, or a V2.3 retry), the items are
+    regenerated with that representative and recommitted before anyone
+    answers; `representative` and `fingerprint` in `items.json` record
+    which build they come from.
+  - *Part 1, LGREF's groupings (about 10 minutes).* Groups of the
+    displayed rule level of the representative, the V2 build before it,
+    V1 (`lgref`) and the representative's random null (its own shapes
+    re-drawn at random), seed 0, shown blind and shuffled: (a) 8
+    coherence ratings, 1-5 (3 representative, 1 earlier V2 build, 2 V1, 2
+    random); (b) 6 membership items, yes/no, 4 true members and 2 foils
+    from another group; (c) 4 odd-one-out items, 3 with a planted
+    intruder and 1 representative group with none ("none" allowed); (d)
+    4 pairwise preferences of the representative against V1 (2) and the
+    earlier V2 build (2), the representative shown as A in exactly one
+    of each pair of items (4, not 3, so that the order is
+    balanced; a pair is asked only if its two groupings differ by
+    partition in at least max(3 statements, 20% of the smaller
+    grouping): of the statements shown in the pair, those whose
+    co-members, the other statements of its group, are not the same in
+    the two groupings, a statement shown on one side only counting; a
+    pure re-grouping counts; a pair whose sides differ in only one or
+    two statements shown on one side is named in the analysis as an
+    expected harder item); (e) 3 split items, yes/no; (f) 2 optional naming items,
+    never scored. A group is asked about when it has 2-11 statements, is
+    not the method's setup group and holds a statement the sheet gives a
+    rule; a group several methods display counts for each; no group is
+    used by two formats.
+  - *Part 2, ablation references (about 3 minutes),* from the blind
+    full-coverage variants (#505): (g) 3 description checks, "is this a
+    correct description of the game WITHOUT rule X?", 2 the variant's own
+    summary and 1 foil (another rule's removal); (h) 4 probe items, one
+    question each (2 legality with opposite answers, 1 ending, 1 payoff),
+    on a position from a variant's own probe, the answer confirmed by the
+    engine; "Not sure" is scored apart.
+  - *Part 3, reference sheets (about 2 minutes):* (i) 10 items, "does
+    statement S belong to rule R?", 7 of the provisional sheet's own
+    assignments and 3 foils. Language, setup and `init` statements are
+    not asked about.
+  - Every item takes an optional free-text comment, read qualitatively
+    only. Source, foil and intruder flags, answer keys and side order are
+    listed in `hidden_from_annotators` and never shown.
+  - *Declared analysis* (also in `items.json`, key `analysis`): foil and
+    intruder accuracy as the attention check; mean coherence per source
+    (the representative against the earlier V2 build, V1 and random),
+    descriptive only; the share of preferences for the representative,
+    per comparator, with any side-order effect;
+    membership accuracy, true members (endorsement) apart from foils;
+    split rate against the sheet; probe accuracy with "Not sure" apart;
+    the endorsement rates of the reference sheets (i) and of the ablation
+    references (g, h); agreement between the two people as raw agreement
+    per format, with Cohen's kappa on the pooled yes/no items (22) and
+    weighted kappa on the 8 ratings, with the caveat that so few items
+    give a wide interval; naming and comments are never scored.
+  - What it can support: endorsement rates of the provisional sheets and
+    of the ablation references by two people, with an attention check;
+    how two people rated a small sample of the representative's, the
+    earlier V2 build's, V1's and random groups, and which grouping of the same rule they preferred; the
+    specific groups and references they flagged. It does **not** give
+    inter-annotator agreement on whole sheets (BCubed stays scored
+    against the provisional sheets), nor a general claim that one method
+    is more coherent (2-5 groups per source on five small games), nor
+    anything about large games or the test set. The full-annotation
+    packets (`docs/paper-a/annotation/`) remain for any later annotator.
+  - Part 1 is drawn from the representative's groups as they stood when
+    the items were generated (`fingerprint` in `items.json`). If they
+    change before anyone answers, the items are regenerated with the one
+    command (`python -m lgref.bench.human_check --representative
+    <method>`) and recommitted; the pinning test fails until then.
 - **2026-12-05 (#491), at the user's decision, after the V1, V2.0 and
   V2.1 freezes and after their test runs.**
   - *The development set grew* from 7 games to 8: Homestead, a large
