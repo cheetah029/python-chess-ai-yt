@@ -1,0 +1,39 @@
+== ('breakthrough5', 'alternation') V2.2 M1 246275 V2.1 M1 125300 ref full_no_alternation full_no_alternation
+  V2.2 g5: index#2[-], index#3[-], index#4[-], index#5[-], index#6[-], occupied#25[ordinary_movement]
+  V2.1 g7: cell#33[capture/ordinary_movement], cell#36[capture/ordinary_movement]
+== ('breakthrough5', 'capture') V2.2 M1 168217 V2.1 M1 129010 ref no_capture no_capture
+  V2.2 g5: index#2[-], index#3[-], index#4[-], index#5[-], index#6[-], occupied#25[ordinary_movement]
+  V2.1 g7: cell#33[capture/ordinary_movement], cell#36[capture/ordinary_movement]
+== ('breakthrough5', 'ordinary_movement') V2.2 M1 155321 V2.1 M1 129116 ref alt_no_straight_move alt_no_straight_move
+  V2.2 g5: index#2[-], index#3[-], index#4[-], index#5[-], index#6[-], occupied#25[ordinary_movement]
+  V2.1 g7: cell#33[capture/ordinary_movement], cell#36[capture/ordinary_movement]
+== ('corridor', 'alternation') V2.2 M1 702 V2.1 M1 686 ref full_no_alternation full_no_alternation
+  V2.2 g4: plus2#9[-], legal#11[movement], stale#24[tempo], at#30[movement]
+  V2.1 g6: fresh#26[tempo], fresh#27[tempo], fresh#28[tempo]
+== ('corridor', 'movement') V2.2 M1 170 V2.1 M1 0 ref full_no_movement full_no_movement
+  V2.2 g5: legal#10[movement], clear#23[blocking], fresh#26[tempo], at#29[movement]
+  V2.1 g2: legal#10[movement], legal#11[movement], clear#23[blocking], stale#24[tempo], at#29[movement]
+== ('corridor', 'tempo') V2.2 M1 788 V2.1 M1 406 ref full_no_tempo full_no_tempo
+  V2.2 g4: plus2#9[-], legal#11[movement], stale#24[tempo], at#30[movement]
+  V2.1 g6: fresh#26[tempo], fresh#27[tempo], fresh#28[tempo]
+== ('dropthree', 'alternation') V2.2 M1 28262 V2.1 M1 23636 ref full_no_alternation full_no_alternation
+  V2.2 g3: right#16[-], right#17[-], right#18[-]
+  V2.1 g4: cell#3[dropping], cell#4[dropping], cell#5[dropping], cell#6[dropping], cell#7[dropping]
+== ('dropthree', 'dropping') V2.2 M1 44902 V2.1 M1 40276 ref full_no_dropping full_no_dropping
+  V2.2 g3: right#16[-], right#17[-], right#18[-]
+  V2.1 g4: cell#3[dropping], cell#4[dropping], cell#5[dropping], cell#6[dropping], cell#7[dropping]
+== ('dropthree', 'ending') V2.2 M1 38318 V2.1 M1 33700 ref full_no_ending full_no_ending
+  V2.2 g3: right#16[-], right#17[-], right#18[-]
+  V2.1 g4: cell#3[dropping], cell#4[dropping], cell#5[dropping], cell#6[dropping], cell#7[dropping]
+== ('dropthree', 'gravity') V2.2 M1 81718 V2.1 M1 77092 ref full_no_gravity full_no_gravity
+  V2.2 g3: right#16[-], right#17[-], right#18[-]
+  V2.1 g4: cell#3[dropping], cell#4[dropping], cell#5[dropping], cell#6[dropping], cell#7[dropping]
+== ('dropthree', 'lines') V2.2 M1 38036 V2.1 M1 33418 ref full_no_lines full_no_lines
+  V2.2 g3: right#16[-], right#17[-], right#18[-]
+  V2.1 g4: cell#3[dropping], cell#4[dropping], cell#5[dropping], cell#6[dropping], cell#7[dropping]
+== ('othello4', 'alternation') V2.2 M1 12344 V2.1 M1 11694 ref full_no_alternation full_no_alternation
+  V2.2 g1: step#33[-], opponent#34[-], opponent#35[-], closes#38[flipping/placement], closes#39[flipping/placement], discs#61[scoring], fewer#63[-], ahead#64[scoring], level#65[scoring], goal#67[scoring], goal#68[scoring], goal#69[scoring]
+  V2.1 g7: cell#43[placement], flips#46[flipping], cell#47[flipping], cell#48[flipping/placement]
+== ('othello4', 'flipping') V2.2 M1 11864 V2.1 M1 11694 ref no_flip no_flip
+  V2.2 g1: step#33[-], opponent#34[-], opponent#35[-], closes#38[flipping/placement], closes#39[flipping/placement], discs#61[scoring], fewer#63[-], ahead#64[scoring], level#65[scoring], goal#67[scoring], goal#68[scoring], goal#69[scoring]
+  V2.1 g7: cell#43[placement], flips#46[flipping], cell#47[flipping], cell#48[flipping/placement]

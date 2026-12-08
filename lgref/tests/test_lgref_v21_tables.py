@@ -24,6 +24,7 @@ DOC = os.path.join(REPO, 'docs', 'paper-a', 'grouping-version-tables.md')
 BEFORE_V21 = '73bc61c'
 V21_BESIDE = 'fe9af9c'
 GROUPING_METRICS = ('Metric 11:', 'Metric 12:')
+SUPERSEDED_SUFFIX = ' · V2.0'
 
 
 def _published(commit):
@@ -43,13 +44,19 @@ def _now():
 
 def parse(text):
     """({(section, row, column): cell}, {(section, line label): value})
-    for every table and comparison line from Metric 1 on."""
+    for every table and comparison line from Metric 1 on. Since #485
+    V2.0's cells and lines are in the appendix "Superseded versions";
+    they are read under the metric's own section name."""
     cells, lines = {}, {}
     section, header = None, None
     for raw in text[text.index('\n## Metric 1'):].split('\n'):
         heading = re.match(r'^#{2,3} (Metric \d+:.*)$', raw)
         if heading:
+            # The appendix "Superseded versions" (#485) holds V2.0's
+            # column and lines: read them as the metric's own section.
             section, header = heading.group(1), None
+            if section.endswith(SUPERSEDED_SUFFIX):
+                section = section[:-len(SUPERSEDED_SUFFIX)]
             continue
         if not raw.strip():
             header = None

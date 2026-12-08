@@ -170,9 +170,10 @@ Procedure `delete_group`:
     unchanged in every one of its 4,620 rows: groupings never depended
     on the rotated action terms. The development set's metric 10 is
     also unchanged.
-  - The re-run's game records are in the session scratchpad
-    (`paper-a/run6/results/game-records/paper-a/permute-386/`, 1.1 MB),
-    not in the checkout.
+  - The re-run's game records were written to the session scratchpad
+    and rescued on 2026-12-03 to
+    `.agents/scratch-rescue-2026-12-03/paper-a/run6/results/game-records/paper-a/permute-386/`
+    (1.1 MB). That folder is local to the checkout and not in git.
 
 ## Setup statements and the language verdict (test set)
 
@@ -241,6 +242,12 @@ On the test set, LGREF (3.00) scores below Louvain without overlap
 the development set it was 3.57. This is an opinion, not a verdict.
 
 ### BCubed F1 against the provisional test sheets
+
+Each cell is the mean over games of each game's mean over the 30 seeds.
+`grouping-version-tables.md` (Metric 12) scores seeded methods at seed
+0 only, so its cells can differ in the third decimal: LGREF's test
+mean is 0.603 here and 0.609 there, from the same run
+(`runs/exp2_test.json`).
 
 | method | dev, mean [95% CI] | test, mean [95% CI] | test, paired vs lgref [95% CI] |
 |---|---|---|---|

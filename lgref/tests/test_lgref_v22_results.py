@@ -71,7 +71,7 @@ def test_declared_numbers():
 def test_snapshot_recomputes_on_a_small_game():
     saved = json.load(open(os.path.join(
         RUNS, 'v22_rule_level_dev.json')))['games']['nim']
-    assert r.snapshot_game('nim') == saved
+    assert r.snapshot_game('nim', first=True) == saved
 
 
 def test_purity_on_a_hand_built_case():
@@ -90,10 +90,144 @@ def test_purity_on_a_hand_built_case():
 
 
 def test_freeze_doc_shows_the_saved_verdicts():
-    path = os.path.join(RUNS, '..', 'lgref-v22-freeze.md')
+    path = os.path.join(RUNS, '..', 'lgref-v22-withdrawn-draft-freeze.md')
     text = open(path).read()
     for name, block in r.BLOCKS.items():
         begin = '<!-- {}:begin -->\n'.format(name)
         shown = text[text.index(begin) + len(begin):
                      text.index('<!-- {}:end -->'.format(name))]
         assert shown.strip() == block().strip(), name
+
+
+# ---- V2.2 with every decision built in (amendment 1): runs v22c_*
+
+def test_all_decisions_verdict_is_refused_on_r1():
+    rows = {name.split(' (')[0].split(',')[0]: (holds, value, bar)
+            for name, holds, value, bar in r.criteria_all('dev')}
+    holds, value, bar = rows["R1' consistency"]
+    assert not holds and value < bar
+    assert round(value, 4) == 0.9559 and round(bar, 4) == 0.9564
+    assert not r.all_decisions_hold('dev')
+    # the declared order: displayed-group removals first
+    assert r.criteria_all('dev')[0][0].startswith('D(b) displayed-group')
+
+
+def test_all_decisions_runs_made_with_the_code():
+    for name in ('v22c_exp4_dev.json', 'v22c_rule_level_dev.json',
+                 'v22c_display_dev.json', 'v22c_exp1_dev.json',
+                 'v22c_exp1_homestead_dev.json'):
+        commit = json.load(open(os.path.join(RUNS, name)))['commit']
+        assert not commit.endswith('+uncommitted'), name
+        ok = _git('merge-base', '--is-ancestor', 'd447c59', commit)
+        if ok.returncode == 128:
+            pytest.skip('history not available')
+        assert ok.returncode == 0, name
+
+
+def test_pool_only_equals_v20s_saved_run():
+    from lgref.bench import report
+    pool, _both = r.pool_records('dev')
+    v20 = json.load(open(os.path.join(RUNS, 'v2_exp1_dev.json')))
+    for procedure in ('ownership', 'delete_group'):
+        a = report.closest_ablation(pool, procedure)
+        b = report.closest_ablation(v20, procedure)
+        checked = 0
+        for (game, method, change), (_row, ab) in b.items():
+            if method != 'lgref_v2':
+                continue
+            got = a[(game, 'lgref_v22', change)][1]
+            assert (got['exactness'], got['collateral']) == (
+                ab['exactness'], ab['collateral'])
+            checked += 1
+        assert checked >= 12
+
+
+def test_results_doc_shows_the_saved_verdicts():
+    text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
+    for name, block in r.BLOCKS_ALL.items():
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = text[text.index(begin) + len(begin):
+                     text.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == block().strip(), name
+
+
+def test_iteration_two_results():
+    rows = r.criteria_all('dev', stem='v22i2')
+    by = {name.split(' (')[0].split(',')[0]: holds
+          for name, holds, _v, _b in rows}
+    assert by["R1' consistency"]
+    assert not by['D(b) displayed-group removals']
+    text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
+    part = text[text.index('# Development iteration 2'):]
+    for name, block in r.BLOCKS_I2.items():
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = part[part.index(begin) + len(begin):
+                     part.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == block().strip(), name
+
+
+def test_iteration_three_results():
+    rows = r.criteria_all('dev', stem='v22i3')
+    by = {name.split(' (')[0].split(',')[0]: holds
+          for name, holds, _v, _b in rows}
+    assert by["R1' consistency"]
+    assert not by['D(b) displayed-group removals']
+    text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
+    part = text[text.index('# Development iteration 3'):]
+    for name, block in r.BLOCKS_I3.items():
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = part[part.index(begin) + len(begin):
+                     part.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == block().strip(), name
+
+
+@pytest.mark.parametrize('stem,head', [
+    ('v22r4i', '## (i) majority for every helper'),
+    ('v22r4iii', '# Development iteration 4 (iii)')])
+def test_round_four_results(stem, head):
+    rows = r.criteria_all('dev', stem=stem)
+    failed = [name for name, holds, _v, _b in rows if not holds]
+    assert len(failed) == 1 and failed[0].startswith('D(b)')
+    blocks = r.BLOCKS_R4I if stem == 'v22r4i' else r.BLOCKS_R4III
+    text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
+    part = text[text.index(head):]
+    for name in ('d_b', 'criteria_all', 'games_all'):
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = part[part.index(begin) + len(begin):
+                     part.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == blocks[name]().strip(), name
+
+
+def test_round_five_results():
+    rows = r.criteria_all('dev', stem='v22r5')
+    by = {name.split(' (')[0].split(',')[0]: holds
+          for name, holds, _v, _b in rows}
+    assert by["R1' consistency"]
+    assert not by['D(b) displayed-group removals']
+    text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
+    part = text[text.index('# Development round 5'):]
+    for name in ('d_b', 'criteria_all', 'games_all'):
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = part[part.index(begin) + len(begin):
+                     part.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == r.BLOCKS_R5[name]().strip(), name
+
+
+@pytest.mark.parametrize('stem,head', [
+    ('v22r5b', '# Development round 5b'), ('v22r6', '# Development round 6')])
+def test_round_five_b_and_six_results(stem, head):
+    rows = r.criteria_all('dev', stem=stem)
+    failed = [name for name, holds, _v, _b in rows if not holds]
+    if stem == 'v22r6':           # homestead measured: 8-game verdict
+        assert failed == []
+        assert rows[0][2] == '40 / 28 / 4'
+    else:
+        assert len(failed) == 1 and failed[0].startswith('D(b)')
+    blocks = r.BLOCKS_R5B if stem == 'v22r5b' else r.BLOCKS_R6
+    text = open(os.path.join(RUNS, '..', 'results-v22.md')).read()
+    part = text[text.index(head):]
+    for name in ('d_b', 'criteria_all', 'games_all'):
+        begin = '<!-- {}:begin -->\n'.format(name)
+        shown = part[part.index(begin) + len(begin):
+                     part.index('<!-- {}:end -->'.format(name))]
+        assert shown.strip() == blocks[name]().strip(), name

@@ -1,0 +1,3077 @@
+{
+ "command": "/Users/ag/Code/python-chess-ai-yt/.agents/paper-a-v22/repo/lgref/bench/v22_results.py snapshot --split dev --method lgref_v22_r5b --out docs/paper-a/runs/v22r5b_rule_level_dev.json",
+ "commit": "300fa4914ddc6486a08ea46965a5e8798b296987",
+ "frozen": [
+  "tictactoe",
+  "nim",
+  "corridor",
+  "breakthrough5",
+  "othello4",
+  "dropthree",
+  "montyhall"
+ ],
+ "games": {
+  "breakthrough5": {
+   "also_used_by": {
+    "beside#15": [
+     4
+    ],
+    "beside#16": [
+     4
+    ],
+    "beside#17": [
+     4
+    ],
+    "beside#18": [
+     4
+    ],
+    "beside#19": [
+     4
+    ],
+    "beside#20": [
+     4
+    ],
+    "beside#21": [
+     4
+    ],
+    "beside#22": [
+     4
+    ],
+    "capture#29": [
+     1,
+     2,
+     3
+    ],
+    "cell#33": [
+     0,
+     6,
+     8
+    ],
+    "diagonal#28": [
+     1,
+     2,
+     3
+    ],
+    "empty#26": [
+     4
+    ],
+    "forward#10": [
+     4
+    ],
+    "forward#11": [
+     4
+    ],
+    "forward#12": [
+     4
+    ],
+    "forward#13": [
+     4
+    ],
+    "forward#14": [
+     4
+    ],
+    "forward#7": [
+     4
+    ],
+    "forward#8": [
+     4
+    ],
+    "forward#9": [
+     4
+    ],
+    "index#2": [
+     2
+    ],
+    "index#3": [
+     2
+    ],
+    "index#4": [
+     2
+    ],
+    "index#5": [
+     2
+    ],
+    "index#6": [
+     2
+    ],
+    "occupied#25": [
+     2
+    ],
+    "opponent#23": [
+     4
+    ],
+    "opponent#24": [
+     4
+    ],
+    "straight#27": [
+     1
+    ],
+    "touched#34": [
+     0,
+     4,
+     8
+    ],
+    "touched#35": [
+     0,
+     4,
+     8
+    ]
+   },
+   "candidates_equal": true,
+   "exactly_one": true,
+   "fingerprint": "88cf7ff58e607778c05007964360fca035721bbdfd2a1b59044cdb11aa9ec5b0",
+   "i1": true,
+   "i3": true,
+   "i4": true,
+   "keyed": 8,
+   "moves": [
+    "capture#29",
+    "diagonal#28",
+    "empty#26",
+    "straight#27"
+   ],
+   "n_display_candidates": 9,
+   "n_pool": 123,
+   "orphans": 0,
+   "pattern_a": [],
+   "pattern_a_v21": [
+    "capture#29",
+    "diagonal#28",
+    "straight#27"
+   ],
+   "pattern_a_without_c13": [
+    "capture#29",
+    "diagonal#28",
+    "straight#27"
+   ],
+   "pattern_b": [],
+   "pattern_b_v21": [
+    "capture#29",
+    "diagonal#28"
+   ],
+   "pattern_b_without_c13": [
+    "capture#29",
+    "diagonal#28"
+   ],
+   "ties": [],
+   "v21_bcubed": 0.7409825259255949,
+   "v21_counts": {
+    "groups": 10,
+    "in_no_group": 0,
+    "largest": 21,
+    "singletons": 0,
+    "statements": 75
+   },
+   "v21_purity": 2.1733333333333333,
+   "v22": [
+    [
+     "arrived#43",
+     "goal#50",
+     "goal#51",
+     "goal#52",
+     "goal#53",
+     "goalrow#41",
+     "goalrow#42",
+     "mobile#44",
+     "mobile#45",
+     "mobile#46",
+     "opponent#23",
+     "opponent#24",
+     "stuck#47",
+     "terminal#48",
+     "terminal#49"
+    ],
+    [
+     "beside#15",
+     "beside#16",
+     "beside#17",
+     "beside#18",
+     "beside#19",
+     "beside#20",
+     "beside#21",
+     "beside#22"
+    ],
+    [
+     "capture#29",
+     "cell#33",
+     "diagonal#28",
+     "legal#30",
+     "legal#31",
+     "legal#32",
+     "straight#27"
+    ],
+    [
+     "cell#36",
+     "touched#34",
+     "touched#35"
+    ],
+    [
+     "cell#54",
+     "cell#55",
+     "cell#56",
+     "cell#57",
+     "cell#58",
+     "cell#59",
+     "cell#60",
+     "cell#61",
+     "cell#62",
+     "cell#63",
+     "cell#64",
+     "cell#65",
+     "cell#66",
+     "cell#67",
+     "cell#68",
+     "cell#69",
+     "cell#70",
+     "cell#71",
+     "cell#72",
+     "cell#73",
+     "control#74"
+    ],
+    [
+     "control#39",
+     "control#40"
+    ],
+    [
+     "empty#26",
+     "forward#10",
+     "forward#11",
+     "forward#12",
+     "forward#13",
+     "forward#14",
+     "forward#7",
+     "forward#8",
+     "forward#9"
+    ],
+    [
+     "index#2",
+     "index#3",
+     "index#4",
+     "index#5",
+     "index#6",
+     "occupied#25"
+    ],
+    [
+     "legal#37",
+     "legal#38"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ]
+   ],
+   "v22_bcubed": 0.7807683090209041,
+   "v22_counts": {
+    "groups": 10,
+    "in_no_group": 0,
+    "largest": 21,
+    "singletons": 0,
+    "statements": 75
+   },
+   "v22_purity": 1.88
+  },
+  "corridor": {
+   "also_used_by": {
+    "at#29": [
+     1,
+     2,
+     3,
+     7
+    ],
+    "at#32": [
+     4
+    ],
+    "clear#23": [
+     3
+    ],
+    "fresh#26": [
+     3,
+     6
+    ],
+    "fresh#28": [
+     7
+    ],
+    "inside#15": [
+     3,
+     6
+    ],
+    "inside#16": [
+     3,
+     6
+    ],
+    "inside#17": [
+     3,
+     6
+    ],
+    "inside#18": [
+     3,
+     6
+    ],
+    "inside#19": [
+     3,
+     6
+    ],
+    "inside#20": [
+     3,
+     6
+    ],
+    "inside#21": [
+     3,
+     6
+    ],
+    "inside#22": [
+     3,
+     6
+    ],
+    "legal#11": [
+     2,
+     4,
+     9
+    ],
+    "stale#24": [
+     4,
+     6,
+     7
+    ],
+    "stale#25": [
+     3,
+     6
+    ],
+    "succ#2": [
+     3,
+     6
+    ],
+    "succ#3": [
+     3,
+     6
+    ],
+    "succ#4": [
+     3,
+     6
+    ],
+    "succ#5": [
+     3,
+     6
+    ],
+    "succ#6": [
+     3,
+     6
+    ],
+    "succ#7": [
+     3,
+     6
+    ],
+    "succ#8": [
+     3,
+     6
+    ]
+   },
+   "candidates_equal": true,
+   "exactly_one": true,
+   "fingerprint": "e2ac47384976af59ee2d2f3721eac685921a81b4d2f515013745e2c976571ab1",
+   "i1": true,
+   "i3": true,
+   "i4": true,
+   "keyed": 14,
+   "moves": [
+    "plus2#9"
+   ],
+   "n_display_candidates": 10,
+   "n_pool": 79,
+   "orphans": 0,
+   "pattern_a": [],
+   "pattern_a_v21": [],
+   "pattern_a_without_c13": [],
+   "pattern_b": [
+    "clear#23"
+   ],
+   "pattern_b_v21": [],
+   "pattern_b_without_c13": [
+    "clear#23"
+   ],
+   "ties": [
+    "legal#12"
+   ],
+   "v21_bcubed": 0.6632918100842702,
+   "v21_counts": {
+    "groups": 10,
+    "in_no_group": 0,
+    "largest": 8,
+    "singletons": 0,
+    "statements": 44
+   },
+   "v21_purity": 1.3181818181818181,
+   "v22": [
+    [
+     "at#29",
+     "clear#23",
+     "legal#10"
+    ],
+    [
+     "at#30",
+     "legal#11",
+     "plus2#9",
+     "stale#24"
+    ],
+    [
+     "at#31",
+     "at#32",
+     "legal#12"
+    ],
+    [
+     "at#39",
+     "at#40",
+     "control#43",
+     "fresh#41",
+     "fresh#42"
+    ],
+    [
+     "control#33",
+     "control#34"
+    ],
+    [
+     "fresh#26",
+     "fresh#27"
+    ],
+    [
+     "fresh#28",
+     "legal#13",
+     "legal#14",
+     "stale#25"
+    ],
+    [
+     "goal#38",
+     "home#35",
+     "terminal#36",
+     "terminal#37"
+    ],
+    [
+     "inside#15",
+     "inside#16",
+     "inside#17",
+     "inside#18",
+     "inside#19",
+     "inside#20",
+     "inside#21",
+     "inside#22"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "succ#2",
+     "succ#3",
+     "succ#4",
+     "succ#5",
+     "succ#6",
+     "succ#7",
+     "succ#8"
+    ]
+   ],
+   "v22_bcubed": 0.6431148865296301,
+   "v22_counts": {
+    "groups": 11,
+    "in_no_group": 0,
+    "largest": 8,
+    "singletons": 0,
+    "statements": 44
+   },
+   "v22_purity": 1.2727272727272727
+  },
+  "dropthree": {
+   "also_used_by": {
+    "below#8": [
+     2
+    ],
+    "below#9": [
+     2
+    ],
+    "cell#3": [
+     1,
+     5,
+     6
+    ],
+    "cell#4": [
+     1,
+     5,
+     6
+    ],
+    "cell#6": [
+     1,
+     5,
+     6
+    ],
+    "cell#7": [
+     1,
+     5,
+     6
+    ],
+    "right#16": [
+     0
+    ],
+    "right#17": [
+     0
+    ],
+    "right#18": [
+     0
+    ]
+   },
+   "candidates_equal": true,
+   "exactly_one": true,
+   "fingerprint": "86acc9ce45a12b125049bb7943a7105d2918a6750cc9548d82c689ea906ed2e2",
+   "i1": true,
+   "i3": true,
+   "i4": true,
+   "keyed": 7,
+   "moves": [
+    "dline#21",
+    "dline#22",
+    "hline#19",
+    "landing#10",
+    "landing#11"
+   ],
+   "n_display_candidates": 7,
+   "n_pool": 82,
+   "orphans": 0,
+   "pattern_a": [],
+   "pattern_a_v21": [],
+   "pattern_a_without_c13": [],
+   "pattern_b": [
+    "landing#10",
+    "landing#11"
+   ],
+   "pattern_b_v21": [],
+   "pattern_b_without_c13": [],
+   "ties": [],
+   "v21_bcubed": 0.6632984500336514,
+   "v21_counts": {
+    "groups": 7,
+    "in_no_group": 0,
+    "largest": 13,
+    "singletons": 0,
+    "statements": 45
+   },
+   "v21_purity": 1.7777777777777777,
+   "v22": [
+    [
+     "below#8",
+     "below#9"
+    ],
+    [
+     "cell#3",
+     "cell#4",
+     "cell#5",
+     "cell#6",
+     "cell#7",
+     "landing#10",
+     "landing#11",
+     "legal#2"
+    ],
+    [
+     "cell#32",
+     "cell#33",
+     "cell#34",
+     "cell#35",
+     "cell#36",
+     "cell#37",
+     "cell#38",
+     "cell#39",
+     "cell#40",
+     "cell#41",
+     "cell#42",
+     "cell#43",
+     "control#44"
+    ],
+    [
+     "control#14",
+     "control#15"
+    ],
+    [
+     "dline#21",
+     "dline#22",
+     "goal#30",
+     "goal#31",
+     "hline#19",
+     "line#23",
+     "line#24",
+     "line#25",
+     "open#26",
+     "terminal#27",
+     "terminal#28",
+     "terminal#29",
+     "vline#20"
+    ],
+    [
+     "legal#12",
+     "legal#13"
+    ],
+    [
+     "right#16",
+     "right#17",
+     "right#18"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ]
+   ],
+   "v22_bcubed": 0.7038433010913827,
+   "v22_counts": {
+    "groups": 8,
+    "in_no_group": 0,
+    "largest": 13,
+    "singletons": 0,
+    "statements": 45
+   },
+   "v22_purity": 1.6
+  },
+  "homestead": {
+   "also_used_by": {
+    "alters#111": [
+     0,
+     7,
+     13,
+     15,
+     16,
+     18,
+     19,
+     20,
+     27,
+     33,
+     36
+    ],
+    "alters#113": [
+     13
+    ],
+    "alters#125": [
+     13
+    ],
+    "alters#131": [
+     1,
+     7,
+     10,
+     13,
+     15,
+     16,
+     17,
+     18,
+     20,
+     23,
+     25,
+     29,
+     33,
+     38,
+     41
+    ],
+    "alters#132": [
+     1,
+     7,
+     10,
+     13,
+     15,
+     16,
+     17,
+     18,
+     20,
+     23,
+     25,
+     29,
+     33,
+     38,
+     41
+    ],
+    "alters#158": [
+     0,
+     3,
+     7,
+     10,
+     13,
+     15,
+     16,
+     17,
+     18,
+     20,
+     23,
+     25,
+     28,
+     29,
+     33,
+     34,
+     38,
+     41,
+     47
+    ],
+    "alters#175": [
+     13
+    ],
+    "alters#176": [
+     13
+    ],
+    "alters#177": [
+     13
+    ],
+    "alters#182": [
+     13
+    ],
+    "alters#183": [
+     13
+    ],
+    "alters#189": [
+     1,
+     7,
+     10,
+     13,
+     15,
+     16,
+     17,
+     18,
+     20,
+     23,
+     25,
+     29,
+     33,
+     38,
+     41
+    ],
+    "alters#190": [
+     1,
+     7,
+     10,
+     13,
+     15,
+     16,
+     18,
+     20,
+     23,
+     25,
+     29,
+     33,
+     38,
+     40,
+     41
+    ],
+    "alters#196": [
+     13
+    ],
+    "alters#202": [
+     13
+    ],
+    "alters#212": [
+     13
+    ],
+    "alters#219": [
+     13
+    ],
+    "alters#223": [
+     13
+    ],
+    "alters#234": [
+     13
+    ],
+    "alters#42": [
+     13
+    ],
+    "alters#50": [
+     13
+    ],
+    "alters#60": [
+     13
+    ],
+    "alters#70": [
+     13
+    ],
+    "alters#73": [
+     13
+    ],
+    "alters#74": [
+     13
+    ],
+    "alters#80": [
+     13
+    ],
+    "alters#83": [
+     13
+    ],
+    "alters#93": [
+     13
+    ],
+    "alters#94": [
+     13
+    ],
+    "alters#98": [
+     7,
+     10,
+     13,
+     15,
+     16,
+     18,
+     20,
+     33
+    ],
+    "alters#99": [
+     7,
+     13,
+     15,
+     16,
+     18,
+     20,
+     33
+    ],
+    "atleast#21": [
+     4,
+     5,
+     7,
+     8,
+     18,
+     21,
+     27,
+     28,
+     29,
+     38
+    ],
+    "autumnbonus#64": [
+     0,
+     1,
+     34,
+     47
+    ],
+    "autumnbonus#65": [
+     34
+    ],
+    "built#170": [
+     0,
+     4,
+     5,
+     7,
+     12,
+     14,
+     17,
+     18,
+     19,
+     20,
+     22,
+     23,
+     24,
+     25,
+     27,
+     28,
+     29,
+     31,
+     32,
+     34,
+     35,
+     38,
+     41,
+     47
+    ],
+    "clearcut#258": [
+     8
+    ],
+    "clothbonus#265": [
+     0,
+     4,
+     6,
+     21
+    ],
+    "clothbonus#266": [
+     6
+    ],
+    "cost#135": [
+     1
+    ],
+    "cost#136": [
+     1
+    ],
+    "cost#137": [
+     1
+    ],
+    "cost#138": [
+     1
+    ],
+    "cost#139": [
+     1
+    ],
+    "cost#140": [
+     1
+    ],
+    "cost#141": [
+     1
+    ],
+    "cost#142": [
+     1
+    ],
+    "cost#143": [
+     1
+    ],
+    "cost#144": [
+     1
+    ],
+    "cost#145": [
+     1
+    ],
+    "cost#146": [
+     1
+    ],
+    "cost#147": [
+     1
+    ],
+    "cost#148": [
+     1
+    ],
+    "cut#44": [
+     0,
+     4,
+     5,
+     25
+    ],
+    "drought#66": [
+     34
+    ],
+    "drought#67": [
+     34
+    ],
+    "eaten#217": [
+     13
+    ],
+    "eaten#218": [
+     0,
+     11,
+     12,
+     13
+    ],
+    "fame#250": [
+     0,
+     2,
+     4,
+     6,
+     8,
+     17,
+     18,
+     21,
+     23,
+     25,
+     28,
+     29,
+     34,
+     38,
+     41,
+     47
+    ],
+    "fame#252": [
+     0,
+     1,
+     2,
+     4,
+     6,
+     8,
+     18,
+     21,
+     23,
+     25,
+     29,
+     38,
+     41
+    ],
+    "famed#245": [
+     0,
+     1,
+     4,
+     6,
+     8,
+     17,
+     18,
+     21,
+     23,
+     25,
+     28,
+     29,
+     34,
+     38,
+     41,
+     47
+    ],
+    "famed#246": [
+     8,
+     21
+    ],
+    "famed#248": [
+     0,
+     1,
+     4,
+     6,
+     8,
+     17,
+     18,
+     21,
+     23,
+     25,
+     29,
+     38,
+     41
+    ],
+    "famed#249": [
+     22
+    ],
+    "felled#52": [
+     32
+    ],
+    "food#207": [
+     1,
+     17,
+     18,
+     23,
+     25,
+     29,
+     30,
+     38,
+     41
+    ],
+    "food#208": [
+     1,
+     17,
+     18,
+     23,
+     25,
+     29,
+     30,
+     38,
+     41
+    ],
+    "gain#24": [
+     7,
+     11,
+     17,
+     18,
+     19,
+     25,
+     32,
+     34,
+     38,
+     41,
+     42,
+     43
+    ],
+    "gifted#193": [
+     1,
+     18,
+     23,
+     25,
+     29,
+     38,
+     41
+    ],
+    "goal#275": [
+     16,
+     40
+    ],
+    "goal#276": [
+     0,
+     11,
+     12
+    ],
+    "goods#127": [
+     38
+    ],
+    "goods#128": [
+     38
+    ],
+    "goods#129": [
+     38
+    ],
+    "grainsold#102": [
+     12
+    ],
+    "handbonus#47": [
+     0,
+     5,
+     7,
+     20,
+     22,
+     23,
+     31,
+     32
+    ],
+    "handbonus#48": [
+     0,
+     7,
+     11,
+     12
+    ],
+    "has#100": [
+     0,
+     2,
+     5,
+     8,
+     13,
+     16,
+     19,
+     27,
+     40,
+     43
+    ],
+    "has#101": [
+     0,
+     5,
+     12,
+     13,
+     16,
+     19,
+     27,
+     40,
+     43
+    ],
+    "has#112": [
+     0,
+     2,
+     5,
+     8,
+     13,
+     16,
+     19,
+     27,
+     36,
+     40,
+     43
+    ],
+    "has#114": [
+     0
+    ],
+    "has#133": [
+     0,
+     1,
+     2,
+     5,
+     8,
+     13,
+     16,
+     17,
+     18,
+     19,
+     23,
+     25,
+     27,
+     29,
+     40,
+     41,
+     43
+    ],
+    "has#134": [
+     0,
+     1,
+     5,
+     13,
+     16,
+     17,
+     18,
+     19,
+     23,
+     25,
+     27,
+     29,
+     40,
+     41,
+     43
+    ],
+    "has#159": [
+     0,
+     2,
+     3,
+     5,
+     8,
+     13,
+     16,
+     17,
+     18,
+     19,
+     23,
+     25,
+     27,
+     28,
+     29,
+     34,
+     38,
+     40,
+     41,
+     43,
+     47
+    ],
+    "has#178": [
+     0
+    ],
+    "has#179": [
+     0
+    ],
+    "has#180": [
+     0
+    ],
+    "has#184": [
+     0
+    ],
+    "has#185": [
+     0
+    ],
+    "has#191": [
+     0,
+     1,
+     2,
+     5,
+     8,
+     13,
+     16,
+     17,
+     18,
+     19,
+     23,
+     25,
+     27,
+     29,
+     38,
+     40,
+     41,
+     43
+    ],
+    "has#192": [
+     0,
+     1,
+     5,
+     13,
+     16,
+     18,
+     19,
+     23,
+     25,
+     27,
+     29,
+     38,
+     40,
+     41,
+     43
+    ],
+    "has#197": [
+     0
+    ],
+    "has#203": [
+     0
+    ],
+    "has#213": [
+     0
+    ],
+    "has#224": [
+     0
+    ],
+    "has#235": [
+     0
+    ],
+    "has#236": [
+     0
+    ],
+    "has#40": [
+     0
+    ],
+    "has#43": [
+     0
+    ],
+    "has#51": [
+     0
+    ],
+    "has#61": [
+     0
+    ],
+    "has#71": [
+     0
+    ],
+    "has#75": [
+     0
+    ],
+    "has#76": [
+     0
+    ],
+    "has#81": [
+     0
+    ],
+    "has#84": [
+     0
+    ],
+    "has#95": [
+     0
+    ],
+    "has#96": [
+     0
+    ],
+    "heats#221": [
+     13
+    ],
+    "hired#115": [
+     24
+    ],
+    "hired#116": [
+     0,
+     5,
+     20,
+     22,
+     23,
+     31,
+     32
+    ],
+    "housed#206": [
+     20,
+     22,
+     23,
+     30
+    ],
+    "hurt#253": [
+     8
+    ],
+    "hurt#254": [
+     8
+    ],
+    "hurt#255": [
+     8
+    ],
+    "indebt#200": [
+     6
+    ],
+    "lambs#122": [
+     0,
+     5,
+     20,
+     22,
+     23,
+     24,
+     27,
+     31,
+     32
+    ],
+    "lawless#172": [
+     0,
+     4,
+     5,
+     7,
+     25
+    ],
+    "lawless#173": [
+     0,
+     4,
+     5,
+     7,
+     25
+    ],
+    "legal#107": [
+     1,
+     17,
+     18,
+     25,
+     29,
+     38,
+     41
+    ],
+    "legal#109": [
+     1,
+     17,
+     18,
+     23,
+     25,
+     29,
+     38,
+     41
+    ],
+    "legal#110": [
+     1,
+     17,
+     18,
+     23,
+     25,
+     29,
+     38,
+     41
+    ],
+    "legal#155": [
+     17,
+     18,
+     23,
+     25,
+     29,
+     38,
+     41
+    ],
+    "legal#174": [
+     1,
+     17,
+     18,
+     23,
+     25,
+     29,
+     38,
+     41
+    ],
+    "legal#181": [
+     1,
+     17,
+     18,
+     23,
+     25,
+     29,
+     38,
+     41
+    ],
+    "legal#195": [
+     1,
+     17,
+     18,
+     23,
+     25,
+     29,
+     38,
+     41
+    ],
+    "legal#69": [
+     1,
+     17,
+     18,
+     23,
+     25,
+     29,
+     38,
+     41
+    ],
+    "legal#82": [
+     1,
+     17,
+     18,
+     25,
+     29,
+     38,
+     41
+    ],
+    "legal#97": [
+     1,
+     17,
+     18,
+     23,
+     25,
+     29,
+     38,
+     41
+    ],
+    "less#17": [
+     3,
+     5,
+     6,
+     8,
+     27,
+     28,
+     47
+    ],
+    "less#18": [
+     3,
+     5,
+     6,
+     8,
+     27,
+     28,
+     47
+    ],
+    "millbonus#85": [
+     11
+    ],
+    "millbonus#86": [
+     0,
+     11
+    ],
+    "now#33": [
+     5,
+     7,
+     14,
+     16,
+     19,
+     20,
+     22,
+     23,
+     25,
+     32,
+     34,
+     35
+    ],
+    "opponent#2": [
+     6,
+     16,
+     17,
+     23
+    ],
+    "opponent#3": [
+     6,
+     16,
+     17,
+     23
+    ],
+    "plus#19": [
+     1,
+     5,
+     6,
+     7,
+     8,
+     11,
+     13,
+     18,
+     21,
+     29,
+     34,
+     38,
+     46
+    ],
+    "plus#20": [
+     1,
+     5,
+     6,
+     7,
+     8,
+     11,
+     13,
+     18,
+     21,
+     29,
+     34,
+     38,
+     46
+    ],
+    "price#104": [
+     0,
+     5,
+     20,
+     22,
+     23,
+     24,
+     31,
+     32
+    ],
+    "purse#106": [
+     21,
+     23,
+     36,
+     45
+    ],
+    "repaid#204": [
+     1,
+     17,
+     18,
+     23,
+     25,
+     38,
+     41
+    ],
+    "ripe#214": [
+     13
+    ],
+    "ripe#215": [
+     13
+    ],
+    "ripe#216": [
+     0,
+     11,
+     12,
+     13
+    ],
+    "robbed#226": [
+     0,
+     20,
+     22,
+     23,
+     24,
+     31,
+     32
+    ],
+    "role#0": [
+     14,
+     35
+    ],
+    "role#1": [
+     14,
+     35
+    ],
+    "season#25": [
+     4
+    ],
+    "season#26": [
+     4
+    ],
+    "season#27": [
+     4
+    ],
+    "season#28": [
+     4
+    ],
+    "season#29": [
+     4
+    ],
+    "season#30": [
+     4
+    ],
+    "season#31": [
+     4
+    ],
+    "season#32": [
+     4
+    ],
+    "short#149": [
+     1,
+     28,
+     47
+    ],
+    "stored#22": [
+     13
+    ],
+    "stored#23": [
+     13
+    ],
+    "succ#10": [
+     4,
+     8,
+     13,
+     16,
+     17,
+     19,
+     27,
+     28,
+     30,
+     44,
+     47
+    ],
+    "succ#11": [
+     4,
+     8,
+     13,
+     16,
+     17,
+     19,
+     27,
+     28,
+     30,
+     44,
+     47
+    ],
+    "succ#12": [
+     4,
+     8,
+     13,
+     16,
+     17,
+     19,
+     27,
+     28,
+     30,
+     44,
+     47
+    ],
+    "succ#13": [
+     4,
+     8,
+     13,
+     16,
+     17,
+     19,
+     27,
+     28,
+     30,
+     44,
+     47
+    ],
+    "succ#14": [
+     4,
+     8,
+     13,
+     16,
+     17,
+     19,
+     27,
+     28,
+     30,
+     44,
+     47
+    ],
+    "succ#15": [
+     4,
+     8,
+     13,
+     16,
+     17,
+     19,
+     27,
+     28,
+     30,
+     44,
+     47
+    ],
+    "succ#16": [
+     4,
+     8,
+     13,
+     16,
+     17,
+     19,
+     27,
+     28,
+     30,
+     44,
+     47
+    ],
+    "succ#6": [
+     4,
+     8,
+     13,
+     16,
+     17,
+     19,
+     27,
+     28,
+     30,
+     44,
+     47
+    ],
+    "succ#7": [
+     4,
+     8,
+     13,
+     16,
+     17,
+     19,
+     27,
+     28,
+     30,
+     44,
+     47
+    ],
+    "succ#8": [
+     4,
+     8,
+     13,
+     16,
+     17,
+     19,
+     27,
+     28,
+     30,
+     44,
+     47
+    ],
+    "succ#9": [
+     4,
+     8,
+     13,
+     16,
+     17,
+     19,
+     27,
+     28,
+     30,
+     44,
+     47
+    ],
+    "terminal#264": [
+     0,
+     6,
+     8,
+     21
+    ],
+    "toll#229": [
+     20
+    ],
+    "toll#230": [
+     20
+    ],
+    "toll#231": [
+     20
+    ],
+    "toll#232": [
+     20
+    ],
+    "toll#233": [
+     20
+    ],
+    "wellbonus#62": [
+     34
+    ],
+    "wellbonus#63": [
+     0,
+     11,
+     12,
+     34
+    ],
+    "wolves#120": [
+     0,
+     5,
+     20,
+     22,
+     23,
+     24,
+     27,
+     31,
+     32
+    ],
+    "woodyield#49": [
+     2,
+     8,
+     24
+    ]
+   },
+   "candidates_equal": true,
+   "exactly_one": true,
+   "fingerprint": "ff25d4c93f4da936ef167af8b54e8e8c984d354a30223a728bb03079f3ad3941",
+   "i1": true,
+   "i3": true,
+   "i4": true,
+   "keyed": 114,
+   "moves": [
+    "clothbonus#265",
+    "clothbonus#266",
+    "crop#68",
+    "cut#44",
+    "cut#45",
+    "dig#57",
+    "dig#58",
+    "famed#247",
+    "famed#249",
+    "famous#262",
+    "freezes#222",
+    "heats#221",
+    "indebt#200",
+    "lawless#172",
+    "lawless#173",
+    "millbonus#85",
+    "millbonus#86",
+    "price#87",
+    "price#88",
+    "price#89",
+    "price#90",
+    "price#91",
+    "quits#228",
+    "regrows#54",
+    "robbed#226",
+    "taxed#225",
+    "wage#227",
+    "woodyield#49",
+    "worth#267"
+   ],
+   "n_display_candidates": 50,
+   "n_pool": 500,
+   "orphans": 0,
+   "pattern_a": [
+    "clearcut#258",
+    "short#149"
+   ],
+   "pattern_a_v21": [
+    "clearcut#258",
+    "cut#45",
+    "short#149"
+   ],
+   "pattern_a_without_c13": [
+    "short#149"
+   ],
+   "pattern_b": [
+    "clothbonus#265",
+    "clothbonus#266",
+    "gain#24",
+    "has#220",
+    "has#224",
+    "has#40",
+    "housed#206",
+    "legal#107",
+    "legal#79",
+    "legal#82",
+    "once#164",
+    "once#165",
+    "once#166",
+    "once#167",
+    "once#168",
+    "once#169"
+   ],
+   "pattern_b_v21": [
+    "alters#131",
+    "alters#132",
+    "alters#158",
+    "alters#189",
+    "alters#190",
+    "alters#98",
+    "alters#99",
+    "built#170",
+    "has#100",
+    "has#101",
+    "has#133",
+    "has#134",
+    "has#159",
+    "has#191",
+    "has#192",
+    "has#40",
+    "hired#115",
+    "legal#155",
+    "legal#97",
+    "once#164",
+    "once#165",
+    "once#166",
+    "once#167"
+   ],
+   "pattern_b_without_c13": [
+    "crop#68",
+    "gain#24",
+    "has#224",
+    "has#40",
+    "housed#206",
+    "legal#107",
+    "legal#79",
+    "legal#82",
+    "once#164",
+    "once#165",
+    "once#166",
+    "once#167",
+    "once#168",
+    "once#169"
+   ],
+   "ties": [
+    "gain#24",
+    "has#220",
+    "has#224",
+    "has#40",
+    "purse#106"
+   ],
+   "v21_bcubed": 0.4096626858562492,
+   "v21_counts": {
+    "groups": 27,
+    "in_no_group": 0,
+    "largest": 91,
+    "singletons": 0,
+    "statements": 303
+   },
+   "v21_purity": 14.066006600660065,
+   "v22": [
+    [
+     "ahead#271",
+     "ahead#272",
+     "decided#273",
+     "goal#274",
+     "goal#275",
+     "goal#276",
+     "standing#268",
+     "standing#269",
+     "standing#270",
+     "worth#267"
+    ],
+    [
+     "alters#111",
+     "alters#175",
+     "alters#183",
+     "alters#196",
+     "alters#202",
+     "alters#42",
+     "alters#73",
+     "alters#99"
+    ],
+    [
+     "alters#113",
+     "alters#60",
+     "alters#74"
+    ],
+    [
+     "alters#125",
+     "alters#219",
+     "alters#223",
+     "alters#234",
+     "heats#221"
+    ],
+    [
+     "alters#131",
+     "alters#132",
+     "alters#189",
+     "alters#98"
+    ],
+    [
+     "alters#158",
+     "built#170",
+     "fame#250",
+     "farms#161",
+     "has#159",
+     "houses#163",
+     "legal#152",
+     "legal#153",
+     "legal#154",
+     "legal#155",
+     "legal#156",
+     "once#164",
+     "once#165",
+     "once#166",
+     "once#167",
+     "once#168",
+     "once#169",
+     "renown#237",
+     "renown#238",
+     "renown#239",
+     "renown#240",
+     "renown#241",
+     "renown#242",
+     "renown#243",
+     "renown#244"
+    ],
+    [
+     "alters#176",
+     "alters#182",
+     "alters#212",
+     "alters#70",
+     "alters#80",
+     "alters#83"
+    ],
+    [
+     "alters#177",
+     "has#178",
+     "has#180",
+     "lawless#172",
+     "lawless#173",
+     "legal#174"
+    ],
+    [
+     "alters#190",
+     "fame#252",
+     "gifted#193",
+     "gifted#194",
+     "has#192",
+     "legal#188"
+    ],
+    [
+     "alters#50",
+     "clearcut#258",
+     "cut#44",
+     "cut#45",
+     "felled#52",
+     "forest#53",
+     "has#51",
+     "legal#46",
+     "woodyield#49"
+    ],
+    [
+     "alters#93",
+     "alters#94",
+     "has#95",
+     "has#96",
+     "legal#92"
+    ],
+    [
+     "atleast#21",
+     "less#17",
+     "less#18",
+     "num#4",
+     "num#5",
+     "plus#19",
+     "plus#20",
+     "stored#22",
+     "stored#23",
+     "succ#10",
+     "succ#11",
+     "succ#12",
+     "succ#13",
+     "succ#14",
+     "succ#15",
+     "succ#16",
+     "succ#6",
+     "succ#7",
+     "succ#8",
+     "succ#9"
+    ],
+    [
+     "autumnbonus#64",
+     "autumnbonus#65",
+     "drought#66",
+     "drought#67",
+     "famous#262",
+     "now#33",
+     "round#34",
+     "round#35",
+     "terminal#263",
+     "terminal#264"
+    ],
+    [
+     "borrowed#198",
+     "legal#195"
+    ],
+    [
+     "borrowed#199",
+     "repaid#205"
+    ],
+    [
+     "built#171",
+     "ripe#214",
+     "ripe#215",
+     "ripe#216",
+     "sailed#78",
+     "wellbonus#62",
+     "wellbonus#63"
+    ],
+    [
+     "celebrated#186",
+     "celebrated#187",
+     "fame#251",
+     "has#184",
+     "legal#181"
+    ],
+    [
+     "clothbonus#265",
+     "clothbonus#266",
+     "fame#256",
+     "fame#257",
+     "fame#259",
+     "fame#260",
+     "fame#261",
+     "famed#247",
+     "famed#249"
+    ],
+    [
+     "control#277",
+     "fame#301",
+     "fame#302",
+     "farms#295",
+     "farms#296",
+     "flock#299",
+     "flock#300",
+     "forest#279",
+     "has#281",
+     "has#282",
+     "has#283",
+     "has#284",
+     "has#285",
+     "has#286",
+     "has#287",
+     "has#288",
+     "has#289",
+     "has#290",
+     "has#291",
+     "has#292",
+     "has#293",
+     "has#294",
+     "houses#297",
+     "houses#298",
+     "price#280",
+     "round#278"
+    ],
+    [
+     "control#36",
+     "control#38",
+     "phase#37"
+    ],
+    [
+     "cost#135",
+     "cost#136",
+     "cost#137",
+     "cost#138",
+     "cost#139",
+     "cost#140",
+     "cost#141",
+     "cost#142",
+     "cost#143",
+     "cost#144",
+     "cost#145",
+     "cost#146",
+     "cost#147",
+     "cost#148",
+     "short#149"
+    ],
+    [
+     "crop#68",
+     "has#71",
+     "legal#69"
+    ],
+    [
+     "dig#57",
+     "dig#58",
+     "has#61",
+     "legal#59"
+    ],
+    [
+     "eaten#217",
+     "eaten#218",
+     "has#213",
+     "legal#209"
+    ],
+    [
+     "famed#245",
+     "famed#246",
+     "famed#248"
+    ],
+    [
+     "farms#160",
+     "legal#150"
+    ],
+    [
+     "flock#119",
+     "flock#124",
+     "legal#108",
+     "purse#106"
+    ],
+    [
+     "flock#121",
+     "flock#123",
+     "has#126",
+     "lambs#122",
+     "wolves#120"
+    ],
+    [
+     "food#207",
+     "food#208"
+    ],
+    [
+     "forest#55",
+     "forest#56",
+     "regrows#54"
+    ],
+    [
+     "freezes#222",
+     "hurt#253",
+     "hurt#254",
+     "hurt#255",
+     "legal#210"
+    ],
+    [
+     "gain#24",
+     "has#179",
+     "has#220",
+     "has#224",
+     "has#40",
+     "has#81",
+     "has#84"
+    ],
+    [
+     "goods#127",
+     "goods#128",
+     "goods#129"
+    ],
+    [
+     "grainsold#102",
+     "has#101",
+     "legal#97",
+     "price#87",
+     "price#88",
+     "price#89",
+     "price#90",
+     "price#91"
+    ],
+    [
+     "guarded#117",
+     "guarded#118",
+     "legal#110"
+    ],
+    [
+     "handbonus#47",
+     "handbonus#48",
+     "hired#116",
+     "quits#228"
+    ],
+    [
+     "has#100",
+     "has#191"
+    ],
+    [
+     "has#112",
+     "has#185"
+    ],
+    [
+     "has#114",
+     "has#76"
+    ],
+    [
+     "has#133",
+     "has#134",
+     "legal#130"
+    ],
+    [
+     "has#197",
+     "has#75"
+    ],
+    [
+     "has#203",
+     "indebt#200",
+     "legal#201",
+     "repaid#204"
+    ],
+    [
+     "has#235",
+     "has#236",
+     "robbed#226",
+     "taxed#225",
+     "toll#229",
+     "toll#230",
+     "toll#231",
+     "toll#232",
+     "toll#233",
+     "wage#227"
+    ],
+    [
+     "has#43",
+     "legal#41"
+    ],
+    [
+     "hired#115",
+     "legal#109"
+    ],
+    [
+     "housed#206",
+     "houses#162",
+     "legal#151",
+     "legal#157"
+    ],
+    [
+     "legal#107",
+     "legal#211",
+     "legal#39",
+     "legal#82"
+    ],
+    [
+     "legal#72",
+     "legal#79",
+     "sailed#77"
+    ],
+    [
+     "millbonus#85",
+     "millbonus#86",
+     "price#103",
+     "price#104",
+     "price#105",
+     "role#0",
+     "role#1"
+    ],
+    [
+     "opponent#2",
+     "opponent#3"
+    ],
+    [
+     "season#25",
+     "season#26",
+     "season#27",
+     "season#28",
+     "season#29",
+     "season#30",
+     "season#31",
+     "season#32"
+    ]
+   ],
+   "v22_bcubed": 0.49191584216283496,
+   "v22_counts": {
+    "groups": 51,
+    "in_no_group": 0,
+    "largest": 26,
+    "singletons": 0,
+    "statements": 303
+   },
+   "v22_purity": 4.409240924092409
+  },
+  "montyhall": {
+   "also_used_by": {
+    "chosen#20": [
+     5
+    ],
+    "closed#19": [
+     0,
+     4
+    ],
+    "door#2": [
+     2,
+     9
+    ],
+    "door#3": [
+     2,
+     9
+    ],
+    "door#4": [
+     2,
+     9
+    ],
+    "legal#12": [
+     3,
+     4
+    ],
+    "legal#15": [
+     3,
+     4
+    ],
+    "legal#9": [
+     3,
+     4
+    ],
+    "sees#16": [
+     4
+    ]
+   },
+   "candidates_equal": true,
+   "exactly_one": true,
+   "fingerprint": "e59a23d3d025addf42d25f9bec1cf5d5da88aaa8cbb3f9535298e45861ec1328",
+   "i1": true,
+   "i3": true,
+   "i4": true,
+   "keyed": 13,
+   "moves": [],
+   "n_display_candidates": 10,
+   "n_pool": 54,
+   "orphans": 1,
+   "pattern_a": [],
+   "pattern_a_v21": [],
+   "pattern_a_without_c13": [],
+   "pattern_b": [],
+   "pattern_b_v21": [],
+   "pattern_b_without_c13": [],
+   "ties": [],
+   "v21_bcubed": 0.7313513513513514,
+   "v21_counts": {
+    "groups": 10,
+    "in_no_group": 0,
+    "largest": 6,
+    "singletons": 1,
+    "statements": 30
+   },
+   "v21_purity": 1.1724137931034482,
+   "v22": [
+    [
+     "car#17",
+     "car#18",
+     "legal#9"
+    ],
+    [
+     "chosen#20",
+     "legal#12"
+    ],
+    [
+     "chosen#21",
+     "chosen#22",
+     "legal#15"
+    ],
+    [
+     "closed#19",
+     "legal#10",
+     "sees#16"
+    ],
+    [
+     "closed#5",
+     "closed#6",
+     "closed#7",
+     "step#8"
+    ],
+    [
+     "door#2",
+     "door#3",
+     "door#4"
+    ],
+    [
+     "goal#27",
+     "goal#28",
+     "goal#29"
+    ],
+    [
+     "legal#11",
+     "legal#13",
+     "legal#14"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ],
+    [
+     "step#23",
+     "step#24",
+     "step#25"
+    ],
+    [
+     "terminal#26"
+    ]
+   ],
+   "v22_bcubed": 0.7754999999999999,
+   "v22_counts": {
+    "groups": 11,
+    "in_no_group": 0,
+    "largest": 4,
+    "singletons": 1,
+    "statements": 30
+   },
+   "v22_purity": 0.9655172413793104
+  },
+  "nim": {
+   "also_used_by": {
+    "legal#2": [
+     4
+    ],
+    "legal#3": [
+     4
+    ],
+    "positive#13": [
+     1
+    ],
+    "succ#10": [
+     1
+    ],
+    "succ#11": [
+     1
+    ],
+    "succ#12": [
+     1
+    ],
+    "succ#8": [
+     1
+    ],
+    "succ#9": [
+     1
+    ]
+   },
+   "candidates_equal": true,
+   "exactly_one": true,
+   "fingerprint": "8ee724b3b0a117d3b3b771c6a2c0a320fd6f269f92148b9ed332546c654aa730",
+   "i1": true,
+   "i3": true,
+   "i4": true,
+   "keyed": 6,
+   "moves": [
+    "atleast2#14",
+    "positive#13"
+   ],
+   "n_display_candidates": 6,
+   "n_pool": 42,
+   "orphans": 0,
+   "pattern_a": [],
+   "pattern_a_v21": [],
+   "pattern_a_without_c13": [],
+   "pattern_b": [],
+   "pattern_b_v21": [],
+   "pattern_b_without_c13": [],
+   "ties": [
+    "succ#10",
+    "succ#11",
+    "succ#12",
+    "succ#8",
+    "succ#9"
+   ],
+   "v21_bcubed": 0.7196870925684484,
+   "v21_counts": {
+    "groups": 8,
+    "in_no_group": 0,
+    "largest": 5,
+    "singletons": 0,
+    "statements": 22
+   },
+   "v21_purity": 0.6818181818181818,
+   "v22": [
+    [
+     "atleast2#14",
+     "legal#3",
+     "pile#7"
+    ],
+    [
+     "control#15",
+     "control#16"
+    ],
+    [
+     "control#21",
+     "pile#20"
+    ],
+    [
+     "empty_pile#17",
+     "goal#19",
+     "terminal#18"
+    ],
+    [
+     "legal#2",
+     "pile#6",
+     "positive#13",
+     "succ#10",
+     "succ#11",
+     "succ#12",
+     "succ#8",
+     "succ#9"
+    ],
+    [
+     "legal#4",
+     "legal#5"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ]
+   ],
+   "v22_bcubed": 0.6501878584140794,
+   "v22_counts": {
+    "groups": 7,
+    "in_no_group": 0,
+    "largest": 8,
+    "singletons": 0,
+    "statements": 22
+   },
+   "v22_purity": 1.0
+  },
+  "othello4": {
+   "also_used_by": {
+    "after#55": [
+     0
+    ],
+    "after#56": [
+     0
+    ],
+    "ahead#64": [
+     0
+    ],
+    "canplace#49": [
+     8
+    ],
+    "cell#43": [
+     6,
+     7,
+     8
+    ],
+    "cell#47": [
+     6,
+     7,
+     8
+    ],
+    "closes#38": [
+     4,
+     7
+    ],
+    "closes#39": [
+     4,
+     7
+    ],
+    "delta#22": [
+     2
+    ],
+    "delta#23": [
+     2
+    ],
+    "delta#24": [
+     2
+    ],
+    "delta#25": [
+     2
+    ],
+    "delta#26": [
+     2
+    ],
+    "delta#27": [
+     2
+    ],
+    "delta#28": [
+     2
+    ],
+    "delta#29": [
+     2
+    ],
+    "discs#61": [
+     4,
+     7
+    ],
+    "empty#37": [
+     4
+    ],
+    "fewer#62": [
+     2
+    ],
+    "fewer#63": [
+     2
+    ],
+    "flanks#40": [
+     4
+    ],
+    "flips#46": [
+     2,
+     6,
+     7,
+     8
+    ],
+    "index#2": [
+     1,
+     3,
+     7
+    ],
+    "index#3": [
+     1,
+     3,
+     7
+    ],
+    "index#4": [
+     1,
+     3,
+     7
+    ],
+    "index#5": [
+     1,
+     3,
+     7
+    ],
+    "level#65": [
+     3
+    ],
+    "occupied#36": [
+     7
+    ],
+    "opponent#34": [
+     4,
+     7
+    ],
+    "opponent#35": [
+     4,
+     7
+    ],
+    "placeable#41": [
+     1,
+     2,
+     3,
+     5,
+     7
+    ],
+    "shift#30": [
+     2
+    ],
+    "shift#31": [
+     0,
+     2
+    ],
+    "shift#32": [
+     0,
+     2
+    ],
+    "step#33": [
+     4,
+     7
+    ],
+    "succ#10": [
+     1,
+     3
+    ],
+    "succ#11": [
+     1,
+     3
+    ],
+    "succ#12": [
+     1,
+     3
+    ],
+    "succ#13": [
+     1,
+     3
+    ],
+    "succ#14": [
+     1,
+     3
+    ],
+    "succ#15": [
+     1,
+     3
+    ],
+    "succ#16": [
+     1,
+     3
+    ],
+    "succ#17": [
+     1,
+     3
+    ],
+    "succ#18": [
+     1,
+     3
+    ],
+    "succ#19": [
+     1,
+     3
+    ],
+    "succ#20": [
+     1,
+     3
+    ],
+    "succ#21": [
+     1,
+     3
+    ],
+    "succ#6": [
+     1,
+     3
+    ],
+    "succ#7": [
+     1,
+     3
+    ],
+    "succ#8": [
+     1,
+     3
+    ],
+    "succ#9": [
+     1,
+     3
+    ],
+    "tally#57": [
+     2
+    ],
+    "tally#58": [
+     2
+    ],
+    "tally#59": [
+     0,
+     2
+    ],
+    "tally#60": [
+     2
+    ]
+   },
+   "candidates_equal": true,
+   "exactly_one": true,
+   "fingerprint": "d74b00ce2021ada235955aac3b5202dd131ed8fdc40158c0cfac676ad9de8b49",
+   "i1": true,
+   "i3": true,
+   "i4": true,
+   "keyed": 7,
+   "moves": [
+    "after#55",
+    "after#56",
+    "discs#61",
+    "empty#37",
+    "fewer#63",
+    "flanks#40",
+    "flipped#44",
+    "flipped#45",
+    "placeable#41",
+    "shift#30",
+    "shift#31",
+    "shift#32",
+    "step#33"
+   ],
+   "n_display_candidates": 9,
+   "n_pool": 135,
+   "orphans": 0,
+   "pattern_a": [],
+   "pattern_a_v21": [],
+   "pattern_a_without_c13": [],
+   "pattern_b": [
+    "legal#50"
+   ],
+   "pattern_b_v21": [],
+   "pattern_b_without_c13": [
+    "legal#50"
+   ],
+   "ties": [],
+   "v21_bcubed": 0.5898601297836815,
+   "v21_counts": {
+    "groups": 10,
+    "in_no_group": 0,
+    "largest": 16,
+    "singletons": 0,
+    "statements": 75
+   },
+   "v21_purity": 1.36,
+   "v22": [
+    [
+     "after#55",
+     "after#56",
+     "role#0",
+     "role#1",
+     "tally#57",
+     "tally#58",
+     "tally#59",
+     "tally#60"
+    ],
+    [
+     "ahead#64",
+     "closes#38",
+     "closes#39",
+     "discs#61",
+     "goal#67",
+     "goal#68",
+     "goal#69",
+     "level#65",
+     "opponent#34",
+     "opponent#35",
+     "step#33"
+    ],
+    [
+     "canplace#49",
+     "empty#37",
+     "flanks#40",
+     "terminal#66"
+    ],
+    [
+     "cell#43",
+     "cell#47",
+     "cell#48",
+     "flipped#44",
+     "flipped#45",
+     "flips#46",
+     "legal#42",
+     "placeable#41"
+    ],
+    [
+     "cell#70",
+     "cell#71",
+     "cell#72",
+     "cell#73",
+     "control#74"
+    ],
+    [
+     "control#53",
+     "control#54"
+    ],
+    [
+     "delta#22",
+     "delta#23",
+     "delta#24",
+     "delta#25",
+     "delta#26",
+     "delta#27",
+     "delta#28",
+     "delta#29",
+     "shift#30",
+     "shift#31",
+     "shift#32"
+    ],
+    [
+     "fewer#62",
+     "fewer#63",
+     "succ#10",
+     "succ#11",
+     "succ#12",
+     "succ#13",
+     "succ#14",
+     "succ#15",
+     "succ#16",
+     "succ#17",
+     "succ#18",
+     "succ#19",
+     "succ#20",
+     "succ#21",
+     "succ#6",
+     "succ#7",
+     "succ#8",
+     "succ#9"
+    ],
+    [
+     "index#2",
+     "index#3",
+     "index#4",
+     "index#5",
+     "occupied#36"
+    ],
+    [
+     "legal#50",
+     "legal#51",
+     "legal#52"
+    ]
+   ],
+   "v22_bcubed": 0.619648050872913,
+   "v22_counts": {
+    "groups": 10,
+    "in_no_group": 0,
+    "largest": 18,
+    "singletons": 0,
+    "statements": 75
+   },
+   "v22_purity": 1.2266666666666666
+  },
+  "tictactoe": {
+   "also_used_by": {
+    "cell#5": [
+     1,
+     4
+    ],
+    "cell#6": [
+     1,
+     4
+    ],
+    "cell#8": [
+     1,
+     4
+    ],
+    "cell#9": [
+     1,
+     4
+    ]
+   },
+   "candidates_equal": true,
+   "exactly_one": true,
+   "fingerprint": "750a5911332217d40c74d2f1d7155707233eb4d92e6ebbb8dfd5cc7891467819",
+   "i1": true,
+   "i3": true,
+   "i4": true,
+   "keyed": 7,
+   "moves": [
+    "diagonal#14",
+    "diagonal#15"
+   ],
+   "n_display_candidates": 5,
+   "n_pool": 63,
+   "orphans": 0,
+   "pattern_a": [],
+   "pattern_a_v21": [],
+   "pattern_a_without_c13": [],
+   "pattern_b": [],
+   "pattern_b_v21": [],
+   "pattern_b_without_c13": [],
+   "ties": [],
+   "v21_bcubed": 0.6539292655008621,
+   "v21_counts": {
+    "groups": 7,
+    "in_no_group": 0,
+    "largest": 11,
+    "singletons": 0,
+    "statements": 35
+   },
+   "v21_purity": 1.542857142857143,
+   "v22": [
+    [
+     "cell#25",
+     "cell#26",
+     "cell#27",
+     "cell#28",
+     "cell#29",
+     "cell#30",
+     "cell#31",
+     "cell#32",
+     "cell#33",
+     "control#34"
+    ],
+    [
+     "cell#5",
+     "cell#6",
+     "cell#7",
+     "cell#8",
+     "cell#9",
+     "legal#2"
+    ],
+    [
+     "column#13",
+     "diagonal#14",
+     "diagonal#15",
+     "goal#23",
+     "goal#24",
+     "line#16",
+     "line#17",
+     "line#18",
+     "open#19",
+     "row#12",
+     "terminal#20",
+     "terminal#21",
+     "terminal#22"
+    ],
+    [
+     "control#10",
+     "control#11"
+    ],
+    [
+     "legal#3",
+     "legal#4"
+    ],
+    [
+     "role#0",
+     "role#1"
+    ]
+   ],
+   "v22_bcubed": 0.7020483326092736,
+   "v22_counts": {
+    "groups": 6,
+    "in_no_group": 0,
+    "largest": 13,
+    "singletons": 0,
+    "statements": 35
+   },
+   "v22_purity": 1.6
+  }
+ },
+ "method": "lgref_v22_r5b",
+ "split": "dev",
+ "version": "all decisions"
+}
