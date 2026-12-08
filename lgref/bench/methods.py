@@ -655,7 +655,8 @@ def lgref_v22_f1(nodes, seed=0, together=None, **_kw):
 
 def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                _label='lgref_v22', _secondary=True, _majority=None,
-               _round5=False, _pure_only=False, _round6=False):
+               _round5=False, _pure_only=False, _round6=False,
+               _round7=False):
     """LGREF V2.2 (#499; lgref-v22-declaration.md with its pre-test
     corrections). The rule level: C12's rule keys (one group per action
     and subject, read from `legal` and `does`), the rest of each
@@ -678,7 +679,7 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                          overlap=False, consumer=True, tie_keys=_tie_keys,
                          secondary=_secondary, majority=_majority,
                          round5=_round5, pure_only=_pure_only,
-                         round6=_round6)
+                         round6=_round6, round7=_round7)
     contexts = list(result.contexts)
     level_context = [(frozenset(g), frozenset()) for g in result.rule_level]
     display = [v2.Candidate(g, (), 'display', len(contexts))
@@ -736,6 +737,15 @@ def lgref_v22_r6(nodes, seed=0, together=None, **_kw):
     return _lgref_v22(nodes, seed=seed, together=together,
                       _label='lgref_v22_r6', _majority='alone',
                       _round5=True, _pure_only=True, _round6=True)
+
+
+def lgref_v22_r7(nodes, seed=0, together=None, **_kw):
+    """V2.2 development round 7 (amendment 10): round 6 plus a helper
+    sitting with none of its users moving to its clear main user."""
+    return _lgref_v22(nodes, seed=seed, together=together,
+                      _label='lgref_v22_r7', _majority='alone',
+                      _round5=True, _pure_only=True, _round6=True,
+                      _round7=True)
 
 
 def lgref_v22_r3(nodes, seed=0, together=None, **_kw):
@@ -803,6 +813,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v22_r5', lgref_v22_r5),
     ('lgref_v22_r5b', lgref_v22_r5b),
     ('lgref_v22_r6', lgref_v22_r6),
+    ('lgref_v22_r7', lgref_v22_r7),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),

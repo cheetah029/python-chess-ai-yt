@@ -1061,6 +1061,28 @@ def test_round_six_survives_rename_reorder_permute_on_homestead(
         assert ex._partition(proj) == ex._partition(ref)
 
 
+def test_round_seven_moves_only_on_a_clear_majority():
+    keys = {'u1': ('move', 'a'), 'u2': ('move', 'b'), 'u3': ('move', 'c')}
+    callers = {'h1': {'u1', 'u2', 'u3'}}
+    defs = {('h', None): {'h1'}}
+    groups = [{'h1', 'x', 'y'}, {'u1', 'u2', 'p'}, {'u3', 'q'}]
+    got = v2._to_main_user([set(g) for g in groups], defs, keys, callers)
+    assert sorted(sorted(g) for g in got) == [
+        ['h1', 'p', 'u1', 'u2'], ['q', 'u3'], ['x', 'y']]
+    tie = [{'h1', 'x', 'y'}, {'u1', 'p'}, {'u2', 'q'}]
+    assert sorted(sorted(g) for g in v2._to_main_user(
+        [set(g) for g in tie], defs, keys, callers)) == sorted(
+        sorted(g) for g in tie)                        # no clear majority
+    lone = [{'h1', 'x'}, {'u1', 'u2', 'p'}, {'u3', 'q'}]
+    assert sorted(sorted(g) for g in v2._to_main_user(
+        [set(g) for g in lone], defs, keys, callers)) == sorted(
+        sorted(g) for g in lone)                       # would leave x alone
+    with_user = [{'h1', 'u3'}, {'u1', 'u2', 'p'}]
+    assert sorted(sorted(g) for g in v2._to_main_user(
+        [set(g) for g in with_user], defs, keys, callers)) == sorted(
+        sorted(g) for g in with_user)                  # already with a user
+
+
 # ---- the development games
 
 def _pool(grouping):

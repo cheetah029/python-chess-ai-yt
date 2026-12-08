@@ -31,6 +31,27 @@ validity 30/44 for V2.2 against 17/26 for V2.1). The first-declared D
 over all covered rules is 20 / 42 / 17. Iteration 1 still did not meet
 R1′ (0.9559), which is why iteration 2 followed.
 
+
+## Every round of V2.2 (all kept and runnable)
+
+V2.2 keeps one version number through its development; each round is a
+method in `lgref.bench.methods.V2_METHODS`. Consistency is on the 7
+frozen dev games (bar 0.9564); the removal check is V2.2 against V2.1,
+own removals, with "neither matches", over the dev games measured.
+
+| round | method | code | what it changed | headline |
+|---|---|---|---|---|
+| draft (withdrawn) | `lgref_v22_f1` | 5c42553 | rule keys per action and subject; completion that never fuses | consistency 0.9675; withdrawn, decisions not final |
+| 1 | `lgref_v22_i1` | d447c59 | no overlap (text tie hash), "also used by", groups in the pool, consumer placement | consistency 0.9559, below the bar; removal check over 8 games 17 / 42 / 13 |
+| 2 | `lgref_v22_i2` | d253a43 | tie key from statement structure, not text | consistency 0.9620; one homestead statement alone |
+| 3 | `lgref_v22_r3` | 48ee0f0 | secondary tie keys (weight, size) | consistency 0.9618; homestead statement still alone |
+| 4 (i) | `lgref_v22_maj_all` | 3b5c3de | majority action for every helper | all but the 7-game removal check (measured alternative) |
+| 4 (iii) | `lgref_v22_maj_alone` (= `lgref_v22`) | 3b5c3de | majority action only for stranded statements (the user's pick) | all but the 7-game removal check |
+| 5 | `lgref_v22_r5` | 5bf2acd | same-rule families, whole definitions, exclusion mentions | homestead purity 6.27, above the bar |
+| 5b | `lgref_v22_r5b` | 1201ad3 | whole definitions only for plain helpers (adopted by the user) | all but the 7-game removal check; Royal Chess 86.9% |
+| 6 | `lgref_v22_r6` | e2a1865 | per-subject helpers split; helper with its main user; stray helpers follow users | **every criterion holds** (8-game removal check 40 / 28 / 4); Royal Chess 88.1%, 50 of 75 one-category groups; freeze candidate |
+| 7 | `lgref_v22_r7` | (round 7 commit) | a helper sitting with none of its users moves to a clear main user | **dropped**: no Royal Chess gain (88.1%, one-category 50 to 49), corridor and homestead worse |
+
 ## The decisions, and how each was handled
 
 | # | decision | handled |
@@ -850,3 +871,24 @@ display_montyhall 0 1s
 snapshot 0 9s
 exp4 0 188s
 ```
+
+
+---
+
+# Development round 7 (amendment 10): dropped
+
+Method `lgref_v22_r7` (round 6 plus amendment 10: a plain helper
+definition sitting with none of its users moves to the group with
+strictly the most distinct keyed users, unless that leaves a statement
+alone). Checked cheaply first (seed 0); it fails the declared gates, so
+it is **dropped and round 6 stays the freeze candidate**:
+
+- Royal Chess (inspection page, 14.2 s): alignment 88.1%, unchanged;
+  one-category groups 49 of 74 (round 6: 50 of 75); largest 41; none
+  alone. `king_step` does not move: its users are the king's, the
+  queen's and the boulder's moves, one each in three groups, so no group
+  is a clear majority.
+- Dev games: corridor's purity worsens 1.27 to 1.59 (1 group changes);
+  homestead's purity worsens 3.86 to 4.31 with 6 one-statement groups
+  (12 groups change); the other six games do not change.
+Homestead's removal check was therefore not run.

@@ -727,7 +727,7 @@ def action_linked(nodes):
 
 
 def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
-                      round6=False):
+                      round6=False, round7=False):
     """Amendment 6, change 2: every definition (statements with the same
     head predicate, other than legal / next / init / goal / terminal
     statements) ends in one group. A definition split across groups
@@ -817,9 +817,46 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
         else:
             groups[target] |= members
     groups = [x for x in groups + extra if x]
+    if round7:                                  # amendment 10
+        groups = _to_main_user(groups, defs, keys, callers)
     if round6:                                  # amendment 9 (a')
         groups = _strays(groups, nodes, setup, skip)
     return groups
+
+
+def _to_main_user(groups, defs, keys, callers):
+    """Amendment 10 (round 7): a plain helper definition (unit of
+    `defs`) whose groups hold none of its direct users moves whole to
+    the group with strictly the most distinct keys among its keyed
+    users, unless the move would leave a one-statement group. Decided
+    at once on the groups as given."""
+    where = {s: k for k, x in enumerate(groups) for s in x}
+    moves = []
+    for _unit, members in sorted(defs.items(),
+                                 key=lambda kv: sorted(kv[1])):
+        homes = {where[s] for s in members if s in where}
+        users = set().union(*(callers.get(m, set())
+                              for m in members)) - members
+        if {where[c] for c in users if c in where} & homes:
+            continue
+        by_group = collections.defaultdict(set)
+        for c in users:
+            if c in keys and c in where:
+                by_group[where[c]].add(keys[c])
+        if not by_group:
+            continue
+        counts = sorted((len(v), k) for k, v in by_group.items())
+        if len(counts) > 1 and counts[-1][0] == counts[-2][0]:
+            continue                            # no clear majority
+        target = counts[-1][1]
+        if any(len(groups[h] - members) == 1 for h in homes):
+            continue                            # would leave one alone
+        moves.append((members, target))
+    for members, target in moves:
+        for x in groups:
+            x -= members
+        groups[target] |= members
+    return [x for x in groups if x]
 
 
 def _strays(groups, nodes, setup, skip):
@@ -1118,7 +1155,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
              together=None, completion=False, affinity_name='share_weight',
              token_split=True, bridge=True, keyed=False, overlap=True,
              consumer=False, tie_keys='text', secondary=False,
-             majority=None, round5=False, pure_only=False, round6=False):
+             majority=None, round5=False, pure_only=False, round6=False,
+             round7=False):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -1141,7 +1179,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     None is round 3. `round5` adds amendment 6: subjects from positive
     literals only (3), action families as groups (1) and definitions
     kept whole (2); `pure_only` restricts (2) to predicates that are not
-    action-linked (amendment 7, round 5b); `round6` adds amendment 9.
+    action-linked (amendment 7, round 5b); `round6` adds amendment 9;
+    `round7` adds amendment 10 on top of round 6.
     None of these
     changes the candidates."""
     position = {n.node_id: i for i, n in enumerate(nodes)}
@@ -1220,7 +1259,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             attached = definitions_whole(attached, nodes, setup, g,
                                          structural_keys(nodes),
                                          pure_only=pure_only,
-                                         round6=round6)
+                                         round6=round6 or round7,
+                                         round7=round7)
         return Result(communities, candidates, contexts, ordered(attached),
                       dict(shared_apart), setup, together, rule_level_v20,
                       keyed=keys, attach_shared=shared, orphans=orphans)
