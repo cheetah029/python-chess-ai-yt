@@ -44,6 +44,8 @@ _NOT_RELATIONS = frozenset({
 RULES = ('stubs', 'moves', 'copies')
 #: amendment 2: (a) plumbing out, (b) classes, (c) no variable actions
 RULES_R2 = RULES + ('plumbing', 'classes', 'varmove')
+#: amendment 3: copies set aside with their twins
+RULES_R3 = RULES_R2 + ('twins',)
 
 
 def _is_rule(form):
@@ -446,8 +448,9 @@ def _fluent_like(term, fluents):
     return isinstance(term, str) and (term, 0) in fluents
 
 
-def _rule3(work, views):
-    """Unused transition copies. Returns True if anything changed."""
+def _rule3(work, views, copies=None):
+    """Unused transition copies. Returns True if anything changed.
+    `copies`, if a set, collects the viewed indices (amendment 3)."""
     fluents, actions, roles = _shapes(work)
     live = _reachable(work)
     defined = _defined(work)
@@ -467,14 +470,17 @@ def _rule3(work, views):
         if len(fluent_at) != 1:
             continue
         f = fluent_at[0]
-        role_at = [p for p in range(1, arity + 1) if p != f and all(
-            _is_var(h[p]) or h[p] in roles for h in heads)
-            and any(h[p] in roles for h in heads)]
+        # As declared: a move position holds action terms or variables
+        # (at least one action term); a role position holds roles or
+        # variables. Move first, so an all-variable position is a role.
         move_at = [p for p in range(1, arity + 1)
-                   if p != f and p not in role_at and all(
+                   if p != f and all(
                        _is_var(h[p]) or _name(h[p]) in actions
                        for h in heads)
                    and any(_name(h[p]) in actions for h in heads)]
+        role_at = [p for p in range(1, arity + 1)
+                   if p != f and p not in move_at and all(
+                       _is_var(h[p]) or h[p] in roles for h in heads)]
         for index in defined[name]:
             if index in views:
                 continue
@@ -487,13 +493,15 @@ def _rule3(work, views):
             does = _without_free_moves(('next', head[f]), does, body)
             view = (('<=', ('next', head[f])) + tuple(does + body)
                     if does or body else ('next', head[f]))
+            if copies is not None:
+                copies.add(index)
             views[index] = [view]
             work[index] = view
             changed = True
     return changed
 
 
-def view_forms(forms, rules=RULES, plumbing=None):
+def view_forms(forms, rules=RULES, plumbing=None, copies=None):
     """{statement index: [view forms]} for the statements whose reading
     changes. Empty when none does. `rules` switches rules off (tests);
     'classes' in `rules` (amendment 2 (b)) checks the guards over
@@ -511,7 +519,7 @@ def view_forms(forms, rules=RULES, plumbing=None):
         if not changed:
             break
     if 'copies' in rules:
-        _rule3(work, views)
+        _rule3(work, views, copies)
     return views
 
 
@@ -590,14 +598,72 @@ def _no_variable_actions(node):
         node.action_type = None
 
 
-def analyse(nodes, rules=RULES_R2):
+def _canonical_form(form, rep):
+    """The form with relation names replaced by their class and variables
+    renamed in order of first appearance, the body taken in a fixed order
+    (sorted by each literal's shape with variables blanked), so neither
+    variable names nor literal order matter."""
+    def shape(term):
+        if _is_var(term):
+            return '?'
+        if isinstance(term, tuple):
+            return '(' + ','.join(shape(c) for c in term) + ')'
+        return rep.get(term, term)
+
+    if _is_rule(form):
+        body = sorted(_body(form), key=shape)
+        form = ('<=', _head(form)) + tuple(body)
+    mapping = {}
+
+    def walk(term):
+        if _is_var(term):
+            if term not in mapping:
+                mapping[term] = '?v{}'.format(len(mapping))
+            return mapping[term]
+        if isinstance(term, tuple):
+            return tuple(walk(c) for c in term)
+        return rep.get(term, term)
+    return repr(walk(form))
+
+
+def twins(forms, views, copies, skip=()):
+    """Amendment 3: {copy index: twin index} for the unused copies whose
+    canonical view equals exactly one live statement's canonical form
+    (its view if it has one); variables renamed, relation names replaced
+    by their class (amendment 2 (b))."""
+    classes = same_up_to_name(forms)
+    rep = {n: min(c) for n, c in classes.items()}
+    unused = set(_defined(forms)) - _reachable(forms)
+    candidates = set(copies) | {
+        i for i in views if _name(_head(forms[i])) in unused}
+    live = {}
+    for j, form in enumerate(forms):
+        if j in candidates or j in skip:
+            continue
+        key = _canonical_form(views[j][0] if j in views else form, rep)
+        live.setdefault(key, []).append(j)
+    out = {}
+    for i in sorted(candidates):
+        key = _canonical_form(views[i][0] if i in views else forms[i], rep)
+        match = live.get(key, [])
+        if len(match) == 1:
+            out[i] = match[0]
+    return out
+
+
+def analyse(nodes, rules=RULES_R2, with_twins=False):
     """(nodes read through amendments 1 and 2, {index: view forms},
-    {plumbing statement index: callee relation}). With nothing to change
-    the nodes come back as they are (the same objects)."""
+    {set-aside statement index: what it joins}). Plumbing joins its
+    callee relation (a name); with `with_twins` (amendment 3) a copy
+    joins its twin (an index). With nothing to change the nodes come
+    back as they are (the same objects)."""
     forms = [n.raw for n in nodes]
     plumbing = {} if 'plumbing' in rules else None
-    views = view_forms(forms, rules, plumbing)
+    copies = set()
+    views = view_forms(forms, rules, plumbing, copies)
     plumbing = plumbing or {}
+    if with_twins and 'twins' in rules:
+        plumbing.update(twins(forms, views, copies, skip=plumbing))
     varmove = 'varmove' in rules and any(_variable_actions(n)
                                          for n in nodes)
     if not views and not plumbing and not varmove:
@@ -632,9 +698,12 @@ def attacher(view, plumbing):
         groups = [set(g) for g in groups]
         for stub_index in sorted(plumbing):
             callee = plumbing[stub_index]
-            members = [by_index[i].node_id
-                       for i in sorted(defined.get(callee, []))
-                       if i not in plumbing]
+            if isinstance(callee, int):          # amendment 3: a twin
+                members = [by_index[callee].node_id]
+            else:
+                members = [by_index[i].node_id
+                           for i in sorted(defined.get(callee, []))
+                           if i not in plumbing]
             best = None
             for k, group in enumerate(groups):
                 count = sum(1 for m in members if m in group)

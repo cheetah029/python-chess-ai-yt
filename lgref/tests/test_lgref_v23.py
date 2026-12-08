@@ -281,3 +281,72 @@ def test_view_form_is_what_raw_reading_parts_of_v22_see():
         if node.index in views:
             subjects |= v2.positive_constants(node)
     assert {'1', '2'} <= subjects
+
+
+# ---- amendment 3 (lgref_v23_r3) -------------------------------------------
+
+@pytest.mark.parametrize('game', ('tictactoe', 'nim', 'dropthree'))
+def test_form_b_every_copy_finds_its_twin_and_groups_match(game):
+    from lgref.bench.experiments import project, _with_singletons
+    forms = parse_infix(open(catalog.game_path(game)).read())
+    new, prov = R.rewrite('successor_block', forms)
+    nodes = normalize(new)
+    copies = set()
+    v23.view_forms(new, v23.RULES_R2, {}, copies)
+    _v, _views, aside = v23.analyse(nodes, v23.RULES_R3, with_twins=True)
+    assert copies and copies <= set(aside)
+    for copy in copies:                       # the twin is its original
+        assert prov[aside[copy]] == prov[copy]
+    before = methods.lgref_v23_r3(normalize(forms))
+    after = methods.lgref_v23_r3(nodes)
+    ref = _with_singletons({i: {('g', g) for g in m} for i, m in enumerate(
+        before.membership()[n.node_id] for n in normalize(forms))})
+    got = _with_singletons(project(after, prov, len(forms)))
+    assert {frozenset(i for i, gs in got.items() if g in gs)
+            for g in set().union(*got.values())} == \
+        {frozenset(i for i, gs in ref.items() if g in gs)
+         for g in set().union(*ref.values())}
+
+
+def test_a_copy_with_two_equal_twins_stays_in_the_grouping():
+    text = _game(
+        'role(a)', 'init(n(0))', 'succ(0,1)', 'succ(1,2)',
+        'legal(a,inc(Y)) :- true(n(X)) & succ(X,Y)',
+        'next(n(Y)) :- does(a,inc(Y))',
+        'next(n(Y)) :- does(a,inc(Y))',
+        'cand(n(Y),a,inc(Y)) :- legal(a,inc(Y))',
+        'terminal :- true(n(2))', 'goal(a,100)')
+    nodes = _nodes(text)
+    _v, views, aside = v23.analyse(nodes, v23.RULES_R3, with_twins=True)
+    cand = [n.index for n in nodes if n.raw[0] == '<='
+            and n.raw[1][0] == 'cand'][0]
+    assert cand in views and cand not in aside
+
+
+def test_twin_through_a_relation_class():
+    forms = parse_infix(_game(
+        'role(a)', 'init(n(0))', 'succ(0,1)', 'succ(1,2)',
+        'up(X,Y) :- succ(X,Y)', 'up_copy(X,Y) :- succ(X,Y)',
+        'legal(a,inc(Y)) :- true(n(X)) & up(X,Y)',
+        'next(n(Y)) :- does(a,inc(Y)) & true(n(X)) & up(X,Y)',
+        'cand(n(Y),a,inc(Y)) :- true(n(X)) & up_copy(X,Y)',
+        'terminal :- true(n(2))', 'goal(a,100)'))
+    _v, views, aside = v23.analyse(normalize(forms), v23.RULES_R3,
+                                   with_twins=True)
+    cand = [i for i, f in enumerate(forms) if f[0] == '<='
+            and f[1][0] == 'cand'][0]
+    nxt = [i for i, f in enumerate(forms) if f[0] == '<='
+           and f[1][0] == 'next'][0]
+    assert aside.get(cand) == nxt
+
+
+def test_switching_twins_off_gives_r2():
+    forms = parse_infix(open(catalog.game_path('dropthree')).read())
+    new, _p = R.rewrite('successor_block', forms)
+    nodes = normalize(new)
+    _v, _views, on = v23.analyse(nodes, v23.RULES_R3, with_twins=True)
+    _v, _views, off = v23.analyse(nodes, v23.RULES_R2, with_twins=True)
+    assert any(isinstance(x, int) for x in on.values())
+    assert not any(isinstance(x, int) for x in off.values())
+    b = methods.lgref_v23_r2(nodes)
+    assert b.info.get('plumbing', []) == sorted(off)

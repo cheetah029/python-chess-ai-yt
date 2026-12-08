@@ -833,6 +833,27 @@ def lgref_v23_r2(nodes, seed=0, together=None, **_kw):
     return grouping
 
 
+def lgref_v23_r3(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 3 (#532): amendment 2, plus each unused
+    transition copy with a unique twin set aside during grouping and
+    re-attached to its twin's group."""
+    from lgref.identify import v23
+    view, views, aside = v23.analyse(nodes, v23.RULES_R3, with_twins=True)
+    if not views and not aside and view is nodes:
+        return _lgref_v22(nodes, seed=seed, together=together,
+                          _label='lgref_v23_r3', _majority='alone',
+                          _round5=True, _pure_only=True, _round6=True)
+    keep = [n for n in view if n.index not in aside]
+    grouping = _lgref_v22(keep, seed=seed, together=None,
+                          _label='lgref_v23_r3', _majority='alone',
+                          _round5=True, _pure_only=True, _round6=True,
+                          _all_nodes=view,
+                          _attach=v23.attacher(view, aside))
+    grouping.info['views'] = sorted(views)
+    grouping.info['set_aside'] = sorted(aside)
+    return grouping
+
+
 def random_matched_v22(nodes, seed=0, reference=None, **_kw):
     """V0 re-drawn to V2.2's shapes: `random_matched_v2`'s permutation
     applied to V2.2's output. `reference` defaults to V2.2 at seed 0."""
@@ -861,6 +882,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v22_r7', lgref_v22_r7),
     ('lgref_v23_r1', lgref_v23_r1),
     ('lgref_v23_r2', lgref_v23_r2),
+    ('lgref_v23_r3', lgref_v23_r3),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
