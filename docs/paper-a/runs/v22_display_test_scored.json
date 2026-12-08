@@ -1,0 +1,576 @@
+{
+ "games": [
+  "skirmish",
+  "kuhnpoker",
+  "leducholdem",
+  "russiancards",
+  "cherylsbirthday",
+  "kalah_mini",
+  "dotsboxes_2x2",
+  "hex_3x3",
+  "checkers_4x4",
+  "foxgeese_mini",
+  "chomp_3x3",
+  "synth_independent",
+  "synth_shared",
+  "synth_redundant"
+ ],
+ "missing_item8": [],
+ "setup_differs": [],
+ "identical_removals_equal": 162,
+ "identical_removals_differ": 0,
+ "verdicts": {
+  "ownership vs lgref_v21_ra": {
+   "w/t/l": "17 / 27 / 17",
+   "both_valid": 61,
+   "neither": 0,
+   "per_game_both": {
+    "checkers_4x4": 6,
+    "cherylsbirthday": 5,
+    "chomp_3x3": 0,
+    "dotsboxes_2x2": 0,
+    "foxgeese_mini": 6,
+    "hex_3x3": 4,
+    "kalah_mini": 6,
+    "kuhnpoker": 5,
+    "leducholdem": 9,
+    "russiancards": 3,
+    "skirmish": 6,
+    "synth_independent": 5,
+    "synth_redundant": 6,
+    "synth_shared": 0
+   }
+  },
+  "ownership vs lgref_v21_ra +neither": {
+   "w/t/l": "13 / 41 / 7",
+   "both_valid": 61,
+   "neither": 25,
+   "per_game_both": {
+    "checkers_4x4": 6,
+    "cherylsbirthday": 5,
+    "chomp_3x3": 0,
+    "dotsboxes_2x2": 0,
+    "foxgeese_mini": 6,
+    "hex_3x3": 4,
+    "kalah_mini": 6,
+    "kuhnpoker": 5,
+    "leducholdem": 9,
+    "russiancards": 3,
+    "skirmish": 6,
+    "synth_independent": 5,
+    "synth_redundant": 6,
+    "synth_shared": 0
+   }
+  },
+  "ownership vs lgref_v2": {
+   "w/t/l": "4 / 27 / 30",
+   "both_valid": 61,
+   "neither": 0,
+   "per_game_both": {
+    "checkers_4x4": 6,
+    "cherylsbirthday": 5,
+    "chomp_3x3": 0,
+    "dotsboxes_2x2": 0,
+    "foxgeese_mini": 6,
+    "hex_3x3": 4,
+    "kalah_mini": 6,
+    "kuhnpoker": 5,
+    "leducholdem": 9,
+    "russiancards": 3,
+    "skirmish": 6,
+    "synth_independent": 5,
+    "synth_redundant": 6,
+    "synth_shared": 0
+   }
+  },
+  "ownership vs lgref_v2 +neither": {
+   "w/t/l": "4 / 34 / 23",
+   "both_valid": 61,
+   "neither": 15,
+   "per_game_both": {
+    "checkers_4x4": 6,
+    "cherylsbirthday": 5,
+    "chomp_3x3": 0,
+    "dotsboxes_2x2": 0,
+    "foxgeese_mini": 6,
+    "hex_3x3": 4,
+    "kalah_mini": 6,
+    "kuhnpoker": 5,
+    "leducholdem": 9,
+    "russiancards": 3,
+    "skirmish": 6,
+    "synth_independent": 5,
+    "synth_redundant": 6,
+    "synth_shared": 0
+   }
+  },
+  "delete_group vs lgref_v21_ra": {
+   "w/t/l": "12 / 38 / 17",
+   "both_valid": 67,
+   "neither": 0,
+   "per_game_both": {
+    "checkers_4x4": 6,
+    "cherylsbirthday": 5,
+    "chomp_3x3": 0,
+    "dotsboxes_2x2": 6,
+    "foxgeese_mini": 6,
+    "hex_3x3": 4,
+    "kalah_mini": 6,
+    "kuhnpoker": 5,
+    "leducholdem": 9,
+    "russiancards": 3,
+    "skirmish": 6,
+    "synth_independent": 5,
+    "synth_redundant": 6,
+    "synth_shared": 0
+   }
+  },
+  "delete_group vs lgref_v21_ra +neither": {
+   "w/t/l": "10 / 50 / 7",
+   "both_valid": 67,
+   "neither": 24,
+   "per_game_both": {
+    "checkers_4x4": 6,
+    "cherylsbirthday": 5,
+    "chomp_3x3": 0,
+    "dotsboxes_2x2": 6,
+    "foxgeese_mini": 6,
+    "hex_3x3": 4,
+    "kalah_mini": 6,
+    "kuhnpoker": 5,
+    "leducholdem": 9,
+    "russiancards": 3,
+    "skirmish": 6,
+    "synth_independent": 5,
+    "synth_redundant": 6,
+    "synth_shared": 0
+   }
+  },
+  "delete_group vs lgref_v2": {
+   "w/t/l": "0 / 27 / 44",
+   "both_valid": 71,
+   "neither": 0,
+   "per_game_both": {
+    "checkers_4x4": 6,
+    "cherylsbirthday": 5,
+    "chomp_3x3": 4,
+    "dotsboxes_2x2": 6,
+    "foxgeese_mini": 6,
+    "hex_3x3": 4,
+    "kalah_mini": 6,
+    "kuhnpoker": 5,
+    "leducholdem": 9,
+    "russiancards": 3,
+    "skirmish": 6,
+    "synth_independent": 5,
+    "synth_redundant": 6,
+    "synth_shared": 0
+   }
+  },
+  "delete_group vs lgref_v2 +neither": {
+   "w/t/l": "0 / 34 / 37",
+   "both_valid": 71,
+   "neither": 9,
+   "per_game_both": {
+    "checkers_4x4": 6,
+    "cherylsbirthday": 5,
+    "chomp_3x3": 4,
+    "dotsboxes_2x2": 6,
+    "foxgeese_mini": 6,
+    "hex_3x3": 4,
+    "kalah_mini": 6,
+    "kuhnpoker": 5,
+    "leducholdem": 9,
+    "russiancards": 3,
+    "skirmish": 6,
+    "synth_independent": 5,
+    "synth_redundant": 6,
+    "synth_shared": 0
+   }
+  }
+ },
+ "valid_ownership_lgref_v22": [
+  {
+   "skirmish": [
+    2,
+    12
+   ],
+   "kuhnpoker": [
+    9,
+    15
+   ],
+   "leducholdem": [
+    13,
+    25
+   ],
+   "russiancards": [
+    6,
+    14
+   ],
+   "cherylsbirthday": [
+    1,
+    9
+   ],
+   "kalah_mini": [
+    5,
+    13
+   ],
+   "dotsboxes_2x2": [
+    0,
+    7
+   ],
+   "hex_3x3": [
+    1,
+    9
+   ],
+   "checkers_4x4": [
+    4,
+    13
+   ],
+   "foxgeese_mini": [
+    3,
+    15
+   ],
+   "chomp_3x3": [
+    0,
+    6
+   ],
+   "synth_independent": [
+    1,
+    6
+   ],
+   "synth_shared": [
+    0,
+    5
+   ],
+   "synth_redundant": [
+    2,
+    6
+   ]
+  },
+  [
+   47,
+   155
+  ]
+ ],
+ "valid_ownership_lgref_v21_ra": [
+  {
+   "skirmish": [
+    3,
+    15
+   ],
+   "kuhnpoker": [
+    8,
+    13
+   ],
+   "leducholdem": [
+    14,
+    24
+   ],
+   "russiancards": [
+    4,
+    10
+   ],
+   "cherylsbirthday": [
+    2,
+    7
+   ],
+   "kalah_mini": [
+    2,
+    11
+   ],
+   "dotsboxes_2x2": [
+    2,
+    8
+   ],
+   "hex_3x3": [
+    2,
+    10
+   ],
+   "checkers_4x4": [
+    3,
+    12
+   ],
+   "foxgeese_mini": [
+    5,
+    12
+   ],
+   "chomp_3x3": [
+    0,
+    4
+   ],
+   "synth_independent": [
+    2,
+    7
+   ],
+   "synth_shared": [
+    1,
+    6
+   ],
+   "synth_redundant": [
+    2,
+    7
+   ]
+  },
+  [
+   50,
+   146
+  ]
+ ],
+ "valid_ownership_lgref_v2": [
+  {
+   "skirmish": [
+    7,
+    23
+   ],
+   "kuhnpoker": [
+    17,
+    26
+   ],
+   "leducholdem": [
+    24,
+    43
+   ],
+   "russiancards": [
+    6,
+    37
+   ],
+   "cherylsbirthday": [
+    2,
+    12
+   ],
+   "kalah_mini": [
+    5,
+    30
+   ],
+   "dotsboxes_2x2": [
+    3,
+    14
+   ],
+   "hex_3x3": [
+    2,
+    14
+   ],
+   "checkers_4x4": [
+    8,
+    28
+   ],
+   "foxgeese_mini": [
+    7,
+    30
+   ],
+   "chomp_3x3": [
+    2,
+    9
+   ],
+   "synth_independent": [
+    5,
+    12
+   ],
+   "synth_shared": [
+    5,
+    12
+   ],
+   "synth_redundant": [
+    5,
+    11
+   ]
+  },
+  [
+   98,
+   301
+  ]
+ ],
+ "valid_delete_group_lgref_v22": [
+  {
+   "skirmish": [
+    3,
+    12
+   ],
+   "kuhnpoker": [
+    10,
+    15
+   ],
+   "leducholdem": [
+    19,
+    25
+   ],
+   "russiancards": [
+    6,
+    14
+   ],
+   "cherylsbirthday": [
+    1,
+    9
+   ],
+   "kalah_mini": [
+    7,
+    13
+   ],
+   "dotsboxes_2x2": [
+    3,
+    7
+   ],
+   "hex_3x3": [
+    1,
+    9
+   ],
+   "checkers_4x4": [
+    6,
+    13
+   ],
+   "foxgeese_mini": [
+    4,
+    15
+   ],
+   "chomp_3x3": [
+    1,
+    6
+   ],
+   "synth_independent": [
+    1,
+    6
+   ],
+   "synth_shared": [
+    0,
+    5
+   ],
+   "synth_redundant": [
+    1,
+    6
+   ]
+  },
+  [
+   63,
+   155
+  ]
+ ],
+ "valid_delete_group_lgref_v21_ra": [
+  {
+   "skirmish": [
+    7,
+    15
+   ],
+   "kuhnpoker": [
+    9,
+    13
+   ],
+   "leducholdem": [
+    20,
+    24
+   ],
+   "russiancards": [
+    4,
+    10
+   ],
+   "cherylsbirthday": [
+    2,
+    7
+   ],
+   "kalah_mini": [
+    6,
+    11
+   ],
+   "dotsboxes_2x2": [
+    4,
+    8
+   ],
+   "hex_3x3": [
+    2,
+    10
+   ],
+   "checkers_4x4": [
+    5,
+    12
+   ],
+   "foxgeese_mini": [
+    4,
+    12
+   ],
+   "chomp_3x3": [
+    0,
+    4
+   ],
+   "synth_independent": [
+    2,
+    7
+   ],
+   "synth_shared": [
+    1,
+    6
+   ],
+   "synth_redundant": [
+    2,
+    7
+   ]
+  },
+  [
+   68,
+   146
+  ]
+ ],
+ "valid_delete_group_lgref_v2": [
+  {
+   "skirmish": [
+    12,
+    23
+   ],
+   "kuhnpoker": [
+    21,
+    26
+   ],
+   "leducholdem": [
+    37,
+    43
+   ],
+   "russiancards": [
+    32,
+    37
+   ],
+   "cherylsbirthday": [
+    7,
+    12
+   ],
+   "kalah_mini": [
+    20,
+    30
+   ],
+   "dotsboxes_2x2": [
+    8,
+    14
+   ],
+   "hex_3x3": [
+    3,
+    14
+   ],
+   "checkers_4x4": [
+    15,
+    28
+   ],
+   "foxgeese_mini": [
+    14,
+    30
+   ],
+   "chomp_3x3": [
+    4,
+    9
+   ],
+   "synth_independent": [
+    6,
+    12
+   ],
+   "synth_shared": [
+    6,
+    12
+   ],
+   "synth_redundant": [
+    6,
+    11
+   ]
+  },
+  [
+   191,
+   301
+  ]
+ ]
+}

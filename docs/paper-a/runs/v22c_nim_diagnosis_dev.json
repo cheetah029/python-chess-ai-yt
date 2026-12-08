@@ -1,0 +1,31 @@
+{
+ "commit": "d0cd9d8249bf48ac55dfe068c2403c99fe99cc37+uncommitted",
+ "f1": {
+  "duplicate|C13|content hash": 0.7980599332200965,
+  "duplicate|C13|overlap": 0.8457837252212075,
+  "duplicate|no C13|content hash": 0.9168103631522992,
+  "duplicate|no C13|overlap": 0.9152167666793698,
+  "extract|C13|content hash": 0.7933295820758094,
+  "extract|C13|overlap": 0.9312628332441599,
+  "extract|no C13|content hash": 0.8288530073668573,
+  "extract|no C13|overlap": 0.8539061046451533,
+  "inline|C13|content hash": 0.8348581004972664,
+  "inline|C13|overlap": 0.8486210128192255,
+  "inline|no C13|content hash": 0.8381347109930631,
+  "inline|no C13|overlap": 0.8381347109930631,
+  "permute|C13|content hash": 0.7696969696969697,
+  "permute|C13|overlap": 1.0,
+  "permute|no C13|content hash": 1.0,
+  "permute|no C13|overlap": 1.0,
+  "reorder|C13|content hash": 1.0,
+  "reorder|C13|overlap": 1.0,
+  "reorder|no C13|content hash": 1.0,
+  "reorder|no C13|overlap": 1.0,
+  "scramble|C13|content hash": 1.0,
+  "scramble|C13|overlap": 1.0,
+  "scramble|no C13|content hash": 1.0,
+  "scramble|no C13|overlap": 1.0
+ },
+ "note": "DEV ONLY: nim consistency by rewrite for C13 on/off x tie rule (overlap / content hash), 5 seeds.",
+ "script": "\"\"\"DEV ONLY: nim consistency by rewrite for C13 on/off x tie rule (overlap / content hash), 5 seeds.\"\"\"\nimport sys, json\nsys.path.insert(0, '.')\nfrom lgref.bench import catalog, metrics, rewrites, methods\nfrom lgref.bench import experiments as ex\nfrom ggp.infix import parse_infix\nfrom lgref.identify import v2\nfrom lgref.identify.clauses import normalize\nforms = parse_infix(open(catalog.game_path('nim')).read()); nodes = normalize(forms)\ndef g(ns, tg, consumer, overlap):\n    r = v2.identify(ns, seed=0, together=tg, keyed=True, overlap=overlap, consumer=consumer)\n    return methods.Grouping('x', r.rule_level, [n.node_id for n in ns])\nout = {}\nfor name in rewrites.REWRITES:\n    nf, prov = rewrites.rewrite(name, forms, seed=0); nn = normalize(nf)\n    for cons in (False, True):\n        for ov in (True, False):\n            fs = []\n            for seed in range(5):\n                t0 = v2.co_assignment(nodes, seed=seed); t1 = v2.co_assignment(nn, seed=seed)\n                b = g(nodes, t0, cons, ov); a = g(nn, t1, cons, ov)\n                ref = ex._with_singletons({i: {('g', x) for x in gs} for i, gs in enumerate(b.membership()[n.node_id] for n in nodes)})\n                proj = ex._with_singletons(ex.project(a, prov, len(nodes)))\n                fs.append(metrics.bcubed(proj, ref, list(range(len(nodes))))['f1'])\n            out['{}|{}|{}'.format(name, 'C13' if cons else 'no C13', 'overlap' if ov else 'content hash')] = sum(fs) / 5\njson.dump({'note': __doc__, 'commit': ex.commit(), 'script': open(__file__).read(), 'f1': out}, open(sys.argv[1], 'w'), indent=1, sort_keys=True)\nprint(json.dumps(out, indent=1))\n"
+}
