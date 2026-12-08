@@ -1,0 +1,23 @@
+set,game,V2.0,"V2.1, first design","V2.1, amendment 1","V2.1, retry"
+dev,tictactoe,0.983,0.979,0.993,0.978
+dev,nim,0.966,0.896,0.982,0.924
+dev,corridor,0.972,0.943,0.908,0.939
+dev,breakthrough5,0.971,0.949,0.953,0.971
+dev,othello4,0.973,0.939,0.924,0.933
+dev,dropthree,0.992,0.991,0.991,0.994
+dev,montyhall,0.996,0.959,0.996,0.979
+test,skirmish,0.962,not run,not run,0.917
+test,muddychildren,0.990,not run,not run,0.960
+test,kuhnpoker,0.979,not run,not run,0.918
+test,leducholdem,0.974,not run,not run,0.953
+test,russiancards,0.943,not run,not run,0.961
+test,cherylsbirthday,0.996,not run,not run,0.987
+test,kalah_mini,0.969,not run,not run,0.916
+test,dotsboxes_2x2,0.980,not run,not run,0.943
+test,hex_3x3,0.968,not run,not run,0.916
+test,checkers_4x4,0.978,not run,not run,0.951
+test,foxgeese_mini,0.966,not run,not run,0.928
+test,chomp_3x3,0.987,not run,not run,0.996
+test,synth_independent,0.982,not run,not run,0.966
+test,synth_shared,0.975,not run,not run,0.939
+test,synth_redundant,0.983,not run,not run,0.965

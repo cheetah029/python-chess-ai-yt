@@ -1,0 +1,13 @@
+table,reaches,verdict,why
+`ahead`,next,rule,"sowing distance along the ring: built from `ring`, so part of the sowing rule"
+`atmost`,next,language,counting comparison
+`more`,"goal, legal, next, terminal",language,counting comparison
+`num`,"goal, next",language,the numbers
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`opposite`,next,rule,"which pit faces which: used only by capture, so part of the capture rule"
+`ring`,next,rule,"the sowing order, including which store each side skips: the sowing rule"
+`side`,"goal, legal, next, terminal",language,board layout: which pits belong to which side
+`storeof`,next,language,board layout: each side's store
+`succ`,"goal, legal, next, terminal",language,successor table: counting
+`sum`,"goal, next",language,counting arithmetic
+`trio`,goal,language,board layout: each side's three pits

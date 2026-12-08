@@ -1,0 +1,12 @@
+method,rules played out,no difference of any kind in play,no legal-move difference in play,legal-move differences,terminal differences,goal differences,traces diverged
+lgref,17 / 20,5,6,3057,39,14,56
+louvain_hard,19 / 20,6,8,2324,79,20,36
+leiden,17 / 20,5,6,3057,39,14,56
+leiden_hard,19 / 20,6,8,2468,87,20,36
+link_communities,20 / 20,5,9,2549,84,23,44
+dependency_louvain,12 / 20,1,4,3198,55,80,22
+components,0 / 20,0,0,n/a,n/a,n/a,n/a
+name_tokens,20 / 20,1,5,2848,22,238,49
+singletons,20 / 20,7,10,1396,30,104,36
+one_group,0 / 20,0,0,n/a,n/a,n/a,n/a
+random_matched,16 / 20,5,6,2676,96,58,35

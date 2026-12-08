@@ -1,0 +1,4 @@
+table,reaches,verdict,why
+`child`,"goal, legal",language,vocabulary: the children
+`oneMuddy`,legal,rule,the dealing constraint (at least one child is muddy): rule content
+`yesno`,legal,language,vocabulary: the two answers

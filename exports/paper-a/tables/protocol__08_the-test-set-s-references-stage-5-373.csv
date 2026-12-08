@@ -1,0 +1,17 @@
+game,change,kind,probes (changed / unchanged)
+skirmish,`no_lancer`: no lancer moves; lancers leave the start (placement convention),targeted,2 / 2
+skirmish,`no_capture`: no piece lands on an enemy,targeted,2 / 2
+skirmish,`guard_orthogonal`: the guard never steps diagonally,targeted,2 / 2
+kalah_mini,`no_extra_turn`,targeted; drops a conjunct,2 / 2
+kalah_mini,`no_capture`,targeted,2 / 2
+dotsboxes_2x2,`no_extra_turn`,targeted; drops a conjunct,2 / 1
+dotsboxes_2x2,`no_scoring`,targeted; drops a conjunct,2 / 2
+hex_3x3,`misere`: joining your edges loses,targeted; replaces statements,2 / 2
+checkers_4x4,`no_forced_capture`,targeted; drops a conjunct,2 / 2
+checkers_4x4,`no_promotion`,targeted; drops a conjunct,2 / 2
+foxgeese_mini,`no_fox_capture`,targeted,2 / 2
+foxgeese_mini,`geese_no_sideways`,targeted,2 / 2
+chomp_3x3,`single_square`: a bite eats one square,targeted; replaces a statement,2 / 1
+chomp_3x3,`poison_wins`,targeted; replaces statements,1 / 1
+synth_* (each),"`no_jump`, `no_light`",targeted,2 / 1 each
+synth_redundant,`no_lit_step`: the redundant rule removed,no_effect,0 / 2

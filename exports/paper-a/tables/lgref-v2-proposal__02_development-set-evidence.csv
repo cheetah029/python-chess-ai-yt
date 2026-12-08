@@ -1,0 +1,8 @@
+method,consistency
+singletons,0.976
+name_tokens,0.963
+V1 (`lgref`),0.956
+link_communities,0.955
+leiden,0.954
+louvain_hard,0.941
+V0,0.622

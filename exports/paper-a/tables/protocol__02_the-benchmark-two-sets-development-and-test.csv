@@ -1,0 +1,9 @@
+game,why it is in development
+tic-tac-toe,the plan's control: placement vs line detection vs ending
+Nim,the plan's control: taking objects vs turn alternation vs ending
+Corridor,the plan's failure-analysis game: blocking and tempo merge into movement
+5x5 Breakthrough,a pilot that establishes the protocol
+4x4 Othello,a pilot that establishes the protocol
+drop-three,used before Paper A to make a choice: a #315 tuning game. A game a choice was made on cannot be a test game
+Monty Hall,used before Paper A to make a choice: the #315 adoption decision was decided on it
+Homestead,"a LARGE game (303 statements, 46 reference rules), added after the V2.1 freeze so that the development set has a description large enough to show oversized groups (#491)"

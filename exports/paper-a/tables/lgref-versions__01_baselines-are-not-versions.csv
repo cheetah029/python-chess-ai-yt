@@ -1,0 +1,10 @@
+baseline,what it is
+`louvain_hard`,"LGREF's graph and resolution with Louvain, no hold-out and no overlap step"
+`leiden`,"Leiden in place of Louvain, everything else as LGREF"
+`leiden_hard`,Leiden with no overlap step
+`link_communities`,"Ahn, Bagrow and Lehmann (2010) on LGREF's weighted graph; overlap is native"
+`dependency_louvain`,Louvain at resolution 1.0 on the plain call graph
+`components`,connected components of the typed graph
+`name_tokens`,statements grouped when their head predicates share a name token
+`singletons`,one group per statement
+`one_group`,every statement in one group

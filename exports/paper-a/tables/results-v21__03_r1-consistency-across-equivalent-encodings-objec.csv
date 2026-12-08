@@ -1,0 +1,5 @@
+design,set,candidates and contexts equal to V2.0,floor,consistency: V2.0,V2.1,V2.1 − V2.0 (95% interval over games),V0 (V2.1 shapes),claim
+first design,dev,7 of 7 games,V2.0 0.9791,0.979,0.951,"-0.028 [-0.045, -0.013]",0.628,fails
+amendment 1,dev,7 of 7 games,V2.0 0.9791,0.979,0.964,"-0.015 [-0.038, +0.004]",0.657,fails
+retry,dev,7 of 7 games,V1 0.9564,0.979,0.960,"-0.019 [-0.033, -0.007]",0.620,holds
+retry,test,15 of 15 games,V1 0.9401,0.976,0.948,"-0.028 [-0.038, -0.017]",0.611,holds

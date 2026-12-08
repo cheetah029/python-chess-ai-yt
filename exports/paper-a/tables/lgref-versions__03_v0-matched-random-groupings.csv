@@ -1,0 +1,2 @@
+,Date,SHA,What
+V0.0,2026-11-26,8d8a0ed,"`random_matched` (379b67d, #350). V1's grouping at the same seed with the statements randomly permuted: the group count, the sizes and the overlap pattern are kept, and which statements go together is lost. Representative."

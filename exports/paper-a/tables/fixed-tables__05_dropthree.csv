@@ -1,0 +1,3 @@
+table,reaches,verdict,why
+`below`,"legal, next",language,board geometry: the cell below
+`right`,"goal, terminal",language,board geometry: the column to the right

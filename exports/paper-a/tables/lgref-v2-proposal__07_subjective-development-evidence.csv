@@ -1,0 +1,13 @@
+method,per game: other / tie / LGREF,per pair: other / tie / LGREF,identical,verdicts that differ
+louvain_hard,3 / 0 / 4,4 / 0 / 3,0,corridor (L -> O)
+leiden,0 / 1 / 1,0 / 1 / 1,5,none
+leiden_hard,3 / 0 / 4,3 / 0 / 4,0,none
+link_communities,2 / 0 / 5,4 / 0 / 3,0,"othello4 (L -> O), montyhall (L -> O)"
+dependency_louvain,0 / 0 / 7,1 / 0 / 6,0,breakthrough5 (L -> O)
+components,1 / 0 / 6,0 / 1 / 6,0,"nim (O -> L), dropthree (L -> T)"
+name_tokens,2 / 0 / 5,5 / 0 / 2,0,"nim (L -> O), othello4 (L -> O), dropthree (L -> O)"
+singletons,0 / 0 / 7,0 / 0 / 7,0,none
+one_group,0 / 0 / 7,0 / 0 / 7,0,none
+random_matched,0 / 0 / 7,0 / 0 / 7,0,none
+lgref_postfreeze_noterminal,4 / 0 / 0,4 / 0 / 0,3,none
+lgref_plus_overlap,not rated,0 / 0 / 7,0,n/a

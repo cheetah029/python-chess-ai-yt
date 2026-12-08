@@ -1,0 +1,4 @@
+setting,component,grid,fixed by (development only),ties
+consensus threshold t,C5,"0.5, 0.6, 0.7, 0.8, 0.9","the highest mean consistency (Experiment 4's measure: 6 rewrites, 5 seeds, mean over the 7 games) of the community level","within 0.001, the lowest t"
+C9 split rule,C9,"(a), (b) below","the blind per-pair rating, (a) against (b), one fresh reviewer per development game where they differ; more games won",(a)
+focus tie-break,C6,fewer changed atoms first; more changed atoms first; candidate order,"the budget-matched development result against V1, ownership, Metric 1: wins minus losses over the 12 targeted rules",fewer changed atoms first

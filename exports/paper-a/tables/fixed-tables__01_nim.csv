@@ -1,0 +1,4 @@
+table,reaches,verdict,why
+`atleast2`,legal,language,"counting arithmetic: ""at least two"" over the pile sizes"
+`positive`,legal,language,"counting arithmetic: ""at least one"""
+`succ`,"legal, next",language,successor table: arithmetic

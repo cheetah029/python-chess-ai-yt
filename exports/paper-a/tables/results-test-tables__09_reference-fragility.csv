@@ -1,0 +1,22 @@
+game,rule,other reference rules its changes reach
+skirmish,guard_orthogonal,no_capture
+skirmish,no_capture,"guard_orthogonal, no_lancer"
+skirmish,no_lancer,no_capture
+kalah_mini,no_capture,none
+kalah_mini,no_extra_turn,none
+dotsboxes_2x2,no_extra_turn,no_scoring
+dotsboxes_2x2,no_scoring,no_extra_turn
+hex_3x3,misere,none
+checkers_4x4,no_forced_capture,none
+checkers_4x4,no_promotion,none
+foxgeese_mini,geese_no_sideways,none
+foxgeese_mini,no_fox_capture,none
+chomp_3x3,poison_wins,none
+chomp_3x3,single_square,none
+synth_independent,no_jump,none
+synth_independent,no_light,none
+synth_shared,no_jump,none
+synth_shared,no_light,none
+synth_redundant,no_jump,none
+synth_redundant,no_light,none
+synth_redundant,no_lit_step,none

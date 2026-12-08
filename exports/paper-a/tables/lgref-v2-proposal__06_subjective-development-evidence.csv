@@ -1,0 +1,12 @@
+method,tictactoe,nim,corridor,breakthrough5,othello4,dropthree,montyhall,other better,tie,LGREF better,identical
+louvain_hard,L,L,L,O,O,L,O,3,0,4,0
+leiden,=,=,L,=,=,=,T,0,1,1,5
+leiden_hard,L,L,L,O,O,L,O,3,0,4,0
+link_communities,O,O,L,L,L,L,L,2,0,5,0
+dependency_louvain,L,L,L,L,L,L,L,0,0,7,0
+components,L,O,L,L,L,L,L,1,0,6,0
+name_tokens,O,L,L,L,L,L,O,2,0,5,0
+singletons,L,L,L,L,L,L,L,0,0,7,0
+one_group,L,L,L,L,L,L,L,0,0,7,0
+random_matched,L,L,L,L,L,L,L,0,0,7,0
+lgref_postfreeze_noterminal,=,O,=,O,O,=,O,4,0,0,3

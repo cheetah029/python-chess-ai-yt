@@ -1,0 +1,9 @@
+set,design,groups,one-statement groups,in no group,C11 ties,of which bridges
+dev,V2.0,107,42,34,,
+dev,"V2.1, first design",77,1,0,24,1
+dev,"V2.1, amendment 1",62,1,0,45,5
+dev,"V2.1, retry",62,1,0,24,1
+test,V2.0,328,162,116,,
+test,"V2.1, first design",200,12,0,81,6
+test,"V2.1, amendment 1",163,12,0,140,27
+test,"V2.1, retry",172,12,0,62,20

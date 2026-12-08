@@ -1,0 +1,14 @@
+game,rule,other reference rules its changes reach
+tictactoe,no_column_line,none
+tictactoe,no_diagonal_line,none
+nim,last_taker_wins,none
+nim,take_one_only,none
+corridor,no_blocking,none
+corridor,no_boundary,none
+corridor,no_tempo,none
+breakthrough5,no_capture,none
+breakthrough5,no_diagonal_move,none
+breakthrough5,no_far_row_win,none
+othello4,end_on_pass,place_anywhere
+othello4,no_flip,none
+othello4,place_anywhere,end_on_pass

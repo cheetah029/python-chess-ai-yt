@@ -1,0 +1,10 @@
+game,statements,check,result
+kalah_mini,92,exhaustive: all 113 reachable states,0 problems
+dotsboxes_2x2,55,"exhaustive: all 5,349 reachable states",0 problems
+hex_3x3,34,"exhaustive: all 5,514 reachable states",0 problems
+checkers_4x4,81,"exhaustive: all 1,556 reachable states",0 problems
+foxgeese_mini,91,"3,000 random games, 21,866 distinct states",0 problems
+chomp_3x3,31,exhaustive: all 38 reachable states,0 problems
+synth_independent,33,exhaustive: all 73 reachable states,0 problems
+synth_shared,33,exhaustive: all 73 reachable states,0 problems
+synth_redundant,34,exhaustive: all 73 reachable states,0 problems

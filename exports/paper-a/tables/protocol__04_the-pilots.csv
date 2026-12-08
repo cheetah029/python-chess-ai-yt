@@ -1,0 +1,3 @@
+pilot,statements,check,result
+5x5 Breakthrough,75,"3,000 random games, 39,044 distinct states",0 problems
+4x4 Othello,75,"exhaustive: all 62,789 reachable states",0 problems

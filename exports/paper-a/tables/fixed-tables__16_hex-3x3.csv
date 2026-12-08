@@ -1,0 +1,7 @@
+table,reaches,verdict,why
+`firstedge`,"goal, terminal",rule,which edge each player must connect from: the win rule
+`index`,"goal, legal, terminal",language,board coordinates
+`lastedge`,"goal, terminal",rule,which edge each player must connect to: the win rule
+`opponent`,goal,language,vocabulary: who the other player is
+`succ`,"goal, terminal",language,successor table: geometry
+`touches`,"goal, terminal",language,board geometry: hex adjacency

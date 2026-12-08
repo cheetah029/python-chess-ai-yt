@@ -1,0 +1,6 @@
+exp,question,games,stage
+1,reproduce the prespecified changes; probes for every grouping method,"dev, then test","4, 5"
+2,"LGREF against name-token grouping, plain dependency clustering, Louvain with and without the overlap step, Leiden (same graph, objective and overlap step), link communities (same edges), one group per statement, matched-size random groups","dev, then test","2 builds them, 4 runs them"
+3,"sensitivity: edge weights, hub filtering, resolution, overlap threshold, each edge type removed; spread over seeds",dev only,4
+4,"representation invariance: scrambled names, reordered statements, helper extraction and inlining, split or combined definitions, restructured predicates; behaviour preserved, checked exhaustively on small games and by testing on larger ones","dev, then test",5
+5,"functional interventions against the reference variants over *S*: validity, targeted agreement, failures caused by shared infrastructure","dev, then test",5
