@@ -131,6 +131,10 @@ def enumerate_text(text, limit=200000):
                 *[options[r] for r in current.roles]):
             child = GGPGame(text)
             child.state = set(current.state)
+            # A GDL-III game answers `knows` against its play history
+            # (#513): the child continues the parent's play.
+            if getattr(current, '_knowledge', None) is not None:
+                child.history = current.history
             try:
                 child.step(dict(zip(current.roles, combination)))
             except Exception:                      # noqa: BLE001

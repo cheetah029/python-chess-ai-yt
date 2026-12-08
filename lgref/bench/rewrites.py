@@ -441,6 +441,22 @@ def verify(name, text, states, seed=0):
     if sorted(roles.values()) != sorted(rewritten.roles):
         problems.append('roles differ')
         return problems
+    state_only = mapping
+
+    def mapping(state):
+        """The rewrite's position for `state`: its facts renamed and,
+        for a GDL-III position, its play history renamed into the
+        rewritten game's roles and moves, in that game's role order
+        (#513)."""
+        facts = state_only(state)
+        if not isinstance(state, wellformed.Position):
+            return facts
+        history = []
+        for joint in state.history:
+            moved = dict((roles[r], rename_move(m)) for r, m in joint)
+            history.append(tuple((r, moved.get(r))
+                                 for r in rewritten.roles))
+        return wellformed.Position(facts, history)
     if mapping(frozenset(original.state)) != frozenset(rewritten.state):
         problems.append('initial state differs')
     for state in states:
