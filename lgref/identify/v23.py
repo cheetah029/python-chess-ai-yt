@@ -705,12 +705,14 @@ def _drop_implied(form):
     return ('<=', _head(form)) + tuple(kept) if kept else _head(form)
 
 
-def preprocess(forms, rules):
+def preprocess(forms, rules, keep_aliases=()):
     """Amendment 4: (forms read through the aliases and without implied
     legal, {changed index}, {alias statement index: [caller indices]})."""
     full, narrow = 'aliases' in rules, 'aliases_narrow' in rules
     table = aliases(forms, narrow=narrow and not full) \
         if (full or narrow) else {}
+    for name in keep_aliases:                # amendment 5: kept as written
+        table.pop(name, None)
     alias_at = {i for _h, _l, i in table.values()}
     out, changed, callers = [], set(), {i: [] for i in alias_at}
     counter = [0]
@@ -757,14 +759,14 @@ def twins(forms, views, copies, skip=()):
     return out
 
 
-def analyse(nodes, rules=RULES_R2, with_twins=False):
+def analyse(nodes, rules=RULES_R2, with_twins=False, keep_aliases=()):
     """(nodes read through amendments 1 and 2, {index: view forms},
     {set-aside statement index: what it joins}). Plumbing joins its
     callee relation (a name); with `with_twins` (amendment 3) a copy
     joins its twin (an index). With nothing to change the nodes come
     back as they are (the same objects)."""
     forms = [n.raw for n in nodes]
-    pre, pre_changed, alias_callers = preprocess(forms, rules)
+    pre, pre_changed, alias_callers = preprocess(forms, rules, keep_aliases)
     plumbing = {} if 'plumbing' in rules else None
     copies = set()
     views = view_forms(pre, rules, plumbing, copies,

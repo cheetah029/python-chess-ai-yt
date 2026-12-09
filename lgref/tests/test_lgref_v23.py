@@ -417,3 +417,35 @@ def test_original_aliases_on_the_dev_games():
         forms = parse_infix(open(catalog.game_path(game)).read())
         assert set(v23.aliases(forms)) == want.get(game, set()), game
         assert v23.aliases(forms, narrow=True) == {}, game
+
+
+# ---- amendment 5 (lgref_v23_r5) ---------------------------------------------
+
+def test_r5_keeps_an_alias_whose_caller_would_be_left_alone():
+    """nim: reading `empty_pile` through left `goal#19` alone (r4); r5
+    keeps it, and nim's groups are V2.2's again."""
+    nodes = load(catalog.game_path('nim'))
+    r4, r5 = methods.lgref_v23_r4(nodes), methods.lgref_v23_r5(nodes)
+    assert any(len(g) == 1 for g in r4.groups)
+    assert r5.info['kept_aliases'] == ['empty_pile']
+    assert not any(len(g) == 1 for g in r5.groups)
+    v22 = methods.lgref_v22(nodes)
+    assert sorted(map(sorted, r5.groups)) == sorted(map(sorted, v22.groups))
+
+
+def test_r5_reads_an_alias_through_when_no_caller_is_left_alone():
+    nodes = load(catalog.game_path('othello4'))
+    r4, r5 = methods.lgref_v23_r4(nodes), methods.lgref_v23_r5(nodes)
+    assert r5.info['kept_aliases'] == []
+    assert sorted(map(sorted, r5.groups)) == sorted(map(sorted, r4.groups))
+
+
+def test_r5_fixed_point_ends_and_off_is_r4():
+    nodes = _nodes(ALIASES)
+    r5 = methods.lgref_v23_r5(nodes)            # terminates
+    assert set(r5.info['kept_aliases']) <= set(
+        v23.aliases([n.raw for n in nodes]))
+    r4 = methods.lgref_v23_r4(nodes)
+    if not r5.info['kept_aliases']:
+        assert sorted(map(sorted, r5.groups)) == sorted(
+            map(sorted, r4.groups))

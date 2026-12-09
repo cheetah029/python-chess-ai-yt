@@ -854,9 +854,10 @@ def lgref_v23_r3(nodes, seed=0, together=None, **_kw):
     return grouping
 
 
-def _lgref_v23_with(nodes, seed, together, rules, label):
+def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
     from lgref.identify import v23
-    view, views, aside = v23.analyse(nodes, rules, with_twins=True)
+    view, views, aside = v23.analyse(nodes, rules, with_twins=True,
+                                     keep_aliases=keep_aliases)
     if not views and not aside and view is nodes:
         return _lgref_v22(nodes, seed=seed, together=together,
                           _label=label, _majority='alone',
@@ -878,6 +879,34 @@ def lgref_v23_r4(nodes, seed=0, together=None, **_kw):
     from lgref.identify import v23
     return _lgref_v23_with(nodes, seed, together, v23.RULES_R4,
                            'lgref_v23_r4')
+
+
+def lgref_v23_r5(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 5 (#532): amendment 4 (full A + B), with the
+    safeguard that an alias is read through and set aside only if none of
+    its callers is left in a one-statement group; otherwise it is kept as
+    written. A fixed point: each round keeps more aliases."""
+    from lgref.identify import v23
+    forms = [n.raw for n in nodes]
+    table = v23.aliases(forms)
+    keep = set()
+    while True:
+        grouping = _lgref_v23_with(nodes, seed, together, v23.RULES_R4,
+                                   'lgref_v23_r5', keep_aliases=keep)
+        alone = {next(iter(g)) for g in grouping.groups if len(g) == 1}
+        by_id = {n.node_id: n for n in nodes}
+        offenders = set()
+        for name in set(table) - keep:
+            for node_id in alone:
+                found = set()
+                for goal in v23._body(by_id[node_id].raw):
+                    v23._collect(goal, found)
+                if name in found:
+                    offenders.add(name)
+        if not offenders:
+            grouping.info['kept_aliases'] = sorted(keep)
+            return grouping
+        keep |= offenders
 
 
 def lgref_v23_r4n(nodes, seed=0, together=None, **_kw):
@@ -919,6 +948,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_r3', lgref_v23_r3),
     ('lgref_v23_r4', lgref_v23_r4),
     ('lgref_v23_r4n', lgref_v23_r4n),
+    ('lgref_v23_r5', lgref_v23_r5),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
