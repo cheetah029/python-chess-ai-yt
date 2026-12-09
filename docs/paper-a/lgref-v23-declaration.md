@@ -368,3 +368,49 @@ because `does` implies it.
 - an implied `legal` dropped, and a `legal` without its `does` kept;
 - each of (A) and (B) switched off gives `lgref_v23_r3`'s reading;
 - the three original games' aliases are listed in a test.
+
+---
+
+## Amendment 5 (2026-12-09): full A with a safeguard against leaving a caller alone
+
+Declared after amendment 4's measurements, and before any code of this amendment. This is the
+user's decision of 2026-12-09.
+
+**Methods:**
+- **`lgref_v23_r5`** = `lgref_v23_r4` (full A + B) plus the safeguard below.
+- **`lgref_v23_r4n`** (narrow A + B) is the declared fallback, if `lgref_v23_r5` fails the
+  strictly-better rule.
+
+**Why.** Full A (`lgref_v23_r4`) is the strongest on the development rewordings: 0.975 against
+V2.2's 0.890. But on two original games it set aside an alias whose caller was then left in a
+group of its own:
+- nim: `empty_pile`, which left `goal#19` alone;
+- corridor: `home`, which left `goal#38` alone.
+
+**The safeguard.** An alias, as defined in amendment 4, is read as its condition and set aside
+ONLY if doing so leaves none of its callers in a one-statement displayed group. It is
+computed by a fixed point:
+1. Group with every alias read through and set aside, exactly as `lgref_v23_r4`.
+2. Find every alias with a caller in a one-statement group of that grouping. A caller is a
+   statement whose original form calls the alias.
+3. Mark all of those aliases as **kept**. A kept alias is neither read through (its callers
+   call it as written) nor set aside (it is grouped like any other statement).
+4. Regroup, and repeat from step 2 until no read-through alias has a caller alone. Each round
+   only keeps more aliases, so this ends after at most as many rounds as there are aliases.
+
+The safeguard reads only group sizes and the call structure, never a name.
+
+**Expected on the original dev games.** On nim and corridor, `empty_pile` and `home` would be
+kept, giving V2.2's groups. On othello4, `discs` would be read through as in `lgref_v23_r4`,
+unless a caller is left alone. This is to be measured.
+
+**Acceptance.** The declared strictly-better rule against frozen V2.2, on the 8 dev games:
+all 16 rewrites and rewordings, plus the removal check for every original game whose groups
+change. If `lgref_v23_r5` fails, `lgref_v23_r4n` is the declared fallback, as measured.
+
+**Tests:**
+- a hand-built game where reading an alias through leaves its caller alone: it is kept, and
+  the grouping equals the one with the alias kept;
+- a game where it does not: it is read through;
+- the fixed point ends;
+- switching the safeguard off gives `lgref_v23_r4`.
