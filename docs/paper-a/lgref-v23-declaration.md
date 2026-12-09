@@ -299,3 +299,72 @@ So they no longer count as a blind check.
 **The final blind check.** It will use a **second blind set**, written later by a new, fresh
 agent that has seen neither V2.3 nor these five. A fix should therefore make the reading depend
 on meaning (behaviour and data flow), not on the shapes of these five forms.
+
+---
+
+## Amendment 4 (2026-12-08): one-condition aliases, and implied `legal`
+
+Declared after the round-4 study (`plan-3b-round4.md`; the ablation ladder on the development
+rewordings) and before any code of this amendment. These are the user's decisions of
+2026-12-08.
+
+**Methods:**
+- **`lgref_v23_r4`** = `lgref_v23_r3` plus (A, full) and (B).
+- **`lgref_v23_r4n`** = `lgref_v23_r3` plus (A, narrow) and (B). This is the declared
+  fallback, if `lgref_v23_r4` fails the strictly-better rule.
+
+**Why.** The ablation ladder (7 small dev games, the five development rewordings) showed:
+- The loss is mainly in the consensus communities. Kept whole, they cost 0.056 against V2.0's
+  name-token split.
+- Under `keyword_reads` and `share_condition`, one-line helpers that only name a single
+  condition link otherwise unrelated rules.
+- Under `implied_legal`, a redundant `legal(R, M)` beside `does(R, M)` links every
+  transition to the legality rules.
+
+**(A) One-condition aliases are read as their condition.**
+- **What an alias is.** A relation is an alias when all of these hold:
+  - it is defined by exactly one statement, a rule;
+  - the rule's body is exactly one positive literal that is not a connective, not `distinct`,
+    and not a call to the relation itself;
+  - the head's arguments are distinct variables, and they are exactly that literal's
+    variables.
+- **Full A:** any such literal.
+- **Narrow A:** only a literal with no constants.
+- **How it is read.** In every statement's view, a positive top-level call to an alias is
+  replaced by the alias's literal, under the call's substitution. This is one exact step of
+  resolution. Calls under `not` / `or` are unfolded the same way, because the literal has no
+  variables of its own. Chains of aliases are followed.
+- **The alias's statement is plumbing.**
+  - It is set aside during grouping and re-attached to the displayed group holding the most
+    of its callers. Ties go to the lowest-positioned caller.
+  - It is in no pool candidate.
+- **The alias is chosen by its shape only:** one rule, one literal, variables passed through.
+  Never by its name.
+
+**(B) An implied `legal` is not read.** In every statement's view, a literal `legal(R, M)`
+whose arguments are exactly those of a positive `does(R, M)` in the same body is dropped,
+because `does` implies it.
+
+**On the original development games** (the rules above, checked before code):
+- (A, full) applies to nim (`empty_pile`), corridor (`home`) and othello4 (`discs`).
+- (A, narrow) applies to none.
+- (B) applies to none.
+- The groups of those three games may change. Each change is reported with its reason, and
+  their removal checks are re-run.
+
+**Acceptance.**
+- The declared strictly-better rule against frozen V2.2, on the 8 dev games, with all
+  measures, now including the five development rewordings.
+- If `lgref_v23_r4` fails, `lgref_v23_r4n` is measured the same way.
+- Option C (reading a statement's subject from its move) is not part of this amendment. It is
+  asked for separately if `case_split` / `unfold_cases` stay clearly behind.
+
+**Tests:**
+- an alias with and without constants (full vs narrow);
+- an alias called under `not`;
+- a recursive one-literal definition, which is not an alias;
+- an alias with a repeated or extra variable, which is not an alias;
+- a chain of two aliases;
+- an implied `legal` dropped, and a `legal` without its `does` kept;
+- each of (A) and (B) switched off gives `lgref_v23_r3`'s reading;
+- the three original games' aliases are listed in a test.
