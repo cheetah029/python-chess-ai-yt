@@ -277,3 +277,25 @@ group broke into four pairs.
 - a copy with two equal candidate twins stays in the grouping;
 - a twin found through a relation class (an `_after` helper);
 - switching the rule off brings back `lgref_v23_r2`'s grouping.
+
+---
+
+## Note (2026-12-08): the first blind set is now development data
+
+The five blind rewordings of PR #537 (`rewrites.BLIND_REWRITES`: `case_split`,
+`unfold_cases`, `implied_legal`, `keyword_reads`, `share_condition`) were written by an agent
+that never saw V2.3.
+
+**What they were used for.** They were measured once on `lgref_v23_r3`, and on V1–V2.2, as a
+held-out check. The result:
+- V2.3 r3 equals V2.2 on four of them.
+- It is clearly worse on `share_condition`.
+- Every version is below 1.0 on them; V2.0 holds up best.
+
+**The user's decision (2026-12-08).** These five are now treated as **development data**.
+From now on their code may be read, and the V2.3 design may study why they move the groups.
+So they no longer count as a blind check.
+
+**The final blind check.** It will use a **second blind set**, written later by a new, fresh
+agent that has seen neither V2.3 nor these five. A fix should therefore make the reading depend
+on meaning (behaviour and data flow), not on the shapes of these five forms.
