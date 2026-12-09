@@ -131,7 +131,7 @@ def test_the_separation_is_PARTIAL_and_this_records_which_part():
     'boulder_cooldown',
     pytest.param('invulnerable', marks=XFAIL_530),
     pytest.param('distance_count', marks=XFAIL_530),
-    pytest.param('tiny_endgame_active', marks=XFAIL_530),
+    'tiny_endgame_active',
     'pawn_forward',
 ])
 def test_royal_chess_provisions_are_rule_content(predicate):

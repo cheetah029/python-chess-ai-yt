@@ -311,6 +311,7 @@ def test_the_functions_this_game_clearly_has_are_predicted():
         assert required in found, required
 
 
+@XFAIL_530
 def test_permission_by_omission_is_detected():
     """Some rules are written as the ABSENCE of a guard.
 

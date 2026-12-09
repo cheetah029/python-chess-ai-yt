@@ -63,6 +63,28 @@ def from_position(gdl_path, pieces, mover='white', turn=10,
     return engine, ggp
 
 
+def opened(engine, ggp, term):
+    """Play `term` (an engine term) on both sides, then start the game's
+    history there: the engine counts the current state once and the GDL
+    has no earlier states. Both sides compute the resulting state's flags
+    themselves (freeze, invulnerability, arming, moved flags, boulder
+    memory), so a scenario can START in the state it wants to repeat."""
+    by_term, _ = lockstep.engine_moves(engine)
+    player = engine.current_player
+    gdl_move = next(m for m in sorted(ggp.legal_moves(player), key=repr)
+                    if isinstance(m, tuple)
+                    and lockstep._normalize_manipulate(m) == term)
+    other = [r for r in ggp.roles if r != player][0]
+    engine.execute_turn(by_term[term])
+    ggp.step({player: gdl_move, other: 'noop'})
+    board = engine.board
+    board.state_history = {board.get_state_hash(engine.current_player): 1}
+    ggp.state = {f for f in ggp.state
+                 if not (isinstance(f, tuple) and f
+                         and f[0] == 'state_repetition_count')}
+    return engine, ggp
+
+
 def cycle_policy(rng, white, black):
     """Each side plays its own fixed cycle of turns (engine terms), so a
     chosen position recurs until its third occurrence is FORBIDDEN for
@@ -244,8 +266,15 @@ def scenarios():
     # Repetition on states that carry each identity field (#450): a
     # field nobody repeats is a field whose encoding nobody checks.
     def _cycle(path, seed, pieces, white, black, **kw):
+        """START in the state white's first cycle turn produces (black to
+        move) and cycle back to it, so it is the first state to recur and
+        its third occurrence is forbidden for WHITE's turn -- the turn
+        that creates the identity field under test -- not a king
+        shuffle."""
         e, g = from_position(path, pieces, **kw)
-        return e, g, cycle_policy(random.Random(seed), white, black)
+        opened(e, g, white[0])
+        return e, g, cycle_policy(random.Random(seed),
+                                  list(white[1:]) + [white[0]], black)
 
     def _k(a, b):
         return ('move', 'king', a[0], a[1], b[0], b[1])
@@ -338,6 +367,50 @@ def scenarios():
                       prepare=on_intersection)
     out['identity_intersection'] = (identity_intersection,
                                     'Repetition: boulder on the intersection')
+
+    # The same board reached two ways, once straight after a piece moved
+    # (its moved flag consulted) and once after an unrelated king move
+    # (not consulted): the engine counts them as different states, so an
+    # identity rule that merges or splits them wrongly is caught (#450).
+    def _two_ways(path, seed, pieces, mover_out, mover_in, **kw):
+        e, g = from_position(path, pieces, **kw)
+        white = [mover_in, _k('a1', 'b1'), _k('b1', 'a1'), mover_out]
+        return e, g, cycle_policy(random.Random(seed), white, black_king)
+
+    def identity_two_ways_knight_queen(path, seed):
+        """A queen in knight form beside the rook's square consults the
+        rook's moved flag."""
+        queen = Knight('black')
+        queen.is_transformed = True
+        return _two_ways(path, seed, {'a1': King('white'),
+                                      'h8': King('black'),
+                                      'd4': Rook('white'), 'e6': queen},
+                         ('move', 'rook', 'd', '5', 'd', '4'),
+                         ('move', 'rook', 'd', '4', 'd', '5'),
+                         captured={'white': [],
+                                   'black': ['knight']})
+    out['identity_two_ways_knight_queen'] = (
+        identity_two_ways_knight_queen,
+        'Repetition: moved flag consulted by a queen in knight form')
+
+    def identity_two_ways_crossing(path, seed):
+        """A base-form queen's diagonal crosses the boulder on the
+        intersection, so it does NOT see the rook's square and the flag is
+        not consulted -- both ways give the same state."""
+        def on_intersection(board):
+            b = Boulder()
+            b.on_intersection = True
+            board.boulder = b
+        return _two_ways(path, seed, {'a1': King('white'),
+                                      'h8': King('black'),
+                                      'f5': Rook('white'),
+                                      'b2': Queen('black')},
+                         ('move', 'rook', 'f', '6', 'f', '5'),
+                         ('move', 'rook', 'f', '5', 'f', '6'),
+                         prepare=on_intersection)
+    out['identity_two_ways_crossing'] = (
+        identity_two_ways_crossing,
+        'Repetition: a queen line blocked at the intersection')
 
     def tiny_balance(path, seed):
         """K+Q vs K+R+R: r = 1, N_L - N_M = 2, balanced (active). Taking

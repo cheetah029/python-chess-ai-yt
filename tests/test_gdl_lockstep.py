@@ -65,6 +65,8 @@ PLAN = [
     ('identity_moved_knight', range(1), 250),
     ('identity_boulder_memory', range(1), 250),
     ('identity_intersection', range(1), 250),
+    ('identity_two_ways_knight_queen', range(1), 250),
+    ('identity_two_ways_crossing', range(1), 250),
     ('promotion', range(6), 300),
     ('double_manipulation_knight', range(4), 200),
     ('bishops', range(4), 300),
