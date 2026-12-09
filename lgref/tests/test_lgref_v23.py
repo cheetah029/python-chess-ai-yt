@@ -350,3 +350,70 @@ def test_switching_twins_off_gives_r2():
     assert not any(isinstance(x, int) for x in off.values())
     b = methods.lgref_v23_r2(nodes)
     assert b.info.get('plumbing', []) == sorted(off)
+
+
+# ---- amendment 4 (lgref_v23_r4, lgref_v23_r4n) ------------------------------
+
+ALIASES = _game(
+    'role(a)', 'init(n(0))', 'succ(0,1)', 'succ(1,2)',
+    'now(X) :- true(n(X))',                 # alias, no constant
+    'done :- true(n(2))',                   # alias with a constant
+    'again(X) :- now(X)',                   # chain of aliases
+    'loop(X) :- loop(X)',                   # recursive: not an alias
+    'pair(X,X) :- true(n(X))',              # repeated variable: not one
+    'extra(X) :- succ(X,Y)',                # extra variable: not one
+    'legal(a,inc) :- again(X) & succ(X,Y)',
+    'next(n(Y)) :- does(a,inc) & legal(a,inc) & now(X) & succ(X,Y)',
+    'terminal :- done', 'goal(a,100) :- ~now(0)')
+
+
+def test_alias_definitions_full_and_narrow():
+    forms = parse_infix(ALIASES)
+    assert set(v23.aliases(forms)) == {'now', 'done', 'again'}
+    assert set(v23.aliases(forms, narrow=True)) == {'now', 'again'}
+
+
+def test_aliases_are_read_as_their_condition_everywhere():
+    forms = parse_infix(ALIASES)
+    pre, changed, callers = v23.preprocess(forms, v23.RULES_R4)
+    text = R.to_text(pre)
+    assert 'legal(a,inc) :- true(n(' in text            # chain followed
+    assert '~true(n(0))' in text                         # under not
+    assert 'terminal :- true(n(2))' in text              # with a constant
+    next_rule = [f for f in pre if f[0] == '<=' and f[1][0] == 'next'][0]
+    assert ('legal', 'a', 'inc') not in next_rule[2:]   # B: implied legal
+    assert all(c for c in callers.values())
+
+
+def test_a_legal_without_its_does_is_kept():
+    forms = parse_infix(_game(
+        'role(a)', 'init(n(0))', 'legal(a,inc)',
+        'next(n(1)) :- legal(a,inc) & true(n(0))',
+        'terminal :- true(n(1))', 'goal(a,100)'))
+    pre, changed, _c = v23.preprocess(forms, v23.RULES_R4)
+    assert not changed
+
+
+def test_r4_sets_aliases_aside_and_reattaches_them():
+    nodes = _nodes(ALIASES)
+    g = methods.lgref_v23_r4(nodes)
+    member = g.membership()
+    assert all(len(member[n.node_id]) == 1 for n in nodes)
+    pool = g.candidates[:g.info['n_pool']]
+    aside = {n.node_id for n in nodes if n.index in g.info['set_aside']}
+    assert not any(aside & set(c.core) for c in pool)
+
+
+def test_switching_a_and_b_off_gives_r3_reading():
+    forms = parse_infix(ALIASES)
+    pre, changed, callers = v23.preprocess(forms, v23.RULES_R3)
+    assert pre == forms and not changed and not callers
+
+
+def test_original_aliases_on_the_dev_games():
+    want = {'nim': {'empty_pile'}, 'corridor': {'home'},
+            'othello4': {'discs'}}
+    for game in DEV:
+        forms = parse_infix(open(catalog.game_path(game)).read())
+        assert set(v23.aliases(forms)) == want.get(game, set()), game
+        assert v23.aliases(forms, narrow=True) == {}, game

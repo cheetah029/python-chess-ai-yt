@@ -46,6 +46,10 @@ RULES = ('stubs', 'moves', 'copies')
 RULES_R2 = RULES + ('plumbing', 'classes', 'varmove')
 #: amendment 3: copies set aside with their twins
 RULES_R3 = RULES_R2 + ('twins',)
+#: amendment 4: aliases read as their condition (full or narrow), and an
+#: implied legal(R, M) beside does(R, M) not read
+RULES_R4 = RULES_R3 + ('aliases', 'implied')
+RULES_R4N = RULES_R3 + ('aliases_narrow', 'implied')
 
 
 def _is_rule(form):
@@ -448,15 +452,17 @@ def _fluent_like(term, fluents):
     return isinstance(term, str) and (term, 0) in fluents
 
 
-def _rule3(work, views, copies=None):
+def _rule3(work, views, copies=None, exclude=()):
     """Unused transition copies. Returns True if anything changed.
-    `copies`, if a set, collects the viewed indices (amendment 3)."""
+    `copies`, if a set, collects the viewed indices (amendment 3);
+    relations defined at `exclude` (aliases, amendment 4) are skipped."""
     fluents, actions, roles = _shapes(work)
     live = _reachable(work)
     defined = _defined(work)
+    skip = {_name(_head(work[i])) for i in exclude}
     changed = False
     for name in sorted(defined):
-        if name in live:
+        if name in live or name in skip:
             continue
         rules = [work[i] for i in defined[name]]
         heads = [_head(f) for f in rules]
@@ -501,7 +507,8 @@ def _rule3(work, views, copies=None):
     return changed
 
 
-def view_forms(forms, rules=RULES, plumbing=None, copies=None):
+def view_forms(forms, rules=RULES, plumbing=None, copies=None,
+               exclude=()):
     """{statement index: [view forms]} for the statements whose reading
     changes. Empty when none does. `rules` switches rules off (tests);
     'classes' in `rules` (amendment 2 (b)) checks the guards over
@@ -519,7 +526,7 @@ def view_forms(forms, rules=RULES, plumbing=None, copies=None):
         if not changed:
             break
     if 'copies' in rules:
-        _rule3(work, views, copies)
+        _rule3(work, views, copies, exclude)
     return views
 
 
@@ -626,6 +633,105 @@ def _canonical_form(form, rep):
     return repr(walk(form))
 
 
+def aliases(forms, narrow=False):
+    """Amendment 4 (A): {name: (head, literal, index)} for every relation
+    defined by exactly one statement, a rule whose body is one positive
+    literal (not a connective, not `distinct`, not the relation itself)
+    and whose head arguments are distinct variables, exactly the
+    literal's variables. `narrow`: only a literal with no constants."""
+    defined = _defined(forms)
+    out = {}
+    for name, where in defined.items():
+        if len(where) != 1:
+            continue
+        form = forms[where[0]]
+        if not _is_rule(form) or len(_body(form)) != 1:
+            continue
+        head, literal = _head(form), _body(form)[0]
+        lname = _name(literal)
+        if lname is None or lname in ('not', 'or', 'and', 'distinct') \
+                or lname == name:
+            continue
+        args = list(head[1:]) if isinstance(head, tuple) else []
+        if not all(_is_var(a) for a in args) or len(set(args)) != len(args):
+            continue
+        if set(args) != _vars(literal):
+            continue
+        if narrow and _has_constant(literal):
+            continue
+        out[name] = (head, literal, where[0])
+    return out
+
+
+def _has_constant(term):
+    if isinstance(term, tuple):
+        return any(_has_constant(c) for c in term[1:])
+    return isinstance(term, str) and not _is_var(term)
+
+
+def _unfold_aliases(form, table, counter):
+    """`form` with every call to an alias (top level or inside a
+    connective) replaced by the alias's literal, repeatedly (chains)."""
+    def goal(term):
+        name = _name(term)
+        if name in ('not', 'or', 'and') and isinstance(term, tuple):
+            return (term[0],) + tuple(goal(t) for t in term[1:])
+        if name in table:
+            head, literal, _i = table[name]
+            counter[0] += 1
+            tag = 'al{}'.format(counter[0])
+            head_r, literal_r = _rename(head, tag), _rename(literal, tag)
+            mapping = _unify(head_r, term, {})
+            if mapping is not None:
+                return goal(_subst(literal_r, mapping))
+        return term
+
+    if not _is_rule(form):
+        return form
+    return ('<=', _head(form)) + tuple(goal(g) for g in _body(form))
+
+
+def _drop_implied(form):
+    """Amendment 4 (B): a `legal(R, M)` beside a positive `does(R, M)`
+    with the same arguments is not read."""
+    if not _is_rule(form):
+        return form
+    body = _body(form)
+    does = [g for g in body if isinstance(g, tuple) and len(g) == 3
+            and g[0] == 'does']
+    kept = _drop_implied_legal(body, does)
+    if len(kept) == len(body):
+        return form
+    return ('<=', _head(form)) + tuple(kept) if kept else _head(form)
+
+
+def preprocess(forms, rules):
+    """Amendment 4: (forms read through the aliases and without implied
+    legal, {changed index}, {alias statement index: [caller indices]})."""
+    full, narrow = 'aliases' in rules, 'aliases_narrow' in rules
+    table = aliases(forms, narrow=narrow and not full) \
+        if (full or narrow) else {}
+    alias_at = {i for _h, _l, i in table.values()}
+    out, changed, callers = [], set(), {i: [] for i in alias_at}
+    counter = [0]
+    for index, form in enumerate(forms):
+        new = form
+        if index not in alias_at:
+            if table:
+                found = set()
+                for g in _body(form):
+                    _collect(g, found)
+                for name in found & set(table):
+                    callers[table[name][2]].append(index)
+                new = _unfold_aliases(new, table, counter)
+            if 'implied' in rules:
+                new = _drop_implied(new)
+        if new != form:
+            changed.add(index)
+        out.append(new)
+    return out, changed, callers
+
+
 def twins(forms, views, copies, skip=()):
     """Amendment 3: {copy index: twin index} for the unused copies whose
     canonical view equals exactly one live statement's canonical form
@@ -658,12 +764,18 @@ def analyse(nodes, rules=RULES_R2, with_twins=False):
     joins its twin (an index). With nothing to change the nodes come
     back as they are (the same objects)."""
     forms = [n.raw for n in nodes]
+    pre, pre_changed, alias_callers = preprocess(forms, rules)
     plumbing = {} if 'plumbing' in rules else None
     copies = set()
-    views = view_forms(forms, rules, plumbing, copies)
+    views = view_forms(pre, rules, plumbing, copies,
+                       exclude=set(alias_callers))
+    for index in pre_changed:
+        views.setdefault(index, [pre[index]])
     plumbing = plumbing or {}
+    for index, callers in alias_callers.items():
+        plumbing[index] = ('callers', callers)
     if with_twins and 'twins' in rules:
-        plumbing.update(twins(forms, views, copies, skip=plumbing))
+        plumbing.update(twins(pre, views, copies, skip=plumbing))
     varmove = 'varmove' in rules and any(_variable_actions(n)
                                          for n in nodes)
     if not views and not plumbing and not varmove:
@@ -700,6 +812,9 @@ def attacher(view, plumbing):
             callee = plumbing[stub_index]
             if isinstance(callee, int):          # amendment 3: a twin
                 members = [by_index[callee].node_id]
+            elif isinstance(callee, tuple):      # amendment 4: an alias
+                members = [by_index[i].node_id for i in callee[1]
+                           if i not in plumbing]
             else:
                 members = [by_index[i].node_id
                            for i in sorted(defined.get(callee, []))
