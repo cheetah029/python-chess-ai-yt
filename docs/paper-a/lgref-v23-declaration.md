@@ -414,3 +414,53 @@ change. If `lgref_v23_r5` fails, `lgref_v23_r4n` is the declared fallback, as me
 - a game where it does not: it is read through;
 - the fixed point ends;
 - switching the safeguard off gives `lgref_v23_r4`.
+
+---
+
+## Amendment 6 (2026-12-09): keyword-only aliases
+
+Declared after amendment 5's measurements, and before any code of this amendment. This is the
+user's decision of 2026-12-09.
+
+**Method.** **`lgref_v23_r6k`** = `lgref_v23_r3` plus:
+- **(A, keyword-only).** An alias, as defined in amendment 4, is read through only when its
+  single body literal is a keyword read: `true(...)`, `does(...)` or `legal(...)`.
+  - It is then set aside as plumbing and re-attached to the group holding most of its
+    callers.
+  - Aliases of any other literal are kept as written.
+- **(B).** An implied `legal(R, M)` beside the same `does(R, M)` is not read, as in
+  `lgref_v23_r4n`.
+
+**Why.**
+- The keyword-only reading covers `keyword_reads` fully (its helpers read `true` and `does`).
+- It covers `share_condition` wherever the shared condition is a keyword read.
+- It does not reinterpret aliases of ordinary relations (othello4's `discs` over `tally`).
+  That was the change that cost othello4 its removal check under `lgref_v23_r4` / `r5`.
+
+**On the original dev games** (checked against amendment 4's list): nim `empty_pile` and
+corridor `home` are keyword-read aliases, so they are read through. othello4's `discs` is not.
+
+**Acceptance.** The declared strictly-better rule against frozen V2.2, measured exactly like
+`lgref_v23_r4`, `r4n` and `r5`.
+
+**The comparison.** The four candidates, compared side by side against V2.2 on every measure:
+- `lgref_v23_r4` (full A);
+- `lgref_v23_r5` (full A + safeguard);
+- `lgref_v23_r4n` (narrow A);
+- `lgref_v23_r6k` (keyword-only A).
+
+The measures are:
+- consistency per rewrite family and per game;
+- whether each original game's groups change;
+- purity, BCubed, one-statement groups, ungrouped statements, merged rules;
+- the removal check against V2.2 and V2.1 wherever the groups change;
+- the strictly-better verdict.
+
+The comparison is committed as `docs/paper-a/results-v23-alias-variants.md`, generated from the
+run files and pinned by a test. **The user chooses.**
+
+**Tests:**
+- keyword-only aliases on a hand-built game: an alias of `true` is read through, and an
+  alias of a relation is kept;
+- the original games' keyword-only aliases are listed;
+- switching (A) off gives `lgref_v23_r3` plus (B).
