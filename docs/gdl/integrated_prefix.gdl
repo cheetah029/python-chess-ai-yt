@@ -843,31 +843,159 @@
 ; ---- repetition_forbids ----
 (<= (repetition_forbids ?player ?move) (some_state_at_limit) (not (irreversible ?move)) (state_id (after_turn ?player ?move) ?id) (repetition_limit_reached ?id))
 
-; ---- pawnless ----
-(<= (pawnless) (not (any_pawn)))
+; ---- pawn_in ----
+(<= (pawn_in ?s) (holds ?s (cell ?f ?r ?c pawn)))
 
-; ---- any_pawn ----
-(<= (any_pawn) (true (cell ?f ?r ?c pawn)))
+; ---- id_first_square ----
+(id_first_square a 1)
 
-; ---- non_king_non_boulder_count_at_most ----
-(<= (non_king_non_boulder_count_at_most 6) (not (at_least_7_non_king_non_boulder)))
+; ---- id_next_square ----
+(id_next_square a 1 b 1)
+(id_next_square a 2 b 2)
+(id_next_square a 3 b 3)
+(id_next_square a 4 b 4)
+(id_next_square a 5 b 5)
+(id_next_square a 6 b 6)
+(id_next_square a 7 b 7)
+(id_next_square a 8 b 8)
+(id_next_square b 1 c 1)
+(id_next_square b 2 c 2)
+(id_next_square b 3 c 3)
+(id_next_square b 4 c 4)
+(id_next_square b 5 c 5)
+(id_next_square b 6 c 6)
+(id_next_square b 7 c 7)
+(id_next_square b 8 c 8)
+(id_next_square c 1 d 1)
+(id_next_square c 2 d 2)
+(id_next_square c 3 d 3)
+(id_next_square c 4 d 4)
+(id_next_square c 5 d 5)
+(id_next_square c 6 d 6)
+(id_next_square c 7 d 7)
+(id_next_square c 8 d 8)
+(id_next_square d 1 e 1)
+(id_next_square d 2 e 2)
+(id_next_square d 3 e 3)
+(id_next_square d 4 e 4)
+(id_next_square d 5 e 5)
+(id_next_square d 6 e 6)
+(id_next_square d 7 e 7)
+(id_next_square d 8 e 8)
+(id_next_square e 1 f 1)
+(id_next_square e 2 f 2)
+(id_next_square e 3 f 3)
+(id_next_square e 4 f 4)
+(id_next_square e 5 f 5)
+(id_next_square e 6 f 6)
+(id_next_square e 7 f 7)
+(id_next_square e 8 f 8)
+(id_next_square f 1 g 1)
+(id_next_square f 2 g 2)
+(id_next_square f 3 g 3)
+(id_next_square f 4 g 4)
+(id_next_square f 5 g 5)
+(id_next_square f 6 g 6)
+(id_next_square f 7 g 7)
+(id_next_square f 8 g 8)
+(id_next_square g 1 h 1)
+(id_next_square g 2 h 2)
+(id_next_square g 3 h 3)
+(id_next_square g 4 h 4)
+(id_next_square g 5 h 5)
+(id_next_square g 6 h 6)
+(id_next_square g 7 h 7)
+(id_next_square g 8 h 8)
+(id_next_square h 1 a 2)
+(id_next_square h 2 a 3)
+(id_next_square h 3 a 4)
+(id_next_square h 4 a 5)
+(id_next_square h 5 a 6)
+(id_next_square h 6 a 7)
+(id_next_square h 7 a 8)
 
-; ---- at_least_7_non_king_non_boulder ----
-(<= (at_least_7_non_king_non_boulder) (counts_at_least_7))
+; ---- tiny_num ----
+(tiny_num 0)
+(tiny_num 1)
+(tiny_num 2)
+(tiny_num 3)
+(tiny_num 4)
+(tiny_num 5)
+(tiny_num 6)
+(tiny_num 7)
+
+; ---- tiny_succ ----
+(tiny_succ 0 1)
+(tiny_succ 1 2)
+(tiny_succ 2 3)
+(tiny_succ 3 4)
+(tiny_succ 4 5)
+(tiny_succ 5 6)
+(tiny_succ 6 7)
+
+; ---- tiny_inc ----
+(tiny_inc 7 7)
+(<= (tiny_inc ?a ?b) (tiny_succ ?a ?b))
+
+; ---- tiny_other_piece ----
+(tiny_other_piece bishop)
+(tiny_other_piece knight)
+(tiny_other_piece rook)
+
+; ---- tiny_square ----
+(<= (tiny_square ?s ?f ?r 1 0 0 0) (holds ?s (cell ?f ?r white queen)))
+(<= (tiny_square ?s ?f ?r 0 1 0 0) (holds ?s (cell ?f ?r black queen)))
+(<= (tiny_square ?s ?f ?r 0 0 1 0) (holds ?s (cell ?f ?r white ?p)) (tiny_other_piece ?p))
+(<= (tiny_square ?s ?f ?r 0 0 0 1) (holds ?s (cell ?f ?r black ?p)) (tiny_other_piece ?p))
+(<= (tiny_square ?s ?f ?r 0 0 0 0) (id_file ?f) (id_rank ?r) (not (tiny_counted ?s ?f ?r)))
+
+; ---- tiny_counted ----
+(<= (tiny_counted ?s ?f ?r) (holds ?s (cell ?f ?r ?c queen)) (distinct ?c none))
+(<= (tiny_counted ?s ?f ?r) (holds ?s (cell ?f ?r ?c ?p)) (tiny_other_piece ?p))
+
+; ---- tiny_add ----
+(<= (tiny_add ?n 0 ?n) (tiny_num ?n))
+(<= (tiny_add ?n 1 ?m) (tiny_inc ?n ?m))
+
+; ---- tiny_fold ----
+(<= (tiny_fold ?s ?f ?r ?qw ?qb ?nw ?nb) (id_first_square ?f ?r) (tiny_square ?s ?f ?r ?qw ?qb ?nw ?nb))
+(<= (tiny_fold ?s ?f2 ?r2 ?qw2 ?qb2 ?nw2 ?nb2) (id_next_square ?f ?r ?f2 ?r2) (tiny_fold ?s ?f ?r ?qw ?qb ?nw ?nb) (tiny_square ?s ?f2 ?r2 ?a ?b ?c ?d) (tiny_add ?qw ?a ?qw2) (tiny_add ?qb ?b ?qb2) (tiny_add ?nw ?c ?nw2) (tiny_add ?nb ?d ?nb2))
+
+; ---- tiny_counts_in ----
+(<= (tiny_counts_in ?s ?qw ?qb ?nw ?nb) (tiny_fold ?s h 8 ?qw ?qb ?nw ?nb))
+
+; ---- tiny_plus ----
+(<= (tiny_plus ?a 0 ?a) (tiny_num ?a))
+(<= (tiny_plus ?a ?b ?c) (tiny_succ ?b0 ?b) (tiny_plus ?a ?b0 ?c0) (tiny_inc ?c0 ?c))
+
+; ---- tiny_minus ----
+(<= (tiny_minus ?a 0 ?a) (tiny_num ?a))
+(<= (tiny_minus ?a ?b ?d) (tiny_succ ?a0 ?a) (tiny_succ ?b0 ?b) (tiny_minus ?a0 ?b0 ?d))
+
+; ---- tiny_leq ----
+(<= (tiny_leq ?a ?b) (tiny_minus ?b ?a ?d))
+
+; ---- tiny_few ----
+(<= (tiny_few ?qw ?qb ?nw ?nb) (tiny_plus ?qw ?qb ?q) (tiny_plus ?nw ?nb ?n) (tiny_plus ?q ?n ?t) (tiny_leq ?t 6))
 
 ; ---- tiny_balanced ----
-(<= (tiny_balanced) (cancel_queens_valuation_balanced))
+(<= (tiny_balanced ?qw ?qb ?n ?n) (tiny_minus ?qw ?qb 0))
+(<= (tiny_balanced ?qw ?qb ?nw ?nb) (tiny_minus ?qw ?qb ?rr) (tiny_succ ?r0 ?rr) (tiny_minus ?nb ?nw ?diff) (tiny_leq ?rr ?diff) (tiny_plus ?rr ?rr ?r2) (tiny_leq ?diff ?r2))
+(<= (tiny_balanced ?qw ?qb ?nw ?nb) (tiny_minus ?qb ?qw ?rr) (tiny_succ ?r0 ?rr) (tiny_minus ?nw ?nb ?diff) (tiny_leq ?rr ?diff) (tiny_plus ?rr ?rr ?r2) (tiny_leq ?diff ?r2))
+
+; ---- tiny_position_in ----
+(<= (tiny_position_in ?s) (not (pawn_in ?s)) (tiny_counts_in ?s ?qw ?qb ?nw ?nb) (tiny_few ?qw ?qb ?nw ?nb) (tiny_balanced ?qw ?qb ?nw ?nb))
 
 ; ---- tiny_endgame_position ----
-(<= (tiny_endgame_position) (pawnless) (non_king_non_boulder_count_at_most 6) (tiny_balanced))
+(<= (tiny_endgame_position ?player ?move) (true (control ?player)) (tiny_position_in (after_turn ?player ?move)))
 
 ; ---- turn_made ----
 (<= (turn_made ?move ?player ?move) (true (control ?player)))
 
 ; ---- tiny_endgame_active_after ----
-(<= (tiny_endgame_active_after ?turn_role ?turn_move) (tiny_endgame_position) (not (true (tiny_endgame_active))))
+(<= (tiny_endgame_active_after ?turn_role ?turn_move) (tiny_endgame_position ?turn_role ?turn_move) (not (true (tiny_endgame_active))))
 (<= (tiny_endgame_active_after ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move))
-(<= (tiny_endgame_active_after ?turn_role ?turn_move) (true (tiny_endgame_active)) (a_capture_turn ?turn_role ?turn_move) (tiny_endgame_position))
+(<= (tiny_endgame_active_after ?turn_role ?turn_move) (true (tiny_endgame_active)) (a_capture_turn ?turn_role ?turn_move) (tiny_endgame_position ?turn_role ?turn_move))
 
 ; ---- was_active_last_turn ----
 (<= (was_active_last_turn) (true (tiny_endgame_active)))
@@ -970,18 +1098,21 @@
 ; ---- distance_counted ----
 (<= (distance_counted ?d) (true (distance_count ?d ?n)))
 
-; ---- after distance_count ----
-(<= (after (distance_count ?d ?new) ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move) (resulting_distance_of_turn ?d ?turn_role ?turn_move) (true (distance_count ?d ?old)) (succ ?old ?new))
-(<= (after (distance_count ?d 1) ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move) (resulting_distance_of_turn ?d ?turn_role ?turn_move) (not (distance_counted ?d)))
-(<= (after (distance_count ?d ?n) ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move) (true (distance_count ?d ?n)) (not (resulting_distance_of_turn ?d ?turn_role ?turn_move)))
-(<= (after (distance_count ?d 1) ?turn_role ?turn_move) (true (tiny_endgame_active)) (a_capture_turn ?turn_role ?turn_move) (tiny_endgame_position) (resulting_distance_of_turn ?d ?turn_role ?turn_move))
-(<= (after (distance_count ?d 1) ?turn_role ?turn_move) (just_activated) (resulting_distance_of_turn ?d ?turn_role ?turn_move))
+; ---- distance_count_after ----
+(<= (distance_count_after ?d ?new ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move) (resulting_distance_of_turn ?d ?turn_role ?turn_move) (true (distance_count ?d ?old)) (succ ?old ?new))
+(<= (distance_count_after ?d 1 ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move) (resulting_distance_of_turn ?d ?turn_role ?turn_move) (not (distance_counted ?d)))
+(<= (distance_count_after ?d ?n ?turn_role ?turn_move) (true (tiny_endgame_active)) (not_a_capture_turn ?turn_role ?turn_move) (true (distance_count ?d ?n)) (not (resulting_distance_of_turn ?d ?turn_role ?turn_move)))
+(<= (distance_count_after ?d 1 ?turn_role ?turn_move) (true (tiny_endgame_active)) (a_capture_turn ?turn_role ?turn_move) (tiny_endgame_position ?turn_role ?turn_move) (resulting_distance_of_turn ?d ?turn_role ?turn_move))
+(<= (distance_count_after ?d 1 ?turn_role ?turn_move) (just_activated ?turn_role ?turn_move) (resulting_distance_of_turn ?d ?turn_role ?turn_move))
 
 ; ---- just_activated ----
-(<= (just_activated) (tiny_endgame_position) (not (was_active_last_turn)))
+(<= (just_activated ?turn_role ?turn_move) (tiny_endgame_position ?turn_role ?turn_move) (not (was_active_last_turn)))
 
 ; ---- next ?f ----
 (<= (next ?f) (true (control ?turn_role)) (does ?turn_role ?turn_move) (after ?f ?turn_role ?turn_move))
+
+; ---- next distance_count ----
+(<= (next (distance_count ?a0 ?a1)) (true (control ?turn_role)) (does ?turn_role ?turn_move) (distance_count_after ?a0 ?a1 ?turn_role ?turn_move))
 
 ; ---- next boulder_first_move ----
 (<= (next (boulder_first_move)) (true (control ?turn_role)) (does ?turn_role ?turn_move) (boulder_first_move_after ?turn_role ?turn_move))

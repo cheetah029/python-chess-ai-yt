@@ -187,7 +187,7 @@ Rules:
   `tests/test_gdl_dialect_consistency.py` fails the build if the two
   files drift, and also checks that both give the same legal moves.
 - Statement counts differ **by design**: a prefix `(or A B)` body
-  becomes one rule per branch in infix, so 630 prefix forms are 669
+  becomes one rule per branch in infix, so 733 prefix forms are 772
   infix statements. That is the expansion, not a discrepancy.
 
 # Common Workflow Notes

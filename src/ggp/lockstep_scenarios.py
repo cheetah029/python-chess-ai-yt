@@ -13,12 +13,9 @@ import random
 from .cross_validation import board_to_gdl_facts
 from . import lockstep
 
-#: Whether the ENGINE plays with the Tiny Endgame rule. Off until the
-#: GDL states the rule's activation (it is still a sketch there, so the
-#: GDL never switches the rule on, and a game that reaches a tiny
-#: endgame would disagree for that known reason alone). The activation
-#: change turns this on and adds the tiny-endgame scenarios to the test.
-ENGINE_TINY = False
+#: Whether the ENGINE plays with the Tiny Endgame rule. On since the GDL
+#: states its activation (#539); every scenario is checked with it.
+ENGINE_TINY = True
 
 
 def _sq(name):
@@ -61,6 +58,21 @@ def from_position(gdl_path, pieces, mover='white', turn=10,
     ggp = GGPGame.from_file(gdl_path)
     ggp.state = set(board_to_gdl_facts(board, mover))
     return engine, ggp
+
+
+#: A pawn on each side, out of the way. A repetition scenario carries
+#: them so the position never qualifies for the Tiny Endgame (a pawn
+#: remains), whose limit would otherwise forbid turns before any third
+#: occurrence (#539).
+QUIET_PAWNS = (('h2', 'white'), ('a7', 'black'))
+
+
+def with_quiet_pawns(pieces):
+    from piece import Pawn
+    out = dict(pieces)
+    for square, colour in QUIET_PAWNS:
+        out.setdefault(square, Pawn(colour))
+    return out
 
 
 def opened(engine, ggp, term):
@@ -182,8 +194,9 @@ def scenarios():
         """Base-form queens that can only step: the enemy king and queen
         cannot be manipulated, and no other piece stands in a queen's
         line of sight, so the queens' one-square moves are what repeats."""
-        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
-                                    'b3': Queen('white'), 'g6': Queen('black')})
+        e, g = from_position(path, with_quiet_pawns(
+            {'a1': King('white'), 'h8': King('black'),
+             'b3': Queen('white'), 'g6': Queen('black')}))
         rng = random.Random(seed)
         seek = lockstep.repetition_seeking_policy(rng, seek=0.97)
 
@@ -271,7 +284,7 @@ def scenarios():
         its third occurrence is forbidden for WHITE's turn -- the turn
         that creates the identity field under test -- not a king
         shuffle."""
-        e, g = from_position(path, pieces, **kw)
+        e, g = from_position(path, with_quiet_pawns(pieces), **kw)
         opened(e, g, white[0])
         return e, g, cycle_policy(random.Random(seed),
                                   list(white[1:]) + [white[0]], black)
@@ -373,7 +386,7 @@ def scenarios():
     # (not consulted): the engine counts them as different states, so an
     # identity rule that merges or splits them wrongly is caught (#450).
     def _two_ways(path, seed, pieces, mover_out, mover_in, **kw):
-        e, g = from_position(path, pieces, **kw)
+        e, g = from_position(path, with_quiet_pawns(pieces), **kw)
         white = [mover_in, _k('a1', 'b1'), _k('b1', 'a1'), mover_out]
         return e, g, cycle_policy(random.Random(seed), white, black_king)
 
@@ -444,6 +457,27 @@ def scenarios():
         return e, g, capture_policy(random.Random(seed), bias=0.5)
     out['tiny_boulder'] = (tiny_boulder,
                            'Tiny Endgame: king takes boulder resets counts')
+
+    def tiny_by_promotion(path, seed):
+        """The last pawn promotes: the position becomes pawnless, and with
+        K+Q vs K+R it qualifies, so the rule switches on after a
+        non-capture turn (the engine's promotion path)."""
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'c7': Pawn('white'), 'e4': Rook('black')})
+        return e, g, capture_policy(random.Random(seed), bias=0.9)
+    out['tiny_by_promotion'] = (tiny_by_promotion,
+                                'Tiny Endgame: activation when the last '
+                                'pawn promotes')
+
+    def tiny_limit(path, seed):
+        """K+R vs K+R, active from the start, shuffling: distance counts
+        climb to the limit, turns are forbidden, and a player can run out
+        of legal turns."""
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'd4': Rook('white'), 'e5': Rook('black')})
+        return e, g, lockstep.repetition_seeking_policy(random.Random(seed),
+                                                        seek=0.5)
+    out['tiny_limit'] = (tiny_limit, 'Tiny Endgame: the limit forbids turns')
 
     def promotion(path, seed):
         """Pawns one step from promotion, with a rook and a knight already
