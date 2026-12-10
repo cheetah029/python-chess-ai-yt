@@ -50,6 +50,9 @@ RULES_R3 = RULES_R2 + ('twins',)
 #: implied legal(R, M) beside does(R, M) not read
 RULES_R4 = RULES_R3 + ('aliases', 'implied')
 RULES_R4N = RULES_R3 + ('aliases_narrow', 'implied')
+#: amendment 6: only aliases of a keyword read (true, does, legal), and B
+RULES_R6K = RULES_R3 + ('aliases_keyword', 'implied')
+KEYWORD_READS = ('true', 'does', 'legal')
 
 
 def _is_rule(form):
@@ -633,7 +636,7 @@ def _canonical_form(form, rep):
     return repr(walk(form))
 
 
-def aliases(forms, narrow=False):
+def aliases(forms, narrow=False, keyword_only=False):
     """Amendment 4 (A): {name: (head, literal, index)} for every relation
     defined by exactly one statement, a rule whose body is one positive
     literal (not a connective, not `distinct`, not the relation itself)
@@ -658,6 +661,8 @@ def aliases(forms, narrow=False):
         if set(args) != _vars(literal):
             continue
         if narrow and _has_constant(literal):
+            continue
+        if keyword_only and lname not in KEYWORD_READS:
             continue
         out[name] = (head, literal, where[0])
     return out
@@ -709,8 +714,10 @@ def preprocess(forms, rules, keep_aliases=()):
     """Amendment 4: (forms read through the aliases and without implied
     legal, {changed index}, {alias statement index: [caller indices]})."""
     full, narrow = 'aliases' in rules, 'aliases_narrow' in rules
-    table = aliases(forms, narrow=narrow and not full) \
-        if (full or narrow) else {}
+    keyword = 'aliases_keyword' in rules
+    table = aliases(forms, narrow=narrow and not full,
+                    keyword_only=keyword and not full) \
+        if (full or narrow or keyword) else {}
     for name in keep_aliases:                # amendment 5: kept as written
         table.pop(name, None)
     alias_at = {i for _h, _l, i in table.values()}

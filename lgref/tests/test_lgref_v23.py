@@ -449,3 +449,32 @@ def test_r5_fixed_point_ends_and_off_is_r4():
     if not r5.info['kept_aliases']:
         assert sorted(map(sorted, r5.groups)) == sorted(
             map(sorted, r4.groups))
+
+
+# ---- amendment 6 (lgref_v23_r6k) --------------------------------------------
+
+def test_keyword_only_aliases():
+    forms = parse_infix(ALIASES + 'counted(X) :- succ(X,Y)\n'
+                        'twice(X) :- counted(X)\n')
+    got = set(v23.aliases(forms, keyword_only=True))
+    assert got == {'now', 'done'}                 # literals true(...)
+    assert 'again' not in got and 'twice' not in got
+    pre, _c, callers = v23.preprocess(forms, v23.RULES_R6K)
+    assert set(forms[i][1][0] if forms[i][0] == '<=' else forms[i]
+               for i in callers) == {'now', 'done'}
+
+
+def test_original_keyword_only_aliases_on_the_dev_games():
+    want = {'nim': {'empty_pile'}, 'corridor': {'home'}}
+    for game in DEV:
+        forms = parse_infix(open(catalog.game_path(game)).read())
+        assert set(v23.aliases(forms, keyword_only=True)) == \
+            want.get(game, set()), game
+
+
+def test_r6k_without_a_is_r3_plus_b():
+    forms = parse_infix(ALIASES)
+    rules = tuple(r for r in v23.RULES_R6K if r != 'aliases_keyword')
+    pre, changed, callers = v23.preprocess(forms, rules)
+    assert not callers
+    assert all(f == g or g[0] == '<=' for f, g in zip(forms, pre))

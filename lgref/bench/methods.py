@@ -909,6 +909,15 @@ def lgref_v23_r5(nodes, seed=0, together=None, **_kw):
         keep |= offenders
 
 
+def lgref_v23_r6k(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 6 (#532): amendment 3, plus aliases read
+    through only when their single literal is a keyword read (true, does,
+    legal), and B."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_R6K,
+                           'lgref_v23_r6k')
+
+
 def lgref_v23_r4n(nodes, seed=0, together=None, **_kw):
     """Amendment 4's declared fallback: narrow A (aliases without
     constants only) and B."""
@@ -949,6 +958,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_r4', lgref_v23_r4),
     ('lgref_v23_r4n', lgref_v23_r4n),
     ('lgref_v23_r5', lgref_v23_r5),
+    ('lgref_v23_r6k', lgref_v23_r6k),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
