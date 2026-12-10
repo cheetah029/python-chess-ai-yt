@@ -41,7 +41,8 @@ legal moves, terminal, goals, next states and percepts on every test
 game and on Royal Chess. The one place they differ is LEFT RECURSION:
 the resolver's cycle guard cuts `reach(X, Y) :- reach(X, Z) & ...`
 after one step, while this engine computes the least model, which is
-what GDL defines. That is tested too.
+what GDL defines. That is tested too. A negated `distinct` is an
+equality test once both sides are bound (#540).
 
 MEASURED (Royal Chess, legal moves for both roles + terminal, one
 state, steady state): ~13 ms, against ~1,400 ms for the resolver and
@@ -327,6 +328,18 @@ def _compile(head, body, demand, delta_at=None, call_pos=None):
             if q == 'knows' or (isinstance(inner, tuple) and inner
                                 and inner[0] in ('=', 'or', 'and', 'not')):
                 raise Unsupported('complex negation')
+            if q == 'distinct':
+                # `~distinct(X, Y)` is X = Y (#540). It was compiled as a
+                # stored relation, which `distinct` never is, so it
+                # always held. Unbound, the resolver's `distinct` fails,
+                # so its negation holds; ordering binds it first anyway.
+                if _vars(inner, set()) <= bound:
+                    em.line('if %s == %s:' % (em.expr(inner[1], bound),
+                                              em.expr(inner[2], bound)))
+                else:
+                    em.line('if True:')
+                em.depth += 1
+                continue
             if q in demand:
                 args = inner[1:]
                 pos = tuple(i for i, x in enumerate(args)
