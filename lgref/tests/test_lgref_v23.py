@@ -478,3 +478,88 @@ def test_r6k_without_a_is_r3_plus_b():
     pre, changed, callers = v23.preprocess(forms, rules)
     assert not callers
     assert all(f == g or g[0] == '<=' for f, g in zip(forms, pre))
+
+
+# ---- amendment 7 (fluent flow; lgref_v23_r7a..d) ---------------------------
+
+GUARDED = _game(
+    'role(a)', 'init(n(0))', 'init(flag)', 'succ(0,1)', 'succ(1,2)',
+    'legal(a,inc(Y)) :- true(n(X)) & succ(X,Y)',
+    'after(n(Y),a,inc(Y)) :- legal(a,inc(Y))',
+    'raised(R,M) :- legal(R,M)',
+    'next(F) :- true(n(Z)) & does(R,M) & after(F,R,M)',
+    'next(flag) :- does(R,M) & raised(R,M)',
+    'seen(T,F) :- after(F,a,T)',
+    'terminal :- true(n(2))', 'goal(a,100)')
+
+
+def test_fluent_flow_reads_a_guarded_bridge_with_another_caller():
+    forms = parse_infix(GUARDED)
+    views = v23.view_forms(forms, v23.RULES_R7A)
+    after = [i for i, f in enumerate(forms) if f[0] == '<='
+             and f[1][0] == 'after'][0]
+    assert after in views
+    assert views[after][0][1] == ('next', ('n', views[after][0][1][1][1]))
+    assert after not in v23.view_forms(forms, v23.RULES_R4)   # r4: no
+
+
+def test_fluent_flow_fixed_fluent_bridge():
+    forms = parse_infix(GUARDED)
+    views = v23.view_forms(forms, v23.RULES_R7A)
+    raised = [i for i, f in enumerate(forms) if f[0] == '<='
+              and f[1][0] == 'raised'][0]
+    assert raised in views
+    head = views[raised][0][1] if views[raised][0][0] == '<=' \
+        else views[raised][0]
+    assert head[0] == 'next' and head[1] in ('flag', ('flag',))
+    # does(R, M) with M free says only "some role moves", and legal(R, M)
+    # beside it is implied: both dropped (amendments 2 and 4 (B))
+
+
+def test_a_fluent_not_passed_whole_is_not_read_this_way():
+    forms = parse_infix(GUARDED.replace(
+        'next(F) :- true(n(Z)) & does(R,M) & after(F,R,M)',
+        'next(n(Y)) :- true(n(Z)) & does(R,M) & after(n(Y),R,M)'))
+    plumbing = {}
+    v23.view_forms(forms, ('fluentflow',), plumbing)
+    assert not any(v == 'after' for v in plumbing.values())
+
+
+@pytest.mark.parametrize('base,r7', [
+    ('lgref_v23_r4', 'lgref_v23_r7a'), ('lgref_v23_r5', 'lgref_v23_r7b'),
+    ('lgref_v23_r4n', 'lgref_v23_r7c'), ('lgref_v23_r6k', 'lgref_v23_r7d')])
+def test_amendment_7_changes_no_original_dev_game(base, r7):
+    for game in DEV:
+        nodes = load(catalog.game_path(game))
+        a, b = methods.run(base, nodes), methods.run(r7, nodes)
+        assert sorted(map(sorted, a.groups)) == \
+            sorted(map(sorted, b.groups)), (game, base, r7)
+
+
+@pytest.mark.parametrize('game', ('tictactoe', 'nim', 'corridor'))
+def test_guarded_successor_is_exact_and_read_back(game):
+    from lgref.bench import wellformed
+    text = open(catalog.game_path(game)).read()
+    states, mode = wellformed.walk(text, exhaustive=True, limit=10000)
+    assert R.verify('guarded_successor', text, states) == []
+    forms = parse_infix(text)
+    new, prov = R.rewrite('guarded_successor', forms)
+    assert any(f[0] == '<=' and f[1][0] == 'next' and
+               any(g[0] == 'role' for g in f[2:]) for f in new)
+    assert sum(1 for i in prov if not prov[i]) >= 2       # plumbing
+
+
+def test_verify_catches_a_broken_guarded_successor(monkeypatch):
+    from lgref.bench import wellformed
+    text = open(catalog.game_path('tictactoe')).read()
+    states, _ = wellformed.walk(text, games=10, seed=0)
+    original = R.FUNCTIONS['guarded_successor']
+
+    def broken(forms, seed=0):
+        new, prov = original(forms, seed)
+        keep = [i for i, f in enumerate(new)
+                if not (f[0] == '<=' and f[1][0] == 'next')]
+        return [new[i] for i in keep], {j: prov[i]
+                                        for j, i in enumerate(keep)}
+    monkeypatch.setitem(R.FUNCTIONS, 'guarded_successor', broken)
+    assert R.verify('guarded_successor', text, states)

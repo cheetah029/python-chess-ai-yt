@@ -53,6 +53,10 @@ RULES_R4N = RULES_R3 + ('aliases_narrow', 'implied')
 #: amendment 6: only aliases of a keyword read (true, does, legal), and B
 RULES_R6K = RULES_R3 + ('aliases_keyword', 'implied')
 KEYWORD_READS = ('true', 'does', 'legal')
+#: amendment 7 on top of each alias candidate
+RULES_R7A = RULES_R4 + ('fluentflow',)
+RULES_R7C = RULES_R4N + ('fluentflow',)
+RULES_R7D = RULES_R6K + ('fluentflow',)
 
 
 def _is_rule(form):
@@ -341,6 +345,64 @@ def _rule1(work, views, classes=None, plumbing=None):
     return changed
 
 
+def _rule_fluent_flow(work, views, plumbing=None):
+    """Amendment 7: a relation that a rule headed `next(F)` passes the
+    whole variable fluent `F` into (or that a rule headed `next(c)`, `c`
+    ground, calls with move variables only) is a transition relation,
+    whatever other conditions the bridge has and whoever else calls the
+    relation. Each of its rules is read as the bridge's head and `does`
+    composed with it (guards not copied); the bridge is plumbing."""
+    defined = _defined(work)
+    bridges = {}
+    for b, form in enumerate(work):
+        head = _head(form)
+        if not _is_rule(form) or _name(head) != 'next' \
+                or not isinstance(head, tuple) or len(head) != 2:
+            continue
+        fluent, body = head[1], _body(form)
+        does_at = [i for i, g in enumerate(body)
+                   if isinstance(g, tuple) and len(g) == 3
+                   and g[0] == 'does']
+        move_vars = set()
+        for i in does_at:
+            _vars(body[i], move_vars)
+        for pos, goal in enumerate(body):
+            name = _name(goal)
+            if name not in defined or name in _NOT_RELATIONS \
+                    or not isinstance(goal, tuple):
+                continue
+            args = goal[1:]
+            if _is_var(fluent):
+                flows = fluent in args
+            else:
+                flows = (not _vars(fluent) and args
+                         and all(_is_var(a) and a in move_vars
+                                 for a in args))
+            if flows:
+                bridges.setdefault(name, []).append((b, pos, does_at))
+    changed = False
+    for name in sorted(bridges):
+        for rule_index in defined[name]:
+            if rule_index in views or rule_index in [
+                    b for b, _p, _d in bridges[name]]:
+                continue
+            composed = []
+            for n, (b, pos, does_at) in enumerate(bridges[name]):
+                got = _compose(work[b], ('next', pos, does_at),
+                               work[rule_index],
+                               'f{}_{}'.format(rule_index, n))
+                if got is not None:
+                    composed.append(got)
+            if composed:
+                views[rule_index] = composed
+                work[rule_index] = composed[0]
+                changed = True
+        if plumbing is not None:
+            for b, _p, _d in bridges[name]:
+                plumbing.setdefault(b, name)
+    return changed
+
+
 def _rule2(work, views, classes=None):
     """Move-carrying relations. Returns True if anything changed."""
     occurrences = _occurrences(work)
@@ -520,6 +582,8 @@ def view_forms(forms, rules=RULES, plumbing=None, copies=None,
     work = list(forms)
     views = {}
     classes = same_up_to_name(forms) if 'classes' in rules else None
+    if 'fluentflow' in rules:                  # amendment 7, first
+        _rule_fluent_flow(work, views, plumbing)
     for _round in range(len(forms) + 1):
         changed = False
         if 'stubs' in rules:

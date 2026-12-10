@@ -881,20 +881,17 @@ def lgref_v23_r4(nodes, seed=0, together=None, **_kw):
                            'lgref_v23_r4')
 
 
-def lgref_v23_r5(nodes, seed=0, together=None, **_kw):
-    """LGREF V2.3 amendment 5 (#532): amendment 4 (full A + B), with the
-    safeguard that an alias is read through and set aside only if none of
-    its callers is left in a one-statement group; otherwise it is kept as
-    written. A fixed point: each round keeps more aliases."""
+def _lgref_v23_safeguarded(nodes, seed, together, rules, label):
+    """Amendment 5's fixed point: an alias is read through and set aside
+    only if none of its callers is left in a one-statement group."""
     from lgref.identify import v23
-    forms = [n.raw for n in nodes]
-    table = v23.aliases(forms)
+    table = v23.aliases([n.raw for n in nodes])
+    by_id = {n.node_id: n for n in nodes}
     keep = set()
     while True:
-        grouping = _lgref_v23_with(nodes, seed, together, v23.RULES_R4,
-                                   'lgref_v23_r5', keep_aliases=keep)
+        grouping = _lgref_v23_with(nodes, seed, together, rules, label,
+                                   keep_aliases=keep)
         alone = {next(iter(g)) for g in grouping.groups if len(g) == 1}
-        by_id = {n.node_id: n for n in nodes}
         offenders = set()
         for name in set(table) - keep:
             for node_id in alone:
@@ -907,6 +904,44 @@ def lgref_v23_r5(nodes, seed=0, together=None, **_kw):
             grouping.info['kept_aliases'] = sorted(keep)
             return grouping
         keep |= offenders
+
+
+def lgref_v23_r5(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 5 (#532): amendment 4 (full A + B), with the
+    safeguard that an alias is read through and set aside only if none of
+    its callers is left in a one-statement group; otherwise it is kept as
+    written. A fixed point: each round keeps more aliases."""
+    from lgref.identify import v23
+    return _lgref_v23_safeguarded(nodes, seed, together, v23.RULES_R4,
+                                  'lgref_v23_r5')
+
+
+def lgref_v23_r7a(nodes, seed=0, together=None, **_kw):
+    """Amendment 7 (fluent-flow reading) on r4 (full A + B)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_R7A,
+                           'lgref_v23_r7a')
+
+
+def lgref_v23_r7b(nodes, seed=0, together=None, **_kw):
+    """Amendment 7 on r5 (full A + safeguard + B)."""
+    from lgref.identify import v23
+    return _lgref_v23_safeguarded(nodes, seed, together, v23.RULES_R7A,
+                                  'lgref_v23_r7b')
+
+
+def lgref_v23_r7c(nodes, seed=0, together=None, **_kw):
+    """Amendment 7 on r4n (narrow A + B)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_R7C,
+                           'lgref_v23_r7c')
+
+
+def lgref_v23_r7d(nodes, seed=0, together=None, **_kw):
+    """Amendment 7 on r6k (keyword-only A + B)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_R7D,
+                           'lgref_v23_r7d')
 
 
 def lgref_v23_r6k(nodes, seed=0, together=None, **_kw):
@@ -959,6 +994,10 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_r4n', lgref_v23_r4n),
     ('lgref_v23_r5', lgref_v23_r5),
     ('lgref_v23_r6k', lgref_v23_r6k),
+    ('lgref_v23_r7a', lgref_v23_r7a),
+    ('lgref_v23_r7b', lgref_v23_r7b),
+    ('lgref_v23_r7c', lgref_v23_r7c),
+    ('lgref_v23_r7d', lgref_v23_r7d),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
