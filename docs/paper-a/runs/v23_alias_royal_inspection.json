@@ -1,0 +1,230 @@
+{
+ "597": {
+  "lgref_v22": {
+   "alignment": 0.881,
+   "groups": 75,
+   "largest": 41,
+   "one_category": 50,
+   "one_statement": 0,
+   "seconds": 17.7
+  },
+  "lgref_v23_r4": {
+   "alignment": 0.886,
+   "groups": 75,
+   "largest": 41,
+   "one_category": 49,
+   "one_statement": 0,
+   "seconds": 17.4
+  },
+  "lgref_v23_r4n": {
+   "alignment": 0.884,
+   "groups": 74,
+   "largest": 41,
+   "one_category": 50,
+   "one_statement": 0,
+   "seconds": 16.5
+  },
+  "lgref_v23_r5": {
+   "alignment": 0.886,
+   "groups": 75,
+   "largest": 41,
+   "one_category": 49,
+   "one_statement": 0,
+   "seconds": 17.5
+  },
+  "lgref_v23_r6k": {
+   "alignment": 0.884,
+   "groups": 75,
+   "largest": 41,
+   "one_category": 50,
+   "one_statement": 0,
+   "seconds": 16.9
+  },
+  "lgref_v23_r7a": {
+   "alignment": 0.886,
+   "groups": 75,
+   "largest": 41,
+   "one_category": 49,
+   "one_statement": 0,
+   "seconds": 16.7
+  },
+  "lgref_v23_r7b": {
+   "alignment": 0.886,
+   "groups": 75,
+   "largest": 41,
+   "one_category": 49,
+   "one_statement": 0,
+   "seconds": 16.8
+  },
+  "lgref_v23_r7c": {
+   "alignment": 0.884,
+   "groups": 74,
+   "largest": 41,
+   "one_category": 50,
+   "one_statement": 0,
+   "seconds": 16.5
+  },
+  "lgref_v23_r7d": {
+   "alignment": 0.884,
+   "groups": 75,
+   "largest": 41,
+   "one_category": 50,
+   "one_statement": 0,
+   "seconds": 16.7
+  }
+ },
+ "669": {
+  "lgref_v22": {
+   "alignment": 0.746,
+   "groups": 46,
+   "largest": 126,
+   "one_category": 27,
+   "one_statement": 0,
+   "seconds": 23.3
+  },
+  "lgref_v23_r4": {
+   "alignment": 0.698,
+   "groups": 42,
+   "largest": 150,
+   "one_category": 23,
+   "one_statement": 0,
+   "seconds": 21.6
+  },
+  "lgref_v23_r4n": {
+   "alignment": 0.677,
+   "groups": 40,
+   "largest": 154,
+   "one_category": 22,
+   "one_statement": 0,
+   "seconds": 21.8
+  },
+  "lgref_v23_r5": {
+   "alignment": 0.698,
+   "groups": 42,
+   "largest": 150,
+   "one_category": 23,
+   "one_statement": 0,
+   "seconds": 22.1
+  },
+  "lgref_v23_r6k": {
+   "alignment": 0.686,
+   "groups": 40,
+   "largest": 152,
+   "one_category": 22,
+   "one_statement": 0,
+   "seconds": 22.3
+  },
+  "lgref_v23_r7a": {
+   "alignment": 0.842,
+   "groups": 66,
+   "largest": 54,
+   "one_category": 42,
+   "one_statement": 0,
+   "seconds": 18.6
+  },
+  "lgref_v23_r7b": {
+   "alignment": 0.842,
+   "groups": 66,
+   "largest": 54,
+   "one_category": 42,
+   "one_statement": 0,
+   "seconds": 18.6
+  },
+  "lgref_v23_r7c": {
+   "alignment": 0.834,
+   "groups": 66,
+   "largest": 53,
+   "one_category": 40,
+   "one_statement": 0,
+   "seconds": 18.8
+  },
+  "lgref_v23_r7d": {
+   "alignment": 0.816,
+   "groups": 64,
+   "largest": 54,
+   "one_category": 37,
+   "one_statement": 0,
+   "seconds": 18.7
+  }
+ },
+ "772": {
+  "lgref_v22": {
+   "alignment": 0.767,
+   "groups": 49,
+   "largest": 127,
+   "one_category": 30,
+   "one_statement": 0,
+   "seconds": 24.6
+  },
+  "lgref_v23_r4": {
+   "alignment": 0.731,
+   "groups": 42,
+   "largest": 156,
+   "one_category": 24,
+   "one_statement": 0,
+   "seconds": 24.0
+  },
+  "lgref_v23_r4n": {
+   "alignment": 0.723,
+   "groups": 44,
+   "largest": 160,
+   "one_category": 26,
+   "one_statement": 0,
+   "seconds": 24.1
+  },
+  "lgref_v23_r5": {
+   "alignment": 0.731,
+   "groups": 42,
+   "largest": 156,
+   "one_category": 24,
+   "one_statement": 0,
+   "seconds": 23.6
+  },
+  "lgref_v23_r6k": {
+   "alignment": 0.724,
+   "groups": 43,
+   "largest": 157,
+   "one_category": 25,
+   "one_statement": 0,
+   "seconds": 23.9
+  },
+  "lgref_v23_r7a": {
+   "alignment": 0.851,
+   "groups": 65,
+   "largest": 65,
+   "one_category": 39,
+   "one_statement": 0,
+   "seconds": 24.8
+  },
+  "lgref_v23_r7b": {
+   "alignment": 0.851,
+   "groups": 65,
+   "largest": 65,
+   "one_category": 39,
+   "one_statement": 0,
+   "seconds": 24.3
+  },
+  "lgref_v23_r7c": {
+   "alignment": 0.828,
+   "groups": 67,
+   "largest": 65,
+   "one_category": 40,
+   "one_statement": 0,
+   "seconds": 24.5
+  },
+  "lgref_v23_r7d": {
+   "alignment": 0.851,
+   "groups": 67,
+   "largest": 65,
+   "one_category": 40,
+   "one_statement": 0,
+   "seconds": 24.3
+  }
+ },
+ "notes": {
+  "597": "docs/gdl/integrated.gdl at dbdc238",
+  "669": "docs/gdl/integrated.gdl at 5c75fbb (#533)",
+  "772": "docs/gdl/integrated.gdl at caaec57 (#539 branch, not merged)",
+  "772_uncategorised_generated": []
+ }
+}

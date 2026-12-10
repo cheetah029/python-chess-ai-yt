@@ -29,7 +29,11 @@ BASE = 'lgref_v22'
 CANDIDATES = (('lgref_v23_r4', 'r4, full A'),
               ('lgref_v23_r5', 'r5, full A + safeguard'),
               ('lgref_v23_r4n', 'r4n, narrow A'),
-              ('lgref_v23_r6k', 'r6k, keyword-only A'))
+              ('lgref_v23_r6k', 'r6k, keyword-only A'),
+              ('lgref_v23_r7a', 'r7a, r4 + fluent flow'),
+              ('lgref_v23_r7b', 'r7b, r5 + fluent flow'),
+              ('lgref_v23_r7c', 'r7c, r4n + fluent flow'),
+              ('lgref_v23_r7d', 'r7d, r6k + fluent flow'))
 LABEL = dict(CANDIDATES + ((BASE, 'V2.2'),))
 GAMES = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4',
          'dropthree', 'montyhall', 'homestead')
@@ -37,7 +41,8 @@ FAMILIES = (('old six', rewrites.REWRITES),
             ('new five', rewrites.REPRESENTATION_REWRITES),
             ('development rewordings', ('case_split', 'unfold_cases',
                                         'implied_legal', 'keyword_reads',
-                                        'share_condition')))
+                                        'share_condition')),
+            ('guarded successor', rewrites.GUARDED_REWRITES))
 
 
 def _read(name, runs=RUNS):
@@ -88,11 +93,13 @@ def _invariants(method, nodes):
     from lgref.identify import v2, v23
     rules = {'lgref_v22': None, 'lgref_v23_r4': v23.RULES_R4,
              'lgref_v23_r5': v23.RULES_R4, 'lgref_v23_r4n': v23.RULES_R4N,
-             'lgref_v23_r6k': v23.RULES_R6K}[method]
+             'lgref_v23_r6k': v23.RULES_R6K, 'lgref_v23_r7a': v23.RULES_R7A,
+             'lgref_v23_r7b': v23.RULES_R7A, 'lgref_v23_r7c': v23.RULES_R7C,
+             'lgref_v23_r7d': v23.RULES_R7D}[method]
     keep = nodes
     if rules is not None:
         kept = ()
-        if method == 'lgref_v23_r5':
+        if method in ('lgref_v23_r5', 'lgref_v23_r7b'):
             from lgref.bench import methods
             kept = methods.run(method, nodes,
                                seed=0).info.get('kept_aliases') or ()
@@ -292,6 +299,21 @@ against V2.2.
 """
 
 
+def royal_table(runs=RUNS):
+    data = _read('v23_alias_royal_inspection.json', runs)
+    lines = ['| description | method | approximate alignment | one-category '
+             'groups | groups | largest | one-statement |',
+             '|---|---|---|---|---|---|---|']
+    for key in sorted(k for k in data if k != 'notes'):
+        for method in (BASE,) + tuple(m for m, _l in CANDIDATES):
+            r = data[key][method]
+            lines.append('| {} statements | {} | {:.3f} | {} | {} | {} | {} |'
+                         .format(key, LABEL[method], r['alignment'],
+                                 r['one_category'], r['groups'],
+                                 r['largest'], r['one_statement']))
+    return '\n'.join(lines)
+
+
 def build(runs=RUNS):
     per = _consistency(runs)
     structure = _read('v23_alias_structure_dev.json', runs)
@@ -318,6 +340,22 @@ def build(runs=RUNS):
             LABEL[method], game, '{} / {} / {}'.format(*r[0]),
             '{} / {} / {}'.format(*r[1]),
             '{} / {}'.format(*r[2]), '{} / {}'.format(*r[3])))
+    lines += ['', '## Royal Chess (inspection only, never a target)\n',
+              'Three descriptions: 597 statements (dbdc238); the complete '
+              '669 (5c75fbb, #533: every transition stated once as '
+              '`after(F, ROLE, MOVE)`, and the repetition rule); 772 with '
+              'the Tiny Endgame activation (#539 branch, caaec57, not '
+              'merged). Scored against the inspection pages\' rough '
+              'categories (`categorise_669.py`; on 772, a statement whose '
+              'head relation is first defined in step 11 (10) is "Tiny '
+              'endgame rule" ("Repetition rule"), whatever arguments the '
+              'build threaded onto it; no statement is left '
+              'uncategorised). The five `capture_turn(...)` facts are '
+              'defined in step 11 and used by both the Tiny Endgame and the '
+              'repetition rule (`irreversible`), so their category is a '
+              'convention; their effect on alignment is at most 5 / 772. '
+              '`runs/v23_alias_royal_inspection.json`.\n',
+              royal_table(runs) + '\n']
     lines += ['', '## The strictly-better verdict\n',
               '| candidate | passes | clearly better cells | why not |',
               '|---|---|---|---|']

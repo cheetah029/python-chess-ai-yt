@@ -31,23 +31,31 @@ against V2.2.
 
 ## Consistency, mean over the 8 development games
 
-| method | old six | new five | development rewordings |
-|---|---|---|---|
-| V2.2 | 0.964 | 0.921 | 0.890 |
-| r4, full A | 0.967 | 0.999 | 0.975 |
-| r5, full A + safeguard | 0.967 | 0.999 | 0.966 |
-| r4n, narrow A | 0.965 | 0.999 | 0.953 |
-| r6k, keyword-only A | 0.964 | 0.999 | 0.953 |
+| method | old six | new five | development rewordings | guarded successor |
+|---|---|---|---|---|
+| V2.2 | 0.964 | 0.921 | 0.890 | 0.837 |
+| r4, full A | 0.967 | 0.999 | 0.975 | 0.838 |
+| r5, full A + safeguard | 0.967 | 0.999 | 0.966 | 0.839 |
+| r4n, narrow A | 0.965 | 0.999 | 0.953 | 0.839 |
+| r6k, keyword-only A | 0.964 | 0.999 | 0.953 | 0.838 |
+| r7a, r4 + fluent flow | 0.967 | 0.999 | 0.975 | 0.999 |
+| r7b, r5 + fluent flow | 0.967 | 0.999 | 0.966 | 0.999 |
+| r7c, r4n + fluent flow | 0.965 | 0.999 | 0.953 | 0.999 |
+| r7d, r6k + fluent flow | 0.964 | 0.999 | 0.953 | 0.999 |
 
 ## Consistency per rewrite
 
-| method | scramble | reorder | extract | inline | duplicate | permute | successor_relation | successor_block | next_helper | legal_helper | permute_does | case_split | unfold_cases | implied_legal | keyword_reads | share_condition |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| V2.2 | 1.000 | 0.999 | 0.941 | 0.948 | 0.896 | 1.000 | 0.833 | 0.915 | 0.929 | 0.929 | 1.000 | 0.930 | 0.942 | 0.941 | 0.818 | 0.820 |
-| r4, full A | 1.000 | 0.998 | 0.949 | 0.960 | 0.893 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.935 | 0.943 | 1.000 | 1.000 | 0.997 |
-| r5, full A + safeguard | 1.000 | 0.998 | 0.949 | 0.960 | 0.893 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.935 | 0.943 | 1.000 | 0.979 | 0.973 |
-| r4n, narrow A | 1.000 | 0.998 | 0.945 | 0.950 | 0.895 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.930 | 0.942 | 1.000 | 1.000 | 0.893 |
-| r6k, keyword-only A | 1.000 | 0.998 | 0.945 | 0.949 | 0.895 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.930 | 0.942 | 1.000 | 0.994 | 0.901 |
+| method | scramble | reorder | extract | inline | duplicate | permute | successor_relation | successor_block | next_helper | legal_helper | permute_does | case_split | unfold_cases | implied_legal | keyword_reads | share_condition | guarded_successor |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| V2.2 | 1.000 | 0.999 | 0.941 | 0.948 | 0.896 | 1.000 | 0.833 | 0.915 | 0.929 | 0.929 | 1.000 | 0.930 | 0.942 | 0.941 | 0.818 | 0.820 | 0.837 |
+| r4, full A | 1.000 | 0.998 | 0.949 | 0.960 | 0.893 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.935 | 0.943 | 1.000 | 1.000 | 0.997 | 0.838 |
+| r5, full A + safeguard | 1.000 | 0.998 | 0.949 | 0.960 | 0.893 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.935 | 0.943 | 1.000 | 0.979 | 0.973 | 0.839 |
+| r4n, narrow A | 1.000 | 0.998 | 0.945 | 0.950 | 0.895 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.930 | 0.942 | 1.000 | 1.000 | 0.893 | 0.839 |
+| r6k, keyword-only A | 1.000 | 0.998 | 0.945 | 0.949 | 0.895 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.930 | 0.942 | 1.000 | 0.994 | 0.901 | 0.838 |
+| r7a, r4 + fluent flow | 1.000 | 0.998 | 0.949 | 0.960 | 0.893 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.935 | 0.943 | 1.000 | 1.000 | 0.997 | 0.999 |
+| r7b, r5 + fluent flow | 1.000 | 0.998 | 0.949 | 0.960 | 0.893 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.935 | 0.943 | 1.000 | 0.979 | 0.973 | 0.999 |
+| r7c, r4n + fluent flow | 1.000 | 0.998 | 0.945 | 0.950 | 0.895 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.930 | 0.942 | 1.000 | 1.000 | 0.893 | 0.999 |
+| r7d, r6k + fluent flow | 1.000 | 0.998 | 0.945 | 0.949 | 0.895 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.930 | 0.942 | 1.000 | 0.994 | 0.901 | 0.999 |
 
 ## The original development games
 
@@ -58,41 +66,73 @@ against V2.2.
 | tictactoe | r5, full A + safeguard | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
 | tictactoe | r4n, narrow A | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
 | tictactoe | r6k, keyword-only A | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
+| tictactoe | r7a, r4 + fluent flow | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
+| tictactoe | r7b, r5 + fluent flow | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
+| tictactoe | r7c, r4n + fluent flow | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
+| tictactoe | r7d, r6k + fluent flow | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
 | nim | V2.2 |  | 7 | 0 | 0 | no | 1.000 | 0.650 |
 | nim | r4, full A | yes | 8 | 1 | 0 | no | 1.000 | 0.557 |
 | nim | r5, full A + safeguard | no | 7 | 0 | 0 | no | 1.000 | 0.650 |
 | nim | r4n, narrow A | no | 7 | 0 | 0 | no | 1.000 | 0.650 |
 | nim | r6k, keyword-only A | yes | 8 | 1 | 0 | no | 1.000 | 0.557 |
+| nim | r7a, r4 + fluent flow | yes | 8 | 1 | 0 | no | 1.000 | 0.557 |
+| nim | r7b, r5 + fluent flow | no | 7 | 0 | 0 | no | 1.000 | 0.650 |
+| nim | r7c, r4n + fluent flow | no | 7 | 0 | 0 | no | 1.000 | 0.650 |
+| nim | r7d, r6k + fluent flow | yes | 8 | 1 | 0 | no | 1.000 | 0.557 |
 | corridor | V2.2 |  | 11 | 0 | 0 | no | 1.273 | 0.643 |
 | corridor | r4, full A | yes | 12 | 1 | 0 | no | 1.279 | 0.612 |
 | corridor | r5, full A + safeguard | no | 11 | 0 | 0 | no | 1.273 | 0.643 |
 | corridor | r4n, narrow A | no | 11 | 0 | 0 | no | 1.273 | 0.643 |
 | corridor | r6k, keyword-only A | yes | 12 | 1 | 0 | no | 1.279 | 0.612 |
+| corridor | r7a, r4 + fluent flow | yes | 12 | 1 | 0 | no | 1.279 | 0.612 |
+| corridor | r7b, r5 + fluent flow | no | 11 | 0 | 0 | no | 1.273 | 0.643 |
+| corridor | r7c, r4n + fluent flow | no | 11 | 0 | 0 | no | 1.273 | 0.643 |
+| corridor | r7d, r6k + fluent flow | yes | 12 | 1 | 0 | no | 1.279 | 0.612 |
 | breakthrough5 | V2.2 |  | 10 | 0 | 0 | no | 1.880 | 0.781 |
 | breakthrough5 | r4, full A | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
 | breakthrough5 | r5, full A + safeguard | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
 | breakthrough5 | r4n, narrow A | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
 | breakthrough5 | r6k, keyword-only A | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
+| breakthrough5 | r7a, r4 + fluent flow | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
+| breakthrough5 | r7b, r5 + fluent flow | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
+| breakthrough5 | r7c, r4n + fluent flow | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
+| breakthrough5 | r7d, r6k + fluent flow | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
 | othello4 | V2.2 |  | 10 | 0 | 0 | no | 1.227 | 0.620 |
 | othello4 | r4, full A | yes | 10 | 0 | 0 | no | 1.000 | 0.739 |
 | othello4 | r5, full A + safeguard | yes | 10 | 0 | 0 | no | 1.000 | 0.739 |
 | othello4 | r4n, narrow A | no | 10 | 0 | 0 | no | 1.227 | 0.620 |
 | othello4 | r6k, keyword-only A | no | 10 | 0 | 0 | no | 1.227 | 0.620 |
+| othello4 | r7a, r4 + fluent flow | yes | 10 | 0 | 0 | no | 1.000 | 0.739 |
+| othello4 | r7b, r5 + fluent flow | yes | 10 | 0 | 0 | no | 1.000 | 0.739 |
+| othello4 | r7c, r4n + fluent flow | no | 10 | 0 | 0 | no | 1.227 | 0.620 |
+| othello4 | r7d, r6k + fluent flow | no | 10 | 0 | 0 | no | 1.227 | 0.620 |
 | dropthree | V2.2 |  | 8 | 0 | 0 | no | 1.600 | 0.704 |
 | dropthree | r4, full A | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
 | dropthree | r5, full A + safeguard | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
 | dropthree | r4n, narrow A | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
 | dropthree | r6k, keyword-only A | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
+| dropthree | r7a, r4 + fluent flow | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
+| dropthree | r7b, r5 + fluent flow | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
+| dropthree | r7c, r4n + fluent flow | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
+| dropthree | r7d, r6k + fluent flow | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
 | montyhall | V2.2 |  | 11 | 1 | 0 | no | 0.966 | 0.775 |
 | montyhall | r4, full A | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
 | montyhall | r5, full A + safeguard | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
 | montyhall | r4n, narrow A | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
 | montyhall | r6k, keyword-only A | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
+| montyhall | r7a, r4 + fluent flow | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
+| montyhall | r7b, r5 + fluent flow | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
+| montyhall | r7c, r4n + fluent flow | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
+| montyhall | r7d, r6k + fluent flow | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
 | homestead | V2.2 |  | 57 | 0 | 0 | no | 3.858 | 0.495 |
 | homestead | r4, full A | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
 | homestead | r5, full A + safeguard | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
 | homestead | r4n, narrow A | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
 | homestead | r6k, keyword-only A | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
+| homestead | r7a, r4 + fluent flow | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
+| homestead | r7b, r5 + fluent flow | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
+| homestead | r7c, r4n + fluent flow | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
+| homestead | r7d, r6k + fluent flow | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
 
 ## Removal check where the groups change
 
@@ -108,6 +148,51 @@ against V2.2.
 | r6k, keyword-only A | corridor | 2 / 4 / 0 | 2 / 2 / 2 | 5 / 11 | 4 / 10 |
 | r6k, keyword-only A | homestead | not yet measured (held until the design is final) | | | |
 | r6k, keyword-only A | nim | 1 / 2 / 0 | 0 / 0 / 0 | 2 / 7 | 1 / 6 |
+| r7a, r4 + fluent flow | corridor | 2 / 4 / 0 | 2 / 2 / 2 | 5 / 11 | 4 / 10 |
+| r7a, r4 + fluent flow | homestead | not yet measured (held until the design is final) | | | |
+| r7a, r4 + fluent flow | nim | 1 / 2 / 0 | 0 / 0 / 0 | 2 / 7 | 1 / 6 |
+| r7a, r4 + fluent flow | othello4 | 0 / 0 / 6 | 0 / 0 / 6 | 2 / 9 | 3 / 9 |
+| r7b, r5 + fluent flow | homestead | not yet measured (held until the design is final) | | | |
+| r7b, r5 + fluent flow | othello4 | 0 / 0 / 6 | 0 / 0 / 6 | 2 / 9 | 3 / 9 |
+| r7c, r4n + fluent flow | homestead | not yet measured (held until the design is final) | | | |
+| r7d, r6k + fluent flow | corridor | 2 / 4 / 0 | 2 / 2 / 2 | 5 / 11 | 4 / 10 |
+| r7d, r6k + fluent flow | homestead | not yet measured (held until the design is final) | | | |
+| r7d, r6k + fluent flow | nim | 1 / 2 / 0 | 0 / 0 / 0 | 2 / 7 | 1 / 6 |
+
+## Royal Chess (inspection only, never a target)
+
+Three descriptions: 597 statements (dbdc238); the complete 669 (5c75fbb, #533: every transition stated once as `after(F, ROLE, MOVE)`, and the repetition rule); 772 with the Tiny Endgame activation (#539 branch, caaec57, not merged). Scored against the inspection pages' rough categories (`categorise_669.py`; on 772, a statement whose head relation is first defined in step 11 (10) is "Tiny endgame rule" ("Repetition rule"), whatever arguments the build threaded onto it; no statement is left uncategorised). The five `capture_turn(...)` facts are defined in step 11 and used by both the Tiny Endgame and the repetition rule (`irreversible`), so their category is a convention; their effect on alignment is at most 5 / 772. `runs/v23_alias_royal_inspection.json`.
+
+| description | method | approximate alignment | one-category groups | groups | largest | one-statement |
+|---|---|---|---|---|---|---|
+| 597 statements | V2.2 | 0.881 | 50 | 75 | 41 | 0 |
+| 597 statements | r4, full A | 0.886 | 49 | 75 | 41 | 0 |
+| 597 statements | r5, full A + safeguard | 0.886 | 49 | 75 | 41 | 0 |
+| 597 statements | r4n, narrow A | 0.884 | 50 | 74 | 41 | 0 |
+| 597 statements | r6k, keyword-only A | 0.884 | 50 | 75 | 41 | 0 |
+| 597 statements | r7a, r4 + fluent flow | 0.886 | 49 | 75 | 41 | 0 |
+| 597 statements | r7b, r5 + fluent flow | 0.886 | 49 | 75 | 41 | 0 |
+| 597 statements | r7c, r4n + fluent flow | 0.884 | 50 | 74 | 41 | 0 |
+| 597 statements | r7d, r6k + fluent flow | 0.884 | 50 | 75 | 41 | 0 |
+| 669 statements | V2.2 | 0.746 | 27 | 46 | 126 | 0 |
+| 669 statements | r4, full A | 0.698 | 23 | 42 | 150 | 0 |
+| 669 statements | r5, full A + safeguard | 0.698 | 23 | 42 | 150 | 0 |
+| 669 statements | r4n, narrow A | 0.677 | 22 | 40 | 154 | 0 |
+| 669 statements | r6k, keyword-only A | 0.686 | 22 | 40 | 152 | 0 |
+| 669 statements | r7a, r4 + fluent flow | 0.842 | 42 | 66 | 54 | 0 |
+| 669 statements | r7b, r5 + fluent flow | 0.842 | 42 | 66 | 54 | 0 |
+| 669 statements | r7c, r4n + fluent flow | 0.834 | 40 | 66 | 53 | 0 |
+| 669 statements | r7d, r6k + fluent flow | 0.816 | 37 | 64 | 54 | 0 |
+| 772 statements | V2.2 | 0.767 | 30 | 49 | 127 | 0 |
+| 772 statements | r4, full A | 0.731 | 24 | 42 | 156 | 0 |
+| 772 statements | r5, full A + safeguard | 0.731 | 24 | 42 | 156 | 0 |
+| 772 statements | r4n, narrow A | 0.723 | 26 | 44 | 160 | 0 |
+| 772 statements | r6k, keyword-only A | 0.724 | 25 | 43 | 157 | 0 |
+| 772 statements | r7a, r4 + fluent flow | 0.851 | 39 | 65 | 65 | 0 |
+| 772 statements | r7b, r5 + fluent flow | 0.851 | 39 | 65 | 65 | 0 |
+| 772 statements | r7c, r4n + fluent flow | 0.828 | 40 | 67 | 65 | 0 |
+| 772 statements | r7d, r6k + fluent flow | 0.851 | 40 | 67 | 65 | 0 |
+
 
 ## The strictly-better verdict
 
@@ -117,3 +202,7 @@ against V2.2.
 | r5, full A + safeguard | no | 55 | consistency clearly worse: nim share_condition 0.834 -> 0.781; othello4: removal check vs V2.2 0/0/6 |
 | r4n, narrow A | no | 51 | consistency clearly worse: corridor share_condition 0.832 -> 0.798; consistency clearly worse: montyhall share_condition 0.953 -> 0.909 |
 | r6k, keyword-only A | no | 54 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1 |
+| r7a, r4 + fluent flow | no | 65 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1; othello4: removal check vs V2.2 0/0/6 |
+| r7b, r5 + fluent flow | no | 63 | consistency clearly worse: nim share_condition 0.834 -> 0.781; othello4: removal check vs V2.2 0/0/6 |
+| r7c, r4n + fluent flow | no | 59 | consistency clearly worse: corridor share_condition 0.832 -> 0.798; consistency clearly worse: montyhall share_condition 0.953 -> 0.909 |
+| r7d, r6k + fluent flow | no | 62 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1 |
