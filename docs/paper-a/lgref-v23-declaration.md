@@ -464,3 +464,79 @@ run files and pinned by a test. **The user chooses.**
   alias of a relation is kept;
 - the original games' keyword-only aliases are listed;
 - switching (A) off gives `lgref_v23_r3` plus (B).
+
+---
+
+## Amendment 7 (2026-12-09): the fluent-flow reading, and the guarded successor relation
+
+Declared after the Royal Chess inspection of 2026-12-09 (inspection only, diagnosis below) and
+before any code of this amendment. This is the user's decision of 2026-12-09.
+
+**The diagnosis (general, not specific to Royal Chess).** On the complete Royal Chess
+description (main, #533), every transition is written once as `after(F, ROLE, MOVE)`, and
+none of the V2.3 candidates reads these rules as transitions. Two shapes block it:
+1. The bridge carries a turn guard:
+   `next(F) :- true(control(R)) & does(R, M) & after(F, R, M)`.
+   So it is not a pure pass-through (rule 1).
+2. `after/3` is also called by identity machinery:
+   `holds(after_turn(R, M), F) :- after(F, R, M)`.
+   So rule 1's every-occurrence guard fails.
+
+The 119 rules then share one head predicate, which links them all by "same definition", and
+read no action. They form one 150-statement group with the repetition machinery. The dev
+form-A rewrite has neither shape, which is why it reached 1.000 on the dev games. Any
+description written this way would show the same failure.
+
+**(7) The fluent-flow reading.** It is applied before rules 1–3, and it reads only `next`,
+`does` and the flow of variables.
+- **Variable fluent.** If a rule headed `next(F)`, with `F` a variable, passes `F` whole as
+  argument i of a positive call `p(...)` to a defined relation, then `p` is a transition
+  relation. Each of its rules is read as `next(t_i) :- does(t_r, t_m) & body`, where:
+  - r and m are the positions of the call that receive the role and move variables of a
+    positive `does(R, M)` in the bridge;
+  - the `does` is omitted when there are none, and omitted when it says only "some role
+    moves" (amendment 2's rule for free move variables);
+  - an implied `legal(t_r, t_m)` is dropped.
+- **Fixed fluent.** If a rule headed `next(c)`, with `c` ground, calls a defined relation
+  `q(...)` whose arguments are all variables taken from the bridge's `does` literals, each
+  rule of `q` is read as `next(c) :- does(...) & body` in the same way.
+- **What it ignores.** Other conditions in the bridge (guards) are not copied into the
+  transitions. Other callers of `p` / `q` do not block the reading: because the whole fluent
+  flows into the relation, its meaning ("F holds after R makes M") does not depend on who
+  else asks.
+- **The bridge is plumbing.** It is set aside and re-attached to the group holding most of
+  the relation's rules, as in amendment 2 (a).
+
+**On the original dev games.** No original dev game has a `next(F)` rule with a bare variable
+`F`. Fixed-fluent bridges calling a relation of move variables only are to be checked. The
+expectation is that no original dev game changes, and a test pins it.
+
+**Methods.** Amendment 7 on top of each alias candidate:
+- `lgref_v23_r7a` = r4 (full A) + 7;
+- `lgref_v23_r7b` = r5 (full A + safeguard) + 7;
+- `lgref_v23_r7c` = r4n (narrow A) + 7;
+- `lgref_v23_r7d` = r6k (keyword-only A) + 7.
+
+**The new dev rewrite `guarded_successor`.** Kept in its own list; the five representation
+rewrites stay as they are. It is form A, plus:
+- an exact guard in every bridge, `role(R)` (every moving role is a role);
+- one unused extra caller of the transition relation, `observed(after_turn(R, M), F) :-
+  after(F, R, M)`, with a fresh name.
+
+Both are plumbing (empty provenance). `rewrites.verify` checks the rewrite exact.
+
+**Measures.**
+- Consistency of V2.2 and of the eight candidates (r4, r5, r4n, r6k, r7a–d) under 17 rewrites
+  on the 8 dev games, 5 seeds.
+- Whether any original dev game changes.
+- The comparison document is regenerated with the new rows.
+- Royal Chess (inspection only) on the 597- and 669-statement descriptions.
+- Homestead's removal check stays held until the design is final.
+
+**Tests:**
+- form A with a guarded bridge and an extra caller is read as transitions;
+- a fixed-fluent bridge;
+- a bridge whose `F` is not passed whole is not read this way;
+- switching (7) off gives the base candidate;
+- `guarded_successor` is exact on the dev games, and `verify` catches a broken version;
+- no original dev game changes under r7a–d (against their base candidates).
