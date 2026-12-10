@@ -129,7 +129,7 @@ def test_step11_distance_count_tracking():
 
 def test_step11_pawnless_check_present():
     text = _gdl_text()
-    assert 'pawnless' in text or 'any_pawn' in text
+    assert 'pawn_in(S) :-' in text and '~pawn_in(S)' in text
 
 
 def test_step11_tiny_endgame_limit_filter_present():
