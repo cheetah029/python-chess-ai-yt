@@ -99,18 +99,25 @@ def _names(term, out):
     return out
 
 
-def test_step10_states_no_repetition_rule(parsed):
-    """Option A (#421): the host enforces the rule, so the fragment
-    defines and consults none of the old sketch's predicates."""
+def test_step10_states_the_rule_without_the_old_sketch(parsed):
+    """#450: the fragment states the Repetition Rule itself (a state
+    identity, the counts, and the guard every legal rule calls), and none
+    of the old inert sketch's predicates (#421 removed them) came back."""
     names = set()
     for form in parsed:
         _names(form, names)
-    assert not names & set(INERT), sorted(names & set(INERT))
+    # state_repetition_count was the old sketch's fluent too; it is the
+    # real counter now, so only the sketch's OTHER names must stay gone.
+    sketch_only = set(INERT) - {'state_repetition_count'}
+    assert not names & sketch_only, sorted(names & sketch_only)
+    assert {'state_id', 'repetition_forbids',
+            'state_repetition_count'} <= names
 
 
-def test_step10_says_the_host_enforces_it():
+def test_step10_says_the_gdl_states_it():
     with open(GDL_PATH) as f:
         text = f.read()
-    assert 'ENFORCED BY THE HOST' in text
-    assert 'enforce_repetition' in text
+    assert 'STATED IN THE GDL ITSELF' in text
+    assert 'ENFORCED BY THE HOST' not in text
+    assert 'enforce_repetition' in text      # kept as a speed option only
     assert 'position identity' in text

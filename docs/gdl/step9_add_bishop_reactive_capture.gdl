@@ -145,7 +145,7 @@
 ; teleport-safety check is BYPASSED for this capture (the bishop
 ; willingly exposes itself by firing).
 
-(<= (legal ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (control ?player)) (true (cell ?bf ?br ?player bishop)) (true (reactive_armed ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?enemy ?piece)) (opponent ?player ?enemy) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?bf ?br))))    ; target may be invuln
+(<= (legal ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (control ?player)) (true (cell ?bf ?br ?player bishop)) (true (reactive_armed ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?enemy ?piece)) (opponent ?player ?enemy) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?bf ?br))) (not (repetition_forbids ?player (reactive_capture ?bf ?br ?tf ?tr))))    ; target may be invuln
                                             ; (rare — e.g. a knight
                                             ; that just earned invuln)
 
@@ -188,14 +188,14 @@
 (<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (queen_as_bishop_at ?bf ?br ?mover) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br)))
 (<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)) (opponent ?mover ?enemy) (queen_as_bishop_at ?bf ?br ?enemy) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br)))
 (<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (reactive_capture ?of ?or ?tf ?tr)) (opponent ?mover ?enemy) (queen_as_bishop_at ?bf ?br ?enemy) (bishop_diag_los ?bf ?br ?of ?or) (not (turn_captures_at ?bf ?br)))
-(<= (legal ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (control ?player)) (queen_as_bishop_at ?bf ?br ?player) (true (reactive_armed ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?enemy ?piece)) (opponent ?player ?enemy) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?bf ?br))))
+(<= (legal ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (control ?player)) (queen_as_bishop_at ?bf ?br ?player) (true (reactive_armed ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?enemy ?piece)) (opponent ?player ?enemy) (not (true (invulnerable ?tf ?tr))) (not (true (manipulation_freeze ?bf ?br))) (not (repetition_forbids ?player (reactive_capture ?bf ?br ?tf ?tr))))
 (<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)) (opponent ?mover ?enemy) (true (cell ?bf ?br ?enemy bishop)) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br)))
 (<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (promote ?ff ?fr ?tf ?tr ?form)) (opponent ?mover ?enemy) (queen_as_bishop_at ?bf ?br ?enemy) (bishop_diag_los ?bf ?br ?ff ?fr) (not (turn_captures_at ?bf ?br)))
 (<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (true (cell ?bf ?br ?mover bishop)) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br)))
 (<= (next (reactive_armed ?bf ?br ?tf ?tr)) (does ?mover (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form)) (queen_as_bishop_at ?bf ?br ?mover) (bishop_diag_los ?bf ?br ?ef ?er) (not (turn_captures_at ?bf ?br)))
 (<= (next (captured_friendly ?owner ?piece_type)) (does ?player (reactive_capture ?bf ?br ?tf ?tr)) (true (cell ?tf ?tr ?owner ?piece_type)))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner bishop)) (true (reactive_armed ?ef ?er ?tf ?tr)) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
-(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er bishop)) (true (reactive_armed ?ef ?er ?tf ?tr)) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner bishop)) (true (reactive_armed ?ef ?er ?tf ?tr)) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
+(<= (legal ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr)) (true (control ?player)) (true (cell ?qf ?qr ?player queen)) (true (queen_form ?qf ?qr base)) (queen_los ?qf ?qr ?ef ?er) (manipulable_target ?player ?ef ?er) (true (cell ?ef ?er ?owner queen)) (true (queen_form ?ef ?er bishop)) (true (reactive_armed ?ef ?er ?tf ?tr)) (enemy_at ?owner ?tf ?tr) (not (true (invulnerable ?tf ?tr))) (not (tiny_endgame_forbids (manipulate ?qf ?qr ?ef ?er ?tf ?tr))) (not (repetition_forbids ?player (manipulate ?qf ?qr ?ef ?er ?tf ?tr))))
 
 ; ---- Manipulated knight jump-capture (issue #429) -----------------------
 ;
@@ -225,7 +225,8 @@
     (knight_jumped_square ?ef ?er ?tf ?tr ?jf ?jr)
     (enemy_at ?owner ?jf ?jr)
     (true (spatial_move_last_turn ?jf ?jr))
-    (not (true (invulnerable ?jf ?jr))))
+    (not (true (invulnerable ?jf ?jr)))
+    (not (repetition_forbids ?player (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))))
 (<= (legal ?player (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))
     (true (control ?player))
     (true (cell ?qf ?qr ?player queen))
@@ -239,7 +240,8 @@
     (knight_jumped_square ?ef ?er ?tf ?tr ?jf ?jr)
     (enemy_at ?owner ?jf ?jr)
     (true (spatial_move_last_turn ?jf ?jr))
-    (not (true (invulnerable ?jf ?jr))))
+    (not (true (invulnerable ?jf ?jr)))
+    (not (repetition_forbids ?player (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr))))
 
 ; Transitions: the knight (owner unchanged) lands; the jumped piece is
 ; removed and recorded as captured; everything else stays.

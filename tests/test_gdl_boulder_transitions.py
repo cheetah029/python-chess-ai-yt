@@ -1,7 +1,7 @@
 """The GDL's OWN transitions on a boulder move (issue #425).
 
 Found by evolving the GDL from `init` with nothing but its own `next`
-(the lockstep check of #423). The older cross-validation injects the
+(the lockstep check of #450). The older cross-validation injects the
 engine's state before every comparison, so it never ran these rules.
 
 Before the fix:

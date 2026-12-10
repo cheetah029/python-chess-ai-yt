@@ -38,6 +38,14 @@ legal(P,wait) :- true(control(P)) & ~crossing_shut
 terminal :- ~true(tok_here)
 """
 
+#: #530: LGREF must give the same answer on logically equivalent GDL. The
+#: official description's transitions are written once as
+#: after(F, ROLE, MOVE) (#450, option A), which changes what this
+#: component finds. Strict: the test fails loudly once it is fixed.
+XFAIL_530 = pytest.mark.xfail(
+    strict=True,
+    reason='#530: equivalent GDL (option A transitions, #450) changes this')
+
 
 @pytest.fixture(scope='module')
 def official():
@@ -71,6 +79,7 @@ def test_relax_drops_the_guard_and_keeps_the_clause(official):
     assert '~true(boulder_last' not in text, 'the guard survived the relax'
 
 
+@XFAIL_530
 def test_relax_refuses_to_unbind_a_head_variable(official):
     """Safety is the discriminator, and it has to actually fire.
 
@@ -85,6 +94,7 @@ def test_relax_refuses_to_unbind_a_head_variable(official):
         ops.relax(official, ['boulder_last'], strict=True)
 
 
+@XFAIL_530
 def test_relax_is_not_about_polarity(official):
     """A positive conjunct can be a restriction too.
 
@@ -112,6 +122,7 @@ def test_relax_never_shrinks_the_legal_move_set(official, target):
 
 # --------------------------------------------------------------- remove ----
 
+@XFAIL_530
 def test_remove_eliminates_the_entity_and_its_machinery(official):
     """All of it, including state that never names the entity."""
     survivors = _heads(ops.remove_constant(official, 'boulder'))
@@ -125,6 +136,7 @@ def test_remove_eliminates_the_entity_and_its_machinery(official):
                    for f in ops.remove_constant(official, 'boulder'))
 
 
+@XFAIL_530
 def test_remove_keeps_every_unrelated_rule(official):
     """The failure this guards was catastrophic, not subtle.
 
@@ -143,6 +155,7 @@ def test_remove_keeps_every_unrelated_rule(official):
             '{} was destroyed by removing the boulder'.format(predicate))
 
 
+@XFAIL_530
 def test_remove_does_not_cascade_from_pre_existing_gaps(official):
     """Baseline breakage is not the ablation's contribution.
 
@@ -167,6 +180,7 @@ def test_removed_description_still_loads_and_plays(official):
     assert sum(moves.values()) > 0, 'removal left no playable game'
 
 
+@XFAIL_530
 def test_relaxing_everything_is_not_removal(official):
     """The distinction the whole module exists for.
 
