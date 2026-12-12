@@ -588,3 +588,15 @@ the helpful read-throughs.
 - P1 and P2 decide identically on each original dev game and on every one of its 17 rewritten
   forms, wherever an alias survives the rewrite;
 - switching P1 or P2 off gives `lgref_v23_r7a`.
+
+**Clarification of P1 (2026-12-11), declared before its code.**
+
+The declared test (P1 and P2 decide alike on the original and every rewording) failed on nim
+under `share_condition`:
+- the rewording names the shared call `empty_pile` as `cond_K :- empty_pile`;
+- so `empty_pile`'s only caller is now an alias, and P1 no longer recognised it.
+
+Since an alias is a name for its literal, **P1 looks through aliases**. An alias's callers are
+the statements that call it directly or through a chain of aliases, with the intermediate
+aliases left out. P1 keeps an alias when all of those callers have a `terminal` or `goal` head.
+Nothing else changes.
