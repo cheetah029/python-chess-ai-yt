@@ -1,4 +1,4 @@
-"""The four V2.3 alias candidates against frozen V2.2 (#532, amendments
+"""The V2.3 alias candidates against frozen V2.2 (#532, amendments
 4-6 of lgref-v23-declaration.md): the evidence the user chooses on.
 
     python -m lgref.bench.v23_alias_variants structure      # run files
@@ -33,7 +33,10 @@ CANDIDATES = (('lgref_v23_r4', 'r4, full A'),
               ('lgref_v23_r7a', 'r7a, r4 + fluent flow'),
               ('lgref_v23_r7b', 'r7b, r5 + fluent flow'),
               ('lgref_v23_r7c', 'r7c, r4n + fluent flow'),
-              ('lgref_v23_r7d', 'r7d, r6k + fluent flow'))
+              ('lgref_v23_r7d', 'r7d, r6k + fluent flow'),
+              ('lgref_v23_c1', 'c1, r7a + ending-condition aliases kept'),
+              ('lgref_v23_c2', 'c2, r7a + shared-helper aliases kept'),
+              ('lgref_v23_c3', 'c3, r7a + both kept'))
 LABEL = dict(CANDIDATES + ((BASE, 'V2.2'),))
 GAMES = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4',
          'dropthree', 'montyhall', 'homestead')
@@ -95,7 +98,8 @@ def _invariants(method, nodes):
              'lgref_v23_r5': v23.RULES_R4, 'lgref_v23_r4n': v23.RULES_R4N,
              'lgref_v23_r6k': v23.RULES_R6K, 'lgref_v23_r7a': v23.RULES_R7A,
              'lgref_v23_r7b': v23.RULES_R7A, 'lgref_v23_r7c': v23.RULES_R7C,
-             'lgref_v23_r7d': v23.RULES_R7D}[method]
+             'lgref_v23_r7d': v23.RULES_R7D, 'lgref_v23_c1': v23.RULES_C1,
+             'lgref_v23_c2': v23.RULES_C2, 'lgref_v23_c3': v23.RULES_C3}[method]
     keep = nodes
     if rules is not None:
         kept = ()
@@ -265,13 +269,18 @@ def verdicts(per, structure, rem):
     return out
 
 
-HEADER = """# V2.3: the four alias candidates against frozen V2.2 (#532)
+HEADER = """# V2.3: the alias candidates against frozen V2.2 (#532)
 
 The evidence the user chooses on. Each candidate is V2.3 amendments 1-3
 (the value-flow reading, plumbing and copies set aside) plus one way of
 reading one-condition aliases, and B (an implied `legal(R, M)` beside
 the same `does(R, M)` not read): `lgref-v23-declaration.md`, amendments
-4-6.
+4-6. The r7 rows add amendment 7 (the fluent-flow reading of a relation
+`next(F)` passes the whole fluent into); the c rows are r7a plus
+amendment 8, which keeps two kinds of alias as written: P1, an alias
+whose callers (through chains of aliases) are all `terminal` or `goal`
+statements; P2, an alias of a rule-defined relation another statement
+also calls.
 
 | candidate | aliases read through |
 |---|---|
@@ -280,6 +289,10 @@ the same `does(R, M)` not read): `lgref-v23-declaration.md`, amendments
 leaves a caller alone in its group |
 | r4n, narrow A | only aliases whose condition has no constant |
 | r6k, keyword-only A | only aliases of `true`, `does` or `legal` |
+| r7a-d | as r4, r5, r4n, r6k, with amendment 7 |
+| c1 | as r7a, except P1 aliases |
+| c2 | as r7a, except P2 aliases |
+| c3 | as r7a, except P1 and P2 aliases |
 
 **Measures (development games only).**
 - Consistency (Experiment 4): 5 seeds, the six old rewrites, the five

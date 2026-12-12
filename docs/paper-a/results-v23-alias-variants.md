@@ -1,10 +1,15 @@
-# V2.3: the four alias candidates against frozen V2.2 (#532)
+# V2.3: the alias candidates against frozen V2.2 (#532)
 
 The evidence the user chooses on. Each candidate is V2.3 amendments 1-3
 (the value-flow reading, plumbing and copies set aside) plus one way of
 reading one-condition aliases, and B (an implied `legal(R, M)` beside
 the same `does(R, M)` not read): `lgref-v23-declaration.md`, amendments
-4-6.
+4-6. The r7 rows add amendment 7 (the fluent-flow reading of a relation
+`next(F)` passes the whole fluent into); the c rows are r7a plus
+amendment 8, which keeps two kinds of alias as written: P1, an alias
+whose callers (through chains of aliases) are all `terminal` or `goal`
+statements; P2, an alias of a rule-defined relation another statement
+also calls.
 
 | candidate | aliases read through |
 |---|---|
@@ -12,6 +17,10 @@ the same `does(R, M)` not read): `lgref-v23-declaration.md`, amendments
 | r5, full A + safeguard | as r4, except an alias whose read-through leaves a caller alone in its group |
 | r4n, narrow A | only aliases whose condition has no constant |
 | r6k, keyword-only A | only aliases of `true`, `does` or `legal` |
+| r7a-d | as r4, r5, r4n, r6k, with amendment 7 |
+| c1 | as r7a, except P1 aliases |
+| c2 | as r7a, except P2 aliases |
+| c3 | as r7a, except P1 and P2 aliases |
 
 **Measures (development games only).**
 - Consistency (Experiment 4): 5 seeds, the six old rewrites, the five
@@ -42,6 +51,9 @@ against V2.2.
 | r7b, r5 + fluent flow | 0.967 | 0.999 | 0.966 | 0.999 |
 | r7c, r4n + fluent flow | 0.965 | 0.999 | 0.953 | 0.999 |
 | r7d, r6k + fluent flow | 0.964 | 0.999 | 0.953 | 0.999 |
+| c1, r7a + ending-condition aliases kept | 0.967 | 0.999 | 0.966 | 0.999 |
+| c2, r7a + shared-helper aliases kept | 0.964 | 0.999 | 0.965 | 0.999 |
+| c3, r7a + both kept | 0.965 | 0.999 | 0.965 | 0.999 |
 
 ## Consistency per rewrite
 
@@ -56,6 +68,9 @@ against V2.2.
 | r7b, r5 + fluent flow | 1.000 | 0.998 | 0.949 | 0.960 | 0.893 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.935 | 0.943 | 1.000 | 0.979 | 0.973 | 0.999 |
 | r7c, r4n + fluent flow | 1.000 | 0.998 | 0.945 | 0.950 | 0.895 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.930 | 0.942 | 1.000 | 1.000 | 0.893 | 0.999 |
 | r7d, r6k + fluent flow | 1.000 | 0.998 | 0.945 | 0.949 | 0.895 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.930 | 0.942 | 1.000 | 0.994 | 0.901 | 0.999 |
+| c1, r7a + ending-condition aliases kept | 1.000 | 0.998 | 0.949 | 0.960 | 0.893 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.935 | 0.943 | 1.000 | 1.000 | 0.953 | 0.999 |
+| c2, r7a + shared-helper aliases kept | 1.000 | 0.998 | 0.945 | 0.949 | 0.895 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.930 | 0.942 | 1.000 | 0.994 | 0.961 | 0.999 |
+| c3, r7a + both kept | 1.000 | 0.998 | 0.945 | 0.950 | 0.895 | 1.000 | 1.000 | 0.997 | 1.000 | 1.000 | 1.000 | 0.930 | 0.942 | 1.000 | 1.000 | 0.954 | 0.999 |
 
 ## The original development games
 
@@ -70,6 +85,9 @@ against V2.2.
 | tictactoe | r7b, r5 + fluent flow | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
 | tictactoe | r7c, r4n + fluent flow | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
 | tictactoe | r7d, r6k + fluent flow | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
+| tictactoe | c1, r7a + ending-condition aliases kept | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
+| tictactoe | c2, r7a + shared-helper aliases kept | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
+| tictactoe | c3, r7a + both kept | no | 6 | 0 | 0 | no | 1.600 | 0.702 |
 | nim | V2.2 |  | 7 | 0 | 0 | no | 1.000 | 0.650 |
 | nim | r4, full A | yes | 8 | 1 | 0 | no | 1.000 | 0.557 |
 | nim | r5, full A + safeguard | no | 7 | 0 | 0 | no | 1.000 | 0.650 |
@@ -79,6 +97,9 @@ against V2.2.
 | nim | r7b, r5 + fluent flow | no | 7 | 0 | 0 | no | 1.000 | 0.650 |
 | nim | r7c, r4n + fluent flow | no | 7 | 0 | 0 | no | 1.000 | 0.650 |
 | nim | r7d, r6k + fluent flow | yes | 8 | 1 | 0 | no | 1.000 | 0.557 |
+| nim | c1, r7a + ending-condition aliases kept | no | 7 | 0 | 0 | no | 1.000 | 0.650 |
+| nim | c2, r7a + shared-helper aliases kept | yes | 8 | 1 | 0 | no | 1.000 | 0.557 |
+| nim | c3, r7a + both kept | no | 7 | 0 | 0 | no | 1.000 | 0.650 |
 | corridor | V2.2 |  | 11 | 0 | 0 | no | 1.273 | 0.643 |
 | corridor | r4, full A | yes | 12 | 1 | 0 | no | 1.279 | 0.612 |
 | corridor | r5, full A + safeguard | no | 11 | 0 | 0 | no | 1.273 | 0.643 |
@@ -88,6 +109,9 @@ against V2.2.
 | corridor | r7b, r5 + fluent flow | no | 11 | 0 | 0 | no | 1.273 | 0.643 |
 | corridor | r7c, r4n + fluent flow | no | 11 | 0 | 0 | no | 1.273 | 0.643 |
 | corridor | r7d, r6k + fluent flow | yes | 12 | 1 | 0 | no | 1.279 | 0.612 |
+| corridor | c1, r7a + ending-condition aliases kept | no | 11 | 0 | 0 | no | 1.273 | 0.643 |
+| corridor | c2, r7a + shared-helper aliases kept | yes | 12 | 1 | 0 | no | 1.279 | 0.612 |
+| corridor | c3, r7a + both kept | no | 11 | 0 | 0 | no | 1.273 | 0.643 |
 | breakthrough5 | V2.2 |  | 10 | 0 | 0 | no | 1.880 | 0.781 |
 | breakthrough5 | r4, full A | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
 | breakthrough5 | r5, full A + safeguard | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
@@ -97,6 +121,9 @@ against V2.2.
 | breakthrough5 | r7b, r5 + fluent flow | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
 | breakthrough5 | r7c, r4n + fluent flow | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
 | breakthrough5 | r7d, r6k + fluent flow | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
+| breakthrough5 | c1, r7a + ending-condition aliases kept | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
+| breakthrough5 | c2, r7a + shared-helper aliases kept | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
+| breakthrough5 | c3, r7a + both kept | no | 10 | 0 | 0 | no | 1.880 | 0.781 |
 | othello4 | V2.2 |  | 10 | 0 | 0 | no | 1.227 | 0.620 |
 | othello4 | r4, full A | yes | 10 | 0 | 0 | no | 1.000 | 0.739 |
 | othello4 | r5, full A + safeguard | yes | 10 | 0 | 0 | no | 1.000 | 0.739 |
@@ -106,6 +133,9 @@ against V2.2.
 | othello4 | r7b, r5 + fluent flow | yes | 10 | 0 | 0 | no | 1.000 | 0.739 |
 | othello4 | r7c, r4n + fluent flow | no | 10 | 0 | 0 | no | 1.227 | 0.620 |
 | othello4 | r7d, r6k + fluent flow | no | 10 | 0 | 0 | no | 1.227 | 0.620 |
+| othello4 | c1, r7a + ending-condition aliases kept | yes | 10 | 0 | 0 | no | 1.000 | 0.739 |
+| othello4 | c2, r7a + shared-helper aliases kept | no | 10 | 0 | 0 | no | 1.227 | 0.620 |
+| othello4 | c3, r7a + both kept | no | 10 | 0 | 0 | no | 1.227 | 0.620 |
 | dropthree | V2.2 |  | 8 | 0 | 0 | no | 1.600 | 0.704 |
 | dropthree | r4, full A | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
 | dropthree | r5, full A + safeguard | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
@@ -115,6 +145,9 @@ against V2.2.
 | dropthree | r7b, r5 + fluent flow | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
 | dropthree | r7c, r4n + fluent flow | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
 | dropthree | r7d, r6k + fluent flow | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
+| dropthree | c1, r7a + ending-condition aliases kept | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
+| dropthree | c2, r7a + shared-helper aliases kept | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
+| dropthree | c3, r7a + both kept | no | 8 | 0 | 0 | no | 1.600 | 0.704 |
 | montyhall | V2.2 |  | 11 | 1 | 0 | no | 0.966 | 0.775 |
 | montyhall | r4, full A | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
 | montyhall | r5, full A + safeguard | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
@@ -124,6 +157,9 @@ against V2.2.
 | montyhall | r7b, r5 + fluent flow | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
 | montyhall | r7c, r4n + fluent flow | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
 | montyhall | r7d, r6k + fluent flow | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
+| montyhall | c1, r7a + ending-condition aliases kept | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
+| montyhall | c2, r7a + shared-helper aliases kept | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
+| montyhall | c3, r7a + both kept | no | 11 | 1 | 0 | no | 0.966 | 0.775 |
 | homestead | V2.2 |  | 57 | 0 | 0 | no | 3.858 | 0.495 |
 | homestead | r4, full A | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
 | homestead | r5, full A + safeguard | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
@@ -133,11 +169,20 @@ against V2.2.
 | homestead | r7b, r5 + fluent flow | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
 | homestead | r7c, r4n + fluent flow | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
 | homestead | r7d, r6k + fluent flow | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
+| homestead | c1, r7a + ending-condition aliases kept | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
+| homestead | c2, r7a + shared-helper aliases kept | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
+| homestead | c3, r7a + both kept | yes | 58 | 0 | 0 | no | 3.828 | 0.490 |
 
 ## Removal check where the groups change
 
 | candidate | game | vs V2.2 (w/t/l) | vs V2.1 (w/t/l) | valid removals / groups, candidate | V2.2 |
 |---|---|---|---|---|---|
+| c1, r7a + ending-condition aliases kept | homestead | not yet measured (held until the design is final) | | | |
+| c1, r7a + ending-condition aliases kept | othello4 | 0 / 0 / 6 | 0 / 0 / 6 | 2 / 9 | 3 / 9 |
+| c2, r7a + shared-helper aliases kept | corridor | 2 / 4 / 0 | 2 / 2 / 2 | 5 / 11 | 4 / 10 |
+| c2, r7a + shared-helper aliases kept | homestead | not yet measured (held until the design is final) | | | |
+| c2, r7a + shared-helper aliases kept | nim | 1 / 2 / 0 | 0 / 0 / 0 | 2 / 7 | 1 / 6 |
+| c3, r7a + both kept | homestead | not yet measured (held until the design is final) | | | |
 | r4, full A | corridor | 2 / 4 / 0 | 2 / 2 / 2 | 5 / 11 | 4 / 10 |
 | r4, full A | homestead | not yet measured (held until the design is final) | | | |
 | r4, full A | nim | 1 / 2 / 0 | 0 / 0 / 0 | 2 / 7 | 1 / 6 |
@@ -174,6 +219,9 @@ Three descriptions: 597 statements (dbdc238); the complete 669 (5c75fbb, #533: e
 | 597 statements | r7b, r5 + fluent flow | 0.886 | 49 | 75 | 41 | 0 |
 | 597 statements | r7c, r4n + fluent flow | 0.884 | 50 | 74 | 41 | 0 |
 | 597 statements | r7d, r6k + fluent flow | 0.884 | 50 | 75 | 41 | 0 |
+| 597 statements | c1, r7a + ending-condition aliases kept | 0.886 | 49 | 75 | 41 | 0 |
+| 597 statements | c2, r7a + shared-helper aliases kept | 0.883 | 50 | 74 | 41 | 0 |
+| 597 statements | c3, r7a + both kept | 0.883 | 50 | 74 | 41 | 0 |
 | 669 statements | V2.2 | 0.746 | 27 | 46 | 126 | 0 |
 | 669 statements | r4, full A | 0.698 | 23 | 42 | 150 | 0 |
 | 669 statements | r5, full A + safeguard | 0.698 | 23 | 42 | 150 | 0 |
@@ -183,6 +231,9 @@ Three descriptions: 597 statements (dbdc238); the complete 669 (5c75fbb, #533: e
 | 669 statements | r7b, r5 + fluent flow | 0.842 | 42 | 66 | 54 | 0 |
 | 669 statements | r7c, r4n + fluent flow | 0.834 | 40 | 66 | 53 | 0 |
 | 669 statements | r7d, r6k + fluent flow | 0.816 | 37 | 64 | 54 | 0 |
+| 669 statements | c1, r7a + ending-condition aliases kept | 0.842 | 42 | 66 | 54 | 0 |
+| 669 statements | c2, r7a + shared-helper aliases kept | 0.816 | 37 | 64 | 54 | 0 |
+| 669 statements | c3, r7a + both kept | 0.816 | 37 | 64 | 54 | 0 |
 | 772 statements | V2.2 | 0.767 | 30 | 49 | 127 | 0 |
 | 772 statements | r4, full A | 0.731 | 24 | 42 | 156 | 0 |
 | 772 statements | r5, full A + safeguard | 0.731 | 24 | 42 | 156 | 0 |
@@ -192,6 +243,9 @@ Three descriptions: 597 statements (dbdc238); the complete 669 (5c75fbb, #533: e
 | 772 statements | r7b, r5 + fluent flow | 0.851 | 39 | 65 | 65 | 0 |
 | 772 statements | r7c, r4n + fluent flow | 0.828 | 40 | 67 | 65 | 0 |
 | 772 statements | r7d, r6k + fluent flow | 0.851 | 40 | 67 | 65 | 0 |
+| 772 statements | c1, r7a + ending-condition aliases kept | 0.851 | 39 | 65 | 65 | 0 |
+| 772 statements | c2, r7a + shared-helper aliases kept | 0.851 | 40 | 67 | 65 | 0 |
+| 772 statements | c3, r7a + both kept | 0.851 | 40 | 67 | 65 | 0 |
 
 
 ## The strictly-better verdict
@@ -206,3 +260,6 @@ Three descriptions: 597 statements (dbdc238); the complete 669 (5c75fbb, #533: e
 | r7b, r5 + fluent flow | no | 63 | consistency clearly worse: nim share_condition 0.834 -> 0.781; othello4: removal check vs V2.2 0/0/6 |
 | r7c, r4n + fluent flow | no | 59 | consistency clearly worse: corridor share_condition 0.832 -> 0.798; consistency clearly worse: montyhall share_condition 0.953 -> 0.909 |
 | r7d, r6k + fluent flow | no | 62 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1 |
+| c1, r7a + ending-condition aliases kept | no | 64 | othello4: removal check vs V2.2 0/0/6 |
+| c2, r7a + shared-helper aliases kept | no | 62 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1 |
+| c3, r7a + both kept | yes | 61 | - |
