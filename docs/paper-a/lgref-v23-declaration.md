@@ -540,3 +540,51 @@ Both are plumbing (empty provenance). `rewrites.verify` checks the rewrite exact
 - switching (7) off gives the base candidate;
 - `guarded_successor` is exact on the dev games, and `verify` catches a broken version;
 - no original dev game changes under r7a–d (against their base candidates).
+
+---
+
+## Amendment 8 (2026-12-11): a combined alias rule, P1 and P2
+
+Declared after the diagnosis of Full A's costs, and before any code of this amendment. This is
+the user's decision of 2026-12-11 ("look for a combined rule").
+
+**The diagnosis.** Full A's costs come from three original aliases:
+- `empty_pile` and `home` were the only link between their `terminal` and `goal` callers. Read
+  through, the callers read infrastructure fluents whose links the graph cuts, which leaves a
+  one-statement group.
+- `discs` reads a derived relation (`tally`) that other statements also call. Read through, it
+  merges the scoring rule into the counting group, and the removal check loses.
+
+Constants, keyword versus derived literal, and the number of callers do not separate these from
+the helpful read-throughs.
+
+**The two properties.** Both are read from keywords and call structure only, never from names.
+- **(P1) Ending-condition aliases.** An alias, as defined in amendment 4, whose callers are all
+  statements with a `terminal` or `goal` head is kept as written: not read through, not set
+  aside.
+- **(P2) Shared-helper aliases.** An alias whose literal calls a derived relation that is also
+  called, positively or under a connective, by some statement other than this alias's own
+  definition is kept as written. A derived relation here is one defined by a rule, not only by
+  facts, and not a keyword.
+
+**Methods.** Each is Full A, with B and amendment 7:
+- **`lgref_v23_c1`** = with P1;
+- **`lgref_v23_c2`** = with P2;
+- **`lgref_v23_c3`** = with P1 and P2.
+
+**Acceptance.** The declared strictly-better rule against frozen V2.2, measured as before:
+- 17 rewrites on the 8 dev games;
+- the removal check on every changed small original game;
+- Royal Chess on the 597-, 669- and 772-statement descriptions (inspection only);
+- the comparison document regenerated with every row.
+
+**Nothing is adopted.** The user chooses.
+
+**Tests:**
+- P1 keeps an alias called only by `terminal` / `goal`, and reads through one that also has
+  another caller;
+- P2 keeps an alias of a relation with another caller, and reads through one whose relation has
+  no other caller;
+- P1 and P2 decide identically on each original dev game and on every one of its 17 rewritten
+  forms, wherever an alias survives the rewrite;
+- switching P1 or P2 off gives `lgref_v23_r7a`.
