@@ -28,7 +28,8 @@ from ggp.infix import parse_infix  # noqa: E402
 from ggp.lockstep_scenarios import from_position  # noqa: E402
 from piece import Bishop, King, Knight, Pawn, Queen, Rook  # noqa: E402
 
-GDL = os.path.join(HERE, '..', 'docs', 'gdl', 'integrated.gdl')
+GDL = os.environ.get('TINY_ACTIVATION_GDL') or os.path.join(
+    HERE, '..', 'docs', 'gdl', 'integrated.gdl')
 
 
 def _qualifies(ggp):
@@ -167,3 +168,54 @@ def test_the_description_is_stratified():
     bad = [(v, w) for v in list(edges) for w, neg in edges[v]
            if neg and reaches(w, v)]
     assert bad == []
+
+
+def _rulebook(qw, qb, nw, nb):
+    """RULEBOOK.md's activation numbers: total at most 6; cancel-queens
+    + 1-to-2. M is the side with more queens (white if equal)."""
+    if qw + qb + nw + nb > 6:
+        return False
+    r = abs(qw - qb)
+    n_m, n_l = (nw, nb) if qw >= qb else (nb, nw)
+    if r == 0:
+        return n_m == n_l
+    return r <= n_l - n_m <= 2 * r
+
+
+def test_every_count_combination_follows_the_rulebook():
+    """All 8**4 counter values (7 = seven or more): the GDL's tiny_few +
+    tiny_balanced say exactly what the rulebook's numbers say. This pins
+    every row of the small arithmetic tables, including those a played
+    position can never reach (#539 mutation testing)."""
+    _, _, ggp = _both(_k({}))
+    model = ggp._model()
+    wrong = []
+    for qw in range(8):
+        for qb in range(8):
+            for nw in range(8):
+                for nb in range(8):
+                    args = tuple(str(x) for x in (qw, qb, nw, nb))
+                    gdl = (bool(list(ggp._ask(model, ('tiny_few',) + args)))
+                           and bool(list(ggp._ask(
+                               model, ('tiny_balanced',) + args))))
+                    if gdl != _rulebook(qw, qb, nw, nb):
+                        wrong.append((qw, qb, nw, nb, gdl))
+    assert wrong == []
+
+
+def test_the_counter_tables_are_complete():
+    """tiny_inc caps at 7; tiny_add adds 0 or 1 to every value; every
+    sum tiny_plus can need (two values up to 7, capped) has one answer."""
+    _, _, ggp = _both(_k({}))
+    model = ggp._model()
+
+    def answers(*pattern):
+        return sorted(ggp._ask(model, pattern))
+    for n in range(8):
+        assert answers('tiny_inc', str(n), '?m') == [
+            ('tiny_inc', str(n), str(min(n + 1, 7)))]
+        assert answers('tiny_add', str(n), '0', '?m') == [
+            ('tiny_add', str(n), '0', str(n))]
+        for m in range(8):
+            assert answers('tiny_plus', str(n), str(m), '?s') == [
+                ('tiny_plus', str(n), str(m), str(min(n + m, 7)))]

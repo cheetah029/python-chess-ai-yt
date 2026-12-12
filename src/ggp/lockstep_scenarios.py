@@ -128,6 +128,31 @@ def capture_policy(rng, bias=0.6):
     return choose
 
 
+def rare_capture_policy(rng, words=('jump', 'reactive'), bias=0.9,
+                        plain=0.5):
+    """Turns whose kind names one of `words` first (jump captures,
+    reactive captures, manipulated jump captures), with probability
+    `bias`; then other captures, with probability `plain`; then any
+    turn (#539: the Tiny Endgame's count reset after these rare
+    captures)."""
+    def choose(terms, engine, ply):
+        rare = [t for t in terms
+                if any(w in str(t[0]) for w in words)]
+        if rare and rng.random() < bias:
+            return rare[rng.randrange(len(rare))]
+        taking = [t for t in terms
+                  if not lockstep._reversible(engine.board, t)]
+        if taking and rng.random() < plain:
+            return taking[rng.randrange(len(taking))]
+        if plain == 0:
+            quiet = [t for t in terms
+                     if lockstep._reversible(engine.board, t)]
+            if quiet:
+                return quiet[rng.randrange(len(quiet))]
+        return terms[rng.randrange(len(terms))]
+    return choose
+
+
 def scenarios():
     """{name: (builder(gdl_path, seed) -> (engine, ggp, policy), rows)}"""
     from piece import Bishop, Boulder, King, Knight, Pawn, Queen, Rook
@@ -478,6 +503,40 @@ def scenarios():
         return e, g, lockstep.repetition_seeking_policy(random.Random(seed),
                                                         seek=0.5)
     out['tiny_limit'] = (tiny_limit, 'Tiny Endgame: the limit forbids turns')
+
+    def tiny_rare_captures(path, seed):
+        """Active from the start; the royal queen, in knight or bishop
+        form, among enemy rooks: jump and reactive captures by a royal
+        piece while the counts are live, the rule staying on after them
+        (#539 mutation survivors)."""
+        # The royal queen, transformed, makes the capture: the royal
+        # distance after a jump or reactive capture depends on where it
+        # lands (RULEBOOK: royal distance is between the closest pair of
+        # opposing ROYAL pieces, the royal queen included). Q vs R + R is
+        # r = 1, difference 2; after taking a rook, difference 1, so the
+        # rule stays on and the counts restart at the new distance.
+        def royal(form):
+            queen = form('white')
+            queen.is_transformed = True
+            queen.is_royal = True
+            return queen
+        layouts = [
+            {'a1': King('white'), 'h8': King('black'),
+             'd4': royal(Knight), 'e5': Rook('black'), 'f4': Rook('black')},
+            {'a1': King('white'), 'h8': King('black'),
+             'd4': royal(Bishop), 'e5': Rook('black'), 'c5': Rook('black')},
+            {'a1': King('white'), 'h8': King('black'),
+             'd4': royal(Knight), 'd5': Rook('black'), 'c6': Rook('black')},
+        ]
+        e, g = from_position(path, layouts[seed % 3],
+                             captured={'white': ['knight', 'bishop'],
+                                       'black': []})
+        # No ordinary captures: the first capture is the rare one, made
+        # while the rule is on.
+        return e, g, rare_capture_policy(random.Random(seed), plain=0)
+    out['tiny_rare_captures'] = (tiny_rare_captures,
+                                 'Tiny Endgame: jump, reactive and '
+                                 'manipulated jump captures while active')
 
     def promotion(path, seed):
         """Pawns one step from promotion, with a rook and a knight already

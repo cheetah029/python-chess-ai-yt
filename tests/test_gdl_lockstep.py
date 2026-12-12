@@ -72,6 +72,7 @@ PLAN = [
     ('tiny_boulder', range(3), 300),
     ('tiny_by_promotion', range(3), 300),
     ('tiny_limit', range(3), 300),
+    ('tiny_rare_captures', range(6), 300),
     ('promotion', range(6), 300),
     ('double_manipulation_knight', range(4), 200),
     ('bishops', range(4), 300),
