@@ -215,14 +215,14 @@ A neutral piece, not present in standard chess.
 ### Tiny Endgame Rule
 
 The active rulebook version (in `RULEBOOK.md`):
-- Applies when no pawns AND (≤4 pieces OR ≤6 pieces with both sides ≥2 non-king AND diff ≤1).
+- Applies when no pawns AND **≤6 non-king non-neutral** pieces (boulder excluded, kings ignored) AND the position balances under cancel-queens + **1-to-2** valuation (details below). Activation is judged on the resulting position after each turn.
 - Uses a "distance count" mechanism (Manhattan distance between closest opposing royals; each value 1–14 has a count cap of 3).
 - Non-capture move that would push the resulting royal distance count over 3 is illegal.
 - EVERY capture is exempt from that limit and resets the counts. That includes a king taking a friendly piece, an accepted knight jump-capture, and a **king taking the boulder** (user decision 2026-11-27: irreversible, at most once per game). The engine's searcher still does NOT mark king-takes-boulder `is_capture` (its tactical classification is unchanged); only the count update treats it as a capture.
 - If all legal turns would do so, player loses.
 
-**Current adopted form (2026-05-26):**
-- Activation: no pawns AND **≤6 non-king** pieces (boulder excluded, kings ignored) AND cancel-queens + **1-to-2** valuation balances.
+**Balance check (adopted 2026-05-26; replaced the older "≤4 pieces, or ≤6 with both sides ≥2 non-king and difference ≤1" activation):**
+- A royal queen and a promoted queen each count as a queen, in any transformation form.
 - Balance check: cancel queens (q = min(Q_W, Q_B)); r = |Q_W − Q_B|; check `r ≤ N_L − N_M ≤ 2r` (for r≥1) or `N_M = N_L` (for r=0), where N is non-queen non-king count.
 
 The 1-to-2 cap (vs the earlier 1-to-3) reflects the analysis that all r=1 surplus=3 positions (K+Q vs K + 3-non-queens) are forceable for the +material side under optimal play, so they don't need rule activation.
