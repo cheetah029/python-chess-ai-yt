@@ -600,3 +600,47 @@ Since an alias is a name for its literal, **P1 looks through aliases**. An alias
 the statements that call it directly or through a chain of aliases, with the intermediate
 aliases left out. P1 keeps an alias when all of those callers have a `terminal` or `goal` head.
 Nothing else changes.
+
+---
+
+## Adoption (2026-12-12): C3 is V2.3's design
+
+**The user's decision of 2026-12-12.** `lgref_v23_c3` (amendment 8) is V2.3's design: r7a (full
+A + B + amendment 7) plus P1 and P2. It was chosen by the strictly-better rule, on the evidence
+in `results-v23-alias-variants.md` (1280f70).
+
+**C3's evidence on the development games:**
+- It is at least as good as frozen V2.2 on every measure, and clearly better on 61 cells.
+- It groups all 7 small original dev games exactly as V2.2 does.
+- Consistency, mean over the 8 dev games:
+
+| rewrite family | V2.2 | C3 |
+|---|---|---|
+| old six | 0.964 | 0.965 |
+| new five | 0.921 | 0.999 |
+| development rewordings | 0.890 | 0.965 |
+| guarded successor | 0.837 | 0.999 |
+
+- Royal Chess, inspection only, approximate alignment:
+
+| description | V2.2 | C3 |
+|---|---|---|
+| 597 statements | 0.881 | 0.883 |
+| 669 statements | 0.746 | 0.816 |
+| 772 statements | 0.767 | 0.851 |
+
+**The other two combined candidates failed:**
+- **`lgref_v23_c1`** (P1 only): othello4's removal check against V2.2 is 0/0/6, because
+  `discs` is read through.
+- **`lgref_v23_c2`** (P2 only): nim `inline` is clearly worse (0.957 → 0.951), and nim and
+  corridor each get a one-statement group, because `empty_pile` and `home` are read through.
+
+**Still to come before any freeze:**
+1. Homestead's removal check on C3. Homestead's groups differ from V2.2's under every V2.3
+   candidate (amendment 1), so its removal check enters the verdict.
+2. Experiment 1 (pool metrics) on C3 for homestead.
+3. A NEW blind rewording set, written by a fresh agent that has never seen groupings or V2.3's
+   code, as the final check.
+
+**Freezing V2.3 needs the user's separate approval.** There is no freeze, held-out run or
+test-set run before it.
