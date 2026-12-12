@@ -916,6 +916,27 @@ def lgref_v23_r5(nodes, seed=0, together=None, **_kw):
                                   'lgref_v23_r5')
 
 
+def lgref_v23_c1(nodes, seed=0, together=None, **_kw):
+    """Amendment 8: Full A + P1 (ending-condition aliases kept), B, 7."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C1,
+                           'lgref_v23_c1')
+
+
+def lgref_v23_c2(nodes, seed=0, together=None, **_kw):
+    """Amendment 8: Full A + P2 (shared-helper aliases kept), B, 7."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C2,
+                           'lgref_v23_c2')
+
+
+def lgref_v23_c3(nodes, seed=0, together=None, **_kw):
+    """Amendment 8: Full A + P1 + P2, B, 7."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3,
+                           'lgref_v23_c3')
+
+
 def lgref_v23_r7a(nodes, seed=0, together=None, **_kw):
     """Amendment 7 (fluent-flow reading) on r4 (full A + B)."""
     from lgref.identify import v23
@@ -998,6 +1019,9 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_r7b', lgref_v23_r7b),
     ('lgref_v23_r7c', lgref_v23_r7c),
     ('lgref_v23_r7d', lgref_v23_r7d),
+    ('lgref_v23_c1', lgref_v23_c1),
+    ('lgref_v23_c2', lgref_v23_c2),
+    ('lgref_v23_c3', lgref_v23_c3),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),

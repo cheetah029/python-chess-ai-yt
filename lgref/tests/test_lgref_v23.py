@@ -563,3 +563,65 @@ def test_verify_catches_a_broken_guarded_successor(monkeypatch):
                                         for j, i in enumerate(keep)}
     monkeypatch.setitem(R.FUNCTIONS, 'guarded_successor', broken)
     assert R.verify('guarded_successor', text, states)
+
+
+# ---- amendment 8 (P1, P2; lgref_v23_c1..c3) --------------------------------
+
+P1P2 = _game(
+    'role(a)', 'init(n(0))', 'succ(0,1)', 'succ(1,2)',
+    'over :- true(n(2))',                      # callers: terminal, goal
+    'seen(X) :- true(n(X))',                   # callers: goal and legal
+    'step2(X,Y) :- succ(X,Y)',                 # succ: facts only
+    'reach(X,Y) :- link(X,Y)',                 # link: a rule, other caller
+    'link(X,Y) :- succ(X,Y)',
+    'far(X) :- link(X,2)',
+    'legal(a,inc) :- seen(X) & step2(X,Y) & reach(X,Y) & far(X)',
+    'next(n(Y)) :- does(a,inc) & true(n(X)) & succ(X,Y)',
+    'terminal :- over', 'goal(a,100) :- over & seen(2)')
+
+
+def test_p1_keeps_only_aliases_called_by_terminal_and_goal_alone():
+    forms = parse_infix(P1P2)
+    table = v23.aliases(forms)
+    kept = v23.kept_by_p1_p2(forms, table, p1=True, p2=False)
+    assert 'over' in kept and 'seen' not in kept
+
+
+def test_p2_keeps_only_aliases_of_a_shared_derived_relation():
+    forms = parse_infix(P1P2)
+    table = v23.aliases(forms)
+    kept = v23.kept_by_p1_p2(forms, table, p1=False, p2=True)
+    assert 'reach' in kept          # link: a rule, also called by far
+    assert 'step2' not in kept      # succ: facts only, not derived
+    assert 'seen' not in kept       # true: a keyword
+
+
+def test_p1_p2_off_is_r7a():
+    forms = parse_infix(P1P2)
+    pre_a, _c, ca = v23.preprocess(forms, v23.RULES_R7A)
+    pre_b, _c, cb = v23.preprocess(forms, tuple(
+        r for r in v23.RULES_C3 if r not in ('p1', 'p2')))
+    assert pre_a == pre_b and ca == cb
+
+
+@pytest.mark.parametrize('game', DEV)
+def test_p1_p2_decide_alike_on_the_original_and_every_rewording(game):
+    forms = parse_infix(open(catalog.game_path(game)).read())
+    names = (R.REWRITES + R.REPRESENTATION_REWRITES + R.GUARDED_REWRITES
+             + getattr(R, 'BLIND_REWRITES', ()))
+    base_table = v23.aliases(forms)
+    base = v23.kept_by_p1_p2(forms, base_table)
+    for name in names:
+        new, _p = R.rewrite(name, forms)
+        table = v23.aliases(new)
+        kept = v23.kept_by_p1_p2(new, table)
+        for alias in set(base_table) & set(table):
+            assert (alias in base) == (alias in kept), (game, name, alias)
+
+
+@pytest.mark.parametrize('game,changed', [
+    ('nim', ()), ('corridor', ()), ('othello4', ())])
+def test_c3_keeps_the_small_original_games_as_v22(game, changed):
+    nodes = load(catalog.game_path(game))
+    a, b = methods.lgref_v22(nodes), methods.lgref_v23_c3(nodes)
+    assert sorted(map(sorted, a.groups)) == sorted(map(sorted, b.groups))

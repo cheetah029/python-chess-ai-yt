@@ -53,6 +53,10 @@ RULES_R4N = RULES_R3 + ('aliases_narrow', 'implied')
 #: amendment 6: only aliases of a keyword read (true, does, legal), and B
 RULES_R6K = RULES_R3 + ('aliases_keyword', 'implied')
 KEYWORD_READS = ('true', 'does', 'legal')
+#: amendment 8: Full A + P1 / P2, with B and amendment 7
+RULES_C1 = RULES_R4 + ('fluentflow', 'p1')
+RULES_C2 = RULES_R4 + ('fluentflow', 'p2')
+RULES_C3 = RULES_R4 + ('fluentflow', 'p1', 'p2')
 #: amendment 7 on top of each alias candidate
 RULES_R7A = RULES_R4 + ('fluentflow',)
 RULES_R7C = RULES_R4N + ('fluentflow',)
@@ -732,6 +736,37 @@ def aliases(forms, narrow=False, keyword_only=False):
     return out
 
 
+def kept_by_p1_p2(forms, table, p1=True, p2=True):
+    """Amendment 8: the aliases kept as written.
+    P1: every caller (a statement other than the alias's definition
+    whose body mentions it) has a `terminal` or `goal` head.
+    P2: the alias's literal calls a derived relation (defined by at
+    least one rule, not a keyword) that some statement other than the
+    alias's definition also mentions in its body."""
+    mentions = []
+    for form in forms:
+        found = set()
+        for goal in _body(form):
+            _collect(goal, found)
+        mentions.append(found)
+    rule_defined = {_name(_head(f)) for f in forms if _is_rule(f)}
+    kept = set()
+    for name, (_head_, literal, index) in table.items():
+        callers = [i for i, m in enumerate(mentions)
+                   if i != index and name in m]
+        if p1 and callers and all(
+                _name(_head(forms[i])) in ('terminal', 'goal')
+                for i in callers):
+            kept.add(name)
+            continue
+        lname = _name(literal)
+        if p2 and lname in rule_defined and lname not in _NOT_RELATIONS \
+                and any(lname in m for i, m in enumerate(mentions)
+                        if i != index):
+            kept.add(name)
+    return kept
+
+
 def _has_constant(term):
     if isinstance(term, tuple):
         return any(_has_constant(c) for c in term[1:])
@@ -784,6 +819,10 @@ def preprocess(forms, rules, keep_aliases=()):
         if (full or narrow or keyword) else {}
     for name in keep_aliases:                # amendment 5: kept as written
         table.pop(name, None)
+    if 'p1' in rules or 'p2' in rules:       # amendment 8
+        for name in kept_by_p1_p2(forms, table, 'p1' in rules,
+                                  'p2' in rules):
+            table.pop(name, None)
     alias_at = {i for _h, _l, i in table.values()}
     out, changed, callers = [], set(), {i: [] for i in alias_at}
     counter = [0]
