@@ -750,10 +750,23 @@ def kept_by_p1_p2(forms, table, p1=True, p2=True):
             _collect(goal, found)
         mentions.append(found)
     rule_defined = {_name(_head(f)) for f in forms if _is_rule(f)}
+    alias_at = {i: n for n, (_h, _l, i) in table.items()}
+
+    def callers_of(name, seen=()):
+        """Callers through chains of aliases (the aliases left out)."""
+        out = []
+        for i, m in enumerate(mentions):
+            if name not in m or i == table[name][2]:
+                continue
+            if i in alias_at and alias_at[i] not in seen:
+                out.extend(callers_of(alias_at[i], seen + (name,)))
+            elif i not in alias_at:
+                out.append(i)
+        return out
+
     kept = set()
     for name, (_head_, literal, index) in table.items():
-        callers = [i for i, m in enumerate(mentions)
-                   if i != index and name in m]
+        callers = callers_of(name)
         if p1 and callers and all(
                 _name(_head(forms[i])) in ('terminal', 'goal')
                 for i in callers):
