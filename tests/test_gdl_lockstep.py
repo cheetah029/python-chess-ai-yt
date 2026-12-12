@@ -22,8 +22,8 @@ proves nothing, so the counts are asserted too.
 
 The long version (hundreds of games, no cap) is tools/gdl_lockstep.py.
 
-The engine plays WITHOUT the Tiny Endgame rule here
-(lockstep_scenarios.ENGINE_TINY) until the GDL states its activation.
+The engine plays WITH its Tiny Endgame rule (lockstep_scenarios.ENGINE_TINY)
+since the GDL states the activation (#539).
 """
 
 import collections
@@ -67,6 +67,12 @@ PLAN = [
     ('identity_intersection', range(1), 250),
     ('identity_two_ways_knight_queen', range(1), 250),
     ('identity_two_ways_crossing', range(1), 250),
+    ('tiny_balance', range(3), 300),
+    ('tiny_activate_by_capture', range(3), 300),
+    ('tiny_boulder', range(3), 300),
+    ('tiny_by_promotion', range(3), 300),
+    ('tiny_limit', range(3), 300),
+    ('tiny_rare_captures', range(6), 300),
     ('promotion', range(6), 300),
     ('double_manipulation_knight', range(4), 200),
     ('bishops', range(4), 300),

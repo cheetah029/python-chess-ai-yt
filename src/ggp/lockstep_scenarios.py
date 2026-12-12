@@ -13,12 +13,9 @@ import random
 from .cross_validation import board_to_gdl_facts
 from . import lockstep
 
-#: Whether the ENGINE plays with the Tiny Endgame rule. Off until the
-#: GDL states the rule's activation (it is still a sketch there, so the
-#: GDL never switches the rule on, and a game that reaches a tiny
-#: endgame would disagree for that known reason alone). The activation
-#: change turns this on and adds the tiny-endgame scenarios to the test.
-ENGINE_TINY = False
+#: Whether the ENGINE plays with the Tiny Endgame rule. On since the GDL
+#: states its activation (#539); every scenario is checked with it.
+ENGINE_TINY = True
 
 
 def _sq(name):
@@ -61,6 +58,21 @@ def from_position(gdl_path, pieces, mover='white', turn=10,
     ggp = GGPGame.from_file(gdl_path)
     ggp.state = set(board_to_gdl_facts(board, mover))
     return engine, ggp
+
+
+#: A pawn on each side, out of the way. A repetition scenario carries
+#: them so the position never qualifies for the Tiny Endgame (a pawn
+#: remains), whose limit would otherwise forbid turns before any third
+#: occurrence (#539).
+QUIET_PAWNS = (('h2', 'white'), ('a7', 'black'))
+
+
+def with_quiet_pawns(pieces):
+    from piece import Pawn
+    out = dict(pieces)
+    for square, colour in QUIET_PAWNS:
+        out.setdefault(square, Pawn(colour))
+    return out
 
 
 def opened(engine, ggp, term):
@@ -112,6 +124,31 @@ def capture_policy(rng, bias=0.6):
         taking = [t for t in terms if not lockstep._reversible(board, t)]
         if taking and rng.random() < bias:
             return taking[rng.randrange(len(taking))]
+        return terms[rng.randrange(len(terms))]
+    return choose
+
+
+def rare_capture_policy(rng, words=('jump', 'reactive'), bias=0.9,
+                        plain=0.5):
+    """Turns whose kind names one of `words` first (jump captures,
+    reactive captures, manipulated jump captures), with probability
+    `bias`; then other captures, with probability `plain`; then any
+    turn (#539: the Tiny Endgame's count reset after these rare
+    captures)."""
+    def choose(terms, engine, ply):
+        rare = [t for t in terms
+                if any(w in str(t[0]) for w in words)]
+        if rare and rng.random() < bias:
+            return rare[rng.randrange(len(rare))]
+        taking = [t for t in terms
+                  if not lockstep._reversible(engine.board, t)]
+        if taking and rng.random() < plain:
+            return taking[rng.randrange(len(taking))]
+        if plain == 0:
+            quiet = [t for t in terms
+                     if lockstep._reversible(engine.board, t)]
+            if quiet:
+                return quiet[rng.randrange(len(quiet))]
         return terms[rng.randrange(len(terms))]
     return choose
 
@@ -182,8 +219,9 @@ def scenarios():
         """Base-form queens that can only step: the enemy king and queen
         cannot be manipulated, and no other piece stands in a queen's
         line of sight, so the queens' one-square moves are what repeats."""
-        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
-                                    'b3': Queen('white'), 'g6': Queen('black')})
+        e, g = from_position(path, with_quiet_pawns(
+            {'a1': King('white'), 'h8': King('black'),
+             'b3': Queen('white'), 'g6': Queen('black')}))
         rng = random.Random(seed)
         seek = lockstep.repetition_seeking_policy(rng, seek=0.97)
 
@@ -271,7 +309,7 @@ def scenarios():
         its third occurrence is forbidden for WHITE's turn -- the turn
         that creates the identity field under test -- not a king
         shuffle."""
-        e, g = from_position(path, pieces, **kw)
+        e, g = from_position(path, with_quiet_pawns(pieces), **kw)
         opened(e, g, white[0])
         return e, g, cycle_policy(random.Random(seed),
                                   list(white[1:]) + [white[0]], black)
@@ -373,7 +411,7 @@ def scenarios():
     # (not consulted): the engine counts them as different states, so an
     # identity rule that merges or splits them wrongly is caught (#450).
     def _two_ways(path, seed, pieces, mover_out, mover_in, **kw):
-        e, g = from_position(path, pieces, **kw)
+        e, g = from_position(path, with_quiet_pawns(pieces), **kw)
         white = [mover_in, _k('a1', 'b1'), _k('b1', 'a1'), mover_out]
         return e, g, cycle_policy(random.Random(seed), white, black_king)
 
@@ -444,6 +482,61 @@ def scenarios():
         return e, g, capture_policy(random.Random(seed), bias=0.5)
     out['tiny_boulder'] = (tiny_boulder,
                            'Tiny Endgame: king takes boulder resets counts')
+
+    def tiny_by_promotion(path, seed):
+        """The last pawn promotes: the position becomes pawnless, and with
+        K+Q vs K+R it qualifies, so the rule switches on after a
+        non-capture turn (the engine's promotion path)."""
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'c7': Pawn('white'), 'e4': Rook('black')})
+        return e, g, capture_policy(random.Random(seed), bias=0.9)
+    out['tiny_by_promotion'] = (tiny_by_promotion,
+                                'Tiny Endgame: activation when the last '
+                                'pawn promotes')
+
+    def tiny_limit(path, seed):
+        """K+R vs K+R, active from the start, shuffling: distance counts
+        climb to the limit, turns are forbidden, and a player can run out
+        of legal turns."""
+        e, g = from_position(path, {'a1': King('white'), 'h8': King('black'),
+                                    'd4': Rook('white'), 'e5': Rook('black')})
+        return e, g, lockstep.repetition_seeking_policy(random.Random(seed),
+                                                        seek=0.5)
+    out['tiny_limit'] = (tiny_limit, 'Tiny Endgame: the limit forbids turns')
+
+    def tiny_rare_captures(path, seed):
+        """Active from the start; the royal queen, in knight or bishop
+        form, among enemy rooks: jump and reactive captures by a royal
+        piece while the counts are live, the rule staying on after them
+        (#539 mutation survivors)."""
+        # The royal queen, transformed, makes the capture: the royal
+        # distance after a jump or reactive capture depends on where it
+        # lands (RULEBOOK: royal distance is between the closest pair of
+        # opposing ROYAL pieces, the royal queen included). Q vs R + R is
+        # r = 1, difference 2; after taking a rook, difference 1, so the
+        # rule stays on and the counts restart at the new distance.
+        def royal(form):
+            queen = form('white')
+            queen.is_transformed = True
+            queen.is_royal = True
+            return queen
+        layouts = [
+            {'a1': King('white'), 'h8': King('black'),
+             'd4': royal(Knight), 'e5': Rook('black'), 'f4': Rook('black')},
+            {'a1': King('white'), 'h8': King('black'),
+             'd4': royal(Bishop), 'e5': Rook('black'), 'c5': Rook('black')},
+            {'a1': King('white'), 'h8': King('black'),
+             'd4': royal(Knight), 'd5': Rook('black'), 'c6': Rook('black')},
+        ]
+        e, g = from_position(path, layouts[seed % 3],
+                             captured={'white': ['knight', 'bishop'],
+                                       'black': []})
+        # No ordinary captures: the first capture is the rare one, made
+        # while the rule is on.
+        return e, g, rare_capture_policy(random.Random(seed), plain=0)
+    out['tiny_rare_captures'] = (tiny_rare_captures,
+                                 'Tiny Endgame: jump, reactive and '
+                                 'manipulated jump captures while active')
 
     def promotion(path, seed):
         """Pawns one step from promotion, with a rook and a knight already

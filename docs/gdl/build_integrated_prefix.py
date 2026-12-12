@@ -117,6 +117,26 @@ def _thread(lit, dependent, role, move):
     return lit
 
 
+def _reads_state(forms):
+    """Predicates that read a STATE through `holds` (step 10), directly or
+    through others: the relations whose truth depends on a candidate
+    turn's resulting position."""
+    rules = [f for f in forms if isinstance(f, tuple) and f and f[0] == '<='
+             and len(f) > 2]
+    found = {'holds'}
+    changed = True
+    while changed:
+        changed = False
+        for rule in rules:
+            head = _pred(rule[1])
+            if head in found or head == 'next':
+                continue
+            if any(_pred(lit) in found for lit in _literals(rule[2:])):
+                found.add(head)
+                changed = True
+    return found
+
+
 def move_parameterise(forms):
     """Rewrite the transition rules as a relation over a CANDIDATE turn.
 
@@ -142,7 +162,20 @@ def move_parameterise(forms):
     validations check the result.
     """
     dependent = turn_dependent(forms)
+    reads_after = _reads_state(forms)
     zero_ary = set()
+    own = {}            # fluent -> arity, for fluents given their own relation
+    # A fluent goes to its own relation when ANY of its next rules reads
+    # the after-turn position; then ALL its rules go there, so each
+    # fluent's transitions stay in one relation.
+    own_fluents = set()
+    for form in forms:
+        if (isinstance(form, tuple) and form and form[0] == '<='
+                and _pred(form[1]) == 'next'
+                and isinstance(form[1][1], tuple) and len(form[1][1]) > 1
+                and any(_pred(lit) in reads_after or _pred(lit) == 'holds'
+                        for lit in _literals(form[2:]))):
+            own_fluents.add(form[1][1][0])
     out = []
     for form in forms:
         if not (isinstance(form, tuple) and form and form[0] == '<='):
@@ -175,7 +208,18 @@ def move_parameterise(forms):
                 zero = fluent
             elif isinstance(fluent, tuple) and len(fluent) == 1:
                 zero = fluent[0]
-        if head_pred == 'next' and zero is not None:
+        if (head_pred == 'next' and zero is None
+                and _pred(head[1]) in own_fluents):
+            # STRATIFICATION (#539): a fluent whose update reads the
+            # position AFTER the turn (through holds / after_turn) cannot
+            # be an `after` rule, or `after` would depend negatively on
+            # itself. It gets its own candidate-turn relation and bridge,
+            # like a fluent with no arguments.
+            fluent = head[1]
+            new_head = (fluent[0] + '_after',) + tuple(fluent[1:]) + (
+                role, move)
+            own[fluent[0]] = len(fluent) - 1
+        elif head_pred == 'next' and zero is not None:
             # A fluent with no arguments (`boulder_first_move`,
             # `tiny_endgame_active`) gets its own candidate-turn relation
             # and bridge below, so no reader needs to treat `after`'s
@@ -193,6 +237,12 @@ def move_parameterise(forms):
                 ('true', ('control', TURN_ROLE)),
                 ('does', TURN_ROLE, TURN_MOVE),
                 ('after', '?f', TURN_ROLE, TURN_MOVE)))
+    for name in sorted(own):
+        args = tuple('?a%d' % i for i in range(own[name]))
+        out.append(('<=', ('next', (name,) + args),
+                    ('true', ('control', TURN_ROLE)),
+                    ('does', TURN_ROLE, TURN_MOVE),
+                    ((name + '_after',) + args + (TURN_ROLE, TURN_MOVE))))
     for name in sorted(zero_ary):
         out.append(('<=', ('next', (name,)),
                     ('true', ('control', TURN_ROLE)),

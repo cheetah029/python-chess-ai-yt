@@ -42,6 +42,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'src'))
 GDL = os.path.join(ROOT, 'docs', 'gdl', 'integrated.gdl')
 STEP10 = os.path.join(ROOT, 'docs', 'gdl', 'step10_add_repetition_rule.gdl')
+STEP11 = os.path.join(ROOT, 'docs', 'gdl', 'step11_add_tiny_endgame_rule.gdl')
 
 #: (scenario, seed, ply cap) -- the repetition scenarios first, where a
 #: broken Repetition Rule shows; then one game from the opening. The
@@ -52,6 +53,11 @@ PLAN = [(name, seed, 250) for seed in (0,) for name in (
     'repetition_knights', 'repetition_bishops', 'repetition_boulder',
     'repetition_pawns_sideways', 'repetition_transform',
     'repetition_manipulate')] + [('opening', 0, None)]
+
+#: Stage 1 for the Tiny Endgame statements (#539): its own scenarios.
+TINY_PLAN = [(name, seed, 300) for seed in (0, 1, 2) for name in (
+    'tiny_balance', 'tiny_activate_by_capture', 'tiny_boulder',
+    'tiny_by_promotion', 'tiny_limit')]
 
 
 def full_plan():
@@ -86,6 +92,11 @@ TIMEOUT_S = 900
 RSS_CAP_MB = 3500
 
 
+#: Relations the build adds for fluents whose update reads the after-turn
+#: position (#539): their rules are step 11's, rewritten by the build.
+_ADDED_AFTER = ('distance_count_after', 'tiny_endgame_active_after')
+
+
 def _norm(text):
     return re.sub(r'\s+', '', text)
 
@@ -107,6 +118,10 @@ def targets(gdl_path=GDL):
         if re.match(r'step[1-9]_', name):
             earlier |= statements(os.path.join(os.path.dirname(STEP10), name))
     step10 = statements(STEP10) - earlier
+    # Step 11 repeats steps 1-10 too, but REWRITES some step-10 rules
+    # (tiny_endgame_forbids joins every legal rule); only statements new
+    # in step 11 count as step 11's.
+    step11 = statements(STEP11) - earlier - step10
     out = []
     with open(gdl_path) as handle:
         for number, line in enumerate(handle, 1):
@@ -118,6 +133,9 @@ def targets(gdl_path=GDL):
                 out.append((number, 'transition', text))
             elif _norm(text) in step10:
                 out.append((number, 'step10', text))
+            elif (_norm(text) in step11
+                  or head.split('(')[0] in _ADDED_AFTER):
+                out.append((number, 'step11', text))
     return out
 
 
@@ -159,6 +177,8 @@ def _worker(path, plan=None):
     table = scenarios()
     if plan is None:
         plan = PLAN
+    elif plan == 'tiny':
+        plan = TINY_PLAN
     elif plan == 'full':
         if not static_guard_ok(path):
             print(json.dumps({'verdict': 'killed', 'at': ['static', 0],
@@ -197,14 +217,15 @@ def _rss_mb(pid):
 
 
 def run(out_path, workers=3, limit=None, gdl_path=GDL, only=None,
-        stage='1'):
+        stage='1', kind=None):
     done = set()
     if os.path.exists(out_path):
         with open(out_path) as handle:
             done = {json.loads(line)['id'] for line in handle}
     lines = open(gdl_path).read().split('\n')
     todo = [m for m in mutants(gdl_path) if m[0] not in done
-            and (only is None or m[0] in only)]
+            and (only is None or m[0] in only)
+            and (kind is None or m[4] == kind)]
     if limit:
         todo = todo[:limit]
     print('%s %d mutants to run (%d already done)'
@@ -224,7 +245,8 @@ def run(out_path, workers=3, limit=None, gdl_path=GDL, only=None,
                 handle.write('\n'.join(copy))
             proc = subprocess.Popen(
                 [sys.executable, os.path.abspath(__file__), '--worker', path]
-                + (['--full'] if stage == '2' else []),
+                + (['--full'] if stage == '2' else [])
+                + (['--tiny'] if stage == '1' and kind == 'step11' else []),
                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
             running.append((proc, time.time(), mid, op, kind, path))
         time.sleep(0.5)
@@ -276,21 +298,27 @@ def main(argv=None):
     parser.add_argument('--limit', type=int)
     parser.add_argument('--summary', action='store_true')
     parser.add_argument('--full', action='store_true')
+    parser.add_argument('--tiny', action='store_true',
+                        help='worker: play the Tiny Endgame scenarios')
+    parser.add_argument('--kind', help='only mutants of this kind '
+                        '(guard, step10, step11, transition)')
     parser.add_argument('--stage2-from', help='stage-1 results: re-run '
                         'only their survivors, against every lockstep '
                         'scenario and the static guard check')
     args = parser.parse_args(argv)
     if args.worker:
-        _worker(args.worker, 'full' if args.full else None)
+        _worker(args.worker, 'full' if args.full else
+                'tiny' if args.tiny else None)
     elif args.stage2_from:
         survivors = {json.loads(line)['id'] for line in open(args.stage2_from)
                      if json.loads(line)['verdict'] in ('survived', 'timeout')}
-        run(args.out, args.workers, args.limit, only=survivors, stage='2')
+        run(args.out, args.workers, args.limit, only=survivors, stage='2',
+            kind=args.kind)
     elif args.summary:
         for key, counts in sorted(summary(args.out).items()):
             print(key, counts)
     else:
-        run(args.out, args.workers, args.limit)
+        run(args.out, args.workers, args.limit, kind=args.kind)
 
 
 if __name__ == '__main__':

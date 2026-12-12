@@ -130,7 +130,7 @@ def test_the_separation_is_PARTIAL_and_this_records_which_part():
 @pytest.mark.parametrize('predicate', [
     'boulder_cooldown',
     pytest.param('invulnerable', marks=XFAIL_530),
-    pytest.param('distance_count', marks=XFAIL_530),
+    'distance_count',            # own relation since #539, read correctly
     'tiny_endgame_active',
     'pawn_forward',
 ])

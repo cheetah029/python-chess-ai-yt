@@ -86,9 +86,11 @@ PATHS = {
 # Rule, every transition stated once as after(F, ROLE, MOVE) (option A),
 # so its forms, nodes and edges change, and every state in the trace
 # carries its state_repetition_count facts.
+# #539 re-recorded forms, nodes and edges (trace unchanged): the
+# description states the Tiny Endgame activation (772 statements).
 BEFORE = {
-    'royal': {'forms': '595aad1b3202287a', 'nodes': '1afb10dbf5a94f9a',
-              'edges': 'bfefa1fa08b6aa53', 'trace': '7922ee8390607e96',
+    'royal': {'forms': 'b03e5a7d15ced8dd', 'nodes': '3f2ec5adc20a6b1e',
+              'edges': '159037e0a99d29eb', 'trace': '7922ee8390607e96',
               'trace_len': 6},
     'nim': {'forms': '5cd578b991194c67', 'nodes': '27c15717df191d83',
             'edges': '6f68f4578b8b08ee', 'rules': '4f8608fa4a9572e0',
