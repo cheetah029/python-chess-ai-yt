@@ -177,32 +177,48 @@ against V2.2.
 
 | candidate | game | vs V2.2 (w/t/l) | vs V2.1 (w/t/l) | valid removals / groups, candidate | V2.2 |
 |---|---|---|---|---|---|
-| c1, r7a + ending-condition aliases kept | homestead | not yet measured (held until the design is final) | | | |
+| c1, r7a + ending-condition aliases kept | homestead | 1 / 41 / 3 | 41 / 2 / 2 | 37 / 57 | 36 / 56 |
 | c1, r7a + ending-condition aliases kept | othello4 | 0 / 0 / 6 | 0 / 0 / 6 | 2 / 9 | 3 / 9 |
 | c2, r7a + shared-helper aliases kept | corridor | 2 / 4 / 0 | 2 / 2 / 2 | 5 / 11 | 4 / 10 |
-| c2, r7a + shared-helper aliases kept | homestead | not yet measured (held until the design is final) | | | |
+| c2, r7a + shared-helper aliases kept | homestead | 1 / 41 / 3 | 41 / 2 / 2 | 37 / 57 | 36 / 56 |
 | c2, r7a + shared-helper aliases kept | nim | 1 / 2 / 0 | 0 / 0 / 0 | 2 / 7 | 1 / 6 |
-| c3, r7a + both kept | homestead | not yet measured (held until the design is final) | | | |
+| c3, r7a + both kept | homestead | 1 / 41 / 3 | 41 / 2 / 2 | 37 / 57 | 36 / 56 |
 | r4, full A | corridor | 2 / 4 / 0 | 2 / 2 / 2 | 5 / 11 | 4 / 10 |
-| r4, full A | homestead | not yet measured (held until the design is final) | | | |
+| r4, full A | homestead | 1 / 41 / 3 | 41 / 2 / 2 | 37 / 57 | 36 / 56 |
 | r4, full A | nim | 1 / 2 / 0 | 0 / 0 / 0 | 2 / 7 | 1 / 6 |
 | r4, full A | othello4 | 0 / 0 / 6 | 0 / 0 / 6 | 2 / 9 | 3 / 9 |
-| r4n, narrow A | homestead | not yet measured (held until the design is final) | | | |
-| r5, full A + safeguard | homestead | not yet measured (held until the design is final) | | | |
+| r4n, narrow A | homestead | 1 / 41 / 3 | 41 / 2 / 2 | 37 / 57 | 36 / 56 |
+| r5, full A + safeguard | homestead | 1 / 41 / 3 | 41 / 2 / 2 | 37 / 57 | 36 / 56 |
 | r5, full A + safeguard | othello4 | 0 / 0 / 6 | 0 / 0 / 6 | 2 / 9 | 3 / 9 |
 | r6k, keyword-only A | corridor | 2 / 4 / 0 | 2 / 2 / 2 | 5 / 11 | 4 / 10 |
-| r6k, keyword-only A | homestead | not yet measured (held until the design is final) | | | |
+| r6k, keyword-only A | homestead | 1 / 41 / 3 | 41 / 2 / 2 | 37 / 57 | 36 / 56 |
 | r6k, keyword-only A | nim | 1 / 2 / 0 | 0 / 0 / 0 | 2 / 7 | 1 / 6 |
 | r7a, r4 + fluent flow | corridor | 2 / 4 / 0 | 2 / 2 / 2 | 5 / 11 | 4 / 10 |
-| r7a, r4 + fluent flow | homestead | not yet measured (held until the design is final) | | | |
+| r7a, r4 + fluent flow | homestead | 1 / 41 / 3 | 41 / 2 / 2 | 37 / 57 | 36 / 56 |
 | r7a, r4 + fluent flow | nim | 1 / 2 / 0 | 0 / 0 / 0 | 2 / 7 | 1 / 6 |
 | r7a, r4 + fluent flow | othello4 | 0 / 0 / 6 | 0 / 0 / 6 | 2 / 9 | 3 / 9 |
-| r7b, r5 + fluent flow | homestead | not yet measured (held until the design is final) | | | |
+| r7b, r5 + fluent flow | homestead | 1 / 41 / 3 | 41 / 2 / 2 | 37 / 57 | 36 / 56 |
 | r7b, r5 + fluent flow | othello4 | 0 / 0 / 6 | 0 / 0 / 6 | 2 / 9 | 3 / 9 |
-| r7c, r4n + fluent flow | homestead | not yet measured (held until the design is final) | | | |
+| r7c, r4n + fluent flow | homestead | 1 / 41 / 3 | 41 / 2 / 2 | 37 / 57 | 36 / 56 |
 | r7d, r6k + fluent flow | corridor | 2 / 4 / 0 | 2 / 2 / 2 | 5 / 11 | 4 / 10 |
-| r7d, r6k + fluent flow | homestead | not yet measured (held until the design is final) | | | |
+| r7d, r6k + fluent flow | homestead | 1 / 41 / 3 | 41 / 2 / 2 | 37 / 57 | 36 / 56 |
 | r7d, r6k + fluent flow | nim | 1 / 2 / 0 | 0 / 0 / 0 | 2 / 7 | 1 / 6 |
+
+## Experiment 1 on homestead (pool metrics), C3
+
+C3's pool differs from V2.0's on homestead, so its pool metrics are recomputed (`runs/v23_c3_exp1_homestead_dev.json.gz`, 944 rows, at 296d1ec; summary `runs/v23_c3_exp1_summary_dev.json`). Beside it, V2.2's only homestead Experiment 1 (`runs/v22c_exp1_homestead_dev.json`, iteration 1, pool = V2.0's). The removal check and Experiment 1 on homestead ran 56,321 s and 4,140 s of wall time, including about 5 h with the machine asleep; they are not compute times.
+
+| targeted rule | scope | C3 exactness / collateral / F1 | V2.2 (iteration 1) exactness / collateral / F1 |
+|---|---|---|---|
+| no_drought | pool | 106 / 53 / 0.000 | 106 / 53 / 0.000 |
+| no_heating | pool | 60 / 0 / 0.694 | 60 / 0 / 0.694 |
+| no_raid | pool | 0 / 0 / 1.000 | 0 / 0 / 1.000 |
+| no_wolves | pool | 0 / 0 / 1.000 | 0 / 0 / 1.000 |
+| no_drought | pool+groups | 106 / 53 / 0.000 | 106 / 53 / 0.000 |
+| no_heating | pool+groups | 60 / 0 / 0.694 | 60 / 0 / 0.694 |
+| no_raid | pool+groups | 0 / 0 / 1.000 | 0 / 0 / 1.000 |
+| no_wolves | pool+groups | 0 / 0 / 1.000 | 0 / 0 / 1.000 |
+
 
 ## Royal Chess (inspection only, never a target)
 
@@ -252,14 +268,14 @@ Three descriptions: 597 statements (dbdc238); the complete 669 (5c75fbb, #533: e
 
 | candidate | passes | clearly better cells | why not |
 |---|---|---|---|
-| r4, full A | no | 57 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1; othello4: removal check vs V2.2 0/0/6 |
-| r5, full A + safeguard | no | 55 | consistency clearly worse: nim share_condition 0.834 -> 0.781; othello4: removal check vs V2.2 0/0/6 |
-| r4n, narrow A | no | 51 | consistency clearly worse: corridor share_condition 0.832 -> 0.798; consistency clearly worse: montyhall share_condition 0.953 -> 0.909 |
-| r6k, keyword-only A | no | 54 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1 |
-| r7a, r4 + fluent flow | no | 65 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1; othello4: removal check vs V2.2 0/0/6 |
-| r7b, r5 + fluent flow | no | 63 | consistency clearly worse: nim share_condition 0.834 -> 0.781; othello4: removal check vs V2.2 0/0/6 |
-| r7c, r4n + fluent flow | no | 59 | consistency clearly worse: corridor share_condition 0.832 -> 0.798; consistency clearly worse: montyhall share_condition 0.953 -> 0.909 |
-| r7d, r6k + fluent flow | no | 62 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1 |
-| c1, r7a + ending-condition aliases kept | no | 64 | othello4: removal check vs V2.2 0/0/6 |
-| c2, r7a + shared-helper aliases kept | no | 62 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1 |
-| c3, r7a + both kept | yes | 61 | - |
+| r4, full A | no | 57 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1; othello4: removal check vs V2.2 0/0/6; homestead: removal check vs V2.2 1/41/3 |
+| r5, full A + safeguard | no | 55 | consistency clearly worse: nim share_condition 0.834 -> 0.781; othello4: removal check vs V2.2 0/0/6; homestead: removal check vs V2.2 1/41/3 |
+| r4n, narrow A | no | 51 | consistency clearly worse: corridor share_condition 0.832 -> 0.798; consistency clearly worse: montyhall share_condition 0.953 -> 0.909; homestead: removal check vs V2.2 1/41/3 |
+| r6k, keyword-only A | no | 54 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1; homestead: removal check vs V2.2 1/41/3 |
+| r7a, r4 + fluent flow | no | 65 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1; othello4: removal check vs V2.2 0/0/6; homestead: removal check vs V2.2 1/41/3 |
+| r7b, r5 + fluent flow | no | 63 | consistency clearly worse: nim share_condition 0.834 -> 0.781; othello4: removal check vs V2.2 0/0/6; homestead: removal check vs V2.2 1/41/3 |
+| r7c, r4n + fluent flow | no | 59 | consistency clearly worse: corridor share_condition 0.832 -> 0.798; consistency clearly worse: montyhall share_condition 0.953 -> 0.909; homestead: removal check vs V2.2 1/41/3 |
+| r7d, r6k + fluent flow | no | 62 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1; homestead: removal check vs V2.2 1/41/3 |
+| c1, r7a + ending-condition aliases kept | no | 64 | othello4: removal check vs V2.2 0/0/6; homestead: removal check vs V2.2 1/41/3 |
+| c2, r7a + shared-helper aliases kept | no | 62 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1; homestead: removal check vs V2.2 1/41/3 |
+| c3, r7a + both kept | no | 61 | homestead: removal check vs V2.2 1/41/3 |

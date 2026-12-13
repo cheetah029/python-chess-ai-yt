@@ -37,18 +37,27 @@ def test_v22s_old_six_reproduce_its_recorded_consistency():
     assert round(got, 4) == 0.9672
 
 
-def test_only_c3_passes_and_every_failure_has_its_reasons():
-    """Amendment 8 (#532): c3 (r7a with ending-condition and shared-helper
-    aliases kept) is the only candidate at least as good as V2.2
-    everywhere measured; homestead's removal check is still held until
-    the design is final, so this verdict is on the other games."""
+def test_no_candidate_passes_once_homestead_is_scored():
+    """With homestead's removal check (2026-12-13), every candidate loses
+    it to V2.2 (1 / 41 / 3: homestead's groups change the same way under
+    all of them, by amendment 1), so none passes; C3's only reason is
+    homestead."""
     per = av._consistency()
     structure = av._read('v23_alias_structure_dev.json')
     verdict = av.verdicts(per, structure, av.removal(structure))
-    assert {m: ok for m, (ok, _r, _b) in verdict.items()} == {
-        m: m == 'lgref_v23_c3' for m, _l in av.CANDIDATES}
-    assert all(reasons for ok, reasons, _b in verdict.values() if not ok)
-    assert verdict['lgref_v23_c3'][2] > 0      # clearly better somewhere
+    assert not any(ok for ok, _r, _b in verdict.values())
+    assert verdict['lgref_v23_c3'][1] == [
+        'homestead: removal check vs V2.2 1/41/3']
+    assert verdict['lgref_v23_c3'][2] > 0      # clearly better elsewhere
+
+
+def test_homestead_v22_rows_reproduce_round_six():
+    """V2.2's homestead removals in the new run reproduce its recorded
+    round-6 result against V2.1 (41 / 3 / 1, results-v22.md)."""
+    from lgref.bench import v22_display as vd
+    rec = av._read('v23_c3_display_homestead_dev.json.gz')
+    got = vd.d_b(rec, 'lgref_v22', 'lgref_v21_ra', 'ownership')
+    assert (got['wins'], got['ties'], got['losses']) == (41, 3, 1)
 
 
 def test_candidates_are_registered():

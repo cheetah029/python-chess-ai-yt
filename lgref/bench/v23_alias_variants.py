@@ -99,7 +99,8 @@ def _invariants(method, nodes):
              'lgref_v23_r6k': v23.RULES_R6K, 'lgref_v23_r7a': v23.RULES_R7A,
              'lgref_v23_r7b': v23.RULES_R7A, 'lgref_v23_r7c': v23.RULES_R7C,
              'lgref_v23_r7d': v23.RULES_R7D, 'lgref_v23_c1': v23.RULES_C1,
-             'lgref_v23_c2': v23.RULES_C2, 'lgref_v23_c3': v23.RULES_C3}[method]
+             'lgref_v23_c2': v23.RULES_C2,
+             'lgref_v23_c3': v23.RULES_C3}[method]
     keep = nodes
     if rules is not None:
         kept = ()
@@ -327,6 +328,30 @@ def royal_table(runs=RUNS):
     return '\n'.join(lines)
 
 
+def exp1_table(runs=RUNS):
+    """Experiment 1 on homestead: per targeted rule, the closest valid
+    intervention (smallest exactness) for C3 and for V2.2's only homestead
+    run (iteration 1, whose pool is V2.0's), pool-only and pool +
+    displayed groups."""
+    data = _read('v23_c3_exp1_summary_dev.json', runs)
+    lines = ['| targeted rule | scope | C3 exactness / collateral / F1 | '
+             'V2.2 (iteration 1) exactness / collateral / F1 |',
+             '|---|---|---|---|']
+
+    def cell(x):
+        if x is None:
+            return 'no valid intervention'
+        f1 = '-' if x['f1'] is None else '{:.3f}'.format(x['f1'])
+        return '{} / {} / {}'.format(x['exactness'], x['collateral'], f1)
+    for scope in ('pool', 'pool+groups'):
+        a = data['c3']['closest'][scope]
+        b = data['v22_i1']['closest'][scope]
+        for rule in sorted(set(a) | set(b)):
+            lines.append('| {} | {} | {} | {} |'.format(
+                rule, scope, cell(a.get(rule)), cell(b.get(rule))))
+    return '\n'.join(lines)
+
+
 def build(runs=RUNS):
     per = _consistency(runs)
     structure = _read('v23_alias_structure_dev.json', runs)
@@ -345,14 +370,26 @@ def build(runs=RUNS):
              '|---|---|---|---|---|---|']
     for (method, game), r in sorted(rem.items()):
         if r is None:
-            lines.append('| {} | {} | not yet measured (held until the '
-                         'design is final) | | | |'.format(LABEL[method],
-                                                           game))
+            lines.append('| {} | {} | not measured (only the adopted '
+                         'design, C3, was run on homestead) | | | |'.format(
+                             LABEL[method], game))
             continue
         lines.append('| {} | {} | {} | {} | {} | {} |'.format(
             LABEL[method], game, '{} / {} / {}'.format(*r[0]),
             '{} / {} / {}'.format(*r[1]),
             '{} / {}'.format(*r[2]), '{} / {}'.format(*r[3])))
+    lines += ['', '## Experiment 1 on homestead (pool metrics), C3\n',
+              'C3\'s pool differs from V2.0\'s on homestead, so its pool '
+              'metrics are recomputed '
+              '(`runs/v23_c3_exp1_homestead_dev.json.gz`, 944 rows, at '
+              '296d1ec; summary '
+              '`runs/v23_c3_exp1_summary_dev.json`). Beside it, V2.2\'s only '
+              'homestead Experiment 1 (`runs/v22c_exp1_homestead_dev.json`, '
+              'iteration 1, pool = V2.0\'s). The removal check and '
+              'Experiment 1 on homestead ran 56,321 s and 4,140 s of wall '
+              'time, including about 5 h with the machine asleep; they are '
+              'not compute times.\n',
+              exp1_table(runs) + '\n']
     lines += ['', '## Royal Chess (inspection only, never a target)\n',
               'Three descriptions: 597 statements (dbdc238); the complete '
               '669 (5c75fbb, #533: every transition stated once as '
