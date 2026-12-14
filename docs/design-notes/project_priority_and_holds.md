@@ -17,7 +17,7 @@ HELD and MUST be resumed after V2's heavy runs:
 - the version-table scheduler, paused with `echo 0 > <scratchpad>/version-table/slots`; resume with `echo 1`;
 - the GDL race queue, killed before game 0; resume with `gdl_race_queue.sh $(seq 0 19)`.
 
-Full deferred queue (2026-12-13): `.agents/deferred-queue.md` in the repo — paused jobs (version tables, GDL race, tie-break races, #510 seed 601) and deferred issues. Update it whenever something is paused or resumed.
+ALL remaining tasks (2026-12-13): `REMAINING-TASKS.md` at the checkout root (untracked; update it in real time, every task has an issue); resume commands in `.agents/deferred-queue.md` — paused jobs (version tables, GDL race, tie-break races, #510 seed 601) and deferred issues. Update it whenever something is paused or resumed.
 
 **Why:** the user said forgetting held tasks is important to avoid.
 
