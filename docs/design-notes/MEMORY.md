@@ -73,7 +73,12 @@ Then `git log --oneline -20` for recent design context (commit bodies contain ra
 
 ### How to work (feedback)
 
+- [PLAN AND VALIDATE EVERYTHING](feedback_plan_and_validate_everything.md) — **READ FIRST (user, 2026-12-08).** Comprehensive plan before any decision/implementation; vary+test every hand-chosen value and alternative algorithm; grouping must be invariant to equivalent GDL; check >20-min jobs; explain methodology proactively.
+- [NEVER cap games](feedback_never_cap_games.md) — **no move/turn caps anywhere (training too) unless the user says so; only memory overload may stop work without asking.**
 - [Measurement discipline](feedback_measurement_discipline.md) — **READ before any multi-minute run or guard test.** Never extrapolate a stopping decision from one timing sample; always run unbuffered with progress; mutate the fix back to prove a regression test actually fails.
+- [Freeze only when final](feedback_freeze_only_when_final.md) — no freeze or test-set run until all user decisions are built in and I give the agent an explicit go.
+- [Plain-language questions](feedback_plain_language_questions.md) — **decision questions must use plain words, never agent labels (DC1, criterion D, R1′…) unless defined in place.**
+- [Develop until approved](feedback_develop_until_approved.md) — a dev refusal means keep developing, never fall back to a version the user rejected (V2.1's 169 catch-all); same version number until the freeze.
 - [Design strictly better FIRST](feedback_design_strictly_better.md) — **READ BEFORE building any change.** Design it to be strictly better before implementing; gates refuse, they never licence.
 - [Ship gate](feedback_ship_gate.md) — **READ before shipping any agent change.** A race win is not strictly better; gate per phase, race at the played depth, keep the approval record.
 - [m,n,k approved version](feedback_mnk_approved_version.md) — the 2026-10-22 player the user is proud of; later versions must be strictly better and must never trade the midgame for the opening.
@@ -85,7 +90,9 @@ Then `git log --oneline -20` for recent design context (commit bodies contain ra
 - [Merge when finished](feedback_merge_when_finished.md) — one issue, one branch from main, one PR merged when done; never pile issues onto an open PR (#270 went 153 commits unmerged).
 - [Test in a history clone](feedback_test_in_history_clone.md) — run full suites in a `git clone --shared` scratch clone, never a `git archive` export; git-history tests are not "environmental".
 - [No long-lived scratchpad](feedback_no_long_lived_scratchpad.md) — macOS wipes /private/tmp files after 3 days unmodified; keep checkouts, scripts and results in .agents/.
-- [Job priority: efficiency](feedback_job_priority_efficiency.md) — no background priority (taskpolicy -b) for heavy jobs; speed first, memguard guards memory.
+- [Job priority: efficiency](feedback_job_priority_efficiency.md) — no taskpolicy -b; speed first; >3 heavy jobs OK while memory is safe (memguard --max-jobs 6, keep the 6 GB free gate).
+- [Generality before features](feedback_generality_before_features.md) — rule-derived features only add visibility; any payoff/sign must be learned, never hand-set (#461 pins).
+- [Never a blind evaluation](feedback_never_blind_evaluation.md) — never fix learning by dropping features (ranks/files); the eval must see everything and learn when material matters; blindness test enforces it.
 - [Never touch the user's clipboard/speakers/screen](feedback_never_touch_user_clipboard.md) — verify isolation read-only; run everything through isolated.sh.
 - [Priority and held tasks](project_priority_and_holds.md) — V2 > V2 tables > GDL race > player tables; held tasks must be resumed.
 - [General evaluation](feedback_general_evaluation.md) — evaluation/tie-break changes must come from the GDL's rule shapes, never Royal-Chess-specific; check on a second game and a modified rule.
