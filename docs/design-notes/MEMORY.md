@@ -94,7 +94,7 @@ Then `git log --oneline -20` for recent design context (commit bodies contain ra
 - [Generality before features](feedback_generality_before_features.md) — rule-derived features only add visibility; any payoff/sign must be learned, never hand-set (#461 pins).
 - [Never a blind evaluation](feedback_never_blind_evaluation.md) — never fix learning by dropping features (ranks/files); the eval must see everything and learn when material matters; blindness test enforces it.
 - [Never touch the user's clipboard/speakers/screen](feedback_never_touch_user_clipboard.md) — verify isolation read-only; run everything through isolated.sh.
-- [Priority and held tasks](project_priority_and_holds.md) — V2 > V2 tables > GDL race > player tables; held tasks must be resumed.
+- [Priority and held tasks](project_priority_and_holds.md) — REMAINING-TASKS.md at checkout root lists everything (keep current); V2 > V2 tables > GDL race > player tables; held tasks must be resumed.
 - [General evaluation](feedback_general_evaluation.md) — evaluation/tie-break changes must come from the GDL's rule shapes, never Royal-Chess-specific; check on a second game and a modified rule.
 - [Analysis rigor](feedback_analysis_rigor.md) — **READ before any rule-strategy / tiny-endgame analysis.** Do NOT jump to under-coverage/stall-prone conclusions; verify reversals with the user BEFORE recording; self-check assumptions against the rulebook + optimal-play definition many times.
 
