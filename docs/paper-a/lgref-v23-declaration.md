@@ -644,3 +644,70 @@ in `results-v23-alias-variants.md` (1280f70).
 
 **Freezing V2.3 needs the user's separate approval.** There is no freeze, held-out run or
 test-set run before it.
+
+---
+
+## Amendment 9 (2026-12-13): connected no-action pieces (F1), and an action-naming stub is not plumbing (F2)
+
+Declared after the homestead diagnosis (`v23-homestead-diagnosis.md`, d4eebed) and before any
+code of this amendment. This is the user's decision of 2026-12-13. Method:
+**`lgref_v23_c3f`** = `lgref_v23_c3` plus F1 and F2. C3 stays runnable.
+
+**(F1) No-action statements in a group must be connected.**
+- After C12, each community's statements that read no action (its unkeyed remainder,
+  `v2.key_level`) form one part. Under F1 that part is split into its **connected pieces** in
+  the statement graph, where two statements are linked when the typed graph
+  (`v2.ClauseGraph`) has any edge between them, of any type.
+- Each piece is its own part of the level, and the rest of V2.2's pipeline runs unchanged
+  (C13, C11′, the later rounds). That makes the re-attachment rule V2.2's own:
+  - a one-statement piece is a fragment, and C11′ attaches it to the group of 2+ with the
+    highest mean C7 weight;
+  - ties go by V2.2's tie keys (total weight, group size, structural hash);
+  - a piece of 2+ stays a group.
+- V2.2 itself is unchanged: F1 is an option of `v2.identify`, off by default.
+
+**(F2) A stub whose move is an action term is not plumbing.**
+- A pass-through stub (rule 1) is set aside as plumbing only if every one of its `does`
+  literals has a bare variable as its move.
+- A stub whose `does` names an action (a non-variable move term) stays in the grouping as an
+  ordinary statement. Its callee's view is unchanged.
+
+**The hand-chosen choices, and the alternatives varied on dev data.**
+
+| choice | as declared | alternatives to vary |
+|---|---|---|
+| connectivity | any edge of the typed graph | only edges with positive V2.2 weight (C7) |
+| which parts F1 splits | the unkeyed remainder of each community | every group of the final level (after C11′) |
+| what happens to a piece of 2+ | stays a group | is also re-attached through C11′ as a unit |
+| re-attachment | C11′ as in V2.2 (highest mean C7 weight; V2.2's tie keys) | the group of the piece's strongest single edge |
+| F2's test | every `does` move is a variable | a stub is not plumbing if ANY `does` move is a term |
+| plumbing re-attachment (amendment 2 (a)), unchanged | most callee rules; tie to the lowest position | tie: keep the stub in the grouping instead |
+
+The declared settings are measured first. The alternatives are varied on dev data in the
+sweep (finish plan 3c), not chosen here.
+
+**The removal check's coverage correction (a measure, not the method).** This is finish plan
+1.3, revised; old numbers are kept beside it. For each reference rule, the two methods'
+closest valid removals are compared first by **coverage**: the share of the rule's statements
+(its reference sheet) that the removed group contains. Higher wins. Equal coverage falls back
+to D(b)'s exactness comparison. Both the plain and the corrected tallies are reported.
+
+**Measures.** One job at a time, through memguard and `isolated.sh`:
+1. consistency of `lgref_v23_c3f` under the 17 rewrites (old six, new five, the five
+   development rewordings, guarded successor) on the 8 dev games, 5 seeds;
+2. the 7 small dev games' groups;
+3. Royal Chess 597 / 669 / 772 (inspection only);
+4. homestead's removal check re-scored from the cached references, for C3+F1+F2, V2.2 and
+   V2.1, plain and with the coverage correction;
+5. Experiment 1 on homestead, only if C3+F1+F2's homestead groups differ from C3's.
+
+**Acceptance.** The strictly-better rule against frozen V2.2. Nothing is adopted without the
+user. No freeze, blind set, held-out run or test-set run.
+
+**Tests:**
+- F1 on a hand-built game, where two unconnected no-action statements of one community end up
+  in separate groups, each with its own rule;
+- F2 on a hand-built game, where a stub naming an action stays in the grouping while a
+  variable-move bridge is set aside;
+- each fix mutated back (switched off) makes its test fail;
+- V2.2's groups unchanged on every dev game, the option being off.
