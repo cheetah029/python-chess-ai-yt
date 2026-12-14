@@ -625,3 +625,75 @@ def test_c3_keeps_the_small_original_games_as_v22(game, changed):
     nodes = load(catalog.game_path(game))
     a, b = methods.lgref_v22(nodes), methods.lgref_v23_c3(nodes)
     assert sorted(map(sorted, a.groups)) == sorted(map(sorted, b.groups))
+
+
+# ---- amendment 9 (F1, F2; lgref_v23_c3f) ------------------------------------
+
+def test_f1_connected_pieces_known_answer():
+    from lgref.identify import v2
+    adjacency = {'a': {'b'}, 'b': {'a'}, 'c': set(), 'd': {'e'},
+                 'e': {'d'}}
+    pieces = v2.connected_pieces({'a', 'b', 'c', 'd', 'e'}, adjacency)
+    assert sorted(map(sorted, pieces)) == [['a', 'b'], ['c'], ['d', 'e']]
+
+
+def test_f1_splits_an_unconnected_remainder_and_off_keeps_it():
+    from lgref.identify import v2
+    communities = [({'k1', 'k2', 'f1', 'f2'}, ())]
+    keys = {'k1': ('act', None), 'k2': ('act', None)}
+    adjacency = {'f1': {'k1'}, 'f2': {'k2'}, 'k1': {'f1'}, 'k2': {'f2'}}
+    on = v2.key_level(communities, set(), keys, adjacency)
+    off = v2.key_level(communities, set(), keys)          # mutated back
+    assert {'f1', 'f2'} in off                             # V2.2: together
+    assert {'f1'} in on and {'f2'} in on                   # F1: apart
+
+
+def test_f1_on_homestead_puts_each_persistence_statement_with_its_rule():
+    nodes = load(catalog.game_path('homestead'))
+    c3, c3f = methods.lgref_v23_c3(nodes), methods.lgref_v23_c3f(nodes)
+
+    def group(g, s):
+        return next(set(x) for x in g.groups if s in x)
+    assert group(c3, 'guarded#118') == {'guarded#118', 'gifted#194'}
+    assert {'guarded#117', 'legal#110'} <= group(c3f, 'guarded#118')
+    assert {'gifted#193', 'legal#188'} <= group(c3f, 'gifted#194')
+
+
+STUB_ACTION = _game(
+    'role(a)', 'init(n(0))', 'kind(x)', 'kind(y)',
+    'legal(a,make(K)) :- kind(K)',
+    'once(x)',
+    'next(made(K)) :- does(a,make(K)) & once(K)',
+    'next(n(1)) :- true(n(0))',
+    'terminal :- true(n(1))', 'goal(a,100)')
+
+
+def test_f2_a_stub_naming_an_action_is_not_plumbing():
+    forms = parse_infix(STUB_ACTION)
+    nodes = normalize(forms)
+    stub = [i for i, f in enumerate(forms) if f[0] == '<='
+            and f[1][0] == 'next' and f[1][1][0] == 'made'][0]
+    _v, _views, off = v23.analyse(nodes, v23.RULES_C3, with_twins=True)
+    _v, _views, on = v23.analyse(nodes, v23.RULES_C3F, with_twins=True)
+    assert stub in off                     # mutated back (C3): plumbing
+    assert stub not in on                  # F2: stays in the grouping
+
+
+def test_f2_keeps_a_variable_move_bridge_as_plumbing():
+    nodes, forms = _form_a(TTT)
+    _v, _views, on = v23.analyse(nodes, v23.RULES_C3F, with_twins=True)
+    bridge = [i for i, f in enumerate(forms) if f[0] == '<='
+              and f[1][0] == 'next']
+    assert bridge and set(bridge) <= set(on)
+
+
+@pytest.mark.parametrize('game', DEV)
+def test_v22_unchanged_and_c3f_equals_v22_on_the_small_games(game):
+    nodes = load(catalog.game_path(game))
+    v22 = sorted(map(sorted, methods.lgref_v22(nodes).groups))
+    assert v22 == sorted(map(sorted, methods._lgref_v22(
+        nodes, _majority='alone', _round5=True, _pure_only=True,
+        _round6=True, _connected=False).groups))
+    if game != 'homestead':
+        assert sorted(map(sorted, methods.lgref_v23_c3f(nodes).groups)) \
+            == v22

@@ -566,7 +566,26 @@ def rule_keys(nodes, exclusions=False, parts=False):
     return keys
 
 
-def key_level(communities, setup, keys):
+def connected_pieces(part, adjacency):
+    """V2.3 amendment 9 (F1): the connected pieces of `part` in the
+    statement graph (`adjacency`: node id -> neighbour ids)."""
+    todo, out = set(part), []
+    for start in sorted(part):
+        if start not in todo:
+            continue
+        todo.discard(start)
+        piece, stack = {start}, [start]
+        while stack:
+            for y in adjacency.get(stack.pop(), ()):
+                if y in todo:
+                    todo.discard(y)
+                    piece.add(y)
+                    stack.append(y)
+        out.append(piece)
+    return out
+
+
+def key_level(communities, setup, keys, adjacency=None):
     """C12: the rule level before completion. One group per key, of every
     statement outside the setup group with that key; each community's
     core keeps the statements that have no key. Setup statements are
@@ -581,7 +600,9 @@ def key_level(communities, setup, keys):
         k[0], k[1] is not None, k[1] or ''))]
     for core, _shared in communities:
         rest = set(core) - setup - keyed
-        if rest:
+        if rest and adjacency is not None:      # V2.3 amendment 9 (F1)
+            parts.extend(connected_pieces(rest, adjacency))
+        elif rest:
             parts.append(rest)
     return parts
 
@@ -1156,7 +1177,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
              token_split=True, bridge=True, keyed=False, overlap=True,
              consumer=False, tie_keys='text', secondary=False,
              majority=None, round5=False, pure_only=False, round6=False,
-             round7=False):
+             round7=False, connected=False):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -1242,7 +1263,12 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
         keys = rule_keys(nodes, exclusions=round5, parts=round6)  # C12
         if round5:                                  # amendment 6 (1)
             keys.update(action_families(nodes))
-        level = key_level(communities, setup, keys)
+        adjacency = None
+        if connected:                       # V2.3 amendment 9 (F1)
+            graph = ClauseGraph(nodes)
+            adjacency = {n.node_id: set(graph.neighbours(n.node_id))
+                         for n in nodes}
+        level = key_level(communities, setup, keys, adjacency)
         if consumer:                                            # C13
             level, _moves = consumer_place(level, setup, keys, nodes,
                                            majority=majority == 'all')

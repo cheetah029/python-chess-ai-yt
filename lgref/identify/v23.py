@@ -57,6 +57,8 @@ KEYWORD_READS = ('true', 'does', 'legal')
 RULES_C1 = RULES_R4 + ('fluentflow', 'p1')
 RULES_C2 = RULES_R4 + ('fluentflow', 'p2')
 RULES_C3 = RULES_R4 + ('fluentflow', 'p1', 'p2')
+#: amendment 9: F1 ('connected', read by methods) and F2 ('plumb_action')
+RULES_C3F = RULES_C3 + ('connected', 'plumb_action')
 #: amendment 7 on top of each alias candidate
 RULES_R7A = RULES_R4 + ('fluentflow',)
 RULES_R7C = RULES_R4N + ('fluentflow',)
@@ -897,6 +899,9 @@ def analyse(nodes, rules=RULES_R2, with_twins=False, keep_aliases=()):
     for index in pre_changed:
         views.setdefault(index, [pre[index]])
     plumbing = plumbing or {}
+    if 'plumb_action' in rules:                # amendment 9 (F2)
+        for index in [i for i in plumbing if _names_an_action(pre[i])]:
+            del plumbing[index]
     for index, callers in alias_callers.items():
         plumbing[index] = ('callers', callers)
     if with_twins and 'twins' in rules:
@@ -918,6 +923,13 @@ def analyse(nodes, rules=RULES_R2, with_twins=False, keep_aliases=()):
         for node in view:
             _no_variable_actions(node)
     return view, views, plumbing
+
+
+def _names_an_action(form):
+    """Amendment 9 (F2): does a stub's `does` name an action (a move that
+    is not a bare variable)?"""
+    return any(isinstance(g, tuple) and len(g) == 3 and g[0] == 'does'
+               and not _is_var(g[2]) for g in _body(form))
 
 
 def attacher(view, plumbing):

@@ -656,7 +656,8 @@ def lgref_v22_f1(nodes, seed=0, together=None, **_kw):
 def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                _label='lgref_v22', _secondary=True, _majority=None,
                _round5=False, _pure_only=False, _round6=False,
-               _round7=False, _all_nodes=None, _attach=None):
+               _round7=False, _all_nodes=None, _attach=None,
+               _connected=False):
     """LGREF V2.2 (#499; lgref-v22-declaration.md with its pre-test
     corrections). The rule level: C12's rule keys (one group per action
     and subject, read from `legal` and `does`), the rest of each
@@ -679,7 +680,8 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                          overlap=False, consumer=True, tie_keys=_tie_keys,
                          secondary=_secondary, majority=_majority,
                          round5=_round5, pure_only=_pure_only,
-                         round6=_round6, round7=_round7)
+                         round6=_round6, round7=_round7,
+                         connected=_connected)
     if _attach is not None:         # V2.3 amendment 2 (a): plumbing back
         result.rule_level = _attach(result.rule_level)
     nodes = _all_nodes or nodes
@@ -858,15 +860,18 @@ def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
     from lgref.identify import v23
     view, views, aside = v23.analyse(nodes, rules, with_twins=True,
                                      keep_aliases=keep_aliases)
+    connected = 'connected' in rules              # amendment 9 (F1)
     if not views and not aside and view is nodes:
         return _lgref_v22(nodes, seed=seed, together=together,
                           _label=label, _majority='alone',
-                          _round5=True, _pure_only=True, _round6=True)
+                          _round5=True, _pure_only=True, _round6=True,
+                          _connected=connected)
     keep = [n for n in view if n.index not in aside]
     grouping = _lgref_v22(keep, seed=seed, together=None, _label=label,
                           _majority='alone', _round5=True, _pure_only=True,
                           _round6=True, _all_nodes=view,
-                          _attach=v23.attacher(view, aside))
+                          _attach=v23.attacher(view, aside),
+                          _connected=connected)
     grouping.info['views'] = sorted(views)
     grouping.info['set_aside'] = sorted(aside)
     return grouping
@@ -935,6 +940,14 @@ def lgref_v23_c3(nodes, seed=0, together=None, **_kw):
     from lgref.identify import v23
     return _lgref_v23_with(nodes, seed, together, v23.RULES_C3,
                            'lgref_v23_c3')
+
+
+def lgref_v23_c3f(nodes, seed=0, together=None, **_kw):
+    """Amendment 9: C3 + F1 (no-action pieces of a community must be
+    connected) + F2 (a stub naming an action is not plumbing)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F,
+                           'lgref_v23_c3f')
 
 
 def lgref_v23_r7a(nodes, seed=0, together=None, **_kw):
@@ -1022,6 +1035,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_c1', lgref_v23_c1),
     ('lgref_v23_c2', lgref_v23_c2),
     ('lgref_v23_c3', lgref_v23_c3),
+    ('lgref_v23_c3f', lgref_v23_c3f),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
