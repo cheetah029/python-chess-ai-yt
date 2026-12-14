@@ -36,7 +36,8 @@ CANDIDATES = (('lgref_v23_r4', 'r4, full A'),
               ('lgref_v23_r7d', 'r7d, r6k + fluent flow'),
               ('lgref_v23_c1', 'c1, r7a + ending-condition aliases kept'),
               ('lgref_v23_c2', 'c2, r7a + shared-helper aliases kept'),
-              ('lgref_v23_c3', 'c3, r7a + both kept'))
+              ('lgref_v23_c3', 'c3, r7a + both kept'),
+              ('lgref_v23_c3f', 'c3f, c3 + F1 + F2'))
 LABEL = dict(CANDIDATES + ((BASE, 'V2.2'),))
 GAMES = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4',
          'dropthree', 'montyhall', 'homestead')
@@ -100,7 +101,8 @@ def _invariants(method, nodes):
              'lgref_v23_r7b': v23.RULES_R7A, 'lgref_v23_r7c': v23.RULES_R7C,
              'lgref_v23_r7d': v23.RULES_R7D, 'lgref_v23_c1': v23.RULES_C1,
              'lgref_v23_c2': v23.RULES_C2,
-             'lgref_v23_c3': v23.RULES_C3}[method]
+             'lgref_v23_c3': v23.RULES_C3,
+             'lgref_v23_c3f': v23.RULES_C3F}[method]
     keep = nodes
     if rules is not None:
         kept = ()
@@ -114,8 +116,15 @@ def _invariants(method, nodes):
     result = v2.identify(keep, seed=0, keyed=True, overlap=False,
                          consumer=True, tie_keys='structure',
                          secondary=True, majority='alone', round5=True,
-                         pure_only=True, round6=True)
-    keyed = v2.key_level(result.communities, result.setup, result.keyed)
+                         pure_only=True, round6=True,
+                         connected=bool(rules and 'connected' in rules))
+    adjacency = None
+    if rules and 'connected' in rules:       # amendment 9 (F1): the level
+        graph = v2.ClauseGraph(keep)         # C11' received was split
+        adjacency = {n.node_id: set(graph.neighbours(n.node_id))
+                     for n in keep}
+    keyed = v2.key_level(result.communities, result.setup, result.keyed,
+                         adjacency)
     placed, _moves = v2.consumer_place(keyed, result.setup, result.keyed,
                                        keep, majority=False)
     linked = v2.action_linked(keep)
@@ -186,6 +195,38 @@ def clearly_better(per, method):
     return out
 
 
+def coverage_d(record, a, b, game):
+    """The removal check's coverage correction (amendment 9; finish plan
+    1.3 revised): per reference rule, the two methods' closest valid
+    removals (D(b)'s) are compared first by the share of the rule's
+    statements (its reference sheet) the removal touches, higher wins;
+    equal coverage falls back to D(b)'s exactness comparison.
+    (wins, ties, losses) of `a`."""
+    import collections as _c
+    from lgref.bench import annotation
+    from lgref.bench import v22_display as vd
+    rules = _c.defaultdict(set)
+    for index, names in annotation.reference(game).membership().items():
+        for name in names:
+            rules[name].add(index)
+    value = dict((m[0], m[2]) for m in vd.METRICS)['exact']
+    ca = vd.closest_by_rule(record, a, 'ownership')
+    cb = vd.closest_by_rule(record, b, 'ownership')
+    wins = ties = losses = 0
+    for key in sorted(set(ca) & set(cb)):
+        if key[0] != game:
+            continue
+        st = rules[key[1]]
+        xa = len(set(ca[key][0]['touched'] or ()) & st) / float(len(st))
+        xb = len(set(cb[key][0]['touched'] or ()) & st) / float(len(st))
+        o = (1 if xa > xb else -1) if xa != xb else vd.outcome(
+            value(ca[key][1]), value(cb[key][1]))
+        wins += o == 1
+        ties += o == 0
+        losses += o == -1
+    return wins, ties, losses
+
+
 def removal(structure, runs=RUNS):
     """{(method, game): (vs V2.2 w/t/l, vs V2.1 w/t/l, valid V2.3, valid
     V2.2)} for the games whose groups differ from V2.2's. A candidate
@@ -216,7 +257,9 @@ def removal(structure, runs=RUNS):
                 (a['wins'], a['ties'], a['losses']),
                 (b['wins'], b['ties'], b['losses']),
                 vd.validity_by_game(sub, source, 'ownership')[0].get(game),
-                vd.validity_by_game(sub, BASE, 'ownership')[0].get(game))
+                vd.validity_by_game(sub, BASE, 'ownership')[0].get(game),
+                coverage_d(sub, source, BASE, game),
+                coverage_d(sub, source, 'lgref_v21_ra', game))
     return out
 
 
@@ -335,8 +378,8 @@ def exp1_table(runs=RUNS):
     displayed groups."""
     data = _read('v23_c3_exp1_summary_dev.json', runs)
     lines = ['| targeted rule | scope | C3 exactness / collateral / F1 | '
-             'V2.2 (iteration 1) exactness / collateral / F1 |',
-             '|---|---|---|---|']
+             'C3F | V2.2 (iteration 1) |',
+             '|---|---|---|---|---|']
 
     def cell(x):
         if x is None:
@@ -345,10 +388,12 @@ def exp1_table(runs=RUNS):
         return '{} / {} / {}'.format(x['exactness'], x['collateral'], f1)
     for scope in ('pool', 'pool+groups'):
         a = data['c3']['closest'][scope]
+        f = data['c3f']['closest'][scope]
         b = data['v22_i1']['closest'][scope]
-        for rule in sorted(set(a) | set(b)):
-            lines.append('| {} | {} | {} | {} |'.format(
-                rule, scope, cell(a.get(rule)), cell(b.get(rule))))
+        for rule in sorted(set(a) | set(b) | set(f)):
+            lines.append('| {} | {} | {} | {} | {} |'.format(
+                rule, scope, cell(a.get(rule)), cell(f.get(rule)),
+                cell(b.get(rule))))
     return '\n'.join(lines)
 
 
@@ -366,21 +411,24 @@ def build(runs=RUNS):
              structure_table(structure) + '\n',
              '## Removal check where the groups change\n',
              '| candidate | game | vs V2.2 (w/t/l) | vs V2.1 (w/t/l) | '
-             'valid removals / groups, candidate | V2.2 |',
-             '|---|---|---|---|---|---|']
+             'valid removals / groups, candidate | V2.2 | coverage-corrected '
+             'vs V2.2 | coverage-corrected vs V2.1 |',
+             '|---|---|---|---|---|---|---|---|']
     for (method, game), r in sorted(rem.items()):
         if r is None:
-            lines.append('| {} | {} | not measured (only the adopted '
-                         'design, C3, was run on homestead) | | | |'.format(
+            lines.append('| {} | {} | not measured (only C3 and C3F were '
+                         'run on homestead) | | | | | |'.format(
                              LABEL[method], game))
             continue
-        lines.append('| {} | {} | {} | {} | {} | {} |'.format(
+        lines.append('| {} | {} | {} | {} | {} | {} | {} | {} |'.format(
             LABEL[method], game, '{} / {} / {}'.format(*r[0]),
             '{} / {} / {}'.format(*r[1]),
-            '{} / {}'.format(*r[2]), '{} / {}'.format(*r[3])))
+            '{} / {}'.format(*r[2]), '{} / {}'.format(*r[3]),
+            '{} / {} / {}'.format(*r[4]), '{} / {} / {}'.format(*r[5])))
     lines += ['', '## Experiment 1 on homestead (pool metrics), C3\n',
-              'C3\'s pool differs from V2.0\'s on homestead, so its pool '
-              'metrics are recomputed '
+              'C3\'s and C3F\'s pools differ from V2.0\'s on homestead, '
+              'so their pool metrics are recomputed (C3F: '
+              '`runs/v23_c3f_exp1_homestead_dev.json.gz`, at 85fc2f0). C3: '
               '(`runs/v23_c3_exp1_homestead_dev.json.gz`, 944 rows, at '
               '296d1ec; summary '
               '`runs/v23_c3_exp1_summary_dev.json`). Beside it, V2.2\'s only '

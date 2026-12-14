@@ -49,6 +49,20 @@ def test_no_candidate_passes_once_homestead_is_scored():
     assert verdict['lgref_v23_c3'][1] == [
         'homestead: removal check vs V2.2 1/41/3']
     assert verdict['lgref_v23_c3'][2] > 0      # clearly better elsewhere
+    # amendment 9 (F1 + F2): only fish and loan remain, 0 / 43 / 2
+    assert verdict['lgref_v23_c3f'][1] == [
+        'homestead: removal check vs V2.2 0/43/2']
+
+
+def test_coverage_correction_on_homestead():
+    """The declared coverage correction does not settle fish or loan for
+    C3F (fish: both closest removals touch 1 of 3 fish statements; loan:
+    C3F's closest valid removal for loan is not its loan group)."""
+    record = av._read('v23_alias_removal_dev.json.gz')
+    sub = dict(record, rows=[r for r in record['rows']
+                             if r['game'] == 'homestead'])
+    assert av.coverage_d(sub, 'lgref_v23_c3f', 'lgref_v22',
+                         'homestead') == (0, 43, 2)
 
 
 def test_homestead_v22_rows_reproduce_round_six():

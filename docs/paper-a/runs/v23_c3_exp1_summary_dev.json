@@ -51,6 +51,58 @@
   "n_pool": 507,
   "rows": 944
  },
+ "c3f": {
+  "closest": {
+   "pool": {
+    "no_drought": {
+     "collateral": 53,
+     "exactness": 106,
+     "f1": 0.0
+    },
+    "no_heating": {
+     "collateral": 0,
+     "exactness": 60,
+     "f1": 0.6938775510204082
+    },
+    "no_raid": {
+     "collateral": 0,
+     "exactness": 0,
+     "f1": 1.0
+    },
+    "no_wolves": {
+     "collateral": 0,
+     "exactness": 0,
+     "f1": 1.0
+    }
+   },
+   "pool+groups": {
+    "no_drought": {
+     "collateral": 53,
+     "exactness": 106,
+     "f1": 0.0
+    },
+    "no_heating": {
+     "collateral": 0,
+     "exactness": 60,
+     "f1": 0.6938775510204082
+    },
+    "no_raid": {
+     "collateral": 0,
+     "exactness": 0,
+     "f1": 1.0
+    },
+    "no_wolves": {
+     "collateral": 0,
+     "exactness": 0,
+     "f1": 1.0
+    }
+   }
+  },
+  "commit": "85fc2f0bd6cb7bba724581a38c8a55fbc2ad83da",
+  "label": "V2.3 C3F",
+  "n_pool": 507,
+  "rows": 942
+ },
  "v22_i1": {
   "closest": {
    "pool": {
