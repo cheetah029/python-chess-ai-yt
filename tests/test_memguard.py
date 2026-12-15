@@ -65,7 +65,29 @@ def test_may_start_refuses_at_the_job_limit_and_on_low_memory():
     assert not ok and '4.0 GB' in why
 
 
-def test_must_stop_on_low_memory_or_heavy_swap():
-    assert memguard.must_stop(10.0, 1.0) == ''
-    assert 'available' in memguard.must_stop(1.5, 1.0)
-    assert 'swap' in memguard.must_stop(10.0, 9.0)
+def test_must_stop_on_low_memory_or_growing_swap():
+    assert memguard.must_stop(10.0, 0.0) == ''
+    assert 'available' in memguard.must_stop(1.5, 0.0)
+    assert 'swap grew' in memguard.must_stop(10.0, 1.5)
+    assert memguard.must_stop(10.0, 1.0) == ''      # at the limit: fine
+
+
+def test_a_high_but_steady_swap_level_is_not_pressure():
+    # #580: 8.8 GB of swap left over from earlier, 13 GB free, nothing
+    # growing. The old rule stopped every job here; the new one does not.
+    samples = [(t, 8.8) for t in range(0, 601, 30)]
+    growth = memguard.swap_growth(samples, 600, 600)
+    assert growth == 0.0
+    assert memguard.must_stop(13.0, growth) == ''
+
+
+def test_swap_growth_is_measured_within_the_window_only():
+    samples = [(0, 2.0), (300, 2.5), (700, 3.2), (900, 3.4)]
+    # at t=900 the window [300, 900] holds 2.5, 3.2, 3.4 -> grew 0.9
+    assert abs(memguard.swap_growth(samples, 900, 600) - 0.9) < 1e-9
+    # a rise of 1.2 GB inside the window trips it
+    samples.append((1000, 4.5))
+    growth = memguard.swap_growth(samples, 1000, 600)
+    assert abs(growth - 1.3) < 1e-9
+    assert 'swap grew' in memguard.must_stop(13.0, growth)
+    assert memguard.swap_growth([], 0, 600) == 0.0
