@@ -170,6 +170,8 @@ debugged on these.
 | drop-three | used before Paper A to make a choice: a #315 tuning game. A game a choice was made on cannot be a test game |
 | Monty Hall | used before Paper A to make a choice: the #315 adoption decision was decided on it |
 | Homestead | a LARGE game (303 statements, 46 reference rules), added after the V2.1 freeze so that the development set has a description large enough to show oversized groups (#491) |
+| 3x4 Breakthrough | a relative of the 5x5 pilot, excluded until 2026-12-14; joined development then (#559) |
+| Kriegspiel tic-tac-toe, Kriegspiel 5,5,4 | relatives of tic-tac-toe with hidden marks (GDL-II), excluded until 2026-12-14; joined development then (#559) |
 | Connect Four, drop shogi (small), Dobutsu shogi, dice race, tricks (small), light cycles for three, peg solitaire | batch 3 (#578): kinds of game the set lacked (chance, hidden hands, three players, simultaneous moves, one player, drops and repetition draws); Connect Four is in drop-three's family, Dobutsu shogi in the small drop shogi's |
 
 *Source: `docs/paper-a/protocol.md`, table 2 (under "The benchmark: development, test and held-out sets"); CSV `tables/protocol__02_the-benchmark-development-test-and-held-out-sets.csv`.*
@@ -309,17 +311,13 @@ Test set (written 2026-11-27, after the freeze, before any grouping of
 those games was seen; the 5 hidden-information test games have no
 variants, as Monty Hall on dev):
 
-| game | statements | rules | kind | check against the simulator | result |
-|---|---|---|---|---|---|
-| connect_four | 90 | 5 | drop-three's family: 7x6 gravity, four in a line, a full board draws | 80 random games | 0 problems |
-| drop_shogi_mini | 119 | 13 | our own 3x4 drop shogi: chief, runner, leaper, soldier, captain; drops; capturing the chief wins; no move loses; fourfold repetition draws | 80 random games | 0 problems |
-| dobutsu_shogi | 109 | 14 | the published 3x4 shogi: lion, giraffe, elephant, chick and hen; drops; promotion; catching the lion or the try wins; no move loses; threefold repetition draws | 100 random games | 0 problems |
-| race_dice | 153 | 12 | chance (GDL-II): a backgammon-like race, two dice of 1-3, blocks, hits, bearing off, both dice used if possible, else the larger | 25 random games | 0 problems |
-| tricks_mini | 87 | 10 | three players, chance and hidden hands (GDL-II): follow suit, hearts trumps | 120 random games | 0 problems |
-| light_cycles_3p | 45 | 6 | three players moving at once; trails become walls | the first 3,000 states (breadth first) and 300 random games | 0 problems |
-| peg_solitaire | 107 | 3 | one player: jumps on the 33-hole English cross | 60 random games, and one solution replayed | 0 problems |
+| game | statements | reference rules | check | result |
+|---|---|---|---|---|
+| breakthrough | 52 | 5 | exhaustive: all 987 reachable states | 0 problems |
+| kriegtictactoe | 44 | 6 | 3,000 random games, 18,931 distinct states | 0 problems |
+| kriegmnk_5_5_4 | 81 | 6 | 3,000 random games, 71,909 distinct states | 0 problems |
 
-*Source: `docs/paper-a/protocol.md`, table 7 (under "The development games of batch 3 (#578)"); CSV `tables/protocol__07_the-development-games-of-batch-3-578.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 7 (under "The relatives of development games (#559)"); CSV `tables/protocol__07_the-relatives-of-development-games-559.csv`.*
 
 The first experiment is Breakthrough `no_capture`: the capture is
 illegal; the ordinary diagonal move is still legal; a move onto the far
@@ -341,6 +339,7 @@ capture in the ending's mobility test.
 | held-out games and their simulators (`lgref/bench/games/`, `lgref/bench/simulators.py`, 2026-12-08) | Claude | checked against a second implementation; no grouping method has seen them (see "The held-out games") |
 | held-out reference sheets, kinds, fixed-table verdicts and full-coverage removals (`lgref/bench/references/`, `lgref/bench/variants_full/`, #534) | a fresh Claude agent, blind to every grouping, to the method and to every result, from the plain words and the GDL only (2026-12-08) | **provisional**, like every sheet; 33 rules: 29 coverage variants (1 no_effect), 4 alternatives, 4 not covered; see `docs/paper-a/reference-coverage.md` |
 | full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
+| reference sheets, kinds, fixed-table verdicts, targeted and full-coverage removals of the three relatives of dev games (#559) | Claude, blind to every grouping and result, from the plain words and the GDL only (2026-12-14) | **provisional**, like every sheet; mirrors the family's other dev game; 17 rules: 14 coverage variants, 3 not covered |
 
 *Source: `docs/paper-a/protocol.md`, table 1 (under "Who wrote what"); CSV `tables/protocol__01_who-wrote-what.csv`.*
 
@@ -795,15 +794,15 @@ The protocol (`docs/paper-a/protocol.md`) was recorded on 2026-11-26,
 before any Paper A result existed. Later stages may add to it but not
 change what it says about the split, the scoring or the freeze.
 
-| game | median | 95th percentile | longest | why every game ends |
-|---|---|---|---|---|
-| connect_four | 21 | 34 | 42 | each ply fills one of 42 cells |
-| drop_shogi_mini | 12 | 37 | 90 | positions are finite; any play that goes on repeats a position a fourth time |
-| dobutsu_shogi | 10 | 28 | 65 | positions are finite; any play that goes on repeats a position a third time |
-| race_dice | 104 | 260 | 635 | all 379,341 reachable turn-start positions can reach an end (computed); ends with probability one |
-| tricks_mini | 18 | 18 | 18 | nine deals and nine cards played |
-| light_cycles_3p | 2 | 4 | 7 | each turn adds a wall per rider; 22 open cells |
-| peg_solitaire | 25 | 27 | 30 | each move takes a peg off; at most 31 moves |
+| game | statements | rules | kind | check against the simulator | result |
+|---|---|---|---|---|---|
+| connect_four | 90 | 5 | drop-three's family: 7x6 gravity, four in a line, a full board draws | 80 random games | 0 problems |
+| drop_shogi_mini | 119 | 13 | our own 3x4 drop shogi: chief, runner, leaper, soldier, captain; drops; capturing the chief wins; no move loses; fourfold repetition draws | 80 random games | 0 problems |
+| dobutsu_shogi | 109 | 14 | the published 3x4 shogi: lion, giraffe, elephant, chick and hen; drops; promotion; catching the lion or the try wins; no move loses; threefold repetition draws | 100 random games | 0 problems |
+| race_dice | 153 | 12 | chance (GDL-II): a backgammon-like race, two dice of 1-3, blocks, hits, bearing off, both dice used if possible, else the larger | 25 random games | 0 problems |
+| tricks_mini | 87 | 10 | three players, chance and hidden hands (GDL-II): follow suit, hearts trumps | 120 random games | 0 problems |
+| light_cycles_3p | 45 | 6 | three players moving at once; trails become walls | the first 3,000 states (breadth first) and 300 random games | 0 problems |
+| peg_solitaire | 107 | 3 | one player: jumps on the 33-hole English cross | 60 random games, and one solution replayed | 0 problems |
 
 *Source: `docs/paper-a/protocol.md`, table 8 (under "The development games of batch 3 (#578)"); CSV `tables/protocol__08_the-development-games-of-batch-3-578.csv`.*
 
@@ -2133,7 +2132,7 @@ Every Markdown table of the Paper A results documents is exported as one
 CSV in `tables/`, named `<document>__<NN>_<heading>.csv` (NN = the
 table's position in the document):
 
-- `docs/paper-a/protocol.md`: 12 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__12_the-experiments.csv`
+- `docs/paper-a/protocol.md`: 13 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__13_the-experiments.csv`
 - `docs/paper-a/methods.md`: 3 tables, `tables/methods__01_paper-a-the-grouping-methods-compared.csv` to `tables/methods__03_the-groups-each-method-proposes-on-the-dev-games.csv`
 - `docs/paper-a/freeze.md`: 1 tables, `tables/freeze__01_what-is-frozen.csv` to `tables/freeze__01_what-is-frozen.csv`
 - `docs/paper-a/results-dev.md`: 26 tables, `tables/results-dev__01_procedure-ownership-delete-what-a-group-owns-rel.csv` to `tables/results-dev__26_experiment-3-sensitivity-of-lgref-development-se.csv`
@@ -2142,7 +2141,7 @@ table's position in the document):
 - `docs/paper-a/results-logic.md`: 9 tables, `tables/results-logic__01_how-moves-and-fluents-are-mapped.csv` to `tables/results-logic__09_test-set-procedure-delete-group.csv`
 - `docs/paper-a/results-postfreeze.md`: 10 tables, `tables/results-postfreeze__01_development-set.csv` to `tables/results-postfreeze__10_test-set.csv`
 - `docs/paper-a/results-random-draws.md`: 1 tables, `tables/results-random-draws__01_thirty-draws.csv` to `tables/results-random-draws__01_thirty-draws.csv`
-- `docs/paper-a/fixed-tables.md`: 36 tables, `tables/fixed-tables__01_nim.csv` to `tables/fixed-tables__36_effect-on-metric-11-setup-language-classificatio.csv`
+- `docs/paper-a/fixed-tables.md`: 39 tables, `tables/fixed-tables__01_nim.csv` to `tables/fixed-tables__39_effect-on-metric-11-setup-language-classificatio.csv`
 - `docs/paper-a/lgref-v2-proposal.md`: 8 tables, `tables/lgref-v2-proposal__01_development-set-evidence.csv` to `tables/lgref-v2-proposal__08_evidence-deliberately-not-used.csv`
 - `docs/paper-a/lgref-v2-declaration.md`: 1 tables, `tables/lgref-v2-declaration__01_open-settings-and-how-each-is-fixed-development.csv` to `tables/lgref-v2-declaration__01_open-settings-and-how-each-is-fixed-development.csv`
 - `docs/paper-a/lgref-v2-freeze.md`: 3 tables, `tables/lgref-v2-freeze__01_what-is-frozen.csv` to `tables/lgref-v2-freeze__03_how-the-open-settings-were-fixed-development-gam.csv`
@@ -2151,7 +2150,7 @@ table's position in the document):
 - `docs/paper-a/lgref-v21-freeze.md`: 2 tables, `tables/lgref-v21-freeze__01_what-v2-1-is.csv` to `tables/lgref-v21-freeze__02_the-development-check-it-passed.csv`
 - `docs/paper-a/results-v21.md`: 7 tables, `tables/results-v21__01_paper-a-lgref-v2-1-beside-v2-0-453.csv` to `tables/results-v21__07_the-frozen-v2-1-on-the-test-set-run-once.csv`
 - `docs/paper-a/results-v22.md`: 36 tables, `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv` to `tables/results-v22__36_1-displayed-group-removals-15-test-games.csv`
-- `docs/paper-a/reference-coverage.md`: 3 tables, `tables/reference-coverage__01_per-game.csv` to `tables/reference-coverage__03_per-game.csv`
+- `docs/paper-a/reference-coverage.md`: 4 tables, `tables/reference-coverage__01_per-game.csv` to `tables/reference-coverage__04_per-game.csv`
 - `docs/lgref-versions.md`: 7 tables, `tables/lgref-versions__01_baselines-are-not-versions.csv` to `tables/lgref-versions__07_v2-a-hierarchy-of-candidate-groups-423.csv`
 - `docs/paper-a/results-displayed-removals.md`: 3 tables, `tables/results-displayed-removals__01_validity-of-the-displayed-group-removals.csv` to `tables/results-displayed-removals__03_sensitivity-to-the-control-draw-7-frozen-develop.csv`
 - `docs/paper-a/grouping-version-tables.md`: one CSV per metric table, `tables/vt_<part>_<procedure>_m<NN>_<metric>.csv` (44 files), and `tables/vt_comparison_lines.csv`

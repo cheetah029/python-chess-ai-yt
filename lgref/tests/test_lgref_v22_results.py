@@ -42,10 +42,11 @@ def test_runs_were_made_with_the_code():
 
 def test_runs_cover_the_development_set():
     """The runs cover the development set AS IT WAS when they were
-    made: batch 3 joined development later (#578, 2026-12-14), so the
-    recorded runs are pinned to `catalog.DEV_BEFORE_578`."""
+    made: the three relatives of dev games joined development later, on
+    2026-12-14 (#559), so the recorded runs are pinned to
+    `catalog.DEV_BEFORE_559`, not to the grown `in_split('dev')`."""
     snap = json.load(open(os.path.join(RUNS, 'v22_rule_level_dev.json')))
-    assert sorted(snap['games']) == sorted(catalog.DEV_BEFORE_578)
+    assert sorted(snap['games']) == sorted(catalog.DEV_BEFORE_559)
     assert snap['frozen'] == list(catalog.FROZEN_DEV)
     rows = json.load(open(os.path.join(RUNS, 'v22_exp4_dev.json')))['rows']
     assert {x['game'] for x in rows} >= set(catalog.FROZEN_DEV)

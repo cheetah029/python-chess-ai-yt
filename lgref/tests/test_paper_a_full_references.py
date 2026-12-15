@@ -3,7 +3,8 @@
 One reference removal per rule of every development, test and
 held-out game's reference sheet, written BLIND (by agents that had seen
 no grouping and no result: #505 for development and test, #534 for the
-six held-out games), kept in `lgref/bench/variants_full/` and read only
+six held-out games, #559 for the three relatives of dev games),
+kept in `lgref/bench/variants_full/` and read only
 by `probes.load_full_variants`. What is pinned here:
 
   - every development, test and held-out game has a file, and nothing
@@ -183,6 +184,13 @@ WHOLE_REMOVALS = {
         "legal(geese,glide(X,Y,X2,Y2)) :- true(control(geese)) & "
         "glide(X,Y,X2,Y2)\n",
         "mobile(geese) :- glide(X,Y,X2,Y2)\n"],
+    # development since #559: 3x4 Breakthrough has no capture at the
+    # start, so without the advance white cannot move
+    ('breakthrough', 'ordinary_movement'): [
+        "legal(P,advance(C,R,S)) :- true(control(P)) & true(cell(C,R,P)) & "
+        "forward(P,R,S) & true(cell(C,S,e))\n",
+        "mobile(P) :- true(cell(C,R,P)) & forward(P,R,S) & "
+        "true(cell(C,S,e))\n"],
     # held-out (#534): upright moves first and cannot move at all
     ('domineering_4x4', 'upright_move'): [
         "legal(upright,cover(X,Y)) :- true(control(upright)) & "

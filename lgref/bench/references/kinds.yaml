@@ -44,6 +44,18 @@ game_kinds:
   homestead:
     language: [atleast, less, num, opponent, plus, succ]
     ambiguous: [cost, food, gain, goods, once, renown, season, stored]
+  # ---- relatives of dev games, development since 2026-12-14 (#559):
+  # written blind (no grouping, no result seen), from the rules in plain
+  # words, mirroring the family's other development game.
+  breakthrough:
+    language: [forward, beside, opponent]
+    ambiguous: [goalrow]       # which row wins: the far-row win rule
+  kriegtictactoe:
+    language: [symbol]
+    ambiguous: []
+  kriegmnk_5_5_4:
+    language: [symbol]
+    ambiguous: []
   # ---- TEST set (#373, stage 5), written after the freeze (ab7b33b)
   # and before any method was run on these games. Same conventions,
   # same author (Claude), same provisional status. `ambiguous` again

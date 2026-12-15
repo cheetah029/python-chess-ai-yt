@@ -36,6 +36,7 @@ circularity, and the user must review it.
 | held-out games and their simulators (`lgref/bench/games/`, `lgref/bench/simulators.py`, 2026-12-08) | Claude | checked against a second implementation; no grouping method has seen them (see "The held-out games") |
 | held-out reference sheets, kinds, fixed-table verdicts and full-coverage removals (`lgref/bench/references/`, `lgref/bench/variants_full/`, #534) | a fresh Claude agent, blind to every grouping, to the method and to every result, from the plain words and the GDL only (2026-12-08) | **provisional**, like every sheet; 33 rules: 29 coverage variants (1 no_effect), 4 alternatives, 4 not covered; see `docs/paper-a/reference-coverage.md` |
 | full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
+| reference sheets, kinds, fixed-table verdicts, targeted and full-coverage removals of the three relatives of dev games (#559) | Claude, blind to every grouping and result, from the plain words and the GDL only (2026-12-14) | **provisional**, like every sheet; mirrors the family's other dev game; 17 rules: 14 coverage variants, 3 not covered |
 
 - **Reference groupings.** The controls' sheets are converted mechanically
   from `lgref/identify/testgames/ground_truth.py`. An earlier Claude
@@ -61,19 +62,22 @@ circularity, and the user must review it.
 There were **two** sets, development and test, until 2026-12-08, when
 the user added a third, **held-out** set of six new games as a clean
 final test (see "The held-out games" and "Departures"). Every game is in
-one of them, or is excluded with a reason. Held-out results are never
-pooled with test results. The sets are recorded in
+one of them, or is excluded with a reason (none is since 2026-12-14,
+#559). Held-out results are never pooled with test results. The sets are recorded in
 `lgref/bench/catalog.py` and pinned by
 `lgref/tests/test_paper_a_benchmark.py`. A game's set never changes once
-it is written, and every results table names its set. The sets are cut
+it is written, and every results table names its set. The one
+exception, at the user's instruction, is #559 (2026-12-14): the three
+excluded relatives of dev games joined development (see "Departures"). The sets are cut
 by **family**: two encodings of one game, or a game and its variants,
 are always in the same set.
 
-**Development (15 games).** The method may be developed, tuned and
+**Development (18 games).** The method may be developed, tuned and
 debugged on these. The first seven are the development set of the V1,
 V2.0 and V2.1 freezes (`catalog.FROZEN_DEV`), and every result of those
 versions was measured on them alone. Homestead joined on 2026-12-05
-(#491), after those freezes, and the seven games of batch 3 on 2026-12-14 and 15
+(#491), after those freezes, the three relatives of dev games on
+2026-12-14 (#559), and the seven games of batch 3 on 2026-12-14 and 15
 (#578); see "Departures".
 
 | game | why it is in development |
@@ -86,6 +90,8 @@ versions was measured on them alone. Homestead joined on 2026-12-05
 | drop-three | used before Paper A to make a choice: a #315 tuning game. A game a choice was made on cannot be a test game |
 | Monty Hall | used before Paper A to make a choice: the #315 adoption decision was decided on it |
 | Homestead | a LARGE game (303 statements, 46 reference rules), added after the V2.1 freeze so that the development set has a description large enough to show oversized groups (#491) |
+| 3x4 Breakthrough | a relative of the 5x5 pilot, excluded until 2026-12-14; joined development then (#559) |
+| Kriegspiel tic-tac-toe, Kriegspiel 5,5,4 | relatives of tic-tac-toe with hidden marks (GDL-II), excluded until 2026-12-14; joined development then (#559) |
 | Connect Four, drop shogi (small), Dobutsu shogi, dice race, tricks (small), light cycles for three, peg solitaire | batch 3 (#578): kinds of game the set lacked (chance, hidden hands, three players, simultaneous moves, one player, drops and repetition draws); Connect Four is in drop-three's family, Dobutsu shogi in the small drop shogi's |
 
 **Test (15 games).** No choice is ever made on these. They are scored
@@ -97,12 +103,13 @@ only after the freeze.
 | Kuhn poker, Leduc hold'em, Russian cards, Cheryl's birthday | in the repository before Paper A. Never scored against a grouping, never used for any choice |
 | kalah_mini, dotsboxes_2x2, hex_3x3, checkers_4x4, foxgeese_mini, chomp_3x3, synth_independent, synth_shared, synth_redundant | written **after** the freeze. Named now, so the list cannot be chosen after the results are seen |
 
-**Excluded (3 games).** These are relatives of a development game, so
-they can be in neither set:
-
-- 3x4 Breakthrough, which is in the 5x5 pilot's family;
-- Kriegspiel tic-tac-toe and Kriegspiel 5,5,4, which are in
-  tic-tac-toe's family.
+**Excluded (none since 2026-12-14).** Until then three relatives of a
+development game were excluded from both sets: 3x4 Breakthrough (the
+5x5 pilot's family) and Kriegspiel tic-tac-toe and Kriegspiel 5,5,4
+(tic-tac-toe's family). A relative of a dev game can never be a test
+game, but nothing keeps it out of development, which keeps each family
+in one set, so on 2026-12-14 the user moved them into development
+(#559; see "The relatives of development games").
 
 Generalisation claims rest on games, not statements: many statements
 inside one game are not independent evidence. The test games seen
@@ -206,6 +213,44 @@ and freezing at once, a loan at the end).
 A second large game, three-a-side football, was drafted but stopped at
 151 statements, short of the 300 asked for; it was not added.
 
+### The relatives of development games (#559)
+
+On 2026-12-14 the user moved the three excluded games into development.
+They are older descriptions (3x4 Breakthrough from #315; Kriegspiel
+tic-tac-toe from #286; Kriegspiel 5,5,4 generated by
+`lgref/identify/testgames/kriegmnk.py`, #294), unchanged. The two
+Kriegspiel games add hidden information to development, where Monty
+Hall was the only GDL-II game.
+
+Each is checked against a plain-Python implementation
+(`lgref.bench.simulators`: `BreakthroughMini`, `KriegMNK`) in every
+visited state: legal moves, successors, ending and payoff (percepts are
+not compared). Random games are played to their natural end; each game
+ends by its rules (a turn either marks a blank cell or records a tried
+one). The check fails on two mutated descriptions per game
+(`lgref/tests/test_paper_a_relatives_dev.py`).
+
+| game | statements | reference rules | check | result |
+|---|---|---|---|---|
+| breakthrough | 52 | 5 | exhaustive: all 987 reachable states | 0 problems |
+| kriegtictactoe | 44 | 6 | 3,000 random games, 18,931 distinct states | 0 problems |
+| kriegmnk_5_5_4 | 81 | 6 | 3,000 random games, 71,909 distinct states | 0 problems |
+
+**Their references** were written blind (no grouping and no result
+seen), from the rules in plain words and the descriptions, before any
+grouping method was run on them as development games. The sheets mirror
+the family's other development game, so one family keeps one set of
+decisions: Breakthrough's rules are breakthrough5's (ordinary movement,
+capture, alternation, far-row win, no-move loss); the Kriegspiel games
+keep tic-tac-toe's four (marking, alternation, lines, ending) and add
+`seeing` (the ok/taken percepts) and `no_retry` (a cell found taken may
+not be named again). 3x4 Breakthrough also has breakthrough5's two
+targeted variants (`no_capture`, `no_far_row_win`); every rule has a
+full-coverage removal or a reason (`docs/paper-a/reference-coverage.md`).
+
+**A property of 3x4 Breakthrough as written**: it states only the
+winner's goal value, so a losing player has none. It is recorded
+(tested), not changed.
 ### The development games of batch 3 (#578)
 
 On 2026-12-14 and 15, before V2.3's development verdict, the user
@@ -1134,9 +1179,20 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   - `REWRITES`, `REPRESENTATION_REWRITES` and `FUNCTIONS` are unchanged,
     so nothing that iterates them runs the new families unasked; no
     grouping method was run with them.
+- **2026-12-14 (#559), the excluded games join development, at the
+  user's instruction.**
+  - *What.* 3x4 Breakthrough, Kriegspiel tic-tac-toe and Kriegspiel
+    5,5,4 move from `excluded` to `dev`. They had been excluded because
+    each is in the family of a dev game; that keeps them out of test,
+    not out of development. The test and held-out sets do not change.
+  - *Recorded results are unchanged.* Every run on the development set
+    before this date covers `catalog.DEV_BEFORE_559` (the eight games),
+    and the tests that pin those runs say so.
+  - *References.* Written blind, as above; LGREF and the other methods
+    may run on these games from now on, as on any development game.
 - **2026-12-14 (#578), at the user's decision: batch 3 of development
   games, before V2.3's development verdict.**
-  - *The development set grew* from 8 games to 15: connect_four,
+  - *The development set grew* from 11 games to 18: connect_four,
     drop_shogi_mini, dobutsu_shogi, race_dice, tricks_mini,
     light_cycles_3p and peg_solitaire (see "The development games of
     batch 3"). Connect Four is in drop-three's family, which was already
@@ -1148,9 +1204,9 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     and light_cycles_3p before anything was committed; Dobutsu shogi was
     added then. Its threefold-repetition draw follows the published
     rules as commonly stated; the primary source could not be checked.
-  - *No recorded number changes.* Records made before batch 3 cover the
-    development set as it was (`catalog.DEV_BEFORE_578`), and the tests
-    that pin them name that set.
+  - *No recorded number changes.* Records made before #559 cover
+    `catalog.DEV_BEFORE_559`, and the tests that pin them name it;
+    `catalog.DEV_BEFORE_578` is the set just before batch 3.
   - *No grouping method was run on these games before they were
     committed.* Their references are provisional, like every other.
   - *Design changes approved before writing:* peg solitaire uses the

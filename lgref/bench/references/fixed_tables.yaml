@@ -57,6 +57,15 @@ fixed_tables:
     season: {verdict: rule, why: "which season each round is in: the calendar rule itself"}
     stored: {verdict: rule, why: "at most 4 of a good: the storage limit"}
     succ: {verdict: language, why: "successor table: counting"}
+  breakthrough:
+    beside: {verdict: language, why: "board geometry: adjacent columns"}
+    forward: {verdict: language, why: "board geometry: the row ahead for each side (as for breakthrough5)"}
+    goalrow: {verdict: rule, why: "which row wins: the far-row win rule itself"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+  kriegtictactoe:
+    symbol: {verdict: language, why: "vocabulary: each player's mark"}
+  kriegmnk_5_5_4:
+    symbol: {verdict: language, why: "vocabulary: each player's mark"}
   skirmish:
     close: {verdict: language, why: "board geometry: adjacent coordinates"}
     coord: {verdict: language, why: "board coordinates"}
