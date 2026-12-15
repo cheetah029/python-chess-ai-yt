@@ -342,6 +342,48 @@ Reading of each rule:
   the game as written, reported to the game's author; the description
   was not changed.
 
+## The held-out games, second batch (#560)
+
+Six more held-out games (`catalog.HELDOUT_BATCH_2`), written on
+2026-12-14. Their sheets, kinds, fixed-table verdicts and full-coverage
+removals were written by **the same Claude agent that wrote the games**
+(claude-opus-5-5), blind to every grouping and every result, under the
+conventions above. The author read, besides the games it wrote, the
+format references the #534 author read (this document, the protocol
+sections named above, `probes.py`, `wellformed.py`, `catalog.py`,
+`annotation.py`, the reference tests) and the existing sheets and
+variants of the development and held-out games for their conventions;
+never any grouping, result, run, or method code path (`lgref identify`,
+`lgref.bench.methods`, `setup`, `experiments`, `lgref.identify` beyond
+listing statements). The fixed tables were listed by hand from the
+cut's definition. Behaviour was established only by running the engine
+and the simulators.
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| mastermind_mini | 7 | 6 | — | seeing |
+| pig_dice | 7 | 6 | — | seeing |
+| liarsdice_mini | 7 | 5 | — | seeing, alternation |
+| konane_mini | 4 | 3 | — | opening |
+| atarigo_3x3 | 5 | 5 | — | — |
+| monopoly_mini | 15 | 15 | — | — |
+| **total** | **45** | **40** | **0** | **5** |
+
+- **Konane `opening`**: without the opening (its phases and both
+  removals) play starts on a full board, where no jump exists, so the
+  start is terminal (tested).
+- **Liar's dice `alternation`**: if left keeps the move, left may call
+  its own bid, and that ending gives left two goal values (tested).
+- **`seeing`**: percepts only.
+- **Shared bookkeeping kept.** Pig's score (banked by holding, read by
+  winning) and Monopoly's coin bookkeeping (named `coin_cap`, as
+  Homestead's `stocks`: the cap of 20 plus the shared accounting) stay
+  where a removal would otherwise destroy what another rule reads; each
+  summary says so.
+- **Monopoly `turns`** removes only the alternation (the player who has
+  the move keeps it); the phases of a turn stay, as they are what every
+  square's rule acts in.
+
 ## Checks
 
 `lgref/tests/test_paper_a_full_references.py` (186 tests, about two

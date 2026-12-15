@@ -1,0 +1,238 @@
+# Full-coverage reference variants for Mastermind-mini (Paper A held-out set,
+# second batch, #560).
+# GDL-II: the code is hidden from the breaker. phase(setting) then
+# phase(guessing); code(X,Y); guesses(N); row(N,X,Y) the guesses;
+# pegs(N,B,W) the answers, B black and W white pegs.
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: mastermind_mini
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #560'
+rules:
+- black_pegs
+- breaking
+- code_setting
+- guess_limit
+- guessing
+- seeing
+- white_pegs
+targeted: {}
+not_covered:
+  seeing: 'Percepts only: the guessed and answer percepts change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
+changes:
+- id: full_no_code_setting
+  rule: code_setting
+  kind: coverage
+  summary: 'The coder sets no code: in the setting phase the coder can only pass (PASS), and no code exists. With no code no guess is ever answered, so the breaker never breaks it and the coder wins when the guesses run out. The phases, guessing and the limit are unchanged.'
+  edits:
+  - replace: legal(coder,set(X,Y)) :- true(phase(setting)) & colour(X) & colour(Y)
+    with: legal(coder,noop) :- true(phase(setting))
+  - remove: 'next(code(X,Y)) :- does(coder,set(X,Y))
+
+      '
+  - remove: 'next(code(X,Y)) :- true(code(X,Y))
+
+      '
+  probes:
+  - id: a_coder_only_passes
+    role: changed
+    says: in the setting phase the coder can only pass
+    state: phase(setting)
+    expect:
+    - moves: coder
+      are: noop
+  - id: b_no_code_kept
+    role: changed
+    says: a code in the state is not kept
+    state: phase(guessing) guesses(0) code(red,green)
+    play: breaker=guess(blue,blue) coder=noop
+    expect:
+    - holds: code(red,green)
+      is: false
+  - id: c_guessing_unchanged
+    role: unchanged
+    says: the breaker still guesses any two colours, and the count rises
+    state: phase(guessing) guesses(0) code(red,green)
+    play: breaker=guess(blue,blue) coder=noop
+    expect:
+    - holds: guesses(1)
+    - holds: row(1,blue,blue)
+- id: full_no_guessing
+  rule: guessing
+  kind: coverage
+  summary: 'The breaker makes no guesses: in the guessing phase the breaker can only pass (PASS), and no row is recorded. Nothing is answered, the count never rises and the game never ends. The code is still set.'
+  edits:
+  - replace: legal(breaker,guess(X,Y)) :- true(phase(guessing)) & colour(X) & colour(Y)
+    with: legal(breaker,noop) :- true(phase(guessing))
+  - remove: 'next(row(N2,X,Y)) :- true(guesses(N)) & does(breaker,guess(X,Y)) & succ(N,N2)
+
+      '
+  - remove: 'next(row(N,X,Y)) :- true(row(N,X,Y))
+
+      '
+  probes:
+  - id: a_breaker_only_passes
+    role: changed
+    says: in the guessing phase the breaker can only pass
+    state: phase(guessing) guesses(0) code(red,green)
+    expect:
+    - moves: breaker
+      are: noop
+  - id: b_setting_unchanged
+    role: unchanged
+    says: the coder still sets a code
+    state: phase(setting)
+    play: coder=set(green,blue) breaker=noop
+    expect:
+    - holds: code(green,blue)
+    - holds: phase(guessing)
+- id: full_no_black_pegs
+  rule: black_pegs
+  kind: coverage
+  summary: No black pegs are given. The answer records only the white pegs, as their rule states them; that rule answers only a guess with no peg in its place (the other case was decided through the black count), so such a guess gets no answer. Without two black pegs the breaker never breaks the code, and the coder wins at the limit.
+  edits:
+  - remove: 'blacks(2) :- does(breaker,guess(X,Y)) & true(code(X,Y))
+
+      '
+  - remove: 'blacks(1) :- does(breaker,guess(X,Y)) & true(code(X,Z)) & distinct(Y,Z)
+
+      '
+  - remove: 'blacks(1) :- does(breaker,guess(X,Y)) & true(code(Z,Y)) & distinct(X,Z)
+
+      '
+  - remove: 'blacks(0) :- does(breaker,guess(X,Y)) & true(code(C,D)) & distinct(X,C) & distinct(Y,D)
+
+      '
+  - remove: 'whites(0) :- blacks(B) & distinct(B,0)
+
+      '
+  - replace: next(pegs(N2,B,W)) :- true(guesses(N)) & succ(N,N2) & blacks(B) & whites(W)
+    with: next(pegs(N2,0,W)) :- true(guesses(N)) & succ(N,N2) & whites(W)
+  probes:
+  - id: a_right_guess_does_not_break
+    role: changed
+    says: the right guess gets no two black pegs, and the game goes on
+    state: phase(guessing) guesses(0) code(red,green)
+    play: breaker=guess(red,green) coder=noop
+    expect:
+    - holds: pegs(1,2,0)
+      is: false
+    - terminal: false
+  - id: b_swapped_guess_unchanged
+    role: unchanged
+    says: a guess with both colours swapped still gets two white pegs
+    state: phase(guessing) guesses(0) code(red,green)
+    play: breaker=guess(green,red) coder=noop
+    expect:
+    - holds: pegs(1,0,2)
+  - id: c_limit_unchanged
+    role: unchanged
+    says: after three guesses the game ends and the coder wins
+    state: phase(guessing) guesses(3) code(red,green)
+    expect:
+    - terminal: true
+    - goal: coder 100
+- id: full_no_white_pegs
+  rule: white_pegs
+  kind: coverage
+  summary: 'No white pegs are given: the answer counts only black pegs. Breaking the code is unchanged.'
+  edits:
+  - remove: 'whites(2) :- does(breaker,guess(X,Y)) & true(code(Y,X)) & distinct(X,Y)
+
+      '
+  - remove: 'whites(1) :- does(breaker,guess(X,Y)) & true(code(C,X)) & distinct(X,C) & distinct(Y,C) & distinct(Y,X)
+
+      '
+  - remove: 'whites(1) :- does(breaker,guess(X,Y)) & true(code(Y,D)) & distinct(Y,D) & distinct(X,D) & distinct(X,Y)
+
+      '
+  - remove: 'whites(0) :- blacks(B) & distinct(B,0)
+
+      '
+  - remove: 'whites(0) :- does(breaker,guess(X,Y)) & true(code(C,D)) & distinct(X,C) & distinct(X,D) & distinct(Y,C) & distinct(Y,D)
+
+      '
+  - replace: next(pegs(N2,B,W)) :- true(guesses(N)) & succ(N,N2) & blacks(B) & whites(W)
+    with: next(pegs(N2,B,0)) :- true(guesses(N)) & succ(N,N2) & blacks(B)
+  probes:
+  - id: a_swapped_gets_no_white
+    role: changed
+    says: a guess with both colours swapped gets no peg at all
+    state: phase(guessing) guesses(0) code(red,green)
+    play: breaker=guess(green,red) coder=noop
+    expect:
+    - holds: pegs(1,0,0)
+  - id: b_right_guess_still_breaks
+    role: unchanged
+    says: the right guess still gets two black pegs and wins
+    state: phase(guessing) guesses(0) code(red,green)
+    play: breaker=guess(red,green) coder=noop
+    expect:
+    - holds: pegs(1,2,0)
+    - terminal: true
+    - goal: breaker 100
+- id: full_no_guess_limit
+  rule: guess_limit
+  kind: coverage
+  summary: 'There is no limit of three guesses: the game ends only when the code is broken, and the coder no longer wins when the guesses run out (no goal value until the code is broken). The count stays, because it numbers the rows and answers on the board; past three it is not defined, so later guesses are not recorded.'
+  edits:
+  - remove: 'terminal :- true(guesses(3))
+
+      '
+  - remove: 'goal(breaker,0) :- ~broken
+
+      '
+  - remove: 'goal(coder,100) :- ~broken
+
+      '
+  probes:
+  - id: a_three_misses_go_on
+    role: changed
+    says: after three guesses without a break the game goes on, and the coder has no goal value
+    state: phase(guessing) guesses(3) code(red,green)
+    expect:
+    - terminal: false
+    - goals: coder
+      are: ''
+  - id: b_break_still_wins
+    role: unchanged
+    says: two black pegs still end the game and the breaker wins
+    state: phase(guessing) guesses(1) code(red,green) pegs(1,2,0)
+    expect:
+    - terminal: true
+    - goal: breaker 100
+- id: full_no_breaking
+  rule: breaking
+  kind: coverage
+  summary: 'Two black pegs no longer break the code: the game always ends after the third guess, and the coder wins. The answers are unchanged.'
+  edits:
+  - remove: 'broken :- true(pegs(N,2,0))
+
+      '
+  - remove: 'terminal :- broken
+
+      '
+  - remove: 'goal(breaker,100) :- broken
+
+      '
+  - remove: 'goal(coder,0) :- broken
+
+      '
+  probes:
+  - id: a_two_blacks_go_on
+    role: changed
+    says: two black pegs do not end the game
+    state: phase(guessing) guesses(1) code(red,green) pegs(1,2,0)
+    expect:
+    - terminal: false
+  - id: b_limit_unchanged
+    role: unchanged
+    says: after three guesses the game ends and the coder wins
+    state: phase(guessing) guesses(3) code(red,green)
+    expect:
+    - terminal: true
+    - goal: coder 100
