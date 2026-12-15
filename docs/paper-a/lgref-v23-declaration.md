@@ -711,3 +711,51 @@ user. No freeze, blind set, held-out run or test-set run.
   variable-move bridge is set aside;
 - each fix mutated back (switched off) makes its test fail;
 - V2.2's groups unchanged on every dev game, the option being off.
+
+---
+
+## Adoption (2026-12-14): C3F is V2.3
+
+**The user's decision of 2026-12-14.** `lgref_v23_c3f` (C3 plus amendment 9's F1 and F2;
+measured at 84388cc) is V2.3. The two remaining losses are disclosed. A further attempt to fix
+them follows as amendment 10. C3F is kept unless that attempt is at least as good on every
+measure and better on one.
+
+**C3F's measured standing against frozen V2.2** (`results-v23-alias-variants.md`):
+- **Consistency**, mean over the 8 dev games, 5 seeds:
+
+  | | old six | new five | development rewordings | guarded successor |
+  |---|---|---|---|---|
+  | C3F | 0.965 | 0.999 | 0.966 | 0.999 |
+  | V2.2 | 0.964 | 0.921 | 0.890 | 0.837 |
+
+  No cell is clearly worse, and 62 are clearly better.
+- **The 7 small dev games:** groups equal V2.2's.
+- **Homestead:**
+  - no one-statement group, no ungrouped statement, no merged rule;
+  - BCubed 0.499 (V2.2 0.495).
+- **Royal Chess**, inspection only, approximate alignment:
+
+  | | 597 | 669 | 772 |
+  |---|---|---|---|
+  | C3F | 0.879 | 0.816 | 0.851 |
+  | V2.2 | 0.881 | 0.746 | 0.767 |
+
+- **Homestead removal check, ownership:**
+
+  | against | plain | coverage-corrected |
+  |---|---|---|
+  | V2.2 | 0 / 43 / 2 | 0 / 43 / 2 |
+  | V2.1 | 41 / 3 / 1 | 42 / 2 / 1 |
+
+- **Experiment 1 on homestead:** closest interventions equal V2.2's on all 4 targeted rules.
+
+**The disclosed losses**, both on homestead's removal check against V2.2:
+- **fish:** the fish rule's `legal` statement shares the voyage group in both versions. C3F
+  also puts voyage's persistence statement there, as the reference sheet does, so removing the
+  group costs more collateral.
+- **loan:** C3F's loan group gains the loan rule's persistence statement, again as the sheet
+  does. That removal is valid but less exact than an unrelated removal, so C3F's closest
+  removal for loan covers none of the loan rule.
+
+The coverage correction as declared does not settle either.
