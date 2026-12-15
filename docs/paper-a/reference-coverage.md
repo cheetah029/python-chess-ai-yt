@@ -366,8 +366,8 @@ and the simulators.
 | liarsdice_mini | 7 | 5 | — | seeing, alternation |
 | konane_mini | 4 | 3 | — | opening |
 | atarigo_3x3 | 5 | 5 | — | — |
-| monopoly_mini | 15 | 15 | — | — |
-| **total** | **45** | **40** | **0** | **5** |
+| property_mini | 14 | 14 | — | — |
+| **total** | **44** | **39** | **0** | **5** |
 
 - **Konane `opening`**: without the opening (its phases and both
   removals) play starts on a full board, where no jump exists, so the
@@ -376,11 +376,12 @@ and the simulators.
   its own bid, and that ending gives left two goal values (tested).
 - **`seeing`**: percepts only.
 - **Shared bookkeeping kept.** Pig's score (banked by holding, read by
-  winning) and Monopoly's coin bookkeeping (named `coin_cap`, as
-  Homestead's `stocks`: the cap of 20 plus the shared accounting) stay
-  where a removal would otherwise destroy what another rule reads; each
-  summary says so.
-- **Monopoly `turns`** removes only the alternation (the player who has
+  winning) and whether a property-game player can pay (read by buying,
+  building, redeeming, bail and bankruptcy) stay where a removal would
+  otherwise destroy what another rule reads; each summary says so. The
+  property game's `payments` rule is the coin accounting itself: its
+  removal freezes every player's coins.
+- **Property `turns`** removes only the alternation (the player who has
   the move keeps it); the phases of a turn stay, as they are what every
   square's rule acts in.
 

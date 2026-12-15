@@ -134,6 +134,6 @@ game_kinds:
   atarigo_3x3:
     language: [index, opponent, stone, succ, touches]
     ambiguous: []
-  monopoly_mini:
-    language: [less, opponent, player, plus, site, square, succ, wrap]
-    ambiguous: [card, colour, die, partner, price, rent]
+  property_mini:
+    language: [opponent, player, plus, site, square, station, street, succ, wrap]
+    ambiguous: [card, colour, die, fare, partner, price, rent]

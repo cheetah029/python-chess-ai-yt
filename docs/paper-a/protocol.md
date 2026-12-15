@@ -35,7 +35,7 @@ circularity, and the user must review it.
 | annotation packet (`docs/paper-a/annotation/`) | Claude | blank; for human annotators |
 | held-out games and their simulators (`lgref/bench/games/`, `lgref/bench/simulators.py`, 2026-12-08) | Claude | checked against a second implementation; no grouping method has seen them (see "The held-out games") |
 | held-out reference sheets, kinds, fixed-table verdicts and full-coverage removals (`lgref/bench/references/`, `lgref/bench/variants_full/`, #534) | a fresh Claude agent, blind to every grouping, to the method and to every result, from the plain words and the GDL only (2026-12-08) | **provisional**, like every sheet; 33 rules: 29 coverage variants (1 no_effect), 4 alternatives, 4 not covered; see `docs/paper-a/reference-coverage.md` |
-| held-out games of the second batch, their simulators, reference sheets, kinds, fixed-table verdicts and full-coverage removals (#560, 2026-12-14) | one Claude agent wrote both the games and their references, blind to every grouping and every result (not a second, fresh agent as for #534) | **provisional**; 45 rules: 40 coverage variants, 5 not covered; see `docs/paper-a/reference-coverage.md` |
+| held-out games of the second batch, their simulators, reference sheets, kinds, fixed-table verdicts and full-coverage removals (#560, 2026-12-14) | written by the games' author (Claude), blind to every grouping and every result (not a second, fresh agent as for #534) | **provisional**; 44 rules: 39 coverage variants, 5 not covered; see `docs/paper-a/reference-coverage.md` |
 | full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
 
 - **Reference groupings.** The controls' sheets are converted mechanically
@@ -269,9 +269,16 @@ three with hidden information or chance, and one large game.
 Three men's morris was planned and replaced by Konane before it was
 written: morris has no natural end (the pieces can shuffle for ever),
 while in Konane every move captures, so the game always ends by its own
-rules. Monopoly's ten rounds are a written rule of the game, like
-Homestead's eight; bankruptcy ends it at once, in about 40% of random
-games (1,000 GDL games: 415; 1,000 simulator games: 401).
+rules. The property-trading game is our own design (generic names, its
+own board), and it has no round limit: there is no salary, so coins
+only change hands or go to the bank (a mortgage brings in 1 coin and
+costs 2 to redeem), and it ends by bankruptcy alone, with probability
+one. Over 1,000 simulator games played to their end: median 44 plies,
+95th percentile 77, longest 147. A first draft named after a commercial
+game, with a ten-round limit, was replaced before merging, at the
+user's decision (no artificial limits, no commercial names). Mastermind
+keeps its three rows: a limited number of rows is the real game's rule
+and its scoring structure.
 
 | game | statements | kind | check | result |
 |---|---|---|---|---|
@@ -280,7 +287,7 @@ games (1,000 GDL games: 415; 1,000 simulator games: 401).
 | liarsdice_mini | 59 | GDL-II: hidden dice, rising bids, a call | all 208 reachable states | 0 problems |
 | konane_mini | 65 | an opening of removals, then jumping captures | all 3,863 reachable states | 0 problems |
 | atarigo_3x3 | 44 | capture by liberties (recursive groups) | all 5,752 reachable states | 0 problems |
-| monopoly_mini | 203 | LARGE, a random die and cards: buying, rent, sets, houses, tax, chance, jail, bankruptcy, ten rounds | 3,000 random games (ten seeded runs of 300, 8,496 to 9,043 distinct states each) | 0 problems |
+| property_mini | 219 | LARGE, a random die and cards: buying, rent, sets, stations, houses, mortgages, tax, chance, jail; ends by bankruptcy alone | 3,000 random games (ten seeded runs of 300, 11,582 to 12,537 distinct states each; about 4 minutes per run) | 0 problems |
 
 Every game is played to its natural end in every check: no ply limit
 is used. Each is checked against a plain-Python implementation

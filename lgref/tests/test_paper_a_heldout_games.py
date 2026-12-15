@@ -27,7 +27,7 @@ BATCH1 = ('lightsout_3x3', 'goofspiel_3', 'pentago_lite',
 #: The second batch (2026-12-14, #560); their simulator checks are in
 #: test_paper_a_heldout_batch2.py. The guard covers both.
 BATCH2 = ('mastermind_mini', 'pig_dice', 'liarsdice_mini', 'konane_mini',
-          'atarigo_3x3', 'monopoly_mini')
+          'atarigo_3x3', 'property_mini')
 HELDOUT = BATCH1 + BATCH2
 
 #: Games small enough to visit every reachable state, and how many.

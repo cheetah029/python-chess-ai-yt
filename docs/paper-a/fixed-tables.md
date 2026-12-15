@@ -349,24 +349,26 @@ The six held-out games of the second batch below (#560, 2026-12-14) were added b
 | `succ` | goal, terminal | **language** | board geometry: the next row or column |
 | `touches` | goal, terminal | **language** | board geometry: orthogonally adjacent points |
 
-## monopoly_mini
+## property_mini
 
 | table | reaches | verdict | why |
 |---|---|---|---|
-| `card` | legal | **rule** | the five chance cards: the chance rule's content |
-| `colour` | legal, next | **rule** | which properties form a set: the set rule's content |
+| `card` | legal | **rule** | the four chance cards: the chance rule's content |
+| `colour` | legal, next | **rule** | which streets form a set: the set rule's content |
 | `die` | legal | **rule** | the die shows 1, 2 or 3: the rolling rule's content |
-| `less` | goal, next | **language** | counting comparison |
+| `fare` | next | **rule** | station rent for one station or both: the station rule's content |
 | `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
-| `partner` | legal, next | **rule** | the other property of a set: the set rule |
-| `player` | goal, legal | **language** | vocabulary: which roles are players |
-| `plus` | goal, legal, next | **language** | addition, defined from the successor table |
-| `price` | goal, legal, next | **rule** | what each property costs: the buying rule's content |
-| `rent` | next | **rule** | the rent by property and level: the rent, set and house rules |
-| `site` | goal, legal, next | **language** | board vocabulary: which square is which property |
-| `square` | next | **language** | board coordinates: the eight squares of the ring |
-| `succ` | goal, legal, next | **language** | successor table: coins and rounds |
-| `wrap` | next | **language** | board geometry: the ring closes after square 7 |
+| `partner` | legal, next | **rule** | the other street of a set: the set rule |
+| `player` | legal, next | **language** | vocabulary: which roles are players |
+| `plus` | legal, next | **language** | addition, defined from the successor table |
+| `price` | legal, next | **rule** | what each property costs: the buying rule's content |
+| `rent` | next | **rule** | the rent by street and level: the rent, set and house rules |
+| `site` | legal, next | **language** | board vocabulary: the squares that are properties |
+| `square` | next | **language** | board coordinates: the fourteen squares of the ring |
+| `station` | legal, next | **language** | board vocabulary: which square is which station |
+| `street` | legal, next | **language** | board vocabulary: which square is which street |
+| `succ` | legal, next | **language** | successor table: coins and squares |
+| `wrap` | next | **language** | board geometry: the ring closes after square 13 |
 
 ## Effect on metric 11 (setup/language classification)
 

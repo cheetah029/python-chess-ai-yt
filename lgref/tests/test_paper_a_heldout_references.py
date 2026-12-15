@@ -54,9 +54,9 @@ FIXED_TABLES = {
     'konane_mini': {'beside', 'index', 'line', 'opening', 'opponent',
                     'succ'},
     'atarigo_3x3': {'index', 'opponent', 'stone', 'succ', 'touches'},
-    'monopoly_mini': {'card', 'colour', 'die', 'less', 'opponent',
+    'property_mini': {'card', 'colour', 'die', 'fare', 'opponent',
                       'partner', 'player', 'plus', 'price', 'rent', 'site',
-                      'square', 'succ', 'wrap'},
+                      'square', 'station', 'street', 'succ', 'wrap'},
 }
 
 #: The rules of each sheet (`setup` excluded).
@@ -82,9 +82,9 @@ RULES = {
     'konane_mini': {'opening', 'jumping', 'alternation', 'no_move_loss'},
     'atarigo_3x3': {'placing', 'alternation', 'liberties', 'capture_win',
                     'suicide_loss'},
-    'monopoly_mini': {'rolling', 'moving', 'salary', 'buying', 'rent',
-                      'sets', 'houses', 'tax', 'chance', 'jail', 'coin_cap',
-                      'bankruptcy', 'turns', 'rounds', 'net_worth'},
+    'property_mini': {'rolling', 'moving', 'buying', 'rent', 'sets',
+                      'stations', 'houses', 'mortgages', 'tax', 'chance',
+                      'jail', 'payments', 'bankruptcy', 'turns'},
 }
 
 #: The second batch's sheets were written for #560, on 2026-12-14.

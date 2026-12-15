@@ -453,26 +453,28 @@ RULES = {
         'game ends as soon as a group is captured. A player who captures '
         'an enemy group with their move wins; a player whose move leaves '
         'only their own group without an empty neighbour loses.'),
-    'monopoly_mini': (
-        'Two players, red and blue, move round a ring of eight squares: '
-        'Go, Lane, Chance, Alley, Jail, Market, Tax, Plaza. Both start on '
-        'Go with 5 coins and can hold at most 20; red plays first. On a '
-        'turn, a player who owns both properties of a colour (Lane and '
-        'Alley are brown, Market and Plaza green) may first build one '
-        'house on one of them for 2 coins, at most one per property; a '
-        'house may also be sold back for 1 coin. Then '
-        'chance rolls a die of 1 to 3 and the player moves on. Passing Go '
-        'pays 2 coins, landing on it 4. An unowned property may be bought '
-        '(brown 2, green 3) or left. On the other player\'s property the '
-        'player pays rent: brown 1, green 2, double for a whole set, 4 and '
-        '6 with a house; an owner in jail collects nothing. Tax costs 2. '
-        'Chance draws a card: win 2, pay 3, go to jail, go to Go and '
-        'collect 2, or a birthday (the other player gives 1). A jailed '
-        'player\'s next turn is lost, unless they pay 1 coin bail and '
-        'play it. A player who cannot pay loses at once. '
-        'After the tenth round the game ends and the richer player wins '
-        '(cash plus the prices of properties and houses); equal is a '
-        'draw.'),
+    'property_mini': (
+        'Two players, red and blue, move round a ring of fourteen squares: '
+        'Start, Elm, Chance, Oak, North station, Tax, Jail, Pine, South '
+        'station, Cedar, Go to jail, Birch, Toll, Maple. Both start on '
+        'Start with 8 coins; red plays first. There is no salary: coins '
+        'only change hands or go to the bank. On a turn, a player may '
+        'first build a house (2 coins) on a street of a whole colour set '
+        '(Elm and Oak brown, Pine and Cedar green, Birch and Maple blue), '
+        'at most one per street, or sell one back for 1 coin; and may '
+        'mortgage a property without a house for 1 coin, or redeem it for '
+        '2. Then chance rolls a die of 1 to 3 and the player moves on. An '
+        'unowned street (brown 2, green 3, blue 4) or station (2) may be '
+        'bought or left. On the other player\'s street the player pays '
+        'rent: 1 (blue 2); for a whole set brown 2, green 3, blue 4; with a '
+        'house 4, 5 and 6. A station costs 1, or 3 if the owner has both. '
+        'An owner in jail, or of a mortgaged property, collects nothing. '
+        'Tax costs 2 and Toll 3. Chance draws a card: a fine of 2, go to '
+        'jail, repairs (1 per house the player owns), or a birthday (the '
+        'other player gives 1). Go to jail sends the player to Jail. A '
+        'jailed player\'s next turn is lost, unless they pay 1 coin bail '
+        'and play it. A player who cannot pay is bankrupt and loses, and '
+        'that ends the game.'),
     'synth_independent': _SYNTH_RULES,
     'synth_shared': _SYNTH_RULES,
     'synth_redundant': _SYNTH_RULES + (

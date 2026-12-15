@@ -4,4 +4,4 @@ pig_dice,54,"a random die: roll or hold, a 1 busts",all 910 reachable states,0 p
 liarsdice_mini,59,"GDL-II: hidden dice, rising bids, a call",all 208 reachable states,0 problems
 konane_mini,65,"an opening of removals, then jumping captures","all 3,863 reachable states",0 problems
 atarigo_3x3,44,capture by liberties (recursive groups),"all 5,752 reachable states",0 problems
-monopoly_mini,203,"LARGE, a random die and cards: buying, rent, sets, houses, tax, chance, jail, bankruptcy, ten rounds","3,000 random games (ten seeded runs of 300, 8,496 to 9,043 distinct states each)",0 problems
+property_mini,219,"LARGE, a random die and cards: buying, rent, sets, stations, houses, mortgages, tax, chance, jail; ends by bankruptcy alone","3,000 random games (ten seeded runs of 300, 11,582 to 12,537 distinct states each; about 4 minutes per run)",0 problems

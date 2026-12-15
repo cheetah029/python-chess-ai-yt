@@ -220,18 +220,20 @@ fixed_tables:
     stone: {verdict: language, why: "vocabulary: the two colours of stone"}
     succ: {verdict: language, why: "board geometry: the next row or column"}
     touches: {verdict: language, why: "board geometry: orthogonally adjacent points"}
-  monopoly_mini:
-    card: {verdict: rule, why: "the five chance cards: the chance rule's content"}
-    colour: {verdict: rule, why: "which properties form a set: the set rule's content"}
+  property_mini:
+    card: {verdict: rule, why: "the four chance cards: the chance rule's content"}
+    colour: {verdict: rule, why: "which streets form a set: the set rule's content"}
     die: {verdict: rule, why: "the die shows 1, 2 or 3: the rolling rule's content"}
-    less: {verdict: language, why: "counting comparison"}
+    fare: {verdict: rule, why: "station rent for one station or both: the station rule's content"}
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
-    partner: {verdict: rule, why: "the other property of a set: the set rule"}
+    partner: {verdict: rule, why: "the other street of a set: the set rule"}
     player: {verdict: language, why: "vocabulary: which roles are players"}
     plus: {verdict: language, why: "addition, defined from the successor table"}
     price: {verdict: rule, why: "what each property costs: the buying rule's content"}
-    rent: {verdict: rule, why: "the rent by property and level: the rent, set and house rules"}
-    site: {verdict: language, why: "board vocabulary: which square is which property"}
-    square: {verdict: language, why: "board coordinates: the eight squares of the ring"}
-    succ: {verdict: language, why: "successor table: coins and rounds"}
-    wrap: {verdict: language, why: "board geometry: the ring closes after square 7"}
+    rent: {verdict: rule, why: "the rent by street and level: the rent, set and house rules"}
+    site: {verdict: language, why: "board vocabulary: the squares that are properties"}
+    square: {verdict: language, why: "board coordinates: the fourteen squares of the ring"}
+    station: {verdict: language, why: "board vocabulary: which square is which station"}
+    street: {verdict: language, why: "board vocabulary: which square is which street"}
+    succ: {verdict: language, why: "successor table: coins and squares"}
+    wrap: {verdict: language, why: "board geometry: the ring closes after square 13"}

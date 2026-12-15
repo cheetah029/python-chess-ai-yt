@@ -1747,26 +1747,30 @@ class AtariGo(object):
                          | {('control', self._other(control))})
 
 
-class MonopolyMini(object):
-    """Monopoly on a ring of eight squares (monopoly_mini.gdl's header):
-    buying, rent (doubled for a set, raised by a house), houses built
-    and sold, tax, five chance cards, jail with bail, a coin cap of 20,
-    bankruptcy, and the end after the tenth round by net worth."""
+class PropertyMini(object):
+    """The property-trading game of property_mini.gdl's header: fourteen
+    squares, three colour sets, two stations, houses, mortgages, tax and
+    toll, four chance cards, jail with bail; no salary, so it ends by
+    bankruptcy alone."""
 
     roles = ('red', 'blue', 'random')
-    START, SALARY, TAX, FINE, BONUS, HOUSE, CAP = 5, 2, 2, 3, 2, 2, 20
-    SITES = {1: 'lane', 3: 'alley', 5: 'market', 7: 'plaza'}
-    PRICE = {'lane': 2, 'alley': 2, 'market': 3, 'plaza': 3}
-    PARTNER = {'lane': 'alley', 'alley': 'lane', 'market': 'plaza',
-               'plaza': 'market'}
-    RENT = {'lane': (1, 2, 4), 'alley': (1, 2, 4), 'market': (2, 4, 6),
-            'plaza': (2, 4, 6)}
+    START = 8
+    STREETS = {1: 'elm', 3: 'oak', 7: 'pine', 9: 'cedar', 11: 'birch',
+               13: 'maple'}
+    STATIONS = {4: 'north', 8: 'south'}
+    PRICE = {'elm': 2, 'oak': 2, 'pine': 3, 'cedar': 3, 'birch': 4,
+             'maple': 4, 'north': 2, 'south': 2}
+    PARTNER = {'elm': 'oak', 'oak': 'elm', 'pine': 'cedar',
+               'cedar': 'pine', 'birch': 'maple', 'maple': 'birch'}
+    RENT = {'elm': (1, 2, 4), 'oak': (1, 2, 4), 'pine': (1, 3, 5),
+            'cedar': (1, 3, 5), 'birch': (2, 4, 6), 'maple': (2, 4, 6)}
+    CARDS = ('fine', 'jail', 'repairs', 'birthday')
 
     def initial(self):
         return frozenset({('control', 'red'), ('phase', 'roll'),
-                          ('round', '1'), ('at', 'red', '0'),
-                          ('at', 'blue', '0'), ('cash', 'red', '5'),
-                          ('cash', 'blue', '5')})
+                          ('at', 'red', '0'), ('at', 'blue', '0'),
+                          ('cash', 'red', str(self.START)),
+                          ('cash', 'blue', str(self.START))})
 
     @staticmethod
     def _other(p):
@@ -1774,7 +1778,7 @@ class MonopolyMini(object):
 
     def _read(self, state):
         s = {'cash': {}, 'at': {}, 'owns': {}, 'house': set(),
-             'jailed': set(), 'bankrupt': set()}
+             'jailed': set(), 'bankrupt': set(), 'mortgaged': set()}
         for f in state:
             if f[0] == 'cash':
                 s['cash'][f[1]] = int(f[2])
@@ -1782,23 +1786,25 @@ class MonopolyMini(object):
                 s['at'][f[1]] = int(f[2])
             elif f[0] == 'owns':
                 s['owns'][f[2]] = f[1]
-            elif f[0] in ('house', 'jailed', 'bankrupt'):
+            elif f[0] in ('house', 'jailed', 'bankrupt', 'mortgaged'):
                 s[f[0]].add(f[1])
             elif f[0] in ('control', 'phase'):
                 s[f[0]] = f[1]
-            elif f[0] == 'round':
-                s['round'] = int(f[1])
         return s
 
     def _full(self, s, p, prop):
-        return (s['owns'].get(prop) == p and
+        return (prop in self.PARTNER and s['owns'].get(prop) == p and
                 s['owns'].get(self.PARTNER[prop]) == p)
 
-    def _rent(self, s, prop):
-        plain, double, house = self.RENT[prop]
-        if prop in s['house']:
-            return house
-        return double if self._full(s, s['owns'][prop], prop) else plain
+    def _dues(self, s, prop):
+        owner = s['owns'][prop]
+        if prop in self.RENT:
+            plain, whole, house = self.RENT[prop]
+            if prop in s['house']:
+                return house
+            return whole if self._full(s, owner, prop) else plain
+        both = all(s['owns'].get(x) == owner for x in ('north', 'south'))
+        return 3 if both else 1
 
     def legal(self, state, role):
         s = self._read(state)
@@ -1807,7 +1813,7 @@ class MonopolyMini(object):
             if s['phase'] == 'roll':
                 return [('throw', str(n)) for n in (1, 2, 3)]
             if s['at'][p] == 2:
-                return [('draw_card', str(k)) for k in (1, 2, 3, 4, 5)]
+                return [('draw_card', k) for k in self.CARDS]
             return ['noop']
         if role != p:
             return ['noop']
@@ -1816,69 +1822,60 @@ class MonopolyMini(object):
             if p in s['jailed']:
                 return ['wait'] + (['bail'] if cash >= 1 else [])
             out = ['roll']
-            for prop in self.PRICE:
+            for prop, owner in s['owns'].items():
+                if owner != p:
+                    continue
                 if (self._full(s, p, prop) and prop not in s['house']
-                        and cash >= self.HOUSE):
+                        and prop not in s['mortgaged'] and cash >= 2):
                     out.append(('build', prop))
-                if s['owns'].get(prop) == p and prop in s['house']:
+                if prop in s['house']:
                     out.append(('sell', prop))
+                if prop not in s['mortgaged'] and prop not in s['house']:
+                    out.append(('mortgage', prop))
+                if prop in s['mortgaged'] and cash >= 2:
+                    out.append(('redeem', prop))
             return sorted(out, key=repr)
         square = s['at'][p]
-        if square in self.SITES:
-            prop = self.SITES[square]
+        prop = self.STREETS.get(square) or self.STATIONS.get(square)
+        if prop:
             owner = s['owns'].get(prop)
             if owner is None:
                 return (['buy'] if cash >= self.PRICE[prop] else []) + \
                     ['decline']
-            if owner == p or owner in s['jailed']:
+            if (owner == p or owner in s['jailed']
+                    or prop in s['mortgaged']):
                 return ['rest']
             return ['pay_rent']
-        return {0: ['rest'], 4: ['rest'], 6: ['pay_tax'],
-                2: ['draw']}[square]
-
-    def _worth(self, s, p):
-        total = s['cash'][p]
-        for prop, owner in s['owns'].items():
-            if owner == p:
-                total += self.PRICE[prop] + (
-                    self.HOUSE if prop in s['house'] else 0)
-        return total
+        return {0: ['rest'], 6: ['rest'], 5: ['pay_tax'],
+                12: ['pay_toll'], 2: ['draw'], 10: ['go_to_jail']}[square]
 
     def terminal(self, state):
-        s = self._read(state)
-        return bool(s['bankrupt']) or s['round'] == 11
+        return any(f[0] == 'bankrupt' for f in state)
 
     def goals(self, state):
-        s = self._read(state)
+        bankrupt = {f[1] for f in state if f[0] == 'bankrupt'}
         out = {'random': {0}}
-        if s['bankrupt']:
-            for p in ('red', 'blue'):
-                out[p] = {0 if p in s['bankrupt'] else 100}
-            return out
-        if s['round'] != 11:
-            out.update(red={50}, blue={50})
-            return out
-        w = {p: self._worth(s, p) for p in ('red', 'blue')}
         for p in ('red', 'blue'):
             q = self._other(p)
-            out[p] = {100 if w[p] > w[q] else 0 if w[p] < w[q] else 50}
+            values = set()
+            if p in bankrupt:
+                values.add(0)
+            if q in bankrupt:
+                values.add(100)
+            out[p] = values
         return out
 
     def next(self, state, moves):
         s = self._read(state)
         p = s['control']
         move = moves[p]
-        delta = {}                      # player -> coins (+ gain, - pay)
+        delta = {}
         end_turn = False
         phase = s['phase']
+        sent = False
         if move == 'roll':
             n = int(moves['random'][1])
-            t = s['at'][p] + n
-            s['at'][p] = t % 8
-            if t == 8:
-                delta[p] = 2 * self.SALARY
-            elif t > 8:
-                delta[p] = self.SALARY
+            s['at'][p] = (s['at'][p] + n) % 14
             phase = 'land'
         elif move == 'wait':
             s['jailed'].discard(p)
@@ -1888,51 +1885,61 @@ class MonopolyMini(object):
             delta[p] = -1
         elif move[0] == 'build':
             s['house'].add(move[1])
-            delta[p] = -self.HOUSE
+            delta[p] = -2
         elif move[0] == 'sell':
             s['house'].discard(move[1])
             delta[p] = 1
+        elif move[0] == 'mortgage':
+            s['mortgaged'].add(move[1])
+            delta[p] = 1
+        elif move[0] == 'redeem':
+            s['mortgaged'].discard(move[1])
+            delta[p] = -2
         else:
             end_turn = True
-            prop = self.SITES.get(s['at'][p])
+            square = s['at'][p]
+            prop = self.STREETS.get(square) or self.STATIONS.get(square)
             if move == 'buy':
                 s['owns'][prop] = p
                 delta[p] = -self.PRICE[prop]
             elif move == 'pay_rent':
-                r = self._rent(s, prop)
+                r = self._dues(s, prop)
                 delta[p], delta[s['owns'][prop]] = -r, r
             elif move == 'pay_tax':
-                delta[p] = -self.TAX
+                delta[p] = -2
+            elif move == 'pay_toll':
+                delta[p] = -3
+            elif move == 'go_to_jail':
+                sent = True
             elif move == 'draw':
-                k = int(moves['random'][1])
-                if k == 1:
-                    delta[p] = self.BONUS
-                elif k == 2:
-                    delta[p] = -self.FINE
-                elif k == 3:
-                    s['at'][p] = 4
-                    s['jailed'].add(p)
-                elif k == 4:
-                    s['at'][p] = 0
-                    delta[p] = self.SALARY
-                else:                   # birthday: the other player pays 1
+                card = moves['random'][1]
+                if card == 'fine':
+                    delta[p] = -2
+                elif card == 'jail':
+                    sent = True
+                elif card == 'repairs':
+                    n = sum(1 for x in s['house'] if s['owns'].get(x) == p)
+                    if n:
+                        delta[p] = -n
+                else:
                     delta[p], delta[self._other(p)] = 1, -1
+        if sent:
+            s['at'][p] = 6
+            s['jailed'].add(p)
         for q, d in delta.items():
             if s['cash'][q] + d < 0:
                 s['bankrupt'].add(q)
                 del s['cash'][q]
             else:
-                s['cash'][q] = min(self.CAP, s['cash'][q] + d)
+                s['cash'][q] += d
         if end_turn:
             phase = 'roll'
-            if p == 'blue':
-                s['round'] += 1
             p = self._other(p)
-        out = {('control', p), ('phase', phase), ('round', str(s['round']))}
+        out = {('control', p), ('phase', phase)}
         out |= {('cash', q, str(v)) for q, v in s['cash'].items()}
         out |= {('at', q, str(v)) for q, v in s['at'].items()}
         out |= {('owns', q, x) for x, q in s['owns'].items()}
-        out |= {(k, x) for k in ('house', 'jailed', 'bankrupt')
+        out |= {(k, x) for k in ('house', 'jailed', 'bankrupt', 'mortgaged')
                 for x in s[k]}
         return frozenset(out)
 
@@ -1943,5 +1950,5 @@ SIMULATORS.update({
     'liarsdice_mini': LiarsDice,
     'konane_mini': KonaneMini,
     'atarigo_3x3': AtariGo,
-    'monopoly_mini': MonopolyMini,
+    'property_mini': PropertyMini,
 })

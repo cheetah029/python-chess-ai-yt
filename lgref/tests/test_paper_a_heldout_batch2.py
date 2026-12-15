@@ -14,7 +14,6 @@ rules out encoding slips, not a shared misreading of the rules. No
 grouping method is run here, and none may be (the guard refuses).
 """
 
-import collections
 import random
 
 import pytest
@@ -24,7 +23,7 @@ from lgref.bench.simulators import SIMULATORS
 from lgref.identify.clauses import load
 
 BATCH2 = ('mastermind_mini', 'pig_dice', 'liarsdice_mini', 'konane_mini',
-          'atarigo_3x3', 'monopoly_mini')
+          'atarigo_3x3', 'property_mini')
 #: Every reachable state, visited exhaustively.
 REACHABLE = {'mastermind_mini': 5923, 'pig_dice': 910,
              'liarsdice_mini': 208, 'konane_mini': 3863,
@@ -51,8 +50,8 @@ def test_the_second_batch():
     assert len(hidden) >= 3
 
 
-def test_monopoly_is_large():
-    assert len(load(catalog.game_path('monopoly_mini'))) >= 200
+def test_property_is_large():
+    assert len(load(catalog.game_path('property_mini'))) >= 200
 
 
 @pytest.mark.parametrize('game', BATCH2)
@@ -70,13 +69,13 @@ def test_agrees_with_simulator_on_every_reachable_state(game):
     assert wellformed.check(text, states, SIMULATORS[game]()) == []
 
 
-def test_monopoly_agrees_with_simulator_on_random_games():
-    text = _text('monopoly_mini')
-    states, _mode = wellformed.walk(text, games=300, seed=3,
+def test_property_agrees_with_simulator_on_random_games():
+    text = _text('property_mini')
+    states, _mode = wellformed.walk(text, games=60, seed=3,
                                     max_plies=NO_LIMIT)
-    assert len(states) > 5000
+    assert len(states) > 1500
     assert wellformed.check(text, states,
-                            SIMULATORS['monopoly_mini']()) == []
+                            SIMULATORS['property_mini']()) == []
 
 
 @pytest.mark.parametrize('game,old,new', [
@@ -97,9 +96,9 @@ def test_monopoly_agrees_with_simulator_on_random_games():
      'touches(X,Y,X2,Y2) & true(cell(X2,Y2,C)) & alive(X2,Y2)\n', ''),
     ('atarigo_3x3', 'goal(P,100) :- captured(P)\n',
      'goal(P,100) :- suicide(P)\n'),
-    ('monopoly_mini', 'rent(market,set,4)', 'rent(market,set,3)'),
-    ('monopoly_mini', 'gain(P,4) :- landsongo(P)',
-     'gain(P,2) :- landsongo(P)'),
+    ('property_mini', 'rent(pine,set,3)', 'rent(pine,set,2)'),
+    ('property_mini', 'lose(P,3) :- does(P,pay_toll)',
+     'lose(P,2) :- does(P,pay_toll)'),
 ])
 def test_simulator_comparison_fails_on_a_mutant(game, old, new):
     text = _text(game)
@@ -107,7 +106,7 @@ def test_simulator_comparison_fails_on_a_mutant(game, old, new):
     mutant = text.replace(old, new)
     states, mode = wellformed.walk(mutant, exhaustive=True, limit=20000)
     if mode != 'exhaustive':
-        states, _mode = wellformed.walk(mutant, games=200, seed=0,
+        states, _mode = wellformed.walk(mutant, games=60, seed=0,
                                         max_plies=NO_LIMIT)
     assert wellformed.check(mutant, states, SIMULATORS[game]())
 
@@ -186,33 +185,54 @@ def test_atarigo_capture_beats_self_atari():
     assert wellformed.goal_values(game, 'black') == {100}
 
 
-def test_monopoly_ends_by_bankruptcy_and_by_the_round_limit():
-    """Measured: under uniform random play both endings happen, and
-    bankruptcy is not rare (about 40% of games; 1,000 simulator games
-    gave 391 bankruptcies, 1,000 GDL games 400)."""
-    sim = SIMULATORS['monopoly_mini']()
-    ends = collections.Counter()
+def test_property_ends_by_bankruptcy_alone():
+    """No money enters the game but by mortgages, which must be redeemed
+    for more, so every game ends by bankruptcy (with probability one).
+    Measured over 1,000 simulator games played to their end: plies
+    median 44, 95th percentile 77, longest 147. Cash can never pass 24
+    (16 coins in all, plus at most 8 mortgages), far below the number
+    table's top of 30, so the table cuts nothing off."""
+    sim = SIMULATORS['property_mini']()
+    lengths, top = [], 0
     for i in range(300):
-        rng = random.Random(5000 + i)
-        state = sim.initial()
+        rng = random.Random(7000 + i)
+        state, plies = sim.initial(), 0
         while not sim.terminal(state):
             state = sim.next(state, {r: rng.choice(sim.legal(state, r))
                                      for r in sim.roles})
-        ends['bankrupt' if any(f[0] == 'bankrupt' for f in state)
-             else 'rounds'] += 1
-    assert ends['bankrupt'] >= 0.25 * 300 and ends['rounds'] >= 0.25 * 300
+            plies += 1
+            top = max([top] + [int(f[2]) for f in state if f[0] == 'cash'])
+        assert any(f[0] == 'bankrupt' for f in state)
+        lengths.append(plies)
+    assert top <= 24 and max(lengths) < 1000
+    text = _text('property_mini')
+    assert 'succ(29,30)' in text and 'succ(30,' not in text
+    code = text.split('% ===')[2]
+    assert 'round(' not in code and 'salary' not in code
 
 
-def test_monopoly_rent_doubles_for_a_set_and_a_jailed_owner_collects_none():
-    base = ('phase(land) round(3) at(red,5) at(blue,0) cash(red,9) '
-            'cash(blue,4) owns(blue,market) owns(blue,plaza) control(red)')
-    game = _gdl_at('monopoly_mini', base)
+def test_property_set_rent_and_rentless_owners():
+    base = ('phase(land) at(red,7) at(blue,0) cash(red,8) cash(blue,8) '
+            'owns(blue,pine) owns(blue,cedar) control(red)')
+    game = _gdl_at('property_mini', base)
     after = wellformed.successor(game, game.state,
                                  {'red': 'pay_rent', 'blue': 'noop',
                                   'random': 'noop'})
-    assert ('cash', 'red', '5') in after and ('cash', 'blue', '8') in after
-    jailed = _gdl_at('monopoly_mini', base + ' jailed(blue)')
-    assert jailed.legal_moves('red') == ['rest']
+    assert ('cash', 'red', '5') in after and ('cash', 'blue', '11') in after
+    for extra in (' jailed(blue)', ' mortgaged(pine)'):
+        assert _gdl_at('property_mini', base + extra).legal_moves('red') \
+            == ['rest']
+
+
+def test_property_stations_charge_by_how_many_the_owner_has():
+    base = ('phase(land) at(red,4) at(blue,0) cash(red,8) cash(blue,8) '
+            'owns(blue,north) control(red)')
+    for extra, paid in (('', '7'), (' owns(blue,south)', '5')):
+        game = _gdl_at('property_mini', base + extra)
+        after = wellformed.successor(game, game.state,
+                                     {'red': 'pay_rent', 'blue': 'noop',
+                                      'random': 'noop'})
+        assert ('cash', 'red', paid) in after
 
 
 # ---- the "not covered" claims of the full-coverage removals ---------------

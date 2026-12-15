@@ -176,14 +176,14 @@ GAMES = [
          'is a jumping capture'),
     Game('atarigo_3x3', 'heldout', 'go', 'heldout', _new('atarigo_3x3'),
          'capture by liberties: groups found by recursive connection'),
-    Game('monopoly_mini', 'heldout', 'monopoly', 'heldout',
-         _new('monopoly_mini'), 'large: buying, rent, sets, houses, '
-         'chance cards, jail and bankruptcy on a ring of squares'),
+    Game('property_mini', 'heldout', 'property', 'heldout',
+         _new('property_mini'), 'large: buying, rent, sets, stations, houses, '
+         'mortgages, chance cards, jail; ends by bankruptcy alone'),
 ]
 
 #: The held-out games of the second batch (#560, 2026-12-14).
 HELDOUT_BATCH_2 = ('mastermind_mini', 'pig_dice', 'liarsdice_mini',
-                   'konane_mini', 'atarigo_3x3', 'monopoly_mini')
+                   'konane_mini', 'atarigo_3x3', 'property_mini')
 
 BY_NAME = {g.name: g for g in GAMES}
 

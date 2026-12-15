@@ -14,6 +14,10 @@
 % guess peg). The coder sees each guess. The breaker wins (100, the
 % coder 0) with a guess of two black pegs; if the third guess misses,
 % the coder wins (100, the breaker 0).
+%
+% The three guesses are the board's three rows: as in the real game, a
+% limited number of rows is a rule of the game and what it is scored
+% by, not a limit added to force an end.
 % ============================================================
 
 role(coder)
