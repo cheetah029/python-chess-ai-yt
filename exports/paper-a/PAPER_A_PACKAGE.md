@@ -170,6 +170,8 @@ debugged on these.
 | drop-three | used before Paper A to make a choice: a #315 tuning game. A game a choice was made on cannot be a test game |
 | Monty Hall | used before Paper A to make a choice: the #315 adoption decision was decided on it |
 | Homestead | a LARGE game (303 statements, 46 reference rules), added after the V2.1 freeze so that the development set has a description large enough to show oversized groups (#491) |
+| 3x4 Breakthrough | a relative of the 5x5 pilot, excluded until 2026-12-14; joined development then (#559) |
+| Kriegspiel tic-tac-toe, Kriegspiel 5,5,4 | relatives of tic-tac-toe with hidden marks (GDL-II), excluded until 2026-12-14; joined development then (#559) |
 
 *Source: `docs/paper-a/protocol.md`, table 2 (under "The benchmark: development, test and held-out sets"); CSV `tables/protocol__02_the-benchmark-development-test-and-held-out-sets.csv`.*
 
@@ -308,16 +310,13 @@ Test set (written 2026-11-27, after the freeze, before any grouping of
 those games was seen; the 5 hidden-information test games have no
 variants, as Monty Hall on dev):
 
-| game | statements | kind | check | result |
+| game | statements | reference rules | check | result |
 |---|---|---|---|---|
-| lightsout_3x3 | 37 | one player, toggles, six presses | all 769 reachable states | 0 problems |
-| goofspiel_3 | 64 | simultaneous bids, scores | all 53 reachable states | 0 problems |
-| pentago_lite | 72 | place then turn a quadrant | 3,000 random games, 36,981 states | 0 problems |
-| battleship_mini | 42 | GDL-II, hidden ships, shots | first 200,000 states (breadth first) | 0 problems |
-| snakesladders_mini | 83 | GDL-II, random die, ladder and snake | all 337 reachable states | 0 problems |
-| domineering_4x4 | 41 | asymmetric dominoes | all 2,443 reachable states | 0 problems |
+| breakthrough | 52 | 5 | exhaustive: all 987 reachable states | 0 problems |
+| kriegtictactoe | 44 | 6 | 3,000 random games, 18,931 distinct states | 0 problems |
+| kriegmnk_5_5_4 | 81 | 6 | 3,000 random games, 71,909 distinct states | 0 problems |
 
-*Source: `docs/paper-a/protocol.md`, table 7 (under "The held-out games (2026-12-08)"); CSV `tables/protocol__07_the-held-out-games-2026-12-08.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 7 (under "The relatives of development games (#559)"); CSV `tables/protocol__07_the-relatives-of-development-games-559.csv`.*
 
 The first experiment is Breakthrough `no_capture`: the capture is
 illegal; the ordinary diagonal move is still legal; a move onto the far
@@ -339,6 +338,7 @@ capture in the ending's mobility test.
 | held-out games and their simulators (`lgref/bench/games/`, `lgref/bench/simulators.py`, 2026-12-08) | Claude | checked against a second implementation; no grouping method has seen them (see "The held-out games") |
 | held-out reference sheets, kinds, fixed-table verdicts and full-coverage removals (`lgref/bench/references/`, `lgref/bench/variants_full/`, #534) | a fresh Claude agent, blind to every grouping, to the method and to every result, from the plain words and the GDL only (2026-12-08) | **provisional**, like every sheet; 33 rules: 29 coverage variants (1 no_effect), 4 alternatives, 4 not covered; see `docs/paper-a/reference-coverage.md` |
 | full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
+| reference sheets, kinds, fixed-table verdicts, targeted and full-coverage removals of the three relatives of dev games (#559) | Claude, blind to every grouping and result, from the plain words and the GDL only (2026-12-14) | **provisional**, like every sheet; mirrors the family's other dev game; 17 rules: 14 coverage variants, 3 not covered |
 
 *Source: `docs/paper-a/protocol.md`, table 1 (under "Who wrote what"); CSV `tables/protocol__01_who-wrote-what.csv`.*
 
@@ -793,27 +793,16 @@ The protocol (`docs/paper-a/protocol.md`) was recorded on 2026-11-26,
 before any Paper A result existed. Later stages may add to it but not
 change what it says about the split, the scoring or the freeze.
 
-| game | change | kind | probes (changed / unchanged) |
-|---|---|---|---|
-| breakthrough5 | `no_capture`: diagonal captures disabled | targeted | 3 / 5 |
-| breakthrough5 | `no_diagonal_move`: no diagonal move onto an empty square | targeted | 2 / 3 |
-| breakthrough5 | `no_far_row_win`: reaching the far row does not end the game | targeted | 2 / 3 |
-| othello4 | `no_flip`: nothing flips; placements must still outflank | targeted | 1 / 3 |
-| othello4 | `place_anywhere`: outflanking no longer required to place | targeted | 4 / 2 |
-| othello4 | `end_on_pass`: the game ends when the player to move cannot place | targeted | 1 / 3 |
-| tictactoe | `no_diagonal_line` | targeted | 1 / 3 |
-| tictactoe | `no_column_line` | targeted | 1 / 2 |
-| nim | `take_one_only` | targeted | 1 / 2 |
-| nim | `last_taker_wins` | targeted | 1 / 2 |
-| corridor | `no_blocking` | targeted | 2 / 1 |
-| corridor | `no_tempo` | targeted | 1 / 2 |
-| corridor | `no_boundary`: the redundant guard lifted | **no_effect** | 0 / 2 |
-| homestead | `no_raid`: no settler may raid | targeted | 2 / 2 |
-| homestead | `no_wolves`: wolves never take a sheep | targeted | 2 / 2 |
-| homestead | `no_drought`: no round-3 drought | targeted; **replaces** a statement | 2 / 2 |
-| homestead | `no_heating`: no winter heating or freezing | targeted | 2 / 2 |
+| game | statements | kind | check | result |
+|---|---|---|---|---|
+| lightsout_3x3 | 37 | one player, toggles, six presses | all 769 reachable states | 0 problems |
+| goofspiel_3 | 64 | simultaneous bids, scores | all 53 reachable states | 0 problems |
+| pentago_lite | 72 | place then turn a quadrant | 3,000 random games, 36,981 states | 0 problems |
+| battleship_mini | 42 | GDL-II, hidden ships, shots | first 200,000 states (breadth first) | 0 problems |
+| snakesladders_mini | 83 | GDL-II, random die, ladder and snake | all 337 reachable states | 0 problems |
+| domineering_4x4 | 41 | asymmetric dominoes | all 2,443 reachable states | 0 problems |
 
-*Source: `docs/paper-a/protocol.md`, table 8 (under "Reference variants and probes"); CSV `tables/protocol__08_reference-variants-and-probes.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 8 (under "The held-out games (2026-12-08)"); CSV `tables/protocol__08_the-held-out-games-2026-12-08.csv`.*
 
 **Order.** Experiments 1-3 on the development games set the protocol.
 Then the method was frozen (2026-11-27, `ab7b33b`), and only then were
@@ -2141,7 +2130,7 @@ Every Markdown table of the Paper A results documents is exported as one
 CSV in `tables/`, named `<document>__<NN>_<heading>.csv` (NN = the
 table's position in the document):
 
-- `docs/paper-a/protocol.md`: 10 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__10_the-experiments.csv`
+- `docs/paper-a/protocol.md`: 11 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__11_the-experiments.csv`
 - `docs/paper-a/methods.md`: 3 tables, `tables/methods__01_paper-a-the-grouping-methods-compared.csv` to `tables/methods__03_the-groups-each-method-proposes-on-the-dev-games.csv`
 - `docs/paper-a/freeze.md`: 1 tables, `tables/freeze__01_what-is-frozen.csv` to `tables/freeze__01_what-is-frozen.csv`
 - `docs/paper-a/results-dev.md`: 26 tables, `tables/results-dev__01_procedure-ownership-delete-what-a-group-owns-rel.csv` to `tables/results-dev__26_experiment-3-sensitivity-of-lgref-development-se.csv`
@@ -2150,7 +2139,7 @@ table's position in the document):
 - `docs/paper-a/results-logic.md`: 9 tables, `tables/results-logic__01_how-moves-and-fluents-are-mapped.csv` to `tables/results-logic__09_test-set-procedure-delete-group.csv`
 - `docs/paper-a/results-postfreeze.md`: 10 tables, `tables/results-postfreeze__01_development-set.csv` to `tables/results-postfreeze__10_test-set.csv`
 - `docs/paper-a/results-random-draws.md`: 1 tables, `tables/results-random-draws__01_thirty-draws.csv` to `tables/results-random-draws__01_thirty-draws.csv`
-- `docs/paper-a/fixed-tables.md`: 29 tables, `tables/fixed-tables__01_nim.csv` to `tables/fixed-tables__29_effect-on-metric-11-setup-language-classificatio.csv`
+- `docs/paper-a/fixed-tables.md`: 32 tables, `tables/fixed-tables__01_nim.csv` to `tables/fixed-tables__32_effect-on-metric-11-setup-language-classificatio.csv`
 - `docs/paper-a/lgref-v2-proposal.md`: 8 tables, `tables/lgref-v2-proposal__01_development-set-evidence.csv` to `tables/lgref-v2-proposal__08_evidence-deliberately-not-used.csv`
 - `docs/paper-a/lgref-v2-declaration.md`: 1 tables, `tables/lgref-v2-declaration__01_open-settings-and-how-each-is-fixed-development.csv` to `tables/lgref-v2-declaration__01_open-settings-and-how-each-is-fixed-development.csv`
 - `docs/paper-a/lgref-v2-freeze.md`: 3 tables, `tables/lgref-v2-freeze__01_what-is-frozen.csv` to `tables/lgref-v2-freeze__03_how-the-open-settings-were-fixed-development-gam.csv`
@@ -2159,7 +2148,7 @@ table's position in the document):
 - `docs/paper-a/lgref-v21-freeze.md`: 2 tables, `tables/lgref-v21-freeze__01_what-v2-1-is.csv` to `tables/lgref-v21-freeze__02_the-development-check-it-passed.csv`
 - `docs/paper-a/results-v21.md`: 7 tables, `tables/results-v21__01_paper-a-lgref-v2-1-beside-v2-0-453.csv` to `tables/results-v21__07_the-frozen-v2-1-on-the-test-set-run-once.csv`
 - `docs/paper-a/results-v22.md`: 36 tables, `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv` to `tables/results-v22__36_1-displayed-group-removals-15-test-games.csv`
-- `docs/paper-a/reference-coverage.md`: 2 tables, `tables/reference-coverage__01_per-game.csv` to `tables/reference-coverage__02_per-game.csv`
+- `docs/paper-a/reference-coverage.md`: 3 tables, `tables/reference-coverage__01_per-game.csv` to `tables/reference-coverage__03_the-relatives-of-development-games-559.csv`
 - `docs/lgref-versions.md`: 7 tables, `tables/lgref-versions__01_baselines-are-not-versions.csv` to `tables/lgref-versions__07_v2-a-hierarchy-of-candidate-groups-423.csv`
 - `docs/paper-a/results-displayed-removals.md`: 3 tables, `tables/results-displayed-removals__01_validity-of-the-displayed-group-removals.csv` to `tables/results-displayed-removals__03_sensitivity-to-the-control-draw-7-frozen-develop.csv`
 - `docs/paper-a/grouping-version-tables.md`: one CSV per metric table, `tables/vt_<part>_<procedure>_m<NN>_<metric>.csv` (44 files), and `tables/vt_comparison_lines.csv`
