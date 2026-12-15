@@ -115,3 +115,21 @@ exact reachability, rule (a).
 
 Everything else above is approved as written. It is implemented after the fish search (B),
 or interleaved while B waits on jobs. The cost is measured on one game first.
+
+## 7. Clarification (2026-12-15, before any computation): the fixed point is the least one
+
+static(R)'s fixed point is the **least** one, grown from R's `init`:
+- start from the `init` facts;
+- repeatedly add the head of every `next` rule that no unplayable `does` disables and whose
+  positive `true(g)` conditions all match facts already added;
+- stop when nothing is added.
+
+The greatest fixed point (start with every rule enabled and remove rules) would let a
+persistence rule `next(f) :- true(f)` keep f producible on its own. Then loan's `borrowed`
+would count as producible in the no-borrowing variant, against the definition's intent ("a
+fact R can never produce").
+
+The draft code (`lgref/bench/reachable.py`) gives, for homestead:
+- the loan variant cannot produce `borrowed` or `repaid`;
+- the voyage variant cannot produce `sailed`;
+- the base game can produce all three.
