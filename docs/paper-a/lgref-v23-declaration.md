@@ -960,3 +960,30 @@ The coordinator confirmed both K3t clarifications of 10d. They were found by tes
 measurement, and the dry run is unchanged by them:
 - a setter must read an action positively;
 - a block must match B's full action term.
+
+### Amendment 10e (2026-12-15): loan recorded as a measure finding (coordinator's decision)
+
+No grouping change in amendment 10's candidate set fixes loan under the current removal
+measure.
+
+The loan exactness of the closest valid removal, with the share of it that is collateral, on
+homestead's removal check:
+
+| method | removal | loan exactness | collateral |
+|---|---|---|---|
+| C3F + K3t | the merged loan group: borrow, repay, `indebt`, both persistence statements | 515,194 | 515,194 |
+| C3F | borrow's group: its `legal`, its transition, `borrowed`'s persistence | 521,438 | 517,303 |
+| V2.2 | borrow's `legal` and its transition only | 7,984 | 0 |
+
+- **The mechanism.** The blind reference removes only the two `legal` statements (borrow
+  and repay). Any group that also holds a persistence statement, such as
+  `next(borrowed(P)) :- true(borrowed(P))` or `repaid`'s, changes the next state wherever
+  that fluent already holds.
+- **Where the collateral comes from.** It comes from the sampled states in which `borrowed`
+  already holds. The reference variant, where borrowing is impossible, can never reach them.
+- **Effect on the comparison.** A group that matches the sheet's loan rule (persistence
+  included) therefore loses loan's comparison to a group that leaves persistence out. K3t
+  reunites loan exactly as the sheet has it, and still ties C3F (0/45/0).
+- **The measure question.** Whether the removal check should compare only on states the
+  variant can reach is a possible measure change. It goes to the user as its own question
+  (`v23-removal-measure-note.md`). It is not part of amendment 10, and nothing is changed.
