@@ -911,9 +911,25 @@ def _v23_after(grouping, view, rules):
                 groups[i], core[i] = set(), set()
         grouping.info['toggle_pairs'] = pairs
     keep = [k for k, g in enumerate(groups) if g]
-    return Grouping(grouping.method, [groups[k] for k in keep],
-                    grouping.node_ids, core=[core[k] for k in keep],
-                    info=grouping.info)
+    groups = [groups[k] for k in keep]
+    core = [core[k] for k in keep]
+    if not isinstance(grouping, CandidateGrouping):
+        return Grouping(grouping.method, groups, grouping.node_ids,
+                        core=core, info=grouping.info)
+    # keep the ablation pool; rebuild the display candidates and the
+    # rule-level context from the changed groups (as _lgref_v22 does)
+    from lgref.identify.v2 import Candidate
+    info = dict(grouping.info)
+    pool = grouping.candidates[:info['n_pool']]
+    contexts = grouping.contexts[:info['n_pool_contexts']]
+    setup = frozenset(info['setup'])
+    level_context = [(frozenset(g), frozenset()) for g in groups]
+    display = [Candidate(frozenset(g), (), 'display', len(contexts))
+               for g in groups if frozenset(g) != setup]
+    info['n_candidates'] = len(pool) + len(display)
+    return CandidateGrouping(grouping.method, groups, grouping.node_ids,
+                             pool + display, contexts + [level_context],
+                             core=core, info=info)
 
 
 def lgref_v23_r4(nodes, seed=0, together=None, **_kw):

@@ -808,3 +808,22 @@ def test_k4_puts_fish_legal_apart_on_homestead():
     g = methods.lgref_v23_c3f4(nodes)
     assert {'legal#79'} in [set(x) for x in g.groups]
     assert {'legal#72', 'sailed#77', 'sailed#78'} in [set(x) for x in g.groups]
+
+
+@pytest.mark.parametrize('method', ('lgref_v23_c3ft', 'lgref_v23_c3f4'))
+def test_after_steps_keep_the_ablation_pool(method):
+    # regression: _v23_after once returned a plain Grouping, so
+    # Experiment 1 saw only the displayed groups (110 interventions on
+    # homestead instead of C3F's 942)
+    nodes = load(catalog.game_path('homestead'))
+    base, got = methods.lgref_v23_c3f(nodes), methods.run(method, nodes)
+    assert isinstance(got, methods.CandidateGrouping)
+    n = base.info['n_pool']
+    assert got.info['n_pool'] == n
+    assert [c.core for c in got.candidates[:n]] == \
+        [c.core for c in base.candidates[:n]]
+    setup = frozenset(got.info['setup'])
+    display = [frozenset(c.core) for c in got.candidates[n:]]
+    assert sorted(map(sorted, display)) == sorted(
+        sorted(g) for g in got.groups if frozenset(g) != setup)
+    assert len(got.contexts) == base.info['n_pool_contexts'] + 1
