@@ -759,3 +759,81 @@ measure and better on one.
   removal for loan covers none of the loan rule.
 
 The coverage correction as declared does not settle either.
+
+---
+
+## Amendment 10 (2026-12-14): an action's own statements are not all taken by families (K)
+
+Declared after diagnosing C3F's two homestead losses, and before any code of this amendment.
+This is the user's decision of 2026-12-14: attempt a design improvement, and keep C3F unless
+the attempt is strictly better.
+
+**Diagnosis of fish.** These are the fish rule's statements:
+- `legal(P,fish) :- …` (#79);
+- `alters(P,grain) :- does(P,fish)` (#80);
+- `next(has(P,grain,M)) :- does(P,fish) & …` (#81).
+
+All three carry the rule key (fish). But round 5's action families (amendment 6, change 1)
+take #80 and #81 into cross-action families: the same canonical rule, written for several
+actions. That leaves fish's key group with its `legal` alone. C11′ then attaches that single
+statement to the group it shares most weight with, voyage's, through the shared conditions
+`true(control(P))` and `true(built(P,boat))`. So two different actions' `legal` statements
+share one group, in V2.2 and in C3F alike.
+
+The blind reference for fish removes only `legal(P,fish)`. The group's removal therefore also
+removes voyage: collateral that C3F pays more of, because it also holds voyage's persistence
+statement.
+
+**The general cause.** Family extraction can strip an action down to its `legal` alone, and
+the lone `legal` is then attached to another action's group.
+
+**Diagnosis of loan.**
+- The loan rule's reference covers two actions, `borrow` and `repay`, and removes both `legal`
+  statements.
+- C3F's borrow group is `legal(P,borrow)`, `next(borrowed(P)) :- does(P,borrow)`, and the
+  persistence statement `next(borrowed(P)) :- true(borrowed(P))` that F1 placed there, as the
+  reference sheet has it. Removing it is valid, but less exact than an unrelated one-statement
+  removal, so C3F's closest removal for loan covers none of the rule.
+- V2.2's borrow group lacks the persistence statement. Its removal leaves borrowed's
+  persistence in place, exactly as the blind reference does, so it is more exact.
+
+This is not a misreading: the grouping is what the sheet says. The cost comes from the
+measure, which charges a group for statements the blind references never remove. Per the
+user's instruction, it is reported as a separate finding, not changed here.
+
+**(K) The candidate.**
+- If, after action families are taken, an action's own key group would be left with **k or
+  fewer** statements while some of its statements went to families, those statements are
+  withheld from their families and stay with their action. The declared value is k = 1.
+- It reads only rule keys and family classes: keywords and rule shapes, no names. It is
+  invariant to renaming and reordering. A family still forms if two or more members remain.
+
+**The alternatives considered:**
+- **(K, k = 2).** Varied on dev data alongside k = 1.
+- **(K2) Keyed-fragment attachment.** A one-statement keyed group attaches only to a group that
+  reads the same action. Not built: for fish, the groups that read `fish` are the grain
+  families, so it would again merge fish into a cross-action group.
+- **(K3) Enabling chains.** An action whose `legal` reads a fluent set only by another action
+  joins that action's group. Not built: by the same shape it would merge fish into the
+  building rule (`built(P,boat)`), contrary to every sheet with such chains.
+- **Measure change for persistence statements.** Not adopted. It is reported to the user as a
+  finding.
+
+**Method.** `lgref_v23_c3fk` = C3F + K (k = 1), plus `lgref_v23_c3fk2` (k = 2) for the
+variation. Both are off-by-default options of the V2.3 pipeline. C3F stays runnable.
+
+**Acceptance.** A candidate replaces C3F only if it is at least as good as C3F on every measure
+and better on one. Any trade-off goes to the user. The measures, the same battery as C3F's,
+against V2.2 and against C3F:
+- consistency (old six, new five, the five development rewordings, guarded successor);
+- the 7 small dev games' groups;
+- Royal Chess 597 / 669 / 772 (inspection only);
+- homestead's removal check, plain and coverage-corrected;
+- Experiment 1 on homestead, if its groups change.
+
+**Tests:**
+- a hand-built game where families would strip an action to its `legal`: the action's
+  statements stay with it, with k = 1;
+- with two or more statements left, families form as before;
+- switching K off gives C3F's groups, as a mutation check;
+- k = 2 differs from k = 1 exactly where an action keeps two statements.
