@@ -9,8 +9,9 @@ What is pinned here, and why:
   - the conventions hold: geometry and arithmetic (the `language` list
     of kinds.yaml) are unassigned, and each piece type's starting
     placement is in that piece's rule group;
-  - reference variants exist for exactly the perfect-information test
-    games, every probe discriminates, and every variant is a
+  - reference variants exist for every test game (for the five
+    hidden-information games since #567, after the freezes), every
+    probe discriminates, and every variant is a
     well-formed game; the no-effect change really changes nothing on
     any reachable state;
   - the plain-words rules exist for every test game and do not copy the
@@ -28,11 +29,13 @@ from lgref.bench.simulators import SIMULATORS
 from lgref.identify.clauses import load
 
 TEST = sorted(catalog.in_split('test'))
-#: Imperfect-information games: no reference variants (as Monty Hall on
-#: the dev set). Everything else in the test set has them.
+#: Imperfect-information games. Until 2026-12-14 they had no reference
+#: variants (as Monty Hall on the dev set); since #567 they have targeted
+#: changes too, ADDED AFTER THE V1-V2.2 FREEZES (pinned in
+#: test_paper_a_hidden_variants.py). Every test game now has variants.
 HIDDEN = {'muddychildren', 'kuhnpoker', 'leducholdem', 'russiancards',
           'cherylsbirthday'}
-VARIANTS = sorted(set(TEST) - HIDDEN)
+VARIANTS = sorted(TEST)
 
 
 def _text(game):
@@ -96,7 +99,7 @@ def test_packets_for_test_games_are_current():
             t for _i, t in annotation.statements(game)]
 
 
-def test_variants_exist_for_the_perfect_information_test_games():
+def test_variants_exist_for_every_test_game():
     have = set(probes.games_with_variants()) & set(TEST)
     assert have == set(VARIANTS)
 

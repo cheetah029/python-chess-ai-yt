@@ -54,10 +54,19 @@ def test_development_games_are_the_catalog_dev_set():
         assert shown in line
 
 
+#: Test games given targeted variants after the V1-V2.2 freezes (#567,
+#: 2026-12-14). The declaration counts the variants of its own time.
+ADDED_AFTER_THE_FREEZES = {'muddychildren', 'kuhnpoker', 'leducholdem',
+                           'russiancards', 'cherylsbirthday'}
+
+
 def test_test_set_counts():
+    """The declaration's counts, as at its time: the hidden-information
+    test games' variants were added later (#567) and are left out."""
     text = _text()
     test = catalog.in_split('test')
-    with_refs = [g for g in test if g in probes.games_with_variants()]
+    with_refs = [g for g in test if g in probes.games_with_variants()
+                 and g not in ADDED_AFTER_THE_FREEZES]
     assert len(test) == 15
     assert len(with_refs) == 10
     assert _targeted('test') == 20

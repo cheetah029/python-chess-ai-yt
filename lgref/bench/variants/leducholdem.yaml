@@ -1,0 +1,71 @@
+# Reference variants and probes for Leduc hold'em (Paper A, #567).
+# GDL-II: each player sees only their own card's rank until the
+# showdown. holds(P,C), board(C), round(R), control(P), bets(K),
+# bet_by(P), stake(S), showdown(X), folded(P,X).
+#
+# ADDED AFTER THE V1-V2.2 FREEZES (2026-12-14, #567, the user's decision
+# that hidden-information games get targeted rule changes too). Written
+# blind (no grouping, no result seen), from the rules in plain words and
+# the description only. The frozen methods' Experiment 1 on these
+# variants is a post-freeze rerun, reported as such.
+#
+# Every change is visible in the state behaviour (legal moves,
+# successors, ending, payoff); none touches percepts (`sees`), which are
+# never behaviour atoms. Probes evaluate one state without a history of
+# percepts.
+game: leducholdem
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #567'
+added: 'ADDED AFTER THE V1-V2.2 FREEZES: 2026-12-14, #567, written blind'
+changes:
+- id: no_raise
+  summary: 'Nobody may raise: a player facing a bet may only call or fold. Checking, betting, the rounds and the showdown are unchanged.'
+  edits:
+  - remove: 'legal(P,raise) :- true(control(P)) & facing(P) & true(bets(1))
+
+      '
+  probes:
+  - id: a_raise_illegal
+    role: changed
+    says: player2, facing a first bet, may call or fold but not raise
+    state: holds(player1,k1) holds(player2,q1) round(1) control(player2) bets(1) bet_by(player1) stake(1)
+    expect:
+    - moves: player2
+      are: call fold
+  - id: b_bet_unchanged
+    role: unchanged
+    says: player1 may still check or bet
+    state: holds(player1,k1) holds(player2,q1) round(1) control(player1) bets(0) stake(1)
+    expect:
+    - moves: player1
+      are: bet check
+- id: no_pair_rule
+  summary: 'A card pairing the public card no longer wins as such: at the showdown the higher card wins, and equal ranks split. Betting and the payoffs are unchanged.'
+  edits:
+  - remove: 'beats(P) :- opponent(P,Q) & paired(P) & ~paired(Q)
+
+      '
+  - replace: beats(P) :- opponent(P,Q) & ~paired(P) & ~paired(Q) & true(holds(P,C)) & rank(C,R) & true(holds(Q,D)) & rank(D,S) & higher(R,S)
+    with: beats(P) :- opponent(P,Q) & true(holds(P,C)) & rank(C,R) & true(holds(Q,D)) & rank(D,S) & higher(R,S)
+  probes:
+  - id: a_pair_no_longer_wins
+    role: changed
+    says: a jack pairing the public jack loses to a king
+    state: holds(player1,j1) holds(player2,k1) board(j2) round(2) showdown(1) stake(1)
+    expect:
+    - terminal: true
+    - goal: player2 53
+    - goal: player1 47
+  - id: b_higher_card_still_wins
+    role: unchanged
+    says: with no pair, the higher card still wins
+    state: holds(player1,q1) holds(player2,k1) board(j2) round(2) showdown(1) stake(1)
+    expect:
+    - terminal: true
+    - goal: player2 53
+  - id: c_equal_ranks_split
+    role: unchanged
+    says: equal ranks still split the pot
+    state: holds(player1,q1) holds(player2,q2) board(j2) round(2) showdown(1) stake(1)
+    expect:
+    - goal: player1 50
+    - goal: player2 50

@@ -1,0 +1,79 @@
+# Reference variants and probes for Kuhn poker (Paper A, #567).
+# GDL-II: each player sees only their own card. holds(P,C), control(P),
+# bet_by(P), showdown(1) (after two checks), showdown(2) (after a call),
+# folded(P); `dealing` before the deal.
+#
+# ADDED AFTER THE V1-V2.2 FREEZES (2026-12-14, #567, the user's decision
+# that hidden-information games get targeted rule changes too). Written
+# blind (no grouping, no result seen), from the rules in plain words and
+# the description only. The frozen methods' Experiment 1 on these
+# variants is a post-freeze rerun, reported as such.
+#
+# Every change is visible in the state behaviour (legal moves,
+# successors, ending, payoff); none touches percepts (`sees`), which are
+# never behaviour atoms. Probes evaluate one state without a history of
+# percepts.
+game: kuhnpoker
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #567'
+added: 'ADDED AFTER THE V1-V2.2 FREEZES: 2026-12-14, #567, written blind'
+changes:
+- id: no_fold
+  summary: 'A player facing a bet may no longer fold: they must call. Checking, betting, the showdown and its payoff are unchanged.'
+  edits:
+  - remove: 'legal(P,fold) :- true(control(P)) & facing(P)
+
+      '
+  probes:
+  - id: a_must_call
+    role: changed
+    says: player2, facing a bet, can only call
+    state: holds(player1,k) holds(player2,j) control(player2) bet_by(player1)
+    expect:
+    - moves: player2
+      are: call
+  - id: b_call_goes_to_showdown
+    role: unchanged
+    says: a call still goes to the showdown, won by the higher card
+    state: holds(player1,k) holds(player2,j) control(player2) bet_by(player1)
+    play: player2=call player1=noop random=noop
+    expect:
+    - terminal: true
+    - goal: player1 100
+    - goal: player2 0
+  - id: c_opening_unchanged
+    role: unchanged
+    says: player1 still opens with check or bet
+    state: holds(player1,k) holds(player2,j) control(player1)
+    expect:
+    - moves: player1
+      are: bet check
+- id: no_betting
+  summary: 'Nobody may bet: each player can only check, so the hand always goes to a showdown after two checks. The deal and the showdown payoff are unchanged.'
+  edits:
+  - remove: 'legal(P,bet) :- true(control(P)) & ~facing(P)
+
+      '
+  probes:
+  - id: a_only_check
+    role: changed
+    says: player1 can only check
+    state: holds(player1,q) holds(player2,k) control(player1)
+    expect:
+    - moves: player1
+      are: check
+  - id: b_player2_only_checks
+    role: changed
+    says: after a check player2 can only check
+    state: holds(player1,q) holds(player2,k) control(player2)
+    expect:
+    - moves: player2
+      are: check
+  - id: c_check_check_showdown
+    role: unchanged
+    says: two checks still end in a showdown worth 75/25
+    state: holds(player1,q) holds(player2,k) control(player2)
+    play: player2=check player1=noop random=noop
+    expect:
+    - terminal: true
+    - goal: player2 75
+    - goal: player1 25
