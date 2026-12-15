@@ -107,3 +107,34 @@ def exact_indices(states, text, limit):
         return None, False
     found = set(found)
     return {i for i, s in enumerate(states) if s in found}, True
+
+
+#: The declared minimum size of S_R; smaller ones are flagged (varied
+#: over 10 / 20 / 50 in the report).
+MIN_STATES = 20
+
+
+def reach_sets(states, variant_text, exhaustive, limit, games):
+    """{'primary': indices, 'sampled': indices, 'mode': ...} for one
+    reference variant. Small games (`exhaustive` S): exact reachability,
+    falling back to static if R's walk passes `limit`; sampled = primary.
+    Larger games: static primary, sampled variation."""
+    if exhaustive:
+        found, ok = exact_indices(states, variant_text, limit)
+        if ok:
+            return {'primary': found, 'sampled': found, 'mode': 'exact'}
+        primary = static_indices(states, variant_text)
+        return {'primary': primary, 'sampled': primary,
+                'mode': 'static (exact walk passed the limit)'}
+    from lgref.bench import wellformed
+    initial = wellformed.position(wellformed.open_game(variant_text))
+    return {'primary': static_indices(states, variant_text),
+            'sampled': sampled_indices(states, variant_text, games, seed=1,
+                                       initial=initial),
+            'mode': 'static'}
+
+
+def restrict(atom_set, indices):
+    """The atoms evaluated at a state of `indices` (atom[1] is the
+    state's index for every kind)."""
+    return frozenset(a for a in atom_set if a[1] in indices)
