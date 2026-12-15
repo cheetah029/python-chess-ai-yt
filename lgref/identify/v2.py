@@ -475,6 +475,23 @@ def action_families(nodes):
     return out
 
 
+def withhold_families(families, keys, floor):
+    """V2.3 amendment 10 (K): families minus the statements of every
+    action key whose own group would be left with `floor` or fewer
+    statements once its family members are taken (but at least one)."""
+    by_key = collections.defaultdict(set)
+    for n, key in keys.items():
+        by_key[key].add(n)
+    out = dict(families)
+    for key, members in by_key.items():
+        taken = members & set(families)
+        left = members - taken
+        if taken and left and len(left) <= floor:
+            for n in taken:
+                out.pop(n, None)
+    return out
+
+
 def _head_constants(node):
     head = node.raw[1] if node.kind == 'rule' else node.raw
     out = set()
@@ -1177,7 +1194,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
              token_split=True, bridge=True, keyed=False, overlap=True,
              consumer=False, tie_keys='text', secondary=False,
              majority=None, round5=False, pure_only=False, round6=False,
-             round7=False, connected=False):
+             round7=False, connected=False, family_floor=None):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -1262,7 +1279,10 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     if keyed:                                                   # V2.2
         keys = rule_keys(nodes, exclusions=round5, parts=round6)  # C12
         if round5:                                  # amendment 6 (1)
-            keys.update(action_families(nodes))
+            families = action_families(nodes)
+            if family_floor:                        # V2.3 amendment 10
+                families = withhold_families(families, keys, family_floor)
+            keys.update(families)
         adjacency = None
         if connected:                       # V2.3 amendment 9 (F1)
             graph = ClauseGraph(nodes)

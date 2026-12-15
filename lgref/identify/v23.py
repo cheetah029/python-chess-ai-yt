@@ -32,6 +32,7 @@ The four rules (the declaration's names):
 Only GDL keywords and call structure are read; no predicate or game name.
 """
 
+import collections
 import itertools
 
 from lgref.identify import clauses
@@ -59,6 +60,15 @@ RULES_C2 = RULES_R4 + ('fluentflow', 'p2')
 RULES_C3 = RULES_R4 + ('fluentflow', 'p1', 'p2')
 #: amendment 9: F1 ('connected', read by methods) and F2 ('plumb_action')
 RULES_C3F = RULES_C3 + ('connected', 'plumb_action')
+#: amendment 10: K, families withheld below a floor (k = 1; varied k = 2)
+RULES_C3FK = RULES_C3F + ('family_floor_1',)
+RULES_C3FK2 = RULES_C3F + ('family_floor_2',)
+#: amendment 10c: K3t (toggle pair), K4 (lone statement apart), combinations
+RULES_C3FT = RULES_C3F + ('toggle_pair',)
+RULES_C3FKT = RULES_C3FK + ('toggle_pair',)
+RULES_C3FK2T = RULES_C3FK2 + ('toggle_pair',)
+RULES_C3F4 = RULES_C3F + ('lone_apart',)
+RULES_C3F4T = RULES_C3F4 + ('toggle_pair',)
 #: amendment 7 on top of each alias candidate
 RULES_R7A = RULES_R4 + ('fluentflow',)
 RULES_R7C = RULES_R4N + ('fluentflow',)
@@ -973,3 +983,125 @@ def attacher(view, plumbing):
         return groups
 
     return attach
+
+
+# ---- amendment 10b/10c: K3t (toggle pair) and K4 (lone statement apart) ----
+
+_NOT_DEFINED = ('legal', 'does', 'next', 'true', 'not', 'distinct', 'or')
+
+
+def _head_name(term):
+    return term[0] if isinstance(term, tuple) else term
+
+
+def _polar_reads(body, sign, defs, seen):
+    """{(fluent name, sign)} that `body` reads, through rule-defined
+    relations at any depth; a negation flips the sign."""
+    out = set()
+    for goal in body:
+        s = sign
+        if isinstance(goal, tuple) and goal[0] == 'not':
+            goal, s = goal[1], -sign
+        if not isinstance(goal, tuple):
+            continue
+        if goal[0] == 'true':
+            out.add((_head_name(goal[1]), s))
+        elif (goal[0] in defs and goal[0] not in _NOT_DEFINED
+              and goal[0] not in seen):
+            for d in defs[goal[0]]:
+                out |= _polar_reads(d.raw[2:], s, defs, seen | {goal[0]})
+    return out
+
+
+def _matches(a, b):
+    """True when two terms can name the same thing (a variable matches
+    anything)."""
+    if isinstance(a, str) and a.startswith('?'):
+        return True
+    if isinstance(b, str) and b.startswith('?'):
+        return True
+    if isinstance(a, tuple) and isinstance(b, tuple):
+        return len(a) == len(b) and all(map(_matches, a, b))
+    return a == b
+
+
+def _blocks(rule, action):
+    """True when a persistence statement's body has ~does(_, T) with T
+    matching B's action term `action`."""
+    for goal in rule.raw[2:]:
+        if (isinstance(goal, tuple) and goal[0] == 'not'
+                and isinstance(goal[1], tuple) and goal[1][0] == 'does'
+                and _matches(goal[1][2], action)):
+            return True
+    return False
+
+
+def _sets(rule):
+    """True when a next statement reads an action positively (`does`
+    not under a negation): it sets its fluent. One that reads an action
+    only as ~does is a (blocked) persistence statement."""
+    return any(isinstance(g, tuple) and g[0] == 'does' for g in rule.raw[2:])
+
+
+def toggle_pairs(nodes):
+    """Amendment 10b (K3t): [(B's legal id, A's legal id)] for every
+    toggle pair. B's legal requires a condition C positively; C depends
+    positively on a fluent F whose action-keyed next statements all carry
+    the single key A != B; and B ends C: B sets a fluent G that C reads
+    negatively, or F's persistence is blocked by ~does(_, B)."""
+    from lgref.identify import v2
+    keys = v2.rule_keys(nodes, exclusions=True, parts=True)
+    rules = [n for n in nodes if n.kind == 'rule']
+    defs = collections.defaultdict(list)
+    setters = collections.defaultdict(set)
+    persist = collections.defaultdict(list)
+    legal = collections.defaultdict(list)
+    for n in rules:
+        head = n.raw[1]
+        defs[_head_name(head)].append(n)
+        if _head_name(head) == 'next' and isinstance(head, tuple):
+            fluent = _head_name(head[1])
+            if keys.get(n.node_id) and _sets(n):
+                setters[fluent].add(keys[n.node_id])
+            else:
+                persist[fluent].append(n)
+        elif _head_name(head) == 'legal' and keys.get(n.node_id):
+            legal[keys[n.node_id]].append(n.node_id)
+    out = []
+    for n in rules:
+        b = keys.get(n.node_id)
+        if _head_name(n.raw[1]) != 'legal' or not b:
+            continue
+        for cond in n.raw[2:]:
+            if isinstance(cond, tuple) and cond[0] == 'not':
+                continue
+            reads = _polar_reads([cond], 1, defs, set())
+            neg = {f for f, s in reads if s < 0}
+            for fluent in sorted(f for f, s in reads if s > 0):
+                found = setters.get(fluent, set())
+                if len(found) != 1 or b in found:
+                    continue
+                (a,) = found
+                ends = any(b in setters.get(g, ()) for g in neg)
+                blocked = any(_blocks(p, n.raw[1][2])
+                              for p in persist.get(fluent, ()))
+                if (ends or blocked) and legal.get(a):
+                    out.append((n.node_id, sorted(legal[a])[0]))
+    return sorted(set(out))
+
+
+def lone_statements(nodes):
+    """Amendment 10b (K4): {statement id: its key} for every action-keyed
+    statement left alone in its key group by family extraction."""
+    from lgref.identify import v2
+    keys = v2.rule_keys(nodes, exclusions=True, parts=True)
+    families = set(v2.action_families(nodes))
+    by_key = collections.defaultdict(set)
+    for n, key in keys.items():
+        by_key[key].add(n)
+    out = {}
+    for key, members in by_key.items():
+        left = members - families
+        if len(left) == 1 and members & families:
+            out[next(iter(left))] = key
+    return out

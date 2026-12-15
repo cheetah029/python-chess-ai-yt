@@ -697,3 +697,114 @@ def test_v22_unchanged_and_c3f_equals_v22_on_the_small_games(game):
     if game != 'homestead':
         assert sorted(map(sorted, methods.lgref_v23_c3f(nodes).groups)) \
             == v22
+
+
+# ---- amendment 10 (K; lgref_v23_c3fk, lgref_v23_c3fk2) ---------------------
+
+def test_k_withholds_families_that_would_strip_an_action_known_answer():
+    from lgref.identify import v2
+    keys = {'L_a': ('a', None), 'x_a': ('a', None), 'y_a': ('a', None),
+            'L_b': ('b', None), 'm_b': ('b', None), 'x_b': ('b', None),
+            'y_b': ('b', None)}
+    families = {'x_a': ('F1', None), 'y_a': ('F2', None),
+                'x_b': ('F1', None), 'y_b': ('F2', None)}
+    k1 = v2.withhold_families(families, keys, 1)
+    k2 = v2.withhold_families(families, keys, 2)
+    assert 'x_a' not in k1 and 'y_a' not in k1     # a: only L_a left
+    assert 'x_b' in k1 and 'y_b' in k1             # b: two left, families stay
+    assert 'x_b' not in k2 and 'y_b' not in k2     # k = 2: b withheld too
+    assert v2.withhold_families(families, keys, 0) == families
+
+
+def test_k_separates_an_action_from_another_actions_group_on_homestead():
+    nodes = load(catalog.game_path('homestead'))
+    c3f, k = methods.lgref_v23_c3f(nodes), methods.lgref_v23_c3fk(nodes)
+
+    def group(g, s):
+        return next(set(x) for x in g.groups if s in x)
+    assert 'legal#72' in group(c3f, 'legal#79')              # merged
+    assert group(k, 'legal#79') == {'legal#79', 'alters#80', 'has#81'}
+    assert 'legal#79' not in group(k, 'legal#72')
+
+
+@pytest.mark.parametrize('game', ('tictactoe', 'nim', 'breakthrough5',
+                                  'othello4', 'dropthree', 'montyhall'))
+def test_k_leaves_these_small_games_as_c3f(game):
+    nodes = load(catalog.game_path(game))
+    assert sorted(map(sorted, methods.lgref_v23_c3fk(nodes).groups)) == \
+        sorted(map(sorted, methods.lgref_v23_c3f(nodes).groups))
+
+
+# ---- amendment 10b/10c (K3t, lgref_v23_c3ft; K4, lgref_v23_c3f4) ----------
+
+def _toggle_game(c_body, b_effect, f_persist='next(f(P)) :- true(f(P))'):
+    return _nodes(_game(
+        'role(x)', 'role(y)',
+        'init(control(x))',
+        'legal(P,a) :- true(control(P)) & ~true(f(P))',
+        'next(f(P)) :- does(P,a)',
+        f_persist,
+        'c(P) :- ' + c_body,
+        'legal(P,b) :- true(control(P)) & c(P)',
+        b_effect,
+        'next(control(y)) :- true(control(x))',
+        'next(control(x)) :- true(control(y))',
+        'terminal :- true(g(x))',
+        'goal(x,100) :- true(g(x))', 'goal(y,0) :- true(g(x))'))
+
+
+def test_k3t_merges_a_hand_built_toggle_pair_known_answer():
+    nodes = _toggle_game('true(f(P)) & ~true(g(P))',
+                         'next(g(P)) :- does(P,b)')
+    ids = {n.node_id for n in nodes}
+    (pair,) = v23.toggle_pairs(nodes)
+    assert pair[0] in ids and pair[1] in ids
+    by = {n.node_id: n for n in nodes}
+    assert by[pair[0]].raw[1] == ('legal', '?p', 'b')
+    assert by[pair[1]].raw[1] == ('legal', '?p', 'a')
+
+
+def test_k3t_merges_when_b_blocks_f_persistence():
+    nodes = _toggle_game('true(f(P))', 'next(h(P)) :- does(P,b)',
+                         'next(f(P)) :- true(f(P)) & ~does(P,b)')
+    assert len(v23.toggle_pairs(nodes)) == 1
+
+
+def test_k3t_no_merge_when_nothing_of_b_ends_the_condition():
+    # non-toggle: c reads g negatively, but b does not set g
+    nodes = _toggle_game('true(f(P)) & ~true(g(P))',
+                         'next(h(P)) :- does(P,b)')
+    assert v23.toggle_pairs(nodes) == []
+
+
+def test_k3t_no_merge_one_sided_b_never_clears_f():
+    # one-sided: a sets f, b reads it, b's effect touches nothing c reads
+    nodes = _toggle_game('true(f(P))', 'next(g(P)) :- does(P,b)')
+    assert v23.toggle_pairs(nodes) == []
+
+
+def test_k3t_reunites_loan_on_homestead_and_nothing_else():
+    nodes = load(catalog.game_path('homestead'))
+    c3f, t = methods.lgref_v23_c3f(nodes), methods.lgref_v23_c3ft(nodes)
+    assert t.info['toggle_pairs'] == [('legal#201', 'legal#195')]
+    loan = {'legal#195', 'borrowed#198', 'borrowed#199', 'indebt#200',
+            'legal#201', 'has#203', 'repaid#204', 'repaid#205'}
+    assert loan in [set(g) for g in t.groups]
+    old = {frozenset(g) for g in c3f.groups}
+    new = {frozenset(g) for g in t.groups}
+    assert new - old == {frozenset(loan)}
+    assert len(old - new) == 2
+
+
+@pytest.mark.parametrize('game', DEV[:-1])
+def test_k3t_leaves_the_small_games_as_c3f(game):
+    nodes = load(catalog.game_path(game))
+    assert sorted(map(sorted, methods.lgref_v23_c3ft(nodes).groups)) == \
+        sorted(map(sorted, methods.lgref_v23_c3f(nodes).groups))
+
+
+def test_k4_puts_fish_legal_apart_on_homestead():
+    nodes = load(catalog.game_path('homestead'))
+    g = methods.lgref_v23_c3f4(nodes)
+    assert {'legal#79'} in [set(x) for x in g.groups]
+    assert {'legal#72', 'sailed#77', 'sailed#78'} in [set(x) for x in g.groups]

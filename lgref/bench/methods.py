@@ -657,7 +657,7 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                _label='lgref_v22', _secondary=True, _majority=None,
                _round5=False, _pure_only=False, _round6=False,
                _round7=False, _all_nodes=None, _attach=None,
-               _connected=False):
+               _connected=False, _family_floor=None):
     """LGREF V2.2 (#499; lgref-v22-declaration.md with its pre-test
     corrections). The rule level: C12's rule keys (one group per action
     and subject, read from `legal` and `does`), the rest of each
@@ -681,7 +681,7 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                          secondary=_secondary, majority=_majority,
                          round5=_round5, pure_only=_pure_only,
                          round6=_round6, round7=_round7,
-                         connected=_connected)
+                         connected=_connected, family_floor=_family_floor)
     if _attach is not None:         # V2.3 amendment 2 (a): plumbing back
         result.rule_level = _attach(result.rule_level)
     nodes = _all_nodes or nodes
@@ -861,20 +861,59 @@ def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
     view, views, aside = v23.analyse(nodes, rules, with_twins=True,
                                      keep_aliases=keep_aliases)
     connected = 'connected' in rules              # amendment 9 (F1)
+    floor = (2 if 'family_floor_2' in rules else      # amendment 10 (K)
+             1 if 'family_floor_1' in rules else None)
     if not views and not aside and view is nodes:
-        return _lgref_v22(nodes, seed=seed, together=together,
-                          _label=label, _majority='alone',
-                          _round5=True, _pure_only=True, _round6=True,
-                          _connected=connected)
+        return _v23_after(
+            _lgref_v22(nodes, seed=seed, together=together,
+                       _label=label, _majority='alone',
+                       _round5=True, _pure_only=True, _round6=True,
+                       _connected=connected, _family_floor=floor),
+            nodes, rules)
     keep = [n for n in view if n.index not in aside]
     grouping = _lgref_v22(keep, seed=seed, together=None, _label=label,
                           _majority='alone', _round5=True, _pure_only=True,
                           _round6=True, _all_nodes=view,
                           _attach=v23.attacher(view, aside),
-                          _connected=connected)
+                          _connected=connected, _family_floor=floor)
     grouping.info['views'] = sorted(views)
     grouping.info['set_aside'] = sorted(aside)
-    return grouping
+    return _v23_after(grouping, view, rules)
+
+
+def _v23_after(grouping, view, rules):
+    """Amendment 10b/10c's after-completion steps: K4 ('lone_apart')
+    moves a lone action-keyed statement out of a group holding another
+    action's keyed statements; K3t ('toggle_pair') merges a toggle
+    pair's legal groups."""
+    from lgref.identify import v2, v23
+    if 'lone_apart' not in rules and 'toggle_pair' not in rules:
+        return grouping
+    groups = [set(g) for g in grouping.groups]
+    core = [set(g) for g in grouping.core]
+    if 'lone_apart' in rules:
+        keys = v2.rule_keys(view, exclusions=True, parts=True)
+        for sid, key in sorted(v23.lone_statements(view).items()):
+            i = next(j for j, g in enumerate(groups) if sid in g)
+            if any(keys.get(o) not in (None, key) for o in groups[i] - {sid}):
+                groups[i].discard(sid)
+                core[i].discard(sid)
+                groups.append({sid})
+                core.append({sid})
+    if 'toggle_pair' in rules:
+        pairs = v23.toggle_pairs(view)
+        for b, a in pairs:
+            i = next(j for j, g in enumerate(groups) if b in g)
+            j = next(k for k, g in enumerate(groups) if a in g)
+            if i != j:
+                groups[j] |= groups[i]
+                core[j] |= core[i]
+                groups[i], core[i] = set(), set()
+        grouping.info['toggle_pairs'] = pairs
+    keep = [k for k, g in enumerate(groups) if g]
+    return Grouping(grouping.method, [groups[k] for k in keep],
+                    grouping.node_ids, core=[core[k] for k in keep],
+                    info=grouping.info)
 
 
 def lgref_v23_r4(nodes, seed=0, together=None, **_kw):
@@ -948,6 +987,56 @@ def lgref_v23_c3f(nodes, seed=0, together=None, **_kw):
     from lgref.identify import v23
     return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F,
                            'lgref_v23_c3f')
+
+
+def lgref_v23_c3fk(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K (k = 1): an action's own statements withheld
+    from families when they would leave it with 1 statement."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3FK,
+                           'lgref_v23_c3fk')
+
+
+def lgref_v23_c3fk2(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: K with k = 2."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3FK2,
+                           'lgref_v23_c3fk2')
+
+
+def lgref_v23_c3ft(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K3t (toggle pair)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3FT,
+                           'lgref_v23_c3ft')
+
+
+def lgref_v23_c3fkt(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K (k = 1) + K3t."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3FKT,
+                           'lgref_v23_c3fkt')
+
+
+def lgref_v23_c3fk2t(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K (k = 2) + K3t."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3FK2T,
+                           'lgref_v23_c3fk2t')
+
+
+def lgref_v23_c3f4(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K4 (lone statement apart)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F4,
+                           'lgref_v23_c3f4')
+
+
+def lgref_v23_c3f4t(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K4 + K3t."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F4T,
+                           'lgref_v23_c3f4t')
 
 
 def lgref_v23_r7a(nodes, seed=0, together=None, **_kw):
@@ -1036,6 +1125,13 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_c2', lgref_v23_c2),
     ('lgref_v23_c3', lgref_v23_c3),
     ('lgref_v23_c3f', lgref_v23_c3f),
+    ('lgref_v23_c3fk', lgref_v23_c3fk),
+    ('lgref_v23_c3fk2', lgref_v23_c3fk2),
+    ('lgref_v23_c3ft', lgref_v23_c3ft),
+    ('lgref_v23_c3fkt', lgref_v23_c3fkt),
+    ('lgref_v23_c3fk2t', lgref_v23_c3fk2t),
+    ('lgref_v23_c3f4', lgref_v23_c3f4),
+    ('lgref_v23_c3f4t', lgref_v23_c3f4t),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
