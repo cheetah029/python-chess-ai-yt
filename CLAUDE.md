@@ -72,8 +72,11 @@ vastly large amounts of memory, for any reason.** The machine has 32 GB.
   shows the current state.
 - **Keep the watchdog running in every session:**
   `nohup python3 tools/memguard.py watch &`. If available memory drops below
-  2 GB, or swap passes 8 GB, it stops the newest heavy research job with
-  SIGTERM and logs the command to resume it (`~/memguard.log`).
+  2 GB, or swap GROWS by more than 1 GB within 10 minutes, it stops the
+  newest heavy research job with SIGTERM and logs the command to resume it
+  (`~/memguard.log`). Swap's level is not the signal: macOS keeps pages in
+  swap long after a squeeze, so a high but steady level is the past, not
+  pressure now (user decision 2026-12-15, #580).
 - **Tracks are discussed in parallel; their processes are not.** When
   memory is short, run the tracks' jobs one after another. Run a project's
   two full suites one after the other, never both at once, and never more
