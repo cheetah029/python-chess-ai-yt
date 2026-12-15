@@ -91,3 +91,18 @@ def test_swap_growth_is_measured_within_the_window_only():
     assert abs(growth - 1.3) < 1e-9
     assert 'swap grew' in memguard.must_stop(13.0, growth)
     assert memguard.swap_growth([], 0, 600) == 0.0
+
+
+def test_after_a_stop_growth_is_measured_afresh():
+    # #580: a 1.7 GB spike tripped the rule; without a reset it kept
+    # stopping every job started in the next ten minutes.
+    samples = [(0, 8.0), (300, 9.7)]
+    assert 'swap grew' in memguard.must_stop(
+        13.0, memguard.swap_growth(samples, 300, 600))
+    samples = memguard.after_stop(samples, 300)
+    samples.append((330, 9.7))
+    assert memguard.must_stop(
+        13.0, memguard.swap_growth(samples, 330, 600)) == ''
+    samples.append((360, 10.9))            # it keeps growing: stop again
+    assert 'swap grew' in memguard.must_stop(
+        13.0, memguard.swap_growth(samples, 360, 600))

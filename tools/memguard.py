@@ -170,6 +170,12 @@ def swap_growth(samples, now, window):
     return recent[-1] - min(recent) if recent else 0.0
 
 
+def after_stop(samples, now):
+    """The swap history after a stop: only the newest sample, so growth
+    is measured again from the moment of the stop."""
+    return samples[-1:] if samples else [(now, 0.0)]
+
+
 def must_stop(available, growth, critical_gb=2.0, max_growth_gb=1.0,
               window=600.0):
     """Why memory is critical, or '' when it is not.
@@ -253,6 +259,11 @@ def main(argv=None):
                 os.kill(pid, signal.SIGTERM)
                 _log(args.log, 'STOPPED {0} ({1:.0f} MB) because {2}. '
                      'To resume, rerun: {3}'.format(pid, rss, why, command))
+                # The stop answers the growth seen so far. Measure afresh
+                # from now, so one spike does not stop every job started
+                # in the next ten minutes; a further stop needs further
+                # growth (#580).
+                samples = after_stop(samples, now)
             else:
                 _log(args.log, 'memory critical ({0}) but no heavy research '
                      'job to stop'.format(why))
