@@ -250,3 +250,25 @@ fixed_tables:
     plus: {verdict: language, why: "addition, defined from the successor table"}
     succ: {verdict: language, why: "successor table: counting"}
     value: {verdict: rule, why: "the values 1 to 3: the valuing rule's content"}
+  yahtzee:
+    atleast: {verdict: language, why: "counting order: at least"}
+    atleast63: {verdict: rule, why: "63 or more: the upper bonus rule's content"}
+    below: {verdict: language, why: "counting order over the dice"}
+    bit: {verdict: language, why: "vocabulary: kept or rerolled"}
+    box: {verdict: rule, why: "the thirteen boxes of the scorecard"}
+    dieidx: {verdict: language, why: "vocabulary: the five dice"}
+    digit: {verdict: language, why: "the decimal digits"}
+    dsum: {verdict: language, why: "adding two digits with a carry"}
+    face: {verdict: rule, why: "the faces of a die: the rolling rule's content"}
+    lowerbox: {verdict: rule, why: "the lower boxes of the scorecard"}
+    more: {verdict: language, why: "counting order"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    plus: {verdict: language, why: "addition, defined from the successor table"}
+    same: {verdict: language, why: "equality of digits"}
+    succ: {verdict: language, why: "successor table: counting"}
+    tens: {verdict: language, why: "a number written as two digits"}
+    times: {verdict: language, why: "multiplication by a count"}
+    upperbox: {verdict: rule, why: "which number each upper box counts"}
+    upperone: {verdict: rule, why: "the upper boxes"}
+    zero: {verdict: rule, why: "a reroll rerolls at least one die"}

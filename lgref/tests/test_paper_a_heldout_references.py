@@ -60,6 +60,10 @@ FIXED_TABLES = {
                          'plus', 'succ', 'tile'},
     'sealed_bid_auction': {'bidder', 'coin', 'more', 'opponent', 'plus',
                            'succ', 'value'},
+    'yahtzee': {'atleast', 'atleast63', 'below', 'bit', 'box', 'dieidx',
+                'digit', 'dsum', 'face', 'lowerbox', 'more', 'opponent',
+                'player', 'plus', 'same', 'succ', 'tens', 'times',
+                'upperbox', 'upperone', 'zero'},
 }
 
 #: The rules of each sheet (`setup` excluded).
@@ -91,6 +95,10 @@ RULES = {
                          'passing', 'alternation', 'going_out', 'blocking'},
     'sealed_bid_auction': {'valuing', 'seeing', 'bidding', 'paying',
                            'tie_break', 'items', 'scoring'},
+    'yahtzee': {'rolling', 'seeing', 'rerolling', 'scorecard', 'upper_boxes',
+                'kinds', 'full_house', 'straights', 'yahtzee_box',
+                'chance_box', 'upper_bonus', 'yahtzee_bonus', 'joker',
+                'turns', 'ending', 'winning'},
 }
 
 #: The third batch's sheets were written for #584, on 2026-12-15.
@@ -107,8 +115,8 @@ def _verdicts(game):
         return yaml.safe_load(handle)['fixed_tables'][game]
 
 
-def test_the_heldout_set_is_twelve_games():
-    assert len(HELDOUT) == 12 == len(RULES) == len(FIXED_TABLES)
+def test_the_heldout_set_is_thirteen_games():
+    assert len(HELDOUT) == 13 == len(RULES) == len(FIXED_TABLES)
     assert set(RULES) == set(HELDOUT)
 
 

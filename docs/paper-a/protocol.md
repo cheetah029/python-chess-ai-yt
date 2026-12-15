@@ -277,13 +277,16 @@ rule for endless play it is written in, with the record in the state.
 | stratego_mini | 81 | 8 | GDL-II: hidden ranks, a hidden simultaneous setup, battles, the flag; a third repetition draws | 150 random games | 0 problems |
 | colonel_blotto_mini | 39 | 5 | simultaneous allocation, three rounds | all 20 reachable states | 0 problems |
 | dominoes_double3 | 131 | 8 | GDL-II, chance: the draw game with a double-three set | 150 random games | 0 problems |
+| yahtzee | 262 | 16 | GDL-II, chance: the real dice game for two (rerolls, thirteen boxes, the upper and yahtzee bonuses, the joker rules); totals as decimal digits (the largest possible total, 1,575, is below the top of 9,999) | 50 random games | 0 problems |
 | sealed_bid_auction | 64 | 7 | GDL-II, chance: private values, first-price sealed bids, a coin for ties | all 585 reachable states | 0 problems |
 
 Lengths in plies over 1,000 simulator games with uniformly random moves
 to their natural end (median / 95th percentile / longest): Go 34 / 71 /
 114; minichess 211 / 346 / 561 (723 draws, 277 mates; most draws by the
 75-move rule); Stratego 28 / 53 / 89; Blotto 3; dominoes 12 / 18 / 22;
-auction 4. Go, minichess and Stratego have finitely many positions and
+Yahtzee 297 / 320 / 339 (26 scored turns; random play never reached the
+upper bonus, so the hand-built tests cover both bonuses and the joker
+rules); auction 4. Go, minichess and Stratego have finitely many positions and
 a repetition rule, so every play ends; the others end by their
 structure. No number table is reached at its top (tested).
 

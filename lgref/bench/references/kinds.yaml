@@ -137,3 +137,6 @@ game_kinds:
   sealed_bid_auction:
     language: [bidder, coin, more, opponent, plus, succ]
     ambiguous: [value]
+  yahtzee:
+    language: [atleast, below, bit, dieidx, digit, dsum, more, opponent, player, plus, same, succ, tens, times]
+    ambiguous: [atleast63, box, face, lowerbox, upperbox, upperone, zero]

@@ -179,6 +179,9 @@ GAMES = [
     Game('dominoes_double3', 'heldout', 'dominoes', 'heldout',
          _new('dominoes_double3'), 'hidden hands and chance: matching ends, '
          'drawing from the boneyard, a blocked count'),
+    Game('yahtzee', 'heldout', 'yahtzee', 'heldout', _new('yahtzee'),
+         'chance: the real dice game, rerolls, thirteen boxes, bonuses and '
+         'the joker rules; totals as decimal digits'),
     Game('sealed_bid_auction', 'heldout', 'auction', 'heldout',
          _new('sealed_bid_auction'), 'private values from chance, '
          'simultaneous first-price sealed bids, a coin for ties'),
@@ -203,7 +206,7 @@ def frozen_split(split):
 
 #: The held-out games of batch 3 (#584, 2026-12-15).
 HELDOUT_BATCH_3 = ('go_5x5', 'gardner_minichess', 'stratego_mini',
-                   'colonel_blotto_mini', 'dominoes_double3',
+                   'colonel_blotto_mini', 'dominoes_double3', 'yahtzee',
                    'sealed_bid_auction')
 
 #: Development games added after the V2.1 freeze (#491, 2026-12-05).

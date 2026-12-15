@@ -383,6 +383,32 @@ The held-out games of batch 3 below (#584, 2026-12-15) were added by hand, from 
 | `succ` | goal, legal, next | **language** | successor table: counting |
 | `value` | legal | **rule** | the values 1 to 3: the valuing rule's content |
 
+## yahtzee
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `atleast` | legal, next | **language** | counting order: at least |
+| `atleast63` | next | **rule** | 63 or more: the upper bonus rule's content |
+| `below` | next | **language** | counting order over the dice |
+| `bit` | legal, next | **language** | vocabulary: kept or rerolled |
+| `box` | legal, terminal | **rule** | the thirteen boxes of the scorecard |
+| `dieidx` | legal, next | **language** | vocabulary: the five dice |
+| `digit` | next | **language** | the decimal digits |
+| `dsum` | next | **language** | adding two digits with a carry |
+| `face` | legal, next | **rule** | the faces of a die: the rolling rule's content |
+| `lowerbox` | legal, terminal | **rule** | the lower boxes of the scorecard |
+| `more` | goal, legal, next | **language** | counting order |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `player` | goal, legal, terminal | **language** | vocabulary: which roles are players |
+| `plus` | next | **language** | addition, defined from the successor table |
+| `same` | next | **language** | equality of digits |
+| `succ` | goal, legal, next | **language** | successor table: counting |
+| `tens` | next | **language** | a number written as two digits |
+| `times` | next | **language** | multiplication by a count |
+| `upperbox` | legal, next, terminal | **rule** | which number each upper box counts |
+| `upperone` | legal, next | **rule** | the upper boxes |
+| `zero` | legal | **rule** | a reroll rerolls at least one die |
+
 ## Effect on metric 11 (setup/language classification)
 
 LGREF's two verdicts are scored for "language, not an ablation candidate": the frozen reference first, then the amended one. The last column lists the rule statements that the definitive indicator (no state dependence at any depth) still marks as language. Under the amendment those are errors.

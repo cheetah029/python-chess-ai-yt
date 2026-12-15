@@ -356,8 +356,9 @@ run; the guard was read, the guard's fingerprints computed).
 | stratego_mini | 8 | 7 | — | seeing |
 | colonel_blotto_mini | 5 | 5 | — | — |
 | dominoes_double3 | 8 | 6 | — | dealing, seeing |
+| yahtzee | 16 | 14 | — | seeing, scorecard |
 | sealed_bid_auction | 7 | 6 | — | seeing |
-| **total** | **51** | **46** | **0** | **5** |
+| **total** | **67** | **60** | **0** | **7** |
 
 - **Minichess `moving`**: without ordinary moves white has none at the
   start (no pawn can promote), while the no-move test (which reads the
@@ -365,9 +366,13 @@ run; the guard was read, the guard's fingerprints computed).
   non-terminal state with no legal move: not a game (tested). A piece's removal removes its starting
   placement and its attacks; the king keeps its placement (check is
   about it).
+- **Yahtzee `scorecard`**: without the scorecard there is no box to
+  fill, and under the game's own ending (no empty box left) the start
+  is terminal (tested). Each kind of box is its own rule, and its
+  removal takes the box off the card.
 - **Dominoes `dealing`**: without the deal both hands are empty and both
   players are out at the start, terminal (tested).
-- **`seeing`** (Stratego, dominoes, auction): percepts only.
+- **`seeing`** (Stratego, dominoes, Yahtzee, auction): percepts only.
 - Several removals never end (no placing in Go ends by two passes; no
   arranging in Stratego, no passing in dominoes and others stall); the
   well-formedness checks do not require termination.

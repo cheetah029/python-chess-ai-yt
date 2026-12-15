@@ -11,7 +11,8 @@ test_paper_a_heldout_references.py.
 No ply limit is used anywhere here: every game ends by its own rules.
 Lengths over 1,000 simulator games to their natural end (median / p95 /
 longest plies): Go 34 / 71 / 114, minichess 211 / 346 / 561, Stratego
-28 / 53 / 89, Blotto 3 / 3 / 3, dominoes 12 / 18 / 22, auction 4 / 4 / 4.
+28 / 53 / 89, Blotto 3 / 3 / 3, dominoes 12 / 18 / 22, Yahtzee 297 / 320
+/ 339, auction 4 / 4 / 4.
 
 Both implementations of each game were written by Claude, so agreement
 rules out encoding slips, not a shared misreading of the rules. No
@@ -28,15 +29,16 @@ from lgref.bench.simulators import SIMULATORS
 from lgref.identify.clauses import load
 
 BATCH3 = ('go_5x5', 'gardner_minichess', 'stratego_mini',
-          'colonel_blotto_mini', 'dominoes_double3', 'sealed_bid_auction')
+          'colonel_blotto_mini', 'dominoes_double3', 'yahtzee',
+          'sealed_bid_auction')
 STATEMENTS = {'go_5x5': 145, 'gardner_minichess': 300, 'stratego_mini': 81,
               'colonel_blotto_mini': 39, 'dominoes_double3': 131,
-              'sealed_bid_auction': 64}
+              'sealed_bid_auction': 64, 'yahtzee': 262}
 #: Every reachable state, visited exhaustively.
 REACHABLE = {'colonel_blotto_mini': 20, 'sealed_bid_auction': 585}
 #: Random games compared with the simulator, each to its natural end.
 GAMES = {'go_5x5': 60, 'gardner_minichess': 25, 'stratego_mini': 150,
-         'dominoes_double3': 150}
+         'dominoes_double3': 150, 'yahtzee': 25}
 NO_LIMIT = 10 ** 6
 
 
@@ -54,7 +56,7 @@ def test_the_third_batch():
     assert catalog.HELDOUT_BATCH_3 == BATCH3
     assert all(catalog.game(g).split == 'heldout' for g in BATCH3)
     families = {catalog.game(g).family for g in BATCH3}
-    assert len(families) == 6
+    assert len(families) == 7
     others = {g.family for g in catalog.GAMES
               if g.name not in BATCH3 and g.split != 'heldout'}
     assert not families & others
@@ -101,6 +103,8 @@ def test_agrees_with_simulator_on_random_games(game):
     ('dominoes_double3', 'lighter(P) :- pips(P,10,S) & opponent(P,Q) & '
      'pips(Q,10,T) & more(T,S)', 'lighter(P) :- pips(P,10,S) & '
      'opponent(P,Q) & pips(Q,10,T) & more(S,T)'),
+    ('yahtzee', 'run4 :- has(3) & has(4) & has(5) & has(6)\n', ''),
+    ('yahtzee', 'tens(5,0,5)', 'tens(5,0,4)'),
     ('sealed_bid_auction', 'coin(4)\n', ''),
     ('sealed_bid_auction', 'does(Q,bid(A)) & does(random,toss(P))',
      'does(Q,bid(A)) & does(random,toss(Q))'),
@@ -288,6 +292,77 @@ def test_auction_ties_go_to_the_coin():
         'random': ('toss', 'blue')})
     assert ('coins', 'blue', '2') in after and ('gained', 'blue', '1') in after
     assert ('coins', 'red', '4') in after
+
+
+def _yz(dice, filled='', upper='0,0,0', total='0,0,0,0', extra=''):
+    facts = ['control(red)', 'rolls(1)']
+    facts += ['die({},{})'.format(i, v) for i, v in enumerate(dice, 1)]
+    facts += ['filled(red,{})'.format(b) for b in filled.split()]
+    facts += ['upper(red,{})'.format(upper), 'upper(blue,0,0,0)',
+              'total(red,{})'.format(total), 'total(blue,0,0,0,0)']
+    return ' '.join(facts + extra.split())
+
+
+def _yscore(state, box):
+    game = _gdl_at('yahtzee', state)
+    after = wellformed.successor(game, game.state, {
+        'red': ('score', box), 'blue': 'noop', 'random': 'noop'})
+    sim = SIMULATORS['yahtzee']()
+    assert after == sim.next(frozenset(probes._state(state)), {
+        'red': ('score', box), 'blue': 'noop', 'random': 'noop'})
+    return after
+
+
+def test_yahtzee_upper_bonus_at_63():
+    after = _yscore(_yz([6, 6, 6, 2, 1], upper='0,6,0', total='0,0,6,0'),
+                    'sixes')
+    assert ('upper', 'red', '0', '7', '8') in after
+    assert ('total', 'red', '0', '1', '1', '3') in after      # 60+18+35
+    assert ('bonused', 'red') in after
+
+
+def test_yahtzee_joker_and_bonus():
+    state = _yz([4, 4, 4, 4, 4], filled='yahtzee', total='0,0,5,0',
+                extra='fifty(red)')
+    game = _gdl_at('yahtzee', state)
+    assert [m for m in game.legal_moves('red') if m[0] == 'score'] == [
+        ('score', 'fours')]
+    after = _yscore(state, 'fours')
+    assert ('total', 'red', '0', '1', '7', '0') in after      # 50+20+100
+    # with fours filled, a lower box counts in full: a full house is 25
+    state = _yz([4, 4, 4, 4, 4], filled='yahtzee fours', total='0,0,5,0')
+    after = _yscore(state, 'full_house')
+    assert ('total', 'red', '0', '0', '7', '5') in after
+    # a zero in the yahtzee box: joker rules, but no bonus
+    state = _yz([2, 2, 2, 2, 2], filled='yahtzee twos ' + ' '.join(
+        ('three_kind', 'four_kind', 'full_house', 'small_straight',
+         'large_straight', 'chance')))
+    game = _gdl_at('yahtzee', state)
+    boxes = {m[1] for m in game.legal_moves('red') if m[0] == 'score'}
+    assert boxes == {'ones', 'threes', 'fours', 'fives', 'sixes'}
+
+
+def test_yahtzee_totals_compare_by_digits():
+    full = ' '.join('filled({},{})'.format(p, b) for p in ('red', 'blue')
+                    for b in ('ones', 'twos', 'threes', 'fours', 'fives',
+                              'sixes', 'three_kind', 'four_kind',
+                              'full_house', 'small_straight',
+                              'large_straight', 'yahtzee', 'chance'))
+    state = ('control(red) rolls(1) tofill(1) tofill(2) tofill(3) tofill(4) '
+             'tofill(5) upper(red,0,0,0) upper(blue,0,0,0) '
+             'total(red,0,1,0,9) total(blue,0,0,9,9) ' + full)
+    game = _gdl_at('yahtzee', state)
+    assert game.is_terminal()
+    assert wellformed.goal_values(game, 'red') == {100}
+
+
+def test_yahtzee_whole_scorecard_removal_starts_terminal():
+    meta, _c = probes.load_full_variants('yahtzee')
+    assert 'scorecard' in meta['not_covered']
+    text = probes.apply_edits(_text('yahtzee'), [
+        {'remove': 'box(C) :- upperbox(F,C)\n'},
+        {'remove': 'box(C) :- lowerbox(C)\n'}])
+    assert wellformed.open_game(text).is_terminal()
 
 
 # ---- the "not covered" claims of the full-coverage removals ---------------

@@ -800,6 +800,7 @@ change what it says about the split, the scoring or the freeze.
 | stratego_mini | 81 | 8 | GDL-II: hidden ranks, a hidden simultaneous setup, battles, the flag; a third repetition draws | 150 random games | 0 problems |
 | colonel_blotto_mini | 39 | 5 | simultaneous allocation, three rounds | all 20 reachable states | 0 problems |
 | dominoes_double3 | 131 | 8 | GDL-II, chance: the draw game with a double-three set | 150 random games | 0 problems |
+| yahtzee | 262 | 16 | GDL-II, chance: the real dice game for two (rerolls, thirteen boxes, the upper and yahtzee bonuses, the joker rules); totals as decimal digits (the largest possible total, 1,575, is below the top of 9,999) | 50 random games | 0 problems |
 | sealed_bid_auction | 64 | 7 | GDL-II, chance: private values, first-price sealed bids, a coin for ties | all 585 reachable states | 0 problems |
 
 *Source: `docs/paper-a/protocol.md`, table 8 (under "The held-out games, batch 3 (#584, 2026-12-15)"); CSV `tables/protocol__08_the-held-out-games-batch-3-584-2026-12-15.csv`.*
@@ -2139,7 +2140,7 @@ table's position in the document):
 - `docs/paper-a/results-logic.md`: 9 tables, `tables/results-logic__01_how-moves-and-fluents-are-mapped.csv` to `tables/results-logic__09_test-set-procedure-delete-group.csv`
 - `docs/paper-a/results-postfreeze.md`: 10 tables, `tables/results-postfreeze__01_development-set.csv` to `tables/results-postfreeze__10_test-set.csv`
 - `docs/paper-a/results-random-draws.md`: 1 tables, `tables/results-random-draws__01_thirty-draws.csv` to `tables/results-random-draws__01_thirty-draws.csv`
-- `docs/paper-a/fixed-tables.md`: 35 tables, `tables/fixed-tables__01_nim.csv` to `tables/fixed-tables__35_effect-on-metric-11-setup-language-classificatio.csv`
+- `docs/paper-a/fixed-tables.md`: 36 tables, `tables/fixed-tables__01_nim.csv` to `tables/fixed-tables__36_effect-on-metric-11-setup-language-classificatio.csv`
 - `docs/paper-a/lgref-v2-proposal.md`: 8 tables, `tables/lgref-v2-proposal__01_development-set-evidence.csv` to `tables/lgref-v2-proposal__08_evidence-deliberately-not-used.csv`
 - `docs/paper-a/lgref-v2-declaration.md`: 1 tables, `tables/lgref-v2-declaration__01_open-settings-and-how-each-is-fixed-development.csv` to `tables/lgref-v2-declaration__01_open-settings-and-how-each-is-fixed-development.csv`
 - `docs/paper-a/lgref-v2-freeze.md`: 3 tables, `tables/lgref-v2-freeze__01_what-is-frozen.csv` to `tables/lgref-v2-freeze__03_how-the-open-settings-were-fixed-development-gam.csv`

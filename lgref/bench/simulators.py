@@ -2052,3 +2052,178 @@ SIMULATORS.update({
     'dominoes_double3': DominoesDouble3,
     'sealed_bid_auction': SealedBidAuction,
 })
+
+
+class Yahtzee(object):
+    """Yahtzee for two players, the real rules: five dice rolled by
+    chance one at a time, up to two rerolls of any dice, thirteen boxes,
+    the upper bonus of 35 at 63, the yahtzee bonus of 100 and the joker
+    rules; totals as decimal digits."""
+
+    roles = ('red', 'blue', 'random')
+    PLAYERS = ('red', 'blue')
+    OTHER = {'red': 'blue', 'blue': 'red'}
+    UPPER = ('ones', 'twos', 'threes', 'fours', 'fives', 'sixes')
+    LOWER = ('three_kind', 'four_kind', 'full_house', 'small_straight',
+             'large_straight', 'yahtzee', 'chance')
+
+    @staticmethod
+    def _digits(n, k):
+        return tuple(_num(int(c)) for c in str(n).rjust(k, '0'))
+
+    def initial(self):
+        facts = {('control', 'red'), ('rolls', '1')}
+        facts |= {('tofill', _num(i)) for i in range(1, 6)}
+        for p in self.PLAYERS:
+            facts.add(('upper', p) + self._digits(0, 3))
+            facts.add(('total', p) + self._digits(0, 4))
+        return frozenset(facts)
+
+    def _read(self, state):
+        s = {'dice': {}, 'tofill': set(),
+             'filled': {p: set() for p in self.PLAYERS},
+             'fifty': set(), 'bonused': set(), 'upper': {}, 'total': {}}
+        for f in state:
+            if f[0] == 'die':
+                s['dice'][int(f[1])] = int(f[2])
+            elif f[0] == 'tofill':
+                s['tofill'].add(int(f[1]))
+            elif f[0] == 'filled':
+                s['filled'][f[1]].add(f[2])
+            elif f[0] in ('fifty', 'bonused'):
+                s[f[0]].add(f[1])
+            elif f[0] == 'upper':
+                s['upper'][f[1]] = int(''.join(f[2:]))
+            elif f[0] == 'total':
+                s['total'][f[1]] = int(''.join(f[2:]))
+            elif f[0] == 'control':
+                s['control'] = f[1]
+            elif f[0] == 'rolls':
+                s['rolls'] = int(f[1])
+        return s
+
+    def _boxes(self):
+        return self.UPPER + self.LOWER
+
+    def _yahtzee(self, dice):
+        return len(set(dice.values())) == 1
+
+    def _joker(self, s):
+        return self._yahtzee(s['dice']) and \
+            'yahtzee' in s['filled'][s['control']]
+
+    def _allowed(self, s):
+        p = s['control']
+        free = [b for b in self._boxes() if b not in s['filled'][p]]
+        if not self._joker(s):
+            return free
+        face = list(s['dice'].values())[0]
+        own = self.UPPER[face - 1]
+        if own in free:
+            return [own]
+        lower = [b for b in free if b in self.LOWER]
+        return lower if lower else free
+
+    def _worth(self, s, box):
+        dice = list(s['dice'].values())
+        counts = sorted((dice.count(f) for f in set(dice)), reverse=True)
+        faces = set(dice)
+        joker = self._joker(s)
+        if box in self.UPPER:
+            face = self.UPPER.index(box) + 1
+            return face * dice.count(face)
+        if box == 'three_kind':
+            return sum(dice) if counts[0] >= 3 else 0
+        if box == 'four_kind':
+            return sum(dice) if counts[0] >= 4 else 0
+        if box == 'full_house':
+            return 25 if counts[:2] == [3, 2] or joker else 0
+        if box == 'small_straight':
+            run = any(set(r) <= faces for r in ((1, 2, 3, 4), (2, 3, 4, 5),
+                                                (3, 4, 5, 6)))
+            return 30 if run or joker else 0
+        if box == 'large_straight':
+            run = faces in ({1, 2, 3, 4, 5}, {2, 3, 4, 5, 6})
+            return 40 if run or joker else 0
+        if box == 'yahtzee':
+            return 50 if counts[0] == 5 else 0
+        return sum(dice)
+
+    def legal(self, state, role):
+        s = self._read(state)
+        filling = bool(s['tofill'])
+        if role == 'random':
+            return [('roll', _num(v)) for v in range(1, 7)] if filling \
+                else ['noop']
+        if filling or role != s['control']:
+            return ['noop']
+        out = [('score', b) for b in self._allowed(s)]
+        if s['rolls'] < 3:
+            import itertools
+            out += [('reroll',) + tuple(_num(b) for b in bits)
+                    for bits in itertools.product((0, 1), repeat=5)
+                    if any(bits)]
+        return out
+
+    def terminal(self, state):
+        s = self._read(state)
+        return all(len(s['filled'][p]) == 13 for p in self.PLAYERS)
+
+    def goals(self, state):
+        t = self._read(state)['total']
+        if t['red'] == t['blue']:
+            return {'red': {50}, 'blue': {50}, 'random': {0}}
+        w = max(t, key=t.get)
+        return {w: {100}, self.OTHER[w]: {0}, 'random': {0}}
+
+    def next(self, state, moves):
+        s = self._read(state)
+        p = s['control']
+        dice, tofill = dict(s['dice']), set(s['tofill'])
+        filled = {q: set(v) for q, v in s['filled'].items()}
+        upper, total = dict(s['upper']), dict(s['total'])
+        fifty, bonused = set(s['fifty']), set(s['bonused'])
+        rolls, control = s['rolls'], p
+        if tofill:
+            i = min(tofill)
+            tofill.discard(i)
+            dice[i] = int(moves['random'][1])
+        else:
+            move = moves[p]
+            if move[0] == 'reroll':
+                for i, b in enumerate(move[1:], 1):
+                    if b == '1':
+                        tofill.add(i)
+                        dice.pop(i, None)
+                rolls += 1
+            else:
+                box = move[1]
+                v = self._worth(s, box)
+                if self._yahtzee(dice) and p in fifty:
+                    total[p] += 100
+                if box == 'yahtzee' and v == 50:
+                    fifty.add(p)
+                if box in self.UPPER:
+                    upper[p] += v
+                    if upper[p] >= 63 and p not in bonused:
+                        bonused.add(p)
+                        total[p] += 35
+                total[p] += v
+                filled[p].add(box)
+                dice, tofill, rolls = {}, {1, 2, 3, 4, 5}, 1
+                control = self.OTHER[p]
+        facts = {('control', control), ('rolls', _num(rolls))}
+        facts |= {('tofill', _num(i)) for i in tofill}
+        facts |= {('die', _num(i), _num(v)) for i, v in dice.items()}
+        for q in self.PLAYERS:
+            facts |= {('filled', q, b) for b in filled[q]}
+            facts.add(('upper', q) + self._digits(upper[q], 3))
+            facts.add(('total', q) + self._digits(total[q], 4))
+        facts |= {('fifty', q) for q in fifty}
+        facts |= {('bonused', q) for q in bonused}
+        return frozenset(facts)
+
+
+SIMULATORS.update({
+    'yahtzee': Yahtzee,
+})
