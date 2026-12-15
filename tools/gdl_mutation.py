@@ -33,9 +33,11 @@ import argparse
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -207,6 +209,26 @@ def _worker(path, plan=None):
     print(json.dumps({'verdict': 'survived'}))
 
 
+def _exit_with_parent(poll=2.0):
+    """End this process when the process that started it goes away.
+
+    A worker is killed by its driver on a timeout, but only while the
+    driver lives. When the driver itself was stopped, its workers were
+    re-parented and kept running: two of them spent six days at 100% CPU
+    on a mutant that makes the reasoner loop (#555). A daemon thread
+    polls the parent PID and exits hard when it changes.
+    """
+    parent = os.getppid()
+
+    def watch():
+        while True:
+            time.sleep(poll)
+            if os.getppid() != parent:
+                os._exit(3)
+
+    threading.Thread(target=watch, daemon=True).start()
+
+
 def _rss_mb(pid):
     try:
         out = subprocess.check_output(['ps', '-o', 'rss=', '-p', str(pid)],
@@ -232,6 +254,19 @@ def run(out_path, workers=3, limit=None, gdl_path=GDL, only=None,
           % (time.strftime('%H:%M:%S'), len(todo), len(done)), flush=True)
     tmp = tempfile.mkdtemp(prefix='gdlmut_')
     running = []
+    # A stopped driver must take its workers with it (#555): SIGTERM
+    # becomes SystemExit so the finally below runs, and the workers also
+    # watch their parent in case the driver is killed outright.
+    signal.signal(signal.SIGTERM, lambda *_a: sys.exit(143))
+    try:
+        _drive(todo, running, workers, tmp, stage, kind, out_path, lines)
+    finally:
+        for entry in running:
+            if entry[0].poll() is None:
+                entry[0].kill()
+
+
+def _drive(todo, running, workers, tmp, stage, kind, out_path, lines):
     while todo or running:
         while todo and len(running) < workers:
             mid, number, op, new, kind = todo.pop(0)
@@ -277,7 +312,7 @@ def run(out_path, workers=3, limit=None, gdl_path=GDL, only=None,
             print('%s %-14s %-9s %5.1fs %s' % (
                 time.strftime('%H:%M:%S'), mid, verdict['verdict'], elapsed,
                 verdict['line'][:70]), flush=True)
-        running = still
+        running[:] = still
 
 
 def summary(out_path):
@@ -307,6 +342,7 @@ def main(argv=None):
                         'scenario and the static guard check')
     args = parser.parse_args(argv)
     if args.worker:
+        _exit_with_parent()
         _worker(args.worker, 'full' if args.full else
                 'tiny' if args.tiny else None)
     elif args.stage2_from:
