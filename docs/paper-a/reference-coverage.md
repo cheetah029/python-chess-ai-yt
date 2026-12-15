@@ -412,6 +412,36 @@ run; the guard was read, the guard's fingerprints computed).
   arranging in Stratego, no passing in dominoes and others stall); the
   well-formedness checks do not require termination.
 
+### Monopoly (#584, its own PR)
+
+Written on **2026-12-15** by the Claude agent that wrote the game, under
+the same conditions (no grouping, groupings document or result opened
+or run; the guard read and the fingerprint computed).
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| monopoly | 29 | 28 | — | seeing |
+
+- **`seeing`**: percepts only (both players see every move).
+- Random play never builds a hotel (50 random games compared with the
+  simulator: 617 houses built, no hotel), so the removal check's random
+  states would never show hotels. The probes of the `building`,
+  `selling` and `rent` removals therefore include positions with a
+  hotel, with a hotel sale due, and with a housing shortage (no house in
+  the bank to build; too few to break a hotel back into four houses).
+- The `bankruptcy` removal leaves a player who cannot pay with a pass
+  (PASS): the debt stays, and that play never ends. The `money` removal
+  freezes both players' cash. Neither needs to end to be well-formed.
+- The `selling` and `mortgaging` removals take the move away also as a
+  way to raise money for a debt, so a debtor with nothing else left may
+  declare bankruptcy (a first draft removed only the moves and left a
+  debtor with no legal move; the well-formedness walk caught it).
+- The removal check holds every description's successors at once, which
+  for a game this size needs more memory than the machine has (#589's
+  estimate, from property_mini's measured 11.5 KB a state); Monopoly is
+  held-out, so its removal check runs only in the final declared run,
+  after #589 (successors as hashes, or streaming).
+
 ## Checks
 
 `lgref/tests/test_paper_a_full_references.py` (186 tests, about two

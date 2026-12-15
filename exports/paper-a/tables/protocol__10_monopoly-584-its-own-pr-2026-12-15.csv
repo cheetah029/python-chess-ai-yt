@@ -1,0 +1,2 @@
+game,statements,rules,kind,check against the simulator,result
+monopoly,796,29,"GDL-II, chance: the real board game for two, no trading, the rulebook's time limit at 400 turns","50 random games to their end (115,583 states, every joint move) and 67 hand-built states",0 problems

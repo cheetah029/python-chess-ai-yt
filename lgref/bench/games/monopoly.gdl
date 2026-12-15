@@ -1,0 +1,963 @@
+% ============================================================
+% Monopoly -- Paper A HELD-OUT game (batch 3, #584), GDL-II (a random
+% role), infix HRF. The real rules of the published board game (US
+% edition; the Chance and Community Chest cards of the 2008-2021
+% decks), for two players, with the real square names, prices, rents,
+% houses and hotels. Written on 2026-12-15 and never grouped by any
+% method before V2.3's freeze (the bench refuses it).
+%
+% Two players, car and hat, start on go with 1,500 each. A chance roll
+% decides who moves first (the rulebook's opening roll, the higher total
+% starting and ties rolled again, gives each an even chance; one chance
+% move stands for it). On a turn the player rolls two dice and moves
+% that many squares clockwise; passing or landing on go earns 200.
+% Doubles roll again; a third double in one turn goes straight to jail.
+% On the square landed on:
+%   a lot, railroad or utility nobody owns may be bought at its price;
+%     if the player does not buy it, it is auctioned: the other player
+%     bids first, then in turn each raises the bid by 1, 10 or 100 (never
+%     past their own cash) or drops out, until one is left, who pays
+%     their bid; if nobody bids, the bank keeps it;
+%   one owned by the other player and not mortgaged charges rent: a lot
+%     its printed rent (double, unimproved, if the owner holds its whole
+%     colour group), or the rent for 1-4 houses or a hotel; a railroad
+%     25, 50, 100 or 200 for 1-4 railroads owned; a utility 4 times the
+%     dice, or 10 times if both are owned;
+%   income tax costs 200, luxury tax 100;
+%   chance and community chest draw a card of that deck (below);
+%   go to jail sends the player to jail;
+%   go, jail (just visiting) and free parking do nothing.
+% Cards are drawn without replacement; an empty deck is reshuffled from
+% all its cards except a Get Out of Jail Free card a player keeps; a
+% used one goes back under the deck (drawable after the next shuffle).
+%   Chance: advance to Boardwalk; advance to Go; advance to Illinois
+%   Avenue; advance to St. Charles Place; take a trip to Reading
+%   Railroad; advance to the nearest railroad (two cards: buy it if
+%   unowned, else pay twice the rent); advance to the nearest utility
+%   (buy it if unowned, else throw the dice and pay 10 times the
+%   throw); bank dividend 50; building loan 150; Get Out of Jail Free;
+%   go back three spaces; go to jail; general repairs (25 a house, 100
+%   a hotel); speeding fine 15; chairman of the board (pay the other
+%   player 50). Advancing past go earns 200.
+%   Community Chest: advance to Go; bank error 200; doctor's fee 50;
+%   sale of stock 50; Get Out of Jail Free; go to jail; holiday fund
+%   100; income tax refund 20; birthday (collect 10 from the other
+%   player); life insurance 100; hospital fees 100; school fees 50;
+%   consultancy fee 25; street repairs (40 a house, 115 a hotel);
+%   beauty contest 10; inheritance 100.
+% Jail: a player sent to jail does not pass go and the turn ends. On a
+% later turn the player may pay 50 or use a Get Out of Jail Free card
+% before rolling, and then rolls as usual; otherwise the roll is an
+% attempt at doubles: doubles free the player, who moves by them but
+% does not roll again; after the third failed attempt the player pays
+% 50 and moves by that roll.
+% Building: the owner of a whole colour group with no lot mortgaged may
+% build houses (the group's house price), evenly: a lot may get a house
+% only if no lot of the group has fewer, and a fifth building is a
+% hotel, which gives its four houses back to the bank. The bank holds
+% 32 houses and 12 hotels; with none left there is no building.
+% Buildings sell back to the bank at half price, evenly, one at a time
+% (a hotel goes back to four houses, which the bank must have).
+% Mortgaging: an unmortgaged property with no building in its group
+% pays its mortgage value (half the price); unmortgaging costs the
+% mortgage value plus 10%, rounded up to whole dollars. A mortgaged
+% property charges no rent.
+% Paying: a player who owes more cash than they hold must raise it by
+% selling buildings and mortgaging; a player who cannot pay and has
+% nothing left to sell or mortgage is bankrupt, and the other player
+% wins.
+% TIME LIMIT (the rulebook's time-limit game): the game ends after 400
+% turns (a turn is one player's turn, doubles and jail included) unless
+% a bankruptcy ends it first. Then the richer player wins, assets
+% counted as the rulebook says: cash, each property at its printed
+% price (mortgaged: its mortgage value), houses and hotels at their
+% purchase price (a hotel at five houses' price). Equal assets draw.
+% With uniformly random legal moves for every role, 31 of 1,000 games of
+% this description (3.1%) reach the limit; the rest end in a bankruptcy
+% (median 130 turns). The gentler random policy that chose T (at most
+% two management actions a turn, buying half the time; the handoff's
+% simulator, 2,000 games) reached it in 18.9% of games.
+% SIMPLIFICATIONS of the real rules, disclosed:
+%   - no trading between players (no deals, no selling properties or
+%     cards to the other player);
+%   - building, selling buildings, mortgaging and unmortgaging happen
+%     only on the player's own turn, before each roll and after the
+%     square is settled (the rulebook: at any time); a player who owes
+%     money or is deciding whether to buy may also sell and mortgage;
+%   - a hotel is sold back only one building at a time, to four houses
+%     (the rulebook also allows selling a group's hotels all at once);
+%   - with one builder at a time there is no auction of the last houses.
+% Money is written as six decimal digits. PROOF that 999,999 is never
+% reached: money reaches the players from the bank only by go salaries,
+% cards, mortgaging and selling buildings. One roll passes go at most
+% once (+200) and draws at most two cards (go back three spaces from
+% Chance can land on Community Chest), each worth at most +200, so at
+% most 600 a roll and 1,800 a turn (a third double moves nobody). Let
+% PHI = total cash - the mortgage values of the mortgaged properties +
+% half the price of every building: mortgaging and selling leave it
+% unchanged, unmortgaging, building, buying and paying the bank lower
+% it, payments between players keep it. So a player's cash is at most
+% 3,000 + 1,800 x 400 + 2,845 (all mortgage values) = 725,845, and
+% assets add at most 5,690 (all prices) + 13,750 (a hotel on every
+% lot): below 999,999. Turns are counted in three digits (to 400).
+% ============================================================
+
+% ---- players, numbers and digits
+role(car)
+role(hat)
+role(random)
+player(car)
+player(hat)
+opponent(car,hat)
+opponent(hat,car)
+digit(0)
+digit(1)
+digit(2)
+digit(3)
+digit(4)
+digit(5)
+digit(6)
+digit(7)
+digit(8)
+digit(9)
+bit(0)
+bit(1)
+die(1)
+die(2)
+die(3)
+die(4)
+die(5)
+die(6)
+succ(0,1)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+succ(4,5)
+succ(5,6)
+succ(6,7)
+succ(7,8)
+succ(8,9)
+succ(9,10)
+succ(10,11)
+succ(11,12)
+succ(12,13)
+succ(13,14)
+succ(14,15)
+succ(15,16)
+succ(16,17)
+succ(17,18)
+succ(18,19)
+succ(19,20)
+succ(20,21)
+succ(21,22)
+succ(22,23)
+succ(23,24)
+succ(24,25)
+succ(25,26)
+succ(26,27)
+succ(27,28)
+succ(28,29)
+succ(29,30)
+succ(30,31)
+succ(31,32)
+succ(32,33)
+succ(33,34)
+succ(34,35)
+succ(35,36)
+succ(36,37)
+succ(37,38)
+succ(38,39)
+succ(39,40)
+plus(A,0,A) :- succ(A,B)
+plus(A,B2,C2) :- succ(B,B2) & plus(A,B,C) & succ(C,C2)
+more(M,N) :- succ(N,M)
+more(M,N) :- succ(K,M) & more(K,N)
+dsum(A,B,C,S,0) :- digit(A) & digit(B) & bit(C) & plus(A,B,X) & plus(X,C,S) & digit(S)
+dsum(A,B,C,S,1) :- digit(A) & digit(B) & bit(C) & plus(A,B,X) & plus(X,C,Y) & plus(10,S,Y) & digit(S)
+
+% ---- the board, clockwise from go
+follows(go,mediterranean_avenue)
+follows(mediterranean_avenue,community_chest_1)
+follows(community_chest_1,baltic_avenue)
+follows(baltic_avenue,income_tax)
+follows(income_tax,reading_railroad)
+follows(reading_railroad,oriental_avenue)
+follows(oriental_avenue,chance_1)
+follows(chance_1,vermont_avenue)
+follows(vermont_avenue,connecticut_avenue)
+follows(connecticut_avenue,jail)
+follows(jail,st_charles_place)
+follows(st_charles_place,electric_company)
+follows(electric_company,states_avenue)
+follows(states_avenue,virginia_avenue)
+follows(virginia_avenue,pennsylvania_railroad)
+follows(pennsylvania_railroad,st_james_place)
+follows(st_james_place,community_chest_2)
+follows(community_chest_2,tennessee_avenue)
+follows(tennessee_avenue,new_york_avenue)
+follows(new_york_avenue,free_parking)
+follows(free_parking,kentucky_avenue)
+follows(kentucky_avenue,chance_2)
+follows(chance_2,indiana_avenue)
+follows(indiana_avenue,illinois_avenue)
+follows(illinois_avenue,b_and_o_railroad)
+follows(b_and_o_railroad,atlantic_avenue)
+follows(atlantic_avenue,ventnor_avenue)
+follows(ventnor_avenue,water_works)
+follows(water_works,marvin_gardens)
+follows(marvin_gardens,go_to_jail)
+follows(go_to_jail,pacific_avenue)
+follows(pacific_avenue,north_carolina_avenue)
+follows(north_carolina_avenue,community_chest_3)
+follows(community_chest_3,pennsylvania_avenue)
+follows(pennsylvania_avenue,short_line)
+follows(short_line,chance_3)
+follows(chance_3,park_place)
+follows(park_place,luxury_tax)
+follows(luxury_tax,boardwalk)
+step(S,T) :- follows(S,T)
+step(boardwalk,go)
+
+% ---- the properties: lots in colour groups, railroads, utilities
+lot(mediterranean_avenue,brown)
+lot(baltic_avenue,brown)
+lot(oriental_avenue,light_blue)
+lot(vermont_avenue,light_blue)
+lot(connecticut_avenue,light_blue)
+lot(st_charles_place,pink)
+lot(states_avenue,pink)
+lot(virginia_avenue,pink)
+lot(st_james_place,orange)
+lot(tennessee_avenue,orange)
+lot(new_york_avenue,orange)
+lot(kentucky_avenue,red)
+lot(indiana_avenue,red)
+lot(illinois_avenue,red)
+lot(atlantic_avenue,yellow)
+lot(ventnor_avenue,yellow)
+lot(marvin_gardens,yellow)
+lot(pacific_avenue,green)
+lot(north_carolina_avenue,green)
+lot(pennsylvania_avenue,green)
+lot(park_place,dark_blue)
+lot(boardwalk,dark_blue)
+kind(reading_railroad,railroad)
+kind(pennsylvania_railroad,railroad)
+kind(b_and_o_railroad,railroad)
+kind(short_line,railroad)
+kind(electric_company,utility)
+kind(water_works,utility)
+purchasable(S) :- lot(S,G)
+purchasable(S) :- kind(S,K)
+
+% ---- prices, mortgage values, unmortgage prices (+10%, rounded up)
+price(mediterranean_avenue,0,0,6,0)
+price(baltic_avenue,0,0,6,0)
+price(reading_railroad,0,2,0,0)
+price(oriental_avenue,0,1,0,0)
+price(vermont_avenue,0,1,0,0)
+price(connecticut_avenue,0,1,2,0)
+price(st_charles_place,0,1,4,0)
+price(electric_company,0,1,5,0)
+price(states_avenue,0,1,4,0)
+price(virginia_avenue,0,1,6,0)
+price(pennsylvania_railroad,0,2,0,0)
+price(st_james_place,0,1,8,0)
+price(tennessee_avenue,0,1,8,0)
+price(new_york_avenue,0,2,0,0)
+price(kentucky_avenue,0,2,2,0)
+price(indiana_avenue,0,2,2,0)
+price(illinois_avenue,0,2,4,0)
+price(b_and_o_railroad,0,2,0,0)
+price(atlantic_avenue,0,2,6,0)
+price(ventnor_avenue,0,2,6,0)
+price(water_works,0,1,5,0)
+price(marvin_gardens,0,2,8,0)
+price(pacific_avenue,0,3,0,0)
+price(north_carolina_avenue,0,3,0,0)
+price(pennsylvania_avenue,0,3,2,0)
+price(short_line,0,2,0,0)
+price(park_place,0,3,5,0)
+price(boardwalk,0,4,0,0)
+mortgage_value(mediterranean_avenue,0,0,3,0)
+mortgage_value(baltic_avenue,0,0,3,0)
+mortgage_value(reading_railroad,0,1,0,0)
+mortgage_value(oriental_avenue,0,0,5,0)
+mortgage_value(vermont_avenue,0,0,5,0)
+mortgage_value(connecticut_avenue,0,0,6,0)
+mortgage_value(st_charles_place,0,0,7,0)
+mortgage_value(electric_company,0,0,7,5)
+mortgage_value(states_avenue,0,0,7,0)
+mortgage_value(virginia_avenue,0,0,8,0)
+mortgage_value(pennsylvania_railroad,0,1,0,0)
+mortgage_value(st_james_place,0,0,9,0)
+mortgage_value(tennessee_avenue,0,0,9,0)
+mortgage_value(new_york_avenue,0,1,0,0)
+mortgage_value(kentucky_avenue,0,1,1,0)
+mortgage_value(indiana_avenue,0,1,1,0)
+mortgage_value(illinois_avenue,0,1,2,0)
+mortgage_value(b_and_o_railroad,0,1,0,0)
+mortgage_value(atlantic_avenue,0,1,3,0)
+mortgage_value(ventnor_avenue,0,1,3,0)
+mortgage_value(water_works,0,0,7,5)
+mortgage_value(marvin_gardens,0,1,4,0)
+mortgage_value(pacific_avenue,0,1,5,0)
+mortgage_value(north_carolina_avenue,0,1,5,0)
+mortgage_value(pennsylvania_avenue,0,1,6,0)
+mortgage_value(short_line,0,1,0,0)
+mortgage_value(park_place,0,1,7,5)
+mortgage_value(boardwalk,0,2,0,0)
+unmortgage_price(mediterranean_avenue,0,0,3,3)
+unmortgage_price(baltic_avenue,0,0,3,3)
+unmortgage_price(reading_railroad,0,1,1,0)
+unmortgage_price(oriental_avenue,0,0,5,5)
+unmortgage_price(vermont_avenue,0,0,5,5)
+unmortgage_price(connecticut_avenue,0,0,6,6)
+unmortgage_price(st_charles_place,0,0,7,7)
+unmortgage_price(electric_company,0,0,8,3)
+unmortgage_price(states_avenue,0,0,7,7)
+unmortgage_price(virginia_avenue,0,0,8,8)
+unmortgage_price(pennsylvania_railroad,0,1,1,0)
+unmortgage_price(st_james_place,0,0,9,9)
+unmortgage_price(tennessee_avenue,0,0,9,9)
+unmortgage_price(new_york_avenue,0,1,1,0)
+unmortgage_price(kentucky_avenue,0,1,2,1)
+unmortgage_price(indiana_avenue,0,1,2,1)
+unmortgage_price(illinois_avenue,0,1,3,2)
+unmortgage_price(b_and_o_railroad,0,1,1,0)
+unmortgage_price(atlantic_avenue,0,1,4,3)
+unmortgage_price(ventnor_avenue,0,1,4,3)
+unmortgage_price(water_works,0,0,8,3)
+unmortgage_price(marvin_gardens,0,1,5,4)
+unmortgage_price(pacific_avenue,0,1,6,5)
+unmortgage_price(north_carolina_avenue,0,1,6,5)
+unmortgage_price(pennsylvania_avenue,0,1,7,6)
+unmortgage_price(short_line,0,1,1,0)
+unmortgage_price(park_place,0,1,9,3)
+unmortgage_price(boardwalk,0,2,2,0)
+
+% ---- rents: unimproved, 1-4 houses, hotel (5)
+rent(mediterranean_avenue,0,0,0,0,2)
+rent(mediterranean_avenue,1,0,0,1,0)
+rent(mediterranean_avenue,2,0,0,3,0)
+rent(mediterranean_avenue,3,0,0,9,0)
+rent(mediterranean_avenue,4,0,1,6,0)
+rent(mediterranean_avenue,5,0,2,5,0)
+rent(baltic_avenue,0,0,0,0,4)
+rent(baltic_avenue,1,0,0,2,0)
+rent(baltic_avenue,2,0,0,6,0)
+rent(baltic_avenue,3,0,1,8,0)
+rent(baltic_avenue,4,0,3,2,0)
+rent(baltic_avenue,5,0,4,5,0)
+rent(oriental_avenue,0,0,0,0,6)
+rent(oriental_avenue,1,0,0,3,0)
+rent(oriental_avenue,2,0,0,9,0)
+rent(oriental_avenue,3,0,2,7,0)
+rent(oriental_avenue,4,0,4,0,0)
+rent(oriental_avenue,5,0,5,5,0)
+rent(vermont_avenue,0,0,0,0,6)
+rent(vermont_avenue,1,0,0,3,0)
+rent(vermont_avenue,2,0,0,9,0)
+rent(vermont_avenue,3,0,2,7,0)
+rent(vermont_avenue,4,0,4,0,0)
+rent(vermont_avenue,5,0,5,5,0)
+rent(connecticut_avenue,0,0,0,0,8)
+rent(connecticut_avenue,1,0,0,4,0)
+rent(connecticut_avenue,2,0,1,0,0)
+rent(connecticut_avenue,3,0,3,0,0)
+rent(connecticut_avenue,4,0,4,5,0)
+rent(connecticut_avenue,5,0,6,0,0)
+rent(st_charles_place,0,0,0,1,0)
+rent(st_charles_place,1,0,0,5,0)
+rent(st_charles_place,2,0,1,5,0)
+rent(st_charles_place,3,0,4,5,0)
+rent(st_charles_place,4,0,6,2,5)
+rent(st_charles_place,5,0,7,5,0)
+rent(states_avenue,0,0,0,1,0)
+rent(states_avenue,1,0,0,5,0)
+rent(states_avenue,2,0,1,5,0)
+rent(states_avenue,3,0,4,5,0)
+rent(states_avenue,4,0,6,2,5)
+rent(states_avenue,5,0,7,5,0)
+rent(virginia_avenue,0,0,0,1,2)
+rent(virginia_avenue,1,0,0,6,0)
+rent(virginia_avenue,2,0,1,8,0)
+rent(virginia_avenue,3,0,5,0,0)
+rent(virginia_avenue,4,0,7,0,0)
+rent(virginia_avenue,5,0,9,0,0)
+rent(st_james_place,0,0,0,1,4)
+rent(st_james_place,1,0,0,7,0)
+rent(st_james_place,2,0,2,0,0)
+rent(st_james_place,3,0,5,5,0)
+rent(st_james_place,4,0,7,5,0)
+rent(st_james_place,5,0,9,5,0)
+rent(tennessee_avenue,0,0,0,1,4)
+rent(tennessee_avenue,1,0,0,7,0)
+rent(tennessee_avenue,2,0,2,0,0)
+rent(tennessee_avenue,3,0,5,5,0)
+rent(tennessee_avenue,4,0,7,5,0)
+rent(tennessee_avenue,5,0,9,5,0)
+rent(new_york_avenue,0,0,0,1,6)
+rent(new_york_avenue,1,0,0,8,0)
+rent(new_york_avenue,2,0,2,2,0)
+rent(new_york_avenue,3,0,6,0,0)
+rent(new_york_avenue,4,0,8,0,0)
+rent(new_york_avenue,5,1,0,0,0)
+rent(kentucky_avenue,0,0,0,1,8)
+rent(kentucky_avenue,1,0,0,9,0)
+rent(kentucky_avenue,2,0,2,5,0)
+rent(kentucky_avenue,3,0,7,0,0)
+rent(kentucky_avenue,4,0,8,7,5)
+rent(kentucky_avenue,5,1,0,5,0)
+rent(indiana_avenue,0,0,0,1,8)
+rent(indiana_avenue,1,0,0,9,0)
+rent(indiana_avenue,2,0,2,5,0)
+rent(indiana_avenue,3,0,7,0,0)
+rent(indiana_avenue,4,0,8,7,5)
+rent(indiana_avenue,5,1,0,5,0)
+rent(illinois_avenue,0,0,0,2,0)
+rent(illinois_avenue,1,0,1,0,0)
+rent(illinois_avenue,2,0,3,0,0)
+rent(illinois_avenue,3,0,7,5,0)
+rent(illinois_avenue,4,0,9,2,5)
+rent(illinois_avenue,5,1,1,0,0)
+rent(atlantic_avenue,0,0,0,2,2)
+rent(atlantic_avenue,1,0,1,1,0)
+rent(atlantic_avenue,2,0,3,3,0)
+rent(atlantic_avenue,3,0,8,0,0)
+rent(atlantic_avenue,4,0,9,7,5)
+rent(atlantic_avenue,5,1,1,5,0)
+rent(ventnor_avenue,0,0,0,2,2)
+rent(ventnor_avenue,1,0,1,1,0)
+rent(ventnor_avenue,2,0,3,3,0)
+rent(ventnor_avenue,3,0,8,0,0)
+rent(ventnor_avenue,4,0,9,7,5)
+rent(ventnor_avenue,5,1,1,5,0)
+rent(marvin_gardens,0,0,0,2,4)
+rent(marvin_gardens,1,0,1,2,0)
+rent(marvin_gardens,2,0,3,6,0)
+rent(marvin_gardens,3,0,8,5,0)
+rent(marvin_gardens,4,1,0,2,5)
+rent(marvin_gardens,5,1,2,0,0)
+rent(pacific_avenue,0,0,0,2,6)
+rent(pacific_avenue,1,0,1,3,0)
+rent(pacific_avenue,2,0,3,9,0)
+rent(pacific_avenue,3,0,9,0,0)
+rent(pacific_avenue,4,1,1,0,0)
+rent(pacific_avenue,5,1,2,7,5)
+rent(north_carolina_avenue,0,0,0,2,6)
+rent(north_carolina_avenue,1,0,1,3,0)
+rent(north_carolina_avenue,2,0,3,9,0)
+rent(north_carolina_avenue,3,0,9,0,0)
+rent(north_carolina_avenue,4,1,1,0,0)
+rent(north_carolina_avenue,5,1,2,7,5)
+rent(pennsylvania_avenue,0,0,0,2,8)
+rent(pennsylvania_avenue,1,0,1,5,0)
+rent(pennsylvania_avenue,2,0,4,5,0)
+rent(pennsylvania_avenue,3,1,0,0,0)
+rent(pennsylvania_avenue,4,1,2,0,0)
+rent(pennsylvania_avenue,5,1,4,0,0)
+rent(park_place,0,0,0,3,5)
+rent(park_place,1,0,1,7,5)
+rent(park_place,2,0,5,0,0)
+rent(park_place,3,1,1,0,0)
+rent(park_place,4,1,3,0,0)
+rent(park_place,5,1,5,0,0)
+rent(boardwalk,0,0,0,5,0)
+rent(boardwalk,1,0,2,0,0)
+rent(boardwalk,2,0,6,0,0)
+rent(boardwalk,3,1,4,0,0)
+rent(boardwalk,4,1,7,0,0)
+rent(boardwalk,5,2,0,0,0)
+railroad_rent(1,0,0,2,5)
+railroad_rent(2,0,0,5,0)
+railroad_rent(3,0,1,0,0)
+railroad_rent(4,0,2,0,0)
+utility_times(1,4)
+utility_times(2,10)
+dice_rent(4,2,0,0,0,8)
+dice_rent(4,3,0,0,1,2)
+dice_rent(4,4,0,0,1,6)
+dice_rent(4,5,0,0,2,0)
+dice_rent(4,6,0,0,2,4)
+dice_rent(4,7,0,0,2,8)
+dice_rent(4,8,0,0,3,2)
+dice_rent(4,9,0,0,3,6)
+dice_rent(4,10,0,0,4,0)
+dice_rent(4,11,0,0,4,4)
+dice_rent(4,12,0,0,4,8)
+dice_rent(10,2,0,0,2,0)
+dice_rent(10,3,0,0,3,0)
+dice_rent(10,4,0,0,4,0)
+dice_rent(10,5,0,0,5,0)
+dice_rent(10,6,0,0,6,0)
+dice_rent(10,7,0,0,7,0)
+dice_rent(10,8,0,0,8,0)
+dice_rent(10,9,0,0,9,0)
+dice_rent(10,10,0,1,0,0)
+dice_rent(10,11,0,1,1,0)
+dice_rent(10,12,0,1,2,0)
+
+% ---- houses: the price by group, half of it back, the value at cost
+house_price(brown,0,0,5,0)
+house_price(light_blue,0,0,5,0)
+house_price(pink,0,1,0,0)
+house_price(orange,0,1,0,0)
+house_price(red,0,1,5,0)
+house_price(yellow,0,1,5,0)
+house_price(green,0,2,0,0)
+house_price(dark_blue,0,2,0,0)
+house_refund(brown,0,0,2,5)
+house_refund(light_blue,0,0,2,5)
+house_refund(pink,0,0,5,0)
+house_refund(orange,0,0,5,0)
+house_refund(red,0,0,7,5)
+house_refund(yellow,0,0,7,5)
+house_refund(green,0,1,0,0)
+house_refund(dark_blue,0,1,0,0)
+building_value(brown,1,0,0,5,0)
+building_value(brown,2,0,1,0,0)
+building_value(brown,3,0,1,5,0)
+building_value(brown,4,0,2,0,0)
+building_value(brown,5,0,2,5,0)
+building_value(light_blue,1,0,0,5,0)
+building_value(light_blue,2,0,1,0,0)
+building_value(light_blue,3,0,1,5,0)
+building_value(light_blue,4,0,2,0,0)
+building_value(light_blue,5,0,2,5,0)
+building_value(pink,1,0,1,0,0)
+building_value(pink,2,0,2,0,0)
+building_value(pink,3,0,3,0,0)
+building_value(pink,4,0,4,0,0)
+building_value(pink,5,0,5,0,0)
+building_value(orange,1,0,1,0,0)
+building_value(orange,2,0,2,0,0)
+building_value(orange,3,0,3,0,0)
+building_value(orange,4,0,4,0,0)
+building_value(orange,5,0,5,0,0)
+building_value(red,1,0,1,5,0)
+building_value(red,2,0,3,0,0)
+building_value(red,3,0,4,5,0)
+building_value(red,4,0,6,0,0)
+building_value(red,5,0,7,5,0)
+building_value(yellow,1,0,1,5,0)
+building_value(yellow,2,0,3,0,0)
+building_value(yellow,3,0,4,5,0)
+building_value(yellow,4,0,6,0,0)
+building_value(yellow,5,0,7,5,0)
+building_value(green,1,0,2,0,0)
+building_value(green,2,0,4,0,0)
+building_value(green,3,0,6,0,0)
+building_value(green,4,0,8,0,0)
+building_value(green,5,1,0,0,0)
+building_value(dark_blue,1,0,2,0,0)
+building_value(dark_blue,2,0,4,0,0)
+building_value(dark_blue,3,0,6,0,0)
+building_value(dark_blue,4,0,8,0,0)
+building_value(dark_blue,5,1,0,0,0)
+
+% ---- taxes and the card squares
+tax(income_tax,0,2,0,0)
+tax(luxury_tax,0,1,0,0)
+deck_at(chance_1,chance)
+deck_at(chance_2,chance)
+deck_at(chance_3,chance)
+deck_at(community_chest_1,community_chest)
+deck_at(community_chest_2,community_chest)
+deck_at(community_chest_3,community_chest)
+
+% ---- the cards
+card(chance,advance_to_boardwalk)
+card(chance,advance_to_go)
+card(chance,advance_to_illinois_avenue)
+card(chance,advance_to_st_charles_place)
+card(chance,nearest_railroad_a)
+card(chance,nearest_railroad_b)
+card(chance,nearest_utility)
+card(chance,bank_dividend)
+card(chance,get_out_of_jail_free)
+card(chance,go_back_three)
+card(chance,go_to_jail)
+card(chance,general_repairs)
+card(chance,speeding_fine)
+card(chance,trip_to_reading_railroad)
+card(chance,chairman_of_the_board)
+card(chance,building_loan)
+card(community_chest,advance_to_go)
+card(community_chest,bank_error)
+card(community_chest,doctors_fee)
+card(community_chest,sale_of_stock)
+card(community_chest,get_out_of_jail_free)
+card(community_chest,go_to_jail)
+card(community_chest,holiday_fund)
+card(community_chest,income_tax_refund)
+card(community_chest,birthday)
+card(community_chest,life_insurance)
+card(community_chest,hospital_fees)
+card(community_chest,school_fees)
+card(community_chest,consultancy_fee)
+card(community_chest,street_repairs)
+card(community_chest,beauty_contest)
+card(community_chest,inheritance)
+collect(bank_dividend,0,0,5,0)
+collect(building_loan,0,1,5,0)
+collect(bank_error,0,2,0,0)
+collect(sale_of_stock,0,0,5,0)
+collect(holiday_fund,0,1,0,0)
+collect(income_tax_refund,0,0,2,0)
+collect(life_insurance,0,1,0,0)
+collect(consultancy_fee,0,0,2,5)
+collect(beauty_contest,0,0,1,0)
+collect(inheritance,0,1,0,0)
+fee(speeding_fine,0,0,1,5)
+fee(doctors_fee,0,0,5,0)
+fee(hospital_fees,0,1,0,0)
+fee(school_fees,0,0,5,0)
+advance(advance_to_go,go)
+advance(advance_to_boardwalk,boardwalk)
+advance(advance_to_illinois_avenue,illinois_avenue)
+advance(advance_to_st_charles_place,st_charles_place)
+advance(trip_to_reading_railroad,reading_railroad)
+nearest(nearest_railroad_a,railroad)
+nearest(nearest_railroad_b,railroad)
+nearest(nearest_utility,utility)
+repairs(general_repairs)
+repairs(street_repairs)
+repair(general_repairs,1,0,0,2,5)
+repair(general_repairs,2,0,0,5,0)
+repair(general_repairs,3,0,0,7,5)
+repair(general_repairs,4,0,1,0,0)
+repair(general_repairs,5,0,1,0,0)
+repair(street_repairs,1,0,0,4,0)
+repair(street_repairs,2,0,0,8,0)
+repair(street_repairs,3,0,1,2,0)
+repair(street_repairs,4,0,1,6,0)
+repair(street_repairs,5,0,1,1,5)
+increment(1,0,0,0,0,0,1)
+increment(10,0,0,0,0,1,0)
+increment(100,0,0,0,1,0,0)
+
+% ---- the start: the opening roll decides who moves first
+init(opening)
+init(pos(car,go))
+init(pos(hat,go))
+init(cash(car,0,0,1,5,0,0))
+init(cash(hat,0,0,1,5,0,0))
+init(bankhouses(32))
+init(bankhotels(12))
+init(played(0,0,0))
+init(unused(D,C)) :- card(D,C)
+legal(random,first(P)) :- true(opening) & player(P)
+next(turn(P)) :- does(random,first(P))
+next(mayroll) :- does(random,first(P))
+
+% ---- what is pending
+owing :- true(owe(P,C,A,B,D,E,F,G))
+auctioning :- true(auction(S))
+settling :- true(arrived) & ~owing
+here(S) :- true(turn(P)) & true(pos(P,S))
+owned(S) :- true(owner(S,P))
+built(S) :- true(houses(S,N))
+built(S) :- true(hotel(S))
+level(S,N) :- true(houses(S,N))
+level(S,5) :- true(hotel(S))
+level(S,0) :- true(owner(S,P)) & lot(S,G) & ~built(S)
+lacks(P,G) :- player(P) & lot(S,G) & ~true(owner(S,P))
+monopoly(P,G) :- true(owner(S,P)) & lot(S,G) & ~lacks(P,G)
+
+% ---- buying
+offer(S) :- settling & here(S) & purchasable(S) & ~owned(S)
+
+% ---- rent
+charging(Q,S) :- settling & here(S) & true(owner(S,Q)) & true(turn(P)) & opponent(P,Q) & ~true(mortgaged(S))
+doubled(S) :- charging(Q,S) & level(S,0) & lot(S,G) & monopoly(Q,G)
+fare(Q,A,B,C,D) :- charging(Q,S) & level(S,L) & rent(S,L,A,B,C,D) & ~doubled(S)
+fare(Q,A2,B2,C2,D2) :- doubled(S) & charging(Q,S) & rent(S,0,A,B,C,D) & dsum(D,D,0,D2,K1) & dsum(C,C,K1,C2,K2) & dsum(B,B,K2,B2,K3) & dsum(A,A,K3,A2,0)
+counting(Q,K) :- charging(Q,S) & kind(S,K)
+holdsone(Q,K,T) :- counting(Q,K) & kind(T,K) & true(owner(T,Q))
+tally(Q,K,go,0) :- counting(Q,K)
+tally(Q,K,T,M) :- tally(Q,K,S,N) & follows(S,T) & holdsone(Q,K,T) & succ(N,M)
+tally(Q,K,T,N) :- tally(Q,K,S,N) & follows(S,T) & ~holdsone(Q,K,T)
+count(Q,K,N) :- tally(Q,K,boardwalk,N)
+fare(Q,A,B,C,D) :- charging(Q,S) & kind(S,railroad) & ~true(bonus(railroad)) & count(Q,railroad,N) & railroad_rent(N,A,B,C,D)
+fare(Q,A2,B2,C2,D2) :- charging(Q,S) & kind(S,railroad) & true(bonus(railroad)) & count(Q,railroad,N) & railroad_rent(N,A,B,C,D) & dsum(D,D,0,D2,K1) & dsum(C,C,K1,C2,K2) & dsum(B,B,K2,B2,K3) & dsum(A,A,K3,A2,0)
+fare(Q,A,B,C,D) :- charging(Q,S) & kind(S,utility) & ~true(bonus(utility)) & count(Q,utility,N) & utility_times(N,M) & true(rolled(X,Y)) & plus(X,Y,T) & dice_rent(M,T,A,B,C,D)
+fare(Q,A,B,C,D) :- charging(Q,S) & kind(S,utility) & true(bonus(utility)) & true(thrown(X,Y)) & plus(X,Y,T) & dice_rent(10,T,A,B,C,D)
+thrown :- true(thrown(X,Y))
+needthrow :- charging(Q,S) & kind(S,utility) & true(bonus(utility)) & ~thrown
+
+% ---- taxes and cards to draw
+taxed(A,B,C,D) :- settling & here(S) & tax(S,A,B,C,D)
+needdraw(D) :- settling & here(S) & deck_at(S,D)
+
+% ---- debts
+debt(P,C,N5,N4,N3,N2,N1,N0) :- true(owe(P,C,N5,N4,N3,N2,N1,N0))
+debt(P,Q,0,0,A,B,C,D) :- fare(Q,A,B,C,D) & true(turn(P))
+debt(P,bank,0,0,A,B,C,D) :- taxed(A,B,C,D) & true(turn(P))
+indebt(P) :- debt(P,C,A,B,D,E,F,G)
+
+% ---- who acts
+busy :- true(opening)
+busy :- true(rolling)
+busy :- owing
+busy :- auctioning
+busy :- needthrow
+busy :- needdraw(D)
+busy :- offer(S)
+busy :- indebt(P)
+idle(P) :- true(turn(P)) & ~busy
+deciding(P) :- offer(S) & true(turn(P))
+manager(P) :- idle(P)
+manager(P) :- indebt(P)
+manager(P) :- deciding(P)
+acting(P) :- manager(P)
+acting(P) :- true(bidder(P))
+legal(P,noop) :- player(P) & ~acting(P)
+
+% ---- chance: dice, throws and cards
+tossing :- true(rolling)
+tossing :- needthrow
+drawing :- needdraw(D)
+legal(random,dice(A,B)) :- tossing & die(A) & die(B)
+anyleft(D) :- true(unused(D,C))
+kept(D,get_out_of_jail_free) :- true(holds(P,D))
+reshuffle(D) :- needdraw(D) & ~anyleft(D)
+legal(random,draw(C)) :- needdraw(D) & true(unused(D,C))
+legal(random,draw(C)) :- reshuffle(D) & card(D,C) & ~kept(D,C)
+legal(random,noop) :- ~tossing & ~drawing & ~true(opening)
+sees(P,did(Q,M)) :- player(P) & does(Q,M)
+
+% ---- what a player can afford: cash minus a need, digit by digit
+need(P,fine,0,0,0,0,5,0) :- idle(P) & true(mayroll) & true(jailed(P,N))
+need(P,build(G),0,0,A,B,C,D) :- idle(P) & monopoly(P,G) & house_price(G,A,B,C,D)
+need(P,unmortgage(S),0,0,A,B,C,D) :- idle(P) & true(owner(S,P)) & true(mortgaged(S)) & unmortgage_price(S,A,B,C,D)
+need(P,buy,0,0,A,B,C,D) :- deciding(P) & here(S) & price(S,A,B,C,D)
+need(P,pay,N5,N4,N3,N2,N1,N0) :- debt(P,C,N5,N4,N3,N2,N1,N0)
+need(P,raise(K),N5,N4,N3,N2,N1,N0) :- true(bidder(P)) & increment(K,I5,I4,I3,I2,I1,I0) & true(bid(B5,B4,B3,B2,B1,B0)) & dsum(B0,I0,0,N0,K1) & dsum(B1,I1,K1,N1,K2) & dsum(B2,I2,K2,N2,K3) & dsum(B3,I3,K3,N3,K4) & dsum(B4,I4,K4,N4,K5) & dsum(B5,I5,K5,N5,0)
+left(P,K,X5,X4,X3,X2,X1,X0) :- need(P,K,N5,N4,N3,N2,N1,N0) & true(cash(P,C5,C4,C3,C2,C1,C0)) & dsum(X0,N0,0,C0,B1) & dsum(X1,N1,B1,C1,B2) & dsum(X2,N2,B2,C2,B3) & dsum(X3,N3,B3,C3,B4) & dsum(X4,N4,B4,C4,B5) & dsum(X5,N5,B5,C5,0)
+enough(P,K) :- left(P,K,A,B,C,D,E,F)
+
+% ---- the turn: roll, or end it
+legal(P,roll) :- idle(P) & true(mayroll)
+legal(P,end) :- idle(P) & ~true(mayroll)
+next(rolling) :- does(P,roll)
+
+% ---- jail: pay, use a card, or roll for doubles
+legal(P,pay_fine) :- idle(P) & enough(P,fine)
+legal(P,use_card(D)) :- idle(P) & true(mayroll) & true(jailed(P,N)) & true(holds(P,D))
+freed(P) :- does(P,pay_fine)
+freed(P) :- does(P,use_card(D))
+spend(P,0,0,0,0,5,0) :- does(P,pay_fine)
+next(holds(P,D)) :- true(holds(P,D)) & ~does(P,use_card(D))
+
+% ---- the roll
+tossed(A,B) :- true(rolling) & does(random,dice(A,B))
+double :- tossed(A,A)
+jailedturn :- true(turn(P)) & true(jailed(P,N))
+staysin :- tossed(A,B) & distinct(A,B) & true(turn(P)) & true(jailed(P,N)) & more(2,N)
+forcedout(P) :- tossed(A,B) & distinct(A,B) & true(turn(P)) & true(jailed(P,2))
+speeding :- double & true(doubles(2))
+moves :- tossed(A,B) & ~staysin & ~speeding
+steps(N) :- moves & tossed(A,B) & plus(A,B,N)
+walk(0,S) :- moves & here(S)
+walk(K2,T) :- walk(K,S) & steps(N) & more(N,K) & succ(K,K2) & step(S,T)
+landed(T) :- steps(N) & walk(N,T)
+passedgo :- walk(K,go) & distinct(K,0)
+earn(P,0,0,0,2,0,0) :- passedgo & true(turn(P))
+arrives(T) :- landed(T) & distinct(T,go_to_jail)
+next(rolled(A,B)) :- tossed(A,B)
+next(rolled(A,B)) :- true(rolled(A,B)) & ~true(rolling) & ~ending
+next(jailed(P,M)) :- staysin & true(turn(P)) & true(jailed(P,N)) & succ(N,M)
+rollsfor(P) :- true(rolling) & true(turn(P))
+next(jailed(P,N)) :- true(jailed(P,N)) & ~rollsfor(P) & ~freed(P)
+next(owe(P,bank,0,0,0,0,5,0)) :- forcedout(P)
+anydouble :- true(doubles(N))
+rollsagain :- double & moves & ~jailedturn & ~jailing
+next(doubles(M)) :- rollsagain & true(doubles(N)) & succ(N,M)
+next(doubles(1)) :- rollsagain & ~anydouble
+next(doubles(N)) :- true(doubles(N)) & ~true(rolling) & ~ending & ~jailing
+next(mayroll) :- rollsagain
+next(mayroll) :- true(mayroll) & ~does(P,roll) & ~jailing
+
+% ---- going to jail
+jailing :- speeding
+jailing :- landed(go_to_jail)
+jailing :- drew(go_to_jail)
+next(jailed(P,0)) :- jailing & true(turn(P))
+
+% ---- moving: by the dice or by a card
+goesto(T) :- arrives(T)
+goesto(T) :- reached(T)
+goesto(T) :- back(T)
+next(arrived) :- goesto(T)
+next(pos(P,T)) :- goesto(T) & true(turn(P))
+next(pos(P,jail)) :- jailing & true(turn(P))
+moved(P) :- goesto(T) & true(turn(P))
+moved(P) :- jailing & true(turn(P))
+next(pos(P,S)) :- true(pos(P,S)) & ~moved(P)
+keep :- owing
+keep :- needthrow
+keep :- indebt(P) & ~does(P,pay)
+keep :- deciding(P) & ~does(P,buy) & ~does(P,decline)
+next(arrived) :- true(arrived) & keep
+next(bonus(K)) :- true(bonus(K)) & keep
+next(thrown(A,B)) :- true(thrown(A,B)) & keep
+next(thrown(A,B)) :- needthrow & does(random,dice(A,B))
+
+% ---- buying, and the auction when the player declines
+legal(P,buy) :- deciding(P) & enough(P,buy)
+legal(P,decline) :- deciding(P)
+next(owner(S,P)) :- true(owner(S,P))
+next(owner(S,P)) :- does(P,buy) & here(S)
+spend(P,0,0,A,B,C,D) :- does(P,buy) & here(S) & price(S,A,B,C,D)
+next(auction(S)) :- does(P,decline) & here(S)
+next(bid(0,0,0,0,0,0)) :- does(P,decline)
+next(bidder(Q)) :- does(P,decline) & opponent(P,Q)
+legal(P,raise(K)) :- true(bidder(P)) & enough(P,raise(K))
+legal(P,drop) :- true(bidder(P))
+raising(P,N5,N4,N3,N2,N1,N0) :- does(P,raise(K)) & need(P,raise(K),N5,N4,N3,N2,N1,N0)
+closing :- does(P,drop) & true(leader(Q))
+closing :- does(P,drop) & true(lastcall)
+closing :- does(P,raise(K)) & true(lastcall)
+next(auction(S)) :- true(auction(S)) & ~closing
+next(bid(N5,N4,N3,N2,N1,N0)) :- raising(P,N5,N4,N3,N2,N1,N0) & ~true(lastcall)
+next(bid(N5,N4,N3,N2,N1,N0)) :- true(bid(N5,N4,N3,N2,N1,N0)) & does(P,drop) & ~closing
+next(bidder(Q)) :- true(bidder(P)) & opponent(P,Q) & ~closing
+next(leader(P)) :- raising(P,A,B,C,D,E,F) & ~true(lastcall)
+next(lastcall) :- does(P,drop) & ~closing
+next(owner(S,Q)) :- true(auction(S)) & does(P,drop) & true(leader(Q))
+spend(Q,N5,N4,N3,N2,N1,N0) :- does(P,drop) & true(leader(Q)) & true(bid(N5,N4,N3,N2,N1,N0))
+next(owner(S,P)) :- true(auction(S)) & raising(P,A,B,C,D,E,F) & true(lastcall)
+spend(P,N5,N4,N3,N2,N1,N0) :- raising(P,N5,N4,N3,N2,N1,N0) & true(lastcall)
+
+% ---- paying debts, raising money, bankruptcy
+legal(P,pay) :- indebt(P) & enough(P,pay)
+spend(P,N5,N4,N3,N2,N1,N0) :- does(P,pay) & debt(P,C,N5,N4,N3,N2,N1,N0)
+earn(C,N5,N4,N3,N2,N1,N0) :- does(P,pay) & debt(P,C,N5,N4,N3,N2,N1,N0) & player(C)
+next(owe(P,C,N5,N4,N3,N2,N1,N0)) :- true(owe(P,C,N5,N4,N3,N2,N1,N0)) & ~does(P,pay)
+canraise(P) :- sellable(P,S)
+canraise(P) :- hotelsellable(P,S)
+canraise(P) :- mortgageable(P,S)
+legal(P,bankrupt) :- indebt(P) & ~enough(P,pay) & ~canraise(P)
+next(bankrupt(P)) :- does(P,bankrupt)
+
+% ---- building
+behind(S) :- lot(S,G) & level(S,L) & lot(T,G) & level(T,M) & more(L,M)
+hasmortgage(G) :- lot(S,G) & true(mortgaged(S))
+supply(L) :- true(bankhouses(N)) & distinct(N,0) & more(4,L)
+supply(4) :- true(bankhotels(N)) & distinct(N,0)
+legal(P,build(S)) :- idle(P) & true(owner(S,P)) & lot(S,G) & monopoly(P,G) & ~hasmortgage(G) & level(S,L) & supply(L) & ~behind(S) & enough(P,build(G))
+spend(P,0,0,A,B,C,D) :- does(P,build(S)) & lot(S,G) & house_price(G,A,B,C,D)
+next(houses(S,1)) :- does(P,build(S)) & ~built(S)
+next(houses(S,M)) :- does(P,build(S)) & true(houses(S,N)) & distinct(N,4) & succ(N,M)
+next(hotel(S)) :- does(P,build(S)) & true(houses(S,4))
+
+% ---- selling buildings, evenly, at half price
+ahead(S) :- lot(S,G) & level(S,L) & lot(T,G) & level(T,M) & more(M,L)
+sellable(P,S) :- manager(P) & true(owner(S,P)) & true(houses(S,N)) & ~ahead(S)
+hotelsellable(P,S) :- manager(P) & true(owner(S,P)) & true(hotel(S)) & true(bankhouses(N)) & more(N,3)
+legal(P,sell_house(S)) :- sellable(P,S)
+legal(P,sell_hotel(S)) :- hotelsellable(P,S)
+earn(P,0,0,A,B,C,D) :- does(P,sell_house(S)) & lot(S,G) & house_refund(G,A,B,C,D)
+earn(P,0,0,A,B,C,D) :- does(P,sell_hotel(S)) & lot(S,G) & house_refund(G,A,B,C,D)
+next(houses(S,M)) :- does(P,sell_house(S)) & true(houses(S,N)) & succ(M,N) & distinct(M,0)
+next(houses(S,4)) :- does(P,sell_hotel(S))
+alters(S) :- does(P,build(S))
+alters(S) :- does(P,sell_house(S))
+next(houses(S,N)) :- true(houses(S,N)) & ~alters(S)
+next(hotel(S)) :- true(hotel(S)) & ~does(P,sell_hotel(S))
+
+% ---- the bank's houses and hotels
+next(bankhouses(M)) :- does(P,build(S)) & level(S,L) & more(4,L) & true(bankhouses(N)) & succ(M,N)
+next(bankhouses(M)) :- does(P,build(S)) & level(S,4) & true(bankhouses(N)) & plus(N,4,M)
+next(bankhouses(M)) :- does(P,sell_house(S)) & true(bankhouses(N)) & succ(N,M)
+next(bankhouses(M)) :- does(P,sell_hotel(S)) & true(bankhouses(N)) & plus(M,4,N)
+stockmoves :- does(P,build(S))
+stockmoves :- does(P,sell_house(S))
+stockmoves :- does(P,sell_hotel(S))
+next(bankhouses(N)) :- true(bankhouses(N)) & ~stockmoves
+next(bankhotels(M)) :- does(P,build(S)) & level(S,4) & true(bankhotels(N)) & succ(M,N)
+next(bankhotels(M)) :- does(P,sell_hotel(S)) & true(bankhotels(N)) & succ(N,M)
+hotelmoves :- does(P,build(S)) & level(S,4)
+hotelmoves :- does(P,sell_hotel(S))
+next(bankhotels(N)) :- true(bankhotels(N)) & ~hotelmoves
+
+% ---- mortgages
+groupbuilt(S) :- lot(S,G) & lot(T,G) & built(T)
+mortgageable(P,S) :- manager(P) & true(owner(S,P)) & ~true(mortgaged(S)) & ~groupbuilt(S)
+legal(P,mortgage(S)) :- mortgageable(P,S)
+legal(P,unmortgage(S)) :- idle(P) & true(owner(S,P)) & true(mortgaged(S)) & enough(P,unmortgage(S))
+earn(P,0,0,A,B,C,D) :- does(P,mortgage(S)) & mortgage_value(S,A,B,C,D)
+spend(P,0,0,A,B,C,D) :- does(P,unmortgage(S)) & unmortgage_price(S,A,B,C,D)
+next(mortgaged(S)) :- does(P,mortgage(S))
+next(mortgaged(S)) :- true(mortgaged(S)) & ~does(P,unmortgage(S))
+
+% ---- the cards
+drew(C) :- needdraw(D) & does(random,draw(C))
+drawnfrom(D,C) :- needdraw(D) & does(random,draw(C))
+next(unused(D,C)) :- true(unused(D,C)) & ~drawnfrom(D,C)
+next(unused(D,C)) :- reshuffle(D) & card(D,C) & ~kept(D,C) & ~drawnfrom(D,C)
+next(holds(P,D)) :- drawnfrom(D,get_out_of_jail_free) & true(turn(P))
+earn(P,0,0,A,B,C,D) :- drew(K) & collect(K,A,B,C,D) & true(turn(P))
+next(owe(P,bank,0,0,A,B,C,D)) :- drew(K) & fee(K,A,B,C,D) & true(turn(P))
+next(owe(P,Q,0,0,0,0,5,0)) :- drew(chairman_of_the_board) & true(turn(P)) & opponent(P,Q)
+next(owe(Q,P,0,0,0,0,1,0)) :- drew(birthday) & true(turn(P)) & opponent(P,Q)
+heading :- drew(K) & advance(K,T)
+heading :- drew(K) & nearest(K,J)
+stop(T) :- drew(K) & advance(K,T)
+stop(T) :- drew(K) & nearest(K,J) & kind(T,J)
+trail(T) :- heading & here(S) & step(S,T)
+trail(U) :- trail(T) & ~stop(T) & step(T,U)
+reached(T) :- trail(T) & stop(T)
+earn(P,0,0,0,2,0,0) :- trail(go) & true(turn(P))
+next(bonus(J)) :- drew(K) & nearest(K,J)
+back(T) :- drew(go_back_three) & here(S) & step(T1,S) & step(T2,T1) & step(T,T2)
+fixing(P,K) :- drew(K) & repairs(K) & true(turn(P))
+costs(T,A,B,C,D) :- fixing(P,K) & true(owner(T,P)) & level(T,L) & repair(K,L,A,B,C,D)
+costly(T) :- costs(T,A,B,C,D)
+tab(go,0,0,0,0) :- fixing(P,K)
+tab(T,A2,B2,C2,D2) :- tab(S,A,B,C,D) & follows(S,T) & costs(T,W,X,Y,Z) & dsum(D,Z,0,D2,K1) & dsum(C,Y,K1,C2,K2) & dsum(B,X,K2,B2,K3) & dsum(A,W,K3,A2,0)
+tab(T,A,B,C,D) :- tab(S,A,B,C,D) & follows(S,T) & ~costly(T)
+bill(A,B,C,D) :- tab(boardwalk,A,B,C,D)
+nobill :- bill(0,0,0,0)
+next(owe(P,bank,0,0,A,B,C,D)) :- fixing(P,K) & bill(A,B,C,D) & ~nobill
+
+% ---- cash: one gain or one payment per player per move
+cashflow(P) :- earn(P,A,B,C,D,E,F)
+cashflow(P) :- spend(P,A,B,C,D,E,F)
+next(cash(P,X5,X4,X3,X2,X1,X0)) :- earn(P,N5,N4,N3,N2,N1,N0) & true(cash(P,C5,C4,C3,C2,C1,C0)) & dsum(C0,N0,0,X0,K1) & dsum(C1,N1,K1,X1,K2) & dsum(C2,N2,K2,X2,K3) & dsum(C3,N3,K3,X3,K4) & dsum(C4,N4,K4,X4,K5) & dsum(C5,N5,K5,X5,0)
+next(cash(P,X5,X4,X3,X2,X1,X0)) :- spend(P,N5,N4,N3,N2,N1,N0) & true(cash(P,C5,C4,C3,C2,C1,C0)) & dsum(X0,N0,0,C0,K1) & dsum(X1,N1,K1,C1,K2) & dsum(X2,N2,K2,C2,K3) & dsum(X3,N3,K3,C3,K4) & dsum(X4,N4,K4,C4,K5) & dsum(X5,N5,K5,C5,0)
+next(cash(P,C5,C4,C3,C2,C1,C0)) :- true(cash(P,C5,C4,C3,C2,C1,C0)) & ~cashflow(P)
+
+% ---- the end of a turn
+ending :- does(P,end)
+next(turn(Q)) :- ending & true(turn(P)) & opponent(P,Q)
+next(turn(P)) :- true(turn(P)) & ~ending
+next(mayroll) :- ending
+next(played(H2,T2,U2)) :- ending & true(played(H,T,U)) & dsum(U,1,0,U2,K1) & dsum(T,0,K1,T2,K2) & dsum(H,0,K2,H2,0)
+next(played(H,T,U)) :- true(played(H,T,U)) & ~ending
+
+% ---- the end: bankruptcy, or the time limit and the richer player
+timeup :- true(played(4,0,0))
+terminal :- true(bankrupt(P))
+terminal :- timeup
+value(P,T,A,B,C,D) :- timeup & true(owner(T,P)) & true(mortgaged(T)) & mortgage_value(T,A,B,C,D)
+value(P,T,A,B,C,D) :- timeup & true(owner(T,P)) & ~true(mortgaged(T)) & ~built(T) & price(T,A,B,C,D)
+value(P,T,A2,B2,C2,D2) :- timeup & true(owner(T,P)) & built(T) & price(T,A,B,C,D) & lot(T,G) & level(T,L) & building_value(G,L,W,X,Y,Z) & dsum(D,Z,0,D2,K1) & dsum(C,Y,K1,C2,K2) & dsum(B,X,K2,B2,K3) & dsum(A,W,K3,A2,0)
+valued(P,T) :- value(P,T,A,B,C,D)
+worth(P,go,C5,C4,C3,C2,C1,C0) :- timeup & true(cash(P,C5,C4,C3,C2,C1,C0))
+worth(P,T,X5,X4,X3,X2,X1,X0) :- worth(P,S,W5,W4,W3,W2,W1,W0) & follows(S,T) & value(P,T,A,B,C,D) & dsum(W0,D,0,X0,K1) & dsum(W1,C,K1,X1,K2) & dsum(W2,B,K2,X2,K3) & dsum(W3,A,K3,X3,K4) & dsum(W4,0,K4,X4,K5) & dsum(W5,0,K5,X5,0)
+worth(P,T,W5,W4,W3,W2,W1,W0) :- worth(P,S,W5,W4,W3,W2,W1,W0) & follows(S,T) & ~valued(P,T)
+assets(P,A,B,C,D,E,F) :- worth(P,boardwalk,A,B,C,D,E,F)
+richer(P) :- assets(P,A,B,C,D,E,F) & opponent(P,Q) & assets(Q,A2,B2,C2,D2,E2,F2) & more(A,A2)
+richer(P) :- assets(P,A,B,C,D,E,F) & opponent(P,Q) & assets(Q,A,B2,C2,D2,E2,F2) & more(B,B2)
+richer(P) :- assets(P,A,B,C,D,E,F) & opponent(P,Q) & assets(Q,A,B,C2,D2,E2,F2) & more(C,C2)
+richer(P) :- assets(P,A,B,C,D,E,F) & opponent(P,Q) & assets(Q,A,B,C,D2,E2,F2) & more(D,D2)
+richer(P) :- assets(P,A,B,C,D,E,F) & opponent(P,Q) & assets(Q,A,B,C,D,E2,F2) & more(E,E2)
+richer(P) :- assets(P,A,B,C,D,E,F) & opponent(P,Q) & assets(Q,A,B,C,D,E,F2) & more(F,F2)
+goal(P,100) :- true(bankrupt(Q)) & opponent(P,Q)
+goal(P,0) :- true(bankrupt(P))
+goal(P,100) :- timeup & richer(P)
+goal(P,0) :- timeup & opponent(P,Q) & richer(Q)
+goal(P,50) :- timeup & player(P) & ~richer(P) & opponent(P,Q) & ~richer(Q)
+goal(random,0)

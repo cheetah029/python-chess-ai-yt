@@ -348,6 +348,57 @@ grouping method was run on them: sheets, kinds, fixed-table verdicts
 grouping), full-coverage removals (`reference-coverage.md`) and blank
 packets.
 
+### Monopoly (#584, its own PR, 2026-12-15)
+
+The eighth game of batch 3, decided with the user: the real board game
+for two players, with the real square names, prices, rents, houses and
+hotels (the bank's 32 and 12, building evenly), two dice with doubles
+and three doubles to jail, jail with the fine, the rolls and the card,
+the go salary, the taxes, mortgages (unmortgaging at 110%, rounded up),
+the 2008-2021 US Chance and Community Chest cards by their usual short
+names, auctions (raises of 1, 10 or 100 within one's cash, or dropping
+out, in turn), the debt phase and bankruptcy. A chance move picks the
+first player with even chances (the rulebook's opening roll, ties
+rolled again). The rulebook's **time-limit game** ends it after 400
+turns: the richer player wins, assets counted as the rulebook counts
+them (cash, printed prices or mortgage values, buildings at cost);
+equal assets draw. Money is six decimal digits; the header proves no
+cash passes 725,845. Simplifications, disclosed in the header: no
+trading; building, selling and mortgaging only on one's own turn (and
+while owing or deciding to buy); a hotel sells back only to four
+houses; no auction of the last houses.
+
+| game | statements | rules | kind | check against the simulator | result |
+|---|---|---|---|---|---|
+| monopoly | 796 | 29 | GDL-II, chance: the real board game for two, no trading, the rulebook's time limit at 400 turns | 50 random games to their end (115,583 states, every joint move) and 67 hand-built states | 0 problems |
+
+The 50 games drew every card of both decks and reached jail at every
+attempt, the fine and the card, auctions to the last call, the
+birthday, repairs, the utility throw and bankruptcy; random play never
+built a hotel, so the hand-built states cover hotels, hotel sales and
+the housing shortage, as do the removals' probes
+(`reference-coverage.md`).
+
+**Lengths and the time limit, in the GDL itself**: 1,000 games with uniformly random
+legal moves for every role, each to its natural end: **31 (3.1%) reach
+the time limit** (none drawn), 969 end in a bankruptcy (median 130
+turns, 95th percentile 299, longest 398). Over all 1,000: median 133
+turns / 1,991 plies, 95th percentile 339 turns / 4,652 plies, longest
+400 turns / 6,012 plies; car and hat each win about half (490 / 510);
+about 37 minutes in all (about 2.2 s a game), through memguard. The share
+of 18.9% that chose T = 400 came from a gentler random policy in the
+handoff's simulator (at most two management actions a turn, buying
+half the time, 2,000 games); uniform choice among every legal move
+mortgages and unmortgages constantly, paying 10% each time, and goes
+bankrupt sooner. No ply limit is used anywhere: every game ends by
+bankruptcy or at the 400th turn.
+
+Tests: `lgref/tests/test_paper_a_heldout_monopoly.py` (every card, the
+jail cases, the auction's paths, every bankruptcy path, building,
+selling, mortgages, rents and the time limit, each against the
+simulator and the rules in plain words; two random games in the default
+run).
+
 ## Reference variants and probes
 
 Each dev game has prespecified changes, written as exact text edits.
