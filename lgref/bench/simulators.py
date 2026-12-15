@@ -1384,6 +1384,184 @@ SIMULATORS.update({
 })
 
 
+# ---- relatives of dev games, development since 2026-12-14 (#559) ----------
+
+class BreakthroughMini(object):
+    """3x4 Breakthrough (lgref/identify/testgames/breakthrough.gdl): one
+    home row each side; a pawn ADVANCES straight onto an empty square or
+    CAPTURES diagonally onto an enemy (never diagonally onto an empty
+    square). The far row wins; a player to move with no move loses. As
+    written, the loser has no goal value: only the winner's 100 is
+    stated."""
+
+    roles = ('white', 'black')
+    COLUMNS, ROWS = 3, 4
+
+    def initial(self):
+        facts = {('control', 'white')}
+        for c in range(1, self.COLUMNS + 1):
+            for r in range(1, self.ROWS + 1):
+                who = 'white' if r == 1 else 'black' if r == self.ROWS else 'e'
+                facts.add(('cell', str(c), str(r), who))
+        return frozenset(facts)
+
+    @staticmethod
+    def _read(state):
+        board = {(int(f[1]), int(f[2])): f[3] for f in state
+                 if f[0] == 'cell'}
+        mover = next(f[1] for f in state if f[0] == 'control')
+        return board, mover
+
+    def _moves(self, board, player):
+        dy = 1 if player == 'white' else -1
+        enemy = 'black' if player == 'white' else 'white'
+        out = []
+        for (c, r), who in sorted(board.items()):
+            if who != player or not 1 <= r + dy <= self.ROWS:
+                continue
+            if board.get((c, r + dy)) == 'e':
+                out.append(('advance', str(c), str(r), str(r + dy)))
+            for d in (c - 1, c + 1):
+                if board.get((d, r + dy)) == enemy:
+                    out.append(('capture', str(c), str(r), str(d),
+                                str(r + dy)))
+        return out
+
+    def _arrived(self, board):
+        return {who for (c, r), who in board.items()
+                if (who, r) in (('white', self.ROWS), ('black', 1))}
+
+    def legal(self, state, role):
+        board, mover = self._read(state)
+        return sorted(self._moves(board, role)) if role == mover \
+            else ['noop']
+
+    def _blocked(self, board, mover):
+        return not self._moves(board, mover)
+
+    def terminal(self, state):
+        board, mover = self._read(state)
+        return bool(self._arrived(board)) or self._blocked(board, mover)
+
+    def goals(self, state):
+        board, mover = self._read(state)
+        arrived = self._arrived(board)
+        out = {}
+        for role in self.roles:
+            other = 'black' if role == 'white' else 'white'
+            won = role in arrived or (other == mover and
+                                      self._blocked(board, mover))
+            out[role] = {100} if won else set()
+        return out
+
+    def next(self, state, moves):
+        board, mover = self._read(state)
+        move = moves[mover]
+        c, r = int(move[1]), int(move[2])
+        dest = (c, int(move[3])) if move[0] == 'advance' else \
+            (int(move[3]), int(move[4]))
+        board = dict(board)
+        board[(c, r)] = 'e'
+        board[dest] = mover
+        other = 'black' if mover == 'white' else 'white'
+        return frozenset({('cell', str(a), str(b), w)
+                          for (a, b), w in board.items()}
+                         | {('control', other)})
+
+
+class KriegMNK(object):
+    """Kriegspiel m,n,k on an n x n grid, k in a line wins
+    (kriegtictactoe: 3,3,3; kriegmnk_5_5_4). A player names a cell not
+    their own and not found taken before; a blank cell gets their mark,
+    an opponent's cell is recorded as tried; the turn passes either way.
+    A line of k ends and wins (100/0); a full grid without one is a draw
+    (50 each). Percepts are not compared."""
+
+    roles = ('xplayer', 'oplayer')
+    SYMBOL = {'xplayer': 'x', 'oplayer': 'o'}
+
+    def __init__(self, n=3, k=3):
+        self.n, self.k = n, k
+        cells = [(m, c) for m in range(1, n + 1) for c in range(1, n + 1)]
+        self.lines = []
+        for m, c in cells:
+            for dm, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
+                run = [(m + i * dm, c + i * dc) for i in range(k)]
+                if all(1 <= a <= n and 1 <= b <= n for a, b in run):
+                    self.lines.append(run)
+
+    def initial(self):
+        return frozenset({('cell', str(m), str(c), 'b')
+                          for m in range(1, self.n + 1)
+                          for c in range(1, self.n + 1)}
+                         | {('control', 'xplayer')})
+
+    @staticmethod
+    def _read(state):
+        grid = {(int(f[1]), int(f[2])): f[3] for f in state
+                if f[0] == 'cell'}
+        tried = {(f[1], int(f[2]), int(f[3])) for f in state
+                 if f[0] == 'tried'}
+        mover = next(f[1] for f in state if f[0] == 'control')
+        return grid, tried, mover
+
+    def _line(self, grid, mark):
+        return any(all(grid.get(p) == mark for p in run)
+                   for run in self.lines)
+
+    def legal(self, state, role):
+        grid, tried, mover = self._read(state)
+        if role != mover:
+            return ['noop']
+        mine = self.SYMBOL[role]
+        return sorted(('mark', str(m), str(c))
+                      for (m, c), w in grid.items()
+                      if w != mine and (role, m, c) not in tried)
+
+    def terminal(self, state):
+        grid, _t, _m = self._read(state)
+        return (self._line(grid, 'x') or self._line(grid, 'o')
+                or 'b' not in grid.values())
+
+    def goals(self, state):
+        grid, _t, _m = self._read(state)
+        x, o = self._line(grid, 'x'), self._line(grid, 'o')
+        out = {}
+        for role, mine, theirs in (('xplayer', x, o), ('oplayer', o, x)):
+            values = set()
+            if mine:
+                values.add(100)
+            if theirs:
+                values.add(0)
+            if not mine and not theirs:
+                values.add(50)
+            out[role] = values
+        return out
+
+    def next(self, state, moves):
+        grid, tried, mover = self._read(state)
+        _mark, m, c = moves[mover]
+        m, c = int(m), int(c)
+        grid = dict(grid)
+        if grid[(m, c)] == 'b':
+            grid[(m, c)] = self.SYMBOL[mover]
+        else:
+            tried.add((mover, m, c))
+        other = 'oplayer' if mover == 'xplayer' else 'xplayer'
+        return frozenset({('cell', str(a), str(b), w)
+                          for (a, b), w in grid.items()}
+                         | {('tried', p, str(a), str(b))
+                            for p, a, b in tried}
+                         | {('control', other)})
+
+
+SIMULATORS.update({
+    'breakthrough': BreakthroughMini,
+    'kriegtictactoe': lambda: KriegMNK(3, 3),
+    'kriegmnk_5_5_4': lambda: KriegMNK(5, 4),
+})
+
+
 # ---- held-out games, second batch (2026-12-14, #560): never grouped
 # before V2.3's freeze ------------------------------------------------------
 

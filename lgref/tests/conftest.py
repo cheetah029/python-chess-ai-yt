@@ -27,6 +27,10 @@ os.environ['LGREF_PRIVATE_CLIPBOARD'] = '1'
 os.environ['SDL_AUDIODRIVER'] = 'dummy'
 os.environ['SDL_VIDEODRIVER'] = 'dummy'
 os.environ['LGREF_SILENT'] = '1'
+#: A STOPPED RUN MUST STOP (#586). SDL, which pygame starts, otherwise
+#: catches SIGTERM and SIGINT and turns them into a quit event, so the
+#: memory watchdog's SIGTERM left a whole test session running.
+os.environ['SDL_NO_SIGNAL_HANDLERS'] = '1'
 
 
 @pytest.fixture(autouse=True, scope='session')

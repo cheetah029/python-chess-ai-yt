@@ -82,6 +82,29 @@ No fixed table shapes play.
 | `stored` | next | **rule** | at most 4 of a good: the storage limit |
 | `succ` | goal, legal, next, terminal | **language** | successor table: counting |
 
+The three development games below (#559, 2026-12-14) were added by hand, from the cut's definition above, without running `lgref.bench.setup`.
+
+## breakthrough
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `beside` | goal, legal, terminal | **language** | board geometry: adjacent columns |
+| `forward` | goal, legal, terminal | **language** | board geometry: the row ahead for each side (as for breakthrough5) |
+| `goalrow` | goal, terminal | **rule** | which row wins: the far-row win rule itself |
+| `opponent` | goal, legal, terminal | **language** | vocabulary: who the other player is |
+
+## kriegtictactoe
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `symbol` | legal, next | **language** | vocabulary: each player's mark |
+
+## kriegmnk_5_5_4
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `symbol` | legal, next | **language** | vocabulary: each player's mark |
+
 ## skirmish
 
 | table | reaches | verdict | why |

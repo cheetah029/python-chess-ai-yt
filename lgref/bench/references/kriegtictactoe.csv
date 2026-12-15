@@ -1,0 +1,51 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language (2026-11-27); rule names and splits mirror the sheet of the family's other development game (tictactoe)
+# date: 2026-12-14
+# game: kriegtictactoe
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game as a development game (#559); behaviour checked only by running the engine
+# issue: #559
+index,statement,rules,ambiguous,note
+0,role(xplayer),,,role declaration: no rule
+1,role(oplayer),,,role declaration: no rule
+2,"symbol(xplayer,x)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+3,"symbol(oplayer,o)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,"init(cell(1,1,b))",marking,,the blank grid (as in tic-tac-toe's sheet)
+5,"init(cell(1,2,b))",marking,,the blank grid (as in tic-tac-toe's sheet)
+6,"init(cell(1,3,b))",marking,,the blank grid (as in tic-tac-toe's sheet)
+7,"init(cell(2,1,b))",marking,,the blank grid (as in tic-tac-toe's sheet)
+8,"init(cell(2,2,b))",marking,,the blank grid (as in tic-tac-toe's sheet)
+9,"init(cell(2,3,b))",marking,,the blank grid (as in tic-tac-toe's sheet)
+10,"init(cell(3,1,b))",marking,,the blank grid (as in tic-tac-toe's sheet)
+11,"init(cell(3,2,b))",marking,,the blank grid (as in tic-tac-toe's sheet)
+12,"init(cell(3,3,b))",marking,,the blank grid (as in tic-tac-toe's sheet)
+13,init(control(xplayer)),alternation,,
+14,"legal(P,mark(M,N)) :- true(control(P)) & true(cell(M,N,W)) & symbol(P,S) & distinct(W,S) & ~true(tried(P,M,N))",marking;no_retry,y,the permission to mark also carries the ban on naming a cell found taken
+15,"legal(xplayer,noop) :- true(control(oplayer))",marking,,the waiting move (as in tic-tac-toe's sheet)
+16,"legal(oplayer,noop) :- true(control(xplayer))",marking,,the waiting move (as in tic-tac-toe's sheet)
+17,"sees(P,ok) :- does(P,mark(M,N)) & true(cell(M,N,b))",seeing,,
+18,"sees(P,taken) :- does(P,mark(M,N)) & ~true(cell(M,N,b))",seeing,,
+19,"attempted(M,N) :- does(P,mark(M,N))",marking,,
+20,"next(cell(M,N,S)) :- does(P,mark(M,N)) & true(cell(M,N,b)) & symbol(P,S)",marking,,
+21,"next(cell(M,N,W)) :- true(cell(M,N,W)) & distinct(W,b)",marking,,
+22,"next(cell(M,N,b)) :- true(cell(M,N,b)) & ~attempted(M,N)",marking,,
+23,"next(tried(P,M,N)) :- does(P,mark(M,N)) & ~true(cell(M,N,b))",no_retry,,
+24,"next(tried(P,M,N)) :- true(tried(P,M,N))",no_retry,,
+25,next(control(xplayer)) :- true(control(oplayer)),alternation,,
+26,next(control(oplayer)) :- true(control(xplayer)),alternation,,
+27,"row(M,W) :- true(cell(M,1,W)) & true(cell(M,2,W)) & true(cell(M,3,W))",lines,,
+28,"column(N,W) :- true(cell(1,N,W)) & true(cell(2,N,W)) & true(cell(3,N,W))",lines,,
+29,"diagonal(W) :- true(cell(1,1,W)) & true(cell(2,2,W)) & true(cell(3,3,W))",lines,,
+30,"diagonal(W) :- true(cell(1,3,W)) & true(cell(2,2,W)) & true(cell(3,1,W))",lines,,
+31,"line(W) :- row(M,W)",lines,,
+32,"line(W) :- column(N,W)",lines,,
+33,line(W) :- diagonal(W),lines,,
+34,"open :- true(cell(M,N,b))",ending,,
+35,terminal :- line(x),ending,,
+36,terminal :- line(o),ending,,
+37,terminal :- ~open,ending,,
+38,"goal(xplayer,100) :- line(x)",ending,,
+39,"goal(xplayer,0) :- line(o)",ending,,
+40,"goal(xplayer,50) :- ~line(x) & ~line(o)",ending,,
+41,"goal(oplayer,100) :- line(o)",ending,,
+42,"goal(oplayer,0) :- line(x)",ending,,
+43,"goal(oplayer,50) :- ~line(x) & ~line(o)",ending,,
