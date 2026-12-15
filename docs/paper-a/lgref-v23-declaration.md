@@ -837,3 +837,36 @@ against V2.2 and against C3F:
 - with two or more statements left, families form as before;
 - switching K off gives C3F's groups, as a mutation check;
 - k = 2 differs from k = 1 exactly where an action keeps two statements.
+
+### Amendment 10a (2026-12-14): corrections and decisions, recorded before the battery
+
+The coordinator's decisions of 2026-12-14 change amendment 10 as follows:
+
+- **Loan is not settled as "the measure".** Amendment 10 said it was. The new diagnosis (see
+  the correction in `v23-homestead-diagnosis.md`):
+  - borrow and repay are split at the action-key level, not by family extraction, so K
+    cannot reunite them;
+  - the enabling-chain shape (K3) does reunite them, exactly as the sheet's loan rule (dry
+    run below).
+  - Loan stays a measure finding only if no general, shape-based fix survives the checks.
+- **k is varied: 1, 2 and 3.** In the grouping-only dry run, k = 3 gives the same groups as
+  k = 2 on all 8 dev games, so it needs no battery of its own. k = 1 and k = 2 each get the
+  full battery, and the coordinator chooses k.
+- **K2 and K3 are measured, not reasoned away.** Each was built as a scratch, grouping-only
+  emulation applied to C3F's groups, and dry-run on the 8 dev games:
+  - **K2:** fish's `legal` joins a cross-action grain family, as predicted. Other lone
+    `legal` statements are reshuffled in homestead. The 7 small games are unchanged.
+  - **K3:** fish is **not** merged into the building rule, contrary to the prediction:
+    `built` is set under several action keys. Loan is reunited.
+  - K3 also merges othello4's passing and alternation `legal` statements into placement,
+    montyhall's hiding and opening, and homestead's dog into the buying, hunt and turns
+    `legal` group. Each of these is against the sheets.
+  - Both go to the coordinator before anything more is run.
+- **Corridor.** K (any k) changes corridor's groups: corridor's tempo family `fresh` is
+  split back into its actions. Its groups and removal check go to the coordinator before any
+  verdict. K cannot replace C3F if corridor gets worse on any measure.
+- **The measure question** (blind references remove only `legal` statements, so a group pays
+  for persistence statements the sheet assigns to the same rule) is a separate finding for
+  the user. It is not changed.
+- **The C3F adoption record stands.** C3F is V2.3 until something strictly better replaces
+  it.

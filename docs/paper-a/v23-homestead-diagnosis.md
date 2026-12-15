@@ -171,3 +171,30 @@ games' groups are unchanged by both fixes.
 
 None passes strictly-better on homestead as the removal check stands. F1 + F2 removes both
 misreadings. What remains is the measure's treatment of persistence statements.
+
+---
+
+## Correction (2026-12-14)
+
+The text above is left as it was written. These points supersede it where they conflict:
+
+- **fish.** "C3 is right, the loss is the measure's" was incomplete. The deeper cause is
+  that fish's `legal` is merged into voyage's group in **both** V2.2 and C3F.
+  - Round 5's action families take fish's other two statements (`alters(P,grain)` and the
+    grain-gain transition) into cross-action families.
+  - That leaves fish's own group with its `legal` alone, and the completion step attaches it
+    to voyage's group through shared conditions.
+  - C3F only makes the cost visible, by adding voyage's persistence statement.
+- **"No grouping fix proposed"** is superseded by amendment 10 of the V2.3 declaration, a
+  fix attempt the user asked for on 2026-12-14.
+- **loan.** The sheet makes borrow and repay one rule. C3F, like V2.2, keeps them in
+  separate groups:
+  - borrow: `legal`, its `borrowed` transition, and the persistence statement;
+  - repay: `legal`, `indebt`, its coin transition, and its `repaid` statements;
+  - their `alters(P,coin)` statements and borrow's coin gain go to cross-action families.
+  - The split is the action-key level (one group per action), not family extraction. So K
+    cannot reunite them.
+  - A shape-based link does exist: repay's `legal` reads `indebt`, which reads `borrowed`,
+    set only by borrow. The "enabling chain" alternative (K3) reads that link.
+  - Loan's status (a grouping cause, or a measure finding) is **open**, pending the
+    coordinator's decision on K3. See amendment 10a.
