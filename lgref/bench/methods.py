@@ -657,7 +657,8 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                _label='lgref_v22', _secondary=True, _majority=None,
                _round5=False, _pure_only=False, _round6=False,
                _round7=False, _all_nodes=None, _attach=None,
-               _connected=False, _family_floor=None):
+               _connected=False, _family_floor=None, _family_shape=None,
+               _no_cross=False):
     """LGREF V2.2 (#499; lgref-v22-declaration.md with its pre-test
     corrections). The rule level: C12's rule keys (one group per action
     and subject, read from `legal` and `does`), the rest of each
@@ -681,7 +682,8 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                          secondary=_secondary, majority=_majority,
                          round5=_round5, pure_only=_pure_only,
                          round6=_round6, round7=_round7,
-                         connected=_connected, family_floor=_family_floor)
+                         connected=_connected, family_floor=_family_floor,
+                         family_shape=_family_shape, no_cross_attach=_no_cross)
     if _attach is not None:         # V2.3 amendment 2 (a): plumbing back
         result.rule_level = _attach(result.rule_level)
     nodes = _all_nodes or nodes
@@ -863,19 +865,26 @@ def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
     connected = 'connected' in rules              # amendment 9 (F1)
     floor = (2 if 'family_floor_2' in rules else      # amendment 10 (K)
              1 if 'family_floor_1' in rules else None)
+    shape = ('own' if 'k_own_state' in rules else      # amendment 11b
+             'any' if 'k_any_state' in rules else None)
+    if shape:
+        floor = 1
+    cross = 'no_cross_attach' in rules                # amendment 11a
     if not views and not aside and view is nodes:
         return _v23_after(
             _lgref_v22(nodes, seed=seed, together=together,
                        _label=label, _majority='alone',
                        _round5=True, _pure_only=True, _round6=True,
-                       _connected=connected, _family_floor=floor),
+                       _connected=connected, _family_floor=floor,
+                       _family_shape=shape, _no_cross=cross),
             nodes, rules)
     keep = [n for n in view if n.index not in aside]
     grouping = _lgref_v22(keep, seed=seed, together=None, _label=label,
                           _majority='alone', _round5=True, _pure_only=True,
                           _round6=True, _all_nodes=view,
                           _attach=v23.attacher(view, aside),
-                          _connected=connected, _family_floor=floor)
+                          _connected=connected, _family_floor=floor,
+                          _family_shape=shape, _no_cross=cross)
     grouping.info['views'] = sorted(views)
     grouping.info['set_aside'] = sorted(aside)
     return _v23_after(grouping, view, rules)
@@ -1076,6 +1085,34 @@ def lgref_v23_c3f4pt(nodes, seed=0, together=None, **_kw):
                            'lgref_v23_c3f4pt')
 
 
+def lgref_v23_c3f11a(nodes, seed=0, together=None, **_kw):
+    """Amendment 11: C3F + 11a (no cross-action attachment)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F11A,
+                           'lgref_v23_c3f11a')
+
+
+def lgref_v23_c3f11b(nodes, seed=0, together=None, **_kw):
+    """Amendment 11: C3F + 11b (K for own-state updates only)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F11B,
+                           'lgref_v23_c3f11b')
+
+
+def lgref_v23_c3f11bp(nodes, seed=0, together=None, **_kw):
+    """Amendment 11: C3F + 11b' (K for any-state updates)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F11BP,
+                           'lgref_v23_c3f11bp')
+
+
+def lgref_v23_c3f11c(nodes, seed=0, together=None, **_kw):
+    """Amendment 11: C3F + 11a + 11b."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F11C,
+                           'lgref_v23_c3f11c')
+
+
 def lgref_v23_r7a(nodes, seed=0, together=None, **_kw):
     """Amendment 7 (fluent-flow reading) on r4 (full A + B)."""
     from lgref.identify import v23
@@ -1171,6 +1208,10 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_c3f4t', lgref_v23_c3f4t),
     ('lgref_v23_c3f4p', lgref_v23_c3f4p),
     ('lgref_v23_c3f4pt', lgref_v23_c3f4pt),
+    ('lgref_v23_c3f11a', lgref_v23_c3f11a),
+    ('lgref_v23_c3f11b', lgref_v23_c3f11b),
+    ('lgref_v23_c3f11bp', lgref_v23_c3f11bp),
+    ('lgref_v23_c3f11c', lgref_v23_c3f11c),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),

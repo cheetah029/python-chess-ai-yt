@@ -475,20 +475,44 @@ def action_families(nodes):
     return out
 
 
-def withhold_families(families, keys, floor):
+def _reads_own_state(node, any_fluent=False):
+    """Amendment 11b: a `next` statement with a positive `true(h(...))`
+    where h is the fluent its head sets (11b': any fluent)."""
+    raw = node.raw
+    if not (isinstance(raw, tuple) and raw and raw[0] == '<='):
+        return False
+    head = raw[1]
+    if not (isinstance(head, tuple) and head[0] == 'next'):
+        return False
+    target = head[1][0] if isinstance(head[1], tuple) else head[1]
+    for goal in raw[2:]:
+        if isinstance(goal, tuple) and goal[0] == 'true':
+            name = goal[1][0] if isinstance(goal[1], tuple) else goal[1]
+            if any_fluent or name == target:
+                return True
+    return False
+
+
+def withhold_families(families, keys, floor, shape=None, nodes=None):
     """V2.3 amendment 10 (K): families minus the statements of every
     action key whose own group would be left with `floor` or fewer
     statements once its family members are taken (but at least one)."""
     by_key = collections.defaultdict(set)
     for n, key in keys.items():
         by_key[key].add(n)
+    by_id = {x.node_id: x for x in (nodes or ())}
     out = dict(families)
     for key, members in by_key.items():
         taken = members & set(families)
         left = members - taken
         if taken and left and len(left) <= floor:
             for n in taken:
-                out.pop(n, None)
+                if shape is None or _reads_own_state(
+                        by_id[n], any_fluent=shape == 'any'):
+                    out.pop(n, None)
+    if shape is not None:               # a family of < 2 dissolves
+        sizes = collections.Counter(out.values())
+        out = {n: f for n, f in out.items() if sizes[f] > 1}
     return out
 
 
@@ -996,7 +1020,7 @@ def _secondary(fragment, tied, big, g):
 
 
 def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
-           secondary=False):
+           secondary=False, action_keys=None):
     """C11' (V2.2, SUBJECTIVE SUPPORT ONLY; lgref-v22-declaration.md),
     the completion that never fuses groups.
 
@@ -1034,10 +1058,19 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
                        | {n for n in node_ids
                           if n not in placed and n not in setup})
 
+    def foreign(f, other):
+        """Amendment 11a: `other`'s action-keyed statements all carry one
+        single key different from fragment f's."""
+        mine = action_keys.get(f)
+        found = {action_keys[o] for o in other if action_keys.get(o)}
+        return mine is not None and len(found) == 1 and mine not in found
+
     def best_of(f, targets):
         best, tied = None, []
         for j, other in enumerate(targets):
             if f in other:
+                continue
+            if action_keys is not None and foreign(f, other):
                 continue
             a = affinity_weight(frozenset([f]), other, None, g)
             if a <= (0.0,):
@@ -1194,7 +1227,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
              token_split=True, bridge=True, keyed=False, overlap=True,
              consumer=False, tie_keys='text', secondary=False,
              majority=None, round5=False, pure_only=False, round6=False,
-             round7=False, connected=False, family_floor=None):
+             round7=False, connected=False, family_floor=None,
+             family_shape=None, no_cross_attach=False):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -1280,8 +1314,9 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
         keys = rule_keys(nodes, exclusions=round5, parts=round6)  # C12
         if round5:                                  # amendment 6 (1)
             families = action_families(nodes)
-            if family_floor:                        # V2.3 amendment 10
-                families = withhold_families(families, keys, family_floor)
+            if family_floor:                        # V2.3 amendment 10/11b
+                families = withhold_families(families, keys, family_floor,
+                                             shape=family_shape, nodes=nodes)
             keys.update(families)
         adjacency = None
         if connected:                       # V2.3 amendment 9 (F1)
@@ -1298,7 +1333,9 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             texts=None if overlap else (
                 structural_keys(nodes) if tie_keys == 'structure'
                 else statement_texts(nodes)),
-            strict=tie_keys == 'structure', secondary=secondary)
+            strict=tie_keys == 'structure', secondary=secondary,
+            action_keys=(rule_keys(nodes, exclusions=round5, parts=round6)
+                         if no_cross_attach else None))       # 11a
         if majority == 'alone':                     # amendment 4 (iii)
             attached = place_alone(attached, setup, keys, nodes)
         if round5:                                  # amendment 6 (2)
