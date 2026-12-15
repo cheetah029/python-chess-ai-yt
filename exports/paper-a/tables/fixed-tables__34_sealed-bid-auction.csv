@@ -1,0 +1,8 @@
+table,reaches,verdict,why
+`bidder`,"goal, legal",language,vocabulary: which roles bid
+`coin`,legal,language,the numbers 0 to 4: the possible bids
+`more`,"goal, legal, next",language,counting order
+`opponent`,"goal, next",language,vocabulary: who the other bidder is
+`plus`,"goal, next",language,"addition, defined from the successor table"
+`succ`,"goal, legal, next",language,successor table: counting
+`value`,legal,rule,the values 1 to 3: the valuing rule's content

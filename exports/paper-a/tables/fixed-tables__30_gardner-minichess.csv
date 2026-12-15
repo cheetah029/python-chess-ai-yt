@@ -1,0 +1,18 @@
+table,reaches,verdict,why
+`code`,"goal, next, terminal",language,"vocabulary: a name for each piece, to record positions"
+`count`,next,language,successor table: counting repetitions
+`diag`,"goal, legal, terminal",language,vocabulary: the four diagonal directions
+`differs`,"goal, legal, terminal",language,board geometry: two different squares
+`forward`,"goal, legal, terminal",language,board geometry: forward for each side
+`index`,"goal, legal, next, terminal",language,board coordinates
+`lastrow`,legal,rule,the row where a pawn promotes: the promotion rule's content
+`leap`,"goal, legal, terminal",rule,the knight's jump: the knight's move itself
+`one`,"goal, legal, terminal",language,board geometry: the next row or column either way
+`opponent`,"goal, legal, next, terminal",language,vocabulary: who the other player is
+`orth`,"goal, legal, terminal",language,vocabulary: the four straight directions
+`promo`,legal,rule,the pieces a pawn may become: the promotion rule's content
+`slides`,"goal, legal, terminal",rule,"which pieces slide in which directions: the rook, bishop and queen moves"
+`step`,"goal, legal, terminal",language,board geometry: the next square in a direction
+`succ`,"goal, legal, terminal",language,board geometry: the next row or column
+`tick`,next,language,successor table: counting plies
+`two`,"goal, legal, terminal",language,board geometry: two rows or columns apart

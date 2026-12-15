@@ -1,0 +1,184 @@
+% ============================================================
+% Go on a 5x5 board -- Paper A HELD-OUT game (batch 3, #584), in Atari
+% Go's family, infix HRF. Written on 2026-12-15 and never grouped by any
+% method before V2.3's freeze (the bench refuses it).
+%
+% Two players, black and white, take turns; black moves first. A move
+% places a stone of one's colour on an empty point, or passes. Stones
+% of one colour that touch along rows and columns form a group; a
+% group's liberties are the empty points touching it. After a stone is
+% placed, every enemy group left without a liberty is captured (taken
+% off). A placement that would leave the new stone's own group without
+% a liberty, after those captures, is not allowed (no suicide). Simple
+% ko: when a single stone captures exactly one stone and is then left
+% with that point as its only liberty, the other player may not place
+% on that point on the very next move. Two passes in a row end the
+% game. Area scoring: each player counts their stones plus the empty
+% points whose empty region touches only their stones; the higher count
+% wins (100, the other 0), an equal count draws (50 each); no komi.
+% When the whole-board position (the stones and the player to move)
+% occurs for the third time, the game ends drawn (50 each), following
+% the Japanese "no result" tradition for repeating cycles that simple
+% ko does not prevent; the record of positions is kept in the state.
+% ============================================================
+
+role(black)
+role(white)
+opponent(black,white)
+opponent(white,black)
+stone(black)
+stone(white)
+
+index(1)
+index(2)
+index(3)
+index(4)
+index(5)
+succ(0,1)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+succ(4,5)
+succ(5,6)
+succ(6,7)
+succ(7,8)
+succ(8,9)
+succ(9,10)
+succ(10,11)
+succ(11,12)
+succ(12,13)
+succ(13,14)
+succ(14,15)
+succ(15,16)
+succ(16,17)
+succ(17,18)
+succ(18,19)
+succ(19,20)
+succ(20,21)
+succ(21,22)
+succ(22,23)
+succ(23,24)
+succ(24,25)
+succ(25,26)
+touches(X,Y,X2,Y) :- succ(X,X2) & index(X) & index(X2) & index(Y)
+touches(X,Y,X2,Y) :- succ(X2,X) & index(X) & index(X2) & index(Y)
+touches(X,Y,X,Y2) :- succ(Y,Y2) & index(Y) & index(Y2) & index(X)
+touches(X,Y,X,Y2) :- succ(Y2,Y) & index(Y) & index(Y2) & index(X)
+differs(A,B,X,Y) :- index(A) & index(B) & index(X) & index(Y) & distinct(A,X)
+differs(A,B,X,Y) :- index(A) & index(B) & index(X) & index(Y) & distinct(B,Y)
+point(1,1,1)
+point(2,2,1)
+point(3,3,1)
+point(4,4,1)
+point(5,5,1)
+point(6,1,2)
+point(7,2,2)
+point(8,3,2)
+point(9,4,2)
+point(10,5,2)
+point(11,1,3)
+point(12,2,3)
+point(13,3,3)
+point(14,4,3)
+point(15,5,3)
+point(16,1,4)
+point(17,2,4)
+point(18,3,4)
+point(19,4,4)
+point(20,5,4)
+point(21,1,5)
+point(22,2,5)
+point(23,3,5)
+point(24,4,5)
+point(25,5,5)
+
+% ---- the start
+init(cell(1,1,empty))
+init(cell(2,1,empty))
+init(cell(3,1,empty))
+init(cell(4,1,empty))
+init(cell(5,1,empty))
+init(cell(1,2,empty))
+init(cell(2,2,empty))
+init(cell(3,2,empty))
+init(cell(4,2,empty))
+init(cell(5,2,empty))
+init(cell(1,3,empty))
+init(cell(2,3,empty))
+init(cell(3,3,empty))
+init(cell(4,3,empty))
+init(cell(5,3,empty))
+init(cell(1,4,empty))
+init(cell(2,4,empty))
+init(cell(3,4,empty))
+init(cell(4,4,empty))
+init(cell(5,4,empty))
+init(cell(1,5,empty))
+init(cell(2,5,empty))
+init(cell(3,5,empty))
+init(cell(4,5,empty))
+init(cell(5,5,empty))
+init(control(black))
+
+% ---- placing, capturing and no suicide
+free(X,Y,A,B) :- true(cell(X,Y,C)) & stone(C) & touches(X,Y,A2,B2) & true(cell(A2,B2,empty)) & differs(A2,B2,A,B)
+free(X,Y,A,B) :- true(cell(X,Y,C)) & stone(C) & touches(X,Y,X2,Y2) & true(cell(X2,Y2,C)) & free(X2,Y2,A,B)
+takes(P,A,B) :- opponent(P,Q) & touches(A,B,X,Y) & true(cell(X,Y,Q)) & ~free(X,Y,A,B)
+breathes(P,A,B) :- touches(A,B,X,Y) & true(cell(X,Y,empty)) & stone(P)
+breathes(P,A,B) :- touches(A,B,X,Y) & true(cell(X,Y,P)) & free(X,Y,A,B)
+breathes(P,A,B) :- takes(P,A,B)
+legal(P,place(A,B)) :- true(control(P)) & true(cell(A,B,empty)) & breathes(P,A,B) & ~true(ko(A,B))
+removed(X,Y) :- does(P,place(A,B)) & opponent(P,Q) & true(cell(X,Y,Q)) & ~free(X,Y,A,B)
+next(cell(A,B,P)) :- does(P,place(A,B))
+next(cell(X,Y,empty)) :- removed(X,Y)
+next(cell(X,Y,C)) :- true(cell(X,Y,C)) & ~changed(X,Y)
+changed(A,B) :- does(P,place(A,B))
+changed(X,Y) :- removed(X,Y)
+
+% ---- simple ko
+another(X,Y) :- removed(X,Y) & removed(X2,Y2) & differs(X2,Y2,X,Y)
+friend(P,A,B) :- touches(A,B,X,Y) & true(cell(X,Y,P))
+open(A,B) :- touches(A,B,X,Y) & true(cell(X,Y,empty))
+next(ko(X,Y)) :- does(P,place(A,B)) & removed(X,Y) & ~another(X,Y) & ~friend(P,A,B) & ~open(A,B)
+
+% ---- passing and alternation
+legal(P,pass) :- true(control(P))
+legal(P,noop) :- opponent(P,Q) & true(control(Q))
+next(control(Q)) :- true(control(P)) & opponent(P,Q)
+next(passed) :- does(P,pass) & ~true(passed)
+next(passedtwice) :- does(P,pass) & true(passed)
+
+% ---- repetition: a third occurrence ends the game drawn
+row(1,r(A,B,C,D,E)) :- true(cell(1,1,A)) & true(cell(2,1,B)) & true(cell(3,1,C)) & true(cell(4,1,D)) & true(cell(5,1,E))
+row(2,r(A,B,C,D,E)) :- true(cell(1,2,A)) & true(cell(2,2,B)) & true(cell(3,2,C)) & true(cell(4,2,D)) & true(cell(5,2,E))
+row(3,r(A,B,C,D,E)) :- true(cell(1,3,A)) & true(cell(2,3,B)) & true(cell(3,3,C)) & true(cell(4,3,D)) & true(cell(5,3,E))
+row(4,r(A,B,C,D,E)) :- true(cell(1,4,A)) & true(cell(2,4,B)) & true(cell(3,4,C)) & true(cell(4,4,D)) & true(cell(5,4,E))
+row(5,r(A,B,C,D,E)) :- true(cell(1,5,A)) & true(cell(2,5,B)) & true(cell(3,5,C)) & true(cell(4,5,D)) & true(cell(5,5,E))
+position(pos(R1,R2,R3,R4,R5,P)) :- row(1,R1) & row(2,R2) & row(3,R3) & row(4,R4) & row(5,R5) & true(control(P))
+recorded(S) :- true(seen(S,N))
+next(seen(S,1)) :- position(S) & ~recorded(S)
+next(seen(S,2)) :- position(S) & true(seen(S,1))
+next(seen(S,N)) :- true(seen(S,N)) & ~position(S)
+repeated :- position(S) & true(seen(S,2))
+
+% ---- area scoring
+reaches(X,Y,C) :- true(cell(X,Y,empty)) & touches(X,Y,X2,Y2) & true(cell(X2,Y2,C)) & stone(C)
+reaches(X,Y,C) :- true(cell(X,Y,empty)) & touches(X,Y,X2,Y2) & reaches(X2,Y2,C)
+area(P,X,Y) :- true(cell(X,Y,P)) & stone(P)
+area(P,X,Y) :- reaches(X,Y,P) & opponent(P,Q) & ~reaches(X,Y,Q)
+count(P,0,0) :- stone(P)
+count(P,I,M) :- succ(H,I) & point(I,X,Y) & area(P,X,Y) & count(P,H,N) & succ(N,M)
+count(P,I,N) :- succ(H,I) & point(I,X,Y) & ~area(P,X,Y) & count(P,H,N)
+score(P,N) :- count(P,25,N)
+more(M,N) :- succ(N,M)
+more(M,N) :- succ(K,M) & more(K,N)
+ahead(P) :- score(P,M) & opponent(P,Q) & score(Q,N) & more(M,N)
+
+% ---- ending
+terminal :- true(passedtwice)
+terminal :- repeated
+counted :- true(passedtwice) & ~repeated
+goal(P,100) :- counted & ahead(P)
+goal(P,0) :- counted & opponent(P,Q) & ahead(Q)
+goal(P,50) :- counted & stone(P) & ~ahead(P) & opponent(P,Q) & ~ahead(Q)
+goal(P,50) :- repeated & stone(P)

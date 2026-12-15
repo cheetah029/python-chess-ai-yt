@@ -1,0 +1,9 @@
+table,reaches,verdict,why
+`dealto`,next,rule,who receives each tile of the deal: the dealing rule's content
+`more`,goal,language,counting order
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`order`,goal,language,"the tiles in counting order, to add up pips"
+`player`,"goal, legal, terminal",language,vocabulary: which roles are players
+`plus`,goal,language,"addition, defined from the successor table"
+`succ`,"goal, next",language,successor table: counting
+`tile`,"goal, legal, next, terminal",rule,the double-three set: the tiles dealt and laid

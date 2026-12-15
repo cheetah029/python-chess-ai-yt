@@ -1,0 +1,88 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-15
+# game: stratego_mini
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, batch 3, #584); behaviour checked only by running the engine
+# issue: #584
+index,statement,rules,ambiguous,note
+0,role(south),,,role declaration: no rule
+1,role(north),,,role declaration: no rule
+2,"opponent(south,north)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+3,"opponent(north,south)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,index(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,index(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,index(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,index(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"step(X,Y,X2,Y) :- succ(X,X2) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"step(X,Y,X2,Y) :- succ(X2,X) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"step(X,Y,X,Y2) :- succ(Y,Y2) & index(X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"step(X,Y,X,Y2) :- succ(Y2,Y) & index(X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"home(south,1)",arranging,,each side's home row: where it sets up
+16,"home(north,4)",arranging,,each side's home row: where it sets up
+17,soldier(1),moving,,the pieces that move (the flag does not)
+18,soldier(2),moving,,the pieces that move (the flag does not)
+19,soldier(3),moving,,the pieces that move (the flag does not)
+20,piece(flag),arranging,,the four pieces of a side
+21,piece(1),arranging,,the four pieces of a side
+22,piece(2),arranging,,the four pieces of a side
+23,piece(3),arranging,,the four pieces of a side
+24,"beats(2,1)",attacking,,the order of the ranks
+25,"beats(3,1)",attacking,,the order of the ranks
+26,"beats(3,2)",attacking,,the order of the ranks
+27,init(control(setup)),arranging,,
+28,"arrangement(A,B,C,D) :- piece(A) & piece(B) & piece(C) & piece(D) & distinct(A,B) & distinct(A,C) & distinct(A,D) & distinct(B,C) & distinct(B,D) & distinct(C,D)",arranging,,
+29,"legal(P,arrange(A,B,C,D)) :- true(control(setup)) & role(P) & arrangement(A,B,C,D)",arranging,,
+30,"next(at(1,Y,P,A)) :- does(P,arrange(A,B,C,D)) & home(P,Y)",arranging,,
+31,"next(at(2,Y,P,B)) :- does(P,arrange(A,B,C,D)) & home(P,Y)",arranging,,
+32,"next(at(3,Y,P,C)) :- does(P,arrange(A,B,C,D)) & home(P,Y)",arranging,,
+33,"next(at(4,Y,P,D)) :- does(P,arrange(A,B,C,D)) & home(P,Y)",arranging,,
+34,next(control(south)) :- true(control(setup)),arranging;alternation,y,south moves first after the setup
+35,"occupied(X,Y) :- true(at(X,Y,P,K))",moving,,
+36,"legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & soldier(K) & step(X,Y,X2,Y2) & ~occupied(X2,Y2)",moving,,
+37,"legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & soldier(K) & step(X,Y,X2,Y2) & opponent(P,Q) & true(at(X2,Y2,Q,J))",attacking,,
+38,"sees(Q,moved(X,Y,X2,Y2)) :- does(P,move(X,Y,X2,Y2)) & role(Q)",seeing,,
+39,"attack(P,K,Q,J) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & true(at(X2,Y2,Q,J)) & opponent(P,Q)",attacking,,
+40,"sees(R,shown(K,J)) :- attack(P,K,Q,J) & role(R)",seeing,,
+41,"wins(P) :- attack(P,K,Q,J) & beats(K,J)",attacking,,
+42,"wins(P) :- attack(P,K,Q,flag)",flag_capture,,
+43,"holds(Q) :- attack(P,K,Q,J) & beats(J,K)",attacking,,
+44,"vacated(X,Y) :- does(P,move(X,Y,X2,Y2))",moving,,
+45,defended :- holds(Q),attacking,,
+46,"vacated(X2,Y2) :- does(P,move(X,Y,X2,Y2)) & ~defended",attacking,,
+47,"next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & ~occupied(X2,Y2)",moving,,
+48,"next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & wins(P)",attacking,,
+49,"next(at(X,Y,P,K)) :- true(at(X,Y,P,K)) & ~vacated(X,Y)",moving,,
+50,"legal(P,noop) :- opponent(P,Q) & true(control(Q))",alternation,,
+51,"next(control(Q)) :- true(control(P)) & opponent(P,Q)",alternation,,
+52,"code(south,flag,sf)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+53,"code(south,1,s1)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+54,"code(south,2,s2)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+55,"code(south,3,s3)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+56,"code(north,flag,nf)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+57,"code(north,1,n1)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+58,"code(north,2,n2)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+59,"code(north,3,n3)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+60,"sq(X,Y,C) :- true(at(X,Y,P,K)) & code(P,K,C)",repetition,,
+61,"sq(X,Y,e) :- index(X) & index(Y) & ~occupied(X,Y)",repetition,,
+62,"position(pos(C0,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,P)) :- sq(1,1,C0) & sq(2,1,C1) & sq(3,1,C2) & sq(4,1,C3) & sq(1,2,C4) & sq(2,2,C5) & sq(3,2,C6) & sq(4,2,C7) & sq(1,3,C8) & sq(2,3,C9) & sq(3,3,C10) & sq(4,3,C11) & sq(1,4,C12) & sq(2,4,C13) & sq(3,4,C14) & sq(4,4,C15) & true(control(P))",repetition,,
+63,"recorded(S) :- true(seen(S,N))",repetition,,
+64,"next(seen(S,1)) :- position(S) & ~recorded(S) & ~true(control(setup))",repetition,,
+65,"next(seen(S,2)) :- position(S) & true(seen(S,1))",repetition,,
+66,"next(seen(S,N)) :- true(seen(S,N)) & ~position(S)",repetition,,
+67,"repeated :- position(S) & true(seen(S,2))",repetition,,
+68,flagless(P) :- role(P) & ~true(control(setup)) & ~hasflag(P),flag_capture,,
+69,"hasflag(P) :- true(at(X,Y,P,flag))",flag_capture,,
+70,"mobile(P) :- true(at(X,Y,P,K)) & soldier(K) & step(X,Y,X2,Y2) & ~occupied(X2,Y2)",no_move_loss,,
+71,"mobile(P) :- true(at(X,Y,P,K)) & soldier(K) & step(X,Y,X2,Y2) & opponent(P,Q) & true(at(X2,Y2,Q,J))",no_move_loss,,
+72,stuck(P) :- role(P) & true(control(P)) & ~mobile(P),no_move_loss,,
+73,lost(P) :- flagless(P),flag_capture,,
+74,lost(P) :- stuck(P),no_move_loss,,
+75,decided :- lost(P),flag_capture;no_move_loss;repetition,y,a decided game is not drawn by repetition
+76,terminal :- decided,flag_capture;no_move_loss,y,either loss ends the game
+77,terminal :- repeated,repetition,,
+78,"goal(P,0) :- lost(P)",flag_capture;no_move_loss,y,either loss scores 0
+79,"goal(P,100) :- opponent(P,Q) & lost(Q)",flag_capture;no_move_loss,y,either loss of the other scores 100
+80,"goal(P,50) :- role(P) & repeated & ~decided",repetition,,

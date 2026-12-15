@@ -1,0 +1,345 @@
+# Full-coverage reference variants for Go 5x5 (Paper A held-out set,
+# batch 3, #584).
+# cell(X,Y,C): point (X,Y) holds black, white or empty; control(P);
+# ko(X,Y): the point the player to move may not take back; passed and
+# passedtwice: one and two passes in a row; seen(pos(...),N).
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: go_5x5
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-15, issue #584'
+rules:
+- alternation
+- capturing
+- ending
+- ko
+- no_suicide
+- passing
+- placing
+- repetition
+- scoring
+targeted: {}
+not_covered: {}
+changes:
+- id: full_no_placing
+  rule: placing
+  kind: coverage
+  summary: 'No stone is ever placed: a player can only pass, and two passes end the game (scored on the empty board, a draw).'
+  edits:
+  - remove: 'legal(P,place(A,B)) :- true(control(P)) & true(cell(A,B,empty)) & breathes(P,A,B) & ~true(ko(A,B))
+
+      '
+  - remove: 'next(cell(A,B,P)) :- does(P,place(A,B))
+
+      '
+  - remove: 'changed(A,B) :- does(P,place(A,B))
+
+      '
+  probes:
+  - id: a_only_pass
+    role: changed
+    says: at the start black can only pass
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black)
+    expect:
+    - moves: black
+      are: pass
+  - id: b_two_passes_end
+    role: unchanged
+    says: two passes in a row end the game
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,black) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black) passedtwice
+    expect:
+    - terminal: true
+- id: full_no_capturing
+  rule: capturing
+  kind: coverage
+  summary: 'Stones are never captured: a group with no liberty stays on the board, and a placement that would only be legal by capturing is suicide.'
+  edits:
+  - remove: 'takes(P,A,B) :- opponent(P,Q) & touches(A,B,X,Y) & true(cell(X,Y,Q)) & ~free(X,Y,A,B)
+
+      '
+  - remove: 'breathes(P,A,B) :- takes(P,A,B)
+
+      '
+  - remove: 'removed(X,Y) :- does(P,place(A,B)) & opponent(P,Q) & true(cell(X,Y,Q)) & ~free(X,Y,A,B)
+
+      '
+  - remove: 'next(cell(X,Y,empty)) :- removed(X,Y)
+
+      '
+  - remove: 'changed(X,Y) :- removed(X,Y)
+
+      '
+  probes:
+  - id: a_no_capture
+    role: changed
+    says: black plays (1,2) and the white stone on (1,1) stays
+    state: cell(1,1,white) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,black) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black)
+    play: black=place(1,2) white=noop
+    expect:
+    - holds: cell(1,1,white)
+  - id: b_place_unchanged
+    role: unchanged
+    says: the black stone is placed
+    state: cell(1,1,white) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,black) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black)
+    play: black=place(1,2) white=noop
+    expect:
+    - holds: cell(1,2,black)
+- id: full_no_no_suicide
+  rule: no_suicide
+  kind: coverage
+  summary: 'Suicide is allowed: a stone may be placed on a point where its group has no liberty (it then stays on the board, since only enemy groups are captured).'
+  edits:
+  - replace: legal(P,place(A,B)) :- true(control(P)) & true(cell(A,B,empty)) & breathes(P,A,B) & ~true(ko(A,B))
+    with: legal(P,place(A,B)) :- true(control(P)) & true(cell(A,B,empty)) & ~true(ko(A,B))
+  - remove: 'breathes(P,A,B) :- touches(A,B,X,Y) & true(cell(X,Y,empty)) & stone(P)
+
+      '
+  - remove: 'breathes(P,A,B) :- touches(A,B,X,Y) & true(cell(X,Y,P)) & free(X,Y,A,B)
+
+      '
+  - remove: 'breathes(P,A,B) :- takes(P,A,B)
+
+      '
+  probes:
+  - id: a_suicide_legal
+    role: changed
+    says: black may play (1,1) between two white stones
+    state: cell(1,1,empty) cell(1,2,white) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,white) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black)
+    expect:
+    - legal: black place(1,1)
+  - id: b_capture_unchanged
+    role: unchanged
+    says: black playing (1,2) still captures the white stone on (1,1)
+    state: cell(1,1,white) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,black) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black)
+    play: black=place(1,2) white=noop
+    expect:
+    - holds: cell(1,1,empty)
+- id: full_no_ko
+  rule: ko
+  kind: coverage
+  summary: 'There is no ko rule: a single stone may be taken back at once.'
+  edits:
+  - replace: legal(P,place(A,B)) :- true(control(P)) & true(cell(A,B,empty)) & breathes(P,A,B) & ~true(ko(A,B))
+    with: legal(P,place(A,B)) :- true(control(P)) & true(cell(A,B,empty)) & breathes(P,A,B)
+  - remove: 'another(X,Y) :- removed(X,Y) & removed(X2,Y2) & differs(X2,Y2,X,Y)
+
+      '
+  - remove: 'friend(P,A,B) :- touches(A,B,X,Y) & true(cell(X,Y,P))
+
+      '
+  - remove: 'open(A,B) :- touches(A,B,X,Y) & true(cell(X,Y,empty))
+
+      '
+  - remove: 'next(ko(X,Y)) :- does(P,place(A,B)) & removed(X,Y) & ~another(X,Y) & ~friend(P,A,B) & ~open(A,B)
+
+      '
+  probes:
+  - id: a_retake_allowed
+    role: changed
+    says: black may play the ko point (1,1)
+    state: cell(1,1,empty) cell(1,2,white) cell(1,3,black) cell(1,4,empty) cell(1,5,empty) cell(2,1,white) cell(2,2,black) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,black) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black) ko(1,1)
+    expect:
+    - legal: black place(1,1)
+  - id: b_capture_unchanged
+    role: unchanged
+    says: black playing (1,2) still captures the white stone on (1,1)
+    state: cell(1,1,white) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,black) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black)
+    play: black=place(1,2) white=noop
+    expect:
+    - holds: cell(1,1,empty)
+- id: full_no_passing
+  rule: passing
+  kind: coverage
+  summary: 'No one may pass: a player with a legal placement must place; a player with none waits (PASS noop), and the game ends only by repetition.'
+  edits:
+  - replace: legal(P,pass) :- true(control(P))
+    with: 'canplace(P) :- true(control(P)) & true(cell(A,B,empty)) & breathes(P,A,B) & ~true(ko(A,B))
+
+      legal(P,noop) :- true(control(P)) & ~canplace(P)'
+  - remove: 'next(passed) :- does(P,pass) & ~true(passed)
+
+      '
+  - remove: 'next(passedtwice) :- does(P,pass) & true(passed)
+
+      '
+  probes:
+  - id: a_no_pass
+    role: changed
+    says: at the start black may not pass
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black)
+    expect:
+    - legal: black pass
+      is: false
+  - id: b_place_unchanged
+    role: unchanged
+    says: black may place on (3,3)
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black)
+    expect:
+    - legal: black place(3,3)
+- id: full_no_alternation
+  rule: alternation
+  kind: coverage
+  summary: 'The player who has the move keeps it: black plays every turn and white only waits.'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & opponent(P,Q)
+    with: next(control(P)) :- true(control(P))
+  probes:
+  - id: a_black_keeps
+    role: changed
+    says: after black places, black has the move again
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black)
+    play: black=place(3,3) white=noop
+    expect:
+    - holds: control(black)
+  - id: b_stone_unchanged
+    role: unchanged
+    says: the stone is placed
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black)
+    play: black=place(3,3) white=noop
+    expect:
+    - holds: cell(3,3,black)
+- id: full_no_repetition
+  rule: repetition
+  kind: coverage
+  summary: No record of positions is kept and a repeated position never ends the game.
+  edits:
+  - remove: 'row(1,r(A,B,C,D,E)) :- true(cell(1,1,A)) & true(cell(2,1,B)) & true(cell(3,1,C)) & true(cell(4,1,D)) & true(cell(5,1,E))
+
+      '
+  - remove: 'row(2,r(A,B,C,D,E)) :- true(cell(1,2,A)) & true(cell(2,2,B)) & true(cell(3,2,C)) & true(cell(4,2,D)) & true(cell(5,2,E))
+
+      '
+  - remove: 'row(3,r(A,B,C,D,E)) :- true(cell(1,3,A)) & true(cell(2,3,B)) & true(cell(3,3,C)) & true(cell(4,3,D)) & true(cell(5,3,E))
+
+      '
+  - remove: 'row(4,r(A,B,C,D,E)) :- true(cell(1,4,A)) & true(cell(2,4,B)) & true(cell(3,4,C)) & true(cell(4,4,D)) & true(cell(5,4,E))
+
+      '
+  - remove: 'row(5,r(A,B,C,D,E)) :- true(cell(1,5,A)) & true(cell(2,5,B)) & true(cell(3,5,C)) & true(cell(4,5,D)) & true(cell(5,5,E))
+
+      '
+  - remove: 'position(pos(R1,R2,R3,R4,R5,P)) :- row(1,R1) & row(2,R2) & row(3,R3) & row(4,R4) & row(5,R5) & true(control(P))
+
+      '
+  - remove: 'recorded(S) :- true(seen(S,N))
+
+      '
+  - remove: 'next(seen(S,1)) :- position(S) & ~recorded(S)
+
+      '
+  - remove: 'next(seen(S,2)) :- position(S) & true(seen(S,1))
+
+      '
+  - remove: 'next(seen(S,N)) :- true(seen(S,N)) & ~position(S)
+
+      '
+  - remove: 'repeated :- position(S) & true(seen(S,2))
+
+      '
+  - remove: 'terminal :- repeated
+
+      '
+  - replace: counted :- true(passedtwice) & ~repeated
+    with: counted :- true(passedtwice)
+  - remove: 'goal(P,50) :- repeated & stone(P)
+
+      '
+  probes:
+  - id: a_third_time_goes_on
+    role: changed
+    says: the empty board seen twice before does not end the game
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black) seen(pos(r(empty,empty,empty,empty,empty),r(empty,empty,empty,empty,empty),r(empty,empty,empty,empty,empty),r(empty,empty,empty,empty,empty),r(empty,empty,empty,empty,empty),black),2)
+    expect:
+    - terminal: false
+  - id: b_two_passes_unchanged
+    role: unchanged
+    says: two passes in a row end the game, black ahead
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,black) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black) passedtwice
+    expect:
+    - terminal: true
+    - goal: black 100
+- id: full_no_scoring
+  rule: scoring
+  kind: coverage
+  summary: 'Nothing is counted: a game ended by two passes has no payoff (no goal value). A repetition still draws.'
+  edits:
+  - remove: 'reaches(X,Y,C) :- true(cell(X,Y,empty)) & touches(X,Y,X2,Y2) & true(cell(X2,Y2,C)) & stone(C)
+
+      '
+  - remove: 'reaches(X,Y,C) :- true(cell(X,Y,empty)) & touches(X,Y,X2,Y2) & reaches(X2,Y2,C)
+
+      '
+  - remove: 'area(P,X,Y) :- true(cell(X,Y,P)) & stone(P)
+
+      '
+  - remove: 'area(P,X,Y) :- reaches(X,Y,P) & opponent(P,Q) & ~reaches(X,Y,Q)
+
+      '
+  - remove: 'count(P,0,0) :- stone(P)
+
+      '
+  - remove: 'count(P,I,M) :- succ(H,I) & point(I,X,Y) & area(P,X,Y) & count(P,H,N) & succ(N,M)
+
+      '
+  - remove: 'count(P,I,N) :- succ(H,I) & point(I,X,Y) & ~area(P,X,Y) & count(P,H,N)
+
+      '
+  - remove: 'score(P,N) :- count(P,25,N)
+
+      '
+  - remove: 'ahead(P) :- score(P,M) & opponent(P,Q) & score(Q,N) & more(M,N)
+
+      '
+  - remove: 'goal(P,100) :- counted & ahead(P)
+
+      '
+  - remove: 'goal(P,0) :- counted & opponent(P,Q) & ahead(Q)
+
+      '
+  - remove: 'goal(P,50) :- counted & stone(P) & ~ahead(P) & opponent(P,Q) & ~ahead(Q)
+
+      '
+  probes:
+  - id: a_no_payoff
+    role: changed
+    says: two passes end the game with no payoff
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,black) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black) passedtwice
+    expect:
+    - terminal: true
+    - goals: black
+      are: ''
+  - id: b_ends_unchanged
+    role: unchanged
+    says: two passes in a row end the game
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,black) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black) passedtwice
+    expect:
+    - terminal: true
+- id: full_no_ending
+  rule: ending
+  kind: coverage
+  summary: 'Two passes in a row do not end the game: play goes on, and only a repetition ends it.'
+  edits:
+  - remove: 'terminal :- true(passedtwice)
+
+      '
+  - remove: 'counted :- true(passedtwice) & ~repeated
+
+      '
+  probes:
+  - id: a_passes_go_on
+    role: changed
+    says: after two passes the game goes on
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,black) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black) passedtwice
+    expect:
+    - terminal: false
+  - id: b_repetition_unchanged
+    role: unchanged
+    says: a third occurrence of a position still ends the game drawn
+    state: cell(1,1,empty) cell(1,2,empty) cell(1,3,empty) cell(1,4,empty) cell(1,5,empty) cell(2,1,empty) cell(2,2,empty) cell(2,3,empty) cell(2,4,empty) cell(2,5,empty) cell(3,1,empty) cell(3,2,empty) cell(3,3,empty) cell(3,4,empty) cell(3,5,empty) cell(4,1,empty) cell(4,2,empty) cell(4,3,empty) cell(4,4,empty) cell(4,5,empty) cell(5,1,empty) cell(5,2,empty) cell(5,3,empty) cell(5,4,empty) cell(5,5,empty) control(black) seen(pos(r(empty,empty,empty,empty,empty),r(empty,empty,empty,empty,empty),r(empty,empty,empty,empty,empty),r(empty,empty,empty,empty,empty),r(empty,empty,empty,empty,empty),black),2)
+    expect:
+    - terminal: true
+    - goal: white 50

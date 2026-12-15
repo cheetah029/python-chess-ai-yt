@@ -1,0 +1,248 @@
+# Full-coverage reference variants for dominoes (double three) (Paper A held-out set,
+# batch 3, #584).
+# GDL-II. hand(P,A,B): tile A-B in P's hand; yard(A,B): in the boneyard;
+# ends(L,R): the line's open ends; todeal(N): tiles still to deal;
+# control(P).
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: dominoes_double3
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-15, issue #584'
+rules:
+- alternation
+- blocking
+- dealing
+- drawing
+- going_out
+- laying
+- passing
+- seeing
+targeted: {}
+not_covered:
+  seeing: 'Percepts only: the tile and lay percepts change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
+  dealing: Without the deal no player ever holds a tile, so under the game's own going-out rule both players are out at the start, which is terminal, so the whole removal is not a game (tested).
+changes:
+- id: full_no_laying
+  rule: laying
+  kind: coverage
+  summary: 'No tile is ever laid: north, who would open, and everyone after can only draw or pass; the line is never started, so the game never ends.'
+  edits:
+  - replace: legal(north,lay(A,B,left)) :- true(control(north)) & ~started & true(hand(north,A,B))
+    with: legal(P,pass) :- true(control(P)) & ~started & ~dealing
+  - remove: 'legal(P,lay(A,B,S)) :- true(control(P)) & true(hand(P,A,B)) & fits(A,B,S,E)
+
+      '
+  - remove: 'canlay(P) :- true(hand(P,A,B)) & fits(A,B,S,E)
+
+      '
+  - remove: 'next(ends(A,B)) :- does(P,lay(A,B,S)) & ~started
+
+      '
+  - remove: 'next(ends(E,R)) :- does(P,lay(A,B,left)) & started & fits(A,B,left,E) & true(ends(L,R))
+
+      '
+  - remove: 'next(ends(L,E)) :- does(P,lay(A,B,right)) & started & fits(A,B,right,E) & true(ends(L,R))
+
+      '
+  - remove: 'laying :- does(P,lay(A,B,S))
+
+      '
+  - replace: next(ends(L,R)) :- true(ends(L,R)) & ~laying
+    with: next(ends(L,R)) :- true(ends(L,R))
+  - remove: 'laid(P,A,B) :- does(P,lay(A,B,S))
+
+      '
+  - replace: next(hand(P,A,B)) :- true(hand(P,A,B)) & ~laid(P,A,B)
+    with: next(hand(P,A,B)) :- true(hand(P,A,B))
+  probes:
+  - id: a_no_opening
+    role: changed
+    says: north cannot open and can only pass
+    state: hand(north,0,1) hand(north,1,2) hand(north,2,2) hand(south,0,0) hand(south,1,3) hand(south,3,3) yard(0,2) yard(0,3) yard(1,1) yard(2,3) control(north)
+    expect:
+    - moves: north
+      are: pass
+  - id: b_deal_unchanged
+    role: unchanged
+    says: the first tile dealt goes to north
+    state: todeal(6) yard(0,0) yard(0,1) yard(0,2) yard(0,3) yard(1,1) yard(1,2) yard(1,3) yard(2,2) yard(2,3) yard(3,3)
+    play: random=deal(1,2) north=noop south=noop
+    expect:
+    - holds: hand(north,1,2)
+- id: full_no_drawing
+  rule: drawing
+  kind: coverage
+  summary: 'No tile is ever drawn: a player who cannot lay passes at once, even with tiles in the boneyard.'
+  edits:
+  - remove: 'mustdraw(P) :- true(control(P)) & ~dealing & ~canlay(P) & yardleft & ~fresh(P)
+
+      '
+  - remove: 'fresh(P) :- true(control(P)) & ~started & true(hand(P,A,B))
+
+      '
+  - remove: 'legal(P,draw) :- mustdraw(P)
+
+      '
+  - remove: 'legal(random,give(A,B)) :- mustdraw(P) & true(yard(A,B))
+
+      '
+  - replace: legal(random,noop) :- ~dealing & ~mustdraw(north) & ~mustdraw(south)
+    with: legal(random,noop) :- ~dealing
+  - remove: 'next(hand(P,A,B)) :- does(P,draw) & does(random,give(A,B))
+
+      '
+  - remove: 'next(control(P)) :- true(control(P)) & does(P,draw)
+
+      '
+  - replace: legal(P,pass) :- true(control(P)) & ~dealing & ~canlay(P) & ~yardleft & started
+    with: legal(P,pass) :- true(control(P)) & ~dealing & ~canlay(P) & started
+  probes:
+  - id: a_pass_not_draw
+    role: changed
+    says: south, unable to lay, passes instead of drawing
+    state: hand(north,0,1) hand(north,2,2) hand(south,0,0) hand(south,3,3) yard(0,2) yard(0,3) yard(1,1) yard(2,3) ends(1,2) control(south)
+    expect:
+    - moves: south
+      are: pass
+  - id: b_lay_unchanged
+    role: unchanged
+    says: south may lay 2-3 on the right end
+    state: hand(north,0,1) hand(north,2,2) hand(south,0,0) hand(south,1,3) hand(south,3,3) hand(south,2,3) yard(0,2) yard(0,3) yard(1,1) ends(1,2) control(south)
+    expect:
+    - legal: south lay(2,3,right)
+- id: full_no_passing
+  rule: passing
+  kind: coverage
+  summary: 'No one may pass: a player who cannot lay or draw waits with the turn (PASS noop), so play stops there unless the game is blocked.'
+  edits:
+  - replace: legal(P,pass) :- true(control(P)) & ~dealing & ~canlay(P) & ~yardleft & started
+    with: 'waiting(P) :- true(control(P)) & ~dealing & ~canlay(P) & ~yardleft & started
+
+      legal(P,noop) :- waiting(P)
+
+      next(control(P)) :- waiting(P)'
+  - replace: next(control(Q)) :- true(control(P)) & opponent(P,Q) & ~does(P,draw)
+    with: next(control(Q)) :- true(control(P)) & opponent(P,Q) & ~does(P,draw) & ~waiting(P)
+  probes:
+  - id: a_no_pass
+    role: changed
+    says: south, unable to lay with an empty boneyard, may not pass
+    state: hand(north,0,1) hand(north,2,2) hand(south,0,0) hand(south,3,3) ends(1,2) control(south)
+    expect:
+    - moves: south
+      are: noop
+  - id: b_turn_stays
+    role: changed
+    says: after waiting south still has the turn
+    state: hand(north,0,1) hand(north,2,2) hand(south,0,0) hand(south,3,3) ends(1,2) control(south)
+    play: south=noop north=noop random=noop
+    expect:
+    - holds: control(south)
+  - id: c_blocked_unchanged
+    role: unchanged
+    says: a blocked game ends
+    state: hand(north,0,3) hand(south,0,0) hand(south,3,3) ends(1,2) control(north)
+    expect:
+    - terminal: true
+- id: full_no_alternation
+  rule: alternation
+  kind: coverage
+  summary: 'The player who has the turn keeps it: after laying a tile, the same player lays again.'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & opponent(P,Q) & ~does(P,draw)
+    with: next(control(P)) :- true(control(P)) & ~does(P,draw)
+  probes:
+  - id: a_north_keeps
+    role: changed
+    says: after north opens, north has the turn again
+    state: hand(north,0,1) hand(north,1,2) hand(north,2,2) hand(south,0,0) hand(south,1,3) hand(south,3,3) yard(0,2) yard(0,3) yard(1,1) yard(2,3) control(north)
+    play: north=lay(1,2,left) south=noop random=noop
+    expect:
+    - holds: control(north)
+  - id: b_line_unchanged
+    role: unchanged
+    says: the line is started with 1-2
+    state: hand(north,0,1) hand(north,1,2) hand(north,2,2) hand(south,0,0) hand(south,1,3) hand(south,3,3) yard(0,2) yard(0,3) yard(1,1) yard(2,3) control(north)
+    play: north=lay(1,2,left) south=noop random=noop
+    expect:
+    - holds: ends(1,2)
+- id: full_no_going_out
+  rule: going_out
+  kind: coverage
+  summary: 'Laying the last tile does not end the game or win: play goes on until the game is blocked.'
+  edits:
+  - remove: 'holding(P) :- true(hand(P,A,B))
+
+      '
+  - remove: 'out(P) :- player(P) & ~dealing & ~holding(P)
+
+      '
+  - remove: 'won(P) :- out(P)
+
+      '
+  - remove: 'terminal :- out(P)
+
+      '
+  probes:
+  - id: a_out_goes_on
+    role: changed
+    says: north with no tiles left has not won
+    state: hand(south,0,0) hand(south,3,3) yard(0,2) ends(1,2) control(south)
+    expect:
+    - terminal: false
+  - id: b_blocked_unchanged
+    role: unchanged
+    says: a blocked game ends and the lighter hand wins
+    state: hand(north,0,3) hand(south,0,0) hand(south,3,3) ends(1,2) control(north)
+    expect:
+    - terminal: true
+    - goal: north 100
+- id: full_no_blocking
+  rule: blocking
+  kind: coverage
+  summary: 'A blocked game does not end: both players pass for ever.'
+  edits:
+  - remove: 'blocked :- ~dealing & started & ~yardleft & ~canlay(north) & ~canlay(south)
+
+      '
+  - remove: 'pips(P,0,0) :- player(P)
+
+      '
+  - remove: 'pips(P,I,T) :- succ(H,I) & order(I,A,B) & true(hand(P,A,B)) & pips(P,H,S) & plus(S,A,U) & plus(U,B,T)
+
+      '
+  - remove: 'pips(P,I,S) :- succ(H,I) & order(I,A,B) & ~true(hand(P,A,B)) & pips(P,H,S) & player(P)
+
+      '
+  - remove: 'lighter(P) :- pips(P,10,S) & opponent(P,Q) & pips(Q,10,T) & more(T,S)
+
+      '
+  - remove: 'won(P) :- blocked & lighter(P)
+
+      '
+  - remove: 'terminal :- blocked
+
+      '
+  - remove: 'goal(P,50) :- player(P) & blocked & ~over
+
+      '
+  probes:
+  - id: a_blocked_goes_on
+    role: changed
+    says: a blocked game goes on, and north passes
+    state: hand(north,0,3) hand(south,0,0) hand(south,3,3) ends(1,2) control(north)
+    expect:
+    - terminal: false
+    - moves: north
+      are: pass
+  - id: b_out_unchanged
+    role: unchanged
+    says: a player with no tiles left has won
+    state: hand(south,0,0) hand(south,3,3) yard(0,2) ends(1,2) control(south)
+    expect:
+    - terminal: true
+    - goal: north 100

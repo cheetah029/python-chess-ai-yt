@@ -186,6 +186,8 @@ EXPECTED = {
     'dotsboxes_2x2.gdl': [],
     'dropthree.gdl': ['r->y', 'y->r'],
     'goofspiel_3.gdl': [],
+    'go_5x5.gdl': [],
+    'colonel_blotto_mini.gdl': [],
     'kalah_mini.gdl': ['n1->s1', 'n2->s2', 'n3->s3', 'nstore->sstore',
                        's1->n1', 's2->n2', 's3->n3', 'sstore->nstore'],
     'nim.gdl': [],
@@ -206,8 +208,11 @@ EXPECTED = {
 #: swapping the roles is not a symmetry of its rules. Of the held-out
 #: games, lights out has one role, and domineering's symmetry is a
 #: transpose of the board (upright <-> across), not a candidate, as in hex.
+#: Gardner's minichess (held-out batch 3, #584) swaps the colours by
+#: mirroring the rows (1 <-> 5), with white moving first: no renaming of
+#: constants alone expresses it.
 NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl', 'homestead.gdl',
-        'lightsout_3x3.gdl', 'domineering_4x4.gdl')
+        'lightsout_3x3.gdl', 'domineering_4x4.gdl', 'gardner_minichess.gdl')
 
 
 @pytest.mark.parametrize('path', _paths(), ids=os.path.basename)
