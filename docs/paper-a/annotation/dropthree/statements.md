@@ -54,4 +54,7 @@ A grid four columns wide and three rows high, standing upright. Two players, red
  42  init(cell(4,2,b))
  43  init(cell(4,3,b))
  44  init(control(red))
+ 45  goal(yellow,0) :- line(r)
+ 46  goal(red,0) :- line(y)
+ 47  goal(P,50) :- role(P) & ~open & ~line(r) & ~line(y)
 ```

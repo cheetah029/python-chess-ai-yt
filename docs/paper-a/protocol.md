@@ -1068,3 +1068,31 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   - `REWRITES`, `REPRESENTATION_REWRITES` and `FUNCTIONS` are unchanged,
     so nothing that iterates them runs the new families unasked; no
     grouping method was run with them.
+- **2026-12-15 (#579), an old bug fixed, at the user's decision.**
+  - *The bug.* Standard GDL requires every role to have exactly one goal
+    value in every terminal state. Tic-tac-toe, Nim, Corridor and
+    drop-three gave the loser no goal value (tic-tac-toe and drop-three
+    also gave neither player one on a full board); the engine read a
+    missing value as 0 and `wellformed.check` tolerated it, so nothing
+    flagged it. Found by a scan of every game while building batch 3.
+  - *The fix.* The missing goal values were added at the end of each
+    description, so no earlier statement moves: tic-tac-toe
+    `goal(oplayer,0) :- line(x)`, `goal(xplayer,0) :- line(o)`,
+    `goal(P,50) :- role(P) & ~open & ~line(x) & ~line(o)`; Nim
+    `goal(P,0) :- empty_pile & role(P) & ~true(control(P))`; Corridor
+    `goal(P,0) :- home(Q) & role(P) & distinct(P,Q)`; drop-three
+    `goal(yellow,0) :- line(r)`, `goal(red,0) :- line(y)`,
+    `goal(P,50) :- role(P) & ~open & ~line(r) & ~line(y)`. Every score
+    already given is unchanged on every reachable state (checked
+    exhaustively); the new statements are in each sheet's ending rule,
+    and the removals of the ending (and Nim's targeted
+    `last_taker_wins`, whose loser rule is turned round with its winner
+    rule) remove or change them too. No other edit.
+  - *3x4 Breakthrough and skirmish* have the same defect; they are fixed
+    the same way once #568 and #577, which change them, have landed.
+  - *Results.* The frozen versions' results on these games are rerun on
+    the fixed descriptions and reported next to the old numbers.
+  - *Not changed here:* `behaviour.validity`'s `_defects` checks only for
+    two goal values, not for none. Adding that check would change which
+    interventions count as valid, so it is a separate, declared
+    measurement decision for later.
