@@ -100,9 +100,39 @@ Wins/ties/losses. The plain and coverage-corrected results are identical in ever
 - **K4's move of `flock#124`** (flock's blocked persistence) comes from `rule_keys` keying a
   negated `does`. This is the same issue 10d fixed for K3t.
 
+**K4 as clarified (10f: only statements that read their action positively).**
+- Dry run and removal checks, re-scored from the cache:
+  - `flock#124` now stays in sheep's group, so **sheep's win goes away**.
+  - Homestead: 3/42/0 against C3F, and 3/41/1 against V2.2. The wins are fish, hunt and
+    buying.
+  - Corridor: 0/6/0 against both.
+  - New one-statement groups: 3 on homestead (`legal#79`, `legal#82`, `legal#107`) and 1 on
+    corridor (`legal#12`).
+- With K3t added the removal results are identical (homestead valid groups 37 of 57).
+
+**The wins reward a shape (the coordinator's reading, recorded as central).**
+- All of K4's homestead wins are one-statement groups made of a rule's `legal` statement. The
+  blind references remove **only** `legal` statements, so such a group matches its reference
+  by construction.
+- K's wins are of the same kind. Its closest removals are a `legal` plus its effect
+  statement, and the effect cannot fire once the `legal` is gone, so they are exact too.
+- This is the same property of the measure as the loan finding (10e). It is also the shape
+  effect Paper A already reports: V2's gain is matched by the shape-matched random null.
+- So these wins are at least partly the measure rewarding a shape, not evidence of better
+  rule grouping. The structure rule against new one-statement groups exists for exactly this
+  reason.
+- **The direct control was not completed.** It used C3F's homestead groups with 3 random
+  action-keyed `legal` statements made one-statement groups, over 20 seeds.
+  - It was not cheap from the cache: most of its removals were new.
+  - It ran 50 minutes without finishing a game, while swap reached 10 GB, and I stopped it.
+  - Without it, how much of the 3 to 4 wins is shape alone is not measured.
+
 **Verdict for fish (8 original dev games): no fish variant passes strictly-better on its own.**
 - K: homestead +4, corridor −2.
 - K4: homestead +4, corridor equal, but one-statement groups 0 → 4 and 0 → 1.
+- K4 as clarified (10f): homestead +3, corridor equal, but one-statement groups 0 → 3 and
+  0 → 1.
+- The wins are at least partly the measure rewarding the one-`legal` shape (see above).
 
 This trade-off goes to the user. Nothing is adopted.
 
