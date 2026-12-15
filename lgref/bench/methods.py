@@ -887,13 +887,19 @@ def _v23_after(grouping, view, rules):
     action's keyed statements; K3t ('toggle_pair') merges a toggle
     pair's legal groups."""
     from lgref.identify import v2, v23
-    if 'lone_apart' not in rules and 'toggle_pair' not in rules:
+    lone = 'lone_apart' in rules or 'lone_apart_pos' in rules
+    if not lone and 'toggle_pair' not in rules:
         return grouping
     groups = [set(g) for g in grouping.groups]
     core = [set(g) for g in grouping.core]
-    if 'lone_apart' in rules:
+    if lone:
         keys = v2.rule_keys(view, exclusions=True, parts=True)
-        for sid, key in sorted(v23.lone_statements(view).items()):
+        lones = v23.lone_statements(view)
+        if 'lone_apart_pos' in rules:                   # amendment 10f
+            by_id = {n.node_id: n for n in view}
+            lones = {s: k for s, k in lones.items()
+                     if v23.reads_action_positively(by_id[s])}
+        for sid, key in sorted(lones.items()):
             i = next(j for j, g in enumerate(groups) if sid in g)
             if any(keys.get(o) not in (None, key) for o in groups[i] - {sid}):
                 groups[i].discard(sid)
@@ -1055,6 +1061,21 @@ def lgref_v23_c3f4t(nodes, seed=0, together=None, **_kw):
                            'lgref_v23_c3f4t')
 
 
+def lgref_v23_c3f4p(nodes, seed=0, together=None, **_kw):
+    """Amendment 10f: C3F + K4, only for statements that read their
+    action positively."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F4P,
+                           'lgref_v23_c3f4p')
+
+
+def lgref_v23_c3f4pt(nodes, seed=0, together=None, **_kw):
+    """Amendment 10f: C3F + K4 (positive reads only) + K3t."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F4PT,
+                           'lgref_v23_c3f4pt')
+
+
 def lgref_v23_r7a(nodes, seed=0, together=None, **_kw):
     """Amendment 7 (fluent-flow reading) on r4 (full A + B)."""
     from lgref.identify import v23
@@ -1148,6 +1169,8 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_c3fk2t', lgref_v23_c3fk2t),
     ('lgref_v23_c3f4', lgref_v23_c3f4),
     ('lgref_v23_c3f4t', lgref_v23_c3f4t),
+    ('lgref_v23_c3f4p', lgref_v23_c3f4p),
+    ('lgref_v23_c3f4pt', lgref_v23_c3f4pt),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),

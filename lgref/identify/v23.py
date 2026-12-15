@@ -69,6 +69,9 @@ RULES_C3FKT = RULES_C3FK + ('toggle_pair',)
 RULES_C3FK2T = RULES_C3FK2 + ('toggle_pair',)
 RULES_C3F4 = RULES_C3F + ('lone_apart',)
 RULES_C3F4T = RULES_C3F4 + ('toggle_pair',)
+#: amendment 10f: K4 only for statements reading their action positively
+RULES_C3F4P = RULES_C3F + ('lone_apart_pos',)
+RULES_C3F4PT = RULES_C3F4P + ('toggle_pair',)
 #: amendment 7 on top of each alias candidate
 RULES_R7A = RULES_R4 + ('fluentflow',)
 RULES_R7C = RULES_R4N + ('fluentflow',)
@@ -1088,6 +1091,15 @@ def toggle_pairs(nodes):
                 if (ends or blocked) and legal.get(a):
                     out.append((n.node_id, sorted(legal[a])[0]))
     return sorted(set(out))
+
+
+def reads_action_positively(node):
+    """Amendment 10f: a `legal` statement, or one with a `does` not
+    under a negation."""
+    head = node.raw[1] if node.kind == 'rule' else node.raw
+    if _head_name(head) == 'legal':
+        return True
+    return node.kind == 'rule' and _sets(node)
 
 
 def lone_statements(nodes):
