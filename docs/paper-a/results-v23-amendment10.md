@@ -57,16 +57,20 @@ corrections are in `v23-homestead-diagnosis.md`. The measure question is in
 | homestead removal vs C3F (plain; coverage) | | | 0/45/0; 0/45/0 |
 | homestead removal vs V2.1 (plain; coverage) | | 41/3/1; 42/2/1 | 41/3/1; 42/2/1 |
 | homestead valid groups | 36 of 56 | 35 of 55 | 34 of 54 |
-| Experiment 1, homestead | | see C3F's record | PENDING (rerun) |
+| Experiment 1, homestead (closest valid intervention, exactness; pool and pool + displayed groups alike) | drought 106, heating 60, raid 0, wolves 0 | drought 106, heating 60, raid 0, wolves 0 | drought 106, heating 60, raid 0, wolves 0 (941 interventions; C3F 942) |
 
 Ten homestead consistency cells move slightly, all within seed noise: for example duplicate
 .8802 → .8816, and share_condition .9308 → .9299.
 
-**Verdict for K3t alone (8 original dev games): not strictly better than C3F so far.** It
-ties C3F on every measure taken. Reuniting loan does not win loan's removal comparison under
-today's measure (10e). Experiment 1 is pending. The first Experiment 1 run is invalid: it
-used only the 54 displayed groups because of a bug since fixed (9dfdd1c), and is kept as
-`exp1_homestead.INVALID-no-pool.json` in the run directory.
+**Final verdict for K3t alone (8 original dev games): not strictly better than C3F.**
+- It ties C3F on every measure: consistency, the small games, Royal, the homestead removal
+  check and Experiment 1.
+- Against V2.2 it stands exactly where C3F does.
+- Reuniting loan does not win loan's removal comparison under today's measure (10e).
+- The rerun of Experiment 1 (8,051 s, 1 worker) replaces the first run. That run was invalid,
+  used only the displayed groups, and is kept as `exp1_homestead.INVALID-no-pool.json` in the
+  scratch run directory.
+- Run files are in `runs/v23_a10_*`.
 
 ## Fish: removal checks only (corridor and homestead)
 
@@ -142,4 +146,4 @@ This trade-off goes to the user. Nothing is adopted.
 - Homestead removal check: 530 s.
 - Fish removal checks: corridor 4 s; homestead 1,017 s (after two runs stopped by a
   watchdog bug).
-- Experiment 1 (first, invalid run): 1,295 s. The rerun is pending.
+- Experiment 1: the first run was invalid (1,295 s); the rerun took 8,051 s with 1 worker.
