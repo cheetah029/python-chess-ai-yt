@@ -932,3 +932,24 @@ The coordinator's decisions of 2026-12-14 change amendment 10 as follows:
   K4 is applied as declared in 10b: a lone action-keyed statement is moved out of a group
   holding another action's keyed statements, after completion. No full battery runs for any
   fish variant until the user has decided the corridor-versus-fish trade-off.
+
+### Amendment 10d (2026-12-14): two clarifications of K3t found while writing its tests (pending the coordinator's confirmation)
+
+10b's wording of K3t is internally inconsistent for its "blocked persistence" branch:
+- `rule_keys` gives a persistence statement `next(F) :- true(F) & ~does(P,b)` the key b.
+- Condition 2 ("F's action-keyed next statements all carry the single key A") then never
+  holds when the blocked branch would apply.
+
+These two clarifications resolve it:
+1. **A statement sets F only if it reads an action positively.** In condition 2, a next
+   statement "sets F" only when it has a `does` that is not under a negation. A statement
+   that reads an action only as `~does` is a (blocked) persistence statement.
+2. **The block matches B's full action term**, not only its name. "Blocked by
+   `~does(_,B)`" means the negated `does` term matches B's `legal` action term (a variable
+   matches anything). Without this, homestead's `next(houses(P,N)) :- … & ~does(P,build(house))`
+   would count as blocked by `build(chapel)`, and chapel would be merged into house building.
+
+With both clarifications the dry-run result is unchanged: the only merge on the 8 dev games is
+repay into borrow. A hand-built test of the blocked branch now merges. These are corrections
+to make the declared shape coherent, not new choices. They are flagged to the coordinator,
+and K3t is measured with them.
