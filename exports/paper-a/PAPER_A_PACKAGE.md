@@ -298,26 +298,52 @@ game. `check_references` enforces all of this.
 
 Development set:
 
-| game | statements | reference rules | check | result |
-|---|---|---|---|---|
-| homestead | 303 | 46 | 3,000 random games, 60,507 distinct states | 0 problems |
+| game | change | kind | probes (changed / unchanged) |
+|---|---|---|---|
+| breakthrough5 | `no_capture`: diagonal captures disabled | targeted | 3 / 5 |
+| breakthrough5 | `no_diagonal_move`: no diagonal move onto an empty square | targeted | 2 / 3 |
+| breakthrough5 | `no_far_row_win`: reaching the far row does not end the game | targeted | 2 / 3 |
+| othello4 | `no_flip`: nothing flips; placements must still outflank | targeted | 1 / 3 |
+| othello4 | `place_anywhere`: outflanking no longer required to place | targeted | 4 / 2 |
+| othello4 | `end_on_pass`: the game ends when the player to move cannot place | targeted | 1 / 3 |
+| tictactoe | `no_diagonal_line` | targeted | 1 / 3 |
+| tictactoe | `no_column_line` | targeted | 1 / 2 |
+| nim | `take_one_only` | targeted | 1 / 2 |
+| nim | `last_taker_wins` | targeted | 1 / 2 |
+| corridor | `no_blocking` | targeted | 2 / 1 |
+| corridor | `no_tempo` | targeted | 1 / 2 |
+| corridor | `no_boundary`: the redundant guard lifted | **no_effect** | 0 / 2 |
+| homestead | `no_raid`: no settler may raid | targeted | 2 / 2 |
+| homestead | `no_wolves`: wolves never take a sheep | targeted | 2 / 2 |
+| homestead | `no_drought`: no round-3 drought | targeted; **replaces** a statement | 2 / 2 |
+| homestead | `no_heating`: no winter heating or freezing | targeted | 2 / 2 |
 
-*Source: `docs/paper-a/protocol.md`, table 6 (under "The large development games (#491)"); CSV `tables/protocol__06_the-large-development-games-491.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 8 (under "Reference variants and probes"); CSV `tables/protocol__08_reference-variants-and-probes.csv`.*
 
 Test set (written 2026-11-27, after the freeze, before any grouping of
 those games was seen; the 5 hidden-information test games have no
 variants, as Monty Hall on dev):
 
-| game | statements | kind | check | result |
-|---|---|---|---|---|
-| lightsout_3x3 | 37 | one player, toggles, six presses | all 769 reachable states | 0 problems |
-| goofspiel_3 | 64 | simultaneous bids, scores | all 53 reachable states | 0 problems |
-| pentago_lite | 72 | place then turn a quadrant | 3,000 random games, 36,981 states | 0 problems |
-| battleship_mini | 42 | GDL-II, hidden ships, shots | first 200,000 states (breadth first) | 0 problems |
-| snakesladders_mini | 83 | GDL-II, random die, ladder and snake | all 337 reachable states | 0 problems |
-| domineering_4x4 | 41 | asymmetric dominoes | all 2,443 reachable states | 0 problems |
+| game | change | kind | probes (changed / unchanged) |
+|---|---|---|---|
+| skirmish | `no_lancer`: no lancer moves; lancers leave the start (placement convention) | targeted | 2 / 2 |
+| skirmish | `no_capture`: no piece lands on an enemy | targeted | 2 / 2 |
+| skirmish | `guard_orthogonal`: the guard never steps diagonally | targeted | 2 / 2 |
+| kalah_mini | `no_extra_turn` | targeted; drops a conjunct | 2 / 2 |
+| kalah_mini | `no_capture` | targeted | 2 / 2 |
+| dotsboxes_2x2 | `no_extra_turn` | targeted; drops a conjunct | 2 / 1 |
+| dotsboxes_2x2 | `no_scoring` | targeted; drops a conjunct | 2 / 2 |
+| hex_3x3 | `misere`: joining your edges loses | targeted; **replaces** statements | 2 / 2 |
+| checkers_4x4 | `no_forced_capture` | targeted; drops a conjunct | 2 / 2 |
+| checkers_4x4 | `no_promotion` | targeted; drops a conjunct | 2 / 2 |
+| foxgeese_mini | `no_fox_capture` | targeted | 2 / 2 |
+| foxgeese_mini | `geese_no_sideways` | targeted | 2 / 2 |
+| chomp_3x3 | `single_square`: a bite eats one square | targeted; **replaces** a statement | 2 / 1 |
+| chomp_3x3 | `poison_wins` | targeted; **replaces** statements | 1 / 1 |
+| synth_* (each) | `no_jump`, `no_light` | targeted | 2 / 1 each |
+| synth_redundant | `no_lit_step`: the redundant rule removed | **no_effect** | 0 / 2 |
 
-*Source: `docs/paper-a/protocol.md`, table 7 (under "The held-out games (2026-12-08)"); CSV `tables/protocol__07_the-held-out-games-2026-12-08.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 9 (under "The test set's references (stage 5, #373)"); CSV `tables/protocol__09_the-test-set-s-references-stage-5-373.csv`.*
 
 The first experiment is Breakthrough `no_capture`: the capture is
 illegal; the ordinary diagonal move is still legal; a move onto the far
@@ -793,27 +819,15 @@ The protocol (`docs/paper-a/protocol.md`) was recorded on 2026-11-26,
 before any Paper A result existed. Later stages may add to it but not
 change what it says about the split, the scoring or the freeze.
 
-| game | change | kind | probes (changed / unchanged) |
+| exp | question | games | stage |
 |---|---|---|---|
-| breakthrough5 | `no_capture`: diagonal captures disabled | targeted | 3 / 5 |
-| breakthrough5 | `no_diagonal_move`: no diagonal move onto an empty square | targeted | 2 / 3 |
-| breakthrough5 | `no_far_row_win`: reaching the far row does not end the game | targeted | 2 / 3 |
-| othello4 | `no_flip`: nothing flips; placements must still outflank | targeted | 1 / 3 |
-| othello4 | `place_anywhere`: outflanking no longer required to place | targeted | 4 / 2 |
-| othello4 | `end_on_pass`: the game ends when the player to move cannot place | targeted | 1 / 3 |
-| tictactoe | `no_diagonal_line` | targeted | 1 / 3 |
-| tictactoe | `no_column_line` | targeted | 1 / 2 |
-| nim | `take_one_only` | targeted | 1 / 2 |
-| nim | `last_taker_wins` | targeted | 1 / 2 |
-| corridor | `no_blocking` | targeted | 2 / 1 |
-| corridor | `no_tempo` | targeted | 1 / 2 |
-| corridor | `no_boundary`: the redundant guard lifted | **no_effect** | 0 / 2 |
-| homestead | `no_raid`: no settler may raid | targeted | 2 / 2 |
-| homestead | `no_wolves`: wolves never take a sheep | targeted | 2 / 2 |
-| homestead | `no_drought`: no round-3 drought | targeted; **replaces** a statement | 2 / 2 |
-| homestead | `no_heating`: no winter heating or freezing | targeted | 2 / 2 |
+| 1 | reproduce the prespecified changes; probes for every grouping method | dev, then test | 4, 5 |
+| 2 | LGREF against name-token grouping, plain dependency clustering, Louvain with and without the overlap step, Leiden (same graph, objective and overlap step), link communities (same edges), one group per statement, matched-size random groups | dev, then test | 2 builds them, 4 runs them |
+| 3 | sensitivity: edge weights, hub filtering, resolution, overlap threshold, each edge type removed; spread over seeds | dev only | 4 |
+| 4 | representation invariance: scrambled names, reordered statements, helper extraction and inlining, split or combined definitions, restructured predicates; behaviour preserved, checked exhaustively on small games and by testing on larger ones | dev, then test | 5 |
+| 5 | functional interventions against the reference variants over *S*: validity, targeted agreement, failures caused by shared infrastructure | dev, then test | 5 |
 
-*Source: `docs/paper-a/protocol.md`, table 8 (under "Reference variants and probes"); CSV `tables/protocol__08_reference-variants-and-probes.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 10 (under "The experiments"); CSV `tables/protocol__10_the-experiments.csv`.*
 
 **Order.** Experiments 1-3 on the development games set the protocol.
 Then the method was frozen (2026-11-27, `ab7b33b`), and only then were

@@ -235,3 +235,116 @@ def test_the_package_states_the_framing_and_the_v22_decision(out):
     if chosen['v22_homestead_d'] is None and \
             chosen['v22_first_check'] == 'shown':
         assert '**[PENDING: v22_homestead_d]**' in text
+
+
+# ---- every @@table directive copies the table it is meant to (#562) ---------
+
+#: (document, table number) -> the end of the heading path of the table
+#: the template means to copy, as `tables_of` reads it. A table inserted
+#: earlier in a source document shifts the numbers; this pin turns that
+#: silent shift into a failure (#562: protocol.md gained two tables and
+#: three directives copied the wrong ones).
+DIRECTIVE_HEADINGS = {
+    ('protocol.md', 1): 'Who wrote what',
+    ('protocol.md', 2): 'The benchmark: development, test and held-out sets',
+    ('protocol.md', 3): 'The benchmark: development, test and held-out sets',
+    ('protocol.md', 4): 'The pilots',
+    ('protocol.md', 5): 'The fresh test games (stage 5, #370)',
+    ('protocol.md', 8): 'Reference variants and probes',
+    ('protocol.md', 9): "The test set's references (stage 5, #373)",
+    ('protocol.md', 10): 'The experiments',
+    ('reference-coverage.md', 1): 'Per game',
+    ('../lgref-versions.md', 2): 'Summary: major versions only',
+    ('freeze.md', 1): 'What is frozen',
+    ('lgref-v2-freeze.md', 1): 'What is frozen',
+    ('lgref-v2-freeze.md', 2):
+        'How the open settings were fixed (development games only)',
+    ('lgref-v2-freeze.md', 3):
+        'How the open settings were fixed (development games only)',
+    ('lgref-v21-freeze.md', 1): 'What V2.1 is',
+    ('results-v22.md', 1): 'Every round of V2.2 (all kept and runnable)',
+    ('results-v22.md', 2): 'The decisions, and how each was handled',
+    ('results-v22.md', 3): 'The criteria, in the declared order',
+    ('results-v22.md', 4): '1. Displayed-group removals (criterion D)',
+    ('results-v22.md', 5): '1. Displayed-group removals (criterion D)',
+    ('results-v22.md', 35): '1. Displayed-group removals (15 test games)',
+    ('methods.md', 1): 'Paper A: the grouping methods compared',
+    ('methods.md', 2): 'LGREF V2 (#423)',
+    ('results-displayed-removals.md', 2): 'D(b): pairwise comparisons',
+    ('results-v2.md', 1): 'The declared comparison',
+    ('results-v2.md', 2): 'Exact rules',
+    ('results-v2.md', 3):
+        "Against V0 re-drawn to V2's shapes (the null for V2)",
+    ('results-v2.md', 4): 'Blind per-pair rating, V2 against V1 (kind b)',
+    ('results-v2.md', 5): 'Runs added after the freeze (#498, 2026-12-05)',
+    ('results-v2.md', 8): 'Runs added after the freeze (#498, 2026-12-05)',
+    ('results-test.md', 1):
+        'Primary (1): ablation metrics, development against test',
+    ('results-test.md', 2): 'development against test',
+    ('results-test.md', 3): 'Metric 10 on the test set',
+    ('results-test.md', 4): 'Metric 10 on the test set',
+    ('results-test.md', 6): 'same prompt, neutral labels)',
+    ('results-test.md', 7): 'BCubed F1 against the provisional test sheets',
+    ('results-random-draws.md', 1): 'Thirty draws',
+    ('results-dev.md', 10):
+        'Metric 10: stability of the ablation metrics under rewrites',
+    ('results-dev.md', 11):
+        'Metric 10: stability of the ablation metrics under rewrites',
+    ('results-dev.md', 12): 'Validation pass (#363)',
+    ('results-dev.md', 19): "Blind Claude review of each method's grouping",
+    ('results-v21.md', 1): 'Paper A: LGREF V2.1 beside V2.0 (#453)',
+    ('results-v21.md', 2):
+        'What C11 does to the rule level (development set)',
+    ('results-v21.md', 3):
+        'R1: consistency across equivalent encodings (objective, Metric 11)',
+    ('results-v21.md', 4):
+        'R1: consistency across equivalent encodings (objective, Metric 11)',
+    ('results-v21.md', 5):
+        'Amendment 1: the edge-weight affinity, refused again',
+    ('results-v21.md', 6): 'The V2.1 retry (2026-11-30)',
+    ('results-v21.md', 7): 'The frozen V2.1 on the test set (run once)',
+}
+
+
+def _template_directives():
+    with open(os.path.join(HERE, 'template.md'), encoding='utf-8') as h:
+        lines = h.read().split('\n')
+    found = []
+    for line in lines:
+        match = re.match(r'^@@table(_opt)? (\S+) (-?\d+)\s*$', line)
+        if match:
+            found.append((match.group(2), int(match.group(3)),
+                          bool(match.group(1))))
+    return found
+
+
+def test_every_table_directive_is_pinned_to_its_heading():
+    directives = _template_directives()
+    assert directives
+    for doc, number, optional in directives:
+        path = build.doc_path(doc)
+        if optional and not os.path.exists(path):
+            continue
+        assert (doc, number) in DIRECTIVE_HEADINGS, (
+            'pin the heading of new directive @@table {} {}'.format(
+                doc, number))
+        headings, _lines = build.tables_of(build.read(doc))[number - 1]
+        assert headings, (doc, number)
+        assert ' > '.join(headings).endswith(
+            DIRECTIVE_HEADINGS[(doc, number)]), (
+            doc, number, headings[-1])
+
+
+def test_the_heading_pin_catches_a_shifted_table():
+    """Mutation check: a table inserted before the pinned one moves it,
+    and the pinned heading no longer matches."""
+    text = build.read('protocol.md')
+    assert ' > '.join(build.tables_of(text)[8 - 1][0]).endswith(
+        DIRECTIVE_HEADINGS[('protocol.md', 8)])
+    shifted = text.replace('## Reference variants and probes',
+                           '| x |\n|---|\n| 1 |\n\n'
+                           '## Reference variants and probes', 1)
+    assert shifted != text
+    headings, _lines = build.tables_of(shifted)[8 - 1]
+    assert not ' > '.join(headings).endswith(
+        DIRECTIVE_HEADINGS[('protocol.md', 8)])
