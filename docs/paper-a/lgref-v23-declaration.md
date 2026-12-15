@@ -953,3 +953,10 @@ With both clarifications the dry-run result is unchanged: the only merge on the 
 repay into borrow. A hand-built test of the blocked branch now merges. These are corrections
 to make the declared shape coherent, not new choices. They are flagged to the coordinator,
 and K3t is measured with them.
+
+### Amendment 10d confirmed (2026-12-15)
+
+The coordinator confirmed both K3t clarifications of 10d. They were found by tests before any
+measurement, and the dry run is unchanged by them:
+- a setter must read an action positively;
+- a block must match B's full action term.
