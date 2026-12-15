@@ -987,3 +987,15 @@ homestead's removal check:
 - **The measure question.** Whether the removal check should compare only on states the
   variant can reach is a possible measure change. It goes to the user as its own question
   (`v23-removal-measure-note.md`). It is not part of amendment 10, and nothing is changed.
+
+### Amendment 10f (2026-12-15): K4 applies only to statements that read their action positively (coordinator's decision)
+
+This is consistent with 10d.
+- **What counts as reading the action positively.** A statement reads its action positively
+  when it is a `legal` statement for it, or has a `does` for it that is not under a negation.
+- **The rule.** K4 moves only such a statement. A blocked persistence statement, like
+  homestead's `flock#124` (`… & ~does(P,buy(sheep)) & …`), is not moved.
+- **The method.** `lgref_v23_c3f4p` (C3F + K4 as clarified), with `lgref_v23_c3f4pt` adding
+  K3t. Both are off by default.
+- **The check.** A dry run on homestead and corridor, and their removal checks re-scored from
+  the cache. No full battery on K or K4 (the coordinator's decision).
