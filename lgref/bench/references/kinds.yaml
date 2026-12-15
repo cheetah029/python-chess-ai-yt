@@ -128,3 +128,27 @@ game_kinds:
   domineering_4x4:
     language: [opponent, succ]
     ambiguous: []
+  # ---- held-out games, batch 3 (2026-12-15, #584): written by
+  # Claude, blind to every grouping and result, before any grouping
+  # method was run on them
+  go_5x5:
+    language: [differs, index, more, opponent, point, stone, succ, touches]
+    ambiguous: []
+  gardner_minichess:
+    language: [code, count, diag, differs, forward, index, one, opponent, orth, step, succ, tick, two]
+    ambiguous: [lastrow, leap, promo, slides]
+  stratego_mini:
+    language: [code, index, opponent, step, succ]
+    ambiguous: [arrangement, beats, home, piece, soldier]
+  colonel_blotto_mini:
+    language: [more, opponent, plus, succ, troops]
+    ambiguous: []
+  dominoes_double3:
+    language: [more, opponent, order, player, plus, succ]
+    ambiguous: [dealto, tile]
+  sealed_bid_auction:
+    language: [bidder, coin, more, opponent, plus, succ]
+    ambiguous: [value]
+  yahtzee:
+    language: [atleast, below, bit, dieidx, digit, dsum, more, opponent, player, plus, same, succ, tens, times]
+    ambiguous: [atleast63, box, face, lowerbox, upperbox, upperone, zero]

@@ -1,0 +1,138 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-15
+# game: dominoes_double3
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, batch 3, #584); behaviour checked only by running the engine
+# issue: #584
+index,statement,rules,ambiguous,note
+0,role(north),,,role declaration: no rule
+1,role(south),,,role declaration: no rule
+2,role(random),,,role declaration: no rule
+3,player(north),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,player(south),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+5,"opponent(north,south)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+6,"opponent(south,north)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+7,"tile(0,0)",dealing;laying,y,the double-three set: the tiles dealt and laid
+8,"tile(0,1)",dealing;laying,y,the double-three set: the tiles dealt and laid
+9,"tile(0,2)",dealing;laying,y,the double-three set: the tiles dealt and laid
+10,"tile(0,3)",dealing;laying,y,the double-three set: the tiles dealt and laid
+11,"tile(1,1)",dealing;laying,y,the double-three set: the tiles dealt and laid
+12,"tile(1,2)",dealing;laying,y,the double-three set: the tiles dealt and laid
+13,"tile(1,3)",dealing;laying,y,the double-three set: the tiles dealt and laid
+14,"tile(2,2)",dealing;laying,y,the double-three set: the tiles dealt and laid
+15,"tile(2,3)",dealing;laying,y,the double-three set: the tiles dealt and laid
+16,"tile(3,3)",dealing;laying,y,the double-three set: the tiles dealt and laid
+17,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+23,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+24,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+25,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+26,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+27,"succ(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+28,"succ(11,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+29,"succ(12,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+30,"succ(13,14)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+31,"succ(14,15)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+32,"succ(15,16)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+33,"succ(16,17)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+34,"succ(17,18)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+35,"succ(18,19)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+36,"succ(19,20)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+37,"succ(20,21)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+38,"succ(21,22)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+39,"succ(22,23)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+40,"succ(23,24)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+41,"succ(24,25)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+42,"succ(25,26)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+43,"succ(26,27)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+44,"succ(27,28)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+45,"succ(28,29)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+46,"succ(29,30)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+47,"succ(30,31)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+48,"plus(A,0,A) :- succ(A,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+49,"plus(A,B2,C2) :- succ(B,B2) & plus(A,B,C) & succ(C,C2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+50,"more(M,N) :- succ(N,M)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+51,"more(M,N) :- succ(K,M) & more(K,N)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+52,"order(1,0,0)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+53,"order(2,0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+54,"order(3,0,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+55,"order(4,0,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+56,"order(5,1,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+57,"order(6,1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+58,"order(7,1,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+59,"order(8,2,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+60,"order(9,2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+61,"order(10,3,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+62,"init(yard(0,0))",dealing,,all ten tiles start face down
+63,"init(yard(0,1))",dealing,,all ten tiles start face down
+64,"init(yard(0,2))",dealing,,all ten tiles start face down
+65,"init(yard(0,3))",dealing,,all ten tiles start face down
+66,"init(yard(1,1))",dealing,,all ten tiles start face down
+67,"init(yard(1,2))",dealing,,all ten tiles start face down
+68,"init(yard(1,3))",dealing,,all ten tiles start face down
+69,"init(yard(2,2))",dealing,,all ten tiles start face down
+70,"init(yard(2,3))",dealing,,all ten tiles start face down
+71,"init(yard(3,3))",dealing,,all ten tiles start face down
+72,init(todeal(6)),dealing,,
+73,"dealto(6,north)",dealing,,the order of the deal
+74,"dealto(5,south)",dealing,,the order of the deal
+75,"dealto(4,north)",dealing,,the order of the deal
+76,"dealto(3,south)",dealing,,the order of the deal
+77,"dealto(2,north)",dealing,,the order of the deal
+78,"dealto(1,south)",dealing,,the order of the deal
+79,dealing :- true(todeal(N)),dealing,,
+80,"legal(random,deal(A,B)) :- dealing & true(yard(A,B))",dealing,,
+81,"legal(P,noop) :- player(P) & dealing",dealing,,
+82,"next(hand(P,A,B)) :- does(random,deal(A,B)) & true(todeal(N)) & dealto(N,P)",dealing,,
+83,"sees(P,got(A,B)) :- does(random,deal(A,B)) & true(todeal(N)) & dealto(N,P)",seeing,,
+84,"next(todeal(M)) :- true(todeal(N)) & succ(M,N) & distinct(M,0)",dealing,,
+85,next(control(north)) :- true(todeal(1)),alternation,,north plays first
+86,"next(yard(A,B)) :- true(yard(A,B)) & ~does(random,deal(A,B)) & ~does(random,give(A,B))",dealing;drawing,y,the boneyard loses the tiles dealt and drawn
+87,"started :- true(ends(L,R))",laying,,
+88,"fits(A,B,left,B) :- true(ends(A,R)) & tile(A,B)",laying,,
+89,"fits(A,B,left,A) :- true(ends(B,R)) & tile(A,B)",laying,,
+90,"fits(A,B,right,B) :- true(ends(L,A)) & tile(A,B)",laying,,
+91,"fits(A,B,right,A) :- true(ends(L,B)) & tile(A,B)",laying,,
+92,"legal(north,lay(A,B,left)) :- true(control(north)) & ~started & true(hand(north,A,B))",laying,,the first tile is free
+93,"legal(P,lay(A,B,S)) :- true(control(P)) & true(hand(P,A,B)) & fits(A,B,S,E)",laying,,
+94,"canlay(P) :- true(hand(P,A,B)) & fits(A,B,S,E)",laying,,
+95,"sees(Q,laid(P,A,B,S)) :- does(P,lay(A,B,S)) & player(Q)",seeing,,
+96,"next(ends(A,B)) :- does(P,lay(A,B,S)) & ~started",laying,,
+97,"next(ends(E,R)) :- does(P,lay(A,B,left)) & started & fits(A,B,left,E) & true(ends(L,R))",laying,,
+98,"next(ends(L,E)) :- does(P,lay(A,B,right)) & started & fits(A,B,right,E) & true(ends(L,R))",laying,,
+99,"laying :- does(P,lay(A,B,S))",laying,,
+100,"next(ends(L,R)) :- true(ends(L,R)) & ~laying",laying,,
+101,"laid(P,A,B) :- does(P,lay(A,B,S))",laying,,
+102,"next(hand(P,A,B)) :- true(hand(P,A,B)) & ~laid(P,A,B)",laying,,
+103,"yardleft :- true(yard(A,B))",drawing,,
+104,mustdraw(P) :- true(control(P)) & ~dealing & ~canlay(P) & yardleft & ~fresh(P),drawing,,
+105,"fresh(P) :- true(control(P)) & ~started & true(hand(P,A,B))",drawing;laying,y,the opening player never draws
+106,"legal(P,draw) :- mustdraw(P)",drawing,,
+107,"legal(random,give(A,B)) :- mustdraw(P) & true(yard(A,B))",drawing,,
+108,"legal(random,noop) :- ~dealing & ~mustdraw(north) & ~mustdraw(south)",dealing;drawing,y,chance has nothing to do outside the deal and the draws
+109,"next(hand(P,A,B)) :- does(P,draw) & does(random,give(A,B))",drawing,,
+110,"sees(P,got(A,B)) :- does(P,draw) & does(random,give(A,B))",seeing,,
+111,"legal(P,pass) :- true(control(P)) & ~dealing & ~canlay(P) & ~yardleft & started",passing,,
+112,"legal(P,noop) :- player(P) & ~dealing & opponent(P,Q) & true(control(Q))",alternation,,
+113,"next(control(Q)) :- true(control(P)) & opponent(P,Q) & ~does(P,draw)",alternation;drawing,y,the turn passes unless the player drew
+114,"next(control(P)) :- true(control(P)) & does(P,draw)",drawing,,
+115,"holding(P) :- true(hand(P,A,B))",going_out,,
+116,out(P) :- player(P) & ~dealing & ~holding(P),going_out,,
+117,blocked :- ~dealing & started & ~yardleft & ~canlay(north) & ~canlay(south),blocking,,
+118,"pips(P,0,0) :- player(P)",blocking,,
+119,"pips(P,I,T) :- succ(H,I) & order(I,A,B) & true(hand(P,A,B)) & pips(P,H,S) & plus(S,A,U) & plus(U,B,T)",blocking,,
+120,"pips(P,I,S) :- succ(H,I) & order(I,A,B) & ~true(hand(P,A,B)) & pips(P,H,S) & player(P)",blocking,,
+121,"lighter(P) :- pips(P,10,S) & opponent(P,Q) & pips(Q,10,T) & more(T,S)",blocking,,
+122,won(P) :- out(P),going_out,,
+123,won(P) :- blocked & lighter(P),blocking,,
+124,over :- won(P),going_out;blocking,y,a decided game
+125,terminal :- out(P),going_out,,
+126,terminal :- blocked,blocking,,
+127,"goal(P,100) :- won(P)",going_out;blocking,y,going out or the lighter hand wins
+128,"goal(P,0) :- opponent(P,Q) & won(Q)",going_out;blocking,y,going out or the lighter hand wins
+129,"goal(P,50) :- player(P) & blocked & ~over",blocking,,
+130,"goal(random,0)",,y,the random role's fixed payoff: no rule

@@ -1,0 +1,269 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-15
+# game: yahtzee
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, batch 3, #584); behaviour checked only by running the engine
+# issue: #584
+index,statement,rules,ambiguous,note
+0,role(red),,,role declaration: no rule
+1,role(blue),,,role declaration: no rule
+2,role(random),,,role declaration: no rule
+3,player(red),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,player(blue),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+5,"opponent(red,blue)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+6,"opponent(blue,red)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+7,dieidx(1),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+8,dieidx(2),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+9,dieidx(3),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+10,dieidx(4),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+11,dieidx(5),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+12,face(1),rolling,,the faces of a die: the rolling rule's content
+13,face(2),rolling,,the faces of a die: the rolling rule's content
+14,face(3),rolling,,the faces of a die: the rolling rule's content
+15,face(4),rolling,,the faces of a die: the rolling rule's content
+16,face(5),rolling,,the faces of a die: the rolling rule's content
+17,face(6),rolling,,the faces of a die: the rolling rule's content
+18,digit(0),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,digit(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,digit(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,digit(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,digit(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+23,digit(5),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+24,digit(6),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+25,digit(7),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+26,digit(8),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+27,digit(9),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+28,bit(0),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+29,bit(1),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+30,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+31,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+32,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+33,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+34,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+35,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+36,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+37,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+38,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+39,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+40,"succ(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+41,"succ(11,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+42,"succ(12,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+43,"succ(13,14)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+44,"succ(14,15)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+45,"succ(15,16)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+46,"succ(16,17)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+47,"succ(17,18)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+48,"succ(18,19)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+49,"succ(19,20)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+50,"succ(20,21)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+51,"succ(21,22)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+52,"succ(22,23)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+53,"succ(23,24)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+54,"succ(24,25)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+55,"succ(25,26)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+56,"succ(26,27)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+57,"succ(27,28)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+58,"succ(28,29)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+59,"succ(29,30)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+60,"succ(30,31)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+61,"plus(A,0,A) :- succ(A,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+62,"plus(A,B2,C2) :- succ(B,B2) & plus(A,B,C) & succ(C,C2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+63,"dsum(A,B,C,S,0) :- digit(A) & digit(B) & bit(C) & plus(A,B,X) & plus(X,C,S) & digit(S)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+64,"dsum(A,B,C,S,1) :- digit(A) & digit(B) & bit(C) & plus(A,B,X) & plus(X,C,Y) & plus(10,S,Y) & digit(S)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+65,"tens(0,0,0)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+66,"tens(1,0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+67,"tens(2,0,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+68,"tens(3,0,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+69,"tens(4,0,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+70,"tens(5,0,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+71,"tens(6,0,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+72,"tens(7,0,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+73,"tens(8,0,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+74,"tens(9,0,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+75,"tens(10,1,0)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+76,"tens(11,1,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+77,"tens(12,1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+78,"tens(13,1,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+79,"tens(14,1,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+80,"tens(15,1,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+81,"tens(16,1,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+82,"tens(17,1,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+83,"tens(18,1,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+84,"tens(19,1,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+85,"tens(20,2,0)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+86,"tens(21,2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+87,"tens(22,2,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+88,"tens(23,2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+89,"tens(24,2,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+90,"tens(25,2,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+91,"tens(26,2,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+92,"tens(27,2,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+93,"tens(28,2,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+94,"tens(29,2,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+95,"tens(30,3,0)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+96,"tens(31,3,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+97,"tens(32,3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+98,"tens(33,3,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+99,"tens(34,3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+100,"tens(35,3,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+101,"tens(36,3,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+102,"tens(37,3,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+103,"tens(38,3,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+104,"tens(39,3,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+105,"tens(40,4,0)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+106,"tens(41,4,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+107,"tens(42,4,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+108,"tens(43,4,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+109,"tens(44,4,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+110,"tens(45,4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+111,"tens(46,4,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+112,"tens(47,4,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+113,"tens(48,4,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+114,"tens(49,4,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+115,"tens(50,5,0)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+116,"upperbox(1,ones)",upper_boxes,,which number each upper box counts
+117,"upperbox(2,twos)",upper_boxes,,which number each upper box counts
+118,"upperbox(3,threes)",upper_boxes,,which number each upper box counts
+119,"upperbox(4,fours)",upper_boxes,,which number each upper box counts
+120,"upperbox(5,fives)",upper_boxes,,which number each upper box counts
+121,"upperbox(6,sixes)",upper_boxes,,which number each upper box counts
+122,lowerbox(three_kind),scorecard,,the thirteen boxes of the scorecard
+123,lowerbox(four_kind),scorecard,,the thirteen boxes of the scorecard
+124,lowerbox(full_house),scorecard,,the thirteen boxes of the scorecard
+125,lowerbox(small_straight),scorecard,,the thirteen boxes of the scorecard
+126,lowerbox(large_straight),scorecard,,the thirteen boxes of the scorecard
+127,lowerbox(yahtzee),scorecard,,the thirteen boxes of the scorecard
+128,lowerbox(chance),scorecard,,the thirteen boxes of the scorecard
+129,"box(C) :- upperbox(F,C)",scorecard,,the thirteen boxes of the scorecard
+130,box(C) :- lowerbox(C),scorecard,,the thirteen boxes of the scorecard
+131,"upperone(C) :- upperbox(F,C)",upper_boxes;upper_bonus,y,the upper boxes: scored and counted toward the bonus
+132,init(control(red)),turns,,
+133,init(rolls(1)),rerolling,,
+134,init(tofill(1)),rolling,,every turn begins with all five dice to roll
+135,init(tofill(2)),rolling,,every turn begins with all five dice to roll
+136,init(tofill(3)),rolling,,every turn begins with all five dice to roll
+137,init(tofill(4)),rolling,,every turn begins with all five dice to roll
+138,init(tofill(5)),rolling,,every turn begins with all five dice to roll
+139,"init(upper(red,0,0,0))",upper_bonus,,
+140,"init(total(red,0,0,0,0))",scorecard,,
+141,"init(upper(blue,0,0,0))",upper_bonus,,
+142,"init(total(blue,0,0,0,0))",scorecard,,
+143,filling :- true(tofill(I)),rolling,,
+144,"below(I,J) :- succ(I,J) & dieidx(I)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+145,"below(I,K) :- succ(I,J) & below(J,K) & dieidx(I)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+146,"earlier(I) :- true(tofill(I)) & true(tofill(J)) & below(J,I)",rolling,,
+147,first(I) :- true(tofill(I)) & ~earlier(I),rolling,,
+148,"legal(random,roll(V)) :- filling & face(V)",rolling,,
+149,"legal(random,noop) :- ~filling",rolling,,
+150,"legal(P,noop) :- player(P) & filling",rolling,,
+151,"legal(P,noop) :- player(P) & ~filling & opponent(P,Q) & true(control(Q))",turns,,
+152,"next(die(I,V)) :- first(I) & does(random,roll(V))",rolling,,
+153,next(tofill(I)) :- true(tofill(I)) & ~first(I),rolling,,
+154,"sees(P,rolled(I,V)) :- player(P) & first(I) & does(random,roll(V))",seeing,,
+155,"zero(0,0,0,0,0)",rerolling,,a reroll rerolls at least one die
+156,"legal(P,reroll(A,B,C,D,E)) :- true(control(P)) & ~filling & true(rolls(N)) & distinct(N,3) & bit(A) & bit(B) & bit(C) & bit(D) & bit(E) & ~zero(A,B,C,D,E)",rerolling,,
+157,"again(1) :- does(P,reroll(1,B,C,D,E))",rerolling,,
+158,"again(2) :- does(P,reroll(A,1,C,D,E))",rerolling,,
+159,"again(3) :- does(P,reroll(A,B,1,D,E))",rerolling,,
+160,"again(4) :- does(P,reroll(A,B,C,1,E))",rerolling,,
+161,"again(5) :- does(P,reroll(A,B,C,D,1))",rerolling,,
+162,"rerolling :- does(P,reroll(A,B,C,D,E))",rerolling,,
+163,next(tofill(I)) :- again(I),rerolling,,
+164,"next(die(I,V)) :- true(die(I,V)) & ~again(I) & ~scoring",rerolling;rolling,y,dice not rerolled are kept until the box is scored
+165,"next(rolls(M)) :- true(rolls(N)) & rerolling & succ(N,M)",rerolling,,
+166,next(rolls(N)) :- true(rolls(N)) & ~rerolling & ~scoring,rerolling,,
+167,"sees(P,rerolled(A,B,C,D,E)) :- player(P) & does(Q,reroll(A,B,C,D,E))",seeing,,
+168,"countto(F,0,0) :- face(F)",upper_boxes;kinds;full_house;yahtzee_box,y,how many dice show each number
+169,"countto(F,I,M) :- succ(H,I) & dieidx(I) & true(die(I,F)) & countto(F,H,N) & succ(N,M)",upper_boxes;kinds;full_house;yahtzee_box,y,how many dice show each number
+170,"countto(F,I,N) :- succ(H,I) & dieidx(I) & ~true(die(I,F)) & countto(F,H,N)",upper_boxes;kinds;full_house;yahtzee_box,y,how many dice show each number
+171,"count(F,N) :- countto(F,5,N)",upper_boxes;kinds;full_house;yahtzee_box,y,how many dice show each number
+172,"sumto(0,0)",kinds;chance_box,y,the sum of the dice
+173,"sumto(I,T) :- succ(H,I) & dieidx(I) & true(die(I,V)) & sumto(H,S) & plus(S,V,T)",kinds;chance_box,y,the sum of the dice
+174,"dicesum(S) :- sumto(5,S)",kinds;chance_box,y,the sum of the dice
+175,"times(F,0,0) :- face(F)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+176,"times(F,M,T) :- succ(N,M) & atleast(M,5) & times(F,N,S) & plus(S,F,T)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+177,"facesum(F,T) :- count(F,N) & times(F,N,T)",upper_boxes,,
+178,"atleast(N,N) :- succ(N,X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+179,"atleast(N,M) :- more(M,N)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+180,"has(V) :- true(die(I,V))",straights,,
+181,"kind(3) :- count(F,N) & atleast(3,N)",kinds,,
+182,"kind(4) :- count(F,N) & atleast(4,N)",kinds,,
+183,"kind(5) :- count(F,5)",yahtzee_box,,
+184,"pair2 :- count(F,2)",full_house,,
+185,"triple3 :- count(F,3)",full_house,,
+186,fullhouse :- triple3 & pair2,full_house,,
+187,run4 :- has(1) & has(2) & has(3) & has(4),straights,,
+188,run4 :- has(2) & has(3) & has(4) & has(5),straights,,
+189,run4 :- has(3) & has(4) & has(5) & has(6),straights,,
+190,run5 :- has(1) & has(2) & has(3) & has(4) & has(5),straights,,
+191,run5 :- has(2) & has(3) & has(4) & has(5) & has(6),straights,,
+192,"yface(F) :- count(F,5)",joker,,
+193,"open(P,C) :- player(P) & box(C) & ~true(filled(P,C))",scorecard,,
+194,"joker(P) :- true(control(P)) & kind(5) & true(filled(P,yahtzee))",joker,,
+195,"anylower(P) :- lowerbox(C) & open(P,C)",joker,,
+196,"faceopen(P) :- yface(F) & upperbox(F,C) & open(P,C)",joker,,
+197,"allowed(P,C) :- true(control(P)) & ~joker(P) & open(P,C)",scorecard;joker,y,without five of a kind any empty box
+198,"allowed(P,C) :- joker(P) & yface(F) & upperbox(F,C) & open(P,C)",joker,,
+199,"allowed(P,C) :- joker(P) & ~faceopen(P) & lowerbox(C) & open(P,C)",joker,,
+200,"allowed(P,C) :- joker(P) & ~faceopen(P) & ~anylower(P) & upperone(C) & open(P,C)",joker,,
+201,"legal(P,score(C)) :- true(control(P)) & ~filling & allowed(P,C)",scorecard,,
+202,jokered :- joker(P),joker,,
+203,"worth(C,V) :- upperbox(F,C) & facesum(F,V)",upper_boxes,,
+204,"worth(three_kind,S) :- kind(3) & dicesum(S)",kinds,,
+205,"worth(three_kind,0) :- ~kind(3)",kinds,,
+206,"worth(four_kind,S) :- kind(4) & dicesum(S)",kinds,,
+207,"worth(four_kind,0) :- ~kind(4)",kinds,,
+208,"worth(full_house,25) :- fullhouse",full_house,,
+209,"worth(full_house,25) :- jokered",joker,,
+210,"worth(full_house,0) :- ~fullhouse & ~jokered",full_house,,
+211,"worth(small_straight,30) :- run4",straights,,
+212,"worth(small_straight,30) :- jokered",joker,,
+213,"worth(small_straight,0) :- ~run4 & ~jokered",straights,,
+214,"worth(large_straight,40) :- run5",straights,,
+215,"worth(large_straight,40) :- jokered",joker,,
+216,"worth(large_straight,0) :- ~run5 & ~jokered",straights,,
+217,"worth(yahtzee,50) :- kind(5)",yahtzee_box,,
+218,"worth(yahtzee,0) :- ~kind(5)",yahtzee_box,,
+219,"worth(chance,S) :- dicesum(S)",chance_box,,
+220,"scoring :- does(P,score(C))",scorecard,,
+221,"next(filled(P,C)) :- does(P,score(C))",scorecard,,
+222,"next(filled(P,C)) :- true(filled(P,C))",scorecard,,
+223,"next(fifty(P)) :- does(P,score(yahtzee)) & kind(5)",yahtzee_bonus,,
+224,next(fifty(P)) :- true(fifty(P)),yahtzee_bonus,,
+225,"gain(P,T,U) :- does(P,score(C)) & worth(C,V) & tens(V,T,U)",scorecard,,
+226,"newupper(P,H2,T2,U2) :- does(P,score(C)) & upperone(C) & gain(P,T,U) & true(upper(P,H,T1,U1)) & dsum(U1,U,0,U2,C0) & dsum(T1,T,C0,T2,C1) & dsum(H,0,C1,H2,C2)",upper_bonus,,
+227,"next(upper(P,H,T,U)) :- newupper(P,H,T,U)",upper_bonus,,
+228,"updated(P) :- newupper(P,H,T,U)",upper_bonus,,
+229,"next(upper(P,H,T,U)) :- true(upper(P,H,T,U)) & ~updated(P)",upper_bonus,,
+230,"atleast63(H,T,U) :- digit(H) & digit(T) & digit(U) & distinct(H,0)",upper_bonus,,63 or more in the upper boxes
+231,"atleast63(0,T,U) :- digit(T) & digit(U) & atleast(7,T)",upper_bonus,,63 or more in the upper boxes
+232,"atleast63(0,6,U) :- digit(U) & atleast(3,U)",upper_bonus,,63 or more in the upper boxes
+233,"earnsbonus(P) :- newupper(P,H,T,U) & atleast63(H,T,U) & ~true(bonused(P))",upper_bonus,,
+234,next(bonused(P)) :- earnsbonus(P),upper_bonus,,
+235,next(bonused(P)) :- true(bonused(P)),upper_bonus,,
+236,"extra(P) :- does(P,score(C)) & kind(5) & true(fifty(P))",yahtzee_bonus,,
+237,"step1(P,A,B,C,D) :- gain(P,T,U) & true(total(P,T3,T2,T1,T0)) & dsum(T0,U,0,D,C0) & dsum(T1,T,C0,C,C1) & dsum(T2,0,C1,B,C2) & dsum(T3,0,C2,A,C3)",scorecard,,
+238,"step2(P,A,B,C,D) :- earnsbonus(P) & step1(P,W,X,Y,Z) & dsum(Z,5,0,D,C0) & dsum(Y,3,C0,C,C1) & dsum(X,0,C1,B,C2) & dsum(W,0,C2,A,C3)",upper_bonus,,
+239,"step2(P,W,X,Y,Z) :- step1(P,W,X,Y,Z) & ~earnsbonus(P)",upper_bonus,,
+240,"step3(P,A,B,C,D) :- extra(P) & step2(P,W,X,Y,Z) & dsum(X,1,0,B,C2) & dsum(W,0,C2,A,C3) & same(Y,C) & same(Z,D)",yahtzee_bonus,,
+241,"same(X,X) :- digit(X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+242,"step3(P,W,X,Y,Z) :- step2(P,W,X,Y,Z) & ~extra(P)",yahtzee_bonus,,
+243,"next(total(P,A,B,C,D)) :- step3(P,A,B,C,D)",scorecard;upper_bonus;yahtzee_bonus,y,"the new total, with any bonus"
+244,"scored(P) :- does(P,score(C))",scorecard,,
+245,"next(total(P,A,B,C,D)) :- true(total(P,A,B,C,D)) & ~scored(P)",scorecard,,
+246,"next(control(Q)) :- true(control(P)) & opponent(P,Q) & scoring",turns,,
+247,next(control(P)) :- true(control(P)) & ~scoring,turns,,
+248,next(rolls(1)) :- scoring,turns;rerolling,y,a new turn has its three rolls
+249,next(tofill(I)) :- scoring & dieidx(I),turns;rolling,y,a new turn rolls all five dice
+250,"unfilled :- open(P,C)",ending,,
+251,terminal :- ~unfilled,ending,,
+252,"more(M,N) :- succ(N,M)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+253,"more(M,N) :- succ(K,M) & more(K,N)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+254,"beats(P) :- true(total(P,A,B,C,D)) & opponent(P,Q) & true(total(Q,A2,B2,C2,D2)) & more(A,A2)",winning,,
+255,"beats(P) :- true(total(P,A,B,C,D)) & opponent(P,Q) & true(total(Q,A,B2,C2,D2)) & more(B,B2)",winning,,
+256,"beats(P) :- true(total(P,A,B,C,D)) & opponent(P,Q) & true(total(Q,A,B,C2,D2)) & more(C,C2)",winning,,
+257,"beats(P) :- true(total(P,A,B,C,D)) & opponent(P,Q) & true(total(Q,A,B,C,D2)) & more(D,D2)",winning,,
+258,"goal(P,100) :- beats(P)",winning,,
+259,"goal(P,0) :- opponent(P,Q) & beats(Q)",winning,,
+260,"goal(P,50) :- player(P) & ~beats(P) & opponent(P,Q) & ~beats(Q)",winning,,
+261,"goal(random,0)",,y,the random role's fixed payoff: no rule

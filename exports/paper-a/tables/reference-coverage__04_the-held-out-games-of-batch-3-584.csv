@@ -1,0 +1,9 @@
+game,rules,coverage,alternatives,not covered
+go_5x5,9,9,—,—
+gardner_minichess,14,13,—,moving
+stratego_mini,8,7,—,seeing
+colonel_blotto_mini,5,5,—,—
+dominoes_double3,8,6,—,"dealing, seeing"
+yahtzee,16,14,—,"seeing, scorecard"
+sealed_bid_auction,7,6,—,seeing
+total,67,60,0,7

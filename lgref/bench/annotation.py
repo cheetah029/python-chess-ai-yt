@@ -436,6 +436,89 @@ RULES = {
         'upright moves first. On a turn, upright covers two empty cells '
         'one above the other; across covers two empty cells side by side. '
         'A player who cannot cover two such cells on their turn loses.'),
+    # ---- held-out, batch 3 (2026-12-15, #584; never grouped before
+    # V2.3) ----
+    'go_5x5': (
+        'Go on a 5x5 board. Black and white take turns, black first; a '
+        'move places a stone on an empty point or passes. Stones of one '
+        'colour touching along rows and columns form a group; its '
+        'liberties are the empty points next to it. After a stone is '
+        'placed, every enemy group with no liberty is captured. A move that '
+        'leaves its own group without a liberty after those captures is '
+        'not allowed. Ko: a single stone that captures exactly one stone '
+        'and is left with that point as its only liberty may not be taken '
+        'back at once. Two passes in a row end the game: each player counts '
+        'their stones and the empty points surrounded only by their stones; '
+        'more wins, equal draws. If the same whole-board position (with the '
+        'same player to move) occurs for the third time, the game is '
+        'drawn.'),
+    'gardner_minichess': (
+        'Chess on a 5x5 board. Each side has, on its back row from left to '
+        'right, a rook, knight, bishop, queen and king, and five pawns in '
+        'front; white moves first. The pieces move and capture as in chess, '
+        'except that there is no castling, a pawn never moves two squares, '
+        'and there is no en passant. A pawn reaching the last row becomes a '
+        'queen, rook, bishop or knight. No move may leave one\'s own king '
+        'attacked. A player with no legal move loses if their king is '
+        'attacked (checkmate) and otherwise draws (stalemate). A position '
+        'occurring for the fifth time, or 75 moves by each side without a '
+        'capture or a pawn move, ends the game drawn.'),
+    'stratego_mini': (
+        'Two players, south and north, on a 4x4 board, each with a flag and '
+        'three soldiers of ranks 1, 2 and 3. First both secretly and at the '
+        'same time arrange their four pieces on their own back row. Then '
+        'they take turns, south first, each moving one soldier one square '
+        'along a row or column (the flag never moves). The enemy\'s ranks '
+        'are hidden. Moving onto an enemy piece is an attack: both ranks are '
+        'shown, the higher rank removes the lower, and equal ranks are both '
+        'removed. A soldier that attacks the flag takes it and wins. A '
+        'player who cannot move loses. If the same position (pieces, ranks '
+        'and the player to move) occurs for the third time, the game is '
+        'drawn.'),
+    'colonel_blotto_mini': (
+        'Two players, red and blue, play three rounds. In each round both '
+        'secretly and at the same time split five troops over three '
+        'battlefields. A battlefield goes to whoever sent more troops there '
+        '(equal: nobody). Whoever takes more battlefields wins the round '
+        '(equal: nobody). After three rounds, whoever won more rounds wins; '
+        'an equal count is a draw.'),
+    'dominoes_double3': (
+        'Dominoes with the ten tiles 0-0 to 3-3. Chance deals three tiles to '
+        'each of north and south; the other four stay face down in the '
+        'boneyard, and each player sees only their own tiles. North opens '
+        'with any tile. After that a player lays a tile matching one of the '
+        'two open ends of the line, on that end. A player who cannot lay a '
+        'tile draws one from the boneyard and tries again, until able to '
+        'lay one or until the boneyard is empty, and then passes. The first '
+        'player to lay all their tiles wins. If neither can lay a tile and '
+        'the boneyard is empty, the player with fewer spots in hand wins; '
+        'equal spots draw.'),
+    'yahtzee': (
+        'Yahtzee for two players, red and blue, who take 13 turns each, red '
+        'first. A turn begins with a roll of five dice; the player may '
+        'reroll any of the dice up to twice, and must then score the dice '
+        'in one empty box: ones to sixes (the sum of the dice showing that '
+        'number), three of a kind and four of a kind (the sum of all dice, '
+        'if at least three or four match, else 0), full house (25 for three '
+        'of one number and two of another), small straight (30 for four in '
+        'a row), large straight (40 for five in a row), yahtzee (50 for five '
+        'of a kind) and chance (the sum of all dice). 63 or more in the six '
+        'upper boxes earns a bonus of 35. Another five of a kind, when the '
+        'yahtzee box holds 50, earns 100. When five of a kind is rolled and '
+        'the yahtzee box is already filled, it must go in the upper box of '
+        'that number if empty, else in any empty lower box (where full '
+        'house and the straights then count in full), else in any empty '
+        'upper box for 0. When both scorecards are full the higher total '
+        'wins; equal totals draw.'),
+    'sealed_bid_auction': (
+        'Two bidders, red and blue, each start with 4 coins. Two items are '
+        'sold one after the other. For each, chance gives each bidder a '
+        'private value of 1, 2 or 3 for it, seen only by that bidder. Both '
+        'then bid at the same time, from 0 up to their coins. The higher bid '
+        'wins the item and pays its bid; equal bids are settled by a fair '
+        'coin. Both see the bids and the winner. At the end, each bidder\'s '
+        'value won plus coins left decides: the higher total wins, equal '
+        'totals draw.'),
     'synth_independent': _SYNTH_RULES,
     'synth_shared': _SYNTH_RULES,
     'synth_redundant': _SYNTH_RULES + (

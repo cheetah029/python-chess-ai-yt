@@ -377,6 +377,40 @@ by hand from the cut's definition.
 - **The Kriegspiel ending removal** lets a player who has nothing left
   to name pass (PASS): on a full grid a player may still name the
   opponent's cells until each is found taken.
+## The held-out games of batch 3 (#584)
+
+Written on **2026-12-15** by the Claude agent that wrote the games,
+under the conventions above and the authoring conditions of the batch-3
+development games (no grouping, groupings document or result opened or
+run; the guard was read, the guard's fingerprints computed).
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| go_5x5 | 9 | 9 | — | — |
+| gardner_minichess | 14 | 13 | — | moving |
+| stratego_mini | 8 | 7 | — | seeing |
+| colonel_blotto_mini | 5 | 5 | — | — |
+| dominoes_double3 | 8 | 6 | — | dealing, seeing |
+| yahtzee | 16 | 14 | — | seeing, scorecard |
+| sealed_bid_auction | 7 | 6 | — | seeing |
+| **total** | **67** | **60** | **0** | **7** |
+
+- **Minichess `moving`**: without ordinary moves white has none at the
+  start (no pawn can promote), while the no-move test (which reads the
+  safety test, not the legal moves) still sees moves, so the start is a
+  non-terminal state with no legal move: not a game (tested). A piece's removal removes its starting
+  placement and its attacks; the king keeps its placement (check is
+  about it).
+- **Yahtzee `scorecard`**: without the scorecard there is no box to
+  fill, and under the game's own ending (no empty box left) the start
+  is terminal (tested). Each kind of box is its own rule, and its
+  removal takes the box off the card.
+- **Dominoes `dealing`**: without the deal both hands are empty and both
+  players are out at the start, terminal (tested).
+- **`seeing`** (Stratego, dominoes, Yahtzee, auction): percepts only.
+- Several removals never end (no placing in Go ends by two passes; no
+  arranging in Stratego, no passing in dominoes and others stall); the
+  well-formedness checks do not require termination.
 
 ## Checks
 

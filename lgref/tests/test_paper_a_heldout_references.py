@@ -46,6 +46,24 @@ FIXED_TABLES = {
                            'plain', 'player', 'plus', 'snake', 'square',
                            'succ'},
     'domineering_4x4': {'opponent', 'succ'},
+    # batch 3 (#584)
+    'go_5x5': {'differs', 'index', 'more', 'opponent', 'point', 'stone',
+               'succ', 'touches'},
+    'gardner_minichess': {'code', 'count', 'diag', 'differs', 'forward',
+                          'index', 'lastrow', 'leap', 'one', 'opponent',
+                          'orth', 'promo', 'slides', 'step', 'succ', 'tick',
+                          'two'},
+    'stratego_mini': {'arrangement', 'beats', 'code', 'home', 'index',
+                      'opponent', 'piece', 'soldier', 'step', 'succ'},
+    'colonel_blotto_mini': {'more', 'opponent', 'plus', 'succ', 'troops'},
+    'dominoes_double3': {'dealto', 'more', 'opponent', 'order', 'player',
+                         'plus', 'succ', 'tile'},
+    'sealed_bid_auction': {'bidder', 'coin', 'more', 'opponent', 'plus',
+                           'succ', 'value'},
+    'yahtzee': {'atleast', 'atleast63', 'below', 'bit', 'box', 'dieidx',
+                'digit', 'dsum', 'face', 'lowerbox', 'more', 'opponent',
+                'player', 'plus', 'same', 'succ', 'tens', 'times',
+                'upperbox', 'upperone', 'zero'},
 }
 
 #: The rules of each sheet (`setup` excluded).
@@ -61,7 +79,30 @@ RULES = {
                            'winning'},
     'domineering_4x4': {'upright_move', 'across_move', 'alternation',
                         'no_move_loss'},
+    # batch 3 (#584)
+    'go_5x5': {'placing', 'capturing', 'no_suicide', 'ko', 'passing',
+               'alternation', 'repetition', 'scoring', 'ending'},
+    'gardner_minichess': {'king', 'queen', 'rook', 'bishop', 'knight',
+                          'pawn', 'promotion', 'moving', 'check',
+                          'checkmate', 'stalemate', 'repetition',
+                          'seventy_five_moves', 'alternation'},
+    'stratego_mini': {'arranging', 'moving', 'attacking', 'flag_capture',
+                      'no_move_loss', 'alternation', 'seeing',
+                      'repetition'},
+    'colonel_blotto_mini': {'allocating', 'battlefields', 'round_winning',
+                            'rounds', 'winning'},
+    'dominoes_double3': {'dealing', 'seeing', 'laying', 'drawing',
+                         'passing', 'alternation', 'going_out', 'blocking'},
+    'sealed_bid_auction': {'valuing', 'seeing', 'bidding', 'paying',
+                           'tie_break', 'items', 'scoring'},
+    'yahtzee': {'rolling', 'seeing', 'rerolling', 'scorecard', 'upper_boxes',
+                'kinds', 'full_house', 'straights', 'yahtzee_box',
+                'chance_box', 'upper_bonus', 'yahtzee_bonus', 'joker',
+                'turns', 'ending', 'winning'},
 }
+
+#: The third batch's sheets were written for #584, on 2026-12-15.
+BATCH3 = set(catalog.HELDOUT_BATCH_3)
 
 
 def _kinds(game):
@@ -74,8 +115,8 @@ def _verdicts(game):
         return yaml.safe_load(handle)['fixed_tables'][game]
 
 
-def test_the_heldout_set_is_six_games():
-    assert len(HELDOUT) == 6 == len(RULES) == len(FIXED_TABLES)
+def test_the_heldout_set_is_thirteen_games():
+    assert len(HELDOUT) == 13 == len(RULES) == len(FIXED_TABLES)
     assert set(RULES) == set(HELDOUT)
 
 
@@ -87,8 +128,12 @@ def test_sheet_matches_description_and_is_blind(game):
     assert 'blind' in sheet.author
     assert 'geometry and arithmetic are language' in \
         sheet.meta['conventions']
-    assert sheet.meta['issue'] == '#534'
-    assert sheet.meta['date'] == '2026-12-08'
+    if game in BATCH3:
+        assert sheet.meta['issue'] == '#584'
+        assert sheet.meta['date'] == '2026-12-15'
+    else:
+        assert sheet.meta['issue'] == '#534'
+        assert sheet.meta['date'] == '2026-12-08'
 
 
 @pytest.mark.parametrize('game', HELDOUT)

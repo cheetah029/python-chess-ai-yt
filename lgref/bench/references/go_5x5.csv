@@ -1,0 +1,152 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-15
+# game: go_5x5
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, batch 3, #584); behaviour checked only by running the engine
+# issue: #584
+index,statement,rules,ambiguous,note
+0,role(black),,,role declaration: no rule
+1,role(white),,,role declaration: no rule
+2,"opponent(black,white)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+3,"opponent(white,black)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,stone(black),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+5,stone(white),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+6,index(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,index(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,index(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,index(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,index(5),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,"succ(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,"succ(11,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+23,"succ(12,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+24,"succ(13,14)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+25,"succ(14,15)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+26,"succ(15,16)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+27,"succ(16,17)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+28,"succ(17,18)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+29,"succ(18,19)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+30,"succ(19,20)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+31,"succ(20,21)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+32,"succ(21,22)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+33,"succ(22,23)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+34,"succ(23,24)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+35,"succ(24,25)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+36,"succ(25,26)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+37,"touches(X,Y,X2,Y) :- succ(X,X2) & index(X) & index(X2) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+38,"touches(X,Y,X2,Y) :- succ(X2,X) & index(X) & index(X2) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+39,"touches(X,Y,X,Y2) :- succ(Y,Y2) & index(Y) & index(Y2) & index(X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+40,"touches(X,Y,X,Y2) :- succ(Y2,Y) & index(Y) & index(Y2) & index(X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+41,"differs(A,B,X,Y) :- index(A) & index(B) & index(X) & index(Y) & distinct(A,X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+42,"differs(A,B,X,Y) :- index(A) & index(B) & index(X) & index(Y) & distinct(B,Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+43,"point(1,1,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+44,"point(2,2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+45,"point(3,3,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+46,"point(4,4,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+47,"point(5,5,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+48,"point(6,1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+49,"point(7,2,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+50,"point(8,3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+51,"point(9,4,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+52,"point(10,5,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+53,"point(11,1,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+54,"point(12,2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+55,"point(13,3,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+56,"point(14,4,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+57,"point(15,5,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+58,"point(16,1,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+59,"point(17,2,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+60,"point(18,3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+61,"point(19,4,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+62,"point(20,5,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+63,"point(21,1,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+64,"point(22,2,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+65,"point(23,3,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+66,"point(24,4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+67,"point(25,5,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+68,"init(cell(1,1,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+69,"init(cell(2,1,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+70,"init(cell(3,1,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+71,"init(cell(4,1,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+72,"init(cell(5,1,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+73,"init(cell(1,2,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+74,"init(cell(2,2,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+75,"init(cell(3,2,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+76,"init(cell(4,2,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+77,"init(cell(5,2,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+78,"init(cell(1,3,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+79,"init(cell(2,3,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+80,"init(cell(3,3,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+81,"init(cell(4,3,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+82,"init(cell(5,3,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+83,"init(cell(1,4,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+84,"init(cell(2,4,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+85,"init(cell(3,4,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+86,"init(cell(4,4,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+87,"init(cell(5,4,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+88,"init(cell(1,5,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+89,"init(cell(2,5,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+90,"init(cell(3,5,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+91,"init(cell(4,5,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+92,"init(cell(5,5,empty))",placing,,the empty board (as in tic-tac-toe's sheet)
+93,init(control(black)),alternation,,
+94,"free(X,Y,A,B) :- true(cell(X,Y,C)) & stone(C) & touches(X,Y,A2,B2) & true(cell(A2,B2,empty)) & differs(A2,B2,A,B)",capturing;no_suicide,y,a group's liberties other than the point played: read by capture and by the suicide test
+95,"free(X,Y,A,B) :- true(cell(X,Y,C)) & stone(C) & touches(X,Y,X2,Y2) & true(cell(X2,Y2,C)) & free(X2,Y2,A,B)",capturing;no_suicide,y,a group's liberties other than the point played: read by capture and by the suicide test
+96,"takes(P,A,B) :- opponent(P,Q) & touches(A,B,X,Y) & true(cell(X,Y,Q)) & ~free(X,Y,A,B)",capturing;no_suicide,y,a capture makes a placement legal although it has no liberty of its own
+97,"breathes(P,A,B) :- touches(A,B,X,Y) & true(cell(X,Y,empty)) & stone(P)",no_suicide,,
+98,"breathes(P,A,B) :- touches(A,B,X,Y) & true(cell(X,Y,P)) & free(X,Y,A,B)",no_suicide,,
+99,"breathes(P,A,B) :- takes(P,A,B)",no_suicide;capturing,y,a capture gives the new stone a liberty
+100,"legal(P,place(A,B)) :- true(control(P)) & true(cell(A,B,empty)) & breathes(P,A,B) & ~true(ko(A,B))",placing;no_suicide;ko,y,"placing on an empty point, unless it is suicide or the ko point"
+101,"removed(X,Y) :- does(P,place(A,B)) & opponent(P,Q) & true(cell(X,Y,Q)) & ~free(X,Y,A,B)",capturing,,
+102,"next(cell(A,B,P)) :- does(P,place(A,B))",placing,,
+103,"next(cell(X,Y,empty)) :- removed(X,Y)",capturing,,
+104,"next(cell(X,Y,C)) :- true(cell(X,Y,C)) & ~changed(X,Y)",placing,,
+105,"changed(A,B) :- does(P,place(A,B))",placing,,
+106,"changed(X,Y) :- removed(X,Y)",capturing,,
+107,"another(X,Y) :- removed(X,Y) & removed(X2,Y2) & differs(X2,Y2,X,Y)",ko,,
+108,"friend(P,A,B) :- touches(A,B,X,Y) & true(cell(X,Y,P))",ko,,
+109,"open(A,B) :- touches(A,B,X,Y) & true(cell(X,Y,empty))",ko,,
+110,"next(ko(X,Y)) :- does(P,place(A,B)) & removed(X,Y) & ~another(X,Y) & ~friend(P,A,B) & ~open(A,B)",ko,,
+111,"legal(P,pass) :- true(control(P))",passing,,
+112,"legal(P,noop) :- opponent(P,Q) & true(control(Q))",alternation,,
+113,"next(control(Q)) :- true(control(P)) & opponent(P,Q)",alternation,,
+114,"next(passed) :- does(P,pass) & ~true(passed)",passing,,
+115,"next(passedtwice) :- does(P,pass) & true(passed)",passing;ending,y,the second pass in a row: recorded for the ending
+116,"row(1,r(A,B,C,D,E)) :- true(cell(1,1,A)) & true(cell(2,1,B)) & true(cell(3,1,C)) & true(cell(4,1,D)) & true(cell(5,1,E))",repetition,,
+117,"row(2,r(A,B,C,D,E)) :- true(cell(1,2,A)) & true(cell(2,2,B)) & true(cell(3,2,C)) & true(cell(4,2,D)) & true(cell(5,2,E))",repetition,,
+118,"row(3,r(A,B,C,D,E)) :- true(cell(1,3,A)) & true(cell(2,3,B)) & true(cell(3,3,C)) & true(cell(4,3,D)) & true(cell(5,3,E))",repetition,,
+119,"row(4,r(A,B,C,D,E)) :- true(cell(1,4,A)) & true(cell(2,4,B)) & true(cell(3,4,C)) & true(cell(4,4,D)) & true(cell(5,4,E))",repetition,,
+120,"row(5,r(A,B,C,D,E)) :- true(cell(1,5,A)) & true(cell(2,5,B)) & true(cell(3,5,C)) & true(cell(4,5,D)) & true(cell(5,5,E))",repetition,,
+121,"position(pos(R1,R2,R3,R4,R5,P)) :- row(1,R1) & row(2,R2) & row(3,R3) & row(4,R4) & row(5,R5) & true(control(P))",repetition,,
+122,"recorded(S) :- true(seen(S,N))",repetition,,
+123,"next(seen(S,1)) :- position(S) & ~recorded(S)",repetition,,
+124,"next(seen(S,2)) :- position(S) & true(seen(S,1))",repetition,,
+125,"next(seen(S,N)) :- true(seen(S,N)) & ~position(S)",repetition,,
+126,"repeated :- position(S) & true(seen(S,2))",repetition,,
+127,"reaches(X,Y,C) :- true(cell(X,Y,empty)) & touches(X,Y,X2,Y2) & true(cell(X2,Y2,C)) & stone(C)",scoring,,
+128,"reaches(X,Y,C) :- true(cell(X,Y,empty)) & touches(X,Y,X2,Y2) & reaches(X2,Y2,C)",scoring,,
+129,"area(P,X,Y) :- true(cell(X,Y,P)) & stone(P)",scoring,,
+130,"area(P,X,Y) :- reaches(X,Y,P) & opponent(P,Q) & ~reaches(X,Y,Q)",scoring,,
+131,"count(P,0,0) :- stone(P)",scoring,,
+132,"count(P,I,M) :- succ(H,I) & point(I,X,Y) & area(P,X,Y) & count(P,H,N) & succ(N,M)",scoring,,
+133,"count(P,I,N) :- succ(H,I) & point(I,X,Y) & ~area(P,X,Y) & count(P,H,N)",scoring,,
+134,"score(P,N) :- count(P,25,N)",scoring,,
+135,"more(M,N) :- succ(N,M)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+136,"more(M,N) :- succ(K,M) & more(K,N)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+137,"ahead(P) :- score(P,M) & opponent(P,Q) & score(Q,N) & more(M,N)",scoring,,
+138,terminal :- true(passedtwice),ending,,
+139,terminal :- repeated,repetition,,
+140,counted :- true(passedtwice) & ~repeated,ending;scoring,y,a game ended by passing is scored
+141,"goal(P,100) :- counted & ahead(P)",scoring,,
+142,"goal(P,0) :- counted & opponent(P,Q) & ahead(Q)",scoring,,
+143,"goal(P,50) :- counted & stone(P) & ~ahead(P) & opponent(P,Q) & ~ahead(Q)",scoring,,
+144,"goal(P,50) :- repeated & stone(P)",repetition,,
