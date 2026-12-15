@@ -359,6 +359,37 @@ RULES = {
         'Players take turns choosing a remaining square and eating it '
         'together with every square above it and to its right. The player '
         'who eats the poisoned square loses.'),
+    # ---- relatives of dev games, development since 2026-12-14 (#559) ----
+    'breakthrough': (
+        'A board three columns wide and four rows high. White starts with '
+        'three pawns on row 1, black with three on row 4; white moves '
+        'first and moves up the board, black down. On a turn a player '
+        'moves one pawn one row forward: either straight ahead onto an '
+        'empty square, or diagonally ahead onto a square holding an enemy '
+        'pawn, which is captured. A pawn never moves diagonally onto an '
+        'empty square and never captures straight ahead. A pawn reaching '
+        'the far row wins. A player with no legal move on their turn '
+        'loses.'),
+    'kriegtictactoe': (
+        'Tic-tac-toe in which neither player sees the other\'s marks. Two '
+        'players, x and o, take turns on a 3x3 grid; x moves first. On a '
+        'turn a player names a cell that is not their own. If it is blank '
+        'it gets their mark and they are told "ok"; if the opponent '
+        'already holds it nothing changes, they are told "taken", and the '
+        'turn is used up all the same. A player may not name again a cell '
+        'they were told is taken. Three of one mark in a row, a column or '
+        'a diagonal wins. If the grid fills with no such line, the game '
+        'ends in a draw.'),
+    'kriegmnk_5_5_4': (
+        'A larger tic-tac-toe in which neither player sees the other\'s '
+        'marks. Two players, x and o, take turns on a 5x5 grid; x moves '
+        'first. On a turn a player names a cell that is not their own. If '
+        'it is blank it gets their mark and they are told "ok"; if the '
+        'opponent already holds it nothing changes, they are told '
+        '"taken", and the turn is used up all the same. A player may not '
+        'name again a cell they were told is taken. Four of one mark in a '
+        'row, a column or a diagonal wins. If the grid fills with no such '
+        'line, the game ends in a draw.'),
     # ---- the held-out games (2026-12-08; never grouped before V2.3) ----
     'lightsout_3x3': (
         'One player, the solver, faces a 3x3 panel of lights; four start '
