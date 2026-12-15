@@ -82,9 +82,16 @@ def producer(text):
 
 
 def static_indices(states, text):
-    """{index of a state of `states` R can reach, statically}."""
+    """{index of a state of `states` R can reach, statically}. Each
+    distinct fact is decided once."""
     can = producer(text)
-    return {i for i, s in enumerate(states) if all(can(f) for f in s)}
+    known = {}
+
+    def ok(fact):
+        if fact not in known:
+            known[fact] = can(fact)
+        return known[fact]
+    return {i for i, s in enumerate(states) if all(ok(f) for f in s)}
 
 
 def sampled_indices(states, text, games, seed=1, initial=None):
@@ -134,7 +141,26 @@ def reach_sets(states, variant_text, exhaustive, limit, games):
             'mode': 'static'}
 
 
-def restrict(atom_set, indices):
+def by_state(atom_set):
+    """{state index: [atoms evaluated there]}: built once per atom set,
+    so restricting it to many index sets is cheap."""
+    out = {}
+    for a in atom_set:
+        out.setdefault(a[1], []).append(a)
+    return out
+
+
+def restrict(atom_set, indices, n_states=None, index=None):
     """The atoms evaluated at a state of `indices` (atom[1] is the
-    state's index for every kind)."""
+    state's index for every kind). When `indices` is every state, the
+    set itself; with `index` (from `by_state`), only the kept states'
+    atoms are visited."""
+    if n_states is not None and len(indices) >= n_states:
+        return atom_set
+    if index is not None:
+        out = []
+        for i in indices if len(indices) < len(index) else index:
+            if i in index and i in indices:
+                out.extend(index[i])
+        return frozenset(out)
     return frozenset(a for a in atom_set if a[1] in indices)

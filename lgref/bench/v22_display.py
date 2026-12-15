@@ -178,21 +178,6 @@ class _Refs(object):
             del atoms
         self.owners = {cid: c for cid, c in self.changed.items()
                        if c is not None}
-        # the second analysis (removal-measure-reachable-declaration.md):
-        # the states of S each reference variant can reach
-        from lgref.bench import reachable
-        exhaustive = len(states) and self._exhaustive(game, base_text)
-        self.reach = {}
-        for change in probes.load_full_variants(game)[1]:
-            self.reach[change.id] = reachable.reach_sets(
-                states, probes.variant_text(base_text, change), exhaustive,
-                behaviour.EXHAUSTIVE_LIMIT, behaviour.VARIANT_GAMES)
-
-    @staticmethod
-    def _exhaustive(game, base_text):
-        _found, mode = wellformed.walk(base_text, exhaustive=True,
-                                       limit=behaviour.EXHAUSTIVE_LIMIT)
-        return mode == 'exhaustive'
 
 
 def evaluate(refs, job):
@@ -201,7 +186,6 @@ def evaluate(refs, job):
     reference), which no declared metric reads and which needs the
     whole reference behaviours. Never raises."""
     from lgref.bench import ablation_metrics as am
-    from lgref.bench import reachable
     (game, method, procedure, index, text, touched, empty, n_relaxed,
      n_protected, draw) = job
     try:
@@ -228,7 +212,7 @@ def evaluate(refs, job):
             ref_touched = refs.touched[cid]
             union = set(touched) | ref_touched
             cr = refs.changed[cid]
-            entry = row['changes_by_ref'][cid] = {
+            row['changes_by_ref'][cid] = {
                 'probes_passed': passed, 'n_probes': len(results),
                 'all_probes': len(passed) == len(results),
                 'edit_jaccard': (len(set(touched) & ref_touched)
@@ -236,13 +220,6 @@ def evaluate(refs, job):
                 'ablation': (compare_changed(ca, cr, refs.owners, cid)
                              if ca is not None and cr is not None
                              else None)}
-            reach = getattr(refs, 'reach', {}).get(cid)
-            if reach is not None and ca is not None and cr is not None:
-                for name in ('primary', 'sampled'):   # second analysis
-                    keep = reach[name]
-                    entry['ablation_reach_' + name] = compare_changed(
-                        reachable.restrict(ca, keep),
-                        reachable.restrict(cr, keep), refs.owners, cid)
         return row
     except Exception as error:                    # noqa: BLE001
         return failed_row(game, method, procedure, index,
@@ -259,7 +236,7 @@ def evaluate(refs, job):
 # stale entry is never read.
 
 _KEYED_SOURCES = ('behaviour.py', 'probes.py', 'wellformed.py',
-                  'ablation_metrics.py', 'v22_display.py', 'reachable.py')
+                  'ablation_metrics.py', 'v22_display.py')
 
 
 def cache_key(game, base_text):
@@ -385,10 +362,6 @@ def game_rows(game, groupings, cache=None):
              'changes': {cid: {'kind': c.kind, 'rule': c.rule,
                                'touched': sorted(refs.touched[cid])}
                          for cid, c in refs.changes.items()},
-             'reach': {cid: {'mode': r['mode'],
-                             'n_primary': len(r['primary']),
-                             'n_sampled': len(r['sampled'])}
-                       for cid, r in getattr(refs, 'reach', {}).items()},
              'seconds': round(time.time() - started, 1),
              'reference_seconds': round(ref_seconds, 1),
              'references_cached': cached,

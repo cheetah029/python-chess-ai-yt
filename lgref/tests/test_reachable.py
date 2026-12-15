@@ -56,3 +56,27 @@ def test_zero_argument_facts_match_states():
     text = GAME + 'init(dealing)\n'
     assert rc.producer(text)(('dealing',))
     assert not rc.producer(GAME)(('dealing',))
+
+
+def test_restrict_paths_agree():
+    atoms = {('legal', i, 'x', 'm') for i in range(10)} | {('terminal', 3)}
+    index = rc.by_state(atoms)
+    for keep in ({1, 3}, set(range(10)), set(), {3, 99}):
+        want = frozenset(a for a in atoms if a[1] in keep)
+        assert rc.restrict(atoms, keep) == want
+        assert rc.restrict(atoms, keep, index=index) == want
+    assert rc.restrict(atoms, set(range(10)), n_states=10) == atoms
+
+
+def test_fast_compare_equals_the_primary_compare():
+    import random
+    from lgref.bench import v22_display as vd, v22_reach as vr
+    rnd = random.Random(0)
+    universe = [('legal', i, 'r', m) for i in range(30) for m in 'abc'] + \
+        [('next', i, 'j', i + 1) for i in range(30)]
+    for _ in range(20):
+        owners = {o: frozenset(rnd.sample(universe, 25)) for o in 'pqrs'}
+        ca = frozenset(rnd.sample(universe, 40))
+        for rule in owners:
+            assert vr.compare(ca, owners[rule], owners, rule) == \
+                vd.compare_changed(ca, owners[rule], owners, rule)
