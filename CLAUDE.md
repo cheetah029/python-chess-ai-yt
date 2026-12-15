@@ -95,6 +95,8 @@ their clipboard with game saves. Never again:
 - Both test conftests FORCE `SDL_AUDIODRIVER=dummy`, `SDL_VIDEODRIVER=dummy`,
   `LGREF_SILENT=1` (sound off, `src/sound.py`) and `LGREF_PRIVATE_CLIPBOARD=1`
   (clipboard in memory only, `lgref/clipboard.py` and `src/game.py`).
+  They also force `SDL_NO_SIGNAL_HANDLERS=1` (#586): otherwise SDL turns
+  SIGTERM into a quit event and the memory watchdog cannot stop a run.
 - `tests/test_tests_never_affect_the_user.py` fails if any of that is
   weakened, if a test picks a real driver or starts pbcopy / afplay / say /
   osascript, or if code plays audio or writes the clipboard outside those
