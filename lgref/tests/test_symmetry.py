@@ -206,8 +206,11 @@ EXPECTED = {
 #: swapping the roles is not a symmetry of its rules. Of the held-out
 #: games, lights out has one role, and domineering's symmetry is a
 #: transpose of the board (upright <-> across), not a candidate, as in hex.
+#: English draughts (test, #588) swaps the colours with a mirror of the
+#: rows, but its repetition record holds positions as ordered terms, which
+#: the detector cannot yet map (#576, as for checkers_4x4's record).
 NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl', 'homestead.gdl',
-        'lightsout_3x3.gdl', 'domineering_4x4.gdl')
+        'lightsout_3x3.gdl', 'domineering_4x4.gdl', 'checkers_8x8.gdl')
 
 
 @pytest.mark.parametrize('path', _paths(), ids=os.path.basename)

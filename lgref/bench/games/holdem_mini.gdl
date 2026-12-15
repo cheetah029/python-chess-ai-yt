@@ -1,0 +1,240 @@
+% ============================================================
+% Hold'em, a mini version -- Paper A TEST game, GDL-II, infix HRF, in
+% Kuhn poker's and Leduc hold'em's family. ADDED TO THE TEST SET AFTER
+% THE V1-V2.2 FREEZES (batch 3, #588), written on 2026-12-15 before
+% any grouping method was run on it. A small hold'em in the manner of
+% Rhode Island hold'em (Shi and Littman, 2001).
+%
+% Eight cards: ranks 1 to 4, two of each (suits a and b). Both players
+% ante 1. Nature (`random`) deals one private card to each player,
+% uniformly over the ordered pairs of distinct cards. Round 1 is a
+% betting round with bets of 2. Nature then turns a first public card;
+% round 2 has bets of 4. Nature turns a second public card; round 3
+% has bets of 4. Player1 acts first in every round.
+%
+% A betting round allows one bet and at most two raises:
+%   check check                       round over
+%   (check) bet (fold | call | raise) ... raise (fold | call)
+% A fold ends the hand at once: the folder loses what it has put in. A
+% call or a second check ends the round; after round 3 it is a
+% showdown. A player whose card has the rank of a public card holds a
+% pair; a pair beats no pair, a higher pair beats a lower one, and
+% without pairs the higher private card wins; equal hands split.
+%
+% A player is told its own card's rank when it is dealt, each public
+% card's rank when it is turned, and each of the opponent's betting
+% actions; the opponent's card is shown only at a showdown.
+%
+% Goals are the chip result plus 50: a hand moves at most 31 chips
+% (ante 1, then up to three bets of 2, 4 and 4), so goals run 19..81
+% and the two always sum to 100. The counting table runs to 82, so it
+% is never reached at its top.
+% ============================================================
+
+role(player1)
+role(player2)
+role(random)
+player(player1)
+player(player2)
+opponent(player1,player2)
+opponent(player2,player1)
+
+card(c1a)
+card(c1b)
+card(c2a)
+card(c2b)
+card(c3a)
+card(c3b)
+card(c4a)
+card(c4b)
+rank(c1a,1)
+rank(c1b,1)
+rank(c2a,2)
+rank(c2b,2)
+rank(c3a,3)
+rank(c3b,3)
+rank(c4a,4)
+rank(c4b,4)
+higher(2,1)
+higher(3,1)
+higher(3,2)
+higher(4,1)
+higher(4,2)
+higher(4,3)
+action(check)
+action(bet)
+action(call)
+action(raise)
+action(fold)
+size(1,2)
+size(2,4)
+size(3,4)
+nextround(1,2)
+nextround(2,3)
+succ(0,1)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+succ(4,5)
+succ(5,6)
+succ(6,7)
+succ(7,8)
+succ(8,9)
+succ(9,10)
+succ(10,11)
+succ(11,12)
+succ(12,13)
+succ(13,14)
+succ(14,15)
+succ(15,16)
+succ(16,17)
+succ(17,18)
+succ(18,19)
+succ(19,20)
+succ(20,21)
+succ(21,22)
+succ(22,23)
+succ(23,24)
+succ(24,25)
+succ(25,26)
+succ(26,27)
+succ(27,28)
+succ(28,29)
+succ(29,30)
+succ(30,31)
+succ(31,32)
+succ(32,33)
+succ(33,34)
+succ(34,35)
+succ(35,36)
+succ(36,37)
+succ(37,38)
+succ(38,39)
+succ(39,40)
+succ(40,41)
+succ(41,42)
+succ(42,43)
+succ(43,44)
+succ(44,45)
+succ(45,46)
+succ(46,47)
+succ(47,48)
+succ(48,49)
+succ(49,50)
+succ(50,51)
+succ(51,52)
+succ(52,53)
+succ(53,54)
+succ(54,55)
+succ(55,56)
+succ(56,57)
+succ(57,58)
+succ(58,59)
+succ(59,60)
+succ(60,61)
+succ(61,62)
+succ(62,63)
+succ(63,64)
+succ(64,65)
+succ(65,66)
+succ(66,67)
+succ(67,68)
+succ(68,69)
+succ(69,70)
+succ(70,71)
+succ(71,72)
+succ(72,73)
+succ(73,74)
+succ(74,75)
+succ(75,76)
+succ(76,77)
+succ(77,78)
+succ(78,79)
+succ(79,80)
+succ(80,81)
+succ(81,82)
+plus(A,0,A) :- succ(A,B)
+plus(A,B2,C2) :- succ(B,B2) & plus(A,B,C) & succ(C,C2)
+times(S,0,0) :- size(R,S)
+times(S,K,X) :- succ(J,K) & times(S,J,Y) & plus(Y,S,X) & atmost3(K)
+atmost3(1)
+atmost3(2)
+atmost3(3)
+amount(R,St,K,X) :- size(R,S) & times(S,K,Y) & plus(St,Y,X) & true(stake(St))
+payoff(X,W,L) :- plus(50,X,W) & plus(L,X,50)
+
+init(dealing)
+init(stake(1))
+
+% ---- nature
+nature_turn :- true(dealing)
+nature_turn :- true(revealing)
+legal(random,deal(C,D)) :- true(dealing) & card(C) & card(D) & distinct(C,D)
+legal(random,reveal(C)) :- true(revealing) & card(C) & ~dealt(C)
+legal(random,noop) :- ~nature_turn
+dealt(C) :- true(holds(P,C))
+dealt(C) :- true(board(C))
+
+% ---- betting
+facing(P) :- opponent(P,Q) & true(bet_by(Q))
+legal(P,check) :- true(control(P)) & ~facing(P)
+legal(P,bet) :- true(control(P)) & ~facing(P)
+legal(P,call) :- true(control(P)) & facing(P)
+legal(P,fold) :- true(control(P)) & facing(P)
+legal(P,raise) :- true(control(P)) & facing(P) & true(bets(K)) & atmost3(K) & distinct(K,3)
+legal(P,noop) :- player(P) & ~true(control(P))
+round_ends :- does(P,call)
+round_ends :- does(player2,check)
+folding :- does(P,fold)
+revealed_now :- does(random,reveal(C))
+
+% ---- percepts
+sees(player1,mycard(R)) :- does(random,deal(C,D)) & rank(C,R)
+sees(player2,mycard(R)) :- does(random,deal(C,D)) & rank(D,R)
+sees(P,board(R)) :- player(P) & does(random,reveal(C)) & rank(C,R)
+sees(P,opponent_did(M)) :- opponent(P,Q) & does(Q,M) & action(M)
+sees(P,shown(R)) :- opponent(P,Q) & true(holds(Q,C)) & rank(C,R) & to_showdown
+to_showdown :- true(round(3)) & round_ends
+
+% ---- the next state
+next(holds(player1,C)) :- does(random,deal(C,D))
+next(holds(player2,D)) :- does(random,deal(C,D))
+next(holds(P,C)) :- true(holds(P,C))
+next(board(C)) :- does(random,reveal(C))
+next(board(C)) :- true(board(C))
+next(round(1)) :- does(random,deal(C,D))
+next(round(N)) :- true(round(R)) & revealed_now & nextround(R,N)
+next(round(R)) :- true(round(R)) & ~revealed_now
+next(revealing) :- true(round(R)) & distinct(R,3) & round_ends
+next(control(player1)) :- does(random,deal(C,D))
+next(control(player1)) :- does(random,reveal(C))
+next(control(Q)) :- true(control(P)) & opponent(P,Q) & ~round_ends & ~folding
+next(bets(0)) :- does(random,deal(C,D))
+next(bets(0)) :- does(random,reveal(C))
+next(bets(0)) :- does(player1,check) & true(bets(0))
+next(bets(1)) :- does(P,bet)
+next(bets(K)) :- does(P,raise) & true(bets(J)) & succ(J,K)
+next(bet_by(P)) :- does(P,bet)
+next(bet_by(P)) :- does(P,raise)
+next(stake(S)) :- true(stake(S)) & ~round_ends
+next(stake(S)) :- true(stake(S)) & does(player2,check)
+next(stake(X)) :- does(P,call) & true(round(R)) & true(bets(K)) & amount(R,S,K,X)
+next(showdown(S)) :- true(round(3)) & does(player2,check) & true(stake(S))
+next(showdown(X)) :- true(round(3)) & does(P,call) & true(bets(K)) & amount(3,S,K,X)
+next(folded(P,X)) :- does(P,fold) & true(round(R)) & true(bets(K)) & succ(J,K) & amount(R,S,J,X)
+
+% ---- the end
+terminal :- true(showdown(X))
+terminal :- true(folded(P,X))
+paired(P,R) :- true(holds(P,C)) & rank(C,R) & true(board(B)) & rank(B,R)
+pairedany(P) :- paired(P,R)
+beats(P) :- opponent(P,Q) & pairedany(P) & ~pairedany(Q)
+beats(P) :- opponent(P,Q) & paired(P,R) & paired(Q,S) & higher(R,S)
+beats(P) :- opponent(P,Q) & ~pairedany(P) & ~pairedany(Q) & true(holds(P,C)) & rank(C,R) & true(holds(Q,D)) & rank(D,S) & higher(R,S)
+split :- ~beats(player1) & ~beats(player2)
+goal(P,W) :- beats(P) & true(showdown(X)) & payoff(X,W,L)
+goal(P,L) :- opponent(P,Q) & beats(Q) & true(showdown(X)) & payoff(X,W,L)
+goal(P,50) :- player(P) & true(showdown(X)) & split
+goal(P,W) :- opponent(P,Q) & true(folded(Q,X)) & payoff(X,W,L)
+goal(P,L) :- true(folded(P,X)) & payoff(X,W,L)
+goal(random,0)
