@@ -296,6 +296,105 @@ The six held-out games below (#534, 2026-12-08) were added by hand by the blind 
 | `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
 | `succ` | goal, legal, next, terminal | **language** | board geometry: the next row or column |
 
+The six development games of batch 3 below (#578, 2026-12-14) were added by hand, from the cut's definition above; the candidates were then checked against `setup.fixed_table_candidates` (a syntactic computation, not a grouping).
+
+## connect_four
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `col` | goal, terminal | **language** | board coordinates: the seven columns |
+| `four` | goal, terminal | **language** | board geometry: four cells in a line |
+| `row` | goal, terminal | **language** | board coordinates: the six rows |
+| `succ` | goal, legal, next, terminal | **language** | board geometry: the next row or column |
+
+## drop_shogi_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `barred` | goal, legal, terminal | **rule** | a soldier may not be dropped on its far row: the dropping rule's content |
+| `base` | next | **rule** | a captured captain returns to the hand as a soldier: the hand rule's content |
+| `code` | goal, next, terminal | **language** | vocabulary: a name for each piece, to record positions |
+| `count` | next | **language** | successor table: counting pieces in hand and repetitions |
+| `farrow` | goal, legal, next, terminal | **rule** | which row promotes a soldier and bars its drop: the promotion and dropping rules' content |
+| `forward` | goal, legal, terminal | **language** | board geometry: forward for each side |
+| `kingstep` | goal, legal, terminal | **rule** | one step in any direction: the chief's and the captain's move |
+| `near` | goal, legal, terminal | **language** | board geometry: the next row or column either way |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `square` | goal, legal, next, terminal | **language** | board coordinates: the twelve squares |
+| `succ` | goal, legal, terminal | **language** | board geometry: the next row or column |
+| `two` | goal, legal, terminal | **language** | board geometry: two rows or columns apart |
+
+## dobutsu_shogi
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `base` | next | **rule** | a captured hen returns to the hand as a chick: the hand rule's content |
+| `code` | goal, next, terminal | **language** | vocabulary: a name for each piece, to record positions |
+| `count` | next | **language** | successor table: counting pieces in hand |
+| `diagstep` | goal, legal, terminal | **language** | board geometry: one step diagonally |
+| `farrow` | goal, next, terminal | **rule** | which row promotes a chick and wins by the try: the promotion and try rules' content |
+| `forward` | goal, legal, terminal | **language** | board geometry: forward for each side |
+| `near` | goal, legal, terminal | **language** | board geometry: the next row or column either way |
+| `opponent` | goal, legal, next, terminal | **language** | vocabulary: who the other player is |
+| `orthstep` | goal, legal, terminal | **language** | board geometry: one step along a row or a column |
+| `reach` | goal, legal, terminal | **rule** | how each kind of piece moves: the movement rules themselves |
+| `square` | goal, legal, next, terminal | **language** | board coordinates: the twelve squares |
+| `succ` | goal, legal, terminal | **language** | board geometry: the next row or column |
+
+## race_dice
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `bigger` | legal, next | **language** | counting order: the larger die |
+| `board` | legal | **language** | track coordinates: the twelve points |
+| `exact` | legal | **language** | arithmetic: a number that carries a checker exactly off |
+| `face` | legal, next | **rule** | the dice show 1, 2 or 3: the rolling rule's content |
+| `facing` | legal, next | **language** | track geometry: each player's point I is the other's 13-I |
+| `homept` | legal | **rule** | the last three points: the bearing-off rule's content |
+| `lands` | next | **language** | arithmetic: where a checker ends, the track or off |
+| `lower` | legal | **language** | counting order over the points |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `outside` | legal | **rule** | the points before the last three: the bearing-off rule's content |
+| `over` | legal, next | **language** | arithmetic: a number larger than needed to bear off |
+| `player` | goal, legal | **language** | vocabulary: which roles are players |
+| `succ` | legal, next | **language** | successor table: points and counts |
+| `to` | legal, next | **language** | addition: a point plus a die |
+
+## tricks_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `card` | legal | **rule** | the nine-card deck: the dealing rule's content |
+| `fewer` | next | **language** | successor table: counting down the deal |
+| `higher` | next | **rule** | the order of the ranks: which card beats which |
+| `player` | legal | **language** | vocabulary: which roles are players |
+| `rank` | legal | **language** | vocabulary: the three ranks |
+| `recipient` | next | **rule** | who receives each card of the deal: the dealing rule's content |
+| `seat` | next | **language** | vocabulary: who sits next to whom |
+| `share` | goal | **rule** | the payoff for each number of tricks: the scoring rule's content |
+| `succ` | next | **language** | successor table: counting tricks |
+| `suit` | legal | **language** | vocabulary: the three suits |
+
+## light_cycles_3p
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `heading` | legal | **language** | vocabulary: the four directions |
+| `index` | next | **language** | board coordinates |
+| `step` | next | **language** | board geometry: the next cell in a direction |
+| `succ` | next | **language** | board geometry: the next row or column |
+
+## peg_solitaire
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `fewer` | next | **language** | successor table: counting pegs down |
+| `index` | legal, next, terminal | **language** | board coordinates |
+| `line` | legal, next, terminal | **language** | board geometry: three holes in a row or a column |
+| `scored` | goal | **rule** | which peg counts score above 0: the scoring rule |
+| `succ` | legal, next, terminal | **language** | board geometry: the next row or column |
+| `worth` | goal | **rule** | the payoff for each number of pegs left: the scoring rule's content |
+
 ## Effect on metric 11 (setup/language classification)
 
 LGREF's two verdicts are scored for "language, not an ablation candidate": the frozen reference first, then the amended one. The last column lists the rule statements that the definitive indicator (no state dependence at any depth) still marks as language. Under the amendment those are errors.

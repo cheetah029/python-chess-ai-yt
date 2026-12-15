@@ -69,11 +69,12 @@ it is written, and every results table names its set. The sets are cut
 by **family**: two encodings of one game, or a game and its variants,
 are always in the same set.
 
-**Development (8 games).** The method may be developed, tuned and
+**Development (15 games).** The method may be developed, tuned and
 debugged on these. The first seven are the development set of the V1,
 V2.0 and V2.1 freezes (`catalog.FROZEN_DEV`), and every result of those
 versions was measured on them alone. Homestead joined on 2026-12-05
-(#491), after those freezes; see "Departures".
+(#491), after those freezes, and the seven games of batch 3 on 2026-12-14 and 15
+(#578); see "Departures".
 
 | game | why it is in development |
 |---|---|
@@ -85,6 +86,7 @@ versions was measured on them alone. Homestead joined on 2026-12-05
 | drop-three | used before Paper A to make a choice: a #315 tuning game. A game a choice was made on cannot be a test game |
 | Monty Hall | used before Paper A to make a choice: the #315 adoption decision was decided on it |
 | Homestead | a LARGE game (303 statements, 46 reference rules), added after the V2.1 freeze so that the development set has a description large enough to show oversized groups (#491) |
+| Connect Four, drop shogi (small), Dobutsu shogi, dice race, tricks (small), light cycles for three, peg solitaire | batch 3 (#578): kinds of game the set lacked (chance, hidden hands, three players, simultaneous moves, one player, drops and repetition draws); Connect Four is in drop-three's family, Dobutsu shogi in the small drop shogi's |
 
 **Test (15 games).** No choice is ever made on these. They are scored
 only after the freeze.
@@ -203,6 +205,70 @@ and freezing at once, a loan at the end).
 
 A second large game, three-a-side football, was drafted but stopped at
 151 statements, short of the 300 asked for; it was not added.
+
+### The development games of batch 3 (#578)
+
+On 2026-12-14 and 15, before V2.3's development verdict, the user
+approved seven more development games, each written by Claude in infix
+HRF from rules first stated in plain words (`annotation.RULES`), before
+any grouping method was run on it. Real games keep their real names,
+rules and component names (Connect Four, Dobutsu shogi, peg solitaire);
+our own designs keep generic names that borrow no product's name. Every game ends by its own rules alone: no turn
+cap and no limit added to force an end (the user's rule of 2026-12-14).
+Where the tradition has a draw rule (shogi's fourfold repetition), it is
+written in, with the record of positions in the state, as for checkers
+(#575).
+
+| game | statements | rules | kind | check against the simulator | result |
+|---|---|---|---|---|---|
+| connect_four | 90 | 5 | drop-three's family: 7x6 gravity, four in a line, a full board draws | 80 random games | 0 problems |
+| drop_shogi_mini | 119 | 13 | our own 3x4 drop shogi: chief, runner, leaper, soldier, captain; drops; capturing the chief wins; no move loses; fourfold repetition draws | 80 random games | 0 problems |
+| dobutsu_shogi | 109 | 14 | the published 3x4 shogi: lion, giraffe, elephant, chick and hen; drops; promotion; catching the lion or the try wins; no move loses; threefold repetition draws | 100 random games | 0 problems |
+| race_dice | 153 | 12 | chance (GDL-II): a backgammon-like race, two dice of 1-3, blocks, hits, bearing off, both dice used if possible, else the larger | 25 random games | 0 problems |
+| tricks_mini | 87 | 10 | three players, chance and hidden hands (GDL-II): follow suit, hearts trumps | 120 random games | 0 problems |
+| light_cycles_3p | 45 | 6 | three players moving at once; trails become walls | the first 3,000 states (breadth first) and 300 random games | 0 problems |
+| peg_solitaire | 107 | 3 | one player: jumps on the 33-hole English cross | 60 random games, and one solution replayed | 0 problems |
+
+The check fails on two mutated descriptions per game, and hand-built
+positions cover what random play rarely reaches (the try, either way,
+the hen's move, a chick dropped on the far row, a diagonal four, a
+full-board draw, riders swapping cells, a joint final crash, a trump, the
+both-dice and larger-die rules, a hit and a block, promotion, a drop
+barred from the far row, a captain returning as a soldier, and a fourth
+occurrence of the start drawing the drop shogi, a third Dobutsu
+shogi's) (`lgref/tests/
+test_paper_a_dev_batch3.py`).
+
+**Every game ends.** Lengths in plies, over 1,000 simulator games played
+with uniformly random moves to their natural end (seeds 9000-9999):
+
+| game | median | 95th percentile | longest | why every game ends |
+|---|---|---|---|---|
+| connect_four | 21 | 34 | 42 | each ply fills one of 42 cells |
+| drop_shogi_mini | 12 | 37 | 90 | positions are finite; any play that goes on repeats a position a fourth time |
+| dobutsu_shogi | 10 | 28 | 65 | positions are finite; any play that goes on repeats a position a third time |
+| race_dice | 104 | 260 | 635 | all 379,341 reachable turn-start positions can reach an end (computed); ends with probability one |
+| tricks_mini | 18 | 18 | 18 | nine deals and nine cards played |
+| light_cycles_3p | 2 | 4 | 7 | each turn adds a wall per rider; 22 open cells |
+| peg_solitaire | 25 | 27 | 30 | each move takes a peg off; at most 31 moves |
+
+Endings over the same games: drop shogi 510 south and 490 north wins by
+capture (no repetition draw arose in random play; the hand-built test
+covers it); Dobutsu shogi 795 by catching the lion, 204 by the try, 1 by
+repetition; Connect Four 566 red, 429 yellow, 5 drawn; light cycles a
+shared final crash in 246 games. No number table is reached at its top:
+a drop shogi hand holds at most two of a kind (the table goes to 3), the
+record of a position stops at three earlier occurrences (two in Dobutsu
+shogi), a race point
+holds at most three checkers, and peg solitaire is solvable to one peg
+in the centre (a solution, found by search, is replayed in the GDL).
+
+**Their references.** Reference sheets, kinds, fixed-table verdicts
+(`fixed-tables.md`), full-coverage removals (one per rule; see
+`reference-coverage.md`) and blank annotation packets were written by
+Claude from the plain words and the GDL, before any grouping method was
+run on these games. Like the held-out games' references, and unlike the
+earlier development games', they have no targeted variants.
 
 ### The held-out games (2026-12-08)
 
@@ -1068,3 +1134,25 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   - `REWRITES`, `REPRESENTATION_REWRITES` and `FUNCTIONS` are unchanged,
     so nothing that iterates them runs the new families unasked; no
     grouping method was run with them.
+- **2026-12-14 (#578), at the user's decision: batch 3 of development
+  games, before V2.3's development verdict.**
+  - *The development set grew* from 8 games to 15: connect_four,
+    drop_shogi_mini, dobutsu_shogi, race_dice, tricks_mini,
+    light_cycles_3p and peg_solitaire (see "The development games of
+    batch 3"). Connect Four is in drop-three's family, which was already
+    in development; Dobutsu shogi is in the small drop shogi's.
+  - *Real games, real names (the user's decision of 2026-12-15).* A
+    real game is encoded with its real rules, name and component names;
+    our own designs keep generic names that borrow no product's name.
+    The first drafts' names gravity_four and tron_3p became connect_four
+    and light_cycles_3p before anything was committed; Dobutsu shogi was
+    added then. Its threefold-repetition draw follows the published
+    rules as commonly stated; the primary source could not be checked.
+  - *No recorded number changes.* Records made before batch 3 cover the
+    development set as it was (`catalog.DEV_BEFORE_578`), and the tests
+    that pin them name that set.
+  - *No grouping method was run on these games before they were
+    committed.* Their references are provisional, like every other.
+  - *Design changes approved before writing:* peg solitaire uses the
+    33-hole English cross, since the 21-hole cross first proposed cannot
+    be reduced to one peg from any starting hole (exhaustive search).

@@ -189,3 +189,72 @@ fixed_tables:
   domineering_4x4:
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
     succ: {verdict: language, why: "board geometry: the next row or column"}
+  connect_four:
+    col: {verdict: language, why: "board coordinates: the seven columns"}
+    four: {verdict: language, why: "board geometry: four cells in a line"}
+    row: {verdict: language, why: "board coordinates: the six rows"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}
+  drop_shogi_mini:
+    barred: {verdict: rule, why: "a soldier may not be dropped on its far row: the dropping rule's content"}
+    base: {verdict: rule, why: "a captured captain returns to the hand as a soldier: the hand rule's content"}
+    code: {verdict: language, why: "vocabulary: a name for each piece, to record positions"}
+    count: {verdict: language, why: "successor table: counting pieces in hand and repetitions"}
+    farrow: {verdict: rule, why: "which row promotes a soldier and bars its drop: the promotion and dropping rules' content"}
+    forward: {verdict: language, why: "board geometry: forward for each side"}
+    kingstep: {verdict: rule, why: "one step in any direction: the chief's and the captain's move"}
+    near: {verdict: language, why: "board geometry: the next row or column either way"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    square: {verdict: language, why: "board coordinates: the twelve squares"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}
+    two: {verdict: language, why: "board geometry: two rows or columns apart"}
+  dobutsu_shogi:
+    base: {verdict: rule, why: "a captured hen returns to the hand as a chick: the hand rule's content"}
+    code: {verdict: language, why: "vocabulary: a name for each piece, to record positions"}
+    count: {verdict: language, why: "successor table: counting pieces in hand"}
+    diagstep: {verdict: language, why: "board geometry: one step diagonally"}
+    farrow: {verdict: rule, why: "which row promotes a chick and wins by the try: the promotion and try rules' content"}
+    forward: {verdict: language, why: "board geometry: forward for each side"}
+    near: {verdict: language, why: "board geometry: the next row or column either way"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    orthstep: {verdict: language, why: "board geometry: one step along a row or a column"}
+    reach: {verdict: rule, why: "how each kind of piece moves: the movement rules themselves"}
+    square: {verdict: language, why: "board coordinates: the twelve squares"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}
+  race_dice:
+    bigger: {verdict: language, why: "counting order: the larger die"}
+    board: {verdict: language, why: "track coordinates: the twelve points"}
+    exact: {verdict: language, why: "arithmetic: a number that carries a checker exactly off"}
+    face: {verdict: rule, why: "the dice show 1, 2 or 3: the rolling rule's content"}
+    facing: {verdict: language, why: "track geometry: each player's point I is the other's 13-I"}
+    homept: {verdict: rule, why: "the last three points: the bearing-off rule's content"}
+    lands: {verdict: language, why: "arithmetic: where a checker ends, the track or off"}
+    lower: {verdict: language, why: "counting order over the points"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    outside: {verdict: rule, why: "the points before the last three: the bearing-off rule's content"}
+    over: {verdict: language, why: "arithmetic: a number larger than needed to bear off"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    succ: {verdict: language, why: "successor table: points and counts"}
+    to: {verdict: language, why: "addition: a point plus a die"}
+  tricks_mini:
+    card: {verdict: rule, why: "the nine-card deck: the dealing rule's content"}
+    fewer: {verdict: language, why: "successor table: counting down the deal"}
+    higher: {verdict: rule, why: "the order of the ranks: which card beats which"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    rank: {verdict: language, why: "vocabulary: the three ranks"}
+    recipient: {verdict: rule, why: "who receives each card of the deal: the dealing rule's content"}
+    seat: {verdict: language, why: "vocabulary: who sits next to whom"}
+    share: {verdict: rule, why: "the payoff for each number of tricks: the scoring rule's content"}
+    succ: {verdict: language, why: "successor table: counting tricks"}
+    suit: {verdict: language, why: "vocabulary: the three suits"}
+  light_cycles_3p:
+    heading: {verdict: language, why: "vocabulary: the four directions"}
+    index: {verdict: language, why: "board coordinates"}
+    step: {verdict: language, why: "board geometry: the next cell in a direction"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}
+  peg_solitaire:
+    fewer: {verdict: language, why: "successor table: counting pegs down"}
+    index: {verdict: language, why: "board coordinates"}
+    line: {verdict: language, why: "board geometry: three holes in a row or a column"}
+    scored: {verdict: rule, why: "which peg counts score above 0: the scoring rule"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}
+    worth: {verdict: rule, why: "the payoff for each number of pegs left: the scoring rule's content"}

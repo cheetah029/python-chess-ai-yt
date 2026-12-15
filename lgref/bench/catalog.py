@@ -20,6 +20,10 @@ the other in test would leak the answer.
             statements) were added, because none of the seven had more
             than 75 statements. The seven are kept as FROZEN_DEV: every
             V1, V2.0 and V2.1 result was measured on them.
+            Batch 3 (#578, 2026-12-14) added seven more development
+            games (BATCH3_DEV), written before any grouping method was
+            run on them; the records made before it cover
+            DEV_BEFORE_578.
   test      never used for any choice. Games seen before Paper A but
             only ever REPORTED (skirmish, muddy children; the card and
             puzzle games, which were never scored against a grouping),
@@ -100,6 +104,30 @@ GAMES = [
          _new('homestead'),
          'large: an economy of many distinct actions, buildings and '
          'seasonal events sharing resource counters'),
+    # ---- dev: BATCH 3 (2026-12-14, #578), at the user's decision: seven
+    # more development games of kinds the set lacked (chance, hidden
+    # hands, three players, simultaneous moves, one player, drops and
+    # repetition), written before any grouping method was run on them.
+    # connect_four is in drop-three's family, which is in development.
+    Game('connect_four', 'dev', 'dropthree', 'batch 3', _new('connect_four'),
+         'drop-three\'s family: 7x6 gravity, four in a row'),
+    Game('drop_shogi_mini', 'dev', 'shogi', 'batch 3',
+         _new('drop_shogi_mini'),
+         'our own 3x4 drop shogi: drops, promotion, a fourfold-repetition '
+         'draw with history in the state'),
+    Game('dobutsu_shogi', 'dev', 'shogi', 'batch 3', _new('dobutsu_shogi'),
+         'the published 3x4 shogi with its real rules and pieces: drops, '
+         'promotion, the try, a threefold-repetition draw'),
+    Game('race_dice', 'dev', 'race', 'batch 3', _new('race_dice'),
+         'chance: a backgammon-like race with hits, blocks and bearing '
+         'off; both dice must be used if possible'),
+    Game('tricks_mini', 'dev', 'tricks', 'batch 3', _new('tricks_mini'),
+         'three players, dealt hidden hands, follow suit, trumps'),
+    Game('light_cycles_3p', 'dev', 'lightcycles', 'batch 3',
+         _new('light_cycles_3p'),
+         'three players moving at once; trails become walls'),
+    Game('peg_solitaire', 'dev', 'pegsolitaire', 'batch 3',
+         _new('peg_solitaire'), 'one player: jumps on the 33-hole cross'),
     # ---- related to a dev game: in neither set
     Game('breakthrough', 'excluded', 'breakthrough', 'excluded',
          _old('breakthrough'), '3x4 Breakthrough, same family as a pilot'),
@@ -180,6 +208,14 @@ def frozen_split(split):
 
 #: Development games added after the V2.1 freeze (#491, 2026-12-05).
 LARGE_DEV = ('homestead',)
+
+#: Development games of batch 3 (#578, 2026-12-14).
+BATCH3_DEV = ('connect_four', 'drop_shogi_mini', 'dobutsu_shogi', 'race_dice',
+              'tricks_mini', 'light_cycles_3p', 'peg_solitaire')
+
+#: The development set before batch 3 (#578): every recorded run on the
+#: development set up to then covers exactly these games.
+DEV_BEFORE_578 = FROZEN_DEV + LARGE_DEV
 
 
 def game(name):

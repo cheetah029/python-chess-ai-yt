@@ -32,7 +32,10 @@ FROZEN_DEV = {'tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4',
               'dropthree', 'montyhall'}
 #: Large development games, added after the V2.1 freeze (#491).
 LARGE_DEV = {'homestead'}
-DEV = FROZEN_DEV | LARGE_DEV
+#: Development games of batch 3 (#578, 2026-12-14).
+BATCH3_DEV = {'connect_four', 'drop_shogi_mini', 'dobutsu_shogi', 'race_dice',
+              'tricks_mini', 'light_cycles_3p', 'peg_solitaire'}
+DEV = FROZEN_DEV | LARGE_DEV | BATCH3_DEV
 #: Dev games with reference variants and probes. Drop-three and Monty
 #: Hall joined dev in #358 and are scored on groupings only.
 VARIANT_GAMES = {'tictactoe', 'nim', 'corridor', 'breakthrough5',
@@ -60,6 +63,8 @@ def test_the_frozen_dev_set_is_kept():
     assert set(catalog.FROZEN_DEV) == FROZEN_DEV
     assert len(catalog.FROZEN_DEV) == 7
     assert set(catalog.LARGE_DEV) == LARGE_DEV
+    assert set(catalog.BATCH3_DEV) == BATCH3_DEV
+    assert set(catalog.DEV_BEFORE_578) == FROZEN_DEV | LARGE_DEV
     assert catalog.frozen_split('dev') == list(catalog.FROZEN_DEV)
     assert catalog.frozen_split('test') == catalog.in_split('test')
 

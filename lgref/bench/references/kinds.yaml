@@ -116,3 +116,27 @@ game_kinds:
   domineering_4x4:
     language: [opponent, succ]
     ambiguous: []
+  # ---- development games, batch 3 (2026-12-14, #578): written by
+  # Claude, blind to every grouping and result, before any grouping
+  # method was run on them
+  connect_four:
+    language: [col, four, row, succ]
+    ambiguous: []
+  drop_shogi_mini:
+    language: [code, count, forward, near, opponent, square, succ, two]
+    ambiguous: [barred, base, farrow, kingstep]
+  dobutsu_shogi:
+    language: [code, count, diagstep, forward, near, opponent, orthstep, square, succ]
+    ambiguous: [base, farrow, reach]
+  race_dice:
+    language: [bigger, board, exact, facing, lands, lower, opponent, over, player, succ, to]
+    ambiguous: [face, homept, outside]
+  tricks_mini:
+    language: [fewer, player, rank, seat, succ, suit]
+    ambiguous: [card, higher, recipient, share]
+  light_cycles_3p:
+    language: [heading, index, step, succ]
+    ambiguous: []
+  peg_solitaire:
+    language: [fewer, index, line, succ]
+    ambiguous: [scored, worth]

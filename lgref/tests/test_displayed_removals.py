@@ -20,11 +20,15 @@ def test_the_doc_is_what_the_generator_writes():
 
 
 def test_every_game_has_every_method_once():
+    """Every game of each set, as the set was when the record was made:
+    the development record predates batch 3 (#578, 2026-12-14), so it
+    is pinned to `catalog.DEV_BEFORE_578`."""
     for split in dr.SPLITS:
         record, present = dr.load(split)
         assert present == [m for m, _l in dr.METHODS]
-        assert set(record['games']) == set(catalog.in_split(split)) - set(
-            dr.HELD)
+        games = (catalog.DEV_BEFORE_578 if split == 'dev'
+                 else catalog.in_split(split))
+        assert set(record['games']) == set(games) - set(dr.HELD)
         seen = {}
         for row in record['rows']:
             seen.setdefault((row['game'], row['method']), set()).add(

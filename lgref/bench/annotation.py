@@ -405,6 +405,99 @@ RULES = {
         'upright moves first. On a turn, upright covers two empty cells '
         'one above the other; across covers two empty cells side by side. '
         'A player who cannot cover two such cells on their turn loses.'),
+    # ---- development, batch 3 (2026-12-14, #578) ----
+    'connect_four': (
+        'Two players, red and yellow, take turns dropping a counter of their '
+        'colour into one of seven columns of a board six rows high; red '
+        'moves first. The counter falls to the lowest empty cell of the '
+        'column, and a full column cannot be chosen. Four counters of one '
+        'colour in a line, along a row, a column or a diagonal, win. If the '
+        'board fills with no such line, the game is drawn.'),
+    'drop_shogi_mini': (
+        'Two players, south and north, on a board of three columns and four '
+        'rows; south moves first. Each starts with a chief, a runner, a '
+        'leaper and a soldier: south has the runner, chief and leaper on its '
+        'back row from left to right and the soldier in front of the '
+        'leaper; north stands the same way, turned half round. A chief '
+        'steps one square in any direction. A runner moves any distance '
+        'along a row or a column over empty squares. A leaper jumps exactly '
+        'two squares diagonally, over anything. A soldier steps one square '
+        'straight forward; when it ends a move on the far row it becomes a '
+        'captain, which steps one square in any direction. No piece may move '
+        'onto a piece of its own side; moving onto an enemy piece captures '
+        'it, and the captured piece goes into the captor\'s hand (a captain '
+        'as a soldier). Instead of moving, a player may put a piece from '
+        'their hand on any empty square, but never a soldier on their far '
+        'row. Capturing the enemy chief wins. A player with no legal move '
+        'on their turn loses. If the same position (the board, both hands '
+        'and the player to move) occurs for the fourth time, the game is '
+        'drawn.'),
+    'dobutsu_shogi': (
+        'Two players, south and north, on a board of three columns and '
+        'four rows; south moves first. Each starts with a lion, a '
+        'giraffe, an elephant and a chick: south has the elephant, lion '
+        'and giraffe on its back row from left to right and the chick in '
+        'front of the lion; north stands the same way, turned half round.'
+        ' A lion steps one square in any direction; a giraffe one square '
+        'along a row or a column; an elephant one square diagonally; a '
+        'chick one square straight forward. A chick that moves onto the '
+        'far row becomes a hen, which steps one square along a row or a '
+        'column or diagonally forward. No piece may move onto a piece of '
+        'its own side; moving onto an enemy piece captures it, and the '
+        'captured piece goes into the captor\'s hand (a hen as a chick). '
+        'Instead of moving, a player may put a piece from their hand on '
+        'any empty square. Capturing the enemy lion wins. A lion that '
+        'reaches the far row and is not captured on the reply wins. A '
+        'player with no legal move on their turn loses. If the same '
+        'position (the board, both hands and the player to move) occurs '
+        'for the third time, the game is drawn.'),
+    'race_dice': (
+        'Two players, red and blue, each race three checkers along a track '
+        'of twelve points, in opposite directions; all start off the track, '
+        'and red plays first. On a turn chance rolls two dice, each 1, 2 or '
+        '3, and both players see them. The player plays the dice one at a '
+        'time, in either order, each moving one checker forward by its '
+        'number (a checker off the track enters by counting from the start). '
+        'A checker may not land on a point with two or more enemy checkers; '
+        'landing on a point with exactly one enemy checker sends that '
+        'checker back to its start. Once all of a player\'s checkers are on '
+        'their last three points or borne off, the player may bear a '
+        'checker off with the exact number, or with a larger number if no '
+        'checker of theirs is further back. A player must play both dice if '
+        'they can; if only one can be played, and either could be, they '
+        'must play the larger. A die that cannot be played is lost. The '
+        'first player to bear off all three checkers wins.'),
+    'tricks_mini': (
+        'Three players, north, east and west, sit in that order. The deck '
+        'has nine cards: clubs, hearts and spades, each of rank 1, 2 and 3; '
+        'hearts are trumps. Chance deals the cards one at a time to north, '
+        'east, west, and round again, three each, and each player sees only '
+        'their own cards. North leads the first trick. In a trick each '
+        'player in turn, starting with the leader, plays a card, which '
+        'everyone sees. A player must play a card of the suit led if they '
+        'have one. The highest heart wins the trick; if no heart was played, '
+        'the highest card of the suit led wins. The winner of a trick leads '
+        'the next. After three tricks the game ends, and each player scores '
+        'by the tricks they won: none 0, one 33, two 67, three 100.'),
+    'light_cycles_3p': (
+        'Three riders, red, green and blue, start on three cells of a 5x5 '
+        'grid: two corners of one side and the middle of the opposite side. '
+        'Each turn every rider still in the game moves at the same time one '
+        'cell north, east, south or west. Every cell a rider has been on, '
+        'its starting cell included, becomes a wall. A rider is out if it '
+        'leaves the grid, moves into a wall (including the cell another '
+        'rider is on), or moves into the same cell as another rider on the '
+        'same turn; its walls stay. The game ends when at most one rider is '
+        'left: that rider wins. If the last riders go out on the same turn, '
+        'they share the result (half each), and the riders out earlier get '
+        'nothing.'),
+    'peg_solitaire': (
+        'One player, on the classic cross-shaped board of 33 holes. At the '
+        'start every hole has a peg except the centre. A move jumps a peg '
+        'along a row or a column over a neighbouring peg into the empty '
+        'hole just beyond, and the jumped peg is taken off. The game ends '
+        'when no jump is possible. One peg left scores 100, and each further '
+        'peg 10 less, down to 0.'),
     'synth_independent': _SYNTH_RULES,
     'synth_shared': _SYNTH_RULES,
     'synth_redundant': _SYNTH_RULES + (

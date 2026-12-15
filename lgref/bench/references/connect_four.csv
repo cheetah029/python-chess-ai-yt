@@ -1,0 +1,97 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-14
+# game: connect_four
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (development set, batch 3, #578); behaviour checked only by running the engine
+# issue: #578
+index,statement,rules,ambiguous,note
+0,role(red),,,role declaration: no rule
+1,role(yellow),,,role declaration: no rule
+2,col(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+3,col(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+4,col(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,col(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,col(5),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,col(6),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,col(7),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,row(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,row(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,row(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,row(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,row(5),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,row(6),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,"four(C1,R,C2,R,C3,R,C4,R) :- succ(C1,C2) & succ(C2,C3) & succ(C3,C4) & row(R)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,"four(C,R1,C,R2,C,R3,C,R4) :- succ(R1,R2) & succ(R2,R3) & succ(R3,R4) & col(C)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+23,"four(C1,R1,C2,R2,C3,R3,C4,R4) :- succ(C1,C2) & succ(C2,C3) & succ(C3,C4) & succ(R1,R2) & succ(R2,R3) & succ(R3,R4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+24,"four(C1,R1,C2,R2,C3,R3,C4,R4) :- succ(C1,C2) & succ(C2,C3) & succ(C3,C4) & succ(R2,R1) & succ(R3,R2) & succ(R4,R3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+25,"legal(P,drop(C)) :- true(control(P)) & landing(C,R)",dropping,,
+26,"next(cell(C,R,r)) :- does(red,drop(C)) & landing(C,R)",dropping,,
+27,"next(cell(C,R,y)) :- does(yellow,drop(C)) & landing(C,R)",dropping,,
+28,"next(cell(C,R,W)) :- true(cell(C,R,W)) & distinct(W,b)",dropping,,
+29,"next(cell(C,R,b)) :- true(cell(C,R,b)) & does(P,drop(D)) & distinct(C,D)",dropping,,
+30,"next(cell(C,R,b)) :- true(cell(C,R,b)) & does(P,drop(C)) & ~landing(C,R)",dropping,,
+31,"landing(C,1) :- true(cell(C,1,b))",gravity,,
+32,"landing(C,R) :- true(cell(C,R,b)) & succ(Q,R) & ~true(cell(C,Q,b))",gravity,,
+33,"legal(red,noop) :- true(control(yellow))",alternation,,
+34,"legal(yellow,noop) :- true(control(red))",alternation,,
+35,next(control(red)) :- true(control(yellow)),alternation,,
+36,next(control(yellow)) :- true(control(red)),alternation,,
+37,"line(W) :- four(C1,R1,C2,R2,C3,R3,C4,R4) & true(cell(C1,R1,W)) & true(cell(C2,R2,W)) & true(cell(C3,R3,W)) & true(cell(C4,R4,W)) & distinct(W,b)",lines,,
+38,"open :- true(cell(C,R,b))",ending,,
+39,terminal :- line(r),ending,,
+40,terminal :- line(y),ending,,
+41,terminal :- ~open,ending,,
+42,"goal(red,100) :- line(r)",ending,,
+43,"goal(yellow,0) :- line(r)",ending,,
+44,"goal(yellow,100) :- line(y)",ending,,
+45,"goal(red,0) :- line(y)",ending,,
+46,"goal(P,50) :- role(P) & ~open & ~line(r) & ~line(y)",ending,,
+47,"init(cell(1,1,b))",dropping,,the empty board (as in drop-three's sheet)
+48,"init(cell(1,2,b))",dropping,,the empty board (as in drop-three's sheet)
+49,"init(cell(1,3,b))",dropping,,the empty board (as in drop-three's sheet)
+50,"init(cell(1,4,b))",dropping,,the empty board (as in drop-three's sheet)
+51,"init(cell(1,5,b))",dropping,,the empty board (as in drop-three's sheet)
+52,"init(cell(1,6,b))",dropping,,the empty board (as in drop-three's sheet)
+53,"init(cell(2,1,b))",dropping,,the empty board (as in drop-three's sheet)
+54,"init(cell(2,2,b))",dropping,,the empty board (as in drop-three's sheet)
+55,"init(cell(2,3,b))",dropping,,the empty board (as in drop-three's sheet)
+56,"init(cell(2,4,b))",dropping,,the empty board (as in drop-three's sheet)
+57,"init(cell(2,5,b))",dropping,,the empty board (as in drop-three's sheet)
+58,"init(cell(2,6,b))",dropping,,the empty board (as in drop-three's sheet)
+59,"init(cell(3,1,b))",dropping,,the empty board (as in drop-three's sheet)
+60,"init(cell(3,2,b))",dropping,,the empty board (as in drop-three's sheet)
+61,"init(cell(3,3,b))",dropping,,the empty board (as in drop-three's sheet)
+62,"init(cell(3,4,b))",dropping,,the empty board (as in drop-three's sheet)
+63,"init(cell(3,5,b))",dropping,,the empty board (as in drop-three's sheet)
+64,"init(cell(3,6,b))",dropping,,the empty board (as in drop-three's sheet)
+65,"init(cell(4,1,b))",dropping,,the empty board (as in drop-three's sheet)
+66,"init(cell(4,2,b))",dropping,,the empty board (as in drop-three's sheet)
+67,"init(cell(4,3,b))",dropping,,the empty board (as in drop-three's sheet)
+68,"init(cell(4,4,b))",dropping,,the empty board (as in drop-three's sheet)
+69,"init(cell(4,5,b))",dropping,,the empty board (as in drop-three's sheet)
+70,"init(cell(4,6,b))",dropping,,the empty board (as in drop-three's sheet)
+71,"init(cell(5,1,b))",dropping,,the empty board (as in drop-three's sheet)
+72,"init(cell(5,2,b))",dropping,,the empty board (as in drop-three's sheet)
+73,"init(cell(5,3,b))",dropping,,the empty board (as in drop-three's sheet)
+74,"init(cell(5,4,b))",dropping,,the empty board (as in drop-three's sheet)
+75,"init(cell(5,5,b))",dropping,,the empty board (as in drop-three's sheet)
+76,"init(cell(5,6,b))",dropping,,the empty board (as in drop-three's sheet)
+77,"init(cell(6,1,b))",dropping,,the empty board (as in drop-three's sheet)
+78,"init(cell(6,2,b))",dropping,,the empty board (as in drop-three's sheet)
+79,"init(cell(6,3,b))",dropping,,the empty board (as in drop-three's sheet)
+80,"init(cell(6,4,b))",dropping,,the empty board (as in drop-three's sheet)
+81,"init(cell(6,5,b))",dropping,,the empty board (as in drop-three's sheet)
+82,"init(cell(6,6,b))",dropping,,the empty board (as in drop-three's sheet)
+83,"init(cell(7,1,b))",dropping,,the empty board (as in drop-three's sheet)
+84,"init(cell(7,2,b))",dropping,,the empty board (as in drop-three's sheet)
+85,"init(cell(7,3,b))",dropping,,the empty board (as in drop-three's sheet)
+86,"init(cell(7,4,b))",dropping,,the empty board (as in drop-three's sheet)
+87,"init(cell(7,5,b))",dropping,,the empty board (as in drop-three's sheet)
+88,"init(cell(7,6,b))",dropping,,the empty board (as in drop-three's sheet)
+89,init(control(red)),alternation,,

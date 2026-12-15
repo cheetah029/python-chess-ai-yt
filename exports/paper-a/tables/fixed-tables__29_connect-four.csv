@@ -1,0 +1,5 @@
+table,reaches,verdict,why
+`col`,"goal, terminal",language,board coordinates: the seven columns
+`four`,"goal, terminal",language,board geometry: four cells in a line
+`row`,"goal, terminal",language,board coordinates: the six rows
+`succ`,"goal, legal, next, terminal",language,board geometry: the next row or column

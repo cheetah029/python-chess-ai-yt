@@ -1,0 +1,7 @@
+table,reaches,verdict,why
+`fewer`,next,language,successor table: counting pegs down
+`index`,"legal, next, terminal",language,board coordinates
+`line`,"legal, next, terminal",language,board geometry: three holes in a row or a column
+`scored`,goal,rule,which peg counts score above 0: the scoring rule
+`succ`,"legal, next, terminal",language,board geometry: the next row or column
+`worth`,goal,rule,the payoff for each number of pegs left: the scoring rule's content
