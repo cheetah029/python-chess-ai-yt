@@ -288,8 +288,15 @@ def _states(make, rng, games=3, plies=24):
 
 #: Symmetric games where both roles move at once: there is no single
 #: mover, so the mirror checks below (which compare the mover's view of
-#: s with the swapped mover's view of sigma(s)) do not apply.
-SIMULTANEOUS = ('goofspiel_3.gdl',)
+#: s with the swapped mover's view of sigma(s)) do not apply. The
+#: wrapper they use (`gdl.GdlGame`) is a single-mover model: with every
+#: role holding real moves, `current_player` is always the first role,
+#: and `execute_turn` plays the others' first move. Colonel Blotto
+#: (held-out batch 3) joined on 2026-12-15 (#593): its rules are
+#: symmetric, but the mover check read red as the mover of both s and
+#: sigma(s). These games' symmetry is checked role by role instead,
+#: directly on the GDL (`test_simultaneous_games_are_mirror_symmetric`).
+SIMULTANEOUS = ('goofspiel_3.gdl', 'colonel_blotto_mini.gdl')
 
 
 def _symmetric_games():
@@ -349,6 +356,68 @@ def test_mirror_positions_get_the_same_value(name, source):
             weights.setdefault(key, rng.uniform(-1, 1))
     for a, b in pairs:
         assert _value(weights, a) == _value(weights, b)
+
+
+def _simultaneous_path(name):
+    return [p for p in _paths() if os.path.basename(p) == name][0]
+
+
+@pytest.mark.parametrize('name', SIMULTANEOUS)
+def test_simultaneous_games_are_simultaneous(name):
+    """Every role has a real choice at the start: the mover check above
+    really cannot apply to these games."""
+    game = GGPGame.from_file(_simultaneous_path(name))
+    assert all(len(game.legal_moves(r)) > 1 for r in game.roles)
+
+
+@pytest.mark.parametrize('name', SIMULTANEOUS)
+def test_simultaneous_games_are_mirror_symmetric(name):
+    """The role swap the detector finds is a symmetry of the rules, role
+    by role: at every reachable state s, each role's legal moves at s are its
+    image's at sigma(s), a joint move and its role-swapped copy lead to
+    mirrored successors, and terminal states pay mirrored goals; the
+    start is its own mirror."""
+    from lgref.bench import wellformed
+    path = _simultaneous_path(name)
+    with open(path) as handle:
+        text = handle.read()
+    game = GGPGame(text)
+    found = symmetry.of_game(game)
+    assert found is not None, symmetry.detect.last_report
+    assert found.report['moved'] == []      # moves need no renaming
+    start = frozenset(game.state)
+    assert frozenset(found.state(start)) == start   # a symmetric start
+    states, mode = wellformed.walk(text, exhaustive=True, limit=10000)
+    assert mode == 'exhaustive'             # every reachable state
+    assert len(states) >= 20
+    checked = ended = 0
+    for state in states:
+        mirror = frozenset(found.state(state))
+        wellformed.at(game, state)
+        terminal = game.is_terminal()
+        legal = {r: sorted(game.legal_moves(r), key=repr)
+                 for r in game.roles}
+        goals = {r: wellformed.goal_values(game, r) for r in game.roles} \
+            if terminal else None
+        wellformed.at(game, mirror)
+        assert game.is_terminal() == terminal
+        if terminal:
+            for r in game.roles:
+                assert wellformed.goal_values(game, found.swap[r]) == \
+                    goals[r]
+            ended += 1
+            continue
+        for r in game.roles:
+            assert sorted(game.legal_moves(found.swap[r]), key=repr) == \
+                legal[r]
+        joint = {r: legal[r][0] for r in game.roles}
+        joint[game.roles[0]] = legal[game.roles[0]][-1]
+        after = wellformed.successor(game, state, joint)
+        swapped = {found.swap[r]: m for r, m in joint.items()}
+        assert wellformed.successor(game, mirror, swapped) == \
+            frozenset(found.state(after))
+        checked += 1
+    assert checked and ended and checked + ended == len(states)
 
 
 def _royal_positions(count=10, seed=474):
