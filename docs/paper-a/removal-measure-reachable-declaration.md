@@ -1,6 +1,6 @@
 # DRAFT declaration: a second removal analysis on states the variant can reach
 
-Status: **draft for review** (2026-12-15). Nothing is implemented or computed. This follows
+Status: **approved with the coordinator's changes** (2026-12-15, section 6). Nothing is implemented or computed yet. This follows
 the user's decision of 2026-12-15 to add it as a second analysis. Today's measure stays
 **primary**. The second analysis is reported next to it, for every version.
 
@@ -91,3 +91,27 @@ For each reference variant R, the atoms are counted only at the states s in S_R 
 1. Probes: kept only when reachable (proposed), or always kept.
 2. Larger games: rule (b), sampled reach (proposed), or a larger dedicated walk of each R.
 3. The minimum-size flag for S_R: 20 (proposed), varied over 10 / 20 / 50.
+
+## 6. Review (coordinator, 2026-12-15): approved with these changes
+
+**Larger games: two definitions, both declared as varied alternatives.** Small games keep
+exact reachability, rule (a).
+
+- **static(R), reported as the second analysis.** A state of S, probes included, is dropped
+  for R if it holds a fact R can never produce. It is computed once per R as a fixed point
+  over R's description:
+  - An action term is **unplayable** if no `legal` rule of R has a head that can match it.
+  - A `next` rule is **disabled** if it has a positive `does(_, a)` with a unplayable, or a
+    positive `true(g)` with g unproducible.
+  - A fact f is **producible** if it matches R's `init` or the head of an enabled `next` rule
+    ("matches" means unifies, with variables matching anything).
+  - The fixed point is iterated until nothing changes.
+  - Loan's `borrowed` facts are unproducible in the no-borrowing variant. Probes stay unless
+    they hold an unproducible fact, so hand-built probes such as hotel states are kept.
+- **sampled(R), the variation.** S ∩ R's own 50 seed-1 games, plus R's initial state, as in
+  section 2 (b). How much static and sampled differ is reported per rule.
+
+**The minimum-size flag** is 20 states, varied over 10 / 20 / 50.
+
+Everything else above is approved as written. It is implemented after the fish search (B),
+or interleaved while B waits on jobs. The cost is measured on one game first.
