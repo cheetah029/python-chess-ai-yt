@@ -70,7 +70,8 @@ def test_the_frozen_dev_set_is_kept():
     assert set(catalog.RELATIVES_DEV) == RELATIVES_DEV
     assert set(catalog.DEV_BEFORE_559) == FROZEN_DEV | LARGE_DEV
     assert set(catalog.BATCH3_DEV) == BATCH3_DEV
-    assert set(catalog.DEV_BEFORE_578) == FROZEN_DEV | LARGE_DEV | RELATIVES_DEV
+    assert set(catalog.DEV_BEFORE_578) == (FROZEN_DEV | LARGE_DEV
+                                           | RELATIVES_DEV)
     assert catalog.frozen_split('dev') == list(catalog.FROZEN_DEV)
     assert catalog.frozen_split('test') == catalog.in_split('test')
 
