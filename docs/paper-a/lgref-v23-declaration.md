@@ -999,3 +999,50 @@ This is consistent with 10d.
   K3t. Both are off by default.
 - **The check.** A dry run on homestead and corridor, and their removal checks re-scored from
   the cache. No full battery on K or K4 (the coordinator's decision).
+
+---
+
+## Amendment 11 (2026-12-15): a fish fix without a trade-off (the user's request), declared before code
+
+**The user's request (2026-12-15).** Find a fix that doesn't cause a trade-off; if none is
+found, leave things as they are. The target is a general, shape-based change that:
+- fixes fish, and hunt and stone buying, which have the same mechanism (amendment 10a);
+- loses nothing anywhere: corridor and the other small games unchanged or better, no new
+  one-statement groups, no merges against a sheet.
+
+At most about 4 candidates are tried. If none passes cleanly, C3F stays, and fish, hunt and
+buying are reported as findings. A win made by a group consisting only of a `legal` statement
+does not count (the shape caveat; the singleton rule stands).
+
+**The structural difference found** (a dry-run listing of every action family on the 8 dev
+games):
+- Corridor's families:
+  - `next(fresh(P)) :- does(P,a)`, the tempo flag: its body reads only the action;
+  - `next(at(P,A)) :- does(P,a) & true(at(P,A))`: it reads the current value of its own head
+    fluent.
+- K withholds both of them from hold. The sheet puts the `at` family in hold's own rule
+  (movement) and the `fresh` family in a cross-action rule (tempo).
+- In homestead, the effect statements the sheet gives to fish, hunt and stone buying are the
+  `next(has(P,R,M)) :- does(P,a) & true(has(P,R,N)) & …` families, which read their own head
+  fluent's current value. The `alters(P,R) :- does(P,a)` families read only the action.
+
+**The candidates** (each an off-by-default option on C3F):
+- **11a: no cross-action attachment.** In C11′, a fragment carrying an action key (C12's key,
+  before families) does not join a group of 2+ whose action-keyed statements all carry one
+  single *different* action key. It joins its best remaining group by the same rule. If there
+  is none with positive weight, it is an orphan as today.
+- **11b: K, restricted to updates of the action's own state.** K (k = 1) withholds a family
+  member from its family only if the member is a `next` statement that reads its own head
+  fluent's current value: a positive `true(h(…))` with h the fluent its head sets. A family
+  left with fewer than 2 members dissolves, as families always do.
+- **11b′: the variation.** 11b with "reads any fluent through `true`" in place of "reads its own
+  head fluent".
+- **11c: 11a and 11b together**, measured only if both pass their dry runs and neither already
+  passes alone.
+
+**Checks, in order, for each candidate:**
+1. A grouping-only dry run on all 8 original dev games: which groups change, against the
+   sheets, and the one-statement groups.
+2. Corridor's and homestead's removal checks from the cache, plain and coverage-corrected,
+   against C3F and V2.2.
+3. A full battery only if the candidate passes cleanly and the coordinator agrees.
