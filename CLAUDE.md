@@ -72,8 +72,11 @@ vastly large amounts of memory, for any reason.** The machine has 32 GB.
   shows the current state.
 - **Keep the watchdog running in every session:**
   `nohup python3 tools/memguard.py watch &`. If available memory drops below
-  2 GB, or swap passes 8 GB, it stops the newest heavy research job with
-  SIGTERM and logs the command to resume it (`~/memguard.log`).
+  2 GB, or swap GROWS by more than 1 GB within 10 minutes, it stops the
+  newest heavy research job with SIGTERM and logs the command to resume it
+  (`~/memguard.log`). Swap's level is not the signal: macOS keeps pages in
+  swap long after a squeeze, so a high but steady level is the past, not
+  pressure now (user decision 2026-12-15, #580).
 - **Tracks are discussed in parallel; their processes are not.** When
   memory is short, run the tracks' jobs one after another. Run a project's
   two full suites one after the other, never both at once, and never more
@@ -95,6 +98,8 @@ their clipboard with game saves. Never again:
 - Both test conftests FORCE `SDL_AUDIODRIVER=dummy`, `SDL_VIDEODRIVER=dummy`,
   `LGREF_SILENT=1` (sound off, `src/sound.py`) and `LGREF_PRIVATE_CLIPBOARD=1`
   (clipboard in memory only, `lgref/clipboard.py` and `src/game.py`).
+  They also force `SDL_NO_SIGNAL_HANDLERS=1` (#586): otherwise SDL turns
+  SIGTERM into a quit event and the memory watchdog cannot stop a run.
 - `tests/test_tests_never_affect_the_user.py` fails if any of that is
   weakened, if a test picks a real driver or starts pbcopy / afplay / say /
   osascript, or if code plays audio or writes the clipboard outside those
