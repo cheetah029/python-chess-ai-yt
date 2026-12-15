@@ -870,3 +870,44 @@ The coordinator's decisions of 2026-12-14 change amendment 10 as follows:
   the user. It is not changed.
 - **The C3F adoption record stands.** C3F is V2.3 until something strictly better replaces
   it.
+
+### Amendment 10b (2026-12-14): coordinator decisions on 10a, before anything new is run
+
+- **K2 is dropped.** The dry-run evidence is in 10a: fish's `legal` joins a cross-action
+  grain family, and homestead's other lone `legal` statements are reshuffled.
+- **K3 is dropped as it stands.** It merges othello4's passing and alternation into
+  placement, montyhall's hiding and opening, and homestead's dog into the buying, hunt and
+  turns group, all against their sheets. Two small games would no longer equal V2.2, so it
+  cannot pass strictly-better. It gets no battery.
+- **K3t (toggle pair), declared before its dry run.** Action B's `legal` is merged with
+  action A's `legal` group when all three hold:
+  1. B's `legal` requires a condition C positively. C is a `true(F)` read, or a rule-defined
+     relation read through its definitions, any depth, with the polarity tracked.
+  2. C depends positively on a fluent F whose action-keyed `next` statements all carry the
+     single key A, and A is not B.
+  3. B's own effect ends C: either B sets a fluent G that C reads negatively, or F's
+     persistence statement is blocked by `~does(_,B)`.
+
+  In homestead, borrow sets `borrowed`; repay's `legal` needs `indebt` = `borrowed` and not
+  `repaid`, and repay sets `repaid`.
+  - It is dry-run on all 8 dev games. If it merges anything against a sheet, it is dropped,
+    and loan stays a measure finding with all this evidence.
+  - If it reunites loan and changes nothing else, it goes to the coordinator before any
+    battery.
+- **K4, declared before its dry run.** An action-keyed statement left alone in its key group
+  by family extraction stays its own group: completion never attaches it to a group holding
+  another action's keyed statements. Family statements are not pulled back.
+  - The aim is to fix fish without touching corridor, whose tempo family is a genuine
+    cross-action family that K scatters.
+  - It is dry-run on all 8 dev games next to K. It gets the battery if the 7 small games stay
+    equal to V2.2.
+- **The battery for K (k = 1, k = 2), and for K4 if it qualifies.**
+  - Corridor's removal check runs first for K.
+  - If K makes corridor worse on any measure, homestead's removal check still runs, to show
+    whether K fixes fish. Then the battery pauses and the trade-off is reported.
+  - A K variant that makes corridor worse cannot replace C3F on its own; the user decides any
+    trade-off.
+  - k = 3 needs no battery, because it equals k = 2 on all 8 dev games.
+- **Scratch dry runs** of K3t and K4 are post-hoc emulations applied to C3F's groups (for K4:
+  the lone statement is moved out to its own group). They decide only whether a candidate is
+  built properly.
