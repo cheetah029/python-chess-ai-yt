@@ -1068,3 +1068,32 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   - `REWRITES`, `REPRESENTATION_REWRITES` and `FUNCTIONS` are unchanged,
     so nothing that iterates them runs the new families unasked; no
     grouping method was run with them.
+- **2026-12-14 (#565), at the user's instruction: percepts are behaviour.**
+  Declared before the code.
+  - *The gap.* The atom set (legal, next, terminal, goal) never held
+    GDL-II percepts. A change to what a player is TOLD (a `sees` rule)
+    changed no atom, so it looked like no change at all. Such a change is
+    a rule change: what a player knows changes how the game is played.
+    It is why every hidden-information sheet marks its `seeing` rule
+    "not covered".
+  - *The correction.* A fifth atom kind:
+    `sees(s, joint, role)` = the set of percepts `role` receives when
+    `joint` is played at s. It is evaluated exactly where `next` is: at
+    every non-terminal state of S, for every joint move, and compared on
+    joint moves that are legal in every description compared, as `next`
+    is. A description with no percept for such a move tells the
+    player nothing there (the empty set), so removing a `sees` rule is
+    visible. In the ablation metrics a percept atom names its action as
+    a successor atom does. Nothing else in the atom set, in S or in any metric's definition
+    changes. Games without `sees` get no percept atoms, so all their
+    results are unchanged.
+  - *Old results.* Every version (V1, the baselines, V2.0, V2.1, V2.2,
+    V2.3) is rescored on the games with `sees`. Old and new numbers are
+    reported side by side, labelled as a measurement correction. The old
+    numbers stay in the record.
+  - *What it allows.* Targeted changes may now change percepts only, and
+    `seeing` rules become coverable.
+  - *The remaining limit.* GDL-III `knows` depends on the play history.
+    Positions reached in play carry it (#513), but probe states carry an
+    empty history, so a `knows`-only change is visible only at the
+    states play reaches.
