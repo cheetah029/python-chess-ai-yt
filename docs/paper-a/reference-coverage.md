@@ -342,6 +342,42 @@ Reading of each rule:
   the game as written, reported to the game's author; the description
   was not changed.
 
+## The relatives of development games (#559)
+
+On 2026-12-14 the three games excluded until then (3x4 Breakthrough,
+Kriegspiel tic-tac-toe, Kriegspiel 5,5,4) joined development, at the
+user's instruction. Their sheets, kinds, fixed-table verdicts and
+full-coverage removals were written on 2026-12-14 by Claude
+(claude-opus-5-5), blind to every grouping and every result, under the
+conventions above, before any grouping method was run on them as
+development games. The author read the descriptions, the plain words
+(`annotation.RULES`, written for these games first), the family's other
+development sheet and variants (`breakthrough5`, `tictactoe`) for
+consistency, and the code and tests the #534 author read; never any
+grouping, result, run or method code path. The fixed tables were listed
+by hand from the cut's definition.
+
+| game | rules | coverage | alternatives | not covered | reused |
+|---|---|---|---|---|---|
+| breakthrough | 5 | 4 | — | ordinary_movement | no_capture, no_far_row_win |
+| kriegtictactoe | 6 | 5 | — | seeing | — |
+| kriegmnk_5_5_4 | 6 | 5 | — | seeing | — |
+
+- **Mirroring the family.** Breakthrough's rules and splits are
+  breakthrough5's; the Kriegspiel games keep tic-tac-toe's (the waiting
+  move and the blank grid in `marking`, as tic-tac-toe's sheet has
+  them) and add `seeing` and `no_retry`. The permission to mark carries
+  the retry ban as a conjunct, so it is in both `marking` and
+  `no_retry` (ambiguous).
+- **Breakthrough `ordinary_movement`** is not covered: without the
+  advance, white has no move at the start (no capture is possible
+  there), so the start is terminal (tested). Unlike breakthrough5 it is
+  one option only, so no partial reading is offered.
+- **`seeing`**: percepts only, as everywhere.
+- **The Kriegspiel ending removal** lets a player who has nothing left
+  to name pass (PASS): on a full grid a player may still name the
+  opponent's cells until each is found taken.
+
 ## Checks
 
 `lgref/tests/test_paper_a_full_references.py` (186 tests, about two
