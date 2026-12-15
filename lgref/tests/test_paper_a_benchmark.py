@@ -32,15 +32,21 @@ FROZEN_DEV = {'tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4',
               'dropthree', 'montyhall'}
 #: Large development games, added after the V2.1 freeze (#491).
 LARGE_DEV = {'homestead'}
-DEV = FROZEN_DEV | LARGE_DEV
+#: Relatives of dev games, excluded until 2026-12-14, then moved into
+#: development at the user's instruction (#559).
+RELATIVES_DEV = {'breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4'}
+DEV = FROZEN_DEV | LARGE_DEV | RELATIVES_DEV
 #: Dev games with reference variants and probes. Drop-three and Monty
-#: Hall joined dev in #358 with none; they gained theirs on 2026-12-14
-#: (#567), after the V1-V2.2 freezes.
+#: Hall joined dev in #358 with none; they, and the two Kriegspiel games
+#: (dev since #559), gained theirs on 2026-12-14 (#567), after the
+#: V1-V2.2 freezes.
 VARIANT_GAMES = {'tictactoe', 'nim', 'corridor', 'breakthrough5',
-                 'othello4', 'dropthree', 'montyhall'} | LARGE_DEV
+                 'othello4', 'breakthrough', 'dropthree', 'montyhall',
+                 'kriegtictactoe', 'kriegmnk_5_5_4'} | LARGE_DEV
 TEST_SEEN = {'skirmish', 'muddychildren', 'kuhnpoker', 'leducholdem',
              'russiancards', 'cherylsbirthday'}
-EXCLUDED = {'breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4'}
+#: Empty since #559 (2026-12-14): its three games joined development.
+EXCLUDED = set()
 PILOTS = ('breakthrough5', 'othello4')
 
 
@@ -61,6 +67,8 @@ def test_the_frozen_dev_set_is_kept():
     assert set(catalog.FROZEN_DEV) == FROZEN_DEV
     assert len(catalog.FROZEN_DEV) == 7
     assert set(catalog.LARGE_DEV) == LARGE_DEV
+    assert set(catalog.RELATIVES_DEV) == RELATIVES_DEV
+    assert set(catalog.DEV_BEFORE_559) == FROZEN_DEV | LARGE_DEV
     assert catalog.frozen_split('dev') == list(catalog.FROZEN_DEV)
     assert catalog.frozen_split('test') == catalog.in_split('test')
 

@@ -1,0 +1,5 @@
+table,reaches,verdict,why
+`beside`,"goal, legal, terminal",language,board geometry: adjacent columns
+`forward`,"goal, legal, terminal",language,board geometry: the row ahead for each side (as for breakthrough5)
+`goalrow`,"goal, terminal",rule,which row wins: the far-row win rule itself
+`opponent`,"goal, legal, terminal",language,vocabulary: who the other player is
