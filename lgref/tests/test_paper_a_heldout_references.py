@@ -64,6 +64,13 @@ FIXED_TABLES = {
                 'digit', 'dsum', 'face', 'lowerbox', 'more', 'opponent',
                 'player', 'plus', 'same', 'succ', 'tens', 'times',
                 'upperbox', 'upperone', 'zero'},
+    'monopoly': {'advance', 'bit', 'building_value', 'card', 'collect',
+                 'deck_at', 'dice_rent', 'die', 'digit', 'dsum', 'fee',
+                 'follows', 'house_price', 'house_refund', 'increment',
+                 'kind', 'lot', 'more', 'mortgage_value', 'nearest',
+                 'opponent', 'player', 'plus', 'price', 'purchasable',
+                 'railroad_rent', 'rent', 'repair', 'repairs', 'step', 'succ',
+                 'tax', 'unmortgage_price', 'utility_times'},
 }
 
 #: The rules of each sheet (`setup` excluded).
@@ -99,6 +106,13 @@ RULES = {
                 'kinds', 'full_house', 'straights', 'yahtzee_box',
                 'chance_box', 'upper_bonus', 'yahtzee_bonus', 'joker',
                 'turns', 'ending', 'winning'},
+    'monopoly': {'first_player', 'moving', 'go_salary', 'doubles',
+                 'speeding', 'buying', 'auction', 'rent', 'monopoly_rent',
+                 'railroad_rent', 'utility_rent', 'taxes', 'cards',
+                 'card_moves', 'nearest_cards', 'money_cards',
+                 'repair_cards', 'jail_card', 'go_to_jail', 'jail',
+                 'building', 'selling', 'mortgaging', 'debts', 'bankruptcy',
+                 'money', 'turns', 'time_limit', 'seeing'},
 }
 
 #: The third batch's sheets were written for #584, on 2026-12-15.
@@ -115,8 +129,8 @@ def _verdicts(game):
         return yaml.safe_load(handle)['fixed_tables'][game]
 
 
-def test_the_heldout_set_is_thirteen_games():
-    assert len(HELDOUT) == 13 == len(RULES) == len(FIXED_TABLES)
+def test_the_heldout_set_is_fourteen_games():
+    assert len(HELDOUT) == 14 == len(RULES) == len(FIXED_TABLES)
     assert set(RULES) == set(HELDOUT)
 
 

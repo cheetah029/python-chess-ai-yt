@@ -30,10 +30,10 @@ from lgref.identify.clauses import load
 
 BATCH3 = ('go_5x5', 'gardner_minichess', 'stratego_mini',
           'colonel_blotto_mini', 'dominoes_double3', 'yahtzee',
-          'sealed_bid_auction')
+          'sealed_bid_auction', 'monopoly')
 STATEMENTS = {'go_5x5': 145, 'gardner_minichess': 300, 'stratego_mini': 81,
               'colonel_blotto_mini': 39, 'dominoes_double3': 131,
-              'sealed_bid_auction': 64, 'yahtzee': 262}
+              'sealed_bid_auction': 64, 'yahtzee': 262, 'monopoly': 796}
 #: Every reachable state, visited exhaustively.
 REACHABLE = {'colonel_blotto_mini': 20, 'sealed_bid_auction': 585}
 #: Random games compared with the simulator, each to its natural end.
@@ -56,7 +56,7 @@ def test_the_third_batch():
     assert catalog.HELDOUT_BATCH_3 == BATCH3
     assert all(catalog.game(g).split == 'heldout' for g in BATCH3)
     families = {catalog.game(g).family for g in BATCH3}
-    assert len(families) == 7
+    assert len(families) == 8
     others = {g.family for g in catalog.GAMES
               if g.name not in BATCH3 and g.split != 'heldout'}
     assert not families & others
