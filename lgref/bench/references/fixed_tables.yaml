@@ -64,7 +64,6 @@ fixed_tables:
   \ shared geometry"}
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
     succ: {verdict: language, why: "successor table: geometry"}
-    tsucc: {verdict: language, why: "turn-counter arithmetic"}
   muddychildren:
     child: {verdict: language, why: "vocabulary: the children"}
     oneMuddy: {verdict: rule, why: "the dealing constraint (at least one child is muddy): rule content"}
@@ -120,6 +119,8 @@ fixed_tables:
     succ: {verdict: language, why: "successor table: geometry"}
     touches: {verdict: language, why: "board geometry: hex adjacency"}
   checkers_4x4:
+    code: {verdict: language, why: "vocabulary: a symbol for each kind of piece, to write a position down"}
+    dark: {verdict: language, why: "board coordinates: the eight squares pieces stand on"}
     farrow: {verdict: rule, why: "the promotion row: the promotion rule"}
     forward: {verdict: language, why: "board geometry: the row ahead for each side"}
     heading: {verdict: rule, why: "which way men and kings may move: the movement rule, not shared geometry"}
@@ -127,7 +128,6 @@ fixed_tables:
     near: {verdict: language, why: "board geometry: adjacent coordinates"}
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
     straddle: {verdict: language, why: "board geometry: the square jumped over"}
-    succ: {verdict: language, why: "successor table: geometry"}
   foxgeese_mini:
     beside: {verdict: language, why: "board geometry: adjacent coordinates"}
     hop: {verdict: language, why: "board geometry: a jump over one square"}
@@ -155,7 +155,6 @@ fixed_tables:
   lightsout_3x3:
     beside: {verdict: language, why: "board geometry: adjacent rows or columns"}
     cell: {verdict: language, why: "board coordinates: the nine lights of the panel"}
-    succ: {verdict: language, why: "successor table: counting the presses"}
   goofspiel_3:
     greater: {verdict: language, why: "counting comparison: the higher card, the higher score"}
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
@@ -185,7 +184,6 @@ fixed_tables:
     plus: {verdict: language, why: "addition table along the track"}
     snake: {verdict: rule, why: "the snake from 8 to 4: the snake rule itself"}
     square: {verdict: language, why: "board coordinates: the squares of the track"}
-    succ: {verdict: language, why: "successor table: counting the turns"}
   domineering_4x4:
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
     succ: {verdict: language, why: "board geometry: the next row or column"}

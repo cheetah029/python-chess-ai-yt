@@ -24,8 +24,10 @@ HELDOUT = ('lightsout_3x3', 'goofspiel_3', 'pentago_lite',
            'battleship_mini', 'snakesladders_mini', 'domineering_4x4')
 
 #: Games small enough to visit every reachable state, and how many.
-REACHABLE = {'lightsout_3x3': 769, 'goofspiel_3': 53,
-             'snakesladders_mini': 337, 'domineering_4x4': 2443}
+#: (Lights Out and snakes lost their artificial limits on 2026-12-14,
+#: #575; they were 769 and 337 states with them.)
+REACHABLE = {'lightsout_3x3': 512, 'goofspiel_3': 53,
+             'snakesladders_mini': 49, 'domineering_4x4': 2443}
 
 REPO = os.path.join(os.path.dirname(__file__), '..', '..')
 
@@ -70,8 +72,8 @@ def test_agrees_with_simulator_on_random_games(game):
 
 @pytest.mark.parametrize('game,old,new', [
     ('lightsout_3x3', 'beside(2,3)\n', ''),
-    ('lightsout_3x3', 'terminal :- true(step(6))',
-     'terminal :- true(step(5))'),
+    ('lightsout_3x3', 'goal(solver,100) :- ~anylit',
+     'goal(solver,50) :- ~anylit'),
     ('goofspiel_3', 'prize(2,1)\n', 'prize(2,2)\n'),
     ('goofspiel_3', 'greater(3,2)\n', ''),
     # a wrong but still one-to-one turn of quadrant 2

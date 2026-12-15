@@ -467,25 +467,34 @@ class DotsBoxes(object):
 
 
 class Checkers(object):
-    """Checkers on 4x4: forced single jumps, kings, a 16-turn draw."""
+    """Checkers on 4x4: forced single jumps, kings; a position's third
+    occurrence with the same player to move draws (threefold
+    repetition, #575, replacing a 16-turn limit). A capture or a man's
+    step clears the record, since neither can be undone."""
 
     roles = ('black', 'white')
-    LIMIT = 16
+    DARK = ((2, 1), (4, 1), (1, 2), (3, 2), (2, 3), (4, 3), (1, 4), (3, 4))
+    CODE = {('white', 'man'): 'wm', ('white', 'king'): 'wk',
+            ('black', 'man'): 'bm', ('black', 'king'): 'bk'}
 
     def initial(self):
         return frozenset({('at', 'white', 'man', '2', '1'),
                           ('at', 'white', 'man', '4', '1'),
                           ('at', 'black', 'man', '1', '4'),
                           ('at', 'black', 'man', '3', '4'),
-                          ('control', 'white'), ('tick', '0')})
+                          ('control', 'white')})
 
     @staticmethod
     def _read(state):
         pieces = {(int(f[3]), int(f[4])): (f[1], f[2]) for f in state
                   if f[0] == 'at'}
         mover = next(f[1] for f in state if f[0] == 'control')
-        tick = next(int(f[1]) for f in state if f[0] == 'tick')
-        return pieces, mover, tick
+        seen = {f[1]: f[2] for f in state if f[0] == 'seen'}
+        return pieces, mover, seen
+
+    def _position(self, pieces, mover):
+        return ('pos',) + tuple(self.CODE[pieces[sq]] if sq in pieces
+                                else 'e' for sq in self.DARK) + (mover,)
 
     @staticmethod
     def _rows(player, kind):
@@ -514,7 +523,7 @@ class Checkers(object):
         return steps, jumps
 
     def legal(self, state, role):
-        pieces, mover, _tick = self._read(state)
+        pieces, mover, _seen = self._read(state)
         if role != mover:
             return ['noop']
         steps, jumps = self._moves(pieces, role)
@@ -524,47 +533,58 @@ class Checkers(object):
         return sorted(out)
 
     def _stuck(self, state):
-        pieces, mover, _tick = self._read(state)
+        pieces, mover, _seen = self._read(state)
         steps, jumps = self._moves(pieces, mover)
         return not steps and not jumps
 
+    def _repeated(self, state):
+        pieces, mover, seen = self._read(state)
+        return seen.get(self._position(pieces, mover)) == '2'
+
     def terminal(self, state):
-        return self._stuck(state) or self._read(state)[2] == self.LIMIT
+        return self._stuck(state) or self._repeated(state)
 
     def goals(self, state):
-        _pieces, mover, _tick = self._read(state)
+        _pieces, mover, _seen = self._read(state)
         if self._stuck(state):
             return {r: ({0} if r == mover else {100}) for r in self.roles}
         return {r: {50} for r in self.roles}
 
     def next(self, state, moves):
-        pieces, mover, tick = self._read(state)
+        pieces, mover, seen = self._read(state)
         kind, x, y, a, b = moves[mover]
         x, y, a, b = int(x), int(y), int(a), int(b)
+        here = self._position(pieces, mover)
         pieces = dict(pieces)
         owner, rank = pieces.pop((x, y))
+        irreversible = kind == 'jump' or rank == 'man'
         if kind == 'jump':
             del pieces[((x + a) // 2, (y + b) // 2)]
         if (owner == 'white' and b == 4) or (owner == 'black' and b == 1):
             rank = 'king'
         pieces[(a, b)] = (owner, rank)
+        if irreversible:
+            seen = {}
+        else:
+            seen = dict(seen)
+            seen[here] = '2' if seen.get(here) == '1' else '1'
         other = 'black' if mover == 'white' else 'white'
         facts = {('at', o, k, _num(p), _num(q))
                  for (p, q), (o, k) in pieces.items()}
-        facts |= {('control', other), ('tick', _num(tick + 1))}
+        facts |= {('seen', pos, n) for pos, n in seen.items()}
+        facts.add(('control', other))
         return frozenset(facts)
 
 
 class FoxGeese(object):
-    """Fox and geese on 4x4: four geese, a jumping fox, 20 turns."""
+    """Fox and geese on 4x4: four geese, a jumping fox; no turn limit, and
+    the fox wins once every goose left is on the far row (#575)."""
 
     roles = ('fox', 'geese')
-    LIMIT = 20
 
     def initial(self):
         facts = {('goose', _num(x), '1') for x in (1, 2, 3, 4)}
-        facts |= {('fox', '3', '4'), ('lost', '0'), ('control', 'geese'),
-                  ('tick', '0')}
+        facts |= {('fox', '3', '4'), ('lost', '0'), ('control', 'geese')}
         return frozenset(facts)
 
     @staticmethod
@@ -573,15 +593,14 @@ class FoxGeese(object):
         fox = [(int(f[1]), int(f[2])) for f in state if f[0] == 'fox']
         lost = next(int(f[1]) for f in state if f[0] == 'lost')
         mover = next(f[1] for f in state if f[0] == 'control')
-        tick = next(int(f[1]) for f in state if f[0] == 'tick')
-        return geese, fox, lost, mover, tick
+        return geese, fox, lost, mover
 
     @staticmethod
     def _inside(x, y):
         return 1 <= x <= 4 and 1 <= y <= 4
 
     def _moves(self, state, role):
-        geese, fox, _lost, _mover, _tick = self._read(state)
+        geese, fox, _lost, _mover = self._read(state)
         full = geese | set(fox)
         out = []
         if role == 'geese':
@@ -612,11 +631,13 @@ class FoxGeese(object):
                       for m in self._moves(state, role))
 
     def _winner(self, state):
-        _geese, _fox, lost, mover, tick = self._read(state)
+        _geese, _fox, lost, mover = self._read(state)
         stuck = not self._moves(state, mover)
         if stuck and mover == 'fox':
             return 'geese'
-        if lost == 2 or (stuck and mover == 'geese') or tick == self.LIMIT:
+        geese = self._read(state)[0]
+        no_trap_left = all(y == 4 for _x, y in geese)
+        if lost == 2 or (stuck and mover == 'geese') or no_trap_left:
             return 'fox'
         return None
 
@@ -628,7 +649,7 @@ class FoxGeese(object):
         return {r: ({100} if r == winner else {0}) for r in self.roles}
 
     def next(self, state, moves):
-        geese, fox, lost, mover, tick = self._read(state)
+        geese, fox, lost, mover = self._read(state)
         kind, x, y, a, b = moves[mover]
         x, y, a, b = int(x), int(y), int(a), int(b)
         geese = set(geese)
@@ -643,8 +664,7 @@ class FoxGeese(object):
         other = 'fox' if mover == 'geese' else 'geese'
         facts = {('goose', _num(p), _num(q)) for p, q in geese}
         facts |= {('fox', _num(p), _num(q)) for p, q in fox}
-        facts |= {('lost', _num(lost)), ('control', other),
-                  ('tick', _num(tick + 1))}
+        facts |= {('lost', _num(lost)), ('control', other)}
         return frozenset(facts)
 
 
@@ -1043,44 +1063,38 @@ SIMULATORS = {
 # ---- held-out games (2026-12-08): never grouped before V2.3's freeze ------
 
 class LightsOut(object):
-    """Lights Out 3x3: one solver, six presses, toggle a cell and its
-    orthogonal neighbours; all lights off wins."""
+    """Lights Out 3x3: one solver toggles a cell and its orthogonal
+    neighbours; all lights off ends the game and wins. No press limit
+    (#575)."""
 
     roles = ('solver',)
 
     def initial(self):
         return frozenset({('lit', '1', '1'), ('lit', '2', '2'),
-                          ('lit', '3', '2'), ('lit', '2', '3'),
-                          ('step', '0')})
+                          ('lit', '3', '2'), ('lit', '2', '3')})
 
     @staticmethod
     def _read(state):
-        lit = {(int(f[1]), int(f[2])) for f in state if f[0] == 'lit'}
-        step = [int(f[1]) for f in state if f[0] == 'step'][0]
-        return lit, step
+        return {(int(f[1]), int(f[2])) for f in state if f[0] == 'lit'}
 
     def legal(self, state, role):
         return sorted(('press', _num(x), _num(y))
                       for x in (1, 2, 3) for y in (1, 2, 3))
 
     def terminal(self, state):
-        lit, step = self._read(state)
-        return not lit or step == 6
+        return not self._read(state)
 
     def goals(self, state):
-        lit, _s = self._read(state)
-        return {'solver': {0 if lit else 100}}
+        return {'solver': set() if self._read(state) else {100}}
 
     def next(self, state, moves):
-        lit, step = self._read(state)
+        lit = self._read(state)
         _p, x, y = moves['solver']
         x, y = int(x), int(y)
         toggled = {(x, y)} | {(a, b) for a, b in
                               ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
                               if 1 <= a <= 3 and 1 <= b <= 3}
-        lit = lit ^ toggled
-        return frozenset({('lit', _num(a), _num(b)) for a, b in lit}
-                         | {('step', _num(step + 1))})
+        return frozenset({('lit', _num(a), _num(b)) for a, b in lit ^ toggled})
 
 
 class Goofspiel(object):
@@ -1280,49 +1294,47 @@ class BattleshipMini(object):
 
 class SnakesLadders(object):
     """Track 1-9, die 1-2 rolled by nature, ladder 3->6, snake 8->4,
-    exact finish, draw after 20 turns."""
+    exact finish. No turn limit (#575)."""
 
     roles = ('amber', 'green', 'random')
     JUMP = {3: 6, 8: 4}
 
     def initial(self):
         return frozenset({('at', 'amber', '1'), ('at', 'green', '1'),
-                          ('control', 'amber'), ('turn', '0')})
+                          ('control', 'amber')})
 
     @staticmethod
     def _read(state):
         at = {f[1]: int(f[2]) for f in state if f[0] == 'at'}
         control = [f[1] for f in state if f[0] == 'control'][0]
-        turn = [int(f[1]) for f in state if f[0] == 'turn'][0]
-        return at, control, turn
+        return at, control
 
     def legal(self, state, role):
-        _a, control, _t = self._read(state)
+        _a, control = self._read(state)
         if role == 'random':
             return [('roll', '1'), ('roll', '2')]
         return ['go'] if role == control else ['noop']
 
     def terminal(self, state):
-        at, _c, turn = self._read(state)
-        return 9 in at.values() or turn == 20
+        return 9 in self._read(state)[0].values()
 
     def goals(self, state):
-        at, _c, _t = self._read(state)
+        at, _c = self._read(state)
         home = {p for p, s in at.items() if s == 9}
         out = {'random': {0}}
         for p in ('amber', 'green'):
-            out[p] = {100} if p in home else ({0} if home else {50})
+            out[p] = {100} if p in home else ({0} if home else set())
         return out
 
     def next(self, state, moves):
-        at, control, turn = self._read(state)
+        at, control = self._read(state)
         at = dict(at)
         target = at[control] + int(moves['random'][1])
         if target <= 9:
             at[control] = self.JUMP.get(target, target)
         other = 'green' if control == 'amber' else 'amber'
         return frozenset({('at', p, _num(s)) for p, s in at.items()}
-                         | {('control', other), ('turn', _num(turn + 1))})
+                         | {('control', other)})
 
 
 class Domineering(object):
@@ -1382,3 +1394,81 @@ SIMULATORS.update({
     'snakesladders_mini': SnakesLadders,
     'domineering_4x4': Domineering,
 })
+
+
+class Skirmish(object):
+    """Skirmish (lgref/identify/testgames/skirmish.gdl): a guard that
+    steps one square in any direction and a lancer that slides along a
+    row or column, each side; landing on an enemy captures it; taking
+    the enemy guard wins. No turn limit (#575)."""
+
+    roles = ('white', 'black')
+
+    def initial(self):
+        return frozenset({('at', 'white', 'guard', '1', '1'),
+                          ('at', 'white', 'lancer', '2', '1'),
+                          ('at', 'black', 'guard', '4', '4'),
+                          ('at', 'black', 'lancer', '3', '4'),
+                          ('control', 'white')})
+
+    @staticmethod
+    def _read(state):
+        pieces = {(int(f[3]), int(f[4])): (f[1], f[2]) for f in state
+                  if f[0] == 'at'}
+        mover = next(f[1] for f in state if f[0] == 'control')
+        return pieces, mover
+
+    def _moves(self, pieces, p):
+        out = []
+        for (x, y), (owner, kind) in pieces.items():
+            if owner != p:
+                continue
+            if kind == 'guard':
+                targets = [(x + dx, y + dy) for dx in (-1, 0, 1)
+                           for dy in (-1, 0, 1) if (dx, dy) != (0, 0)]
+            else:
+                targets = []
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    a, b = x + dx, y + dy
+                    while 1 <= a <= 4 and 1 <= b <= 4:
+                        targets.append((a, b))
+                        if (a, b) in pieces:
+                            break
+                        a, b = a + dx, b + dy
+            for a, b in targets:
+                if 1 <= a <= 4 and 1 <= b <= 4 and \
+                        pieces.get((a, b), (None,))[0] != p:
+                    out.append(('move', kind, _num(x), _num(y), _num(a),
+                                _num(b)))
+        return sorted(out)
+
+    def legal(self, state, role):
+        pieces, mover = self._read(state)
+        return self._moves(pieces, role) if role == mover else ['noop']
+
+    def _guardless(self, state):
+        pieces, _m = self._read(state)
+        return {p for p in self.roles
+                if (p, 'guard') not in pieces.values()}
+
+    def terminal(self, state):
+        return bool(self._guardless(state))
+
+    def goals(self, state):
+        lost = self._guardless(state)
+        return {p: ({100} if (set(self.roles) - {p}) & lost else set())
+                for p in self.roles}
+
+    def next(self, state, moves):
+        pieces, mover = self._read(state)
+        _m, kind, x, y, a, b = moves[mover]
+        pieces = dict(pieces)
+        del pieces[(int(x), int(y))]
+        pieces[(int(a), int(b))] = (mover, kind)
+        other = 'black' if mover == 'white' else 'white'
+        return frozenset({('at', o, k, _num(p), _num(q))
+                          for (p, q), (o, k) in pieces.items()}
+                         | {('control', other)})
+
+
+SIMULATORS['skirmish'] = Skirmish

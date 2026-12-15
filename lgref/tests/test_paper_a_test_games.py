@@ -31,8 +31,13 @@ FRESH = ('kalah_mini', 'dotsboxes_2x2', 'hex_3x3', 'checkers_4x4',
          'synth_shared', 'synth_redundant')
 #: Reachable-state counts, found exhaustively. A change to a game that
 #: alters its state space fails here first.
+#: 2026-12-14 (#575): the turn limits were removed (no artificial
+#: limits). Fox and geese, which had 20 turns, is now small enough to
+#: visit exhaustively; checkers, whose 16-turn draw was replaced by the
+#: threefold-repetition draw, keeps its position record in the state and
+#: is sampled instead (it had 1,556 states with the turn count).
 REACHABLE = {'kalah_mini': 113, 'dotsboxes_2x2': 5349, 'hex_3x3': 5514,
-             'checkers_4x4': 1556, 'chomp_3x3': 38,
+             'foxgeese_mini': 37701, 'chomp_3x3': 38,
              'synth_independent': 73, 'synth_shared': 73,
              'synth_redundant': 73}
 
@@ -86,13 +91,15 @@ def test_agrees_with_simulator_on_every_reachable_state(game):
     assert wellformed.check(text, states, SIMULATORS[game]()) == []
 
 
-def test_fox_and_geese_agrees_with_simulator():
-    text = _text('foxgeese_mini')
-    states, mode = wellformed.walk(text, exhaustive=True, limit=10000)
-    assert mode != 'exhaustive'          # too big: sampled instead
-    states, mode = wellformed.walk(text, games=150, seed=4)
-    assert len(states) > 1500
-    assert wellformed.check(text, states, SIMULATORS['foxgeese_mini']()) \
+def test_checkers_agrees_with_simulator():
+    """Random games, each played to its natural end (no ply limit):
+    the repetition rule ends every game."""
+    text = _text('checkers_4x4')
+    states, _mode = wellformed.walk(text, games=300, seed=4,
+                                    max_plies=10 ** 6)
+    assert len(states) > 500
+    assert any(f[0] == 'seen' and f[2] == '2' for s in states for f in s)
+    assert wellformed.check(text, states, SIMULATORS['checkers_4x4']()) \
         == []
 
 
@@ -174,7 +181,7 @@ def test_kalah_ends_when_the_mover_is_bare():
 
 
 def test_checkers_capture_is_forced():
-    state = ('control(white) tick(3) at(white,man,2,1) at(white,man,4,1) '
+    state = ('control(white) at(white,man,2,1) at(white,man,4,1) '
              'at(black,man,3,2) at(black,man,1,4)')
     moves = _legal('checkers_4x4', state, 'white')
     assert moves == [('jump', '2', '1', '4', '3'),
@@ -182,20 +189,64 @@ def test_checkers_capture_is_forced():
 
 
 def test_checkers_promotion_and_king_moves():
-    state = ('control(white) tick(5) at(white,man,2,3) at(black,man,1,2)')
+    state = ('control(white) at(white,man,2,3) at(black,man,1,2)')
     after = _after('checkers_4x4', state, {'white': 'step(2,3,1,4)',
                                            'black': 'noop'})
     assert ('at', 'white', 'king', '1', '4') in after
-    king = ('control(white) tick(6) at(white,king,2,3) at(black,man,4,1)')
+    king = ('control(white) at(white,king,2,3) at(black,man,4,1)')
     assert ('step', '2', '3', '1', '2') in _legal('checkers_4x4', king,
                                                   'white')
 
 
-def test_checkers_draw_at_the_turn_limit():
-    g = _game_at('checkers_4x4', 'control(white) tick(16) '
-                 'at(white,man,2,1) at(black,man,3,4)')
-    assert g.is_terminal()
+def test_checkers_third_repetition_draws():
+    """Threefold repetition (#575, replacing the 16-turn draw): two
+    kings shuffle back and forth; the position's third occurrence with
+    the same player to move ends the game drawn."""
+    g = _game_at('checkers_4x4', 'control(white) at(white,king,4,3) '
+                 'at(black,king,3,4)')
+    shuffle = [({'white': 'step(4,3,3,2)', 'black': 'noop'}),
+               ({'black': 'step(3,4,2,3)', 'white': 'noop'}),
+               ({'white': 'step(3,2,4,3)', 'black': 'noop'}),
+               ({'black': 'step(2,3,3,4)', 'white': 'noop'})]
+    ends = []
+    for _round in range(3):
+        for joint in shuffle:
+            if g.is_terminal():
+                break
+            g.step({r: probes._term(m) for r, m in joint.items()})
+            ends.append(g.is_terminal())
+    # the start recurs after 4 and 8 plies: the third occurrence ends it
+    assert ends.index(True) == 7
     assert wellformed.goal_values(g, 'white') == {50}
+    assert wellformed.goal_values(g, 'black') == {50}
+
+
+def test_checkers_a_capture_or_man_step_clears_the_record():
+    g = _game_at('checkers_4x4', 'control(white) at(white,man,2,1) '
+                 'at(black,king,3,4) seen(pos(wm,e,e,e,e,e,e,bk,white),1)')
+    g.step({'white': probes._term('step(2,1,1,2)'), 'black': 'noop'})
+    assert not any(f[0] == 'seen' for f in g.state)
+
+
+def test_fox_and_geese_has_no_turn_limit():
+    g = _game_at('foxgeese_mini', 'control(geese) lost(0) fox(2,3) '
+                 'goose(1,1) goose(2,1) goose(3,1) goose(4,1)')
+    assert not g.is_terminal()
+    assert 'tick' not in _text('foxgeese_mini')
+    assert 'tick' not in _text('skirmish')
+
+
+def test_fox_wins_when_the_geese_can_no_longer_trap_him():
+    """#575: every goose left on the far row: the geese can never trap
+    the fox again, and the fox wins with the usual values."""
+    g = _game_at('foxgeese_mini', 'control(fox) lost(1) fox(3,1) '
+                 'goose(1,4) goose(3,4) goose(4,4)')
+    assert g.is_terminal()
+    assert wellformed.goal_values(g, 'fox') == {100}
+    assert wellformed.goal_values(g, 'geese') == {0}
+    g = _game_at('foxgeese_mini', 'control(fox) lost(1) fox(3,1) '
+                 'goose(1,3) goose(3,4) goose(4,4)')
+    assert not g.is_terminal()
 
 
 def test_hex_connection_wins():
@@ -220,14 +271,14 @@ def test_dots_double_box_scores_two_and_moves_again():
 
 
 def test_fox_jump_captures_and_geese_never_move_down():
-    state = ('control(fox) tick(4) lost(0) fox(3,4) goose(3,3) '
+    state = ('control(fox) lost(0) fox(3,4) goose(3,3) '
              'goose(1,1) goose(2,1) goose(4,1)')
     assert ('jump', '3', '4', '3', '2') in _legal('foxgeese_mini', state,
                                                   'fox')
     after = _after('foxgeese_mini', state, {'fox': 'jump(3,4,3,2)',
                                             'geese': 'noop'})
     assert ('lost', '1') in after and ('goose', '3', '3') not in after
-    geese = ('control(geese) tick(5) lost(0) fox(1,1) goose(3,3) '
+    geese = ('control(geese) lost(0) fox(1,1) goose(3,3) '
              'goose(2,2)')
     moves = _legal('foxgeese_mini', geese, 'geese')
     assert ('glide', '3', '3', '3', '2') not in moves
@@ -235,7 +286,7 @@ def test_fox_jump_captures_and_geese_never_move_down():
 
 
 def test_fox_trapped_loses():
-    state = ('control(fox) tick(4) lost(0) fox(1,4) goose(2,4) '
+    state = ('control(fox) lost(0) fox(1,4) goose(2,4) '
              'goose(1,3) goose(3,4) goose(1,2)')
     g = _game_at('foxgeese_mini', state)
     assert g.is_terminal()

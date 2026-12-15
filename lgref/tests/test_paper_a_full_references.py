@@ -267,6 +267,7 @@ def test_snakes_overshoot_removal_changes_no_reachable_play():
     assert change.kind == 'no_effect'
     text = probes.variant_text(base, change)
     states, mode = wellformed.walk(text, exhaustive=True)
-    assert mode == 'exhaustive' and len(states) == 337
+    assert mode == 'exhaustive' and len(states) == 49    # 337 with the
+    # twenty-turn limit, removed on 2026-12-14 (#575)
     assert wellformed.check(
         text, states, SIMULATORS['snakesladders_mini']()) == []

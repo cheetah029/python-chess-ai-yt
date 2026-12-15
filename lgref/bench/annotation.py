@@ -265,8 +265,7 @@ RULES = {
         'first. A guard steps one square in any direction. A lancer '
         'slides any distance along a row or a column through empty '
         'squares. A piece may move onto an empty square, or onto an enemy '
-        'piece, which is captured. Taking the enemy guard wins; after '
-        'eight turns the game ends with no winner.'),
+        'piece, which is captured. Taking the enemy guard wins.'),
     'muddychildren': (
         'Two children, ann and bob. First, nature makes at least one of '
         'them muddy. Each child sees the other\'s forehead but not their '
@@ -344,15 +343,17 @@ RULES = {
         'in any direction. A piece jumps diagonally over an adjacent enemy '
         'piece onto the empty square beyond, capturing it; one jump per '
         'turn. If a player can jump, they must. A man ending on the far '
-        'row becomes a king. A player with no legal move loses; after 16 '
-        'turns in all the game is drawn.'),
+        'row becomes a king. A player with no legal move loses. A position '
+        'that occurs for the third time with the same player to move ends '
+        'the game drawn.'),
     'foxgeese_mini': (
         'A 4x4 board. Four geese start on the bottom row and the fox near '
         'the top; the geese move first. The geese player moves one goose '
         'one square up or sideways onto an empty square. The fox steps '
         'one square up, down, left or right onto an empty square, or jumps '
         'over an adjacent goose onto the empty square beyond, capturing '
-        'it. The fox wins by capturing two geese, or by lasting 20 turns. '
+        'it. The fox wins by capturing two geese, or when the geese can '
+        'no longer trap him: when every goose left stands on the top row. '
         'A side with no legal move on its turn loses.'),
     'chomp_3x3': (
         'A 3x3 bar of chocolate; the bottom-left square is poisoned. '
@@ -364,8 +365,7 @@ RULES = {
         'One player, the solver, faces a 3x3 panel of lights; four start '
         'lit. Pressing a light toggles it and the lights directly above, '
         'below, left and right of it (on becomes off, off becomes on). The '
-        'solver has at most six presses. The solver wins when every light '
-        'is off, and loses if a light is still on after the sixth press.'),
+        'game ends when every light is off, and the solver wins.'),
     'goofspiel_3': (
         'Two players, east and west, each hold the cards 1, 2 and 3. There '
         'are three rounds with prizes worth 3, 1 and 2 points in that '
@@ -398,8 +398,7 @@ RULES = {
         'the roll. The mover advances that many squares, but a roll that '
         'would pass square 9 leaves them where they are. Landing on square '
         '3 climbs a ladder to square 6; landing on square 8 slides down a '
-        'snake to square 4. The first to reach square 9 wins. After twenty '
-        'turns without a winner the game is a draw.'),
+        'snake to square 4. The first to reach square 9 wins.'),
     'domineering_4x4': (
         'Two players, upright and across, share an empty 4x4 board; '
         'upright moves first. On a turn, upright covers two empty cells '

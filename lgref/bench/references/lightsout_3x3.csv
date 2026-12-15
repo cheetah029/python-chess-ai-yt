@@ -4,6 +4,7 @@
 # game: lightsout_3x3
 # how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, #534); behaviour checked only by running the engine
 # issue: #534
+# revised: 2026-12-14 (#575): the press limit removed from the game at the user's decision (no artificial limits); its statements dropped, and `anylit`, no longer read by a loss, kept in solving only; by Claude (not the sheet's original author)
 index,statement,rules,ambiguous,note
 0,role(solver),,,role declaration: no rule
 1,"cell(1,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
@@ -19,26 +20,16 @@ index,statement,rules,ambiguous,note
 11,"beside(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
 12,"beside(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
 13,"beside(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-14,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-15,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-16,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-17,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-18,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-19,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-20,"legal(solver,press(X,Y)) :- cell(X,Y)",pressing,y,a coarser reading makes pressing and toggling one rule
-21,"toggled(X,Y) :- does(solver,press(X,Y))",toggling,,the pressed light itself
-22,"toggled(X,Y) :- does(solver,press(A,Y)) & beside(A,X)",toggling,,the neighbours in the same row
-23,"toggled(X,Y) :- does(solver,press(X,B)) & beside(B,Y)",toggling,,the neighbours in the same column
-24,"next(lit(X,Y)) :- true(lit(X,Y)) & ~toggled(X,Y)",toggling,,a light not toggled keeps its state
-25,"next(lit(X,Y)) :- toggled(X,Y) & ~true(lit(X,Y))",toggling,,a toggled light that was off comes on
-26,"next(step(N)) :- true(step(M)) & succ(M,N)",press_limit,,counts the presses
-27,"anylit :- true(lit(X,Y))",solving;press_limit,y,read by the win (no light on) and by the loss (a light still on)
-28,terminal :- ~anylit,solving,,
-29,terminal :- true(step(6)),press_limit,,the sixth press ends the game
-30,"goal(solver,100) :- ~anylit",solving,,
-31,"goal(solver,0) :- anylit",press_limit,y,the loss when the presses run out; or a separate payoff rule
-32,"init(lit(1,1))",setup,,starting position
-33,"init(lit(2,2))",setup,,starting position
-34,"init(lit(3,2))",setup,,starting position
-35,"init(lit(2,3))",setup,,starting position
-36,init(step(0)),press_limit;setup,y,the press count's start: setup or the press limit
+14,"legal(solver,press(X,Y)) :- cell(X,Y)",pressing,y,a coarser reading makes pressing and toggling one rule
+15,"toggled(X,Y) :- does(solver,press(X,Y))",toggling,,the pressed light itself
+16,"toggled(X,Y) :- does(solver,press(A,Y)) & beside(A,X)",toggling,,the neighbours in the same row
+17,"toggled(X,Y) :- does(solver,press(X,B)) & beside(B,Y)",toggling,,the neighbours in the same column
+18,"next(lit(X,Y)) :- true(lit(X,Y)) & ~toggled(X,Y)",toggling,,a light not toggled keeps its state
+19,"next(lit(X,Y)) :- toggled(X,Y) & ~true(lit(X,Y))",toggling,,a toggled light that was off comes on
+20,"anylit :- true(lit(X,Y))",solving,,whether a light is still on: read by the win
+21,terminal :- ~anylit,solving,,
+22,"goal(solver,100) :- ~anylit",solving,,
+23,"init(lit(1,1))",setup,,starting position
+24,"init(lit(2,2))",setup,,starting position
+25,"init(lit(3,2))",setup,,starting position
+26,"init(lit(2,3))",setup,,starting position

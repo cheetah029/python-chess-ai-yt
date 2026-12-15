@@ -180,7 +180,6 @@ def _mnk(m, n, k):
 EXPECTED = {
     'breakthrough.gdl': ['1->4', '2->3', '3->2', '4->1'],
     'breakthrough5.gdl': ['1->5', '2->4', '4->2', '5->1'],
-    'checkers_4x4.gdl': ['1->4', '2->3', '3->2', '4->1'],
     'chomp_3x3.gdl': [],
     'corridor.gdl': [],
     'dotsboxes_2x2.gdl': [],
@@ -206,8 +205,13 @@ EXPECTED = {
 #: swapping the roles is not a symmetry of its rules. Of the held-out
 #: games, lights out has one role, and domineering's symmetry is a
 #: transpose of the board (upright <-> across), not a candidate, as in hex.
+#: checkers_4x4 (since #575, 2026-12-14): its threefold-repetition rule
+#: writes each position as one term, pos(...), its squares in a fixed
+#: order, so the colour swap would have to reorder that term's
+#: arguments, which is not a candidate; the rules themselves still
+#: treat the colours alike (the swap held before the record was added).
 NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl', 'homestead.gdl',
-        'lightsout_3x3.gdl', 'domineering_4x4.gdl')
+        'lightsout_3x3.gdl', 'domineering_4x4.gdl', 'checkers_4x4.gdl')
 
 
 @pytest.mark.parametrize('path', _paths(), ids=os.path.basename)

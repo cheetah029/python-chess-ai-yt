@@ -214,7 +214,7 @@ unchanged.
 | dropthree | dev | 5 | 5 | — | — | — |
 | montyhall | dev | 6 | 5 | — | sequence | — |
 | homestead | dev | 45 | 45 | 5: calendar (`alt_no_seasons`), turns (`alt_turns_red_only`), buying (`alt_no_buying_stone`), ending (`alt_no_fame_end`, `alt_no_round_end`) | — | no_raid, no_wolves, no_drought, no_heating |
-| skirmish | test | 6 | 6 | 2 for ending (`alt_no_guard_capture_win`, `alt_no_turn_limit`) | — | no_lancer, no_capture |
+| skirmish | test | 6 | 6 | — (two for ending until #575, when the turn limit was removed) | — | no_lancer, no_capture |
 | muddychildren | test | 6 | 3 | — | rounds, observing, knowledge | — |
 | kuhnpoker | test | 7 | 5 | — | nature, seeing | — |
 | leducholdem | test | 10 | 9 | — | seeing | — |
@@ -229,7 +229,7 @@ unchanged.
 | synth_independent | test | 5 | 5 | — | — | no_jump, no_light |
 | synth_shared | test | 5 | 5 | — | — | no_jump, no_light |
 | synth_redundant | test | 6 | 6 (1 no_effect) | — | — | no_jump, no_light, no_lit_step |
-| **total** | | **175** | **156** | **10** | **19** | **29** |
+| **total** | | **175** | **156** | **8** | **19** | **29** |
 
 *Source: `docs/paper-a/reference-coverage.md`, table 1 (under "Per game"); CSV `tables/reference-coverage__01_per-game.csv`.*
 
@@ -272,8 +272,8 @@ that their reachable states coincide.
 | kalah_mini | 92 | exhaustive: all 113 reachable states | 0 problems |
 | dotsboxes_2x2 | 55 | exhaustive: all 5,349 reachable states | 0 problems |
 | hex_3x3 | 34 | exhaustive: all 5,514 reachable states | 0 problems |
-| checkers_4x4 | 81 | exhaustive: all 1,556 reachable states | 0 problems |
-| foxgeese_mini | 91 | 3,000 random games, 21,866 distinct states | 0 problems |
+| checkers_4x4 | 83 | 3,000 random games played to their end, 1,642 distinct states (since #575: threefold repetition, not a turn limit; it had 81 statements and 1,556 states) | 0 problems |
+| foxgeese_mini | 72 | exhaustive: all 37,701 reachable states (since #575: no turn limit, and the traditional rule that the fox wins when the geese can no longer trap him; it had 91 statements, checked on 3,000 random games) | 0 problems |
 | chomp_3x3 | 31 | exhaustive: all 38 reachable states | 0 problems |
 | synth_independent | 33 | exhaustive: all 73 reachable states | 0 problems |
 | synth_shared | 33 | exhaustive: all 73 reachable states | 0 problems |
@@ -310,11 +310,11 @@ variants, as Monty Hall on dev):
 
 | game | statements | kind | check | result |
 |---|---|---|---|---|
-| lightsout_3x3 | 37 | one player, toggles, six presses | all 769 reachable states | 0 problems |
+| lightsout_3x3 | 27 | one player, toggles; ends when solved (no press limit since #575) | all 512 reachable states | 0 problems |
 | goofspiel_3 | 64 | simultaneous bids, scores | all 53 reachable states | 0 problems |
 | pentago_lite | 72 | place then turn a quadrant | 3,000 random games, 36,981 states | 0 problems |
 | battleship_mini | 42 | GDL-II, hidden ships, shots | first 200,000 states (breadth first) | 0 problems |
-| snakesladders_mini | 83 | GDL-II, random die, ladder and snake | all 337 reachable states | 0 problems |
+| snakesladders_mini | 59 | GDL-II, random die, ladder and snake (no turn limit since #575) | all 49 reachable states | 0 problems |
 | domineering_4x4 | 41 | asymmetric dominoes | all 2,443 reachable states | 0 problems |
 
 *Source: `docs/paper-a/protocol.md`, table 7 (under "The held-out games (2026-12-08)"); CSV `tables/protocol__07_the-held-out-games-2026-12-08.csv`.*

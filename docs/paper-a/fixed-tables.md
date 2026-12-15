@@ -91,7 +91,6 @@ No fixed table shapes play.
 | `kingstep` | legal | **rule** | how the guard moves (one square in any direction): the guard's movement rule, not shared geometry |
 | `opponent` | goal | **language** | vocabulary: who the other player is |
 | `succ` | legal | **language** | successor table: geometry |
-| `tsucc` | next | **language** | turn-counter arithmetic |
 
 ## muddychildren
 
@@ -183,6 +182,8 @@ No fixed table shapes play.
 
 | table | reaches | verdict | why |
 |---|---|---|---|
+| `code` | goal, next, terminal | **language** | vocabulary: a symbol for each kind of piece, to write a position down |
+| `dark` | goal, next, terminal | **language** | board coordinates: the eight squares pieces stand on |
 | `farrow` | next | **rule** | the promotion row: the promotion rule |
 | `forward` | goal, legal, terminal | **language** | board geometry: the row ahead for each side |
 | `heading` | goal, legal, terminal | **rule** | which way men and kings may move: the movement rule, not shared geometry |
@@ -190,7 +191,6 @@ No fixed table shapes play.
 | `near` | goal, legal, terminal | **language** | board geometry: adjacent coordinates |
 | `opponent` | goal, legal, terminal | **language** | vocabulary: who the other player is |
 | `straddle` | goal, legal, next, terminal | **language** | board geometry: the square jumped over |
-| `succ` | next | **language** | successor table: geometry |
 
 ## foxgeese_mini
 
@@ -241,7 +241,6 @@ The six held-out games below (#534, 2026-12-08) were added by hand by the blind 
 |---|---|---|---|
 | `beside` | next | **language** | board geometry: adjacent rows or columns |
 | `cell` | legal | **language** | board coordinates: the nine lights of the panel |
-| `succ` | next | **language** | successor table: counting the presses |
 
 ## goofspiel_3
 
@@ -287,7 +286,6 @@ The six held-out games below (#534, 2026-12-08) were added by hand by the blind 
 | `plus` | next | **language** | addition table along the track |
 | `snake` | next | **rule** | the snake from 8 to 4: the snake rule itself |
 | `square` | next | **language** | board coordinates: the squares of the track |
-| `succ` | next | **language** | successor table: counting the turns |
 
 ## domineering_4x4
 

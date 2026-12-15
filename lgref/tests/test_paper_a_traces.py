@@ -45,15 +45,13 @@ def test_logically_identical_descriptions_written_differently():
 
 
 def test_dropping_an_unused_fluent_changes_nothing_logically():
-    """Checkers' `tick` counter is written but never read by a rule.
-    Deleting it changes every successor STATE (a representation
-    difference) and no legal move, ending or payoff."""
-    text = _text('checkers_4x4')
-    stripped = '\n'.join(
-        line for line in text.splitlines()
-        if not line.startswith('next(tick(')
-        and not line.startswith('init(tick('))
-    assert stripped != text
+    """A counter that is written but never read by a rule (added here to
+    checkers; checkers' own turn count went in #575). Deleting it
+    changes every successor STATE (a representation difference) and no
+    legal move, ending or payoff."""
+    stripped = _text('checkers_4x4')
+    text = stripped + ('next(count(M)) :- true(count(N)) & index(N) & '
+                       'near(N,M)\ninit(count(1))\n')
     got = traces.play_out(text, stripped, games=5)
     assert traces.exact(got), got
 
