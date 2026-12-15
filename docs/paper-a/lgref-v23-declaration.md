@@ -911,3 +911,24 @@ The coordinator's decisions of 2026-12-14 change amendment 10 as follows:
 - **Scratch dry runs** of K3t and K4 are post-hoc emulations applied to C3F's groups (for K4:
   the lone statement is moved out to its own group). They decide only whether a candidate is
   built properly.
+
+### Amendment 10c (2026-12-14): coordinator decisions on 10b, before anything is run
+
+- **K3t is built as an off-by-default option** (rule tag `toggle_pair`; method `lgref_v23_c3ft`
+  = C3F + K3t). It is applied as the last step, after completion, exactly as declared in 10b
+  and dry-run: B's `legal` group and A's `legal` group are merged.
+- **K3t's tests:**
+  - the homestead loan toggle merges;
+  - a hand-built toggle merges;
+  - a hand-built non-toggle (B needs F set only by A, but nothing of B ends F) must not merge;
+  - a one-sided case (A sets F and B reads it, but B never clears F) must not merge;
+  - a mutation check (condition 3 removed) must fail a test.
+- **The full battery runs on C3F + K3t alone**, against V2.2 and C3F, so its effect can be
+  attributed to it.
+- **Fish variants get only corridor's and homestead's removal checks**, from the cache:
+  - K at k = 1, K at k = 2, and K4;
+  - each of the three combined with K3t.
+
+  K4 is applied as declared in 10b: a lone action-keyed statement is moved out of a group
+  holding another action's keyed statements, after completion. No full battery runs for any
+  fish variant until the user has decided the corridor-versus-fish trade-off.
