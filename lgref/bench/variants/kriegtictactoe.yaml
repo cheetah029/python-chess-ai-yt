@@ -1,0 +1,91 @@
+# Reference variants and probes for kriegtictactoe (Paper A, #567).
+# GDL-II: neither player sees the other's marks; after its own move a
+# player is told only ok or taken. cell(M,N,W): M the row, N the column;
+# W is x, o or b (blank). tried(P,M,N): P was told that (M,N) is taken.
+# Every probe state lists every cell. They mirror tic-tac-toe's
+# no_diagonal_line and the game's own retry ban.
+#
+# ADDED AFTER THE V1-V2.2 FREEZES (2026-12-14, #567, the user's decision
+# that hidden-information games get targeted rule changes too). Written
+# blind (no grouping, no result seen), from the rules in plain words and
+# the description only. The frozen methods' Experiment 1 on these
+# variants is a post-freeze rerun, reported as such.
+#
+# Every change is visible in the state behaviour (legal moves,
+# successors, ending, payoff); none touches percepts (`sees`), which are
+# never behaviour atoms. Probes evaluate one state without a history of
+# percepts.
+game: kriegtictactoe
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #567'
+added: 'ADDED AFTER THE V1-V2.2 FREEZES: 2026-12-14, #567, written blind'
+changes:
+- id: no_diagonal_line
+  summary: 'A diagonal no longer counts as a line: 3 in a diagonal neither ends the game nor wins. Rows, columns, the retry ban and the full-grid draw are unchanged.'
+  edits:
+  - remove: 'line(W) :- diagonal(W)
+
+      '
+  probes:
+  - id: a_diagonal_does_not_win
+    role: changed
+    says: x on the whole main diagonal does not end the game
+    state: control(oplayer) cell(1,1,x) cell(1,2,o) cell(1,3,o) cell(2,1,b) cell(2,2,x) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,x)
+    expect:
+    - terminal: false
+  - id: b_row_wins
+    role: unchanged
+    says: a row of x ends the game and x wins
+    state: control(oplayer) cell(1,1,x) cell(1,2,x) cell(1,3,x) cell(2,1,o) cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+    expect:
+    - terminal: true
+    - goal: xplayer 100
+  - id: c_column_wins
+    role: unchanged
+    says: a column of o ends the game and o wins
+    state: control(xplayer) cell(1,1,o) cell(1,2,x) cell(1,3,x) cell(2,1,o) cell(2,2,b) cell(2,3,b) cell(3,1,o) cell(3,2,b) cell(3,3,x)
+    expect:
+    - terminal: true
+    - goal: oplayer 100
+- id: retry_allowed
+  summary: 'A cell found taken may be named again: the failed attempt is not remembered. A failed attempt still changes nothing and uses up the turn.'
+  edits:
+  - replace: legal(P,mark(M,N)) :- true(control(P)) & true(cell(M,N,W)) & symbol(P,S) & distinct(W,S) & ~true(tried(P,M,N))
+    with: legal(P,mark(M,N)) :- true(control(P)) & true(cell(M,N,W)) & symbol(P,S) & distinct(W,S)
+  - remove: 'next(tried(P,M,N)) :- does(P,mark(M,N)) & ~true(cell(M,N,b))
+
+      '
+  - remove: 'next(tried(P,M,N)) :- true(tried(P,M,N))
+
+      '
+  probes:
+  - id: a_taken_cell_named_again
+    role: changed
+    says: x, told earlier that (1,1) is taken, may name it again
+    state: control(xplayer) cell(1,1,o) cell(1,2,x) cell(1,3,b) cell(2,1,b) cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b) tried(xplayer,1,1)
+    expect:
+    - legal: xplayer mark(1,1)
+  - id: b_failed_attempt_not_recorded
+    role: changed
+    says: naming o's cell records nothing
+    state: control(xplayer) cell(1,1,o) cell(1,2,x) cell(1,3,b) cell(2,1,b) cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+    play: xplayer=mark(1,1) oplayer=noop
+    expect:
+    - holds: tried(xplayer,1,1)
+      is: false
+    - holds: cell(1,1,o)
+    - holds: control(oplayer)
+  - id: c_blank_cell_marked
+    role: unchanged
+    says: naming a blank cell still marks it
+    state: control(xplayer) cell(1,1,o) cell(1,2,x) cell(1,3,b) cell(2,1,b) cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+    play: xplayer=mark(1,3) oplayer=noop
+    expect:
+    - holds: cell(1,3,x)
+    - holds: control(oplayer)
+  - id: d_own_cell_never
+    role: unchanged
+    says: a player still may not name a cell of their own
+    state: control(xplayer) cell(1,1,o) cell(1,2,x) cell(1,3,b) cell(2,1,b) cell(2,2,o) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b)
+    expect:
+    - legal: xplayer mark(1,2)
+      is: false

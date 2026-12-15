@@ -37,9 +37,12 @@ LARGE_DEV = {'homestead'}
 RELATIVES_DEV = {'breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4'}
 DEV = FROZEN_DEV | LARGE_DEV | RELATIVES_DEV
 #: Dev games with reference variants and probes. Drop-three and Monty
-#: Hall joined dev in #358 and are scored on groupings only.
+#: Hall joined dev in #358 with none; they, and the two Kriegspiel games
+#: (dev since #559), gained theirs on 2026-12-14 (#567), after the
+#: V1-V2.2 freezes.
 VARIANT_GAMES = {'tictactoe', 'nim', 'corridor', 'breakthrough5',
-                 'othello4', 'breakthrough'} | LARGE_DEV
+                 'othello4', 'breakthrough', 'dropthree', 'montyhall',
+                 'kriegtictactoe', 'kriegmnk_5_5_4'} | LARGE_DEV
 TEST_SEEN = {'skirmish', 'muddychildren', 'kuhnpoker', 'leducholdem',
              'russiancards', 'cherylsbirthday'}
 #: Empty since #559 (2026-12-14): its three games joined development.

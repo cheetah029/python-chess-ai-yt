@@ -1,0 +1,70 @@
+# Reference variants and probes for muddy children (Paper A, #567).
+# GDL-III: answers depend on what a child knows. round(0): nature makes
+# the children muddy (has(C,mud)); rounds 1-3: both answer; round(3)
+# ends the game. The probes test only what needs no knowledge: nature's
+# moves and the ending.
+#
+# ADDED AFTER THE V1-V2.2 FREEZES (2026-12-14, #567, the user's decision
+# that hidden-information games get targeted rule changes too). Written
+# blind (no grouping, no result seen), from the rules in plain words and
+# the description only. The frozen methods' Experiment 1 on these
+# variants is a post-freeze rerun, reported as such.
+#
+# Every change is visible in the state behaviour (legal moves,
+# successors, ending, payoff); none touches percepts (`sees`), which are
+# never behaviour atoms. Probes evaluate one state without a history of
+# percepts.
+game: muddychildren
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #567'
+added: 'ADDED AFTER THE V1-V2.2 FREEZES: 2026-12-14, #567, written blind'
+changes:
+- id: none_may_be_muddy
+  summary: 'Nature may also leave both children clean: the "at least one muddy" condition is gone. The answers, the rounds and the payoff are unchanged.'
+  edits:
+  - replace: legal(random,muddy(A,B)) :- true(round(0)) & yesno(A) & yesno(B) & oneMuddy(A,B)
+    with: legal(random,muddy(A,B)) :- true(round(0)) & yesno(A) & yesno(B)
+  probes:
+  - id: a_both_clean_allowed
+    role: changed
+    says: at the start nature may make neither child muddy
+    state: round(0)
+    expect:
+    - legal: random muddy(0,0)
+  - id: b_other_deals_unchanged
+    role: unchanged
+    says: nature may still make one or both muddy
+    state: round(0)
+    expect:
+    - legal: random muddy(1,0)
+    - legal: random muddy(1,1)
+  - id: c_three_rounds
+    role: unchanged
+    says: the game still ends at round 3
+    state: round(3) has(ann,mud)
+    expect:
+    - terminal: true
+- id: two_rounds
+  summary: 'The children answer for two rounds instead of three: the game ends at round 2. Nature''s move, the answers and the payoff are unchanged.'
+  edits:
+  - replace: terminal :- true(round(3))
+    with: terminal :- true(round(2))
+  probes:
+  - id: a_ends_after_two_rounds
+    role: changed
+    says: the game ends when round 2 is reached
+    state: round(2) has(ann,mud)
+    expect:
+    - terminal: true
+  - id: b_round_one_goes_on
+    role: unchanged
+    says: the game does not end at round 1
+    state: round(1) has(ann,mud)
+    expect:
+    - terminal: false
+  - id: c_nature_unchanged
+    role: unchanged
+    says: nature still may not leave both clean
+    state: round(0)
+    expect:
+    - legal: random muddy(0,0)
+      is: false

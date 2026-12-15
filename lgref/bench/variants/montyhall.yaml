@@ -1,0 +1,79 @@
+# Reference variants and probes for Monty Hall (Paper A, #567).
+#
+# step(1): the host hides the car while the candidate picks; step(2):
+# the host opens a door; step(3): the candidate may switch; step(4): the
+# end. closed(D), car(D), chosen(D) as in the description.
+#
+# ADDED AFTER THE V1-V2.2 FREEZES (2026-12-14, #567, the user's decision
+# that hidden-information games get targeted rule changes too). Written
+# blind (no grouping, no result seen), from the rules in plain words and
+# the description only. The frozen methods' Experiment 1 on these
+# variants is a post-freeze rerun, reported as such.
+#
+# Every change is visible in the state behaviour (legal moves,
+# successors, ending, payoff); none touches percepts (`sees`), which are
+# never behaviour atoms. Probes evaluate one state without a history of
+# percepts.
+game: montyhall
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #567'
+added: 'ADDED AFTER THE V1-V2.2 FREEZES: 2026-12-14, #567, written blind'
+changes:
+- id: host_may_open_the_car_door
+  summary: The host may open any closed door the candidate did not pick, including the one hiding the car. Hiding, picking, switching and the payoff are unchanged.
+  edits:
+  - replace: legal(random,open_door(D)) :- true(step(2)) & true(closed(D)) & ~true(car(D)) & ~true(chosen(D))
+    with: legal(random,open_door(D)) :- true(step(2)) & true(closed(D)) & ~true(chosen(D))
+  probes:
+  - id: a_car_door_may_open
+    role: changed
+    says: with the car behind 2 and door 1 picked, the host may open door 2
+    state: step(2) closed(1) closed(2) closed(3) car(2) chosen(1)
+    expect:
+    - moves: random
+      are: open_door(2) open_door(3)
+  - id: b_picked_door_never_opens
+    role: unchanged
+    says: the host still never opens the picked door
+    state: step(2) closed(1) closed(2) closed(3) car(2) chosen(1)
+    expect:
+    - legal: random open_door(1)
+      is: false
+  - id: c_switch_unchanged
+    role: unchanged
+    says: switching still moves the pick to the other closed door
+    state: step(3) closed(1) closed(2) car(2) chosen(1)
+    play: candidate=switch random=noop
+    expect:
+    - holds: chosen(2)
+    - holds: chosen(1)
+      is: false
+- id: no_switching
+  summary: 'The candidate may no longer switch: at the third step they can only stay. Hiding, picking, the host''s opening and the payoff are unchanged.'
+  edits:
+  - remove: 'legal(candidate,switch) :- true(step(3))
+
+      '
+  probes:
+  - id: a_switch_illegal
+    role: changed
+    says: at the third step the candidate can only stay
+    state: step(3) closed(1) closed(2) car(2) chosen(1)
+    expect:
+    - moves: candidate
+      are: noop
+  - id: b_staying_keeps_the_pick
+    role: unchanged
+    says: staying keeps the picked door, and the game ends
+    state: step(3) closed(1) closed(2) car(2) chosen(1)
+    play: candidate=noop random=noop
+    expect:
+    - holds: chosen(1)
+    - terminal: true
+    - goal: candidate 0
+  - id: c_host_unchanged
+    role: unchanged
+    says: the host opens only a closed door that hides no car and was not picked
+    state: step(2) closed(1) closed(2) closed(3) car(2) chosen(1)
+    expect:
+    - moves: random
+      are: open_door(3)

@@ -1,0 +1,63 @@
+# Reference variants and probes for Russian cards (Paper A, #567).
+# GDL-III: Bob's announcement depends on what he knows. round(0): the
+# deal; round(1): Alice announces; round(2): Bob announces; round(3):
+# the end. hand(A1,A2,A3) is Alice's hand, holds(P,X) every card.
+#
+# ADDED AFTER THE V1-V2.2 FREEZES (2026-12-14, #567, the user's decision
+# that hidden-information games get targeted rule changes too). Written
+# blind (no grouping, no result seen), from the rules in plain words and
+# the description only. The frozen methods' Experiment 1 on these
+# variants is a post-freeze rerun, reported as such.
+#
+# Every change is visible in the state behaviour (legal moves,
+# successors, ending, payoff); none touches percepts (`sees`), which are
+# never behaviour atoms. Probes evaluate one state without a history of
+# percepts.
+game: russiancards
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #567'
+added: 'ADDED AFTER THE V1-V2.2 FREEZES: 2026-12-14, #567, written blind'
+changes:
+- id: no_sum_announcement
+  summary: Alice may no longer announce the sum of her cards modulo 7; she may still announce her whole hand, or nothing. Bob's announcement and the payoff are unchanged.
+  edits:
+  - remove: 'legal(alice,announce(sum(S))) :- true(round(1)) & aliceSum(S)
+
+      '
+  probes:
+  - id: a_sum_illegal
+    role: changed
+    says: Alice may announce her hand or pass, not the sum
+    state: round(1) hand(0,1,2) holds(alice,0) holds(alice,1) holds(alice,2) holds(bob,3) holds(bob,4) holds(bob,5) holds(cath,6)
+    expect:
+    - moves: alice
+      are: announce(hand(0,1,2)) announce(pass)
+  - id: b_others_wait
+    role: unchanged
+    says: Bob and Cath wait while Alice speaks
+    state: round(1) hand(0,1,2) holds(alice,0) holds(alice,1) holds(alice,2) holds(bob,3) holds(bob,4) holds(bob,5) holds(cath,6)
+    expect:
+    - moves: bob
+      are: noop
+    - moves: cath
+      are: noop
+- id: no_hand_announcement
+  summary: Alice may no longer announce her whole hand; she may announce the sum modulo 7, or nothing. Bob's announcement and the payoff are unchanged.
+  edits:
+  - remove: 'legal(alice,announce(hand(A1,A2,A3))) :- true(round(1)) & true(hand(A1,A2,A3))
+
+      '
+  probes:
+  - id: a_hand_illegal
+    role: changed
+    says: Alice may announce the sum (3) or pass, not her hand
+    state: round(1) hand(0,1,2) holds(alice,0) holds(alice,1) holds(alice,2) holds(bob,3) holds(bob,4) holds(bob,5) holds(cath,6)
+    expect:
+    - moves: alice
+      are: announce(pass) announce(sum(3))
+  - id: b_rounds_unchanged
+    role: unchanged
+    says: after Alice speaks it is round 2
+    state: round(1) hand(0,1,2) holds(alice,0) holds(alice,1) holds(alice,2) holds(bob,3) holds(bob,4) holds(bob,5) holds(cath,6)
+    play: alice=announce(pass) bob=noop cath=noop random=noop
+    expect:
+    - holds: round(2)
