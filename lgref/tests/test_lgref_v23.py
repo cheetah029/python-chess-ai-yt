@@ -827,3 +827,51 @@ def test_after_steps_keep_the_ablation_pool(method):
     assert sorted(map(sorted, display)) == sorted(
         sorted(g) for g in got.groups if frozenset(g) != setup)
     assert len(got.contexts) == base.info['n_pool_contexts'] + 1
+
+
+# ---- amendment 11b (lgref_v23_c3f11b): K for own-state-update members ------
+
+def test_11b_withholds_only_own_state_updates_known_answer():
+    from lgref.identify import v2
+    nodes = _nodes(_game(
+        'next(f(P)) :- does(P,a)',
+        'next(f(P)) :- does(P,b)',
+        'next(c(P,M)) :- does(P,a) & true(c(P,N)) & succ(N,M)',
+        'next(c(P,M)) :- does(P,b) & true(c(P,N)) & succ(N,M)',
+        'legal(P,a) :- true(control(P))'))
+    ids = {n.node_id: n for n in nodes}
+    keys = v2.rule_keys(nodes, exclusions=True, parts=True)
+    fam = v2.action_families(nodes)
+    assert len(set(fam.values())) == 2                # flag and counter
+    k = v2.withhold_families(fam, keys, 1)
+    own = v2.withhold_families(fam, keys, 1, shape='own', nodes=nodes)
+    # K withholds a's two members; 11b only a's counter update
+    withheld = {n for n in fam if n not in own}
+    assert {ids[n].raw[1][1][0] for n in withheld} == {'c'}
+    assert len([n for n in fam if n not in k]) == 2
+    # b's counter member is left alone in its family: the family dissolves
+    assert all(ids[n].raw[1][1][0] == 'f' for n in own)
+
+
+def test_11b_fixes_fish_hunt_buying_without_one_statement_groups():
+    nodes = load(catalog.game_path('homestead'))
+    g = [set(x) for x in methods.lgref_v23_c3f11b(nodes).groups]
+    for group in ({'legal#79', 'has#81'}, {'legal#82', 'has#84'},
+                  {'legal#107', 'has#114'}):
+        assert group in g
+    assert not [x for x in g if len(x) == 1]
+
+
+def test_11b_corridor_keeps_tempo_and_pairs_at_with_its_action():
+    nodes = load(catalog.game_path('corridor'))
+    g = [set(x) for x in methods.lgref_v23_c3f11b(nodes).groups]
+    assert {'at#31', 'legal#12'} in g
+    assert {'fresh#26', 'fresh#27'} in g                 # tempo untouched
+
+
+@pytest.mark.parametrize('game', ('tictactoe', 'nim', 'breakthrough5',
+                                  'othello4', 'dropthree', 'montyhall'))
+def test_11b_leaves_the_other_small_games_as_c3f(game):
+    nodes = load(catalog.game_path(game))
+    assert sorted(map(sorted, methods.lgref_v23_c3f11b(nodes).groups)) == \
+        sorted(map(sorted, methods.lgref_v23_c3f(nodes).groups))
