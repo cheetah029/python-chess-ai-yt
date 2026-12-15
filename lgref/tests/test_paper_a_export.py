@@ -250,6 +250,7 @@ DIRECTIVE_HEADINGS = {
     ('protocol.md', 3): 'The benchmark: development, test and held-out sets',
     ('protocol.md', 4): 'The pilots',
     ('protocol.md', 5): 'The fresh test games (stage 5, #370)',
+    ('protocol.md', 7): 'The held-out games (2026-12-08)',
     ('protocol.md', 8): 'Reference variants and probes',
     ('protocol.md', 9): "The test set's references (stage 5, #373)",
     ('protocol.md', 10): 'The experiments',

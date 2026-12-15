@@ -16,14 +16,19 @@ source file is cited under it. Do not edit numbers by hand: the test
 differs. Per-game rows that are too bulky for this file are in
 `tables/*.csv`; their index is in Appendix C.
 
-**Status.** Built from the repository's `main` branch.
-**V2's representative for Paper A: @@value representative.** The user
-decided (2026-12-06) that V2.1 cannot be Paper A's method while it
-produces oversized catch-all groups, and that V2.2 be developed on the
-development games until the user approved it, and only then frozen and
-run on the test set. V2.2 status: @@value v22. The version tables show
-V2's representative in V2's column; V2.0 and V2.1 are in their appendix
-of superseded versions.
+**Status (2026-12-14).** Built from the repository's `main` branch.
+**V2's representative in the tables: @@value representative** (V2.2
+status: @@value v22; the user's decision of 2026-12-07). V2.0 and V2.1
+are in the appendix of superseded versions. **V2.3** (Section 4.3) is
+V2.2 plus changes judged by the user's strictly-better rule; its design
+(C3F) was adopted by the user on 2026-12-14, with two losses disclosed,
+and is **not frozen**: amendment 10 is in progress. Its declaration and results are
+on the unmerged branch of #532 (`claude/v23-value-flow-532`, at
+09ccc2c); numbers from there are copied by hand with their file named.
+Not yet measured: **TO FILL AFTER THE V2.3 FREEZE** (V2.3's test and
+held-out runs, whether it replaces V2.2 as representative, the final
+tables, the human check, the final Royal Chess run). In progress: #559,
+#560 and hidden-information targeted changes (Section 3).
 The working title keeps the word "mechanics" as given. Everywhere else
 the project's terminology is used (Section 2).
 
@@ -50,41 +55,45 @@ The protocol asks five questions:
    result a valid game, and does it change what the targeted rule
    governs and nothing else?
 
-**Contributions** (as the results support them):
+**Contributions** (as the results support them now; the earlier
+headline, built on V2.0, is kept in Appendix E):
 
-1. **A benchmark with a development/test split by family**: 22 GDL
-   games (7 development, 15 test, 9 of the test games written after the
-   method was frozen), each with a provisional reference grouping, and,
-   for the 15 perfect-information games with targeted rules, 32
-   prespecified rule changes (12 development, 20 test) written as exact
-   text edits with executable probes, plus 2 no-effect controls.
-2. **Objective, behaviour-based metrics for a rule grouping.** A
-   grouping is judged by the ablations it yields: the closest ablation
-   of each rule is compared atom by atom (legal moves, endings, payoffs,
-   successors) with a reference ablation over a fixed state set. The
-   primary count is **rule changes** (exactness): 0 means the ablation
-   removes exactly that rule.
-3. **A controlled comparison** of LGREF's static-structure method (V1)
-   with nine baseline groupings and a size-matched random null (V0),
-   development then test, under two intervention procedures.
-4. **LGREF V2**, a hierarchy of candidate groups declared and frozen
-   before its test run. On the test set its closest ablation is exact
-   for **13 of 20** targeted rules (V1: **0 of 20**), and it is closer
-   to the reference than V1 on **all 20** test rules under the primary
-   procedure, including when restricted to V1's number of attempts.
-5. **Two honest negative findings**, reported as results:
-   - V2's advantage over V1 is matched by its own null (V0 re-drawn to
-     V2's shapes: 13.03 exact rules of 20, mean over 30 draws). The gain
-     comes from the **shapes** of V2's candidates, chiefly single
-     statements, not from which statements its larger candidates put
-     together.
-   - V1's groupings (static structure, modularity) almost never give a
-     clean ablation of a rule (0 of 20 exact on test under ownership),
-     and the finest baselines (one statement per group, name tokens)
-     do better on rule changes.
-6. **A display level (V2.1)** that blind reviewers preferred to V1 on
-   12 of 15 test games and to V2.0 on 15 of 15 (subjective, Claude
-   reviewers), at a measured cost in consistency against V2.0.
+1. **A benchmark with development, test and held-out sets cut by
+   family** (Section 3): 8 development games (homestead, 303 statements,
+   added in #491; three more joining under #559, in progress), 15 test
+   games (seen: V1, V2.0, V2.1 and V2.2 were each run on them once,
+   after their freezes) and 6 held-out games no method has grouped
+   (6 more being added under #560, in progress). Each game has a
+   provisional reference sheet and blind reference removals of its rules
+   (a few rules not covered); targeted rule changes with executable
+   probes exist for 12 rules of the 7 frozen development games, 4 of
+   homestead and 20 of the test games, and are being extended to the
+   hidden-information games (Section 3; counts TO FILL).
+2. **Objective, behaviour-based metrics for a rule grouping**: the
+   primary measure removes each DISPLAYED group and compares the result
+   atom by atom (legal moves, endings, payoffs, successors) with the
+   blind reference removal of the closest rule (Section 7.0); the pool
+   metrics (rule changes of the closest ablation, 0 = exact) measure
+   ablation capability.
+3. **A controlled comparison** of LGREF's versions (V1 static statement
+   graph, V2 hierarchy of candidates) with nine baselines and a
+   shape-matched random null (V0), development then test.
+4. **LGREF V2.2**, declared, developed on development games only,
+   frozen (2026-12-07) and run once on the test set (Section 4.1).
+5. **Representation invariance** (question 4): every version's grouping
+   changes when the same game is written differently (Section 7.9).
+   **V2.3** reads statements through how values flow into the GDL
+   keywords; on the development games its consistency under the five
+   representation rewrites is 0.999 against V2.2's 0.921. Its test-set
+   and held-out results: TO FILL AFTER THE V2.3 FREEZE.
+6. **Royal Chess as an inspected case study** (Section 7.10), never a
+   tuning target and not a Paper A game.
+7. **Negative findings, reported as results** (Section 7.7): V2's pool
+   ties its own shape-matched null; V1 almost never gives a clean
+   ablation; removing a whole displayed group mostly leaves an invalid
+   game; on the test set's displayed-group removals under ownership V2.2
+   does not beat V2.1 and loses to V2.0; V2.3 does not pass the strictly-better
+   rule against V2.2 on homestead's removal check (0 / 43 / 2).
 
 ## 2. Definitions and terminology
 
@@ -152,18 +161,26 @@ title is the one exception).
 
 ## 3. The benchmark
 
-There are exactly two sets, cut by family (two encodings of one game,
-or a game and its variants, are always in the same set). A game's set
-never changes once written. Pinned in `lgref/bench/catalog.py` and
+There were two sets, development and test, until 2026-12-08, when the
+user added a third, **held-out** set. The sets are cut by family (two
+encodings of one game, or a game and its variants, are always in the
+same set) and are never pooled. Pinned in `lgref/bench/catalog.py` and
 `lgref/tests/test_paper_a_benchmark.py`.
 
-**Development set (7 games).** The method may be developed, tuned and
-debugged on these.
+**Development set (8 games).** The method may be developed, tuned and
+debugged on these. The first seven are the development set of the V1,
+V2.0 and V2.1 freezes (`catalog.FROZEN_DEV`); homestead joined on
+2026-12-05 (#491).
 
 @@table protocol.md 2
 
-**Test set (15 games).** No choice is ever made on these; they were
-scored only after the freeze.
+**Test set (15 games).** No choice is ever made on these; each
+version is scored on them only after its freeze. **Disclosed: the test
+set has been seen.** V1, V2.0, V2.1 and V2.2 were each run on it once,
+after their freezes, so every V2.x result on it was known before V2.3's
+development began (`finish-plan-2026-12-08.md`, decision 1.2). V2.3 is
+developed on development games only; its single test-set run will be
+reported, but the held-out games are the unseen test.
 
 @@table protocol.md 3
 
@@ -173,13 +190,14 @@ reference rules, written by a fresh Claude agent that ran no grouping
 method on it before committing it, checked against a plain-Python
 implementation over 3,000 random games (60,507 states, 0 problems). It
 was added at the user's decision because no development game was large
-enough to show the oversized-group defect the user saw on a held-out
-game. The frozen V1, V2.0 and V2.1 results were measured on the 7
+enough to show the oversized-group defect the user saw on Royal Chess
+(not a Paper A game; Section 7.10). The frozen V1, V2.0 and V2.1 results were measured on the 7
 original development games and are unchanged (`catalog.FROZEN_DEV`).
 
 **Full-coverage reference removals (2026-12-05).** Besides the targeted
 changes below, one reference removal per rule of every game (the 7 frozen
-development games, homestead and the 15 test games), written BLIND by a
+development games, homestead and the 15 test games; the six held-out
+games followed in #534), written BLIND by a
 fresh Claude agent that never saw any grouping, run output or result
 table, from each game's plain-words rules and its GDL only, with probes
 and well-formedness checks; a few admissible alternatives where a rule's
@@ -189,13 +207,35 @@ unchanged.
 
 @@table reference-coverage.md 1
 
-**Excluded (3 games)**, relatives of a development game: 3x4
-Breakthrough (in the 5x5 pilot's family); Kriegspiel tic-tac-toe and
-Kriegspiel 5,5,4 (in tic-tac-toe's family).
+**Held-out set (6 games, 2026-12-08).** Written after every grouping
+method's runs, to widen the kinds of game covered; no grouping method
+(V1 to V2.3, or any baseline) may run on them before V2.3 is frozen.
+`lgref.identify.heldout_guard` fingerprints their statements by shape
+(independent of order, argument order and names) and every grouping
+entry point refuses them; the one final run is unlocked only by a file
+naming the frozen V2.3 commit plus a matching environment variable.
+Their sheets and full-coverage removals (no targeted variants) were
+written by a fresh Claude agent blind to every grouping and result
+(#534). **Six more held-out games are being added under #560**, 12 in
+all (in progress: at least 3 with hidden information or chance, one of
+200+ statements; same procedure).
+
+@@table protocol.md 7
+
+**Joining development (in progress, #559; user's decision
+2026-12-14).** 3x4 Breakthrough (the 5x5 pilot's family), Kriegspiel
+tic-tac-toe and Kriegspiel 5,5,4 (tic-tac-toe's family) were excluded:
+a relative is in development, so they could not be test games. Joining
+development keeps each family in one set. Until #559 merges the catalog
+lists them as excluded; their sheets, removals and checks are being
+written, for V2.3's battery. They add two hidden-information games to
+development (Monty Hall is the only one today). TO FILL when #559
+merges: their statement counts and results.
 
 **Statements per game** (from the V2.1 display table): development:
 tic-tac-toe 35, Nim 22, Corridor 44, 5x5 Breakthrough 75, 4x4 Othello
-75, drop-three 45, Monty Hall 30 (326 in all); test: skirmish 63, muddy
+75, drop-three 45, Monty Hall 30 (326 in all), and homestead 303
+(`protocol.md`); held-out: in the table above; test: skirmish 63, muddy
 children 32, Kuhn poker 51, Leduc hold'em 110, Russian cards 133,
 Cheryl's birthday 46, kalah_mini 92, dotsboxes_2x2 55, hex_3x3 34,
 checkers_4x4 81, foxgeese_mini 91, chomp_3x3 31, synth_independent 33,
@@ -240,8 +280,8 @@ Development set:
 @@table protocol.md 8
 
 Test set (written 2026-11-27, after the freeze, before any grouping of
-those games was seen; the 5 hidden-information test games have no
-variants, as Monty Hall on dev):
+those games was seen; until now the 5 hidden-information test games had
+no variants, as Monty Hall on dev):
 
 @@table protocol.md 9
 
@@ -251,6 +291,16 @@ row still wins; and, most tellingly, a pawn whose only forward options
 were captures now has no move, so its player loses. That probe fails
 any intervention that removes the capture permission but leaves the
 capture in the ending's mobility test.
+
+**Targeted changes for the hidden-information games (in progress; the
+user's decision of 2026-12-14).** Experiments 1 and 5 are being extended
+to dev: kriegtictactoe, kriegmnk_5_5_4, montyhall, plus dropthree; test:
+muddychildren, kuhnpoker, leducholdem, russiancards, cherylsbirthday.
+They are written blind, after the V1-V2.2 freezes, and the frozen
+methods will be rerun on them, labelled post-freeze. A change that only
+affects what a player sees (`sees`) is invisible to the behaviour
+comparison, so none is written. TO FILL when the games agent's PR
+merges: the changes, their counts and the reruns.
 
 **Who wrote what** (a circularity the paper must state):
 
@@ -399,14 +449,19 @@ V2.1 was reached after two designs refused by its own declared gate
 
 **Royal Chess and V2.2 (disclosure).** Royal Chess is not one of Paper
 A's games. Patterns A and B were hypothesised from inspecting V2.1 on it,
-and at the user's explicit request V2.2's final development design
-(`lgref_v22` at ea0dd43) was run on it once AFTER the design was finished,
-so that the user could judge it before approving: 57 groups, the largest
-of 41 statements (V2.1: 169); rule alignment by a rough categorisation,
-81% (V2.1 71%, V1 53%, random 21%). The user's approval rests on these
-Royal Chess groups and on the V2.2-vs-V2.1 comparison on the development
-games. Royal Chess is therefore reported as "held out from tuning, but
-inspected before approval", never as an unseen game.
+and at the user's explicit request the round-4 design (ea0dd43; the
+declaration called it the final design at the time) was run on it after
+that design was finished, so that the user could judge it: 57 groups,
+the largest of 41 statements (V2.1: 169); rule alignment by a rough
+categorisation, 81% (V2.1 71%, V1 53%, random 21%)
+(`lgref-v22-declaration.md`, note of 2026-12-06). Rounds 5, 5b, 6 and 7
+were also motivated by what that inspection showed; every fix was
+derived from rule shapes and had to hold on the development games. The
+frozen V2.2 (round 6) on the 597-statement description: 88.1%
+alignment, 50 of 75 groups in one category, largest group 41, no
+one-statement group (`lgref-v22-freeze.md`). Royal Chess is therefore
+"held out from tuning, but inspected before design", never an unseen
+game (Section 7.10).
 
 @@if v22=frozen
 **V2.2, frozen (2026-12-07) and run once on the test set.** After seven
@@ -494,9 +549,11 @@ The Nim diagnosis:
 | V2.0 | superseded by V2.1 | 2026-11-28 | 0ed85de | 7aa677b |
 | V2.1 | V2's representative 2026-12-01 to 2026-12-07; superseded by V2.2 | 2026-11-30 | 048268c | fe9af9c |
 | V2.2 | @@value v22 (see Status) | @@value v22_freeze_date | @@value v22_code_sha | @@value v22_main_sha |
+| V2.3 | design C3F adopted 2026-12-14 (measured at 84388cc); amendment 10 in progress | TO FILL AFTER THE V2.3 FREEZE | TO FILL AFTER THE V2.3 FREEZE | TO FILL AFTER THE V2.3 FREEZE |
 
 *Source: `docs/lgref-versions.md`, `docs/paper-a/freeze.md`,
-`lgref-v2-freeze.md`, `lgref-v21-freeze.md`.*
+`lgref-v2-freeze.md`, `lgref-v21-freeze.md`; V2.3: the "Adoption
+(2026-12-14)" section of `lgref-v23-declaration.md` (branch of #532).*
 
 ### 4.2 Baselines
 
@@ -523,6 +580,99 @@ Groups proposed on the dev games (seed 0; groups / statements in two or
 more groups / statements in no group):
 
 (Counts per dev game: `tables/methods__03_*.csv`.)
+
+### 4.3 LGREF V2.3: representation invariance (adopted design, not frozen)
+
+*Source for this section: `docs/paper-a/lgref-v23-declaration.md`,
+`results-v23-alias-variants.md` and `v23-homestead-diagnosis.md` on the
+branch of #532 (at 09ccc2c), and `results-invariance-baseline.md`.*
+
+**Why.** On five new behaviour-preserving **representation rewrites**
+(Section 7.9) frozen V2.2's consistency is 0.921, against 0.964 over
+Experiment 4's six (worst: form A, 0.833; 8 dev games): every V2.x
+feature comes from the literal keywords (`next`, `legal`, `does`),
+which the rewrites move. The user ruled this a defect of the method, to
+be fixed in the method, never by writing the GDL to suit it.
+
+**The adoption rule (the user's, 2026-12-08, revised): strictly better,
+no weights, no priority order.** A change to V2.2 is adopted only if, on
+the development games, it is at least as good as frozen V2.2 on every
+measure, within seed noise (the range of the 5 seeds' per-game means),
+and clearly better on at least one. The measures: consistency under
+every rewrite (the old six, the new five, the development rewordings,
+the guarded successor rewrite); the displayed-group removal check
+against V2.1 and V2.2; no one-statement groups, no ungrouped statements,
+no merged rules; the pool equal to V2.0's. Purity and BCubed against the
+reference sheets break ties only. A candidate that trades off is shown
+to the user, never adopted on the spot.
+
+**The design** (amendments 1-9, each declared before its code; V2.2
+stays runnable). V2.2's pipeline runs on a **semantic view**: each
+statement keeps its identity, but its features are read from a
+keyword-shaped form derived from how values flow into the keywords
+(with no view, V2.3 is V2.2): pass-through stubs, move-carrying
+relations and unused transition copies (1); plumbing set aside, copies
+grouped with their twins (2-3); one-condition aliases read as their
+condition and an implied `legal` beside the same `does` not read (4-6);
+the fluent-flow reading of `next(F)` bridges (7); aliases kept when all
+callers are ending conditions (P1) or the aliased relation has other
+callers (P2) (8: `lgref_v23_c3`, the user's design choice of
+2026-12-12); F1, a group's statements that read no action split into
+connected pieces, and F2, a stub naming an action is not plumbing (9:
+**`lgref_v23_c3f`, adopted as V2.3 by the user on 2026-12-14**). All
+read keywords and call structure, never names.
+
+**C3F against frozen V2.2** (development games; consistency is the mean
+over the 8 games, 5 seeds):
+
+| | old six | new five | development rewordings | guarded successor |
+|---|---|---|---|---|
+| C3F | 0.965 | 0.999 | 0.966 | 0.999 |
+| V2.2 | 0.964 | 0.921 | 0.890 | 0.837 |
+
+*Source: `lgref-v23-declaration.md`, "Adoption (2026-12-14)" (branch of #532).*
+
+No consistency cell is clearly worse; 62 are clearly better. The 7 small
+dev games' groups equal V2.2's. Homestead: no one-statement group,
+ungrouped statement or merged rule; BCubed 0.499 (V2.2 0.495);
+Experiment 1's closest interventions equal V2.2's on its 4 targeted
+rules. Homestead's removal check (ownership, wins / ties
+/ losses for C3F):
+
+| against | plain | coverage-corrected |
+|---|---|---|
+| V2.2 | 0 / 43 / 2 | 0 / 43 / 2 |
+| V2.1 | 41 / 3 / 1 | 42 / 2 / 1 |
+
+*Source: `lgref-v23-declaration.md`, "Adoption (2026-12-14)" (branch of #532).*
+
+**C3F does not pass the strictly-better rule** (verdict table of
+`results-v23-alias-variants.md`: "homestead: removal check vs V2.2
+0/43/2"). The user adopted it with the two losses disclosed. **fish**: fish's
+`legal` sits in voyage's group in V2.2 and C3F alike (action families
+take fish's other statements; completion attaches the lone `legal` to
+voyage), and C3F adds voyage's persistence statement there, as the
+sheet does, so the removal costs more collateral. **loan**: C3F's
+borrow group gains the loan rule's persistence statement, as the sheet
+does; the removal is valid but less exact than an unrelated one, so
+C3F's closest removal for loan covers none of the rule; whether loan is
+a grouping cause or a property of the measure is open. The coverage
+correction as declared settles neither.
+
+**Amendment 10 (in progress, NOT adopted).** A fix attempt declared
+before code on 2026-12-14: K (an action's own statements not all taken
+by families; k = 1, 2), K3t (a toggle pair, for loan) and K4 (a lone
+action-keyed statement stays its own group). K2 and K3 were dropped on
+dry runs (merges against the sheets). K changes corridor's groups: a
+corridor-versus-fish trade-off goes to the user. C3F stays
+V2.3 unless a candidate is at least as good on every measure and better
+on one. TO FILL AFTER THE V2.3 FREEZE: the outcome.
+
+**Still to come before the freeze**: a second blind rewording set by a
+fresh agent (brief prepared, 09ccc2c; the first set, PR #537, became
+development data on 2026-12-08); #559's games in the battery; the
+user's approval. Then, once each: test, held-out, Royal Chess, the
+human check.
 
 ## 5. Metrics (exact definitions)
 
@@ -668,6 +818,18 @@ choose anything.**
 - The author of V2 had seen the published test tables of V0, V1 and the
   baselines before building V2 (disclosed in the V2 declaration). No V2
   number was seen before V2's freeze.
+- V2.2 was declared before code, developed in rounds on the
+  development games only (each declared before its code), frozen at the
+  user's approval and run once on the test set; its author read no
+  test-set result of any V2.2 round (`lgref-v22-freeze.md`). Some of its
+  criteria (D's both-valid form, the "neither matches" tie, the 8-game
+  verdict) were decided after development results were seen; each is
+  disclosed in its amendment.
+- V2.3 is developed on development games only, with every amendment
+  declared before its code; the test set was seen (Section 3), so the
+  held-out set, guarded in code, is the unseen test. TO FILL AFTER THE
+  V2.3 FREEZE: the freeze commit and the record of the single test-set
+  and held-out runs.
 - The post-freeze variant (terminal edge off) and the fixed-table
   amendment were run after test results existed, at the user's
   request, and are labelled post-freeze and reported beside the frozen
@@ -762,7 +924,7 @@ The primary per-game table (M1, ownership):
 
 Every other per-game table is in `tables/vt_main_ownership_m*.csv`.
 
-### 7.2 The declared V2 comparison (objective)
+### 7.2 The declared V2 comparison (objective; V2.0's pool, the earlier headline)
 
 Declared before the run: on the test set, V2 has more wins than losses
 against V1 on M1 (ownership), and no per-kind table (M2-M4) has more
@@ -911,23 +1073,18 @@ adopted (Section 4.1). All 35 variants: `tables/results-dev__26_*.csv`.
 
 @@table results-v21.md 1
 
-The R1 gate (consistency of the rule level; objective) for each design,
-and the frozen V2.1's test run:
+V2.1 is superseded; these tables are in the CSVs, not inline:
 
-@@table results-v21.md 3
-
-Per game:
-
-@@table results-v21.md 4
-
-What V2.1 does to the displayed rule level (first design and frozen
-design counts are in `tables/results-v21__*.csv`):
-
-@@table results-v21.md 5
-
-BCubed (subjective):
-
-@@table results-v21.md 7
+- `tables/results-v21__03_r1-consistency-across-equivalent-encodings-objec.csv`:
+  the R1 gate (rule-level consistency) for each V2.1 design and the
+  frozen V2.1's test run, against V2.0 and V1's floor.
+- `tables/results-v21__04_r1-consistency-across-equivalent-encodings-objec.csv`:
+  that consistency per game, for V2.0 and each V2.1 design.
+- `tables/results-v21__05_amendment-1-the-edge-weight-affinity-refused-aga.csv`:
+  groups, one-statement groups, ungrouped statements, C11 ties and
+  bridges per design.
+- `tables/results-v21__07_the-frozen-v2-1-on-the-test-set-run-once.csv`:
+  BCubed (subjective) of V1, V2.0, V2.1 and V2.1's null, dev and test.
 
 **Costs, stated plainly.** Consistency: −0.028 against V2.0 on test
 ([−0.038, −0.017]), −0.019 on dev; still above V1's floor (+0.008 on
@@ -1001,6 +1158,13 @@ Each was checked as a possible bug first, and survived:
   test games better), which led to V2.1 (Section 8).
 - **Corridor**, the failure-analysis game: blocking and tempo merge
   into movement; recorded, not tuned away.
+- **V2.2 does not improve on V2.1 on the test set's displayed-group
+  removals** (ownership: 17 / 27 / 20; 9 / 46 / 9 with "neither
+  matches"), and its no-fusing safeguard (I4) fails on 2 test games,
+  kuhnpoker and leducholdem (`results-v22.md`). Reported, not changed.
+- **V2.3 (C3F) fails its own strictly-better rule** on homestead's
+  removal check against V2.2 (0 / 43 / 2) and was adopted by the user
+  with the losses disclosed (Section 4.3).
 - **The definitive language indicator marks real rules as language** on
   dev (Corridor's eight `inside` facts, the boundary rule; Breakthrough's
   two `goalrow` facts, the far-row win): fixed tables that are rules.
@@ -1010,6 +1174,68 @@ Each was checked as a possible bug first, and survived:
 
 Appendix A gives the delete-group totals and lines; Appendix B gives
 V2.0's columns and lines for every metric.
+
+### 7.9 Representation invariance (development; V2.3's question)
+
+Consistency (Experiment 4: BCubed F1 between the grouping of a
+rewritten description, read back through its provenance, and that of
+the original; 5 seeds) on the 8 development games, frozen versions,
+under the six old rewrites and the five new **representation
+rewrites**, each verified exact: A, every transition as `after(F, ROLE,
+MOVE)` with `next` bridged; B, an unused duplicated successor block;
+next-h / legal-h, each `next` / `legal` body moved into a helper;
+perm-does, the arguments of move-reading helpers reversed.
+
+| version | A | B | next-h | legal-h | perm-does | old six | new five |
+|---|---|---|---|---|---|---|---|
+| V1 | 0.771 | 0.874 | 0.861 | 0.879 | 1.000 | 0.9509 | 0.8769 |
+| V2.0 | 0.897 | 0.910 | 0.933 | 0.971 | 1.000 | 0.9777 | 0.9421 |
+| V2.1 | 0.832 | 0.864 | 0.870 | 0.906 | 1.000 | 0.9493 | 0.8944 |
+| V2.2 | 0.833 | 0.915 | 0.929 | 0.929 | 1.000 | 0.9640 | 0.9213 |
+
+*Source: `docs/paper-a/results-invariance-baseline.md` (8 development games; the 7 frozen games, homestead and every old rewrite are there).*
+
+Every version loses consistency when the same game is written
+differently; homestead most (V2.2: old six 0.9419, new five 0.8654).
+V2.3 against V2.2: Section 4.3. The final blind check, a second
+rewording set: TO FILL AFTER THE V2.3 FREEZE.
+
+### 7.10 Royal Chess: an inspected case study (not a Paper A game)
+
+Royal Chess (the project's chess variant in GDL) is never a tuning
+target and in no set, but it was **inspected**: V2.1's 169-statement
+group on it motivated V2.2, V2.2's rounds were inspected on it (Section
+4.1), and V2.3's amendment 7 followed a diagnosis on it (a general
+shape; the development rewrite `guarded_successor` was added for it).
+Score: approximate alignment with the inspection page's rough
+categories (`categorise_669.py`). Three
+descriptions: 597 statements (dbdc238); 669, the complete description
+with every transition stated once as `after(F, ROLE, MOVE)` and the
+repetition rule (#533); 772, with the Tiny Endgame activation (#539
+branch, caaec57, not merged).
+
+| description | method | approximate alignment | one-category groups | groups | largest | one-statement |
+|---|---|---|---|---|---|---|
+| 597 statements | V2.2 | 0.881 | 50 | 75 | 41 | 0 |
+| 597 statements | V2.3 (C3F) | 0.879 | 50 | 74 | 41 | 0 |
+| 772 statements | V2.2 | 0.767 | 30 | 49 | 127 | 0 |
+| 772 statements | V2.3 (C3F) | 0.851 | 41 | 68 | 65 | 0 |
+
+*Source: `results-v23-alias-variants.md`, "Royal Chess (inspection only, never a target)" (branch of #532); rows copied for V2.2 and c3f.*
+
+On 669 statements: V2.2 0.746, C3F 0.816 (same source). On 597, V2.3
+is slightly below V2.2. Frozen V2.2 falls from 0.881 to 0.635 under form A
+(`results-invariance-baseline.md`). TO FILL AFTER THE V2.3 FREEZE: the
+definitive Royal Chess run of the frozen V2.3 (on the description
+current at the freeze).
+
+### 7.11 V2.3 on the test and held-out sets
+
+TO FILL AFTER THE V2.3 FREEZE: displayed-group removals, consistency,
+BCubed and the snapshot on the 15 test games (run once) and on the
+held-out games (run once, through the guard); which earlier versions
+and baselines run beside V2.3 on the held-out games; the final version
+tables. Nothing has been run.
 
 ## 8. Subjective reviews (labelled SUBJECTIVE)
 
@@ -1053,9 +1279,10 @@ reviewer per pair, which sees only its packet, run one at a time;
 identical pairs counted apart, never as ties. Records in
 `docs/paper-a/review-v2/`.
 
-V2.0 against V1:
-
-@@table results-v2.md 4
+V2.0 against V1 (superseded; in the CSV, not inline):
+`tables/results-v2__04_blind-per-pair-rating-v2-against-v1-kind-b.csv`,
+the blind per-pair preferences per set and game (test: V2.0 better on 4
+of 15 games, V1 on 11).
 
 Reviewers' recurring reason for preferring V1: V2.0's rule level leaves
 core statements ungrouped and splits rules into one-statement fragments
@@ -1063,10 +1290,11 @@ core statements ungrouped and splits rules into one-statement fragments
 cause is the dev-fixed threshold t = 0.9 together with C9's token
 split.
 
-V2.1 (the retry) against V1 and V2.0 (the dev ratings chose the design,
-so only the test ratings are an independent check):
-
-@@table results-v21.md 6
+V2.1 (the retry) against V1 and V2.0 (superseded; in the CSV, not
+inline): `tables/results-v21__06_the-v2-1-retry-2026-11-30.csv`, the
+blind per-pair preferences per set and game (test: V2.1 better than V1
+on 12 of 15 games, than V2.0 on 15 of 15). The dev ratings chose the
+design, so only the test ratings are an independent check.
 
 ### 8.3 The human check (user and mentor; about 18 minutes each)
 
@@ -1088,7 +1316,10 @@ set. Every item has an optional comment, read only qualitatively. It can
 support endorsement rates with an attention check, small-sample ratings
 and preferences, and agreement between the two people on these items; it
 does NOT give inter-annotator agreement on whole sheets. Human check
-status: @@value human_check.
+status: @@value human_check. Its items were drawn from V2.2's groups;
+since the method is changing, they are rebuilt from the frozen V2.3
+before anyone answers (`finish-plan-2026-12-08.md`, 3d). TO FILL AFTER
+THE V2.3 FREEZE: the items and the answers.
 
 @@table_opt results-human-check.md 1
 
@@ -1116,8 +1347,19 @@ status: @@value human_check.
   overlap from fragmentation; never a candidate.
 - **The C4 text** (V2.0 as first frozen at f3c4c10): replaced before any
   test run by the pre-test correction (Section 4.1).
+- **V2.2's withdrawn draft freeze** (521bc85) and **round 7**
+  (amendment 10, no Royal Chess gain, corridor and homestead worse):
+  kept runnable, never frozen (`results-v22.md`, rounds index).
+- **V2.3 candidates refused by the strictly-better rule**
+  (`results-v23-alias-variants.md`): full, narrow and keyword-only
+  aliases with and without the safeguard and the fluent-flow reading
+  (r4-r7d), C1 and C2 (P1 or P2 alone) and C3: each loses homestead's
+  removal check against V2.2 (1 / 41 / 3), and all but C3 are also
+  clearly worse elsewhere (a one-statement group on nim or corridor, a
+  consistency cell, or othello4's removal check 0 / 0 / 6). In amendment 10, K2 and K3 were dropped on dry-run
+  evidence.
 
-@@table results-v21.md 2
+(V2.1 is superseded. What its completion step C11 did to the rule level, per development game, groups, one-statement groups, ungrouped statements, largest group, ties and bridges before and after: `tables/results-v21__02_what-c11-does-to-the-rule-level-development-set.csv`.)
 
 **Departures from the protocol** (all dated in `protocol.md`):
 
@@ -1150,6 +1392,15 @@ status: @@value human_check.
   "+uncommitted": the uncommitted edits were the table layout and a new
   test file; identification and benchmark code was the frozen commit's,
   byte for byte.
+- 2026-12-05 (#491), after the V2.1 freeze: homestead joined
+  development; the frozen V1, V2.0 and V2.1 results stay on the 7
+  original games.
+- 2026-12-08: the held-out set was added and the test set disclosed as
+  seen (decision 1.2(b)); V2.3's rule became strictly better, no
+  weights (decision 1.3, revised); the first blind rewording set became
+  development data.
+- 2026-12-14 (in progress): #559, #560, hidden-information targeted
+  changes (Section 3).
 - The validation pass after stages 3-4 (#363) found and fixed nine
   defects in the scoring, each with a test that fails on the old code:
 
@@ -1169,9 +1420,12 @@ status: @@value human_check.
   sheets and is subjective.
 - **Reviewers are Claude agents** of the same model family as the
   method's author; one reviewer per game or per pair.
-- **Few games.** 5 dev and 10 test games carry targeted rules (12 and
-  20 rules); 7 and 15 games for grouping metrics. Intervals are over
-  games and are wide.
+- **Few games.** On the 7 frozen dev games, 5 carry targeted rules (12
+  rules), and homestead adds 4; 10 test games carry 20 (hidden-
+  information games being added, Section 3; a change to what a player
+  sees alone is invisible to the behaviour comparison). Grouping metrics
+  use 8 dev and 15 test games; 6 held-out (6 more in progress).
+  Intervals are over games and are wide.
 - **Rules span few statements** on both sets, so V2's upper levels (C2
   merges) are untested on rules that span many statements.
 - **Attempts.** More groups mean more tries. Attempts are reported beside
@@ -1185,9 +1439,16 @@ status: @@value human_check.
   per variant), so an ablation's difference outside S is unseen.
 - **Removal cannot express replacements.** Four dev rules need a
   statement replaced; no grouping-based ablation reaches them.
-- **Test set seen before V2.** The author of V2 had seen the published
-  V0, V1 and baseline test tables; V2's own numbers were unseen until
-  after its freeze.
+- **Test set seen.** The author of V2 had seen the published V0, V1 and
+  baseline test tables; every V2.x result on the test set was known
+  before V2.3's development, so only the held-out games are unseen.
+- **Royal Chess was inspected** during design (Section 7.10); it is
+  not unseen evidence.
+- **The rewrites and V2.3 have one author**; the second blind set is
+  still to come.
+- **The removal check can penalise agreement with the sheet**: for fish
+  and loan the blind references remove only `legal` statements, so a
+  group pays for persistence statements the sheet puts in that rule.
 - **The V2.1 bar was changed** after two refusals (recorded).
 - **Removing a whole displayed group mostly leaves an invalid game**
   (Section 7.0), so the primary measure often rests on few groups per
@@ -1283,7 +1544,7 @@ every game); they differ on M11-M12, the displayed rule level.
 
 @@vt_totals superseded ownership test
 
-@@vt_lines superseded ownership
+(The superseded builds' comparison lines under ownership, every metric and set: `tables/vt_comparison_lines.csv`, part `superseded`, procedure `ownership`.)
 
 **Delete-group** (development and test sets):
 
@@ -1336,4 +1597,53 @@ table's position in the document):
 - **Statement**: one computer-readable GDL rule or fact.
 - **V0, V1, V2**: LGREF's identification versions (random null; static
   statement graph; hierarchy of candidates). V2's representative is
-  @@value representative; V2.0 and V2.1 are superseded.
+  @@value representative; V2.0 and V2.1 are superseded; V2.3 is adopted,
+  not frozen.
+- **Held-out set**: games no grouping method may run on before the V2.3
+  freeze, refused in code by a shape fingerprint.
+- **Representation rewrite**: a behaviour-preserving rewrite that moves
+  the GDL keywords (`next`, `legal`, `does`) away from the statements
+  they describe (Section 7.9).
+- **Strictly better**: at least as good on every measure, within seed
+  noise, and clearly better on one; no weights, no priority order.
+
+## Appendix E. History: the earlier headline (superseded)
+
+Written when V2.0 represented V2 and the benchmark had 22 games; the
+headline until #561. The numbers still hold for what they describe
+(V2.0's pool, V2.1's display), but the primary measure is now the
+removal of displayed groups (Section 7.0).
+
+1. **A benchmark with a development/test split by family**: 22 GDL
+   games (7 development, 15 test, 9 of the test games written after the
+   method was frozen), each with a provisional reference grouping, and,
+   for the 15 perfect-information games with targeted rules, 32
+   prespecified rule changes (12 development, 20 test) written as exact
+   text edits with executable probes, plus 2 no-effect controls.
+2. **Objective, behaviour-based metrics for a rule grouping.** A
+   grouping is judged by the ablations it yields: the closest ablation
+   of each rule is compared atom by atom (legal moves, endings, payoffs,
+   successors) with a reference ablation over a fixed state set. The
+   primary count is **rule changes** (exactness): 0 means the ablation
+   removes exactly that rule.
+3. **A controlled comparison** of LGREF's static-structure method (V1)
+   with nine baseline groupings and a size-matched random null (V0),
+   development then test, under two intervention procedures.
+4. **LGREF V2**, a hierarchy of candidate groups declared and frozen
+   before its test run. On the test set its closest ablation is exact
+   for **13 of 20** targeted rules (V1: **0 of 20**), and it is closer
+   to the reference than V1 on **all 20** test rules under the primary
+   procedure, including when restricted to V1's number of attempts.
+5. **Two honest negative findings**, reported as results:
+   - V2's advantage over V1 is matched by its own null (V0 re-drawn to
+     V2's shapes: 13.03 exact rules of 20, mean over 30 draws). The gain
+     comes from the **shapes** of V2's candidates, chiefly single
+     statements, not from which statements its larger candidates put
+     together.
+   - V1's groupings (static structure, modularity) almost never give a
+     clean ablation of a rule (0 of 20 exact on test under ownership),
+     and the finest baselines (one statement per group, name tokens)
+     do better on rule changes.
+6. **A display level (V2.1)** that blind reviewers preferred to V1 on
+   12 of 15 test games and to V2.0 on 15 of 15 (subjective, Claude
+   reviewers), at a measured cost in consistency against V2.0.
