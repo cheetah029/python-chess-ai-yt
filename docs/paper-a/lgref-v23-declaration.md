@@ -1336,3 +1336,39 @@ test pins it): identical to C3F on every targeted change, both scopes (pool, poo
 0 new wrong / 0 right lost everywhere; homestead removal check 3/42/0 (4/41/0) against C3F
 (buying, fish, hunt; raid with the coverage correction), against V2.2 3/41/1 (4/40/1, loan);
 validity nim 1/6, homestead 37/57 (C3F 35/55), the other games as C3F.
+
+### Amendment 12, Royal Chess by category pairs (2026-12-16; inspection only, never tuning)
+
+The Royal scorer now also counts statement pairs against the page categories
+(`.agents/v23/royal_pairs.py`; right / wrong):
+
+| description | C3F | 12b alone | 12f |
+|---|---|---|---|
+| 597 | 3356 / 573 | 3343 / 570 | 3349 / 573 |
+| 669 | 4576 / 1907 | 4516 / 1907 | 4576 / 1907 |
+| 772 | 7048 / 1555 | 7048 / 1555 | 7048 / 1555 |
+
+**The 597 difference (12f: 7 right pairs fewer, no wrong pair more) comes from pooling (12b)
+alone.** K's check fires on no Royal key; 12a alone gives C3F's groups. The ownership check
+(12d) already removes 12b's other Royal pool (the `enemy_can_reach` clauses, which own
+nothing), which is why 12f loses less than 12b alone. The remaining pool is
+`next(boulder_at(intersection)) :- true(boulder_at(intersection)) & ~…` with
+`center_crossing_blocked(…) :- true(boulder_at(intersection)) & …`. Their mutual weight is 4.0,
+against 1.0 to their best groups: `next(boulder_at(…))` has one best group (the two
+`boulder_moved_this_turn` rules), and `center_crossing_blocked` is tied between the king group
+and the four `center_diag_pair` facts. C3F put each into a different Boulder group, so pooling
+them makes a right pair but splits two 5-statement Boulder groups into 4 + 4 + 2.
+
+**Not a general flaw:** this is 12b's declared behaviour (fragments clearly closer to each
+other than to any group form their own group), on a pair the categories call right. The
+group owns something (the `next` statement is called by nothing), so it is not nim's pattern.
+The rules that would leave it alone without reading Royal were already measured on the dev
+games and fail there:
+- "strictly closer" is not enough, since the weight here is strictly higher;
+- "pool only fragments tied between groups" loses homestead's `gain` (#24), which has a single
+  best group at the same weight as its fragment partner (2 new wrong pairs, 1 right lost);
+- "a component joins its best group as a whole" sends homestead's stock statements back to a
+  `has` family.
+
+It is reported as the remaining trade-off: Royal 597, 7 right pairs fewer (0.2 % of 3356),
+with no wrong pair more; 669 and 772 identical.
