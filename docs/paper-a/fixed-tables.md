@@ -393,6 +393,38 @@ The six held-out games of the second batch below (#560, 2026-12-14) were added b
 | `succ` | legal, next | **language** | successor table: coins and squares |
 | `wrap` | next | **language** | board geometry: the ring closes after square 13 |
 
+The two test games added after the V1-V2.2 freezes (#588, 2026-12-15) were added by hand, mirroring their families' verdicts (checkers_4x4, leducholdem); the candidates were checked against `setup.fixed_table_candidates`.
+
+## checkers_8x8
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `code` | goal, next, terminal | **language** | vocabulary: a name for each piece, to record positions |
+| `farrow` | next | **rule** | the promotion row: the crowning rule |
+| `forward` | goal, legal, next, terminal | **language** | board geometry: the row ahead for each side |
+| `heading` | goal, legal, next, terminal | **rule** | which way men and kings may move: the movement rule, not shared geometry |
+| `index` | goal, legal, next, terminal | **language** | board coordinates |
+| `near` | goal, legal, next, terminal | **language** | board geometry: adjacent coordinates |
+| `opponent` | goal, legal, next, terminal | **language** | vocabulary: who the other player is |
+| `straddle` | goal, legal, next, terminal | **language** | board geometry: the square jumped over |
+
+## holdem_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `atmost3` | legal, next | **language** | counting: at most three bets |
+| `card` | legal | **language** | vocabulary: the cards |
+| `higher` | goal | **rule** | which rank beats which: the showdown rule |
+| `nextround` | next | **language** | counting: the next round |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `payoff` | goal | **rule** | the payoff: the scoring of folds and showdowns |
+| `player` | goal, legal | **language** | vocabulary: the players |
+| `plus` | goal, next | **language** | addition, defined from the successor table |
+| `rank` | goal | **language** | vocabulary: the rank of each card |
+| `size` | next | **rule** | the bet size of each round: the stakes rule |
+| `succ` | goal, next | **language** | successor table: arithmetic |
+| `times` | next | **language** | multiplication by a count |
+
 ## Effect on metric 11 (setup/language classification)
 
 LGREF's two verdicts are scored for "language, not an ablation candidate": the frozen reference first, then the amended one. The last column lists the rule statements that the definitive indicator (no state dependence at any depth) still marks as language. Under the amendment those are errors.

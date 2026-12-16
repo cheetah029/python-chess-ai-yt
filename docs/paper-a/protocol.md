@@ -180,6 +180,28 @@ by hand-built positions (tested) and, in stage 5, by probes.
 
 No grouping method was run on these games before they were committed.
 
+### Test games added after the V1-V2.2 freezes (#588)
+
+On 2026-12-15, at the user's decision, two games joined the test set by
+the family rule (a relative of a test game belongs in the test set).
+They were written by Claude in infix HRF before any grouping method was
+run on them, and are LABELLED as added after the V1, V2.0, V2.1 and V2.2
+freezes: every recorded result covers the fifteen games of
+`catalog.TEST_BEFORE_588`, and the frozen versions' results on the two
+new games are reported post-freeze.
+
+| game | statements | rules | kind | check against the simulator | result |
+|---|---|---|---|---|---|
+| checkers_8x8 | 142 | 9 | English draughts (checkers_4x4's family): forced capture, multiple jumps with the same piece, crowning ends the move, no move loses, a third repetition draws | 60 random games | 0 problems |
+| holdem_mini | 195 | 10 | a small hold'em (Leduc's family), GDL-II: 8 cards, antes, three betting rounds of 2, 4 and 4, two public cards, pairs | 150 random games | 0 problems |
+
+Lengths over 1,000 simulator games to their natural end (median / 95th
+percentile / longest plies): draughts 62 / 139 / 211 (39 drawn by
+repetition), hold'em 7 / 12 / 15 (744 folds, 256 showdowns). Draughts
+has finitely many positions between captures and men's moves, so the
+threefold rule ends every play; a hand of hold'em has at most three
+rounds of four bets. Tests: `lgref/tests/test_paper_a_test_batch3.py`.
+
 ### The large development games (#491)
 
 Every development game of the freezes has at most 75 statements, so none
@@ -1208,3 +1230,14 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     Positions reached in play carry it (#513), but probe states carry an
     empty history, so a `knows`-only change is visible only at the
     states play reaches.
+- **2026-12-15 (#588), at the user's decision: two test games added
+  after the V1-V2.2 freezes.**
+  - *What.* checkers_8x8 (English draughts) and holdem_mini, relatives of
+    checkers_4x4 and Leduc hold'em, join the test set by the family rule
+    (see "Test games added after the V1-V2.2 freezes").
+  - *No recorded number changes.* Every recorded test-set run covers the
+    fifteen games of `catalog.TEST_BEFORE_588`; `catalog.frozen_split`
+    returns them, and the tests that pin records name them.
+  - *Results.* The frozen versions' results on the two games are run
+    and reported post-freeze, never pooled silently with the frozen
+    numbers.

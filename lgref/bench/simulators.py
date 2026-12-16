@@ -2130,3 +2130,261 @@ SIMULATORS.update({
     'atarigo_3x3': AtariGo,
     'property_mini': PropertyMini,
 })
+
+
+# ---- test games added after the V1-V2.2 freezes (batch 3, 2026-12-15,
+# #588) ----------------------------------------------------------------------
+
+class Checkers8(object):
+    """English draughts on 8x8: men forward, kings both ways, forced
+    capture, multiple jumps with the same piece (one jump per ply), a
+    crowning ends the move; no move loses; a third repetition draws."""
+
+    roles = ('black', 'white')
+    OTHER = {'black': 'white', 'white': 'black'}
+    FWD = {'black': 1, 'white': -1}
+    FAR = {'black': 8, 'white': 1}
+    CODE = {('black', 'man'): 'bm', ('black', 'king'): 'bk',
+            ('white', 'man'): 'wm', ('white', 'king'): 'wk'}
+
+    def initial(self):
+        facts = {('control', 'black')}
+        for y in range(1, 9):
+            for x in range(1, 9):
+                if (x + y) % 2 == 1 and y <= 3:
+                    facts.add(('at', 'black', 'man', _num(x), _num(y)))
+                elif (x + y) % 2 == 1 and y >= 6:
+                    facts.add(('at', 'white', 'man', _num(x), _num(y)))
+        return frozenset(facts)
+
+    def _read(self, state):
+        board = {(int(f[3]), int(f[4])): (f[1], f[2]) for f in state
+                 if f[0] == 'at'}
+        control = [f[1] for f in state if f[0] == 'control'][0]
+        chain = [(int(f[1]), int(f[2])) for f in state if f[0] == 'chain']
+        seen = {f[1]: int(f[2]) for f in state if f[0] == 'seen'}
+        return board, control, chain[0] if chain else None, seen
+
+    def _dirs(self, p, kind):
+        dys = (self.FWD[p],) if kind == 'man' else (1, -1)
+        return [(dx, dy) for dx in (1, -1) for dy in dys]
+
+    @staticmethod
+    def _on(x, y):
+        return 1 <= x <= 8 and 1 <= y <= 8
+
+    def _jumps_from(self, board, p, x, y):
+        kind = board[(x, y)][1]
+        out = []
+        for dx, dy in self._dirs(p, kind):
+            over, to = (x + dx, y + dy), (x + 2 * dx, y + 2 * dy)
+            if self._on(*to) and board.get(over, (None,))[0] == \
+                    self.OTHER[p] and to not in board:
+                out.append(('jump', _num(x), _num(y), _num(to[0]),
+                            _num(to[1])))
+        return out
+
+    def _moves(self, board, p, chain):
+        if chain:
+            return self._jumps_from(board, p, *chain)
+        jumps = [m for (x, y), (q, _k) in board.items() if q == p
+                 for m in self._jumps_from(board, p, x, y)]
+        if jumps:
+            return jumps
+        out = []
+        for (x, y), (q, k) in board.items():
+            if q != p:
+                continue
+            for dx, dy in self._dirs(p, k):
+                to = (x + dx, y + dy)
+                if self._on(*to) and to not in board:
+                    out.append(('step', _num(x), _num(y), _num(to[0]),
+                                _num(to[1])))
+        return out
+
+    def _position(self, board, control, chain):
+        rows = []
+        for y in range(1, 9):
+            rows.append(('r',) + tuple(
+                self.CODE[board[(x, y)]] if (x, y) in board else 'e'
+                for x in range(1, 9) if (x + y) % 2 == 1))
+        where = ('c', _num(chain[0]), _num(chain[1])) if chain else 'none'
+        return ('pos',) + tuple(rows) + (control, where)
+
+    def legal(self, state, role):
+        board, control, chain, _s = self._read(state)
+        if role != control:
+            return ['noop']
+        return sorted(self._moves(board, role, chain))
+
+    def _stuck(self, state):
+        board, control, chain, _s = self._read(state)
+        return not self._moves(board, control, chain)
+
+    def _repeated(self, state):
+        board, control, chain, seen = self._read(state)
+        return seen.get(self._position(board, control, chain)) == 2
+
+    def terminal(self, state):
+        return self._stuck(state) or self._repeated(state)
+
+    def goals(self, state):
+        board, control, _c, _s = self._read(state)
+        if self._stuck(state):
+            return {control: {0}, self.OTHER[control]: {100}}
+        return {'black': {50}, 'white': {50}}
+
+    def next(self, state, moves):
+        board, control, chain, seen = self._read(state)
+        move = moves[control]
+        x, y, a, b = (int(v) for v in move[1:])
+        p, kind = board[(x, y)]
+        irreversible = move[0] == 'jump' or kind == 'man'
+        here = self._position(board, control, chain)
+        seen = {} if irreversible else dict(seen)
+        if not irreversible:
+            seen[here] = seen.get(here, 0) + 1
+        board = dict(board)
+        del board[(x, y)]
+        crowned = kind == 'man' and b == self.FAR[p]
+        board[(a, b)] = (p, 'king' if crowned else kind)
+        nxt = None
+        if move[0] == 'jump':
+            del board[((x + a) // 2, (y + b) // 2)]
+            if not crowned and self._jumps_from(board, p, a, b):
+                nxt = (a, b)
+        facts = {('control', control if nxt else self.OTHER[control])}
+        if nxt:
+            facts.add(('chain', _num(a), _num(b)))
+        facts |= {('at', q, k, _num(i), _num(j))
+                  for (i, j), (q, k) in board.items()}
+        facts |= {('seen', s, _num(n)) for s, n in seen.items()}
+        return frozenset(facts)
+
+
+class HoldemMini(object):
+    """A small hold'em: eight cards (ranks 1-4, two suits), antes of 1,
+    three betting rounds (bets 2, 4, 4; one bet and two raises at most),
+    two public cards; a pair with a public card beats no pair."""
+
+    roles = ('player1', 'player2', 'random')
+    PLAYERS = ('player1', 'player2')
+    OTHER = {'player1': 'player2', 'player2': 'player1'}
+    CARDS = tuple('c{}{}'.format(r, s) for r in range(1, 5) for s in 'ab')
+    SIZE = {1: 2, 2: 4, 3: 4}
+
+    def initial(self):
+        return frozenset({('dealing',), ('stake', '1')})
+
+    def _read(self, state):
+        s = {'holds': {}, 'board': set()}
+        for f in state:
+            if f[0] == 'holds':
+                s['holds'][f[1]] = f[2]
+            elif f[0] == 'board':
+                s['board'].add(f[1])
+            elif len(f) == 1:
+                s[f[0]] = True
+            elif f[0] in ('stake', 'round', 'bets'):
+                s[f[0]] = int(f[1])
+            elif f[0] in ('control', 'bet_by'):
+                s[f[0]] = f[1]
+            elif f[0] == 'showdown':
+                s['showdown'] = int(f[1])
+            elif f[0] == 'folded':
+                s['folded'] = (f[1], int(f[2]))
+        return s
+
+    def legal(self, state, role):
+        s = self._read(state)
+        if role == 'random':
+            if s.get('dealing'):
+                return sorted(('deal', c, d) for c in self.CARDS
+                              for d in self.CARDS if c != d)
+            if s.get('revealing'):
+                used = set(s['holds'].values()) | s['board']
+                return sorted(('reveal', c) for c in self.CARDS
+                              if c not in used)
+            return ['noop']
+        if s.get('control') != role:
+            return ['noop']
+        if s.get('bet_by') == self.OTHER[role]:
+            out = ['call', 'fold']
+            if s['bets'] < 3:
+                out.append('raise')
+            return sorted(out)
+        return ['bet', 'check']
+
+    def terminal(self, state):
+        s = self._read(state)
+        return 'showdown' in s or 'folded' in s
+
+    def _rank(self, card):
+        return int(card[1])
+
+    def _value(self, s, p):
+        mine = self._rank(s['holds'][p])
+        pair = any(self._rank(b) == mine for b in s['board'])
+        return (1 if pair else 0, mine)
+
+    def goals(self, state):
+        s = self._read(state)
+        if 'folded' in s:
+            loser, x = s['folded']
+            return {loser: {50 - x}, self.OTHER[loser]: {50 + x},
+                    'random': {0}}
+        x = s['showdown']
+        a, b = self._value(s, 'player1'), self._value(s, 'player2')
+        if a == b:
+            return {'player1': {50}, 'player2': {50}, 'random': {0}}
+        w = 'player1' if a > b else 'player2'
+        return {w: {50 + x}, self.OTHER[w]: {50 - x}, 'random': {0}}
+
+    def next(self, state, moves):
+        s = self._read(state)
+        facts = {('holds', p, c) for p, c in s['holds'].items()}
+        facts |= {('board', c) for c in s['board']}
+        if s.get('dealing'):
+            _d, c, d = moves['random']
+            return frozenset({('holds', 'player1', c), ('holds', 'player2', d),
+                              ('round', '1'), ('control', 'player1'),
+                              ('bets', '0'), ('stake', '1')})
+        if s.get('revealing'):
+            facts.add(('board', moves['random'][1]))
+            facts |= {('round', _num(s['round'] + 1)),
+                      ('control', 'player1'), ('bets', '0'),
+                      ('stake', _num(s['stake']))}
+            return frozenset(facts)
+        p = s['control']
+        move = moves[p]
+        rnd, stake, bets = s['round'], s['stake'], s['bets']
+        size = self.SIZE[rnd]
+        if move == 'fold':
+            facts.add(('folded', p, _num(stake + (bets - 1) * size)))
+            facts |= {('round', _num(rnd)), ('stake', _num(stake))}
+            return frozenset(facts)
+        ends = move == 'call' or (move == 'check' and p == 'player2')
+        if move == 'call':
+            stake += bets * size
+        facts.add(('stake', _num(stake)))
+        facts.add(('round', _num(rnd)))
+        if ends:
+            if rnd == 3:
+                facts.add(('showdown', _num(stake)))
+            else:
+                facts.add(('revealing',))
+            return frozenset(facts)
+        facts.add(('control', self.OTHER[p]))
+        if move == 'check':
+            facts.add(('bets', '0'))
+        elif move == 'bet':
+            facts |= {('bets', '1'), ('bet_by', p)}
+        else:
+            facts |= {('bets', _num(bets + 1)), ('bet_by', p)}
+        return frozenset(facts)
+
+
+SIMULATORS.update({
+    'checkers_8x8': Checkers8,
+    'holdem_mini': HoldemMini,
+})

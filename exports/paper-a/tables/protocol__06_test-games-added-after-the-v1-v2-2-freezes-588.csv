@@ -1,0 +1,3 @@
+game,statements,rules,kind,check against the simulator,result
+checkers_8x8,142,9,"English draughts (checkers_4x4's family): forced capture, multiple jumps with the same piece, crowning ends the move, no move loses, a third repetition draws",60 random games,0 problems
+holdem_mini,195,10,"a small hold'em (Leduc's family), GDL-II: 8 cards, antes, three betting rounds of 2, 4 and 4, two public cards, pairs",150 random games,0 problems
