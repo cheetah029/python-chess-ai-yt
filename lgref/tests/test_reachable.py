@@ -80,3 +80,20 @@ def test_fast_compare_equals_the_primary_compare():
         for rule in owners:
             assert vr.compare(ca, owners[rule], owners, rule) == \
                 vd.compare_changed(ca, owners[rule], owners, rule)
+
+
+def test_exp1_window_ranks_valid_changing_rows_by_exactness():
+    from lgref.bench import exp1_reach as er
+
+    def row(proc, group, exact, valid=True, empty=False, changes=True):
+        return {'procedure': proc, 'group': group, 'valid': valid,
+                'empty': empty, 'changes': changes,
+                'changes_by_ref': {'c': {'ablation': {'exactness': exact}}}}
+    rows = [row('ownership', 3, 50), row('ownership', 1, 7),
+            row('delete_group', 1, 7), row('ownership', 2, 0, valid=False),
+            row('ownership', 4, 1, empty=True),
+            row('ownership', 5, 2, changes=False), row('ownership', 6, 9)]
+    assert er.ranked(rows, 'c') == [(7, 'delete_group', 1),
+                                    (7, 'ownership', 1), (9, 'ownership', 6),
+                                    (50, 'ownership', 3)]
+    assert er.ranked(rows, 'other') == []
