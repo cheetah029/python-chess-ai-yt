@@ -1368,7 +1368,8 @@ games and fail there:
 - "pool only fragments tied between groups" loses homestead's `gain` (#24), which has a single
   best group at the same weight as its fragment partner (2 new wrong pairs, 1 right lost);
 - "a component joins its best group as a whole" sends homestead's stock statements back to a
-  `has` family.
+  `has` family: measured, their component's best group is the coin family (#75, #197)
+  (`.agents/v23/diag12/comp_join.py`).
 
 It is reported as the remaining trade-off: Royal 597, 7 right pairs fewer (0.2 % of 3356),
 with no wrong pair more; 669 and 772 identical.
