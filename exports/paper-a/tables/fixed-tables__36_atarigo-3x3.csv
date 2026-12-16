@@ -1,0 +1,6 @@
+table,reaches,verdict,why
+`index`,"goal, terminal",language,board coordinates
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`stone`,"goal, terminal",language,vocabulary: the two colours of stone
+`succ`,"goal, terminal",language,board geometry: the next row or column
+`touches`,"goal, terminal",language,board geometry: orthogonally adjacent points

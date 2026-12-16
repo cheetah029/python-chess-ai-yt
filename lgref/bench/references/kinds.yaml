@@ -44,6 +44,18 @@ game_kinds:
   homestead:
     language: [atleast, less, num, opponent, plus, succ]
     ambiguous: [cost, food, gain, goods, once, renown, season, stored]
+  # ---- relatives of dev games, development since 2026-12-14 (#559):
+  # written blind (no grouping, no result seen), from the rules in plain
+  # words, mirroring the family's other development game.
+  breakthrough:
+    language: [forward, beside, opponent]
+    ambiguous: [goalrow]       # which row wins: the far-row win rule
+  kriegtictactoe:
+    language: [symbol]
+    ambiguous: []
+  kriegmnk_5_5_4:
+    language: [symbol]
+    ambiguous: []
   # ---- TEST set (#373, stage 5), written after the freeze (ab7b33b)
   # and before any method was run on these games. Same conventions,
   # same author (Claude), same provisional status. `ambiguous` again
@@ -116,3 +128,24 @@ game_kinds:
   domineering_4x4:
     language: [opponent, succ]
     ambiguous: []
+  # ---- held-out games, second batch (2026-12-14, #560): written by
+  # Claude, blind to every grouping and result, before any grouping
+  # method was run on them
+  mastermind_mini:
+    language: [colour, succ]
+    ambiguous: []
+  pig_dice:
+    language: [opponent, player, plus, succ]
+    ambiguous: [face, reaches]
+  liarsdice_mini:
+    language: [below, less, opponent, player]
+    ambiguous: [face, order, quantity]
+  konane_mini:
+    language: [beside, index, line, opponent, succ]
+    ambiguous: [opening]
+  atarigo_3x3:
+    language: [index, opponent, stone, succ, touches]
+    ambiguous: []
+  property_mini:
+    language: [opponent, player, plus, site, square, station, street, succ, wrap]
+    ambiguous: [card, colour, die, fare, partner, price, rent]
