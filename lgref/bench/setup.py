@@ -209,9 +209,23 @@ def check_fixed_tables(game, nodes):
     return problems
 
 
-def write_fixed_tables_doc(games, path=FIXED_TABLES_DOC):
+def lost_lines(old_text, new_text):
+    """Heading and prose lines of `old_text` that `new_text` drops.
+    Table rows are left out: regenerating legitimately changes them."""
+    kept = set(new_text.splitlines())
+    return [line for line in old_text.splitlines()
+            if line.strip() and not line.startswith('|')
+            and line not in kept]
+
+
+def write_fixed_tables_doc(games, path=FIXED_TABLES_DOC, force=False):
     """docs/paper-a/fixed-tables.md: one section per game, each fixed
-    table with the outputs it reaches, its verdict and why."""
+    table with the outputs it reaches, its verdict and why.
+
+    The doc also holds sections written by hand (the held-out games,
+    which the generator may not read). Unless `force`, it refuses to
+    overwrite a file when that would drop any of its heading or prose
+    lines (#598)."""
     from lgref.identify.clauses import load
 
     lines = ['# Fixed tables: rule or language', '',
@@ -237,7 +251,9 @@ def write_fixed_tables_doc(games, path=FIXED_TABLES_DOC):
              '- Every verdict was written by Claude and is provisional. '
              '**The user may veto any entry**: edit '
              '`lgref/bench/references/fixed_tables.yaml` and re-run '
-             '`python -m lgref.bench.setup --fixed-tables`.', '']
+             '`python -m lgref.bench.setup --fixed-tables`. It refuses '
+             'to drop the sections written by hand (the held-out games, '
+             'which it may not read): edit those here directly.', '']
     for game in games:
         nodes = load(game_path(game))
         candidates = fixed_table_candidates(nodes)
@@ -264,8 +280,17 @@ def write_fixed_tables_doc(games, path=FIXED_TABLES_DOC):
               'still marks as language. Under the amendment those are '
               'errors.', '', METRIC11_NOTE, '',
               format_amended(metric11_rows(games)), '']
+    text = '\n'.join(lines)
+    if not force and os.path.exists(path):
+        lost = lost_lines(open(path).read(), text)
+        if lost:
+            raise ValueError(
+                'refusing to overwrite {}: it would drop {} heading or '
+                'prose lines written by hand, first {!r}. Add them to the '
+                'generator, or pass force=True (--force).'.format(
+                    path, len(lost), lost[0]))
     with open(path, 'w') as handle:
-        handle.write('\n'.join(lines))
+        handle.write(text)
     return path
 
 
@@ -375,8 +400,10 @@ def main(argv=None):
     from lgref.bench.catalog import in_split
     argv = list(argv if argv else sys.argv[1:])
     if argv and argv[0] == '--fixed-tables':
-        games = argv[1:] or (list(in_split('dev')) + list(in_split('test')))
-        print(write_fixed_tables_doc(games))
+        force = '--force' in argv
+        games = [a for a in argv[1:] if a != '--force'] or (
+            list(in_split('dev')) + list(in_split('test')))
+        print(write_fixed_tables_doc(games, force=force))
         return
     games = argv or in_split('dev')
     rows = report(games)
