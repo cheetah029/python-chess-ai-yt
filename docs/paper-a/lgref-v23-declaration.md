@@ -1308,3 +1308,31 @@ value they read.
 games, the 17 rewrites, 5 seeds, against C3F and V2.2) after Experiment 1 ends; Royal Chess
 for the chosen one. The final method is the one with no invariance loss; if both have none,
 12g (simpler: one pass).
+
+### Amendment 12, final results (2026-12-16)
+
+**Batteries** (`.agents/v23/out16`, run in `.agents/v23/try12m` = the measurement tree with
+this branch merged, so the blind rewrites of #535 are present; scorers `compare_c3f12d.py`,
+`compare_c3f12fg.py`, `exp1_c3f12d.py`, `royal_c3f12d.py`, `royal_c3f12fg.py`):
+
+| | 12d | 12f | 12g |
+|---|---|---|---|
+| invariance vs C3F (worse / better / noise) | 1 / 3 / 132 (corridor `case_split`) | **0 / 3 / 133** | 0 / 4 / 132 |
+| invariance vs V2.2 | 1 / 63 / 72 | **0 / 63 / 73** | 0 / 63 / 73 |
+| Royal 597 alignment, one-category, groups | 0.879, 51, 75 | **0.879, 51, 75** | 0.876, 51, 75 |
+| Royal 669 | 0.816, 37, 64 | **0.816, 37, 64** | 0.813, 37, 64 |
+| Royal 772 | 0.851, 41, 68 | **0.851, 41, 68** | 0.848, 41, 68 |
+
+C3F on Royal: 0.879 / 50 / 74, 0.816 / 37 / 64, 0.851 / 41 / 68; no one-statement group for
+any method. 12g, without the reader check, fires K on Royal Chess's queen statements (the
+`queen_form` and `queen_royal` updates move): its alignment is 0.003 lower on all three
+descriptions. **12f is the final candidate** (a departure from the declared tie-break "12g if
+both have no invariance loss", forced by the Royal check of the brief).
+
+**Experiment 1 on homestead** (12d's run; 12f and 12d have identical homestead groups, a
+test pins it): identical to C3F on every targeted change, both scopes (pool, pool + groups).
+
+12f's pair table, removal checks and validity are 12d's (identical groups on all 8 dev games):
+0 new wrong / 0 right lost everywhere; homestead removal check 3/42/0 (4/41/0) against C3F
+(buying, fish, hunt; raid with the coverage correction), against V2.2 3/41/1 (4/40/1, loan);
+validity nim 1/6, homestead 37/57 (C3F 35/55), the other games as C3F.
