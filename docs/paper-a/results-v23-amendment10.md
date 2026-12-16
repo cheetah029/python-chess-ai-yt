@@ -147,3 +147,38 @@ This trade-off goes to the user. Nothing is adopted.
 - Fish removal checks: corridor 4 s; homestead 1,017 s (after two runs stopped by a
   watchdog bug).
 - Experiment 1: the first run was invalid (1,295 s); the rerun took 8,051 s with 1 worker.
+
+## Finding for the paper (2026-12-15): frozen V2.2 has no Experiment 1 record on homestead
+
+Frozen V2.2 (round 6, `lgref_v22` since 2026-12-07) was never run through Experiment 1 on
+homestead. The only V2.2 record there is **iteration 1** (`runs/v22c_exp1_homestead_dev.json`).
+Its rows are labelled `lgref_v22`, but `v22_results.STEM_METHODS` maps the stem `v22c` to the
+development round of that time, and its pool is V2.0's. The same holds for the 5 frozen games
+with targeted rules (`runs/v22c_exp1_dev.json`).
+
+**Statements that report iteration 1's Experiment 1 as "V2.2".** Each is to be corrected in
+its own change, not here:
+1. `lgref-v23-declaration.md`, the C3F adoption record (2026-12-14): "Experiment 1 on
+   homestead: closest interventions equal V2.2's on all 4 targeted rules". The V2.2 side is
+   iteration 1.
+2. This document, the K3t table above: the "V2.2" cell of the Experiment 1 row (drought 106,
+   heating 60, raid 0, wolves 0) is iteration 1's. The same numbers appear under the correct
+   label in `results-v23-alias-variants.md`, column "V2.2 (iteration 1)".
+3. The Paper A draft (#564, `exports/paper-a/template.md`, the V2.3 section): "Experiment 1's
+   closest interventions equal V2.2's on its 4 targeted rules". The V2.2 side is iteration 1.
+4. `results-v22.md`, section 4, "The pool":
+   - The table sits inside the iteration-1 report and is built from the `v22c` records
+     (`v22_results.pool_records`).
+   - Its **pool only** column also holds for frozen V2.2, because criterion M (pool-only
+     candidates and contexts equal V2.0's) holds for every round, frozen V2.2 included (8 of 8
+     games).
+   - Its **pool + groups** column and "rules improved by the groups" are iteration 1's, and do
+     not describe frozen V2.2. The section does not say so in its own heading.
+
+**Not affected:** the test set's "pool-only candidates and contexts equal V2.0's on 15 of 15
+test games" (frozen V2.2's own test run), and every displayed-group removal check, which were
+run on frozen V2.2.
+
+**Remedy, queued (coordinator's decision, 2026-12-15):** fresh primary Experiment 1 records
+for V0, V2.1 and frozen V2.2 on the 8 original dev games (`.agents/v23/run_exp1_versions.sh`),
+after the second removal analysis.
