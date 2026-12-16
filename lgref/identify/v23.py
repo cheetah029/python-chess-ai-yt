@@ -88,6 +88,9 @@ RULES_C3F12E = RULES_C3F + ('k_checked', 'pool_unkeyed', 'pool_static')
 # Amendment 12a″: 12f = 12d with K withholding only state changes; 12g =
 # 12f in one pass (no reader check), K's floor counting positive readers.
 RULES_C3F12F = RULES_C3F12D + ('k_change',)
+# Amendment 12a‴: 12f with a frame statement whose enders share one group
+# kept out of the pool (12i).
+RULES_C3F12I = RULES_C3F12F + ('pool_frame_ender',)
 RULES_C3F12G = RULES_C3F + ('k_own_state', 'k_change', 'k_pos',
                             'pool_unkeyed', 'pool_owns')
 #: amendment 7 on top of each alias candidate

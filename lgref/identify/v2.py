@@ -1235,6 +1235,45 @@ def static_entries(nodes):
             and ground(n.raw[1] if n.kind == 'rule' else n.raw)}
 
 
+def _name_of(term):
+    return term[0] if isinstance(term, tuple) else term
+
+
+def is_frame(node):
+    """A `next` statement whose head term equals a `true(...)` term it
+    reads: persistence (amendment 12a″'s test, 12a‴)."""
+    raw = node.raw
+    if node.kind != 'rule' or not (isinstance(raw[1], tuple)
+                                   and raw[1][0] == 'next'):
+        return False
+    return any(isinstance(g, tuple) and g[0] == 'true' and g[1] == raw[1][1]
+               for g in raw[2:])
+
+
+def frame_enders(node, nodes):
+    """Amendment 12a‴ (12i): what ends or rewrites a frame statement's
+    fluent: the clauses defining the relations it reads under negation,
+    and the other non-frame `next` statements writing its fluent."""
+    negated = set()
+    for g in node.raw[2:]:
+        if isinstance(g, tuple) and g[0] == 'not':
+            inner = g[1]
+            if _name_of(inner) not in ('true', 'does', 'distinct'):
+                negated.add(_name_of(inner))
+    fluent = _name_of(node.raw[1][1])
+    out = set()
+    for m in nodes:
+        if m.node_id == node.node_id:
+            continue
+        head = m.raw[1] if m.kind == 'rule' else m.raw
+        if _name_of(head) in negated:
+            out.add(m.node_id)
+        elif (isinstance(head, tuple) and head[0] == 'next'
+              and _name_of(head[1]) == fluent and not is_frame(m)):
+            out.add(m.node_id)
+    return out
+
+
 def owns_nothing(component, callers):
     """Amendment 12a′ (12d): every member of `component` is called from
     outside it, directly or through members so called (the closure the
@@ -1255,6 +1294,18 @@ def pool_fragments(fragments, big, g, keyed, mode=None, nodes=None):
     'owns' / 'static' are amendment 12a′'s 12d / 12e (need `nodes`)."""
     if mode == 'static':
         keyed = set(keyed) | static_entries(nodes)
+    if mode == 'owns_frame':                    # amendment 12a‴ (12i)
+        by_id = {n.node_id: n for n in nodes}
+        where = {s: k for k, u in enumerate(big) for s in u}
+        stay = set()
+        for f in fragments:
+            if f in keyed or not is_frame(by_id[f]):
+                continue
+            ends = frame_enders(by_id[f], nodes)
+            homes = {where.get(s) for s in ends}
+            if ends and len(homes) == 1 and None not in homes:
+                stay.add(f)
+        keyed = set(keyed) | stay
     free = sorted(f for f in fragments if f not in keyed)
 
     def weight(f, other):
@@ -1293,7 +1344,7 @@ def pool_fragments(fragments, big, g, keyed, mode=None, nodes=None):
     for f in joined:
         comps[find(f)].add(f)
     out = [comps[r] for r in sorted(comps)]
-    if mode == 'owns':
+    if mode in ('owns', 'owns_frame'):
         callers = callers_of(nodes)
         out = [c for c in out if not owns_nothing(c, callers)]
     return out
@@ -1531,7 +1582,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             action_keys=(rule_keys(nodes, exclusions=round5, parts=round6)
                          if no_cross_attach else None),       # 11a
             pool_unkeyed=set(keys) if pool_unkeyed else None,  # 12b
-            pool_mode=(pool_unkeyed if pool_unkeyed in ('owns', 'static')
+            pool_mode=(pool_unkeyed if pool_unkeyed in ('owns', 'static',
+                                                        'owns_frame')
                        else None), pool_nodes=nodes)          # 12a′
         if majority == 'alone':                     # amendment 4 (iii)
             attached = place_alone(attached, setup, keys, nodes)

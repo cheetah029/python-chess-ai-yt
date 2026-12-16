@@ -1134,3 +1134,60 @@ def test_12fg_corridor_case_split_equals_c3f(method):
         return {frozenset(g) for g in methods.run(m, nodes).groups}
     assert groups(method) == groups('lgref_v23_c3f')
     assert groups('lgref_v23_c3f12d') != groups('lgref_v23_c3f')
+
+
+# ---- amendment 12a‴ (12i: a frame statement stays with what ends it) -------
+
+_FRAME = _game(
+    'next(b(X)) :- true(b(X)) & ~moved',
+    'moved :- does(P,go)',
+    'moved :- does(P,jump)',
+    'blocked(X) :- true(b(X))',
+    'next(h(P,N)) :- true(h(P,N)) & ~alters(P)',
+    'alters(P) :- does(P,go)',
+    'next(h(P,N)) :- does(P,go) & true(h(P,M)) & succ(M,N)')
+
+
+def test_12i_frame_and_enders_known_answers():
+    from lgref.identify import v2
+    nodes = _nodes(_FRAME)
+    ids = [n.node_id for n in nodes]
+    assert [v2.is_frame(n) for n in nodes] == [
+        True, False, False, False, True, False, False]
+    assert v2.frame_enders(nodes[0], nodes) == {ids[1], ids[2]}
+    # the h frame is ended by alters and rewritten by the h update
+    assert v2.frame_enders(nodes[4], nodes) == {ids[5], ids[6]}
+
+
+def test_12i_pool_keeps_a_frame_whose_enders_share_one_group_out():
+    from lgref.identify import v2
+    nodes = _nodes(_FRAME)
+    ids = [n.node_id for n in nodes]
+    frame, blocked = ids[0], ids[3]
+    g = _pool_graph([(frame, blocked, 4.0), (frame, ids[1], 1.0),
+                     (frame, ids[2], 1.0), (blocked, ids[1], 1.0)])
+    one = [frozenset({ids[1], ids[2]}), frozenset({ids[5], ids[6]})]
+    split = [frozenset({ids[1], 'x'}), frozenset({ids[2], 'y'})]
+    frags = [frame, blocked]
+    owns = v2.pool_fragments(frags, one, g, set(), mode='owns', nodes=nodes)
+    assert owns == [{frame, blocked}]                    # 12f pools them
+    assert v2.pool_fragments(frags, one, g, set(), mode='owns_frame',
+                             nodes=nodes) == []          # 12i: enders together
+    assert v2.pool_fragments(frags, split, g, set(), mode='owns_frame',
+                             nodes=nodes) == [{frame, blocked}]   # spread
+
+
+@pytest.mark.parametrize('game', DEV)
+def test_12i_equals_12f_on_the_dev_games(game):
+    assert _index_groups(methods.lgref_v23_c3f12i, game) == \
+        _index_groups(methods.lgref_v23_c3f12f, game)
+
+
+@pytest.mark.parametrize('body', ('own', 'distinct', 'hub'))
+def test_12i_equals_12f_with_facts_written_as_rules(body):
+    for game in ('nim', 'homestead'):
+        nodes = _facts_as_rules(open(catalog.game_path(game)).read(), body)
+
+        def groups(m):
+            return {frozenset(g) for g in methods.run(m, nodes).groups}
+        assert groups('lgref_v23_c3f12i') == groups('lgref_v23_c3f12f')
