@@ -127,6 +127,9 @@ capture, reactive capture, or promotion.
   every existing scenario plus the tiny scenarios (balance, activation by
   capture, king takes boulder), plus new ones:
   - activation when the last pawn promotes;
+  - activation by a promotion, the pawn's own or manipulated, that
+    captures a royal: the distance is measured without the captured
+    royal (added by #570, which found the GDL measured to it);
   - deactivation when a capture unbalances;
   - a limit reached, so a player has no legal turn and loses.
 - **Mutation testing** with `tools/gdl_mutation.py`, extended to step-11
