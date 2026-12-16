@@ -1264,3 +1264,47 @@ coverage-corrected; 12d and 12e are identical:
 The other four small games have C3F's groups, so their removals are C3F's. Nim's validity
 cost is gone. **Final candidate: 12d** (`lgref_v23_c3f12d`), the declared primary. Its full
 battery runs with the coordinator's go (`.agents/v23/run12d_battery.sh`, `out16`).
+
+### Amendment 12a″ (2026-12-16): 12d's one invariance loss, declared before code
+
+**The finding.** 12d's battery (`out16`): invariance against C3F is 3 clearly better / 132
+within noise / **1 clearly worse**: corridor under `case_split` (consistency 0.8825 → 0.8778).
+Against V2.2: 63 better / 72 noise / 1 worse (the same cell). Royal Chess 597 / 669 / 772:
+equal to 11b's, with one more one-category group on 597.
+
+**Diagnosis.** On the rewritten corridor, C3F's completion puts `legal(P,hold)` in the big
+group of step `legal` statements instead of with the `at` family. 12a's check sees no reader of
+`hold` there, so K fires, and it does on the rewrite exactly what 11b does on the original:
+it splits the `at` family and sends wait's `at` statement to the tempo statements. On the
+sheet this is a wash on the rewrite (47 right / 19 wrong for both C3F and 12d, 3 right pairs
+traded), but the grouping is less consistent with the original. 12a's check depends on
+C3F's grouping, which a rewrite can move.
+
+The `at` family members are not state updates: `next(at(P,A)) :- does(P,hold) &
+true(at(P,A))` keeps `at` as it is under the action. Its head is exactly a `true(…)` term it
+reads. Homestead's withheld statements (fish's, hunt's and stone buying's gains) change the
+value they read.
+
+**Candidates** (variations of 12d; pooling as in 12d):
+- **12f: K withholds only statements that change their own state.** 11b's condition ("a
+  `next` with a positive `true(h(…))` of its own head fluent h") plus: the head term is not
+  identical to any `true(…)` term the statement reads. Persistence under an action is never
+  withheld. 12a's check is kept.
+- **12g: 12f without 12a's check, with K's floor counting only statements that read the
+  action positively** (a `legal` for it, or a `does` not under a negation; 10d and 10f's
+  notion). Point 2 of the amendment 12 diagnosis (the blocked flock frame #124) is then
+  handled by the floor instead of by the check. A single pass: no dependence on another
+  grouping.
+
+**Scratch dry runs** (diagnosis; `.agents/v23/diag12/try12g.py`, `try12h.py`, `h_check.py`,
+`h_same.py`):
+- both give exactly 12d's groups on all 8 dev games (homestead included), so the pair table,
+  removal checks and Experiment 1 are 12d's;
+- on corridor rewritten by `case_split`, `unfold_cases`, `implied_legal`, `keyword_reads`
+  and `share_condition`, both give exactly C3F's groups (12d differs on `case_split`);
+- 12f's refinement alone on 11b removes 11b's corridor loss, but not its homestead losses.
+
+**Checks:** real-code dry run equal to the above; the invariance battery for both (8 dev
+games, the 17 rewrites, 5 seeds, against C3F and V2.2) after Experiment 1 ends; Royal Chess
+for the chosen one. The final method is the one with no invariance loss; if both have none,
+12g (simpler: one pass).
