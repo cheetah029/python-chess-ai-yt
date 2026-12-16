@@ -1164,3 +1164,39 @@ its action; one where it does not fire (corridor's shape); a hand-built pool of 
 fragments tied with groups; a keyed fragment never pooled; homestead's groups as above;
 corridor equal to C3F; the other small games equal to C3F (nim: equal except the `succ`
 group); mutation checks (the reader check off, the pool off) fail tests.
+
+### Amendment 12, results of checks 1 and 2 (2026-12-15)
+
+**Check 1, with the real code** (commit 92879ee; `.agents/v23/diag12/pairs_real.py`): equal to
+the scratch dry runs above. Sheet pairs, right / wrong, and against C3F new wrong / right lost:
+
+| game | C3F | 12a | 12b | 12c |
+|---|---|---|---|---|
+| homestead | 449 / 542 | 461 / 523; 8 / 0 | 449 / 530; 0 / 0 | **461 / 518; 0 / 0** |
+| corridor | 45 / 16 | same groups | same groups | same groups |
+| nim | 7 / 1 | same groups | 7 / 1; 0 / 0 (`succ` facts apart) | 7 / 1; 0 / 0 (`succ` facts apart) |
+| tictactoe, breakthrough5, othello4, dropthree, montyhall | — | same groups | same groups | same groups |
+
+No one-statement group is added anywhere (homestead 0, montyhall keeps its 1).
+
+**Check 2, cached removal checks** (`.agents/v23/out15/a12_<game>.json`), wins / ties / losses,
+plain and coverage-corrected, with the validity of the displayed-group removals:
+
+| game | 12c vs C3F | 12c vs V2.2 | 12b vs C3F | validity 12c / 12b / C3F |
+|---|---|---|---|---|
+| corridor | 0/6/0, 0/6/0 | 0/6/0, 0/6/0 | 0/6/0 | 4/10, 4/10, 4/10 |
+| othello4 | 0/6/0, 0/6/0 | 0/6/0, 0/6/0 | 0/6/0 | 3/9, 3/9, 3/9 |
+| nim | 0/3/0, 0/3/0 | 0/3/0, 0/3/0 | 0/3/0 | **1/7**, 1/7, 1/6 |
+| homestead | **3/42/0, 4/41/0** | 3/41/1, 4/40/1 | 0/45/0 | 37/57, 35/56, 35/55 |
+
+- Homestead's wins against C3F: buying (closest exactness 29,007 → 0), fish (14,942 → 0) and
+  hunt (1,795 → 0); with the coverage correction also raid (its grain gain is back).
+- Against V2.2, 12c wins buying, fish and hunt and still loses loan (7,984 against 29,576):
+  amendment 10e's measure finding, unchanged from C3F (C3F against V2.2: 0/43/2, losing fish
+  and loan).
+- No win is made by a `legal`-only group: the winning groups are `legal` + effect pairs.
+- **Nim's validity rate** goes from 1 of 6 to 1 of 7: the `succ` facts' own group is a new
+  displayed group whose removal leaves an invalid game. The number of valid removals is the
+  same and no comparison changes. Flagged to the coordinator as the one possible cost.
+
+Check 3 (the full battery) waits for the coordinator.
