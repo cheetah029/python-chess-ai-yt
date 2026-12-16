@@ -35,6 +35,7 @@ circularity, and the user must review it.
 | annotation packet (`docs/paper-a/annotation/`) | Claude | blank; for human annotators |
 | held-out games and their simulators (`lgref/bench/games/`, `lgref/bench/simulators.py`, 2026-12-08) | Claude | checked against a second implementation; no grouping method has seen them (see "The held-out games") |
 | held-out reference sheets, kinds, fixed-table verdicts and full-coverage removals (`lgref/bench/references/`, `lgref/bench/variants_full/`, #534) | a fresh Claude agent, blind to every grouping, to the method and to every result, from the plain words and the GDL only (2026-12-08) | **provisional**, like every sheet; 33 rules: 29 coverage variants (1 no_effect), 4 alternatives, 4 not covered; see `docs/paper-a/reference-coverage.md` |
+| held-out games of the second batch, their simulators, reference sheets, kinds, fixed-table verdicts and full-coverage removals (#560, 2026-12-14) | written by the games' author (Claude), blind to every grouping and every result (not a second, fresh agent as for #534) | **provisional**; 44 rules: 39 coverage variants, 5 not covered; see `docs/paper-a/reference-coverage.md` |
 | full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
 | reference sheets, kinds, fixed-table verdicts, targeted and full-coverage removals of the three relatives of dev games (#559) | Claude, blind to every grouping and result, from the plain words and the GDL only (2026-12-14) | **provisional**, like every sheet; mirrors the family's other dev game; 17 rules: 14 coverage variants, 3 not covered |
 
@@ -304,6 +305,49 @@ reference sheets and the removals are written by a fresh Claude agent
 that has seen no grouping and no result, from the plain words and the
 GDL only, as for the full-coverage removals of the other games (#505).
 The annotation packets (`docs/paper-a/annotation/<game>/`) are blank.
+
+### The held-out games, second batch (#560, 2026-12-14)
+
+At the user's instruction (include as many games as possible), six more
+held-out games joined the same set, from families in no set: at least
+three with hidden information or chance, and one large game.
+Three men's morris was planned and replaced by Konane before it was
+written: morris has no natural end (the pieces can shuffle for ever),
+while in Konane every move captures, so the game always ends by its own
+rules. The property-trading game is our own design (generic names, its
+own board), and it has no round limit: there is no salary, so coins
+only change hands or go to the bank (a mortgage brings in 1 coin and
+costs 2 to redeem), and it ends by bankruptcy alone, with probability
+one. Over 1,000 simulator games played to their end: median 44 plies,
+95th percentile 77, longest 147. A first draft named after a commercial
+game, with a ten-round limit, was replaced before merging, at the
+user's decision (no artificial limits, no commercial names). Mastermind
+keeps its three rows: a limited number of rows is the real game's rule
+and its scoring structure.
+
+| game | statements | kind | check | result |
+|---|---|---|---|---|
+| mastermind_mini | 41 | GDL-II: a secret code, black and white answer pegs | all 5,923 reachable states | 0 problems |
+| pig_dice | 54 | a random die: roll or hold, a 1 busts | all 910 reachable states | 0 problems |
+| liarsdice_mini | 59 | GDL-II: hidden dice, rising bids, a call | all 208 reachable states | 0 problems |
+| konane_mini | 65 | an opening of removals, then jumping captures | all 3,863 reachable states | 0 problems |
+| atarigo_3x3 | 44 | capture by liberties (recursive groups) | all 5,752 reachable states | 0 problems |
+| property_mini | 219 | LARGE, a random die and cards: buying, rent, sets, stations, houses, mortgages, tax, chance, jail; ends by bankruptcy alone | 3,000 random games (ten seeded runs of 300, 11,582 to 12,537 distinct states each; about 4 minutes per run) | 0 problems |
+
+Every game is played to its natural end in every check: no ply limit
+is used. Each is checked against a plain-Python implementation
+(`lgref.bench.simulators`) as the first batch was; the check fails on
+two mutated descriptions per game
+(`lgref/tests/test_paper_a_heldout_batch2.py`). The guard's
+fingerprints cover all twelve held-out games. No grouping method was
+run on them.
+
+**Their references** were written by the same agent that wrote the
+games, blind to every grouping and every result, from the plain words
+and the descriptions (`docs/paper-a/reference-coverage.md`). Unlike the
+first batch's, they are not the work of a second, fresh agent: the
+author of the references knew the games' design. They are provisional
+like every sheet.
 
 ## Reference variants and probes
 
@@ -1124,3 +1168,13 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     and the tests that pin those runs say so.
   - *References.* Written blind, as above; LGREF and the other methods
     may run on these games from now on, as on any development game.
+
+- **2026-12-14 (#560), six more held-out games, at the user's
+  instruction.**
+  - *What.* A second batch of six held-out games in the same set (see
+    "The held-out games, second batch"). The development and test sets
+    do not change.
+  - *Blindness.* The guard refuses every grouping method on all twelve
+    until the declared final run. The second batch's references were
+    written by the games' author, blind to groupings and results, not by
+    a second agent.
