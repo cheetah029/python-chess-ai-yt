@@ -149,3 +149,12 @@ game_kinds:
   property_mini:
     language: [opponent, player, plus, site, square, station, street, succ, wrap]
     ambiguous: [card, colour, die, fare, partner, price, rent]
+  # ---- test games ADDED AFTER THE V1-V2.2 FREEZES (batch 3, 2026-12-15,
+  # #588): written by Claude, blind to every grouping and result, before
+  # any grouping method was run on them
+  checkers_8x8:
+    language: [code, forward, index, near, opponent, straddle]
+    ambiguous: [farrow, heading]
+  holdem_mini:
+    language: [action, atmost3, card, nextround, opponent, player, plus, rank, succ, times]
+    ambiguous: [higher, payoff, size]

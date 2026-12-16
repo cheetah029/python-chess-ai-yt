@@ -34,6 +34,9 @@ the other in test would leak the answer.
             puzzle games, which were never scored against a grouping),
             and the nine games written after the freeze, named now so the
             list cannot be chosen after the results are seen.
+            On 2026-12-15 (#588), after the V1-V2.2 freezes, two
+            relatives of test games joined the test set by the family
+            rule (TEST_BATCH3); records made before cover TEST_BEFORE_588.
   heldout   added on 2026-12-08, after every V2.x result on the test
             set was known (so the test set had been seen): six new games
             never grouped by any method until V2.3 is frozen, scored once
@@ -157,6 +160,15 @@ GAMES = [
          _new('synth_shared'), 'generated: rules sharing a helper'),
     Game('synth_redundant', 'test', 'synthetic', 'synthetic',
          _new('synth_redundant'), 'generated: a redundant rule'),
+    # ---- test: ADDED AFTER THE V1-V2.2 FREEZES (batch 3, 2026-12-15,
+    # #588), by the family rule: relatives of test games belong in the
+    # test set. Written before any grouping method was run on them.
+    Game('checkers_8x8', 'test', 'checkers', 'test (post-freeze)',
+         _new('checkers_8x8'), 'English draughts: forced capture, multiple '
+         'jumps, kings; a third repetition draws'),
+    Game('holdem_mini', 'test', 'leducholdem', 'test (post-freeze)',
+         _new('holdem_mini'), 'a small hold\'em: hidden cards, chance, '
+         'three betting rounds, two public cards'),
     # ---- held-out (2026-12-08): written after every grouping method's
     # runs, never grouped by any method until V2.3 is frozen; the bench
     # refuses them (lgref.identify.heldout_guard)
@@ -212,9 +224,22 @@ FROZEN_DEV = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4',
 
 def frozen_split(split):
     """The games of `split` as at the V1, V2.0 and V2.1 freezes: the
-    set every recorded result of those versions covers. The test set
-    has not changed; the development set has grown (#491)."""
-    return list(FROZEN_DEV) if split == 'dev' else in_split(split)
+    set every recorded result of those versions covers. The development
+    set has grown (#491) and so has the test set (#588)."""
+    if split == 'dev':
+        return list(FROZEN_DEV)
+    if split == 'test':
+        return list(TEST_BEFORE_588)
+    return in_split(split)
+
+
+#: Test games added after the V1-V2.2 freezes (#588, 2026-12-15).
+TEST_BATCH3 = ('checkers_8x8', 'holdem_mini')
+
+#: The test set before #588: every recorded run on the test set covers
+#: exactly these fifteen games.
+TEST_BEFORE_588 = tuple(g.name for g in GAMES
+                        if g.split == 'test' and g.name not in TEST_BATCH3)
 
 
 #: Development games added after the V2.1 freeze (#491, 2026-12-05).

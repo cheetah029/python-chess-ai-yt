@@ -50,7 +50,7 @@ def test_the_heldout_set_is_the_catalog_s():
     families = {g.family for g in catalog.GAMES if g.split != 'heldout'}
     assert not families & {catalog.game(g).family for g in HELDOUT}
     # the other sets are unchanged by the addition
-    assert len(catalog.in_split('test')) == 15
+    assert len(catalog.TEST_BEFORE_588) == 15
     assert 'heldout' in catalog.SPLITS
 
 

@@ -68,8 +68,12 @@ def _facts(text):
 
 
 def test_the_fresh_games_are_the_catalog_s():
+    # The stage-5 fresh games: the test set as it stood before batch 3
+    # added checkers_8x8 and holdem_mini (#588), which are fresh too but
+    # written after the V1-V2.2 freezes and pinned in their own test file.
     assert set(FRESH) == {g.name for g in catalog.GAMES
                           if g.split == 'test'
+                          and g.name in catalog.TEST_BEFORE_588
                           and g.path.startswith(catalog.NEW_GAMES)}
     assert set(catalog.existing('test')) >= set(FRESH)
 

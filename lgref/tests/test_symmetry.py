@@ -206,13 +206,14 @@ EXPECTED = {
 #: swapping the roles is not a symmetry of its rules. Of the held-out
 #: games, lights out has one role, and domineering's symmetry is a
 #: transpose of the board (upright <-> across), not a candidate, as in hex.
-#: checkers_4x4 (since #575, 2026-12-14): its threefold-repetition rule
-#: writes each position as one term, pos(...), its squares in a fixed
-#: order, so the colour swap would have to reorder that term's
-#: arguments, which is not a candidate; the rules themselves still
-#: treat the colours alike (the swap held before the record was added).
+#: checkers_4x4 (since #575, 2026-12-14) and English draughts (test,
+#: #588): each swaps the colours with a mirror of the rows, but its
+#: threefold-repetition record holds positions as ordered terms, pos(...),
+#: whose arguments the swap would have to reorder, which the detector
+#: cannot yet map (#576). The rules themselves treat the colours alike.
 NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl', 'homestead.gdl',
-        'lightsout_3x3.gdl', 'domineering_4x4.gdl', 'checkers_4x4.gdl')
+        'lightsout_3x3.gdl', 'domineering_4x4.gdl', 'checkers_4x4.gdl',
+        'checkers_8x8.gdl')
 
 #: Symmetric games whose swap holds only outside some states, and how
 #: many guards say where. Konane (held-out, #560): the opening is not

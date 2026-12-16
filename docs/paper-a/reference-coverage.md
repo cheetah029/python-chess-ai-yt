@@ -424,6 +424,25 @@ and the simulators.
   the move keeps it); the phases of a turn stay, as they are what every
   square's rule acts in.
 
+## Test games added after the V1-V2.2 freezes (#588)
+
+Written on **2026-12-15** by the Claude agent that wrote the games,
+blind to every grouping and result, mirroring the families' own
+full-coverage variants (checkers_4x4 and Leduc hold'em).
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| checkers_8x8 | 9 | 7 | — | stepping, man_movement |
+| holdem_mini | 10 | 9 | — | seeing |
+| **total** | **19** | **16** | **0** | **3** |
+
+- **Draughts `stepping` and `man_movement`**: as for checkers_4x4, the
+  whole removal leaves black with no move at the start, which is
+  terminal (tested). The new rule, `multiple_jumps`, is removed as "a
+  capture is always a single jump"; `repetition` as "no record, no
+  draw".
+- **Hold'em `seeing`**: percepts only.
+
 ## Revisions for #575 (2026-12-14): no artificial limits
 
 At the user's decision, five games lost limits that were added only to

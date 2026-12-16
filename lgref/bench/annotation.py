@@ -508,6 +508,33 @@ RULES = {
         'jailed player\'s next turn is lost, unless they pay 1 coin bail '
         'and play it. A player who cannot pay is bankrupt and loses, and '
         'that ends the game.'),
+    # ---- test, added after the V1-V2.2 freezes (batch 3, #588) ----
+    'checkers_8x8': (
+        'English draughts on an 8x8 board, played on the dark squares. '
+        'Black has twelve men on the first three rows and moves up the '
+        'board; white has twelve on the last three and moves down; black '
+        'moves first. A man steps one square diagonally forward onto an '
+        'empty square; a king steps one square diagonally either way. A '
+        'piece captures by jumping diagonally over an adjacent enemy piece, '
+        'in a direction it may step, onto the empty square beyond. Capture '
+        'is compulsory, and after a jump the same piece must keep jumping '
+        'while it can, one jump at a time. A man that reaches the far row '
+        'becomes a king, and its move ends there. A player who cannot move '
+        'loses. If the same position (with the same player to move) occurs '
+        'for the third time, the game is drawn.'),
+    'holdem_mini': (
+        'A small poker for two. The deck has eight cards, two of each rank 1 '
+        'to 4. Both players put 1 chip in the pot. Each gets one private '
+        'card. There are three betting rounds, with bets of 2, then 4, then '
+        '4; before the second and third rounds a public card is turned. In '
+        'each round player1 acts first: a player may check or bet; facing a '
+        'bet, a player may fold, call or raise, with at most one bet and two '
+        'raises in a round. Two checks or a call end a round. A fold loses '
+        'what the folder has put in. After the third round the hands are '
+        'shown: a private card matching a public card makes a pair, a pair '
+        'beats no pair and a higher pair a lower one, otherwise the higher '
+        'private card wins, and equal hands split. Each player sees their '
+        'own card, the public cards and the other\'s actions.'),
     'synth_independent': _SYNTH_RULES,
     'synth_shared': _SYNTH_RULES,
     'synth_redundant': _SYNTH_RULES + (

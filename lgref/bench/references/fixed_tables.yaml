@@ -244,3 +244,25 @@ fixed_tables:
     street: {verdict: language, why: "board vocabulary: which square is which street"}
     succ: {verdict: language, why: "successor table: coins and squares"}
     wrap: {verdict: language, why: "board geometry: the ring closes after square 13"}
+  checkers_8x8:
+    code: {verdict: language, why: "vocabulary: a name for each piece, to record positions"}
+    farrow: {verdict: rule, why: "the promotion row: the crowning rule"}
+    forward: {verdict: language, why: "board geometry: the row ahead for each side"}
+    heading: {verdict: rule, why: "which way men and kings may move: the movement rule, not shared geometry"}
+    index: {verdict: language, why: "board coordinates"}
+    near: {verdict: language, why: "board geometry: adjacent coordinates"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    straddle: {verdict: language, why: "board geometry: the square jumped over"}
+  holdem_mini:
+    atmost3: {verdict: language, why: "counting: at most three bets"}
+    card: {verdict: language, why: "vocabulary: the cards"}
+    higher: {verdict: rule, why: "which rank beats which: the showdown rule"}
+    nextround: {verdict: language, why: "counting: the next round"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    payoff: {verdict: rule, why: "the payoff: the scoring of folds and showdowns"}
+    player: {verdict: language, why: "vocabulary: the players"}
+    plus: {verdict: language, why: "addition, defined from the successor table"}
+    rank: {verdict: language, why: "vocabulary: the rank of each card"}
+    size: {verdict: rule, why: "the bet size of each round: the stakes rule"}
+    succ: {verdict: language, why: "successor table: arithmetic"}
+    times: {verdict: language, why: "multiplication by a count"}
