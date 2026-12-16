@@ -262,10 +262,33 @@ def write_fixed_tables_doc(games, path=FIXED_TABLES_DOC):
               'amended one. The last column lists the rule statements that '
               'the definitive indicator (no state dependence at any depth) '
               'still marks as language. Under the amendment those are '
-              'errors.', '', format_amended(report(games)), '']
+              'errors.', '', METRIC11_NOTE, '',
+              format_amended(metric11_rows(games)), '']
     with open(path, 'w') as handle:
         handle.write('\n'.join(lines))
     return path
+
+
+#: The metric-11 table was recorded at #400. #575 later changed three of
+#: its games (skirmish, checkers_4x4, foxgeese_mini), so the table is
+#: computed on the copies frozen before #575; every other game reads its
+#: current files (#596).
+METRIC11_STAGE = 'before575'
+METRIC11_NOTE = (
+    'These numbers were recorded at #400. Skirmish, checkers_4x4 and '
+    'foxgeese_mini changed later (#575, no artificial limits), so their '
+    'rows are computed on the copies frozen before that change '
+    '(`lgref/bench/frozen/before575/`, read through '
+    '`catalog.as_of(\'before575\')`). On the current files their numbers '
+    'differ; `python -m lgref.bench.setup` reports those.')
+
+
+def metric11_rows(games):
+    """`report(games)` with the games changed since #400 read as they
+    were then, so the recorded metric-11 table is reproduced (#596)."""
+    from lgref.bench.catalog import as_of
+    with as_of(METRIC11_STAGE):
+        return report(games)
 
 
 def counts(kinds):

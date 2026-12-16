@@ -83,3 +83,43 @@ def test_the_doc_lists_every_game(tmp_path):
     for game in GAMES:
         assert '## {}'.format(game) in text
     assert 'MISSING' not in text
+
+
+# The metric-11 table was recorded at #400, before #575 changed three of
+# its games. Regenerating it must reproduce the recorded rows (#596).
+CHANGED_SINCE_400 = ('skirmish', 'checkers_4x4', 'foxgeese_mini')
+
+
+def _recorded_rows():
+    import os
+    path = os.path.join(os.path.dirname(setup.FIXED_TABLES_DOC),
+                        'fixed-tables.md')
+    text = open(path).read().split('## Effect on metric 11', 1)[1]
+    return {line.split('|')[1].strip(): line for line in text.splitlines()
+            if line.startswith('| ') and not line.startswith('| game')}
+
+
+def _generated_rows(rows):
+    return {line.split('|')[1].strip(): line
+            for line in setup.format_amended(rows).splitlines()
+            if line.startswith('| ') and not line.startswith('| game')}
+
+
+def test_the_recorded_metric11_rows_are_reproduced_on_the_frozen_copies():
+    recorded = _recorded_rows()
+    got = _generated_rows(setup.metric11_rows(list(CHANGED_SINCE_400)))
+    for game in CHANGED_SINCE_400:
+        assert got[game] == recorded[game], game
+
+
+def test_the_current_games_would_change_the_recorded_rows():
+    # Guards the test above: without the frozen copies the rows differ.
+    recorded = _recorded_rows()
+    got = _generated_rows(setup.report(list(CHANGED_SINCE_400)))
+    assert all(got[g] != recorded[g] for g in CHANGED_SINCE_400)
+
+
+def test_the_doc_says_where_the_metric11_numbers_come_from(tmp_path):
+    path = setup.write_fixed_tables_doc(['nim'], str(tmp_path / 'f.md'))
+    assert setup.METRIC11_NOTE in open(path).read()
+    assert setup.METRIC11_NOTE in open(setup.FIXED_TABLES_DOC).read()
