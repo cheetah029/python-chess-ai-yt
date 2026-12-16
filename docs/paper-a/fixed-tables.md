@@ -5,7 +5,7 @@ Paper A, #400. This is the user's decision 3, option (c), a **post-freeze amendm
 - **Coded cut** (`lgref.bench.setup.fixed_table_candidates`): the predicate is a fixed table, meaning it is state-free at every depth. It is listed only if a legal, goal, terminal or next statement reads it, directly or through helpers.
 - **Judged per entry**: whether the board geometry also uses it. No syntactic test separates a game's content from its vocabulary. Read as "no other table calls it", the test would make `opponent`, `forward` and `index` rules.
 - **The principle applied**: a table is *language* when it encodes the board's coordinates, adjacency, directions or arithmetic, or generic vocabulary (players, cards, opponents) that would be the same in any game on that board. It is a *rule* when its content is specific to one rule of this game: which row wins, how a piece moves, the sowing order, the showdown ranking.
-- Every verdict was written by Claude and is provisional. **The user may veto any entry**: edit `lgref/bench/references/fixed_tables.yaml` and re-run `python -m lgref.bench.setup --fixed-tables`.
+- Every verdict was written by Claude and is provisional. **The user may veto any entry**: edit `lgref/bench/references/fixed_tables.yaml` and re-run `python -m lgref.bench.setup --fixed-tables`. It refuses to drop the sections written by hand (the held-out games, which it may not read): edit those here directly.
 
 ## tictactoe
 

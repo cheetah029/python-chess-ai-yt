@@ -123,3 +123,41 @@ def test_the_doc_says_where_the_metric11_numbers_come_from(tmp_path):
     path = setup.write_fixed_tables_doc(['nim'], str(tmp_path / 'f.md'))
     assert setup.METRIC11_NOTE in open(path).read()
     assert setup.METRIC11_NOTE in open(setup.FIXED_TABLES_DOC).read()
+
+
+# #598: the doc holds sections written by hand; regenerating must not
+# silently delete them.
+def test_lost_lines_ignores_table_rows_and_keeps_prose_and_headings():
+    old = '# t\n\nintro\n\n## a\n\n| x | 1 |\n\n## b\n\nhand note\n'
+    new = '# t\n\nintro\n\n## a\n\n| x | 2 |\n'
+    assert setup.lost_lines(old, new) == ['## b', 'hand note']
+    assert setup.lost_lines(old, old) == []
+
+
+def test_regenerating_refuses_to_drop_hand_written_sections(tmp_path):
+    path = tmp_path / 'f.md'
+    path.write_text('## a hand-written section\n\nkept by hand\n')
+    with pytest.raises(ValueError, match='refusing to overwrite'):
+        setup.write_fixed_tables_doc(['nim'], str(path))
+    assert 'kept by hand' in path.read_text()
+    setup.write_fixed_tables_doc(['nim'], str(path), force=True)
+    assert 'kept by hand' not in path.read_text()
+
+
+def test_regenerating_its_own_output_is_allowed(tmp_path):
+    path = str(tmp_path / 'f.md')
+    setup.write_fixed_tables_doc(['nim'], path)
+    setup.write_fixed_tables_doc(['nim'], path)
+
+
+def test_the_committed_doc_is_protected(tmp_path):
+    # The held-out sections are written by hand, so the default
+    # regeneration must refuse rather than delete them. Works on a copy,
+    # so a broken guard cannot damage the committed doc.
+    import shutil
+    path = tmp_path / 'fixed-tables.md'
+    shutil.copy(setup.FIXED_TABLES_DOC, path)
+    before = path.read_text()
+    with pytest.raises(ValueError, match='refusing to overwrite'):
+        setup.write_fixed_tables_doc(GAMES, str(path))
+    assert path.read_text() == before
