@@ -1402,3 +1402,25 @@ Scratch dry runs (`try12i.py`, `i_check.py`, `i_rw.py`, `royal_12i.py`):
 **Method:** `lgref_v23_c3f12i` = 12f + `pool_frame_ender`. Then the real-code dry run, tests
 with a mutation check, the 4 test files, then the battery (invariance vs C3F and V2.2, Royal by
 alignment and pairs, Experiment 1, reused only if homestead's groups are identical to 12f's).
+
+### Amendment 12a‴, results (2026-12-16): 12i is the final candidate
+
+- **Real-code dry run:** 12i gives exactly 12f's groups on all 8 dev games, and under the
+  three facts-as-rules forms (tests pin both). So 12f's pair table, removal checks, validity
+  and Experiment 1 apply unchanged: 0 new wrong / 0 right lost against C3F everywhere;
+  homestead 3/42/0 (4/41/0) against C3F; nim validity 1/6.
+- **Tests:** test_lgref_v23, _v22, _v2 and test_paper_a_methods: 468 passed. Mutation (the
+  stay set off) fails the hand-built pool test.
+- **Invariance** (`.agents/v23/out16/c3f12i_*.json`): against C3F 0 clearly worse / 3 clearly
+  better / 133 within noise; against V2.2 0 / 63 / 73. Identical to 12f.
+- **Royal Chess** (`out16/royal_i.log`), alignment / one-category / groups / category pairs:
+  597 0.879 / 50 / 74 / 3356 right, 573 wrong; 669 0.816 / 37 / 64 / 4576, 1907; 772 0.851 /
+  41 / 68 / 7048, 1555. These equal C3F exactly, so 12f's 597 trade-off is gone.
+- **Experiment 1:** 12d's run applies, since homestead's groups are identical (tests pin
+  12d = 12f = 12i on homestead). It is identical to C3F on every targeted change.
+
+**12i (`lgref_v23_c3f12i`) is the final candidate:** no new wrong pair and no lost right
+pair on any dev game, no removal-check loss against C3F, invariance within noise or better,
+Royal and Experiment 1 equal to C3F. It also wins buying, fish and hunt on homestead (raid
+with the coverage correction). Against V2.2 it keeps only loan's loss, amendment 10e's
+measure finding.
