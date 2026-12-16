@@ -6,6 +6,15 @@ sets, development and test, and every game is in one of them or is
 excluded with a reason. A game's set never changes again; the tests pin
 both lists so a quiet edit fails the build.
 
+AMENDED ON 2026-12-14 (#559), at the user's instruction: the three
+excluded games joined DEVELOPMENT. They had been excluded because each
+is in the family of a dev game (breakthrough5, tic-tac-toe). That rule
+keeps a family out of TEST, where it would leak the answer; it never
+kept a relative out of development, which keeps each family in one set.
+This is the only change of set since #358, and it moves no game into or
+out of the test or held-out sets. The tests pin the new lists, citing
+#559.
+
 THE UNIT OF SPLITTING IS THE GAME FAMILY. Two encodings of one game, or a
 game and its variants, share almost every statement, so one in dev and
 the other in test would leak the answer.
@@ -28,9 +37,12 @@ the other in test would leak the answer.
   heldout   added on 2026-12-08, after every V2.x result on the test
             set was known (so the test set had been seen): six new games
             never grouped by any method until V2.3 is frozen, scored once
-            in the declared final run. Never pooled with test.
-  excluded  a relative of a dev game, so it can be in neither set: the
-            3x4 Breakthrough and the two Kriegspiel tic-tac-toe games.
+            in the declared final run. Never pooled with test. A second
+            batch of six (HELDOUT_BATCH_2) joined on 2026-12-14 (#560).
+  excluded  a relative of a dev game, kept out of test. Empty since
+            2026-12-14 (#559): the 3x4 Breakthrough and the two
+            Kriegspiel tic-tac-toe games, the three it held, are now
+            development games (RELATIVES_DEV).
 
 Every reference grouping in this benchmark is written by Claude, the
 same author as the method, and is PROVISIONAL until human annotators
@@ -100,12 +112,15 @@ GAMES = [
          _new('homestead'),
          'large: an economy of many distinct actions, buildings and '
          'seasonal events sharing resource counters'),
-    # ---- related to a dev game: in neither set
-    Game('breakthrough', 'excluded', 'breakthrough', 'excluded',
-         _old('breakthrough'), '3x4 Breakthrough, same family as a pilot'),
-    Game('kriegtictactoe', 'excluded', 'tictactoe', 'excluded',
+    # ---- dev since 2026-12-14 (#559): relatives of dev games, excluded
+    # until then. Their family is already in development, so they could
+    # never be test games; at the user's instruction they join dev.
+    Game('breakthrough', 'dev', 'breakthrough', 'relative',
+         _old('breakthrough'), '3x4 Breakthrough, same family as a pilot; '
+         'advancing and capturing are separate actions'),
+    Game('kriegtictactoe', 'dev', 'tictactoe', 'relative',
          _old('kriegtictactoe'), 'tic-tac-toe with hidden marks'),
-    Game('kriegmnk_5_5_4', 'excluded', 'tictactoe', 'excluded',
+    Game('kriegmnk_5_5_4', 'dev', 'tictactoe', 'relative',
          _old('kriegmnk_5_5_4'), 'a larger tic-tac-toe with hidden marks'),
     # ---- test: seen before Paper A, but never used for any choice
     Game('skirmish', 'test', 'skirmish', 'test', _old('skirmish'),
@@ -159,7 +174,30 @@ GAMES = [
     Game('domineering_4x4', 'heldout', 'domineering', 'heldout',
          _new('domineering_4x4'), 'asymmetric moves: upright and across '
          'dominoes'),
+    # ---- held-out, SECOND BATCH (2026-12-14, #560): six more games from
+    # families in no set, written after every grouping method's runs and
+    # never grouped by any method until V2.3 is frozen; same guard
+    Game('mastermind_mini', 'heldout', 'mastermind', 'heldout',
+         _new('mastermind_mini'), 'hidden information: a secret code, '
+         'black and white answer pegs'),
+    Game('pig_dice', 'heldout', 'pig', 'heldout', _new('pig_dice'),
+         'chance: roll or hold, a 1 busts the turn'),
+    Game('liarsdice_mini', 'heldout', 'liarsdice', 'heldout',
+         _new('liarsdice_mini'), 'hidden dice and chance: rising bids, '
+         'a called bid is counted'),
+    Game('konane_mini', 'heldout', 'konane', 'heldout',
+         _new('konane_mini'), 'an opening of removals, then every move '
+         'is a jumping capture'),
+    Game('atarigo_3x3', 'heldout', 'go', 'heldout', _new('atarigo_3x3'),
+         'capture by liberties: groups found by recursive connection'),
+    Game('property_mini', 'heldout', 'property', 'heldout',
+         _new('property_mini'), 'large: buying, rent, sets, stations, houses, '
+         'mortgages, chance cards, jail; ends by bankruptcy alone'),
 ]
+
+#: The held-out games of the second batch (#560, 2026-12-14).
+HELDOUT_BATCH_2 = ('mastermind_mini', 'pig_dice', 'liarsdice_mini',
+                   'konane_mini', 'atarigo_3x3', 'property_mini')
 
 BY_NAME = {g.name: g for g in GAMES}
 
@@ -180,6 +218,14 @@ def frozen_split(split):
 
 #: Development games added after the V2.1 freeze (#491, 2026-12-05).
 LARGE_DEV = ('homestead',)
+
+#: Relatives of dev games, excluded until 2026-12-14, then moved into
+#: development at the user's instruction (#559).
+RELATIVES_DEV = ('breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4')
+
+#: The development set before #559 (2026-12-14): every recorded run on
+#: the development set up to then covers exactly these games.
+DEV_BEFORE_559 = FROZEN_DEV + LARGE_DEV
 
 
 def game(name):

@@ -342,6 +342,85 @@ Reading of each rule:
   the game as written, reported to the game's author; the description
   was not changed.
 
+## The relatives of development games (#559)
+
+On 2026-12-14 the three games excluded until then (3x4 Breakthrough,
+Kriegspiel tic-tac-toe, Kriegspiel 5,5,4) joined development, at the
+user's instruction. Their sheets, kinds, fixed-table verdicts and
+full-coverage removals were written on 2026-12-14 by Claude
+(claude-opus-5-5), blind to every grouping and every result, under the
+conventions above, before any grouping method was run on them as
+development games. The author read the descriptions, the plain words
+(`annotation.RULES`, written for these games first), the family's other
+development sheet and variants (`breakthrough5`, `tictactoe`) for
+consistency, and the code and tests the #534 author read; never any
+grouping, result, run or method code path. The fixed tables were listed
+by hand from the cut's definition.
+
+| game | rules | coverage | alternatives | not covered | reused |
+|---|---|---|---|---|---|
+| breakthrough | 5 | 4 | — | ordinary_movement | no_capture, no_far_row_win |
+| kriegtictactoe | 6 | 5 | — | seeing | — |
+| kriegmnk_5_5_4 | 6 | 5 | — | seeing | — |
+
+- **Mirroring the family.** Breakthrough's rules and splits are
+  breakthrough5's; the Kriegspiel games keep tic-tac-toe's (the waiting
+  move and the blank grid in `marking`, as tic-tac-toe's sheet has
+  them) and add `seeing` and `no_retry`. The permission to mark carries
+  the retry ban as a conjunct, so it is in both `marking` and
+  `no_retry` (ambiguous).
+- **Breakthrough `ordinary_movement`** is not covered: without the
+  advance, white has no move at the start (no capture is possible
+  there), so the start is terminal (tested). Unlike breakthrough5 it is
+  one option only, so no partial reading is offered.
+- **`seeing`**: percepts only, as everywhere.
+- **The Kriegspiel ending removal** lets a player who has nothing left
+  to name pass (PASS): on a full grid a player may still name the
+  opponent's cells until each is found taken.
+
+## The held-out games, second batch (#560)
+
+Six more held-out games (`catalog.HELDOUT_BATCH_2`), written on
+2026-12-14. Their sheets, kinds, fixed-table verdicts and full-coverage
+removals were written by **the same Claude agent that wrote the games**
+(claude-opus-5-5), blind to every grouping and every result, under the
+conventions above. The author read, besides the games it wrote, the
+format references the #534 author read (this document, the protocol
+sections named above, `probes.py`, `wellformed.py`, `catalog.py`,
+`annotation.py`, the reference tests) and the existing sheets and
+variants of the development and held-out games for their conventions;
+never any grouping, result, run, or method code path (`lgref identify`,
+`lgref.bench.methods`, `setup`, `experiments`, `lgref.identify` beyond
+listing statements). The fixed tables were listed by hand from the
+cut's definition. Behaviour was established only by running the engine
+and the simulators.
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| mastermind_mini | 7 | 6 | — | seeing |
+| pig_dice | 7 | 6 | — | seeing |
+| liarsdice_mini | 7 | 5 | — | seeing, alternation |
+| konane_mini | 4 | 3 | — | opening |
+| atarigo_3x3 | 5 | 5 | — | — |
+| property_mini | 14 | 14 | — | — |
+| **total** | **44** | **39** | **0** | **5** |
+
+- **Konane `opening`**: without the opening (its phases and both
+  removals) play starts on a full board, where no jump exists, so the
+  start is terminal (tested).
+- **Liar's dice `alternation`**: if left keeps the move, left may call
+  its own bid, and that ending gives left two goal values (tested).
+- **`seeing`**: percepts only.
+- **Shared bookkeeping kept.** Pig's score (banked by holding, read by
+  winning) and whether a property-game player can pay (read by buying,
+  building, redeeming, bail and bankruptcy) stay where a removal would
+  otherwise destroy what another rule reads; each summary says so. The
+  property game's `payments` rule is the coin accounting itself: its
+  removal freezes every player's coins.
+- **Property `turns`** removes only the alternation (the player who has
+  the move keeps it); the phases of a turn stay, as they are what every
+  square's rule acts in.
+
 ## Checks
 
 `lgref/tests/test_paper_a_full_references.py` (186 tests, about two
