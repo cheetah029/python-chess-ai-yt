@@ -1200,3 +1200,45 @@ plain and coverage-corrected, with the validity of the displayed-group removals:
   same and no comparison changes. Flagged to the coordinator as the one possible cost.
 
 Check 3 (the full battery) waits for the coordinator.
+
+### Amendment 12a′ (2026-12-15): removing nim's validity cost, declared before code (coordinator's request)
+
+**Diagnosis.** 12b forms a pooled group on exactly two dev games:
+- homestead: {#24 `gain`, #40, #220, #224}. Invalid when removed ("red has no legal move"),
+  exactly like C3F's group that held them (with the grain family), so homestead's validity
+  is not hurt (35/55 → 37/57).
+- nim: the five `succ` facts. Its removal is **empty**: every `succ` fact is called by
+  statements outside the group (`positive`, the pile update), so the ownership split protects
+  all of them and removes nothing. An empty removal counts as invalid. So the cost is not
+  that the game breaks; the group owns nothing.
+
+The coordinator's idea, "never pool a fragment that is a bare fact", is tested but has to pass
+the equivalent rewrite in which every non-keyword ground fact is written as a rule with a
+trivially true body. Three forms of it, each on all dev games: `p(…) :- t_k` with a fresh fact
+`t_k` per fact; `p(…) :- distinct(a_k, b_k)` with fresh constants; and one shared fact
+`p(…) :- t` (`.agents/v23/diag12/try12b.py`, `nimrw.py`).
+
+**The variations of 12b** (each with 12a, i.e. variations of 12c):
+- **12d: a pooled group must own something (`pool_owns`).** A pooled component is dropped,
+  and its fragments attached as before, when every member is called from outside the
+  component, directly or through another member (the dependency closure the ownership split
+  uses to protect statements). Such a group can only give an empty removal.
+- **12e: static table entries are never pooled (`pool_static`).** A fragment whose head is
+  ground and whose predicate is static (no definition reads a fluent or an action, at any
+  depth) is not pooled.
+- **12c with "bare facts are never pooled"** (the coordinator's idea, as stated).
+
+**Scratch dry runs** (diagnosis; the real code must repeat them):
+- All three give nim exactly C3F's groups and leave every other dev game's groups equal to
+  12c's: 0 new wrong / 0 right lost everywhere, no one-statement group added.
+- Under the facts-as-rules rewrite (all three forms), 12d and 12e still give nim C3F's
+  groups. **"Bare facts" does not:** written as rules, the `succ` table is pooled again. It is
+  therefore not invariant and is dropped.
+- Homestead under the rewrite: 12c, 12d and 12e all keep 12c's improvement over C3F
+  (+12 right, −24 wrong pairs against C3F rewritten the same way).
+
+**Declared choice.** 12d is the primary candidate: it states the reason a group is
+unremovable (it owns nothing) without reading the statement's form. 12e is its alternative.
+Both are implemented and tested. Each goes through check 2 (cached removal checks on
+corridor, othello4, nim and homestead). The full battery runs on one final method (the
+coordinator's go): 12d if it equals 12c except on nim and loses nothing, otherwise 12c.
