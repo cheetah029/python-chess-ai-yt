@@ -1236,6 +1236,14 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     (100, the geese 0). Every game now ends.
     The frozen versions are rerun on the changed games and reported
     next to the old numbers, labelled post-freeze.
+  - *Old records stay reproducible.* No recorded number changes. Each
+    changed game's description, sheet, variants, kinds and fixed-table
+    entries are kept as they were, under `lgref/bench/frozen/before575/`
+    (one mapping, `catalog.FROZEN_COPIES`), and code that reproduces a
+    record made before #575 reads them under `catalog.as_of('before575')`:
+    the V2.1 and V2.2 snapshots and the V2.0/V2.1 review groupings. The
+    held-out guard refuses both the current and the frozen copies of the
+    held-out games (`lgref/tests/test_paper_a_frozen_copies.py`).
   - *Measured lengths* (1,000 random games each, every game to its
     natural end): Lights Out median 385 presses, longest 4,678; snakes
     median 10 plies, longest 62; checkers median 6, longest 34;

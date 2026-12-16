@@ -147,8 +147,16 @@ def test_domineering_stuck_player_loses():
 def test_the_recorded_fingerprints_are_the_games():
     with open(guard.FINGERPRINTS) as handle:
         recorded = json.load(handle)
-    assert recorded == {g: guard.fingerprint(load(catalog.game_path(g)))
-                        for g in HELDOUT}
+    want = {g: guard.fingerprint(load(catalog.game_path(g)))
+            for g in HELDOUT}
+    # the held-out games as they were before #575, kept as frozen
+    # copies (catalog.FROZEN_COPIES), are refused too
+    for stage, games in catalog.FROZEN_COPIES.items():
+        for g in games:
+            if g in HELDOUT:
+                want['{}@{}'.format(g, stage)] = guard.fingerprint(load(
+                    catalog.frozen_game_path(g, stage)))
+    assert recorded == want
 
 
 def _every_other_game():

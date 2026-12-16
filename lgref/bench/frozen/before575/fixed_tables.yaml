@@ -1,0 +1,117 @@
+# The entries of references/fixed_tables.yaml for the five games changed by #575, as they were
+# before it (copied from main at 0ec7adb). Read only under
+# catalog.as_of('before575').
+fixed_tables:
+  checkers_4x4:
+    farrow:
+      verdict: rule
+      why: 'the promotion row: the promotion rule'
+    forward:
+      verdict: language
+      why: 'board geometry: the row ahead for each side'
+    heading:
+      verdict: rule
+      why: 'which way men and kings may move: the movement rule, not shared geometry'
+    index:
+      verdict: language
+      why: board coordinates
+    near:
+      verdict: language
+      why: 'board geometry: adjacent coordinates'
+    opponent:
+      verdict: language
+      why: 'vocabulary: who the other player is'
+    straddle:
+      verdict: language
+      why: 'board geometry: the square jumped over'
+    succ:
+      verdict: language
+      why: 'successor table: geometry'
+  foxgeese_mini:
+    beside:
+      verdict: language
+      why: 'board geometry: adjacent coordinates'
+    hop:
+      verdict: language
+      why: 'board geometry: a jump over one square'
+    index:
+      verdict: language
+      why: board coordinates
+    orth:
+      verdict: language
+      why: 'board geometry: orthogonal neighbours'
+    straddle:
+      verdict: language
+      why: 'board geometry: the square jumped over'
+    succ:
+      verdict: language
+      why: 'successor table: geometry'
+    up:
+      verdict: language
+      why: 'board geometry: the row ahead'
+    waddle:
+      verdict: rule
+      why: 'how geese move (forward or sideways, never back): the geese movement rule'
+  skirmish:
+    close:
+      verdict: language
+      why: 'board geometry: adjacent coordinates'
+    coord:
+      verdict: language
+      why: board coordinates
+    kingstep:
+      verdict: rule
+      why: 'how the guard moves (one square in any direction): the guard''s movement rule, not shared geometry'
+    opponent:
+      verdict: language
+      why: 'vocabulary: who the other player is'
+    succ:
+      verdict: language
+      why: 'successor table: geometry'
+    tsucc:
+      verdict: language
+      why: turn-counter arithmetic
+  lightsout_3x3:
+    beside:
+      verdict: language
+      why: 'board geometry: adjacent rows or columns'
+    cell:
+      verdict: language
+      why: 'board coordinates: the nine lights of the panel'
+    succ:
+      verdict: language
+      why: 'successor table: counting the presses'
+  snakesladders_mini:
+    die:
+      verdict: rule
+      why: 'the die shows 1 or 2: the rolling rule''s content'
+    jumps:
+      verdict: rule
+      why: 'the ladder''s foot and the snake''s head: read off those two rules'
+    ladder:
+      verdict: rule
+      why: 'the ladder from 3 to 6: the ladder rule itself'
+    moves:
+      verdict: rule
+      why: 'whether a roll stays on the track: the overshoot rule''s test'
+    opponent:
+      verdict: language
+      why: 'vocabulary: who the other player is'
+    plain:
+      verdict: rule
+      why: 'an ordinary square, neither ladder nor snake: the moving rule''s landing case'
+    player:
+      verdict: language
+      why: 'vocabulary: which roles are players'
+    plus:
+      verdict: language
+      why: addition table along the track
+    snake:
+      verdict: rule
+      why: 'the snake from 8 to 4: the snake rule itself'
+    square:
+      verdict: language
+      why: 'board coordinates: the squares of the track'
+    succ:
+      verdict: language
+      why: 'successor table: counting the turns'

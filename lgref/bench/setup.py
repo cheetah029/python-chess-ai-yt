@@ -59,7 +59,8 @@ def _syntactic(node):
 
 def reference_kinds(game, nodes):
     """{node id: role | init | outcome | language | rule}."""
-    with open(KINDS_PATH) as handle:
+    from lgref.bench.catalog import resource_path
+    with open(resource_path('.', game, 'kinds.yaml', KINDS_PATH)) as handle:
         table = yaml.safe_load(handle)['game_kinds'][game]
     language = set(table['language'])
     out = {}
@@ -169,7 +170,9 @@ def fixed_table_candidates(nodes):
 
 def fixed_table_verdicts(game):
     """{predicate: {'verdict': rule|language, 'why': ...}} for `game`."""
-    with open(FIXED_TABLES_PATH) as handle:
+    from lgref.bench.catalog import resource_path
+    path = resource_path('.', game, 'fixed_tables.yaml', FIXED_TABLES_PATH)
+    with open(path) as handle:
         table = yaml.safe_load(handle)['fixed_tables']
     return table.get(game, {})
 

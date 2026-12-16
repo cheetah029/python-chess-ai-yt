@@ -66,7 +66,9 @@ class Change(object):
 
 def load_variants(game):
     """(metadata, [Change]) for one game, from its YAML file."""
-    path = os.path.join(VARIANT_DIR, game + '.yaml')
+    from lgref.bench.catalog import resource_path
+    path = resource_path('variants', game, game + '.yaml',
+                         os.path.join(VARIANT_DIR, game + '.yaml'))
     with open(path) as handle:
         data = yaml.safe_load(handle)
     if data.get('game') != game:
@@ -337,7 +339,9 @@ def load_full_variants(game):
     excluded), `not_covered` ({rule: reason}) and `targeted` ({rule:
     id of the targeted variant that removes it}, where one exists).
     """
-    path = os.path.join(FULL_VARIANT_DIR, game + '.yaml')
+    from lgref.bench.catalog import resource_path
+    path = resource_path('variants_full', game, game + '.yaml',
+                         os.path.join(FULL_VARIANT_DIR, game + '.yaml'))
     with open(path) as handle:
         data = yaml.safe_load(handle)
     if data.get('game') != game:

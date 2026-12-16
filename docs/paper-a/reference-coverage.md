@@ -443,6 +443,9 @@ original authors), changing only what the limit touched:
   the far row, where the new rule already ends the game).
 - **Skirmish** (test): the eight-turn draw went, and with it the two
   alternatives for its ending.
+- The references as they were before #575 are kept, with the games'
+  old descriptions, under `lgref/bench/frozen/before575/`, for every
+  record made before the change (`catalog.as_of('before575')`).
 - The targeted variants keep their ids; three probes that tested a
   limit were replaced (skirmish `no_capture`, fox and geese
   `no_fox_capture`), and the copies reused in the full-coverage set

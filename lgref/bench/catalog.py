@@ -49,6 +49,7 @@ same author as the method, and is PROVISIONAL until human annotators
 label the games independently (docs/paper-a/annotation/).
 """
 
+import contextlib
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -232,7 +233,72 @@ def game(name):
     return BY_NAME[name]
 
 
+# ---- frozen copies: games as they were when a record was made -------------
+#
+# A change to a game after records were made on it (#575: limits added
+# only to force an end were removed) must not change those records. The
+# description, sheet, variants and kinds of each changed game are kept,
+# as they were, under frozen/<stage>/, and code that reproduces a record
+# made before the change reads them under `as_of(stage)`. Everything
+# else, and every new run, reads the current files.
+
+FROZEN_DIR = os.path.join(HERE, 'frozen')
+
+#: {stage: games whose files changed at that stage}. 'before575': the
+#: records of V1 to V2.2 and every recorded test-set or held-out number
+#: made before #575 (2026-12-14).
+FROZEN_COPIES = {
+    'before575': ('checkers_4x4', 'foxgeese_mini', 'skirmish',
+                  'lightsout_3x3', 'snakesladders_mini'),
+}
+
+_AS_OF = []
+
+
+@contextlib.contextmanager
+def as_of(stage):
+    """Within the block, the games changed at `stage` are read as they
+    were before it: their description (`game_path`), reference sheet,
+    targeted and full-coverage variants and kinds."""
+    if stage not in FROZEN_COPIES:
+        raise KeyError('no frozen copies for {!r}'.format(stage))
+    _AS_OF.append(stage)
+    try:
+        yield
+    finally:
+        _AS_OF.pop()
+
+
+def frozen_stage(name):
+    """The stage whose frozen copy of `name` is in force, or None."""
+    for stage in reversed(_AS_OF):
+        if name in FROZEN_COPIES[stage]:
+            return stage
+    return None
+
+
+def frozen_file(stage, *parts):
+    return os.path.join(FROZEN_DIR, stage, *parts)
+
+
+def frozen_game_path(name, stage):
+    """The frozen copy of `name`'s description at `stage`."""
+    if name not in FROZEN_COPIES[stage]:
+        raise KeyError('{} has no frozen copy at {}'.format(name, stage))
+    return frozen_file(stage, 'games', name + '.gdl')
+
+
+def resource_path(kind, name, filename, current):
+    """`current`, or the frozen copy of `filename` (in `kind`) when a
+    frozen stage is in force for game `name`."""
+    stage = frozen_stage(name)
+    return frozen_file(stage, kind, filename) if stage else current
+
+
 def game_path(name):
+    stage = frozen_stage(name)
+    if stage:
+        return frozen_game_path(name, stage)
     return BY_NAME[name].path
 
 

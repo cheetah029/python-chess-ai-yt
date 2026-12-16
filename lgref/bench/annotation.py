@@ -118,7 +118,10 @@ def write_sheet(path, game, meta, rows):
 
 def reference(game):
     """The scoring sheet for `game` (provisional; see module doc)."""
-    return read_sheet(os.path.join(REFERENCE_DIR, game + '.csv'), game)
+    from lgref.bench.catalog import resource_path
+    path = resource_path('references', game, game + '.csv',
+                         os.path.join(REFERENCE_DIR, game + '.csv'))
+    return read_sheet(path, game)
 
 
 def has_reference(game):
