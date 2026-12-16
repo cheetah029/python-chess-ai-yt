@@ -1,5 +1,5 @@
-"""The Paper A HELD-OUT references (#534): sheets, kinds and fixed-table
-verdicts for the six held-out games.
+"""The Paper A HELD-OUT references (#534; the second batch's, #560):
+sheets, kinds and fixed-table verdicts for the twelve held-out games.
 
 Written BLIND, by a fresh Claude agent that had seen no grouping by any
 method and no result, from the plain-words rules and the descriptions
@@ -46,6 +46,17 @@ FIXED_TABLES = {
     'snakesladders_mini': {'die', 'jumps', 'ladder', 'moves', 'opponent',
                            'plain', 'player', 'plus', 'snake', 'square'},
     'domineering_4x4': {'opponent', 'succ'},
+    # second batch (#560)
+    'mastermind_mini': {'colour', 'succ'},
+    'pig_dice': {'face', 'opponent', 'player', 'plus', 'reaches', 'succ'},
+    'liarsdice_mini': {'below', 'face', 'less', 'opponent', 'order',
+                       'player', 'quantity'},
+    'konane_mini': {'beside', 'index', 'line', 'opening', 'opponent',
+                    'succ'},
+    'atarigo_3x3': {'index', 'opponent', 'stone', 'succ', 'touches'},
+    'property_mini': {'card', 'colour', 'die', 'fare', 'opponent',
+                      'partner', 'player', 'plus', 'price', 'rent', 'site',
+                      'square', 'station', 'street', 'succ', 'wrap'},
 }
 
 #: The rules of each sheet (`setup` excluded).
@@ -61,7 +72,23 @@ RULES = {
                            'winning'},
     'domineering_4x4': {'upright_move', 'across_move', 'alternation',
                         'no_move_loss'},
+    # second batch (#560)
+    'mastermind_mini': {'code_setting', 'guessing', 'black_pegs',
+                        'white_pegs', 'guess_limit', 'breaking', 'seeing'},
+    'pig_dice': {'rolling', 'busting', 'accumulating', 'holding',
+                 'alternation', 'winning', 'seeing'},
+    'liarsdice_mini': {'rolling', 'seeing', 'bidding', 'raising', 'calling',
+                       'showdown', 'alternation'},
+    'konane_mini': {'opening', 'jumping', 'alternation', 'no_move_loss'},
+    'atarigo_3x3': {'placing', 'alternation', 'liberties', 'capture_win',
+                    'suicide_loss'},
+    'property_mini': {'rolling', 'moving', 'buying', 'rent', 'sets',
+                      'stations', 'houses', 'mortgages', 'tax', 'chance',
+                      'jail', 'payments', 'bankruptcy', 'turns'},
 }
+
+#: The second batch's sheets were written for #560, on 2026-12-14.
+BATCH2 = set(catalog.HELDOUT_BATCH_2)
 
 
 def _kinds(game):
@@ -74,8 +101,8 @@ def _verdicts(game):
         return yaml.safe_load(handle)['fixed_tables'][game]
 
 
-def test_the_heldout_set_is_six_games():
-    assert len(HELDOUT) == 6 == len(RULES) == len(FIXED_TABLES)
+def test_the_heldout_set_is_twelve_games():
+    assert len(HELDOUT) == 12 == len(RULES) == len(FIXED_TABLES)
     assert set(RULES) == set(HELDOUT)
 
 
@@ -87,8 +114,12 @@ def test_sheet_matches_description_and_is_blind(game):
     assert 'blind' in sheet.author
     assert 'geometry and arithmetic are language' in \
         sheet.meta['conventions']
-    assert sheet.meta['issue'] == '#534'
-    assert sheet.meta['date'] == '2026-12-08'
+    if game in BATCH2:
+        assert sheet.meta['issue'] == '#560'
+        assert sheet.meta['date'] == '2026-12-14'
+    else:
+        assert sheet.meta['issue'] == '#534'
+        assert sheet.meta['date'] == '2026-12-08'
 
 
 @pytest.mark.parametrize('game', HELDOUT)

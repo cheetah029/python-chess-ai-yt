@@ -1,0 +1,59 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language (2026-11-27); rule names and splits mirror the sheet of the family's other development game (breakthrough5)
+# date: 2026-12-14
+# game: breakthrough
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game as a development game (#559); behaviour checked only by running the engine
+# issue: #559
+index,statement,rules,ambiguous,note
+0,role(white),,,role declaration: no rule
+1,role(black),,,role declaration: no rule
+2,"forward(white,1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+3,"forward(white,2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+4,"forward(white,3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,"forward(black,4,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,"forward(black,3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,"forward(black,2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,"opponent(white,black)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+9,"opponent(black,white)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+10,"legal(P,advance(C,R,S)) :- true(control(P)) & true(cell(C,R,P)) & forward(P,R,S) & true(cell(C,S,e))",ordinary_movement,,
+11,"next(cell(C,S,P)) :- does(P,advance(C,R,S))",ordinary_movement,,
+12,"next(cell(C,R,e)) :- does(P,advance(C,R,S))",ordinary_movement,,
+13,"changed(C,R) :- does(P,advance(C,R,S))",ordinary_movement,,
+14,"changed(C,S) :- does(P,advance(C,R,S))",ordinary_movement,,
+15,"beside(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"beside(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"beside(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"beside(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"legal(P,capture(C,R,D,S)) :- true(control(P)) & true(cell(C,R,P)) & forward(P,R,S) & beside(C,D) & opponent(P,Q) & true(cell(D,S,Q))",capture,,
+20,"next(cell(D,S,P)) :- does(P,capture(C,R,D,S))",capture,,
+21,"next(cell(C,R,e)) :- does(P,capture(C,R,D,S))",capture,,
+22,"changed(C,R) :- does(P,capture(C,R,D,S))",capture,,
+23,"changed(D,S) :- does(P,capture(C,R,D,S))",capture,,
+24,"next(cell(X,Y,Z)) :- true(cell(X,Y,Z)) & ~changed(X,Y)",ordinary_movement;capture,,the board frame both moves use
+25,"legal(white,noop) :- true(control(black))",alternation,,
+26,"legal(black,noop) :- true(control(white))",alternation,,
+27,next(control(white)) :- true(control(black)),alternation,,
+28,next(control(black)) :- true(control(white)),alternation,,
+29,"goalrow(white,4)",far_row_win,,
+30,"goalrow(black,1)",far_row_win,,
+31,"arrived(P) :- goalrow(P,R) & true(cell(C,R,P))",far_row_win,,
+32,"mobile(P) :- true(cell(C,R,P)) & forward(P,R,S) & true(cell(C,S,e))",no_move_loss;ordinary_movement,y,the ending repeats the move; also part of the move rule it repeats
+33,"mobile(P) :- true(cell(C,R,P)) & forward(P,R,S) & beside(C,D) & opponent(P,Q) & true(cell(D,S,Q))",no_move_loss;capture,y,the ending repeats the capture; also part of the capture rule it repeats
+34,blocked(P) :- true(control(P)) & ~mobile(P),no_move_loss,,
+35,terminal :- arrived(P),far_row_win,,
+36,terminal :- blocked(P),no_move_loss,,
+37,"goal(P,100) :- arrived(P)",far_row_win,,
+38,"goal(P,100) :- blocked(Q) & opponent(Q,P)",no_move_loss,,
+39,"init(cell(1,1,white))",setup,,starting position
+40,"init(cell(2,1,white))",setup,,starting position
+41,"init(cell(3,1,white))",setup,,starting position
+42,"init(cell(1,2,e))",setup,,starting position
+43,"init(cell(2,2,e))",setup,,starting position
+44,"init(cell(3,2,e))",setup,,starting position
+45,"init(cell(1,3,e))",setup,,starting position
+46,"init(cell(2,3,e))",setup,,starting position
+47,"init(cell(3,3,e))",setup,,starting position
+48,"init(cell(1,4,black))",setup,,starting position
+49,"init(cell(2,4,black))",setup,,starting position
+50,"init(cell(3,4,black))",setup,,starting position
+51,init(control(white)),setup;alternation,y,who moves first: setup or alternation

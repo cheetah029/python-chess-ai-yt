@@ -57,6 +57,15 @@ fixed_tables:
     season: {verdict: rule, why: "which season each round is in: the calendar rule itself"}
     stored: {verdict: rule, why: "at most 4 of a good: the storage limit"}
     succ: {verdict: language, why: "successor table: counting"}
+  breakthrough:
+    beside: {verdict: language, why: "board geometry: adjacent columns"}
+    forward: {verdict: language, why: "board geometry: the row ahead for each side (as for breakthrough5)"}
+    goalrow: {verdict: rule, why: "which row wins: the far-row win rule itself"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+  kriegtictactoe:
+    symbol: {verdict: language, why: "vocabulary: each player's mark"}
+  kriegmnk_5_5_4:
+    symbol: {verdict: language, why: "vocabulary: each player's mark"}
   skirmish:
     close: {verdict: language, why: "board geometry: adjacent coordinates"}
     coord: {verdict: language, why: "board coordinates"}
@@ -187,3 +196,51 @@ fixed_tables:
   domineering_4x4:
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
     succ: {verdict: language, why: "board geometry: the next row or column"}
+  mastermind_mini:
+    colour: {verdict: language, why: "vocabulary: the three colours of a peg"}
+    succ: {verdict: language, why: "successor table: counting the guesses"}
+  pig_dice:
+    face: {verdict: rule, why: "the die shows 1, 2 or 3: the rolling rule's content"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    plus: {verdict: language, why: "addition, defined from the successor table"}
+    reaches: {verdict: rule, why: "the target of 8: the winning rule's content"}
+    succ: {verdict: language, why: "successor table: counting points"}
+  liarsdice_mini:
+    below: {verdict: language, why: "counting order over the bid ranks"}
+    face: {verdict: rule, why: "the faces a die shows and a bid names: rolling and bidding"}
+    less: {verdict: language, why: "counting order: the next rank"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    order: {verdict: rule, why: "the ranking of bids: the raising rule itself"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    quantity: {verdict: rule, why: "a bid names 1 or 2 dice: the bidding rule's content"}
+  konane_mini:
+    beside: {verdict: language, why: "board geometry: orthogonally adjacent cells"}
+    index: {verdict: language, why: "board coordinates"}
+    line: {verdict: language, why: "board geometry: three cells in a row or a column"}
+    opening: {verdict: rule, why: "the corners and the centre black may open from: the opening rule's content"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}
+  atarigo_3x3:
+    index: {verdict: language, why: "board coordinates"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    stone: {verdict: language, why: "vocabulary: the two colours of stone"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}
+    touches: {verdict: language, why: "board geometry: orthogonally adjacent points"}
+  property_mini:
+    card: {verdict: rule, why: "the four chance cards: the chance rule's content"}
+    colour: {verdict: rule, why: "which streets form a set: the set rule's content"}
+    die: {verdict: rule, why: "the die shows 1, 2 or 3: the rolling rule's content"}
+    fare: {verdict: rule, why: "station rent for one station or both: the station rule's content"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    partner: {verdict: rule, why: "the other street of a set: the set rule"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    plus: {verdict: language, why: "addition, defined from the successor table"}
+    price: {verdict: rule, why: "what each property costs: the buying rule's content"}
+    rent: {verdict: rule, why: "the rent by street and level: the rent, set and house rules"}
+    site: {verdict: language, why: "board vocabulary: the squares that are properties"}
+    square: {verdict: language, why: "board coordinates: the fourteen squares of the ring"}
+    station: {verdict: language, why: "board vocabulary: which square is which station"}
+    street: {verdict: language, why: "board vocabulary: which square is which street"}
+    succ: {verdict: language, why: "successor table: coins and squares"}
+    wrap: {verdict: language, why: "board geometry: the ring closes after square 13"}

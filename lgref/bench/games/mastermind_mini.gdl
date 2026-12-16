@@ -1,0 +1,71 @@
+% ============================================================
+% Mastermind, mini -- Paper A HELD-OUT game (second batch, #560),
+% GDL-II (hidden information), infix HRF. Written on 2026-12-14 and
+% never grouped by any method before V2.3's freeze (the bench refuses
+% it).
+%
+% Two players, the coder and the breaker. First the coder secretly sets
+% a code of two pegs, each red, green or blue (a colour may repeat); the
+% breaker does not see it. Then the breaker makes up to three guesses,
+% each two coloured pegs. After every guess the coder's answer is put
+% on the board for both to see: one black peg for each peg of the right
+% colour in the right place, and one white peg for each further peg of
+% a right colour in the wrong place (each code peg answers at most one
+% guess peg). The coder sees each guess. The breaker wins (100, the
+% coder 0) with a guess of two black pegs; if the third guess misses,
+% the coder wins (100, the breaker 0).
+%
+% The three guesses are the board's three rows: as in the real game, a
+% limited number of rows is a rule of the game and what it is scored
+% by, not a limit added to force an end.
+% ============================================================
+
+role(coder)
+role(breaker)
+
+colour(red)
+colour(green)
+colour(blue)
+succ(0,1)
+succ(1,2)
+succ(2,3)
+
+init(phase(setting))
+
+legal(coder,set(X,Y)) :- true(phase(setting)) & colour(X) & colour(Y)
+legal(breaker,noop) :- true(phase(setting))
+next(code(X,Y)) :- does(coder,set(X,Y))
+next(code(X,Y)) :- true(code(X,Y))
+next(phase(guessing)) :- true(phase(setting))
+next(phase(guessing)) :- true(phase(guessing))
+next(guesses(0)) :- true(phase(setting))
+
+legal(breaker,guess(X,Y)) :- true(phase(guessing)) & colour(X) & colour(Y)
+legal(coder,noop) :- true(phase(guessing))
+next(guesses(N2)) :- true(guesses(N)) & does(breaker,guess(X,Y)) & succ(N,N2)
+next(row(N2,X,Y)) :- true(guesses(N)) & does(breaker,guess(X,Y)) & succ(N,N2)
+next(row(N,X,Y)) :- true(row(N,X,Y))
+sees(coder,guessed(X,Y)) :- does(breaker,guess(X,Y))
+
+blacks(2) :- does(breaker,guess(X,Y)) & true(code(X,Y))
+blacks(1) :- does(breaker,guess(X,Y)) & true(code(X,Z)) & distinct(Y,Z)
+blacks(1) :- does(breaker,guess(X,Y)) & true(code(Z,Y)) & distinct(X,Z)
+blacks(0) :- does(breaker,guess(X,Y)) & true(code(C,D)) & distinct(X,C) & distinct(Y,D)
+
+whites(2) :- does(breaker,guess(X,Y)) & true(code(Y,X)) & distinct(X,Y)
+whites(1) :- does(breaker,guess(X,Y)) & true(code(C,X)) & distinct(X,C) & distinct(Y,C) & distinct(Y,X)
+whites(1) :- does(breaker,guess(X,Y)) & true(code(Y,D)) & distinct(Y,D) & distinct(X,D) & distinct(X,Y)
+whites(0) :- blacks(B) & distinct(B,0)
+whites(0) :- does(breaker,guess(X,Y)) & true(code(C,D)) & distinct(X,C) & distinct(X,D) & distinct(Y,C) & distinct(Y,D)
+
+next(pegs(N2,B,W)) :- true(guesses(N)) & succ(N,N2) & blacks(B) & whites(W)
+next(pegs(N,B,W)) :- true(pegs(N,B,W))
+sees(breaker,answer(B,W)) :- blacks(B) & whites(W)
+
+broken :- true(pegs(N,2,0))
+terminal :- broken
+terminal :- true(guesses(3))
+goal(breaker,100) :- broken
+goal(coder,0) :- broken
+goal(breaker,0) :- ~broken
+goal(coder,100) :- ~broken
