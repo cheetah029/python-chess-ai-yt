@@ -385,18 +385,27 @@
 ;
 ; (turn_squares ?move ?from_f ?from_r ?to_f ?to_r ?gone_f ?gone_r): the
 ; piece the turn moves goes from ?from to ?to, and whatever stood on
-; ?gone is removed. Only these turn types move a piece that can be
-; royal; every other turn (transform, the boulder's first move,
-; promotion) leaves every royal where it is.
+; ?gone is removed. Every turn type that moves a piece or removes one
+; is listed; the others (transform, noop) leave every royal where it is.
 ;
 ; The manipulate case matters: a TRANSFORMED royal queen can be
 ; manipulated by the enemy queen, so the enemy's turn can move a royal
 ; and change the distance.
+;
+; The promotion cases matter too (#570): the promoting pawn is never
+; royal, but a promotion can CAPTURE a royal on its last-rank square
+; (forward or diagonally, by its owner or under manipulation), and the
+; same turn can switch the rule on (the last pawn leaves the board). The
+; distance recorded at activation must then be measured without the
+; captured royal: RULEBOOK, the counts are "measured in the resulting
+; position after each turn".
 (<= (turn_squares (move ?p ?ff ?fr ?tf ?tr) ?ff ?fr ?tf ?tr ?tf ?tr))
 (<= (turn_squares (manipulate ?qf ?qr ?ef ?er ?tf ?tr) ?ef ?er ?tf ?tr ?tf ?tr))
 (<= (turn_squares (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr) ?ff ?fr ?tf ?tr ?jf ?jr))
 (<= (turn_squares (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr) ?ef ?er ?tf ?tr ?jf ?jr))
 (<= (turn_squares (reactive_capture ?bf ?br ?tf ?tr) ?bf ?br ?tf ?tr ?tf ?tr))
+(<= (turn_squares (promote ?ff ?fr ?tf ?tr ?form) ?ff ?fr ?tf ?tr ?tf ?tr))
+(<= (turn_squares (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form) ?ef ?er ?tf ?tr ?tf ?tr))
 
 (<= (vacated ?move ?f ?r)
     (turn_squares ?move ?f ?r ?tf ?tr ?gf ?gr))
@@ -427,13 +436,18 @@
 ; ---- Which turns are captures -------------------------------------------
 ;
 ; A capture is exempt from the limit and resets the counts. The turn
-; types that can capture while the rule is active (no pawns remain, so
-; promotion never happens):
+; types that capture:
 ;   - a move onto an occupied square, by any piece, including the king
 ;     taking a friendly piece or the boulder;
 ;   - a manipulation that moves the enemy piece onto an occupied square;
 ;   - the knight's jump-capture and the bishop's reactive capture,
-;     which always capture.
+;     which always capture;
+;   - a promotion onto an occupied square, the pawn's own or
+;     manipulated (#570).
+; The promotion cases change nothing: while the rule is active no pawn
+; remains, so no promotion is ever made then, and the Repetition Rule
+; (step 10) already treats every promotion as irreversible. They are
+; listed so that the list of capturing turns is complete.
 (<= (capture_turn (move ?p ?ff ?fr ?tf ?tr))
     (occupied ?tf ?tr))
 (<= (capture_turn (manipulate ?qf ?qr ?ef ?er ?tf ?tr))
@@ -441,6 +455,10 @@
 (<= (capture_turn (jump_capture ?ff ?fr ?tf ?tr ?jf ?jr)))
 (<= (capture_turn (reactive_capture ?bf ?br ?tf ?tr)))
 (<= (capture_turn (manipulate_jump_capture ?qf ?qr ?ef ?er ?tf ?tr ?jf ?jr)))
+(<= (capture_turn (promote ?ff ?fr ?tf ?tr ?form))
+    (occupied ?tf ?tr))
+(<= (capture_turn (manipulate_promote ?qf ?qr ?ef ?er ?tf ?tr ?form))
+    (occupied ?tf ?tr))
 
 (<= (a_capture_turn)
     (turn_made ?move)
