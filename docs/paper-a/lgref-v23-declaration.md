@@ -1373,3 +1373,32 @@ games and fail there:
 
 It is reported as the remaining trade-off: Royal 597, 7 right pairs fewer (0.2 % of 3356),
 with no wrong pair more; 669 and 772 identical.
+
+### Amendment 12a‴ (2026-12-16): Royal 597 without its trade-off, declared before code (user's decision: a quick attempt, otherwise adopt 12f)
+
+**12h (the coordinator's first idea): frame statements are never pooled.** A frame statement is
+a `next` whose head equals a `true(…)` term it reads (12f's test). Scratch dry run
+(`.agents/v23/diag12/try12h_frame.py`): it fails on homestead. The `has` frame (#40,
+`next(has(P,R,N)) :- true(has(P,R,N)) & ~alters(P,R)`) is a frame statement in the stock pool.
+Taken out, it follows the tie-break into the coin family: 2 new wrong pairs (#40–#75,
+#40–#197) and 1 right pair lost (#24–#40). Dropped.
+
+**12i (the one alternative): a frame statement stays with what ends it.** A frame fragment is
+not pooled when everything that ends or rewrites its fluent lies in one group of 2+. That means
+the definitions of the relations it reads under negation, and the other (non-frame) `next`
+statements writing its fluent. It is then attached as before; a pool left without partners
+dissolves, as in 12b. This is the reading of 10d / K3t: a blocked persistence statement
+belongs with its blocker.
+- Royal 597's `next(boulder_at(intersection)) :- … & ~boulder_moved_this_turn` is ended only by
+  the two `boulder_moved_this_turn` rules, which share one group. It stays out of the pool, so
+  `center_crossing_blocked` has no partner, and both are placed as in C3F.
+- Homestead's #40 is ended by `alters` clauses in many groups, so it is pooled as in 12f.
+
+Scratch dry runs (`try12i.py`, `i_check.py`, `i_rw.py`, `royal_12i.py`):
+- 12i gives exactly 12f's groups on all 8 dev games, and under all three facts-as-rules forms;
+- on Royal Chess, 12i equals C3F by category pairs: 597 3356 / 573, 669 4576 / 1907,
+  772 7048 / 1555.
+
+**Method:** `lgref_v23_c3f12i` = 12f + `pool_frame_ender`. Then the real-code dry run, tests
+with a mutation check, the 4 test files, then the battery (invariance vs C3F and V2.2, Royal by
+alignment and pairs, Experiment 1, reused only if homestead's groups are identical to 12f's).
