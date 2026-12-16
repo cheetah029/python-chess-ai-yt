@@ -31,8 +31,10 @@ BATCH2 = ('mastermind_mini', 'pig_dice', 'liarsdice_mini', 'konane_mini',
 HELDOUT = BATCH1 + BATCH2
 
 #: Games small enough to visit every reachable state, and how many.
-REACHABLE = {'lightsout_3x3': 769, 'goofspiel_3': 53,
-             'snakesladders_mini': 337, 'domineering_4x4': 2443}
+#: (Lights Out and snakes lost their artificial limits on 2026-12-14,
+#: #575; they were 769 and 337 states with them.)
+REACHABLE = {'lightsout_3x3': 512, 'goofspiel_3': 53,
+             'snakesladders_mini': 49, 'domineering_4x4': 2443}
 
 REPO = os.path.join(os.path.dirname(__file__), '..', '..')
 
@@ -77,8 +79,8 @@ def test_agrees_with_simulator_on_random_games(game):
 
 @pytest.mark.parametrize('game,old,new', [
     ('lightsout_3x3', 'beside(2,3)\n', ''),
-    ('lightsout_3x3', 'terminal :- true(step(6))',
-     'terminal :- true(step(5))'),
+    ('lightsout_3x3', 'goal(solver,100) :- ~anylit',
+     'goal(solver,50) :- ~anylit'),
     ('goofspiel_3', 'prize(2,1)\n', 'prize(2,2)\n'),
     ('goofspiel_3', 'greater(3,2)\n', ''),
     # a wrong but still one-to-one turn of quadrant 2
@@ -145,8 +147,16 @@ def test_domineering_stuck_player_loses():
 def test_the_recorded_fingerprints_are_the_games():
     with open(guard.FINGERPRINTS) as handle:
         recorded = json.load(handle)
-    assert recorded == {g: guard.fingerprint(load(catalog.game_path(g)))
-                        for g in HELDOUT}
+    want = {g: guard.fingerprint(load(catalog.game_path(g)))
+            for g in HELDOUT}
+    # the held-out games as they were before #575, kept as frozen
+    # copies (catalog.FROZEN_COPIES), are refused too
+    for stage, games in catalog.FROZEN_COPIES.items():
+        for g in games:
+            if g in HELDOUT:
+                want['{}@{}'.format(g, stage)] = guard.fingerprint(load(
+                    catalog.frozen_game_path(g, stage)))
+    assert recorded == want
 
 
 def _every_other_game():

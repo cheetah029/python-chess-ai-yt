@@ -180,7 +180,6 @@ def _mnk(m, n, k):
 EXPECTED = {
     'breakthrough.gdl': ['1->4', '2->3', '3->2', '4->1'],
     'breakthrough5.gdl': ['1->5', '2->4', '4->2', '5->1'],
-    'checkers_4x4.gdl': ['1->4', '2->3', '3->2', '4->1'],
     'atarigo_3x3.gdl': [],
     'chomp_3x3.gdl': [],
     'corridor.gdl': [],
@@ -207,11 +206,14 @@ EXPECTED = {
 #: swapping the roles is not a symmetry of its rules. Of the held-out
 #: games, lights out has one role, and domineering's symmetry is a
 #: transpose of the board (upright <-> across), not a candidate, as in hex.
-#: English draughts (test, #588) swaps the colours with a mirror of the
-#: rows, but its repetition record holds positions as ordered terms, which
-#: the detector cannot yet map (#576, as for checkers_4x4's record).
+#: checkers_4x4 (since #575, 2026-12-14) and English draughts (test,
+#: #588): each swaps the colours with a mirror of the rows, but its
+#: threefold-repetition record holds positions as ordered terms, pos(...),
+#: whose arguments the swap would have to reorder, which the detector
+#: cannot yet map (#576). The rules themselves treat the colours alike.
 NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl', 'homestead.gdl',
-        'lightsout_3x3.gdl', 'domineering_4x4.gdl', 'checkers_8x8.gdl')
+        'lightsout_3x3.gdl', 'domineering_4x4.gdl', 'checkers_4x4.gdl',
+        'checkers_8x8.gdl')
 
 #: Symmetric games whose swap holds only outside some states, and how
 #: many guards say where. Konane (held-out, #560): the opening is not

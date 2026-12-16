@@ -166,8 +166,8 @@ game, and a test checks that their reachable states coincide.
 | kalah_mini | 92 | exhaustive: all 113 reachable states | 0 problems |
 | dotsboxes_2x2 | 55 | exhaustive: all 5,349 reachable states | 0 problems |
 | hex_3x3 | 34 | exhaustive: all 5,514 reachable states | 0 problems |
-| checkers_4x4 | 81 | exhaustive: all 1,556 reachable states | 0 problems |
-| foxgeese_mini | 91 | 3,000 random games, 21,866 distinct states | 0 problems |
+| checkers_4x4 | 83 | 3,000 random games played to their end, 1,642 distinct states (since #575: threefold repetition, not a turn limit; it had 81 statements and 1,556 states) | 0 problems |
+| foxgeese_mini | 72 | exhaustive: all 37,701 reachable states (since #575: no turn limit, and the traditional rule that the fox wins when the geese can no longer trap him; it had 91 statements, checked on 3,000 random games) | 0 problems |
 | chomp_3x3 | 31 | exhaustive: all 38 reachable states | 0 problems |
 | synth_independent | 33 | exhaustive: all 73 reachable states | 0 problems |
 | synth_shared | 33 | exhaustive: all 73 reachable states | 0 problems |
@@ -286,11 +286,11 @@ asymmetric moves.
 
 | game | statements | kind | check | result |
 |---|---|---|---|---|
-| lightsout_3x3 | 37 | one player, toggles, six presses | all 769 reachable states | 0 problems |
+| lightsout_3x3 | 27 | one player, toggles; ends when solved (no press limit since #575) | all 512 reachable states | 0 problems |
 | goofspiel_3 | 64 | simultaneous bids, scores | all 53 reachable states | 0 problems |
 | pentago_lite | 72 | place then turn a quadrant | 3,000 random games, 36,981 states | 0 problems |
 | battleship_mini | 42 | GDL-II, hidden ships, shots | first 200,000 states (breadth first) | 0 problems |
-| snakesladders_mini | 83 | GDL-II, random die, ladder and snake | all 337 reachable states | 0 problems |
+| snakesladders_mini | 59 | GDL-II, random die, ladder and snake (no turn limit since #575) | all 49 reachable states | 0 problems |
 | domineering_4x4 | 41 | asymmetric dominoes | all 2,443 reachable states | 0 problems |
 
 Each was written by Claude in infix HRF from rules first stated in plain
@@ -1241,3 +1241,45 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   - *Results.* The frozen versions' results on the two games are run
     and reported post-freeze, never pooled silently with the frozen
     numbers.
+
+- **2026-12-14 (#575), no artificial limits, at the user's decision.**
+  - *The rule.* A game ends only by its own natural rules. A limit added
+    only to force an end is a cap: it cuts the game off. Fixed-length
+    structure that IS the game (Homestead's seasons, a fixed hand of
+    cards, Mastermind's rows) stays.
+  - *Held-out (before any held-out run):* Lights Out loses its six-press
+    budget (classic Lights Out has none; every 3x3 panel can be put out,
+    so play ends with probability one); snakes and ladders loses its
+    twenty-turn draw (every reachable square can still reach 9). Their
+    sheets and full-coverage removals were revised by Claude, not their
+    original blind author: the limit's rule and every edit and probe
+    that relied on it are gone; nothing else changed.
+  - *Test (measured by frozen versions):* checkers' 16-turn draw is
+    replaced by draughts' threefold-repetition draw, with the record of
+    positions in the state (cleared by a capture or a man's step, so
+    every game is finite); skirmish loses its eight-turn draw (it has no
+    draw rule; an ending is reachable from every one of its 108,992
+    states); fox and geese loses the fox's 20-turn win. Without it 52 of its
+    37,733 reachable states could never end (three geese on the far
+    row, the fox below them), so the traditional rule "the fox wins
+    when the geese can no longer trap him" was written in, as: every
+    goose left stands on the far row. It holds in 106 non-terminal
+    states, in none of which a geese win is reachable: the 52 dead ones,
+    and 54 whose only reachable ending is a fox win anyway, so no
+    outcome changes; the fox's goal values are those of any fox win
+    (100, the geese 0). Every game now ends.
+    The frozen versions are rerun on the changed games and reported
+    next to the old numbers, labelled post-freeze.
+  - *Old records stay reproducible.* No recorded number changes. Each
+    changed game's description, sheet, variants, kinds and fixed-table
+    entries are kept as they were, under `lgref/bench/frozen/before575/`
+    (one mapping, `catalog.FROZEN_COPIES`), and code that reproduces a
+    record made before #575 reads them under `catalog.as_of('before575')`:
+    the V2.1 and V2.2 snapshots and the V2.0/V2.1 review groupings. The
+    held-out guard refuses both the current and the frozen copies of the
+    held-out games (`lgref/tests/test_paper_a_frozen_copies.py`).
+  - *Measured lengths* (1,000 random games each, every game to its
+    natural end): Lights Out median 385 presses, longest 4,678; snakes
+    median 10 plies, longest 62; checkers median 6, longest 34;
+    skirmish median 16, longest 121; fox and geese median 34, longest
+    152.

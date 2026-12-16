@@ -37,14 +37,14 @@ REFS = annotation.REFERENCE_DIR
 #: directly or through helpers (the cut's definition in
 #: docs/paper-a/fixed-tables.md), listed by hand from the descriptions.
 FIXED_TABLES = {
-    'lightsout_3x3': {'beside', 'cell', 'succ'},
+    'lightsout_3x3': {'beside', 'cell'},          # succ: the press limit
+                                                  # (removed, #575)
     'goofspiel_3': {'greater', 'opponent', 'plus', 'prize', 'succ'},
     'pentago_lite': {'inquadrant', 'opponent', 'quadrant', 'stone', 'succ',
                      'turns'},
     'battleship_mini': {'cell', 'fits', 'opponent', 'succ'},
     'snakesladders_mini': {'die', 'jumps', 'ladder', 'moves', 'opponent',
-                           'plain', 'player', 'plus', 'snake', 'square',
-                           'succ'},
+                           'plain', 'player', 'plus', 'snake', 'square'},
     'domineering_4x4': {'opponent', 'succ'},
     # second batch (#560)
     'mastermind_mini': {'colour', 'succ'},
@@ -61,14 +61,14 @@ FIXED_TABLES = {
 
 #: The rules of each sheet (`setup` excluded).
 RULES = {
-    'lightsout_3x3': {'pressing', 'toggling', 'press_limit', 'solving'},
+    'lightsout_3x3': {'pressing', 'toggling', 'solving'},
     'goofspiel_3': {'bidding', 'spending', 'scoring', 'rounds', 'payoff'},
     'pentago_lite': {'placing', 'turning', 'turn_order', 'lines', 'ending',
                      'payoff'},
     'battleship_mini': {'ship_placement', 'shooting', 'seeing',
                         'turn_order', 'sinking'},
     'snakesladders_mini': {'rolling', 'moving', 'overshoot', 'ladder',
-                           'snake', 'alternation', 'seeing', 'turn_limit',
+                           'snake', 'alternation', 'seeing',
                            'winning'},
     'domineering_4x4': {'upright_move', 'across_move', 'alternation',
                         'no_move_loss'},

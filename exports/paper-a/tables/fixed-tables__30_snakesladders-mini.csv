@@ -9,4 +9,3 @@ table,reaches,verdict,why
 `plus`,next,language,addition table along the track
 `snake`,next,rule,the snake from 8 to 4: the snake rule itself
 `square`,next,language,board coordinates: the squares of the track
-`succ`,next,language,successor table: counting the turns
