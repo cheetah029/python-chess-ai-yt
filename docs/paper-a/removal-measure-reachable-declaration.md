@@ -133,3 +133,16 @@ The draft code (`lgref/bench/reachable.py`) gives, for homestead:
 - the loan variant cannot produce `borrowed` or `repaid`;
 - the voyage variant cannot produce `sailed`;
 - the base game can produce all three.
+
+## 8. Amendment (2026-12-15, coordinator's decision): Experiment 1's scope in the second analysis
+
+For each version and targeted change, the 10 interventions closest under the **primary**
+measure (by exactness) are re-scored under the second analysis, and the best of those 10 is
+reported. If that best is the 10th (the edge of the window), the change is widened to the 20
+closest and reported again.
+
+**Reason:** cost. The full set is about 942 interventions per version, at about 110 s each on
+homestead, so about 29 hours per version. The window is needed because the primary-closest
+intervention need not be the closest under the second analysis.
+
+**Versions:** V0, V2.1, V2.2 and C3F. 11b is added only if its verdict adopts it.
