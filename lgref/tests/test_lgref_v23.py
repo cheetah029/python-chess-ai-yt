@@ -875,3 +875,129 @@ def test_11b_leaves_the_other_small_games_as_c3f(game):
     nodes = load(catalog.game_path(game))
     assert sorted(map(sorted, methods.lgref_v23_c3f11b(nodes).groups)) == \
         sorted(map(sorted, methods.lgref_v23_c3f(nodes).groups))
+
+
+# ---- amendment 12 (12a checked K, 12b unkeyed fragment pooling) -----------
+
+_K12 = _game(
+    'legal(P,a) :- true(control(P))',
+    'legal(P,b) :- true(control(P))',
+    'next(c(P,M)) :- does(P,a) & true(c(P,N)) & succ(N,M)',
+    'next(c(P,M)) :- does(P,b) & true(c(P,N)) & succ(N,M)',
+    'next(f(P)) :- does(P,b)')
+
+
+def _k12():
+    from lgref.identify import v2
+    nodes = _nodes(_K12)
+    ids = {n.index: n.node_id for n in nodes}
+    keys = v2.rule_keys(nodes, exclusions=True, parts=True)
+    fam = v2.action_families(nodes)
+    return v2, nodes, ids, keys, fam
+
+
+def test_12a_k_not_needed_when_the_lone_legal_sits_with_a_reader():
+    v2, nodes, ids, keys, fam = _k12()
+    assert set(fam) == {ids[2], ids[3]}                 # the counter family
+    # a's legal is grouped with the family, which reads a (corridor's shape)
+    groups = [{ids[0], ids[2], ids[3]}, {ids[1], ids[4]}]
+    assert v2.k_needed(fam, keys, 1, groups, nodes) == set()
+
+
+def test_12a_k_needed_when_the_lone_legal_sits_with_no_reader():
+    v2, nodes, ids, keys, fam = _k12()
+    # a's legal is grouped with b's statements only (homestead's fish shape)
+    groups = [{ids[0], ids[1], ids[4]}, {ids[2], ids[3]}]
+    need = v2.k_needed(fam, keys, 1, groups, nodes)
+    assert need == {keys[ids[0]]}
+    assert keys[ids[0]][0] == 'a'
+    # b keeps 2 statements outside families: never a K candidate
+    assert v2.k_needed(fam, keys, 1, [{ids[1], ids[0], ids[4]}],
+                       nodes) == {keys[ids[0]]}
+    out = v2.withhold_families(fam, keys, 1, shape='own', nodes=nodes,
+                               only=need)
+    assert out == {}                     # a withheld; b's member dissolves
+    # `only` leaves every other key alone
+    assert v2.withhold_families(fam, keys, 1, shape='own', nodes=nodes,
+                                only=set()) == fam
+
+
+def _pool_graph(edges):
+    import networkx as nx
+    g = nx.Graph()
+    for x, y, w in edges:
+        g.add_edge(x, y, weight=w)
+    return g
+
+
+def test_12b_pools_unkeyed_fragments_tied_with_groups_known_answer():
+    from lgref.identify import v2
+    big = [frozenset({'g1', 'g2'})]
+    g = _pool_graph([
+        ('x', 'g1', 2.0), ('x', 'g2', 2.0),       # x: 2.0 to the group
+        ('x', 'y', 2.0),                          # ... and to y: pooled
+        ('y', 'g1', 1.0),
+        ('k', 'x', 5.0),                          # k is keyed: never pooled
+        ('w', 'g1', 3.0), ('w', 'g2', 3.0), ('w', 'y', 1.0),   # w: group
+        ('z', 'g1', 1.0)])                        # z: no fragment weight
+    frags = ['k', 'w', 'x', 'y', 'z']
+    assert v2.pool_fragments(frags, big, g, keyed={'k'}) == [{'x', 'y'}]
+    # strictly lower fragment weight is not pooled
+    g['x']['y']['weight'] = 1.0
+    g['y']['g1']['weight'] = 2.0
+    assert v2.pool_fragments(frags, big, g, keyed={'k'}) == []
+
+
+def test_12b_attach_keeps_every_statement_once_and_pools_apart():
+    from lgref.identify import v2
+    g = _pool_graph([('x', 'g1', 2.0), ('x', 'y', 2.0), ('y', 'g2', 1.0),
+                     ('z', 'g1', 1.0)])
+    level = [{'g1', 'g2'}, {'x'}, {'y'}, {'z'}]
+    nodes = ['g1', 'g2', 'x', 'y', 'z']
+    plain, _s, _o = v2.attach(level, set(), nodes, g)
+    pooled, _s, _o = v2.attach(level, set(), nodes, g, pool_unkeyed=set())
+    assert sorted(map(sorted, plain)) == [['g1', 'g2', 'x', 'y', 'z']]
+    assert sorted(map(sorted, pooled)) == [['g1', 'g2', 'z'], ['x', 'y']]
+    keyed, _s, _o = v2.attach(level, set(), nodes, g, pool_unkeyed={'x'})
+    assert sorted(map(sorted, keyed)) == [['g1', 'g2', 'x', 'y', 'z']]
+
+
+def _index_groups(method, game):
+    nodes = load(catalog.game_path(game))
+    return {frozenset(int(s.split('#')[1]) for s in grp)
+            for grp in method(nodes).groups}
+
+
+def test_12c_homestead_fish_hunt_buying_and_stocks():
+    got = _index_groups(methods.lgref_v23_c3f12c, 'homestead')
+    for grp in ({79, 81}, {82, 84}, {107, 114}, {24, 40, 220, 224},
+                {39, 211}, {72, 76, 77, 78}):
+        assert frozenset(grp) in got
+    raid = next(grp for grp in got if 174 in grp)
+    assert 179 in raid
+    assert not [grp for grp in got if len(grp) == 1]
+
+
+def test_12b_alone_homestead_separates_the_stock_statements():
+    got = _index_groups(methods.lgref_v23_c3f12b, 'homestead')
+    assert frozenset({24, 40, 220, 224}) in got
+    assert frozenset({81, 84, 179}) in got        # no K: the family stays
+
+
+def test_12c_corridor_equals_c3f():
+    assert _index_groups(methods.lgref_v23_c3f12c, 'corridor') == \
+        _index_groups(methods.lgref_v23_c3f, 'corridor')
+
+
+@pytest.mark.parametrize('game', ('tictactoe', 'breakthrough5', 'othello4',
+                                  'dropthree', 'montyhall'))
+def test_12c_leaves_the_other_small_games_as_c3f(game):
+    assert _index_groups(methods.lgref_v23_c3f12c, game) == \
+        _index_groups(methods.lgref_v23_c3f, game)
+
+
+def test_12c_nim_differs_from_c3f_only_by_the_succ_facts():
+    a = _index_groups(methods.lgref_v23_c3f, 'nim')
+    b = _index_groups(methods.lgref_v23_c3f12c, 'nim')
+    assert a - b == {frozenset({2, 6, 8, 9, 10, 11, 12, 13})}
+    assert b - a == {frozenset({2, 6, 13}), frozenset({8, 9, 10, 11, 12})}

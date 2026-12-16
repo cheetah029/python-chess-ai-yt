@@ -493,16 +493,20 @@ def _reads_own_state(node, any_fluent=False):
     return False
 
 
-def withhold_families(families, keys, floor, shape=None, nodes=None):
+def withhold_families(families, keys, floor, shape=None, nodes=None,
+                      only=None):
     """V2.3 amendment 10 (K): families minus the statements of every
     action key whose own group would be left with `floor` or fewer
-    statements once its family members are taken (but at least one)."""
+    statements once its family members are taken (but at least one).
+    With `only` (amendment 12a), only the action keys in `only`."""
     by_key = collections.defaultdict(set)
     for n, key in keys.items():
         by_key[key].add(n)
     by_id = {x.node_id: x for x in (nodes or ())}
     out = dict(families)
     for key, members in by_key.items():
+        if only is not None and key not in only:
+            continue
         taken = members & set(families)
         left = members - taken
         if taken and left and len(left) <= floor:
@@ -513,6 +517,40 @@ def withhold_families(families, keys, floor, shape=None, nodes=None):
     if shape is not None:               # a family of < 2 dissolves
         sizes = collections.Counter(out.values())
         out = {n: f for n, f in out.items() if sizes[f] > 1}
+    return out
+
+
+def _reads_action(node, action):
+    """Amendment 12a: a `legal` statement for `action`, or one reading it
+    through `does`."""
+    return action in node.actions_read or (
+        node.head_kind == 'legal' and node.action_type == action)
+
+
+def k_needed(families, keys, floor, groups, nodes):
+    """V2.3 amendment 12a (checked K): the action keys K would act on
+    (some statements taken by families, 1 to `floor` left) for which a
+    statement left is, in `groups` (the grouping without K), in a group
+    where no other statement reads that action."""
+    by_key = collections.defaultdict(set)
+    for n, key in keys.items():
+        by_key[key].add(n)
+    by_id = {x.node_id: x for x in nodes}
+    where = {}
+    for g in groups:
+        for s in g:
+            where[s] = g
+    out = set()
+    for key, members in by_key.items():
+        taken = members & set(families)
+        left = members - taken
+        if not (taken and left and len(left) <= floor):
+            continue
+        for s in left:
+            others = set(where.get(s, ())) - {s}
+            if not any(_reads_action(by_id[o], key[0]) for o in others):
+                out.add(key)
+                break
     return out
 
 
@@ -1020,7 +1058,7 @@ def _secondary(fragment, tied, big, g):
 
 
 def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
-           secondary=False, action_keys=None):
+           secondary=False, action_keys=None, pool_unkeyed=None):
     """C11' (V2.2, SUBJECTIVE SUPPORT ONLY; lgref-v22-declaration.md),
     the completion that never fuses groups.
 
@@ -1042,6 +1080,14 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
     of them, the one with the smallest `tie_hash`, so every statement is
     in exactly one group. Without `texts` it is the withdrawn draft's rule
     (a shared member of each), kept for its saved runs.
+
+    V2.3 amendment 12b (`pool_unkeyed`, the set of KEYED statement ids,
+    families included): first, an unkeyed fragment whose highest mean
+    C7 weight to another unkeyed fragment is positive and at least its
+    highest weight to any group of 2+ is pooled; each pooled fragment
+    joins the pooled fragments at its highest positive weight, and the
+    connected components become groups. A pooled fragment with no
+    positive pooled partner is attached as before. All decided at once.
 
     Returns (groups, shared, orphans): groups as sets (setup group
     last-in, untouched), `shared` the fragments that were tied between
@@ -1081,6 +1127,11 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
                 tied.append(j)
         return tied
 
+    pooled_groups = []
+    if pool_unkeyed is not None:                # amendment 12b
+        pooled_groups = pool_fragments(fragments, big, g, pool_unkeyed)
+        joined = set().union(*pooled_groups) if pooled_groups else set()
+        fragments = [f for f in fragments if f not in joined]
     added = collections.defaultdict(set)
     shared, orphans, alone = [], [], []
     for f in fragments:                    # all decided before any join
@@ -1122,9 +1173,53 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
         comps[find(i)].add(o)
     groups.extend(comps[r] for r in sorted(comps))
     groups.extend({f} for f in alone)
+    groups.extend(pooled_groups)
     if setup:
         groups.append(set(setup))
     return groups, sorted(shared), len(orphans)
+
+
+def pool_fragments(fragments, big, g, keyed):
+    """V2.3 amendment 12b: the groups the pooled unkeyed fragments form
+    (see `attach`). `keyed` is the set of keyed statement ids."""
+    free = sorted(f for f in fragments if f not in keyed)
+
+    def weight(f, other):
+        return affinity_weight(frozenset([f]), other, None, g)
+
+    zero = (0.0,)
+    pooled = []
+    for f in free:
+        to_frag = max([weight(f, frozenset([h])) for h in free if h != f]
+                      or [zero])
+        to_group = max([weight(f, u) for u in big] or [zero])
+        if to_frag > zero and to_frag >= to_group:
+            pooled.append(f)
+    parent = {f: f for f in pooled}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    joined = set()
+    for f in pooled:
+        scored = [(weight(f, frozenset([h])), h) for h in pooled if h != f]
+        scored = [(a, h) for a, h in scored if a > zero]
+        if not scored:
+            continue
+        best = max(a for a, _h in scored)
+        for a, h in scored:
+            if a == best:
+                joined |= {f, h}
+                rf, rh = find(f), find(h)
+                if rf != rh:
+                    parent[max(rf, rh)] = min(rf, rh)
+    comps = collections.defaultdict(set)
+    for f in joined:
+        comps[find(f)].add(f)
+    return [comps[r] for r in sorted(comps)]
 
 
 def also_used_by(nodes, groups, shared_apart=None, communities=None):
@@ -1228,7 +1323,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
              consumer=False, tie_keys='text', secondary=False,
              majority=None, round5=False, pure_only=False, round6=False,
              round7=False, connected=False, family_floor=None,
-             family_shape=None, no_cross_attach=False):
+             family_shape=None, no_cross_attach=False, checked_k=False,
+             pool_unkeyed=False, _only=None):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -1252,9 +1348,28 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     literals only (3), action families as groups (1) and definitions
     kept whole (2); `pure_only` restricts (2) to predicates that are not
     action-linked (amendment 7, round 5b); `round6` adds amendment 9;
-    `round7` adds amendment 10 on top of round 6.
+    `round7` adds amendment 10 on top of round 6. `checked_k`
+    (V2.3 amendment 12a) applies K (`family_floor`) only to the action
+    keys `k_needed` finds in the grouping without K, reusing its
+    consensus; `pool_unkeyed` is amendment 12b (`attach`).
     None of these
     changes the candidates."""
+    if checked_k and family_floor and keyed and round5 and _only is None:
+        kw = dict(seed=seed, threshold=threshold, split_rule=split_rule,
+                  completion=completion, affinity_name=affinity_name,
+                  token_split=token_split, bridge=bridge, keyed=keyed,
+                  overlap=overlap, consumer=consumer, tie_keys=tie_keys,
+                  secondary=secondary, majority=majority, round5=round5,
+                  pure_only=pure_only, round6=round6, round7=round7,
+                  connected=connected, no_cross_attach=no_cross_attach,
+                  pool_unkeyed=pool_unkeyed)
+        first = identify(nodes, together=together, **kw)
+        keys0 = rule_keys(nodes, exclusions=round5, parts=round6)
+        only = k_needed(action_families(nodes), keys0, family_floor,
+                        first.rule_level, nodes)
+        return identify(nodes, together=first.together,
+                        family_floor=family_floor, family_shape=family_shape,
+                        _only=frozenset(only), **kw)
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
     def ordered(groups):
@@ -1316,7 +1431,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             families = action_families(nodes)
             if family_floor:                        # V2.3 amendment 10/11b
                 families = withhold_families(families, keys, family_floor,
-                                             shape=family_shape, nodes=nodes)
+                                             shape=family_shape, nodes=nodes,
+                                             only=_only)
             keys.update(families)
         adjacency = None
         if connected:                       # V2.3 amendment 9 (F1)
@@ -1335,7 +1451,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
                 else statement_texts(nodes)),
             strict=tie_keys == 'structure', secondary=secondary,
             action_keys=(rule_keys(nodes, exclusions=round5, parts=round6)
-                         if no_cross_attach else None))       # 11a
+                         if no_cross_attach else None),       # 11a
+            pool_unkeyed=set(keys) if pool_unkeyed else None)  # 12b
         if majority == 'alone':                     # amendment 4 (iii)
             attached = place_alone(attached, setup, keys, nodes)
         if round5:                                  # amendment 6 (2)

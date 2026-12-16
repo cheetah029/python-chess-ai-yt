@@ -77,6 +77,10 @@ RULES_C3F11A = RULES_C3F + ('no_cross_attach',)
 RULES_C3F11B = RULES_C3F + ('k_own_state',)
 RULES_C3F11BP = RULES_C3F + ('k_any_state',)
 RULES_C3F11C = RULES_C3F + ('no_cross_attach', 'k_own_state')
+# Amendment 12: 12a checked K, 12b unkeyed fragment pooling, 12c both.
+RULES_C3F12A = RULES_C3F + ('k_checked',)
+RULES_C3F12B = RULES_C3F + ('pool_unkeyed',)
+RULES_C3F12C = RULES_C3F + ('k_checked', 'pool_unkeyed')
 #: amendment 7 on top of each alias candidate
 RULES_R7A = RULES_R4 + ('fluentflow',)
 RULES_R7C = RULES_R4N + ('fluentflow',)
