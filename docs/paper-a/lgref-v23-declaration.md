@@ -1242,3 +1242,25 @@ unremovable (it owns nothing) without reading the statement's form. 12e is its a
 Both are implemented and tested. Each goes through check 2 (cached removal checks on
 corridor, othello4, nim and homestead). The full battery runs on one final method (the
 coordinator's go): 12d if it equals 12c except on nim and loses nothing, otherwise 12c.
+
+### Amendment 12a′, results of checks 1 and 2 (2026-12-15)
+
+**Check 1, real code** (commit 7f475e5): equal to the scratch runs. 12d and 12e give nim
+exactly C3F's groups and every other dev game exactly 12c's groups. Against C3F: 0 new wrong
+pairs and 0 right pairs lost on all 8 dev games; homestead 461 right / 518 wrong (C3F
+449 / 542); no one-statement group added. Under the facts-as-rules rewrite (three forms),
+nim stays equal to C3F for both (tests pin it).
+
+**Check 2, cached removal checks** (`.agents/v23/out15/a12d_<game>.json`), plain and
+coverage-corrected; 12d and 12e are identical:
+
+| game | vs C3F | vs V2.2 | validity (C3F) |
+|---|---|---|---|
+| corridor | 0/6/0, 0/6/0 | 0/6/0, 0/6/0 | 4/10 (4/10) |
+| othello4 | 0/6/0, 0/6/0 | 0/6/0, 0/6/0 | 3/9 (3/9) |
+| nim | 0/3/0, 0/3/0 | 0/3/0, 0/3/0 | **1/6 (1/6)** |
+| homestead | 3/42/0, 4/41/0 | 3/41/1, 4/40/1 | 37/57 (35/55) |
+
+The other four small games have C3F's groups, so their removals are C3F's. Nim's validity
+cost is gone. **Final candidate: 12d** (`lgref_v23_c3f12d`), the declared primary. Its full
+battery runs with the coordinator's go (`.agents/v23/run12d_battery.sh`, `out16`).
