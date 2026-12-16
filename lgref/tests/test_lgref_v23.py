@@ -1123,7 +1123,8 @@ def test_12fg_equal_12d_on_the_dev_games(method, game):
 @pytest.mark.parametrize('method', ('lgref_v23_c3f12f', 'lgref_v23_c3f12g'))
 def test_12fg_corridor_case_split_equals_c3f(method):
     # the blind rewrites (#535) live on the measurement tree's branch
-    if 'case_split' not in getattr(R, 'FUNCTIONS', {}):
+    if 'case_split' not in dict(getattr(R, 'FUNCTIONS', {}),
+                                **getattr(R, 'BLIND_FUNCTIONS', {})):
         pytest.skip('case_split rewrite (#535) not on this branch')
     forms = parse_infix(open(catalog.game_path('corridor')).read())
     new, _prov = R.rewrite('case_split', forms, seed=0)
