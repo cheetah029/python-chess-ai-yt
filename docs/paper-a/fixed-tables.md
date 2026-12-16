@@ -427,6 +427,8 @@ The two test games added after the V1-V2.2 freezes (#588, 2026-12-15) were added
 
 LGREF's two verdicts are scored for "language, not an ablation candidate": the frozen reference first, then the amended one. The last column lists the rule statements that the definitive indicator (no state dependence at any depth) still marks as language. Under the amendment those are errors.
 
+These numbers were recorded at #400. Skirmish, checkers_4x4 and foxgeese_mini changed later (#575, no artificial limits), so their rows are computed on the copies frozen before that change (`lgref/bench/frozen/before575/`, read through `catalog.as_of('before575')`). On the current files their numbers differ; `python -m lgref.bench.setup` reports those.
+
 | game | definitive indicator P / R: frozen -> amended | #202 cluster verdict P / R: frozen -> amended | rules the indicator marks language (amended) |
 |---|---|---|---|
 | tictactoe | n/a / n/a -> n/a / n/a | n/a / n/a -> n/a / n/a | none |
