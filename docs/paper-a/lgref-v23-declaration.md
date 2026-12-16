@@ -1424,3 +1424,42 @@ pair on any dev game, no removal-check loss against C3F, invariance within noise
 Royal and Experiment 1 equal to C3F. It also wins buying, fish and hunt on homestead (raid
 with the coverage correction). Against V2.2 it keeps only loan's loss, amendment 10e's
 measure finding.
+
+---
+
+## Adoption record (2026-12-16): 12i is V2.3, replacing C3F
+
+**The user's instructions:**
+- standing: "if strictly better, adopt ... as V2.3";
+- 2026-12-16, after 12f's Royal 597 trade-off was reported: "If you can make a variant of 12f
+  that doesn't cause that tradeoff, do so quickly. If you think time constraints are too
+  tight, you can adopt it."
+
+**The evidence**, verified by the coordinator against the scored records:
+- Royal Chess 597, 669 and 772: identical to C3F by category pairs (597 3356 right / 573 wrong;
+  669 4576 / 1907; 772 7048 / 1555) and by alignment.
+- All 8 development games: 0 new wrong pairs and 0 right pairs lost against C3F on the reference
+  sheets; homestead 461 right / 518 wrong (C3F 449 / 542).
+- Invariance (8 dev games, 17 rewrites, 5 seeds): against C3F 0 clearly worse / 3 clearly
+  better / 133 within noise; against V2.2 0 / 63 / 73.
+- Homestead's removal check against C3F: 3 wins / 42 ties / 0 losses (4 / 41 / 0 with the
+  coverage correction): buying, fish and hunt, plus raid with the correction. No win is made
+  by a `legal`-only group, and no one-statement group is added.
+- Experiment 1 on homestead: identical to C3F on every targeted change. The run is 12d's,
+  reused because homestead's groups are identical under 12d, 12f and 12i (pinned by
+  `test_12fg_equal_12d_on_the_dev_games` and `test_12i_equals_12f_on_the_dev_games`).
+
+**C3F is superseded.** V2.3 is `lgref_v23_c3f12i` (`v23.RULES_C3F12I`): C3F + 12a (checked K)
++ 12b (unkeyed fragment pooling) + 12d (a pooled group must own something) + 12f (only state
+changes are withheld) + 12i (a frame statement whose enders share one group stays out of the
+pool). C3F stays runnable for the record.
+
+**The disclosed remaining loss against V2.2:** loan, in homestead's removal check (V2.2's
+closest exactness 7,984 against 29,576). This is amendment 10e's measure finding, unchanged
+from C3F: the blind references remove only `legal` statements, so a group that also holds
+loan's persistence statements is charged for them. C3F's other loss against V2.2, fish, is
+gone.
+
+**Follow-ons, run with `lgref_v23_c3f12i`:** the second removal analysis on reachable
+positions (`.agents/v23/out13`), then the primary Experiment 1 on the 8 dev games
+(`.agents/v23/out14`).
