@@ -378,6 +378,49 @@ by hand from the cut's definition.
   to name pass (PASS): on a full grid a player may still name the
   opponent's cells until each is found taken.
 
+## The held-out games, second batch (#560)
+
+Six more held-out games (`catalog.HELDOUT_BATCH_2`), written on
+2026-12-14. Their sheets, kinds, fixed-table verdicts and full-coverage
+removals were written by **the same Claude agent that wrote the games**
+(claude-opus-5-5), blind to every grouping and every result, under the
+conventions above. The author read, besides the games it wrote, the
+format references the #534 author read (this document, the protocol
+sections named above, `probes.py`, `wellformed.py`, `catalog.py`,
+`annotation.py`, the reference tests) and the existing sheets and
+variants of the development and held-out games for their conventions;
+never any grouping, result, run, or method code path (`lgref identify`,
+`lgref.bench.methods`, `setup`, `experiments`, `lgref.identify` beyond
+listing statements). The fixed tables were listed by hand from the
+cut's definition. Behaviour was established only by running the engine
+and the simulators.
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| mastermind_mini | 7 | 6 | — | seeing |
+| pig_dice | 7 | 6 | — | seeing |
+| liarsdice_mini | 7 | 5 | — | seeing, alternation |
+| konane_mini | 4 | 3 | — | opening |
+| atarigo_3x3 | 5 | 5 | — | — |
+| property_mini | 14 | 14 | — | — |
+| **total** | **44** | **39** | **0** | **5** |
+
+- **Konane `opening`**: without the opening (its phases and both
+  removals) play starts on a full board, where no jump exists, so the
+  start is terminal (tested).
+- **Liar's dice `alternation`**: if left keeps the move, left may call
+  its own bid, and that ending gives left two goal values (tested).
+- **`seeing`**: percepts only.
+- **Shared bookkeeping kept.** Pig's score (banked by holding, read by
+  winning) and whether a property-game player can pay (read by buying,
+  building, redeeming, bail and bankruptcy) stay where a removal would
+  otherwise destroy what another rule reads; each summary says so. The
+  property game's `payments` rule is the coin accounting itself: its
+  removal freezes every player's coins.
+- **Property `turns`** removes only the alternation (the player who has
+  the move keeps it); the phases of a turn stay, as they are what every
+  square's rule acts in.
+
 ## Test games added after the V1-V2.2 freezes (#588)
 
 Written on **2026-12-15** by the Claude agent that wrote the games,

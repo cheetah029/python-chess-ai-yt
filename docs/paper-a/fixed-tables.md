@@ -319,6 +319,80 @@ The six held-out games below (#534, 2026-12-08) were added by hand by the blind 
 | `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
 | `succ` | goal, legal, next, terminal | **language** | board geometry: the next row or column |
 
+The six held-out games of the second batch below (#560, 2026-12-14) were added by hand, from the cut's definition above, without running `lgref.bench.setup`.
+
+## mastermind_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `colour` | legal | **language** | vocabulary: the three colours of a peg |
+| `succ` | next | **language** | successor table: counting the guesses |
+
+## pig_dice
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `face` | legal | **rule** | the die shows 1, 2 or 3: the rolling rule's content |
+| `opponent` | goal, next | **language** | vocabulary: who the other player is |
+| `player` | goal, legal | **language** | vocabulary: which roles are players |
+| `plus` | goal, next, terminal | **language** | addition, defined from the successor table |
+| `reaches` | goal, terminal | **rule** | the target of 8: the winning rule's content |
+| `succ` | goal, next, terminal | **language** | successor table: counting points |
+
+## liarsdice_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `below` | legal | **language** | counting order over the bid ranks |
+| `face` | legal | **rule** | the faces a die shows and a bid names: rolling and bidding |
+| `less` | legal | **language** | counting order: the next rank |
+| `opponent` | legal, next | **language** | vocabulary: who the other player is |
+| `order` | legal | **rule** | the ranking of bids: the raising rule itself |
+| `player` | goal, legal | **language** | vocabulary: which roles are players |
+| `quantity` | legal | **rule** | a bid names 1 or 2 dice: the bidding rule's content |
+
+## konane_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `beside` | legal | **language** | board geometry: orthogonally adjacent cells |
+| `index` | goal, legal, next, terminal | **language** | board coordinates |
+| `line` | goal, legal, next, terminal | **language** | board geometry: three cells in a row or a column |
+| `opening` | legal | **rule** | the corners and the centre black may open from: the opening rule's content |
+| `opponent` | goal, legal, next, terminal | **language** | vocabulary: who the other player is |
+| `succ` | goal, legal, next, terminal | **language** | board geometry: the next row or column |
+
+## atarigo_3x3
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `index` | goal, terminal | **language** | board coordinates |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `stone` | goal, terminal | **language** | vocabulary: the two colours of stone |
+| `succ` | goal, terminal | **language** | board geometry: the next row or column |
+| `touches` | goal, terminal | **language** | board geometry: orthogonally adjacent points |
+
+## property_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `card` | legal | **rule** | the four chance cards: the chance rule's content |
+| `colour` | legal, next | **rule** | which streets form a set: the set rule's content |
+| `die` | legal | **rule** | the die shows 1, 2 or 3: the rolling rule's content |
+| `fare` | next | **rule** | station rent for one station or both: the station rule's content |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `partner` | legal, next | **rule** | the other street of a set: the set rule |
+| `player` | legal, next | **language** | vocabulary: which roles are players |
+| `plus` | legal, next | **language** | addition, defined from the successor table |
+| `price` | legal, next | **rule** | what each property costs: the buying rule's content |
+| `rent` | next | **rule** | the rent by street and level: the rent, set and house rules |
+| `site` | legal, next | **language** | board vocabulary: the squares that are properties |
+| `square` | next | **language** | board coordinates: the fourteen squares of the ring |
+| `station` | legal, next | **language** | board vocabulary: which square is which station |
+| `street` | legal, next | **language** | board vocabulary: which square is which street |
+| `succ` | legal, next | **language** | successor table: coins and squares |
+| `wrap` | next | **language** | board geometry: the ring closes after square 13 |
+
 The two test games added after the V1-V2.2 freezes (#588, 2026-12-15) were added by hand, mirroring their families' verdicts (checkers_4x4, leducholdem); the candidates were checked against `setup.fixed_table_candidates`.
 
 ## checkers_8x8

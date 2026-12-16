@@ -128,6 +128,27 @@ game_kinds:
   domineering_4x4:
     language: [opponent, succ]
     ambiguous: []
+  # ---- held-out games, second batch (2026-12-14, #560): written by
+  # Claude, blind to every grouping and result, before any grouping
+  # method was run on them
+  mastermind_mini:
+    language: [colour, succ]
+    ambiguous: []
+  pig_dice:
+    language: [opponent, player, plus, succ]
+    ambiguous: [face, reaches]
+  liarsdice_mini:
+    language: [below, less, opponent, player]
+    ambiguous: [face, order, quantity]
+  konane_mini:
+    language: [beside, index, line, opponent, succ]
+    ambiguous: [opening]
+  atarigo_3x3:
+    language: [index, opponent, stone, succ, touches]
+    ambiguous: []
+  property_mini:
+    language: [opponent, player, plus, site, square, station, street, succ, wrap]
+    ambiguous: [card, colour, die, fare, partner, price, rent]
   # ---- test games ADDED AFTER THE V1-V2.2 FREEZES (batch 3, 2026-12-15,
   # #588): written by Claude, blind to every grouping and result, before
   # any grouping method was run on them

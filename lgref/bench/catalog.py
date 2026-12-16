@@ -40,7 +40,8 @@ the other in test would leak the answer.
   heldout   added on 2026-12-08, after every V2.x result on the test
             set was known (so the test set had been seen): six new games
             never grouped by any method until V2.3 is frozen, scored once
-            in the declared final run. Never pooled with test.
+            in the declared final run. Never pooled with test. A second
+            batch of six (HELDOUT_BATCH_2) joined on 2026-12-14 (#560).
   excluded  a relative of a dev game, kept out of test. Empty since
             2026-12-14 (#559): the 3x4 Breakthrough and the two
             Kriegspiel tic-tac-toe games, the three it held, are now
@@ -185,7 +186,30 @@ GAMES = [
     Game('domineering_4x4', 'heldout', 'domineering', 'heldout',
          _new('domineering_4x4'), 'asymmetric moves: upright and across '
          'dominoes'),
+    # ---- held-out, SECOND BATCH (2026-12-14, #560): six more games from
+    # families in no set, written after every grouping method's runs and
+    # never grouped by any method until V2.3 is frozen; same guard
+    Game('mastermind_mini', 'heldout', 'mastermind', 'heldout',
+         _new('mastermind_mini'), 'hidden information: a secret code, '
+         'black and white answer pegs'),
+    Game('pig_dice', 'heldout', 'pig', 'heldout', _new('pig_dice'),
+         'chance: roll or hold, a 1 busts the turn'),
+    Game('liarsdice_mini', 'heldout', 'liarsdice', 'heldout',
+         _new('liarsdice_mini'), 'hidden dice and chance: rising bids, '
+         'a called bid is counted'),
+    Game('konane_mini', 'heldout', 'konane', 'heldout',
+         _new('konane_mini'), 'an opening of removals, then every move '
+         'is a jumping capture'),
+    Game('atarigo_3x3', 'heldout', 'go', 'heldout', _new('atarigo_3x3'),
+         'capture by liberties: groups found by recursive connection'),
+    Game('property_mini', 'heldout', 'property', 'heldout',
+         _new('property_mini'), 'large: buying, rent, sets, stations, houses, '
+         'mortgages, chance cards, jail; ends by bankruptcy alone'),
 ]
+
+#: The held-out games of the second batch (#560, 2026-12-14).
+HELDOUT_BATCH_2 = ('mastermind_mini', 'pig_dice', 'liarsdice_mini',
+                   'konane_mini', 'atarigo_3x3', 'property_mini')
 
 BY_NAME = {g.name: g for g in GAMES}
 

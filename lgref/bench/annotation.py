@@ -436,6 +436,76 @@ RULES = {
         'upright moves first. On a turn, upright covers two empty cells '
         'one above the other; across covers two empty cells side by side. '
         'A player who cannot cover two such cells on their turn loses.'),
+    # ---- held-out, second batch (2026-12-14, #560; never grouped
+    # before V2.3) ----
+    'mastermind_mini': (
+        'Two players, the coder and the breaker. First the coder secretly '
+        'picks a code of two pegs, each red, green or blue (colours may '
+        'repeat); the breaker does not see it. Then the breaker has up to '
+        'three guesses of two coloured pegs. Each guess is answered on the '
+        'board for both to see: a black peg for each peg of the right '
+        'colour in the right place, and a white peg for each further peg '
+        'whose colour is in the code but in the other place (each code peg '
+        'counts once). The coder sees every guess. Two black pegs win for '
+        'the breaker; if the third guess is not two black pegs, the coder '
+        'wins.'),
+    'pig_dice': (
+        'Two players, red and blue, each start with a score of 0; red '
+        'plays first. On a turn the player either rolls or holds. Chance '
+        'rolls a die showing 1, 2 or 3, and both players see it. A 1 '
+        'busts: this turn\'s points are lost and the turn passes. A 2 or 3 '
+        'adds to this turn\'s points and the player chooses again. Holding '
+        '(only once the turn has points) adds the turn\'s points to the '
+        'player\'s score and passes the turn. As soon as a player\'s score '
+        'plus this turn\'s points reaches 8 or more, that player wins.'),
+    'liarsdice_mini': (
+        'Two players, left and right, each have one die with faces 1, 2 '
+        'and 3. Chance rolls both dice; each player sees only their own. '
+        'Then they take turns, left first, bidding on the two dice '
+        'together: "at least Q dice show F", with Q 1 or 2. Each bid must '
+        'beat the last one: more dice, or as many dice and a higher face. '
+        'The first move must be a bid; after that a player either raises '
+        'or calls the last bid a lie. On a call both dice are shown: if '
+        'the bid was true the bidder wins, otherwise the caller wins.'),
+    'konane_mini': (
+        'A 4x4 board starts full of black and white stones in a '
+        'checkerboard pattern (black where the coordinates add up to an '
+        'even number). Black moves first. To open, black takes one of '
+        'its stones off a corner or the centre; then white takes off one '
+        'of its stones next to the gap. After that, every move is a jump: '
+        'a stone jumps over an adjacent enemy stone, along a row or a '
+        'column, into the empty cell just beyond, and the jumped stone is '
+        'removed. A player who cannot move on their turn loses.'),
+    'atarigo_3x3': (
+        'Two players, black and white, take turns placing a stone on an '
+        'empty point of a 3x3 board; black moves first. Stones of one '
+        'colour touching along rows and columns form a group, and a group '
+        'is captured when none of its stones touches an empty point. The '
+        'game ends as soon as a group is captured. A player who captures '
+        'an enemy group with their move wins; a player whose move leaves '
+        'only their own group without an empty neighbour loses.'),
+    'property_mini': (
+        'Two players, red and blue, move round a ring of fourteen squares: '
+        'Start, Elm, Chance, Oak, North station, Tax, Jail, Pine, South '
+        'station, Cedar, Go to jail, Birch, Toll, Maple. Both start on '
+        'Start with 8 coins; red plays first. There is no salary: coins '
+        'only change hands or go to the bank. On a turn, a player may '
+        'first build a house (2 coins) on a street of a whole colour set '
+        '(Elm and Oak brown, Pine and Cedar green, Birch and Maple blue), '
+        'at most one per street, or sell one back for 1 coin; and may '
+        'mortgage a property without a house for 1 coin, or redeem it for '
+        '2. Then chance rolls a die of 1 to 3 and the player moves on. An '
+        'unowned street (brown 2, green 3, blue 4) or station (2) may be '
+        'bought or left. On the other player\'s street the player pays '
+        'rent: 1 (blue 2); for a whole set brown 2, green 3, blue 4; with a '
+        'house 4, 5 and 6. A station costs 1, or 3 if the owner has both. '
+        'An owner in jail, or of a mortgaged property, collects nothing. '
+        'Tax costs 2 and Toll 3. Chance draws a card: a fine of 2, go to '
+        'jail, repairs (1 per house the player owns), or a birthday (the '
+        'other player gives 1). Go to jail sends the player to Jail. A '
+        'jailed player\'s next turn is lost, unless they pay 1 coin bail '
+        'and play it. A player who cannot pay is bankrupt and loses, and '
+        'that ends the game.'),
     # ---- test, added after the V1-V2.2 freezes (batch 3, #588) ----
     'checkers_8x8': (
         'English draughts on an 8x8 board, played on the dark squares. '
