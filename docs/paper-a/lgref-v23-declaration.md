@@ -1046,3 +1046,121 @@ games):
 2. Corridor's and homestead's removal checks from the cache, plain and coverage-corrected,
    against C3F and V2.2.
 3. A full battery only if the candidate passes cleanly and the coordinator agrees.
+
+---
+
+## Amendment 12 (2026-12-15): fish, hunt and stone buying without a trade-off, declared before code
+
+**Why.** Amendment 11's candidate 11b (K limited to own-state updates) passed its battery but
+is not strictly better. Counted as statement pairs on the reference sheets (a pair is right
+when the two statements share a sheet rule), it adds wrong pairs and loses right ones:
+- homestead: 13 new wrong pairs, 5 right pairs lost (C3F 449 right / 542 wrong; 11b 464 / 525);
+- corridor: 2 new wrong pairs, 2 right pairs lost (C3F 45 / 16; 11b 45 / 18). This was not
+  seen before: corridor's removal check tied.
+
+The user's target stands: no new wrong pair and no lost right pair on any development game
+with a sheet, no loss in the removal checks, invariance within noise, Experiment 1 and Royal
+Chess not worse, no new one-statement groups, no win made by a `legal`-only group.
+
+**Diagnosis** (traced step by step through `v2.identify` on C3F and 11b). The consensus
+communities are identical: K changes only the rule keys. The damage comes from three
+places, none of them the targeted step itself:
+
+1. **Homestead's stock statements follow a tie-break.** `gain` (#24), the `has` frame (#40),
+   orchard's fruit update (#220) and heating's wood update (#224) are fragments for C11′:
+   they have no key and no community piece. Each is tied, at its highest mean C7 weight
+   (2.0; 1.0 for #24), between four or five groups of 2+: the `has`-update families. The
+   secondary key (most total weight, then the largest group) sends them to the largest
+   family, the grain family (#81 fish, #84 hunt, #179 raid). K dissolves that family, so the
+   tie-break sends them to the next family, the coin family (#75 voyage, #197 loan): 8 new
+   wrong pairs. Their weight to each other (2.0) equals their weight to those groups.
+2. **K fires on a key group that holds only a blocked persistence statement.** The key
+   (buy, no subject) holds `alters` (#111, in a family), the coin payment (#112, in a family
+   with festival's #185) and the flock frame #124 (`… & ~does(P,buy(sheep)) & …`), which is
+   keyed only through a negated `does`. With #124 the only statement left, K withholds
+   #112, so #112 and #124 form a 2-statement group. C13 then moves the `wolves` and `lambs`
+   helpers (#120, #122) to their one keyed caller, #124: 5 new wrong pairs, 5 right pairs
+   lost. In C3F, #124 is a one-statement key group that C11′ attaches to the sheep group,
+   as the sheet has it.
+3. **Corridor: K splits a family that C3F already places right.** Hold's key group is left
+   with `legal(P,hold)` (#12) alone, so K withholds `next(at(P,A)) :- does(P,hold) &
+   true(at(P,A))` (#31). The `at` family dissolves and wait's member (#32) joins wait's
+   tempo statements. In C3F, C11′ already attaches #12 to the `at` family, which reads
+   `hold`: hold's lone statement was not misplaced.
+
+Fish, hunt and stone buying differ from corridor's hold in exactly this: in C3F their lone
+`legal` statement lands in a group where no statement reads that action (voyage's group;
+the turns-and-`legal` group).
+
+**The candidates** (each an off-by-default option on C3F; tags in `v23.py`):
+
+- **12a, checked K (`k_checked`).** 11b's K, applied only to an action key that needs it.
+  First C3F's grouping is computed. For each key that K would act on (some of its statements
+  went to families and 1 to k are left), K applies only if one of the statements left is,
+  in C3F's grouping, in a group where no other statement reads that action (a `legal`
+  statement for it, or a `does` of it). Then the grouping is recomputed with K (11b's
+  own-state form) for those keys only. The consensus communities are reused, not rerun.
+- **12b, unkeyed fragment pooling (`pool_unkeyed`).** A C11′ step before attachment. An
+  unkeyed fragment (no C12 key and no family) whose highest mean C7 weight to another
+  unkeyed fragment is positive and at least its highest weight to any group of 2+ is
+  pooled. Each pooled fragment joins the pooled fragments at its highest positive weight,
+  and the connected components become groups. A pooled fragment with no positive pooled
+  partner is attached as before. Every decision is made at once, so no order matters. This
+  generalises C11′'s orphan step: today fragments join each other only when they have
+  weight 0 to every group.
+- **12c, both (`k_checked` + `pool_unkeyed`).** The main candidate.
+
+**Variations** (all dry-run on the 8 dev games, grouping and pairs):
+- K's floor k = 1 and k = 2;
+- own-state updates only (11b) and any fluent read (11b′);
+- K's floor counting only statements that read the action positively (as 10d and 10f do);
+- 12a's "reads the action" counting positive reads only;
+- K without the own-state restriction (amendment 10's K) under 12a + 12b;
+- 12b's threshold "at least" against "strictly more";
+- 12b over all fragments, keyed ones included, against unkeyed ones only.
+
+**Scratch dry runs made during the diagnosis.** As in 10a, the diagnosis used scratch
+emulations (monkeypatched `v2` steps; `.agents/v23/diag12/try12.py`), on the 8 dev games,
+grouping and pairs only. New wrong pairs / right pairs lost against C3F, summed over the 8
+games (homestead and corridor are the only games with any):
+
+| candidate | corridor | homestead | total |
+|---|---|---|---|
+| 11b | 2 / 2 | 13 / 5 | 15 / 7 |
+| 12a alone | 0 / 0 | 8 / 0 | 8 / 0 |
+| 12b alone | 0 / 0 | 0 / 0 (12 wrong pairs removed) | 0 / 0 |
+| **12c** | 0 / 0 | **0 / 0** (12 right pairs gained, 24 wrong removed) | **0 / 0** |
+| 12c, k = 2; 11b′; positive-only floor; positive-only reads | equal to 12c | equal to 12c | 0 / 0 |
+| 12c without the own-state restriction | 0 / 0 | 4 / 0 | 4 / 0 |
+| 12c with 12b over all fragments | 0 / 0 | 0 / 0 | 0 / 0 |
+| 12b over all fragments, alone | 0 / 0 | 4 / 3 | 4 / 3 |
+| 12c with 12b "strictly more" | 0 / 0 | 8 / 0 | 8 / 0 |
+| 11b + positive-only floor + 12b (no check) | 2 / 2 | 0 / 0 | 2 / 2 |
+
+- 12c's homestead groups: fish (#79, #81), hunt (#82, #84) and stone buying (#107, #114)
+  each become a `legal` with its effect; raid gets its grain gain back (#179); voyage gets
+  its stone gain back (#76); the stock statements (#24, #40, #220, #224) become their own
+  group; the two `noop` legal statements (#39, #211) stay together without the stray `legal`
+  statements. No one-statement group anywhere. 12a's K fires only on homestead, for fish,
+  hunt and (buy, stone).
+- 12c changes exactly one other game: nim, where 12b pools the five `succ` facts (no sheet
+  rule) into their own group instead of the taking group. No sheet pair changes.
+- The variations that equal 12c are not separate candidates: the simplest form (k = 1,
+  own-state, no positive-only refinements) is declared. 12b is kept to unkeyed fragments,
+  which is clean alone; over all fragments it pools stray `legal` statements.
+
+**Checks, in order** (the dry runs are repeated with the real code first and must equal the
+scratch ones):
+1. Grouping-only dry run and pair counts on the 8 dev games, for 12a, 12b and 12c.
+2. Cached removal checks, plain and coverage-corrected, against C3F and V2.2: corridor,
+   othello4 and nim (12b changes nim's groups), then homestead. 12c and 12b are run, so 12c's
+   effect can be split.
+3. The full battery (invariance on the 8 dev games, Royal Chess 597 / 669 / 772, Experiment 1
+   on homestead) for 12c only if it passes 1 and 2 cleanly, and only after the main session
+   agrees.
+
+**Tests:** a hand-built game where K fires only when the lone `legal` sits with no reader of
+its action; one where it does not fire (corridor's shape); a hand-built pool of unkeyed
+fragments tied with groups; a keyed fragment never pooled; homestead's groups as above;
+corridor equal to C3F; the other small games equal to C3F (nim: equal except the `succ`
+group); mutation checks (the reader check off, the pool off) fail tests.
