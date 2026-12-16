@@ -1463,3 +1463,38 @@ gone.
 **Follow-ons, run with `lgref_v23_c3f12i`:** the second removal analysis on reachable
 positions (`.agents/v23/out13`), then the primary Experiment 1 on the 8 dev games
 (`.agents/v23/out14`).
+
+### V2.3 (12i) follow-ons, results (2026-12-16)
+
+**Second removal analysis, on positions the reference variant can reach**
+(`.agents/v23/out13/reach12i_<game>.json`; scorer `.agents/v23/score_reach12i.py`):
+- Every unrestricted recomputation equals its stored exactness: 0 mismatches on all 8 games.
+- Rows are cached by removal text, so only 9 new homestead removals were evaluated (399
+  reused), in 20 minutes.
+- On the seven small games, 12i ties C3F and frozen V2.2 everywhere, in both analyses (static
+  and sampled).
+- Homestead, wins / ties / losses of 12i, plain then coverage-corrected:
+
+| against | primary analysis (full positions) | second analysis, static | second analysis, sampled |
+|---|---|---|---|
+| C3F | 3/42/0, 4/41/0 | 4/41/0, 5/40/0 | 4/41/0, 5/40/0 |
+| V2.2 | 3/41/1, 4/40/1 | 4/41/0, 6/39/0 | 4/41/0, 6/39/0 |
+| V2.1 | 41/3/1, 42/2/1 | 41/4/0, 42/2/1 | 41/4/0, 42/2/1 |
+| V0 | 44/0/1, 43/0/2 | 44/1/0, 43/1/1 | 44/1/0, 43/1/1 |
+
+- On reachable positions, loan's loss to V2.2 disappears (tie), as amendment 10e predicted.
+- Voyage becomes a win: closest exactness 0 against 755 for both C3F and V2.2.
+- Buying, fish and hunt stay wins.
+
+**Primary Experiment 1 on the 8 dev games** (`.agents/v23/out14/exp1_lgref_v23_c3f12i_<game>.json`;
+scorer `.agents/v23/score_exp1_12i.py`):
+- Per targeted change, the closest valid intervention compared by exactness, wins / ties /
+  losses of 12i, pool only and pool + displayed groups, over the 17 targeted changes:
+  - against V0, 17/0/0 both scopes;
+  - against V2.1, 0/17/0;
+  - against V2.2, 0/17/0;
+  - against C3F (homestead only, out10), 0/4/0.
+- Dropthree and montyhall have no reference variants (no rows), as for every version.
+- V2.2's breakthrough5 run was redone: the first attempt (2026-12-15 22:57) was stopped by the
+  memory watchdog (a pool worker, swap growth), not a bug. Its log is kept as
+  `exp1_lgref_v22_breakthrough5.failed_watchdog_2026-12-15.log`.
