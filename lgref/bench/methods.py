@@ -874,7 +874,9 @@ def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
     checked = 'k_checked' in rules                    # amendment 12a
     if checked:
         floor, shape = 1, 'own'
-    pool = 'pool_unkeyed' in rules                    # amendment 12b
+    pool = ('owns' if 'pool_owns' in rules else         # amendment 12a′
+            'static' if 'pool_static' in rules else
+            'pool_unkeyed' in rules)                  # amendment 12b
     if not views and not aside and view is nodes:
         return _v23_after(
             _lgref_v22(nodes, seed=seed, together=together,
@@ -1142,6 +1144,21 @@ def lgref_v23_c3f12c(nodes, seed=0, together=None, **_kw):
                            'lgref_v23_c3f12c')
 
 
+def lgref_v23_c3f12d(nodes, seed=0, together=None, **_kw):
+    """Amendment 12a′: 12c with a pooled group required to own
+    something."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12D,
+                           'lgref_v23_c3f12d')
+
+
+def lgref_v23_c3f12e(nodes, seed=0, together=None, **_kw):
+    """Amendment 12a′: 12c with static table entries never pooled."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12E,
+                           'lgref_v23_c3f12e')
+
+
 def lgref_v23_r7a(nodes, seed=0, together=None, **_kw):
     """Amendment 7 (fluent-flow reading) on r4 (full A + B)."""
     from lgref.identify import v23
@@ -1244,6 +1261,8 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_c3f12a', lgref_v23_c3f12a),
     ('lgref_v23_c3f12b', lgref_v23_c3f12b),
     ('lgref_v23_c3f12c', lgref_v23_c3f12c),
+    ('lgref_v23_c3f12d', lgref_v23_c3f12d),
+    ('lgref_v23_c3f12e', lgref_v23_c3f12e),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),

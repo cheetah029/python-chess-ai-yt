@@ -1001,3 +1001,78 @@ def test_12c_nim_differs_from_c3f_only_by_the_succ_facts():
     b = _index_groups(methods.lgref_v23_c3f12c, 'nim')
     assert a - b == {frozenset({2, 6, 8, 9, 10, 11, 12, 13})}
     assert b - a == {frozenset({2, 6, 13}), frozenset({8, 9, 10, 11, 12})}
+
+
+# ---- amendment 12a′ (12d: a pooled group owns something; 12e: static) ------
+
+def test_12d_owns_nothing_known_answers():
+    from lgref.identify import v2
+    callers = {'a': {'x'}, 'b': {'a'}, 'c': set(), 'd': {'c'}}
+    assert v2.owns_nothing({'a', 'b'}, callers)           # b through a
+    assert not v2.owns_nothing({'c', 'd'}, callers)       # c is uncalled
+    assert not v2.owns_nothing({'b'}, {'b': {'b'}})       # self-call only
+    # a member called only from an unprotected member is not protected
+    assert not v2.owns_nothing({'a', 'c', 'd'}, {'a': {'x'}, 'd': {'c'}})
+
+
+def test_12e_static_entries_known_answer():
+    from lgref.identify import v2
+    nodes = _nodes(_game(
+        'succ(0,1)', 'succ(1,2)',
+        'big(N) :- succ(N,2)',
+        'twice(1) :- succ(0,1)',
+        'ready(1) :- true(on(1))',
+        'next(on(1)) :- does(P,go)'))
+    ids = {n.index: n.node_id for n in nodes}
+    # ground static heads only: the facts and twice(1); big(N) is not
+    # ground, ready(1) reads a fluent, next(...) is not a definition
+    assert v2.static_entries(nodes) == {ids[0], ids[1], ids[3]}
+
+
+def _facts_as_rules(text, body):
+    """Every non-keyword ground fact written as a rule with a trivially
+    true body: 'own' a fresh fact per fact, 'distinct' fresh distinct
+    constants, 'hub' one shared fact."""
+    forms, out, extra = parse_infix(text), [], []
+    for k, f in enumerate(forms):
+        name = f[0] if isinstance(f, tuple) else f
+        if (isinstance(f, tuple) and f[0] == '<=') or name in (
+                'init', 'role', 'base', 'input'):
+            out.append(f)
+        elif body == 'own':
+            out.append(('<=', f, 'trivially_%d' % k))
+            extra.append('trivially_%d' % k)
+        elif body == 'hub':
+            out.append(('<=', f, 'trivially_true'))
+        else:
+            out.append(('<=', f, ('distinct', 'ka_%d' % k, 'kb_%d' % k)))
+    return normalize(out + (['trivially_true'] if body == 'hub' else extra))
+
+
+@pytest.mark.parametrize('method', ('lgref_v23_c3f12d', 'lgref_v23_c3f12e'))
+@pytest.mark.parametrize('body', (None, 'own', 'distinct', 'hub'))
+def test_12de_nim_is_c3f_also_with_facts_written_as_rules(method, body):
+    text = open(catalog.game_path('nim')).read()
+    nodes = (load(catalog.game_path('nim')) if body is None
+             else _facts_as_rules(text, body))
+    n0 = len(load(catalog.game_path('nim')))
+
+    def groups(m):
+        g = methods.run(m, nodes)
+        return {frozenset(int(s.split('#')[1]) for s in grp
+                          if int(s.split('#')[1]) < n0)
+                for grp in g.groups} - {frozenset()}
+    assert groups(method) == groups('lgref_v23_c3f')
+
+
+@pytest.mark.parametrize('method', ('lgref_v23_c3f12d', 'lgref_v23_c3f12e'))
+def test_12de_equal_12c_on_homestead(method):
+    assert _index_groups(getattr(methods, method), 'homestead') == \
+        _index_groups(methods.lgref_v23_c3f12c, 'homestead')
+
+
+@pytest.mark.parametrize('game', ('tictactoe', 'corridor', 'breakthrough5',
+                                  'othello4', 'dropthree', 'montyhall'))
+def test_12d_leaves_the_small_games_as_c3f(game):
+    assert _index_groups(methods.lgref_v23_c3f12d, game) == \
+        _index_groups(methods.lgref_v23_c3f, game)

@@ -1058,7 +1058,8 @@ def _secondary(fragment, tied, big, g):
 
 
 def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
-           secondary=False, action_keys=None, pool_unkeyed=None):
+           secondary=False, action_keys=None, pool_unkeyed=None,
+           pool_mode=None, pool_nodes=None):
     """C11' (V2.2, SUBJECTIVE SUPPORT ONLY; lgref-v22-declaration.md),
     the completion that never fuses groups.
 
@@ -1088,6 +1089,9 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
     joins the pooled fragments at its highest positive weight, and the
     connected components become groups. A pooled fragment with no
     positive pooled partner is attached as before. All decided at once.
+    `pool_mode` (amendment 12a′, with `pool_nodes`): 'owns' drops a
+    pooled component every member of which is called from outside it
+    (12d); 'static' never pools a static table entry (12e).
 
     Returns (groups, shared, orphans): groups as sets (setup group
     last-in, untouched), `shared` the fragments that were tied between
@@ -1129,7 +1133,8 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
 
     pooled_groups = []
     if pool_unkeyed is not None:                # amendment 12b
-        pooled_groups = pool_fragments(fragments, big, g, pool_unkeyed)
+        pooled_groups = pool_fragments(fragments, big, g, pool_unkeyed,
+                                       mode=pool_mode, nodes=pool_nodes)
         joined = set().union(*pooled_groups) if pooled_groups else set()
         fragments = [f for f in fragments if f not in joined]
     added = collections.defaultdict(set)
@@ -1179,9 +1184,56 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
     return groups, sorted(shared), len(orphans)
 
 
-def pool_fragments(fragments, big, g, keyed):
+def static_entries(nodes):
+    """Amendment 12a′ (12e): ids of the static table entries: a ground
+    head whose predicate is static (no definition reads a fluent or an
+    action, or calls a non-static predicate, at any depth)."""
+    defs = collections.defaultdict(list)
+    for n in nodes:
+        if n.head_predicate:
+            defs[n.head_predicate].append(n)
+    dynamic, changed = set(), True
+    while changed:
+        changed = False
+        for pred, clauses in defs.items():
+            if pred not in dynamic and any(
+                    n.fluents_read or n.actions_read
+                    or n.body_predicates & dynamic
+                    or n.head_kind not in ('derived', 'fact')
+                    for n in clauses):
+                dynamic.add(pred)
+                changed = True
+
+    def ground(term):
+        if isinstance(term, str):
+            return not term.startswith('?')
+        return all(ground(t) for t in term)
+    return {n.node_id for n in nodes
+            if n.head_kind in ('derived', 'fact')
+            and n.head_predicate not in dynamic
+            and ground(n.raw[1] if n.kind == 'rule' else n.raw)}
+
+
+def owns_nothing(component, callers):
+    """Amendment 12a′ (12d): every member of `component` is called from
+    outside it, directly or through members so called (the closure the
+    ownership split protects). `callers`: `callers_of`."""
+    protected, changed = set(), True
+    while changed:
+        changed = False
+        for s in component - protected:
+            if (callers.get(s, set()) - {s}) - (component - protected):
+                protected.add(s)
+                changed = True
+    return protected == set(component)
+
+
+def pool_fragments(fragments, big, g, keyed, mode=None, nodes=None):
     """V2.3 amendment 12b: the groups the pooled unkeyed fragments form
-    (see `attach`). `keyed` is the set of keyed statement ids."""
+    (see `attach`). `keyed` is the set of keyed statement ids. `mode`
+    'owns' / 'static' are amendment 12a′'s 12d / 12e (need `nodes`)."""
+    if mode == 'static':
+        keyed = set(keyed) | static_entries(nodes)
     free = sorted(f for f in fragments if f not in keyed)
 
     def weight(f, other):
@@ -1219,7 +1271,11 @@ def pool_fragments(fragments, big, g, keyed):
     comps = collections.defaultdict(set)
     for f in joined:
         comps[find(f)].add(f)
-    return [comps[r] for r in sorted(comps)]
+    out = [comps[r] for r in sorted(comps)]
+    if mode == 'owns':
+        callers = callers_of(nodes)
+        out = [c for c in out if not owns_nothing(c, callers)]
+    return out
 
 
 def also_used_by(nodes, groups, shared_apart=None, communities=None):
@@ -1452,7 +1508,9 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             strict=tie_keys == 'structure', secondary=secondary,
             action_keys=(rule_keys(nodes, exclusions=round5, parts=round6)
                          if no_cross_attach else None),       # 11a
-            pool_unkeyed=set(keys) if pool_unkeyed else None)  # 12b
+            pool_unkeyed=set(keys) if pool_unkeyed else None,  # 12b
+            pool_mode=(pool_unkeyed if pool_unkeyed in ('owns', 'static')
+                       else None), pool_nodes=nodes)          # 12a′
         if majority == 'alone':                     # amendment 4 (iii)
             attached = place_alone(attached, setup, keys, nodes)
         if round5:                                  # amendment 6 (2)

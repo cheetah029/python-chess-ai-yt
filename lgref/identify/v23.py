@@ -81,6 +81,10 @@ RULES_C3F11C = RULES_C3F + ('no_cross_attach', 'k_own_state')
 RULES_C3F12A = RULES_C3F + ('k_checked',)
 RULES_C3F12B = RULES_C3F + ('pool_unkeyed',)
 RULES_C3F12C = RULES_C3F + ('k_checked', 'pool_unkeyed')
+# Amendment 12a′: 12c with a pooled group required to own something (12d),
+# or with static table entries never pooled (12e).
+RULES_C3F12D = RULES_C3F + ('k_checked', 'pool_unkeyed', 'pool_owns')
+RULES_C3F12E = RULES_C3F + ('k_checked', 'pool_unkeyed', 'pool_static')
 #: amendment 7 on top of each alias candidate
 RULES_R7A = RULES_R4 + ('fluentflow',)
 RULES_R7C = RULES_R4N + ('fluentflow',)
