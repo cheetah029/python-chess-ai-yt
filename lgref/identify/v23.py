@@ -85,6 +85,11 @@ RULES_C3F12C = RULES_C3F + ('k_checked', 'pool_unkeyed')
 # or with static table entries never pooled (12e).
 RULES_C3F12D = RULES_C3F + ('k_checked', 'pool_unkeyed', 'pool_owns')
 RULES_C3F12E = RULES_C3F + ('k_checked', 'pool_unkeyed', 'pool_static')
+# Amendment 12a″: 12f = 12d with K withholding only state changes; 12g =
+# 12f in one pass (no reader check), K's floor counting positive readers.
+RULES_C3F12F = RULES_C3F12D + ('k_change',)
+RULES_C3F12G = RULES_C3F + ('k_own_state', 'k_change', 'k_pos',
+                            'pool_unkeyed', 'pool_owns')
 #: amendment 7 on top of each alias candidate
 RULES_R7A = RULES_R4 + ('fluentflow',)
 RULES_R7C = RULES_R4N + ('fluentflow',)

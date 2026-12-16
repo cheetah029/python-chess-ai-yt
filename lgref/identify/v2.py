@@ -475,9 +475,16 @@ def action_families(nodes):
     return out
 
 
-def _reads_own_state(node, any_fluent=False):
+def _reads_own_state(node, any_fluent=False, change=False):
     """Amendment 11b: a `next` statement with a positive `true(h(...))`
-    where h is the fluent its head sets (11b': any fluent)."""
+    where h is the fluent its head sets (11b': any fluent). With
+    `change` (amendment 12a″, 12f), also: its head term is not identical
+    to a `true(...)` term it reads (persistence under an action does not
+    change the state)."""
+    if change and _reads_own_state(node, any_fluent):
+        head = node.raw[1][1]
+        return not any(isinstance(g, tuple) and g[0] == 'true'
+                       and g[1] == head for g in node.raw[2:])
     raw = node.raw
     if not (isinstance(raw, tuple) and raw and raw[0] == '<='):
         return False
@@ -493,12 +500,23 @@ def _reads_own_state(node, any_fluent=False):
     return False
 
 
+def _reads_action_positively(node):
+    """Amendment 12a″ (12g): a `legal` statement, or one with a `does`
+    not under a negation (10d / 10f's notion)."""
+    if node.head_kind == 'legal':
+        return True
+    return node.kind == 'rule' and any(
+        isinstance(g, tuple) and g[0] == 'does' for g in node.raw[2:])
+
+
 def withhold_families(families, keys, floor, shape=None, nodes=None,
-                      only=None):
+                      only=None, positive=False):
     """V2.3 amendment 10 (K): families minus the statements of every
     action key whose own group would be left with `floor` or fewer
     statements once its family members are taken (but at least one).
-    With `only` (amendment 12a), only the action keys in `only`."""
+    With `only` (amendment 12a), only the action keys in `only`. Shape
+    'own_change' is 12f's; `positive` (12g) counts only the statements
+    left that read the action positively."""
     by_key = collections.defaultdict(set)
     for n, key in keys.items():
         by_key[key].add(n)
@@ -509,10 +527,13 @@ def withhold_families(families, keys, floor, shape=None, nodes=None,
             continue
         taken = members & set(families)
         left = members - taken
+        if positive:
+            left = {n for n in left if _reads_action_positively(by_id[n])}
         if taken and left and len(left) <= floor:
             for n in taken:
                 if shape is None or _reads_own_state(
-                        by_id[n], any_fluent=shape == 'any'):
+                        by_id[n], any_fluent=shape == 'any',
+                        change=shape == 'own_change'):
                     out.pop(n, None)
     if shape is not None:               # a family of < 2 dissolves
         sizes = collections.Counter(out.values())
@@ -1380,7 +1401,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
              majority=None, round5=False, pure_only=False, round6=False,
              round7=False, connected=False, family_floor=None,
              family_shape=None, no_cross_attach=False, checked_k=False,
-             pool_unkeyed=False, _only=None):
+             pool_unkeyed=False, family_positive=False, _only=None):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -1418,7 +1439,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
                   secondary=secondary, majority=majority, round5=round5,
                   pure_only=pure_only, round6=round6, round7=round7,
                   connected=connected, no_cross_attach=no_cross_attach,
-                  pool_unkeyed=pool_unkeyed)
+                  pool_unkeyed=pool_unkeyed, family_positive=family_positive)
         first = identify(nodes, together=together, **kw)
         keys0 = rule_keys(nodes, exclusions=round5, parts=round6)
         only = k_needed(action_families(nodes), keys0, family_floor,
@@ -1488,7 +1509,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             if family_floor:                        # V2.3 amendment 10/11b
                 families = withhold_families(families, keys, family_floor,
                                              shape=family_shape, nodes=nodes,
-                                             only=_only)
+                                             only=_only,
+                                             positive=family_positive)
             keys.update(families)
         adjacency = None
         if connected:                       # V2.3 amendment 9 (F1)

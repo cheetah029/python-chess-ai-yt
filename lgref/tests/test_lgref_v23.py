@@ -1076,3 +1076,60 @@ def test_12de_equal_12c_on_homestead(method):
 def test_12d_leaves_the_small_games_as_c3f(game):
     assert _index_groups(methods.lgref_v23_c3f12d, game) == \
         _index_groups(methods.lgref_v23_c3f, game)
+
+
+# ---- amendment 12a″ (12f: only state changes withheld; 12g: one pass) -----
+
+def test_12f_persistence_under_an_action_is_not_a_state_change():
+    from lgref.identify import v2
+    nodes = _nodes(_game(
+        'next(at(P,A)) :- does(P,hold) & true(at(P,A))',
+        'next(at(P,B)) :- does(P,step) & true(at(P,A)) & succ(A,B)',
+        'next(c(P)) :- does(P,a) & true(d(P))'))
+    keep, move, other = nodes
+    assert v2._reads_own_state(keep) and v2._reads_own_state(move)
+    assert not v2._reads_own_state(keep, change=True)   # head == a read
+    assert v2._reads_own_state(move, change=True)
+    assert not v2._reads_own_state(other, change=True)  # not its own fluent
+
+
+def test_12g_floor_counts_only_positive_readers():
+    from lgref.identify import v2
+    nodes = _nodes(_game(
+        'next(c(P,M)) :- does(P,a) & true(c(P,N)) & succ(N,M)',
+        'next(c(P,M)) :- does(P,b) & true(c(P,N)) & succ(N,M)',
+        'next(f(P)) :- true(f(P)) & ~does(P,a)',
+        'legal(P,b) :- true(control(P))',
+        'next(g(P)) :- does(P,b)'))
+    keys = v2.rule_keys(nodes, exclusions=True, parts=True)
+    fam = v2.action_families(nodes)
+    assert len(fam) == 2
+    # a's only other statement is a blocked persistence: K counts it
+    # without `positive` (and withholds), not with it
+    plain = v2.withhold_families(fam, keys, 1, shape='own_change',
+                                 nodes=nodes)
+    pos = v2.withhold_families(fam, keys, 1, shape='own_change',
+                               nodes=nodes, positive=True)
+    assert plain == {} and pos == fam
+
+
+@pytest.mark.parametrize('method', ('lgref_v23_c3f12f', 'lgref_v23_c3f12g'))
+@pytest.mark.parametrize('game', DEV)
+def test_12fg_equal_12d_on_the_dev_games(method, game):
+    assert _index_groups(getattr(methods, method), game) == \
+        _index_groups(methods.lgref_v23_c3f12d, game)
+
+
+@pytest.mark.parametrize('method', ('lgref_v23_c3f12f', 'lgref_v23_c3f12g'))
+def test_12fg_corridor_case_split_equals_c3f(method):
+    # the blind rewrites (#535) live on the measurement tree's branch
+    if 'case_split' not in getattr(R, 'FUNCTIONS', {}):
+        pytest.skip('case_split rewrite (#535) not on this branch')
+    forms = parse_infix(open(catalog.game_path('corridor')).read())
+    new, _prov = R.rewrite('case_split', forms, seed=0)
+    nodes = normalize(new)
+
+    def groups(m):
+        return {frozenset(g) for g in methods.run(m, nodes).groups}
+    assert groups(method) == groups('lgref_v23_c3f')
+    assert groups('lgref_v23_c3f12d') != groups('lgref_v23_c3f')
