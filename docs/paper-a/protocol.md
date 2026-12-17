@@ -1371,3 +1371,44 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     median 10 plies, longest 62; checkers median 6, longest 34;
     skirmish median 16, longest 121; fox and geese median 34, longest
     152.
+
+- **2026-12-15 (#579), an old bug fixed, at the user's decision.**
+  - *The bug.* Standard GDL requires every role to have exactly one goal
+    value in every terminal state. Tic-tac-toe, Nim, Corridor and
+    drop-three gave the loser no goal value (tic-tac-toe and drop-three
+    also gave neither player one on a full board); the engine read a
+    missing value as 0 and `wellformed.check` tolerated it, so nothing
+    flagged it. Found by a scan of every game while building batch 3.
+  - *The fix.* The missing goal values were added at the end of each
+    description, so no earlier statement moves: tic-tac-toe
+    `goal(oplayer,0) :- line(x)`, `goal(xplayer,0) :- line(o)`,
+    `goal(P,50) :- role(P) & ~open & ~line(x) & ~line(o)`; Nim
+    `goal(P,0) :- empty_pile & role(P) & ~true(control(P))`; Corridor
+    `goal(P,0) :- home(Q) & role(P) & distinct(P,Q)`; drop-three
+    `goal(yellow,0) :- line(r)`, `goal(red,0) :- line(y)`,
+    `goal(P,50) :- role(P) & ~open & ~line(r) & ~line(y)`. Every score
+    already given is unchanged on every reachable state (checked
+    exhaustively); the new statements are in each sheet's ending rule,
+    and the removals of the ending (and Nim's targeted
+    `last_taker_wins`, whose loser rule is turned round with its winner
+    rule) remove or change them too. No other edit.
+  - *3x4 Breakthrough and skirmish* have the same defect; they are fixed
+    the same way once #568 and #577, which change them, have landed.
+  - *Results.* The frozen versions' results on these games are rerun on
+    the fixed descriptions and reported next to the old numbers.
+  - *Old records stay reproducible (stage 'before579').* No recorded
+    number changes. As for #575, each fixed game's description, sheet,
+    variants, kinds and fixed-table entries are kept as they were, under
+    `lgref/bench/frozen/before579/` (`catalog.FROZEN_COPIES`). The code
+    that reproduces a record made before both changes reads every frozen
+    copy, `catalog.as_of(*catalog.ALL_STAGES)`: the V2.1 and V2.2
+    snapshots, the V2.0/V2.1 review groupings and the human-check items.
+    `as_of` takes several stages; a game frozen at more than one stage in
+    force reads its earliest copy. The metric-11 rows of these four games
+    are the same on the old and the fixed descriptions, so that table
+    keeps reading 'before575' alone
+    (`lgref/tests/test_paper_a_frozen_copies_579.py`).
+  - *Not changed here:* `behaviour.validity`'s `_defects` checks only for
+    two goal values, not for none. Adding that check would change which
+    interventions count as valid, so it is a separate, declared
+    measurement decision for later.

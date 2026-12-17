@@ -176,6 +176,9 @@ changes:
       - remove: "terminal :- ~open\n"
       - remove: "goal(red,100) :- line(r)\n"
       - remove: "goal(yellow,100) :- line(y)\n"
+      - remove: "goal(yellow,0) :- line(r)\n"
+      - remove: "goal(red,0) :- line(y)\n"
+      - remove: "goal(P,50) :- role(P) & ~open & ~line(r) & ~line(y)\n"
     probes:
       - id: a_row_does_not_end
         role: changed

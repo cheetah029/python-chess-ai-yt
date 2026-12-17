@@ -90,19 +90,28 @@ PATHS = {
 # description states the Tiny Endgame activation (772 statements).
 # #570 re-recorded forms, nodes and edges (trace unchanged): promotions
 # join turn_squares and capture_turn (776 statements).
+# #579 re-recorded nim, corridor and tictactoe: their descriptions gained
+# the missing goal values (every role has one at every end), so forms,
+# nodes, edges and rules change by design. The old descriptions
+# reproduce the old records exactly. Each trace was compared component
+# by component (states, legal moves, terminal flags, goals, mover,
+# feature columns) between the old and new descriptions: Nim's and
+# Corridor's are identical (the engine read a missing goal as 0, which
+# is now stated), and tic-tac-toe's differ only in the goals of its two
+# full-board draws, 0/0 before and 50/50 now: the fix itself.
 BEFORE = {
     'royal': {'forms': '0e572b0a8a348580', 'nodes': '26d7374045e7791e',
               'edges': '2328e325db3137e2', 'trace': '7922ee8390607e96',
               'trace_len': 6},
-    'nim': {'forms': '5cd578b991194c67', 'nodes': '27c15717df191d83',
-            'edges': '6f68f4578b8b08ee', 'rules': '4f8608fa4a9572e0',
+    'nim': {'forms': '4651b915bfd8e50f', 'nodes': '33032fe924128474',
+            'edges': 'c41602a2a0716765', 'rules': '98aa64dd1eb230ed',
             'trace': 'bfb4c4dd00023f87', 'trace_len': 27},
-    'corridor': {'forms': '55d1795a30a41a9e', 'nodes': '268a41569e03f4ba',
-                 'edges': '192debb0f42a975b', 'rules': 'd8c54f26268967f3',
+    'corridor': {'forms': '305dba2398600a43', 'nodes': 'd10da84a3db3193a',
+                 'edges': '9a568f2f1fe8ac86', 'rules': 'ab85a259b9860a01',
                  'trace': '17284403f102be02', 'trace_len': 76},
-    'tictactoe': {'forms': 'c83dc2c7afa38d0d', 'nodes': '7d3e5dbc840e5269',
-                  'edges': '69861cf74b73d8f5', 'rules': 'e44fa31c601bea0a',
-                  'trace': '6912760d17232cb4', 'trace_len': 55},
+    'tictactoe': {'forms': '7dd5abef8ecb8dd3', 'nodes': '741fc1e61b90c69b',
+                  'edges': '913930f724da0f27', 'rules': '674f7ddf20047ae7',
+                  'trace': 'a1c14622e19afb97', 'trace_len': 55},
     'montyhall': {'forms': '931f8c596c26ea12', 'nodes': 'b7f2155a546f789c',
                   'edges': 'fb60b1037f902417', 'rules': 'c49b8914f1f08495',
                   'trace': 'c92052342be22b66', 'trace_len': 24},

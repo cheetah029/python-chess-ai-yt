@@ -1,0 +1,201 @@
+# Full-coverage reference variants for drop-three (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet. Drop-three had no targeted variants.
+# Convention PASS: a player left with no legal move by a removal, where
+# the game has no rule for it, passes (noop).
+#
+# cell(C,R,W): column C = 1..4, row R = 1..3 from the bottom; W is r, y
+# or b (blank). Every probe state lists all twelve cells.
+game: dropthree
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, dropping, ending, gravity, lines]
+targeted: {}
+not_covered: {}
+changes:
+
+  - id: full_no_dropping
+    rule: dropping
+    kind: coverage
+    summary: >-
+      No counter is ever dropped: the player to move can only pass (PASS
+      convention) and the grid keeps its cells. Turns still alternate;
+      the grid never fills and no line forms, so the game never ends.
+    edits:
+      - replace: "legal(P,drop(C)) :- true(control(P)) & landing(C,R)"
+        with: "legal(P,noop) :- true(control(P))"
+      - remove: "next(cell(C,R,r)) :- does(red,drop(C)) & landing(C,R)\n"
+      - remove: "next(cell(C,R,y)) :- does(yellow,drop(C)) & landing(C,R)\n"
+      - replace: "next(cell(C,R,W)) :- true(cell(C,R,W)) & distinct(W,b)"
+        with: "next(cell(C,R,W)) :- true(cell(C,R,W))"
+      - remove: "next(cell(C,R,b)) :- true(cell(C,R,b)) & does(P,drop(D)) & distinct(C,D)\n"
+      - remove: "next(cell(C,R,b)) :- true(cell(C,R,b)) & does(P,drop(C)) & ~landing(C,R)\n"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at the start red can only pass
+        state: control(red) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b) cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b) cell(4,1,b) cell(4,2,b) cell(4,3,b)
+        expect:
+          - moves: red
+            are: noop
+      - id: b_pass_keeps_grid
+        role: changed
+        says: red passes; the grid is unchanged and yellow is to move
+        state: control(red) cell(1,1,y) cell(1,2,b) cell(1,3,b) cell(2,1,r) cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b) cell(4,1,b) cell(4,2,b) cell(4,3,b)
+        play: red=noop yellow=noop
+        expect:
+          - holds: control(yellow)
+          - holds: cell(1,1,y)
+          - holds: cell(1,2,b)
+      - id: c_line_still_wins
+        role: unchanged
+        says: three red in a row still ends the game and red wins
+        state: control(yellow) cell(1,1,r) cell(1,2,y) cell(1,3,b) cell(2,1,r) cell(2,2,y) cell(2,3,b) cell(3,1,r) cell(3,2,b) cell(3,3,b) cell(4,1,b) cell(4,2,b) cell(4,3,b)
+        expect:
+          - terminal: true
+          - goal: red 100
+
+  - id: full_no_gravity
+    rule: gravity
+    kind: coverage
+    summary: >-
+      Counters do not fall: a player puts a counter into ANY empty cell,
+      and it stays there. Without gravity a column no longer picks the
+      cell, so the move names the cell, drop(C,R) (a replace: the move
+      vocabulary changes). Turns, lines and the ending are unchanged.
+    edits:
+      - replace: "legal(P,drop(C)) :- true(control(P)) & landing(C,R)"
+        with: "legal(P,drop(C,R)) :- true(control(P)) & landing(C,R)"
+      - replace: "next(cell(C,R,r)) :- does(red,drop(C)) & landing(C,R)"
+        with: "next(cell(C,R,r)) :- does(red,drop(C,R))"
+      - replace: "next(cell(C,R,y)) :- does(yellow,drop(C)) & landing(C,R)"
+        with: "next(cell(C,R,y)) :- does(yellow,drop(C,R))"
+      - replace: "next(cell(C,R,b)) :- true(cell(C,R,b)) & does(P,drop(D)) & distinct(C,D)"
+        with: "next(cell(C,R,b)) :- true(cell(C,R,b)) & does(P,drop(D,S)) & distinct(C,D)"
+      - replace: "next(cell(C,R,b)) :- true(cell(C,R,b)) & does(P,drop(C)) & ~landing(C,R)"
+        with: "next(cell(C,R,b)) :- true(cell(C,R,b)) & does(P,drop(C,S)) & distinct(R,S)"
+      - replace: "landing(C,1) :- true(cell(C,1,b))"
+        with: "landing(C,R) :- true(cell(C,R,b))"
+      - remove: "landing(C,R) :- true(cell(C,R,b)) & below(Q,R) & ~true(cell(C,Q,b))\n"
+    probes:
+      - id: a_any_empty_cell
+        role: changed
+        says: a counter may be put into a cell with an empty cell below it
+        state: control(red) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b) cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b) cell(4,1,b) cell(4,2,b) cell(4,3,b)
+        expect:
+          - legal: red drop(2,3)
+      - id: b_counter_stays
+        role: changed
+        says: the counter stays in the chosen cell; the cells below stay empty
+        state: control(red) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b) cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b) cell(4,1,b) cell(4,2,b) cell(4,3,b)
+        play: red=drop(2,3) yellow=noop
+        expect:
+          - holds: cell(2,3,r)
+          - holds: cell(2,1,b)
+          - holds: control(yellow)
+      - id: c_line_still_wins
+        role: unchanged
+        says: three red in a row still ends the game and red wins
+        state: control(yellow) cell(1,1,r) cell(1,2,y) cell(1,3,b) cell(2,1,r) cell(2,2,y) cell(2,3,b) cell(3,1,r) cell(3,2,b) cell(3,3,b) cell(4,1,b) cell(4,2,b) cell(4,3,b)
+        expect:
+          - terminal: true
+          - goal: red 100
+      - id: d_full_grid_ends
+        role: unchanged
+        says: a full grid with no line still ends the game
+        state: control(red) cell(1,1,r) cell(1,2,y) cell(1,3,r) cell(2,1,y) cell(2,2,r) cell(2,3,y) cell(3,1,y) cell(3,2,r) cell(3,3,y) cell(4,1,r) cell(4,2,y) cell(4,3,r)
+        expect:
+          - terminal: true
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: red drops every turn and yellow only waits.
+      Dropping, gravity, lines and the ending are unchanged.
+    edits:
+      - replace: "next(control(red)) :- true(control(yellow))"
+        with: "next(control(yellow)) :- true(control(yellow))"
+      - replace: "next(control(yellow)) :- true(control(red))"
+        with: "next(control(red)) :- true(control(red))"
+    probes:
+      - id: a_red_keeps_move
+        role: changed
+        says: after red drops, red still has the move
+        state: control(red) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b) cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b) cell(4,1,b) cell(4,2,b) cell(4,3,b)
+        play: red=drop(2) yellow=noop
+        expect:
+          - holds: control(red)
+      - id: b_drop_unchanged
+        role: unchanged
+        says: the counter falls to the bottom of its column
+        state: control(red) cell(1,1,b) cell(1,2,b) cell(1,3,b) cell(2,1,b) cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b) cell(4,1,b) cell(4,2,b) cell(4,3,b)
+        play: red=drop(2) yellow=noop
+        expect:
+          - holds: cell(2,1,r)
+          - holds: cell(2,2,b)
+
+  - id: full_no_lines
+    rule: lines
+    kind: coverage
+    summary: >-
+      No three-in-a-line counts: a line neither ends the game nor wins.
+      The game ends only when the grid is full, with no winner.
+    edits:
+      - remove: "line(W) :- hline(W)\n"
+      - remove: "line(W) :- vline(W)\n"
+      - remove: "line(W) :- dline(W)\n"
+    probes:
+      - id: a_row_does_not_end
+        role: changed
+        says: three red in a row does not end the game
+        state: control(yellow) cell(1,1,r) cell(1,2,y) cell(1,3,b) cell(2,1,r) cell(2,2,y) cell(2,3,b) cell(3,1,r) cell(3,2,b) cell(3,3,b) cell(4,1,b) cell(4,2,b) cell(4,3,b)
+        expect:
+          - terminal: false
+          - legal: yellow drop(4)
+      - id: b_full_grid_ends
+        role: unchanged
+        says: a full grid still ends the game
+        state: control(red) cell(1,1,r) cell(1,2,y) cell(1,3,r) cell(2,1,y) cell(2,2,r) cell(2,3,y) cell(3,1,y) cell(3,2,r) cell(3,3,y) cell(4,1,r) cell(4,2,y) cell(4,3,r)
+        expect:
+          - terminal: true
+
+  - id: full_no_ending
+    rule: ending
+    kind: coverage
+    summary: >-
+      The game never ends and nobody wins: neither a line nor a full
+      grid ends it. Once the grid is full the player to move passes
+      (PASS convention). Dropping and turns are unchanged.
+    edits:
+      - replace: "terminal :- line(r)\n"
+        with: "legal(P,noop) :- true(control(P)) & ~open\n"
+      - remove: "terminal :- line(y)\n"
+      - remove: "terminal :- ~open\n"
+      - remove: "goal(red,100) :- line(r)\n"
+      - remove: "goal(yellow,100) :- line(y)\n"
+    probes:
+      - id: a_row_does_not_end
+        role: changed
+        says: three red in a row does not end the game
+        state: control(yellow) cell(1,1,r) cell(1,2,y) cell(1,3,b) cell(2,1,r) cell(2,2,y) cell(2,3,b) cell(3,1,r) cell(3,2,b) cell(3,3,b) cell(4,1,b) cell(4,2,b) cell(4,3,b)
+        expect:
+          - terminal: false
+      - id: b_full_grid_passes
+        role: changed
+        says: a full grid does not end the game; the player to move passes
+        state: control(red) cell(1,1,r) cell(1,2,y) cell(1,3,r) cell(2,1,y) cell(2,2,r) cell(2,3,y) cell(3,1,y) cell(3,2,r) cell(3,3,y) cell(4,1,r) cell(4,2,y) cell(4,3,r)
+        expect:
+          - terminal: false
+          - moves: red
+            are: noop
+      - id: c_drop_unchanged
+        role: unchanged
+        says: a counter lands on the lowest empty cell of its column
+        state: control(red) cell(1,1,y) cell(1,2,b) cell(1,3,b) cell(2,1,r) cell(2,2,b) cell(2,3,b) cell(3,1,b) cell(3,2,b) cell(3,3,b) cell(4,1,b) cell(4,2,b) cell(4,3,b)
+        play: red=drop(1) yellow=noop
+        expect:
+          - holds: cell(1,2,r)
+          - holds: control(yellow)

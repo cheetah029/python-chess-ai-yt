@@ -45,6 +45,8 @@ changes:
     edits:
       - replace: "goal(P,100) :- empty_pile & true(control(P))"
         with: "goal(first,100) :- empty_pile & true(control(second))\ngoal(second,100) :- empty_pile & true(control(first))"
+      - replace: "goal(P,0) :- empty_pile & role(P) & ~true(control(P))"
+        with: "goal(P,0) :- empty_pile & true(control(P))"
     probes:
       - id: a_last_taker_wins
         role: changed
