@@ -143,7 +143,10 @@ def scatter(change_set, owners=None):
     total = float(len(change_set))
     shares = [n / total for n in by_type.values()]
     if len(shares) > 1:
-        entropy = -sum(p * math.log(p) for p in shares) / math.log(
+        # fsum is correctly rounded, so the result does not depend on
+        # the order of `shares`, which follows a set's iteration order
+        # and so varies between runs (#605).
+        entropy = -math.fsum(p * math.log(p) for p in shares) / math.log(
             len(shares))
     else:
         entropy = 0.0
