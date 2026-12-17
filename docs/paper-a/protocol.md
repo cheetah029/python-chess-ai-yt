@@ -507,9 +507,13 @@ development and test, and so does drop-three, which never had any.
 Until then none had them. That was a precedent set when Monty Hall
 joined development (#358), not a limit of the machinery: Experiment 1
 compares legal moves, successors, endings and payoffs over full states,
-which a GDL-II or GDL-III game has like any other. The real limit is
-percepts, which are never behaviour atoms, so no change acts only
-through `sees`. Probes evaluate one state without a history of
+which a GDL-II or GDL-III game has like any other. Since #565 (the
+user's decision of 2026-12-14) percepts are behaviour too, a fifth atom
+kind (`sees`). These 18 changes were written before #565: none edits a
+`sees` rule, and each changes the state behaviour (legal moves,
+successors, ending or payoff), as its discriminating probe shows, so
+none acts only through `sees`. Percept-only targeted changes are left
+to a later issue. Probes evaluate one state without a history of
 percepts, so a change whose effect depends on what a player knows is
 probed by what needs no knowledge (the speaker can only pass; nature's
 moves; the ending).
@@ -1247,8 +1251,10 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     FREEZES and written blind (see "Targeted changes for the
     hidden-information games").
   - *Why.* As many games as possible in Experiment 1. The earlier
-    absence was a precedent, not a limit; percepts remain outside
-    the behaviour, so no change acts only through them.
+    absence was a precedent, not a limit. The changes were written
+    before #565 made percepts behaviour; none edits a `sees` rule and
+    each changes the state behaviour, so none acts only through `sees`.
+    Percept-only targeted changes are left to a later issue.
   - *Results.* No method was run on them in this change. The frozen
     methods' Experiment 1 is rerun on these variants only and reported
     as post-freeze; the declaration's counts (10 test games with

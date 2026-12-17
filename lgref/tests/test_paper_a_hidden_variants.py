@@ -7,8 +7,9 @@ on the development set, the five card and puzzle games on the test set),
 and drop-three had none either. That was a precedent, not a limit of the
 machinery: Experiment 1 compares legal moves, successors, endings and
 payoffs over full states, which a GDL-II or GDL-III game has like any
-other. The real limit is percepts, which are never behaviour atoms, so a
-change may not act only through `sees`.
+other. Since #565 percepts are behaviour too (the `sees` atom kind);
+these changes were written before it, and none acts only through `sees`.
+Percept-only targeted changes are left to a later issue.
 
 What is pinned here, and why:
 

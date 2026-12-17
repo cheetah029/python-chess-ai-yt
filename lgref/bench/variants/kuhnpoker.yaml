@@ -10,9 +10,10 @@
 # variants is a post-freeze rerun, reported as such.
 #
 # Every change is visible in the state behaviour (legal moves,
-# successors, ending, payoff); none touches percepts (`sees`), which are
-# never behaviour atoms. Probes evaluate one state without a history of
-# percepts.
+# successors, ending, payoff); none edits a percept rule (`sees`), so
+# none acts only through percepts, which are behaviour since #565 (these
+# changes were written before it). Probes evaluate one state without a
+# history of percepts.
 game: kuhnpoker
 author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #567'
 added: 'ADDED AFTER THE V1-V2.2 FREEZES: 2026-12-14, #567, written blind'
