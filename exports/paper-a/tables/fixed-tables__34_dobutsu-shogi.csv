@@ -1,0 +1,13 @@
+table,reaches,verdict,why
+`base`,next,rule,a captured hen returns to the hand as a chick: the hand rule's content
+`code`,"goal, next, terminal",language,"vocabulary: a name for each piece, to record positions"
+`count`,next,language,successor table: counting pieces in hand
+`diagstep`,"goal, legal, terminal",language,board geometry: one step diagonally
+`farrow`,"goal, next, terminal",rule,which row promotes a chick and wins by the try: the promotion and try rules' content
+`forward`,"goal, legal, terminal",language,board geometry: forward for each side
+`near`,"goal, legal, terminal",language,board geometry: the next row or column either way
+`opponent`,"goal, legal, next, terminal",language,vocabulary: who the other player is
+`orthstep`,"goal, legal, terminal",language,board geometry: one step along a row or a column
+`reach`,"goal, legal, terminal",rule,how each kind of piece moves: the movement rules themselves
+`square`,"goal, legal, next, terminal",language,board coordinates: the twelve squares
+`succ`,"goal, legal, terminal",language,board geometry: the next row or column

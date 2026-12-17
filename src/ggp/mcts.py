@@ -81,6 +81,20 @@ def _restore(game, snapshot):
     game.state = set(snapshot)
 
 
+def _save_trajectory(game):
+    """What `step` adds to besides the state: the repetition history
+    and, for GDL-III, the play history (#592)."""
+    return dict(game.repetition_history), game.history
+
+
+def _restore_trajectory(game, saved):
+    """Undo every `step` made since `_save_trajectory`, so rollouts
+    neither grow the real game's history without bound nor count their
+    imagined positions as repetitions of the real game (#592)."""
+    game.repetition_history = dict(saved[0])
+    game.history = saved[1]
+
+
 class MCTSPlayer:
     """MCTS-driven move chooser for a GGPGame.
 
@@ -109,6 +123,7 @@ class MCTSPlayer:
         `game` state. Does NOT mutate `game` — snapshots/restores
         around the search."""
         saved = _snapshot(game)
+        trajectory = _save_trajectory(game)
         try:
             root = MCTSNode(saved, to_move=self.role)
             self._ensure_untried_actions(root, game)
@@ -119,6 +134,7 @@ class MCTSPlayer:
                 return root.untried_actions[0]
             for _ in range(self.n_rollouts):
                 _restore(game, saved)
+                _restore_trajectory(game, trajectory)
                 self._iterate(root, game)
             # Pick the most-visited child (robust child).
             best_action = None
@@ -130,6 +146,7 @@ class MCTSPlayer:
             return best_action
         finally:
             _restore(game, saved)
+            _restore_trajectory(game, trajectory)
 
     # ---- single MCTS iteration ----------------------------------------
 

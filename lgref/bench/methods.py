@@ -656,7 +656,10 @@ def lgref_v22_f1(nodes, seed=0, together=None, **_kw):
 def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                _label='lgref_v22', _secondary=True, _majority=None,
                _round5=False, _pure_only=False, _round6=False,
-               _round7=False):
+               _round7=False, _all_nodes=None, _attach=None,
+               _connected=False, _family_floor=None, _family_shape=None,
+               _no_cross=False, _checked_k=False, _pool_unkeyed=False,
+               _family_positive=False):
     """LGREF V2.2 (#499; lgref-v22-declaration.md with its pre-test
     corrections). The rule level: C12's rule keys (one group per action
     and subject, read from `legal` and `does`), the rest of each
@@ -679,7 +682,14 @@ def _lgref_v22(nodes, seed=0, together=None, _tie_keys='structure',
                          overlap=False, consumer=True, tie_keys=_tie_keys,
                          secondary=_secondary, majority=_majority,
                          round5=_round5, pure_only=_pure_only,
-                         round6=_round6, round7=_round7)
+                         round6=_round6, round7=_round7,
+                         connected=_connected, family_floor=_family_floor,
+                         family_shape=_family_shape, no_cross_attach=_no_cross,
+                         checked_k=_checked_k, pool_unkeyed=_pool_unkeyed,
+                         family_positive=_family_positive)
+    if _attach is not None:         # V2.3 amendment 2 (a): plumbing back
+        result.rule_level = _attach(result.rule_level)
+    nodes = _all_nodes or nodes
     contexts = list(result.contexts)
     level_context = [(frozenset(g), frozenset()) for g in result.rule_level]
     display = [v2.Candidate(g, (), 'display', len(contexts))
@@ -790,6 +800,442 @@ def lgref_v22_i1(nodes, seed=0, together=None, **_kw):
                       _secondary=False)
 
 
+def lgref_v23_r1(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 1 (#532, lgref-v23-declaration.md): frozen
+    V2.2 (round 6) run on the value-flow reading of the statements
+    (`lgref.identify.v23.semantic_view`). With no view form anywhere the
+    nodes are unchanged and the grouping is V2.2's."""
+    from lgref.identify import v23
+    view, views = v23.semantic_view(nodes)
+    if views:
+        together = None     # a caller's co-assignment read the literal view
+    grouping = _lgref_v22(view, seed=seed, together=together,
+                          _label='lgref_v23_r1', _majority='alone',
+                          _round5=True, _pure_only=True, _round6=True)
+    grouping.info['views'] = sorted(views)
+    return grouping
+
+
+def lgref_v23_r2(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 2 (#532): amendment 1's value-flow reading,
+    plus (a) plumbing statements left out of the grouping and re-attached
+    to the displayed group holding most of their callee's rules, (b) the
+    guards over relations identical up to name, (c) a variable never read
+    as an action name. With nothing to view, no plumbing and no variable
+    move the grouping is V2.2's."""
+    from lgref.identify import v23
+    view, views, plumbing = v23.analyse(nodes)
+    if not views and not plumbing and view is nodes:
+        return _lgref_v22(nodes, seed=seed, together=together,
+                          _label='lgref_v23_r2', _majority='alone',
+                          _round5=True, _pure_only=True, _round6=True)
+    keep = [n for n in view if n.index not in plumbing]
+    attach = v23.attacher(view, plumbing)
+    grouping = _lgref_v22(keep, seed=seed, together=None,
+                          _label='lgref_v23_r2', _majority='alone',
+                          _round5=True, _pure_only=True, _round6=True,
+                          _all_nodes=view, _attach=attach)
+    grouping.info['views'] = sorted(views)
+    grouping.info['plumbing'] = sorted(plumbing)
+    return grouping
+
+
+def lgref_v23_r3(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 3 (#532): amendment 2, plus each unused
+    transition copy with a unique twin set aside during grouping and
+    re-attached to its twin's group."""
+    from lgref.identify import v23
+    view, views, aside = v23.analyse(nodes, v23.RULES_R3, with_twins=True)
+    if not views and not aside and view is nodes:
+        return _lgref_v22(nodes, seed=seed, together=together,
+                          _label='lgref_v23_r3', _majority='alone',
+                          _round5=True, _pure_only=True, _round6=True)
+    keep = [n for n in view if n.index not in aside]
+    grouping = _lgref_v22(keep, seed=seed, together=None,
+                          _label='lgref_v23_r3', _majority='alone',
+                          _round5=True, _pure_only=True, _round6=True,
+                          _all_nodes=view,
+                          _attach=v23.attacher(view, aside))
+    grouping.info['views'] = sorted(views)
+    grouping.info['set_aside'] = sorted(aside)
+    return grouping
+
+
+def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
+    from lgref.identify import v23
+    view, views, aside = v23.analyse(nodes, rules, with_twins=True,
+                                     keep_aliases=keep_aliases)
+    connected = 'connected' in rules              # amendment 9 (F1)
+    floor = (2 if 'family_floor_2' in rules else      # amendment 10 (K)
+             1 if 'family_floor_1' in rules else None)
+    shape = ('own' if 'k_own_state' in rules else      # amendment 11b
+             'any' if 'k_any_state' in rules else None)
+    if shape:
+        floor = 1
+    cross = 'no_cross_attach' in rules                # amendment 11a
+    checked = 'k_checked' in rules                    # amendment 12a
+    if checked:
+        floor, shape = 1, 'own'
+    if 'k_change' in rules:                           # amendment 12a″
+        floor, shape = 1, 'own_change'
+    positive = 'k_pos' in rules                       # amendment 12a″ (12g)
+    pool = ('owns_frame' if 'pool_frame_ender' in rules else  # 12a‴
+            'owns' if 'pool_owns' in rules else         # amendment 12a′
+            'static' if 'pool_static' in rules else
+            'pool_unkeyed' in rules)                  # amendment 12b
+    if not views and not aside and view is nodes:
+        return _v23_after(
+            _lgref_v22(nodes, seed=seed, together=together,
+                       _label=label, _majority='alone',
+                       _round5=True, _pure_only=True, _round6=True,
+                       _connected=connected, _family_floor=floor,
+                       _family_shape=shape, _no_cross=cross,
+                       _checked_k=checked, _pool_unkeyed=pool,
+                       _family_positive=positive),
+            nodes, rules)
+    keep = [n for n in view if n.index not in aside]
+    grouping = _lgref_v22(keep, seed=seed, together=None, _label=label,
+                          _majority='alone', _round5=True, _pure_only=True,
+                          _round6=True, _all_nodes=view,
+                          _attach=v23.attacher(view, aside),
+                          _connected=connected, _family_floor=floor,
+                          _family_shape=shape, _no_cross=cross,
+                          _checked_k=checked, _pool_unkeyed=pool,
+                          _family_positive=positive)
+    grouping.info['views'] = sorted(views)
+    grouping.info['set_aside'] = sorted(aside)
+    return _v23_after(grouping, view, rules)
+
+
+def _v23_after(grouping, view, rules):
+    """Amendment 10b/10c's after-completion steps: K4 ('lone_apart')
+    moves a lone action-keyed statement out of a group holding another
+    action's keyed statements; K3t ('toggle_pair') merges a toggle
+    pair's legal groups."""
+    from lgref.identify import v2, v23
+    lone = 'lone_apart' in rules or 'lone_apart_pos' in rules
+    if not lone and 'toggle_pair' not in rules:
+        return grouping
+    groups = [set(g) for g in grouping.groups]
+    core = [set(g) for g in grouping.core]
+    if lone:
+        keys = v2.rule_keys(view, exclusions=True, parts=True)
+        lones = v23.lone_statements(view)
+        if 'lone_apart_pos' in rules:                   # amendment 10f
+            by_id = {n.node_id: n for n in view}
+            lones = {s: k for s, k in lones.items()
+                     if v23.reads_action_positively(by_id[s])}
+        for sid, key in sorted(lones.items()):
+            i = next(j for j, g in enumerate(groups) if sid in g)
+            if any(keys.get(o) not in (None, key) for o in groups[i] - {sid}):
+                groups[i].discard(sid)
+                core[i].discard(sid)
+                groups.append({sid})
+                core.append({sid})
+    if 'toggle_pair' in rules:
+        pairs = v23.toggle_pairs(view)
+        for b, a in pairs:
+            i = next(j for j, g in enumerate(groups) if b in g)
+            j = next(k for k, g in enumerate(groups) if a in g)
+            if i != j:
+                groups[j] |= groups[i]
+                core[j] |= core[i]
+                groups[i], core[i] = set(), set()
+        grouping.info['toggle_pairs'] = pairs
+    keep = [k for k, g in enumerate(groups) if g]
+    groups = [groups[k] for k in keep]
+    core = [core[k] for k in keep]
+    if not isinstance(grouping, CandidateGrouping):
+        return Grouping(grouping.method, groups, grouping.node_ids,
+                        core=core, info=grouping.info)
+    # keep the ablation pool; rebuild the display candidates and the
+    # rule-level context from the changed groups (as _lgref_v22 does)
+    from lgref.identify.v2 import Candidate
+    info = dict(grouping.info)
+    pool = grouping.candidates[:info['n_pool']]
+    contexts = grouping.contexts[:info['n_pool_contexts']]
+    setup = frozenset(info['setup'])
+    level_context = [(frozenset(g), frozenset()) for g in groups]
+    display = [Candidate(frozenset(g), (), 'display', len(contexts))
+               for g in groups if frozenset(g) != setup]
+    info['n_candidates'] = len(pool) + len(display)
+    return CandidateGrouping(grouping.method, groups, grouping.node_ids,
+                             pool + display, contexts + [level_context],
+                             core=core, info=info)
+
+
+def lgref_v23_r4(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 4 (#532): amendment 3, plus one-condition
+    aliases read as their condition and set aside (full A), and an
+    implied legal(R, M) beside does(R, M) not read (B)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_R4,
+                           'lgref_v23_r4')
+
+
+def _lgref_v23_safeguarded(nodes, seed, together, rules, label):
+    """Amendment 5's fixed point: an alias is read through and set aside
+    only if none of its callers is left in a one-statement group."""
+    from lgref.identify import v23
+    table = v23.aliases([n.raw for n in nodes])
+    by_id = {n.node_id: n for n in nodes}
+    keep = set()
+    while True:
+        grouping = _lgref_v23_with(nodes, seed, together, rules, label,
+                                   keep_aliases=keep)
+        alone = {next(iter(g)) for g in grouping.groups if len(g) == 1}
+        offenders = set()
+        for name in set(table) - keep:
+            for node_id in alone:
+                found = set()
+                for goal in v23._body(by_id[node_id].raw):
+                    v23._collect(goal, found)
+                if name in found:
+                    offenders.add(name)
+        if not offenders:
+            grouping.info['kept_aliases'] = sorted(keep)
+            return grouping
+        keep |= offenders
+
+
+def lgref_v23_r5(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 5 (#532): amendment 4 (full A + B), with the
+    safeguard that an alias is read through and set aside only if none of
+    its callers is left in a one-statement group; otherwise it is kept as
+    written. A fixed point: each round keeps more aliases."""
+    from lgref.identify import v23
+    return _lgref_v23_safeguarded(nodes, seed, together, v23.RULES_R4,
+                                  'lgref_v23_r5')
+
+
+def lgref_v23_c1(nodes, seed=0, together=None, **_kw):
+    """Amendment 8: Full A + P1 (ending-condition aliases kept), B, 7."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C1,
+                           'lgref_v23_c1')
+
+
+def lgref_v23_c2(nodes, seed=0, together=None, **_kw):
+    """Amendment 8: Full A + P2 (shared-helper aliases kept), B, 7."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C2,
+                           'lgref_v23_c2')
+
+
+def lgref_v23_c3(nodes, seed=0, together=None, **_kw):
+    """Amendment 8: Full A + P1 + P2, B, 7."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3,
+                           'lgref_v23_c3')
+
+
+def lgref_v23_c3f(nodes, seed=0, together=None, **_kw):
+    """Amendment 9: C3 + F1 (no-action pieces of a community must be
+    connected) + F2 (a stub naming an action is not plumbing)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F,
+                           'lgref_v23_c3f')
+
+
+def lgref_v23_c3fk(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K (k = 1): an action's own statements withheld
+    from families when they would leave it with 1 statement."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3FK,
+                           'lgref_v23_c3fk')
+
+
+def lgref_v23_c3fk2(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: K with k = 2."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3FK2,
+                           'lgref_v23_c3fk2')
+
+
+def lgref_v23_c3ft(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K3t (toggle pair)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3FT,
+                           'lgref_v23_c3ft')
+
+
+def lgref_v23_c3fkt(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K (k = 1) + K3t."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3FKT,
+                           'lgref_v23_c3fkt')
+
+
+def lgref_v23_c3fk2t(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K (k = 2) + K3t."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3FK2T,
+                           'lgref_v23_c3fk2t')
+
+
+def lgref_v23_c3f4(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K4 (lone statement apart)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F4,
+                           'lgref_v23_c3f4')
+
+
+def lgref_v23_c3f4t(nodes, seed=0, together=None, **_kw):
+    """Amendment 10: C3F + K4 + K3t."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F4T,
+                           'lgref_v23_c3f4t')
+
+
+def lgref_v23_c3f4p(nodes, seed=0, together=None, **_kw):
+    """Amendment 10f: C3F + K4, only for statements that read their
+    action positively."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F4P,
+                           'lgref_v23_c3f4p')
+
+
+def lgref_v23_c3f4pt(nodes, seed=0, together=None, **_kw):
+    """Amendment 10f: C3F + K4 (positive reads only) + K3t."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F4PT,
+                           'lgref_v23_c3f4pt')
+
+
+def lgref_v23_c3f11a(nodes, seed=0, together=None, **_kw):
+    """Amendment 11: C3F + 11a (no cross-action attachment)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F11A,
+                           'lgref_v23_c3f11a')
+
+
+def lgref_v23_c3f11b(nodes, seed=0, together=None, **_kw):
+    """Amendment 11: C3F + 11b (K for own-state updates only)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F11B,
+                           'lgref_v23_c3f11b')
+
+
+def lgref_v23_c3f11bp(nodes, seed=0, together=None, **_kw):
+    """Amendment 11: C3F + 11b' (K for any-state updates)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F11BP,
+                           'lgref_v23_c3f11bp')
+
+
+def lgref_v23_c3f11c(nodes, seed=0, together=None, **_kw):
+    """Amendment 11: C3F + 11a + 11b."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F11C,
+                           'lgref_v23_c3f11c')
+
+
+def lgref_v23_c3f12a(nodes, seed=0, together=None, **_kw):
+    """Amendment 12: C3F + 12a (checked K: 11b's K only for an action
+    whose remaining statement sits with no reader of the action)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12A,
+                           'lgref_v23_c3f12a')
+
+
+def lgref_v23_c3f12b(nodes, seed=0, together=None, **_kw):
+    """Amendment 12: C3F + 12b (unkeyed fragment pooling)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12B,
+                           'lgref_v23_c3f12b')
+
+
+def lgref_v23_c3f12c(nodes, seed=0, together=None, **_kw):
+    """Amendment 12: C3F + 12a + 12b."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12C,
+                           'lgref_v23_c3f12c')
+
+
+def lgref_v23_c3f12d(nodes, seed=0, together=None, **_kw):
+    """Amendment 12a′: 12c with a pooled group required to own
+    something."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12D,
+                           'lgref_v23_c3f12d')
+
+
+def lgref_v23_c3f12e(nodes, seed=0, together=None, **_kw):
+    """Amendment 12a′: 12c with static table entries never pooled."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12E,
+                           'lgref_v23_c3f12e')
+
+
+def lgref_v23_c3f12f(nodes, seed=0, together=None, **_kw):
+    """Amendment 12a″: 12d with K withholding only statements that
+    change their own state."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12F,
+                           'lgref_v23_c3f12f')
+
+
+def lgref_v23_c3f12g(nodes, seed=0, together=None, **_kw):
+    """Amendment 12a″: 12f in one pass (no reader check), K's floor
+    counting only statements that read the action positively."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12G,
+                           'lgref_v23_c3f12g')
+
+
+def lgref_v23_c3f12i(nodes, seed=0, together=None, **_kw):
+    """Amendment 12a‴: 12f with a frame statement whose enders share one
+    group kept out of the pool."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12I,
+                           'lgref_v23_c3f12i')
+
+
+def lgref_v23_r7a(nodes, seed=0, together=None, **_kw):
+    """Amendment 7 (fluent-flow reading) on r4 (full A + B)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_R7A,
+                           'lgref_v23_r7a')
+
+
+def lgref_v23_r7b(nodes, seed=0, together=None, **_kw):
+    """Amendment 7 on r5 (full A + safeguard + B)."""
+    from lgref.identify import v23
+    return _lgref_v23_safeguarded(nodes, seed, together, v23.RULES_R7A,
+                                  'lgref_v23_r7b')
+
+
+def lgref_v23_r7c(nodes, seed=0, together=None, **_kw):
+    """Amendment 7 on r4n (narrow A + B)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_R7C,
+                           'lgref_v23_r7c')
+
+
+def lgref_v23_r7d(nodes, seed=0, together=None, **_kw):
+    """Amendment 7 on r6k (keyword-only A + B)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_R7D,
+                           'lgref_v23_r7d')
+
+
+def lgref_v23_r6k(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3 amendment 6 (#532): amendment 3, plus aliases read
+    through only when their single literal is a keyword read (true, does,
+    legal), and B."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_R6K,
+                           'lgref_v23_r6k')
+
+
+def lgref_v23_r4n(nodes, seed=0, together=None, **_kw):
+    """Amendment 4's declared fallback: narrow A (aliases without
+    constants only) and B."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_R4N,
+                           'lgref_v23_r4n')
+
+
 def random_matched_v22(nodes, seed=0, reference=None, **_kw):
     """V0 re-drawn to V2.2's shapes: `random_matched_v2`'s permutation
     applied to V2.2's output. `reference` defaults to V2.2 at seed 0."""
@@ -816,6 +1262,42 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v22_r5b', lgref_v22_r5b),
     ('lgref_v22_r6', lgref_v22_r6),
     ('lgref_v22_r7', lgref_v22_r7),
+    ('lgref_v23_r1', lgref_v23_r1),
+    ('lgref_v23_r2', lgref_v23_r2),
+    ('lgref_v23_r3', lgref_v23_r3),
+    ('lgref_v23_r4', lgref_v23_r4),
+    ('lgref_v23_r4n', lgref_v23_r4n),
+    ('lgref_v23_r5', lgref_v23_r5),
+    ('lgref_v23_r6k', lgref_v23_r6k),
+    ('lgref_v23_r7a', lgref_v23_r7a),
+    ('lgref_v23_r7b', lgref_v23_r7b),
+    ('lgref_v23_r7c', lgref_v23_r7c),
+    ('lgref_v23_r7d', lgref_v23_r7d),
+    ('lgref_v23_c1', lgref_v23_c1),
+    ('lgref_v23_c2', lgref_v23_c2),
+    ('lgref_v23_c3', lgref_v23_c3),
+    ('lgref_v23_c3f', lgref_v23_c3f),
+    ('lgref_v23_c3fk', lgref_v23_c3fk),
+    ('lgref_v23_c3fk2', lgref_v23_c3fk2),
+    ('lgref_v23_c3ft', lgref_v23_c3ft),
+    ('lgref_v23_c3fkt', lgref_v23_c3fkt),
+    ('lgref_v23_c3fk2t', lgref_v23_c3fk2t),
+    ('lgref_v23_c3f4', lgref_v23_c3f4),
+    ('lgref_v23_c3f4t', lgref_v23_c3f4t),
+    ('lgref_v23_c3f4p', lgref_v23_c3f4p),
+    ('lgref_v23_c3f4pt', lgref_v23_c3f4pt),
+    ('lgref_v23_c3f11a', lgref_v23_c3f11a),
+    ('lgref_v23_c3f11b', lgref_v23_c3f11b),
+    ('lgref_v23_c3f11bp', lgref_v23_c3f11bp),
+    ('lgref_v23_c3f11c', lgref_v23_c3f11c),
+    ('lgref_v23_c3f12a', lgref_v23_c3f12a),
+    ('lgref_v23_c3f12b', lgref_v23_c3f12b),
+    ('lgref_v23_c3f12c', lgref_v23_c3f12c),
+    ('lgref_v23_c3f12d', lgref_v23_c3f12d),
+    ('lgref_v23_c3f12e', lgref_v23_c3f12e),
+    ('lgref_v23_c3f12f', lgref_v23_c3f12f),
+    ('lgref_v23_c3f12g', lgref_v23_c3f12g),
+    ('lgref_v23_c3f12i', lgref_v23_c3f12i),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
