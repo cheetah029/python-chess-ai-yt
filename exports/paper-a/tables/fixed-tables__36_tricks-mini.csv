@@ -1,0 +1,11 @@
+table,reaches,verdict,why
+`card`,legal,rule,the nine-card deck: the dealing rule's content
+`fewer`,next,language,successor table: counting down the deal
+`higher`,next,rule,the order of the ranks: which card beats which
+`player`,legal,language,vocabulary: which roles are players
+`rank`,legal,language,vocabulary: the three ranks
+`recipient`,next,rule,who receives each card of the deal: the dealing rule's content
+`seat`,next,language,vocabulary: who sits next to whom
+`share`,goal,rule,the payoff for each number of tricks: the scoring rule's content
+`succ`,next,language,successor table: counting tricks
+`suit`,legal,language,vocabulary: the three suits

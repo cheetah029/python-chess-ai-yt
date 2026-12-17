@@ -74,8 +74,10 @@ def test_the_relatives_are_development_games():
     for game in RELATIVES:
         assert catalog.game(game).split == 'dev'
     assert catalog.in_split('excluded') == []
+    # batch 3 joined development afterwards (#578)
     assert set(catalog.in_split('dev')) == (set(catalog.DEV_BEFORE_559)
-                                            | set(RELATIVES))
+                                            | set(RELATIVES)
+                                            | set(catalog.BATCH3_DEV))
     assert len(catalog.TEST_BEFORE_588) == 15
     # each family stays in one set
     families = {catalog.game(g).family for g in RELATIVES}

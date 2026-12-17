@@ -151,6 +151,10 @@ def at(game, state):
     game.state = set(state)
     if is_epistemic(game):
         game.history = tuple(getattr(state, 'history', ()))
+    # A jump to an arbitrary state starts no trajectory: without this,
+    # every successor query of a long walk stayed in the repetition
+    # history for good (#592).
+    game.reset_repetition_history()
     return game
 
 
