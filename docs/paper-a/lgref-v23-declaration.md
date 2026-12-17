@@ -1503,3 +1503,33 @@ scorer `.agents/v23/score_exp1_12i.py`):
 - V2.2's breakthrough5 run was redone: the first attempt (2026-12-15 22:57) was stopped by the
   memory watchdog (a pool worker, swap growth), not a bug. Its log is kept as
   `exp1_lgref_v22_breakthrough5.failed_watchdog_2026-12-15.log`.
+
+### V2.3 (12i): Experiment 1's second analysis, the 10-closest window (2026-12-16)
+
+**Amendment (one line):** for each version and targeted change, the 10 interventions closest
+under the primary measure (by exactness, all valid non-empty rows of the version's primary
+Experiment 1 record) are re-scored on reachable positions with `lgref.bench.exp1_reach`; the
+best of the 10 is reported, and a change whose best is the 10th is widened to 20.
+
+- **Records:**
+  - V0 (`random_matched`), V2.1, frozen V2.2 and V2.3 = 12i: from `.agents/v23/out14`, on the
+    6 dev games with targeted changes (dropthree and montyhall have none);
+  - C3F: homestead only, from `.agents/v23/out10`;
+  - output in `.agents/v23/out17/win_<method>_<game>.json`; scorer `.agents/v23/score_window.py`.
+- **Checks:** every rebuilt intervention's unrestricted comparison equals its stored exactness
+  (0 mismatches). No change was widened: the best was rank 1 for every version and change, in
+  both reachable analyses.
+- **Results, wins / ties / losses of 12i over the 17 targeted changes** (identical for the
+  static-or-exact reachable analysis and the sampled one):
+
+| 12i against | result |
+|---|---|
+| V0 | 17 / 0 / 0 |
+| V2.1 | 0 / 17 / 0 |
+| frozen V2.2 | 0 / 17 / 0 |
+| C3F (homestead) | 0 / 4 / 0 |
+
+- **Homestead's best values on reachable positions:**
+  - exact or static: drought 106, heating 60, raid 0, wolves 0;
+  - sampled: drought 26, heating 8, raid 0, wolves 0;
+  - the same for V2.1, V2.2, C3F and 12i. V0 is higher on every change.
