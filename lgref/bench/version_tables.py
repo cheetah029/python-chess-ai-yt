@@ -138,7 +138,8 @@ def _kind(name):
 COUNT_METRICS = (
     ('exact', 'Rule changes (exactness), primary',
      'Functional differences in game rules: |atoms(A) Δ atoms(R)| over '
-     'all four kinds of atom on the state set S, for the method\'s '
+     'every kind of atom on the state set S (legal moves, endings, '
+     'payoffs, successors, and since #565 percepts), for the method\'s '
      'closest ablation A of a rule and the reference ablation R. '
      '0 means functionally exact.',
      lambda ab, _t: ab['exactness'], 'zero'),
@@ -156,6 +157,14 @@ COUNT_METRICS = (
      'triples present in exactly one of A and R. Sensitive to state no '
      'rule reads (`results-logic.md`), so it can overstate a difference.',
      _kind('next'), 'zero'),
+    ('sees', 'Rule changes in percepts',
+     'The percept part of exactness (#565, #594): (state, joint move, '
+     'role, percept) facts a role is told in exactly one of A and R. '
+     'Zero on games without percepts: records made before #565 hold no '
+     'percept part, and no game with targeted changes in them has '
+     'percepts (a test checks this). Numbered 5b so that every metric '
+     'number cited before it was added stays the same.',
+     _kind('sees'), 'zero'),
     ('breakage', 'Breakage (collateral > 0)',
      '1 if the closest ablation changes any atom the reference ablation '
      'does not (collateral > 0), else 0.',
@@ -177,6 +186,10 @@ COUNT_METRICS = (
          t['legal_differences'] + t['terminal_differences']
          + t['goal_differences']), 'zero'),
 )
+
+#: Metrics added after the numbering was cited, numbered after the one
+#: before them so that no cited number moves (#594).
+SUB_NUMBERED = {'sees': 'b'}
 
 CELLS = {
     'zero': 'rules with 0 / n, n = the game\'s targeted rules',
@@ -826,6 +839,10 @@ def build(runs=RUNS):
     sections = []
     n = 0
     for key, title, definition, _fn, cell in COUNT_METRICS:
+        if key in SUB_NUMBERED:
+            sections.append(('{}{}'.format(n, SUB_NUMBERED[key]), key,
+                             title, definition, 'count', cell))
+            continue
         n += 1
         sections.append((n, key, title, definition, 'count', cell))
     for key, title, definition in CONTINUOUS_METRICS:
