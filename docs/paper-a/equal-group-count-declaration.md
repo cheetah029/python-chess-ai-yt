@@ -104,3 +104,29 @@ k groups remain.
 4. **Code base:** V2.3's methods are not on main until PR #601 merges. This branch starts from
    main, so V2.3 / C3F are measured after #601 merges, or from a clone with both branches
    merged.
+
+## 8. Decision (user, 2026-12-16) and implementation
+
+- **The user's decision:** "Pairwise plus smallest". K1 (pairwise) is the main check; K2 (every
+  version merged to the game's smallest count) is the variation.
+- **Accepted:** merge rule M1 (mean C7 weight) and the tie order (mean, total, smaller merged
+  size, structural keys).
+- **Code:** `lgref/bench/equal_count.py`. It contains:
+  - `merge_down`, `merged_grouping`, `pairwise` (K1), `smallest` (K2);
+  - `run`: one game, one record, rows as `v22_display.game_rows`, with the shared row cache;
+  - `score`: D(b) plus the coverage correction. The coverage correction is copied from
+    `v23_alias_variants.coverage_d`, which is not on main.
+- **Labels in a record:** `A|B` is A merged for its comparison with B; `A@min` is A at the
+  K2 count.
+- **Tests:** `lgref/tests/test_equal_count.py`, 8 hand-built cases:
+  - the heaviest pair first;
+  - mean, not total;
+  - a mean tie decided by total;
+  - a full tie decided by structure, the same under renaming and reordering;
+  - k at the current count changes nothing;
+  - the setup group never merged;
+  - K1 merges only the finer method;
+  - K2 brings every version to the minimum.
+- **Mutation:** merging the lowest mean first fails 3 tests.
+- **Measurement:** one game first, with the rate reported before the rest are scheduled.
+  V2.3 and C3F are measured after PR #601 merges.
