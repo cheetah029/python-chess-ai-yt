@@ -12,9 +12,20 @@
 %     empty square, or JUMPS in one of those directions over an
 %     adjacent goose onto the empty square just beyond it,
 %     capturing that goose.
-%   - The fox wins when two geese have been captured, or when 20
-%     turns have been played. A side with no legal move on its turn
-%     loses (for the fox, that is being trapped).
+%   - The fox wins when two geese have been captured. A side with no
+%     legal move on its turn loses (for the fox, that is being
+%     trapped).
+%   - The fox wins when the geese can no longer trap him: here, when
+%     every goose left stands on the far row (row 4), from which geese
+%     never move down again.
+%   Fox and geese has no draw rule. The fox's win after 20 turns, a
+%   limit added only to force an end, was removed on 2026-12-14 (#575)
+%   at the user's decision, and the traditional rule above added in its
+%   place. Checked over all reachable states: the condition holds in
+%   106 non-terminal states, in none of which a geese win can still be
+%   reached; 52 of them could never end without it, and in the other 54
+%   the only reachable ending is a fox win anyway, so no outcome
+%   changes. With it, every game ends.
 %
 % WHAT IT ADDS. Asymmetric roles: the two players own different
 % pieces with different moves, and win in different ways.
@@ -75,32 +86,13 @@ feast :- does(fox,jump(X,Y,X2,Y2))
 next(lost(N2)) :- true(lost(N)) & feast & succ(N,N2)
 next(lost(N)) :- true(lost(N)) & ~feast
 
-% ---- alternation and the turn count
+% ---- alternation; the count of captured geese
 legal(geese,noop) :- true(control(fox))
 legal(fox,noop) :- true(control(geese))
 next(control(geese)) :- true(control(fox))
 next(control(fox)) :- true(control(geese))
 succ(0,1)
 succ(1,2)
-succ(2,3)
-succ(3,4)
-succ(4,5)
-succ(5,6)
-succ(6,7)
-succ(7,8)
-succ(8,9)
-succ(9,10)
-succ(10,11)
-succ(11,12)
-succ(12,13)
-succ(13,14)
-succ(14,15)
-succ(15,16)
-succ(16,17)
-succ(17,18)
-succ(18,19)
-succ(19,20)
-next(tick(N2)) :- true(tick(N)) & succ(N,N2)
 
 % ---- ending
 mobile(geese) :- glide(X,Y,X2,Y2)
@@ -109,7 +101,8 @@ mobile(fox) :- leap(X,Y,X2,Y2)
 stuck(P) :- true(control(P)) & ~mobile(P)
 foxwins :- true(lost(2))
 foxwins :- stuck(geese)
-foxwins :- true(tick(20)) & ~stuck(fox)
+foxwins :- ~goosebelow & ~stuck(fox)
+goosebelow :- true(goose(X,Y)) & distinct(Y,4)
 geesewin :- stuck(fox)
 terminal :- foxwins
 terminal :- geesewin
@@ -125,4 +118,3 @@ init(goose(4,1))
 init(fox(3,4))
 init(lost(0))
 init(control(geese))
-init(tick(0))

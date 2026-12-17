@@ -63,7 +63,7 @@ def test_ending_and_payoff_counted_apart():
     abl = BASE - {('terminal', 2), ('goal', 2, 'p', 100)}
     got = am.compare(abl, ref, BASE)
     assert got['collateral_by_kind'] == {'legal': 0, 'terminal': 1,
-                                         'goal': 1, 'next': 0}
+                                         'goal': 1, 'next': 0, 'sees': 0}
 
 
 def test_collateral_is_attributed_to_the_rules_that_own_it():

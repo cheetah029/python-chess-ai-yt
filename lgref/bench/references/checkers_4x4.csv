@@ -4,6 +4,7 @@
 # game: checkers_4x4
 # how: written by hand from the rules in plain words, after the freeze (ab7b33b) and before any grouping method was run on this game
 # issue: #373
+# revised: 2026-12-14 (#575): the 16-turn draw removed at the user's decision (no artificial limits) and replaced by draughts' threefold-repetition draw (rule `repetition`); the turn limit's statements dropped, the new statements labelled, nothing else changed; by Claude (not the sheet's original author)
 index,statement,rules,ambiguous,note
 0,role(white),,,role declaration: no rule
 1,role(black),,,role declaration: no rule
@@ -53,36 +54,38 @@ index,statement,rules,ambiguous,note
 45,"legal(black,noop) :- true(control(white))",alternation,,
 46,next(control(white)) :- true(control(black)),alternation,,
 47,next(control(black)) :- true(control(white)),alternation,,
-48,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-49,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-50,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-51,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-52,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-53,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-54,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-55,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-56,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-57,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-58,"succ(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-59,"succ(11,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-60,"succ(12,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-61,"succ(13,14)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-62,"succ(14,15)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-63,"succ(15,16)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-64,"next(tick(N2)) :- true(tick(N)) & succ(N,N2)",turn_limit,,
-65,"mobile(P) :- step(P,X,Y,X2,Y2)",no_move_loss;stepping,y,the ending repeats the step; also part of the step rule
-66,"mobile(P) :- jump(P,X,Y,X2,Y2)",jumping;no_move_loss,y,the ending repeats the jump; also part of the jump rule
-67,stuck(P) :- true(control(P)) & ~mobile(P),no_move_loss,,
-68,blocked :- stuck(P),no_move_loss;turn_limit,y,"no move: ends the game, and stops the turn-limit draw"
-69,timeup :- true(tick(16)) & ~blocked,turn_limit,,
-70,terminal :- blocked,no_move_loss,,
-71,terminal :- timeup,turn_limit,,
-72,"goal(P,0) :- stuck(P)",no_move_loss,,
-73,"goal(P,100) :- opponent(P,Q) & stuck(Q)",no_move_loss,,
-74,"goal(P,50) :- role(P) & timeup",turn_limit,,
-75,"init(at(white,man,2,1))",man_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-76,"init(at(white,man,4,1))",man_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-77,"init(at(black,man,1,4))",man_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-78,"init(at(black,man,3,4))",man_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-79,init(control(white)),alternation;setup,y,who moves first: setup or alternation
-80,init(tick(0)),turn_limit,,starting position
+48,"dark(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+49,"dark(4,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+50,"dark(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+51,"dark(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+52,"dark(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+53,"dark(4,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+54,"dark(1,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+55,"dark(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+56,"code(white,man,wm)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+57,"code(white,king,wk)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+58,"code(black,man,bm)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+59,"code(black,king,bk)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+60,"sq(X,Y,C) :- true(at(P,K,X,Y)) & code(P,K,C)",repetition,,
+61,"sq(X,Y,e) :- dark(X,Y) & ~occupied(X,Y)",repetition,,
+62,"position(pos(A,B,C,D,E,F,G,H,P)) :- sq(2,1,A) & sq(4,1,B) & sq(1,2,C) & sq(3,2,D) & sq(2,3,E) & sq(4,3,F) & sq(1,4,G) & sq(3,4,H) & true(control(P))",repetition,,
+63,"irreversible :- does(P,jump(X,Y,X2,Y2))",repetition,,
+64,"irreversible :- does(P,step(X,Y,X2,Y2)) & true(at(P,man,X,Y))",repetition,,
+65,"next(seen(S,1)) :- position(S) & ~true(seen(S,1)) & ~irreversible",repetition,,
+66,"next(seen(S,2)) :- position(S) & true(seen(S,1)) & ~irreversible",repetition,,
+67,"next(seen(S,N)) :- true(seen(S,N)) & ~position(S) & ~irreversible",repetition,,
+68,"repeated :- position(S) & true(seen(S,2))",repetition,,
+69,"mobile(P) :- step(P,X,Y,X2,Y2)",no_move_loss;stepping,y,the ending repeats the step; also part of the step rule
+70,"mobile(P) :- jump(P,X,Y,X2,Y2)",jumping;no_move_loss,y,the ending repeats the jump; also part of the jump rule
+71,stuck(P) :- true(control(P)) & ~mobile(P),no_move_loss,,
+72,blocked :- stuck(P),no_move_loss;repetition,y,"no move: ends the game, and is a loss even on a repeated position"
+73,terminal :- blocked,no_move_loss,,
+74,terminal :- repeated,repetition,,
+75,"goal(P,0) :- stuck(P)",no_move_loss,,
+76,"goal(P,100) :- opponent(P,Q) & stuck(Q)",no_move_loss,,
+77,"goal(P,50) :- role(P) & repeated & ~blocked",repetition,,the draw
+78,"init(at(white,man,2,1))",man_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+79,"init(at(white,man,4,1))",man_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+80,"init(at(black,man,1,4))",man_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+81,"init(at(black,man,3,4))",man_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+82,init(control(white)),alternation;setup,y,who moves first: setup or alternation

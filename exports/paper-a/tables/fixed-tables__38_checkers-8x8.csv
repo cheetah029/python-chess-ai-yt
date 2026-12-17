@@ -1,0 +1,9 @@
+table,reaches,verdict,why
+`code`,"goal, next, terminal",language,"vocabulary: a name for each piece, to record positions"
+`farrow`,next,rule,the promotion row: the crowning rule
+`forward`,"goal, legal, next, terminal",language,board geometry: the row ahead for each side
+`heading`,"goal, legal, next, terminal",rule,"which way men and kings may move: the movement rule, not shared geometry"
+`index`,"goal, legal, next, terminal",language,board coordinates
+`near`,"goal, legal, next, terminal",language,board geometry: adjacent coordinates
+`opponent`,"goal, legal, next, terminal",language,vocabulary: who the other player is
+`straddle`,"goal, legal, next, terminal",language,board geometry: the square jumped over

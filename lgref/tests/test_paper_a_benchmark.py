@@ -67,7 +67,7 @@ def test_the_frozen_dev_set_is_kept():
     assert set(catalog.RELATIVES_DEV) == RELATIVES_DEV
     assert set(catalog.DEV_BEFORE_559) == FROZEN_DEV | LARGE_DEV
     assert catalog.frozen_split('dev') == list(catalog.FROZEN_DEV)
-    assert catalog.frozen_split('test') == catalog.in_split('test')
+    assert catalog.frozen_split('test') == list(catalog.TEST_BEFORE_588)
 
 
 def test_the_sets_and_the_exclusions():
@@ -75,7 +75,10 @@ def test_the_sets_and_the_exclusions():
     assert catalog.SPLITS == ('dev', 'test', 'heldout', 'excluded')
     assert set(catalog.in_split('excluded')) == EXCLUDED
     assert TEST_SEEN <= set(catalog.in_split('test'))
-    assert len(catalog.in_split('test')) == len(TEST_SEEN) + 9
+    # nine written after the freeze, two added after V2.2 (#588)
+    assert len(catalog.in_split('test')) == len(TEST_SEEN) + 9 + 2
+    assert set(catalog.TEST_BATCH3) == {'checkers_8x8', 'holdem_mini'}
+    assert len(catalog.TEST_BEFORE_588) == 15
 
 
 def test_no_family_spans_dev_and_test():

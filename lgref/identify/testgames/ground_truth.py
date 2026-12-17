@@ -130,8 +130,8 @@ SKIRMISH = {
     'blocking': ['empty', 'occupied'],
     'capture': ['enemy_at', 'struck'],
     'alternation': ['control', 'legal/noop'],
-    'ending': ['terminal', 'goal', 'guardless', 'hasguard', 'opponent',
-               'tick', 'tsucc'],
+    # 'tick' and 'tsucc', the eight-turn limit, went with it (#575).
+    'ending': ['terminal', 'goal', 'guardless', 'hasguard', 'opponent'],
 }
 
 # Monty Hall (#315; GDL-II, a random player and private sight). Labelled

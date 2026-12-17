@@ -11,8 +11,10 @@
 % mover who lands on the foot of the ladder (square 3) climbs to
 % square 6; one who lands on the snake's head (square 8) slides down to
 % square 4. The first player to reach square 9 wins (100, the other
-% 0). After twenty turns without a winner the game is a draw (50
-% each).
+% 0). There is no turn limit (a twenty-turn draw was removed on
+% 2026-12-14, #575, at the user's decision: a limit added only to force
+% an end is not part of the game); someone reaches 9 with probability
+% one.
 % ============================================================
 
 role(amber)
@@ -51,26 +53,6 @@ plus(7,2,9)
 plus(8,1,9)
 ladder(3,6)
 snake(8,4)
-succ(0,1)
-succ(1,2)
-succ(2,3)
-succ(3,4)
-succ(4,5)
-succ(5,6)
-succ(6,7)
-succ(7,8)
-succ(8,9)
-succ(9,10)
-succ(10,11)
-succ(11,12)
-succ(12,13)
-succ(13,14)
-succ(14,15)
-succ(15,16)
-succ(16,17)
-succ(17,18)
-succ(18,19)
-succ(19,20)
 
 legal(random,roll(N)) :- die(N)
 legal(P,go) :- true(control(P))
@@ -91,17 +73,13 @@ next(at(P,S)) :- stays(P) & true(at(P,S))
 next(at(Q,S)) :- true(control(P)) & opponent(P,Q) & true(at(Q,S))
 
 next(control(Q)) :- true(control(P)) & opponent(P,Q)
-next(turn(N)) :- true(turn(M)) & succ(M,N)
 
 home(P) :- true(at(P,9))
 terminal :- home(P)
-terminal :- true(turn(20))
 goal(P,100) :- home(P)
 goal(P,0) :- player(P) & opponent(P,Q) & home(Q)
-goal(P,50) :- player(P) & ~home(P) & opponent(P,Q) & ~home(Q)
 goal(random,0)
 
 init(at(amber,1))
 init(at(green,1))
 init(control(amber))
-init(turn(0))

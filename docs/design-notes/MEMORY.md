@@ -74,6 +74,7 @@ Then `git log --oneline -20` for recent design context (commit bodies contain ra
 ### How to work (feedback)
 
 - [PLAN AND VALIDATE EVERYTHING](feedback_plan_and_validate_everything.md) — **READ FIRST (user, 2026-12-08).** Comprehensive plan before any decision/implementation; vary+test every hand-chosen value and alternative algorithm; grouping must be invariant to equivalent GDL; check >20-min jobs; explain methodology proactively.
+- [Agents are me](feedback_agents_are_me.md) — **agents' decisions are mine (user, 2026-12-14):** brief them with every decision, review their output as my own, resolve inconsistencies before reporting; never treat them as separate.
 - [NEVER cap games](feedback_never_cap_games.md) — **no move/turn caps anywhere (training too) unless the user says so; only memory overload may stop work without asking.**
 - [Measurement discipline](feedback_measurement_discipline.md) — **READ before any multi-minute run or guard test.** Never extrapolate a stopping decision from one timing sample; always run unbuffered with progress; mutate the fix back to prove a regression test actually fails.
 - [Freeze only when final](feedback_freeze_only_when_final.md) — no freeze or test-set run until all user decisions are built in and I give the agent an explicit go.
