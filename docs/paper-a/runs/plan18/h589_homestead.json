@@ -1,0 +1,27 @@
+{
+ "game": "homestead",
+ "statements": 303,
+ "counts": {
+  "random_matched": 28,
+  "lgref": 28,
+  "lgref_v2": 85,
+  "lgref_v21_ra": 26,
+  "lgref_v22": 56,
+  "lgref_v23_c3f": 55,
+  "lgref_v23_c3f12i": 57
+ },
+ "texts_plain": 327,
+ "texts_union": 388,
+ "groupings_seconds": 35.0,
+ "reference_seconds": 5387.1,
+ "n_states": 47231,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 50,
+ "maxrss_after_refs_gb": 4.27,
+ "removal_seconds": [
+  236.3,
+  217.0,
+  209.0
+ ],
+ "maxrss_gb": 5.07
+}

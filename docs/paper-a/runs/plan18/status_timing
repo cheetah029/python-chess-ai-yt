@@ -1,0 +1,37 @@
+start 4ba63a5 03:48:27
+inv nim 0 14s 03:48:41
+inv tictactoe 0 26s 03:49:07
+inv corridor 0 32s 03:49:39
+inv montyhall 0 17s 03:49:56
+inv dropthree 0 37s 03:50:33
+inv breakthrough5 0 92s 03:52:05
+inv othello4 0 96s 03:53:41
+inv kriegtictactoe 0 34s 03:54:15
+inv race_dice 0 247s 03:58:22
+inv tricks_mini 0 75s 03:59:37
+inv peg_solitaire 0 202s 04:02:59
+inv connect_four 0 171s 04:05:50
+inv light_cycles_3p 0 36s 04:06:26
+inv drop_shogi_mini 0 158s 04:09:04
+inv dobutsu_shogi 0 126s 04:11:10
+inv breakthrough 0 45s 04:11:55
+inv kriegmnk_5_5_4 0 167s 04:14:42
+inv homestead 0 577s 04:24:19
+exp1 nim 0 0s 04:24:19
+exp1 tictactoe 0 47s 04:25:06
+exp1 corridor 0 5s 04:25:11
+exp1 montyhall 0 0s 04:25:11
+exp1 dropthree 0 0s 04:25:11
+exp1 breakthrough5 0 339s 04:30:50
+exp1 othello4 0 255s 04:35:05
+exp1 kriegtictactoe 0 0s 04:35:05
+exp1 race_dice 0 1s 04:35:06
+exp1 tricks_mini 0 0s 04:35:06
+exp1 peg_solitaire 0 0s 04:35:06
+exp1 connect_four 0 0s 04:35:06
+exp1 light_cycles_3p 0 0s 04:35:06
+exp1 drop_shogi_mini 0 1s 04:35:07
+exp1 dobutsu_shogi 0 0s 04:35:07
+exp1 breakthrough 0 11s 04:35:18
+exp1 kriegmnk_5_5_4 0 0s 04:35:18
+ALLDONE
