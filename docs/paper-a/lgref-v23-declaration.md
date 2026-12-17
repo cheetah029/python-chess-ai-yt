@@ -748,7 +748,12 @@ measure and better on one.
   | V2.2 | 0 / 43 / 2 | 0 / 43 / 2 |
   | V2.1 | 41 / 3 / 1 | 42 / 2 / 1 |
 
-- **Experiment 1 on homestead:** closest interventions equal V2.2's on all 4 targeted rules.
+- **Experiment 1 on homestead:** closest interventions equal frozen V2.2's on all 4 targeted
+  rules (drought 106, heating 60, raid 0, wolves 0; pool and pool + displayed groups alike).
+  *Corrected 2026-12-16:* as first written, the V2.2 side was iteration 1's record
+  (`runs/v22c_exp1_homestead_dev.json`). Frozen V2.2's own record now exists
+  (`.agents/v23/out14/exp1_lgref_v22_homestead.json`, 927 rows, at 4ded6e7) and gives the
+  same four numbers, so the statement holds for frozen V2.2.
 
 **The disclosed losses**, both on homestead's removal check against V2.2:
 - **fish:** the fish rule's `legal` statement shares the voyage group in both versions. C3F

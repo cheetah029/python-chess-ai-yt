@@ -57,7 +57,7 @@ corrections are in `v23-homestead-diagnosis.md`. The measure question is in
 | homestead removal vs C3F (plain; coverage) | | | 0/45/0; 0/45/0 |
 | homestead removal vs V2.1 (plain; coverage) | | 41/3/1; 42/2/1 | 41/3/1; 42/2/1 |
 | homestead valid groups | 36 of 56 | 35 of 55 | 34 of 54 |
-| Experiment 1, homestead (closest valid intervention, exactness; pool and pool + displayed groups alike) | drought 106, heating 60, raid 0, wolves 0 | drought 106, heating 60, raid 0, wolves 0 | drought 106, heating 60, raid 0, wolves 0 (941 interventions; C3F 942) |
+| Experiment 1, homestead (closest valid intervention, exactness; pool and pool + displayed groups alike) | drought 106, heating 60, raid 0, wolves 0 (frozen V2.2's record, `.agents/v23/out14/exp1_lgref_v22_homestead.json`; corrected 2026-12-16, first written from iteration 1's, which gives the same numbers) | drought 106, heating 60, raid 0, wolves 0 | drought 106, heating 60, raid 0, wolves 0 (941 interventions; C3F 942) |
 
 Ten homestead consistency cells move slightly, all within seed noise: for example duplicate
 .8802 → .8816, and share_condition .9308 → .9299.
@@ -178,6 +178,13 @@ its own change, not here:
 **Not affected:** the test set's "pool-only candidates and contexts equal V2.0's on 15 of 15
 test games" (frozen V2.2's own test run), and every displayed-group removal check, which were
 run on frozen V2.2.
+
+**Corrected (2026-12-16).** Statements 1 and 2 are corrected on this branch. Frozen V2.2's own
+Experiment 1 records now exist on the 8 original dev games (`.agents/v23/out14/exp1_lgref_v22_<game>.json`,
+breakthrough5 rerun after the memory watchdog stopped the first attempt). On homestead they give
+exactly the numbers first quoted from iteration 1 (drought 106, heating 60, raid 0, wolves 0, in
+both scopes), so both statements now hold with frozen V2.2 as their source. Statements 3 and 4
+(the draft and `results-v22.md` section 4) are corrected by the coordinator.
 
 **Remedy, queued (coordinator's decision, 2026-12-15):** fresh primary Experiment 1 records
 for V0, V2.1 and frozen V2.2 on the 8 original dev games (`.agents/v23/run_exp1_versions.sh`),
