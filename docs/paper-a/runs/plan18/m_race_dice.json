@@ -1,0 +1,27 @@
+{
+ "game": "race_dice",
+ "statements": 153,
+ "counts": {
+  "random_matched": 10,
+  "lgref": 10,
+  "lgref_v2": 46,
+  "lgref_v21_ra": 16,
+  "lgref_v22": 15,
+  "lgref_v23_c3f": 16,
+  "lgref_v23_c3f12i": 16
+ },
+ "texts_plain": 122,
+ "texts_union": 153,
+ "groupings_seconds": 13.2,
+ "reference_seconds": 630.6,
+ "n_states": 33644,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 11,
+ "maxrss_after_refs_gb": 3.14,
+ "removal_seconds": [
+  25.8,
+  33.4,
+  70.7
+ ],
+ "maxrss_gb": 3.39
+}

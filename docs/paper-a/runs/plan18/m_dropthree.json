@@ -1,0 +1,27 @@
+{
+ "game": "dropthree",
+ "statements": 45,
+ "counts": {
+  "random_matched": 6,
+  "lgref": 6,
+  "lgref_v2": 14,
+  "lgref_v21_ra": 6,
+  "lgref_v22": 7,
+  "lgref_v23_c3f": 7,
+  "lgref_v23_c3f12i": 7
+ },
+ "texts_plain": 36,
+ "texts_union": 38,
+ "groupings_seconds": 1.9,
+ "reference_seconds": 13.2,
+ "n_states": 7157,
+ "state_set": "full probes + all 7157 reachable states",
+ "n_changes": 5,
+ "maxrss_after_refs_gb": 0.28,
+ "removal_seconds": [
+  1.5,
+  1.2,
+  2.2
+ ],
+ "maxrss_gb": 0.3
+}

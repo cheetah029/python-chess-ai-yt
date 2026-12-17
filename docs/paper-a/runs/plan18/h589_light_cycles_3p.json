@@ -1,0 +1,27 @@
+{
+ "game": "light_cycles_3p",
+ "statements": 45,
+ "counts": {
+  "random_matched": 11,
+  "lgref": 11,
+  "lgref_v2": 16,
+  "lgref_v21_ra": 9,
+  "lgref_v22": 8,
+  "lgref_v23_c3f": 8,
+  "lgref_v23_c3f12i": 9
+ },
+ "texts_plain": 63,
+ "texts_union": 75,
+ "groupings_seconds": 2.0,
+ "reference_seconds": 298.7,
+ "n_states": 6667,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 6,
+ "maxrss_after_refs_gb": 0.99,
+ "removal_seconds": [
+  6.9,
+  33.5,
+  74.2
+ ],
+ "maxrss_gb": 1.18
+}

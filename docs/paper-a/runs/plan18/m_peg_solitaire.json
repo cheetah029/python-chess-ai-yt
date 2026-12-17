@@ -1,0 +1,27 @@
+{
+ "game": "peg_solitaire",
+ "statements": 107,
+ "counts": {
+  "random_matched": 5,
+  "lgref": 5,
+  "lgref_v2": 12,
+  "lgref_v21_ra": 6,
+  "lgref_v22": 7,
+  "lgref_v23_c3f": 7,
+  "lgref_v23_c3f12i": 7
+ },
+ "texts_plain": 42,
+ "texts_union": 51,
+ "groupings_seconds": 10.5,
+ "reference_seconds": 19.9,
+ "n_states": 6728,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 3,
+ "maxrss_after_refs_gb": 0.67,
+ "removal_seconds": [
+  0.9,
+  5.4,
+  5.5
+ ],
+ "maxrss_gb": 0.87
+}

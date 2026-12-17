@@ -1,0 +1,9 @@
+start 4ba63a5 01:42:57
+measure race_dice 0 756s 01:55:33
+measure connect_four 0 108s 01:57:21
+measure kriegmnk_5_5_4 0 135s 01:59:36
+measure dobutsu_shogi 0 236s 02:03:32
+measure light_cycles_3p 0 416s 02:10:28
+measure drop_shogi_mini 0 1874s 02:41:42
+measure homestead 0 6087s 04:23:09
+ALLDONE
