@@ -1,0 +1,55 @@
+% ============================================================
+% Lights Out 3x3 -- Paper A HELD-OUT game, infix HRF. Written on
+% 2026-12-08, after every grouping method's runs, and never grouped
+% by any method before V2.3's freeze (the bench refuses it).
+%
+% One player, the solver, faces a 3x3 panel of lights. Pressing a
+% light toggles it and its orthogonal neighbours (on becomes off,
+% off becomes on). The solver has at most six presses. The game ends
+% when every light is off (the solver wins, 100) or after the sixth
+% press with some light still on (the solver loses, 0).
+% ============================================================
+
+role(solver)
+
+cell(1,1)
+cell(1,2)
+cell(1,3)
+cell(2,1)
+cell(2,2)
+cell(2,3)
+cell(3,1)
+cell(3,2)
+cell(3,3)
+beside(1,2)
+beside(2,1)
+beside(2,3)
+beside(3,2)
+succ(0,1)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+succ(4,5)
+succ(5,6)
+
+legal(solver,press(X,Y)) :- cell(X,Y)
+
+toggled(X,Y) :- does(solver,press(X,Y))
+toggled(X,Y) :- does(solver,press(A,Y)) & beside(A,X)
+toggled(X,Y) :- does(solver,press(X,B)) & beside(B,Y)
+next(lit(X,Y)) :- true(lit(X,Y)) & ~toggled(X,Y)
+next(lit(X,Y)) :- toggled(X,Y) & ~true(lit(X,Y))
+
+next(step(N)) :- true(step(M)) & succ(M,N)
+
+anylit :- true(lit(X,Y))
+terminal :- ~anylit
+terminal :- true(step(6))
+goal(solver,100) :- ~anylit
+goal(solver,0) :- anylit
+
+init(lit(1,1))
+init(lit(2,2))
+init(lit(3,2))
+init(lit(2,3))
+init(step(0))

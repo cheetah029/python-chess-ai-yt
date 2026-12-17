@@ -15,8 +15,14 @@
 %   - Capture is forced: a player who can jump may not step.
 %   - A man that ends its move on the far row (row 4 for white,
 %     row 1 for black) becomes a king.
-%   - A player with no legal move on their turn loses. After 16
-%     turns in all, the game ends drawn.
+%   - A player with no legal move on their turn loses.
+%   - A position that occurs for the third time, with the same player
+%     to move, ends the game drawn: the threefold-repetition rule of
+%     draughts. A capture or a man's step can never be undone, so it
+%     clears the record of earlier positions.
+%   The 16-turn draw of the first version was removed on 2026-12-14
+%   (#575), at the user's decision: a limit added only to force an end
+%   is not part of the game. With the repetition rule every game ends.
 %
 % WHAT IT ADDS. Forced capture: whether any capture is available
 % restricts which ordinary moves are legal.
@@ -79,44 +85,48 @@ farrow(white,4)
 farrow(black,1)
 next(at(P,king,X,Y)) :- arrives(P,K,X,Y) & farrow(P,Y)
 
-% ---- alternation and the turn count
+% ---- alternation
 legal(white,noop) :- true(control(black))
 legal(black,noop) :- true(control(white))
 next(control(white)) :- true(control(black))
 next(control(black)) :- true(control(white))
-succ(0,1)
-succ(1,2)
-succ(2,3)
-succ(3,4)
-succ(4,5)
-succ(5,6)
-succ(6,7)
-succ(7,8)
-succ(8,9)
-succ(9,10)
-succ(10,11)
-succ(11,12)
-succ(12,13)
-succ(13,14)
-succ(14,15)
-succ(15,16)
-next(tick(N2)) :- true(tick(N)) & succ(N,N2)
 
-% ---- ending: no legal move loses; the turn limit draws
+% ---- repetition: a position's third occurrence draws
+dark(2,1)
+dark(4,1)
+dark(1,2)
+dark(3,2)
+dark(2,3)
+dark(4,3)
+dark(1,4)
+dark(3,4)
+code(white,man,wm)
+code(white,king,wk)
+code(black,man,bm)
+code(black,king,bk)
+sq(X,Y,C) :- true(at(P,K,X,Y)) & code(P,K,C)
+sq(X,Y,e) :- dark(X,Y) & ~occupied(X,Y)
+position(pos(A,B,C,D,E,F,G,H,P)) :- sq(2,1,A) & sq(4,1,B) & sq(1,2,C) & sq(3,2,D) & sq(2,3,E) & sq(4,3,F) & sq(1,4,G) & sq(3,4,H) & true(control(P))
+irreversible :- does(P,jump(X,Y,X2,Y2))
+irreversible :- does(P,step(X,Y,X2,Y2)) & true(at(P,man,X,Y))
+next(seen(S,1)) :- position(S) & ~true(seen(S,1)) & ~irreversible
+next(seen(S,2)) :- position(S) & true(seen(S,1)) & ~irreversible
+next(seen(S,N)) :- true(seen(S,N)) & ~position(S) & ~irreversible
+repeated :- position(S) & true(seen(S,2))
+
+% ---- ending: no legal move loses; a third repetition draws
 mobile(P) :- step(P,X,Y,X2,Y2)
 mobile(P) :- jump(P,X,Y,X2,Y2)
 stuck(P) :- true(control(P)) & ~mobile(P)
 blocked :- stuck(P)
-timeup :- true(tick(16)) & ~blocked
 terminal :- blocked
-terminal :- timeup
+terminal :- repeated
 goal(P,0) :- stuck(P)
 goal(P,100) :- opponent(P,Q) & stuck(Q)
-goal(P,50) :- role(P) & timeup
+goal(P,50) :- role(P) & repeated & ~blocked
 
 init(at(white,man,2,1))
 init(at(white,man,4,1))
 init(at(black,man,1,4))
 init(at(black,man,3,4))
 init(control(white))
-init(tick(0))

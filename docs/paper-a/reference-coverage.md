@@ -111,7 +111,7 @@ targeted variants reused exactly.
 | dropthree | dev | 5 | 5 | — | — | — |
 | montyhall | dev | 6 | 5 | — | sequence | — |
 | homestead | dev | 45 | 45 | 5: calendar (`alt_no_seasons`), turns (`alt_turns_red_only`), buying (`alt_no_buying_stone`), ending (`alt_no_fame_end`, `alt_no_round_end`) | — | no_raid, no_wolves, no_drought, no_heating |
-| skirmish | test | 6 | 6 | 2 for ending (`alt_no_guard_capture_win`, `alt_no_turn_limit`) | — | no_lancer, no_capture |
+| skirmish | test | 6 | 6 | — (two for ending until #575, when the turn limit was removed) | — | no_lancer, no_capture |
 | muddychildren | test | 6 | 3 | — | rounds, observing, knowledge | — |
 | kuhnpoker | test | 7 | 5 | — | nature, seeing | — |
 | leducholdem | test | 10 | 9 | — | seeing | — |
@@ -126,7 +126,7 @@ targeted variants reused exactly.
 | synth_independent | test | 5 | 5 | — | — | no_jump, no_light |
 | synth_shared | test | 5 | 5 | — | — | no_jump, no_light |
 | synth_redundant | test | 6 | 6 (1 no_effect) | — | — | no_jump, no_light, no_lit_step |
-| **total** | | **175** | **156** | **10** | **19** | **29** |
+| **total** | | **175** | **156** | **8** | **19** | **29** |
 
 ### Alternatives, and why
 
@@ -145,8 +145,9 @@ targeted variants reused exactly.
 - **Homestead, buying**: buying as one rule (stone, sheep, woodcutter,
   dog), or each purchase as part of its good's own rule, leaving
   buying stone.
-- **Homestead and Skirmish, ending**: each states two separate endings;
-  the alternatives remove one each.
+- **Homestead, ending**: it states two separate endings; the
+  alternatives remove one each. (Skirmish had the same pair until #575
+  removed its turn limit, leaving one ending.)
 
 ### Not covered, and why
 
@@ -294,18 +295,18 @@ the same predicates (`FIXED_TABLES` in
 
 | game | rules | coverage | alternatives | not covered |
 |---|---|---|---|---|
-| lightsout_3x3 | 4 | 4 | — | — |
+| lightsout_3x3 | 3 | 3 | — | — |
 | goofspiel_3 | 5 | 5 | — | — |
 | pentago_lite | 6 | 6 | 2 for ending (`alt_no_line_end`, `alt_no_full_end`) | — |
 | battleship_mini | 5 | 3 | — | ship_placement, seeing |
-| snakesladders_mini | 9 | 8 (1 no_effect) | — | seeing |
+| snakesladders_mini | 8 | 7 (1 no_effect) | — | seeing |
 | domineering_4x4 | 4 | 3 | 2: `alt_upright_passes`, `alt_across_passes` | upright_move |
-| **total** | **33** | **29** | **4** | **4** |
+| **total** | **31** | **27** | **4** | **4** |
 
 Reading of each rule:
 
 - **Lights Out**: pressing (the choice), toggling (what a press does),
-  the press limit (the count, the end at six, the loss), solving (an
+  solving (an
   empty panel ends and wins).
 - **Goofspiel**: bidding (with the starting hands), spending, scoring
   (with the prize schedule), rounds (count and end), payoff. Without
@@ -319,7 +320,9 @@ Reading of each rule:
   order (phases and alternation), sinking (end and payoff).
 - **Snakes and ladders**: rolling (go and the die), moving (with the
   starting squares), overshoot, ladder, snake, alternation, seeing
-  (percept), turn limit (count, end, draw), winning.
+  (percept), winning. (Both games lost their artificial limits on
+  2026-12-14, #575: the press limit and the turn limit, with their
+  removals, are gone.)
 - **Domineering**: each player's move, alternation, the no-move loss.
 
 ### Not covered, alternatives and a no-effect rule
@@ -377,6 +380,95 @@ by hand from the cut's definition.
 - **The Kriegspiel ending removal** lets a player who has nothing left
   to name pass (PASS): on a full grid a player may still name the
   opponent's cells until each is found taken.
+
+## The held-out games, second batch (#560)
+
+Six more held-out games (`catalog.HELDOUT_BATCH_2`), written on
+2026-12-14. Their sheets, kinds, fixed-table verdicts and full-coverage
+removals were written by **the same Claude agent that wrote the games**
+(claude-opus-5-5), blind to every grouping and every result, under the
+conventions above. The author read, besides the games it wrote, the
+format references the #534 author read (this document, the protocol
+sections named above, `probes.py`, `wellformed.py`, `catalog.py`,
+`annotation.py`, the reference tests) and the existing sheets and
+variants of the development and held-out games for their conventions;
+never any grouping, result, run, or method code path (`lgref identify`,
+`lgref.bench.methods`, `setup`, `experiments`, `lgref.identify` beyond
+listing statements). The fixed tables were listed by hand from the
+cut's definition. Behaviour was established only by running the engine
+and the simulators.
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| mastermind_mini | 7 | 6 | — | seeing |
+| pig_dice | 7 | 6 | — | seeing |
+| liarsdice_mini | 7 | 5 | — | seeing, alternation |
+| konane_mini | 4 | 3 | — | opening |
+| atarigo_3x3 | 5 | 5 | — | — |
+| property_mini | 14 | 14 | — | — |
+| **total** | **44** | **39** | **0** | **5** |
+
+- **Konane `opening`**: without the opening (its phases and both
+  removals) play starts on a full board, where no jump exists, so the
+  start is terminal (tested).
+- **Liar's dice `alternation`**: if left keeps the move, left may call
+  its own bid, and that ending gives left two goal values (tested).
+- **`seeing`**: percepts only.
+- **Shared bookkeeping kept.** Pig's score (banked by holding, read by
+  winning) and whether a property-game player can pay (read by buying,
+  building, redeeming, bail and bankruptcy) stay where a removal would
+  otherwise destroy what another rule reads; each summary says so. The
+  property game's `payments` rule is the coin accounting itself: its
+  removal freezes every player's coins.
+- **Property `turns`** removes only the alternation (the player who has
+  the move keeps it); the phases of a turn stay, as they are what every
+  square's rule acts in.
+
+## Test games added after the V1-V2.2 freezes (#588)
+
+Written on **2026-12-15** by the Claude agent that wrote the games,
+blind to every grouping and result, mirroring the families' own
+full-coverage variants (checkers_4x4 and Leduc hold'em).
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| checkers_8x8 | 9 | 7 | — | stepping, man_movement |
+| holdem_mini | 10 | 9 | — | seeing |
+| **total** | **19** | **16** | **0** | **3** |
+
+- **Draughts `stepping` and `man_movement`**: as for checkers_4x4, the
+  whole removal leaves black with no move at the start, which is
+  terminal (tested). The new rule, `multiple_jumps`, is removed as "a
+  capture is always a single jump"; `repetition` as "no record, no
+  draw".
+- **Hold'em `seeing`**: percepts only.
+
+## Revisions for #575 (2026-12-14): no artificial limits
+
+At the user's decision, five games lost limits that were added only to
+force an end, and their references were revised by Claude (not their
+original authors), changing only what the limit touched:
+
+- **Lights Out, snakes and ladders** (held-out): the press limit and the
+  turn limit, with their removals, are gone; probe states no longer
+  carry a count; probes that tested a limit were replaced by probes of
+  the same rule's other behaviour.
+- **Checkers** (test): `turn_limit` became `repetition`, draughts'
+  threefold-repetition draw; its coverage removal lets kings move round
+  for ever.
+- **Fox and geese** (test): `turn_limit` became `geese_cannot_trap`, the
+  traditional "the fox wins when the geese can no longer trap him";
+  `full_no_trap` lost one probe (trapped geese can now only stand all on
+  the far row, where the new rule already ends the game).
+- **Skirmish** (test): the eight-turn draw went, and with it the two
+  alternatives for its ending.
+- The references as they were before #575 are kept, with the games'
+  old descriptions, under `lgref/bench/frozen/before575/`, for every
+  record made before the change (`catalog.as_of('before575')`).
+- The targeted variants keep their ids; three probes that tested a
+  limit were replaced (skirmish `no_capture`, fox and geese
+  `no_fox_capture`), and the copies reused in the full-coverage set
+  were updated with them.
 
 ## Checks
 

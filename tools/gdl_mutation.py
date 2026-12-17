@@ -59,7 +59,8 @@ PLAN = [(name, seed, 250) for seed in (0,) for name in (
 #: Stage 1 for the Tiny Endgame statements (#539): its own scenarios.
 TINY_PLAN = [(name, seed, 300) for seed in (0, 1, 2) for name in (
     'tiny_balance', 'tiny_activate_by_capture', 'tiny_boulder',
-    'tiny_by_promotion', 'tiny_limit')]
+    'tiny_by_promotion', 'tiny_limit', 'tiny_promotion_takes_royal',
+    'tiny_manipulated_promotion_takes_royal')]
 
 
 def full_plan():

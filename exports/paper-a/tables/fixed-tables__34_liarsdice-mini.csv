@@ -1,0 +1,8 @@
+table,reaches,verdict,why
+`below`,legal,language,counting order over the bid ranks
+`face`,legal,rule,the faces a die shows and a bid names: rolling and bidding
+`less`,legal,language,counting order: the next rank
+`opponent`,"legal, next",language,vocabulary: who the other player is
+`order`,legal,rule,the ranking of bids: the raising rule itself
+`player`,"goal, legal",language,vocabulary: which roles are players
+`quantity`,legal,rule,a bid names 1 or 2 dice: the bidding rule's content

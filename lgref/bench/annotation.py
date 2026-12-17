@@ -118,7 +118,10 @@ def write_sheet(path, game, meta, rows):
 
 def reference(game):
     """The scoring sheet for `game` (provisional; see module doc)."""
-    return read_sheet(os.path.join(REFERENCE_DIR, game + '.csv'), game)
+    from lgref.bench.catalog import resource_path
+    path = resource_path('references', game, game + '.csv',
+                         os.path.join(REFERENCE_DIR, game + '.csv'))
+    return read_sheet(path, game)
 
 
 def has_reference(game):
@@ -265,8 +268,7 @@ RULES = {
         'first. A guard steps one square in any direction. A lancer '
         'slides any distance along a row or a column through empty '
         'squares. A piece may move onto an empty square, or onto an enemy '
-        'piece, which is captured. Taking the enemy guard wins; after '
-        'eight turns the game ends with no winner.'),
+        'piece, which is captured. Taking the enemy guard wins.'),
     'muddychildren': (
         'Two children, ann and bob. First, nature makes at least one of '
         'them muddy. Each child sees the other\'s forehead but not their '
@@ -344,15 +346,17 @@ RULES = {
         'in any direction. A piece jumps diagonally over an adjacent enemy '
         'piece onto the empty square beyond, capturing it; one jump per '
         'turn. If a player can jump, they must. A man ending on the far '
-        'row becomes a king. A player with no legal move loses; after 16 '
-        'turns in all the game is drawn.'),
+        'row becomes a king. A player with no legal move loses. A position '
+        'that occurs for the third time with the same player to move ends '
+        'the game drawn.'),
     'foxgeese_mini': (
         'A 4x4 board. Four geese start on the bottom row and the fox near '
         'the top; the geese move first. The geese player moves one goose '
         'one square up or sideways onto an empty square. The fox steps '
         'one square up, down, left or right onto an empty square, or jumps '
         'over an adjacent goose onto the empty square beyond, capturing '
-        'it. The fox wins by capturing two geese, or by lasting 20 turns. '
+        'it. The fox wins by capturing two geese, or when the geese can '
+        'no longer trap him: when every goose left stands on the top row. '
         'A side with no legal move on its turn loses.'),
     'chomp_3x3': (
         'A 3x3 bar of chocolate; the bottom-left square is poisoned. '
@@ -395,8 +399,7 @@ RULES = {
         'One player, the solver, faces a 3x3 panel of lights; four start '
         'lit. Pressing a light toggles it and the lights directly above, '
         'below, left and right of it (on becomes off, off becomes on). The '
-        'solver has at most six presses. The solver wins when every light '
-        'is off, and loses if a light is still on after the sixth press.'),
+        'game ends when every light is off, and the solver wins.'),
     'goofspiel_3': (
         'Two players, east and west, each hold the cards 1, 2 and 3. There '
         'are three rounds with prizes worth 3, 1 and 2 points in that '
@@ -429,13 +432,109 @@ RULES = {
         'the roll. The mover advances that many squares, but a roll that '
         'would pass square 9 leaves them where they are. Landing on square '
         '3 climbs a ladder to square 6; landing on square 8 slides down a '
-        'snake to square 4. The first to reach square 9 wins. After twenty '
-        'turns without a winner the game is a draw.'),
+        'snake to square 4. The first to reach square 9 wins.'),
     'domineering_4x4': (
         'Two players, upright and across, share an empty 4x4 board; '
         'upright moves first. On a turn, upright covers two empty cells '
         'one above the other; across covers two empty cells side by side. '
         'A player who cannot cover two such cells on their turn loses.'),
+    # ---- held-out, second batch (2026-12-14, #560; never grouped
+    # before V2.3) ----
+    'mastermind_mini': (
+        'Two players, the coder and the breaker. First the coder secretly '
+        'picks a code of two pegs, each red, green or blue (colours may '
+        'repeat); the breaker does not see it. Then the breaker has up to '
+        'three guesses of two coloured pegs. Each guess is answered on the '
+        'board for both to see: a black peg for each peg of the right '
+        'colour in the right place, and a white peg for each further peg '
+        'whose colour is in the code but in the other place (each code peg '
+        'counts once). The coder sees every guess. Two black pegs win for '
+        'the breaker; if the third guess is not two black pegs, the coder '
+        'wins.'),
+    'pig_dice': (
+        'Two players, red and blue, each start with a score of 0; red '
+        'plays first. On a turn the player either rolls or holds. Chance '
+        'rolls a die showing 1, 2 or 3, and both players see it. A 1 '
+        'busts: this turn\'s points are lost and the turn passes. A 2 or 3 '
+        'adds to this turn\'s points and the player chooses again. Holding '
+        '(only once the turn has points) adds the turn\'s points to the '
+        'player\'s score and passes the turn. As soon as a player\'s score '
+        'plus this turn\'s points reaches 8 or more, that player wins.'),
+    'liarsdice_mini': (
+        'Two players, left and right, each have one die with faces 1, 2 '
+        'and 3. Chance rolls both dice; each player sees only their own. '
+        'Then they take turns, left first, bidding on the two dice '
+        'together: "at least Q dice show F", with Q 1 or 2. Each bid must '
+        'beat the last one: more dice, or as many dice and a higher face. '
+        'The first move must be a bid; after that a player either raises '
+        'or calls the last bid a lie. On a call both dice are shown: if '
+        'the bid was true the bidder wins, otherwise the caller wins.'),
+    'konane_mini': (
+        'A 4x4 board starts full of black and white stones in a '
+        'checkerboard pattern (black where the coordinates add up to an '
+        'even number). Black moves first. To open, black takes one of '
+        'its stones off a corner or the centre; then white takes off one '
+        'of its stones next to the gap. After that, every move is a jump: '
+        'a stone jumps over an adjacent enemy stone, along a row or a '
+        'column, into the empty cell just beyond, and the jumped stone is '
+        'removed. A player who cannot move on their turn loses.'),
+    'atarigo_3x3': (
+        'Two players, black and white, take turns placing a stone on an '
+        'empty point of a 3x3 board; black moves first. Stones of one '
+        'colour touching along rows and columns form a group, and a group '
+        'is captured when none of its stones touches an empty point. The '
+        'game ends as soon as a group is captured. A player who captures '
+        'an enemy group with their move wins; a player whose move leaves '
+        'only their own group without an empty neighbour loses.'),
+    'property_mini': (
+        'Two players, red and blue, move round a ring of fourteen squares: '
+        'Start, Elm, Chance, Oak, North station, Tax, Jail, Pine, South '
+        'station, Cedar, Go to jail, Birch, Toll, Maple. Both start on '
+        'Start with 8 coins; red plays first. There is no salary: coins '
+        'only change hands or go to the bank. On a turn, a player may '
+        'first build a house (2 coins) on a street of a whole colour set '
+        '(Elm and Oak brown, Pine and Cedar green, Birch and Maple blue), '
+        'at most one per street, or sell one back for 1 coin; and may '
+        'mortgage a property without a house for 1 coin, or redeem it for '
+        '2. Then chance rolls a die of 1 to 3 and the player moves on. An '
+        'unowned street (brown 2, green 3, blue 4) or station (2) may be '
+        'bought or left. On the other player\'s street the player pays '
+        'rent: 1 (blue 2); for a whole set brown 2, green 3, blue 4; with a '
+        'house 4, 5 and 6. A station costs 1, or 3 if the owner has both. '
+        'An owner in jail, or of a mortgaged property, collects nothing. '
+        'Tax costs 2 and Toll 3. Chance draws a card: a fine of 2, go to '
+        'jail, repairs (1 per house the player owns), or a birthday (the '
+        'other player gives 1). Go to jail sends the player to Jail. A '
+        'jailed player\'s next turn is lost, unless they pay 1 coin bail '
+        'and play it. A player who cannot pay is bankrupt and loses, and '
+        'that ends the game.'),
+    # ---- test, added after the V1-V2.2 freezes (batch 3, #588) ----
+    'checkers_8x8': (
+        'English draughts on an 8x8 board, played on the dark squares. '
+        'Black has twelve men on the first three rows and moves up the '
+        'board; white has twelve on the last three and moves down; black '
+        'moves first. A man steps one square diagonally forward onto an '
+        'empty square; a king steps one square diagonally either way. A '
+        'piece captures by jumping diagonally over an adjacent enemy piece, '
+        'in a direction it may step, onto the empty square beyond. Capture '
+        'is compulsory, and after a jump the same piece must keep jumping '
+        'while it can, one jump at a time. A man that reaches the far row '
+        'becomes a king, and its move ends there. A player who cannot move '
+        'loses. If the same position (with the same player to move) occurs '
+        'for the third time, the game is drawn.'),
+    'holdem_mini': (
+        'A small poker for two. The deck has eight cards, two of each rank 1 '
+        'to 4. Both players put 1 chip in the pot. Each gets one private '
+        'card. There are three betting rounds, with bets of 2, then 4, then '
+        '4; before the second and third rounds a public card is turned. In '
+        'each round player1 acts first: a player may check or bet; facing a '
+        'bet, a player may fold, call or raise, with at most one bet and two '
+        'raises in a round. Two checks or a call end a round. A fold loses '
+        'what the folder has put in. After the third round the hands are '
+        'shown: a private card matching a public card makes a pair, a pair '
+        'beats no pair and a higher pair a lower one, otherwise the higher '
+        'private card wins, and equal hands split. Each player sees their '
+        'own card, the public cards and the other\'s actions.'),
     'synth_independent': _SYNTH_RULES,
     'synth_shared': _SYNTH_RULES,
     'synth_redundant': _SYNTH_RULES + (

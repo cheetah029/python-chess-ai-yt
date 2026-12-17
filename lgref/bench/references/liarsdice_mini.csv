@@ -1,0 +1,66 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-14
+# game: liarsdice_mini
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, second batch, #560); behaviour checked only by running the engine
+# issue: #560
+index,statement,rules,ambiguous,note
+0,role(left),,,role declaration: no rule
+1,role(right),,,role declaration: no rule
+2,role(random),,,role declaration: no rule
+3,player(left),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,player(right),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+5,"opponent(left,right)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+6,"opponent(right,left)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+7,face(1),rolling;bidding,y,the faces: what a die shows and what a bid names
+8,face(2),rolling;bidding,y,the faces: what a die shows and what a bid names
+9,face(3),rolling;bidding,y,the faces: what a die shows and what a bid names
+10,quantity(1),bidding,,a bid names 1 or 2 dice: the bidding rule's content
+11,quantity(2),bidding,,a bid names 1 or 2 dice: the bidding rule's content
+12,"order(1,1,1)",raising,,the ranking of bids: the raising rule's content
+13,"order(1,2,2)",raising,,the ranking of bids: the raising rule's content
+14,"order(1,3,3)",raising,,the ranking of bids: the raising rule's content
+15,"order(2,1,4)",raising,,the ranking of bids: the raising rule's content
+16,"order(2,2,5)",raising,,the ranking of bids: the raising rule's content
+17,"order(2,3,6)",raising,,the ranking of bids: the raising rule's content
+18,"less(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"less(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"less(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,"less(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,"less(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+23,"below(A,B) :- less(A,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+24,"below(A,C) :- less(A,B) & below(B,C)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+25,init(rolling),rolling,,
+26,"legal(random,roll(A,B)) :- true(rolling) & face(A) & face(B)",rolling,,
+27,"legal(P,noop) :- player(P) & true(rolling)",rolling,,
+28,"legal(random,noop) :- ~true(rolling)",rolling,,
+29,"next(die(left,A)) :- does(random,roll(A,B))",rolling,,
+30,"next(die(right,B)) :- does(random,roll(A,B))",rolling,,
+31,"next(die(P,F)) :- true(die(P,F))",rolling,,
+32,"sees(left,mine(A)) :- does(random,roll(A,B))",seeing,,
+33,"sees(right,mine(B)) :- does(random,roll(A,B))",seeing,,
+34,next(control(left)) :- true(rolling),alternation,,left moves first after the roll
+35,"legal(P,bid(Q,F)) :- true(control(P)) & quantity(Q) & face(F) & ~true(last(Q2,F2,R))",bidding,,
+36,"legal(P,bid(Q,F)) :- true(control(P)) & true(last(Q2,F2,R)) & order(Q2,F2,K2) & order(Q,F,K) & below(K2,K)",raising;bidding,y,a later bid must beat the last
+37,"next(last(Q,F,P)) :- does(P,bid(Q,F))",bidding,,
+38,"next(last(Q,F,R)) :- true(last(Q,F,R)) & ~bidding",bidding,,
+39,"bidding :- does(P,bid(Q,F))",bidding,,
+40,"sees(P,heard(Q,F)) :- opponent(P,R) & does(R,bid(Q,F))",seeing,,
+41,"legal(P,call) :- true(control(P)) & true(last(Q,F,R))",calling,,
+42,"next(called(P)) :- does(P,call)",calling,,
+43,"sees(P,shown(F)) :- opponent(P,R) & does(Q,call) & true(die(R,F))",seeing,,
+44,"sees(P,called) :- opponent(P,R) & does(R,call)",seeing,,
+45,"legal(P,noop) :- opponent(P,R) & true(control(R))",alternation,,
+46,"next(control(R)) :- true(control(P)) & opponent(P,R)",alternation,,
+47,"count(F,2) :- true(die(left,F)) & true(die(right,F))",showdown,,
+48,"count(F,1) :- true(die(left,F)) & true(die(right,G)) & distinct(F,G)",showdown,,
+49,"count(F,1) :- true(die(left,G)) & true(die(right,F)) & distinct(F,G)",showdown,,
+50,"honest :- true(last(1,F,R)) & count(F,N)",showdown,,
+51,"honest :- true(last(2,F,R)) & count(F,2)",showdown,,
+52,terminal :- true(called(P)),calling,,
+53,"goal(P,100) :- true(called(C)) & true(last(Q,F,P)) & honest",showdown,,
+54,"goal(P,0) :- true(called(P)) & honest",showdown,,
+55,"goal(P,100) :- true(called(P)) & ~honest",showdown,,
+56,"goal(P,0) :- true(called(C)) & true(last(Q,F,P)) & ~honest",showdown,,
+57,"goal(P,0) :- player(P) & ~true(called(C))",showdown,,
+58,"goal(random,0)",,y,the random role's fixed payoff: no rule

@@ -1,0 +1,696 @@
+# Full-coverage reference variants for Property trading, mini (large) (Paper A held-out set,
+# second batch, #560).
+# GDL-II: a random role throws the die and draws the chance cards.
+# Squares 0 Start, 1 elm, 2 Chance, 3 oak, 4 north, 5 Tax, 6 Jail,
+# 7 pine, 8 south, 9 cedar, 10 Go to jail, 11 birch, 12 Toll, 13 maple.
+# phase(roll) then phase(land); at(P,S); cash(P,N); owns(P,X);
+# house(X); mortgaged(X); jailed(P); bankrupt(P).
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: property_mini
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #560'
+rules:
+- bankruptcy
+- buying
+- chance
+- houses
+- jail
+- mortgages
+- moving
+- payments
+- rent
+- rolling
+- sets
+- stations
+- tax
+- turns
+targeted: {}
+not_covered: {}
+changes:
+- id: full_no_rolling
+  rule: rolling
+  kind: coverage
+  summary: 'Nobody rolls: nature throws no die and the tokens never leave their squares. In the rolling step the player may still build, sell, mortgage or redeem, or passes, which ends the turn (PASS: the pass hands the move on). Nothing then ever costs a player anything, so the game never ends.'
+  edits:
+  - replace: legal(P,roll) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P))
+    with: 'legal(P,pass) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P))
+
+      endturn(P) :- does(P,pass)'
+  - replace: legal(random,throw(N)) :- true(phase(roll)) & die(N)
+    with: legal(random,noop) :- true(phase(roll))
+  - remove: 'rolled(P,T) :- does(P,roll) & does(random,throw(N)) & true(at(P,S)) & plus(S,N,T)
+
+      '
+  - remove: 'die(1)
+
+      '
+  - remove: 'die(2)
+
+      '
+  - remove: 'die(3)
+
+      '
+  probes:
+  - id: a_only_pass
+    role: changed
+    says: red, owning nothing, can only pass; nature only waits
+    state: control(red) phase(roll) at(red,0) at(blue,0) cash(red,8) cash(blue,8)
+    expect:
+    - moves: red
+      are: pass
+    - moves: random
+      are: noop
+  - id: b_pass_hands_on
+    role: changed
+    says: the pass ends red's turn
+    state: control(red) phase(roll) at(red,0) at(blue,0) cash(red,8) cash(blue,8)
+    play: red=pass blue=noop random=noop
+    expect:
+    - holds: control(blue)
+    - holds: at(red,0)
+  - id: c_jail_unchanged
+    role: unchanged
+    says: a jailed player still waits or pays bail
+    state: control(red) phase(roll) at(red,6) at(blue,0) cash(red,8) cash(blue,8) jailed(red)
+    expect:
+    - moves: red
+      are: bail wait
+- id: full_no_moving
+  rule: moving
+  kind: coverage
+  summary: 'Tokens do not move by the die: the die is still thrown, but the player stays on their square and then deals with it. Being sent to jail still moves a player (the jail rule).'
+  edits:
+  - remove: 'next(at(P,S2)) :- rolled(P,T) & wrap(T,S2)
+
+      '
+  - remove: 'moved(P) :- does(P,roll)
+
+      '
+  - replace: next(at(P,S)) :- true(at(P,S)) & ~moved(P) & ~sent(P)
+    with: next(at(P,S)) :- true(at(P,S)) & ~sent(P)
+  probes:
+  - id: a_stays
+    role: changed
+    says: red rolls a 2 and stays on Elm
+    state: control(red) phase(roll) at(red,1) at(blue,0) cash(red,8) cash(blue,8)
+    play: red=roll blue=noop random=throw(2)
+    expect:
+    - holds: at(red,1)
+  - id: b_land_step_unchanged
+    role: unchanged
+    says: after the roll comes the step on the square
+    state: control(red) phase(roll) at(red,1) at(blue,0) cash(red,8) cash(blue,8)
+    play: red=roll blue=noop random=throw(2)
+    expect:
+    - holds: phase(land)
+    - holds: control(red)
+- id: full_no_buying
+  rule: buying
+  kind: coverage
+  summary: 'Nothing can be bought: on an unowned property the player can only pass on (the decline, PASS), so nobody ever owns a property and no rent is ever due.'
+  edits:
+  - remove: 'legal(P,buy) :- landing(P,S) & site(X,S) & ~owned(X) & price(X,C) & affords(P,C)
+
+      '
+  - remove: 'lose(P,C) :- does(P,buy) & true(at(P,S)) & site(X,S) & price(X,C)
+
+      '
+  - remove: 'next(owns(P,X)) :- does(P,buy) & true(at(P,S)) & site(X,S)
+
+      '
+  probes:
+  - id: a_only_decline
+    role: changed
+    says: on unowned Elm red can only pass on
+    state: control(red) phase(land) at(red,1) at(blue,0) cash(red,8) cash(blue,8)
+    expect:
+    - moves: red
+      are: decline
+  - id: b_tax_unchanged
+    role: unchanged
+    says: tax is still paid
+    state: control(red) phase(land) at(red,5) at(blue,0) cash(red,8) cash(blue,8)
+    play: red=pay_tax blue=noop random=noop
+    expect:
+    - holds: cash(red,6)
+- id: full_no_rent
+  rule: rent
+  kind: coverage
+  summary: 'No rent is paid on streets or stations: on the other player''s property the player passes on (PASS).'
+  edits:
+  - replace: legal(P,pay_rent) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & ~true(jailed(Q)) & ~true(mortgaged(X))
+    with: legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & ~true(jailed(Q)) & ~true(mortgaged(X))
+  - remove: 'level(X,plain) :- true(owns(Q,X)) & street(X,S) & ~fullset(Q,X)
+
+      '
+  - remove: 'streetrent(X,R) :- level(X,L) & rent(X,L,R)
+
+      '
+  - remove: 'dues(P,Q,R) :- true(at(P,S)) & street(X,S) & true(owns(Q,X)) & opponent(P,Q) & streetrent(X,R)
+
+      '
+  - remove: 'lose(P,R) :- does(P,pay_rent) & dues(P,Q,R)
+
+      '
+  - remove: 'gain(Q,R) :- does(P,pay_rent) & dues(P,Q,R)
+
+      '
+  - remove: 'rent(elm,plain,1)
+
+      '
+  - remove: 'rent(oak,plain,1)
+
+      '
+  - remove: 'rent(pine,plain,1)
+
+      '
+  - remove: 'rent(cedar,plain,1)
+
+      '
+  - remove: 'rent(birch,plain,2)
+
+      '
+  - remove: 'rent(maple,plain,2)
+
+      '
+  probes:
+  - id: a_no_rent
+    role: changed
+    says: on blue's Pine red only passes on
+    state: control(red) phase(land) at(red,7) at(blue,0) cash(red,8) cash(blue,8) owns(blue,pine)
+    expect:
+    - moves: red
+      are: rest
+  - id: b_buying_unchanged
+    role: unchanged
+    says: an unowned property may still be bought
+    state: control(red) phase(land) at(red,1) at(blue,0) cash(red,8) cash(blue,8)
+    expect:
+    - moves: red
+      are: buy decline
+- id: full_no_sets
+  rule: sets
+  kind: coverage
+  summary: 'Colours form no sets: owning both streets of a colour neither raises the rent nor allows a house. Plain rent is unchanged.'
+  edits:
+  - remove: 'colour(elm,brown)
+
+      '
+  - remove: 'colour(oak,brown)
+
+      '
+  - remove: 'colour(pine,green)
+
+      '
+  - remove: 'colour(cedar,green)
+
+      '
+  - remove: 'colour(birch,blue)
+
+      '
+  - remove: 'colour(maple,blue)
+
+      '
+  - remove: 'partner(X,Y) :- colour(X,C) & colour(Y,C) & distinct(X,Y)
+
+      '
+  - remove: 'fullset(P,X) :- true(owns(P,X)) & partner(X,Y) & true(owns(P,Y))
+
+      '
+  - remove: 'level(X,set) :- true(owns(Q,X)) & fullset(Q,X) & ~true(house(X))
+
+      '
+  - remove: 'rent(elm,set,2)
+
+      '
+  - remove: 'rent(oak,set,2)
+
+      '
+  - remove: 'rent(pine,set,3)
+
+      '
+  - remove: 'rent(cedar,set,3)
+
+      '
+  - remove: 'rent(birch,set,4)
+
+      '
+  - remove: 'rent(maple,set,4)
+
+      '
+  probes:
+  - id: a_set_rent_plain
+    role: changed
+    says: blue owns the green set; red pays plain rent 1 on Pine
+    state: control(red) phase(land) at(red,7) at(blue,0) cash(red,8) cash(blue,8) owns(blue,pine) owns(blue,cedar)
+    play: red=pay_rent blue=noop random=noop
+    expect:
+    - holds: cash(red,7)
+    - holds: cash(blue,9)
+  - id: b_no_house
+    role: changed
+    says: blue, owning the green set, may not build
+    state: control(blue) phase(roll) at(red,0) at(blue,0) cash(red,8) cash(blue,8) owns(blue,pine) owns(blue,cedar)
+    expect:
+    - legal: blue build(pine)
+      is: false
+  - id: c_plain_rent_unchanged
+    role: unchanged
+    says: a single street still costs its plain rent
+    state: control(red) phase(land) at(red,7) at(blue,0) cash(red,8) cash(blue,8) owns(blue,pine)
+    play: red=pay_rent blue=noop random=noop
+    expect:
+    - holds: cash(red,7)
+- id: full_no_stations
+  rule: stations
+  kind: coverage
+  summary: 'Stations charge no fare: a player who lands on the other player''s station still settles with the owner, but owes nothing. Buying stations and street rent are unchanged.'
+  edits:
+  - remove: 'fare(one,1)
+
+      '
+  - remove: 'fare(both,3)
+
+      '
+  - remove: 'dues(P,Q,R) :- true(at(P,S)) & station(X,S) & true(owns(Q,X)) & opponent(P,Q) & lines(Q,K) & fare(K,R)
+
+      '
+  - remove: 'lines(Q,both) :- true(owns(Q,north)) & true(owns(Q,south))
+
+      '
+  - remove: 'lines(Q,one) :- true(owns(Q,X)) & station(X,S) & ~lines(Q,both)
+
+      '
+  probes:
+  - id: a_no_fare
+    role: changed
+    says: on blue's North station red pays nothing
+    state: control(red) phase(land) at(red,4) at(blue,0) cash(red,8) cash(blue,8) owns(blue,north)
+    play: red=pay_rent blue=noop random=noop
+    expect:
+    - holds: cash(red,8)
+    - holds: cash(blue,8)
+  - id: b_street_rent_unchanged
+    role: unchanged
+    says: street rent is still paid
+    state: control(red) phase(land) at(red,7) at(blue,0) cash(red,8) cash(blue,8) owns(blue,pine)
+    play: red=pay_rent blue=noop random=noop
+    expect:
+    - holds: cash(red,7)
+- id: full_no_houses
+  rule: houses
+  kind: coverage
+  summary: No house can be built or sold, and a house does not raise the rent. A whole set still raises it.
+  edits:
+  - remove: 'legal(P,build(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & fullset(P,X) & ~true(house(X)) & ~true(mortgaged(X)) & affords(P,2)
+
+      '
+  - remove: 'lose(P,2) :- does(P,build(X))
+
+      '
+  - remove: 'next(house(X)) :- does(P,build(X))
+
+      '
+  - remove: 'legal(P,sell(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & true(house(X))
+
+      '
+  - remove: 'gain(P,1) :- does(P,sell(X))
+
+      '
+  - remove: 'next(house(X)) :- true(house(X)) & ~does(P,sell(X))
+
+      '
+  - remove: 'level(X,house) :- true(house(X))
+
+      '
+  - remove: 'next(phase(roll)) :- does(P,build(X))
+
+      '
+  - remove: 'next(phase(roll)) :- does(P,sell(X))
+
+      '
+  - remove: 'rent(elm,house,4)
+
+      '
+  - remove: 'rent(oak,house,4)
+
+      '
+  - remove: 'rent(pine,house,5)
+
+      '
+  - remove: 'rent(cedar,house,5)
+
+      '
+  - remove: 'rent(birch,house,6)
+
+      '
+  - remove: 'rent(maple,house,6)
+
+      '
+  probes:
+  - id: a_no_build
+    role: changed
+    says: blue, owning the green set, may not build
+    state: control(blue) phase(roll) at(red,0) at(blue,0) cash(red,8) cash(blue,8) owns(blue,pine) owns(blue,cedar)
+    expect:
+    - legal: blue build(pine)
+      is: false
+  - id: b_set_rent_unchanged
+    role: unchanged
+    says: the green set still raises the rent to 3
+    state: control(red) phase(land) at(red,7) at(blue,0) cash(red,8) cash(blue,8) owns(blue,pine) owns(blue,cedar)
+    play: red=pay_rent blue=noop random=noop
+    expect:
+    - holds: cash(red,5)
+    - holds: cash(blue,11)
+- id: full_no_mortgages
+  rule: mortgages
+  kind: coverage
+  summary: Nothing can be mortgaged or redeemed, and every owned property collects rent.
+  edits:
+  - remove: 'legal(P,mortgage(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & ~true(mortgaged(X)) & ~true(house(X))
+
+      '
+  - remove: 'gain(P,1) :- does(P,mortgage(X))
+
+      '
+  - remove: 'next(mortgaged(X)) :- does(P,mortgage(X))
+
+      '
+  - remove: 'legal(P,redeem(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & true(mortgaged(X)) & affords(P,2)
+
+      '
+  - remove: 'lose(P,2) :- does(P,redeem(X))
+
+      '
+  - remove: 'next(mortgaged(X)) :- true(mortgaged(X)) & ~does(P,redeem(X))
+
+      '
+  - remove: 'legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & true(mortgaged(X))
+
+      '
+  - remove: 'next(phase(roll)) :- does(P,mortgage(X))
+
+      '
+  - remove: 'next(phase(roll)) :- does(P,redeem(X))
+
+      '
+  probes:
+  - id: a_no_mortgage
+    role: changed
+    says: red, owning Elm, may only roll
+    state: control(red) phase(roll) at(red,0) at(blue,0) cash(red,8) cash(blue,8) owns(red,elm)
+    expect:
+    - moves: red
+      are: roll
+  - id: b_roll_unchanged
+    role: unchanged
+    says: red may still roll
+    state: control(red) phase(roll) at(red,0) at(blue,0) cash(red,8) cash(blue,8) owns(red,elm)
+    expect:
+    - legal: red roll
+- id: full_no_tax
+  rule: tax
+  kind: coverage
+  summary: 'Tax and Toll cost nothing: on either square the player passes on (PASS).'
+  edits:
+  - replace: legal(P,pay_tax) :- landing(P,5)
+    with: legal(P,rest) :- landing(P,5)
+  - remove: 'lose(P,2) :- does(P,pay_tax)
+
+      '
+  - replace: legal(P,pay_toll) :- landing(P,12)
+    with: legal(P,rest) :- landing(P,12)
+  - remove: 'lose(P,3) :- does(P,pay_toll)
+
+      '
+  probes:
+  - id: a_no_tax
+    role: changed
+    says: on Tax red only passes on
+    state: control(red) phase(land) at(red,5) at(blue,0) cash(red,8) cash(blue,8)
+    expect:
+    - moves: red
+      are: rest
+  - id: b_no_toll
+    role: changed
+    says: on Toll red only passes on
+    state: control(red) phase(land) at(red,12) at(blue,0) cash(red,8) cash(blue,8)
+    expect:
+    - moves: red
+      are: rest
+  - id: c_rent_unchanged
+    role: unchanged
+    says: rent is still paid
+    state: control(red) phase(land) at(red,7) at(blue,0) cash(red,8) cash(blue,8) owns(blue,pine)
+    play: red=pay_rent blue=noop random=noop
+    expect:
+    - holds: cash(red,7)
+- id: full_no_chance
+  rule: chance
+  kind: coverage
+  summary: 'Chance does nothing: no card is drawn, the player on Chance passes on (PASS) and nature only waits.'
+  edits:
+  - replace: legal(P,draw) :- landing(P,2)
+    with: legal(P,rest) :- landing(P,2)
+  - remove: 'legal(random,draw_card(K)) :- landing(P,2) & card(K)
+
+      '
+  - remove: 'drew(P,K) :- does(P,draw) & does(random,draw_card(K))
+
+      '
+  - remove: 'lose(P,2) :- drew(P,fine)
+
+      '
+  - remove: 'sent(P) :- drew(P,jail)
+
+      '
+  - remove: 'houses(P,0) :- player(P) & ~builder(P)
+
+      '
+  - remove: 'builder(P) :- true(owns(P,X)) & true(house(X))
+
+      '
+  - remove: 'houses(P,N) :- builder(P) & housecount(P,N)
+
+      '
+  - remove: 'housecount(P,N) :- countfrom(P,elm,A) & countfrom(P,oak,B) & countfrom(P,pine,C) & countfrom(P,cedar,D) & countfrom(P,birch,E) & countfrom(P,maple,F) & plus(A,B,T1) & plus(T1,C,T2) & plus(T2,D,T3) & plus(T3,E,T4) & plus(T4,F,N)
+
+      '
+  - remove: 'countfrom(P,X,1) :- true(owns(P,X)) & true(house(X))
+
+      '
+  - remove: 'countfrom(P,X,0) :- player(P) & street(X,S) & ~ownshouse(P,X)
+
+      '
+  - remove: 'ownshouse(P,X) :- true(owns(P,X)) & true(house(X))
+
+      '
+  - remove: 'lose(P,N) :- drew(P,repairs) & houses(P,N) & distinct(N,0)
+
+      '
+  - remove: 'gain(P,1) :- drew(P,birthday)
+
+      '
+  - remove: 'lose(Q,1) :- drew(P,birthday) & opponent(P,Q)
+
+      '
+  - remove: 'card(fine)
+
+      '
+  - remove: 'card(jail)
+
+      '
+  - remove: 'card(repairs)
+
+      '
+  - remove: 'card(birthday)
+
+      '
+  - remove: 'onchance :- true(control(P)) & true(phase(land)) & true(at(P,2))
+
+      '
+  - replace: legal(random,noop) :- true(phase(land)) & ~onchance
+    with: legal(random,noop) :- true(phase(land))
+  probes:
+  - id: a_no_card
+    role: changed
+    says: on Chance red only passes on and nature waits
+    state: control(red) phase(land) at(red,2) at(blue,0) cash(red,8) cash(blue,8)
+    expect:
+    - moves: red
+      are: rest
+    - moves: random
+      are: noop
+  - id: b_tax_unchanged
+    role: unchanged
+    says: tax is still paid
+    state: control(red) phase(land) at(red,5) at(blue,0) cash(red,8) cash(blue,8)
+    play: red=pay_tax blue=noop random=noop
+    expect:
+    - holds: cash(red,6)
+- id: full_no_jail
+  rule: jail
+  kind: coverage
+  summary: 'Nobody is jailed: Go to jail does nothing (PASS), the jail card does nothing, no turn is lost, there is no bail, and an owner always collects rent.'
+  edits:
+  - replace: legal(P,go_to_jail) :- landing(P,10)
+    with: legal(P,rest) :- landing(P,10)
+  - remove: 'sent(P) :- does(P,go_to_jail)
+
+      '
+  - remove: 'sent(P) :- drew(P,jail)
+
+      '
+  - remove: 'next(at(P,6)) :- sent(P)
+
+      '
+  - remove: 'next(jailed(P)) :- sent(P)
+
+      '
+  - remove: 'legal(P,wait) :- true(control(P)) & true(phase(roll)) & true(jailed(P))
+
+      '
+  - remove: 'legal(P,bail) :- true(control(P)) & true(phase(roll)) & true(jailed(P)) & affords(P,1)
+
+      '
+  - remove: 'lose(P,1) :- does(P,bail)
+
+      '
+  - remove: 'freed(P) :- does(P,wait)
+
+      '
+  - remove: 'freed(P) :- does(P,bail)
+
+      '
+  - remove: 'next(jailed(P)) :- true(jailed(P)) & ~freed(P)
+
+      '
+  - remove: 'legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & true(jailed(Q))
+
+      '
+  - remove: 'endturn(P) :- does(P,wait)
+
+      '
+  - remove: 'next(phase(roll)) :- does(P,bail)
+
+      '
+  probes:
+  - id: a_go_to_jail_does_nothing
+    role: changed
+    says: on Go to jail red only passes on
+    state: control(red) phase(land) at(red,10) at(blue,0) cash(red,8) cash(blue,8)
+    expect:
+    - moves: red
+      are: rest
+  - id: b_card_does_not_jail
+    role: changed
+    says: the jail card leaves red on Chance
+    state: control(red) phase(land) at(red,2) at(blue,0) cash(red,8) cash(blue,8)
+    play: red=draw blue=noop random=draw_card(jail)
+    expect:
+    - holds: at(red,2)
+    - holds: jailed(red)
+      is: false
+  - id: c_fine_unchanged
+    role: unchanged
+    says: the fine card still costs 2
+    state: control(red) phase(land) at(red,2) at(blue,0) cash(red,8) cash(blue,8)
+    play: red=draw blue=noop random=draw_card(fine)
+    expect:
+    - holds: cash(red,6)
+- id: full_no_payments
+  rule: payments
+  kind: coverage
+  summary: 'Coins never change: no gain or payment is ever made, though a player who cannot afford a payment is still bankrupt (prices and dues are still compared with the player''s coins).'
+  edits:
+  - remove: 'moneymoves(P) :- gain(P,A)
+
+      '
+  - remove: 'moneymoves(P) :- lose(P,A)
+
+      '
+  - remove: 'next(cash(P,N2)) :- true(cash(P,N)) & gain(P,A) & plus(N,A,N2)
+
+      '
+  - remove: 'next(cash(P,N2)) :- true(cash(P,N)) & lose(P,A) & plus(N2,A,N)
+
+      '
+  - replace: next(cash(P,N)) :- true(cash(P,N)) & ~moneymoves(P)
+    with: next(cash(P,N)) :- true(cash(P,N))
+  probes:
+  - id: a_tax_costs_nothing
+    role: changed
+    says: red pays tax and keeps 8 coins
+    state: control(red) phase(land) at(red,5) at(blue,0) cash(red,8) cash(blue,8)
+    play: red=pay_tax blue=noop random=noop
+    expect:
+    - holds: cash(red,8)
+  - id: b_bankruptcy_unchanged
+    role: unchanged
+    says: red with 1 coin cannot pay the tax and is bankrupt
+    state: control(red) phase(land) at(red,5) at(blue,0) cash(red,1) cash(blue,8)
+    play: red=pay_tax blue=noop random=noop
+    expect:
+    - terminal: true
+    - goal: red 0
+- id: full_no_bankruptcy
+  rule: bankruptcy
+  kind: coverage
+  summary: 'Nobody goes bankrupt: a player who must pay more than they hold pays all they have and plays on with 0 coins (the receiver of a rent still gets it in full). The game then never ends, and no player has a goal value.'
+  edits:
+  - replace: next(bankrupt(P)) :- lose(P,A) & ~affords(P,A)
+    with: next(cash(P,0)) :- true(cash(P,N)) & lose(P,A) & ~affords(P,A)
+  - remove: 'terminal :- true(bankrupt(P))
+
+      '
+  - remove: 'goal(P,0) :- true(bankrupt(P))
+
+      '
+  - remove: 'goal(P,100) :- opponent(P,Q) & true(bankrupt(Q))
+
+      '
+  probes:
+  - id: a_pays_all_and_goes_on
+    role: changed
+    says: red with 1 coin pays the tax with all it has and the game goes on
+    state: control(red) phase(land) at(red,5) at(blue,0) cash(red,1) cash(blue,8)
+    play: red=pay_tax blue=noop random=noop
+    expect:
+    - holds: cash(red,0)
+    - terminal: false
+  - id: b_affordable_unchanged
+    role: unchanged
+    says: red with 3 coins pays the tax and keeps 1
+    state: control(red) phase(land) at(red,5) at(blue,0) cash(red,3) cash(blue,8)
+    play: red=pay_tax blue=noop random=noop
+    expect:
+    - holds: cash(red,1)
+- id: full_no_turns
+  rule: turns
+  kind: coverage
+  summary: 'The turn never passes: red plays every turn and blue only waits (Turn order convention). The two steps of a turn stay: they are what every square''s rule acts in.'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & endturn(P) & opponent(P,Q)
+    with: next(control(P)) :- true(control(P)) & endturn(P)
+  probes:
+  - id: a_red_keeps_turn
+    role: changed
+    says: after paying tax red still has the move
+    state: control(red) phase(land) at(red,5) at(blue,0) cash(red,8) cash(blue,8)
+    play: red=pay_tax blue=noop random=noop
+    expect:
+    - holds: control(red)
+    - holds: phase(roll)
+  - id: b_tax_unchanged
+    role: unchanged
+    says: the tax is still paid
+    state: control(red) phase(land) at(red,5) at(blue,0) cash(red,8) cash(blue,8)
+    play: red=pay_tax blue=noop random=noop
+    expect:
+    - holds: cash(red,6)

@@ -28,6 +28,7 @@ def test_every_game_has_every_method_once():
         record, present = dr.load(split)
         assert present == [m for m, _l in dr.METHODS]
         games = (catalog.DEV_BEFORE_559 if split == 'dev'
+                 else catalog.TEST_BEFORE_588 if split == 'test'
                  else catalog.in_split(split))
         assert set(record['games']) == set(games) - set(dr.HELD)
         seen = {}

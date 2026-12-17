@@ -15,6 +15,11 @@ BEHAVIOUR is a set of ATOMS evaluated at every state of S:
   terminal(s)            does s end the game
   goal(s, role)          the goal values (at states terminal in every
                          description compared)
+  sees(s, joint, role)   what `role` is told when `joint` is played at s
+                         (GDL-II percepts; evaluated and compared exactly
+                         where `next` is). Games without `sees` have none
+                         (#565: a change to what a player is told is a
+                         rule change, and was invisible before).
 
 AGREEMENT. An atom is CHANGED by a description if its value differs
 from the unmodified game's. A candidate's change is CORRECT if its value
@@ -31,6 +36,7 @@ ill-formed in the same way at that state (see `validity`).
 """
 
 import itertools
+import re
 
 from lgref.bench import probes as _probes
 from lgref.bench import wellformed
@@ -83,7 +89,7 @@ class Behaviour(object):
     """Atoms of one description over S. `loads` False means none."""
 
     __slots__ = ('loads', 'error', 'legal', 'terminal', 'goal', 'next',
-                 'roles')
+                 'sees', 'roles')
 
     def __init__(self):
         self.loads = False
@@ -92,7 +98,19 @@ class Behaviour(object):
         self.terminal = {}   # s -> bool
         self.goal = {}       # (s, role) -> frozenset of values
         self.next = {}       # (s, joint) -> frozenset state
+        self.sees = {}       # (s, joint, role) -> frozenset of percepts
         self.roles = ()
+
+
+_SEES = re.compile(r'(?<![A-Za-z0-9_])sees\s*\(')
+
+
+def has_percepts(text):
+    """Does the description define `sees` (GDL-II percepts)? Comments
+    (`%` infix, `;` prefix) are ignored; `(sees` is the prefix form."""
+    body = '\n'.join(re.split(r'[%;]', line, maxsplit=1)[0]
+                     for line in text.splitlines())
+    return bool(_SEES.search(body)) or '(sees ' in body
 
 
 def behaviour(text, states):
@@ -105,6 +123,7 @@ def behaviour(text, states):
         return out
     out.loads = True
     out.roles = tuple(game.roles)
+    percepts = has_percepts(text)
     for index, state in enumerate(states):
         try:
             wellformed.at(game, state)
@@ -123,6 +142,11 @@ def behaviour(text, states):
             for joint in itertools.product(
                     *[sorted(legal[r], key=repr) for r in game.roles]):
                 moves = dict(zip(game.roles, joint))
+                if percepts:
+                    wellformed.at(game, state)
+                    for role in game.roles:
+                        out.sees[(index, joint, role)] = frozenset(
+                            game.percepts(role, moves))
                 out.next[(index, joint)] = wellformed.successor(
                     game, state, moves)
         except Exception as exc:                   # noqa: BLE001
@@ -156,7 +180,21 @@ def _atoms(base, ref, cand):
                       key=repr):
         rows.append((('goal', key), base.goal[key], ref.goal[key],
                      cand.goal[key]))
+    # Percepts are compared where successors are (joint moves legal in
+    # every description). A description with no percept for a key tells
+    # nothing there: the empty set, so removing a `sees` rule is visible.
+    joints = set(base.next) & set(ref.next) & set(cand.next)
+    none = frozenset()
+    for key in sorted({k for d in (base, ref, cand) for k in _sees(d)
+                       if k[:2] in joints}, key=repr):
+        rows.append((('sees', key), _sees(base).get(key, none),
+                     _sees(ref).get(key, none), _sees(cand).get(key, none)))
     return rows
+
+
+def _sees(beh):
+    """Percept atoms; a Behaviour pickled before #565 has none."""
+    return getattr(beh, 'sees', None) or {}
 
 
 def agreement(base, ref, cand):

@@ -1,0 +1,7 @@
+table,reaches,verdict,why
+`face`,legal,rule,"the die shows 1, 2 or 3: the rolling rule's content"
+`opponent`,"goal, next",language,vocabulary: who the other player is
+`player`,"goal, legal",language,vocabulary: which roles are players
+`plus`,"goal, next, terminal",language,"addition, defined from the successor table"
+`reaches`,"goal, terminal",rule,the target of 8: the winning rule's content
+`succ`,"goal, next, terminal",language,successor table: counting points

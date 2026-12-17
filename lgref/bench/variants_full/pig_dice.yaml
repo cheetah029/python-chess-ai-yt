@@ -1,0 +1,257 @@
+# Full-coverage reference variants for Pig (Paper A held-out set,
+# second batch, #560).
+# GDL-II: a random role throws the die. control(P), score(P,S), pot(T)
+# the turn's total, `rolling` while the die is thrown.
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: pig_dice
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #560'
+rules:
+- accumulating
+- alternation
+- busting
+- holding
+- rolling
+- seeing
+- winning
+targeted: {}
+not_covered:
+  seeing: 'Percepts only: the rolled percepts change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
+changes:
+- id: full_no_rolling
+  rule: rolling
+  kind: coverage
+  summary: 'Nobody rolls: the die is never thrown, so a turn gathers no points and there is never anything to hold. The player to move passes (PASS), and the pass hands the turn on. Nature only waits. Holding, the scores and the win are unchanged, but no one can ever gather points, so the game never ends.'
+  edits:
+  - replace: legal(P,roll) :- true(control(P)) & ~true(rolling)
+    with: 'legal(P,pass) :- true(control(P))
+
+      next(control(Q)) :- true(control(P)) & opponent(P,Q) & does(P,pass)'
+  - replace: next(control(P)) :- true(control(P)) & ~busted & ~banked
+    with: next(control(P)) :- true(control(P)) & ~busted & ~banked & ~does(P,pass)
+  - remove: 'legal(P,noop) :- true(control(P)) & true(rolling)
+
+      '
+  - replace: legal(random,noop) :- ~true(rolling)
+    with: legal(random,noop)
+  - remove: 'next(rolling) :- does(P,roll)
+
+      '
+  - remove: 'legal(random,throw(N)) :- true(rolling) & face(N)
+
+      '
+  - remove: 'face(1)
+
+      '
+  - remove: 'face(2)
+
+      '
+  - remove: 'face(3)
+
+      '
+  probes:
+  - id: a_only_pass
+    role: changed
+    says: with nothing to hold, red can only pass
+    state: control(red) score(red,0) score(blue,0) pot(0)
+    expect:
+    - moves: red
+      are: pass
+    - moves: random
+      are: noop
+  - id: b_pass_hands_on
+    role: changed
+    says: the pass hands the turn to blue
+    state: control(red) score(red,0) score(blue,0) pot(0)
+    play: red=pass blue=noop random=noop
+    expect:
+    - holds: control(blue)
+    - holds: score(red,0)
+  - id: c_hold_unchanged
+    role: unchanged
+    says: holding banks the turn total and passes the turn
+    state: control(red) score(red,0) score(blue,0) pot(3)
+    play: red=hold blue=noop random=noop
+    expect:
+    - holds: score(red,3)
+    - holds: control(blue)
+  - id: d_win_unchanged
+    role: unchanged
+    says: score plus turn total of 8 still wins
+    state: control(red) score(red,5) score(blue,0) pot(3)
+    expect:
+    - terminal: true
+    - goal: red 100
+- id: full_no_busting
+  rule: busting
+  kind: coverage
+  summary: 'A 1 no longer busts: it adds 1 to the turn total like any other face, and the same player chooses again. Holding still passes the turn.'
+  edits:
+  - remove: 'busted :- does(random,throw(1))
+
+      '
+  - remove: 'next(pot(0)) :- busted
+
+      '
+  - replace: next(pot(U)) :- does(random,throw(N)) & distinct(N,1) & true(pot(T)) & plus(T,N,U)
+    with: next(pot(U)) :- does(random,throw(N)) & true(pot(T)) & plus(T,N,U)
+  - remove: 'next(control(Q)) :- true(control(P)) & opponent(P,Q) & busted
+
+      '
+  probes:
+  - id: a_one_adds
+    role: changed
+    says: a 1 adds to the turn total and red keeps the turn
+    state: control(red) score(red,0) score(blue,0) pot(4) rolling
+    play: random=throw(1) red=noop blue=noop
+    expect:
+    - holds: pot(5)
+    - holds: control(red)
+  - id: b_three_unchanged
+    role: unchanged
+    says: a 3 adds 3
+    state: control(red) score(red,0) score(blue,0) pot(2) rolling
+    play: random=throw(3) red=noop blue=noop
+    expect:
+    - holds: pot(5)
+    - holds: control(red)
+- id: full_no_accumulating
+  rule: accumulating
+  kind: coverage
+  summary: 'Rolled points are never gathered: there is no turn total, so nothing can be held or banked, and a turn ends only by a bust. Busts still pass the turn; nobody can reach 8, so the game never ends.'
+  edits:
+  - remove: 'init(pot(0))
+
+      '
+  - remove: 'next(pot(U)) :- does(random,throw(N)) & distinct(N,1) & true(pot(T)) & plus(T,N,U)
+
+      '
+  - remove: 'next(pot(T)) :- true(pot(T)) & does(P,roll)
+
+      '
+  probes:
+  - id: a_points_not_gathered
+    role: changed
+    says: a 3 gathers nothing
+    state: control(red) score(red,0) score(blue,0) pot(0) rolling
+    play: random=throw(3) red=noop blue=noop
+    expect:
+    - holds: pot(3)
+      is: false
+  - id: b_bust_unchanged
+    role: unchanged
+    says: a 1 still passes the turn
+    state: control(red) score(red,0) score(blue,0) pot(2) rolling
+    play: random=throw(1) red=noop blue=noop
+    expect:
+    - holds: control(blue)
+- id: full_no_holding
+  rule: holding
+  kind: coverage
+  summary: 'Nobody may hold: the turn total is never banked, and a turn ends only by a bust. The scores stay as they are (they are also what the win reads); a player still wins once score plus turn total reaches 8.'
+  edits:
+  - remove: 'legal(P,hold) :- true(control(P)) & ~true(rolling) & true(pot(T)) & distinct(T,0)
+
+      '
+  - remove: 'banked :- does(P,hold)
+
+      '
+  - remove: 'next(score(P,U)) :- does(P,hold) & true(score(P,S)) & true(pot(T)) & plus(S,T,U)
+
+      '
+  - remove: 'next(pot(0)) :- banked
+
+      '
+  - remove: 'next(control(Q)) :- true(control(P)) & opponent(P,Q) & banked
+
+      '
+  probes:
+  - id: a_only_roll
+    role: changed
+    says: with points this turn, red can only roll
+    state: control(red) score(red,0) score(blue,0) pot(3)
+    expect:
+    - moves: red
+      are: roll
+  - id: b_win_unchanged
+    role: unchanged
+    says: score plus turn total of 8 still wins
+    state: control(red) score(red,5) score(blue,0) pot(3)
+    expect:
+    - terminal: true
+    - goal: red 100
+- id: full_no_alternation
+  rule: alternation
+  kind: coverage
+  summary: 'The turn never passes: after a bust or a hold the same player plays on (Turn order convention).'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & opponent(P,Q) & busted
+    with: next(control(P)) :- true(control(P)) & busted
+  - replace: next(control(Q)) :- true(control(P)) & opponent(P,Q) & banked
+    with: next(control(P)) :- true(control(P)) & banked
+  probes:
+  - id: a_red_keeps_turn
+    role: changed
+    says: after red holds, red still has the turn
+    state: control(red) score(red,0) score(blue,0) pot(3)
+    play: red=hold blue=noop random=noop
+    expect:
+    - holds: control(red)
+  - id: b_bank_unchanged
+    role: unchanged
+    says: holding still banks the points
+    state: control(red) score(red,0) score(blue,0) pot(3)
+    play: red=hold blue=noop random=noop
+    expect:
+    - holds: score(red,3)
+    - holds: pot(0)
+- id: full_no_winning
+  rule: winning
+  kind: coverage
+  summary: 'Nobody wins: reaching 8 does not end the game, and no player has a goal value. Totals past 10 leave the number table (language), so such a score or total is no longer recorded; play goes on.'
+  edits:
+  - remove: 'reaches(8)
+
+      '
+  - remove: 'reaches(9)
+
+      '
+  - remove: 'reaches(10)
+
+      '
+  - remove: 'won(P) :- true(control(P)) & true(score(P,S)) & true(pot(T)) & plus(S,T,U) & reaches(U)
+
+      '
+  - remove: 'terminal :- won(P)
+
+      '
+  - remove: 'goal(P,100) :- won(P)
+
+      '
+  - remove: 'goal(P,0) :- opponent(P,Q) & won(Q)
+
+      '
+  - remove: 'goal(P,0) :- player(P) & ~won(P) & opponent(P,Q) & ~won(Q)
+
+      '
+  probes:
+  - id: a_eight_does_not_end
+    role: changed
+    says: score plus turn total of 8 does not end the game, and red has no goal value
+    state: control(red) score(red,5) score(blue,0) pot(3)
+    expect:
+    - terminal: false
+    - goals: red
+      are: ''
+  - id: b_hold_unchanged
+    role: unchanged
+    says: holding still banks the points
+    state: control(red) score(red,2) score(blue,0) pot(3)
+    play: red=hold blue=noop random=noop
+    expect:
+    - holds: score(red,5)

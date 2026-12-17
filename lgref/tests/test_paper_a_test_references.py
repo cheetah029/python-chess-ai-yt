@@ -28,7 +28,9 @@ from lgref.bench import annotation, catalog, probes, setup, wellformed
 from lgref.bench.simulators import SIMULATORS
 from lgref.identify.clauses import load
 
-TEST = sorted(catalog.in_split('test'))
+#: The test games of #373; the two added after the V1-V2.2 freezes (#588)
+#: are checked in test_paper_a_test_batch3.py.
+TEST = sorted(catalog.TEST_BEFORE_588)
 #: Imperfect-information games. Until 2026-12-14 they had no reference
 #: variants (as Monty Hall on the dev set); since #567 they have targeted
 #: changes too, ADDED AFTER THE V1-V2.2 FREEZES (pinned in

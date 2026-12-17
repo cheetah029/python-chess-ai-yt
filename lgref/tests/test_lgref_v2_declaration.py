@@ -64,7 +64,7 @@ def test_test_set_counts():
     """The declaration's counts, as at its time: the hidden-information
     test games' variants were added later (#567) and are left out."""
     text = _text()
-    test = catalog.in_split('test')
+    test = list(catalog.TEST_BEFORE_588)   # as declared, before #588
     with_refs = [g for g in test if g in probes.games_with_variants()
                  and g not in ADDED_AFTER_THE_FREEZES]
     assert len(test) == 15
