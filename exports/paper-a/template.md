@@ -220,7 +220,7 @@ written by a fresh Claude agent blind to every grouping and result
 all (in progress: at least 3 with hidden information or chance, one of
 200+ statements; same procedure).
 
-@@table protocol.md 7
+@@table protocol.md 9
 
 **Joining development (in progress, #559; user's decision
 2026-12-14).** 3x4 Breakthrough (the 5x5 pilot's family), Kriegspiel
@@ -277,13 +277,13 @@ game. `check_references` enforces all of this.
 
 Development set:
 
-@@table protocol.md 8
+@@table protocol.md 11
 
 Test set (written 2026-11-27, after the freeze, before any grouping of
 those games was seen; until now the 5 hidden-information test games had
 no variants, as Monty Hall on dev):
 
-@@table protocol.md 9
+@@table protocol.md 12
 
 The first experiment is Breakthrough `no_capture`: the capture is
 illegal; the ordinary diagonal move is still legal; a move onto the far
@@ -790,7 +790,7 @@ The protocol (`docs/paper-a/protocol.md`) was recorded on 2026-11-26,
 before any Paper A result existed. Later stages may add to it but not
 change what it says about the split, the scoring or the freeze.
 
-@@table protocol.md 10
+@@table protocol.md 13
 
 **Order.** Experiments 1-3 on the development games set the protocol.
 Then the method was frozen (2026-11-27, `ab7b33b`), and only then were

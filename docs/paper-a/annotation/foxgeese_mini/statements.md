@@ -2,7 +2,7 @@
 
 ## The rules of play
 
-A 4x4 board. Four geese start on the bottom row and the fox near the top; the geese move first. The geese player moves one goose one square up or sideways onto an empty square. The fox steps one square up, down, left or right onto an empty square, or jumps over an adjacent goose onto the empty square beyond, capturing it. The fox wins by capturing two geese, or by lasting 20 turns. A side with no legal move on its turn loses.
+A 4x4 board. Four geese start on the bottom row and the fox near the top; the geese move first. The geese player moves one goose one square up or sideways onto an empty square. The fox steps one square up, down, left or right onto an empty square, or jumps over an adjacent goose onto the empty square beyond, capturing it. The fox wins by capturing two geese, or when the geese can no longer trap him: when every goose left stands on the top row. A side with no legal move on its turn loses.
 
 ## The statements, numbered as on the sheet
 
@@ -59,45 +59,26 @@ A 4x4 board. Four geese start on the bottom row and the fox near the top; the ge
  47  next(control(fox)) :- true(control(geese))
  48  succ(0,1)
  49  succ(1,2)
- 50  succ(2,3)
- 51  succ(3,4)
- 52  succ(4,5)
- 53  succ(5,6)
- 54  succ(6,7)
- 55  succ(7,8)
- 56  succ(8,9)
- 57  succ(9,10)
- 58  succ(10,11)
- 59  succ(11,12)
- 60  succ(12,13)
- 61  succ(13,14)
- 62  succ(14,15)
- 63  succ(15,16)
- 64  succ(16,17)
- 65  succ(17,18)
- 66  succ(18,19)
- 67  succ(19,20)
- 68  next(tick(N2)) :- true(tick(N)) & succ(N,N2)
- 69  mobile(geese) :- glide(X,Y,X2,Y2)
- 70  mobile(fox) :- stride(X,Y,X2,Y2)
- 71  mobile(fox) :- leap(X,Y,X2,Y2)
- 72  stuck(P) :- true(control(P)) & ~mobile(P)
- 73  foxwins :- true(lost(2))
- 74  foxwins :- stuck(geese)
- 75  foxwins :- true(tick(20)) & ~stuck(fox)
- 76  geesewin :- stuck(fox)
- 77  terminal :- foxwins
- 78  terminal :- geesewin
- 79  goal(fox,100) :- foxwins
- 80  goal(geese,0) :- foxwins
- 81  goal(geese,100) :- geesewin
- 82  goal(fox,0) :- geesewin
- 83  init(goose(1,1))
- 84  init(goose(2,1))
- 85  init(goose(3,1))
- 86  init(goose(4,1))
- 87  init(fox(3,4))
- 88  init(lost(0))
- 89  init(control(geese))
- 90  init(tick(0))
+ 50  mobile(geese) :- glide(X,Y,X2,Y2)
+ 51  mobile(fox) :- stride(X,Y,X2,Y2)
+ 52  mobile(fox) :- leap(X,Y,X2,Y2)
+ 53  stuck(P) :- true(control(P)) & ~mobile(P)
+ 54  foxwins :- true(lost(2))
+ 55  foxwins :- stuck(geese)
+ 56  foxwins :- ~goosebelow & ~stuck(fox)
+ 57  goosebelow :- true(goose(X,Y)) & distinct(Y,4)
+ 58  geesewin :- stuck(fox)
+ 59  terminal :- foxwins
+ 60  terminal :- geesewin
+ 61  goal(fox,100) :- foxwins
+ 62  goal(geese,0) :- foxwins
+ 63  goal(geese,100) :- geesewin
+ 64  goal(fox,0) :- geesewin
+ 65  init(goose(1,1))
+ 66  init(goose(2,1))
+ 67  init(goose(3,1))
+ 68  init(goose(4,1))
+ 69  init(fox(3,4))
+ 70  init(lost(0))
+ 71  init(control(geese))
 ```

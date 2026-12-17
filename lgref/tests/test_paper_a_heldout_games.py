@@ -1,4 +1,5 @@
-"""Paper A's six held-out games (2026-12-08): each agrees with its
+"""Paper A's held-out games (six on 2026-12-08, six more on 2026-12-14,
+#560). The first six agree with their
 plain-Python simulator, the comparison fails on mutants, and NO grouping
 method can run on them until the declared final run (the blindness
 guard, lgref.identify.heldout_guard).
@@ -20,12 +21,20 @@ from lgref.bench.simulators import SIMULATORS
 from lgref.identify import heldout_guard as guard
 from lgref.identify.clauses import load, normalize
 
-HELDOUT = ('lightsout_3x3', 'goofspiel_3', 'pentago_lite',
-           'battleship_mini', 'snakesladders_mini', 'domineering_4x4')
+#: The first batch (2026-12-08); their simulator checks are below.
+BATCH1 = ('lightsout_3x3', 'goofspiel_3', 'pentago_lite',
+          'battleship_mini', 'snakesladders_mini', 'domineering_4x4')
+#: The second batch (2026-12-14, #560); their simulator checks are in
+#: test_paper_a_heldout_batch2.py. The guard covers both.
+BATCH2 = ('mastermind_mini', 'pig_dice', 'liarsdice_mini', 'konane_mini',
+          'atarigo_3x3', 'property_mini')
+HELDOUT = BATCH1 + BATCH2
 
 #: Games small enough to visit every reachable state, and how many.
-REACHABLE = {'lightsout_3x3': 769, 'goofspiel_3': 53,
-             'snakesladders_mini': 337, 'domineering_4x4': 2443}
+#: (Lights Out and snakes lost their artificial limits on 2026-12-14,
+#: #575; they were 769 and 337 states with them.)
+REACHABLE = {'lightsout_3x3': 512, 'goofspiel_3': 53,
+             'snakesladders_mini': 49, 'domineering_4x4': 2443}
 
 REPO = os.path.join(os.path.dirname(__file__), '..', '..')
 
@@ -41,11 +50,11 @@ def test_the_heldout_set_is_the_catalog_s():
     families = {g.family for g in catalog.GAMES if g.split != 'heldout'}
     assert not families & {catalog.game(g).family for g in HELDOUT}
     # the other sets are unchanged by the addition
-    assert len(catalog.in_split('test')) == 15
+    assert len(catalog.TEST_BEFORE_588) == 15
     assert 'heldout' in catalog.SPLITS
 
 
-@pytest.mark.parametrize('game', HELDOUT)
+@pytest.mark.parametrize('game', BATCH1)
 def test_infix_loads_and_starts_open(game):
     text = _text(game)
     assert '(<=' not in text and 'HELD-OUT' in text
@@ -70,8 +79,8 @@ def test_agrees_with_simulator_on_random_games(game):
 
 @pytest.mark.parametrize('game,old,new', [
     ('lightsout_3x3', 'beside(2,3)\n', ''),
-    ('lightsout_3x3', 'terminal :- true(step(6))',
-     'terminal :- true(step(5))'),
+    ('lightsout_3x3', 'goal(solver,100) :- ~anylit',
+     'goal(solver,50) :- ~anylit'),
     ('goofspiel_3', 'prize(2,1)\n', 'prize(2,2)\n'),
     ('goofspiel_3', 'greater(3,2)\n', ''),
     # a wrong but still one-to-one turn of quadrant 2
@@ -138,8 +147,16 @@ def test_domineering_stuck_player_loses():
 def test_the_recorded_fingerprints_are_the_games():
     with open(guard.FINGERPRINTS) as handle:
         recorded = json.load(handle)
-    assert recorded == {g: guard.fingerprint(load(catalog.game_path(g)))
-                        for g in HELDOUT}
+    want = {g: guard.fingerprint(load(catalog.game_path(g)))
+            for g in HELDOUT}
+    # the held-out games as they were before #575, kept as frozen
+    # copies (catalog.FROZEN_COPIES), are refused too
+    for stage, games in catalog.FROZEN_COPIES.items():
+        for g in games:
+            if g in HELDOUT:
+                want['{}@{}'.format(g, stage)] = guard.fingerprint(load(
+                    catalog.frozen_game_path(g, stage)))
+    assert recorded == want
 
 
 def _every_other_game():

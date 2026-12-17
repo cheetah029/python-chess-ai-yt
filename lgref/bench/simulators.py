@@ -467,25 +467,34 @@ class DotsBoxes(object):
 
 
 class Checkers(object):
-    """Checkers on 4x4: forced single jumps, kings, a 16-turn draw."""
+    """Checkers on 4x4: forced single jumps, kings; a position's third
+    occurrence with the same player to move draws (threefold
+    repetition, #575, replacing a 16-turn limit). A capture or a man's
+    step clears the record, since neither can be undone."""
 
     roles = ('black', 'white')
-    LIMIT = 16
+    DARK = ((2, 1), (4, 1), (1, 2), (3, 2), (2, 3), (4, 3), (1, 4), (3, 4))
+    CODE = {('white', 'man'): 'wm', ('white', 'king'): 'wk',
+            ('black', 'man'): 'bm', ('black', 'king'): 'bk'}
 
     def initial(self):
         return frozenset({('at', 'white', 'man', '2', '1'),
                           ('at', 'white', 'man', '4', '1'),
                           ('at', 'black', 'man', '1', '4'),
                           ('at', 'black', 'man', '3', '4'),
-                          ('control', 'white'), ('tick', '0')})
+                          ('control', 'white')})
 
     @staticmethod
     def _read(state):
         pieces = {(int(f[3]), int(f[4])): (f[1], f[2]) for f in state
                   if f[0] == 'at'}
         mover = next(f[1] for f in state if f[0] == 'control')
-        tick = next(int(f[1]) for f in state if f[0] == 'tick')
-        return pieces, mover, tick
+        seen = {f[1]: f[2] for f in state if f[0] == 'seen'}
+        return pieces, mover, seen
+
+    def _position(self, pieces, mover):
+        return ('pos',) + tuple(self.CODE[pieces[sq]] if sq in pieces
+                                else 'e' for sq in self.DARK) + (mover,)
 
     @staticmethod
     def _rows(player, kind):
@@ -514,7 +523,7 @@ class Checkers(object):
         return steps, jumps
 
     def legal(self, state, role):
-        pieces, mover, _tick = self._read(state)
+        pieces, mover, _seen = self._read(state)
         if role != mover:
             return ['noop']
         steps, jumps = self._moves(pieces, role)
@@ -524,47 +533,58 @@ class Checkers(object):
         return sorted(out)
 
     def _stuck(self, state):
-        pieces, mover, _tick = self._read(state)
+        pieces, mover, _seen = self._read(state)
         steps, jumps = self._moves(pieces, mover)
         return not steps and not jumps
 
+    def _repeated(self, state):
+        pieces, mover, seen = self._read(state)
+        return seen.get(self._position(pieces, mover)) == '2'
+
     def terminal(self, state):
-        return self._stuck(state) or self._read(state)[2] == self.LIMIT
+        return self._stuck(state) or self._repeated(state)
 
     def goals(self, state):
-        _pieces, mover, _tick = self._read(state)
+        _pieces, mover, _seen = self._read(state)
         if self._stuck(state):
             return {r: ({0} if r == mover else {100}) for r in self.roles}
         return {r: {50} for r in self.roles}
 
     def next(self, state, moves):
-        pieces, mover, tick = self._read(state)
+        pieces, mover, seen = self._read(state)
         kind, x, y, a, b = moves[mover]
         x, y, a, b = int(x), int(y), int(a), int(b)
+        here = self._position(pieces, mover)
         pieces = dict(pieces)
         owner, rank = pieces.pop((x, y))
+        irreversible = kind == 'jump' or rank == 'man'
         if kind == 'jump':
             del pieces[((x + a) // 2, (y + b) // 2)]
         if (owner == 'white' and b == 4) or (owner == 'black' and b == 1):
             rank = 'king'
         pieces[(a, b)] = (owner, rank)
+        if irreversible:
+            seen = {}
+        else:
+            seen = dict(seen)
+            seen[here] = '2' if seen.get(here) == '1' else '1'
         other = 'black' if mover == 'white' else 'white'
         facts = {('at', o, k, _num(p), _num(q))
                  for (p, q), (o, k) in pieces.items()}
-        facts |= {('control', other), ('tick', _num(tick + 1))}
+        facts |= {('seen', pos, n) for pos, n in seen.items()}
+        facts.add(('control', other))
         return frozenset(facts)
 
 
 class FoxGeese(object):
-    """Fox and geese on 4x4: four geese, a jumping fox, 20 turns."""
+    """Fox and geese on 4x4: four geese, a jumping fox; no turn limit, and
+    the fox wins once every goose left is on the far row (#575)."""
 
     roles = ('fox', 'geese')
-    LIMIT = 20
 
     def initial(self):
         facts = {('goose', _num(x), '1') for x in (1, 2, 3, 4)}
-        facts |= {('fox', '3', '4'), ('lost', '0'), ('control', 'geese'),
-                  ('tick', '0')}
+        facts |= {('fox', '3', '4'), ('lost', '0'), ('control', 'geese')}
         return frozenset(facts)
 
     @staticmethod
@@ -573,15 +593,14 @@ class FoxGeese(object):
         fox = [(int(f[1]), int(f[2])) for f in state if f[0] == 'fox']
         lost = next(int(f[1]) for f in state if f[0] == 'lost')
         mover = next(f[1] for f in state if f[0] == 'control')
-        tick = next(int(f[1]) for f in state if f[0] == 'tick')
-        return geese, fox, lost, mover, tick
+        return geese, fox, lost, mover
 
     @staticmethod
     def _inside(x, y):
         return 1 <= x <= 4 and 1 <= y <= 4
 
     def _moves(self, state, role):
-        geese, fox, _lost, _mover, _tick = self._read(state)
+        geese, fox, _lost, _mover = self._read(state)
         full = geese | set(fox)
         out = []
         if role == 'geese':
@@ -612,11 +631,13 @@ class FoxGeese(object):
                       for m in self._moves(state, role))
 
     def _winner(self, state):
-        _geese, _fox, lost, mover, tick = self._read(state)
+        _geese, _fox, lost, mover = self._read(state)
         stuck = not self._moves(state, mover)
         if stuck and mover == 'fox':
             return 'geese'
-        if lost == 2 or (stuck and mover == 'geese') or tick == self.LIMIT:
+        geese = self._read(state)[0]
+        no_trap_left = all(y == 4 for _x, y in geese)
+        if lost == 2 or (stuck and mover == 'geese') or no_trap_left:
             return 'fox'
         return None
 
@@ -628,7 +649,7 @@ class FoxGeese(object):
         return {r: ({100} if r == winner else {0}) for r in self.roles}
 
     def next(self, state, moves):
-        geese, fox, lost, mover, tick = self._read(state)
+        geese, fox, lost, mover = self._read(state)
         kind, x, y, a, b = moves[mover]
         x, y, a, b = int(x), int(y), int(a), int(b)
         geese = set(geese)
@@ -643,8 +664,7 @@ class FoxGeese(object):
         other = 'fox' if mover == 'geese' else 'geese'
         facts = {('goose', _num(p), _num(q)) for p, q in geese}
         facts |= {('fox', _num(p), _num(q)) for p, q in fox}
-        facts |= {('lost', _num(lost)), ('control', other),
-                  ('tick', _num(tick + 1))}
+        facts |= {('lost', _num(lost)), ('control', other)}
         return frozenset(facts)
 
 
@@ -1043,44 +1063,38 @@ SIMULATORS = {
 # ---- held-out games (2026-12-08): never grouped before V2.3's freeze ------
 
 class LightsOut(object):
-    """Lights Out 3x3: one solver, six presses, toggle a cell and its
-    orthogonal neighbours; all lights off wins."""
+    """Lights Out 3x3: one solver toggles a cell and its orthogonal
+    neighbours; all lights off ends the game and wins. No press limit
+    (#575)."""
 
     roles = ('solver',)
 
     def initial(self):
         return frozenset({('lit', '1', '1'), ('lit', '2', '2'),
-                          ('lit', '3', '2'), ('lit', '2', '3'),
-                          ('step', '0')})
+                          ('lit', '3', '2'), ('lit', '2', '3')})
 
     @staticmethod
     def _read(state):
-        lit = {(int(f[1]), int(f[2])) for f in state if f[0] == 'lit'}
-        step = [int(f[1]) for f in state if f[0] == 'step'][0]
-        return lit, step
+        return {(int(f[1]), int(f[2])) for f in state if f[0] == 'lit'}
 
     def legal(self, state, role):
         return sorted(('press', _num(x), _num(y))
                       for x in (1, 2, 3) for y in (1, 2, 3))
 
     def terminal(self, state):
-        lit, step = self._read(state)
-        return not lit or step == 6
+        return not self._read(state)
 
     def goals(self, state):
-        lit, _s = self._read(state)
-        return {'solver': {0 if lit else 100}}
+        return {'solver': set() if self._read(state) else {100}}
 
     def next(self, state, moves):
-        lit, step = self._read(state)
+        lit = self._read(state)
         _p, x, y = moves['solver']
         x, y = int(x), int(y)
         toggled = {(x, y)} | {(a, b) for a, b in
                               ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
                               if 1 <= a <= 3 and 1 <= b <= 3}
-        lit = lit ^ toggled
-        return frozenset({('lit', _num(a), _num(b)) for a, b in lit}
-                         | {('step', _num(step + 1))})
+        return frozenset({('lit', _num(a), _num(b)) for a, b in lit ^ toggled})
 
 
 class Goofspiel(object):
@@ -1280,49 +1294,47 @@ class BattleshipMini(object):
 
 class SnakesLadders(object):
     """Track 1-9, die 1-2 rolled by nature, ladder 3->6, snake 8->4,
-    exact finish, draw after 20 turns."""
+    exact finish. No turn limit (#575)."""
 
     roles = ('amber', 'green', 'random')
     JUMP = {3: 6, 8: 4}
 
     def initial(self):
         return frozenset({('at', 'amber', '1'), ('at', 'green', '1'),
-                          ('control', 'amber'), ('turn', '0')})
+                          ('control', 'amber')})
 
     @staticmethod
     def _read(state):
         at = {f[1]: int(f[2]) for f in state if f[0] == 'at'}
         control = [f[1] for f in state if f[0] == 'control'][0]
-        turn = [int(f[1]) for f in state if f[0] == 'turn'][0]
-        return at, control, turn
+        return at, control
 
     def legal(self, state, role):
-        _a, control, _t = self._read(state)
+        _a, control = self._read(state)
         if role == 'random':
             return [('roll', '1'), ('roll', '2')]
         return ['go'] if role == control else ['noop']
 
     def terminal(self, state):
-        at, _c, turn = self._read(state)
-        return 9 in at.values() or turn == 20
+        return 9 in self._read(state)[0].values()
 
     def goals(self, state):
-        at, _c, _t = self._read(state)
+        at, _c = self._read(state)
         home = {p for p, s in at.items() if s == 9}
         out = {'random': {0}}
         for p in ('amber', 'green'):
-            out[p] = {100} if p in home else ({0} if home else {50})
+            out[p] = {100} if p in home else ({0} if home else set())
         return out
 
     def next(self, state, moves):
-        at, control, turn = self._read(state)
+        at, control = self._read(state)
         at = dict(at)
         target = at[control] + int(moves['random'][1])
         if target <= 9:
             at[control] = self.JUMP.get(target, target)
         other = 'green' if control == 'amber' else 'amber'
         return frozenset({('at', p, _num(s)) for p, s in at.items()}
-                         | {('control', other), ('turn', _num(turn + 1))})
+                         | {('control', other)})
 
 
 class Domineering(object):
@@ -1381,4 +1393,1088 @@ SIMULATORS.update({
     'battleship_mini': BattleshipMini,
     'snakesladders_mini': SnakesLadders,
     'domineering_4x4': Domineering,
+})
+
+
+class Skirmish(object):
+    """Skirmish (lgref/identify/testgames/skirmish.gdl): a guard that
+    steps one square in any direction and a lancer that slides along a
+    row or column, each side; landing on an enemy captures it; taking
+    the enemy guard wins. No turn limit (#575)."""
+
+    roles = ('white', 'black')
+
+    def initial(self):
+        return frozenset({('at', 'white', 'guard', '1', '1'),
+                          ('at', 'white', 'lancer', '2', '1'),
+                          ('at', 'black', 'guard', '4', '4'),
+                          ('at', 'black', 'lancer', '3', '4'),
+                          ('control', 'white')})
+
+    @staticmethod
+    def _read(state):
+        pieces = {(int(f[3]), int(f[4])): (f[1], f[2]) for f in state
+                  if f[0] == 'at'}
+        mover = next(f[1] for f in state if f[0] == 'control')
+        return pieces, mover
+
+    def _moves(self, pieces, p):
+        out = []
+        for (x, y), (owner, kind) in pieces.items():
+            if owner != p:
+                continue
+            if kind == 'guard':
+                targets = [(x + dx, y + dy) for dx in (-1, 0, 1)
+                           for dy in (-1, 0, 1) if (dx, dy) != (0, 0)]
+            else:
+                targets = []
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    a, b = x + dx, y + dy
+                    while 1 <= a <= 4 and 1 <= b <= 4:
+                        targets.append((a, b))
+                        if (a, b) in pieces:
+                            break
+                        a, b = a + dx, b + dy
+            for a, b in targets:
+                if 1 <= a <= 4 and 1 <= b <= 4 and \
+                        pieces.get((a, b), (None,))[0] != p:
+                    out.append(('move', kind, _num(x), _num(y), _num(a),
+                                _num(b)))
+        return sorted(out)
+
+    def legal(self, state, role):
+        pieces, mover = self._read(state)
+        return self._moves(pieces, role) if role == mover else ['noop']
+
+    def _guardless(self, state):
+        pieces, _m = self._read(state)
+        return {p for p in self.roles
+                if (p, 'guard') not in pieces.values()}
+
+    def terminal(self, state):
+        return bool(self._guardless(state))
+
+    def goals(self, state):
+        lost = self._guardless(state)
+        return {p: ({100} if (set(self.roles) - {p}) & lost else set())
+                for p in self.roles}
+
+    def next(self, state, moves):
+        pieces, mover = self._read(state)
+        _m, kind, x, y, a, b = moves[mover]
+        pieces = dict(pieces)
+        del pieces[(int(x), int(y))]
+        pieces[(int(a), int(b))] = (mover, kind)
+        other = 'black' if mover == 'white' else 'white'
+        return frozenset({('at', o, k, _num(p), _num(q))
+                          for (p, q), (o, k) in pieces.items()}
+                         | {('control', other)})
+
+
+SIMULATORS['skirmish'] = Skirmish
+
+
+# ---- relatives of dev games, development since 2026-12-14 (#559) ----------
+
+class BreakthroughMini(object):
+    """3x4 Breakthrough (lgref/identify/testgames/breakthrough.gdl): one
+    home row each side; a pawn ADVANCES straight onto an empty square or
+    CAPTURES diagonally onto an enemy (never diagonally onto an empty
+    square). The far row wins; a player to move with no move loses. As
+    written, the loser has no goal value: only the winner's 100 is
+    stated."""
+
+    roles = ('white', 'black')
+    COLUMNS, ROWS = 3, 4
+
+    def initial(self):
+        facts = {('control', 'white')}
+        for c in range(1, self.COLUMNS + 1):
+            for r in range(1, self.ROWS + 1):
+                who = 'white' if r == 1 else 'black' if r == self.ROWS else 'e'
+                facts.add(('cell', str(c), str(r), who))
+        return frozenset(facts)
+
+    @staticmethod
+    def _read(state):
+        board = {(int(f[1]), int(f[2])): f[3] for f in state
+                 if f[0] == 'cell'}
+        mover = next(f[1] for f in state if f[0] == 'control')
+        return board, mover
+
+    def _moves(self, board, player):
+        dy = 1 if player == 'white' else -1
+        enemy = 'black' if player == 'white' else 'white'
+        out = []
+        for (c, r), who in sorted(board.items()):
+            if who != player or not 1 <= r + dy <= self.ROWS:
+                continue
+            if board.get((c, r + dy)) == 'e':
+                out.append(('advance', str(c), str(r), str(r + dy)))
+            for d in (c - 1, c + 1):
+                if board.get((d, r + dy)) == enemy:
+                    out.append(('capture', str(c), str(r), str(d),
+                                str(r + dy)))
+        return out
+
+    def _arrived(self, board):
+        return {who for (c, r), who in board.items()
+                if (who, r) in (('white', self.ROWS), ('black', 1))}
+
+    def legal(self, state, role):
+        board, mover = self._read(state)
+        return sorted(self._moves(board, role)) if role == mover \
+            else ['noop']
+
+    def _blocked(self, board, mover):
+        return not self._moves(board, mover)
+
+    def terminal(self, state):
+        board, mover = self._read(state)
+        return bool(self._arrived(board)) or self._blocked(board, mover)
+
+    def goals(self, state):
+        board, mover = self._read(state)
+        arrived = self._arrived(board)
+        out = {}
+        for role in self.roles:
+            other = 'black' if role == 'white' else 'white'
+            won = role in arrived or (other == mover and
+                                      self._blocked(board, mover))
+            out[role] = {100} if won else set()
+        return out
+
+    def next(self, state, moves):
+        board, mover = self._read(state)
+        move = moves[mover]
+        c, r = int(move[1]), int(move[2])
+        dest = (c, int(move[3])) if move[0] == 'advance' else \
+            (int(move[3]), int(move[4]))
+        board = dict(board)
+        board[(c, r)] = 'e'
+        board[dest] = mover
+        other = 'black' if mover == 'white' else 'white'
+        return frozenset({('cell', str(a), str(b), w)
+                          for (a, b), w in board.items()}
+                         | {('control', other)})
+
+
+class KriegMNK(object):
+    """Kriegspiel m,n,k on an n x n grid, k in a line wins
+    (kriegtictactoe: 3,3,3; kriegmnk_5_5_4). A player names a cell not
+    their own and not found taken before; a blank cell gets their mark,
+    an opponent's cell is recorded as tried; the turn passes either way.
+    A line of k ends and wins (100/0); a full grid without one is a draw
+    (50 each). Percepts are not compared."""
+
+    roles = ('xplayer', 'oplayer')
+    SYMBOL = {'xplayer': 'x', 'oplayer': 'o'}
+
+    def __init__(self, n=3, k=3):
+        self.n, self.k = n, k
+        cells = [(m, c) for m in range(1, n + 1) for c in range(1, n + 1)]
+        self.lines = []
+        for m, c in cells:
+            for dm, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
+                run = [(m + i * dm, c + i * dc) for i in range(k)]
+                if all(1 <= a <= n and 1 <= b <= n for a, b in run):
+                    self.lines.append(run)
+
+    def initial(self):
+        return frozenset({('cell', str(m), str(c), 'b')
+                          for m in range(1, self.n + 1)
+                          for c in range(1, self.n + 1)}
+                         | {('control', 'xplayer')})
+
+    @staticmethod
+    def _read(state):
+        grid = {(int(f[1]), int(f[2])): f[3] for f in state
+                if f[0] == 'cell'}
+        tried = {(f[1], int(f[2]), int(f[3])) for f in state
+                 if f[0] == 'tried'}
+        mover = next(f[1] for f in state if f[0] == 'control')
+        return grid, tried, mover
+
+    def _line(self, grid, mark):
+        return any(all(grid.get(p) == mark for p in run)
+                   for run in self.lines)
+
+    def legal(self, state, role):
+        grid, tried, mover = self._read(state)
+        if role != mover:
+            return ['noop']
+        mine = self.SYMBOL[role]
+        return sorted(('mark', str(m), str(c))
+                      for (m, c), w in grid.items()
+                      if w != mine and (role, m, c) not in tried)
+
+    def terminal(self, state):
+        grid, _t, _m = self._read(state)
+        return (self._line(grid, 'x') or self._line(grid, 'o')
+                or 'b' not in grid.values())
+
+    def goals(self, state):
+        grid, _t, _m = self._read(state)
+        x, o = self._line(grid, 'x'), self._line(grid, 'o')
+        out = {}
+        for role, mine, theirs in (('xplayer', x, o), ('oplayer', o, x)):
+            values = set()
+            if mine:
+                values.add(100)
+            if theirs:
+                values.add(0)
+            if not mine and not theirs:
+                values.add(50)
+            out[role] = values
+        return out
+
+    def next(self, state, moves):
+        grid, tried, mover = self._read(state)
+        _mark, m, c = moves[mover]
+        m, c = int(m), int(c)
+        grid = dict(grid)
+        if grid[(m, c)] == 'b':
+            grid[(m, c)] = self.SYMBOL[mover]
+        else:
+            tried.add((mover, m, c))
+        other = 'oplayer' if mover == 'xplayer' else 'xplayer'
+        return frozenset({('cell', str(a), str(b), w)
+                          for (a, b), w in grid.items()}
+                         | {('tried', p, str(a), str(b))
+                            for p, a, b in tried}
+                         | {('control', other)})
+
+
+SIMULATORS.update({
+    'breakthrough': BreakthroughMini,
+    'kriegtictactoe': lambda: KriegMNK(3, 3),
+    'kriegmnk_5_5_4': lambda: KriegMNK(5, 4),
+})
+
+
+# ---- held-out games, second batch (2026-12-14, #560): never grouped
+# before V2.3's freeze ------------------------------------------------------
+
+class MastermindMini(object):
+    """A secret two-peg code in three colours; three guesses, each
+    answered by black (right place) and white (right colour, wrong
+    place) pegs."""
+
+    roles = ('coder', 'breaker')
+    COLOURS = ('red', 'green', 'blue')
+
+    def initial(self):
+        return frozenset({('phase', 'setting')})
+
+    @staticmethod
+    def _get(state, name):
+        return [f for f in state if f[0] == name]
+
+    @staticmethod
+    def score(guess, code):
+        blacks = sum(1 for g, c in zip(guess, code) if g == c)
+        left_g = [g for g, c in zip(guess, code) if g != c]
+        left_c = [c for g, c in zip(guess, code) if g != c]
+        whites = 0
+        for g in left_g:
+            if g in left_c:
+                left_c.remove(g)
+                whites += 1
+        return blacks, whites
+
+    def legal(self, state, role):
+        phase = self._get(state, 'phase')[0][1]
+        mover = 'coder' if phase == 'setting' else 'breaker'
+        if role != mover:
+            return ['noop']
+        name = 'set' if phase == 'setting' else 'guess'
+        return sorted((name, x, y) for x in self.COLOURS
+                      for y in self.COLOURS)
+
+    def _broken(self, state):
+        return any(f[2] == '2' for f in self._get(state, 'pegs'))
+
+    def terminal(self, state):
+        return self._broken(state) or ('guesses', '3') in state
+
+    def goals(self, state):
+        won = self._broken(state)
+        return {'breaker': {100 if won else 0},
+                'coder': {0 if won else 100}}
+
+    def next(self, state, moves):
+        phase = self._get(state, 'phase')[0][1]
+        if phase == 'setting':
+            _s, x, y = moves['coder']
+            return frozenset({('code', x, y), ('phase', 'guessing'),
+                              ('guesses', '0')})
+        out = {f for f in state if f[0] in ('code', 'phase', 'row', 'pegs')}
+        n = int(self._get(state, 'guesses')[0][1]) + 1
+        _g, x, y = moves['breaker']
+        code = self._get(state, 'code')[0][1:]
+        b, w = self.score((x, y), code)
+        out |= {('guesses', str(n)), ('row', str(n), x, y),
+                ('pegs', str(n), str(b), str(w))}
+        return frozenset(out)
+
+
+class Pig(object):
+    """Pig with a three-sided die: roll or hold; a 1 busts the turn's
+    total; score plus turn total of 8 or more wins at once."""
+
+    roles = ('red', 'blue', 'random')
+    TARGET = 8
+
+    def initial(self):
+        return frozenset({('control', 'red'), ('score', 'red', '0'),
+                          ('score', 'blue', '0'), ('pot', '0')})
+
+    @staticmethod
+    def _read(state):
+        score = {f[1]: int(f[2]) for f in state if f[0] == 'score'}
+        pots = [int(f[1]) for f in state if f[0] == 'pot']
+        # A state with no turn total is not one of this game's: read it
+        # as an impossible total, so the comparison reports it.
+        pot = pots[0] if pots else -100
+        mover = [f[1] for f in state if f[0] == 'control'][0]
+        return score, pot, mover, ('rolling',) in state
+
+    def _winner(self, state):
+        score, pot, mover, _r = self._read(state)
+        return mover if score[mover] + pot >= self.TARGET else None
+
+    def legal(self, state, role):
+        _s, pot, mover, rolling = self._read(state)
+        if role == 'random':
+            return [('throw', str(n)) for n in (1, 2, 3)] if rolling \
+                else ['noop']
+        if role != mover or rolling:
+            return ['noop']
+        return ['hold', 'roll'] if pot else ['roll']
+
+    def terminal(self, state):
+        return self._winner(state) is not None
+
+    def goals(self, state):
+        w = self._winner(state)
+        return {'red': {100 if w == 'red' else 0},
+                'blue': {100 if w == 'blue' else 0}, 'random': {0}}
+
+    def next(self, state, moves):
+        score, pot, mover, rolling = self._read(state)
+        other = 'blue' if mover == 'red' else 'red'
+        rolling_next = False
+        if rolling:
+            n = int(moves['random'][1])
+            if n == 1:
+                pot, mover = 0, other
+            else:
+                pot += n
+        elif moves[mover] == 'roll':
+            rolling_next = True
+        else:
+            score[mover] += pot
+            pot, mover = 0, other
+        out = {('score', p, str(v)) for p, v in score.items()}
+        out |= {('pot', str(pot)), ('control', mover)}
+        if rolling_next:
+            out.add(('rolling',))
+        return frozenset(out)
+
+
+class LiarsDice(object):
+    """One three-sided die each, hidden; rising bids "at least Q dice
+    show F" on both dice; a called bid is settled by counting."""
+
+    roles = ('left', 'right', 'random')
+
+    def initial(self):
+        return frozenset({('rolling',)})
+
+    @staticmethod
+    def _read(state):
+        dice = {f[1]: int(f[2]) for f in state if f[0] == 'die'}
+        last = [(int(f[1]), int(f[2]), f[3]) for f in state
+                if f[0] == 'last']
+        control = [f[1] for f in state if f[0] == 'control']
+        called = [f[1] for f in state if f[0] == 'called']
+        return (dice, last[0] if last else None,
+                control[0] if control else None, called)
+
+    @staticmethod
+    def _other(p):
+        return 'right' if p == 'left' else 'left'
+
+    def legal(self, state, role):
+        dice, last, control, _c = self._read(state)
+        if ('rolling',) in state:
+            if role == 'random':
+                return sorted(('roll', str(a), str(b))
+                              for a in (1, 2, 3) for b in (1, 2, 3))
+            return ['noop']
+        if role != control:
+            return ['noop']
+        rank = (last[0] - 1) * 3 + last[1] if last else 0
+        out = [('bid', str(q), str(f)) for q in (1, 2) for f in (1, 2, 3)
+               if (q - 1) * 3 + f > rank]
+        if last:
+            out.append('call')
+        return sorted(out, key=repr)
+
+    def terminal(self, state):
+        return bool(self._read(state)[3])
+
+    def goals(self, state):
+        dice, last, _c, called = self._read(state)
+        out = {'random': {0}, 'left': {0}, 'right': {0}}
+        if called:
+            q, f, bidder = last
+            honest = sum(1 for v in dice.values() if v == f) >= q
+            winner = bidder if honest else called[0]
+            out[winner] = {100}
+        return out
+
+    def next(self, state, moves):
+        dice, last, control, _c = self._read(state)
+        if ('rolling',) in state:
+            _r, a, b = moves['random']
+            return frozenset({('die', 'left', a), ('die', 'right', b),
+                              ('control', 'left')})
+        out = {('die', p, str(v)) for p, v in dice.items()}
+        move = moves[control]
+        if move == 'call':
+            out.add(('called', control))
+        else:
+            last = (int(move[1]), int(move[2]), control)
+        if last:
+            out.add(('last', str(last[0]), str(last[1]), last[2]))
+        out.add(('control', self._other(control)))
+        return frozenset(out)
+
+
+class KonaneMini(object):
+    """Konane on a 4x4 checkerboard: two opening removals, then single
+    orthogonal jumping captures; no move loses."""
+
+    roles = ('black', 'white')
+    N = 4
+    OPENING = ((1, 1), (4, 4), (2, 2), (3, 3))
+    STEPS = ((1, 0), (-1, 0), (0, 1), (0, -1))
+
+    def initial(self):
+        facts = {('control', 'black'), ('phase', 'first')}
+        for x in range(1, self.N + 1):
+            for y in range(1, self.N + 1):
+                facts.add(('cell', str(x), str(y),
+                           'black' if (x + y) % 2 == 0 else 'white'))
+        return frozenset(facts)
+
+    @staticmethod
+    def _read(state):
+        board = {(int(f[1]), int(f[2])): f[3] for f in state
+                 if f[0] == 'cell'}
+        control = [f[1] for f in state if f[0] == 'control'][0]
+        phase = [f[1] for f in state if f[0] == 'phase'][0]
+        return board, control, phase
+
+    @staticmethod
+    def _other(p):
+        return 'white' if p == 'black' else 'black'
+
+    def _jumps(self, board, p):
+        out = []
+        for (x, y), c in board.items():
+            if c != p:
+                continue
+            for dx, dy in self.STEPS:
+                over, to = (x + dx, y + dy), (x + 2 * dx, y + 2 * dy)
+                if board.get(over) == self._other(p) and \
+                        board.get(to) == 'empty':
+                    out.append(('jump', str(x), str(y), str(to[0]),
+                                str(to[1])))
+        return out
+
+    def legal(self, state, role):
+        board, control, phase = self._read(state)
+        if role != control:
+            return ['noop']
+        if phase == 'first':
+            return sorted(('remove', str(x), str(y)) for x, y in self.OPENING)
+        if phase == 'second':
+            out = set()
+            for (x, y), c in board.items():
+                if c == 'white' and any(
+                        board.get((x + dx, y + dy)) == 'empty'
+                        for dx, dy in self.STEPS):
+                    out.add(('remove', str(x), str(y)))
+            return sorted(out)
+        return sorted(self._jumps(board, role))
+
+    def _stuck(self, state):
+        board, control, phase = self._read(state)
+        return phase == 'play' and not self._jumps(board, control)
+
+    def terminal(self, state):
+        return self._stuck(state)
+
+    def goals(self, state):
+        _b, control, _p = self._read(state)
+        if self._stuck(state):
+            return {control: {0}, self._other(control): {100}}
+        return {'black': {50}, 'white': {50}}
+
+    def next(self, state, moves):
+        board, control, phase = self._read(state)
+        move = moves[control]
+        board = dict(board)
+        if move[0] == 'remove':
+            board[(int(move[1]), int(move[2]))] = 'empty'
+        else:
+            x, y, x3, y3 = (int(v) for v in move[1:])
+            board[(x, y)] = 'empty'
+            board[((x + x3) // 2, (y + y3) // 2)] = 'empty'
+            board[(x3, y3)] = control
+        phase = {'first': 'second', 'second': 'play'}.get(phase, 'play')
+        return frozenset({('cell', str(a), str(b), c)
+                          for (a, b), c in board.items()}
+                         | {('control', self._other(control)),
+                            ('phase', phase)})
+
+
+class AtariGo(object):
+    """Atari Go on 3x3: place stones; the game ends when a group has no
+    liberty; capturing wins, filling one's own last liberty loses."""
+
+    roles = ('black', 'white')
+    N = 3
+
+    def initial(self):
+        return frozenset({('cell', str(x), str(y), 'empty')
+                          for x in range(1, self.N + 1)
+                          for y in range(1, self.N + 1)}
+                         | {('control', 'black')})
+
+    @staticmethod
+    def _read(state):
+        board = {(int(f[1]), int(f[2])): f[3] for f in state
+                 if f[0] == 'cell'}
+        control = [f[1] for f in state if f[0] == 'control'][0]
+        return board, control
+
+    @staticmethod
+    def _other(p):
+        return 'white' if p == 'black' else 'black'
+
+    def _dead_colours(self, board):
+        """Colours with a group that has no liberty (flood fill)."""
+        dead, seen = set(), set()
+        for start, colour in board.items():
+            if colour == 'empty' or start in seen:
+                continue
+            group, stack, free = {start}, [start], False
+            while stack:
+                x, y = stack.pop()
+                for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if board.get(n) == 'empty':
+                        free = True
+                    elif board.get(n) == colour and n not in group:
+                        group.add(n)
+                        stack.append(n)
+            seen |= group
+            if not free:
+                dead.add(colour)
+        return dead
+
+    def legal(self, state, role):
+        board, control = self._read(state)
+        if role != control:
+            return ['noop']
+        return sorted(('place', str(x), str(y))
+                      for (x, y), c in board.items() if c == 'empty')
+
+    def terminal(self, state):
+        return bool(self._dead_colours(self._read(state)[0]))
+
+    def goals(self, state):
+        board, control = self._read(state)
+        dead = self._dead_colours(board)
+        mover = self._other(control)
+        if control in dead:            # the mover captured
+            return {mover: {100}, control: {0}}
+        if mover in dead:              # the mover's own group died
+            return {mover: {0}, control: {100}}
+        return {'black': {50}, 'white': {50}}
+
+    def next(self, state, moves):
+        board, control = self._read(state)
+        _p, x, y = moves[control]
+        board = dict(board)
+        board[(int(x), int(y))] = control
+        return frozenset({('cell', str(a), str(b), c)
+                          for (a, b), c in board.items()}
+                         | {('control', self._other(control))})
+
+
+class PropertyMini(object):
+    """The property-trading game of property_mini.gdl's header: fourteen
+    squares, three colour sets, two stations, houses, mortgages, tax and
+    toll, four chance cards, jail with bail; no salary, so it ends by
+    bankruptcy alone."""
+
+    roles = ('red', 'blue', 'random')
+    START = 8
+    STREETS = {1: 'elm', 3: 'oak', 7: 'pine', 9: 'cedar', 11: 'birch',
+               13: 'maple'}
+    STATIONS = {4: 'north', 8: 'south'}
+    PRICE = {'elm': 2, 'oak': 2, 'pine': 3, 'cedar': 3, 'birch': 4,
+             'maple': 4, 'north': 2, 'south': 2}
+    PARTNER = {'elm': 'oak', 'oak': 'elm', 'pine': 'cedar',
+               'cedar': 'pine', 'birch': 'maple', 'maple': 'birch'}
+    RENT = {'elm': (1, 2, 4), 'oak': (1, 2, 4), 'pine': (1, 3, 5),
+            'cedar': (1, 3, 5), 'birch': (2, 4, 6), 'maple': (2, 4, 6)}
+    CARDS = ('fine', 'jail', 'repairs', 'birthday')
+
+    def initial(self):
+        return frozenset({('control', 'red'), ('phase', 'roll'),
+                          ('at', 'red', '0'), ('at', 'blue', '0'),
+                          ('cash', 'red', str(self.START)),
+                          ('cash', 'blue', str(self.START))})
+
+    @staticmethod
+    def _other(p):
+        return 'blue' if p == 'red' else 'red'
+
+    def _read(self, state):
+        s = {'cash': {}, 'at': {}, 'owns': {}, 'house': set(),
+             'jailed': set(), 'bankrupt': set(), 'mortgaged': set()}
+        for f in state:
+            if f[0] == 'cash':
+                s['cash'][f[1]] = int(f[2])
+            elif f[0] == 'at':
+                s['at'][f[1]] = int(f[2])
+            elif f[0] == 'owns':
+                s['owns'][f[2]] = f[1]
+            elif f[0] in ('house', 'jailed', 'bankrupt', 'mortgaged'):
+                s[f[0]].add(f[1])
+            elif f[0] in ('control', 'phase'):
+                s[f[0]] = f[1]
+        return s
+
+    def _full(self, s, p, prop):
+        return (prop in self.PARTNER and s['owns'].get(prop) == p and
+                s['owns'].get(self.PARTNER[prop]) == p)
+
+    def _dues(self, s, prop):
+        owner = s['owns'][prop]
+        if prop in self.RENT:
+            plain, whole, house = self.RENT[prop]
+            if prop in s['house']:
+                return house
+            return whole if self._full(s, owner, prop) else plain
+        both = all(s['owns'].get(x) == owner for x in ('north', 'south'))
+        return 3 if both else 1
+
+    def legal(self, state, role):
+        s = self._read(state)
+        p = s['control']
+        if role == 'random':
+            if s['phase'] == 'roll':
+                return [('throw', str(n)) for n in (1, 2, 3)]
+            if s['at'][p] == 2:
+                return [('draw_card', k) for k in self.CARDS]
+            return ['noop']
+        if role != p:
+            return ['noop']
+        cash = s['cash'][p]
+        if s['phase'] == 'roll':
+            if p in s['jailed']:
+                return ['wait'] + (['bail'] if cash >= 1 else [])
+            out = ['roll']
+            for prop, owner in s['owns'].items():
+                if owner != p:
+                    continue
+                if (self._full(s, p, prop) and prop not in s['house']
+                        and prop not in s['mortgaged'] and cash >= 2):
+                    out.append(('build', prop))
+                if prop in s['house']:
+                    out.append(('sell', prop))
+                if prop not in s['mortgaged'] and prop not in s['house']:
+                    out.append(('mortgage', prop))
+                if prop in s['mortgaged'] and cash >= 2:
+                    out.append(('redeem', prop))
+            return sorted(out, key=repr)
+        square = s['at'][p]
+        prop = self.STREETS.get(square) or self.STATIONS.get(square)
+        if prop:
+            owner = s['owns'].get(prop)
+            if owner is None:
+                return (['buy'] if cash >= self.PRICE[prop] else []) + \
+                    ['decline']
+            if (owner == p or owner in s['jailed']
+                    or prop in s['mortgaged']):
+                return ['rest']
+            return ['pay_rent']
+        return {0: ['rest'], 6: ['rest'], 5: ['pay_tax'],
+                12: ['pay_toll'], 2: ['draw'], 10: ['go_to_jail']}[square]
+
+    def terminal(self, state):
+        return any(f[0] == 'bankrupt' for f in state)
+
+    def goals(self, state):
+        bankrupt = {f[1] for f in state if f[0] == 'bankrupt'}
+        out = {'random': {0}}
+        for p in ('red', 'blue'):
+            q = self._other(p)
+            values = set()
+            if p in bankrupt:
+                values.add(0)
+            if q in bankrupt:
+                values.add(100)
+            out[p] = values
+        return out
+
+    def next(self, state, moves):
+        s = self._read(state)
+        p = s['control']
+        move = moves[p]
+        delta = {}
+        end_turn = False
+        phase = s['phase']
+        sent = False
+        if move == 'roll':
+            n = int(moves['random'][1])
+            s['at'][p] = (s['at'][p] + n) % 14
+            phase = 'land'
+        elif move == 'wait':
+            s['jailed'].discard(p)
+            end_turn = True
+        elif move == 'bail':
+            s['jailed'].discard(p)
+            delta[p] = -1
+        elif move[0] == 'build':
+            s['house'].add(move[1])
+            delta[p] = -2
+        elif move[0] == 'sell':
+            s['house'].discard(move[1])
+            delta[p] = 1
+        elif move[0] == 'mortgage':
+            s['mortgaged'].add(move[1])
+            delta[p] = 1
+        elif move[0] == 'redeem':
+            s['mortgaged'].discard(move[1])
+            delta[p] = -2
+        else:
+            end_turn = True
+            square = s['at'][p]
+            prop = self.STREETS.get(square) or self.STATIONS.get(square)
+            if move == 'buy':
+                s['owns'][prop] = p
+                delta[p] = -self.PRICE[prop]
+            elif move == 'pay_rent':
+                r = self._dues(s, prop)
+                delta[p], delta[s['owns'][prop]] = -r, r
+            elif move == 'pay_tax':
+                delta[p] = -2
+            elif move == 'pay_toll':
+                delta[p] = -3
+            elif move == 'go_to_jail':
+                sent = True
+            elif move == 'draw':
+                card = moves['random'][1]
+                if card == 'fine':
+                    delta[p] = -2
+                elif card == 'jail':
+                    sent = True
+                elif card == 'repairs':
+                    n = sum(1 for x in s['house'] if s['owns'].get(x) == p)
+                    if n:
+                        delta[p] = -n
+                else:
+                    delta[p], delta[self._other(p)] = 1, -1
+        if sent:
+            s['at'][p] = 6
+            s['jailed'].add(p)
+        for q, d in delta.items():
+            if s['cash'][q] + d < 0:
+                s['bankrupt'].add(q)
+                del s['cash'][q]
+            else:
+                s['cash'][q] += d
+        if end_turn:
+            phase = 'roll'
+            p = self._other(p)
+        out = {('control', p), ('phase', phase)}
+        out |= {('cash', q, str(v)) for q, v in s['cash'].items()}
+        out |= {('at', q, str(v)) for q, v in s['at'].items()}
+        out |= {('owns', q, x) for x, q in s['owns'].items()}
+        out |= {(k, x) for k in ('house', 'jailed', 'bankrupt', 'mortgaged')
+                for x in s[k]}
+        return frozenset(out)
+
+
+SIMULATORS.update({
+    'mastermind_mini': MastermindMini,
+    'pig_dice': Pig,
+    'liarsdice_mini': LiarsDice,
+    'konane_mini': KonaneMini,
+    'atarigo_3x3': AtariGo,
+    'property_mini': PropertyMini,
+})
+
+
+# ---- test games added after the V1-V2.2 freezes (batch 3, 2026-12-15,
+# #588) ----------------------------------------------------------------------
+
+class Checkers8(object):
+    """English draughts on 8x8: men forward, kings both ways, forced
+    capture, multiple jumps with the same piece (one jump per ply), a
+    crowning ends the move; no move loses; a third repetition draws."""
+
+    roles = ('black', 'white')
+    OTHER = {'black': 'white', 'white': 'black'}
+    FWD = {'black': 1, 'white': -1}
+    FAR = {'black': 8, 'white': 1}
+    CODE = {('black', 'man'): 'bm', ('black', 'king'): 'bk',
+            ('white', 'man'): 'wm', ('white', 'king'): 'wk'}
+
+    def initial(self):
+        facts = {('control', 'black')}
+        for y in range(1, 9):
+            for x in range(1, 9):
+                if (x + y) % 2 == 1 and y <= 3:
+                    facts.add(('at', 'black', 'man', _num(x), _num(y)))
+                elif (x + y) % 2 == 1 and y >= 6:
+                    facts.add(('at', 'white', 'man', _num(x), _num(y)))
+        return frozenset(facts)
+
+    def _read(self, state):
+        board = {(int(f[3]), int(f[4])): (f[1], f[2]) for f in state
+                 if f[0] == 'at'}
+        control = [f[1] for f in state if f[0] == 'control'][0]
+        chain = [(int(f[1]), int(f[2])) for f in state if f[0] == 'chain']
+        seen = {f[1]: int(f[2]) for f in state if f[0] == 'seen'}
+        return board, control, chain[0] if chain else None, seen
+
+    def _dirs(self, p, kind):
+        dys = (self.FWD[p],) if kind == 'man' else (1, -1)
+        return [(dx, dy) for dx in (1, -1) for dy in dys]
+
+    @staticmethod
+    def _on(x, y):
+        return 1 <= x <= 8 and 1 <= y <= 8
+
+    def _jumps_from(self, board, p, x, y):
+        kind = board[(x, y)][1]
+        out = []
+        for dx, dy in self._dirs(p, kind):
+            over, to = (x + dx, y + dy), (x + 2 * dx, y + 2 * dy)
+            if self._on(*to) and board.get(over, (None,))[0] == \
+                    self.OTHER[p] and to not in board:
+                out.append(('jump', _num(x), _num(y), _num(to[0]),
+                            _num(to[1])))
+        return out
+
+    def _moves(self, board, p, chain):
+        if chain:
+            return self._jumps_from(board, p, *chain)
+        jumps = [m for (x, y), (q, _k) in board.items() if q == p
+                 for m in self._jumps_from(board, p, x, y)]
+        if jumps:
+            return jumps
+        out = []
+        for (x, y), (q, k) in board.items():
+            if q != p:
+                continue
+            for dx, dy in self._dirs(p, k):
+                to = (x + dx, y + dy)
+                if self._on(*to) and to not in board:
+                    out.append(('step', _num(x), _num(y), _num(to[0]),
+                                _num(to[1])))
+        return out
+
+    def _position(self, board, control, chain):
+        rows = []
+        for y in range(1, 9):
+            rows.append(('r',) + tuple(
+                self.CODE[board[(x, y)]] if (x, y) in board else 'e'
+                for x in range(1, 9) if (x + y) % 2 == 1))
+        where = ('c', _num(chain[0]), _num(chain[1])) if chain else 'none'
+        return ('pos',) + tuple(rows) + (control, where)
+
+    def legal(self, state, role):
+        board, control, chain, _s = self._read(state)
+        if role != control:
+            return ['noop']
+        return sorted(self._moves(board, role, chain))
+
+    def _stuck(self, state):
+        board, control, chain, _s = self._read(state)
+        return not self._moves(board, control, chain)
+
+    def _repeated(self, state):
+        board, control, chain, seen = self._read(state)
+        return seen.get(self._position(board, control, chain)) == 2
+
+    def terminal(self, state):
+        return self._stuck(state) or self._repeated(state)
+
+    def goals(self, state):
+        board, control, _c, _s = self._read(state)
+        if self._stuck(state):
+            return {control: {0}, self.OTHER[control]: {100}}
+        return {'black': {50}, 'white': {50}}
+
+    def next(self, state, moves):
+        board, control, chain, seen = self._read(state)
+        move = moves[control]
+        x, y, a, b = (int(v) for v in move[1:])
+        p, kind = board[(x, y)]
+        irreversible = move[0] == 'jump' or kind == 'man'
+        here = self._position(board, control, chain)
+        seen = {} if irreversible else dict(seen)
+        if not irreversible:
+            seen[here] = seen.get(here, 0) + 1
+        board = dict(board)
+        del board[(x, y)]
+        crowned = kind == 'man' and b == self.FAR[p]
+        board[(a, b)] = (p, 'king' if crowned else kind)
+        nxt = None
+        if move[0] == 'jump':
+            del board[((x + a) // 2, (y + b) // 2)]
+            if not crowned and self._jumps_from(board, p, a, b):
+                nxt = (a, b)
+        facts = {('control', control if nxt else self.OTHER[control])}
+        if nxt:
+            facts.add(('chain', _num(a), _num(b)))
+        facts |= {('at', q, k, _num(i), _num(j))
+                  for (i, j), (q, k) in board.items()}
+        facts |= {('seen', s, _num(n)) for s, n in seen.items()}
+        return frozenset(facts)
+
+
+class HoldemMini(object):
+    """A small hold'em: eight cards (ranks 1-4, two suits), antes of 1,
+    three betting rounds (bets 2, 4, 4; one bet and two raises at most),
+    two public cards; a pair with a public card beats no pair."""
+
+    roles = ('player1', 'player2', 'random')
+    PLAYERS = ('player1', 'player2')
+    OTHER = {'player1': 'player2', 'player2': 'player1'}
+    CARDS = tuple('c{}{}'.format(r, s) for r in range(1, 5) for s in 'ab')
+    SIZE = {1: 2, 2: 4, 3: 4}
+
+    def initial(self):
+        return frozenset({('dealing',), ('stake', '1')})
+
+    def _read(self, state):
+        s = {'holds': {}, 'board': set()}
+        for f in state:
+            if f[0] == 'holds':
+                s['holds'][f[1]] = f[2]
+            elif f[0] == 'board':
+                s['board'].add(f[1])
+            elif len(f) == 1:
+                s[f[0]] = True
+            elif f[0] in ('stake', 'round', 'bets'):
+                s[f[0]] = int(f[1])
+            elif f[0] in ('control', 'bet_by'):
+                s[f[0]] = f[1]
+            elif f[0] == 'showdown':
+                s['showdown'] = int(f[1])
+            elif f[0] == 'folded':
+                s['folded'] = (f[1], int(f[2]))
+        return s
+
+    def legal(self, state, role):
+        s = self._read(state)
+        if role == 'random':
+            if s.get('dealing'):
+                return sorted(('deal', c, d) for c in self.CARDS
+                              for d in self.CARDS if c != d)
+            if s.get('revealing'):
+                used = set(s['holds'].values()) | s['board']
+                return sorted(('reveal', c) for c in self.CARDS
+                              if c not in used)
+            return ['noop']
+        if s.get('control') != role:
+            return ['noop']
+        if s.get('bet_by') == self.OTHER[role]:
+            out = ['call', 'fold']
+            if s['bets'] < 3:
+                out.append('raise')
+            return sorted(out)
+        return ['bet', 'check']
+
+    def terminal(self, state):
+        s = self._read(state)
+        return 'showdown' in s or 'folded' in s
+
+    def _rank(self, card):
+        return int(card[1])
+
+    def _value(self, s, p):
+        mine = self._rank(s['holds'][p])
+        pair = any(self._rank(b) == mine for b in s['board'])
+        return (1 if pair else 0, mine)
+
+    def goals(self, state):
+        s = self._read(state)
+        if 'folded' in s:
+            loser, x = s['folded']
+            return {loser: {50 - x}, self.OTHER[loser]: {50 + x},
+                    'random': {0}}
+        x = s['showdown']
+        a, b = self._value(s, 'player1'), self._value(s, 'player2')
+        if a == b:
+            return {'player1': {50}, 'player2': {50}, 'random': {0}}
+        w = 'player1' if a > b else 'player2'
+        return {w: {50 + x}, self.OTHER[w]: {50 - x}, 'random': {0}}
+
+    def next(self, state, moves):
+        s = self._read(state)
+        facts = {('holds', p, c) for p, c in s['holds'].items()}
+        facts |= {('board', c) for c in s['board']}
+        if s.get('dealing'):
+            _d, c, d = moves['random']
+            return frozenset({('holds', 'player1', c), ('holds', 'player2', d),
+                              ('round', '1'), ('control', 'player1'),
+                              ('bets', '0'), ('stake', '1')})
+        if s.get('revealing'):
+            facts.add(('board', moves['random'][1]))
+            facts |= {('round', _num(s['round'] + 1)),
+                      ('control', 'player1'), ('bets', '0'),
+                      ('stake', _num(s['stake']))}
+            return frozenset(facts)
+        p = s['control']
+        move = moves[p]
+        rnd, stake, bets = s['round'], s['stake'], s['bets']
+        size = self.SIZE[rnd]
+        if move == 'fold':
+            facts.add(('folded', p, _num(stake + (bets - 1) * size)))
+            facts |= {('round', _num(rnd)), ('stake', _num(stake))}
+            return frozenset(facts)
+        ends = move == 'call' or (move == 'check' and p == 'player2')
+        if move == 'call':
+            stake += bets * size
+        facts.add(('stake', _num(stake)))
+        facts.add(('round', _num(rnd)))
+        if ends:
+            if rnd == 3:
+                facts.add(('showdown', _num(stake)))
+            else:
+                facts.add(('revealing',))
+            return frozenset(facts)
+        facts.add(('control', self.OTHER[p]))
+        if move == 'check':
+            facts.add(('bets', '0'))
+        elif move == 'bet':
+            facts |= {('bets', '1'), ('bet_by', p)}
+        else:
+            facts |= {('bets', _num(bets + 1)), ('bet_by', p)}
+        return frozenset(facts)
+
+
+SIMULATORS.update({
+    'checkers_8x8': Checkers8,
+    'holdem_mini': HoldemMini,
 })
