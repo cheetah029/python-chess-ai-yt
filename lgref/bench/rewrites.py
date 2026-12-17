@@ -1085,11 +1085,347 @@ BLIND_FUNCTIONS = {
 }
 
 
+# ---- second blind set (#547) ---------------------------------------------
+#
+# Four more behaviour-preserving families, written on 2026-12-16 by an
+# agent that never saw the grouping method, its code or any of its
+# outputs, from GDL keywords and rule shapes only. Like the first blind
+# set they live in their own list and table, out of every earlier list;
+# `rewrite` and `verify` find them by name.
+#
+#   chain_body      a rule with three or more body literals becomes a
+#                   chain of helpers, each adding one literal to the
+#                   previous link: L1, then link1 & L2, ..., and the
+#                   original head reads the last link and the last
+#                   literal
+#   constant_table  every constant argument of a rule (head and body)
+#                   becomes a fresh variable, bound by a one-fact table
+#                   written for that rule and read first in its body
+#   negation_union  two or more negated literals of a rule over the same
+#                   variables, ~A & ~B, become one negated call
+#                   ~anyof(V) to a helper defined by A and by B
+#                   (De Morgan: not A and not B = not (A or B))
+#   pack_args       every helper of arity two or more takes its
+#                   arguments packed into one compound term, p(a,b,c)
+#                   becoming p(tup(a,b,c)), at every definition and call
+#
+# Exactness: `chain_body` splits a conjunction at points where every
+# variable needed later is passed on, so each link holds exactly when
+# its prefix of the body does; `constant_table` binds each new variable
+# to the one constant it replaced, before any literal reads it;
+# `negation_union` is De Morgan over a helper whose definitions are the
+# negated literals themselves; `pack_args` is a bijection on the helper's
+# argument tuples, applied at every place the helper is defined or read.
+# No statement is pure plumbing: every new statement holds content of
+# exactly one original rule, which is its provenance. A literal that
+# contains `knows` (GDL-III) is never moved or rewritten: no development
+# game uses it, so `verify` could not check such a change.
+
+BLIND2_REWRITES = ('chain_body', 'constant_table', 'negation_union',
+                   'pack_args')
+
+_CHECKS = ('not', 'distinct')
+
+
+def _is_check(goal):
+    return isinstance(goal, tuple) and bool(goal) and goal[0] in _CHECKS
+
+
+def _vars_in_order(terms):
+    """The variables of `terms`, each once, in order of first use."""
+    out = []
+
+    def walk(term):
+        if is_variable(term):
+            if term not in out:
+                out.append(term)
+        elif isinstance(term, tuple):
+            for child in term:
+                walk(child)
+
+    for term in terms:
+        walk(term)
+    return out
+
+
+def _atom(name, args):
+    """A literal: a bare name in tuple form when it has no arguments."""
+    return (name,) + tuple(args)
+
+
+def _chainable(body):
+    """A body is chained when it has three or more literals, no `or`,
+    `and` or `knows`, and every check (`not`, `distinct`) reads only
+    variables bound by the positive literals before it, so every prefix
+    of the body is itself a safe rule body."""
+    if len(body) < 3:
+        return False
+    bound = set()
+    for goal in body:
+        if isinstance(goal, tuple) and goal and goal[0] in ('or', 'and'):
+            return False
+        if _contains(goal, 'knows'):
+            return False
+        if _is_check(goal):
+            if not _variables(goal) <= bound:
+                return False
+        else:
+            _variables(goal, bound)
+    return True
+
+
+def chain_body(forms, seed=0):
+    """Every rule with a chainable body of n >= 3 literals L1..Ln
+    becomes n statements: link1(V1) :- L1, link_j(Vj) :- link_{j-1} &
+    Lj, and head :- link_{n-1} & Ln. Vj is every variable of L1..Lj
+    that the head or a later literal reads, in order of first use."""
+    taken = _all_names(forms)
+    out, provenance = [], {}
+    for index, form in enumerate(forms):
+        body = _body(form)
+        if not _is_rule(form) or not _chainable(body):
+            provenance[len(out)] = {index}
+            out.append(form)
+            continue
+        head = _head(form)
+        previous = None
+        for j in range(len(body) - 1):
+            needed = _variables(head)
+            for goal in body[j + 1:]:
+                _variables(goal, needed)
+            args = [v for v in _vars_in_order(body[:j + 1]) if v in needed]
+            name = _fresh_name('link{}_{}'.format(index, j + 1), taken)
+            link = _atom(name, args)
+            link_body = ([previous] if previous else []) + [body[j]]
+            provenance[len(out)] = {index}
+            out.append(_rule(link, link_body))
+            previous = link
+        provenance[len(out)] = {index}
+        out.append(_rule(head, [previous, body[-1]]))
+    return out, provenance
+
+
+def _constants(term, out):
+    """Constant leaves of the argument term `term`, in order of first
+    use (a function symbol is not a leaf)."""
+    if isinstance(term, tuple):
+        for child in term[1:]:
+            _constants(child, out)
+    elif isinstance(term, str) and not is_variable(term):
+        if term not in out:
+            out.append(term)
+
+
+def _literal_constants(goal, out):
+    """Constant arguments of a literal (through `not`); a literal that
+    contains `knows` is left alone."""
+    if _contains(goal, 'knows'):
+        return
+    if isinstance(goal, tuple) and goal:
+        if goal[0] == 'not':
+            _literal_constants(goal[1], out)
+            return
+        for child in goal[1:]:
+            _constants(child, out)
+
+
+def _replace_constants(term, mapping):
+    """`term` with its constant ARGUMENT leaves replaced by `mapping`
+    (function symbols and literal names are kept)."""
+    if isinstance(term, tuple) and term:
+        return (term[0],) + tuple(
+            mapping.get(child, child) if isinstance(child, str)
+            and not is_variable(child) else
+            _replace_constants(child, mapping)
+            for child in term[1:])
+    return term
+
+
+def _replace_literal_constants(goal, mapping):
+    if _contains(goal, 'knows'):
+        return goal
+    if isinstance(goal, tuple) and goal and goal[0] == 'not':
+        return ('not', _replace_literal_constants(goal[1], mapping))
+    return _replace_constants(goal, mapping)
+
+
+def constant_table(forms, seed=0):
+    """Every rule with constant arguments (in its head or body) reads
+    them from a one-fact table instead: each distinct constant c becomes
+    a fresh variable V, and the table fact `table_i(c1, ..., ck)` is
+    written next to the rule and read FIRST in its body, so every V is
+    bound to its constant before anything reads it."""
+    taken = _all_names(forms)
+    out, provenance = [], {}
+    for index, form in enumerate(forms):
+        if not _is_rule(form):
+            provenance[len(out)] = {index}
+            out.append(form)
+            continue
+        head, body = _head(form), _body(form)
+        constants = []
+        _literal_constants(head, constants)
+        for goal in body:
+            _literal_constants(goal, constants)
+        if not constants:
+            provenance[len(out)] = {index}
+            out.append(form)
+            continue
+        used = _variables(form)
+        mapping, number = {}, 0
+        for constant in constants:
+            while True:
+                number += 1
+                var = '?k{}'.format(number)
+                if var not in used:
+                    break
+            mapping[constant] = var
+        name = _fresh_name('table{}'.format(index), taken)
+        fact = _atom(name, constants)
+        read = _atom(name, [mapping[c] for c in constants])
+        new_head = _replace_literal_constants(head, mapping)
+        new_body = [read] + [_replace_literal_constants(g, mapping)
+                             for g in body]
+        provenance[len(out)] = {index}
+        out.append(fact)
+        provenance[len(out)] = {index}
+        out.append(_rule(new_head, new_body))
+    return out, provenance
+
+
+def negation_union(forms, seed=0):
+    """In every rule, each set of two or more negated literals ~A1 ..
+    ~Ak (top level, no `knows`) whose inner literals read exactly the
+    same variables V becomes ONE negated call ~anyof(V), placed where
+    the last of them stood; `anyof(V) :- Aj` is written for each j,
+    right after the rule (De Morgan)."""
+    taken = _all_names(forms)
+    out, provenance = [], {}
+    for index, form in enumerate(forms):
+        body = _body(form)
+        groups = {}
+        for position, goal in enumerate(body):
+            if (isinstance(goal, tuple) and goal and goal[0] == 'not'
+                    and not _contains(goal, 'knows')):
+                key = frozenset(_variables(goal[1]))
+                groups.setdefault(key, []).append(position)
+        groups = sorted((p for p in groups.values() if len(p) >= 2),
+                        key=lambda p: p[0])
+        if not _is_rule(form) or not groups:
+            provenance[len(out)] = {index}
+            out.append(form)
+            continue
+        replace, drop, helpers_out = {}, set(), []
+        for positions in groups:
+            inners = [body[p][1] for p in positions]
+            args = _vars_in_order(inners)
+            name = _fresh_name('anyof{}_{}'.format(index, len(replace) + 1),
+                               taken)
+            call = _atom(name, args)
+            for inner in inners:
+                helpers_out.append(_rule(call, [inner]))
+            drop.update(positions[:-1])
+            replace[positions[-1]] = ('not', call)
+        new_body = [replace.get(p, goal) for p, goal in enumerate(body)
+                    if p not in drop]
+        for statement in [_rule(_head(form), new_body)] + helpers_out:
+            provenance[len(out)] = {index}
+            out.append(statement)
+    return out, provenance
+
+
+def _literal_sites(form):
+    """Every literal of a statement: its head, its body literals, and
+    the literals under `not`, `or` and `and`."""
+    sites = [_head(form)]
+
+    def body_literal(goal):
+        if isinstance(goal, tuple) and goal and goal[0] in (
+                'not', 'or', 'and'):
+            for child in goal[1:]:
+                body_literal(child)
+        else:
+            sites.append(goal)
+
+    for goal in _body(form):
+        body_literal(goal)
+    return sites
+
+
+def _count_named(term, name):
+    """How many compound terms named `name` occur in `term`."""
+    if isinstance(term, tuple) and term:
+        own = 1 if term[0] == name else 0
+        return own + sum(_count_named(child, name) for child in term[1:])
+    return 0
+
+
+def packable(forms):
+    """{helper: arity} for every helper of one arity >= 2 that occurs
+    only as a literal (never inside a term, e.g. a move or `knows`)."""
+    out = {}
+    for name in helpers(forms):
+        arities, at_sites, everywhere = set(), 0, 0
+        for form in forms:
+            for site in _literal_sites(form):
+                if isinstance(site, tuple) and site and site[0] == name:
+                    arities.add(len(site) - 1)
+                    at_sites += 1
+                elif site == name:
+                    arities.add(0)
+            everywhere += _count_named(form, name)
+        if (len(arities) == 1 and min(arities) >= 2
+                and at_sites == everywhere):
+            out[name] = min(arities)
+    return out
+
+
+def _pack_literal(goal, names, functor):
+    if isinstance(goal, tuple) and goal:
+        if goal[0] in ('not', 'or', 'and'):
+            return (goal[0],) + tuple(_pack_literal(g, names, functor)
+                                      for g in goal[1:])
+        if goal[0] in names:
+            return (goal[0], (functor,) + tuple(goal[1:]))
+    return goal
+
+
+def pack_args(forms, seed=0):
+    """Every packable helper p/n (n >= 2) becomes p/1: p(a1, .., an) is
+    written p(tup(a1, .., an)) in every definition and at every call,
+    with one fresh function symbol `tup` for all of them."""
+    names = packable(forms)
+    if not names:
+        return list(forms), _identity(forms)
+    functor = _fresh_name('tup', _all_names(forms))
+    out = []
+    for form in forms:
+        head = _pack_literal(_head(form), names, functor)
+        if _is_rule(form):
+            out.append(_rule(head, [_pack_literal(g, names, functor)
+                                    for g in _body(form)]))
+        else:
+            out.append(head)
+    return out, _identity(forms)
+
+
+BLIND2_FUNCTIONS = {
+    'chain_body': chain_body,
+    'constant_table': constant_table,
+    'negation_union': negation_union,
+    'pack_args': pack_args,
+}
+
+
 def rewrite(name, forms, seed=0):
     """(new forms, provenance) for one named rewrite (the blind ones,
-    #535, are found by name too)."""
-    function = FUNCTIONS[name] if name in FUNCTIONS else \
-        BLIND_FUNCTIONS[name]
+    #535 and #547, are found by name too)."""
+    if name in FUNCTIONS:
+        function = FUNCTIONS[name]
+    elif name in BLIND_FUNCTIONS:
+        function = BLIND_FUNCTIONS[name]
+    else:
+        function = BLIND2_FUNCTIONS[name]
     return function(list(forms), seed=seed)
 
 
