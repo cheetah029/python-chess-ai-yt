@@ -254,7 +254,6 @@ DIRECTIVE_HEADINGS = {
     ('protocol.md', 11): 'Reference variants and probes',
     ('protocol.md', 12): "The test set's references (stage 5, #373)",
     ('protocol.md', 13): 'The experiments',
-    ('reference-coverage.md', 1): 'Per game',
     ('../lgref-versions.md', 2): 'Summary: major versions only',
     ('freeze.md', 1): 'What is frozen',
     ('lgref-v2-freeze.md', 1): 'What is frozen',

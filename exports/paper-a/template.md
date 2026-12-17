@@ -205,7 +205,7 @@ granularity is ambiguous. They score the displayed-group removals
 (Section 7.0). The targeted variants and every result that used them are
 unchanged.
 
-@@table reference-coverage.md 1
+(Coverage per game: `docs/paper-a/reference-coverage.md`, first table; CSV `tables/reference-coverage__01_*.csv`.)
 
 **Held-out set (6 games, 2026-12-08).** Written after every grouping
 method's runs, to widen the kinds of game covered; no grouping method
