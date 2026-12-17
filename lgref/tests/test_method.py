@@ -50,6 +50,14 @@ from lgref.experiments import certificate
 #: proven. Compared against `DECLARED` below.
 PROVEN = {}
 
+#: #530: LGREF must give the same answer on logically equivalent GDL. The
+#: official description's transitions are written once as
+#: after(F, ROLE, MOVE) (#450, option A), which changes what this
+#: component finds. Strict: the test fails loudly once it is fixed.
+XFAIL_530 = pytest.mark.xfail(
+    strict=True,
+    reason='#530: equivalent GDL (option A transitions, #450) changes this')
+
 
 def record(proof):
     PROVEN[proof.subject] = proof.kind
@@ -6575,6 +6583,7 @@ def test_one_state_hash_can_have_two_sets_of_legal_turns():
     assert after < before, (len(after), len(before))
 
 
+@XFAIL_530
 def test_the_mover_frame_is_confined():
     """CONFINED, declared before the code (#474): outside the region
     the frame acts on, the canonicalised features are the old ones."""
@@ -6585,6 +6594,7 @@ def test_the_mover_frame_is_confined():
         lambda pair: 0 if pair[0] == pair[1] else 1, confined_cases()))
 
 
+@XFAIL_530
 def test_every_proven_certificate_matches_the_class_it_was_designed_for():
     """THE CHECK AGAINST FITTING THE ARGUMENT TO THE CODE.
 

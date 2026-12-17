@@ -82,9 +82,17 @@ PATHS = {
 # #431 re-recorded forms, nodes and edges (trace unchanged).
 # #430 re-recorded forms, nodes and edges (trace unchanged).
 # #432 re-recorded forms, nodes and edges (trace unchanged).
+# #450 re-recorded all four: the description now states the Repetition
+# Rule, every transition stated once as after(F, ROLE, MOVE) (option A),
+# so its forms, nodes and edges change, and every state in the trace
+# carries its state_repetition_count facts.
+# #539 re-recorded forms, nodes and edges (trace unchanged): the
+# description states the Tiny Endgame activation (772 statements).
+# #570 re-recorded forms, nodes and edges (trace unchanged): promotions
+# join turn_squares and capture_turn (776 statements).
 BEFORE = {
-    'royal': {'forms': 'c486851731dbf9b1', 'nodes': '1a86ef04d28430c7',
-              'edges': 'b9a73e3f101cda18', 'trace': '9f51ec9407b14c7c',
+    'royal': {'forms': '0e572b0a8a348580', 'nodes': '26d7374045e7791e',
+              'edges': '2328e325db3137e2', 'trace': '7922ee8390607e96',
               'trace_len': 6},
     'nim': {'forms': '5cd578b991194c67', 'nodes': '27c15717df191d83',
             'edges': '6f68f4578b8b08ee', 'rules': '4f8608fa4a9572e0',

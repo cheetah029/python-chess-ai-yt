@@ -312,22 +312,38 @@ def test_an_enemy_manipulation_of_a_royal_counts_where_it_lands(ggp):
 
 
 def test_king_taking_the_boulder_is_a_capture_for_the_counts(ggp):
-    """User decision 2026-11-27, already true of `capture_turn`: Kxd5
-    onto the boulder carries no count forward and increments none. (The
-    re-initialisation at the resulting distance rests on the sketched
-    activation, so the GDL leaves no count at all; the engine leaves
-    distance 3 at 1 -- see test_tiny_endgame_capture_exempt.)"""
+    """User decision 2026-11-27: Kxd5 onto the boulder is a capture, so
+    no count is carried forward or incremented; the rule still applies to
+    the resulting position (two lone kings), so the resulting distance
+    (d5-d8: 3) starts again at 1, exactly as the engine does
+    (test_tiny_endgame_capture_exempt). Before #539 the activation was a
+    sketch and the GDL left no count at all."""
     boulder = [('cell', 'd', '5', 'none', 'boulder'),
                ('boulder_cooldown', '0')]
     state = _step(ggp, KINGS_A + boulder + WHITE + ACTIVE
                   + _counts(d3=3, d4=2), _king('d', '5'))
     assert ('cell', 'd', '5', 'white', 'king') in state
-    assert _count_facts(state) == set()
+    assert _count_facts(state) == {('3', '1')}
+    assert ('tiny_endgame_active',) in state
 
 
 def test_counts_are_not_touched_when_the_rule_is_off(ggp):
-    state = _step(ggp, KINGS_A + WHITE + _counts(d4=2), _king('d', '3'))
+    """With a pawn on the board the position never qualifies, so the rule
+    stays off and no count appears."""
+    pawn = [('cell', 'a', '2', 'white', 'pawn')]
+    state = _step(ggp, KINGS_A + pawn + WHITE + _counts(d4=2),
+                  _king('d', '3'))
     assert _count_facts(state) == set()
+    assert ('tiny_endgame_active',) not in state
+
+
+def test_the_rule_switches_on_when_the_resulting_position_qualifies(ggp):
+    """#539: two lone kings qualify (r = 0, N_W = N_B = 0). The rule was
+    off; after Kd3 it is on, with the resulting distance (d3-d8: 5) at 1,
+    as Board.init_tiny_endgame does after the turn."""
+    state = _step(ggp, KINGS_A + WHITE, _king('d', '3'))
+    assert ('tiny_endgame_active',) in state
+    assert _count_facts(state) == {('5', '1')}
 
 
 # ---- 3. Cross-validation against the engine ------------------------------

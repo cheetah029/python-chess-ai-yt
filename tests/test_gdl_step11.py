@@ -91,22 +91,21 @@ def test_step11_activation_concept_encoded():
 
 
 def test_step11_pawnless_check_present():
+    """The activation needs no pawn on the board (#539: stated as
+    `pawn_in`, negated in `tiny_position_in`)."""
     with open(GDL_PATH) as f:
-        text = f.read().lower()
-    assert ('no_pawns' in text or 'pawnless' in text
-            or 'pawn_count' in text), (
-        "step-11 GDL must encode the pawnless-board activation "
-        "check")
+        text = f.read()
+    assert '(<= (pawn_in ?s)' in text
+    assert '(not (pawn_in ?s))' in text
 
 
 def test_step11_six_or_fewer_check_present():
+    """At most 6 non-king non-boulder pieces (#539: `tiny_few`, the four
+    counters' total at most 6). Behaviour: test_gdl_tiny_endgame_activation."""
     with open(GDL_PATH) as f:
-        text = f.read().lower()
-    assert ('6_or_fewer' in text or 'count_<= 6' in text
-            or 'at_most_6' in text or 'piece_count' in text
-            or 'non_king' in text or 'at_most 6' in text), (
-        "step-11 GDL must encode the ≤6 non-king-non-boulder "
-        "piece-count activation check")
+        text = f.read()
+    assert '(<= (tiny_few ' in text
+    assert '(tiny_few ' in text.split('(<= (tiny_position_in', 1)[1]
 
 
 def test_step11_balance_predicate_present():

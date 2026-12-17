@@ -46,10 +46,15 @@ INTEGRATED = os.path.join(
 
 # Fluents the converter legitimately never emits, each with a reason.
 # Anything NOT listed here must be reachable from some board state.
-# (Empty since #421: the repetition sketch that read
-# state_repetition_count and next_state_hash is gone; the host enforces
-# the rule.)
-EXEMPT = {}
+EXEMPT = {
+    # #450: the Repetition Rule's history. The GDL accumulates it itself,
+    # one identity term per earlier state, as play goes on; it is not a
+    # property of a board. A converted board is therefore a position with
+    # no earlier states, and the lockstep check (tests/test_gdl_lockstep.py)
+    # compares the rule through its effect, the legal-move sets, while the
+    # GDL evolves its own counts.
+    'state_repetition_count': 'play history, built by the GDL itself',
+}
 
 
 def gdl_fluents_read(path=INTEGRATED):

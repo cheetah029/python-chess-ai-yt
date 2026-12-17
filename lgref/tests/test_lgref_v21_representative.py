@@ -80,7 +80,7 @@ def test_results_v21_summary_is_the_runs():
     assert ('{:.3f} | {:.3f} (V1: {:.3f}) |'.format(
         vr._mean(v2), vr._mean(v21b), vr._mean(v1)) in text)
     from lgref.bench import v2_review
-    games = catalog.in_split('test')
+    games = list(catalog.TEST_BEFORE_588)   # the test set of the record (#588)
     v20_v1 = v2_review.tally('v2_v1', games)[1][0]
     v21_v1 = v2_review.tally('r21_v1', games)[1][0]
     v21_v2 = v2_review.tally('r21_v2', games)[1]

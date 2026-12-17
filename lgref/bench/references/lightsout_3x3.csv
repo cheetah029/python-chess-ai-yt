@@ -1,0 +1,35 @@
+# author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-08
+# game: lightsout_3x3
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, #534); behaviour checked only by running the engine
+# issue: #534
+# revised: 2026-12-14 (#575): the press limit removed from the game at the user's decision (no artificial limits); its statements dropped, and `anylit`, no longer read by a loss, kept in solving only; by Claude (not the sheet's original author)
+index,statement,rules,ambiguous,note
+0,role(solver),,,role declaration: no rule
+1,"cell(1,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+2,"cell(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+3,"cell(1,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+4,"cell(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,"cell(2,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,"cell(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,"cell(3,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,"cell(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,"cell(3,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"beside(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"beside(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"beside(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"beside(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"legal(solver,press(X,Y)) :- cell(X,Y)",pressing,y,a coarser reading makes pressing and toggling one rule
+15,"toggled(X,Y) :- does(solver,press(X,Y))",toggling,,the pressed light itself
+16,"toggled(X,Y) :- does(solver,press(A,Y)) & beside(A,X)",toggling,,the neighbours in the same row
+17,"toggled(X,Y) :- does(solver,press(X,B)) & beside(B,Y)",toggling,,the neighbours in the same column
+18,"next(lit(X,Y)) :- true(lit(X,Y)) & ~toggled(X,Y)",toggling,,a light not toggled keeps its state
+19,"next(lit(X,Y)) :- toggled(X,Y) & ~true(lit(X,Y))",toggling,,a toggled light that was off comes on
+20,"anylit :- true(lit(X,Y))",solving,,whether a light is still on: read by the win
+21,terminal :- ~anylit,solving,,
+22,"goal(solver,100) :- ~anylit",solving,,
+23,"init(lit(1,1))",setup,,starting position
+24,"init(lit(2,2))",setup,,starting position
+25,"init(lit(3,2))",setup,,starting position
+26,"init(lit(2,3))",setup,,starting position

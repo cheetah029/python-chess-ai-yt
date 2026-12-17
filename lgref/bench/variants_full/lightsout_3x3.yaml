@@ -1,0 +1,135 @@
+# Full-coverage reference variants for 3x3 Lights Out (Paper A held-out
+# set, #534).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded). Convention PASS:
+# a role left with no legal move by a removal passes (noop).
+#
+# lit(X,Y): the light at column X, row Y is on.
+# The start has (1,1), (2,2), (3,2) and (2,3) lit.
+# REVISED 2026-12-14 (#575), by Claude (not the original author), after
+# the user removed the game's artificial limit: the limit's removal is
+# gone with it, probe states no longer carry the count, and summaries
+# and probes that relied on the limit were rewritten. Every other
+# change is as the original author wrote it.
+game: lightsout_3x3
+author: 'Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-08, issue #534; revised 2026-12-14, #575'
+rules:
+- pressing
+- solving
+- toggling
+targeted: {}
+not_covered: {}
+changes:
+- id: full_no_pressing
+  rule: pressing
+  kind: coverage
+  summary: 'The solver presses no light: it can only pass (PASS). The panel never changes, so with lights on at the start the game never ends.'
+  edits:
+  - replace: legal(solver,press(X,Y)) :- cell(X,Y)
+    with: legal(solver,noop)
+  probes:
+  - id: a_only_pass
+    role: changed
+    says: at the start the solver can only pass
+    state: lit(1,1) lit(2,2) lit(3,2) lit(2,3)
+    expect:
+    - moves: solver
+      are: noop
+  - id: b_pass_keeps_panel
+    role: changed
+    says: a pass leaves every light as it was
+    state: lit(1,1) lit(2,2) lit(3,2) lit(2,3)
+    play: solver=noop
+    expect:
+    - holds: lit(2,2)
+    - holds: lit(1,2)
+      is: false
+  - id: c_dark_panel_unchanged
+    role: unchanged
+    says: a dark panel still ends the game and wins
+    state: ''
+    expect:
+    - terminal: true
+    - goal: solver 100
+- id: full_no_toggling
+  rule: toggling
+  kind: coverage
+  summary: 'A press toggles nothing: every light keeps its state. Pressing is still legal, but with lights on at the start the panel never goes dark and the game never ends.'
+  edits:
+  - remove: 'toggled(X,Y) :- does(solver,press(X,Y))
+
+      '
+  - remove: 'toggled(X,Y) :- does(solver,press(A,Y)) & beside(A,X)
+
+      '
+  - remove: 'toggled(X,Y) :- does(solver,press(X,B)) & beside(B,Y)
+
+      '
+  - replace: 'next(lit(X,Y)) :- true(lit(X,Y)) & ~toggled(X,Y)
+
+      '
+    with: 'next(lit(X,Y)) :- true(lit(X,Y))
+
+      '
+  - remove: 'next(lit(X,Y)) :- toggled(X,Y) & ~true(lit(X,Y))
+
+      '
+  probes:
+  - id: a_press_changes_nothing
+    role: changed
+    says: pressing (2,2) leaves (2,2) on and (1,2) off
+    state: lit(1,1) lit(2,2) lit(3,2) lit(2,3)
+    play: solver=press(2,2)
+    expect:
+    - holds: lit(2,2)
+    - holds: lit(1,2)
+      is: false
+  - id: b_last_light_stays
+    role: changed
+    says: pressing the only light that is on does not put it out
+    state: lit(3,3)
+    play: solver=press(3,3)
+    expect:
+    - holds: lit(3,3)
+    - terminal: false
+  - id: c_pressing_unchanged
+    role: unchanged
+    says: every light of the panel may be pressed
+    state: lit(1,1)
+    expect:
+    - moves: solver
+      are: press(1,1) press(1,2) press(1,3) press(2,1) press(2,2) press(2,3) press(3,1) press(3,2) press(3,3)
+- id: full_no_solving
+  rule: solving
+  kind: coverage
+  summary: 'An empty panel neither ends the game nor wins: nothing ends the game, and the solver has no goal value.'
+  edits:
+  - remove: 'terminal :- ~anylit
+
+      '
+  - remove: 'goal(solver,100) :- ~anylit
+
+      '
+  probes:
+  - id: a_dark_panel_goes_on
+    role: changed
+    says: with every light off, the game goes on and the solver has no goal value
+    state: ''
+    expect:
+    - terminal: false
+    - legal: solver press(2,2)
+    - goals: solver
+      are: ''
+  - id: b_toggling_unchanged
+    role: unchanged
+    says: press (1,1) toggles (1,1), (2,1) and (1,2)
+    state: lit(1,1) lit(3,3)
+    play: solver=press(1,1)
+    expect:
+    - holds: lit(1,1)
+      is: false
+    - holds: lit(2,1)
+    - holds: lit(1,2)

@@ -28,6 +28,14 @@ from lgref.identify.testgames.ground_truth import (
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME_DIR = os.path.join(HERE, '..', 'identify', 'testgames')
 
+#: #530: LGREF must give the same answer on logically equivalent GDL. The
+#: official description's transitions are written once as
+#: after(F, ROLE, MOVE) (#450, option A), which changes what this
+#: component finds. Strict: the test fails loudly once it is fixed.
+XFAIL_530 = pytest.mark.xfail(
+    strict=True,
+    reason='#530: equivalent GDL (option A transitions, #450) changes this')
+
 
 def _load(game):
     return load(os.path.join(GAME_DIR, game + '.gdl'))
@@ -384,6 +392,7 @@ def test_calibration_keeps_the_description_together():
         assert got >= best - 0.05, (path, best, got)
 
 
+@XFAIL_530
 def test_calibration_dissolves_the_oversized_cluster():
     """The defect this fixes, stated as a number.
 

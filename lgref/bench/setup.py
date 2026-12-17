@@ -59,7 +59,8 @@ def _syntactic(node):
 
 def reference_kinds(game, nodes):
     """{node id: role | init | outcome | language | rule}."""
-    with open(KINDS_PATH) as handle:
+    from lgref.bench.catalog import resource_path
+    with open(resource_path('.', game, 'kinds.yaml', KINDS_PATH)) as handle:
         table = yaml.safe_load(handle)['game_kinds'][game]
     language = set(table['language'])
     out = {}
@@ -169,7 +170,9 @@ def fixed_table_candidates(nodes):
 
 def fixed_table_verdicts(game):
     """{predicate: {'verdict': rule|language, 'why': ...}} for `game`."""
-    with open(FIXED_TABLES_PATH) as handle:
+    from lgref.bench.catalog import resource_path
+    path = resource_path('.', game, 'fixed_tables.yaml', FIXED_TABLES_PATH)
+    with open(path) as handle:
         table = yaml.safe_load(handle)['fixed_tables']
     return table.get(game, {})
 
@@ -206,9 +209,23 @@ def check_fixed_tables(game, nodes):
     return problems
 
 
-def write_fixed_tables_doc(games, path=FIXED_TABLES_DOC):
+def lost_lines(old_text, new_text):
+    """Heading and prose lines of `old_text` that `new_text` drops.
+    Table rows are left out: regenerating legitimately changes them."""
+    kept = set(new_text.splitlines())
+    return [line for line in old_text.splitlines()
+            if line.strip() and not line.startswith('|')
+            and line not in kept]
+
+
+def write_fixed_tables_doc(games, path=FIXED_TABLES_DOC, force=False):
     """docs/paper-a/fixed-tables.md: one section per game, each fixed
-    table with the outputs it reaches, its verdict and why."""
+    table with the outputs it reaches, its verdict and why.
+
+    The doc also holds sections written by hand (the held-out games,
+    which the generator may not read). Unless `force`, it refuses to
+    overwrite a file when that would drop any of its heading or prose
+    lines (#598)."""
     from lgref.identify.clauses import load
 
     lines = ['# Fixed tables: rule or language', '',
@@ -234,7 +251,9 @@ def write_fixed_tables_doc(games, path=FIXED_TABLES_DOC):
              '- Every verdict was written by Claude and is provisional. '
              '**The user may veto any entry**: edit '
              '`lgref/bench/references/fixed_tables.yaml` and re-run '
-             '`python -m lgref.bench.setup --fixed-tables`.', '']
+             '`python -m lgref.bench.setup --fixed-tables`. It refuses '
+             'to drop the sections written by hand (the held-out games, '
+             'which it may not read): edit those here directly.', '']
     for game in games:
         nodes = load(game_path(game))
         candidates = fixed_table_candidates(nodes)
@@ -259,10 +278,42 @@ def write_fixed_tables_doc(games, path=FIXED_TABLES_DOC):
               'amended one. The last column lists the rule statements that '
               'the definitive indicator (no state dependence at any depth) '
               'still marks as language. Under the amendment those are '
-              'errors.', '', format_amended(report(games)), '']
+              'errors.', '', METRIC11_NOTE, '',
+              format_amended(metric11_rows(games)), '']
+    text = '\n'.join(lines)
+    if not force and os.path.exists(path):
+        lost = lost_lines(open(path).read(), text)
+        if lost:
+            raise ValueError(
+                'refusing to overwrite {}: it would drop {} heading or '
+                'prose lines written by hand, first {!r}. Add them to the '
+                'generator, or pass force=True (--force).'.format(
+                    path, len(lost), lost[0]))
     with open(path, 'w') as handle:
-        handle.write('\n'.join(lines))
+        handle.write(text)
     return path
+
+
+#: The metric-11 table was recorded at #400. #575 later changed three of
+#: its games (skirmish, checkers_4x4, foxgeese_mini), so the table is
+#: computed on the copies frozen before #575; every other game reads its
+#: current files (#596).
+METRIC11_STAGE = 'before575'
+METRIC11_NOTE = (
+    'These numbers were recorded at #400. Skirmish, checkers_4x4 and '
+    'foxgeese_mini changed later (#575, no artificial limits), so their '
+    'rows are computed on the copies frozen before that change '
+    '(`lgref/bench/frozen/before575/`, read through '
+    '`catalog.as_of(\'before575\')`). On the current files their numbers '
+    'differ; `python -m lgref.bench.setup` reports those.')
+
+
+def metric11_rows(games):
+    """`report(games)` with the games changed since #400 read as they
+    were then, so the recorded metric-11 table is reproduced (#596)."""
+    from lgref.bench.catalog import as_of
+    with as_of(METRIC11_STAGE):
+        return report(games)
 
 
 def counts(kinds):
@@ -349,8 +400,10 @@ def main(argv=None):
     from lgref.bench.catalog import in_split
     argv = list(argv if argv else sys.argv[1:])
     if argv and argv[0] == '--fixed-tables':
-        games = argv[1:] or (list(in_split('dev')) + list(in_split('test')))
-        print(write_fixed_tables_doc(games))
+        force = '--force' in argv
+        games = [a for a in argv[1:] if a != '--force'] or (
+            list(in_split('dev')) + list(in_split('test')))
+        print(write_fixed_tables_doc(games, force=force))
         return
     games = argv or in_split('dev')
     rows = report(games)

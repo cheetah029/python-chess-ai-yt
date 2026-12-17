@@ -1,0 +1,261 @@
+# Full-coverage reference variants for 4x4 checkers (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded), except two rules
+# whose removal leaves no well-formed game (see not_covered).
+# Convention PASS: a player left with no legal move by a removal, where
+# the game has no rule for it, passes (noop).
+#
+# at(P,K,X,Y): P's piece of kind K (man or king) on column X, row Y.
+# tick(N) counts turns.
+game: checkers_4x4
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, forced_capture, jumping, king, man_movement, no_move_loss, stepping, turn_limit]
+targeted:
+  forced_capture: no_forced_capture -- reused exactly
+  king: no_promotion -- reused exactly (without kings, no man ever becomes a king)
+not_covered:
+  stepping: >-
+    Without the step, the only move is a jump; at the start no jump
+    exists, so white has no legal move and loses at once (the no-move
+    loss): the start is terminal and the variant is not a well-formed
+    game. Passing instead would also remove the no-move loss.
+  man_movement: >-
+    Every piece starts as a man. Without the man's move (and, by the
+    placement convention, without the men's placement) neither side has
+    a piece that can move, so white loses at once: the start is
+    terminal and the variant is not a well-formed game.
+changes:
+
+  - id: full_no_jumping
+    rule: jumping
+    kind: coverage
+    summary: >-
+      Nobody jumps: no piece is ever captured. With no jump there is
+      nothing to force, so steps are always allowed. A player with no
+      step has no move and loses, as before.
+    edits:
+      - remove: "canjump(P) :- jump(P,X,Y,X2,Y2)\n"
+      - remove: "legal(P,jump(X,Y,X2,Y2)) :- true(control(P)) & jump(P,X,Y,X2,Y2)\n"
+      - remove: "mobile(P) :- jump(P,X,Y,X2,Y2)\n"
+    probes:
+      - id: a_no_jump
+        role: changed
+        says: with an enemy to jump, white may only step
+        state: control(white) tick(3) at(white,man,2,1) at(white,man,4,1) at(black,man,3,2) at(black,man,1,4)
+        expect:
+          - moves: white
+            are: step(2,1,1,2)
+      - id: b_plain_steps_unchanged
+        role: unchanged
+        says: with no jump available, the steps are unchanged
+        state: control(white) tick(1) at(white,man,2,1) at(black,man,3,4)
+        expect:
+          - moves: white
+            are: step(2,1,1,2) step(2,1,3,2)
+      - id: c_stuck_still_loses
+        role: unchanged
+        says: a player with no move still loses
+        state: control(white) tick(5) at(white,man,1,1) at(black,man,2,2) at(black,man,3,3)
+        expect:
+          - terminal: true
+          - goal: white 0
+
+  - id: no_forced_capture
+    rule: forced_capture
+    kind: coverage
+    reuses: no_forced_capture
+    summary: 'Capture is no longer compulsory: a player who can jump may step instead.
+      Jumps, promotion and the ending are unchanged. (The targeted variant, reused
+      exactly.)'
+    edits:
+    - replace: 'legal(P,step(X,Y,X2,Y2)) :- true(control(P)) & step(P,X,Y,X2,Y2) &
+        ~canjump(P)
+
+        '
+      with: 'legal(P,step(X,Y,X2,Y2)) :- true(control(P)) & step(P,X,Y,X2,Y2)
+
+        '
+    probes:
+    - id: a_step_beside_a_jump
+      role: changed
+      says: a man may step although a jump is available
+      state: control(white) tick(3) at(white,man,2,1) at(white,man,4,1) at(black,man,3,2)
+        at(black,man,1,4)
+      expect:
+      - legal: white step(2,1,1,2)
+    - id: b_black_step_beside_a_jump
+      role: changed
+      says: the same for black
+      state: control(black) tick(4) at(black,man,3,4) at(black,man,1,4) at(white,man,2,3)
+        at(white,man,4,1)
+      expect:
+      - legal: black step(3,4,4,3)
+    - id: c_jump_still_legal
+      role: unchanged
+      says: the jump itself is still legal and still captures
+      state: control(white) tick(3) at(white,man,2,1) at(white,man,4,1) at(black,man,3,2)
+        at(black,man,1,4)
+      play: white=jump(2,1,4,3) black=noop
+      expect:
+      - holds: at(black,man,3,2)
+        is: false
+    - id: d_no_jump_no_change
+      role: unchanged
+      says: with no jump available, steps are legal as before
+      state: control(white) tick(1) at(white,man,2,1) at(black,man,3,4)
+      expect:
+      - moves: white
+        are: step(2,1,1,2) step(2,1,3,2)
+
+  - id: no_promotion
+    rule: king
+    kind: coverage
+    reuses: no_promotion
+    summary: A man reaching the far row stays a man (and, moving only forward, can
+      no longer move). Kings already on the board, steps, jumps and forced capture
+      are unchanged. (The targeted variant, reused exactly.)
+    edits:
+    - replace: 'next(at(P,K,X,Y)) :- arrives(P,K,X,Y) & ~farrow(P,Y)
+
+        '
+      with: 'next(at(P,K,X,Y)) :- arrives(P,K,X,Y)
+
+        '
+    - remove: 'next(at(P,king,X,Y)) :- arrives(P,K,X,Y) & farrow(P,Y)
+
+        '
+    probes:
+    - id: a_man_stays_a_man
+      role: changed
+      says: a white man stepping onto row 4 stays a man
+      state: control(white) tick(5) at(white,man,2,3) at(black,man,4,1)
+      play: white=step(2,3,1,4) black=noop
+      expect:
+      - holds: at(white,man,1,4)
+      - holds: at(white,king,1,4)
+        is: false
+    - id: b_black_jump_onto_row_one
+      role: changed
+      says: a black man jumping onto row 1 stays a man
+      state: control(black) tick(6) at(black,man,2,3) at(white,man,3,2) at(white,man,1,2)
+      play: black=jump(2,3,4,1) white=noop
+      expect:
+      - holds: at(black,man,4,1)
+      - holds: at(black,king,4,1)
+        is: false
+    - id: c_king_moves_unchanged
+      role: unchanged
+      says: a king already on the board still steps backwards
+      state: control(white) tick(6) at(white,king,2,3) at(black,man,4,1)
+      expect:
+      - legal: white step(2,3,1,2)
+    - id: d_far_row_king_stays_king
+      role: unchanged
+      says: a king moving onto the far row is still a king
+      state: control(white) tick(6) at(white,king,2,3) at(black,man,4,1)
+      play: white=step(2,3,3,4) black=noop
+      expect:
+      - holds: at(white,king,3,4)
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: white moves every turn and black only
+      waits. Moves, capture, kings and both endings are unchanged.
+    edits:
+      - replace: "next(control(white)) :- true(control(black))"
+        with: "next(control(black)) :- true(control(black))"
+      - replace: "next(control(black)) :- true(control(white))"
+        with: "next(control(white)) :- true(control(white))"
+    probes:
+      - id: a_white_keeps_move
+        role: changed
+        says: after white steps, white still has the move
+        state: control(white) tick(1) at(white,man,2,1) at(black,man,3,4)
+        play: white=step(2,1,1,2) black=noop
+        expect:
+          - holds: control(white)
+          - holds: at(white,man,1,2)
+      - id: b_moves_unchanged
+        role: unchanged
+        says: a jump is still forced
+        state: control(white) tick(3) at(white,man,2,1) at(white,man,4,1) at(black,man,3,2) at(black,man,1,4)
+        expect:
+          - moves: white
+            are: jump(2,1,4,3) jump(4,1,2,3)
+
+  - id: full_no_turn_limit
+    rule: turn_limit
+    kind: coverage
+    summary: >-
+      There is no turn limit and no turn count: the game ends only when
+      the player to move has no legal move.
+    edits:
+      - remove: "next(tick(N2)) :- true(tick(N)) & succ(N,N2)\n"
+      - remove: "timeup :- true(tick(16)) & ~blocked\n"
+      - remove: "terminal :- timeup\n"
+      - remove: "goal(P,50) :- role(P) & timeup\n"
+    probes:
+      - id: a_no_draw_at_sixteen
+        role: changed
+        says: the sixteenth tick does not end the game
+        state: control(white) tick(16) at(white,king,2,1) at(black,king,3,4)
+        expect:
+          - terminal: false
+      - id: b_no_count_kept
+        role: changed
+        says: a move no longer advances the turn count
+        state: control(white) tick(1) at(white,man,2,1) at(black,man,3,4)
+        play: white=step(2,1,1,2) black=noop
+        expect:
+          - holds: tick(2)
+            is: false
+      - id: c_stuck_still_loses
+        role: unchanged
+        says: a player with no move still loses
+        state: control(white) tick(5) at(white,man,1,1) at(black,man,2,2) at(black,man,3,3)
+        expect:
+          - terminal: true
+          - goal: white 0
+          - goal: black 100
+
+  - id: full_no_move_loss
+    rule: no_move_loss
+    kind: coverage
+    summary: >-
+      A player with no legal move no longer loses: they pass (PASS) and
+      the game goes on to the turn limit, which still ends it in a draw.
+    edits:
+      - replace: "terminal :- blocked\n"
+        with: "legal(P,noop) :- stuck(P)\n"
+      - replace: "timeup :- true(tick(16)) & ~blocked\n"
+        with: "timeup :- true(tick(16))\n"
+      - remove: "goal(P,0) :- stuck(P)\n"
+      - remove: "goal(P,100) :- opponent(P,Q) & stuck(Q)\n"
+    probes:
+      - id: a_stuck_passes
+        role: changed
+        says: white with no move does not lose; white passes
+        state: control(white) tick(5) at(white,man,1,1) at(black,man,2,2) at(black,man,3,3)
+        expect:
+          - terminal: false
+          - moves: white
+            are: noop
+      - id: b_stuck_at_limit_draws
+        role: changed
+        says: at the sixteenth tick a stuck player draws
+        state: control(white) tick(16) at(white,man,1,1) at(black,man,2,2) at(black,man,3,3)
+        expect:
+          - terminal: true
+          - goal: white 50
+      - id: c_limit_unchanged
+        role: unchanged
+        says: the sixteenth tick still ends the game in a draw
+        state: control(white) tick(16) at(white,king,2,1) at(black,king,3,4)
+        expect:
+          - terminal: true
+          - goal: black 50

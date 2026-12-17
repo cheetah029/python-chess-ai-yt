@@ -1,0 +1,72 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-14
+# game: konane_mini
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, second batch, #560); behaviour checked only by running the engine
+# issue: #560
+index,statement,rules,ambiguous,note
+0,role(black),,,role declaration: no rule
+1,role(white),,,role declaration: no rule
+2,"opponent(black,white)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+3,"opponent(white,black)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,index(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,index(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,index(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,index(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"beside(X,Y,X2,Y) :- succ(X,X2) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"beside(X,Y,X2,Y) :- succ(X2,X) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"beside(X,Y,X,Y2) :- succ(Y,Y2) & index(X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"beside(X,Y,X,Y2) :- succ(Y2,Y) & index(X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"init(cell(1,1,black))",setup,,starting position: the full checkerboard
+16,"init(cell(1,2,white))",setup,,starting position: the full checkerboard
+17,"init(cell(1,3,black))",setup,,starting position: the full checkerboard
+18,"init(cell(1,4,white))",setup,,starting position: the full checkerboard
+19,"init(cell(2,1,white))",setup,,starting position: the full checkerboard
+20,"init(cell(2,2,black))",setup,,starting position: the full checkerboard
+21,"init(cell(2,3,white))",setup,,starting position: the full checkerboard
+22,"init(cell(2,4,black))",setup,,starting position: the full checkerboard
+23,"init(cell(3,1,black))",setup,,starting position: the full checkerboard
+24,"init(cell(3,2,white))",setup,,starting position: the full checkerboard
+25,"init(cell(3,3,black))",setup,,starting position: the full checkerboard
+26,"init(cell(3,4,white))",setup,,starting position: the full checkerboard
+27,"init(cell(4,1,white))",setup,,starting position: the full checkerboard
+28,"init(cell(4,2,black))",setup,,starting position: the full checkerboard
+29,"init(cell(4,3,white))",setup,,starting position: the full checkerboard
+30,"init(cell(4,4,black))",setup,,starting position: the full checkerboard
+31,init(control(black)),setup;alternation,y,who moves first: setup or alternation
+32,init(phase(first)),opening,,
+33,"opening(1,1)",opening,,where black may open: the opening rule's content
+34,"opening(4,4)",opening,,where black may open: the opening rule's content
+35,"opening(2,2)",opening,,where black may open: the opening rule's content
+36,"opening(3,3)",opening,,where black may open: the opening rule's content
+37,"legal(black,remove(X,Y)) :- true(phase(first)) & opening(X,Y)",opening,,
+38,"legal(white,remove(X,Y)) :- true(phase(second)) & true(cell(X,Y,white)) & beside(X,Y,X2,Y2) & true(cell(X2,Y2,empty))",opening,,
+39,"next(cell(X,Y,empty)) :- does(P,remove(X,Y))",opening,,
+40,next(phase(second)) :- true(phase(first)),opening,,
+41,next(phase(play)) :- true(phase(second)),opening,,
+42,next(phase(play)) :- true(phase(play)),opening;jumping,y,"the play phase, once the opening is over, lasts"
+43,"line(X,Y,X2,Y,X3,Y) :- succ(X,X2) & succ(X2,X3) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+44,"line(X,Y,X2,Y,X3,Y) :- succ(X3,X2) & succ(X2,X) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+45,"line(X,Y,X,Y2,X,Y3) :- succ(Y,Y2) & succ(Y2,Y3) & index(X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+46,"line(X,Y,X,Y2,X,Y3) :- succ(Y3,Y2) & succ(Y2,Y) & index(X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+47,"jump(P,X,Y,X3,Y3) :- true(cell(X,Y,P)) & line(X,Y,X2,Y2,X3,Y3) & opponent(P,Q) & true(cell(X2,Y2,Q)) & true(cell(X3,Y3,empty))",jumping,,
+48,"legal(P,jump(X,Y,X3,Y3)) :- true(phase(play)) & true(control(P)) & jump(P,X,Y,X3,Y3)",jumping,,
+49,"next(cell(X,Y,empty)) :- does(P,jump(X,Y,X3,Y3))",jumping,,
+50,"next(cell(X3,Y3,P)) :- does(P,jump(X,Y,X3,Y3))",jumping,,
+51,"next(cell(X2,Y2,empty)) :- does(P,jump(X,Y,X3,Y3)) & line(X,Y,X2,Y2,X3,Y3)",jumping,,
+52,"touched(X,Y) :- does(P,remove(X,Y))",opening,,
+53,"touched(X,Y) :- does(P,jump(X,Y,X3,Y3))",jumping,,
+54,"touched(X3,Y3) :- does(P,jump(X,Y,X3,Y3))",jumping,,
+55,"touched(X2,Y2) :- does(P,jump(X,Y,X3,Y3)) & line(X,Y,X2,Y2,X3,Y3)",jumping,,
+56,"next(cell(X,Y,C)) :- true(cell(X,Y,C)) & ~touched(X,Y)",opening;jumping,y,the board frame both kinds of move use
+57,"legal(P,noop) :- opponent(P,Q) & true(control(Q))",alternation,,
+58,"next(control(Q)) :- true(control(P)) & opponent(P,Q)",alternation,,
+59,"canjump(P) :- jump(P,X,Y,X3,Y3)",no_move_loss;jumping,y,the ending repeats the move; also part of the move rule
+60,stuck(P) :- true(phase(play)) & true(control(P)) & ~canjump(P),no_move_loss,,
+61,terminal :- stuck(P),no_move_loss,,
+62,"goal(P,0) :- stuck(P)",no_move_loss,,
+63,"goal(P,100) :- opponent(P,Q) & stuck(Q)",no_move_loss,,
+64,"goal(P,50) :- role(P) & ~stuck(P) & opponent(P,Q) & ~stuck(Q)",no_move_loss,,

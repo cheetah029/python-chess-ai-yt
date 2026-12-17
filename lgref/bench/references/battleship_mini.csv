@@ -1,0 +1,49 @@
+# author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-08
+# game: battleship_mini
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, #534); behaviour checked only by running the engine
+# issue: #534
+index,statement,rules,ambiguous,note
+0,role(red),,,role declaration: no rule
+1,role(blue),,,role declaration: no rule
+2,"opponent(red,blue)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+3,"opponent(blue,red)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,"cell(1,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,"cell(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,"cell(1,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,"cell(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,"cell(2,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,"cell(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"cell(3,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"cell(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"cell(3,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"fits(1,Y,h) :- cell(1,Y)",ship_placement,y,where an across ship fits: a fixed table that is the placement rule's content
+16,"fits(2,Y,h) :- cell(2,Y)",ship_placement,y,where an across ship fits
+17,"fits(X,1,v) :- cell(X,1)",ship_placement,y,where an upright ship fits
+18,"fits(X,2,v) :- cell(X,2)",ship_placement,y,where an upright ship fits
+19,"legal(P,place(X,Y,D)) :- role(P) & true(phase(setup)) & fits(X,Y,D)",ship_placement,,both place at the same time
+20,"legal(P,shoot(X,Y)) :- true(control(P)) & cell(X,Y) & opponent(P,Q) & ~true(shot(Q,X,Y))",shooting,,only at a cell not fired at before
+21,"legal(P,noop) :- opponent(P,Q) & true(control(Q))",turn_order,,the other player waits
+22,"next(ship(P,X,Y)) :- does(P,place(X,Y,D))",ship_placement,,the ship's first cell
+23,"next(ship(P,X2,Y)) :- does(P,place(X,Y,h)) & succ(X,X2)",ship_placement,,an across ship's second cell
+24,"next(ship(P,X,Y2)) :- does(P,place(X,Y,v)) & succ(Y,Y2)",ship_placement,,an upright ship's second cell
+25,"next(ship(P,X,Y)) :- true(ship(P,X,Y))",ship_placement,,the ship stays where it is
+26,"next(shot(Q,X,Y)) :- does(P,shoot(X,Y)) & opponent(P,Q)",shooting,,the shot is recorded
+27,"next(shot(Q,X,Y)) :- true(shot(Q,X,Y))",shooting,,shots stay recorded
+28,"sees(P,hit(X,Y)) :- does(P,shoot(X,Y)) & opponent(P,Q) & true(ship(Q,X,Y))",seeing,,the shooter learns hit
+29,"sees(P,miss(X,Y)) :- does(P,shoot(X,Y)) & opponent(P,Q) & ~true(ship(Q,X,Y))",seeing,,the shooter learns miss
+30,"sees(Q,incoming(X,Y)) :- does(P,shoot(X,Y)) & opponent(P,Q)",seeing,,the target learns where the shot fell
+31,next(control(red)) :- true(phase(setup)),turn_order,,red shoots first
+32,"next(control(Q)) :- true(control(P)) & opponent(P,Q)",turn_order,,then the turns alternate
+33,next(phase(play)) :- true(phase(setup)),turn_order,y,"placing comes first, then shooting: the phases; or a rule of its own"
+34,next(phase(play)) :- true(phase(play)),turn_order,y,the shooting phase lasts
+35,"afloat(P) :- true(ship(P,X,Y)) & ~true(shot(P,X,Y))",sinking,,a ship cell not yet hit
+36,sunk(P) :- role(P) & true(phase(play)) & ~afloat(P),sinking,,both cells hit: sunk
+37,terminal :- sunk(P),sinking,,
+38,"goal(P,100) :- opponent(P,Q) & sunk(Q)",sinking,y,the shooter wins; or a separate payoff rule
+39,"goal(P,0) :- sunk(P)",sinking,y,the owner loses
+40,"goal(P,0) :- role(P) & ~sunk(P) & opponent(P,Q) & ~sunk(Q)",sinking,y,nobody wins before a ship sinks
+41,init(phase(setup)),turn_order;setup,y,the game starts with placing: setup or turn order

@@ -1,6 +1,6 @@
 """GDL transitions the injected cross-validation never ran (issue #430).
 
-Found by evolving the GDL with its own `next` (#423):
+Found by evolving the GDL with its own `next` (#450):
 1. a transformation emptied the board (no cell frame rule matched it);
 2. a king taking the boulder left the boulder's cooldown and no-return
    memory behind with no boulder on the board.

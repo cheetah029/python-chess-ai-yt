@@ -1,0 +1,128 @@
+# Full-coverage reference variants for Battleship-mini (Paper A
+# held-out set, #534). GDL-II: the ships are hidden and the shots are
+# told through percepts.
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded), or a reason why
+# not. Convention PASS: a role left with no legal move by a removal
+# passes (noop).
+#
+# ship(P,X,Y): a cell of P's ship. shot(P,X,Y): a shot fell on (X,Y) of
+# P's sea. place(X,Y,h) covers (X,Y) and (X+1,Y); place(X,Y,v) covers
+# (X,Y) and (X,Y+1). phase(setup), then phase(play) with control(P).
+game: battleship_mini
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-08, issue #534
+rules: [seeing, ship_placement, shooting, sinking, turn_order]
+targeted: {}
+not_covered:
+  ship_placement: >-
+    The whole removal is not a well-formed game. With no ship placed
+    (the players pass in the setup phase, PASS), both seas hold no ship
+    cell afloat, so as soon as play starts both players count as sunk
+    and the terminal state gives each player two goal values, 100 and 0
+    (tested). Any repair would rewrite the sinking rule, a different game.
+  seeing: >-
+    Percepts only: the hit, miss and incoming percepts change nothing a
+    behaviour-level probe can see (legal moves, facts of the state,
+    ending, payoff), and the probe language checks no percepts.
+changes:
+
+  - id: full_no_shooting
+    rule: shooting
+    kind: coverage
+    summary: >-
+      Nobody fires: in the play phase the player to move can only pass
+      (PASS), and no shot is recorded, so no ship ever sinks and the game
+      never ends. Placing the ships and the turn order are unchanged.
+    edits:
+      - replace: "legal(P,shoot(X,Y)) :- true(control(P)) & cell(X,Y) & opponent(P,Q) & ~true(shot(Q,X,Y))"
+        with: "legal(P,noop) :- true(control(P)) & true(phase(play))"
+      - remove: "next(shot(Q,X,Y)) :- does(P,shoot(X,Y)) & opponent(P,Q)\n"
+      - remove: "next(shot(Q,X,Y)) :- true(shot(Q,X,Y))\n"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: in play, red can only pass
+        state: phase(play) control(red) ship(red,1,1) ship(red,2,1) ship(blue,3,1) ship(blue,3,2)
+        expect:
+          - moves: red
+            are: noop
+      - id: b_pass_hands_on
+        role: changed
+        says: after the pass blue has the move and the ships are intact
+        state: phase(play) control(red) ship(red,1,1) ship(red,2,1) ship(blue,3,1) ship(blue,3,2)
+        play: red=noop blue=noop
+        expect:
+          - holds: control(blue)
+          - holds: ship(blue,3,1)
+          - terminal: false
+      - id: c_placing_unchanged
+        role: unchanged
+        says: in the setup phase red may place an across ship at (2,3)
+        state: phase(setup)
+        expect:
+          - legal: red place(2,3,h)
+          - legal: blue place(1,2,v)
+
+  - id: full_no_turn_order
+    rule: turn_order
+    kind: coverage
+    summary: >-
+      The turn never passes: red fires every turn while blue waits
+      (Turn order convention: the player who has the move keeps it). The
+      setup phase still comes first and red still fires first.
+    edits:
+      - replace: "next(control(Q)) :- true(control(P)) & opponent(P,Q)"
+        with: "next(control(P)) :- true(control(P))"
+    probes:
+      - id: a_red_keeps_move
+        role: changed
+        says: after red fires, red still has the move
+        state: phase(play) control(red) ship(red,1,1) ship(red,2,1) ship(blue,3,1) ship(blue,3,2)
+        play: red=shoot(1,1) blue=noop
+        expect:
+          - holds: control(red)
+          - holds: shot(blue,1,1)
+      - id: b_red_first_unchanged
+        role: unchanged
+        says: after both place their ships, red fires first
+        state: phase(setup)
+        play: red=place(1,1,h) blue=place(3,1,v)
+        expect:
+          - holds: control(red)
+          - holds: phase(play)
+          - holds: ship(blue,3,2)
+
+  - id: full_no_sinking
+    rule: sinking
+    kind: coverage
+    summary: >-
+      A ship with both cells hit does not sink: the game never ends and
+      nobody has a goal value. A player with no cell left to fire at
+      passes (PASS).
+    edits:
+      - remove: "afloat(P) :- true(ship(P,X,Y)) & ~true(shot(P,X,Y))\n"
+      - remove: "sunk(P) :- role(P) & true(phase(play)) & ~afloat(P)\n"
+      - replace: "terminal :- sunk(P)"
+        with: "legal(P,noop) :- true(control(P)) & opponent(P,Q) & ~target(Q)\ntarget(Q) :- cell(X,Y) & ~true(shot(Q,X,Y))"
+      - remove: "goal(P,100) :- opponent(P,Q) & sunk(Q)\n"
+      - remove: "goal(P,0) :- sunk(P)\n"
+      - remove: "goal(P,0) :- role(P) & ~sunk(P) & opponent(P,Q) & ~sunk(Q)\n"
+    probes:
+      - id: a_hit_ship_goes_on
+        role: changed
+        says: with both cells of blue's ship hit, the game goes on
+        state: phase(play) control(blue) ship(red,1,1) ship(red,2,1) ship(blue,3,1) ship(blue,3,2) shot(blue,3,1) shot(blue,3,2)
+        expect:
+          - terminal: false
+          - goals: red
+            are: ''
+      - id: b_shooting_unchanged
+        role: unchanged
+        says: red may fire only at cells of blue's sea not fired at before
+        state: phase(play) control(red) ship(red,1,1) ship(red,2,1) ship(blue,3,1) ship(blue,3,2) shot(blue,1,1) shot(blue,1,2) shot(blue,1,3) shot(blue,2,1) shot(blue,2,2) shot(blue,2,3) shot(blue,3,3)
+        expect:
+          - moves: red
+            are: shoot(3,1) shoot(3,2)

@@ -322,3 +322,38 @@ def test_step7_goals_match_the_resolver():
             game.step(moves)
         for role in games[1].roles:
             assert games[0].goal(role) == games[1].goal(role)
+
+
+NEGATED_DISTINCT = """
+role(a)
+role(b)
+init(control(a))
+piece(p)
+piece(q)
+piece(r)
+same(X) :- piece(X) & ~distinct(X,q)
+pair(X,Y) :- piece(X) & piece(Y) & ~distinct(X,Y)
+legal(a,pick(X)) :- true(control(a)) & same(X)
+legal(a,twin(X,Y)) :- true(control(a)) & pair(X,Y) & distinct(X,r)
+legal(a,other(X)) :- true(control(a)) & piece(X) & ~same(X)
+legal(b,noop) :- true(control(a))
+legal(a,noop) :- true(control(b))
+legal(b,noop) :- true(control(b))
+next(control(b)) :- true(control(a))
+next(control(a)) :- true(control(b))
+terminal :- true(control(b))
+goal(a,50) :- role(a)
+goal(b,50) :- role(b)
+"""
+
+
+def test_a_negated_distinct_is_equality():
+    """`~distinct(X, Y)` holds exactly when X = Y (#540). The fast
+    reasoner compiled it as a stored relation and it always held."""
+    fast_moves = GGPGame(NEGATED_DISTINCT).legal_moves('a')
+    assert GGPGame(NEGATED_DISTINCT).reasoner == 'fast'
+    assert fast_moves == sorted([
+        ('pick', 'q'), ('twin', 'p', 'p'), ('twin', 'q', 'q'),
+        ('other', 'p'), ('other', 'r')])
+    old_moves = GGPGame(NEGATED_DISTINCT, reasoner='resolver').legal_moves('a')
+    assert sorted(old_moves) == fast_moves

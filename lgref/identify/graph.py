@@ -85,7 +85,9 @@ class ClauseGraph(object):
     """
 
     def __init__(self, nodes):
+        from lgref.identify.heldout_guard import refuse_heldout
         self.nodes = list(nodes)
+        refuse_heldout(self.nodes)
         self.by_id = {n.node_id: n for n in self.nodes}
         self.edges = {t: set() for t in EDGE_TYPES}
         self._build()

@@ -1,0 +1,7 @@
+table,reaches,verdict,why
+`inquadrant`,next,rule,"which cells a quadrant holds, read off the turn table: the turning rule"
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`quadrant`,legal,rule,the quadrants that may be turned: the turning rule's content
+`stone`,"goal, next, terminal",language,vocabulary: each player's colour
+`succ`,"goal, terminal",language,board geometry: adjacent cells along a line
+`turns`,next,rule,where a quarter turn sends each cell: the turning rule itself

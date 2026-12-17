@@ -6,6 +6,15 @@ sets, development and test, and every game is in one of them or is
 excluded with a reason. A game's set never changes again; the tests pin
 both lists so a quiet edit fails the build.
 
+AMENDED ON 2026-12-14 (#559), at the user's instruction: the three
+excluded games joined DEVELOPMENT. They had been excluded because each
+is in the family of a dev game (breakthrough5, tic-tac-toe). That rule
+keeps a family out of TEST, where it would leak the answer; it never
+kept a relative out of development, which keeps each family in one set.
+This is the only change of set since #358, and it moves no game into or
+out of the test or held-out sets. The tests pin the new lists, citing
+#559.
+
 THE UNIT OF SPLITTING IS THE GAME FAMILY. Two encodings of one game, or a
 game and its variants, share almost every statement, so one in dev and
 the other in test would leak the answer.
@@ -25,14 +34,25 @@ the other in test would leak the answer.
             puzzle games, which were never scored against a grouping),
             and the nine games written after the freeze, named now so the
             list cannot be chosen after the results are seen.
-  excluded  a relative of a dev game, so it can be in neither set: the
-            3x4 Breakthrough and the two Kriegspiel tic-tac-toe games.
+            On 2026-12-15 (#588), after the V1-V2.2 freezes, two
+            relatives of test games joined the test set by the family
+            rule (TEST_BATCH3); records made before cover TEST_BEFORE_588.
+  heldout   added on 2026-12-08, after every V2.x result on the test
+            set was known (so the test set had been seen): six new games
+            never grouped by any method until V2.3 is frozen, scored once
+            in the declared final run. Never pooled with test. A second
+            batch of six (HELDOUT_BATCH_2) joined on 2026-12-14 (#560).
+  excluded  a relative of a dev game, kept out of test. Empty since
+            2026-12-14 (#559): the 3x4 Breakthrough and the two
+            Kriegspiel tic-tac-toe games, the three it held, are now
+            development games (RELATIVES_DEV).
 
 Every reference grouping in this benchmark is written by Claude, the
 same author as the method, and is PROVISIONAL until human annotators
 label the games independently (docs/paper-a/annotation/).
 """
 
+import contextlib
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -64,7 +84,7 @@ def _new(name):
     return os.path.join(NEW_GAMES, name + '.gdl')
 
 
-SPLITS = ('dev', 'test', 'excluded')
+SPLITS = ('dev', 'test', 'heldout', 'excluded')
 
 GAMES = [
     # ---- dev: fixed by the user's plan
@@ -96,12 +116,15 @@ GAMES = [
          _new('homestead'),
          'large: an economy of many distinct actions, buildings and '
          'seasonal events sharing resource counters'),
-    # ---- related to a dev game: in neither set
-    Game('breakthrough', 'excluded', 'breakthrough', 'excluded',
-         _old('breakthrough'), '3x4 Breakthrough, same family as a pilot'),
-    Game('kriegtictactoe', 'excluded', 'tictactoe', 'excluded',
+    # ---- dev since 2026-12-14 (#559): relatives of dev games, excluded
+    # until then. Their family is already in development, so they could
+    # never be test games; at the user's instruction they join dev.
+    Game('breakthrough', 'dev', 'breakthrough', 'relative',
+         _old('breakthrough'), '3x4 Breakthrough, same family as a pilot; '
+         'advancing and capturing are separate actions'),
+    Game('kriegtictactoe', 'dev', 'tictactoe', 'relative',
          _old('kriegtictactoe'), 'tic-tac-toe with hidden marks'),
-    Game('kriegmnk_5_5_4', 'excluded', 'tictactoe', 'excluded',
+    Game('kriegmnk_5_5_4', 'dev', 'tictactoe', 'relative',
          _old('kriegmnk_5_5_4'), 'a larger tic-tac-toe with hidden marks'),
     # ---- test: seen before Paper A, but never used for any choice
     Game('skirmish', 'test', 'skirmish', 'test', _old('skirmish'),
@@ -137,7 +160,57 @@ GAMES = [
          _new('synth_shared'), 'generated: rules sharing a helper'),
     Game('synth_redundant', 'test', 'synthetic', 'synthetic',
          _new('synth_redundant'), 'generated: a redundant rule'),
+    # ---- test: ADDED AFTER THE V1-V2.2 FREEZES (batch 3, 2026-12-15,
+    # #588), by the family rule: relatives of test games belong in the
+    # test set. Written before any grouping method was run on them.
+    Game('checkers_8x8', 'test', 'checkers', 'test (post-freeze)',
+         _new('checkers_8x8'), 'English draughts: forced capture, multiple '
+         'jumps, kings; a third repetition draws'),
+    Game('holdem_mini', 'test', 'leducholdem', 'test (post-freeze)',
+         _new('holdem_mini'), 'a small hold\'em: hidden cards, chance, '
+         'three betting rounds, two public cards'),
+    # ---- held-out (2026-12-08): written after every grouping method's
+    # runs, never grouped by any method until V2.3 is frozen; the bench
+    # refuses them (lgref.identify.heldout_guard)
+    Game('lightsout_3x3', 'heldout', 'lightsout', 'heldout',
+         _new('lightsout_3x3'), 'one player: a puzzle with a step limit'),
+    Game('goofspiel_3', 'heldout', 'goofspiel', 'heldout',
+         _new('goofspiel_3'), 'simultaneous moves: sealed bids for prizes'),
+    Game('pentago_lite', 'heldout', 'pentago', 'heldout',
+         _new('pentago_lite'), 'two-part turns: place, then turn a '
+         'quadrant'),
+    Game('battleship_mini', 'heldout', 'battleship', 'heldout',
+         _new('battleship_mini'), 'hidden information: secret ships, '
+         'hit/miss percepts'),
+    Game('snakesladders_mini', 'heldout', 'snakesladders', 'heldout',
+         _new('snakesladders_mini'), 'chance: a random role rolls a die'),
+    Game('domineering_4x4', 'heldout', 'domineering', 'heldout',
+         _new('domineering_4x4'), 'asymmetric moves: upright and across '
+         'dominoes'),
+    # ---- held-out, SECOND BATCH (2026-12-14, #560): six more games from
+    # families in no set, written after every grouping method's runs and
+    # never grouped by any method until V2.3 is frozen; same guard
+    Game('mastermind_mini', 'heldout', 'mastermind', 'heldout',
+         _new('mastermind_mini'), 'hidden information: a secret code, '
+         'black and white answer pegs'),
+    Game('pig_dice', 'heldout', 'pig', 'heldout', _new('pig_dice'),
+         'chance: roll or hold, a 1 busts the turn'),
+    Game('liarsdice_mini', 'heldout', 'liarsdice', 'heldout',
+         _new('liarsdice_mini'), 'hidden dice and chance: rising bids, '
+         'a called bid is counted'),
+    Game('konane_mini', 'heldout', 'konane', 'heldout',
+         _new('konane_mini'), 'an opening of removals, then every move '
+         'is a jumping capture'),
+    Game('atarigo_3x3', 'heldout', 'go', 'heldout', _new('atarigo_3x3'),
+         'capture by liberties: groups found by recursive connection'),
+    Game('property_mini', 'heldout', 'property', 'heldout',
+         _new('property_mini'), 'large: buying, rent, sets, stations, houses, '
+         'mortgages, chance cards, jail; ends by bankruptcy alone'),
 ]
+
+#: The held-out games of the second batch (#560, 2026-12-14).
+HELDOUT_BATCH_2 = ('mastermind_mini', 'pig_dice', 'liarsdice_mini',
+                   'konane_mini', 'atarigo_3x3', 'property_mini')
 
 BY_NAME = {g.name: g for g in GAMES}
 
@@ -151,20 +224,106 @@ FROZEN_DEV = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4',
 
 def frozen_split(split):
     """The games of `split` as at the V1, V2.0 and V2.1 freezes: the
-    set every recorded result of those versions covers. The test set
-    has not changed; the development set has grown (#491)."""
-    return list(FROZEN_DEV) if split == 'dev' else in_split(split)
+    set every recorded result of those versions covers. The development
+    set has grown (#491) and so has the test set (#588)."""
+    if split == 'dev':
+        return list(FROZEN_DEV)
+    if split == 'test':
+        return list(TEST_BEFORE_588)
+    return in_split(split)
+
+
+#: Test games added after the V1-V2.2 freezes (#588, 2026-12-15).
+TEST_BATCH3 = ('checkers_8x8', 'holdem_mini')
+
+#: The test set before #588: every recorded run on the test set covers
+#: exactly these fifteen games.
+TEST_BEFORE_588 = tuple(g.name for g in GAMES
+                        if g.split == 'test' and g.name not in TEST_BATCH3)
 
 
 #: Development games added after the V2.1 freeze (#491, 2026-12-05).
 LARGE_DEV = ('homestead',)
+
+#: Relatives of dev games, excluded until 2026-12-14, then moved into
+#: development at the user's instruction (#559).
+RELATIVES_DEV = ('breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4')
+
+#: The development set before #559 (2026-12-14): every recorded run on
+#: the development set up to then covers exactly these games.
+DEV_BEFORE_559 = FROZEN_DEV + LARGE_DEV
 
 
 def game(name):
     return BY_NAME[name]
 
 
+# ---- frozen copies: games as they were when a record was made -------------
+#
+# A change to a game after records were made on it (#575: limits added
+# only to force an end were removed) must not change those records. The
+# description, sheet, variants and kinds of each changed game are kept,
+# as they were, under frozen/<stage>/, and code that reproduces a record
+# made before the change reads them under `as_of(stage)`. Everything
+# else, and every new run, reads the current files.
+
+FROZEN_DIR = os.path.join(HERE, 'frozen')
+
+#: {stage: games whose files changed at that stage}. 'before575': the
+#: records of V1 to V2.2 and every recorded test-set or held-out number
+#: made before #575 (2026-12-14).
+FROZEN_COPIES = {
+    'before575': ('checkers_4x4', 'foxgeese_mini', 'skirmish',
+                  'lightsout_3x3', 'snakesladders_mini'),
+}
+
+_AS_OF = []
+
+
+@contextlib.contextmanager
+def as_of(stage):
+    """Within the block, the games changed at `stage` are read as they
+    were before it: their description (`game_path`), reference sheet,
+    targeted and full-coverage variants and kinds."""
+    if stage not in FROZEN_COPIES:
+        raise KeyError('no frozen copies for {!r}'.format(stage))
+    _AS_OF.append(stage)
+    try:
+        yield
+    finally:
+        _AS_OF.pop()
+
+
+def frozen_stage(name):
+    """The stage whose frozen copy of `name` is in force, or None."""
+    for stage in reversed(_AS_OF):
+        if name in FROZEN_COPIES[stage]:
+            return stage
+    return None
+
+
+def frozen_file(stage, *parts):
+    return os.path.join(FROZEN_DIR, stage, *parts)
+
+
+def frozen_game_path(name, stage):
+    """The frozen copy of `name`'s description at `stage`."""
+    if name not in FROZEN_COPIES[stage]:
+        raise KeyError('{} has no frozen copy at {}'.format(name, stage))
+    return frozen_file(stage, 'games', name + '.gdl')
+
+
+def resource_path(kind, name, filename, current):
+    """`current`, or the frozen copy of `filename` (in `kind`) when a
+    frozen stage is in force for game `name`."""
+    stage = frozen_stage(name)
+    return frozen_file(stage, kind, filename) if stage else current
+
+
 def game_path(name):
+    stage = frozen_stage(name)
+    if stage:
+        return frozen_game_path(name, stage)
     return BY_NAME[name].path
 
 
@@ -174,7 +333,11 @@ def in_split(split):
 
 def existing(split=None):
     """Names of games whose description file exists, optionally in one
-    set. A fresh test game is listed before it is written."""
+    set. A fresh test game is listed before it is written. With no set
+    named, the held-out games are left out: they are listed only when
+    asked for by name (`existing('heldout')`), so no default run reaches
+    them (lgref.identify.heldout_guard refuses them anyway)."""
     return [g.name for g in GAMES
-            if (split is None or g.split == split)
+            if (g.split == split if split is not None
+                else g.split != 'heldout')
             and os.path.exists(g.path)]

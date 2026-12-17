@@ -1,0 +1,66 @@
+% ============================================================
+% Atari Go 3x3 (first capture wins) -- Paper A HELD-OUT game (second
+% batch, #560), infix HRF. Written on 2026-12-14 and never grouped by
+% any method before V2.3's freeze (the bench refuses it).
+%
+% Two players, black and white, take turns placing a stone of their
+% colour on an empty point of a 3x3 board; black moves first. Stones of
+% one colour that touch along a row or a column form a group. A group
+% is alive while at least one of its stones touches an empty point (a
+% liberty); a group with no liberty is captured. The game ends as soon
+% as some group has no liberty. If the player who just moved has
+% captured an opponent group, that player wins (100, the other 0), even
+% if their own group also has no liberty; otherwise they filled their
+% own group's last liberty and lose (0, the other 100).
+% ============================================================
+
+role(black)
+role(white)
+opponent(black,white)
+opponent(white,black)
+stone(black)
+stone(white)
+
+succ(1,2)
+succ(2,3)
+index(1)
+index(2)
+index(3)
+touches(X,Y,X2,Y) :- succ(X,X2) & index(Y)
+touches(X,Y,X2,Y) :- succ(X2,X) & index(Y)
+touches(X,Y,X,Y2) :- succ(Y,Y2) & index(X)
+touches(X,Y,X,Y2) :- succ(Y2,Y) & index(X)
+
+init(cell(1,1,empty))
+init(cell(1,2,empty))
+init(cell(1,3,empty))
+init(cell(2,1,empty))
+init(cell(2,2,empty))
+init(cell(2,3,empty))
+init(cell(3,1,empty))
+init(cell(3,2,empty))
+init(cell(3,3,empty))
+init(control(black))
+
+legal(P,place(X,Y)) :- true(control(P)) & true(cell(X,Y,empty))
+next(cell(X,Y,P)) :- does(P,place(X,Y))
+next(cell(X,Y,C)) :- true(cell(X,Y,C)) & ~placed(X,Y)
+placed(X,Y) :- does(P,place(X,Y))
+
+legal(P,noop) :- opponent(P,Q) & true(control(Q))
+next(control(Q)) :- true(control(P)) & opponent(P,Q)
+
+liberty(X,Y) :- true(cell(X,Y,C)) & stone(C) & touches(X,Y,X2,Y2) & true(cell(X2,Y2,empty))
+alive(X,Y) :- liberty(X,Y)
+alive(X,Y) :- true(cell(X,Y,C)) & stone(C) & touches(X,Y,X2,Y2) & true(cell(X2,Y2,C)) & alive(X2,Y2)
+dead(C) :- true(cell(X,Y,C)) & stone(C) & ~alive(X,Y)
+
+mover(P) :- opponent(P,Q) & true(control(Q))
+captured(P) :- mover(P) & opponent(P,Q) & dead(Q)
+suicide(P) :- mover(P) & dead(P) & ~captured(P)
+terminal :- dead(C)
+goal(P,100) :- captured(P)
+goal(Q,0) :- captured(P) & opponent(P,Q)
+goal(P,0) :- suicide(P)
+goal(Q,100) :- suicide(P) & opponent(P,Q)
+goal(P,50) :- role(P) & ~captured(P) & ~suicide(P) & opponent(P,Q) & ~captured(Q) & ~suicide(Q)

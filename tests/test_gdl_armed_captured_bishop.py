@@ -60,4 +60,9 @@ def test_every_arming_rule_carries_the_guard():
     heads = ('next(reactive_armed(', 'after(reactive_armed(')
     rules = [line for line in text.splitlines() if line.startswith(heads)]
     assert len(rules) >= 14
-    assert all('~turn_captures_at(BF,BR' in line for line in rules), rules
+    # The generated candidate-turn copies (#450, option B) call the
+    # renamed helper turn_captures_at_after, with the turn's two
+    # parameters added.
+    assert all('~turn_captures_at(BF,BR' in line
+               or '~turn_captures_at_after(BF,BR' in line
+               for line in rules), rules

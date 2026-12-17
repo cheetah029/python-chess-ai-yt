@@ -1,0 +1,6 @@
+table,reaches,verdict,why
+`greater`,"goal, next",language,"counting comparison: the higher card, the higher score"
+`opponent`,"goal, next",language,vocabulary: who the other player is
+`plus`,next,language,addition table
+`prize`,next,rule,"what each round is worth (3, 1, 2): the scoring rule's content"
+`succ`,next,language,successor table: counting the rounds

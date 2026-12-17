@@ -79,7 +79,8 @@ def test_the_official_description_loads_as_infix():
     # 586 until #431.
     # 593 until #430.
     # 595 until #432.
-    assert len(nodes) == 597
+    # 772 until #570 (promotion turns added to turn_squares/capture_turn).
+    assert len(nodes) == 776
 
 
 def test_ablated_descriptions_are_written_in_infix():

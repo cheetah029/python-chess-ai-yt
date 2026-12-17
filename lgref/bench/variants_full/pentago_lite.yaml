@@ -1,0 +1,314 @@
+# Full-coverage reference variants for Pentago-lite 4x4 (Paper A
+# held-out set, #534).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded). Convention PASS:
+# a role left with no legal move by a removal passes (noop), and the
+# position persists.
+#
+# cell(X,Y,S): column X, row Y holds S (e empty, w white, b black).
+# phase(place) / phase(turn): the two parts of the mover's turn.
+# Quadrant 1 is bottom-left; turns(1,1,1,1,2) sends (1,1) to (1,2).
+# The full board without a line used below has rows (y = 1 to 4)
+# w w b b / b b w w / w w b b / b b w w; with (3,1) white instead it
+# has a white row and no black line (both checked by the engine).
+game: pentago_lite
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-08, issue #534
+rules: [ending, lines, payoff, placing, turn_order, turning]
+targeted: {}
+not_covered: {}
+changes:
+
+  - id: full_no_placing
+    rule: placing
+    kind: coverage
+    summary: >-
+      Nobody places a stone: in the placing part of a turn the mover
+      passes (PASS) and the board is kept. Turning, the turn order, the
+      endings and the payoff are unchanged; the board stays empty, so
+      the game never ends.
+    edits:
+      - replace: "legal(P,place(X,Y)) :- true(control(P)) & true(phase(place)) & true(cell(X,Y,e))"
+        with: "legal(P,noop) :- true(control(P)) & true(phase(place))"
+      - remove: "next(cell(X,Y,S)) :- does(P,place(X,Y)) & stone(P,S)\n"
+      - replace: "next(cell(X,Y,C)) :- true(cell(X,Y,C)) & does(P,place(A,B)) & distinct(X,A)"
+        with: "next(cell(X,Y,C)) :- true(cell(X,Y,C)) & true(phase(place))"
+      - remove: "next(cell(X,Y,C)) :- true(cell(X,Y,C)) & does(P,place(A,B)) & distinct(Y,B)\n"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: at the start white can only pass
+        state: control(white) phase(place) cell(1,1,e) cell(1,2,e) cell(2,1,e) cell(2,2,e)
+        expect:
+          - moves: white
+            are: noop
+      - id: b_pass_keeps_board
+        role: changed
+        says: after the pass the board is kept and white turns a quadrant next
+        state: control(white) phase(place) cell(1,1,e) cell(3,3,b)
+        play: white=noop black=noop
+        expect:
+          - holds: cell(3,3,b)
+          - holds: cell(1,1,e)
+          - holds: phase(turn)
+          - holds: control(white)
+      - id: c_turning_unchanged
+        role: unchanged
+        says: turning quadrant 1 moves the stone on (1,1) to (1,2)
+        state: control(white) phase(turn) cell(1,1,w) cell(1,2,e) cell(3,3,b)
+        play: white=turn(1) black=noop
+        expect:
+          - holds: cell(1,2,w)
+          - holds: cell(3,3,b)
+          - holds: control(black)
+
+  - id: full_no_turning
+    rule: turning
+    kind: coverage
+    summary: >-
+      Nobody turns a quadrant: in the turning part of a turn the mover
+      passes (PASS) and the board is kept; the quadrant tables go with
+      the rule. Placing, the turn order, lines, endings and payoff are
+      unchanged.
+    edits:
+      - replace: "legal(P,turn(Q)) :- true(control(P)) & true(phase(turn)) & quadrant(Q)"
+        with: "legal(P,noop) :- true(control(P)) & true(phase(turn))"
+      - remove: "next(cell(X2,Y2,C)) :- does(P,turn(Q)) & turns(Q,X,Y,X2,Y2) & true(cell(X,Y,C))\n"
+      - remove: "inquadrant(Q,X,Y) :- turns(Q,X,Y,X2,Y2)\n"
+      - replace: "next(cell(X,Y,C)) :- does(P,turn(Q)) & true(cell(X,Y,C)) & ~inquadrant(Q,X,Y)"
+        with: "next(cell(X,Y,C)) :- true(cell(X,Y,C)) & true(phase(turn))"
+      - remove: "quadrant(1)\n"
+      - remove: "quadrant(2)\n"
+      - remove: "quadrant(3)\n"
+      - remove: "quadrant(4)\n"
+      - remove: "turns(1,1,1,1,2)\n"
+      - remove: "turns(1,1,2,2,2)\n"
+      - remove: "turns(1,2,2,2,1)\n"
+      - remove: "turns(1,2,1,1,1)\n"
+      - remove: "turns(2,3,1,3,2)\n"
+      - remove: "turns(2,3,2,4,2)\n"
+      - remove: "turns(2,4,2,4,1)\n"
+      - remove: "turns(2,4,1,3,1)\n"
+      - remove: "turns(3,1,3,1,4)\n"
+      - remove: "turns(3,1,4,2,4)\n"
+      - remove: "turns(3,2,4,2,3)\n"
+      - remove: "turns(3,2,3,1,3)\n"
+      - remove: "turns(4,3,3,3,4)\n"
+      - remove: "turns(4,3,4,4,4)\n"
+      - remove: "turns(4,4,4,4,3)\n"
+      - remove: "turns(4,4,3,3,3)\n"
+    probes:
+      - id: a_only_pass
+        role: changed
+        says: in the turning part white can only pass
+        state: control(white) phase(turn) cell(1,1,w) cell(1,2,e)
+        expect:
+          - moves: white
+            are: noop
+      - id: b_stone_stays
+        role: changed
+        says: after the pass the stone on (1,1) stays and black places next
+        state: control(white) phase(turn) cell(1,1,w) cell(1,2,e)
+        play: white=noop black=noop
+        expect:
+          - holds: cell(1,1,w)
+          - holds: cell(1,2,e)
+          - holds: control(black)
+          - holds: phase(place)
+      - id: c_placing_unchanged
+        role: unchanged
+        says: white places on an empty cell and keeps the move
+        state: control(white) phase(place) cell(1,1,e) cell(2,2,e)
+        play: white=place(2,2) black=noop
+        expect:
+          - holds: cell(2,2,w)
+          - holds: cell(1,1,e)
+          - holds: control(white)
+
+  - id: full_no_turn_order
+    rule: turn_order
+    kind: coverage
+    summary: >-
+      The turn never passes: white places and turns every turn while
+      black waits. The two parts of a turn still alternate (Turn order
+      convention: the player who has the move keeps it).
+    edits:
+      - replace: "next(control(Q)) :- true(control(P)) & true(phase(turn)) & opponent(P,Q)"
+        with: "next(control(P)) :- true(control(P)) & true(phase(turn))"
+    probes:
+      - id: a_white_keeps_move
+        role: changed
+        says: after white turns a quadrant, white places again
+        state: control(white) phase(turn) cell(1,1,w) cell(1,2,e) cell(4,4,e)
+        play: white=turn(1) black=noop
+        expect:
+          - holds: control(white)
+          - holds: phase(place)
+      - id: b_two_parts_unchanged
+        role: unchanged
+        says: after placing, the placer turns a quadrant
+        state: control(black) phase(place) cell(1,1,e) cell(4,4,e)
+        play: black=place(4,4) white=noop
+        expect:
+          - holds: control(black)
+          - holds: phase(turn)
+          - holds: cell(4,4,b)
+
+  - id: full_no_lines
+    rule: lines
+    kind: coverage
+    summary: >-
+      Three in a row is nothing: no line is ever recognised, so the game
+      ends only when the board is full, and then as a draw.
+    edits:
+      - remove: "line(S) :- true(cell(X1,Y,S)) & succ(X1,X2) & true(cell(X2,Y,S)) & succ(X2,X3) & true(cell(X3,Y,S))\n"
+      - remove: "line(S) :- true(cell(X,Y1,S)) & succ(Y1,Y2) & true(cell(X,Y2,S)) & succ(Y2,Y3) & true(cell(X,Y3,S))\n"
+      - remove: "line(S) :- true(cell(X1,Y1,S)) & succ(X1,X2) & succ(Y1,Y2) & true(cell(X2,Y2,S)) & succ(X2,X3) & succ(Y2,Y3) & true(cell(X3,Y3,S))\n"
+      - remove: "line(S) :- true(cell(X1,Y3,S)) & succ(X1,X2) & succ(Y2,Y3) & true(cell(X2,Y2,S)) & succ(X2,X3) & succ(Y1,Y2) & true(cell(X3,Y1,S))\n"
+    probes:
+      - id: a_row_does_not_end
+        role: changed
+        says: three white stones in a row do not end the game
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(3,1,w) cell(4,4,e)
+        expect:
+          - terminal: false
+          - legal: black place(4,4)
+      - id: b_full_board_with_row_draws
+        role: changed
+        says: a full board ends the game as a draw even with a white row
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(3,1,w) cell(4,1,b) cell(1,2,b) cell(2,2,b) cell(3,2,w) cell(4,2,w) cell(1,3,w) cell(2,3,w) cell(3,3,b) cell(4,3,b) cell(1,4,b) cell(2,4,b) cell(3,4,w) cell(4,4,w)
+        expect:
+          - terminal: true
+          - goal: white 50
+          - goal: black 50
+      - id: c_full_board_unchanged
+        role: unchanged
+        says: a full board without a line ends the game as a draw
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(3,1,b) cell(4,1,b) cell(1,2,b) cell(2,2,b) cell(3,2,w) cell(4,2,w) cell(1,3,w) cell(2,3,w) cell(3,3,b) cell(4,3,b) cell(1,4,b) cell(2,4,b) cell(3,4,w) cell(4,4,w)
+        expect:
+          - terminal: true
+          - goal: white 50
+
+  - id: full_no_ending
+    rule: ending
+    kind: coverage
+    summary: >-
+      The game never ends: neither a line nor a full board stops it. On
+      a full board the placer passes (PASS) and the board is kept, then
+      turns a quadrant as usual. The full-board test (`open`) is kept
+      only for that pass. Lines and the payoff values are unchanged but
+      never become final.
+    edits:
+      - remove: "anyline :- stone(P,S) & line(S)\n"
+      - remove: "terminal :- true(phase(place)) & anyline\n"
+      - replace: "terminal :- true(phase(place)) & ~open"
+        with: "legal(P,noop) :- true(control(P)) & true(phase(place)) & ~open\nnext(cell(X,Y,C)) :- true(cell(X,Y,C)) & true(phase(place)) & ~open"
+    probes:
+      - id: a_line_goes_on
+        role: changed
+        says: a white row does not end the game
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(3,1,w) cell(4,4,e)
+        expect:
+          - terminal: false
+          - legal: black place(4,4)
+      - id: b_full_board_passes
+        role: changed
+        says: on a full board the placer can only pass, and the board is kept
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(3,1,b) cell(4,1,b) cell(1,2,b) cell(2,2,b) cell(3,2,w) cell(4,2,w) cell(1,3,w) cell(2,3,w) cell(3,3,b) cell(4,3,b) cell(1,4,b) cell(2,4,b) cell(3,4,w) cell(4,4,w)
+        play: black=noop white=noop
+        expect:
+          - holds: cell(1,1,w)
+          - holds: phase(turn)
+          - terminal: false
+      - id: c_line_value_unchanged
+        role: unchanged
+        says: white with a row and black without one has the winner's value
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(3,1,w) cell(4,4,e)
+        expect:
+          - goal: white 100
+          - goal: black 0
+
+  - id: alt_no_line_end
+    rule: ending
+    kind: alternative
+    alternative_for: ending
+    summary: >-
+      Only the line ending is removed: a line does not stop the game,
+      which ends when the board is full; the payoff then reads the lines
+      as before.
+    edits:
+      - remove: "anyline :- stone(P,S) & line(S)\n"
+      - remove: "terminal :- true(phase(place)) & anyline\n"
+    probes:
+      - id: a_line_goes_on
+        role: changed
+        says: a white row does not end the game
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(3,1,w) cell(4,4,e)
+        expect:
+          - terminal: false
+      - id: b_full_board_unchanged
+        role: unchanged
+        says: a full board with a white row only ends the game and white wins
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(3,1,w) cell(4,1,b) cell(1,2,b) cell(2,2,b) cell(3,2,w) cell(4,2,w) cell(1,3,w) cell(2,3,w) cell(3,3,b) cell(4,3,b) cell(1,4,b) cell(2,4,b) cell(3,4,w) cell(4,4,w)
+        expect:
+          - terminal: true
+          - goal: white 100
+
+  - id: alt_no_full_end
+    rule: ending
+    kind: alternative
+    alternative_for: ending
+    summary: >-
+      Only the full-board ending is removed: a line still ends the game,
+      but a full board does not; there the placer passes (PASS) and the
+      board is kept.
+    edits:
+      - replace: "terminal :- true(phase(place)) & ~open"
+        with: "legal(P,noop) :- true(control(P)) & true(phase(place)) & ~open\nnext(cell(X,Y,C)) :- true(cell(X,Y,C)) & true(phase(place)) & ~open"
+    probes:
+      - id: a_full_board_goes_on
+        role: changed
+        says: a full board without a line does not end the game
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(3,1,b) cell(4,1,b) cell(1,2,b) cell(2,2,b) cell(3,2,w) cell(4,2,w) cell(1,3,w) cell(2,3,w) cell(3,3,b) cell(4,3,b) cell(1,4,b) cell(2,4,b) cell(3,4,w) cell(4,4,w)
+        expect:
+          - terminal: false
+          - moves: black
+            are: noop
+      - id: b_line_end_unchanged
+        role: unchanged
+        says: a white row ends the game and white wins
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(3,1,w) cell(4,4,e)
+        expect:
+          - terminal: true
+          - goal: white 100
+
+  - id: full_no_payoff
+    rule: payoff
+    kind: coverage
+    summary: >-
+      Lines decide nothing: when the game ends nobody has a goal value
+      (payoff convention). Lines and endings are unchanged.
+    edits:
+      - remove: "goal(P,100) :- stone(P,S) & line(S) & opponent(P,Q) & stone(Q,T) & ~line(T)\n"
+      - remove: "goal(P,0) :- stone(P,S) & ~line(S) & opponent(P,Q) & stone(Q,T) & line(T)\n"
+      - remove: "goal(P,50) :- stone(P,S) & line(S) & opponent(P,Q) & stone(Q,T) & line(T)\n"
+      - remove: "goal(P,50) :- stone(P,S) & ~line(S) & opponent(P,Q) & stone(Q,T) & ~line(T)\n"
+    probes:
+      - id: a_no_goal_value
+        role: changed
+        says: after a white row the game is over but nobody has a goal value
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(3,1,w) cell(4,4,e)
+        expect:
+          - terminal: true
+          - goals: white
+            are: ''
+          - goals: black
+            are: ''
+      - id: b_ending_unchanged
+        role: unchanged
+        says: a turn's placing part with an empty cell and no line goes on
+        state: control(black) phase(place) cell(1,1,w) cell(2,1,w) cell(4,4,e)
+        expect:
+          - terminal: false
