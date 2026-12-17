@@ -147,33 +147,13 @@ def run(game, methods, focus, out, cache=None, seed=0):
 
 
 def coverage_d(record, a, b, game):
-    """The removal check's coverage correction (amendment 9 of V2.3; the
-    same rule as `v23_alias_variants.coverage_d`, which is not on this
-    branch): per reference rule, the closest valid removals are compared
+    """The removal check's coverage correction (amendment 9 of V2.3),
+    taken from `v23_alias_variants.coverage_d` so there is one copy of
+    the rule: per reference rule, the closest valid removals are compared
     first by the share of the rule's statements they touch, higher wins;
     equal coverage falls back to D(b)'s exactness comparison."""
-    import collections as _c
-    from lgref.bench import annotation
-    rules = _c.defaultdict(set)
-    for index, names in annotation.reference(game).membership().items():
-        for name in names:
-            rules[name].add(index)
-    value = dict((m[0], m[2]) for m in vd.METRICS)['exact']
-    ca = vd.closest_by_rule(record, a, 'ownership')
-    cb = vd.closest_by_rule(record, b, 'ownership')
-    wins = ties = losses = 0
-    for key in sorted(set(ca) & set(cb)):
-        if key[0] != game:
-            continue
-        st = rules[key[1]]
-        xa = len(set(ca[key][0]['touched'] or ()) & st) / float(len(st))
-        xb = len(set(cb[key][0]['touched'] or ()) & st) / float(len(st))
-        o = (1 if xa > xb else -1) if xa != xb else vd.outcome(
-            value(ca[key][1]), value(cb[key][1]))
-        wins += o == 1
-        ties += o == 0
-        losses += o == -1
-    return wins, ties, losses
+    from lgref.bench import v23_alias_variants
+    return v23_alias_variants.coverage_d(record, a, b, game)
 
 
 def score(record, focus, others, game):
