@@ -192,7 +192,7 @@ def test_test_set_claims_are_the_runs():
                                                      design=vr.RETRY)
     assert holds and (equal, n) == (15, 15)
     from lgref.bench import v2_review
-    games = catalog.in_split('test')
+    games = list(catalog.TEST_BEFORE_588)   # the test set of the record (#588)
     _c, v2 = v2_review.tally('r21_v2', games)
     _c, v1 = v2_review.tally('r21_v1', games)
     assert vr.rating_verdict('r21_v2', 'test', v2)

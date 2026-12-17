@@ -88,9 +88,11 @@ PATHS = {
 # carries its state_repetition_count facts.
 # #539 re-recorded forms, nodes and edges (trace unchanged): the
 # description states the Tiny Endgame activation (772 statements).
+# #570 re-recorded forms, nodes and edges (trace unchanged): promotions
+# join turn_squares and capture_turn (776 statements).
 BEFORE = {
-    'royal': {'forms': 'b03e5a7d15ced8dd', 'nodes': '3f2ec5adc20a6b1e',
-              'edges': '159037e0a99d29eb', 'trace': '7922ee8390607e96',
+    'royal': {'forms': '0e572b0a8a348580', 'nodes': '26d7374045e7791e',
+              'edges': '2328e325db3137e2', 'trace': '7922ee8390607e96',
               'trace_len': 6},
     'nim': {'forms': '5cd578b991194c67', 'nodes': '27c15717df191d83',
             'edges': '6f68f4578b8b08ee', 'rules': '4f8608fa4a9572e0',

@@ -1,0 +1,107 @@
+% ============================================================
+% Snakes and ladders, mini -- Paper A HELD-OUT game, GDL-II (a
+% random role), infix HRF. Written on 2026-12-08 and never grouped by
+% any method before V2.3's freeze (the bench refuses it).
+%
+% Two players, amber and green, race along a track of squares 1 to 9,
+% both starting on square 1, amber first. On a turn the player to move
+% says "go" and nature (the random role) rolls a die showing 1 or 2;
+% both players see the roll. The mover advances that many squares; a
+% roll that would pass square 9 leaves the mover where they are. A
+% mover who lands on the foot of the ladder (square 3) climbs to
+% square 6; one who lands on the snake's head (square 8) slides down to
+% square 4. The first player to reach square 9 wins (100, the other
+% 0). After twenty turns without a winner the game is a draw (50
+% each).
+% ============================================================
+
+role(amber)
+role(green)
+role(random)
+player(amber)
+player(green)
+opponent(amber,green)
+opponent(green,amber)
+
+die(1)
+die(2)
+square(1)
+square(2)
+square(3)
+square(4)
+square(5)
+square(6)
+square(7)
+square(8)
+square(9)
+plus(1,1,2)
+plus(1,2,3)
+plus(2,1,3)
+plus(2,2,4)
+plus(3,1,4)
+plus(3,2,5)
+plus(4,1,5)
+plus(4,2,6)
+plus(5,1,6)
+plus(5,2,7)
+plus(6,1,7)
+plus(6,2,8)
+plus(7,1,8)
+plus(7,2,9)
+plus(8,1,9)
+ladder(3,6)
+snake(8,4)
+succ(0,1)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+succ(4,5)
+succ(5,6)
+succ(6,7)
+succ(7,8)
+succ(8,9)
+succ(9,10)
+succ(10,11)
+succ(11,12)
+succ(12,13)
+succ(13,14)
+succ(14,15)
+succ(15,16)
+succ(16,17)
+succ(17,18)
+succ(18,19)
+succ(19,20)
+
+legal(random,roll(N)) :- die(N)
+legal(P,go) :- true(control(P))
+legal(P,noop) :- opponent(P,Q) & true(control(Q))
+
+sees(P,rolled(N)) :- player(P) & does(random,roll(N))
+
+reached(P,T) :- true(control(P)) & true(at(P,S)) & does(random,roll(N)) & plus(S,N,T)
+next(at(P,E)) :- reached(P,T) & ladder(T,E)
+next(at(P,E)) :- reached(P,T) & snake(T,E)
+plain(T) :- square(T) & ~jumps(T)
+jumps(T) :- ladder(T,E)
+jumps(T) :- snake(T,E)
+next(at(P,T)) :- reached(P,T) & plain(T)
+stays(P) :- true(control(P)) & true(at(P,S)) & does(random,roll(N)) & ~moves(S,N)
+moves(S,N) :- plus(S,N,T)
+next(at(P,S)) :- stays(P) & true(at(P,S))
+next(at(Q,S)) :- true(control(P)) & opponent(P,Q) & true(at(Q,S))
+
+next(control(Q)) :- true(control(P)) & opponent(P,Q)
+next(turn(N)) :- true(turn(M)) & succ(M,N)
+
+home(P) :- true(at(P,9))
+terminal :- home(P)
+terminal :- true(turn(20))
+goal(P,100) :- home(P)
+goal(P,0) :- player(P) & opponent(P,Q) & home(Q)
+goal(P,50) :- player(P) & ~home(P) & opponent(P,Q) & ~home(Q)
+goal(random,0)
+
+init(at(amber,1))
+init(at(green,1))
+init(control(amber))
+init(turn(0))

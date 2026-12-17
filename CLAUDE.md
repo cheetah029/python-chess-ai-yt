@@ -192,7 +192,7 @@ Rules:
   `tests/test_gdl_dialect_consistency.py` fails the build if the two
   files drift, and also checks that both give the same legal moves.
 - Statement counts differ **by design**: a prefix `(or A B)` body
-  becomes one rule per branch in infix, so 733 prefix forms are 772
+  becomes one rule per branch in infix, so 737 prefix forms are 776
   infix statements. That is the expansion, not a discrepancy.
 
 # Common Workflow Notes
@@ -256,6 +256,21 @@ and implementations:
   can affect, and the full suites before merging.
 
 The current plan is `docs/paper-a/finish-plan-2026-12-08.md`.
+
+# Agents are not separate decision-makers (user rule, 2026-12-14)
+
+A background agent's decisions are the main session's decisions. Treating
+them as separate entities causes inconsistencies and mistakes.
+
+- **Briefs carry every relevant decision.** Include user decisions, standing
+  rules, what the user has already been told, and open trade-offs.
+- **The main session reviews agent output as its own work** before relaying
+  it. It checks the output against earlier statements, user decisions,
+  declarations and the other tracks, and resolves any inconsistency first
+  (or reports it as a contradiction to settle).
+- **Agents send trade-offs and departures from the brief back** instead of
+  settling them alone. Each question is decided once, with the user where
+  needed.
 
 # Validate every implementation immediately after finishing it
 

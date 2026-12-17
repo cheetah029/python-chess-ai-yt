@@ -1,0 +1,202 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-15
+# game: holdem_mini
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (test set, added after the V1-V2.2 freezes, batch 3, #588); behaviour checked only by running the engine
+# issue: #588
+index,statement,rules,ambiguous,note
+0,role(player1),,,role declaration: no rule
+1,role(player2),,,role declaration: no rule
+2,role(random),,,role declaration: no rule
+3,player(player1),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,player(player2),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+5,"opponent(player1,player2)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+6,"opponent(player2,player1)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+7,card(c1a),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+8,card(c1b),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+9,card(c2a),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+10,card(c2b),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+11,card(c3a),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+12,card(c3b),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+13,card(c4a),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+14,card(c4b),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+15,"rank(c1a,1)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+16,"rank(c1b,1)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+17,"rank(c2a,2)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+18,"rank(c2b,2)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+19,"rank(c3a,3)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+20,"rank(c3b,3)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+21,"rank(c4a,4)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+22,"rank(c4b,4)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+23,"higher(2,1)",showdown,,the order of the ranks
+24,"higher(3,1)",showdown,,the order of the ranks
+25,"higher(3,2)",showdown,,the order of the ranks
+26,"higher(4,1)",showdown,,the order of the ranks
+27,"higher(4,2)",showdown,,the order of the ranks
+28,"higher(4,3)",showdown,,the order of the ranks
+29,action(check),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+30,action(bet),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+31,action(call),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+32,action(raise),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+33,action(fold),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+34,"size(1,2)",stakes,,the bet sizes of the three rounds
+35,"size(2,4)",stakes,,the bet sizes of the three rounds
+36,"size(3,4)",stakes,,the bet sizes of the three rounds
+37,"nextround(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+38,"nextround(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+39,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+40,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+41,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+42,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+43,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+44,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+45,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+46,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+47,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+48,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+49,"succ(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+50,"succ(11,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+51,"succ(12,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+52,"succ(13,14)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+53,"succ(14,15)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+54,"succ(15,16)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+55,"succ(16,17)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+56,"succ(17,18)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+57,"succ(18,19)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+58,"succ(19,20)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+59,"succ(20,21)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+60,"succ(21,22)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+61,"succ(22,23)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+62,"succ(23,24)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+63,"succ(24,25)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+64,"succ(25,26)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+65,"succ(26,27)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+66,"succ(27,28)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+67,"succ(28,29)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+68,"succ(29,30)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+69,"succ(30,31)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+70,"succ(31,32)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+71,"succ(32,33)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+72,"succ(33,34)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+73,"succ(34,35)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+74,"succ(35,36)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+75,"succ(36,37)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+76,"succ(37,38)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+77,"succ(38,39)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+78,"succ(39,40)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+79,"succ(40,41)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+80,"succ(41,42)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+81,"succ(42,43)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+82,"succ(43,44)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+83,"succ(44,45)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+84,"succ(45,46)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+85,"succ(46,47)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+86,"succ(47,48)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+87,"succ(48,49)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+88,"succ(49,50)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+89,"succ(50,51)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+90,"succ(51,52)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+91,"succ(52,53)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+92,"succ(53,54)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+93,"succ(54,55)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+94,"succ(55,56)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+95,"succ(56,57)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+96,"succ(57,58)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+97,"succ(58,59)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+98,"succ(59,60)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+99,"succ(60,61)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+100,"succ(61,62)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+101,"succ(62,63)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+102,"succ(63,64)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+103,"succ(64,65)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+104,"succ(65,66)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+105,"succ(66,67)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+106,"succ(67,68)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+107,"succ(68,69)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+108,"succ(69,70)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+109,"succ(70,71)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+110,"succ(71,72)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+111,"succ(72,73)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+112,"succ(73,74)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+113,"succ(74,75)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+114,"succ(75,76)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+115,"succ(76,77)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+116,"succ(77,78)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+117,"succ(78,79)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+118,"succ(79,80)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+119,"succ(80,81)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+120,"succ(81,82)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+121,"plus(A,0,A) :- succ(A,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+122,"plus(A,B2,C2) :- succ(B,B2) & plus(A,B,C) & succ(C,C2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+123,"times(S,0,0) :- size(R,S)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+124,"times(S,K,X) :- succ(J,K) & times(S,J,Y) & plus(Y,S,X) & atmost3(K)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+125,atmost3(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+126,atmost3(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+127,atmost3(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+128,"amount(R,ST,K,X) :- size(R,S) & times(S,K,Y) & plus(ST,Y,X) & true(stake(ST))",stakes,,
+129,"payoff(X,W,L) :- plus(50,X,W) & plus(L,X,50)",folding;showdown,y,as in Leduc's sheet
+130,init(dealing),dealing;setup,y,as in Leduc's sheet
+131,init(stake(1)),setup;stakes,y,as in Leduc's sheet
+132,nature_turn :- true(dealing),dealing;revealing,y,as in Leduc's sheet
+133,nature_turn :- true(revealing),dealing;revealing,y,as in Leduc's sheet
+134,"legal(random,deal(C,D)) :- true(dealing) & card(C) & card(D) & distinct(C,D)",dealing,,
+135,"legal(random,reveal(C)) :- true(revealing) & card(C) & ~dealt(C)",revealing,,
+136,"legal(random,noop) :- ~nature_turn",dealing;revealing,y,as in Leduc's sheet
+137,"dealt(C) :- true(holds(P,C))",revealing,,
+138,dealt(C) :- true(board(C)),revealing,,
+139,"facing(P) :- opponent(P,Q) & true(bet_by(Q))",betting,,
+140,"legal(P,check) :- true(control(P)) & ~facing(P)",betting,,
+141,"legal(P,bet) :- true(control(P)) & ~facing(P)",betting,,
+142,"legal(P,call) :- true(control(P)) & facing(P)",betting,,
+143,"legal(P,fold) :- true(control(P)) & facing(P)",betting;folding,y,as in Leduc's sheet
+144,"legal(P,raise) :- true(control(P)) & facing(P) & true(bets(K)) & atmost3(K) & distinct(K,3)",raising,,
+145,"legal(P,noop) :- player(P) & ~true(control(P))",alternation,,
+146,"round_ends :- does(P,call)",round_end,,
+147,"round_ends :- does(player2,check)",round_end,,
+148,"folding :- does(P,fold)",folding,,
+149,"revealed_now :- does(random,reveal(C))",revealing,,
+150,"sees(player1,mycard(R)) :- does(random,deal(C,D)) & rank(C,R)",seeing,,
+151,"sees(player2,mycard(R)) :- does(random,deal(C,D)) & rank(D,R)",seeing,,
+152,"sees(P,board(R)) :- player(P) & does(random,reveal(C)) & rank(C,R)",seeing,,
+153,"sees(P,opponent_did(M)) :- opponent(P,Q) & does(Q,M) & action(M)",seeing,,
+154,"sees(P,shown(R)) :- opponent(P,Q) & true(holds(Q,C)) & rank(C,R) & to_showdown",seeing;showdown,y,as in Leduc's sheet
+155,to_showdown :- true(round(3)) & round_ends,showdown,,
+156,"next(holds(player1,C)) :- does(random,deal(C,D))",dealing,,
+157,"next(holds(player2,D)) :- does(random,deal(C,D))",dealing,,
+158,"next(holds(P,C)) :- true(holds(P,C))",dealing,,
+159,"next(board(C)) :- does(random,reveal(C))",revealing,,
+160,next(board(C)) :- true(board(C)),revealing,,
+161,"next(round(1)) :- does(random,deal(C,D))",dealing,,
+162,"next(round(N)) :- true(round(R)) & revealed_now & nextround(R,N)",revealing,,
+163,next(round(R)) :- true(round(R)) & ~revealed_now,revealing,,
+164,"next(revealing) :- true(round(R)) & distinct(R,3) & round_ends",revealing;round_end,y,as in Leduc's sheet
+165,"next(control(player1)) :- does(random,deal(C,D))",dealing,,
+166,"next(control(player1)) :- does(random,reveal(C))",revealing,,
+167,"next(control(Q)) :- true(control(P)) & opponent(P,Q) & ~round_ends & ~folding",alternation;folding;round_end,y,as in Leduc's sheet
+168,"next(bets(0)) :- does(random,deal(C,D))",dealing,,
+169,"next(bets(0)) :- does(random,reveal(C))",revealing,,
+170,"next(bets(0)) :- does(player1,check) & true(bets(0))",betting,,
+171,"next(bets(1)) :- does(P,bet)",betting,,
+172,"next(bets(K)) :- does(P,raise) & true(bets(J)) & succ(J,K)",raising,,
+173,"next(bet_by(P)) :- does(P,bet)",betting,,
+174,"next(bet_by(P)) :- does(P,raise)",raising,,
+175,next(stake(S)) :- true(stake(S)) & ~round_ends,stakes,,
+176,"next(stake(S)) :- true(stake(S)) & does(player2,check)",stakes,,
+177,"next(stake(X)) :- does(P,call) & true(round(R)) & true(bets(K)) & amount(R,S,K,X)",stakes,,
+178,"next(showdown(S)) :- true(round(3)) & does(player2,check) & true(stake(S))",showdown,,
+179,"next(showdown(X)) :- true(round(3)) & does(P,call) & true(bets(K)) & amount(3,S,K,X)",showdown,,
+180,"next(folded(P,X)) :- does(P,fold) & true(round(R)) & true(bets(K)) & succ(J,K) & amount(R,S,J,X)",folding,,
+181,terminal :- true(showdown(X)),showdown,,
+182,"terminal :- true(folded(P,X))",folding,,
+183,"paired(P,R) :- true(holds(P,C)) & rank(C,R) & true(board(B)) & rank(B,R)",showdown,,
+184,"pairedany(P) :- paired(P,R)",showdown,,
+185,"beats(P) :- opponent(P,Q) & pairedany(P) & ~pairedany(Q)",showdown,,
+186,"beats(P) :- opponent(P,Q) & paired(P,R) & paired(Q,S) & higher(R,S)",showdown,,
+187,"beats(P) :- opponent(P,Q) & ~pairedany(P) & ~pairedany(Q) & true(holds(P,C)) & rank(C,R) & true(holds(Q,D)) & rank(D,S) & higher(R,S)",showdown,,
+188,split :- ~beats(player1) & ~beats(player2),showdown,,
+189,"goal(P,W) :- beats(P) & true(showdown(X)) & payoff(X,W,L)",showdown,,
+190,"goal(P,L) :- opponent(P,Q) & beats(Q) & true(showdown(X)) & payoff(X,W,L)",showdown,,
+191,"goal(P,50) :- player(P) & true(showdown(X)) & split",showdown,,
+192,"goal(P,W) :- opponent(P,Q) & true(folded(Q,X)) & payoff(X,W,L)",folding,,
+193,"goal(P,L) :- true(folded(P,X)) & payoff(X,W,L)",folding,,
+194,"goal(random,0)",,y,the random role's fixed payoff: no rule

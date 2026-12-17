@@ -1,0 +1,48 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-14
+# game: mastermind_mini
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, second batch, #560); behaviour checked only by running the engine
+# issue: #560
+index,statement,rules,ambiguous,note
+0,role(coder),,,role declaration: no rule
+1,role(breaker),,,role declaration: no rule
+2,colour(red),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+3,colour(green),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,colour(blue),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+5,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,init(phase(setting)),code_setting,,
+9,"legal(coder,set(X,Y)) :- true(phase(setting)) & colour(X) & colour(Y)",code_setting,,
+10,"legal(breaker,noop) :- true(phase(setting))",code_setting,,
+11,"next(code(X,Y)) :- does(coder,set(X,Y))",code_setting,,
+12,"next(code(X,Y)) :- true(code(X,Y))",code_setting,,
+13,next(phase(guessing)) :- true(phase(setting)),code_setting;guessing,y,the setting phase gives way to the guessing phase
+14,next(phase(guessing)) :- true(phase(guessing)),guessing,,
+15,next(guesses(0)) :- true(phase(setting)),guess_limit,,
+16,"legal(breaker,guess(X,Y)) :- true(phase(guessing)) & colour(X) & colour(Y)",guessing,,
+17,"legal(coder,noop) :- true(phase(guessing))",guessing,,
+18,"next(guesses(N2)) :- true(guesses(N)) & does(breaker,guess(X,Y)) & succ(N,N2)",guess_limit,,
+19,"next(row(N2,X,Y)) :- true(guesses(N)) & does(breaker,guess(X,Y)) & succ(N,N2)",guessing,,
+20,"next(row(N,X,Y)) :- true(row(N,X,Y))",guessing,,
+21,"sees(coder,guessed(X,Y)) :- does(breaker,guess(X,Y))",seeing,,
+22,"blacks(2) :- does(breaker,guess(X,Y)) & true(code(X,Y))",black_pegs,,
+23,"blacks(1) :- does(breaker,guess(X,Y)) & true(code(X,Z)) & distinct(Y,Z)",black_pegs,,
+24,"blacks(1) :- does(breaker,guess(X,Y)) & true(code(Z,Y)) & distinct(X,Z)",black_pegs,,
+25,"blacks(0) :- does(breaker,guess(X,Y)) & true(code(C,D)) & distinct(X,C) & distinct(Y,D)",black_pegs,,
+26,"whites(2) :- does(breaker,guess(X,Y)) & true(code(Y,X)) & distinct(X,Y)",white_pegs,,
+27,"whites(1) :- does(breaker,guess(X,Y)) & true(code(C,X)) & distinct(X,C) & distinct(Y,C) & distinct(Y,X)",white_pegs,,
+28,"whites(1) :- does(breaker,guess(X,Y)) & true(code(Y,D)) & distinct(Y,D) & distinct(X,D) & distinct(X,Y)",white_pegs,,
+29,"whites(0) :- blacks(B) & distinct(B,0)",white_pegs,y,no white peg when a black one answers: reads the black count
+30,"whites(0) :- does(breaker,guess(X,Y)) & true(code(C,D)) & distinct(X,C) & distinct(X,D) & distinct(Y,C) & distinct(Y,D)",white_pegs,,
+31,"next(pegs(N2,B,W)) :- true(guesses(N)) & succ(N,N2) & blacks(B) & whites(W)",black_pegs;white_pegs,,the answer put on the board: both kinds of peg
+32,"next(pegs(N,B,W)) :- true(pegs(N,B,W))",black_pegs;white_pegs,,the answers stay on the board
+33,"sees(breaker,answer(B,W)) :- blacks(B) & whites(W)",seeing,,
+34,"broken :- true(pegs(N,2,0))",breaking,,
+35,terminal :- broken,breaking,,
+36,terminal :- true(guesses(3)),guess_limit,,
+37,"goal(breaker,100) :- broken",breaking,,
+38,"goal(coder,0) :- broken",breaking,,
+39,"goal(breaker,0) :- ~broken",guess_limit,y,the coder wins when the guesses run out: limit or breaking
+40,"goal(coder,100) :- ~broken",guess_limit,y,the coder wins when the guesses run out: limit or breaking
