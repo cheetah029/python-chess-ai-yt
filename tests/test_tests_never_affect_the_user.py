@@ -43,6 +43,7 @@ def test_the_session_is_silent_headless_and_private():
     assert os.environ.get('SDL_VIDEODRIVER') == 'dummy'
     assert os.environ.get('LGREF_SILENT') == '1'
     assert os.environ.get('LGREF_PRIVATE_CLIPBOARD') == '1'
+    assert os.environ.get('SDL_NO_SIGNAL_HANDLERS') == '1'
 
 
 def test_both_conftests_force_the_settings_rather_than_default_them():
@@ -53,7 +54,8 @@ def test_both_conftests_force_the_settings_rather_than_default_them():
         for line in ("os.environ['SDL_AUDIODRIVER'] = 'dummy'",
                      "os.environ['SDL_VIDEODRIVER'] = 'dummy'",
                      "os.environ['LGREF_SILENT'] = '1'",
-                     "os.environ['LGREF_PRIVATE_CLIPBOARD'] = '1'"):
+                     "os.environ['LGREF_PRIVATE_CLIPBOARD'] = '1'",
+                     "os.environ['SDL_NO_SIGNAL_HANDLERS'] = '1'"):
             assert line in text, (path, line)
 
 
@@ -195,3 +197,19 @@ def test_only_the_two_clipboard_chains_reach_the_clipboard():
                      r"scrap\.put", text):
             offenders.append(path)
     assert offenders == [], offenders
+
+
+def test_a_run_that_started_pygame_still_stops_on_sigterm():
+    """#586: SDL would catch SIGTERM and turn it into a quit event, so the
+    memory watchdog could not stop a test session or a race. With the
+    session's settings a pygame process must die on SIGTERM (exit 143)."""
+    import subprocess
+    code = ("import os, signal, time, pygame\n"
+            "pygame.init()\n"
+            "os.kill(os.getpid(), signal.SIGTERM)\n"
+            "time.sleep(2)\n"
+            "print('survived')\n")
+    run = subprocess.run([sys.executable, '-c', code], env=dict(os.environ),
+                         capture_output=True, text=True, timeout=60)
+    assert 'survived' not in run.stdout
+    assert run.returncode in (-15, 143), (run.returncode, run.stderr)

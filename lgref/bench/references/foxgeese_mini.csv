@@ -4,6 +4,7 @@
 # game: foxgeese_mini
 # how: written by hand from the rules in plain words, after the freeze (ab7b33b) and before any grouping method was run on this game
 # issue: #373
+# revised: 2026-12-14 (#575): the fox's win after 20 turns removed at the user's decision (no artificial limits); its statements dropped, nothing else changed; by Claude (not the sheet's original author); 2026-12-14 (#575): the traditional rule "the fox wins when the geese can no longer trap him" added (rule `geese_cannot_trap`), approved by the user in place of the removed 20-turn win
 index,statement,rules,ambiguous,note
 0,role(geese),,,role declaration: no rule
 1,role(fox),,,role declaration: no rule
@@ -55,44 +56,25 @@ index,statement,rules,ambiguous,note
 47,next(control(fox)) :- true(control(geese)),alternation,,
 48,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
 49,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-50,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-51,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-52,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-53,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-54,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-55,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-56,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-57,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-58,"succ(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-59,"succ(11,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-60,"succ(12,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-61,"succ(13,14)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-62,"succ(14,15)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-63,"succ(15,16)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-64,"succ(16,17)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-65,"succ(17,18)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-66,"succ(18,19)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-67,"succ(19,20)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-68,"next(tick(N2)) :- true(tick(N)) & succ(N,N2)",turn_limit,,
-69,"mobile(geese) :- glide(X,Y,X2,Y2)",geese_movement;trap,y,the trap repeats the goose move
-70,"mobile(fox) :- stride(X,Y,X2,Y2)",fox_movement;trap,y,the trap repeats the fox step
-71,"mobile(fox) :- leap(X,Y,X2,Y2)",fox_capture;trap,y,the trap repeats the fox jump
-72,stuck(P) :- true(control(P)) & ~mobile(P),trap,,
-73,foxwins :- true(lost(2)),capture_win,,
-74,foxwins :- stuck(geese),trap,,
-75,foxwins :- true(tick(20)) & ~stuck(fox),trap;turn_limit,y,"the turn limit, unless the fox is trapped"
-76,geesewin :- stuck(fox),trap,,
-77,terminal :- foxwins,capture_win;trap;turn_limit,y,every fox win ends the game here
-78,terminal :- geesewin,trap,,
-79,"goal(fox,100) :- foxwins",capture_win;trap;turn_limit,y,every fox win pays here
-80,"goal(geese,0) :- foxwins",capture_win;trap;turn_limit,y,every fox win pays here
-81,"goal(geese,100) :- geesewin",trap,,
-82,"goal(fox,0) :- geesewin",trap,,
-83,"init(goose(1,1))",geese_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-84,"init(goose(2,1))",geese_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-85,"init(goose(3,1))",geese_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-86,"init(goose(4,1))",geese_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-87,"init(fox(3,4))",fox_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-88,init(lost(0)),capture_win,,starting position
-89,init(control(geese)),alternation;setup,y,who moves first: setup or alternation
-90,init(tick(0)),turn_limit,,starting position
+50,"mobile(geese) :- glide(X,Y,X2,Y2)",geese_movement;trap,y,the trap repeats the goose move
+51,"mobile(fox) :- stride(X,Y,X2,Y2)",fox_movement;trap,y,the trap repeats the fox step
+52,"mobile(fox) :- leap(X,Y,X2,Y2)",fox_capture;trap,y,the trap repeats the fox jump
+53,stuck(P) :- true(control(P)) & ~mobile(P),trap,,
+54,foxwins :- true(lost(2)),capture_win,,
+55,foxwins :- stuck(geese),trap,,
+56,foxwins :- ~goosebelow & ~stuck(fox),geese_cannot_trap,,the fox wins when the geese can no longer trap him (#575)
+57,"goosebelow :- true(goose(X,Y)) & distinct(Y,4)",geese_cannot_trap,,a goose still below the far row
+58,geesewin :- stuck(fox),trap,,
+59,terminal :- foxwins,capture_win;trap;geese_cannot_trap,y,every fox win ends the game here
+60,terminal :- geesewin,trap,,
+61,"goal(fox,100) :- foxwins",capture_win;trap;geese_cannot_trap,y,every fox win pays here
+62,"goal(geese,0) :- foxwins",capture_win;trap;geese_cannot_trap,y,every fox win pays here
+63,"goal(geese,100) :- geesewin",trap,,
+64,"goal(fox,0) :- geesewin",trap,,
+65,"init(goose(1,1))",geese_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+66,"init(goose(2,1))",geese_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+67,"init(goose(3,1))",geese_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+68,"init(goose(4,1))",geese_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+69,"init(fox(3,4))",fox_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+70,init(lost(0)),capture_win,,starting position
+71,init(control(geese)),alternation;setup,y,who moves first: setup or alternation

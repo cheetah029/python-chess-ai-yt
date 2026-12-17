@@ -18,10 +18,12 @@ waits until fewer than `--max-jobs` heavy jobs are running AND at least
 `--min-free-gb` of memory is available, then runs CMD. Every heavy job
 (suites, training, races, table workers) is started through it.
 
-    python3 tools/memguard.py watch [--critical-gb 2] [--max-swap-gb 8]
+    python3 tools/memguard.py watch [--critical-gb 2] [--max-swap-growth-gb 1]
+                                    [--swap-window 600]
 
 checks every 30 seconds. When available memory falls below
-`--critical-gb`, or swap in use passes `--max-swap-gb`, it sends SIGTERM
+`--critical-gb`, or swap in use GREW by more than `--max-swap-growth-gb`
+within the last `--swap-window` seconds, it sends SIGTERM
 to the NEWEST heavy research job, one at a time, and logs what it
 stopped and the command to resume it. Our long jobs save per game or
 per round, so a SIGTERM loses at most the item in progress. It never
@@ -160,14 +162,34 @@ def may_start(available, jobs, max_jobs=3, min_free_gb=6.0):
     return True, ''
 
 
-def must_stop(available, swap, critical_gb=2.0, max_swap_gb=8.0):
-    """Why memory is critical, or '' when it is not."""
+def swap_growth(samples, now, window):
+    """How much swap grew within the last `window` seconds: the newest
+    sample minus the smallest one in the window. `samples` is a list of
+    (time, swap GB), oldest first."""
+    recent = [gb for t, gb in samples if now - t <= window]
+    return recent[-1] - min(recent) if recent else 0.0
+
+
+def after_stop(samples, now):
+    """The swap history after a stop: only the newest sample, so growth
+    is measured again from the moment of the stop."""
+    return samples[-1:] if samples else [(now, 0.0)]
+
+
+def must_stop(available, growth, critical_gb=2.0, max_growth_gb=1.0,
+              window=600.0):
+    """Why memory is critical, or '' when it is not.
+
+    Swap's LEVEL is not a signal: macOS keeps pages in swap long after a
+    squeeze has passed, so a high level with plenty of free memory is the
+    past, not pressure now (#580). Swap GROWING is pressure now."""
     if available < critical_gb:
         return '{0:.1f} GB available (critical below {1:.1f})'.format(
             available, critical_gb)
-    if swap > max_swap_gb:
-        return '{0:.1f} GB of swap in use (limit {1:.1f})'.format(
-            swap, max_swap_gb)
+    if growth > max_growth_gb:
+        return ('swap grew {0:.1f} GB in the last {1:.0f} min '
+                '(limit {2:.1f})'.format(growth, window / 60.0,
+                                         max_growth_gb))
     return ''
 
 
@@ -187,7 +209,8 @@ def main(argv=None):
     run.add_argument('command', nargs=argparse.REMAINDER)
     watch = sub.add_parser('watch')
     watch.add_argument('--critical-gb', type=float, default=2.0)
-    watch.add_argument('--max-swap-gb', type=float, default=8.0)
+    watch.add_argument('--max-swap-growth-gb', type=float, default=1.0)
+    watch.add_argument('--swap-window', type=float, default=600.0)
     watch.add_argument('--heavy-mb', type=float, default=300.0)
     watch.add_argument('--poll', type=float, default=30.0)
     watch.add_argument('--log', default=os.path.expanduser(
@@ -219,9 +242,16 @@ def main(argv=None):
             time.sleep(args.poll)
         return subprocess.call(command)  # nosec B603
 
+    samples = []
     while True:  # watch
-        why = must_stop(available_gb(), swap_used_gb(), args.critical_gb,
-                        args.max_swap_gb)
+        now = time.time()
+        samples.append((now, swap_used_gb()))
+        samples = [(t, gb) for t, gb in samples
+                   if now - t <= args.swap_window]
+        why = must_stop(available_gb(),
+                        swap_growth(samples, now, args.swap_window),
+                        args.critical_gb, args.max_swap_growth_gb,
+                        args.swap_window)
         if why:
             jobs = heavy_jobs(processes(), args.heavy_mb)
             if jobs:
@@ -229,6 +259,11 @@ def main(argv=None):
                 os.kill(pid, signal.SIGTERM)
                 _log(args.log, 'STOPPED {0} ({1:.0f} MB) because {2}. '
                      'To resume, rerun: {3}'.format(pid, rss, why, command))
+                # The stop answers the growth seen so far. Measure afresh
+                # from now, so one spike does not stop every job started
+                # in the next ten minutes; a further stop needs further
+                # growth (#580).
+                samples = after_stop(samples, now)
             else:
                 _log(args.log, 'memory critical ({0}) but no heavy research '
                      'job to stop'.format(why))

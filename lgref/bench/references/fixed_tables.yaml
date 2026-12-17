@@ -73,7 +73,6 @@ fixed_tables:
   \ shared geometry"}
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
     succ: {verdict: language, why: "successor table: geometry"}
-    tsucc: {verdict: language, why: "turn-counter arithmetic"}
   muddychildren:
     child: {verdict: language, why: "vocabulary: the children"}
     oneMuddy: {verdict: rule, why: "the dealing constraint (at least one child is muddy): rule content"}
@@ -129,6 +128,8 @@ fixed_tables:
     succ: {verdict: language, why: "successor table: geometry"}
     touches: {verdict: language, why: "board geometry: hex adjacency"}
   checkers_4x4:
+    code: {verdict: language, why: "vocabulary: a symbol for each kind of piece, to write a position down"}
+    dark: {verdict: language, why: "board coordinates: the eight squares pieces stand on"}
     farrow: {verdict: rule, why: "the promotion row: the promotion rule"}
     forward: {verdict: language, why: "board geometry: the row ahead for each side"}
     heading: {verdict: rule, why: "which way men and kings may move: the movement rule, not shared geometry"}
@@ -136,7 +137,6 @@ fixed_tables:
     near: {verdict: language, why: "board geometry: adjacent coordinates"}
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
     straddle: {verdict: language, why: "board geometry: the square jumped over"}
-    succ: {verdict: language, why: "successor table: geometry"}
   foxgeese_mini:
     beside: {verdict: language, why: "board geometry: adjacent coordinates"}
     hop: {verdict: language, why: "board geometry: a jump over one square"}
@@ -164,7 +164,6 @@ fixed_tables:
   lightsout_3x3:
     beside: {verdict: language, why: "board geometry: adjacent rows or columns"}
     cell: {verdict: language, why: "board coordinates: the nine lights of the panel"}
-    succ: {verdict: language, why: "successor table: counting the presses"}
   goofspiel_3:
     greater: {verdict: language, why: "counting comparison: the higher card, the higher score"}
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
@@ -194,7 +193,6 @@ fixed_tables:
     plus: {verdict: language, why: "addition table along the track"}
     snake: {verdict: rule, why: "the snake from 8 to 4: the snake rule itself"}
     square: {verdict: language, why: "board coordinates: the squares of the track"}
-    succ: {verdict: language, why: "successor table: counting the turns"}
   domineering_4x4:
     opponent: {verdict: language, why: "vocabulary: who the other player is"}
     succ: {verdict: language, why: "board geometry: the next row or column"}
@@ -267,3 +265,73 @@ fixed_tables:
     scored: {verdict: rule, why: "which peg counts score above 0: the scoring rule"}
     succ: {verdict: language, why: "board geometry: the next row or column"}
     worth: {verdict: rule, why: "the payoff for each number of pegs left: the scoring rule's content"}
+  mastermind_mini:
+    colour: {verdict: language, why: "vocabulary: the three colours of a peg"}
+    succ: {verdict: language, why: "successor table: counting the guesses"}
+  pig_dice:
+    face: {verdict: rule, why: "the die shows 1, 2 or 3: the rolling rule's content"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    plus: {verdict: language, why: "addition, defined from the successor table"}
+    reaches: {verdict: rule, why: "the target of 8: the winning rule's content"}
+    succ: {verdict: language, why: "successor table: counting points"}
+  liarsdice_mini:
+    below: {verdict: language, why: "counting order over the bid ranks"}
+    face: {verdict: rule, why: "the faces a die shows and a bid names: rolling and bidding"}
+    less: {verdict: language, why: "counting order: the next rank"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    order: {verdict: rule, why: "the ranking of bids: the raising rule itself"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    quantity: {verdict: rule, why: "a bid names 1 or 2 dice: the bidding rule's content"}
+  konane_mini:
+    beside: {verdict: language, why: "board geometry: orthogonally adjacent cells"}
+    index: {verdict: language, why: "board coordinates"}
+    line: {verdict: language, why: "board geometry: three cells in a row or a column"}
+    opening: {verdict: rule, why: "the corners and the centre black may open from: the opening rule's content"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}
+  atarigo_3x3:
+    index: {verdict: language, why: "board coordinates"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    stone: {verdict: language, why: "vocabulary: the two colours of stone"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}
+    touches: {verdict: language, why: "board geometry: orthogonally adjacent points"}
+  property_mini:
+    card: {verdict: rule, why: "the four chance cards: the chance rule's content"}
+    colour: {verdict: rule, why: "which streets form a set: the set rule's content"}
+    die: {verdict: rule, why: "the die shows 1, 2 or 3: the rolling rule's content"}
+    fare: {verdict: rule, why: "station rent for one station or both: the station rule's content"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    partner: {verdict: rule, why: "the other street of a set: the set rule"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    plus: {verdict: language, why: "addition, defined from the successor table"}
+    price: {verdict: rule, why: "what each property costs: the buying rule's content"}
+    rent: {verdict: rule, why: "the rent by street and level: the rent, set and house rules"}
+    site: {verdict: language, why: "board vocabulary: the squares that are properties"}
+    square: {verdict: language, why: "board coordinates: the fourteen squares of the ring"}
+    station: {verdict: language, why: "board vocabulary: which square is which station"}
+    street: {verdict: language, why: "board vocabulary: which square is which street"}
+    succ: {verdict: language, why: "successor table: coins and squares"}
+    wrap: {verdict: language, why: "board geometry: the ring closes after square 13"}
+  checkers_8x8:
+    code: {verdict: language, why: "vocabulary: a name for each piece, to record positions"}
+    farrow: {verdict: rule, why: "the promotion row: the crowning rule"}
+    forward: {verdict: language, why: "board geometry: the row ahead for each side"}
+    heading: {verdict: rule, why: "which way men and kings may move: the movement rule, not shared geometry"}
+    index: {verdict: language, why: "board coordinates"}
+    near: {verdict: language, why: "board geometry: adjacent coordinates"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    straddle: {verdict: language, why: "board geometry: the square jumped over"}
+  holdem_mini:
+    atmost3: {verdict: language, why: "counting: at most three bets"}
+    card: {verdict: language, why: "vocabulary: the cards"}
+    higher: {verdict: rule, why: "which rank beats which: the showdown rule"}
+    nextround: {verdict: language, why: "counting: the next round"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    payoff: {verdict: rule, why: "the payoff: the scoring of folds and showdowns"}
+    player: {verdict: language, why: "vocabulary: the players"}
+    plus: {verdict: language, why: "addition, defined from the successor table"}
+    rank: {verdict: language, why: "vocabulary: the rank of each card"}
+    size: {verdict: rule, why: "the bet size of each round: the stakes rule"}
+    succ: {verdict: language, why: "successor table: arithmetic"}
+    times: {verdict: language, why: "multiplication by a count"}

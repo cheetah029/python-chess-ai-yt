@@ -153,6 +153,63 @@ def rare_capture_policy(rng, words=('jump', 'reactive'), bias=0.9,
     return choose
 
 
+def scripted_then(first, rest):
+    """Play the engine terms `first` in order, then follow `rest`."""
+    def choose(terms, engine, ply):
+        if ply < len(first):
+            if first[ply] not in terms:
+                raise ValueError('scripted turn {} is not legal: {}'
+                                 .format(first[ply], terms))
+            return first[ply]
+        return rest(terms, engine, ply)
+    return choose
+
+
+def royal_capturing_promotions():
+    """Promotions that capture a royal piece AND switch the Tiny Endgame
+    on (#570): {scenario: [(pieces, mover, term, distance, ghost)]}.
+
+    `distance` is the royal distance of the resulting position, known by
+    hand (RULEBOOK: Manhattan distance between the closest pair of
+    opposing royal pieces, measured in the resulting position); `ghost`
+    is the distance with the captured royal still counted, the value the
+    GDL recorded before #570. Each layout is pawnless after the turn and
+    balanced (cancel-queens + 1-to-2)."""
+    from piece import King, Pawn, Queen, Rook
+    promoted = Queen('black', is_royal=False)
+    return {
+        'tiny_promotion_takes_royal': [
+            # g7xh8 diagonally takes the black KING; black keeps its
+            # royal queen a1. Q vs Q, 0 vs 0: balanced. f6-a1 = 5 + 5.
+            ({'f6': King('white'), 'g7': Pawn('white'),
+              'h8': King('black'), 'a1': Queen('black')},
+             'white', ('promote', 'g', '7', 'h', '8', 'queen'), 10, 4),
+            # g7xg8 straight ahead takes the black ROYAL QUEEN; black
+            # keeps its king a1 and a rook. Q vs R: r = 1, difference 1,
+            # balanced. f6-a1 = 10; the ghost f6-g8 = 1 + 2.
+            ({'f6': King('white'), 'g7': Pawn('white'),
+              'g8': Queen('black'), 'a1': King('black'),
+              'a8': Rook('black')},
+             'white', ('promote', 'g', '7', 'g', '8', 'queen'), 10, 3),
+        ],
+        'tiny_manipulated_promotion_takes_royal': [
+            # Black's royal queen g1 pushes the white pawn g7 onto
+            # black's own KING h8. Q vs Q: balanced. f6-g1 = 1 + 5.
+            ({'f6': King('white'), 'g7': Pawn('white'),
+              'h8': King('black'), 'g1': Queen('black')},
+             'black', ('manipulate_promote', 'g', '7', 'h', '8', 'queen'),
+             6, 4),
+            # Black's promoted queen g1 pushes the pawn straight onto
+            # black's own ROYAL QUEEN g8; black keeps its king a1.
+            # Q vs Q: balanced. f6-a1 = 10; the ghost f6-g8 = 3.
+            ({'f6': King('white'), 'g7': Pawn('white'),
+              'g8': Queen('black'), 'a1': King('black'), 'g1': promoted},
+             'black', ('manipulate_promote', 'g', '7', 'g', '8', 'queen'),
+             10, 3),
+        ],
+    }
+
+
 def scenarios():
     """{name: (builder(gdl_path, seed) -> (engine, ggp, policy), rows)}"""
     from piece import Bishop, Boulder, King, Knight, Pawn, Queen, Rook
@@ -493,6 +550,24 @@ def scenarios():
     out['tiny_by_promotion'] = (tiny_by_promotion,
                                 'Tiny Endgame: activation when the last '
                                 'pawn promotes')
+
+    def _takes_royal(name):
+        def build(path, seed):
+            """The promotion of royal_capturing_promotions()[name], then
+            the game played on (#570)."""
+            layouts = royal_capturing_promotions()[name]
+            pieces, mover, term, _d, _ghost = layouts[seed % len(layouts)]
+            e, g = from_position(path, pieces, mover=mover)
+            return e, g, scripted_then(
+                [term], capture_policy(random.Random(seed), bias=0.5))
+        return build
+    out['tiny_promotion_takes_royal'] = (
+        _takes_royal('tiny_promotion_takes_royal'),
+        'Tiny Endgame: a promotion takes a royal and switches the rule on')
+    out['tiny_manipulated_promotion_takes_royal'] = (
+        _takes_royal('tiny_manipulated_promotion_takes_royal'),
+        'Tiny Endgame: a manipulated promotion takes a royal and switches '
+        'the rule on')
 
     def tiny_limit(path, seed):
         """K+R vs K+R, active from the start, shuffling: distance counts

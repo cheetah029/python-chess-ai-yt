@@ -1,8 +1,8 @@
-game,median,95th percentile,longest,why every game ends
-connect_four,21,34,42,each ply fills one of 42 cells
-drop_shogi_mini,12,37,90,positions are finite; any play that goes on repeats a position a fourth time
-dobutsu_shogi,10,28,65,positions are finite; any play that goes on repeats a position a third time
-race_dice,104,260,635,"all 379,341 reachable turn-start positions can reach an end (computed); ends with probability one"
-tricks_mini,18,18,18,nine deals and nine cards played
-light_cycles_3p,2,4,7,each turn adds a wall per rider; 22 open cells
-peg_solitaire,25,27,30,each move takes a peg off; at most 31 moves
+game,statements,rules,kind,check against the simulator,result
+connect_four,90,5,"drop-three's family: 7x6 gravity, four in a line, a full board draws",80 random games,0 problems
+drop_shogi_mini,119,13,"our own 3x4 drop shogi: chief, runner, leaper, soldier, captain; drops; capturing the chief wins; no move loses; fourfold repetition draws",80 random games,0 problems
+dobutsu_shogi,109,14,"the published 3x4 shogi: lion, giraffe, elephant, chick and hen; drops; promotion; catching the lion or the try wins; no move loses; threefold repetition draws",100 random games,0 problems
+race_dice,153,12,"chance (GDL-II): a backgammon-like race, two dice of 1-3, blocks, hits, bearing off, both dice used if possible, else the larger",25 random games,0 problems
+tricks_mini,87,10,"three players, chance and hidden hands (GDL-II): follow suit, hearts trumps",120 random games,0 problems
+light_cycles_3p,45,6,three players moving at once; trails become walls,"the first 3,000 states (breadth first) and 300 random games",0 problems
+peg_solitaire,107,3,one player: jumps on the 33-hole English cross,"60 random games, and one solution replayed",0 problems

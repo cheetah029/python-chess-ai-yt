@@ -1,0 +1,7 @@
+table,reaches,verdict,why
+`beside`,legal,language,board geometry: orthogonally adjacent cells
+`index`,"goal, legal, next, terminal",language,board coordinates
+`line`,"goal, legal, next, terminal",language,board geometry: three cells in a row or a column
+`opening`,legal,rule,the corners and the centre black may open from: the opening rule's content
+`opponent`,"goal, legal, next, terminal",language,vocabulary: who the other player is
+`succ`,"goal, legal, next, terminal",language,board geometry: the next row or column

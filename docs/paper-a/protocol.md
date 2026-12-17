@@ -35,6 +35,7 @@ circularity, and the user must review it.
 | annotation packet (`docs/paper-a/annotation/`) | Claude | blank; for human annotators |
 | held-out games and their simulators (`lgref/bench/games/`, `lgref/bench/simulators.py`, 2026-12-08) | Claude | checked against a second implementation; no grouping method has seen them (see "The held-out games") |
 | held-out reference sheets, kinds, fixed-table verdicts and full-coverage removals (`lgref/bench/references/`, `lgref/bench/variants_full/`, #534) | a fresh Claude agent, blind to every grouping, to the method and to every result, from the plain words and the GDL only (2026-12-08) | **provisional**, like every sheet; 33 rules: 29 coverage variants (1 no_effect), 4 alternatives, 4 not covered; see `docs/paper-a/reference-coverage.md` |
+| held-out games of the second batch, their simulators, reference sheets, kinds, fixed-table verdicts and full-coverage removals (#560, 2026-12-14) | written by the games' author (Claude), blind to every grouping and every result (not a second, fresh agent as for #534) | **provisional**; 44 rules: 39 coverage variants, 5 not covered; see `docs/paper-a/reference-coverage.md` |
 | full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
 | reference sheets, kinds, fixed-table verdicts, targeted and full-coverage removals of the three relatives of dev games (#559) | Claude, blind to every grouping and result, from the plain words and the GDL only (2026-12-14) | **provisional**, like every sheet; mirrors the family's other dev game; 17 rules: 14 coverage variants, 3 not covered |
 
@@ -168,8 +169,8 @@ game, and a test checks that their reachable states coincide.
 | kalah_mini | 92 | exhaustive: all 113 reachable states | 0 problems |
 | dotsboxes_2x2 | 55 | exhaustive: all 5,349 reachable states | 0 problems |
 | hex_3x3 | 34 | exhaustive: all 5,514 reachable states | 0 problems |
-| checkers_4x4 | 81 | exhaustive: all 1,556 reachable states | 0 problems |
-| foxgeese_mini | 91 | 3,000 random games, 21,866 distinct states | 0 problems |
+| checkers_4x4 | 83 | 3,000 random games played to their end, 1,642 distinct states (since #575: threefold repetition, not a turn limit; it had 81 statements and 1,556 states) | 0 problems |
+| foxgeese_mini | 72 | exhaustive: all 37,701 reachable states (since #575: no turn limit, and the traditional rule that the fox wins when the geese can no longer trap him; it had 91 statements, checked on 3,000 random games) | 0 problems |
 | chomp_3x3 | 31 | exhaustive: all 38 reachable states | 0 problems |
 | synth_independent | 33 | exhaustive: all 73 reachable states | 0 problems |
 | synth_shared | 33 | exhaustive: all 73 reachable states | 0 problems |
@@ -181,6 +182,28 @@ Random play never traps the fox, so the geese's win is exercised only
 by hand-built positions (tested) and, in stage 5, by probes.
 
 No grouping method was run on these games before they were committed.
+
+### Test games added after the V1-V2.2 freezes (#588)
+
+On 2026-12-15, at the user's decision, two games joined the test set by
+the family rule (a relative of a test game belongs in the test set).
+They were written by Claude in infix HRF before any grouping method was
+run on them, and are LABELLED as added after the V1, V2.0, V2.1 and V2.2
+freezes: every recorded result covers the fifteen games of
+`catalog.TEST_BEFORE_588`, and the frozen versions' results on the two
+new games are reported post-freeze.
+
+| game | statements | rules | kind | check against the simulator | result |
+|---|---|---|---|---|---|
+| checkers_8x8 | 142 | 9 | English draughts (checkers_4x4's family): forced capture, multiple jumps with the same piece, crowning ends the move, no move loses, a third repetition draws | 60 random games | 0 problems |
+| holdem_mini | 195 | 10 | a small hold'em (Leduc's family), GDL-II: 8 cards, antes, three betting rounds of 2, 4 and 4, two public cards, pairs | 150 random games | 0 problems |
+
+Lengths over 1,000 simulator games to their natural end (median / 95th
+percentile / longest plies): draughts 62 / 139 / 211 (39 drawn by
+repetition), hold'em 7 / 12 / 15 (744 folds, 256 showdowns). Draughts
+has finitely many positions between captures and men's moves, so the
+threefold rule ends every play; a hand of hold'em has at most three
+rounds of four bets. Tests: `lgref/tests/test_paper_a_test_batch3.py`.
 
 ### The large development games (#491)
 
@@ -329,11 +352,11 @@ asymmetric moves.
 
 | game | statements | kind | check | result |
 |---|---|---|---|---|
-| lightsout_3x3 | 37 | one player, toggles, six presses | all 769 reachable states | 0 problems |
+| lightsout_3x3 | 27 | one player, toggles; ends when solved (no press limit since #575) | all 512 reachable states | 0 problems |
 | goofspiel_3 | 64 | simultaneous bids, scores | all 53 reachable states | 0 problems |
 | pentago_lite | 72 | place then turn a quadrant | 3,000 random games, 36,981 states | 0 problems |
 | battleship_mini | 42 | GDL-II, hidden ships, shots | first 200,000 states (breadth first) | 0 problems |
-| snakesladders_mini | 83 | GDL-II, random die, ladder and snake | all 337 reachable states | 0 problems |
+| snakesladders_mini | 59 | GDL-II, random die, ladder and snake (no turn limit since #575) | all 49 reachable states | 0 problems |
 | domineering_4x4 | 41 | asymmetric dominoes | all 2,443 reachable states | 0 problems |
 
 Each was written by Claude in infix HRF from rules first stated in plain
@@ -370,6 +393,49 @@ reference sheets and the removals are written by a fresh Claude agent
 that has seen no grouping and no result, from the plain words and the
 GDL only, as for the full-coverage removals of the other games (#505).
 The annotation packets (`docs/paper-a/annotation/<game>/`) are blank.
+
+### The held-out games, second batch (#560, 2026-12-14)
+
+At the user's instruction (include as many games as possible), six more
+held-out games joined the same set, from families in no set: at least
+three with hidden information or chance, and one large game.
+Three men's morris was planned and replaced by Konane before it was
+written: morris has no natural end (the pieces can shuffle for ever),
+while in Konane every move captures, so the game always ends by its own
+rules. The property-trading game is our own design (generic names, its
+own board), and it has no round limit: there is no salary, so coins
+only change hands or go to the bank (a mortgage brings in 1 coin and
+costs 2 to redeem), and it ends by bankruptcy alone, with probability
+one. Over 1,000 simulator games played to their end: median 44 plies,
+95th percentile 77, longest 147. A first draft named after a commercial
+game, with a ten-round limit, was replaced before merging, at the
+user's decision (no artificial limits, no commercial names). Mastermind
+keeps its three rows: a limited number of rows is the real game's rule
+and its scoring structure.
+
+| game | statements | kind | check | result |
+|---|---|---|---|---|
+| mastermind_mini | 41 | GDL-II: a secret code, black and white answer pegs | all 5,923 reachable states | 0 problems |
+| pig_dice | 54 | a random die: roll or hold, a 1 busts | all 910 reachable states | 0 problems |
+| liarsdice_mini | 59 | GDL-II: hidden dice, rising bids, a call | all 208 reachable states | 0 problems |
+| konane_mini | 65 | an opening of removals, then jumping captures | all 3,863 reachable states | 0 problems |
+| atarigo_3x3 | 44 | capture by liberties (recursive groups) | all 5,752 reachable states | 0 problems |
+| property_mini | 219 | LARGE, a random die and cards: buying, rent, sets, stations, houses, mortgages, tax, chance, jail; ends by bankruptcy alone | 3,000 random games (ten seeded runs of 300, 11,582 to 12,537 distinct states each; about 4 minutes per run) | 0 problems |
+
+Every game is played to its natural end in every check: no ply limit
+is used. Each is checked against a plain-Python implementation
+(`lgref.bench.simulators`) as the first batch was; the check fails on
+two mutated descriptions per game
+(`lgref/tests/test_paper_a_heldout_batch2.py`). The guard's
+fingerprints cover all twelve held-out games. No grouping method was
+run on them.
+
+**Their references** were written by the same agent that wrote the
+games, blind to every grouping and every result, from the plain words
+and the descriptions (`docs/paper-a/reference-coverage.md`). Unlike the
+first batch's, they are not the work of a second, fresh agent: the
+author of the references knew the games' design. They are provisional
+like every sheet.
 
 ## Reference variants and probes
 
@@ -1212,3 +1278,96 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   - *Design changes approved before writing:* peg solitaire uses the
     33-hole English cross, since the 21-hole cross first proposed cannot
     be reduced to one peg from any starting hole (exhaustive search).
+
+- **2026-12-14 (#560), six more held-out games, at the user's
+  instruction.**
+  - *What.* A second batch of six held-out games in the same set (see
+    "The held-out games, second batch"). The development and test sets
+    do not change.
+  - *Blindness.* The guard refuses every grouping method on all twelve
+    until the declared final run. The second batch's references were
+    written by the games' author, blind to groupings and results, not by
+    a second agent.
+
+- **2026-12-14 (#565), at the user's instruction: percepts are behaviour.**
+  Declared before the code.
+  - *The gap.* The atom set (legal, next, terminal, goal) never held
+    GDL-II percepts. A change to what a player is TOLD (a `sees` rule)
+    changed no atom, so it looked like no change at all. Such a change is
+    a rule change: what a player knows changes how the game is played.
+    It is why every hidden-information sheet marks its `seeing` rule
+    "not covered".
+  - *The correction.* A fifth atom kind:
+    `sees(s, joint, role)` = the set of percepts `role` receives when
+    `joint` is played at s. It is evaluated exactly where `next` is: at
+    every non-terminal state of S, for every joint move, and compared on
+    joint moves that are legal in every description compared, as `next`
+    is. A description with no percept for such a move tells the
+    player nothing there (the empty set), so removing a `sees` rule is
+    visible. In the ablation metrics a percept atom names its action as
+    a successor atom does. Nothing else in the atom set, in S or in any metric's definition
+    changes. Games without `sees` get no percept atoms, so all their
+    results are unchanged.
+  - *Old results.* Every version (V1, the baselines, V2.0, V2.1, V2.2,
+    V2.3) is rescored on the games with `sees`. Old and new numbers are
+    reported side by side, labelled as a measurement correction. The old
+    numbers stay in the record.
+  - *What it allows.* Targeted changes may now change percepts only, and
+    `seeing` rules become coverable.
+  - *The remaining limit.* GDL-III `knows` depends on the play history.
+    Positions reached in play carry it (#513), but probe states carry an
+    empty history, so a `knows`-only change is visible only at the
+    states play reaches.
+- **2026-12-15 (#588), at the user's decision: two test games added
+  after the V1-V2.2 freezes.**
+  - *What.* checkers_8x8 (English draughts) and holdem_mini, relatives of
+    checkers_4x4 and Leduc hold'em, join the test set by the family rule
+    (see "Test games added after the V1-V2.2 freezes").
+  - *No recorded number changes.* Every recorded test-set run covers the
+    fifteen games of `catalog.TEST_BEFORE_588`; `catalog.frozen_split`
+    returns them, and the tests that pin records name them.
+  - *Results.* The frozen versions' results on the two games are run
+    and reported post-freeze, never pooled silently with the frozen
+    numbers.
+
+- **2026-12-14 (#575), no artificial limits, at the user's decision.**
+  - *The rule.* A game ends only by its own natural rules. A limit added
+    only to force an end is a cap: it cuts the game off. Fixed-length
+    structure that IS the game (Homestead's seasons, a fixed hand of
+    cards, Mastermind's rows) stays.
+  - *Held-out (before any held-out run):* Lights Out loses its six-press
+    budget (classic Lights Out has none; every 3x3 panel can be put out,
+    so play ends with probability one); snakes and ladders loses its
+    twenty-turn draw (every reachable square can still reach 9). Their
+    sheets and full-coverage removals were revised by Claude, not their
+    original blind author: the limit's rule and every edit and probe
+    that relied on it are gone; nothing else changed.
+  - *Test (measured by frozen versions):* checkers' 16-turn draw is
+    replaced by draughts' threefold-repetition draw, with the record of
+    positions in the state (cleared by a capture or a man's step, so
+    every game is finite); skirmish loses its eight-turn draw (it has no
+    draw rule; an ending is reachable from every one of its 108,992
+    states); fox and geese loses the fox's 20-turn win. Without it 52 of its
+    37,733 reachable states could never end (three geese on the far
+    row, the fox below them), so the traditional rule "the fox wins
+    when the geese can no longer trap him" was written in, as: every
+    goose left stands on the far row. It holds in 106 non-terminal
+    states, in none of which a geese win is reachable: the 52 dead ones,
+    and 54 whose only reachable ending is a fox win anyway, so no
+    outcome changes; the fox's goal values are those of any fox win
+    (100, the geese 0). Every game now ends.
+    The frozen versions are rerun on the changed games and reported
+    next to the old numbers, labelled post-freeze.
+  - *Old records stay reproducible.* No recorded number changes. Each
+    changed game's description, sheet, variants, kinds and fixed-table
+    entries are kept as they were, under `lgref/bench/frozen/before575/`
+    (one mapping, `catalog.FROZEN_COPIES`), and code that reproduces a
+    record made before #575 reads them under `catalog.as_of('before575')`:
+    the V2.1 and V2.2 snapshots and the V2.0/V2.1 review groupings. The
+    held-out guard refuses both the current and the frozen copies of the
+    held-out games (`lgref/tests/test_paper_a_frozen_copies.py`).
+  - *Measured lengths* (1,000 random games each, every game to its
+    natural end): Lights Out median 385 presses, longest 4,678; snakes
+    median 10 plies, longest 62; checkers median 6, longest 34;
+    skirmish median 16, longest 121; fox and geese median 34, longest
+    152.

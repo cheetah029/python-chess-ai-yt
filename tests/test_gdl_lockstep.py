@@ -41,7 +41,8 @@ import pygame  # noqa: E402
 pygame.init()
 
 from ggp import lockstep  # noqa: E402
-from ggp.lockstep_scenarios import scenarios  # noqa: E402
+from ggp.lockstep_scenarios import (  # noqa: E402
+    from_position, royal_capturing_promotions, scenarios, scripted_then)
 
 GDL = os.path.join(HERE, '..', 'docs', 'gdl', 'integrated.gdl')
 
@@ -71,6 +72,8 @@ PLAN = [
     ('tiny_activate_by_capture', range(3), 300),
     ('tiny_boulder', range(3), 300),
     ('tiny_by_promotion', range(3), 300),
+    ('tiny_promotion_takes_royal', range(4), 300),
+    ('tiny_manipulated_promotion_takes_royal', range(4), 300),
     ('tiny_limit', range(3), 300),
     ('tiny_rare_captures', range(6), 300),
     ('promotion', range(6), 300),
@@ -139,6 +142,43 @@ def test_each_repetition_scenario_forbids_a_third_occurrence(name):
 def test_the_manipulation_scenario_manipulates():
     total, _forms = _totals({'repetition_manipulate'})
     assert total['manipulations'] >= 20, total
+
+
+ROYAL_PROMOTIONS = [
+    (name, index, layout)
+    for name, layouts in sorted(royal_capturing_promotions().items())
+    for index, layout in enumerate(layouts)]
+
+
+@pytest.mark.parametrize('name,index,layout', ROYAL_PROMOTIONS,
+                         ids=['{}-{}'.format(n, i)
+                              for n, i, _l in ROYAL_PROMOTIONS])
+def test_a_promotion_that_takes_a_royal_measures_without_it(name, index,
+                                                            layout):
+    """#570: a promotion that captures a royal and switches the Tiny
+    Endgame on records the distance of the RESULTING position (known by
+    hand), not the distance to the royal it just captured. Before the
+    fix the GDL recorded the ghost distance."""
+    pieces, mover, term, distance, ghost = layout
+    assert distance != ghost            # the case tells the two apart
+    engine, ggp = from_position(GDL, pieces, mover=mover)
+    assert not engine.board.tiny_endgame_active
+    # compare_state=False: the asserts below name the values themselves.
+    lockstep.play(engine, ggp, scripted_then([term], None), max_plies=1,
+                  compare_state=False)
+    counts = sorted(f for f in ggp.state
+                    if isinstance(f, tuple) and f[0] == 'distance_count')
+    assert ('tiny_endgame_active',) in ggp.state
+    assert counts == [('distance_count', str(distance), '1')], counts
+    assert engine.board.tiny_endgame_active
+    assert [(d, n) for d, n in enumerate(engine.board.distance_counts)
+            if n] == [(distance, 1)]
+
+
+@pytest.mark.parametrize('name', sorted(royal_capturing_promotions()))
+def test_the_royal_promotion_scenarios_switch_the_rule_on(name):
+    total, _forms = _totals({name})
+    assert total['tiny_activated'] >= 1, (name, total)
 
 
 def test_a_stale_freeze_is_caught():

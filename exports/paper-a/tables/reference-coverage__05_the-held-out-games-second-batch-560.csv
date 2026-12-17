@@ -1,0 +1,8 @@
+game,rules,coverage,alternatives,not covered
+mastermind_mini,7,6,—,seeing
+pig_dice,7,6,—,seeing
+liarsdice_mini,7,5,—,"seeing, alternation"
+konane_mini,4,3,—,opening
+atarigo_3x3,5,5,—,—
+property_mini,14,14,—,—
+total,44,39,0,5

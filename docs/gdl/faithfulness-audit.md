@@ -108,6 +108,7 @@ check will fill the evidence column.
 | A king capturing the boulder is a capture here | `capture_turn(move(..)) :- occupied(..)` | exact | test_gdl_tiny_endgame_filter |
 | Limit: a non-capture turn may not push the resulting distance's count above 3; all captures exempt | `tiny_endgame_forbids` on every move / transform / manipulate legal rule; `resulting_royal_distance`; `capture_turn` | exact | test_gdl_tiny_endgame_filter (hand-built cases, engine cross-validation, mutations) |
 | Deactivation when a capture leaves the position unqualified | `after(tiny_endgame_active)` capture clause rests on the sketch | **sketched** | Fix 5 |
+| The royal distance is measured in the resulting position, a royal captured by the turn left out | `turn_squares`, `royal_after`, `resulting_royal_distance` | exact since #570 (was **wrong**: `turn_squares` listed no promotion, so a promotion that captured a royal and switched the rule on recorded the distance to the captured royal) | tests/test_gdl_lockstep.py (`tiny_promotion_takes_royal`, `tiny_manipulated_promotion_takes_royal`, hand-built distances) |
 
 ## Fixes, in order (one issue and PR each)
 
