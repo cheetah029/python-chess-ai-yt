@@ -11,7 +11,8 @@ BEHAVIOUR is a set of ATOMS evaluated at every state of S:
 
   legal(s, role, move)   is `move` legal for `role` in s
   next(s, joint)         the successor of a joint move (for joint moves
-                         legal in every description compared)
+                         legal in every description compared), held as
+                         a 128-bit digest of the state (#589)
   terminal(s)            does s end the game
   goal(s, role)          the goal values (at states terminal in every
                          description compared)
@@ -35,6 +36,7 @@ goal values for one role -- where the unmodified game is not already
 ill-formed in the same way at that state (see `validity`).
 """
 
+import hashlib
 import itertools
 import re
 
@@ -85,6 +87,25 @@ def state_set(game, base_text=None):
     return ordered, how
 
 
+def successor_key(state):
+    """A 128-bit digest standing for a successor state (#589).
+
+    Successor states are only ever compared for equality (here and in
+    `ablation_metrics.atoms`), so a digest of the state's canonical form
+    gives the same answers as the state itself, barring a collision
+    (probability about n**2 / 2**129 for n distinct states). Storing
+    the full state cost about 11.5 KB per state and made the removal
+    check of large games need tens of GB. A GDL-III `Position` includes
+    its play history. A value that is already a digest passes through,
+    so behaviours made before this change compare correctly."""
+    if isinstance(state, bytes):
+        return state
+    facts = sorted(repr(fact) for fact in state)
+    history = getattr(state, 'history', None)
+    text = repr((facts, history)) if history is not None else repr(facts)
+    return hashlib.blake2b(text.encode('utf-8'), digest_size=16).digest()
+
+
 class Behaviour(object):
     """Atoms of one description over S. `loads` False means none."""
 
@@ -97,7 +118,7 @@ class Behaviour(object):
         self.legal = {}      # (s, role) -> frozenset of moves
         self.terminal = {}   # s -> bool
         self.goal = {}       # (s, role) -> frozenset of values
-        self.next = {}       # (s, joint) -> frozenset state
+        self.next = {}       # (s, joint) -> successor_key(state)
         self.sees = {}       # (s, joint, role) -> frozenset of percepts
         self.roles = ()
 
@@ -147,8 +168,8 @@ def behaviour(text, states):
                     for role in game.roles:
                         out.sees[(index, joint, role)] = frozenset(
                             game.percepts(role, moves))
-                out.next[(index, joint)] = wellformed.successor(
-                    game, state, moves)
+                out.next[(index, joint)] = successor_key(
+                    wellformed.successor(game, state, moves))
         except Exception as exc:                   # noqa: BLE001
             out.error = 'state {}: {}: {}'.format(index, type(exc).__name__,
                                                   exc)
@@ -174,8 +195,9 @@ def _atoms(base, ref, cand):
                          move in cand.legal.get(key, ())))
     for key in sorted(set(base.next) & set(ref.next) & set(cand.next),
                       key=repr):
-        rows.append((('next', key), base.next[key], ref.next[key],
-                     cand.next[key]))
+        rows.append((('next', key), successor_key(base.next[key]),
+                     successor_key(ref.next[key]),
+                     successor_key(cand.next[key])))
     for key in sorted(set(base.goal) & set(ref.goal) & set(cand.goal),
                       key=repr):
         rows.append((('goal', key), base.goal[key], ref.goal[key],

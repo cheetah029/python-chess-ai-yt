@@ -65,8 +65,9 @@ def atoms(beh):
     for (index, role), values in beh.goal.items():
         for value in values:
             out.add(('goal', index, role, value))
+    from lgref.bench.behaviour import successor_key
     for (index, joint), successor in beh.next.items():
-        out.add(('next', index, joint, successor))
+        out.add(('next', index, joint, successor_key(successor)))
     percept_map = getattr(beh, 'sees', None) or {}
     for (index, joint, role), percepts in percept_map.items():
         for percept in percepts:
