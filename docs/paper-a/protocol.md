@@ -1308,6 +1308,18 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     the same way once #568 and #577, which change them, have landed.
   - *Results.* The frozen versions' results on these games are rerun on
     the fixed descriptions and reported next to the old numbers.
+  - *Old records stay reproducible (stage 'before579').* No recorded
+    number changes. As for #575, each fixed game's description, sheet,
+    variants, kinds and fixed-table entries are kept as they were, under
+    `lgref/bench/frozen/before579/` (`catalog.FROZEN_COPIES`). The code
+    that reproduces a record made before both changes reads every frozen
+    copy, `catalog.as_of(*catalog.ALL_STAGES)`: the V2.1 and V2.2
+    snapshots, the V2.0/V2.1 review groupings and the human-check items.
+    `as_of` takes several stages; a game frozen at more than one stage in
+    force reads its earliest copy. The metric-11 rows of these four games
+    are the same on the old and the fixed descriptions, so that table
+    keeps reading 'before575' alone
+    (`lgref/tests/test_paper_a_frozen_copies_579.py`).
   - *Not changed here:* `behaviour.validity`'s `_defects` checks only for
     two goal values, not for none. Adding that check would change which
     interventions count as valid, so it is a separate, declared

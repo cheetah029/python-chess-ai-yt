@@ -261,7 +261,8 @@ def game(name):
 # ---- frozen copies: games as they were when a record was made -------------
 #
 # A change to a game after records were made on it (#575: limits added
-# only to force an end were removed) must not change those records. The
+# only to force an end were removed; #579: missing goal values added)
+# must not change those records. The
 # description, sheet, variants and kinds of each changed game are kept,
 # as they were, under frozen/<stage>/, and code that reproduces a record
 # made before the change reads them under `as_of(stage)`. Everything
@@ -269,35 +270,49 @@ def game(name):
 
 FROZEN_DIR = os.path.join(HERE, 'frozen')
 
-#: {stage: games whose files changed at that stage}. 'before575': the
-#: records of V1 to V2.2 and every recorded test-set or held-out number
-#: made before #575 (2026-12-14).
+#: {stage: games whose files changed at that stage}, in the order the
+#: stages happened. 'before575': the records of V1 to V2.2 and every
+#: recorded test-set or held-out number made before #575 (2026-12-14).
+#: 'before579': the same records on the four development games whose
+#: missing goal values #579 added (2026-12-15).
 FROZEN_COPIES = {
     'before575': ('checkers_4x4', 'foxgeese_mini', 'skirmish',
                   'lightsout_3x3', 'snakesladders_mini'),
+    'before579': ('tictactoe', 'nim', 'corridor', 'dropthree'),
 }
+
+#: Every stage, oldest first: what a record made before every change
+#: reads (V1 to V2.2, the V2.0/V2.1 reviews, the human-check items).
+ALL_STAGES = tuple(FROZEN_COPIES)
 
 _AS_OF = []
 
 
 @contextlib.contextmanager
-def as_of(stage):
-    """Within the block, the games changed at `stage` are read as they
-    were before it: their description (`game_path`), reference sheet,
-    targeted and full-coverage variants and kinds."""
-    if stage not in FROZEN_COPIES:
-        raise KeyError('no frozen copies for {!r}'.format(stage))
-    _AS_OF.append(stage)
+def as_of(*stages):
+    """Within the block, the games changed at each of `stages` are read
+    as they were before that change: their description (`game_path`),
+    reference sheet, targeted and full-coverage variants and kinds. A
+    game frozen at several stages in force reads its EARLIEST copy (the
+    oldest stage, in `FROZEN_COPIES` order): a record made before the
+    first change saw that copy."""
+    if not stages:
+        raise ValueError('as_of needs at least one stage')
+    for stage in stages:
+        if stage not in FROZEN_COPIES:
+            raise KeyError('no frozen copies for {!r}'.format(stage))
+    _AS_OF.extend(stages)
     try:
         yield
     finally:
-        _AS_OF.pop()
+        del _AS_OF[len(_AS_OF) - len(stages):]
 
 
 def frozen_stage(name):
-    """The stage whose frozen copy of `name` is in force, or None."""
-    for stage in reversed(_AS_OF):
-        if name in FROZEN_COPIES[stage]:
+    """The stage whose frozen copy of `name` is in force, or None: the
+    earliest stage in force that froze `name`."""
+    for stage in FROZEN_COPIES:
+        if stage in _AS_OF and name in FROZEN_COPIES[stage]:
             return stage
     return None
 
