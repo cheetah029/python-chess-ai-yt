@@ -1,0 +1,54 @@
+{
+ "c3ft": {
+  "label": "C3F+K3t",
+  "commit": "f3d235c1e61c532ac53da0c0e8bba84466fe7561",
+  "n_pool": 507,
+  "rows": 941,
+  "closest": {
+   "pool": {
+    "no_drought": {
+     "exactness": 106,
+     "collateral": 53,
+     "f1": 0.0
+    },
+    "no_heating": {
+     "exactness": 60,
+     "collateral": 0,
+     "f1": 0.6938775510204082
+    },
+    "no_raid": {
+     "exactness": 0,
+     "collateral": 0,
+     "f1": 1.0
+    },
+    "no_wolves": {
+     "exactness": 0,
+     "collateral": 0,
+     "f1": 1.0
+    }
+   },
+   "pool+groups": {
+    "no_drought": {
+     "exactness": 106,
+     "collateral": 53,
+     "f1": 0.0
+    },
+    "no_heating": {
+     "exactness": 60,
+     "collateral": 0,
+     "f1": 0.6938775510204082
+    },
+    "no_raid": {
+     "exactness": 0,
+     "collateral": 0,
+     "f1": 1.0
+    },
+    "no_wolves": {
+     "exactness": 0,
+     "collateral": 0,
+     "f1": 1.0
+    }
+   }
+  }
+ }
+}
