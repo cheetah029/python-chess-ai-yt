@@ -1456,7 +1456,9 @@ class Skirmish(object):
 
     def goals(self, state):
         lost = self._guardless(state)
-        return {p: ({100} if (set(self.roles) - {p}) & lost else set())
+        # the loser's 0 (#603, the #579 fix)
+        return {p: ({100} if (set(self.roles) - {p}) & lost
+                    else {0} if p in lost else set())
                 for p in self.roles}
 
     def next(self, state, moves):
@@ -1541,7 +1543,10 @@ class BreakthroughMini(object):
             other = 'black' if role == 'white' else 'white'
             won = role in arrived or (other == mover and
                                       self._blocked(board, mover))
-            out[role] = {100} if won else set()
+            # the loser's 0 (#603, the #579 fix)
+            lost = other in arrived or (role == mover and
+                                        self._blocked(board, mover))
+            out[role] = {100} if won else ({0} if lost else set())
         return out
 
     def next(self, state, moves):
