@@ -66,7 +66,7 @@ one table per metric.
 
 ## Metric 1: Rule changes (exactness), primary
 
-Functional differences in game rules: |atoms(A) Δ atoms(R)| over all four kinds of atom on the state set S, for the method's closest ablation A of a rule and the reference ablation R. 0 means functionally exact. Cell: rules with 0 / n, n = the game's targeted rules.
+Functional differences in game rules: |atoms(A) Δ atoms(R)| over every kind of atom on the state set S (legal moves, endings, payoffs, successors, and since #565 percepts), for the method's closest ablation A of a rule and the reference ablation R. 0 means functionally exact. Cell: rules with 0 / n, n = the game's targeted rules.
 
 | game | V0 (V0.0) | V1 (V1.8) | V2 (V2.2) | V2 top-k | V0 (V2 shapes) | V0 (V2.2 shapes) | ‖ | lgref_postfreeze_noterminal † | singletons | name_tokens | link_communities | louvain_hard | leiden | leiden_hard | dependency_louvain | components | one_group |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -218,6 +218,37 @@ The successor part of exactness: (state, joint move, next state) triples present
 - V2 − V0 (V2 shapes), dev: mean wins / ties / losses over draws: 1.0 / 11.0 / 0.0
 - **V2 − V1, test**: wins / ties / losses over the 20 targeted rules: 20 / 0 / 0
 - V2 − V0 (V2 shapes), test: mean wins / ties / losses over draws: 0.0 / 19.9 / 0.1
+
+## Metric 5b: Rule changes in percepts
+
+The percept part of exactness (#565, #594): (state, joint move, role, percept) facts a role is told in exactly one of A and R. Zero on games without percepts: records made before #565 hold no percept part, and no game with targeted changes in them has percepts (a test checks this). Numbered 5b so that every metric number cited before it was added stays the same. Cell: rules with 0 / n, n = the game's targeted rules.
+
+| game | V0 (V0.0) | V1 (V1.8) | V2 (V2.2) | V2 top-k | V0 (V2 shapes) | V0 (V2.2 shapes) | ‖ | lgref_postfreeze_noterminal † | singletons | name_tokens | link_communities | louvain_hard | leiden | leiden_hard | dependency_louvain | components | one_group |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Development games** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| tictactoe | 1.60 [1.27, 1.87]/2 | 0/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | 2/2 | 0/2 | 0/2 |
+| nim | 0.87 [0.53, 1.20]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| corridor | 2.00 [2.00, 2.00]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 |
+| breakthrough5 | 2.40 [2.00, 2.80]/3 | 3/3 | 3/3 | 3/3 | 3.00 [3.00, 3.00]/3 | same interventions as V0 (V2 shapes) |  | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 |
+| othello4 | 2.70 [2.30, 3.00]/3 | 3/3 | 3/3 | 3/3 | 3.00 [3.00, 3.00]/3 | same interventions as V0 (V2 shapes) |  | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 |
+| **dev total** | 9.57 [8.87, 10.27]/12 | 10/12 | 12/12 | 12/12 | 12.00 [12.00, 12.00]/12 | same interventions as V0 (V2 shapes) |  | 10/12 | 12/12 | 12/12 | 10/12 | 10/12 | 8/12 | 8/12 | 10/12 | 2/12 | 0/12 |
+| **Test games** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| skirmish | 3.00 [3.00, 3.00]/3 | 3/3 | 3/3 | 3/3 | 3.00 [3.00, 3.00]/3 | same interventions as V0 (V2 shapes) |  | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 |
+| kalah_mini | 1.87 [1.67, 2.00]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 |
+| dotsboxes_2x2 | 1.80 [1.53, 2.00]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 |
+| hex_3x3 | 0.83 [0.70, 0.97]/1 | 0/1 | 1/1 | 1/1 | 1.00 [1.00, 1.00]/1 | same interventions as V0 (V2 shapes) |  | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 | 0/1 | 0/1 |
+| checkers_4x4 | 2.00 [2.00, 2.00]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 |
+| foxgeese_mini | 1.80 [1.60, 2.00]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 |
+| chomp_3x3 | 0.53 [0.27, 0.87]/2 | 0/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 2/2 | 0/2 | 0/2 |
+| synth_independent | 1.93 [1.80, 2.00]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 |
+| synth_shared | 1.53 [1.20, 1.80]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 |
+| synth_redundant | 1.87 [1.67, 2.00]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 |
+| **test total** | 17.17 [16.37, 17.97]/20 | 17/20 | 20/20 | 20/20 | 20.00 [20.00, 20.00]/20 | same interventions as V0 (V2 shapes) |  | 13/20 | 20/20 | 20/20 | 20/20 | 19/20 | 17/20 | 19/20 | 12/20 | 0/20 | 0/20 |
+
+- **V2 − V1, dev**: wins / ties / losses over the 12 targeted rules: 2 / 10 / 0
+- V2 − V0 (V2 shapes), dev: mean wins / ties / losses over draws: 0.0 / 12.0 / 0.0
+- **V2 − V1, test**: wins / ties / losses over the 20 targeted rules: 3 / 17 / 0
+- V2 − V0 (V2 shapes), test: mean wins / ties / losses over draws: 0.0 / 20.0 / 0.0
 
 ## Metric 6: Breakage (collateral > 0)
 
@@ -456,7 +487,7 @@ The same tables, with every intervention built by deleting the whole group (`int
 
 ### Metric 1: Rule changes (exactness), primary · delete-group
 
-Functional differences in game rules: |atoms(A) Δ atoms(R)| over all four kinds of atom on the state set S, for the method's closest ablation A of a rule and the reference ablation R. 0 means functionally exact. Cell: rules with 0 / n, n = the game's targeted rules.
+Functional differences in game rules: |atoms(A) Δ atoms(R)| over every kind of atom on the state set S (legal moves, endings, payoffs, successors, and since #565 percepts), for the method's closest ablation A of a rule and the reference ablation R. 0 means functionally exact. Cell: rules with 0 / n, n = the game's targeted rules.
 
 | game | V0 (V0.0) | V1 (V1.8) | V2 (V2.2) | V2 top-k | V0 (V2 shapes) | V0 (V2.2 shapes) | ‖ | lgref_postfreeze_noterminal † | singletons | name_tokens | link_communities | louvain_hard | leiden | leiden_hard | dependency_louvain | components | one_group |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -608,6 +639,37 @@ The successor part of exactness: (state, joint move, next state) triples present
 - V2 − V0 (V2 shapes), dev: mean wins / ties / losses over draws: 0.0 / 12.0 / 0.0
 - **V2 − V1, test**: wins / ties / losses over the 20 targeted rules: 16 / 4 / 0
 - V2 − V0 (V2 shapes), test: mean wins / ties / losses over draws: 2.0 / 17.9 / 0.1
+
+### Metric 5b: Rule changes in percepts · delete-group
+
+The percept part of exactness (#565, #594): (state, joint move, role, percept) facts a role is told in exactly one of A and R. Zero on games without percepts: records made before #565 hold no percept part, and no game with targeted changes in them has percepts (a test checks this). Numbered 5b so that every metric number cited before it was added stays the same. Cell: rules with 0 / n, n = the game's targeted rules.
+
+| game | V0 (V0.0) | V1 (V1.8) | V2 (V2.2) | V2 top-k | V0 (V2 shapes) | V0 (V2.2 shapes) | ‖ | lgref_postfreeze_noterminal † | singletons | name_tokens | link_communities | louvain_hard | leiden | leiden_hard | dependency_louvain | components | one_group |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **Development games** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| tictactoe | 1.53 [1.20, 1.80]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 |
+| nim | 0.13 [0.00, 0.33]/2 | 0/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| corridor | 2.00 [2.00, 2.00]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 |
+| breakthrough5 | 2.60 [2.20, 2.90]/3 | 0/3 | 3/3 | 3/3 | 3.00 [3.00, 3.00]/3 | same interventions as V0 (V2 shapes) |  | 0/3 | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 | 0/3 | 3/3 | 0/3 | 0/3 |
+| othello4 | 2.80 [2.50, 3.00]/3 | 3/3 | 3/3 | 3/3 | 3.00 [3.00, 3.00]/3 | same interventions as V0 (V2 shapes) |  | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 | 0/3 |
+| **dev total** | 9.07 [8.50, 9.63]/12 | 7/12 | 12/12 | 12/12 | 12.00 [12.00, 12.00]/12 | same interventions as V0 (V2 shapes) |  | 7/12 | 12/12 | 12/12 | 12/12 | 9/12 | 7/12 | 7/12 | 7/12 | 2/12 | 0/12 |
+| **Test games** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+| skirmish | 3.00 [3.00, 3.00]/3 | 3/3 | 3/3 | 3/3 | 3.00 [3.00, 3.00]/3 | same interventions as V0 (V2 shapes) |  | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 |
+| kalah_mini | 1.67 [1.40, 1.93]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 |
+| dotsboxes_2x2 | 1.53 [1.20, 1.80]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 |
+| hex_3x3 | 0.43 [0.23, 0.60]/1 | 0/1 | 1/1 | 1/1 | 1.00 [1.00, 1.00]/1 | same interventions as V0 (V2 shapes) |  | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 | 0/1 | 0/1 |
+| checkers_4x4 | 1.87 [1.67, 2.00]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 |
+| foxgeese_mini | 1.80 [1.60, 2.00]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 |
+| chomp_3x3 | 1.20 [0.87, 1.53]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 |
+| synth_independent | 0.87 [0.53, 1.20]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 |
+| synth_shared | 0.20 [0.00, 0.47]/2 | 0/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 0/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 2/2 | 0/2 | 0/2 | 0/2 |
+| synth_redundant | 1.33 [1.00, 1.67]/2 | 2/2 | 2/2 | 2/2 | 2.00 [2.00, 2.00]/2 | same interventions as V0 (V2 shapes) |  | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 0/2 | 0/2 | 0/2 |
+| **test total** | 13.90 [12.90, 14.83]/20 | 17/20 | 20/20 | 20/20 | 20.00 [20.00, 20.00]/20 | same interventions as V0 (V2 shapes) |  | 15/20 | 20/20 | 20/20 | 20/20 | 19/20 | 17/20 | 19/20 | 14/20 | 0/20 | 0/20 |
+
+- **V2 − V1, dev**: wins / ties / losses over the 12 targeted rules: 5 / 7 / 0
+- V2 − V0 (V2 shapes), dev: mean wins / ties / losses over draws: 0.0 / 12.0 / 0.0
+- **V2 − V1, test**: wins / ties / losses over the 20 targeted rules: 3 / 17 / 0
+- V2 − V0 (V2 shapes), test: mean wins / ties / losses over draws: 0.0 / 20.0 / 0.0
 
 ### Metric 6: Breakage (collateral > 0) · delete-group
 
@@ -975,6 +1037,47 @@ Defined under Metric 5 of the main tables. Cell: rules with 0 / n, n = the game'
 - V2 − V2.0, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
 - **V2.1 − V1, test**: wins / ties / losses over the 20 targeted rules: 20 / 0 / 0
 - V2.1 − V0 (V2 shapes), test: mean wins / ties / losses over draws: 0.0 / 19.9 / 0.1
+- V2 − V2.1, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
+- V2.1 − V2.0, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
+
+### Metric 5b: Rule changes in percepts · superseded
+
+Defined under Metric 5b of the main tables. Cell: rules with 0 / n, n = the game's targeted rules.
+
+| game | V1 (V1.8) | V2 (V2.2) | V2.0 | V2.1 |
+|---|---|---|---|---|
+| **Development games** |  |  |  |  |
+| tictactoe | 0/2 | 2/2 | 2/2 | 2/2 |
+| nim | 2/2 | 2/2 | 2/2 | 2/2 |
+| corridor | 2/2 | 2/2 | 2/2 | 2/2 |
+| breakthrough5 | 3/3 | 3/3 | 3/3 | 3/3 |
+| othello4 | 3/3 | 3/3 | 3/3 | 3/3 |
+| **dev total** | 10/12 | 12/12 | 12/12 | 12/12 |
+| **Test games** |  |  |  |  |
+| skirmish | 3/3 | 3/3 | 3/3 | 3/3 |
+| kalah_mini | 2/2 | 2/2 | 2/2 | 2/2 |
+| dotsboxes_2x2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| hex_3x3 | 0/1 | 1/1 | 1/1 | 1/1 |
+| checkers_4x4 | 2/2 | 2/2 | 2/2 | 2/2 |
+| foxgeese_mini | 2/2 | 2/2 | 2/2 | 2/2 |
+| chomp_3x3 | 0/2 | 2/2 | 2/2 | 2/2 |
+| synth_independent | 2/2 | 2/2 | 2/2 | 2/2 |
+| synth_shared | 2/2 | 2/2 | 2/2 | 2/2 |
+| synth_redundant | 2/2 | 2/2 | 2/2 | 2/2 |
+| **test total** | 17/20 | 20/20 | 20/20 | 20/20 |
+
+- **V2.0 − V1, dev**: wins / ties / losses over the 12 targeted rules: 2 / 10 / 0
+- V2.0 − V0 (V2 shapes), dev: mean wins / ties / losses over draws: 0.0 / 12.0 / 0.0
+- V2 − V2.0, dev: wins / ties / losses over the 12 targeted rules: 0 / 12 / 0
+- **V2.1 − V1, dev**: wins / ties / losses over the 12 targeted rules: 2 / 10 / 0
+- V2.1 − V0 (V2 shapes), dev: mean wins / ties / losses over draws: 0.0 / 12.0 / 0.0
+- V2 − V2.1, dev: wins / ties / losses over the 12 targeted rules: 0 / 12 / 0
+- V2.1 − V2.0, dev: wins / ties / losses over the 12 targeted rules: 0 / 12 / 0
+- **V2.0 − V1, test**: wins / ties / losses over the 20 targeted rules: 3 / 17 / 0
+- V2.0 − V0 (V2 shapes), test: mean wins / ties / losses over draws: 0.0 / 20.0 / 0.0
+- V2 − V2.0, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
+- **V2.1 − V1, test**: wins / ties / losses over the 20 targeted rules: 3 / 17 / 0
+- V2.1 − V0 (V2 shapes), test: mean wins / ties / losses over draws: 0.0 / 20.0 / 0.0
 - V2 − V2.1, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
 - V2.1 − V2.0, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
 
@@ -1481,6 +1584,47 @@ Defined under Metric 5 of the main tables. Cell: rules with 0 / n, n = the game'
 - V2 − V2.0, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
 - **V2.1 − V1, test**: wins / ties / losses over the 20 targeted rules: 16 / 4 / 0
 - V2.1 − V0 (V2 shapes), test: mean wins / ties / losses over draws: 2.0 / 17.9 / 0.1
+- V2 − V2.1, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
+- V2.1 − V2.0, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
+
+### Metric 5b: Rule changes in percepts · delete-group · superseded
+
+Defined under Metric 5b of the main tables. Cell: rules with 0 / n, n = the game's targeted rules.
+
+| game | V1 (V1.8) | V2 (V2.2) | V2.0 | V2.1 |
+|---|---|---|---|---|
+| **Development games** |  |  |  |  |
+| tictactoe | 2/2 | 2/2 | 2/2 | 2/2 |
+| nim | 0/2 | 2/2 | 2/2 | 2/2 |
+| corridor | 2/2 | 2/2 | 2/2 | 2/2 |
+| breakthrough5 | 0/3 | 3/3 | 3/3 | 3/3 |
+| othello4 | 3/3 | 3/3 | 3/3 | 3/3 |
+| **dev total** | 7/12 | 12/12 | 12/12 | 12/12 |
+| **Test games** |  |  |  |  |
+| skirmish | 3/3 | 3/3 | 3/3 | 3/3 |
+| kalah_mini | 2/2 | 2/2 | 2/2 | 2/2 |
+| dotsboxes_2x2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| hex_3x3 | 0/1 | 1/1 | 1/1 | 1/1 |
+| checkers_4x4 | 2/2 | 2/2 | 2/2 | 2/2 |
+| foxgeese_mini | 2/2 | 2/2 | 2/2 | 2/2 |
+| chomp_3x3 | 2/2 | 2/2 | 2/2 | 2/2 |
+| synth_independent | 2/2 | 2/2 | 2/2 | 2/2 |
+| synth_shared | 0/2 | 2/2 | 2/2 | 2/2 |
+| synth_redundant | 2/2 | 2/2 | 2/2 | 2/2 |
+| **test total** | 17/20 | 20/20 | 20/20 | 20/20 |
+
+- **V2.0 − V1, dev**: wins / ties / losses over the 12 targeted rules: 5 / 7 / 0
+- V2.0 − V0 (V2 shapes), dev: mean wins / ties / losses over draws: 0.0 / 12.0 / 0.0
+- V2 − V2.0, dev: wins / ties / losses over the 12 targeted rules: 0 / 12 / 0
+- **V2.1 − V1, dev**: wins / ties / losses over the 12 targeted rules: 5 / 7 / 0
+- V2.1 − V0 (V2 shapes), dev: mean wins / ties / losses over draws: 0.0 / 12.0 / 0.0
+- V2 − V2.1, dev: wins / ties / losses over the 12 targeted rules: 0 / 12 / 0
+- V2.1 − V2.0, dev: wins / ties / losses over the 12 targeted rules: 0 / 12 / 0
+- **V2.0 − V1, test**: wins / ties / losses over the 20 targeted rules: 3 / 17 / 0
+- V2.0 − V0 (V2 shapes), test: mean wins / ties / losses over draws: 0.0 / 20.0 / 0.0
+- V2 − V2.0, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
+- **V2.1 − V1, test**: wins / ties / losses over the 20 targeted rules: 3 / 17 / 0
+- V2.1 − V0 (V2 shapes), test: mean wins / ties / losses over draws: 0.0 / 20.0 / 0.0
 - V2 − V2.1, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
 - V2.1 − V2.0, test: wins / ties / losses over the 20 targeted rules: 0 / 20 / 0
 
