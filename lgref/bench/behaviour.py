@@ -134,8 +134,13 @@ def has_percepts(text):
     return bool(_SEES.search(body)) or '(sees ' in body
 
 
-def behaviour(text, states):
-    """The atoms of `text` at each state of `states` (by index)."""
+def behaviour(text, states, successor_view=None):
+    """The atoms of `text` at each state of `states` (by index).
+
+    Successor states are kept only as digests (#589), so anything that
+    must compare them in another vocabulary (a scrambled description's
+    states renamed back, `experiments._evaluate_rewritten`) passes that
+    mapping as `successor_view`; it is applied before the digest."""
     out = Behaviour()
     try:
         game = wellformed.open_game(text)
@@ -168,8 +173,10 @@ def behaviour(text, states):
                     for role in game.roles:
                         out.sees[(index, joint, role)] = frozenset(
                             game.percepts(role, moves))
-                out.next[(index, joint)] = successor_key(
-                    wellformed.successor(game, state, moves))
+                successor = wellformed.successor(game, state, moves)
+                if successor_view is not None:
+                    successor = successor_view(successor)
+                out.next[(index, joint)] = successor_key(successor)
         except Exception as exc:                   # noqa: BLE001
             out.error = 'state {}: {}: {}'.format(index, type(exc).__name__,
                                                   exc)
