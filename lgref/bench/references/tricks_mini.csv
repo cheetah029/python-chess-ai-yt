@@ -1,0 +1,94 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-14
+# game: tricks_mini
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (development set, batch 3, #578); behaviour checked only by running the engine
+# issue: #578
+index,statement,rules,ambiguous,note
+0,role(north),,,role declaration: no rule
+1,role(east),,,role declaration: no rule
+2,role(west),,,role declaration: no rule
+3,role(random),,,role declaration: no rule
+4,player(north),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+5,player(east),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+6,player(west),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+7,"seat(north,east)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+8,"seat(east,west)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+9,"seat(west,north)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+10,suit(clubs),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+11,suit(hearts),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+12,suit(spades),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+13,rank(1),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+14,rank(2),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+15,rank(3),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+16,"card(S,R) :- suit(S) & rank(R)",dealing,,the nine-card deck: the dealing rule's content
+17,"higher(2,1)",trick_winning,,the order of the ranks: which card beats which
+18,"higher(3,1)",trick_winning,,the order of the ranks: which card beats which
+19,"higher(3,2)",trick_winning,,the order of the ranks: which card beats which
+20,init(todeal(9)),dealing,,
+21,"recipient(9,north)",dealing,,the order of the deal: the dealing rule's content
+22,"recipient(8,east)",dealing,,the order of the deal: the dealing rule's content
+23,"recipient(7,west)",dealing,,the order of the deal: the dealing rule's content
+24,"recipient(6,north)",dealing,,the order of the deal: the dealing rule's content
+25,"recipient(5,east)",dealing,,the order of the deal: the dealing rule's content
+26,"recipient(4,west)",dealing,,the order of the deal: the dealing rule's content
+27,"recipient(3,north)",dealing,,the order of the deal: the dealing rule's content
+28,"recipient(2,east)",dealing,,the order of the deal: the dealing rule's content
+29,"recipient(1,west)",dealing,,the order of the deal: the dealing rule's content
+30,"fewer(9,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+31,"fewer(8,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+32,"fewer(7,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+33,"fewer(6,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+34,"fewer(5,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+35,"fewer(4,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+36,"fewer(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+37,"fewer(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+38,dealing :- true(todeal(N)),dealing,,
+39,"dealt(S,R) :- true(hand(P,S,R))",dealing,,
+40,"legal(random,deal(S,R)) :- dealing & card(S,R) & ~dealt(S,R)",dealing,,
+41,"legal(P,noop) :- player(P) & dealing",dealing,,
+42,"next(hand(P,S,R)) :- does(random,deal(S,R)) & true(todeal(N)) & recipient(N,P)",dealing,,
+43,"next(todeal(M)) :- true(todeal(N)) & fewer(N,M)",dealing,,
+44,"sees(P,dealt(S,R)) :- does(random,deal(S,R)) & true(todeal(N)) & recipient(N,P)",seeing,,
+45,"legal(random,noop) :- ~dealing",dealing;turns,y,chance has nothing to do once the deal is over
+46,"legal(P,noop) :- player(P) & ~dealing & ~true(control(P))",turns,,
+47,next(control(north)) :- true(todeal(1)),leading,,north leads the first trick
+48,next(leader(north)) :- true(todeal(1)),leading,,north leads the first trick
+49,"next(hand(P,S,R)) :- true(hand(P,S,R)) & ~does(P,play(S,R))",playing,,a played card leaves the hand
+50,"next(played(P,S,R)) :- does(P,play(S,R)) & ~complete",playing,,
+51,"next(played(P,S,R)) :- true(played(P,S,R)) & ~complete",playing,,
+52,"next(control(Q)) :- true(control(P)) & seat(P,Q) & ~complete",turns,,
+53,next(leader(L)) :- true(leader(L)) & ~complete,leading,,
+54,"sees(P,played(Q,S,R)) :- player(P) & does(Q,play(S,R))",seeing,,
+55,ledsome :- true(led(S)),following_suit,,
+56,"holds(P,S) :- true(hand(P,S,R))",following_suit,,
+57,"legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & ~ledsome",playing;following_suit,y,the leader may play any card
+58,"legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & true(led(S))",following_suit,,
+59,"legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & true(led(L)) & ~holds(P,L)",following_suit,,
+60,"next(led(S)) :- does(P,play(S,R)) & ~ledsome",following_suit,,
+61,next(led(S)) :- true(led(S)) & ~complete,following_suit,,
+62,"complete :- true(control(P)) & seat(P,Q) & true(leader(Q)) & ~dealing",trick_winning;turns,y,the trick is complete when the turn comes back to the leader
+63,"inplay(P,S,R) :- true(played(P,S,R))",trick_winning,,
+64,"inplay(P,S,R) :- does(P,play(S,R))",trick_winning,,
+65,"beaten(P) :- inplay(P,S,R) & inplay(Q,S,R2) & higher(R2,R)",trick_winning,,
+66,"beaten(P) :- inplay(P,S,R) & distinct(S,hearts) & inplay(Q,hearts,R2)",trumps,,
+67,"beaten(P) :- inplay(P,S,R) & true(led(L)) & distinct(S,L) & distinct(S,hearts)",trick_winning;trumps,y,"an off-suit card loses, unless it is a heart"
+68,"winner(P) :- complete & inplay(P,S,R) & ~beaten(P)",trick_winning,,
+69,next(control(W)) :- winner(W),leading,,
+70,next(leader(W)) :- winner(W),leading,,
+71,"init(won(north,0))",scoring,,
+72,"init(won(east,0))",scoring,,
+73,"init(won(west,0))",scoring,,
+74,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+75,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+76,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+77,"next(won(P,M)) :- winner(P) & true(won(P,N)) & succ(N,M)",scoring;trick_winning,y,the trick goes to its winner's count
+78,"next(won(P,N)) :- true(won(P,N)) & ~winner(P)",scoring,,
+79,"cardsleft :- true(hand(P,S,R))",ending,,
+80,terminal :- ~dealing & ~cardsleft,ending,,
+81,"share(0,0)",scoring,,the payoff for each number of tricks: the scoring rule's content
+82,"share(1,33)",scoring,,the payoff for each number of tricks: the scoring rule's content
+83,"share(2,67)",scoring,,the payoff for each number of tricks: the scoring rule's content
+84,"share(3,100)",scoring,,the payoff for each number of tricks: the scoring rule's content
+85,"goal(P,V) :- true(won(P,N)) & share(N,V)",scoring,,
+86,"goal(random,0)",,y,the random role's fixed payoff: no rule

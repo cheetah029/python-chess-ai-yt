@@ -1,0 +1,67 @@
+% ============================================================
+% Light cycles for three -- Paper A DEVELOPMENT game (batch 3, #578),
+% infix HRF. Written on 2026-12-14, before any grouping method was run
+% on it.
+%
+% Three players, red, green and blue, ride on a 5x5 grid, starting on
+% (1,1), (5,1) and (3,5). Every cell a rider has been on is a wall,
+% the starting cells included. All riders still in the game move at
+% once, each one step north, east, south or west. A rider crashes and
+% is out if it leaves the grid, moves into a wall (which includes the
+% cell another rider is on, so two riders cannot swap cells), or moves
+% into the same cell as another rider on the same turn. A rider who is
+% out stays out; its walls stay. The game ends as soon as at most one
+% rider is left: the one left scores 100 and the others 0. If the last
+% riders all crash on the same turn, each of them scores 50 and the
+% riders out earlier 0.
+% ============================================================
+
+role(red)
+role(green)
+role(blue)
+
+index(1)
+index(2)
+index(3)
+index(4)
+index(5)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+succ(4,5)
+step(north,X,Y,X,Y2) :- succ(Y,Y2) & index(X)
+step(south,X,Y,X,Y2) :- succ(Y2,Y) & index(X)
+step(east,X,Y,X2,Y) :- succ(X,X2) & index(Y)
+step(west,X,Y,X2,Y) :- succ(X2,X) & index(Y)
+heading(north)
+heading(south)
+heading(east)
+heading(west)
+
+init(at(red,1,1))
+init(at(green,5,1))
+init(at(blue,3,5))
+init(wall(1,1))
+init(wall(5,1))
+init(wall(3,5))
+
+alive(P) :- true(at(P,X,Y))
+legal(P,move(D)) :- alive(P) & heading(D)
+legal(P,noop) :- role(P) & ~alive(P)
+target(P,X2,Y2) :- does(P,move(D)) & true(at(P,X,Y)) & step(D,X,Y,X2,Y2)
+lands(P) :- target(P,X,Y)
+crash(P) :- does(P,move(D)) & ~lands(P)
+crash(P) :- target(P,X,Y) & true(wall(X,Y))
+crash(P) :- target(P,X,Y) & target(Q,X,Y) & distinct(P,Q)
+next(at(P,X,Y)) :- target(P,X,Y) & ~crash(P)
+next(wall(X,Y)) :- true(wall(X,Y))
+next(wall(X,Y)) :- target(P,X,Y) & ~crash(P)
+next(fell(P)) :- crash(P)
+
+crowded :- alive(P) & alive(Q) & distinct(P,Q)
+anyone :- alive(P)
+terminal :- ~crowded
+goal(P,100) :- alive(P) & ~crowded
+goal(P,0) :- role(P) & ~alive(P) & anyone
+goal(P,50) :- true(fell(P)) & ~anyone
+goal(P,0) :- role(P) & ~true(fell(P)) & ~anyone

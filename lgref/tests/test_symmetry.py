@@ -185,6 +185,7 @@ EXPECTED = {
     'corridor.gdl': [],
     'dotsboxes_2x2.gdl': [],
     'dropthree.gdl': ['r->y', 'y->r'],
+    'connect_four.gdl': ['r->y', 'y->r'],
     'goofspiel_3.gdl': [],
     'kalah_mini.gdl': ['n1->s1', 'n2->s2', 'n3->s3', 'nstore->sstore',
                        's1->n1', 's2->n2', 's3->n3', 'sstore->nstore'],
@@ -206,6 +207,10 @@ EXPECTED = {
 #: swapping the roles is not a symmetry of its rules. Of the held-out
 #: games, lights out has one role, and domineering's symmetry is a
 #: transpose of the board (upright <-> across), not a candidate, as in hex.
+#: Of the development games of batch 3 (#578): peg solitaire has one
+#: role and light cycles three (only two-role swaps are used); the two
+#: drop shogis' symmetry is a half turn of the board, which maps column
+#: 1 to 3 but row 1 to 4, so no renaming of constants expresses it.
 #: checkers_4x4 (since #575, 2026-12-14) and English draughts (test,
 #: #588): each swaps the colours with a mirror of the rows, but its
 #: threefold-repetition record holds positions as ordered terms, pos(...),
@@ -213,7 +218,8 @@ EXPECTED = {
 #: cannot yet map (#576). The rules themselves treat the colours alike.
 NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl', 'homestead.gdl',
         'lightsout_3x3.gdl', 'domineering_4x4.gdl', 'checkers_4x4.gdl',
-        'checkers_8x8.gdl')
+        'checkers_8x8.gdl', 'peg_solitaire.gdl', 'light_cycles_3p.gdl',
+        'drop_shogi_mini.gdl', 'dobutsu_shogi.gdl')
 
 #: Symmetric games whose swap holds only outside some states, and how
 #: many guards say where. Konane (held-out, #560): the opening is not
