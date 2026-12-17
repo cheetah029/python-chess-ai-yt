@@ -139,9 +139,25 @@ about 38 h strictly one after another. Using the 170 s homestead rate instead: a
 - The reference builds print nothing while working; they are checked every 10 minutes against
   the 1.5 h homestead figure.
 
-## 5. Still to settle
+## 5. Decisions (user, 2026-12-17)
 
-- Whether to use the 170 s or the 221 s homestead removal rate for the calendar (more
-  homestead samples would settle it).
-- Whether Experiment 1 also includes V0, V2.1 and V1 for the versions table (+0.8 h each,
-  mostly homestead).
+1. **Experiment 1 covers 6 methods:** 12i, frozen V2.2, C3F, V0 (`random_matched`), V1
+   (`lgref`) and V2.1 (`lgref_v21_ra`). The three extra ones run in stream B. This adds
+   about 3.4 h of homestead Experiment 1 and 0.6 h on the small games, so stream B becomes
+   about 17 h, still inside stream A.
+2. **The calendar uses 221 s per homestead removal** (an estimate only): about 25–26 h wall
+   clock.
+3. **"Start when ready".** Ready means:
+   - #583, #604 (pr594b, test fix ad40eee), #606 (#605), #607 (#603) and #609 (#589) are
+     merged into main;
+   - the coordinator says so;
+   - nothing starts before that message.
+
+   The run then uses main's code exactly: a fresh clone of main at that SHA and one fresh
+   cache directory. Stream A is homestead only. Stream B is gated by memguard at 6 GB or more
+   free, and never runs next to a full suite (#576's suite is held until stream B's large
+   games are done).
+4. **Reporting:**
+   - a progress line per (game, method, stage);
+   - an immediate report on the first code-check difference, or on anything that could change
+     a number.
