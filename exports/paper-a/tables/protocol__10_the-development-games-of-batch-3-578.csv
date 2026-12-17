@@ -1,0 +1,8 @@
+game,median,95th percentile,longest,why every game ends
+connect_four,21,34,42,each ply fills one of 42 cells
+drop_shogi_mini,12,37,90,positions are finite; any play that goes on repeats a position a fourth time
+dobutsu_shogi,10,28,65,positions are finite; any play that goes on repeats a position a third time
+race_dice,104,260,635,"all 379,341 reachable turn-start positions can reach an end (computed); ends with probability one"
+tricks_mini,18,18,18,nine deals and nine cards played
+light_cycles_3p,2,4,7,each turn adds a wall per rider; 22 open cells
+peg_solitaire,25,27,30,each move takes a peg off; at most 31 moves
