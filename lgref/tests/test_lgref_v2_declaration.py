@@ -56,7 +56,7 @@ def test_development_games_are_the_catalog_dev_set():
 
 def test_test_set_counts():
     text = _text()
-    test = catalog.in_split('test')
+    test = list(catalog.TEST_BEFORE_588)   # as declared, before #588
     with_refs = [g for g in test if g in probes.games_with_variants()]
     assert len(test) == 15
     assert len(with_refs) == 10

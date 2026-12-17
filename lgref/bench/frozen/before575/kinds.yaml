@@ -1,0 +1,19 @@
+# The entries of references/kinds.yaml for the five games changed by #575, as they were
+# before it (copied from main at 0ec7adb). Read only under
+# catalog.as_of('before575').
+game_kinds:
+  checkers_4x4:
+    language: [forward, index, near, opponent, straddle, succ]
+    ambiguous: [heading, farrow]
+  foxgeese_mini:
+    language: [beside, hop, index, orth, straddle, succ, up]
+    ambiguous: [waddle]
+  skirmish:
+    language: [close, coord, opponent, succ, tsucc]
+    ambiguous: [kingstep]
+  lightsout_3x3:
+    language: [cell, beside, succ]
+    ambiguous: []
+  snakesladders_mini:
+    language: [player, opponent, square, plus, succ]
+    ambiguous: [die, ladder, snake, jumps, plain, moves]

@@ -1,0 +1,4 @@
+game,rules,coverage,alternatives,not covered,reused
+breakthrough,5,4,—,ordinary_movement,"no_capture, no_far_row_win"
+kriegtictactoe,6,5,—,seeing,—
+kriegmnk_5_5_4,6,5,—,seeing,—

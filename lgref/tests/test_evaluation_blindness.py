@@ -57,6 +57,9 @@ NOT_REACHED = {
     ('homestead', 'hired'): 'no woodcutter is hired in the sample',
     ('homestead', 'repaid'): 'no loan is repaid in the sample',
     ('homestead', 'sailed'): 'no voyage is sailed in the sample',
+    # English draughts (#588): the repetition record; men's steps and
+    # captures clear it, and the opening moves are all men's steps.
+    ('checkers_8x8', 'seen'): 'the record is empty in the sample',
 }
 
 #: (game, relation) -> why the evaluation cannot see it yet.

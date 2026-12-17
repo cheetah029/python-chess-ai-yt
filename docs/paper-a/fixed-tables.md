@@ -5,7 +5,7 @@ Paper A, #400. This is the user's decision 3, option (c), a **post-freeze amendm
 - **Coded cut** (`lgref.bench.setup.fixed_table_candidates`): the predicate is a fixed table, meaning it is state-free at every depth. It is listed only if a legal, goal, terminal or next statement reads it, directly or through helpers.
 - **Judged per entry**: whether the board geometry also uses it. No syntactic test separates a game's content from its vocabulary. Read as "no other table calls it", the test would make `opponent`, `forward` and `index` rules.
 - **The principle applied**: a table is *language* when it encodes the board's coordinates, adjacency, directions or arithmetic, or generic vocabulary (players, cards, opponents) that would be the same in any game on that board. It is a *rule* when its content is specific to one rule of this game: which row wins, how a piece moves, the sowing order, the showdown ranking.
-- Every verdict was written by Claude and is provisional. **The user may veto any entry**: edit `lgref/bench/references/fixed_tables.yaml` and re-run `python -m lgref.bench.setup --fixed-tables`.
+- Every verdict was written by Claude and is provisional. **The user may veto any entry**: edit `lgref/bench/references/fixed_tables.yaml` and re-run `python -m lgref.bench.setup --fixed-tables`. It refuses to drop the sections written by hand (the held-out games, which it may not read): edit those here directly.
 
 ## tictactoe
 
@@ -82,6 +82,29 @@ No fixed table shapes play.
 | `stored` | next | **rule** | at most 4 of a good: the storage limit |
 | `succ` | goal, legal, next, terminal | **language** | successor table: counting |
 
+The three development games below (#559, 2026-12-14) were added by hand, from the cut's definition above, without running `lgref.bench.setup`.
+
+## breakthrough
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `beside` | goal, legal, terminal | **language** | board geometry: adjacent columns |
+| `forward` | goal, legal, terminal | **language** | board geometry: the row ahead for each side (as for breakthrough5) |
+| `goalrow` | goal, terminal | **rule** | which row wins: the far-row win rule itself |
+| `opponent` | goal, legal, terminal | **language** | vocabulary: who the other player is |
+
+## kriegtictactoe
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `symbol` | legal, next | **language** | vocabulary: each player's mark |
+
+## kriegmnk_5_5_4
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `symbol` | legal, next | **language** | vocabulary: each player's mark |
+
 ## skirmish
 
 | table | reaches | verdict | why |
@@ -91,7 +114,6 @@ No fixed table shapes play.
 | `kingstep` | legal | **rule** | how the guard moves (one square in any direction): the guard's movement rule, not shared geometry |
 | `opponent` | goal | **language** | vocabulary: who the other player is |
 | `succ` | legal | **language** | successor table: geometry |
-| `tsucc` | next | **language** | turn-counter arithmetic |
 
 ## muddychildren
 
@@ -183,6 +205,8 @@ No fixed table shapes play.
 
 | table | reaches | verdict | why |
 |---|---|---|---|
+| `code` | goal, next, terminal | **language** | vocabulary: a symbol for each kind of piece, to write a position down |
+| `dark` | goal, next, terminal | **language** | board coordinates: the eight squares pieces stand on |
 | `farrow` | next | **rule** | the promotion row: the promotion rule |
 | `forward` | goal, legal, terminal | **language** | board geometry: the row ahead for each side |
 | `heading` | goal, legal, terminal | **rule** | which way men and kings may move: the movement rule, not shared geometry |
@@ -190,7 +214,6 @@ No fixed table shapes play.
 | `near` | goal, legal, terminal | **language** | board geometry: adjacent coordinates |
 | `opponent` | goal, legal, terminal | **language** | vocabulary: who the other player is |
 | `straddle` | goal, legal, next, terminal | **language** | board geometry: the square jumped over |
-| `succ` | next | **language** | successor table: geometry |
 
 ## foxgeese_mini
 
@@ -241,7 +264,6 @@ The six held-out games below (#534, 2026-12-08) were added by hand by the blind 
 |---|---|---|---|
 | `beside` | next | **language** | board geometry: adjacent rows or columns |
 | `cell` | legal | **language** | board coordinates: the nine lights of the panel |
-| `succ` | next | **language** | successor table: counting the presses |
 
 ## goofspiel_3
 
@@ -287,7 +309,6 @@ The six held-out games below (#534, 2026-12-08) were added by hand by the blind 
 | `plus` | next | **language** | addition table along the track |
 | `snake` | next | **rule** | the snake from 8 to 4: the snake rule itself |
 | `square` | next | **language** | board coordinates: the squares of the track |
-| `succ` | next | **language** | successor table: counting the turns |
 
 ## domineering_4x4
 
@@ -296,9 +317,117 @@ The six held-out games below (#534, 2026-12-08) were added by hand by the blind 
 | `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
 | `succ` | goal, legal, next, terminal | **language** | board geometry: the next row or column |
 
+The six held-out games of the second batch below (#560, 2026-12-14) were added by hand, from the cut's definition above, without running `lgref.bench.setup`.
+
+## mastermind_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `colour` | legal | **language** | vocabulary: the three colours of a peg |
+| `succ` | next | **language** | successor table: counting the guesses |
+
+## pig_dice
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `face` | legal | **rule** | the die shows 1, 2 or 3: the rolling rule's content |
+| `opponent` | goal, next | **language** | vocabulary: who the other player is |
+| `player` | goal, legal | **language** | vocabulary: which roles are players |
+| `plus` | goal, next, terminal | **language** | addition, defined from the successor table |
+| `reaches` | goal, terminal | **rule** | the target of 8: the winning rule's content |
+| `succ` | goal, next, terminal | **language** | successor table: counting points |
+
+## liarsdice_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `below` | legal | **language** | counting order over the bid ranks |
+| `face` | legal | **rule** | the faces a die shows and a bid names: rolling and bidding |
+| `less` | legal | **language** | counting order: the next rank |
+| `opponent` | legal, next | **language** | vocabulary: who the other player is |
+| `order` | legal | **rule** | the ranking of bids: the raising rule itself |
+| `player` | goal, legal | **language** | vocabulary: which roles are players |
+| `quantity` | legal | **rule** | a bid names 1 or 2 dice: the bidding rule's content |
+
+## konane_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `beside` | legal | **language** | board geometry: orthogonally adjacent cells |
+| `index` | goal, legal, next, terminal | **language** | board coordinates |
+| `line` | goal, legal, next, terminal | **language** | board geometry: three cells in a row or a column |
+| `opening` | legal | **rule** | the corners and the centre black may open from: the opening rule's content |
+| `opponent` | goal, legal, next, terminal | **language** | vocabulary: who the other player is |
+| `succ` | goal, legal, next, terminal | **language** | board geometry: the next row or column |
+
+## atarigo_3x3
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `index` | goal, terminal | **language** | board coordinates |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `stone` | goal, terminal | **language** | vocabulary: the two colours of stone |
+| `succ` | goal, terminal | **language** | board geometry: the next row or column |
+| `touches` | goal, terminal | **language** | board geometry: orthogonally adjacent points |
+
+## property_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `card` | legal | **rule** | the four chance cards: the chance rule's content |
+| `colour` | legal, next | **rule** | which streets form a set: the set rule's content |
+| `die` | legal | **rule** | the die shows 1, 2 or 3: the rolling rule's content |
+| `fare` | next | **rule** | station rent for one station or both: the station rule's content |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `partner` | legal, next | **rule** | the other street of a set: the set rule |
+| `player` | legal, next | **language** | vocabulary: which roles are players |
+| `plus` | legal, next | **language** | addition, defined from the successor table |
+| `price` | legal, next | **rule** | what each property costs: the buying rule's content |
+| `rent` | next | **rule** | the rent by street and level: the rent, set and house rules |
+| `site` | legal, next | **language** | board vocabulary: the squares that are properties |
+| `square` | next | **language** | board coordinates: the fourteen squares of the ring |
+| `station` | legal, next | **language** | board vocabulary: which square is which station |
+| `street` | legal, next | **language** | board vocabulary: which square is which street |
+| `succ` | legal, next | **language** | successor table: coins and squares |
+| `wrap` | next | **language** | board geometry: the ring closes after square 13 |
+
+The two test games added after the V1-V2.2 freezes (#588, 2026-12-15) were added by hand, mirroring their families' verdicts (checkers_4x4, leducholdem); the candidates were checked against `setup.fixed_table_candidates`.
+
+## checkers_8x8
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `code` | goal, next, terminal | **language** | vocabulary: a name for each piece, to record positions |
+| `farrow` | next | **rule** | the promotion row: the crowning rule |
+| `forward` | goal, legal, next, terminal | **language** | board geometry: the row ahead for each side |
+| `heading` | goal, legal, next, terminal | **rule** | which way men and kings may move: the movement rule, not shared geometry |
+| `index` | goal, legal, next, terminal | **language** | board coordinates |
+| `near` | goal, legal, next, terminal | **language** | board geometry: adjacent coordinates |
+| `opponent` | goal, legal, next, terminal | **language** | vocabulary: who the other player is |
+| `straddle` | goal, legal, next, terminal | **language** | board geometry: the square jumped over |
+
+## holdem_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `atmost3` | legal, next | **language** | counting: at most three bets |
+| `card` | legal | **language** | vocabulary: the cards |
+| `higher` | goal | **rule** | which rank beats which: the showdown rule |
+| `nextround` | next | **language** | counting: the next round |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `payoff` | goal | **rule** | the payoff: the scoring of folds and showdowns |
+| `player` | goal, legal | **language** | vocabulary: the players |
+| `plus` | goal, next | **language** | addition, defined from the successor table |
+| `rank` | goal | **language** | vocabulary: the rank of each card |
+| `size` | next | **rule** | the bet size of each round: the stakes rule |
+| `succ` | goal, next | **language** | successor table: arithmetic |
+| `times` | next | **language** | multiplication by a count |
+
 ## Effect on metric 11 (setup/language classification)
 
 LGREF's two verdicts are scored for "language, not an ablation candidate": the frozen reference first, then the amended one. The last column lists the rule statements that the definitive indicator (no state dependence at any depth) still marks as language. Under the amendment those are errors.
+
+These numbers were recorded at #400. Skirmish, checkers_4x4 and foxgeese_mini changed later (#575, no artificial limits), so their rows are computed on the copies frozen before that change (`lgref/bench/frozen/before575/`, read through `catalog.as_of('before575')`). On the current files their numbers differ; `python -m lgref.bench.setup` reports those.
 
 | game | definitive indicator P / R: frozen -> amended | #202 cluster verdict P / R: frozen -> amended | rules the indicator marks language (amended) |
 |---|---|---|---|
