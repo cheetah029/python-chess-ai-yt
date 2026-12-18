@@ -255,7 +255,7 @@ one). The check fails on two mutated descriptions per game
 
 | game | statements | reference rules | check | result |
 |---|---|---|---|---|
-| breakthrough | 52 | 5 | exhaustive: all 987 reachable states | 0 problems |
+| breakthrough | 54 (52 before #603) | 5 | exhaustive: all 987 reachable states | 0 problems |
 | kriegtictactoe | 44 | 6 | 3,000 random games, 18,931 distinct states | 0 problems |
 | kriegmnk_5_5_4 | 81 | 6 | 3,000 random games, 71,909 distinct states | 0 problems |
 
@@ -1392,8 +1392,8 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     and the removals of the ending (and Nim's targeted
     `last_taker_wins`, whose loser rule is turned round with its winner
     rule) remove or change them too. No other edit.
-  - *3x4 Breakthrough and skirmish* have the same defect; they are fixed
-    the same way once #568 and #577, which change them, have landed.
+  - *3x4 Breakthrough and skirmish* had the same defect; they were fixed
+    the same way by #603, after #568 and #577 had landed (next entry).
   - *Results.* The frozen versions' results on these games are rerun on
     the fixed descriptions and reported next to the old numbers.
   - *Old records stay reproducible (stage 'before579').* No recorded
@@ -1412,3 +1412,26 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     two goal values, not for none. Adding that check would change which
     interventions count as valid, so it is a separate, declared
     measurement decision for later.
+
+- **2026-12-16 (#603), the #579 fix for 3x4 Breakthrough and skirmish,
+  at the user's decision.**
+  - *The fix.* As in #579, the missing goal values are appended at the
+    end of each description: 3x4 Breakthrough
+    `goal(P,0) :- arrived(Q) & opponent(P,Q)` (in the far-row rule) and
+    `goal(P,0) :- blocked(P)` (in the no-move rule); skirmish
+    `goal(P,0) :- guardless(P)` (in the ending rule). Every score already
+    given is unchanged on every reachable state (checked exhaustively, in
+    `lgref/tests/test_paper_a_goal_values.py`). The full-coverage ending
+    removals, and 3x4 Breakthrough's targeted `no_far_row_win`, remove
+    the new statements with their rules; that variant's stuck-player
+    probe now reads the loser's 0. The plain-Python simulators of both
+    games give the loser 0 too. The #559 test that recorded the defect
+    (the stuck 3x4 Breakthrough player had no goal value) now pins the 0
+    (`test_breakthrough_the_loser_has_goal_value_0`). No other edit.
+  - *Records.* 3x4 Breakthrough has no recorded number (a development
+    game since #559; nothing has been run on it). Every recorded
+    skirmish number (the V1-V2.2 test-set runs and the metric-11 rows)
+    was made before #575 and reads the frozen copy under
+    `catalog.as_of('before575')`, which keeps the old description, so no
+    new frozen stage is needed and no recorded number changes (tested).
+    The frozen versions' reruns on skirmish use the fixed description.

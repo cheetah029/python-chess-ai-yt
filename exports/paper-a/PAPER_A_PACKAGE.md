@@ -796,7 +796,7 @@ change what it says about the split, the scoring or the freeze.
 
 | game | statements | reference rules | check | result |
 |---|---|---|---|---|
-| breakthrough | 52 | 5 | exhaustive: all 987 reachable states | 0 problems |
+| breakthrough | 54 (52 before #603) | 5 | exhaustive: all 987 reachable states | 0 problems |
 | kriegtictactoe | 44 | 6 | 3,000 random games, 18,931 distinct states | 0 problems |
 | kriegmnk_5_5_4 | 81 | 6 | 3,000 random games, 71,909 distinct states | 0 problems |
 

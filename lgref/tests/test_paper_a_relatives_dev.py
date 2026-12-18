@@ -152,15 +152,17 @@ def test_breakthrough_never_moves_diagonally_onto_an_empty_square():
     assert game.legal_moves('white') == [('advance', '2', '2', '3')]
 
 
-def test_breakthrough_the_loser_has_no_goal_value():
-    """As written (#315), the description states only the winner's 100;
-    the simulator follows it. Recorded, not changed: changing a game's
-    description is outside #559."""
+def test_breakthrough_the_loser_has_goal_value_0():
+    """As written (#315), the description stated only the winner's 100,
+    and #559 recorded that without changing it. #603 (the #579 fix) adds
+    the loser's 0, and the simulator follows."""
     state = _bt('black', {(2, 2)}, {(2, 3)})          # black is stuck
     game = wellformed.at(wellformed.open_game(_text('breakthrough')), state)
     assert game.is_terminal()
     assert wellformed.goal_values(game, 'white') == {100}
-    assert wellformed.goal_values(game, 'black') == set()
+    assert wellformed.goal_values(game, 'black') == {0}
+    sim = SIMULATORS['breakthrough']()
+    assert sim.goals(frozenset(state)) == {'white': {100}, 'black': {0}}
 
 
 def test_krieg_a_failed_attempt_uses_the_turn_and_is_remembered():
