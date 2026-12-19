@@ -51,6 +51,27 @@ def drive(check, sides=None, m=5, n=5, k=4, depth=2):
     return captured.get('value')
 
 
+#: How long each spin of the test loops below pauses, in seconds (#610).
+#:
+#: THE PAUSE IS WHAT LETS THE WORKER RUN. A loop that only calls
+#: `draw()` holds the interpreter lock almost all the time, and the
+#: search thread starved: measured on 2026-12-19, the 5x5 k=4 depth-3
+#: move that takes 0.03 s on the blocking route took 61-70 s on the
+#: background route (about 600,000 frames), at main and equally at the
+#: commit that wrote this file, so it was never the player that slowed
+#: down. The window itself never had the problem: its loop waits 16 ms
+#: a frame. With this pause the same think lands in 0.03 s after 10-13
+#: frames; 1 ms gave only 7-10, too close to the 5 that
+#: `test_the_window_draws_many_frames_while_the_computer_thinks` asks
+#: for, and `time.sleep(0)` did not help (5-12 s).
+SPIN_PAUSE = 0.0005
+
+
+def pause():
+    """Give the worker thread the interpreter lock for a moment."""
+    time.sleep(SPIN_PAUSE)
+
+
 def spin_until_done(api, limit=120.0):
     """Draw frames until the worker finishes, and return how many.
 
@@ -66,6 +87,7 @@ def spin_until_done(api, limit=120.0):
     while not api['thinking_done']():
         api['draw']()
         frames += 1
+        pause()
         assert time.time() < deadline, (
             'the worker did not finish within {0}s'.format(limit))
     return frames
@@ -83,7 +105,37 @@ def spin_until_judged(api, limit=120.0):
     while api['judging']['thread'] is not None:
         api['draw']()
         api['land_judge']()
+        pause()
         assert time.time() < deadline, 'the grader never finished'
+
+
+def test_the_spin_helpers_pause_every_frame(monkeypatch):
+    """#610 as a count: both waiting loops must pause once per frame,
+    or the worker they wait for starves (61-70 s for a 0.03 s search).
+
+    A fake window, so no search and no wall clock: `thinking_done` and
+    the judging thread finish after three frames.
+    """
+    pauses = []
+    monkeypatch.setattr(time, 'sleep', lambda s: pauses.append(s))
+    left = {'think': 3, 'judge': 3}
+
+    def thinking_done():
+        left['think'] -= 1
+        return left['think'] < 0
+
+    def land_judge():
+        left['judge'] -= 1
+        if left['judge'] == 0:
+            api['judging']['thread'] = None
+
+    api = {'thinking_done': thinking_done, 'draw': lambda: None,
+           'judging': {'thread': object()}, 'land_judge': land_judge}
+    assert spin_until_done(api) == 3
+    assert pauses == [SPIN_PAUSE] * 3
+    spin_until_judged(api)
+    assert pauses == [SPIN_PAUSE] * 6
+    assert SPIN_PAUSE > 0
 
 
 def test_the_background_route_plays_the_move_the_blocking_route_plays():
@@ -428,6 +480,11 @@ def test_the_frame_cost_does_not_collapse_while_the_computer_thinks():
             started = time.perf_counter()
             api['draw']()
             busy.append((time.perf_counter() - started) * 1000.0)
+            # OUTSIDE the timed span. Without it the search starved and
+            # this test ran to its 120 s deadline every time (#610),
+            # timing frames beside a worker that barely ran; with it the
+            # 0.46 s search lands in about 0.5 s after about 240 frames.
+            pause()
         api['land_think']()
         return idle, busy
 
