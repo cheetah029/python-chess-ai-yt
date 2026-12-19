@@ -1579,3 +1579,8 @@ clearly worse than 12i's.
 
 **Not addressed.** kriegtictactoe's unfold_cases pools are tied, so 12j keeps them. That
 cell (0.8190 against C3F's 0.8211) goes to the user as a trade-off.
+
+**Experiment 1 for 12j (coordinator's decision, 2026-12-19).** 12j's groupings equal 12i's on
+all 7 games with targeted variants. This is asserted when the records are assembled and tested
+by `test_12j_equals_12i_on_every_other_dev_game`. So 12i's Experiment 1 records from the final
+run are reused under 12j's name instead of being rerun.
