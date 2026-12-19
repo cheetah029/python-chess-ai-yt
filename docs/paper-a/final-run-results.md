@@ -146,3 +146,11 @@ The other games were not comparable (their descriptions changed, or they have no
 - **Run timings:** in line with the slowdown reported during the run (possibly #610):
   - homestead's removals ran about 5–6 minutes each, against 221 s planned;
   - stream A finished about 33 h after its start.
+
+## Note (2026-12-19): the "neither matches" control is V0 itself
+
+In `v22_display`, D(b)'s "neither matches" control is `CONTROL = 'random_matched'`, the same
+grouping as V0. So against V0 the control comparison is circular: with that control a rule only
+counts if V2.3 or V0 beats V0's own closest removal. V2.3 can therefore never lose a rule to V0,
+by construction. Any D(b) "with neither matches" result against V0 must be read with this in
+mind. The tables above use the plain D(b), without the control.
