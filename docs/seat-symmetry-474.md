@@ -129,12 +129,14 @@ ties neutrally (seeded) instead of by move-generation order.
 | tic-tac-toe, m,n,k (3,3,3), (4,6,3), (5,5,4) | xplayer <-> oplayer | x <-> o | none |
 | corridor | white <-> black | none | none |
 | nim, chomp | first <-> second | none | none |
-| breakthrough (4 and 5 ranks), checkers 4x4 | white <-> black | the ranks reversed | none |
+| breakthrough (4 and 5 ranks) | white <-> black | the ranks reversed | none |
+| checkers 4x4, English draughts 8x8 (since #576) | white <-> black | the half-turn (ranks and files reversed), wm <-> bm, wk <-> bk; arguments of the repetition record reordered: `pos` (8x8: `pos` and its rows `r`) | none |
+| domineering 4x4 (held-out, since #576) | upright <-> across | none; the board is transposed: the (X,Y) arguments of `cover`, `covered`, `free` exchanged | none |
 | kalah | north <-> south | n1, n2, n3, nstore <-> s1, s2, s3, sstore | none |
 | dropthree | red <-> yellow | r <-> y | none |
 | othello 4x4, skirmish, dots and boxes, the synth games | the roles | none | none |
 | fox and geese | none (asymmetric) | | |
-| hex 3x3 | none: its symmetry is a transpose, which is not a candidate | | |
+| hex 3x3 | none: its transpose also reorders the arguments of static relations (`firstedge`, `lastedge`), which the detector does not do | | |
 | GDL-II/III games | none is used | | |
 
 Corridor is symmetric although the second player wins 77%: the rules
@@ -155,6 +157,54 @@ widen what can be PROVED, never what is accepted without proof:
   symmetry of a static relation it reads, read from that relation's
   extension: `manhattan(F1,R1,F2,R2,D)` is the same with the two squares
   exchanged.
+
+## Terms whose arguments the swap reorders (#576)
+
+Checkers 4x4 (since #575) records past positions for its
+threefold-repetition draw as one term, `seen(pos(A,B,C,D,E,F,G,H,P),N)`,
+the eight dark squares in a fixed order. The half-turn sends the square
+of argument i to the square of argument 7-i, so no permutation of
+constants maps `position(pos(A,...,H,P)) :- sq(2,1,A) & ... &
+sq(3,4,H) & true(control(P))` onto a rule: sigma must also reorder the
+arguments of `pos`. The game was refused until #576, which broke the
+rule that an equivalent way of writing a game must not degrade the
+method. English draughts (#588) writes the same record in two levels,
+`row(1,r(A,B,C,D)) :- sq(2,1,A) & ...` inside `pos(R1,...,R8,P,W)`.
+
+So sigma also carries, per functor f of arity n, an argument
+permutation pi_f: the image of f(a_0,...,a_n-1) puts the image of a_i
+at position pi_f(i). It acts at every occurrence of f: a function term,
+a fluent, a derived relation or a move. Not on GDL keywords, and not on
+static relations (their own argument symmetries are read from their
+extensions, above).
+
+pi is FORCED, never enumerated:
+- A rule whose image has no reading in argument order is matched
+  against the rules of the same shape, pairing body literals in any
+  order and the arguments of reorderable terms in any order within one
+  type. The body binds the variables, the head then fixes pi. When
+  exactly one simplest reading (fewest terms reordered) fits, its pi
+  and any constants it fixes are adopted. English draughts needs this
+  order: its rows force the row label 1 -> 8 and the reversal of `r`;
+  only then is the position rule read, with `pos` reordered.
+- pi must keep each argument within its type and be an involution.
+- The proof is unchanged: every rule maps, the consulted static
+  extensions map, and sampled states map exactly.
+- When reordering finds something, the plain propagation (no
+  reordering) is verified too; of the two that pass, the one with fewer
+  exception rules wins, the plain one on a tie. A symmetry found before
+  #576 is never lost or changed unless reordering proves a strictly
+  smaller exception region. Compared on every catalog game before and
+  after (44 descriptions): every symmetry found before is identical;
+  checkers 4x4, English draughts and domineering are new; Royal Chess
+  still has none (#530).
+
+Domineering is a held-out game. The fix was designed and tested on
+checkers and on hand-built games (`TRACK` in `test_symmetry.py`), not on
+it; its symmetry, the transpose of the board with upright <-> across,
+was found afterwards by the same procedure. Nothing in Paper A's
+measurements reads the detector: its only production reader is the
+Royal Chess extractor `gdl_engine+frame`, and Royal Chess is unchanged.
 
 ## Both sides are scored consistently (#479)
 
