@@ -1,0 +1,27 @@
+{
+ "game": "kriegmnk_5_5_4",
+ "statements": 81,
+ "counts": {
+  "random_matched": 6,
+  "lgref": 6,
+  "lgref_v2": 10,
+  "lgref_v21_ra": 7,
+  "lgref_v22": 8,
+  "lgref_v23_c3f": 9,
+  "lgref_v23_c3f12i": 9
+ },
+ "texts_plain": 37,
+ "texts_union": 46,
+ "groupings_seconds": 9.0,
+ "reference_seconds": 97.5,
+ "n_states": 8844,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 5,
+ "maxrss_after_refs_gb": 1.25,
+ "removal_seconds": [
+  3.8,
+  19.6,
+  3.8
+ ],
+ "maxrss_gb": 1.25
+}

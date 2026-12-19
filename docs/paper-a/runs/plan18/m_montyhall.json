@@ -1,0 +1,27 @@
+{
+ "game": "montyhall",
+ "statements": 30,
+ "counts": {
+  "random_matched": 7,
+  "lgref": 7,
+  "lgref_v2": 7,
+  "lgref_v21_ra": 9,
+  "lgref_v22": 10,
+  "lgref_v23_c3f": 10,
+  "lgref_v23_c3f12i": 10
+ },
+ "texts_plain": 30,
+ "texts_union": 32,
+ "groupings_seconds": 0.9,
+ "reference_seconds": 0.1,
+ "n_states": 36,
+ "state_set": "full probes + all 34 reachable states",
+ "n_changes": 5,
+ "maxrss_after_refs_gb": 0.05,
+ "removal_seconds": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "maxrss_gb": 0.05
+}

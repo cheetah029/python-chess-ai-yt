@@ -35,7 +35,10 @@ LARGE_DEV = {'homestead'}
 #: Relatives of dev games, excluded until 2026-12-14, then moved into
 #: development at the user's instruction (#559).
 RELATIVES_DEV = {'breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4'}
-DEV = FROZEN_DEV | LARGE_DEV | RELATIVES_DEV
+#: Development games of batch 3 (#578, 2026-12-14).
+BATCH3_DEV = {'connect_four', 'drop_shogi_mini', 'dobutsu_shogi', 'race_dice',
+              'tricks_mini', 'light_cycles_3p', 'peg_solitaire'}
+DEV = FROZEN_DEV | LARGE_DEV | RELATIVES_DEV | BATCH3_DEV
 #: Dev games with reference variants and probes. Drop-three and Monty
 #: Hall joined dev in #358 with none; they, and the two Kriegspiel games
 #: (dev since #559), gained theirs on 2026-12-14 (#567), after the
@@ -69,6 +72,9 @@ def test_the_frozen_dev_set_is_kept():
     assert set(catalog.LARGE_DEV) == LARGE_DEV
     assert set(catalog.RELATIVES_DEV) == RELATIVES_DEV
     assert set(catalog.DEV_BEFORE_559) == FROZEN_DEV | LARGE_DEV
+    assert set(catalog.BATCH3_DEV) == BATCH3_DEV
+    assert set(catalog.DEV_BEFORE_578) == (FROZEN_DEV | LARGE_DEV
+                                           | RELATIVES_DEV)
     assert catalog.frozen_split('dev') == list(catalog.FROZEN_DEV)
     assert catalog.frozen_split('test') == list(catalog.TEST_BEFORE_588)
 

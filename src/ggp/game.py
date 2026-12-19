@@ -297,6 +297,18 @@ class GGPGame:
             if not (isinstance(f, tuple) and f
                     and f[0] in self._REPETITION_EXEMPT))
 
+    def reset(self):
+        """Start a new game on this object: the initial state, an empty
+        play history and a fresh repetition history. Reusing one object
+        for many games without this keeps every earlier game's
+        positions in the repetition history (#592)."""
+        self.state = self._initial_state()
+        self.history = ()
+        if self._knowledge is not None:
+            from .epistemic import KnowledgeModel
+            self._knowledge = KnowledgeModel(self, self.state)
+        self.reset_repetition_history()
+
     def reset_repetition_history(self):
         """Reseed the repetition history from the current state
         (count 1, mirroring the engine's record_state at game

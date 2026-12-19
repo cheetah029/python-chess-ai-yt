@@ -466,12 +466,15 @@ def test_the_per_pair_prose_follows_the_tallies():
 
 def test_plus_overlap_is_v1_plus_shared_members_only(exp1):
     from lgref.bench import methods as M
+    from lgref.bench import catalog
     from lgref.bench.catalog import game_path
     from lgref.identify.clauses import load
     added = []
     for game in ('tictactoe', 'nim', 'corridor', 'breakthrough5',
                  'othello4', 'dropthree', 'montyhall'):
-        nodes = load(game_path(game))
+        # recorded before #575 and #579: the frozen copies
+        with catalog.as_of(*catalog.ALL_STAGES):
+            nodes = load(game_path(game))
         base, more = M.lgref(nodes, 0), M.run('lgref_plus_overlap', nodes, 0)
         assert more.core == base.core
         assert len(more.groups) == len(base.groups)

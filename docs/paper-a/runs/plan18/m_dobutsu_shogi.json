@@ -1,0 +1,27 @@
+{
+ "game": "dobutsu_shogi",
+ "statements": 109,
+ "counts": {
+  "random_matched": 15,
+  "lgref": 15,
+  "lgref_v2": 35,
+  "lgref_v21_ra": 14,
+  "lgref_v22": 16,
+  "lgref_v23_c3f": 16,
+  "lgref_v23_c3f12i": 16
+ },
+ "texts_plain": 121,
+ "texts_union": 135,
+ "groupings_seconds": 6.8,
+ "reference_seconds": 195.2,
+ "n_states": 10084,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 14,
+ "maxrss_after_refs_gb": 1.67,
+ "removal_seconds": [
+  9.0,
+  14.1,
+  15.5
+ ],
+ "maxrss_gb": 1.72
+}

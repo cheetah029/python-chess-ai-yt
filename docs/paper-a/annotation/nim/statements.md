@@ -31,4 +31,5 @@ One pile of five objects. Two players take turns removing one or two objects. Wh
  19  goal(P,100) :- empty_pile & true(control(P))
  20  init(pile(5))
  21  init(control(first))
+ 22  goal(P,0) :- empty_pile & role(P) & ~true(control(P))
 ```

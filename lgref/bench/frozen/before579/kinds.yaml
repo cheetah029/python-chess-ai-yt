@@ -1,0 +1,16 @@
+# The entries of references/kinds.yaml for the four games changed by #579, as they were
+# before it (copied from main at 38cb94f). Read only under
+# catalog.as_of('before579').
+game_kinds:
+  tictactoe:
+    language: []
+    ambiguous: []
+  nim:
+    language: [succ, positive, atleast2]
+    ambiguous: []
+  corridor:
+    language: [succ, plus2]
+    ambiguous: [inside]        # the corridor limit: the boundary rule
+  dropthree:
+    language: [below, right]
+    ambiguous: []

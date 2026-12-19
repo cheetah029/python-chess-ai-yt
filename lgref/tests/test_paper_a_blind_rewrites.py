@@ -65,8 +65,9 @@ def test_the_blind_list_is_separate():
     assert R.REPRESENTATION_REWRITES == (
         'successor_relation', 'successor_block', 'next_helper',
         'legal_helper', 'permute_does')
+    # V2.3's guarded rewrite (GUARDED_REWRITES) is development data too.
     assert set(R.FUNCTIONS) == set(R.REWRITES) | set(
-        R.REPRESENTATION_REWRITES)
+        R.REPRESENTATION_REWRITES) | set(R.GUARDED_REWRITES)
     assert not set(R.BLIND_REWRITES) & set(R.FUNCTIONS)
 
 

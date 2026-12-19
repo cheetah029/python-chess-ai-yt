@@ -104,6 +104,7 @@ changes:
         with: "legal(P,noop) :- true(control(P)) & empty_pile\n"
       - replace: "goal(P,100) :- empty_pile & true(control(P))\n"
         with: "next(pile(0)) :- empty_pile\n"
+      - remove: "goal(P,0) :- empty_pile & role(P) & ~true(control(P))\n"
     probes:
       - id: a_empty_pile_does_not_end
         role: changed

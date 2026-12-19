@@ -3,7 +3,7 @@
 # game: dropthree
 # how: converted mechanically from the head-predicate labels in lgref/identify/testgames/ground_truth.py; those labels were written by Claude and have been scored against before
 # issue: #347
-# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction
+# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction; 2026-12-15 (#579): the missing goal values added at the end of the description, in the ending rule
 index,statement,rules,ambiguous,note
 0,role(red),,,
 1,role(yellow),,,
@@ -50,3 +50,6 @@ index,statement,rules,ambiguous,note
 42,"init(cell(4,2,b))",dropping,,
 43,"init(cell(4,3,b))",dropping,,
 44,init(control(red)),alternation,,
+45,"goal(yellow,0) :- line(r)",ending,,"the missing goal value, added in #579: the ending rule"
+46,"goal(red,0) :- line(y)",ending,,"the missing goal value, added in #579: the ending rule"
+47,"goal(P,50) :- role(P) & ~open & ~line(r) & ~line(y)",ending,,"the missing goal value, added in #579: the ending rule"

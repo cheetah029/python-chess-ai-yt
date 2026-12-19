@@ -1,0 +1,158 @@
+% ============================================================
+% Dobutsu shogi -- Paper A DEVELOPMENT game (batch 3, #578), infix HRF,
+% in drop_shogi_mini's family. The real rules of the published game,
+% with its own names for the pieces. Written on 2026-12-15,
+% before any grouping method was run on it.
+%
+% Two players, south and north, on a board of three columns (X 1-3)
+% and four rows (Y 1-4); south moves first. South starts with an elephant
+% on (1,1), the lion on (2,1), a giraffe on (3,1) and a chick on (2,2);
+% north's pieces stand rotated half a turn: giraffe (1,4), lion (2,4),
+% elephant (3,4), chick (2,3). Forward is up for south, down for north.
+%   lion  one step in any of the eight directions;
+%   giraffe  one step along a row or a column;
+%   elephant  one step diagonally;
+%   chick  one step straight forward;
+%   hen  one step along a row or a column, or diagonally forward.
+% A piece may not move onto a square of its own side; moving onto an
+% enemy piece captures it. A chick that moves onto the far row (row 4
+% for south, row 1 for north) becomes a hen at once. A captured piece
+% goes into the captor's hand, a hen as a chick. Instead of moving, a
+% player may drop a piece from their hand on any empty square (a chick
+% dropped on the far row stays a chick and cannot move). Capturing the
+% enemy lion wins (100, the other 0). The try: a lion that reaches the
+% far row and is not captured on the reply wins; written here as "a
+% player whose lion stands on the far row when it is their turn to move
+% wins", which gives the same winner in every play. A player with no
+% legal move on their turn loses. When a position (the board, both
+% hands and the player to move) occurs for the third time, the game is
+% drawn (50 each). This repetition rule follows the published rules as
+% commonly stated; the primary source could not be checked when this
+% was written. The record of positions is kept in the state and never
+% cleared.
+% ============================================================
+
+role(south)
+role(north)
+opponent(south,north)
+opponent(north,south)
+
+square(1,1)
+square(2,1)
+square(3,1)
+square(1,2)
+square(2,2)
+square(3,2)
+square(1,3)
+square(2,3)
+square(3,3)
+square(1,4)
+square(2,4)
+square(3,4)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+near(A,B) :- succ(A,B)
+near(A,B) :- succ(B,A)
+forward(south,Y,Y2) :- succ(Y,Y2)
+forward(north,Y,Y2) :- succ(Y2,Y)
+farrow(south,4)
+farrow(north,1)
+
+% ---- the start
+init(at(1,1,south,elephant))
+init(at(2,1,south,lion))
+init(at(3,1,south,giraffe))
+init(at(2,2,south,chick))
+init(at(3,4,north,elephant))
+init(at(2,4,north,lion))
+init(at(1,4,north,giraffe))
+init(at(2,3,north,chick))
+init(hand(south,giraffe,0))
+init(hand(south,elephant,0))
+init(hand(south,chick,0))
+init(hand(north,giraffe,0))
+init(hand(north,elephant,0))
+init(hand(north,chick,0))
+init(control(south))
+
+% ---- how each piece moves
+occupied(X,Y) :- true(at(X,Y,P,K))
+own(P,X,Y) :- true(at(X,Y,P,K))
+orthstep(X,Y,X2,Y) :- square(X,Y) & near(X,X2) & square(X2,Y)
+orthstep(X,Y,X,Y2) :- square(X,Y) & near(Y,Y2) & square(X,Y2)
+diagstep(X,Y,X2,Y2) :- square(X,Y) & near(X,X2) & near(Y,Y2) & square(X2,Y2)
+reach(P,lion,X,Y,X2,Y2) :- role(P) & orthstep(X,Y,X2,Y2)
+reach(P,lion,X,Y,X2,Y2) :- role(P) & diagstep(X,Y,X2,Y2)
+reach(P,giraffe,X,Y,X2,Y2) :- role(P) & orthstep(X,Y,X2,Y2)
+reach(P,elephant,X,Y,X2,Y2) :- role(P) & diagstep(X,Y,X2,Y2)
+reach(P,chick,X,Y,X,Y2) :- forward(P,Y,Y2) & square(X,Y2)
+reach(P,hen,X,Y,X2,Y2) :- role(P) & orthstep(X,Y,X2,Y2)
+reach(P,hen,X,Y,X2,Y2) :- forward(P,Y,Y2) & near(X,X2) & square(X2,Y2) & square(X,Y)
+
+% ---- moving and capturing
+legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)
+vacated(X,Y) :- does(P,move(X,Y,X2,Y2))
+vacated(X2,Y2) :- does(P,move(X,Y,X2,Y2))
+promotes(P,X,Y,X2,Y2) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,chick)) & farrow(P,Y2)
+next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & ~promotes(P,X,Y,X2,Y2)
+next(at(X2,Y2,P,hen)) :- promotes(P,X,Y,X2,Y2)
+next(at(X,Y,P,K)) :- true(at(X,Y,P,K)) & ~vacated(X,Y)
+taken(P,K) :- does(P,move(X,Y,X2,Y2)) & opponent(P,Q) & true(at(X2,Y2,Q,K))
+
+% ---- the hand and dropping
+base(giraffe,giraffe)
+base(elephant,elephant)
+base(chick,chick)
+base(hen,chick)
+count(0,1)
+count(1,2)
+count(2,3)
+gains(P,B) :- taken(P,K) & base(K,B)
+legal(P,drop(K,X,Y)) :- true(control(P)) & true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y)
+next(at(X,Y,P,K)) :- does(P,drop(K,X,Y))
+next(hand(P,B,M)) :- gains(P,B) & true(hand(P,B,N)) & count(N,M)
+next(hand(P,K,M)) :- does(P,drop(K,X,Y)) & true(hand(P,K,N)) & count(M,N)
+handchange(P,B) :- gains(P,B)
+handchange(P,K) :- does(P,drop(K,X,Y))
+next(hand(P,K,N)) :- true(hand(P,K,N)) & ~handchange(P,K)
+
+% ---- alternation
+legal(P,noop) :- opponent(P,Q) & true(control(Q))
+next(control(Q)) :- true(control(P)) & opponent(P,Q)
+
+% ---- threefold repetition
+code(south,lion,sl)
+code(south,giraffe,sg)
+code(south,elephant,se)
+code(south,chick,sc)
+code(south,hen,sh)
+code(north,lion,nl)
+code(north,giraffe,ng)
+code(north,elephant,ne)
+code(north,chick,nc)
+code(north,hen,nh)
+sq(X,Y,C) :- true(at(X,Y,P,K)) & code(P,K,C)
+sq(X,Y,e) :- square(X,Y) & ~occupied(X,Y)
+position(pos(A,B,C,D,E,F,G,H,I,J,K,L,O1,D1,P1,O2,D2,P2,P)) :- sq(1,1,A) & sq(2,1,B) & sq(3,1,C) & sq(1,2,D) & sq(2,2,E) & sq(3,2,F) & sq(1,3,G) & sq(2,3,H) & sq(3,3,I) & sq(1,4,J) & sq(2,4,K) & sq(3,4,L) & true(hand(south,giraffe,O1)) & true(hand(south,elephant,D1)) & true(hand(south,chick,P1)) & true(hand(north,giraffe,O2)) & true(hand(north,elephant,D2)) & true(hand(north,chick,P2)) & true(control(P))
+recorded(S) :- true(seen(S,N))
+next(seen(S,1)) :- position(S) & ~recorded(S)
+next(seen(S,2)) :- position(S) & true(seen(S,1))
+next(seen(S,N)) :- true(seen(S,N)) & ~position(S)
+repeated :- position(S) & true(seen(S,2))
+
+% ---- ending
+lionless(P) :- role(P) & ~true(at(X,Y,P,lion))
+tried(P) :- true(control(P)) & true(at(X,Y,P,lion)) & farrow(P,Y)
+canmove(P) :- true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)
+canmove(P) :- true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y)
+stuck(P) :- true(control(P)) & ~canmove(P) & ~tried(P)
+lost(P) :- lionless(P)
+lost(P) :- stuck(P)
+lost(Q) :- tried(P) & opponent(P,Q)
+decided :- lost(P)
+terminal :- decided
+terminal :- repeated
+goal(P,0) :- lost(P)
+goal(P,100) :- opponent(P,Q) & lost(Q)
+goal(P,50) :- role(P) & repeated & ~decided

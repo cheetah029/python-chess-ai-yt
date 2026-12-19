@@ -1,0 +1,164 @@
+% ============================================================
+% A small drop shogi -- Paper A DEVELOPMENT game (batch 3, #578),
+% infix HRF. Our own design: its pieces, their moves and the starting
+% layout are not those of any published 3x4 game. Written on
+% 2026-12-14, before any grouping method was run on it.
+%
+% Two players, south and north, on a board of three columns (X 1-3)
+% and four rows (Y 1-4); south moves first. South starts with a runner
+% on (1,1), the chief on (2,1), a leaper on (3,1) and a soldier on
+% (3,2); north's pieces stand rotated half a turn: runner (3,4), chief
+% (2,4), leaper (1,4), soldier (1,3). Forward is up for south, down for
+% north. The pieces:
+%   chief    one step in any of the eight directions;
+%   runner   any distance along a row or a column, over empty squares;
+%   leaper   jumps exactly two squares diagonally, over anything;
+%   soldier  one step straight forward;
+%   captain  one step in any of the eight directions.
+% A piece may not move onto a square of its own side; moving onto an
+% enemy piece captures it. A soldier that ends its move on the far row
+% (row 4 for south, row 1 for north) becomes a captain at once. A
+% captured piece goes into the captor's hand, a captain as a soldier.
+% Instead of moving, a player may drop a piece from their hand on any
+% empty square, but never a soldier on their far row. Capturing the
+% enemy chief wins (100, the other 0). A player with no legal move on
+% their turn loses. When a position (the board, both hands and the
+% player to move) occurs for the fourth time, the game is drawn (50
+% each): the fourfold-repetition rule of shogi. No move can be undone
+% for good in drop shogi, so the record of positions is never cleared.
+% ============================================================
+
+role(south)
+role(north)
+opponent(south,north)
+opponent(north,south)
+
+square(1,1)
+square(2,1)
+square(3,1)
+square(1,2)
+square(2,2)
+square(3,2)
+square(1,3)
+square(2,3)
+square(3,3)
+square(1,4)
+square(2,4)
+square(3,4)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+near(A,B) :- succ(A,B)
+near(A,B) :- succ(B,A)
+two(A,B) :- succ(A,M) & succ(M,B)
+two(A,B) :- succ(B,M) & succ(M,A)
+forward(south,Y,Y2) :- succ(Y,Y2)
+forward(north,Y,Y2) :- succ(Y2,Y)
+farrow(south,4)
+farrow(north,1)
+
+% ---- the start
+init(at(1,1,south,runner))
+init(at(2,1,south,chief))
+init(at(3,1,south,leaper))
+init(at(3,2,south,soldier))
+init(at(3,4,north,runner))
+init(at(2,4,north,chief))
+init(at(1,4,north,leaper))
+init(at(1,3,north,soldier))
+init(hand(south,runner,0))
+init(hand(south,leaper,0))
+init(hand(south,soldier,0))
+init(hand(north,runner,0))
+init(hand(north,leaper,0))
+init(hand(north,soldier,0))
+init(control(south))
+
+% ---- how each piece moves
+occupied(X,Y) :- true(at(X,Y,P,K))
+own(P,X,Y) :- true(at(X,Y,P,K))
+kingstep(X,Y,X2,Y2) :- square(X,Y) & near(X,X2) & near(Y,Y2) & square(X2,Y2)
+kingstep(X,Y,X2,Y) :- square(X,Y) & near(X,X2) & square(X2,Y)
+kingstep(X,Y,X,Y2) :- square(X,Y) & near(Y,Y2) & square(X,Y2)
+reach(P,chief,X,Y,X2,Y2) :- role(P) & kingstep(X,Y,X2,Y2)
+reach(P,captain,X,Y,X2,Y2) :- role(P) & kingstep(X,Y,X2,Y2)
+reach(P,soldier,X,Y,X,Y2) :- forward(P,Y,Y2) & square(X,Y2)
+reach(P,leaper,X,Y,X2,Y2) :- role(P) & two(X,X2) & two(Y,Y2) & square(X,Y) & square(X2,Y2)
+east(X,Y,X2) :- succ(X,X2) & square(X2,Y)
+east(X,Y,X3) :- east(X,Y,X2) & ~occupied(X2,Y) & succ(X2,X3) & square(X3,Y)
+west(X,Y,X2) :- succ(X2,X) & square(X2,Y)
+west(X,Y,X3) :- west(X,Y,X2) & ~occupied(X2,Y) & succ(X3,X2) & square(X3,Y)
+up(X,Y,Y2) :- succ(Y,Y2) & square(X,Y2)
+up(X,Y,Y3) :- up(X,Y,Y2) & ~occupied(X,Y2) & succ(Y2,Y3) & square(X,Y3)
+down(X,Y,Y2) :- succ(Y2,Y) & square(X,Y2)
+down(X,Y,Y3) :- down(X,Y,Y2) & ~occupied(X,Y2) & succ(Y3,Y2) & square(X,Y3)
+reach(P,runner,X,Y,X2,Y) :- role(P) & east(X,Y,X2)
+reach(P,runner,X,Y,X2,Y) :- role(P) & west(X,Y,X2)
+reach(P,runner,X,Y,X,Y2) :- role(P) & up(X,Y,Y2)
+reach(P,runner,X,Y,X,Y2) :- role(P) & down(X,Y,Y2)
+
+% ---- moving and capturing
+legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)
+vacated(X,Y) :- does(P,move(X,Y,X2,Y2))
+vacated(X2,Y2) :- does(P,move(X,Y,X2,Y2))
+promotes(P,X,Y,X2,Y2) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,soldier)) & farrow(P,Y2)
+next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & ~promotes(P,X,Y,X2,Y2)
+next(at(X2,Y2,P,captain)) :- promotes(P,X,Y,X2,Y2)
+next(at(X,Y,P,K)) :- true(at(X,Y,P,K)) & ~vacated(X,Y)
+taken(P,K) :- does(P,move(X,Y,X2,Y2)) & opponent(P,Q) & true(at(X2,Y2,Q,K))
+
+% ---- the hand and dropping
+base(runner,runner)
+base(leaper,leaper)
+base(soldier,soldier)
+base(captain,soldier)
+count(0,1)
+count(1,2)
+count(2,3)
+gains(P,B) :- taken(P,K) & base(K,B)
+legal(P,drop(K,X,Y)) :- true(control(P)) & true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y) & ~barred(P,K,Y)
+barred(P,soldier,Y) :- farrow(P,Y)
+next(at(X,Y,P,K)) :- does(P,drop(K,X,Y))
+next(hand(P,B,M)) :- gains(P,B) & true(hand(P,B,N)) & count(N,M)
+next(hand(P,K,M)) :- does(P,drop(K,X,Y)) & true(hand(P,K,N)) & count(M,N)
+handchange(P,B) :- gains(P,B)
+handchange(P,K) :- does(P,drop(K,X,Y))
+next(hand(P,K,N)) :- true(hand(P,K,N)) & ~handchange(P,K)
+
+% ---- alternation
+legal(P,noop) :- opponent(P,Q) & true(control(Q))
+next(control(Q)) :- true(control(P)) & opponent(P,Q)
+
+% ---- fourfold repetition
+code(south,chief,sc)
+code(south,runner,sr)
+code(south,leaper,sl)
+code(south,soldier,ss)
+code(south,captain,sk)
+code(north,chief,nc)
+code(north,runner,nr)
+code(north,leaper,nl)
+code(north,soldier,ns)
+code(north,captain,nk)
+sq(X,Y,C) :- true(at(X,Y,P,K)) & code(P,K,C)
+sq(X,Y,e) :- square(X,Y) & ~occupied(X,Y)
+position(pos(A,B,C,D,E,F,G,H,I,J,K,L,R1,L1,S1,R2,L2,S2,P)) :- sq(1,1,A) & sq(2,1,B) & sq(3,1,C) & sq(1,2,D) & sq(2,2,E) & sq(3,2,F) & sq(1,3,G) & sq(2,3,H) & sq(3,3,I) & sq(1,4,J) & sq(2,4,K) & sq(3,4,L) & true(hand(south,runner,R1)) & true(hand(south,leaper,L1)) & true(hand(south,soldier,S1)) & true(hand(north,runner,R2)) & true(hand(north,leaper,L2)) & true(hand(north,soldier,S2)) & true(control(P))
+recorded(S) :- true(seen(S,N))
+next(seen(S,1)) :- position(S) & ~recorded(S)
+next(seen(S,M)) :- position(S) & true(seen(S,N)) & count(N,M)
+next(seen(S,N)) :- true(seen(S,N)) & ~position(S)
+repeated :- position(S) & true(seen(S,3))
+
+% ---- ending
+chiefless(P) :- role(P) & ~true(at(X,Y,P,chief))
+canmove(P) :- true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)
+canmove(P) :- true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y) & ~barred(P,K,Y)
+stuck(P) :- true(control(P)) & ~canmove(P)
+lost(P) :- chiefless(P)
+lost(P) :- stuck(P)
+decided :- lost(P)
+terminal :- decided
+terminal :- repeated
+goal(P,0) :- lost(P)
+goal(P,100) :- opponent(P,Q) & lost(Q)
+goal(P,50) :- role(P) & repeated & ~decided

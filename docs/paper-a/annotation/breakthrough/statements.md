@@ -61,4 +61,6 @@ A board three columns wide and four rows high. White starts with three pawns on 
  49  init(cell(2,4,black))
  50  init(cell(3,4,black))
  51  init(control(white))
+ 52  goal(P,0) :- arrived(Q) & opponent(P,Q)
+ 53  goal(P,0) :- blocked(P)
 ```

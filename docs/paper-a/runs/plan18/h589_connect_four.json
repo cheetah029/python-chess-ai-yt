@@ -1,0 +1,27 @@
+{
+ "game": "connect_four",
+ "statements": 90,
+ "counts": {
+  "random_matched": 4,
+  "lgref": 4,
+  "lgref_v2": 13,
+  "lgref_v21_ra": 4,
+  "lgref_v22": 5,
+  "lgref_v23_c3f": 5,
+  "lgref_v23_c3f12i": 5
+ },
+ "texts_plain": 34,
+ "texts_union": 36,
+ "groupings_seconds": 9.1,
+ "reference_seconds": 81.5,
+ "n_states": 7234,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 5,
+ "maxrss_after_refs_gb": 1.23,
+ "removal_seconds": [
+  4.2,
+  2.3,
+  11.2
+ ],
+ "maxrss_gb": 1.23
+}

@@ -1,0 +1,27 @@
+{
+ "game": "breakthrough5",
+ "statements": 75,
+ "counts": {
+  "random_matched": 8,
+  "lgref": 8,
+  "lgref_v2": 17,
+  "lgref_v21_ra": 9,
+  "lgref_v22": 9,
+  "lgref_v23_c3f": 9,
+  "lgref_v23_c3f12i": 9
+ },
+ "texts_plain": 60,
+ "texts_union": 67,
+ "groupings_seconds": 4.6,
+ "reference_seconds": 38.6,
+ "n_states": 6986,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 6,
+ "maxrss_after_refs_gb": 0.89,
+ "removal_seconds": [
+  1.8,
+  2.5,
+  2.1
+ ],
+ "maxrss_gb": 0.89
+}
