@@ -380,6 +380,85 @@ by hand from the cut's definition.
 - **The Kriegspiel ending removal** lets a player who has nothing left
   to name pass (PASS): on a full grid a player may still name the
   opponent's cells until each is found taken.
+
+## The development games of batch 3 (#578)
+
+The seven development games of batch 3 (`catalog.BATCH3_DEV`, added on
+2026-12-14 and 15) got their reference sheets, kinds, fixed-table verdicts and
+full-coverage removals from the author of the games (Claude), under the
+same conventions as above, before any grouping method was run on them.
+
+### Authoring conditions
+
+Written on **2026-12-14** by the Claude agent that wrote the games
+(claude-opus-5-5), blind to every grouping and result: it never opened,
+searched or ran any `docs/paper-a/results*` or `groupings*` file,
+`runs/`, any other agent's results folder, or any grouping method. It
+read the descriptions, the plain-words rules, this document, the
+protocol, `probes.py`, `wellformed.py`, `catalog.py`, `annotation.py`,
+`simulators.py`, earlier sheets and removals for format (drop-three's
+removals are mirrored by Connect Four's), and the open games PRs of
+the previous games agent (#568, #571, #577). The fixed-table candidates
+were listed by hand, then checked against
+`setup.fixed_table_candidates` (a syntactic computation of the cut, not
+a grouping). Behaviour was established only by running the engine on
+states (`lgref.bench.wellformed`, probes) and the simulators.
+
+### Per game
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| connect_four | 5 | 5 | — | — |
+| drop_shogi_mini | 13 | 13 | — | — |
+| dobutsu_shogi | 14 | 14 | — | — |
+| race_dice | 12 | 11 | — | seeing |
+| tricks_mini | 10 | 8 | — | dealing, seeing |
+| light_cycles_3p | 6 | 6 | — | — |
+| peg_solitaire | 3 | 3 | — | — |
+| **total** | **63** | **60** | **0** | **3** |
+
+Reading of each rule:
+
+- **Connect Four**: as drop-three (dropping with the empty board,
+  gravity, alternation, lines, ending with the draw).
+- **Drop shogi**: one rule per piece's move (chief, runner, leaper,
+  soldier; the captain's move with promotion), moving (onto an empty
+  or enemy square), capturing (the piece removed), the hand (captures
+  kept, a captain as a soldier), dropping, alternation, repetition (the
+  record of positions and the fourfold draw), the chief-capture win and
+  the no-move loss. Removing a piece's move removes its starting
+  placement too, except the chief's, which the chief-capture rule is
+  about (the placement convention).
+- **Dobutsu shogi**: as the small drop shogi: one rule per piece's
+  move (lion, giraffe, elephant, chick; the hen's move with promotion),
+  moving, capturing, the hand, dropping, alternation, repetition, the
+  lion-capture win, the try and the no-move loss. The lion keeps its
+  placement when its move is removed.
+- **Dice race**: rolling, seeing (percepts), moving (with the starting
+  checkers), blocking, hitting, bearing off (with the last three
+  points), both dice (play both if possible), the larger die, passing
+  (a die that cannot be played is lost), using dice (each die once, the
+  turn ends with the last), turns, winning.
+- **Tricks**: dealing (deck and order), seeing (percepts), playing,
+  following suit, trumps, trick winning (rank order), leading (north
+  first, then the winner), turns, scoring, ending.
+- **Light cycles**: moving (with the starting cells), trails (walls),
+  crashing, elimination (a crashed rider is out), winning (the last
+  rider), the shared end (the last riders crashing together).
+- **Peg solitaire**: jumping (with the starting board), ending, scoring
+  (the peg count and the payoff table).
+
+### Not covered
+
+- **Tricks `dealing`**: without the deal no hand ever holds a card, and
+  under the game's own ending the start is terminal (tested).
+- **`seeing`** (dice race, tricks): percepts only.
+
+Several removals never end (no rolling, no moving, no winning, and so
+on); the well-formedness checks do not require termination, as above.
+Without their moves the two drop shogis' starts repeat until the
+repetition draw, so those removals do end.
+
 ## The held-out games of batch 3 (#584)
 
 Written on **2026-12-15** by the Claude agent that wrote the games,

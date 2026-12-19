@@ -1,0 +1,123 @@
+# Full-coverage reference variants for Nim (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One `coverage`
+# variant per rule of the reference sheet. Convention PASS: where a
+# removal would leave the player to move with no legal move and the
+# game has no rule for that case, that player passes (noop).
+#
+# pile(N): N objects left; control(P): P is to move.
+game: nim
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, ending, taking]
+targeted:
+  taking: take_one_only removes only the 2-take, a part of the rule; not reused
+  ending: last_taker_wins replaces the payoff, it does not remove the rule; not reused
+not_covered: {}
+changes:
+
+  - id: full_no_taking
+    rule: taking
+    kind: coverage
+    summary: >-
+      Nobody may take objects: the player to move can only pass (PASS
+      convention) and the pile stays as it is. Turns still alternate;
+      the pile never empties, so the game never ends.
+    edits:
+      - replace: "legal(P,take(1)) :- true(control(P)) & true(pile(N)) & positive(N)"
+        with: "legal(P,noop) :- true(control(P))"
+      - remove: "legal(P,take(2)) :- true(control(P)) & true(pile(N)) & atleast2(N)\n"
+      - replace: "next(pile(M)) :- does(P,take(1)) & true(pile(N)) & succ(M,N)"
+        with: "next(pile(N)) :- true(pile(N))"
+      - remove: "next(pile(M)) :- does(P,take(2)) & true(pile(N)) & succ(K,N) & succ(M,K)\n"
+    probes:
+      - id: a_no_take_at_start
+        role: changed
+        says: at the start the first player can only pass
+        state: pile(5) control(first)
+        expect:
+          - moves: first
+            are: noop
+      - id: b_pile_stays
+        role: changed
+        says: after a turn the pile is unchanged and the other player moves
+        state: pile(3) control(second)
+        play: first=noop second=noop
+        expect:
+          - holds: pile(3)
+          - holds: control(first)
+      - id: c_empty_pile_still_ends
+        role: unchanged
+        says: an empty pile still ends the game and the player to move wins
+        state: pile(0) control(second)
+        expect:
+          - terminal: true
+          - goal: second 100
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: the first player takes every turn and the
+      second only waits. Taking and the ending are unchanged, so the
+      first player empties the pile with the move and wins.
+    edits:
+      - replace: "next(control(first)) :- true(control(second))"
+        with: "next(control(second)) :- true(control(second))"
+      - replace: "next(control(second)) :- true(control(first))"
+        with: "next(control(first)) :- true(control(first))"
+    probes:
+      - id: a_first_keeps_move
+        role: changed
+        says: after the first player takes, they still have the move
+        state: pile(5) control(first)
+        play: first=take(2) second=noop
+        expect:
+          - holds: control(first)
+          - holds: pile(3)
+      - id: b_taking_unchanged
+        role: unchanged
+        says: with 4 objects the player to move may take one or two
+        state: pile(4) control(first)
+        expect:
+          - moves: first
+            are: take(1) take(2)
+      - id: c_ending_unchanged
+        role: unchanged
+        says: an empty pile ends the game and the player to move wins
+        state: pile(0) control(first)
+        expect:
+          - terminal: true
+          - goal: first 100
+
+  - id: full_no_ending
+    rule: ending
+    kind: coverage
+    summary: >-
+      The game never ends and nobody wins: an empty pile does not end
+      it. With the pile empty the player to move passes (PASS
+      convention) and the empty pile stays empty (passing takes
+      nothing). Taking and turns are unchanged.
+    edits:
+      - replace: "terminal :- empty_pile\n"
+        with: "legal(P,noop) :- true(control(P)) & empty_pile\n"
+      - replace: "goal(P,100) :- empty_pile & true(control(P))\n"
+        with: "next(pile(0)) :- empty_pile\n"
+    probes:
+      - id: a_empty_pile_does_not_end
+        role: changed
+        says: an empty pile does not end the game; the player to move passes
+        state: pile(0) control(second)
+        expect:
+          - terminal: false
+          - moves: second
+            are: noop
+      - id: b_taking_unchanged
+        role: unchanged
+        says: a take removes objects and passes the turn
+        state: pile(5) control(first)
+        play: first=take(1) second=noop
+        expect:
+          - holds: pile(4)
+          - holds: control(second)

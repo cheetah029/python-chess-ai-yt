@@ -185,6 +185,7 @@ EXPECTED = {
     'corridor.gdl': [],
     'dotsboxes_2x2.gdl': [],
     'dropthree.gdl': ['r->y', 'y->r'],
+    'connect_four.gdl': ['r->y', 'y->r'],
     'goofspiel_3.gdl': [],
     'go_5x5.gdl': [],
     'colonel_blotto_mini.gdl': [],
@@ -211,6 +212,10 @@ EXPECTED = {
 #: Gardner's minichess (held-out batch 3, #584) swaps the colours by
 #: mirroring the rows (1 <-> 5), with white moving first: no renaming of
 #: constants alone expresses it.
+#: Of the development games of batch 3 (#578): peg solitaire has one
+#: role and light cycles three (only two-role swaps are used); the two
+#: drop shogis' symmetry is a half turn of the board, which maps column
+#: 1 to 3 but row 1 to 4, so no renaming of constants expresses it.
 #: checkers_4x4 (since #575, 2026-12-14) and English draughts (test,
 #: #588): each swaps the colours with a mirror of the rows, but its
 #: threefold-repetition record holds positions as ordered terms, pos(...),
@@ -218,7 +223,8 @@ EXPECTED = {
 #: cannot yet map (#576). The rules themselves treat the colours alike.
 NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl', 'homestead.gdl',
         'lightsout_3x3.gdl', 'domineering_4x4.gdl', 'checkers_4x4.gdl',
-        'checkers_8x8.gdl', 'gardner_minichess.gdl')
+        'checkers_8x8.gdl', 'gardner_minichess.gdl', 'peg_solitaire.gdl',
+        'light_cycles_3p.gdl', 'drop_shogi_mini.gdl', 'dobutsu_shogi.gdl')
 
 #: Symmetric games whose swap holds only outside some states, and how
 #: many guards say where. Konane (held-out, #560): the opening is not

@@ -29,6 +29,10 @@ the other in test would leak the answer.
             statements) were added, because none of the seven had more
             than 75 statements. The seven are kept as FROZEN_DEV: every
             V1, V2.0 and V2.1 result was measured on them.
+            Batch 3 (#578, 2026-12-14) added seven more development
+            games (BATCH3_DEV), written before any grouping method was
+            run on them; the records made before it cover
+            DEV_BEFORE_578.
   test      never used for any choice. Games seen before Paper A but
             only ever REPORTED (skirmish, muddy children; the card and
             puzzle games, which were never scored against a grouping),
@@ -118,6 +122,30 @@ GAMES = [
          _new('homestead'),
          'large: an economy of many distinct actions, buildings and '
          'seasonal events sharing resource counters'),
+    # ---- dev: BATCH 3 (2026-12-14, #578), at the user's decision: seven
+    # more development games of kinds the set lacked (chance, hidden
+    # hands, three players, simultaneous moves, one player, drops and
+    # repetition), written before any grouping method was run on them.
+    # connect_four is in drop-three's family, which is in development.
+    Game('connect_four', 'dev', 'dropthree', 'batch 3', _new('connect_four'),
+         'drop-three\'s family: 7x6 gravity, four in a row'),
+    Game('drop_shogi_mini', 'dev', 'shogi', 'batch 3',
+         _new('drop_shogi_mini'),
+         'our own 3x4 drop shogi: drops, promotion, a fourfold-repetition '
+         'draw with history in the state'),
+    Game('dobutsu_shogi', 'dev', 'shogi', 'batch 3', _new('dobutsu_shogi'),
+         'the published 3x4 shogi with its real rules and pieces: drops, '
+         'promotion, the try, a threefold-repetition draw'),
+    Game('race_dice', 'dev', 'race', 'batch 3', _new('race_dice'),
+         'chance: a backgammon-like race with hits, blocks and bearing '
+         'off; both dice must be used if possible'),
+    Game('tricks_mini', 'dev', 'tricks', 'batch 3', _new('tricks_mini'),
+         'three players, dealt hidden hands, follow suit, trumps'),
+    Game('light_cycles_3p', 'dev', 'lightcycles', 'batch 3',
+         _new('light_cycles_3p'),
+         'three players moving at once; trails become walls'),
+    Game('peg_solitaire', 'dev', 'pegsolitaire', 'batch 3',
+         _new('peg_solitaire'), 'one player: jumps on the 33-hole cross'),
     # ---- dev since 2026-12-14 (#559): relatives of dev games, excluded
     # until then. Their family is already in development, so they could
     # never be test games; at the user's instruction they join dev.
@@ -285,6 +313,14 @@ RELATIVES_DEV = ('breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4')
 #: the development set up to then covers exactly these games.
 DEV_BEFORE_559 = FROZEN_DEV + LARGE_DEV
 
+#: Development games of batch 3 (#578, 2026-12-14).
+BATCH3_DEV = ('connect_four', 'drop_shogi_mini', 'dobutsu_shogi', 'race_dice',
+              'tricks_mini', 'light_cycles_3p', 'peg_solitaire')
+
+#: The development set before batch 3 (#578): every recorded run on the
+#: development set up to then covers exactly these games.
+DEV_BEFORE_578 = DEV_BEFORE_559 + RELATIVES_DEV
+
 
 def game(name):
     return BY_NAME[name]
@@ -293,7 +329,8 @@ def game(name):
 # ---- frozen copies: games as they were when a record was made -------------
 #
 # A change to a game after records were made on it (#575: limits added
-# only to force an end were removed) must not change those records. The
+# only to force an end were removed; #579: missing goal values added)
+# must not change those records. The
 # description, sheet, variants and kinds of each changed game are kept,
 # as they were, under frozen/<stage>/, and code that reproduces a record
 # made before the change reads them under `as_of(stage)`. Everything
@@ -301,35 +338,49 @@ def game(name):
 
 FROZEN_DIR = os.path.join(HERE, 'frozen')
 
-#: {stage: games whose files changed at that stage}. 'before575': the
-#: records of V1 to V2.2 and every recorded test-set or held-out number
-#: made before #575 (2026-12-14).
+#: {stage: games whose files changed at that stage}, in the order the
+#: stages happened. 'before575': the records of V1 to V2.2 and every
+#: recorded test-set or held-out number made before #575 (2026-12-14).
+#: 'before579': the same records on the four development games whose
+#: missing goal values #579 added (2026-12-15).
 FROZEN_COPIES = {
     'before575': ('checkers_4x4', 'foxgeese_mini', 'skirmish',
                   'lightsout_3x3', 'snakesladders_mini'),
+    'before579': ('tictactoe', 'nim', 'corridor', 'dropthree'),
 }
+
+#: Every stage, oldest first: what a record made before every change
+#: reads (V1 to V2.2, the V2.0/V2.1 reviews, the human-check items).
+ALL_STAGES = tuple(FROZEN_COPIES)
 
 _AS_OF = []
 
 
 @contextlib.contextmanager
-def as_of(stage):
-    """Within the block, the games changed at `stage` are read as they
-    were before it: their description (`game_path`), reference sheet,
-    targeted and full-coverage variants and kinds."""
-    if stage not in FROZEN_COPIES:
-        raise KeyError('no frozen copies for {!r}'.format(stage))
-    _AS_OF.append(stage)
+def as_of(*stages):
+    """Within the block, the games changed at each of `stages` are read
+    as they were before that change: their description (`game_path`),
+    reference sheet, targeted and full-coverage variants and kinds. A
+    game frozen at several stages in force reads its EARLIEST copy (the
+    oldest stage, in `FROZEN_COPIES` order): a record made before the
+    first change saw that copy."""
+    if not stages:
+        raise ValueError('as_of needs at least one stage')
+    for stage in stages:
+        if stage not in FROZEN_COPIES:
+            raise KeyError('no frozen copies for {!r}'.format(stage))
+    _AS_OF.extend(stages)
     try:
         yield
     finally:
-        _AS_OF.pop()
+        del _AS_OF[len(_AS_OF) - len(stages):]
 
 
 def frozen_stage(name):
-    """The stage whose frozen copy of `name` is in force, or None."""
-    for stage in reversed(_AS_OF):
-        if name in FROZEN_COPIES[stage]:
+    """The stage whose frozen copy of `name` is in force, or None: the
+    earliest stage in force that froze `name`."""
+    for stage in FROZEN_COPIES:
+        if stage in _AS_OF and name in FROZEN_COPIES[stage]:
             return stage
     return None
 

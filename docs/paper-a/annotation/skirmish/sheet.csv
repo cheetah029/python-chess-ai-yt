@@ -55,3 +55,4 @@ index,statement,rules,ambiguous,note
 49,"init(at(black,guard,4,4))",,,
 50,"init(at(black,lancer,3,4))",,,
 51,init(control(white)),,,
+52,"goal(P,0) :- guardless(P)",,,

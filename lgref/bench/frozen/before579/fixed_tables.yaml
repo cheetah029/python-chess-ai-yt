@@ -1,0 +1,16 @@
+# The entries of references/fixed_tables.yaml for the four games changed by #579, as they were
+# before it (copied from main at 38cb94f). Read only under
+# catalog.as_of('before579').
+fixed_tables:
+  nim:
+    atleast2: {verdict: language, why: "counting arithmetic: \"at least two\" over the pile sizes"}
+    positive: {verdict: language, why: "counting arithmetic: \"at least one\""}
+    succ: {verdict: language, why: "successor table: arithmetic"}
+  corridor:
+    inside: {verdict: rule, why: "the corridor limit IS the boundary rule (squares 0-7); not geometry any other rule\
+  \ needs"}
+    plus2: {verdict: language, why: "arithmetic: two steps along the corridor"}
+    succ: {verdict: language, why: "successor table: the corridor's geometry"}
+  dropthree:
+    below: {verdict: language, why: "board geometry: the cell below"}
+    right: {verdict: language, why: "board geometry: the column to the right"}

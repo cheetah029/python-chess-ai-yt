@@ -25,3 +25,7 @@ terminal :- empty_pile
 goal(P,100) :- empty_pile & true(control(P))
 init(pile(5))
 init(control(first))
+
+% ---- the missing goal values (#579): every role has exactly one
+% goal value in every terminal state
+goal(P,0) :- empty_pile & role(P) & ~true(control(P))

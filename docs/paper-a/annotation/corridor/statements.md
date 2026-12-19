@@ -53,4 +53,5 @@ Two tokens on a corridor of squares 0 to 7: white starts on 0, black on 2; white
  41  init(fresh(white))
  42  init(fresh(black))
  43  init(control(white))
+ 44  goal(P,0) :- home(Q) & role(P) & distinct(P,Q)
 ```

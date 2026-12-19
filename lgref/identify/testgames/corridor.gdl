@@ -110,3 +110,7 @@ init(at(black,2))
 init(fresh(white))
 init(fresh(black))
 init(control(white))
+
+% ---- the missing goal values (#579): every role has exactly one
+% goal value in every terminal state
+goal(P,0) :- home(Q) & role(P) & distinct(P,Q)

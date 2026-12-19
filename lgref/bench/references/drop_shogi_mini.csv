@@ -1,0 +1,126 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-14
+# game: drop_shogi_mini
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (development set, batch 3, #578); behaviour checked only by running the engine
+# issue: #578
+index,statement,rules,ambiguous,note
+0,role(south),,,role declaration: no rule
+1,role(north),,,role declaration: no rule
+2,"opponent(south,north)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+3,"opponent(north,south)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,"square(1,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,"square(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,"square(3,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,"square(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,"square(2,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,"square(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"square(1,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"square(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"square(3,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"square(1,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"square(2,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"square(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"near(A,B) :- succ(A,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"near(A,B) :- succ(B,A)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,"two(A,B) :- succ(A,M) & succ(M,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,"two(A,B) :- succ(B,M) & succ(M,A)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+23,"forward(south,Y,Y2) :- succ(Y,Y2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+24,"forward(north,Y,Y2) :- succ(Y2,Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+25,"farrow(south,4)",promotion;dropping,y,"the far row: where a soldier promotes, and where it may not be dropped"
+26,"farrow(north,1)",promotion;dropping,y,"the far row: where a soldier promotes, and where it may not be dropped"
+27,"init(at(1,1,south,runner))",runner,,a piece type's starting placement belongs to its rule
+28,"init(at(2,1,south,chief))",chief,,a piece type's starting placement belongs to its rule
+29,"init(at(3,1,south,leaper))",leaper,,a piece type's starting placement belongs to its rule
+30,"init(at(3,2,south,soldier))",soldier,,a piece type's starting placement belongs to its rule
+31,"init(at(3,4,north,runner))",runner,,a piece type's starting placement belongs to its rule
+32,"init(at(2,4,north,chief))",chief,,a piece type's starting placement belongs to its rule
+33,"init(at(1,4,north,leaper))",leaper,,a piece type's starting placement belongs to its rule
+34,"init(at(1,3,north,soldier))",soldier,,a piece type's starting placement belongs to its rule
+35,"init(hand(south,runner,0))",hand,,the hands start empty
+36,"init(hand(south,leaper,0))",hand,,the hands start empty
+37,"init(hand(south,soldier,0))",hand,,the hands start empty
+38,"init(hand(north,runner,0))",hand,,the hands start empty
+39,"init(hand(north,leaper,0))",hand,,the hands start empty
+40,"init(hand(north,soldier,0))",hand,,the hands start empty
+41,init(control(south)),alternation,,
+42,"occupied(X,Y) :- true(at(X,Y,P,K))",runner;dropping;repetition,y,"which squares hold a piece: read by sliding, dropping and the position record"
+43,"own(P,X,Y) :- true(at(X,Y,P,K))",moving,,
+44,"kingstep(X,Y,X2,Y2) :- square(X,Y) & near(X,X2) & near(Y,Y2) & square(X2,Y2)",chief;promotion,y,one step in any direction: the chief's move and the captain's
+45,"kingstep(X,Y,X2,Y) :- square(X,Y) & near(X,X2) & square(X2,Y)",chief;promotion,y,one step in any direction: the chief's move and the captain's
+46,"kingstep(X,Y,X,Y2) :- square(X,Y) & near(Y,Y2) & square(X,Y2)",chief;promotion,y,one step in any direction: the chief's move and the captain's
+47,"reach(P,chief,X,Y,X2,Y2) :- role(P) & kingstep(X,Y,X2,Y2)",chief,,
+48,"reach(P,captain,X,Y,X2,Y2) :- role(P) & kingstep(X,Y,X2,Y2)",promotion,,the captain's move
+49,"reach(P,soldier,X,Y,X,Y2) :- forward(P,Y,Y2) & square(X,Y2)",soldier,,
+50,"reach(P,leaper,X,Y,X2,Y2) :- role(P) & two(X,X2) & two(Y,Y2) & square(X,Y) & square(X2,Y2)",leaper,,
+51,"east(X,Y,X2) :- succ(X,X2) & square(X2,Y)",runner,,
+52,"east(X,Y,X3) :- east(X,Y,X2) & ~occupied(X2,Y) & succ(X2,X3) & square(X3,Y)",runner,,
+53,"west(X,Y,X2) :- succ(X2,X) & square(X2,Y)",runner,,
+54,"west(X,Y,X3) :- west(X,Y,X2) & ~occupied(X2,Y) & succ(X3,X2) & square(X3,Y)",runner,,
+55,"up(X,Y,Y2) :- succ(Y,Y2) & square(X,Y2)",runner,,
+56,"up(X,Y,Y3) :- up(X,Y,Y2) & ~occupied(X,Y2) & succ(Y2,Y3) & square(X,Y3)",runner,,
+57,"down(X,Y,Y2) :- succ(Y2,Y) & square(X,Y2)",runner,,
+58,"down(X,Y,Y3) :- down(X,Y,Y2) & ~occupied(X,Y2) & succ(Y3,Y2) & square(X,Y3)",runner,,
+59,"reach(P,runner,X,Y,X2,Y) :- role(P) & east(X,Y,X2)",runner,,
+60,"reach(P,runner,X,Y,X2,Y) :- role(P) & west(X,Y,X2)",runner,,
+61,"reach(P,runner,X,Y,X,Y2) :- role(P) & up(X,Y,Y2)",runner,,
+62,"reach(P,runner,X,Y,X,Y2) :- role(P) & down(X,Y,Y2)",runner,,
+63,"legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)",moving,,
+64,"vacated(X,Y) :- does(P,move(X,Y,X2,Y2))",moving,,
+65,"vacated(X2,Y2) :- does(P,move(X,Y,X2,Y2))",capturing,,a piece on the destination is removed
+66,"promotes(P,X,Y,X2,Y2) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,soldier)) & farrow(P,Y2)",promotion,,
+67,"next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & ~promotes(P,X,Y,X2,Y2)",moving;promotion,y,"the piece arrives, unless it promotes"
+68,"next(at(X2,Y2,P,captain)) :- promotes(P,X,Y,X2,Y2)",promotion,,
+69,"next(at(X,Y,P,K)) :- true(at(X,Y,P,K)) & ~vacated(X,Y)",moving,,
+70,"taken(P,K) :- does(P,move(X,Y,X2,Y2)) & opponent(P,Q) & true(at(X2,Y2,Q,K))",capturing;hand,y,"what was captured, for the hand"
+71,"base(runner,runner)",hand,,a captured piece goes to the hand as its base kind (a captain as a soldier)
+72,"base(leaper,leaper)",hand,,a captured piece goes to the hand as its base kind (a captain as a soldier)
+73,"base(soldier,soldier)",hand,,a captured piece goes to the hand as its base kind (a captain as a soldier)
+74,"base(captain,soldier)",hand,,a captured piece goes to the hand as its base kind (a captain as a soldier)
+75,"count(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+76,"count(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+77,"count(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+78,"gains(P,B) :- taken(P,K) & base(K,B)",hand,,
+79,"legal(P,drop(K,X,Y)) :- true(control(P)) & true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y) & ~barred(P,K,Y)",dropping,,
+80,"barred(P,soldier,Y) :- farrow(P,Y)",dropping,,
+81,"next(at(X,Y,P,K)) :- does(P,drop(K,X,Y))",dropping,,
+82,"next(hand(P,B,M)) :- gains(P,B) & true(hand(P,B,N)) & count(N,M)",hand,,
+83,"next(hand(P,K,M)) :- does(P,drop(K,X,Y)) & true(hand(P,K,N)) & count(M,N)",dropping,,
+84,"handchange(P,B) :- gains(P,B)",hand,,
+85,"handchange(P,K) :- does(P,drop(K,X,Y))",dropping,,
+86,"next(hand(P,K,N)) :- true(hand(P,K,N)) & ~handchange(P,K)",hand,,
+87,"legal(P,noop) :- opponent(P,Q) & true(control(Q))",alternation,,
+88,"next(control(Q)) :- true(control(P)) & opponent(P,Q)",alternation,,
+89,"code(south,chief,sc)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+90,"code(south,runner,sr)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+91,"code(south,leaper,sl)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+92,"code(south,soldier,ss)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+93,"code(south,captain,sk)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+94,"code(north,chief,nc)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+95,"code(north,runner,nr)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+96,"code(north,leaper,nl)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+97,"code(north,soldier,ns)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+98,"code(north,captain,nk)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+99,"sq(X,Y,C) :- true(at(X,Y,P,K)) & code(P,K,C)",repetition,,
+100,"sq(X,Y,e) :- square(X,Y) & ~occupied(X,Y)",repetition,,
+101,"position(pos(A,B,C,D,E,F,G,H,I,J,K,L,R1,L1,S1,R2,L2,S2,P)) :- sq(1,1,A) & sq(2,1,B) & sq(3,1,C) & sq(1,2,D) & sq(2,2,E) & sq(3,2,F) & sq(1,3,G) & sq(2,3,H) & sq(3,3,I) & sq(1,4,J) & sq(2,4,K) & sq(3,4,L) & true(hand(south,runner,R1)) & true(hand(south,leaper,L1)) & true(hand(south,soldier,S1)) & true(hand(north,runner,R2)) & true(hand(north,leaper,L2)) & true(hand(north,soldier,S2)) & true(control(P))",repetition,,
+102,"recorded(S) :- true(seen(S,N))",repetition,,
+103,"next(seen(S,1)) :- position(S) & ~recorded(S)",repetition,,
+104,"next(seen(S,M)) :- position(S) & true(seen(S,N)) & count(N,M)",repetition,,
+105,"next(seen(S,N)) :- true(seen(S,N)) & ~position(S)",repetition,,
+106,"repeated :- position(S) & true(seen(S,3))",repetition,,
+107,"chiefless(P) :- role(P) & ~true(at(X,Y,P,chief))",chief_capture,,
+108,"canmove(P) :- true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)",no_move_loss,,
+109,"canmove(P) :- true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y) & ~barred(P,K,Y)",no_move_loss,,
+110,stuck(P) :- true(control(P)) & ~canmove(P),no_move_loss,,
+111,lost(P) :- chiefless(P),chief_capture,,
+112,lost(P) :- stuck(P),no_move_loss,,
+113,decided :- lost(P),chief_capture;no_move_loss;repetition,y,a decided game is not drawn by repetition
+114,terminal :- decided,chief_capture;no_move_loss,y,either loss ends the game
+115,terminal :- repeated,repetition,,
+116,"goal(P,0) :- lost(P)",chief_capture;no_move_loss,y,either loss scores 0
+117,"goal(P,100) :- opponent(P,Q) & lost(Q)",chief_capture;no_move_loss,y,either loss of the other scores 100
+118,"goal(P,50) :- role(P) & repeated & ~decided",repetition,,

@@ -87,3 +87,7 @@ init(at(white,lancer,2,1))
 init(at(black,guard,4,4))
 init(at(black,lancer,3,4))
 init(control(white))
+
+% ---- the missing goal value (#579, #603): every role has exactly
+% one goal value in every terminal state
+goal(P,0) :- guardless(P)

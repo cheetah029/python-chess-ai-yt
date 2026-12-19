@@ -1,0 +1,113 @@
+% ============================================================
+% A small trick-taking game -- Paper A DEVELOPMENT game (batch 3,
+% #578), GDL-II (hidden hands, a random role), infix HRF. Written on
+% 2026-12-14, before any grouping method was run on it.
+%
+% Three players, north, east and west, sit in that order round the
+% table. The deck has nine cards: three suits (clubs, hearts, spades)
+% of three ranks (1, 2, 3); hearts are always trumps. Chance deals the
+% cards one at a time, north, east, west, north, ..., until each player
+% holds three; each player sees only the cards dealt to them. North
+% leads the first trick. In a trick each player in turn, starting with
+% the leader, plays one card, and every player sees it. A player must
+% play a card of the suit led if they hold one; otherwise they may play
+% any card. The highest heart in the trick wins it; if there is none,
+% the highest card of the suit led wins. The winner of a trick leads
+% the next. After three tricks the game ends; each player scores 100
+% times the tricks they won, divided by 3 and rounded (0, 33, 67, 100).
+% ============================================================
+
+role(north)
+role(east)
+role(west)
+role(random)
+player(north)
+player(east)
+player(west)
+seat(north,east)
+seat(east,west)
+seat(west,north)
+
+suit(clubs)
+suit(hearts)
+suit(spades)
+rank(1)
+rank(2)
+rank(3)
+card(S,R) :- suit(S) & rank(R)
+higher(2,1)
+higher(3,1)
+higher(3,2)
+
+init(todeal(9))
+recipient(9,north)
+recipient(8,east)
+recipient(7,west)
+recipient(6,north)
+recipient(5,east)
+recipient(4,west)
+recipient(3,north)
+recipient(2,east)
+recipient(1,west)
+fewer(9,8)
+fewer(8,7)
+fewer(7,6)
+fewer(6,5)
+fewer(5,4)
+fewer(4,3)
+fewer(3,2)
+fewer(2,1)
+dealing :- true(todeal(N))
+dealt(S,R) :- true(hand(P,S,R))
+legal(random,deal(S,R)) :- dealing & card(S,R) & ~dealt(S,R)
+legal(P,noop) :- player(P) & dealing
+next(hand(P,S,R)) :- does(random,deal(S,R)) & true(todeal(N)) & recipient(N,P)
+next(todeal(M)) :- true(todeal(N)) & fewer(N,M)
+sees(P,dealt(S,R)) :- does(random,deal(S,R)) & true(todeal(N)) & recipient(N,P)
+
+legal(random,noop) :- ~dealing
+legal(P,noop) :- player(P) & ~dealing & ~true(control(P))
+next(control(north)) :- true(todeal(1))
+next(leader(north)) :- true(todeal(1))
+next(hand(P,S,R)) :- true(hand(P,S,R)) & ~does(P,play(S,R))
+next(played(P,S,R)) :- does(P,play(S,R)) & ~complete
+next(played(P,S,R)) :- true(played(P,S,R)) & ~complete
+next(control(Q)) :- true(control(P)) & seat(P,Q) & ~complete
+next(leader(L)) :- true(leader(L)) & ~complete
+sees(P,played(Q,S,R)) :- player(P) & does(Q,play(S,R))
+
+ledsome :- true(led(S))
+holds(P,S) :- true(hand(P,S,R))
+legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & ~ledsome
+legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & true(led(S))
+legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & true(led(L)) & ~holds(P,L)
+next(led(S)) :- does(P,play(S,R)) & ~ledsome
+next(led(S)) :- true(led(S)) & ~complete
+
+complete :- true(control(P)) & seat(P,Q) & true(leader(Q)) & ~dealing
+inplay(P,S,R) :- true(played(P,S,R))
+inplay(P,S,R) :- does(P,play(S,R))
+beaten(P) :- inplay(P,S,R) & inplay(Q,S,R2) & higher(R2,R)
+beaten(P) :- inplay(P,S,R) & distinct(S,hearts) & inplay(Q,hearts,R2)
+beaten(P) :- inplay(P,S,R) & true(led(L)) & distinct(S,L) & distinct(S,hearts)
+winner(P) :- complete & inplay(P,S,R) & ~beaten(P)
+next(control(W)) :- winner(W)
+next(leader(W)) :- winner(W)
+
+init(won(north,0))
+init(won(east,0))
+init(won(west,0))
+succ(0,1)
+succ(1,2)
+succ(2,3)
+next(won(P,M)) :- winner(P) & true(won(P,N)) & succ(N,M)
+next(won(P,N)) :- true(won(P,N)) & ~winner(P)
+
+cardsleft :- true(hand(P,S,R))
+terminal :- ~dealing & ~cardsleft
+share(0,0)
+share(1,33)
+share(2,67)
+share(3,100)
+goal(P,V) :- true(won(P,N)) & share(N,V)
+goal(random,0)

@@ -1,0 +1,16 @@
+{
+ "game": "homestead",
+ "statements": 303,
+ "counts": {
+  "random_matched": 28,
+  "lgref": 28,
+  "lgref_v2": 85,
+  "lgref_v21_ra": 26,
+  "lgref_v22": 56,
+  "lgref_v23_c3f": 55,
+  "lgref_v23_c3f12i": 57
+ },
+ "texts_plain": 327,
+ "texts_union": 388,
+ "groupings_seconds": 33.6
+}

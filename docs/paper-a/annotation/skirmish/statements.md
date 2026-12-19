@@ -61,4 +61,5 @@ A 4x4 board. Each side has a guard and a lancer: white's on (1,1) and (2,1), bla
  49  init(at(black,guard,4,4))
  50  init(at(black,lancer,3,4))
  51  init(control(white))
+ 52  goal(P,0) :- guardless(P)
 ```

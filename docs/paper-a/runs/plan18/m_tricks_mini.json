@@ -1,0 +1,27 @@
+{
+ "game": "tricks_mini",
+ "statements": 87,
+ "counts": {
+  "random_matched": 16,
+  "lgref": 16,
+  "lgref_v2": 31,
+  "lgref_v21_ra": 20,
+  "lgref_v22": 17,
+  "lgref_v23_c3f": 17,
+  "lgref_v23_c3f12i": 17
+ },
+ "texts_plain": 97,
+ "texts_union": 106,
+ "groupings_seconds": 4.0,
+ "reference_seconds": 20.3,
+ "n_states": 5426,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 8,
+ "maxrss_after_refs_gb": 0.26,
+ "removal_seconds": [
+  1.6,
+  1.6,
+  2.6
+ ],
+ "maxrss_gb": 0.27
+}
