@@ -34,6 +34,15 @@ NOTHING IS LISTED PER GAME. `detect` finds sigma from the description:
                and a direction `n` inside `rook_step` can only map to
                `s` once the ranks are reversed. Constants nothing
                forces stay fixed.
+  REORDERING   A term may list a coordinate set's values in a fixed
+               order: checkers records a position as
+               `pos(A,B,C,D,E,F,G,H,P)`, its dark squares in turn. The
+               half-turn sends square i to square 7-i, so sigma must
+               also reorder pos's arguments (#576). Such a permutation
+               is forced like a constant: a rule with no image in
+               argument order is matched modulo body order and argument
+               order, and the one simplest reading is adopted
+               (`_Reorder`). It must keep types and be an involution.
   PROOF        A candidate is accepted only if
                - every static relation's full extension maps onto
                  itself (`rank_adj` is stated one way and closed by a
@@ -116,13 +125,18 @@ class _Types(object):
             self.parent[max(ra, rb)] = min(ra, rb)
 
 
-def _walk(term, node, clause, on_const, on_var=None):
+def _walk(term, node, clause, on_const, on_var=None, orders=None):
     """Rebuild `term` with each constant replaced by `on_const(c, node)`.
 
     `node` is the typed position the term sits in. A compound term's
     arguments sit in `(functor, arity, index)`. `distinct` gives each
     side the other side's type. `clause` names the clause, so that a
     variable's node is local to it.
+
+    `orders` maps `(functor, arity)` to an argument permutation `pi`
+    (#576): the image of `f(a0, ..., an)` puts the image of argument i
+    at position `pi[i]`. Each argument is still mapped by the type of
+    the slot it came from; `pi` only joins slots of one type.
     """
     if _is_var(term):
         if on_var is not None:
@@ -134,9 +148,11 @@ def _walk(term, node, clause, on_const, on_var=None):
         return term
     functor, args = term[0], term[1:]
     if functor in _FLUENT_WRAPPERS and len(args) == 1:
-        return (functor, _walk(args[0], _FLUENT, clause, on_const, on_var))
+        return (functor, _walk(args[0], _FLUENT, clause, on_const, on_var,
+                               orders))
     if functor == 'not' and len(args) == 1:
-        return (functor, _walk(args[0], _ATOM, clause, on_const, on_var))
+        return (functor, _walk(args[0], _ATOM, clause, on_const, on_var,
+                               orders))
     if functor == 'distinct' and len(args) == 2:
         a, b = args
         if _is_var(a) and _is_var(b):
@@ -147,13 +163,23 @@ def _walk(term, node, clause, on_const, on_var=None):
             var = a if _is_var(a) else b
             node = ('var', clause, var)
             return (functor,) + tuple(
-                x if _is_var(x) else _walk(x, node, clause, on_const, on_var)
+                x if _is_var(x) else _walk(x, node, clause, on_const, on_var,
+                                           orders)
                 for x in args)
         return term
     arity = len(args)
-    return (functor,) + tuple(
-        _walk(arg, _slot(functor, arity, index), clause, on_const, on_var)
+    out = tuple(
+        _walk(arg, _slot(functor, arity, index), clause, on_const, on_var,
+              orders)
         for index, arg in enumerate(args))
+    if orders:
+        order = orders.get((functor, arity))
+        if order is not None:
+            moved = [None] * arity
+            for index, value in enumerate(out):
+                moved[order[index]] = value
+            out = tuple(moved)
+    return (functor,) + out
 
 
 def _renamed(head, body):
@@ -245,6 +271,8 @@ class RoleSymmetry(object):
 
     `swap`         {role: role}, the two roles exchanged.
     `perm`         {(type, constant): image}, for the constants it moves.
+    `orders`       {(functor, arity): pi}, for the terms whose arguments
+                   it reorders (#576): `seen(pos(...),N)` in checkers.
     `reference`    the role whose frame features are read in: the one to
                    move in the initial state.
     `guards`       per exception rule, the `true(...)` patterns that must
@@ -253,10 +281,11 @@ class RoleSymmetry(object):
     """
 
     def __init__(self, roles, swap, perm, roots, guards, reference,
-                 report):
+                 report, orders=None):
         self.roles = tuple(roles)
         self.swap = dict(swap)
         self.perm = dict(perm)
+        self.orders = dict(orders or {})
         self._roots = roots
         self.guards = tuple(tuple(g) for g in guards)
         self.reference = reference
@@ -277,14 +306,16 @@ class RoleSymmetry(object):
             if len(self._memo) > 200000:
                 self._memo.clear()
             out = self._memo[fact] = _walk(fact, _FLUENT, None,
-                                           self.constant)
+                                           self.constant, None,
+                                           self.orders)
         return out
 
     def state(self, facts):
         return frozenset(self.fact(f) for f in facts)
 
     def move(self, move):
-        return _walk(move, MOVE_SLOT, None, self.constant)
+        return _walk(move, MOVE_SLOT, None, self.constant, None,
+                     self.orders)
 
     def exceptional(self, facts):
         """True where a rule outside the symmetry could fire."""
@@ -422,6 +453,7 @@ def detect(ggp, games=4, plies=40, every=2, seed=0, max_candidates=256):
                     key=lambda c: sum(1 for x in c if x is not None))
     tried = 0
     refusals = []
+    reorder = _Reorder(dynamic, roots, fixed)
     for combo in combos[:max_candidates]:
         tried += 1
         perm = {}
@@ -429,33 +461,58 @@ def detect(ggp, games=4, plies=40, every=2, seed=0, max_candidates=256):
             if flip:
                 for a, b in flip.items():
                     perm[(root, a)] = b
-        perm = _propagate(perm, swap, roots, dynamic, extension,
-                          by_skeleton)
-        if perm is None:
-            refusals.append('propagation conflict')
+        # Propagate with argument reordering (#576); if that reorders
+        # anything, the plain propagation is tried as well, and of the
+        # two that pass, the one with fewer exception rules wins, the
+        # plain one on a tie. So no symmetry found without reordering
+        # is lost or changed unless reordering proves a strictly
+        # smaller exception region.
+        attempts = [_propagate(perm, swap, roots, dynamic, extension,
+                               by_skeleton, reorder, canonical)]
+        if attempts[0] is not None and attempts[0][1]:
+            attempts.append(_propagate(perm, swap, roots, dynamic,
+                                       extension, by_skeleton))
+        passed = []
+        for attempt in attempts:
+            if attempt is None:
+                refusals.append('propagation conflict')
+                continue
+            mapped, orders = attempt
+            verdict = _verify(mapped, swap, roots, domain, dynamic,
+                              canonical, extension, orders)
+            if isinstance(verdict, str):
+                refusals.append(verdict)
+                continue
+            guards = verdict
+            reference = _reference(ggp)
+            symmetry = RoleSymmetry(roles, swap, mapped, roots, guards,
+                                    reference, report, orders)
+            sampled = _sample_check(ggp, symmetry, games, plies, every,
+                                    seed)
+            if isinstance(sampled, str):
+                refusals.append(sampled)
+                continue
+            passed.append((len(guards), not orders, symmetry, sampled))
+        if not passed:
             continue
-        verdict = _verify(perm, swap, roots, domain, dynamic, canonical,
-                          extension)
-        if isinstance(verdict, str):
-            refusals.append(verdict)
-            continue
-        guards = verdict
-        reference = _reference(ggp)
-        symmetry = RoleSymmetry(roles, swap, perm, roots, guards,
-                                reference, report)
-        sampled = _sample_check(ggp, symmetry, games, plies, every, seed)
-        if isinstance(sampled, str):
-            refusals.append(sampled)
-            continue
+        passed.sort(key=lambda p: (p[0], not p[1]))
+        _count, _plain, symmetry, sampled = passed[0]
+        perm, guards, orders = symmetry.perm, symmetry.guards, \
+            symmetry.orders
         moved = sorted(set('{0}->{1}'.format(c, i)
                            for (_r, c), i in perm.items() if c != i))
+        summary = ('role swap {0}<->{1}; {2} constants move; '
+                   '{3} exception rule(s)'.format(
+                       roles[0], roles[1], len(moved), len(guards)))
+        if orders:
+            summary += '; {0} term(s) reordered'.format(len(orders))
         report.update({
-            'summary': 'role swap {0}<->{1}; {2} constants move; '
-                       '{3} exception rule(s)'.format(
-                           roles[0], roles[1], len(moved), len(guards)),
+            'summary': summary,
             'moved': moved,
+            'orders': sorted('{0}/{1}: {2}'.format(f, n, list(pi))
+                             for (f, n), pi in orders.items()),
             'exception_guards': [[repr(p) for p in g] for g in guards],
-            'reference': reference,
+            'reference': symmetry.reference,
             'init_invariant': _init_invariant(ggp, symmetry),
             'sampled_states': sampled,
             'candidates_tried': tried,
@@ -494,7 +551,7 @@ def _chain(edges):
     return chain
 
 
-def _image(term, clause, perm, swap, roots, holes):
+def _image(term, clause, perm, swap, roots, holes, orders=None):
     def on_const(value, node):
         if value in swap:
             return swap[value]
@@ -504,7 +561,7 @@ def _image(term, clause, perm, swap, roots, holes):
         if holes:
             return Hole(key)
         return value
-    return _walk(term, _ATOM, clause, on_const)
+    return _walk(term, _ATOM, clause, on_const, None, orders)
 
 
 def _bind(pattern, target, binding):
@@ -532,15 +589,266 @@ def _leaves(term, out):
     return out
 
 
-def _propagate(perm, swap, roots, dynamic, extension, by_skeleton):
-    """Extend `perm` with every image the rules force. None on a
-    conflict.
+#: Functors no argument permutation acts on: GDL's own words.
+_FIXED_FUNCTORS = frozenset(_FLUENT_WRAPPERS + _KEYWORDS + (
+    'does', 'distinct', 'not', 'or', 'input'))
+
+
+class _Budget(Exception):
+    """A match took too many steps: it forces nothing."""
+
+
+class _Reorder(object):
+    """What an argument permutation may act on, and the dynamic rules a
+    rule's image is matched against modulo argument order (#576).
+
+    A term may have its arguments indexed by a coordinate set: checkers
+    records a position as `pos(A,B,C,D,E,F,G,H,P)`, the eight dark
+    squares in a fixed order, and the half-turn of the board sends the
+    square of argument i to the square of argument 7-i. No constant
+    permutation maps that rule onto itself; sigma must also reorder the
+    arguments of `pos`. Such a permutation pi_f is never guessed. It is
+    FORCED: a rule whose image has no match otherwise is matched against
+    the rules of the same shape, pairing body literals in any order and
+    the arguments of reorderable terms in any order of one type; when
+    exactly one result fits, it is adopted. The proof that follows is
+    the same as for constants.
+
+    Reorderable: any functor of arity >= 2 that is not a GDL keyword and
+    not a static relation (a static relation's own argument symmetries
+    are read from its extension by `_resolve`).
+    """
+
+    def __init__(self, dynamic, roots, static, budget=20000):
+        self.roots = roots
+        self.static = set(static)
+        self.budget = budget
+        self.steps = 0
+        self.applied = frozenset()
+        self.index = collections.defaultdict(list)
+        for clause in sorted(set(_renamed(h, b) for h, b in dynamic),
+                             key=repr):
+            self.index[_signature(clause)].append(clause)
+
+    def reorderable(self, functor, arity):
+        return (arity >= 2 and functor not in _FIXED_FUNCTORS
+                and functor not in self.static)
+
+    def same_type(self, functor, arity, i, j):
+        a, b = _slot(functor, arity, i), _slot(functor, arity, j)
+        return self.roots.get(a, a) == self.roots.get(b, b)
+
+    def tick(self):
+        self.steps += 1
+        if self.steps > self.budget:
+            raise _Budget()
+
+    def forced(self, image, orders, limit=16):
+        """`(holes, new_orders)` for the one simplest way to read `image`
+        as a rule of the description with some argument permutation not
+        yet in `orders` (or under the ones already in `orders`, when the
+        image holds such a term); else None.
+
+        Simplest: fewest terms reordered. A derived relation such as
+        `sq(X,Y,C)` can often be read transposed as well (X and Y have
+        one type), which reorders one more term; as with the chain
+        reversals, the simplest reading is tried, and the proof decides.
+        Two simplest readings that differ force nothing."""
+        head, body = image[0], tuple(image[1:])
+        self.applied = frozenset(orders)
+        results = []
+        for original in self.index.get(_signature((head, body)), ()):
+            self.steps = 0
+            try:
+                for holes, found in _clause_matches(
+                        head, body, original, orders, self):
+                    new = dict((k, v) for k, v in found.items()
+                               if k not in orders
+                               and list(v) != list(range(len(v))))
+                    key = (tuple(sorted(holes.items(), key=repr)),
+                           tuple(sorted(new.items(), key=repr)))
+                    if key not in results:
+                        results.append(key)
+                    if len(results) > limit:
+                        return None
+            except _Budget:
+                return None
+        # A reading that reorders nothing new is taken only when the
+        # image already holds a reordered term (the rest of English
+        # draughts' rows, once r's order is known); otherwise the old
+        # propagation keeps its say.
+        if not any(_uses(term, orders) for term in image):
+            results = [r for r in results if r[1]]
+        if not results:
+            return None
+        fewest = min(len(r[1]) for r in results)
+        simplest = [r for r in results if len(r[1]) == fewest]
+        if len(simplest) != 1:
+            return None
+        return dict(simplest[0][0]), dict(simplest[0][1])
+
+
+def _uses(term, orders):
+    """Does `term` hold a term whose arguments `orders` reorders?"""
+    if isinstance(term, tuple) and term:
+        if (term[0], len(term) - 1) in orders:
+            return True
+        return any(_uses(x, orders) for x in term[1:])
+    return False
+
+
+def _literal_signature(literal):
+    negated = _pred(literal) == 'not'
+    atom = literal[1] if negated else literal
+    arity = len(atom) - 1 if isinstance(atom, tuple) else 0
+    return (negated, repr(_pred(atom)), arity)
+
+
+def _signature(clause):
+    head, body = clause
+    return (_literal_signature(head),
+            tuple(sorted(_literal_signature(b) for b in body)))
+
+
+def _clause_matches(head, body, original, orders, ctx):
+    """Every `(holes, orders)` under which the clause `head :- body` is
+    `original` up to variable renaming, body order, and the argument
+    order of reorderable terms. Body literals are paired first (they
+    bind the variables), the head last."""
+    o_head, o_body = original
+    order = sorted(range(len(body)),
+                   key=lambda k: (_has_hole(body[k]), k))
+    signatures = [_literal_signature(b) for b in o_body]
+
+    def pair(k, used, state):
+        if k == len(order):
+            for done in _unify(head, o_head, state, ctx):
+                yield done[0], done[3]
+            return
+        literal = body[order[k]]
+        mine = _literal_signature(literal)
+        for j, other in enumerate(o_body):
+            if j in used or signatures[j] != mine:
+                continue
+            for state2 in _unify(literal, other, state, ctx):
+                for out in pair(k + 1, used | {j}, state2):
+                    yield out
+
+    return pair(0, frozenset(), ({}, {}, {}, dict(orders)))
+
+
+def _unify(p, t, state, ctx):
+    """States `(holes, forward, back, orders)` under which the image
+    term `p` is the description's term `t`."""
+    ctx.tick()
+    holes, forward, back, orders = state
+    if isinstance(p, Hole):
+        if _is_var(t) or isinstance(t, tuple):
+            return
+        bound = holes.get(p.key)
+        if bound is None:
+            holes = dict(holes)
+            holes[p.key] = t
+            yield (holes, forward, back, orders)
+        elif bound == t:
+            yield state
+        return
+    if _is_var(p):
+        if not _is_var(t):
+            return
+        a, b = forward.get(p), back.get(t)
+        if a is None and b is None:
+            forward, back = dict(forward), dict(back)
+            forward[p], back[t] = t, p
+            yield (holes, forward, back, orders)
+        elif a == t and b == p:
+            yield state
+        return
+    if not isinstance(p, tuple):
+        if not _is_var(t) and not isinstance(t, tuple) and p == t:
+            yield state
+        return
+    if (not isinstance(t, tuple) or len(t) != len(p) or not p
+            or p[0] != t[0]):
+        return
+    functor, arity = p[0], len(p) - 1
+    mine, theirs = p[1:], t[1:]
+    if not ctx.reorderable(functor, arity):
+        for out in _unify_each(mine, theirs, 0, state, ctx):
+            yield out
+        return
+    if (functor, arity) in orders:
+        # The image was built with this order already applied (`_image`
+        # with `orders`), or it was fixed earlier in this match.
+        if (functor, arity) in ctx.applied:
+            for out in _unify_each(mine, theirs, 0, state, ctx):
+                yield out
+            return
+        known = orders[(functor, arity)]
+        placed = tuple(theirs[known[i]] for i in range(arity))
+        for out in _unify_each(mine, placed, 0, state, ctx):
+            yield out
+        return
+    for out in _unify_order(functor, arity, mine, theirs, 0,
+                            [None] * arity, state, ctx):
+        yield out
+
+
+def _unify_each(mine, theirs, i, state, ctx):
+    if i == len(mine):
+        yield state
+        return
+    for state2 in _unify(mine[i], theirs[i], state, ctx):
+        for out in _unify_each(mine, theirs, i + 1, state2, ctx):
+            yield out
+
+
+def _unify_order(functor, arity, mine, theirs, i, order, state, ctx):
+    """Assign argument i of the image to a position of one type, the
+    identity first; pi must be an involution, as sigma is."""
+    if i == arity:
+        pi = tuple(order)
+        orders = state[3]
+        if orders.get((functor, arity), pi) != pi:
+            return
+        orders = dict(orders)
+        orders[(functor, arity)] = pi
+        yield state[:3] + (orders,)
+        return
+    back = [k for k in range(i) if order[k] == i]
+    choices = back if back else [i] + [j for j in range(arity) if j != i]
+    for j in choices:
+        if j in order[:i]:
+            continue
+        if j < i and order[j] != i:
+            continue
+        if not ctx.same_type(functor, arity, i, j):
+            continue
+        order[i] = j
+        for state2 in _unify(mine[i], theirs[j], state, ctx):
+            for out in _unify_order(functor, arity, mine, theirs, i + 1,
+                                    order, state2, ctx):
+                yield out
+        order[i] = None
+
+
+def _propagate(perm, swap, roots, dynamic, extension, by_skeleton,
+               reorder=None, canonical=None):
+    """Extend `perm` with every image the rules force. `(perm, orders)`,
+    or None on a conflict.
 
     A rule's image with an undetermined constant (a Hole) is matched
     against the rules of the same shape that agree on every determined
     constant. If exactly one fits, the holes take its values.
+
+    With `reorder` (a `_Reorder`), a rule whose image still has no match
+    is also matched modulo body order and argument order (#576); an
+    argument permutation it forces is adopted with any holes it binds.
+    Only a result that reorders some term is taken from that match, so
+    without a reordered term the propagation is exactly the old one.
     """
     perm = dict(perm)
+    orders = {}
     sources = [(h, b, i) for i, (h, b) in enumerate(dynamic)
                if not _ambiguous(b)]
     for rows in extension.values():
@@ -560,39 +868,73 @@ def _propagate(perm, swap, roots, dynamic, extension, by_skeleton):
                       ].append(clause)
         return table.get(known, ())
 
-    pending = list(sources)
-    while pending:
-        progress = False
-        remaining = []
-        for head, body, number in pending:
-            image = tuple(_image(t, number, perm, swap, roots, True)
-                          for t in (head,) + body)
-            pattern = _renamed(image[0], image[1:])
-            leaves = _leaves(pattern, [])
-            mask = tuple(isinstance(x, Hole) for x in leaves)
-            if not any(mask):
-                continue
-            known = tuple(x for x, m in zip(leaves, mask) if not m)
-            found = []
-            for candidate in candidates(_skeleton(pattern), mask, known):
-                binding = {}
-                if _bind(pattern, candidate, binding):
-                    if binding not in found:
-                        found.append(binding)
-                    if len(found) > 1:
-                        break
-            if len(found) != 1:
-                remaining.append((head, body, number))
-                continue
-            for key, value in found[0].items():
-                if perm.get(key, value) != value:
-                    return None
-                perm[key] = value
-            progress = True
-        if not progress:
-            break
-        pending = remaining
-    return perm
+    # Phase 'reorder' (#576, only with `reorder`) reads FIRST the rules
+    # that have no reading in argument order at all, and adopts what
+    # their reordered reading forces. A rule that does have an in-order
+    # reading is left to the old propagation: English draughts'
+    # `position(pos(R1,...,R8,P,W)) :- row(1,R1) & ... & row(8,R8) & ...`
+    # can be read in order (row label k to k), but its rows
+    # `row(1,r(A,B,C,D)) :- sq(2,1,A) & ...` cannot; they force
+    # 1 -> 8 and the reversal of r, and only then is the position rule
+    # read, with pos reordered. Phase 'plain' is the old propagation,
+    # with a reordered reading as the last resort for a rule that still
+    # has no match.
+    for phase in (('reorder', 'plain') if reorder is not None
+                  else ('plain',)):
+        pending = list(sources)
+        while pending:
+            progress = False
+            remaining = []
+            for head, body, number in pending:
+                image = tuple(_image(t, number, perm, swap, roots, True,
+                                     orders)
+                              for t in (head,) + body)
+                pattern = _renamed(image[0], image[1:])
+                leaves = _leaves(pattern, [])
+                mask = tuple(isinstance(x, Hole) for x in leaves)
+                found = []
+                if any(mask):
+                    known = tuple(x for x, m in zip(leaves, mask) if not m)
+                    for candidate in candidates(_skeleton(pattern), mask,
+                                                known):
+                        binding = {}
+                        if _bind(pattern, candidate, binding):
+                            if binding not in found:
+                                found.append(binding)
+                            if len(found) > 1:
+                                break
+                elif (reorder is None or number is None
+                      or _canonical(image[0], image[1:]) in canonical):
+                    continue
+                if phase == 'reorder':
+                    if found or number is None:
+                        remaining.append((head, body, number))
+                        continue
+                elif len(found) > 1 or (not found and (reorder is None
+                                                       or number is None)):
+                    remaining.append((head, body, number))
+                    continue
+                if found:
+                    forced, more = found[0], {}
+                else:
+                    result = reorder.forced(image, orders)
+                    if result is None:
+                        remaining.append((head, body, number))
+                        continue
+                    forced, more = result
+                for key, value in forced.items():
+                    if perm.get(key, value) != value:
+                        return None
+                    perm[key] = value
+                for key, value in more.items():
+                    if orders.get(key, value) != value:
+                        return None
+                    orders[key] = value
+                progress = True
+            if not progress:
+                break
+            pending = remaining
+    return perm, orders
 
 
 def _has_hole(term):
@@ -603,9 +945,20 @@ def _has_hole(term):
     return False
 
 
-def _verify(perm, swap, roots, domain, dynamic, canonical, extension):
-    """The exception guards if `perm` passes the rule check, else a
-    reason."""
+def _verify(perm, swap, roots, domain, dynamic, canonical, extension,
+            orders=None):
+    """The exception guards if `perm` (with the argument permutations
+    `orders`) passes the rule check, else a reason."""
+    orders = orders or {}
+    for (functor, arity), pi in orders.items():
+        if sorted(pi) != list(range(arity)):
+            return 'not a permutation of arguments'
+        if any(pi[pi[i]] != i for i in range(arity)):
+            return 'argument order not an involution'
+        for i in range(arity):
+            a, b = _slot(functor, arity, i), _slot(functor, arity, pi[i])
+            if roots.get(a, a) != roots.get(b, b):
+                return 'argument order mixes types'
     # A permutation of each type, and an involution.
     by_root = collections.defaultdict(dict)
     for (root, value), image in perm.items():
@@ -617,7 +970,7 @@ def _verify(perm, swap, roots, domain, dynamic, canonical, extension):
             if mapping.get(image, image) != value:
                 return 'not an involution'
     for pred, rows in extension.items():
-        mapped = set(_image(r, None, perm, swap, roots, False)
+        mapped = set(_image(r, None, perm, swap, roots, False, orders)
                      for r in rows)
         if mapped != rows:
             return 'static relation {0} does not map onto itself'.format(
@@ -626,7 +979,7 @@ def _verify(perm, swap, roots, domain, dynamic, canonical, extension):
     images = set()
     unresolved = []
     for index, (head, body) in enumerate(dynamic):
-        mapped = tuple(_image(t, index, perm, swap, roots, False)
+        mapped = tuple(_image(t, index, perm, swap, roots, False, orders)
                        for t in (head,) + body)
         key = _canonical(mapped[0], mapped[1:])
         if key not in canonical:
