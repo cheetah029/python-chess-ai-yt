@@ -15,6 +15,53 @@
 **Versions:** V0 = `random_matched`, V1 = `lgref`, V2.0 = `lgref_v2`, V2.1 = `lgref_v21_ra`,
 V2.2 = frozen `lgref_v22`, C3F = `lgref_v23_c3f`.
 
+## 0. Rescored under the main measure "touching" (2026-12-19, #615)
+
+**Since 2026-12-19 the removal check's main measure is "touching"** (protocol.md, Departures).
+Per rule, only valid removals that touch the rule count; a match beats no match; two matches
+compare by exactness.
+- The tables are regenerated from the same run records by the official scorer
+  `lgref.bench.final_verdict` (with `lgref.bench.removal_touching`), in
+  `runs/final_touching/final_tables.md`.
+- **Sections 1–4 below are the D(b) scoring as first reported.** They are kept for reference;
+  their removal-check margins are D(b) margins, not margins under the main measure.
+
+**Removal check over the 18 games, V2.3's wins/ties/losses** (in brackets: rules with no match
+on either side):
+
+| against | touching (main) | touching_cov | D(b) (reference) |
+|---|---|---|---|
+| V0 | 73/45/35 (41) | 76/44/33 (41) | 85/8/32 |
+| V1 | 76/64/13 (56) | 76/59/18 (56) | 89/15/21 |
+| V2.0 | 38/70/45 (37) | 56/60/37 (37) | 46/41/61 |
+| V2.1 | 38/92/23 (52) | 45/84/24 (52) | 53/56/36 |
+| V2.2 | 7/144/2 (61) | 8/144/1 (61) | 4/142/2 |
+| C3F | 6/147/0 (62) | 7/146/0 (62) | 3/145/0 |
+
+**#551 at an equal group count, touching:**
+
+| against | K1 pairwise (main) | K2 smallest |
+|---|---|---|
+| V0 | 51/52/50 | 51/52/50 |
+| V1 | 53/79/21 | 51/81/21 |
+| V2.0 | 47/68/38 | 37/80/36 |
+| V2.1 | 18/95/40 | 20/97/36 |
+| V2.2 | 7/138/8 | 10/134/9 |
+| C3F | 6/142/5 | 7/138/8 |
+
+**The verdict under touching:**
+- **Against frozen V2.2:** strictly better on 13 games. Loses on 5:
+  - homestead: loan (touching 4/40/1), plus 1 lost right pair;
+  - kriegtictactoe: no_retry, 4 new wrong pairs, 2 invariance cells;
+  - kriegmnk_5_5_4: 1 invariance cell, 4 new wrong pairs;
+  - light_cycles_3p: 3 invariance cells, 6 lost right pairs;
+  - race_dice: 1 invariance cell.
+- **Against C3F:** strictly better on homestead (touching 4/41/0); equal on 15; loses on 2:
+  - kriegtictactoe: 1 invariance cell;
+  - light_cycles_3p: 4 invariance cells and 6 lost right pairs, though touching wins 2 rules
+    there (2/4/0).
+- **Against V0, V1, V2.0 and V2.1:** no game is strictly better under the strict rule.
+
 ## 1. How the verdict is scored
 
 For each game and each opponent, V2.3 "loses" if any part loses, is "strictly better" if none

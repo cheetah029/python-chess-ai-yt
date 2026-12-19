@@ -294,3 +294,12 @@ Three descriptions: 597 statements (dbdc238); the complete 669 (5c75fbb, #533: e
 | c2, r7a + shared-helper aliases kept | no | 62 | consistency clearly worse: nim inline 0.957 -> 0.951; nim: one-statement groups 0 -> 1; corridor: one-statement groups 0 -> 1; homestead: removal check vs V2.2 1/41/3 |
 | c3, r7a + both kept | no | 61 | homestead: removal check vs V2.2 1/41/3 |
 | c3f, c3 + F1 + F2 | no | 62 | homestead: removal check vs V2.2 0/43/2 |
+
+
+## Note (2026-12-19, #615): margins quoted here are D(b) margins
+
+Since 2026-12-19 the removal check's main measure is "touching" (protocol.md, Departures).
+Every removal-check number in this document is D(b) and stays as written. Under D(b), many
+rules are decided by removals that touch none of the rule, by whichever version owns the least
+harmful group (#613). So a D(b) margin can overstate how well a grouping matches the rules. The
+V2.3 final run's tables under touching are in `final-run-results.md`, section 0.
