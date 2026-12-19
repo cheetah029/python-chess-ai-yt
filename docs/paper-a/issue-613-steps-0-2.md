@@ -88,3 +88,150 @@ Totals over the 18 dev games, V2.3's wins/ties/losses. The control is V0's own r
   (12/101/27) and at K2.
 - **Not proven yet:** whether a random merge does better or worse than M1. That is step 3, the
   null for M1, and it waits for the coordinator.
+
+## Follow-up (2026-12-19): how much of the plain check is decided by removals that never touch the rule
+
+**Script:** `tools/i613/touching.py` (scoring only, the final run's records). **Tests:**
+`tools/i613/test_touching.py`, hand-built cases for each scorer.
+
+**Part 1.** Each rule's D(b) verdict is split by whether each side's closest valid removal
+touches at least one of the rule's statements. Cells are V2.3's wins/ties/losses. Each row sums
+to the D(b) totals reported before (for example, plain against V0: 85/8/32).
+
+**Part 2.** Candidate measures, scored per rule on the same records. "none" is the number of
+rules where neither side has a match; those count as ties.
+
+- **touching:** the closest valid removal among those that touch the rule. A match beats no
+  match; two matches compare by exactness.
+- **touching_cov:** the same candidates, compared by coverage of the rule first, then by
+  exactness.
+- **jaccard:** the best structural overlap |R ∩ T| / |R ∪ T| between the rule's statements R and
+  a valid removal's touched statements T. Higher wins; 0 means no match.
+- **edit_jaccard:** the best stored `edit_jaccard` of a valid removal, which is the overlap with
+  the reference's own edit.
+- **normalised exactness** (exactness divided by the rule's own changed-atom count) is not
+  tabled. Per rule it orders the two sides exactly as exactness does, so it cannot change any
+  win, tie or loss; it only changes aggregate sizes.
+
+**Known weaknesses:**
+
+| measure | weakness |
+|---|---|
+| touching | One touched statement counts as a match, so small groups that clip a rule are still favoured. Rules with no touching removal on either side become uninformative ties. |
+| touching_cov | Coverage first favours coarse groups: a group holding the whole rule plus much else beats an exact small one. |
+| jaccard | Purely structural, so it ignores behaviour: an overlapping removal that changes nothing still scores. It depends on how the sheet assigns statements to rules. |
+| edit_jaccard | Uses the stored reference-edit overlap: it is missing or zero more often (the most "none" rules), and it depends on how the reference variants are built. |
+| normalised exactness | No effect on wins, ties or losses. |
+
+
+### 18 games, plain: D(b) per-rule verdicts by whether each closest removal touches the rule (W/T/L of V2.3)
+
+| against | both touch | only V2.3 touches | only the other touches | neither touches |
+|---|---|---|---|---|
+| V0 | 8/4/3 | 34/0/3 | 5/1/12 | 38/3/14 |
+| V1 | 9/4/6 | 31/1/0 | 5/1/1 | 44/9/14 |
+| V2.0 | 8/17/7 | 16/5/4 | 0/0/24 | 22/19/26 |
+| V2.1 | 2/23/6 | 20/2/3 | 1/0/6 | 30/31/21 |
+| V2.2 | 1/51/0 | 3/2/0 | 0/0/2 | 0/89/0 |
+| C3F | 1/53/0 | 2/1/0 | 0/0/0 | 0/91/0 |
+| V0 (coverage-corrected) | 9/3/3 | 37/0/0 | 0/0/18 | 38/3/14 |
+| V1 (coverage-corrected) | 11/2/6 | 32/0/0 | 0/0/7 | 44/9/14 |
+| V2.0 (coverage-corrected) | 15/13/4 | 25/0/0 | 0/0/24 | 22/19/26 |
+| V2.1 (coverage-corrected) | 8/19/4 | 25/0/0 | 0/0/7 | 30/31/21 |
+| V2.2 (coverage-corrected) | 2/50/0 | 5/0/0 | 0/0/2 | 0/89/0 |
+| C3F (coverage-corrected) | 2/52/0 | 3/0/0 | 0/0/0 | 0/91/0 |
+
+### 18 games, plain: candidate measures (W/T/L of V2.3; rules with no match on either side)
+
+| against | touching | touching_cov | jaccard | edit_jaccard |
+|---|---|---|---|---|
+| V0 | 73/45/35 (none 41) | 76/44/33 (none 41) | 82/43/28 (none 41) | 71/57/25 (none 55) |
+| V1 | 76/64/13 (none 56) | 76/59/18 (none 56) | 76/59/18 (none 56) | 67/71/15 (none 67) |
+| V2.0 | 38/70/45 (none 37) | 56/60/37 (none 37) | 51/65/37 (none 37) | 38/76/39 (none 53) |
+| V2.1 | 38/92/23 (none 52) | 45/84/24 (none 52) | 46/83/24 (none 52) | 44/84/25 (none 61) |
+| V2.2 | 7/144/2 (none 61) | 8/144/1 (none 61) | 12/140/1 (none 61) | 6/143/4 (none 72) |
+| C3F | 6/147/0 (none 62) | 7/146/0 (none 62) | 7/146/0 (none 62) | 4/148/1 (none 73) |
+
+### 18 games, K1: D(b) per-rule verdicts by whether each closest removal touches the rule (W/T/L of V2.3)
+
+| against | both touch | only V2.3 touches | only the other touches | neither touches |
+|---|---|---|---|---|
+| V0 | 5/4/3 | 18/0/9 | 2/1/18 | 13/4/48 |
+| V1 | 5/5/7 | 19/1/1 | 7/0/2 | 54/8/16 |
+| V2.0 | 5/17/7 | 23/2/2 | 0/0/18 | 31/19/21 |
+| V2.1 | 0/20/8 | 6/2/6 | 1/0/7 | 12/25/53 |
+| V2.2 | 1/50/1 | 3/2/0 | 0/0/2 | 0/89/0 |
+| C3F | 1/52/1 | 2/1/0 | 0/0/0 | 0/91/0 |
+| V0 (coverage-corrected) | 6/3/3 | 27/0/0 | 0/0/21 | 13/4/48 |
+| V1 (coverage-corrected) | 8/2/7 | 21/0/0 | 0/0/9 | 54/8/16 |
+| V2.0 (coverage-corrected) | 11/14/4 | 27/0/0 | 0/0/18 | 31/19/21 |
+| V2.1 (coverage-corrected) | 7/16/5 | 14/0/0 | 0/0/8 | 12/25/53 |
+| V2.2 (coverage-corrected) | 2/49/1 | 5/0/0 | 0/0/2 | 0/89/0 |
+| C3F (coverage-corrected) | 2/51/1 | 3/0/0 | 0/0/0 | 0/91/0 |
+
+### 18 games, K1: candidate measures (W/T/L of V2.3; rules with no match on either side)
+
+| against | touching | touching_cov | jaccard | edit_jaccard |
+|---|---|---|---|---|
+| V0 | 51/52/50 (none 48) | 61/51/41 (none 48) | 65/50/38 (none 48) | 53/66/34 (none 64) |
+| V1 | 53/79/21 (none 70) | 60/73/20 (none 70) | 59/73/21 (none 70) | 49/83/21 (none 80) |
+| V2.0 | 47/68/38 (none 41) | 57/60/36 (none 41) | 57/62/34 (none 41) | 47/71/35 (none 55) |
+| V2.1 | 18/95/40 (none 58) | 31/87/35 (none 58) | 27/87/39 (none 58) | 24/87/42 (none 69) |
+| V2.2 | 7/138/8 (none 61) | 8/138/7 (none 61) | 11/135/7 (none 61) | 5/138/10 (none 72) |
+| C3F | 6/142/5 (none 62) | 7/141/5 (none 62) | 7/141/5 (none 62) | 4/143/6 (none 73) |
+
+### homestead, plain: D(b) per-rule verdicts by whether each closest removal touches the rule (W/T/L of V2.3)
+
+| against | both touch | only V2.3 touches | only the other touches | neither touches |
+|---|---|---|---|---|
+| V0 | 2/0/0 | 21/0/0 | 1/0/1 | 20/0/0 |
+| V1 | 2/0/0 | 21/0/0 | 1/0/0 | 21/0/0 |
+| V2.0 | 7/3/0 | 13/0/0 | 0/0/4 | 18/0/0 |
+| V2.1 | 1/3/0 | 19/0/0 | 0/0/1 | 21/0/0 |
+| V2.2 | 1/20/0 | 2/0/0 | 0/0/1 | 0/21/0 |
+| C3F | 1/20/0 | 2/0/0 | 0/0/0 | 0/22/0 |
+| V0 (coverage-corrected) | 2/0/0 | 21/0/0 | 0/0/2 | 20/0/0 |
+| V1 (coverage-corrected) | 1/0/1 | 21/0/0 | 0/0/1 | 21/0/0 |
+| V2.0 (coverage-corrected) | 8/1/1 | 13/0/0 | 0/0/4 | 18/0/0 |
+| V2.1 (coverage-corrected) | 2/2/0 | 19/0/0 | 0/0/1 | 21/0/0 |
+| V2.2 (coverage-corrected) | 2/19/0 | 2/0/0 | 0/0/1 | 0/21/0 |
+| C3F (coverage-corrected) | 2/19/0 | 2/0/0 | 0/0/0 | 0/22/0 |
+
+### homestead, plain: candidate measures (W/T/L of V2.3; rules with no match on either side)
+
+| against | touching | touching_cov | jaccard | edit_jaccard |
+|---|---|---|---|---|
+| V0 | 34/2/9 (none 2) | 36/2/7 (none 2) | 38/3/4 (none 2) | 33/9/3 (none 9) |
+| V1 | 41/4/0 (none 4) | 39/4/2 (none 4) | 39/4/2 (none 4) | 34/10/1 (none 9) |
+| V2.0 | 28/8/9 (none 2) | 31/5/9 (none 2) | 27/9/9 (none 2) | 20/14/11 (none 9) |
+| V2.1 | 29/12/4 (none 3) | 30/8/7 (none 3) | 31/7/7 (none 3) | 29/10/6 (none 9) |
+| V2.2 | 4/40/1 (none 4) | 5/40/0 (none 4) | 8/37/0 (none 4) | 3/39/3 (none 9) |
+| C3F | 4/41/0 (none 4) | 5/40/0 (none 4) | 5/40/0 (none 4) | 3/41/1 (none 9) |
+
+### homestead, K1: D(b) per-rule verdicts by whether each closest removal touches the rule (W/T/L of V2.3)
+
+| against | both touch | only V2.3 touches | only the other touches | neither touches |
+|---|---|---|---|---|
+| V0 | 0/0/0 | 7/0/3 | 0/0/4 | 1/0/30 |
+| V1 | 1/0/0 | 9/0/0 | 2/0/0 | 33/0/0 |
+| V2.0 | 4/3/0 | 16/0/0 | 0/0/1 | 21/0/0 |
+| V2.1 | 0/2/0 | 5/0/3 | 0/0/3 | 1/0/31 |
+| V2.2 | 1/20/0 | 2/0/0 | 0/0/1 | 0/21/0 |
+| C3F | 1/20/0 | 2/0/0 | 0/0/0 | 0/22/0 |
+| V0 (coverage-corrected) | 0/0/0 | 10/0/0 | 0/0/4 | 1/0/30 |
+| V1 (coverage-corrected) | 0/0/1 | 9/0/0 | 0/0/2 | 33/0/0 |
+| V2.0 (coverage-corrected) | 5/2/0 | 16/0/0 | 0/0/1 | 21/0/0 |
+| V2.1 (coverage-corrected) | 1/1/0 | 8/0/0 | 0/0/3 | 1/0/31 |
+| V2.2 (coverage-corrected) | 2/19/0 | 2/0/0 | 0/0/1 | 0/21/0 |
+| C3F (coverage-corrected) | 2/19/0 | 2/0/0 | 0/0/0 | 0/22/0 |
+
+### homestead, K1: candidate measures (W/T/L of V2.3; rules with no match on either side)
+
+| against | touching | touching_cov | jaccard | edit_jaccard |
+|---|---|---|---|---|
+| V0 | 17/7/21 (none 7) | 24/7/14 (none 7) | 24/8/13 (none 7) | 17/16/12 (none 16) |
+| V1 | 22/19/4 (none 17) | 26/17/2 (none 17) | 25/17/3 (none 17) | 18/22/5 (none 22) |
+| V2.0 | 30/8/7 (none 1) | 30/5/10 (none 1) | 30/6/9 (none 1) | 26/9/10 (none 7) |
+| V2.1 | 11/17/17 (none 7) | 17/12/16 (none 7) | 13/12/20 (none 7) | 10/15/20 (none 15) |
+| V2.2 | 4/36/5 (none 4) | 5/36/4 (none 4) | 8/33/4 (none 4) | 3/35/7 (none 9) |
+| C3F | 4/37/4 (none 4) | 5/36/4 (none 4) | 5/36/4 (none 4) | 3/37/5 (none 9) |
