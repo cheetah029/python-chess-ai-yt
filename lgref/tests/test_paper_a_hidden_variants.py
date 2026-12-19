@@ -99,3 +99,49 @@ def test_variants_are_well_formed(game):
             states, mode = wellformed.walk(text, games=40, seed=3,
                                            max_plies=NO_LIMIT)
         assert wellformed.check(text, states) == [], change
+
+
+# ---- frozen copies list the variants they had (#567) ------------------------
+
+def _listed_in_variant_dir():
+    import os
+    return sorted(name[:-5] for name in os.listdir(probes.VARIANT_DIR)
+                  if name.endswith('.yaml'))
+
+
+def test_dropthree_is_listed_now_but_not_as_it_was_before_579():
+    """Drop-three gained variants here, after its 'before579' frozen copy
+    was made (which has none): a record made before then saw none."""
+    assert 'dropthree' in probes.games_with_variants()
+    with catalog.as_of('before579'):
+        assert 'dropthree' not in probes.games_with_variants()
+    with catalog.as_of(*catalog.ALL_STAGES):
+        assert 'dropthree' not in probes.games_with_variants()
+
+
+def test_every_listed_game_loads_under_every_stage():
+    stages = [(s,) for s in catalog.ALL_STAGES] + [catalog.ALL_STAGES]
+    for in_force in stages:
+        with catalog.as_of(*in_force):
+            listed = probes.games_with_variants()
+            assert listed
+            for game in listed:
+                _meta, changes = probes.load_variants(game)
+                assert changes, (in_force, game)
+
+
+def test_frozen_games_with_variants_are_still_listed_under_as_of():
+    """Games frozen WITH variant files (tictactoe, nim, corridor at
+    before579; checkers_4x4, foxgeese_mini, skirmish at before575) stay
+    listed and read their frozen copy."""
+    with catalog.as_of(*catalog.ALL_STAGES):
+        listed = set(probes.games_with_variants())
+    for game in ('tictactoe', 'nim', 'corridor', 'checkers_4x4',
+                 'foxgeese_mini', 'skirmish'):
+        assert game in listed
+
+
+def test_current_listing_is_the_variant_directory():
+    """With no stage in force nothing changes: every game with a current
+    variants file, and only those."""
+    assert probes.games_with_variants() == _listed_in_variant_dir()
