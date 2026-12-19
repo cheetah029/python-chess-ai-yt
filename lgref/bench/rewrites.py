@@ -1121,11 +1121,810 @@ BLIND_FUNCTIONS = {
 }
 
 
+# ---- blind rewrites, third set (the final blind check) ---------------
+#
+# Six behaviour-preserving families, written blind to every grouping, to
+# V2.3's code and to every result, from GDL keywords and rule shapes
+# only: five in `BLIND3_REWRITES`, and one in `BLIND3_SEEN_REWRITES`
+# because its description was seen before the freeze. Like the first
+# blind set they live in their OWN lists and table (`BLIND3_FUNCTIONS`),
+# out of every list that is iterated elsewhere; `rewrite` and `verify`
+# find them by name. The full
+# description, with the argument for exactness, is
+# docs/paper-a/blind-set-3-families.md.
+#
+#   negated_cases   a negated call `~p(A)`, where p is ONE rule whose body
+#                   variables all occur in its head, becomes one copy of
+#                   the caller per way the body can fail: the first k-1
+#                   body literals hold and the k-th does not
+#   split_join      a variable shared by two positive body literals is
+#                   renamed in the later one, and the equality restored
+#                   by `~distinct(X, X2)`
+#   dead_copy       (SEEN by the coordinator on 2026-12-19, so moved to
+#                   BLIND3_SEEN_REWRITES) every rule gets a copy that
+#                   also requires the negation of one of its own positive
+#                   literals, so it can never fire
+#   static_facts    a helper whose rules read only stored constants is
+#                   replaced by the ground facts it derives
+#   specialize_args a helper whose every call has the same position
+#                   filled by a constant is split into one helper per
+#                   constant, the position dropped and the constant
+#                   substituted into each definition
+#   role_cases      a rule with a variable that can only stand for a role
+#                   becomes one copy per role
+#
+# Provenance: an unchanged statement keeps its own position; a rewritten
+# caller keeps its own; a case of `negated_cases` comes from the caller
+# AND the definition it unfolded; a copy of `dead_copy` from its source;
+# a specialised definition of `specialize_args` from the definition it
+# was made from; a copy of `role_cases` from its source; a written-out
+# fact of `static_facts` from the helper's rules that derive it. No family
+# adds plumbing, so no statement here has an EMPTY provenance.
+
+BLIND3_REWRITES = ('negated_cases', 'split_join', 'specialize_args',
+                   'role_cases', 'static_facts')
+
+#: Families of this set whose description the coordinator saw before
+#: the freeze (2026-12-19): kept, with their twins and tests, but out of
+#: the blind list.
+BLIND3_SEEN_REWRITES = ('dead_copy',)
+
+#: GDL words that are never helpers (keywords and connectives).
+_B3_KEYWORDS = frozenset({'role', 'init', 'true', 'next', 'legal', 'does',
+                          'goal', 'terminal', 'distinct', 'not', 'or',
+                          'and', 'base', 'input', 'sees', 'knows', '='})
+#: The most body literals a negated definition may have.
+NEGATED_CASES_MAX = 6
+
+
+def _b3_rule(head, body):
+    """A statement: a bare fact when the body is empty and the head is
+    ground; a bodiless rule `('<=', head)` when it carries variables."""
+    if body:
+        return tuple(['<=', head] + list(body))
+    if _b3_has_variable(head):
+        return ('<=', head)
+    return head
+
+
+def _b3_has_variable(term):
+    if isinstance(term, tuple):
+        return any(_b3_has_variable(part) for part in term)
+    return isinstance(term, str) and is_variable(term)
+
+
+def _b3_vars(term, out):
+    """Variables of `term` in order of first appearance."""
+    if isinstance(term, tuple):
+        for part in term:
+            _b3_vars(part, out)
+    elif isinstance(term, str) and is_variable(term) and term not in out:
+        out.append(term)
+    return out
+
+
+def _b3_sub(term, mapping):
+    if isinstance(term, tuple):
+        return tuple(_b3_sub(part, mapping) for part in term)
+    return mapping.get(term, term) if isinstance(term, str) else term
+
+
+def _b3_literals(goal):
+    """Every literal at a literal position of a body goal (through `not`,
+    `or` and `and`), as (literal, negated)."""
+    if isinstance(goal, tuple) and goal and goal[0] == 'not':
+        for lit, neg in _b3_literals(goal[1]):
+            yield lit, not neg
+    elif isinstance(goal, tuple) and goal and goal[0] in ('or', 'and'):
+        for part in goal[1:]:
+            for item in _b3_literals(part):
+                yield item
+    else:
+        yield goal, False
+
+
+def _b3_map_literals(goal, function):
+    """`goal` with every literal at a literal position replaced by
+    function(literal)."""
+    if isinstance(goal, tuple) and goal and goal[0] == 'not':
+        return ('not', _b3_map_literals(goal[1], function))
+    if isinstance(goal, tuple) and goal and goal[0] in ('or', 'and'):
+        return tuple([goal[0]] + [_b3_map_literals(p, function)
+                                  for p in goal[1:]])
+    return function(goal)
+
+
+def _b3_symbols(term, out):
+    if isinstance(term, tuple):
+        for part in term:
+            _b3_symbols(part, out)
+    elif isinstance(term, str):
+        out.add(term)
+    return out
+
+
+def _b3_fresh(base, taken):
+    """A name built from `base` that is not in `taken` (and is added)."""
+    base = ''.join(c if c.isalnum() or c == '_' else '_'
+                   for c in base.lower()) or 'h'
+    if not base[0].isalpha():
+        base = 'h' + base
+    name, k = base, 1
+    while name in taken:
+        k += 1
+        name = '{}_{}'.format(base, k)
+    taken.add(name)
+    return name
+
+
+def _b3_fresh_var(base, taken):
+    name, k = base + 'b', 1
+    while name in taken:
+        k += 1
+        name = '{}b{}'.format(base, k)
+    taken.add(name)
+    return name
+
+
+def _b3_defined(forms):
+    """{helper name: [statement index]} for every name defined by a
+    statement head that is not a GDL keyword."""
+    out = {}
+    for i, form in enumerate(forms):
+        name = _name(_head(form))
+        if name is not None and name not in _B3_KEYWORDS:
+            out.setdefault(name, []).append(i)
+    return out
+
+
+def _b3_reaches(forms):
+    """{name: every name its definitions mention at a literal position,
+    directly or through other definitions}."""
+    direct = {}
+    for form in forms:
+        if not _is_rule(form):
+            continue
+        name = _name(_head(form))
+        bucket = direct.setdefault(name, set())
+        for goal in _body(form):
+            for lit, _neg in _b3_literals(goal):
+                bucket.add(_name(lit))
+    closed = {}
+    for start in direct:
+        seen, stack = set(), [start]
+        while stack:
+            for nxt in direct.get(stack.pop(), ()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        closed[start] = seen
+    return closed
+
+
+def _b3_unchanged(forms):
+    return list(forms), {i: {i} for i in range(len(forms))}
+
+
+def _b3_negate(literal):
+    if isinstance(literal, tuple) and literal and literal[0] == 'not':
+        return literal[1]
+    return ('not', literal)
+
+
+def _b3_negatable(forms, defined, reaches):
+    """{helper: its one defining rule's index} for helpers that
+    `negated_cases` may unfold under negation."""
+    out = {}
+    for name, where in defined.items():
+        if len(where) != 1:
+            continue
+        form = forms[where[0]]
+        body = _body(form)
+        if not _is_rule(form) or not body or len(body) > NEGATED_CASES_MAX:
+            continue
+        head = _head(form)
+        args = list(head[1:]) if isinstance(head, tuple) else []
+        if not all(isinstance(a, str) and is_variable(a) for a in args) \
+                or len(set(args)) != len(args):
+            continue
+        if any(isinstance(g, tuple) and g and g[0] in ('or', 'and')
+               for g in body):
+            continue
+        if not set(_b3_vars(tuple(body), [])) <= set(args):
+            continue
+        if name in reaches.get(name, ()):
+            continue
+        out[name] = where[0]
+    return out
+
+
+def negated_cases(forms, seed=0, _flip_last_case=False):
+    """Every rule's FIRST top-level negated call `~p(A)` to a helper p
+    that is defined by exactly one rule, with distinct variables as head
+    arguments, every body variable among them, no recursion and at most
+    NEGATED_CASES_MAX body literals, is replaced by the ways the body
+    can fail: copy k of the caller requires body literals 1..k-1 and the
+    negation of literal k (De Morgan over a conjunction, made disjoint).
+    The new literals go at the END of the body, where every variable of
+    `A` is already bound. A definition no longer called is dropped.
+
+    `_flip_last_case` builds the deliberately broken twin for the tests:
+    the last case requires its literal to HOLD instead of to fail."""
+    defined = _b3_defined(forms)
+    reaches = _b3_reaches(forms)
+    targets = _b3_negatable(forms, defined, reaches)
+    out, prov, used = [], {}, set()
+    pending = []
+    for i, form in enumerate(forms):
+        body = _body(form)
+        hit = None
+        if _is_rule(form) and _name(_head(form)) not in targets:
+            for j, goal in enumerate(body):
+                if isinstance(goal, tuple) and goal and goal[0] == 'not' \
+                        and _name(goal[1]) in targets:
+                    hit = j
+                    break
+        if hit is None:
+            pending.append((form, {i}))
+            continue
+        call = body[hit][1]
+        name = _name(call)
+        source = targets[name]
+        definition = forms[source]
+        head = _head(definition)
+        params = list(head[1:]) if isinstance(head, tuple) else []
+        actual = list(call[1:]) if isinstance(call, tuple) else []
+        if len(params) != len(actual):
+            pending.append((form, {i}))
+            continue
+        mapping = dict(zip(params, actual))
+        inner = [_b3_sub(g, mapping) for g in _body(definition)]
+        rest = body[:hit] + body[hit + 1:]
+        for k in range(len(inner)):
+            fail = inner[k] if _flip_last_case and k == len(inner) - 1 \
+                else _b3_negate(inner[k])
+            new_body = rest + inner[:k] + [fail]
+            pending.append((_b3_rule(_head(form), new_body), {i, source}))
+        used.add(name)
+    # A definition is dropped once no statement calls it any more.
+    still = set()
+    for form, _p in pending:
+        for goal in _body(form):
+            for lit, _neg in _b3_literals(goal):
+                still.add(_name(lit))
+    for form, origin in pending:
+        name = _name(_head(form))
+        if name in used and name not in still and origin == \
+                {targets[name]}:
+            continue
+        prov[len(out)] = origin
+        out.append(form)
+    return out, prov
+
+
+def _b3_fact_tables(forms):
+    """Helpers defined only by ground facts (no rule at all)."""
+    facts, ruled = set(), set()
+    for form in forms:
+        name = _name(_head(form))
+        if name is None or name in _B3_KEYWORDS:
+            continue
+        (ruled if _is_rule(form) else facts).add(name)
+    return facts - ruled
+
+
+def split_join(forms, seed=0, _no_equality=False):
+    """In every rule, each variable X that occurs in two or more top-level
+    positive ordinary literals (not `distinct`) is renamed to a fresh
+    variable X2 in the LAST of them that reads stored facts only -- a
+    `true`, `does` or `role` literal or a fact table -- provided that is
+    not X's first occurrence; `~distinct(X, X2)` is added right after
+    that literal. The join becomes an explicit equality and every solution
+    of the body is unchanged. Only a literal that reads stored facts is
+    renamed, so no defined helper is ever called with an argument left
+    unbound that its definition expects bound; X is still bound where it
+    was before.
+
+    `_no_equality` builds the broken twin: in every rule it splits, the
+    equality of the first split variable is forgotten."""
+    taken = set()
+    for form in forms:
+        _b3_symbols(form, taken)
+    stored = _b3_fact_tables(forms) | {'true', 'does', 'role'}
+    out, prov = [], {}
+    for i, form in enumerate(forms):
+        body = _body(form)
+        binders = [j for j, g in enumerate(body)
+                   if isinstance(g, tuple) and g
+                   and g[0] not in ('not', 'distinct', 'or', 'and')]
+        first, last = {}, {}
+        for j in binders:
+            for var in _b3_vars(body[j], []):
+                first.setdefault(var, j)
+                if _name(body[j]) in stored:
+                    last[var] = j
+        shared = [v for v in _b3_vars(tuple(body[j] for j in binders), [])
+                  if v in last and last[v] != first[v]]
+        if not _is_rule(form) or not shared:
+            prov[len(out)] = {i}
+            out.append(form)
+            continue
+        new_body = list(body)
+        after = {}
+        for var in shared:
+            fresh = _b3_fresh_var(var, taken)
+            j = last[var]
+            new_body[j] = _b3_sub(new_body[j], {var: fresh})
+            after.setdefault(j, []).append(
+                ('not', ('distinct', var, fresh)))
+        if _no_equality:
+            # the twin forgets ONE equality per rule (the first split), so
+            # its larger join stays small enough to evaluate
+            del after[last[shared[0]]][0]
+        # Each equality goes right after the literal it splits: X is bound
+        # before it (that literal is not X's first occurrence) and X2 by
+        # it, so the evaluator never builds the larger join that an
+        # equality at the end of the body would filter.
+        new_body = [g for j, goal in enumerate(new_body)
+                    for g in [goal] + after.get(j, [])]
+        prov[len(out)] = {i}
+        out.append(_b3_rule(_head(form), new_body))
+    return out, prov
+
+
+def _b3_dead_literal(form, reaches, bound_elsewhere=False):
+    """The index of the positive top-level literal of `form` that
+    `dead_copy` negates: the first ordinary one (else the first
+    `distinct`) whose predicate does not lead back to the rule's own
+    head, so the copy adds no negative cycle. With `bound_elsewhere`,
+    only a literal whose variables all occur in other positive literals
+    qualifies (the broken twin needs that to stay safe)."""
+    head = _name(_head(form))
+    body = _body(form)
+    best = None
+    for j, goal in enumerate(body):
+        if not isinstance(goal, tuple) or not goal or \
+                goal[0] in ('not', 'or', 'and'):
+            continue
+        name = _name(goal)
+        if name == head or head in reaches.get(name, ()):
+            continue
+        if bound_elsewhere:
+            others = set()
+            for k, g in enumerate(body):
+                if k != j and isinstance(g, tuple) and g and \
+                        g[0] not in ('not', 'or', 'and', 'distinct'):
+                    others.update(_b3_vars(g, []))
+            if not set(_b3_vars(goal, [])) <= others:
+                continue
+        if goal[0] != 'distinct':
+            return j
+        if best is None:
+            best = j
+    return best
+
+
+def dead_copy(forms, seed=0, _flip=False):
+    """Beside every rule, a copy that ALSO requires the negation of one
+    of its own positive literals (appended at the end of the body). The
+    copy can never fire, so every consequence is unchanged; it sits
+    right after its source.
+
+    `_flip` builds the broken twin: the copy has the literal REPLACED by
+    its negation (only where that stays safe), so it fires exactly when
+    the source's literal fails."""
+    reaches = _b3_reaches(forms)
+    out, prov = [], {}
+    for i, form in enumerate(forms):
+        prov[len(out)] = {i}
+        out.append(form)
+        if not _is_rule(form) or not _body(form):
+            continue
+        body = _body(form)
+        j = _b3_dead_literal(form, reaches, bound_elsewhere=_flip)
+        if j is None:
+            continue
+        if _flip:
+            copy = body[:j] + body[j + 1:] + [('not', body[j])]
+        else:
+            copy = body + [('not', body[j])]
+        prov[len(out)] = {i}
+        out.append(_b3_rule(_head(form), copy))
+    return out, prov
+
+
+def _b3_specialisable(forms, defined):
+    """{helper: argument position} for helpers whose every call, at any
+    literal position, has the same position filled by a constant (an
+    atom, not a variable and not a compound), and whose definitions and
+    calls all have one arity."""
+    calls = {}
+    for form in forms:
+        for goal in _body(form):
+            for lit, _neg in _b3_literals(goal):
+                name = _name(lit)
+                if name in defined:
+                    calls.setdefault(name, []).append(lit)
+    out = {}
+    for name, sites in calls.items():
+        arities = {len(s) - 1 if isinstance(s, tuple) else 0 for s in sites}
+        for i in defined[name]:
+            head = _head(forms[i])
+            arities.add(len(head) - 1 if isinstance(head, tuple) else 0)
+        if len(arities) != 1:
+            continue
+        arity = arities.pop()
+        for k in range(arity):
+            if all(isinstance(s[k + 1], str) and not is_variable(s[k + 1])
+                   for s in sites):
+                out[name] = k
+                break
+    return out
+
+
+def specialize_args(forms, seed=0, _lose_last=False):
+    """Every helper p whose calls all fill position k with a constant is
+    replaced by one helper per constant c used, named after p and c,
+    with position k removed. Its definitions are each definition of p
+    whose k-th head argument is c, or a variable then replaced by c
+    throughout the statement; a definition whose k-th argument is
+    another constant or a compound is not copied for c. Every call
+    p(.., c, ..) becomes the new helper's call (partial evaluation by a
+    constant argument).
+
+    `_lose_last` builds the broken twin: each new helper loses its
+    last definition."""
+    defined = _b3_defined(forms)
+    spec = _b3_specialisable(forms, defined)
+    if not spec:
+        return _b3_unchanged(forms)
+    taken = set()
+    for form in forms:
+        _b3_symbols(form, taken)
+    constants = {}
+    for form in forms:
+        for goal in _body(form):
+            for lit, _neg in _b3_literals(goal):
+                name = _name(lit)
+                if name in spec:
+                    c = lit[spec[name] + 1]
+                    if c not in constants.setdefault(name, []):
+                        constants[name].append(c)
+    names = {(p, c): _b3_fresh('{}_{}'.format(p, c), taken)
+             for p in spec for c in constants[p]}
+
+    def rename(lit):
+        name = _name(lit)
+        if name not in spec:
+            return lit
+        k = spec[name]
+        args = list(lit[1:])
+        new = names[(name, args[k])]
+        rest = args[:k] + args[k + 1:]
+        return tuple([new] + rest)
+
+    def calls_renamed(form):
+        if not _is_rule(form):
+            return form
+        body = [_b3_map_literals(g, rename) for g in _body(form)]
+        return _b3_rule(_head(form), body)
+
+    out, prov = [], {}
+    for i, form in enumerate(forms):
+        name = _name(_head(form))
+        if name not in spec:
+            prov[len(out)] = {i}
+            out.append(calls_renamed(form))
+            continue
+        k = spec[name]
+        head = _head(form)
+        for c in constants[name]:
+            arg = head[k + 1]
+            if isinstance(arg, str) and is_variable(arg):
+                copy = _b3_sub(form, {arg: c}) if _is_rule(form) else \
+                    _b3_sub(head, {arg: c})
+            elif arg == c:
+                copy = form
+            else:
+                continue
+            new_head = _head(copy)
+            args = list(new_head[1:])
+            new_head = tuple([names[(name, c)]] + args[:k] + args[k + 1:])
+            prov[len(out)] = {i}
+            out.append(calls_renamed(_b3_rule(new_head, _body(copy))))
+    if _lose_last:
+        lastdef = {}
+        for j, form in enumerate(out):
+            if _name(_head(form)) in names.values():
+                lastdef[_name(_head(form))] = j
+        keep = [j for j in range(len(out)) if j not in lastdef.values()]
+        return [out[j] for j in keep], {n: prov[j] for n, j in
+                                        enumerate(keep)}
+    return out, prov
+
+
+#: Keywords whose FIRST head argument names a role: the game is asked
+#: about them only for its roles.
+_B3_ROLE_HEADS = ('legal', 'goal', 'sees')
+#: The most copies `role_cases` makes of one rule.
+ROLE_CASES_MAX = 16
+
+
+def _b3_role_variables(form, role_heads):
+    """Variables of `form` that can only ever stand for a role: the first
+    head argument of a keyword in `role_heads`, or the first argument of
+    a top-level positive `does` or `role` literal of the body."""
+    out = []
+    head = _head(form)
+    if _name(head) in role_heads and isinstance(head, tuple) and \
+            len(head) > 1:
+        _b3_role_var(head[1], out)
+    for goal in _body(form):
+        if isinstance(goal, tuple) and len(goal) > 1 and \
+                goal[0] in ('does', 'role'):
+            _b3_role_var(goal[1], out)
+    return out
+
+
+def _b3_role_var(term, out):
+    if isinstance(term, str) and is_variable(term) and term not in out:
+        out.append(term)
+
+
+def role_cases(forms, seed=0, _lose_first=False):
+    """Every rule with a variable that can only stand for a role (see
+    `_b3_role_variables`) becomes one copy per assignment of the game's
+    roles to those variables (at most ROLE_CASES_MAX copies; a rule that
+    would need more is kept as written). A `legal`, `goal` or `sees`
+    head counts only when that keyword is never read in a body, so no
+    rule can see the non-role instances the original might derive.
+
+    `_lose_first` builds the broken twin: the copy for the first
+    assignment (the first role listed) is lost. (Losing the LAST copy is
+    not always a bug: in a game whose last role is a chance player, its
+    copies of player rules never fire.)"""
+    import itertools
+    roles = [f[1] for f in forms if isinstance(f, tuple) and len(f) == 2
+             and f[0] == 'role' and isinstance(f[1], str)]
+    read = set()
+    for form in forms:
+        for goal in _body(form):
+            for lit, _neg in _b3_literals(goal):
+                read.add(_name(lit))
+    role_heads = tuple(k for k in _B3_ROLE_HEADS if k not in read)
+    out, prov = [], {}
+    for i, form in enumerate(forms):
+        variables = _b3_role_variables(form, role_heads) \
+            if _is_rule(form) and roles else []
+        if not variables or len(roles) ** len(variables) > ROLE_CASES_MAX:
+            prov[len(out)] = {i}
+            out.append(form)
+            continue
+        cases = list(itertools.product(roles, repeat=len(variables)))
+        if _lose_first:
+            cases = cases[1:]
+        for case in cases:
+            copy = _b3_sub(form, dict(zip(variables, case)))
+            prov[len(out)] = {i}
+            out.append(_b3_rule(_head(copy), _body(copy)))
+    return out, prov
+
+
+#: The most facts `static_facts` writes for one helper; a helper with a
+#: larger extension is kept as written.
+STATIC_FACTS_MAX = 200
+
+
+def _b3_match(pattern, fact, binding):
+    """`binding` extended so that `pattern` equals the ground `fact`, or
+    None."""
+    if isinstance(pattern, str) and is_variable(pattern):
+        if pattern in binding:
+            return binding if binding[pattern] == fact else None
+        extended = dict(binding)
+        extended[pattern] = fact
+        return extended
+    if isinstance(pattern, tuple):
+        if not isinstance(fact, tuple) or len(pattern) != len(fact):
+            return None
+        for part, value in zip(pattern, fact):
+            binding = _b3_match(part, value, binding)
+            if binding is None:
+                return None
+        return binding
+    return binding if pattern == fact else None
+
+
+class _B3Unsafe(Exception):
+    """A static rule left a variable unbound: it is not materialised."""
+
+
+def _b3_derive(form, extension):
+    """Every ground head `form` derives from `extension` ({name: set of
+    ground facts}): its positive literals joined in order, then its
+    `distinct` and negated literals checked once ground."""
+    bindings = [{}]
+    checks = []
+    for goal in _body(form):
+        if goal[0] in ('distinct', 'not'):
+            checks.append(goal)
+            continue
+        bindings = [extended for b in bindings
+                    for fact in extension.get(_name(goal), ())
+                    for extended in [_b3_match(goal, fact, b)]
+                    if extended is not None]
+    out = set()
+    for binding in bindings:
+        ok = True
+        for goal in checks:
+            ground = _b3_sub(goal, binding)
+            if _b3_has_variable(ground):
+                raise _B3Unsafe(form)
+            if ground[0] == 'distinct':
+                ok = ground[1] != ground[2]
+            else:
+                ok = ground[1] not in extension.get(_name(ground[1]), ())
+            if not ok:
+                break
+        if ok:
+            head = _b3_sub(_head(form), binding)
+            if _b3_has_variable(head):
+                raise _B3Unsafe(form)
+            out.add(head)
+    return out
+
+
+def _b3_static_extensions(forms):
+    """({helper: its ground extension}, {helper: [rule index]}) for every
+    helper whose rules read only stored constants: ground facts (of fact
+    tables, of `role`, or of the helper itself), other such helpers,
+    `distinct`, and negated fact tables. Recursion is allowed (the
+    extension is a least fixpoint). A helper whose extension exceeds
+    STATIC_FACTS_MAX or whose rule leaves a variable unbound is left
+    out, and the rest recomputed without it."""
+    facts, rules = {}, {}
+    for i, form in enumerate(forms):
+        name = _name(_head(form))
+        if name is None:
+            continue
+        if _is_rule(form):
+            if name not in _B3_KEYWORDS:
+                rules.setdefault(name, []).append(i)
+        elif name == 'role' or name not in _B3_KEYWORDS:
+            facts.setdefault(name, set()).add(form)
+    base = set(facts) - set(rules)
+
+    def readable(goal, static):
+        if not isinstance(goal, tuple) or not goal:
+            return False
+        if goal[0] == 'distinct':
+            return True
+        if goal[0] == 'not':
+            return _name(goal[1]) in base
+        return goal[0] not in ('or', 'and') and \
+            (goal[0] in base or goal[0] in static)
+
+    static = set(rules)
+    while True:
+        changed = True
+        while changed:
+            changed = False
+            for name in sorted(static):
+                if not all(_body(forms[i]) and
+                           all(readable(g, static) for g in _body(forms[i]))
+                           for i in rules[name]):
+                    static.discard(name)
+                    changed = True
+        extension = {n: set(f) for n, f in facts.items()}
+        for name in static:
+            extension.setdefault(name, set())
+        try:
+            grew = True
+            while grew:
+                grew = False
+                for name in sorted(static):
+                    for i in rules[name]:
+                        new = _b3_derive(forms[i], extension) - \
+                            extension[name]
+                        if new:
+                            extension[name] |= new
+                            grew = True
+                    if len(extension[name]) > STATIC_FACTS_MAX:
+                        raise _B3Unsafe(name)
+        except _B3Unsafe as error:
+            culprit = error.args[0]
+            name = culprit if isinstance(culprit, str) else \
+                _name(_head(culprit))
+            static.discard(name)
+            continue
+        return ({n: extension[n] for n in static},
+                {n: rules[n] for n in static})
+
+
+def static_facts(forms, seed=0, _lose_half=False):
+    """Every helper whose rules read only stored constants (see
+    `_b3_static_extensions`) has its rules replaced by the ground facts
+    they derive: its extension, written out. The new facts, in a fixed
+    order, stand where the helper's first rule stood; facts it already
+    had stay where they were.
+
+    `_lose_half` builds the broken twin: each written-out helper loses
+    every second new fact, starting with the first. (Losing only the
+    first fact was tried first; on othello4, connect_four and
+    peg_solitaire that fact is never read in the sampled play, and
+    `verify` rightly accepted it.)"""
+    extensions, rules = _b3_static_extensions(forms)
+    if not extensions:
+        return _b3_unchanged(forms)
+    first = {rules[n][0]: n for n in extensions}
+    dropped = {i for n in extensions for i in rules[n]}
+    full = _b3_base(forms)
+    full.update(extensions)
+    derived_by = {i: _b3_derive(forms[i], full) for i in dropped}
+    out, prov = [], {}
+    for i, form in enumerate(forms):
+        if i in first:
+            name = first[i]
+            old = {f for f in forms if not _is_rule(f) and
+                   _name(f) == name}
+            new = sorted(extensions[name] - old, key=repr)
+            if _lose_half:
+                new = new[1::2]
+            for fact in new:
+                prov[len(out)] = {r for r in rules[name]
+                                  if fact in derived_by[r]}
+                out.append(fact)
+        if i in dropped:
+            continue
+        prov[len(out)] = {i}
+        out.append(form)
+    return out, prov
+
+
+def _b3_base(forms):
+    """{name: its ground facts} for every name with ground facts."""
+    out = {}
+    for form in forms:
+        if not _is_rule(form):
+            out.setdefault(_name(form), set()).add(form)
+    return out
+
+
+BLIND3_FUNCTIONS = {
+    'negated_cases': negated_cases,
+    'split_join': split_join,
+    'dead_copy': dead_copy,
+    'specialize_args': specialize_args,
+    'role_cases': role_cases,
+    'static_facts': static_facts,
+}
+
+#: The deliberately broken twin of each family, for the tests: `verify`
+#: must reject every one.
+BLIND3_BROKEN = {
+    'negated_cases': lambda forms, seed=0: negated_cases(
+        forms, seed, _flip_last_case=True),
+    'split_join': lambda forms, seed=0: split_join(
+        forms, seed, _no_equality=True),
+    'dead_copy': lambda forms, seed=0: dead_copy(forms, seed, _flip=True),
+    'specialize_args': lambda forms, seed=0: specialize_args(
+        forms, seed, _lose_last=True),
+    'role_cases': lambda forms, seed=0: role_cases(
+        forms, seed, _lose_first=True),
+    'static_facts': lambda forms, seed=0: static_facts(
+        forms, seed, _lose_half=True),
+}
+
+
 def rewrite(name, forms, seed=0):
     """(new forms, provenance) for one named rewrite (the blind ones,
-    #535, are found by name too)."""
-    function = FUNCTIONS[name] if name in FUNCTIONS else \
-        BLIND_FUNCTIONS[name]
+    #535 and the third set, are found by name too)."""
+    if name in FUNCTIONS:
+        function = FUNCTIONS[name]
+    elif name in BLIND_FUNCTIONS:
+        function = BLIND_FUNCTIONS[name]
+    else:
+        function = BLIND3_FUNCTIONS[name]
     return function(list(forms), seed=seed)
 
 
