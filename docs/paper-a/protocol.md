@@ -73,11 +73,13 @@ excluded relatives of dev games joined development (see "Departures"). The sets 
 by **family**: two encodings of one game, or a game and its variants,
 are always in the same set.
 
-**Development (11 games).** The method may be developed, tuned and
+**Development (18 games).** The method may be developed, tuned and
 debugged on these. The first seven are the development set of the V1,
 V2.0 and V2.1 freezes (`catalog.FROZEN_DEV`), and every result of those
 versions was measured on them alone. Homestead joined on 2026-12-05
-(#491), after those freezes; see "Departures".
+(#491), after those freezes, the three relatives of dev games on
+2026-12-14 (#559), and the seven games of batch 3 on 2026-12-14 and 15
+(#578); see "Departures".
 
 | game | why it is in development |
 |---|---|
@@ -91,6 +93,7 @@ versions was measured on them alone. Homestead joined on 2026-12-05
 | Homestead | a LARGE game (303 statements, 46 reference rules), added after the V2.1 freeze so that the development set has a description large enough to show oversized groups (#491) |
 | 3x4 Breakthrough | a relative of the 5x5 pilot, excluded until 2026-12-14; joined development then (#559) |
 | Kriegspiel tic-tac-toe, Kriegspiel 5,5,4 | relatives of tic-tac-toe with hidden marks (GDL-II), excluded until 2026-12-14; joined development then (#559) |
+| Connect Four, drop shogi (small), Dobutsu shogi, dice race, tricks (small), light cycles for three, peg solitaire | batch 3 (#578): kinds of game the set lacked (chance, hidden hands, three players, simultaneous moves, one player, drops and repetition draws); Connect Four is in drop-three's family, Dobutsu shogi in the small drop shogi's |
 
 **Test (15 games).** No choice is ever made on these. They are scored
 only after the freeze.
@@ -252,7 +255,7 @@ one). The check fails on two mutated descriptions per game
 
 | game | statements | reference rules | check | result |
 |---|---|---|---|---|
-| breakthrough | 52 | 5 | exhaustive: all 987 reachable states | 0 problems |
+| breakthrough | 54 (52 before #603) | 5 | exhaustive: all 987 reachable states | 0 problems |
 | kriegtictactoe | 44 | 6 | 3,000 random games, 18,931 distinct states | 0 problems |
 | kriegmnk_5_5_4 | 81 | 6 | 3,000 random games, 71,909 distinct states | 0 problems |
 
@@ -271,6 +274,69 @@ full-coverage removal or a reason (`docs/paper-a/reference-coverage.md`).
 **A property of 3x4 Breakthrough as written**: it states only the
 winner's goal value, so a losing player has none. It is recorded
 (tested), not changed.
+### The development games of batch 3 (#578)
+
+On 2026-12-14 and 15, before V2.3's development verdict, the user
+approved seven more development games, each written by Claude in infix
+HRF from rules first stated in plain words (`annotation.RULES`), before
+any grouping method was run on it. Real games keep their real names,
+rules and component names (Connect Four, Dobutsu shogi, peg solitaire);
+our own designs keep generic names that borrow no product's name. Every game ends by its own rules alone: no turn
+cap and no limit added to force an end (the user's rule of 2026-12-14).
+Where the tradition has a draw rule (shogi's fourfold repetition), it is
+written in, with the record of positions in the state, as for checkers
+(#575).
+
+| game | statements | rules | kind | check against the simulator | result |
+|---|---|---|---|---|---|
+| connect_four | 90 | 5 | drop-three's family: 7x6 gravity, four in a line, a full board draws | 80 random games | 0 problems |
+| drop_shogi_mini | 119 | 13 | our own 3x4 drop shogi: chief, runner, leaper, soldier, captain; drops; capturing the chief wins; no move loses; fourfold repetition draws | 80 random games | 0 problems |
+| dobutsu_shogi | 109 | 14 | the published 3x4 shogi: lion, giraffe, elephant, chick and hen; drops; promotion; catching the lion or the try wins; no move loses; threefold repetition draws | 100 random games | 0 problems |
+| race_dice | 153 | 12 | chance (GDL-II): a backgammon-like race, two dice of 1-3, blocks, hits, bearing off, both dice used if possible, else the larger | 25 random games | 0 problems |
+| tricks_mini | 87 | 10 | three players, chance and hidden hands (GDL-II): follow suit, hearts trumps | 120 random games | 0 problems |
+| light_cycles_3p | 45 | 6 | three players moving at once; trails become walls | the first 3,000 states (breadth first) and 300 random games | 0 problems |
+| peg_solitaire | 107 | 3 | one player: jumps on the 33-hole English cross | 60 random games, and one solution replayed | 0 problems |
+
+The check fails on two mutated descriptions per game, and hand-built
+positions cover what random play rarely reaches (the try, either way,
+the hen's move, a chick dropped on the far row, a diagonal four, a
+full-board draw, riders swapping cells, a joint final crash, a trump, the
+both-dice and larger-die rules, a hit and a block, promotion, a drop
+barred from the far row, a captain returning as a soldier, and a fourth
+occurrence of the start drawing the drop shogi, a third Dobutsu
+shogi's) (`lgref/tests/
+test_paper_a_dev_batch3.py`).
+
+**Every game ends.** Lengths in plies, over 1,000 simulator games played
+with uniformly random moves to their natural end (seeds 9000-9999):
+
+| game | median | 95th percentile | longest | why every game ends |
+|---|---|---|---|---|
+| connect_four | 21 | 34 | 42 | each ply fills one of 42 cells |
+| drop_shogi_mini | 12 | 37 | 90 | positions are finite; any play that goes on repeats a position a fourth time |
+| dobutsu_shogi | 10 | 28 | 65 | positions are finite; any play that goes on repeats a position a third time |
+| race_dice | 104 | 260 | 635 | all 379,341 reachable turn-start positions can reach an end (computed); ends with probability one |
+| tricks_mini | 18 | 18 | 18 | nine deals and nine cards played |
+| light_cycles_3p | 2 | 4 | 7 | each turn adds a wall per rider; 22 open cells |
+| peg_solitaire | 25 | 27 | 30 | each move takes a peg off; at most 31 moves |
+
+Endings over the same games: drop shogi 510 south and 490 north wins by
+capture (no repetition draw arose in random play; the hand-built test
+covers it); Dobutsu shogi 795 by catching the lion, 204 by the try, 1 by
+repetition; Connect Four 566 red, 429 yellow, 5 drawn; light cycles a
+shared final crash in 246 games. No number table is reached at its top:
+a drop shogi hand holds at most two of a kind (the table goes to 3), the
+record of a position stops at three earlier occurrences (two in Dobutsu
+shogi), a race point
+holds at most three checkers, and peg solitaire is solvable to one peg
+in the centre (a solution, found by search, is replayed in the GDL).
+
+**Their references.** Reference sheets, kinds, fixed-table verdicts
+(`fixed-tables.md`), full-coverage removals (one per rule; see
+`reference-coverage.md`) and blank annotation packets were written by
+Claude from the plain words and the GDL, before any grouping method was
+run on these games. Like the held-out games' references, and unlike the
+earlier development games', they have no targeted variants.
 
 ### The held-out games (2026-12-08)
 
@@ -1190,6 +1256,28 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     and the tests that pin those runs say so.
   - *References.* Written blind, as above; LGREF and the other methods
     may run on these games from now on, as on any development game.
+- **2026-12-14 (#578), at the user's decision: batch 3 of development
+  games, before V2.3's development verdict.**
+  - *The development set grew* from 11 games to 18: connect_four,
+    drop_shogi_mini, dobutsu_shogi, race_dice, tricks_mini,
+    light_cycles_3p and peg_solitaire (see "The development games of
+    batch 3"). Connect Four is in drop-three's family, which was already
+    in development; Dobutsu shogi is in the small drop shogi's.
+  - *Real games, real names (the user's decision of 2026-12-15).* A
+    real game is encoded with its real rules, name and component names;
+    our own designs keep generic names that borrow no product's name.
+    The first drafts' names gravity_four and tron_3p became connect_four
+    and light_cycles_3p before anything was committed; Dobutsu shogi was
+    added then. Its threefold-repetition draw follows the published
+    rules as commonly stated; the primary source could not be checked.
+  - *No recorded number changes.* Records made before #559 cover
+    `catalog.DEV_BEFORE_559`, and the tests that pin them name it;
+    `catalog.DEV_BEFORE_578` is the set just before batch 3.
+  - *No grouping method was run on these games before they were
+    committed.* Their references are provisional, like every other.
+  - *Design changes approved before writing:* peg solitaire uses the
+    33-hole English cross, since the 21-hole cross first proposed cannot
+    be reduced to one peg from any starting hole (exhaustive search).
 
 - **2026-12-14 (#560), six more held-out games, at the user's
   instruction.**
@@ -1283,3 +1371,67 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     median 10 plies, longest 62; checkers median 6, longest 34;
     skirmish median 16, longest 121; fox and geese median 34, longest
     152.
+
+- **2026-12-15 (#579), an old bug fixed, at the user's decision.**
+  - *The bug.* Standard GDL requires every role to have exactly one goal
+    value in every terminal state. Tic-tac-toe, Nim, Corridor and
+    drop-three gave the loser no goal value (tic-tac-toe and drop-three
+    also gave neither player one on a full board); the engine read a
+    missing value as 0 and `wellformed.check` tolerated it, so nothing
+    flagged it. Found by a scan of every game while building batch 3.
+  - *The fix.* The missing goal values were added at the end of each
+    description, so no earlier statement moves: tic-tac-toe
+    `goal(oplayer,0) :- line(x)`, `goal(xplayer,0) :- line(o)`,
+    `goal(P,50) :- role(P) & ~open & ~line(x) & ~line(o)`; Nim
+    `goal(P,0) :- empty_pile & role(P) & ~true(control(P))`; Corridor
+    `goal(P,0) :- home(Q) & role(P) & distinct(P,Q)`; drop-three
+    `goal(yellow,0) :- line(r)`, `goal(red,0) :- line(y)`,
+    `goal(P,50) :- role(P) & ~open & ~line(r) & ~line(y)`. Every score
+    already given is unchanged on every reachable state (checked
+    exhaustively); the new statements are in each sheet's ending rule,
+    and the removals of the ending (and Nim's targeted
+    `last_taker_wins`, whose loser rule is turned round with its winner
+    rule) remove or change them too. No other edit.
+  - *3x4 Breakthrough and skirmish* had the same defect; they were fixed
+    the same way by #603, after #568 and #577 had landed (next entry).
+  - *Results.* The frozen versions' results on these games are rerun on
+    the fixed descriptions and reported next to the old numbers.
+  - *Old records stay reproducible (stage 'before579').* No recorded
+    number changes. As for #575, each fixed game's description, sheet,
+    variants, kinds and fixed-table entries are kept as they were, under
+    `lgref/bench/frozen/before579/` (`catalog.FROZEN_COPIES`). The code
+    that reproduces a record made before both changes reads every frozen
+    copy, `catalog.as_of(*catalog.ALL_STAGES)`: the V2.1 and V2.2
+    snapshots, the V2.0/V2.1 review groupings and the human-check items.
+    `as_of` takes several stages; a game frozen at more than one stage in
+    force reads its earliest copy. The metric-11 rows of these four games
+    are the same on the old and the fixed descriptions, so that table
+    keeps reading 'before575' alone
+    (`lgref/tests/test_paper_a_frozen_copies_579.py`).
+  - *Not changed here:* `behaviour.validity`'s `_defects` checks only for
+    two goal values, not for none. Adding that check would change which
+    interventions count as valid, so it is a separate, declared
+    measurement decision for later.
+
+- **2026-12-16 (#603), the #579 fix for 3x4 Breakthrough and skirmish,
+  at the user's decision.**
+  - *The fix.* As in #579, the missing goal values are appended at the
+    end of each description: 3x4 Breakthrough
+    `goal(P,0) :- arrived(Q) & opponent(P,Q)` (in the far-row rule) and
+    `goal(P,0) :- blocked(P)` (in the no-move rule); skirmish
+    `goal(P,0) :- guardless(P)` (in the ending rule). Every score already
+    given is unchanged on every reachable state (checked exhaustively, in
+    `lgref/tests/test_paper_a_goal_values.py`). The full-coverage ending
+    removals, and 3x4 Breakthrough's targeted `no_far_row_win`, remove
+    the new statements with their rules; that variant's stuck-player
+    probe now reads the loser's 0. The plain-Python simulators of both
+    games give the loser 0 too. The #559 test that recorded the defect
+    (the stuck 3x4 Breakthrough player had no goal value) now pins the 0
+    (`test_breakthrough_the_loser_has_goal_value_0`). No other edit.
+  - *Records.* 3x4 Breakthrough has no recorded number (a development
+    game since #559; nothing has been run on it). Every recorded
+    skirmish number (the V1-V2.2 test-set runs and the metric-11 rows)
+    was made before #575 and reads the frozen copy under
+    `catalog.as_of('before575')`, which keeps the old description, so no
+    new frozen stage is needed and no recorded number changes (tested).
+    The frozen versions' reruns on skirmish use the fixed description.

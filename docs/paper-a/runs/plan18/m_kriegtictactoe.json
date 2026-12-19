@@ -1,0 +1,27 @@
+{
+ "game": "kriegtictactoe",
+ "statements": 44,
+ "counts": {
+  "random_matched": 8,
+  "lgref": 8,
+  "lgref_v2": 13,
+  "lgref_v21_ra": 6,
+  "lgref_v22": 8,
+  "lgref_v23_c3f": 8,
+  "lgref_v23_c3f12i": 8
+ },
+ "texts_plain": 45,
+ "texts_union": 55,
+ "groupings_seconds": 1.8,
+ "reference_seconds": 9.3,
+ "n_states": 2896,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 5,
+ "maxrss_after_refs_gb": 0.23,
+ "removal_seconds": [
+  0.5,
+  0.5,
+  1.6
+ ],
+ "maxrss_gb": 0.24
+}

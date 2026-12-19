@@ -719,6 +719,41 @@ REPRESENTATION_REWRITES = ('successor_relation', 'successor_block',
                            'next_helper', 'legal_helper', 'permute_does')
 
 
+def guarded_successor(forms, seed=0):
+    """Form A (`successor_relation`) as a complete description would write
+    it (#532, amendment 7): every bridge also carries the exact guard
+    `role(R)` (every role that moves is a role), and one unused statement
+    also calls the transition relation, as identity machinery does:
+    `observed(after_turn(R, M), F) :- after(F, R, M)` (fresh names).
+    Bridges and the extra caller are plumbing: empty provenance."""
+    out, provenance = successor_relation(forms, seed)
+    taken = _all_names(out)
+    observed = _fresh_name('observed', taken)
+    turn = _fresh_name('after_turn', taken)
+    after = None
+    new_out, new_prov = [], {}
+    for index, form in enumerate(out):
+        head = _head(form)
+        if _is_rule(form) and isinstance(head, tuple) and head \
+                and head[0] == 'next' and not provenance[index]:
+            body = _body(form)
+            does = body[0]
+            if after is None and len(body) == 2 and len(body[1]) == 4:
+                after = body[1][0]
+            form = ('<=', head, does, ('role', does[1])) + tuple(body[1:])
+        new_prov[len(new_out)] = provenance[index]
+        new_out.append(form)
+    if after is not None:
+        new_prov[len(new_out)] = set()
+        new_out.append(('<=', (observed, (turn, '?r', '?m'), '?f'),
+                        (after, '?f', '?r', '?m')))
+    return new_out, new_prov
+
+
+#: Amendment 7's dev rewrite (#532), kept in its own list.
+GUARDED_REWRITES = ('guarded_successor',)
+
+
 FUNCTIONS = {
     'scramble': scramble,
     'reorder': reorder,
@@ -731,6 +766,7 @@ FUNCTIONS = {
     'next_helper': next_helper,
     'legal_helper': legal_helper,
     'permute_does': permute_does,
+    'guarded_successor': guarded_successor,
 }
 
 

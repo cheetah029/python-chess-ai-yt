@@ -198,6 +198,7 @@ changes:
       - remove: "terminal :- home(white)\n"
       - remove: "terminal :- home(black)\n"
       - remove: "goal(P,100) :- home(P)\n"
+      - remove: "goal(P,0) :- home(Q) & role(P) & distinct(P,Q)\n"
     probes:
       - id: a_home_does_not_end
         role: changed

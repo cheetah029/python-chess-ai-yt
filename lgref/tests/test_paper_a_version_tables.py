@@ -123,16 +123,20 @@ def test_count_metric_values_on_a_hand_built_ablation():
     ab = {'exactness': 7, 'collateral': 2, 'shortfall': 5,
           'rules_broken': ['x', 'y'],
           'exactness_by_kind': {'legal': 3, 'terminal': 1, 'goal': 1,
-                                'next': 2}}
+                                'next': 1, 'sees': 1}}
     trace = {'legal_differences': 4, 'terminal_differences': 1,
              'goal_differences': 2}
     got = {key: fn(ab, trace) for key, _t, _d, fn, _c in vt.COUNT_METRICS}
     assert got == {'exact': 7, 'legal': 3, 'terminal': 1, 'goal': 1,
-                   'next': 2, 'breakage': 1, 'fragility': 2,
+                   'next': 1, 'sees': 1, 'breakage': 1, 'fragility': 2,
                    'shortfall': 5, 'playout': 7}
-    # the four kinds add up to exactness
-    assert sum(got[k] for k in ('legal', 'terminal', 'goal', 'next')) \
-        == got['exact']
+    # the five kinds add up to exactness (percepts since #565, #594)
+    assert sum(got[k] for k in ('legal', 'terminal', 'goal', 'next',
+                                'sees')) == got['exact']
+    # a record made before #565 has no percept part: 0
+    old = dict(ab, exactness_by_kind={'legal': 3})
+    assert dict((m[0], m[3]) for m in vt.COUNT_METRICS)['sees'](
+        old, trace) == 0
     playout = dict((m[0], m[3]) for m in vt.COUNT_METRICS)['playout']
     assert playout(ab, None) is None
 
@@ -320,11 +324,11 @@ def test_one_table_per_metric_with_both_sets_totals_and_comparison():
     n_metrics = (len(vt.COUNT_METRICS) + len(vt.CONTINUOUS_METRICS)
                  + len(vt.SUBJECTIVE_METRICS))
     n_appendix = len(vt.COUNT_METRICS) + 1
-    assert len(re.findall(r'^## Metric \d+:', main, re.MULTILINE)) \
+    assert len(re.findall(r'^## Metric \d+b?:', main, re.MULTILINE)) \
         == n_metrics
-    assert len(re.findall(r'^### Metric \d+:', appendix, re.MULTILINE)) \
+    assert len(re.findall(r'^### Metric \d+b?:', appendix, re.MULTILINE)) \
         == n_appendix
-    assert len(re.findall(r'^### Metric \d+:.* · superseded$', superseded,
+    assert len(re.findall(r'^### Metric \d+b?:.* · superseded$', superseded,
                           re.MULTILINE)) == n_metrics + n_appendix
     assert not re.search(r'^## Metric', superseded, re.MULTILINE)
     tables = _tables(main + '\n\n' + appendix)
@@ -364,3 +368,52 @@ def test_superseded_cells_equal_the_main_cells():
         if not section.startswith(('Metric 11:', 'Metric 12:')):
             assert cells[(section, row, col)] \
                 == cells[(section, row, 'V2 (V2.2)')], (section, row, col)
+
+
+def test_no_tabled_game_has_percepts_that_old_records_could_not_see():
+    """#594: the percept row reads 0 where a record has no percept part
+    (made before #565). That is exact only while no game with targeted
+    changes in the records has percepts; a percept game must come with
+    records that measure them."""
+    from lgref.bench import behaviour
+    from lgref.bench.catalog import game_path
+    for split in vt.SPLITS:
+        data = vt.load(vt.RUNS, split)
+        for game in sorted({g for g, _c in vt.targeted(data)}):
+            with open(game_path(game)) as handle:
+                if not behaviour.has_percepts(handle.read()):
+                    continue
+            for rows in data['exp1'].values():
+                for draw in rows:
+                    for row in draw:
+                        if row.get('game') != game:
+                            continue
+                        for ab in row.get('ablations') or ():
+                            assert 'sees' in ab.get(
+                                'exactness_by_kind', {}), (game, row)
+
+
+def test_the_percept_row_keeps_every_cited_number():
+    with open(DOC) as handle:
+        text = handle.read()
+    assert '## Metric 5b: Rule changes in percepts' in text
+    assert '## Metric 6: Breakage (collateral > 0)' in text
+    assert '## Metric 12: BCubed F1' in text
+
+
+def test_the_export_gives_metric_5b_its_own_csv():
+    # #594: a sub-numbered metric must not be appended to the one before.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        'paper_a_build', os.path.join(REPO, 'exports', 'paper-a', 'build.py'))
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    sections = build.vt_sections()
+    numbers = [s['number'] for s in sections
+               if s['part'] == 'main' and s['procedure'] == 'ownership']
+    assert numbers[:7] == [1, 2, 3, 4, 5, '5b', 6]
+    five_b = [s for s in sections if s['number'] == '5b'][0]
+    assert build.vt_csv_name(five_b).startswith('vt_main_ownership_m05b_')
+    five = [s for s in sections if s['number'] == 5
+            and s['part'] == 'main' and s['procedure'] == 'ownership'][0]
+    assert len([r for r in five['table'] if r.startswith('| game')]) == 1

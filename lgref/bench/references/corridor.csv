@@ -3,7 +3,7 @@
 # game: corridor
 # how: converted mechanically from the head-predicate labels in lgref/identify/testgames/ground_truth.py; those labels were written by Claude and have been scored against before
 # issue: #347
-# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction
+# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction; 2026-12-15 (#579): the missing goal values added at the end of the description, in the ending rule
 index,statement,rules,ambiguous,note
 0,role(white),,,
 1,role(black),,,
@@ -49,3 +49,4 @@ index,statement,rules,ambiguous,note
 41,init(fresh(white)),tempo,,
 42,init(fresh(black)),tempo,,
 43,init(control(white)),alternation,,
+44,"goal(P,0) :- home(Q) & role(P) & distinct(P,Q)",ending,,"the missing goal value, added in #579: the ending rule"
