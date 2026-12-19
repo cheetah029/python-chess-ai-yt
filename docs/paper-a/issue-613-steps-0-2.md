@@ -235,3 +235,13 @@ rules where neither side has a match; those count as ties.
 | V2.1 | 11/17/17 (none 7) | 17/12/16 (none 7) | 13/12/20 (none 7) | 10/15/20 (none 15) |
 | V2.2 | 4/36/5 (none 4) | 5/36/4 (none 4) | 8/33/4 (none 4) | 3/35/7 (none 9) |
 | C3F | 4/37/4 (none 4) | 5/36/4 (none 4) | 5/36/4 (none 4) | 3/37/5 (none 9) |
+
+## Steps 3 and 4: not run (2026-12-19)
+
+The two remaining experiments were dropped by the coordinator's decision, because the user
+chose the "touching" removal check as the paper's main measure (#615), and that answers the
+question:
+- step 3: random merges of V2.3 down to the same group count, as a null for merge rule M1;
+- step 4: V0 split up to V2.3's count.
+
+They would have cost about 2.3 h per seed on homestead and 5 h per seed on race_dice.
