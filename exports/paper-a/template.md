@@ -27,8 +27,12 @@ on the unmerged branch of #532 (`claude/v23-value-flow-532`, at
 09ccc2c); numbers from there are copied by hand with their file named.
 Not yet measured: **TO FILL AFTER THE V2.3 FREEZE** (V2.3's test and
 held-out runs, whether it replaces V2.2 as representative, the final
-tables, the human check, the final Royal Chess run). In progress: #559,
-#560 and hidden-information targeted changes (Section 3).
+tables, the human check, the final Royal Chess run). Since 2026-12-19:
+V2.3 was run once on all 18 development games (2026-12-17 to 19); the
+removal check's main measure becomes "touching" (#615, the user's
+decision before the freeze, after the development results); a pooling
+guard (#612) is being added. Held-out batch 3 (7 games, #584) and the
+hidden-information targeted changes (#567) are being merged.
 The working title keeps the word "mechanics" as given. Everywhere else
 the project's terminology is used (Section 2).
 
@@ -59,11 +63,12 @@ The protocol asks five questions:
 headline, built on V2.0, is kept in Appendix E):
 
 1. **A benchmark with development, test and held-out sets cut by
-   family** (Section 3): 8 development games (homestead, 303 statements,
-   added in #491; three more joining under #559, in progress), 15 test
-   games (seen: V1, V2.0, V2.1 and V2.2 were each run on them once,
-   after their freezes) and 6 held-out games no method has grouped
-   (6 more being added under #560, in progress). Each game has a
+   family** (Section 3): 18 development games (the original 7;
+   homestead, 303 statements, #491; three relatives, #559; seven of
+   batch 3, #578), 17 test games (seen: V1, V2.0, V2.1 and V2.2 were
+   each run on 15 of them once, after their freezes; two were added
+   under #588) and 12 held-out games no method has grouped (6 of
+   2026-12-08 and 6 of #560; 7 more being added under #584). Each game has a
    provisional reference sheet and blind reference removals of its rules
    (a few rules not covered); targeted rule changes with executable
    probes exist for 12 rules of the 7 frozen development games, 4 of
@@ -167,16 +172,21 @@ encodings of one game, or a game and its variants, are always in the
 same set) and are never pooled. Pinned in `lgref/bench/catalog.py` and
 `lgref/tests/test_paper_a_benchmark.py`.
 
-**Development set (8 games).** The method may be developed, tuned and
+**Development set (18 games).** The method may be developed, tuned and
 debugged on these. The first seven are the development set of the V1,
 V2.0 and V2.1 freezes (`catalog.FROZEN_DEV`); homestead joined on
-2026-12-05 (#491).
+2026-12-05 (#491), three relatives of development games on 2026-12-14
+(#559, below) and the seven development games of batch 3 (#578).
+Results recorded before each addition are read from frozen copies of
+the games (`catalog.as_of`) and are unchanged.
 
 @@table protocol.md 2
 
-**Test set (15 games).** No choice is ever made on these; each
-version is scored on them only after its freeze. **Disclosed: the test
-set has been seen.** V1, V2.0, V2.1 and V2.2 were each run on it once,
+**Test set (17 games).** No choice is ever made on these; each
+version is scored on them only after its freeze. Two (English draughts
+and a small hold'em) were added under #588, after the V1-V2.2 freezes.
+**Disclosed: the test set has been seen.** V1, V2.0, V2.1 and V2.2 were
+each run on its first 15 games once,
 after their freezes, so every V2.x result on it was known before V2.3's
 development began (`finish-plan-2026-12-08.md`, decision 1.2). V2.3 is
 developed on development games only; its single test-set run will be
@@ -216,21 +226,20 @@ entry point refuses them; the one final run is unlocked only by a file
 naming the frozen V2.3 commit plus a matching environment variable.
 Their sheets and full-coverage removals (no targeted variants) were
 written by a fresh Claude agent blind to every grouping and result
-(#534). **Six more held-out games are being added under #560**, 12 in
-all (in progress: at least 3 with hidden information or chance, one of
-200+ statements; same procedure).
+(#534). **Six more held-out games were added under #560** (2026-12-14;
+Liar's dice, Mastermind, Pig and Property bring hidden information or chance),
+12 in all, by the same procedure; seven more are being added under
+#584.
 
 @@table protocol.md 11
 
-**Joining development (in progress, #559; user's decision
-2026-12-14).** 3x4 Breakthrough (the 5x5 pilot's family), Kriegspiel
+**Joined development (#559; user's decision 2026-12-14).** 3x4 Breakthrough (the 5x5 pilot's family), Kriegspiel
 tic-tac-toe and Kriegspiel 5,5,4 (tic-tac-toe's family) were excluded:
 a relative is in development, so they could not be test games. Joining
-development keeps each family in one set. Until #559 merges the catalog
-lists them as excluded; their sheets, removals and checks are being
-written, for V2.3's battery. They add two hidden-information games to
-development (Monty Hall is the only one today). TO FILL when #559
-merges: their statement counts and results.
+development keeps each family in one set. They add two
+hidden-information games to development (with Monty Hall, three). Their
+statement counts and results are in the V2.3 tables (TO FILL AFTER THE
+V2.3 FREEZE).
 
 **Statements per game** (from the V2.1 display table): development:
 tic-tac-toe 35, Nim 22, Corridor 44, 5x5 Breakthrough 75, 4x4 Othello
@@ -635,8 +644,11 @@ over the 8 games, 5 seeds):
 No consistency cell is clearly worse; 62 are clearly better. The 7 small
 dev games' groups equal V2.2's. Homestead: no one-statement group,
 ungrouped statement or merged rule; BCubed 0.499 (V2.2 0.495);
-Experiment 1's closest interventions equal V2.2's on its 4 targeted
-rules. Homestead's removal check (ownership, wins / ties
+Experiment 1's closest interventions equal those of V2.2's iteration 1
+on its 4 targeted rules (corrected 2026-12-19: this was reported as
+frozen V2.2, which had no homestead Experiment 1 record then; the final
+run of 2026-12-17 to 19 measured frozen V2.2 there, TO FILL AFTER THE
+V2.3 FREEZE). Homestead's removal check (ownership, wins / ties
 / losses for C3F):
 
 | against | plain | coverage-corrected |
