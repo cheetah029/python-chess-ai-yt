@@ -481,7 +481,7 @@ GDL-III play-history fix (issue #513, merged 2026-12-07), for every
 version alike; before it, on 14 games, the first tally was 17 / 27 / 17
 (13 / 41 / 7).
 
-@@table results-v22.md 1
+(Every round of V2.2: `docs/paper-a/results-v22.md`, first table; CSV `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv`.)
 
 @@table results-v22.md 2
 
@@ -527,7 +527,7 @@ including homestead: @@value v22_homestead_d. V2.2 continues to be
 developed on the development games. Nothing of V2.2 ran on the test set
 or Royal Chess.
 
-@@table results-v22.md 1
+(Every round of V2.2: `docs/paper-a/results-v22.md`, first table; CSV `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv`.)
 
 @@table results-v22.md 2
 
@@ -565,7 +565,7 @@ no labels, and is applied to every method's groups.
 
 The V2 columns (not all are versions):
 
-@@table methods.md 2
+(The V2 columns: `docs/paper-a/methods.md`, table 2 (under "LGREF V2 (#423)"); CSV `tables/methods__02_lgref-v2-423.csv`.)
 
 How each method is checked to do what its name says
 (`lgref/tests/test_paper_a_methods.py`): `lgref` equals production

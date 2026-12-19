@@ -625,20 +625,7 @@ GDL-III play-history fix (issue #513, merged 2026-12-07), for every
 version alike; before it, on 14 games, the first tally was 17 / 27 / 17
 (13 / 41 / 7).
 
-| round | method | code | what it changed | headline |
-|---|---|---|---|---|
-| draft (withdrawn) | `lgref_v22_f1` | 5c42553 | rule keys per action and subject; completion that never fuses | consistency 0.9675; withdrawn, decisions not final |
-| 1 | `lgref_v22_i1` | d447c59 | no overlap (text tie hash), "also used by", groups in the pool, consumer placement | consistency 0.9559, below the bar; removal check over 8 games 17 / 42 / 13 |
-| 2 | `lgref_v22_i2` | d253a43 | tie key from statement structure, not text | consistency 0.9620; one homestead statement alone |
-| 3 | `lgref_v22_r3` | 48ee0f0 | secondary tie keys (weight, size) | consistency 0.9618; homestead statement still alone |
-| 4 (i) | `lgref_v22_maj_all` | 3b5c3de | majority action for every helper | all but the 7-game removal check (measured alternative) |
-| 4 (iii) | `lgref_v22_maj_alone` (`lgref_v22` until the freeze) | 3b5c3de | majority action only for stranded statements (the user's pick) | all but the 7-game removal check |
-| 5 | `lgref_v22_r5` | 5bf2acd | same-rule families, whole definitions, exclusion mentions | homestead purity 6.27, above the bar |
-| 5b | `lgref_v22_r5b` | 1201ad3 | whole definitions only for plain helpers (adopted by the user) | all but the 7-game removal check; Royal Chess 86.9% |
-| 6 | `lgref_v22_r6` | e2a1865 | per-subject helpers split; helper with its main user; stray helpers follow users | **every criterion holds** (8-game removal check 40 / 28 / 4); Royal Chess 88.1%, 50 of 75 one-category groups; **frozen as V2.2 (2026-12-07), `lgref_v22`** |
-| 7 | `lgref_v22_r7` | 5466119 | a helper sitting with none of its users moves to a clear main user | **dropped**: no Royal Chess gain (88.1%, one-category 50 to 49), corridor and homestead worse |
-
-*Source: `docs/paper-a/results-v22.md`, table 1 (under "Every round of V2.2 (all kept and runnable)"); CSV `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv`.*
+(Every round of V2.2: `docs/paper-a/results-v22.md`, first table; CSV `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv`.)
 
 | # | decision | handled |
 |---|---|---|
@@ -718,19 +705,7 @@ no labels, and is applied to every method's groups.
 
 The V2 columns (not all are versions):
 
-| method | what it is | overlap | seeded |
-|---|---|---|---|
-| `lgref_v21_ra` | **V2.1, V2's representative in Paper A** (#453, #456): V2.0's candidates and interventions; the rule level without C9's token split, completed by C11 so every statement is in a group (`lgref-v21-freeze.md`) | as V2.0 | yes |
-| `lgref_v22` | V2.2 (#499, `lgref-v22-declaration.md` with amendment 1), **not frozen**: V2.0's candidates and interventions PLUS one candidate per displayed group (split by ownership against the rule level, or deleted whole); the rule level re-cut by C12's rule keys (one group per action and subject, read from `legal` and `does`), the rest of each community whole, the setup group apart, C13's consumer placement (a derived helper with its callers), then C11′, a completion that never fuses or overlaps (a tie goes to one group by a content hash). `info['also_used_by']` is a display-only note. Not the representative | none; each statement in exactly one group | yes |
-| `lgref_v22_f1` | V2.2's withdrawn pre-decision draft, kept for its saved runs: C12 and C11′ with a tied fragment shared by each tied group, V2.0's candidates only | a tied fragment is in each tied group | yes |
-| `random_matched_v22` | V0 re-drawn to V2.2's shapes: `random_matched_v2`'s permutation applied to V2.2's output | as V2.2 | yes |
-| `lgref_v2` | V2.0 (above), superseded by V2.1; reported in the tables' appendix "Superseded versions" (#485) | candidates nest and overlap; the rule level has none | yes |
-| `random_matched_v21_ra` | V0 re-drawn to V2.1's shapes: `random_matched_v2`'s permutation applied to V2.1's output | as V2.1 | yes |
-| `random_matched_v2` | V0 re-drawn to V2's shapes: V2's candidates, ownership contexts and rule level under one seeded permutation of the statements. Its leaves are V2's leaves | as V2 | yes |
-| `v2_community_level` | V2's consensus communities with V1's overlap step: the level the C5 threshold is fixed on | post-processing | yes |
-| `lgref_v2_top_k` | not a grouping: V2's top k interventions by focus (C6), k = V1's intervention count, from the same rows (`lgref/bench/v2_budget.py`) | n/a | n/a |
-
-*Source: `docs/paper-a/methods.md`, table 2 (under "LGREF V2 (#423)"); CSV `tables/methods__02_lgref-v2-423.csv`.*
+(The V2 columns: `docs/paper-a/methods.md`, table 2 (under "LGREF V2 (#423)"); CSV `tables/methods__02_lgref-v2-423.csv`.)
 
 How each method is checked to do what its name says
 (`lgref/tests/test_paper_a_methods.py`): `lgref` equals production
