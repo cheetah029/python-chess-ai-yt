@@ -1,0 +1,27 @@
+{
+ "game": "drop_shogi_mini",
+ "statements": 119,
+ "counts": {
+  "random_matched": 14,
+  "lgref": 14,
+  "lgref_v2": 41,
+  "lgref_v21_ra": 16,
+  "lgref_v22": 15,
+  "lgref_v23_c3f": 15,
+  "lgref_v23_c3f12i": 15
+ },
+ "texts_plain": 125,
+ "texts_union": 137,
+ "groupings_seconds": 8.6,
+ "reference_seconds": 1652.9,
+ "n_states": 22450,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 13,
+ "maxrss_after_refs_gb": 3.17,
+ "removal_seconds": [
+  44.6,
+  32.1,
+  135.7
+ ],
+ "maxrss_gb": 3.17
+}

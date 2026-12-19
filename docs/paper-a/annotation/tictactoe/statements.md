@@ -44,4 +44,7 @@ Two players, x and o, take turns marking a blank cell of a 3x3 grid; x moves fir
  32  init(cell(3,2,b))
  33  init(cell(3,3,b))
  34  init(control(xplayer))
+ 35  goal(oplayer,0) :- line(x)
+ 36  goal(xplayer,0) :- line(o)
+ 37  goal(P,50) :- role(P) & ~open & ~line(x) & ~line(o)
 ```

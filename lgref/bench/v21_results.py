@@ -64,11 +64,11 @@ def counts(grouping):
 
 def snapshot_game(game):
     """One game's V2.1 snapshot. V2.1 was frozen, and its runs were
-    made, before #575 changed five games; the games are read as they
-    were then (`catalog.as_of('before575')`), so the snapshot stays
-    reproducible."""
+    made, before #575 changed five games and #579 four more; the games
+    are read as they were then (`catalog.as_of(*catalog.ALL_STAGES)`),
+    so the snapshot stays reproducible."""
     from lgref.bench import catalog
-    with catalog.as_of('before575'):
+    with catalog.as_of(*catalog.ALL_STAGES):
         return _snapshot_game(game)
 
 

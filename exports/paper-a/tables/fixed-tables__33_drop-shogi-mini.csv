@@ -1,0 +1,13 @@
+table,reaches,verdict,why
+`barred`,"goal, legal, terminal",rule,a soldier may not be dropped on its far row: the dropping rule's content
+`base`,next,rule,a captured captain returns to the hand as a soldier: the hand rule's content
+`code`,"goal, next, terminal",language,"vocabulary: a name for each piece, to record positions"
+`count`,next,language,successor table: counting pieces in hand and repetitions
+`farrow`,"goal, legal, next, terminal",rule,which row promotes a soldier and bars its drop: the promotion and dropping rules' content
+`forward`,"goal, legal, terminal",language,board geometry: forward for each side
+`kingstep`,"goal, legal, terminal",rule,one step in any direction: the chief's and the captain's move
+`near`,"goal, legal, terminal",language,board geometry: the next row or column either way
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`square`,"goal, legal, next, terminal",language,board coordinates: the twelve squares
+`succ`,"goal, legal, terminal",language,board geometry: the next row or column
+`two`,"goal, legal, terminal",language,board geometry: two rows or columns apart

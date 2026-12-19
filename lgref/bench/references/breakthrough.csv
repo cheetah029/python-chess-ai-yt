@@ -4,6 +4,7 @@
 # game: breakthrough
 # how: written by hand from the rules in plain words and the description, before any grouping method was run on this game as a development game (#559); behaviour checked only by running the engine
 # issue: #559
+# revised: 2026-12-16 (#603, the #579 fix): the missing goal values added at the end of the description, each in its ending rule
 index,statement,rules,ambiguous,note
 0,role(white),,,role declaration: no rule
 1,role(black),,,role declaration: no rule
@@ -57,3 +58,5 @@ index,statement,rules,ambiguous,note
 49,"init(cell(2,4,black))",setup,,starting position
 50,"init(cell(3,4,black))",setup,,starting position
 51,init(control(white)),setup;alternation,y,who moves first: setup or alternation
+52,"goal(P,0) :- arrived(Q) & opponent(P,Q)",far_row_win,,"the missing goal value, added in #603 (#579): the far-row rule"
+53,"goal(P,0) :- blocked(P)",no_move_loss,,"the missing goal value, added in #603 (#579): the no-move rule"

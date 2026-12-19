@@ -1,0 +1,27 @@
+{
+ "game": "corridor",
+ "statements": 44,
+ "counts": {
+  "random_matched": 10,
+  "lgref": 10,
+  "lgref_v2": 18,
+  "lgref_v21_ra": 9,
+  "lgref_v22": 10,
+  "lgref_v23_c3f": 10,
+  "lgref_v23_c3f12i": 10
+ },
+ "texts_plain": 59,
+ "texts_union": 70,
+ "groupings_seconds": 1.6,
+ "reference_seconds": 0.2,
+ "n_states": 183,
+ "state_set": "full probes + all 181 reachable states",
+ "n_changes": 6,
+ "maxrss_after_refs_gb": 0.06,
+ "removal_seconds": [
+  0.1,
+  0.2,
+  0.0
+ ],
+ "maxrss_gb": 0.06
+}

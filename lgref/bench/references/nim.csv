@@ -3,7 +3,7 @@
 # game: nim
 # how: converted mechanically from the head-predicate labels in lgref/identify/testgames/ground_truth.py; those labels were written by Claude and have been scored against before
 # issue: #347
-# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction
+# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction; 2026-12-15 (#579): the missing goal values added at the end of the description, in the ending rule
 index,statement,rules,ambiguous,note
 0,role(first),,,
 1,role(second),,,
@@ -27,3 +27,4 @@ index,statement,rules,ambiguous,note
 19,"goal(P,100) :- empty_pile & true(control(P))",ending,,
 20,init(pile(5)),taking,,
 21,init(control(first)),alternation,,
+22,"goal(P,0) :- empty_pile & role(P) & ~true(control(P))",ending,,"the missing goal value, added in #579: the ending rule"

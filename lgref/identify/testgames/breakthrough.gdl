@@ -80,3 +80,8 @@ init(cell(1,4,black))
 init(cell(2,4,black))
 init(cell(3,4,black))
 init(control(white))
+
+% ---- the missing goal values (#579, #603): every role has exactly
+% one goal value in every terminal state
+goal(P,0) :- arrived(Q) & opponent(P,Q)
+goal(P,0) :- blocked(P)

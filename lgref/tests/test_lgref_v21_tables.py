@@ -52,7 +52,7 @@ def parse(text):
     cells, lines = {}, {}
     section, header = None, None
     for raw in text[text.index('\n## Metric 1'):].split('\n'):
-        heading = re.match(r'^#{2,3} (Metric \d+:.*)$', raw)
+        heading = re.match(r'^#{2,3} (Metric \d+b?:.*)$', raw)
         if heading:
             # The appendix "Superseded versions" (#485) holds V2.0's
             # column and lines: read them as the metric's own section.

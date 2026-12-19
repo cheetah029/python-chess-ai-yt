@@ -225,7 +225,10 @@ def test_check_and_behaviour_read_each_positions_history():
     assert beh.legal[(1, 'ann')] == frozenset([('say', 'no')])
     assert beh.legal[(2, 'ann')] == frozenset([('say', 'yes')])
     nxt = beh.next[(1, (('say', 'no'), ('say', 'no'), 'noop'))]
-    assert isinstance(nxt, W.Position) and nxt == positions[2]
+    # Successors are held as digests (#589); the digest of a GDL-III
+    # position includes its history, so the bare facts give another.
+    assert nxt == behaviour.successor_key(positions[2])
+    assert nxt != behaviour.successor_key(frozenset(positions[2]))
 
 
 def test_probes_do_not_inherit_an_earlier_probes_history():

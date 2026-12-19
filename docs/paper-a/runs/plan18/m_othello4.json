@@ -1,0 +1,27 @@
+{
+ "game": "othello4",
+ "statements": 75,
+ "counts": {
+  "random_matched": 8,
+  "lgref": 8,
+  "lgref_v2": 25,
+  "lgref_v21_ra": 9,
+  "lgref_v22": 9,
+  "lgref_v23_c3f": 9,
+  "lgref_v23_c3f12i": 9
+ },
+ "texts_plain": 68,
+ "texts_union": 74,
+ "groupings_seconds": 4.8,
+ "reference_seconds": 31.2,
+ "n_states": 2934,
+ "state_set": "full probes + 200 base games + 50 per full variant",
+ "n_changes": 6,
+ "maxrss_after_refs_gb": 0.16,
+ "removal_seconds": [
+  0.4,
+  2.9,
+  4.1
+ ],
+ "maxrss_gb": 0.18
+}
