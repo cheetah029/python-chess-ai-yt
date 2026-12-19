@@ -1191,3 +1191,61 @@ def test_12i_equals_12f_with_facts_written_as_rules(body):
         def groups(m):
             return {frozenset(g) for g in methods.run(m, nodes).groups}
         assert groups('lgref_v23_c3f12i') == groups('lgref_v23_c3f12f')
+
+
+# ---- amendment 12a⁗ (12j, #612): a pooled component needs a tie-placed member
+
+def _tie_graph(edges):
+    import networkx as nx
+    g = nx.Graph()
+    for x, y, w in edges:
+        g.add_edge(x, y, weight=w)
+    return g
+
+
+def test_12j_placement_gap_known_answers():
+    from lgref.identify import v2
+    big = [frozenset({'g1'}), frozenset({'g2'})]
+    g = _tie_graph([('a', 'g1', 2.0), ('a', 'g2', 2.0),         # tied
+                    ('b', 'g1', 1.0), ('b', 'g2', 0.6),          # gap 0.4
+                    ('c', 'g1', 1.0), ('c', 'g2', 0.98)])        # gap 0.02
+    assert v2.placement_gap('a', big, g) == 0.0
+    assert abs(v2.placement_gap('b', big, g) - 0.4) < 1e-9
+    assert abs(v2.placement_gap('c', big, g) - 0.02) < 1e-9
+    assert v2.placement_gap('z', big, g) == 0.0                   # no weight at all
+
+
+def test_12j_pools_a_tie_placed_pair_and_drops_an_untied_one(monkeypatch):
+    from lgref.identify import v2
+    monkeypatch.setattr(v2, 'is_frame', lambda node: False)
+    monkeypatch.setattr(v2, 'callers_of', lambda nodes: {})
+    big = [frozenset({'g1', 'g1b'}), frozenset({'g2', 'g2b'})]
+    tied = _tie_graph([('x', 'y', 2.0), ('x', 'g1', 1.0), ('x', 'g2', 1.0), ('y', 'g1', 0.5)])
+    untied = _tie_graph([('x', 'y', 2.0), ('x', 'g1', 1.0), ('x', 'g2', 0.5), ('y', 'g1', 0.5)])
+    class N:
+        def __init__(self, i):
+            self.node_id = i
+    nodes = [N('x'), N('y')]
+    assert v2.pool_fragments(['x', 'y'], big, tied, set(), mode='owns_frame_tie', nodes=nodes) == [{'x', 'y'}]
+    assert v2.pool_fragments(['x', 'y'], big, untied, set(), mode='owns_frame_tie', nodes=nodes) == []
+    # 12i's mode keeps both
+    assert v2.pool_fragments(['x', 'y'], big, untied, set(), mode='owns_frame', nodes=nodes) == [{'x', 'y'}]
+    # eps: the untied pair's gaps are 0.5 (x) and 1.0 (y): kept from eps 0.5 on
+    assert v2.pool_fragments(['x', 'y'], big, untied, set(), mode='owns_frame_tie', nodes=nodes,
+                             tie_eps=0.5) == [{'x', 'y'}]
+    assert v2.pool_fragments(['x', 'y'], big, untied, set(), mode='owns_frame_tie', nodes=nodes,
+                             tie_eps=0.49) == []
+
+
+def test_12j_light_cycles_equals_c3f_and_homestead_equals_12i():
+    assert _index_groups(methods.lgref_v23_c3f12j, 'light_cycles_3p') == \
+        _index_groups(methods.lgref_v23_c3f, 'light_cycles_3p')
+    assert _index_groups(methods.lgref_v23_c3f12j, 'light_cycles_3p') != \
+        _index_groups(methods.lgref_v23_c3f12i, 'light_cycles_3p')
+    assert _index_groups(methods.lgref_v23_c3f12j, 'homestead') == \
+        _index_groups(methods.lgref_v23_c3f12i, 'homestead')
+
+
+@pytest.mark.parametrize('game', [g for g in catalog.in_split('dev') if g != 'light_cycles_3p'])
+def test_12j_equals_12i_on_every_other_dev_game(game):
+    assert _index_groups(methods.lgref_v23_c3f12j, game) == _index_groups(methods.lgref_v23_c3f12i, game)

@@ -1288,13 +1288,34 @@ def owns_nothing(component, callers):
     return protected == set(component)
 
 
-def pool_fragments(fragments, big, g, keyed, mode=None, nodes=None):
+#: Amendment 12a⁗ (12j): a fragment counts as tie-placed when its best and
+#: runner-up weights to groups of 2+ differ by at most this share of the
+#: best. Every guard decision on the 18 dev games and Royal 776, under all 17
+#: rewrites and 5 seeds, is the same for any value in [0, 0.0625); the first
+#: flip is at 0.0625 (race_dice), and light_cycles_3p's component needs a
+#: value below 0.40. 0.03 is the middle of the constant interval.
+POOL_TIE_EPS = 0.03
+
+
+def placement_gap(f, big, g):
+    """Amendment 12a⁗: (best - runner-up) / best of fragment f's mean C7
+    weight to the groups of 2+; 0 when the best is tied or not positive."""
+    ws = sorted((affinity_weight(frozenset([f]), u, None, g)[0] for u in big),
+                reverse=True)
+    if not ws or ws[0] <= 0 or (len(ws) > 1 and ws[1] == ws[0]):
+        return 0.0
+    second = ws[1] if len(ws) > 1 else 0.0
+    return (ws[0] - second) / ws[0]
+
+
+def pool_fragments(fragments, big, g, keyed, mode=None, nodes=None,
+                   tie_eps=None):
     """V2.3 amendment 12b: the groups the pooled unkeyed fragments form
     (see `attach`). `keyed` is the set of keyed statement ids. `mode`
     'owns' / 'static' are amendment 12a′'s 12d / 12e (need `nodes`)."""
     if mode == 'static':
         keyed = set(keyed) | static_entries(nodes)
-    if mode == 'owns_frame':                    # amendment 12a‴ (12i)
+    if mode in ('owns_frame', 'owns_frame_tie'):    # amendment 12a‴ (12i)
         by_id = {n.node_id: n for n in nodes}
         where = {s: k for k, u in enumerate(big) for s in u}
         stay = set()
@@ -1344,9 +1365,13 @@ def pool_fragments(fragments, big, g, keyed, mode=None, nodes=None):
     for f in joined:
         comps[find(f)].add(f)
     out = [comps[r] for r in sorted(comps)]
-    if mode in ('owns', 'owns_frame'):
+    if mode in ('owns', 'owns_frame', 'owns_frame_tie'):
         callers = callers_of(nodes)
         out = [c for c in out if not owns_nothing(c, callers)]
+    if mode == 'owns_frame_tie':                # amendment 12a⁗ (12j)
+        eps = POOL_TIE_EPS if tie_eps is None else tie_eps
+        out = [c for c in out
+               if any(placement_gap(f, big, g) <= eps for f in c)]
     return out
 
 
@@ -1583,7 +1608,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
                          if no_cross_attach else None),       # 11a
             pool_unkeyed=set(keys) if pool_unkeyed else None,  # 12b
             pool_mode=(pool_unkeyed if pool_unkeyed in ('owns', 'static',
-                                                        'owns_frame')
+                                                        'owns_frame',
+                                                        'owns_frame_tie')
                        else None), pool_nodes=nodes)          # 12a′
         if majority == 'alone':                     # amendment 4 (iii)
             attached = place_alone(attached, setup, keys, nodes)

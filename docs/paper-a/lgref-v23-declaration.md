@@ -1533,3 +1533,49 @@ best of the 10 is reported, and a change whose best is the 10th is widened to 20
   - exact or static: drought 106, heating 60, raid 0, wolves 0;
   - sampled: drought 26, heating 8, raid 0, wolves 0;
   - the same for V2.1, V2.2, C3F and 12i. V0 is higher on every change.
+
+## Amendment 12a⁗ (2026-12-19, #612): 12j, a pooled component needs a tie-placed member
+
+**The loss.** The final run showed V2.3 (12i) losing to C3F on light_cycles_3p: 6 lost right
+pairs and 4 invariance cells. The cause is pooling (12b), which pools
+`crash(P) :- target(P,X,Y) & target(Q,X,Y) & distinct(P,Q)` with
+`next(at(P,X,Y)) :- target(P,X,Y) & ~crash(P)` and so takes them out of C3F's crashing and
+moving groups.
+
+**The rule (12j).** A pooled component is kept only if at least one member's placement is a
+tie. Otherwise its members are attached by C11′, exactly as without pooling.
+- *Tie:* the relative gap between the member's best and runner-up mean C7 weight to the groups
+  of 2+ is at most ε.
+- *Why it is general:* 12b exists to rescue fragments whose placement a tie-break decides
+  (amendment 12). A component with no tie-placed member is not that case. The rule reads only
+  weights and ties on the statement graph, never names, and is not written around any game.
+
+**The proof, declared before code:**
+- (i) The guard only removes components; it never creates one.
+- (ii) A removed component's members get the same attachment as without pooling.
+- (iii) On the 18 dev games and Royal (597, 669, 772, 776), it removes exactly one
+  original-description component, light_cycles_3p's {#33, #34}. 12j's groups there equal C3F's,
+  asserted by a test.
+- (iv) Every other dev game keeps 12i's groups (tested).
+
+**ε.** The static listing (`.agents/i612`) covered the 18 dev games and Royal 776, the original
+and 17 rewrites, 5 seeds each: 66 distinct components.
+- Every guard decision is the same for any ε in [0, 0.0625).
+- The first flip is at 0.0625 (race_dice, case_split and duplicate).
+- light_cycles_3p's component needs ε < 0.40.
+- **ε = 0.03**, the middle of the constant interval, so a tie still means a tie under rounding.
+  Its decisions equal ε = 0's on all 66 components.
+- "A majority of members tied" differs from "at least one" on a single component (homestead
+  duplicate, seed 3). "At least one" is kept.
+
+**Rewrites.** Besides light_cycles_3p, the guard blocks components that exist only under
+rewrites, never on the original description:
+- homestead, duplicate (seeds 0, 1, 2, 4);
+- race_dice, 5 rewrites;
+- Royal 776, case_split (seeds 0–1) and keyword_reads.
+
+The invariance rerun is the test (coordinator's condition): no invariance cell of 12j may be
+clearly worse than 12i's.
+
+**Not addressed.** kriegtictactoe's unfold_cases pools are tied, so 12j keeps them. That
+cell (0.8190 against C3F's 0.8211) goes to the user as a trade-off.
