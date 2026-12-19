@@ -1584,3 +1584,26 @@ cell (0.8190 against C3F's 0.8211) goes to the user as a trade-off.
 all 7 games with targeted variants. This is asserted when the records are assembled and tested
 by `test_12j_equals_12i_on_every_other_dev_game`. So 12i's Experiment 1 records from the final
 run are reused under 12j's name instead of being rerun.
+
+**12j against 12i: a disclosed development observation (2026-12-19).** The coordinator chose 12j
+as the candidate (option (a)). The goal was strictly better than C3F and V2.2 on light_cycles_3p.
+12j meets it: there it equals C3F in every invariance cell and every pair, and against V2.2 it has
+7 cells better, 10 in noise and 0 worse.
+Against 12i, 12j is a trade on light_cycles_3p, and only there (the other 17 dev games give the
+same groups). Removal check under touching (#615): 0/4/2.
+
+| part | 12j vs 12i on light_cycles_3p |
+|---|---|
+| invariance, better (4) | case_split 0.7160 vs 0.6894; inline 0.9322 vs 0.9119; share_condition 0.9631 vs 0.9413; unfold_cases 0.9181 vs 0.8741 |
+| invariance, worse (2) | duplicate 0.8493 vs 0.8564; successor_block 0.9353 vs 0.9433 (identical over the 5 seeds) |
+| pairs | 6 right gained, 1 right lost, 2 new wrong |
+| removal, touching | crashing and moving lost, 4 rules tied |
+
+Why the two rules are lost: 12i's pool {#33, #34} is a small group that touches both rules.
+
+Elsewhere 12j is unchanged from 12i:
+- homestead: only its duplicate cell changes, and it is noise;
+- race_dice: 5 cells change, all noise.
+
+Scores: `runs/final_12j/`, the official touching scorer on the final run's records plus 12j's runs
+(`.agents/final12j`).
