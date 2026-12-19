@@ -96,10 +96,11 @@ def test_the_large_games_are_development_games():
     for game in LARGE:
         assert catalog.game(game).split == 'dev'
         assert game not in catalog.FROZEN_DEV
-    # the relatives of dev games joined development later (#559)
+    # the relatives of dev games (#559) and batch 3 (#578) joined later
     assert set(catalog.in_split('dev')) == (set(catalog.FROZEN_DEV)
                                             | set(LARGE)
-                                            | set(catalog.RELATIVES_DEV))
+                                            | set(catalog.RELATIVES_DEV)
+                                            | set(catalog.BATCH3_DEV))
 
 
 @pytest.mark.parametrize('game', LARGE)

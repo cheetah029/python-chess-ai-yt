@@ -52,7 +52,11 @@ def defect_table(rows):
 
 @pytest.fixture(scope='module')
 def v2_dev():
-    return {g: methods.lgref_v2(load(catalog.game_path(g))) for g in DEV}
+    # The record was made before #575 and #579 changed these games:
+    # read the frozen copies (catalog.as_of).
+    with catalog.as_of(*catalog.ALL_STAGES):
+        return {g: methods.lgref_v2(load(catalog.game_path(g)))
+                for g in DEV}
 
 
 def test_defect_table_is_recomputed(v2_dev):
@@ -228,7 +232,8 @@ def test_retry_grid_reproduces_saved_runs_and_the_method():
     levels = {(x['game'], tuple(x['variant'])): x['rule_level']
               for x in d['display']}
     for game in DEV:
-        nodes = load(catalog.game_path(game))
+        with catalog.as_of(*catalog.ALL_STAGES):
+            nodes = load(catalog.game_path(game))
         for fn, key in ((methods.lgref_v21_ra, (0.9, 'none', 'w')),
                         (methods.lgref_v21_a1, (0.9, 'tokens', 'w')),
                         (methods.lgref_v2, (0.9, 'tokens', 'none'))):

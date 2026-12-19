@@ -350,7 +350,12 @@ def _evaluate_rewritten_inner(job):
     from lgref.bench import ablation_metrics as am
     game, rewrite, procedure, index, text, empty = job
     sh = _REWRITE_SHARED
-    cand = behaviour.behaviour(text, sh['mapped'])
+    inverse = sh['inverse']
+    # Successors are digested inside `behaviour` (#589), so the renaming
+    # is undone there, before the digest, as `_unmap` did here before.
+    view = ((lambda state: _unmap(frozenset(state), inverse))
+            if inverse else None)
+    cand = behaviour.behaviour(text, sh['mapped'], successor_view=view)
     row = {'game': game, 'rewrite': rewrite, 'procedure': procedure,
            'group': index, 'empty': empty, 'valid': False, 'by_ref': {}}
     if empty or not cand.loads or cand.error:
@@ -358,7 +363,6 @@ def _evaluate_rewritten_inner(job):
     valid, _reason = behaviour.validity(text, sh['mapped'], cand,
                                         base=sh['rewritten_base'])
     row['valid'] = valid
-    inverse = sh['inverse']
     # A joint move is ordered by the description's roles, and scrambled
     # role names sort differently: put each joint back in the order of
     # the original (unscrambled, sorted) roles.

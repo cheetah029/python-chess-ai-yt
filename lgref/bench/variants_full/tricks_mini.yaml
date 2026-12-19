@@ -1,0 +1,320 @@
+# Full-coverage reference variants for the small trick-taking game (Paper A development set,
+# batch 3, #578).
+# GDL-II: hands are hidden; chance deals. hand(P,S,R) a card in P's hand;
+# todeal(N) cards left to deal; control(P) the player to play;
+# leader(P) who led this trick; led(S) the suit led; played(P,S,R) the
+# cards of this trick; won(P,N) tricks won.
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: tricks_mini
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #578'
+rules:
+- dealing
+- ending
+- following_suit
+- leading
+- playing
+- scoring
+- seeing
+- trick_winning
+- trumps
+- turns
+targeted: {}
+not_covered:
+  seeing: 'Percepts only: the dealt and played percepts change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
+  dealing: 'Without the deal no player ever holds a card, so there is nothing to play: under the game''s own ending (no deal under way and no card in any hand) the start is already terminal, which is not a game (tested).'
+changes:
+- id: full_no_playing
+  rule: playing
+  kind: coverage
+  summary: 'No card is ever played: the player to play can only pass (PASS), hands keep their cards, and no trick is formed. The turn still goes round, and tricks are never completed with a winner, so the game never ends. The deal is unchanged.'
+  edits:
+  - replace: legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & ~ledsome
+    with: legal(P,noop) :- true(control(P)) & ~dealing
+  - replace: next(hand(P,S,R)) :- true(hand(P,S,R)) & ~does(P,play(S,R))
+    with: next(hand(P,S,R)) :- true(hand(P,S,R))
+  - remove: 'next(played(P,S,R)) :- does(P,play(S,R)) & ~complete
+
+      '
+  - remove: 'next(played(P,S,R)) :- true(played(P,S,R)) & ~complete
+
+      '
+  probes:
+  - id: a_leader_only_passes
+    role: changed
+    says: after the deal north can only pass
+    state: hand(north,clubs,1) hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,1) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) hand(west,spades,3) won(north,0) won(east,0) won(west,0) control(north) leader(north)
+    expect:
+    - moves: north
+      are: noop
+  - id: b_hand_kept
+    role: changed
+    says: north passes and keeps all three cards; east is to play
+    state: hand(north,clubs,1) hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,1) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) hand(west,spades,3) won(north,0) won(east,0) won(west,0) control(north) leader(north)
+    play: north=noop east=noop west=noop random=noop
+    expect:
+    - holds: hand(north,clubs,1)
+    - holds: control(east)
+  - id: c_deal_unchanged
+    role: unchanged
+    says: the first card dealt goes to north
+    state: todeal(9) won(north,0) won(east,0) won(west,0)
+    play: random=deal(clubs,1) north=noop east=noop west=noop
+    expect:
+    - holds: hand(north,clubs,1)
+    - holds: todeal(8)
+- id: full_no_following_suit
+  rule: following_suit
+  kind: coverage
+  summary: 'Any card may be played at any time: a player holding the suit led need not follow it. The suit led is still recorded, since the trick is still won by the highest heart or else the highest card of that suit.'
+  edits:
+  - replace: legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & ~ledsome
+    with: legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R))
+  - remove: 'legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & true(led(S))
+
+      '
+  - remove: 'legal(P,play(S,R)) :- true(control(P)) & true(hand(P,S,R)) & true(led(L)) & ~holds(P,L)
+
+      '
+  - remove: 'holds(P,S) :- true(hand(P,S,R))
+
+      '
+  probes:
+  - id: a_need_not_follow
+    role: changed
+    says: west holds a club but may play a heart
+    state: hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) hand(west,spades,3) won(north,0) won(east,0) won(west,0) control(west) leader(north) led(clubs) played(north,clubs,1) played(east,hearts,1)
+    expect:
+    - legal: west play(hearts,2)
+  - id: b_trump_still_wins
+    role: unchanged
+    says: east's heart wins the trick, and east leads next
+    state: hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) hand(west,spades,3) won(north,0) won(east,0) won(west,0) control(west) leader(north) led(clubs) played(north,clubs,1) played(east,hearts,1)
+    play: west=play(clubs,2) north=noop east=noop random=noop
+    expect:
+    - holds: control(east)
+    - holds: won(east,1)
+- id: full_no_trumps
+  rule: trumps
+  kind: coverage
+  summary: 'Hearts are not trumps: a heart played to another suit''s trick loses like any other card off the suit led. Following suit is unchanged.'
+  edits:
+  - remove: 'beaten(P) :- inplay(P,S,R) & distinct(S,hearts) & inplay(Q,hearts,R2)
+
+      '
+  - replace: beaten(P) :- inplay(P,S,R) & true(led(L)) & distinct(S,L) & distinct(S,hearts)
+    with: beaten(P) :- inplay(P,S,R) & true(led(L)) & distinct(S,L)
+  probes:
+  - id: a_heart_loses
+    role: changed
+    says: east's heart loses; west's two of clubs wins and west leads next
+    state: hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) hand(west,spades,3) won(north,0) won(east,0) won(west,0) control(west) leader(north) led(clubs) played(north,clubs,1) played(east,hearts,1)
+    play: west=play(clubs,2) north=noop east=noop random=noop
+    expect:
+    - holds: control(west)
+    - holds: won(west,1)
+    - holds: won(east,0)
+  - id: b_follow_unchanged
+    role: unchanged
+    says: west must follow clubs
+    state: hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) hand(west,spades,3) won(north,0) won(east,0) won(west,0) control(west) leader(north) led(clubs) played(north,clubs,1) played(east,hearts,1)
+    expect:
+    - moves: west
+      are: play(clubs,2)
+- id: full_no_trick_winning
+  rule: trick_winning
+  kind: coverage
+  summary: 'No one wins a trick: a trick of three cards is cleared and nobody''s count rises, the turn simply goes on round the table, and north keeps leading. The game still ends when the cards run out, every player with no trick.'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & seat(P,Q) & ~complete
+    with: next(control(Q)) :- true(control(P)) & seat(P,Q)
+  - replace: next(leader(L)) :- true(leader(L)) & ~complete
+    with: next(leader(L)) :- true(leader(L))
+  - remove: 'inplay(P,S,R) :- true(played(P,S,R))
+
+      '
+  - remove: 'inplay(P,S,R) :- does(P,play(S,R))
+
+      '
+  - remove: 'beaten(P) :- inplay(P,S,R) & inplay(Q,S,R2) & higher(R2,R)
+
+      '
+  - remove: 'beaten(P) :- inplay(P,S,R) & distinct(S,hearts) & inplay(Q,hearts,R2)
+
+      '
+  - remove: 'beaten(P) :- inplay(P,S,R) & true(led(L)) & distinct(S,L) & distinct(S,hearts)
+
+      '
+  - remove: 'winner(P) :- complete & inplay(P,S,R) & ~beaten(P)
+
+      '
+  - remove: 'higher(2,1)
+
+      '
+  - remove: 'higher(3,1)
+
+      '
+  - remove: 'higher(3,2)
+
+      '
+  probes:
+  - id: a_nobody_takes
+    role: changed
+    says: after the third card nobody's count rises, and north is to play
+    state: hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) hand(west,spades,3) won(north,0) won(east,0) won(west,0) control(west) leader(north) led(clubs) played(north,clubs,1) played(east,hearts,1)
+    play: west=play(clubs,2) north=noop east=noop random=noop
+    expect:
+    - holds: won(east,0)
+    - holds: control(north)
+    - holds: leader(north)
+  - id: b_trick_cleared
+    role: unchanged
+    says: the trick's cards are cleared
+    state: hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) hand(west,spades,3) won(north,0) won(east,0) won(west,0) control(west) leader(north) led(clubs) played(north,clubs,1) played(east,hearts,1)
+    play: west=play(clubs,2) north=noop east=noop random=noop
+    expect:
+    - holds: played(north,clubs,1)
+      is: false
+    - holds: led(clubs)
+      is: false
+- id: full_no_leading
+  rule: leading
+  kind: coverage
+  summary: 'Nobody leads: after the deal no player is given the turn, so everyone can only pass for ever (PASS) and the game never ends. The deal is unchanged.'
+  edits:
+  - remove: 'next(control(north)) :- true(todeal(1))
+
+      '
+  - remove: 'next(leader(north)) :- true(todeal(1))
+
+      '
+  - remove: 'next(leader(L)) :- true(leader(L)) & ~complete
+
+      '
+  - remove: 'next(control(W)) :- winner(W)
+
+      '
+  - remove: 'next(leader(W)) :- winner(W)
+
+      '
+  probes:
+  - id: a_no_one_to_play
+    role: changed
+    says: after the last card is dealt, no one has the turn
+    state: hand(north,clubs,1) hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,1) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) won(north,0) won(east,0) won(west,0) todeal(1)
+    play: random=deal(spades,3) north=noop east=noop west=noop
+    expect:
+    - holds: control(north)
+      is: false
+  - id: b_last_card_dealt
+    role: unchanged
+    says: the last card goes to west
+    state: hand(north,clubs,1) hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,1) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) won(north,0) won(east,0) won(west,0) todeal(1)
+    play: random=deal(spades,3) north=noop east=noop west=noop
+    expect:
+    - holds: hand(west,spades,3)
+- id: full_no_turns
+  rule: turns
+  kind: coverage
+  summary: 'The turn never passes: the player who leads keeps playing; once out of cards they pass (PASS). Since the turn never comes back to the leader, no trick is ever completed and the game never ends.'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & seat(P,Q) & ~complete
+    with: 'next(control(P)) :- true(control(P)) & ~complete
+
+      mine(P) :- true(hand(P,S,R))
+
+      legal(P,noop) :- true(control(P)) & ~dealing & ~mine(P)'
+  probes:
+  - id: a_north_keeps_turn
+    role: changed
+    says: after north plays, north is still to play
+    state: hand(north,clubs,1) hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,1) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) hand(west,spades,3) won(north,0) won(east,0) won(west,0) control(north) leader(north)
+    play: north=play(spades,2) east=noop west=noop random=noop
+    expect:
+    - holds: control(north)
+  - id: b_card_leaves_hand
+    role: unchanged
+    says: the card north plays leaves north's hand
+    state: hand(north,clubs,1) hand(north,clubs,3) hand(north,spades,2) hand(east,hearts,1) hand(east,hearts,3) hand(east,spades,1) hand(west,clubs,2) hand(west,hearts,2) hand(west,spades,3) won(north,0) won(east,0) won(west,0) control(north) leader(north)
+    play: north=play(spades,2) east=noop west=noop random=noop
+    expect:
+    - holds: hand(north,spades,2)
+      is: false
+    - holds: played(north,spades,2)
+- id: full_no_scoring
+  rule: scoring
+  kind: coverage
+  summary: 'Tricks are not counted and nobody is paid: the game ends as before, with no goal value for any player.'
+  edits:
+  - remove: 'init(won(north,0))
+
+      '
+  - remove: 'init(won(east,0))
+
+      '
+  - remove: 'init(won(west,0))
+
+      '
+  - remove: 'next(won(P,M)) :- winner(P) & true(won(P,N)) & succ(N,M)
+
+      '
+  - remove: 'next(won(P,N)) :- true(won(P,N)) & ~winner(P)
+
+      '
+  - remove: 'share(0,0)
+
+      '
+  - remove: 'share(1,33)
+
+      '
+  - remove: 'share(2,67)
+
+      '
+  - remove: 'share(3,100)
+
+      '
+  - remove: 'goal(P,V) :- true(won(P,N)) & share(N,V)
+
+      '
+  probes:
+  - id: a_no_payoff
+    role: changed
+    says: when the cards are gone the game ends with no payoff
+    state: won(north,1) won(east,2) won(west,0) control(east) leader(east)
+    expect:
+    - terminal: true
+    - goals: north
+      are: ''
+  - id: b_ends_unchanged
+    role: unchanged
+    says: the game ends when the cards are gone
+    state: won(north,1) won(east,2) won(west,0) control(east) leader(east)
+    expect:
+    - terminal: true
+- id: full_no_ending
+  rule: ending
+  kind: coverage
+  summary: 'The game never ends: when the cards are gone the player to play passes for ever (PASS). Tricks are still counted.'
+  edits:
+  - replace: terminal :- ~dealing & ~cardsleft
+    with: legal(P,noop) :- true(control(P)) & ~dealing & ~cardsleft
+  probes:
+  - id: a_no_end
+    role: changed
+    says: with no cards left the game goes on and east passes
+    state: won(north,1) won(east,2) won(west,0) control(east) leader(east)
+    expect:
+    - terminal: false
+    - moves: east
+      are: noop
+  - id: b_count_unchanged
+    role: unchanged
+    says: east's two tricks are worth 67
+    state: won(north,1) won(east,2) won(west,0) control(east) leader(east)
+    expect:
+    - goal: east 67

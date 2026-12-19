@@ -1,0 +1,27 @@
+{
+ "game": "breakthrough",
+ "statements": 52,
+ "counts": {
+  "random_matched": 7,
+  "lgref": 7,
+  "lgref_v2": 13,
+  "lgref_v21_ra": 8,
+  "lgref_v22": 9,
+  "lgref_v23_c3f": 9,
+  "lgref_v23_c3f12i": 9
+ },
+ "texts_plain": 46,
+ "texts_union": 55,
+ "groupings_seconds": 2.4,
+ "reference_seconds": 0.9,
+ "n_states": 995,
+ "state_set": "full probes + all 987 reachable states",
+ "n_changes": 4,
+ "maxrss_after_refs_gb": 0.07,
+ "removal_seconds": [
+  0.1,
+  0.2,
+  0.3
+ ],
+ "maxrss_gb": 0.08
+}

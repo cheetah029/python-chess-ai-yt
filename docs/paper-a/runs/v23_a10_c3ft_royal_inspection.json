@@ -1,0 +1,33 @@
+{
+ "597": {
+  "lgref_v23_c3ft": {
+   "alignment": 0.879,
+   "one_category": 50,
+   "groups": 74,
+   "largest": 41,
+   "one_statement": 0,
+   "seconds": 14.8
+  }
+ },
+ "669": {
+  "lgref_v23_c3ft": {
+   "alignment": 0.816,
+   "one_category": 37,
+   "groups": 64,
+   "largest": 54,
+   "one_statement": 0,
+   "seconds": 16.4
+  }
+ },
+ "772": {
+  "lgref_v23_c3ft": {
+   "alignment": 0.851,
+   "one_category": 41,
+   "groups": 68,
+   "largest": 65,
+   "one_statement": 0,
+   "seconds": 22.1
+  }
+ },
+ "772_sha": "ec3a9d1b83e083ab11b85cf8dd995735fd8223fe"
+}

@@ -175,6 +175,9 @@ changes:
       - remove: "terminal :- ~open\n"
       - remove: "goal(xplayer,100) :- line(x)\n"
       - remove: "goal(oplayer,100) :- line(o)\n"
+      - remove: "goal(oplayer,0) :- line(x)\n"
+      - remove: "goal(xplayer,0) :- line(o)\n"
+      - remove: "goal(P,50) :- role(P) & ~open & ~line(x) & ~line(o)\n"
     probes:
       - id: a_row_does_not_end
         role: changed

@@ -1,0 +1,20 @@
+start 7e61803 00:45:33
+measure homestead 0 34s 00:46:07
+measure nim 0 1s 00:46:08
+measure tictactoe 0 12s 00:46:21
+measure corridor 0 2s 00:46:23
+measure montyhall 0 1s 00:46:24
+measure dropthree 0 20s 00:46:44
+measure breakthrough5 0 51s 00:47:35
+measure othello4 0 44s 00:48:19
+measure kriegtictactoe 0 14s 00:48:33
+measure race_dice 0 776s 01:01:29
+measure tricks_mini 0 30s 01:01:59
+measure peg_solitaire 0 43s 01:02:42
+measure connect_four 0 119s 01:04:41
+measure light_cycles_3p 0 390s 01:11:11
+measure drop_shogi_mini 241 1492s 01:36:03
+measure dobutsu_shogi 0 243s 01:40:06
+measure breakthrough 0 4s 01:40:10
+measure kriegmnk_5_5_4 0 134s 01:42:24
+paused 01:42:38 for the #589 measurements (coordinator); invariance/exp1 resume after

@@ -1,0 +1,27 @@
+{
+ "game": "nim",
+ "statements": 22,
+ "counts": {
+  "random_matched": 8,
+  "lgref": 8,
+  "lgref_v2": 8,
+  "lgref_v21_ra": 7,
+  "lgref_v22": 6,
+  "lgref_v23_c3f": 6,
+  "lgref_v23_c3f12i": 6
+ },
+ "texts_plain": 37,
+ "texts_union": 40,
+ "groupings_seconds": 0.7,
+ "reference_seconds": 0.0,
+ "n_states": 11,
+ "state_set": "full probes + all 10 reachable states",
+ "n_changes": 3,
+ "maxrss_after_refs_gb": 0.05,
+ "removal_seconds": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "maxrss_gb": 0.05
+}

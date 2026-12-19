@@ -1,0 +1,5 @@
+table,reaches,verdict,why
+`heading`,legal,language,vocabulary: the four directions
+`index`,next,language,board coordinates
+`step`,next,language,board geometry: the next cell in a direction
+`succ`,next,language,board geometry: the next row or column

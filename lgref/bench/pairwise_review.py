@@ -120,11 +120,20 @@ def pair_section(label, lgref, other, lgref_first):
     return '\n'.join(lines), ('A' if lgref_first else 'B')
 
 
+def _frozen_statements(game):
+    """The game's statements as the packets showed them: the packets
+    were made before #575 and #579 changed some games, so they read the
+    frozen copies (catalog.as_of)."""
+    from lgref.bench import catalog
+    with catalog.as_of(*catalog.ALL_STAGES):
+        return annotation.statements(game)
+
+
 def build(game, groupings, seed=0):
     """(packet text, key). `groupings` maps method -> Grouping and must
     hold 'lgref'. The key records, per comparison, the method and which
     side LGREF is on; identical pairs are listed in the key only."""
-    statements = annotation.statements(game)
+    statements = _frozen_statements(game)
     base = _canon(groupings['lgref'])
     lines = [PROMPT, '', '## The game', '', annotation.RULES[game], '',
              '## The statements', '', '```']
@@ -229,7 +238,11 @@ def groupings_for(game, seed=0):
     from lgref.bench.experiments import grouping_for
     from lgref.identify.clauses import load as load_nodes
 
-    nodes = load_nodes(game_path(game))
+    from lgref.bench import catalog
+    # The packets were made before #575 and #579 changed some games:
+    # read the frozen copies (catalog.as_of), like v2_review.groupings.
+    with catalog.as_of(*catalog.ALL_STAGES):
+        nodes = load_nodes(game_path(game))
     return {m: grouping_for(m, nodes, seed)
             for m in ('lgref',) + OTHERS + SINGLE_EXTRA}
 
@@ -304,7 +317,7 @@ SINGLE_EXTRA = ('lgref_plus_overlap',)
 def build_single(game, groupings, method, seed=0):
     """(packet text, key) for the one comparison of LGREF with `method`,
     or (None, key) when the two groupings are identical."""
-    statements = annotation.statements(game)
+    statements = _frozen_statements(game)
     base = _canon(groupings['lgref'])
     other = _canon(groupings[method])
     if sorted(other[0]) == sorted(base[0]) and other[1] == base[1]:

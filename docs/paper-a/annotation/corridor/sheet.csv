@@ -47,3 +47,4 @@ index,statement,rules,ambiguous,note
 41,init(fresh(white)),,,
 42,init(fresh(black)),,,
 43,init(control(white)),,,
+44,"goal(P,0) :- home(Q) & role(P) & distinct(P,Q)",,,

@@ -243,6 +243,9 @@ changes:
   - remove: 'goal(P,100) :- opponent(P,Q) & guardless(Q)
 
       '
+  - remove: 'goal(P,0) :- guardless(P)
+
+      '
   probes:
   - id: a_guard_taken_goes_on
     role: changed

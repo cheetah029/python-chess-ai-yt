@@ -1,0 +1,216 @@
+# Full-coverage reference variants for Corridor (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet. Convention STATE: a rule's own
+# bookkeeping facts (here fresh/stale) go with the rule ("what dies
+# with it"). Holding is the game's own pass, so no PASS edit is needed.
+#
+# Tokens at(P,S) on squares 0..7; reaching 7 wins. fresh(P) or
+# stale(P) records whether P's last move was a 2-step.
+game: corridor
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, blocking, boundary, ending, movement, tempo]
+targeted:
+  blocking: no_blocking -- reused exactly as the coverage variant
+  boundary: no_boundary -- reused exactly as the coverage variant (no_effect)
+  tempo: >-
+    no_tempo drops only the fresh(P) condition and keeps the fresh/stale
+    bookkeeping; the coverage variant also removes the bookkeeping
+    (STATE). Legal moves, ending and payoff are the same in both.
+not_covered: {}
+changes:
+
+  - id: full_no_movement
+    rule: movement
+    kind: coverage
+    summary: >-
+      No token ever steps: the player to move can only hold. Turns still
+      alternate; no token reaches square 7, so the game never ends.
+    edits:
+      - remove: "legal(P,step(1)) :- true(control(P)) & true(at(P,A)) & succ(A,B) & inside(B) & clear(P,B)\n"
+      - remove: "legal(P,step(2)) :- true(control(P)) & true(at(P,A)) & plus2(A,C) & inside(C) & clear(P,C) & true(fresh(P))\n"
+      - remove: "next(at(P,B)) :- does(P,step(1)) & true(at(P,A)) & succ(A,B)\n"
+      - remove: "next(at(P,C)) :- does(P,step(2)) & true(at(P,A)) & plus2(A,C)\n"
+    probes:
+      - id: a_only_hold
+        role: changed
+        says: at the start white can only hold
+        state: control(white) at(white,0) at(black,2) fresh(white) fresh(black)
+        expect:
+          - moves: white
+            are: hold
+      - id: b_hold_keeps_squares
+        role: unchanged
+        says: holding keeps both tokens where they are and passes the turn
+        state: control(white) at(white,3) at(black,5) fresh(white) fresh(black)
+        play: white=hold black=wait
+        expect:
+          - holds: at(white,3)
+          - holds: at(black,5)
+          - holds: control(black)
+      - id: c_home_still_wins
+        role: unchanged
+        says: a token on square 7 still ends the game and wins
+        state: control(white) at(white,3) at(black,7) fresh(white) fresh(black)
+        expect:
+          - terminal: true
+          - goal: black 100
+
+  - id: no_boundary
+    rule: boundary
+    kind: no_effect
+    reuses: no_boundary
+    summary: >-
+      The corridor-limit guard is lifted. It is redundant (the
+      arithmetic already stops at square 7), so the correct effect is
+      none. The targeted variant, reused exactly.
+    edits:
+      - remove: " & inside(B)"
+      - remove: " & inside(C)"
+    probes:
+      - id: a_no_step_past_the_end
+        role: unchanged
+        says: a 2-step from square 6 is still illegal
+        state: control(white) at(white,6) at(black,2) fresh(white) fresh(black)
+        expect:
+          - legal: white step(2)
+            is: false
+      - id: b_last_step_legal
+        role: unchanged
+        says: a 1-step from square 6 is legal and wins
+        state: control(white) at(white,6) at(black,2) fresh(white) fresh(black)
+        play: white=step(1) black=wait
+        expect:
+          - terminal: true
+          - goal: white 100
+
+  - id: no_blocking
+    rule: blocking
+    kind: coverage
+    reuses: no_blocking
+    summary: >-
+      A token may land on the other token's square. The targeted
+      variant, reused exactly.
+    edits:
+      - remove: " & clear(P,B)"
+      - remove: " & clear(P,C)"
+    probes:
+      - id: a_step_onto_other_token
+        role: changed
+        says: a 1-step onto the other token is legal
+        state: control(white) at(white,1) at(black,2) fresh(white) fresh(black)
+        expect:
+          - legal: white step(1)
+      - id: b_double_step_onto_other_token
+        role: changed
+        says: a 2-step onto the other token is legal
+        state: control(white) at(white,0) at(black,2) fresh(white) fresh(black)
+        expect:
+          - legal: white step(2)
+      - id: c_other_moves_unchanged
+        role: unchanged
+        says: a 2-step past the other token and holding are legal
+        state: control(white) at(white,1) at(black,2) fresh(white) fresh(black)
+        expect:
+          - legal: white step(2)
+          - legal: white hold
+
+  - id: full_no_tempo
+    rule: tempo
+    kind: coverage
+    summary: >-
+      A 2-step is allowed straight after a 2-step, and the fresh/stale
+      record that only this rule reads is gone (STATE). Everything else
+      is unchanged.
+    edits:
+      - replace: "plus2(A,C) & inside(C) & clear(P,C) & true(fresh(P))"
+        with: "plus2(A,C) & inside(C) & clear(P,C)"
+      - remove: "next(stale(P)) :- does(P,step(2))\n"
+      - remove: "next(stale(P)) :- does(P,wait) & true(stale(P))\n"
+      - remove: "next(fresh(P)) :- does(P,step(1))\n"
+      - remove: "next(fresh(P)) :- does(P,hold)\n"
+      - remove: "next(fresh(P)) :- does(P,wait) & true(fresh(P))\n"
+      - remove: "init(fresh(white))\n"
+      - remove: "init(fresh(black))\n"
+    probes:
+      - id: a_double_after_double
+        role: changed
+        says: a token whose last move was a 2-step may 2-step again
+        state: control(white) at(white,0) at(black,5) stale(white) fresh(black)
+        expect:
+          - legal: white step(2)
+      - id: b_no_record_kept
+        role: changed
+        says: a 2-step no longer records staleness
+        state: control(white) at(white,0) at(black,5)
+        play: white=step(2) black=wait
+        expect:
+          - holds: stale(white)
+            is: false
+          - holds: at(white,2)
+      - id: c_blocking_unchanged
+        role: unchanged
+        says: a 2-step onto the other token is still illegal
+        state: control(white) at(white,0) at(black,2) fresh(white) fresh(black)
+        expect:
+          - legal: white step(2)
+            is: false
+          - legal: white step(1)
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: white moves every turn and black only
+      waits. Steps, blocking, tempo and the ending are unchanged.
+    edits:
+      - replace: "next(control(white)) :- true(control(black))"
+        with: "next(control(black)) :- true(control(black))"
+      - replace: "next(control(black)) :- true(control(white))"
+        with: "next(control(white)) :- true(control(white))"
+    probes:
+      - id: a_white_keeps_move
+        role: changed
+        says: after white steps, white still has the move
+        state: control(white) at(white,0) at(black,2) fresh(white) fresh(black)
+        play: white=step(1) black=wait
+        expect:
+          - holds: control(white)
+          - holds: at(white,1)
+      - id: b_moves_unchanged
+        role: unchanged
+        says: white's options are unchanged
+        state: control(white) at(white,0) at(black,5) fresh(white) fresh(black)
+        expect:
+          - moves: white
+            are: step(1) step(2) hold
+
+  - id: full_no_ending
+    rule: ending
+    kind: coverage
+    summary: >-
+      Reaching square 7 neither ends the game nor wins; the game never
+      ends. A token on 7 can only hold, as before.
+    edits:
+      - remove: "home(P) :- true(at(P,7))\n"
+      - remove: "terminal :- home(white)\n"
+      - remove: "terminal :- home(black)\n"
+      - remove: "goal(P,100) :- home(P)\n"
+    probes:
+      - id: a_home_does_not_end
+        role: changed
+        says: a token on square 7 does not end the game
+        state: control(white) at(white,3) at(black,7) fresh(white) fresh(black)
+        expect:
+          - terminal: false
+          - legal: white step(1)
+      - id: b_steps_unchanged
+        role: unchanged
+        says: a 1-step moves the token and passes the turn
+        state: control(white) at(white,3) at(black,5) fresh(white) fresh(black)
+        play: white=step(1) black=wait
+        expect:
+          - holds: at(white,4)
+          - holds: control(black)
