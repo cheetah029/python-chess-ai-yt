@@ -44,7 +44,11 @@ The inputs are the generated documents in `docs/paper-a/` and
 (for example `python -m lgref.bench.version_tables >
 docs/paper-a/grouping-version-tables.md`).
 `lgref/tests/test_paper_a_export.py` rebuilds the package and fails if
-any committed output differs.
+any committed output differs. It also pins every `@@table DOC N`
+directive of the template to the heading of the table it means to copy
+(`DIRECTIVE_HEADINGS`), so a table inserted earlier in a source document
+fails the build instead of shifting what the package shows (#562). A new
+directive needs its heading pinned there.
 
 ## Uploading to ChatGPT
 
