@@ -939,7 +939,7 @@ change what it says about the split, the scoring or the freeze.
 | 4 | representation invariance: scrambled names, reordered statements, helper extraction and inlining, split or combined definitions, restructured predicates; behaviour preserved, checked exhaustively on small games and by testing on larger ones | dev, then test | 5 |
 | 5 | functional interventions against the reference variants over *S*: validity, targeted agreement, failures caused by shared infrastructure | dev, then test | 5 |
 
-*Source: `docs/paper-a/protocol.md`, table 15 (under "The experiments"); CSV `tables/protocol__15_the-experiments.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 16 (under "The experiments"); CSV `tables/protocol__16_the-experiments.csv`.*
 
 **Order.** Experiments 1-3 on the development games set the protocol.
 Then the method was frozen (2026-11-27, `ab7b33b`), and only then were

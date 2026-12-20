@@ -566,8 +566,9 @@ is **provisional**.
   by the annotation packets (`docs/paper-a/annotation/<game>/`) and
   by the blind review.
 - **Variants and probes** for the ten perfect-information test games.
-  The five card and puzzle games have hidden information and get none,
-  as Monty Hall on the development set. Each change was chosen from the
+  The five card and puzzle games have hidden information and got none,
+  as Monty Hall on the development set (until #567, 2026-12-14: see
+  "Targeted changes for the hidden-information games"). Each change was chosen from the
   game's own stated mechanism (the catalog's note for it), before any
   grouping of the game was seen:
 
@@ -606,6 +607,57 @@ printed, not the groups. The two games' changes are the ones planned
 from their descriptions beforehand: skirmish's two piece types and
 capture, and Kalah's capture and extra turn. Nothing else was run on
 any test game before the references were committed.
+
+### Targeted changes for the hidden-information games (#567)
+
+**ADDED AFTER THE V1-V2.2 FREEZES** (2026-12-14), by the user's
+decision: hidden-information games get targeted rule changes too, in
+development and test, and so does drop-three, which never had any.
+Until then none had them. That was a precedent set when Monty Hall
+joined development (#358), not a limit of the machinery: Experiment 1
+compares legal moves, successors, endings and payoffs over full states,
+which a GDL-II or GDL-III game has like any other. Since #565 (the
+user's decision of 2026-12-14) percepts are behaviour too, a fifth atom
+kind (`sees`). These 18 changes were written before #565: none edits a
+`sees` rule, and each changes the state behaviour (legal moves,
+successors, ending or payoff), as its discriminating probe shows, so
+none acts only through `sees`. Percept-only targeted changes are left
+to a later issue. Probes evaluate one state without a history of
+percepts, so a change whose effect depends on what a player knows is
+probed by what needs no knowledge (the speaker can only pass; nature's
+moves; the ending).
+
+Written blind (no grouping and no result seen), from the rules in plain
+words and the descriptions, two per game, each a rule a reader would
+name. Every probe discriminates and every variant is well-formed
+(exhaustively where the variant has at most 3,000 reachable states,
+otherwise 40 random games played to their natural end;
+`lgref/tests/test_paper_a_hidden_variants.py`).
+
+| game | set | change | probes (changed / unchanged) |
+|---|---|---|---|
+| dropthree | dev | `no_diagonal_line` | 1 / 3 |
+| dropthree | dev | `no_column_line` | 1 / 2 |
+| montyhall | dev | `host_may_open_the_car_door` | 1 / 2 |
+| montyhall | dev | `no_switching` | 1 / 2 |
+| kriegtictactoe | dev | `no_diagonal_line` | 1 / 2 |
+| kriegtictactoe | dev | `retry_allowed` | 2 / 2 |
+| kriegmnk_5_5_4 | dev | `no_diagonal_line` | 1 / 2 |
+| kriegmnk_5_5_4 | dev | `retry_allowed` | 2 / 2 |
+| muddychildren | test | `none_may_be_muddy` | 1 / 2 |
+| muddychildren | test | `two_rounds` | 1 / 2 |
+| kuhnpoker | test | `no_fold` | 1 / 2 |
+| kuhnpoker | test | `no_betting` | 2 / 1 |
+| leducholdem | test | `no_raise` | 1 / 1 |
+| leducholdem | test | `no_pair_rule` | 1 / 2 |
+| russiancards | test | `no_sum_announcement` | 1 / 1 |
+| russiancards | test | `no_hand_announcement` | 1 / 1 |
+| cherylsbirthday | test | `no_albert_first_claim` | 1 / 2 |
+| cherylsbirthday | test | `no_bernard_statement` | 1 / 2 |
+
+The frozen methods' Experiment 1 on these variants is a **post-freeze
+rerun**, on the new variants only, reported as such; every earlier
+Experiment 1 result covers the variants of its own time.
 
 ## How a grouping becomes an intervention (stage 2 builds this)
 
@@ -1299,6 +1351,24 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     and the tests that pin those runs say so.
   - *References.* Written blind, as above; LGREF and the other methods
     may run on these games from now on, as on any development game.
+- **2026-12-14 (#567), targeted changes for the hidden-information
+  games, at the user's decision.**
+  - *What.* Two targeted changes each for Kriegspiel tic-tac-toe,
+    Kriegspiel 5,5,4, Monty Hall and drop-three (development) and for
+    muddy children, Kuhn poker, Leduc hold'em, Russian cards and
+    Cheryl's birthday (test): 18 changes, ADDED AFTER THE V1-V2.2
+    FREEZES and written blind (see "Targeted changes for the
+    hidden-information games").
+  - *Why.* As many games as possible in Experiment 1. The earlier
+    absence was a precedent, not a limit. The changes were written
+    before #565 made percepts behaviour; none edits a `sees` rule and
+    each changes the state behaviour, so none acts only through `sees`.
+    Percept-only targeted changes are left to a later issue.
+  - *Results.* No method was run on them in this change. The frozen
+    methods' Experiment 1 is rerun on these variants only and reported
+    as post-freeze; the declaration's counts (10 test games with
+    variants, 20 targeted test rules, 12 development rules) describe
+    its own time and are kept.
 - **2026-12-14 (#578), at the user's decision: batch 3 of development
   games, before V2.3's development verdict.**
   - *The development set grew* from 11 games to 18: connect_four,
