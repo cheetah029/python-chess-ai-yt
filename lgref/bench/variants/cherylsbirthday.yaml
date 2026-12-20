@@ -1,0 +1,90 @@
+# Reference variants and probes for Cheryl's birthday (Paper A, #567).
+# GDL-III: each statement must be said exactly when it is true, which
+# depends on what the speaker knows. round(0): nature picks the date
+# (birthday(M,D)); rounds 1-3: Albert, Bernard, Albert speak; round(4):
+# the end. A removed statement is probed by "the speaker can only pass",
+# which fails in the unmodified game whatever the speaker knows.
+#
+# ADDED AFTER THE V1-V2.2 FREEZES (2026-12-14, #567, the user's decision
+# that hidden-information games get targeted rule changes too). Written
+# blind (no grouping, no result seen), from the rules in plain words and
+# the description only. The frozen methods' Experiment 1 on these
+# variants is a post-freeze rerun, reported as such.
+#
+# Every change is visible in the state behaviour (legal moves,
+# successors, ending, payoff); none edits a percept rule (`sees`), so
+# none acts only through percepts, which are behaviour since #565 (these
+# changes were written before it). Probes evaluate one state without a
+# history of percepts.
+game: cherylsbirthday
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #567'
+added: 'ADDED AFTER THE V1-V2.2 FREEZES: 2026-12-14, #567, written blind'
+changes:
+- id: no_albert_first_claim
+  summary: 'Albert makes no first statement: at round 1 he only passes. Bernard''s statement, Albert''s last one and the payoff are unchanged.'
+  edits:
+  - replace: 'legal(albert,say(yes)) :- true(round(1)) & firstClaim
+
+      '
+    with: 'legal(albert,noop) :- true(round(1))
+
+      '
+  - remove: 'legal(albert,say(no)) :- true(round(1)) & ~firstClaim
+
+      '
+  probes:
+  - id: a_albert_passes
+    role: changed
+    says: at round 1 Albert can only pass
+    state: round(1) birthday(july,16)
+    expect:
+    - moves: albert
+      are: noop
+  - id: b_bernard_waits
+    role: unchanged
+    says: Bernard waits at round 1
+    state: round(1) birthday(july,16)
+    expect:
+    - moves: bernard
+      are: noop
+  - id: c_ends_at_round_4
+    role: unchanged
+    says: the game still ends at round 4
+    state: round(4) birthday(july,16)
+    expect:
+    - terminal: true
+- id: no_bernard_statement
+  summary: 'Bernard makes no statement: at round 2 he only passes. Albert''s statements and the payoff are unchanged.'
+  edits:
+  - replace: 'legal(bernard,say(yes)) :- true(round(2)) & knowsDate(bernard)
+
+      '
+    with: 'legal(bernard,noop) :- true(round(2))
+
+      '
+  - remove: 'legal(bernard,say(no)) :- true(round(2)) & ~knowsDate(bernard)
+
+      '
+  probes:
+  - id: a_bernard_passes
+    role: changed
+    says: at round 2 Bernard can only pass
+    state: round(2) birthday(july,16)
+    expect:
+    - moves: bernard
+      are: noop
+  - id: b_albert_waits
+    role: unchanged
+    says: Albert waits at round 2
+    state: round(2) birthday(july,16)
+    expect:
+    - moves: albert
+      are: noop
+  - id: c_nature_unchanged
+    role: unchanged
+    says: nature still picks among the ten dates
+    state: round(0)
+    expect:
+    - legal: random birthday(july,16)
+    - legal: random birthday(may,17)
+      is: false
