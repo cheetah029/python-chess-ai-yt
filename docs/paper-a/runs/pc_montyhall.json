@@ -1,0 +1,30 @@
+{
+ "game": "montyhall",
+ "old_rows": 22,
+ "shared": 22,
+ "unpatched": {
+  "rows_differing": 22,
+  "field_differences": 66,
+  "by_field": {
+   "changes_by_ref": 49,
+   "n_changed_atoms": 9,
+   "scatter": 8
+  },
+  "first": [
+   "0777c9b9bd67d8ff480f5df1ad09ba9838f35d8121f14b57aa319a46e24db350",
+   [
+    "changes_by_ref.full_no_opening"
+   ]
+  ],
+  "seconds": 0.4,
+  "sees_atoms_in_refs": 12
+ },
+ "patched": {
+  "rows_differing": 0,
+  "field_differences": 0,
+  "by_field": {},
+  "first": null,
+  "seconds": 0.2,
+  "sees_atoms_in_refs": 0
+ }
+}

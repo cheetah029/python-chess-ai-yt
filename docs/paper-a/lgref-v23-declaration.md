@@ -1533,3 +1533,25 @@ best of the 10 is reported, and a change whose best is the 10th is widened to 20
   - exact or static: drought 106, heating 60, raid 0, wolves 0;
   - sampled: drought 26, heating 8, raid 0, wolves 0;
   - the same for V2.1, V2.2, C3F and 12i. V0 is higher on every change.
+
+---
+
+## Note (2026-12-19): montyhall's numbers in this document predate #565
+
+Every montyhall number above was measured before #565 made percepts (`sees`) part of
+behaviour. They are left as written. On the final measurement code (3c0d3f6), montyhall's
+removal-check exactness includes percept atoms. The difference was proven to be the percept
+atoms alone: re-evaluated with percepts removed, all 22 shared rows match the old rows
+(`tools/codecheck/README.md`). Montyhall's final numbers are those of `final-run-results.md`.
+
+## Departure (2026-12-19, #615): the removal check's main measure is "touching"
+
+The strictly-better rule's removal-check part changed at the user's decision. Per rule, only
+removals that touch the rule count; a version with a match beats one with none; two matches
+compare by exactness.
+- **Variations:** touching_cov replaces coverage-corrected D(b) as the variation; D(b) is
+  reported for reference.
+- **When:** chosen after the V2.3 dev results, before the freeze, and before any held-out or
+  test grouping. See protocol.md, Departures, and #613 for the reason.
+- **Earlier records:** every D(b) number in this declaration stays as written and is D(b).
+  Margins quoted from D(b) are not margins under the main measure.

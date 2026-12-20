@@ -1,0 +1,12547 @@
+{
+ "breakthrough": {
+  "egc": {
+   "counts": {
+    "lgref": 7,
+    "lgref_v2": 13,
+    "lgref_v21_ra": 8,
+    "lgref_v22": 9,
+    "lgref_v23_c3f": 9,
+    "lgref_v23_c3f12i": 9,
+    "random_matched": 7
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 7,
+     "lgref_v2": 9,
+     "lgref_v21_ra": 8,
+     "lgref_v22": 9,
+     "lgref_v23_c3f": 9,
+     "random_matched": 7
+    },
+    "smallest": 7
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       1,
+       1,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       1,
+       1,
+       2
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       1,
+       0,
+       3
+      ],
+      [
+       2,
+       0,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       1,
+       0,
+       3
+      ],
+      [
+       2,
+       0,
+       2
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       0,
+       1,
+       3
+      ],
+      [
+       1,
+       1,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       1,
+       3,
+       0
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "exp1": {
+   "C3F": {
+    "pool": [
+     0,
+     2,
+     0
+    ],
+    "pool+groups": [
+     0,
+     2,
+     0
+    ]
+   },
+   "V0": {
+    "pool": [
+     2,
+     0,
+     0
+    ],
+    "pool+groups": [
+     2,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "pool": [
+     1,
+     1,
+     0
+    ],
+    "pool+groups": [
+     1,
+     1,
+     0
+    ]
+   },
+   "V2.1": {
+    "pool": [
+     0,
+     2,
+     0
+    ],
+    "pool+groups": [
+     0,
+     2,
+     0
+    ]
+   },
+   "V2.2": {
+    "pool": [
+     0,
+     2,
+     0
+    ],
+    "pool+groups": [
+     0,
+     2,
+     0
+    ]
+   }
+  },
+  "exp1_closest": {
+   "C3F": {
+    "pool": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    }
+   },
+   "V0": {
+    "pool": {
+     "no_capture": [
+      1040,
+      58
+     ],
+     "no_far_row_win": [
+      1528,
+      58
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      1040,
+      58
+     ],
+     "no_far_row_win": [
+      1528,
+      58
+     ]
+    }
+   },
+   "V1": {
+    "pool": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      2452,
+      982
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      2452,
+      982
+     ]
+    }
+   },
+   "V2.1": {
+    "pool": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.2": {
+    "pool": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.3": {
+    "pool": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "game": "breakthrough",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 8,
+    "noise": 9,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9564,
+    "V2.2": 0.8943,
+    "V2.3": 0.9564
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.8978,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.937,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.9556,
+    "V2.2": 0.9556,
+    "V2.3": 0.9556
+   }
+  },
+  "n_rules": 4,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 114,
+    "their_right": 114,
+    "their_wrong": 47,
+    "wrong": 47
+   },
+   "V0": {
+    "gained_right": 88,
+    "lost_right": 7,
+    "new_wrong": 40,
+    "removed_wrong": 80,
+    "right": 114,
+    "their_right": 33,
+    "their_wrong": 87,
+    "wrong": 47
+   },
+   "V1": {
+    "gained_right": 23,
+    "lost_right": 20,
+    "new_wrong": 12,
+    "removed_wrong": 46,
+    "right": 114,
+    "their_right": 111,
+    "their_wrong": 81,
+    "wrong": 47
+   },
+   "V2.0": {
+    "gained_right": 30,
+    "lost_right": 0,
+    "new_wrong": 37,
+    "removed_wrong": 0,
+    "right": 114,
+    "their_right": 84,
+    "their_wrong": 10,
+    "wrong": 47
+   },
+   "V2.1": {
+    "gained_right": 8,
+    "lost_right": 4,
+    "new_wrong": 12,
+    "removed_wrong": 2,
+    "right": 114,
+    "their_right": 110,
+    "their_wrong": 37,
+    "wrong": 47
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 114,
+    "their_right": 114,
+    "their_wrong": 47,
+    "wrong": 47
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     4,
+     0
+    ],
+    "plain": [
+     0,
+     4,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     1,
+     1,
+     2
+    ],
+    "plain": [
+     0,
+     1,
+     3
+    ]
+   },
+   "V1": {
+    "coverage": [
+     2,
+     0,
+     2
+    ],
+    "plain": [
+     1,
+     0,
+     3
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     1,
+     1,
+     2
+    ],
+    "plain": [
+     0,
+     1,
+     3
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     0,
+     4,
+     0
+    ],
+    "plain": [
+     0,
+     4,
+     0
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     4,
+     0
+    ],
+    "plain": [
+     0,
+     4,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 3,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    3,
+    9
+   ],
+   "V0": [
+    3,
+    7
+   ],
+   "V1": [
+    1,
+    7
+   ],
+   "V2.0": [
+    2,
+    13
+   ],
+   "V2.1": [
+    2,
+    8
+   ],
+   "V2.2": [
+    3,
+    9
+   ],
+   "V2.3": [
+    3,
+    9
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 47,
+     "removal (coverage)": 2,
+     "removal (plain)": 3
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 3
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      4,
+      0
+     ],
+     "pairs": [
+      1,
+      47
+     ],
+     "removal (coverage)": [
+      1,
+      2
+     ],
+     "removal (plain)": [
+      0,
+      3
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 4,
+     "pairs": 1,
+     "removal (coverage)": 1
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 32,
+     "removal (coverage)": 2,
+     "removal (plain)": 3
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 3
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      2,
+      0
+     ],
+     "pairs": [
+      1,
+      32
+     ],
+     "removal (coverage)": [
+      2,
+      2
+     ],
+     "removal (plain)": [
+      1,
+      3
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 2,
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 1
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 37,
+     "removal (coverage)": 2,
+     "removal (plain)": 3
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 3
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      37
+     ],
+     "removal (coverage)": [
+      1,
+      2
+     ],
+     "removal (plain)": [
+      0,
+      3
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 1,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 16
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "pairs": [
+      1,
+      16
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      8,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 8
+    }
+   }
+  }
+ },
+ "breakthrough5": {
+  "egc": {
+   "counts": {
+    "lgref": 8,
+    "lgref_v2": 17,
+    "lgref_v21_ra": 9,
+    "lgref_v22": 9,
+    "lgref_v23_c3f": 9,
+    "lgref_v23_c3f12i": 9,
+    "random_matched": 8
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 8,
+     "lgref_v2": 9,
+     "lgref_v21_ra": 9,
+     "lgref_v22": 9,
+     "lgref_v23_c3f": 9,
+     "random_matched": 8
+    },
+    "smallest": 8
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       0,
+       0,
+       5
+      ],
+      [
+       1,
+       0,
+       4
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       5
+      ],
+      [
+       1,
+       0,
+       4
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       4,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       4,
+       1
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       0,
+       1,
+       4
+      ],
+      [
+       2,
+       1,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       0,
+       3
+      ],
+      [
+       2,
+       0,
+       3
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       2,
+       3,
+       0
+      ],
+      [
+       4,
+       1,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       0,
+       3
+      ],
+      [
+       2,
+       0,
+       3
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "exp1": {
+   "C3F": {
+    "pool": [
+     0,
+     3,
+     0
+    ],
+    "pool+groups": [
+     0,
+     3,
+     0
+    ]
+   },
+   "V0": {
+    "pool": [
+     3,
+     0,
+     0
+    ],
+    "pool+groups": [
+     3,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "pool": [
+     3,
+     0,
+     0
+    ],
+    "pool+groups": [
+     3,
+     0,
+     0
+    ]
+   },
+   "V2.1": {
+    "pool": [
+     0,
+     3,
+     0
+    ],
+    "pool+groups": [
+     0,
+     3,
+     0
+    ]
+   },
+   "V2.2": {
+    "pool": [
+     0,
+     3,
+     0
+    ],
+    "pool+groups": [
+     0,
+     3,
+     0
+    ]
+   }
+  },
+  "exp1_closest": {
+   "C3F": {
+    "pool": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_diagonal_move": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_diagonal_move": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    }
+   },
+   "V0": {
+    "pool": {
+     "no_capture": [
+      41414,
+      2541
+     ],
+     "no_diagonal_move": [
+      48961,
+      2541
+     ],
+     "no_far_row_win": [
+      16784,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      41414,
+      2541
+     ],
+     "no_diagonal_move": [
+      48961,
+      2541
+     ],
+     "no_far_row_win": [
+      16784,
+      0
+     ]
+    }
+   },
+   "V1": {
+    "pool": {
+     "no_capture": [
+      108412,
+      69539
+     ],
+     "no_diagonal_move": [
+      115959,
+      69539
+     ],
+     "no_far_row_win": [
+      88864,
+      69539
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      108412,
+      69539
+     ],
+     "no_diagonal_move": [
+      115959,
+      69539
+     ],
+     "no_far_row_win": [
+      88864,
+      69539
+     ]
+    }
+   },
+   "V2.1": {
+    "pool": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_diagonal_move": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_diagonal_move": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.2": {
+    "pool": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_diagonal_move": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_diagonal_move": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.3": {
+    "pool": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_diagonal_move": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_capture": [
+      0,
+      0
+     ],
+     "no_diagonal_move": [
+      0,
+      0
+     ],
+     "no_far_row_win": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "game": "breakthrough5",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 8,
+    "noise": 9,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9798,
+    "V2.2": 0.9409,
+    "V2.3": 0.9798
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.9507,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.9728,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.9651,
+    "V2.2": 0.9651,
+    "V2.3": 0.9651
+   }
+  },
+  "n_rules": 5,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 264,
+    "their_right": 264,
+    "their_wrong": 50,
+    "wrong": 50
+   },
+   "V0": {
+    "gained_right": 222,
+    "lost_right": 14,
+    "new_wrong": 44,
+    "removed_wrong": 136,
+    "right": 264,
+    "their_right": 56,
+    "their_wrong": 142,
+    "wrong": 50
+   },
+   "V1": {
+    "gained_right": 31,
+    "lost_right": 11,
+    "new_wrong": 5,
+    "removed_wrong": 32,
+    "right": 264,
+    "their_right": 244,
+    "their_wrong": 77,
+    "wrong": 50
+   },
+   "V2.0": {
+    "gained_right": 45,
+    "lost_right": 0,
+    "new_wrong": 43,
+    "removed_wrong": 6,
+    "right": 264,
+    "their_right": 219,
+    "their_wrong": 13,
+    "wrong": 50
+   },
+   "V2.1": {
+    "gained_right": 14,
+    "lost_right": 2,
+    "new_wrong": 5,
+    "removed_wrong": 6,
+    "right": 264,
+    "their_right": 252,
+    "their_wrong": 51,
+    "wrong": 50
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 264,
+    "their_right": 264,
+    "their_wrong": 50,
+    "wrong": 50
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     5,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     3,
+     0,
+     2
+    ],
+    "plain": [
+     1,
+     0,
+     4
+    ]
+   },
+   "V1": {
+    "coverage": [
+     3,
+     2,
+     0
+    ],
+    "plain": [
+     3,
+     2,
+     0
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     2,
+     1,
+     2
+    ],
+    "plain": [
+     0,
+     1,
+     4
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     4,
+     1,
+     0
+    ],
+    "plain": [
+     2,
+     3,
+     0
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     5,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 6,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    4,
+    9
+   ],
+   "V0": [
+    2,
+    8
+   ],
+   "V1": [
+    1,
+    8
+   ],
+   "V2.0": [
+    3,
+    17
+   ],
+   "V2.1": [
+    3,
+    9
+   ],
+   "V2.2": [
+    4,
+    9
+   ],
+   "V2.3": [
+    4,
+    9
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 58,
+     "removal (coverage)": 2,
+     "removal (plain)": 4
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 4
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      6,
+      0
+     ],
+     "pairs": [
+      1,
+      58
+     ],
+     "removal (coverage)": [
+      3,
+      2
+     ],
+     "removal (plain)": [
+      1,
+      4
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 6,
+     "pairs": 1,
+     "removal (coverage)": 3,
+     "removal (plain)": 1
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 16
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      6,
+      0
+     ],
+     "pairs": [
+      1,
+      16
+     ],
+     "removal (coverage)": [
+      3,
+      0
+     ],
+     "removal (plain)": [
+      3,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 6,
+     "pairs": 1,
+     "removal (coverage)": 3,
+     "removal (plain)": 3
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 43,
+     "removal (coverage)": 2,
+     "removal (plain)": 4
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 4
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      43
+     ],
+     "removal (coverage)": [
+      2,
+      2
+     ],
+     "removal (plain)": [
+      0,
+      4
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 7
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "pairs": [
+      1,
+      7
+     ],
+     "removal (coverage)": [
+      4,
+      0
+     ],
+     "removal (plain)": [
+      2,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 4,
+     "removal (plain)": 2
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      8,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 8
+    }
+   }
+  }
+ },
+ "connect_four": {
+  "egc": {
+   "counts": {
+    "lgref": 4,
+    "lgref_v2": 13,
+    "lgref_v21_ra": 4,
+    "lgref_v22": 5,
+    "lgref_v23_c3f": 5,
+    "lgref_v23_c3f12i": 5,
+    "random_matched": 4
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 4,
+     "lgref_v2": 5,
+     "lgref_v21_ra": 4,
+     "lgref_v22": 5,
+     "lgref_v23_c3f": 5,
+     "random_matched": 4
+    },
+    "smallest": 4
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "game": "connect_four",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 7,
+    "noise": 10,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9323,
+    "V2.2": 0.9219,
+    "V2.3": 0.9323
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.9654,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.9844,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.9608,
+    "V2.2": 0.9608,
+    "V2.3": 0.9608
+   }
+  },
+  "n_rules": 5,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 915,
+    "their_right": 915,
+    "their_wrong": 63,
+    "wrong": 63
+   },
+   "V0": {
+    "gained_right": 638,
+    "lost_right": 84,
+    "new_wrong": 51,
+    "removed_wrong": 315,
+    "right": 915,
+    "their_right": 361,
+    "their_wrong": 327,
+    "wrong": 63
+   },
+   "V1": {
+    "gained_right": 6,
+    "lost_right": 50,
+    "new_wrong": 49,
+    "removed_wrong": 30,
+    "right": 915,
+    "their_right": 959,
+    "their_wrong": 44,
+    "wrong": 63
+   },
+   "V2.0": {
+    "gained_right": 38,
+    "lost_right": 0,
+    "new_wrong": 21,
+    "removed_wrong": 2,
+    "right": 915,
+    "their_right": 877,
+    "their_wrong": 44,
+    "wrong": 63
+   },
+   "V2.1": {
+    "gained_right": 5,
+    "lost_right": 4,
+    "new_wrong": 12,
+    "removed_wrong": 4,
+    "right": 915,
+    "their_right": 914,
+    "their_wrong": 55,
+    "wrong": 63
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 915,
+    "their_right": 915,
+    "their_wrong": 63,
+    "wrong": 63
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 3,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    0,
+    5
+   ],
+   "V0": [
+    1,
+    4
+   ],
+   "V1": [
+    0,
+    4
+   ],
+   "V2.0": [
+    2,
+    13
+   ],
+   "V2.1": [
+    1,
+    4
+   ],
+   "V2.2": [
+    0,
+    5
+   ],
+   "V2.3": [
+    0,
+    5
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 135
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "pairs": [
+      1,
+      135
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 99
+    },
+    "net_pairs_losses": {
+     "pairs": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      99
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 21
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "pairs": [
+      1,
+      21
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 16
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "pairs": [
+      1,
+      16
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "invariance": [
+      7,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 7
+    }
+   }
+  }
+ },
+ "corridor": {
+  "egc": {
+   "counts": {
+    "lgref": 9,
+    "lgref_v2": 18,
+    "lgref_v21_ra": 8,
+    "lgref_v22": 9,
+    "lgref_v23_c3f": 9,
+    "lgref_v23_c3f12i": 9,
+    "random_matched": 9
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 9,
+     "lgref_v2": 9,
+     "lgref_v21_ra": 8,
+     "lgref_v22": 9,
+     "lgref_v23_c3f": 9,
+     "random_matched": 9
+    },
+    "smallest": 8
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       2,
+       0,
+       4
+      ],
+      [
+       2,
+       0,
+       4
+      ]
+     ],
+     "smallest": [
+      [
+       3,
+       0,
+       3
+      ],
+      [
+       3,
+       0,
+       3
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       4,
+       1,
+       1
+      ],
+      [
+       4,
+       1,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       4,
+       0,
+       2
+      ],
+      [
+       4,
+       0,
+       2
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       1,
+       1,
+       4
+      ],
+      [
+       1,
+       1,
+       4
+      ]
+     ],
+     "smallest": [
+      [
+       3,
+       0,
+       3
+      ],
+      [
+       3,
+       0,
+       3
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       3,
+       0,
+       3
+      ],
+      [
+       2,
+       0,
+       4
+      ]
+     ],
+     "smallest": [
+      [
+       3,
+       0,
+       3
+      ],
+      [
+       2,
+       0,
+       4
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "exp1": {
+   "C3F": {
+    "pool": [
+     0,
+     3,
+     0
+    ],
+    "pool+groups": [
+     0,
+     3,
+     0
+    ]
+   },
+   "V0": {
+    "pool": [
+     3,
+     0,
+     0
+    ],
+    "pool+groups": [
+     3,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "pool": [
+     3,
+     0,
+     0
+    ],
+    "pool+groups": [
+     3,
+     0,
+     0
+    ]
+   },
+   "V2.1": {
+    "pool": [
+     0,
+     3,
+     0
+    ],
+    "pool+groups": [
+     0,
+     3,
+     0
+    ]
+   },
+   "V2.2": {
+    "pool": [
+     0,
+     3,
+     0
+    ],
+    "pool+groups": [
+     0,
+     3,
+     0
+    ]
+   }
+  },
+  "exp1_closest": {
+   "C3F": {
+    "pool": {
+     "no_blocking": [
+      0,
+      0
+     ],
+     "no_boundary": [
+      20,
+      20
+     ],
+     "no_tempo": [
+      104,
+      20
+     ]
+    },
+    "pool+groups": {
+     "no_blocking": [
+      0,
+      0
+     ],
+     "no_boundary": [
+      20,
+      20
+     ],
+     "no_tempo": [
+      104,
+      20
+     ]
+    }
+   },
+   "V0": {
+    "pool": {
+     "no_blocking": [
+      196,
+      120
+     ],
+     "no_boundary": [
+      120,
+      120
+     ],
+     "no_tempo": [
+      204,
+      120
+     ]
+    },
+    "pool+groups": {
+     "no_blocking": [
+      196,
+      120
+     ],
+     "no_boundary": [
+      120,
+      120
+     ],
+     "no_tempo": [
+      204,
+      120
+     ]
+    }
+   },
+   "V1": {
+    "pool": {
+     "no_blocking": [
+      170,
+      152
+     ],
+     "no_boundary": [
+      210,
+      210
+     ],
+     "no_tempo": [
+      294,
+      210
+     ]
+    },
+    "pool+groups": {
+     "no_blocking": [
+      170,
+      152
+     ],
+     "no_boundary": [
+      210,
+      210
+     ],
+     "no_tempo": [
+      294,
+      210
+     ]
+    }
+   },
+   "V2.1": {
+    "pool": {
+     "no_blocking": [
+      0,
+      0
+     ],
+     "no_boundary": [
+      20,
+      20
+     ],
+     "no_tempo": [
+      104,
+      20
+     ]
+    },
+    "pool+groups": {
+     "no_blocking": [
+      0,
+      0
+     ],
+     "no_boundary": [
+      20,
+      20
+     ],
+     "no_tempo": [
+      104,
+      20
+     ]
+    }
+   },
+   "V2.2": {
+    "pool": {
+     "no_blocking": [
+      0,
+      0
+     ],
+     "no_boundary": [
+      20,
+      20
+     ],
+     "no_tempo": [
+      104,
+      20
+     ]
+    },
+    "pool+groups": {
+     "no_blocking": [
+      0,
+      0
+     ],
+     "no_boundary": [
+      20,
+      20
+     ],
+     "no_tempo": [
+      104,
+      20
+     ]
+    }
+   },
+   "V2.3": {
+    "pool": {
+     "no_blocking": [
+      0,
+      0
+     ],
+     "no_boundary": [
+      20,
+      20
+     ],
+     "no_tempo": [
+      104,
+      20
+     ]
+    },
+    "pool+groups": {
+     "no_blocking": [
+      0,
+      0
+     ],
+     "no_boundary": [
+      20,
+      20
+     ],
+     "no_tempo": [
+      104,
+      20
+     ]
+    }
+   }
+  },
+  "game": "corridor",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 8,
+    "noise": 9,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9754,
+    "V2.2": 0.8751,
+    "V2.3": 0.9754
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.7503,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.8907,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.9746,
+    "V2.2": 0.9746,
+    "V2.3": 0.9746
+   }
+  },
+  "n_rules": 6,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 49,
+    "their_right": 49,
+    "their_wrong": 16,
+    "wrong": 16
+   },
+   "V0": {
+    "gained_right": 45,
+    "lost_right": 8,
+    "new_wrong": 11,
+    "removed_wrong": 51,
+    "right": 49,
+    "their_right": 12,
+    "their_wrong": 56,
+    "wrong": 16
+   },
+   "V1": {
+    "gained_right": 6,
+    "lost_right": 18,
+    "new_wrong": 13,
+    "removed_wrong": 7,
+    "right": 49,
+    "their_right": 61,
+    "their_wrong": 10,
+    "wrong": 16
+   },
+   "V2.0": {
+    "gained_right": 14,
+    "lost_right": 4,
+    "new_wrong": 8,
+    "removed_wrong": 0,
+    "right": 49,
+    "their_right": 39,
+    "their_wrong": 8,
+    "wrong": 16
+   },
+   "V2.1": {
+    "gained_right": 4,
+    "lost_right": 8,
+    "new_wrong": 3,
+    "removed_wrong": 5,
+    "right": 49,
+    "their_right": 53,
+    "their_wrong": 18,
+    "wrong": 16
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 49,
+    "their_right": 49,
+    "their_wrong": 16,
+    "wrong": 16
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     6,
+     0
+    ],
+    "plain": [
+     0,
+     6,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     2,
+     0,
+     4
+    ],
+    "plain": [
+     2,
+     0,
+     4
+    ]
+   },
+   "V1": {
+    "coverage": [
+     4,
+     1,
+     1
+    ],
+    "plain": [
+     4,
+     1,
+     1
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     1,
+     1,
+     4
+    ],
+    "plain": [
+     0,
+     1,
+     5
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     2,
+     1,
+     3
+    ],
+    "plain": [
+     3,
+     1,
+     2
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     6,
+     0
+    ],
+    "plain": [
+     0,
+     6,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 10,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    3,
+    9
+   ],
+   "V0": [
+    4,
+    9
+   ],
+   "V1": [
+    5,
+    9
+   ],
+   "V2.0": [
+    10,
+    18
+   ],
+   "V2.1": [
+    4,
+    8
+   ],
+   "V2.2": [
+    3,
+    9
+   ],
+   "V2.3": [
+    3,
+    9
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 19,
+     "removal (coverage)": 4,
+     "removal (plain)": 4
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 4,
+     "removal (plain)": 4
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      6,
+      0
+     ],
+     "pairs": [
+      1,
+      19
+     ],
+     "removal (coverage)": [
+      2,
+      4
+     ],
+     "removal (plain)": [
+      2,
+      4
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 6,
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 31,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "pairs": 1,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      6,
+      0
+     ],
+     "pairs": [
+      1,
+      31
+     ],
+     "removal (coverage)": [
+      4,
+      1
+     ],
+     "removal (plain)": [
+      4,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 6,
+     "pairs": 1,
+     "removal (coverage)": 4,
+     "removal (plain)": 4
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 12,
+     "removal (coverage)": 4,
+     "removal (plain)": 5
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 4,
+     "removal (plain)": 5
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      12
+     ],
+     "removal (coverage)": [
+      1,
+      4
+     ],
+     "removal (plain)": [
+      0,
+      5
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 1,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 11,
+     "removal (coverage)": 3,
+     "removal (plain)": 2
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 3,
+     "removal (plain)": 2
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "pairs": [
+      1,
+      11
+     ],
+     "removal (coverage)": [
+      2,
+      3
+     ],
+     "removal (plain)": [
+      3,
+      2
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 3
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      8,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 8
+    }
+   }
+  }
+ },
+ "dobutsu_shogi": {
+  "egc": {
+   "counts": {
+    "lgref": 15,
+    "lgref_v2": 35,
+    "lgref_v21_ra": 14,
+    "lgref_v22": 16,
+    "lgref_v23_c3f": 16,
+    "lgref_v23_c3f12i": 16,
+    "random_matched": 15
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 15,
+     "lgref_v2": 16,
+     "lgref_v21_ra": 14,
+     "lgref_v22": 16,
+     "lgref_v23_c3f": 16,
+     "random_matched": 15
+    },
+    "smallest": 14
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       14,
+       0
+      ],
+      [
+       0,
+       14,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       14,
+       0
+      ],
+      [
+       0,
+       14,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       3,
+       0,
+       11
+      ],
+      [
+       5,
+       0,
+       9
+      ]
+     ],
+     "smallest": [
+      [
+       3,
+       0,
+       11
+      ],
+      [
+       5,
+       0,
+       9
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       2,
+       0,
+       12
+      ],
+      [
+       5,
+       0,
+       9
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       0,
+       12
+      ],
+      [
+       5,
+       0,
+       9
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       3,
+       0,
+       11
+      ],
+      [
+       4,
+       0,
+       10
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       0,
+       12
+      ],
+      [
+       5,
+       0,
+       9
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       1,
+       1,
+       12
+      ],
+      [
+       4,
+       1,
+       9
+      ]
+     ],
+     "smallest": [
+      [
+       1,
+       1,
+       12
+      ],
+      [
+       4,
+       1,
+       9
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       14,
+       0
+      ],
+      [
+       0,
+       14,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       14,
+       0
+      ],
+      [
+       0,
+       14,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "game": "dobutsu_shogi",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 7,
+    "noise": 10,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9302,
+    "V2.2": 0.8455,
+    "V2.3": 0.9302
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.8466,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 0.9986,
+    "V2.2": 0.9277,
+    "V2.3": 0.9986
+   },
+   "old6": {
+    "C3F": 0.9342,
+    "V2.2": 0.9342,
+    "V2.3": 0.9342
+   }
+  },
+  "n_rules": 14,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 101,
+    "their_right": 101,
+    "their_wrong": 183,
+    "wrong": 183
+   },
+   "V0": {
+    "gained_right": 97,
+    "lost_right": 11,
+    "new_wrong": 173,
+    "removed_wrong": 145,
+    "right": 101,
+    "their_right": 15,
+    "their_wrong": 155,
+    "wrong": 183
+   },
+   "V1": {
+    "gained_right": 39,
+    "lost_right": 29,
+    "new_wrong": 114,
+    "removed_wrong": 94,
+    "right": 101,
+    "their_right": 91,
+    "their_wrong": 163,
+    "wrong": 183
+   },
+   "V2.0": {
+    "gained_right": 68,
+    "lost_right": 0,
+    "new_wrong": 72,
+    "removed_wrong": 1,
+    "right": 101,
+    "their_right": 33,
+    "their_wrong": 112,
+    "wrong": 183
+   },
+   "V2.1": {
+    "gained_right": 33,
+    "lost_right": 20,
+    "new_wrong": 51,
+    "removed_wrong": 99,
+    "right": 101,
+    "their_right": 88,
+    "their_wrong": 231,
+    "wrong": 183
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 101,
+    "their_right": 101,
+    "their_wrong": 183,
+    "wrong": 183
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     14,
+     0
+    ],
+    "plain": [
+     0,
+     14,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     4,
+     0,
+     10
+    ],
+    "plain": [
+     4,
+     0,
+     10
+    ]
+   },
+   "V1": {
+    "coverage": [
+     4,
+     0,
+     10
+    ],
+    "plain": [
+     3,
+     0,
+     11
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     4,
+     0,
+     10
+    ],
+    "plain": [
+     2,
+     1,
+     11
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     3,
+     1,
+     10
+    ],
+    "plain": [
+     2,
+     1,
+     11
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     14,
+     0
+    ],
+    "plain": [
+     0,
+     14,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 17,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    4,
+    16
+   ],
+   "V0": [
+    7,
+    15
+   ],
+   "V1": [
+    6,
+    15
+   ],
+   "V2.0": [
+    5,
+    35
+   ],
+   "V2.1": [
+    4,
+    14
+   ],
+   "V2.2": [
+    4,
+    16
+   ],
+   "V2.3": [
+    4,
+    16
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 184,
+     "removal (coverage)": 10,
+     "removal (plain)": 10
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 10,
+     "removal (plain)": 10
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      184
+     ],
+     "removal (coverage)": [
+      4,
+      10
+     ],
+     "removal (plain)": [
+      4,
+      10
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 4,
+     "removal (plain)": 4
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 143,
+     "removal (coverage)": 10,
+     "removal (plain)": 11
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 10,
+     "removal (plain)": 11
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      143
+     ],
+     "removal (coverage)": [
+      4,
+      10
+     ],
+     "removal (plain)": [
+      3,
+      11
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 4,
+     "removal (plain)": 3
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 72,
+     "removal (coverage)": 10,
+     "removal (plain)": 11
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 10,
+     "removal (plain)": 11
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      72
+     ],
+     "removal (coverage)": [
+      4,
+      10
+     ],
+     "removal (plain)": [
+      2,
+      11
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 4,
+     "removal (plain)": 2,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 71,
+     "removal (coverage)": 10,
+     "removal (plain)": 11
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 10,
+     "removal (plain)": 11
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      71
+     ],
+     "removal (coverage)": [
+      3,
+      10
+     ],
+     "removal (plain)": [
+      2,
+      11
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 3,
+     "removal (plain)": 2
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "invariance": [
+      7,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 7
+    }
+   }
+  }
+ },
+ "drop_shogi_mini": {
+  "egc": {
+   "counts": {
+    "lgref": 14,
+    "lgref_v2": 41,
+    "lgref_v21_ra": 16,
+    "lgref_v22": 15,
+    "lgref_v23_c3f": 15,
+    "lgref_v23_c3f12i": 15,
+    "random_matched": 14
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 14,
+     "lgref_v2": 15,
+     "lgref_v21_ra": 15,
+     "lgref_v22": 15,
+     "lgref_v23_c3f": 15,
+     "random_matched": 14
+    },
+    "smallest": 14
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       13,
+       0
+      ],
+      [
+       0,
+       13,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       13,
+       0
+      ],
+      [
+       0,
+       13,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       3,
+       0,
+       10
+      ],
+      [
+       5,
+       0,
+       8
+      ]
+     ],
+     "smallest": [
+      [
+       3,
+       0,
+       10
+      ],
+      [
+       5,
+       0,
+       8
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       13,
+       0,
+       0
+      ],
+      [
+       12,
+       0,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       13,
+       0,
+       0
+      ],
+      [
+       12,
+       0,
+       1
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       3,
+       0,
+       10
+      ],
+      [
+       4,
+       0,
+       9
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       0,
+       11
+      ],
+      [
+       5,
+       0,
+       8
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       2,
+       1,
+       10
+      ],
+      [
+       5,
+       0,
+       8
+      ]
+     ],
+     "smallest": [
+      [
+       1,
+       1,
+       11
+      ],
+      [
+       5,
+       0,
+       8
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       13,
+       0
+      ],
+      [
+       0,
+       13,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       13,
+       0
+      ],
+      [
+       0,
+       13,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "game": "drop_shogi_mini",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 8,
+    "noise": 9,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9176,
+    "V2.2": 0.8192,
+    "V2.3": 0.9176
+   },
+   "guarded": {
+    "C3F": 0.962,
+    "V2.2": 0.7798,
+    "V2.3": 0.962
+   },
+   "new5": {
+    "C3F": 0.9832,
+    "V2.2": 0.9006,
+    "V2.3": 0.9832
+   },
+   "old6": {
+    "C3F": 0.9101,
+    "V2.2": 0.9101,
+    "V2.3": 0.9101
+   }
+  },
+  "n_rules": 13,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 134,
+    "their_right": 134,
+    "their_wrong": 191,
+    "wrong": 191
+   },
+   "V0": {
+    "gained_right": 128,
+    "lost_right": 22,
+    "new_wrong": 177,
+    "removed_wrong": 203,
+    "right": 134,
+    "their_right": 28,
+    "their_wrong": 217,
+    "wrong": 191
+   },
+   "V1": {
+    "gained_right": 53,
+    "lost_right": 40,
+    "new_wrong": 129,
+    "removed_wrong": 100,
+    "right": 134,
+    "their_right": 121,
+    "their_wrong": 162,
+    "wrong": 191
+   },
+   "V2.0": {
+    "gained_right": 91,
+    "lost_right": 0,
+    "new_wrong": 79,
+    "removed_wrong": 3,
+    "right": 134,
+    "their_right": 43,
+    "their_wrong": 115,
+    "wrong": 191
+   },
+   "V2.1": {
+    "gained_right": 39,
+    "lost_right": 22,
+    "new_wrong": 68,
+    "removed_wrong": 58,
+    "right": 134,
+    "their_right": 117,
+    "their_wrong": 181,
+    "wrong": 191
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 134,
+    "their_right": 134,
+    "their_wrong": 191,
+    "wrong": 191
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     13,
+     0
+    ],
+    "plain": [
+     0,
+     13,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     9,
+     0,
+     4
+    ],
+    "plain": [
+     11,
+     0,
+     2
+    ]
+   },
+   "V1": {
+    "coverage": [
+     13,
+     0,
+     0
+    ],
+    "plain": [
+     13,
+     0,
+     0
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     5,
+     0,
+     8
+    ],
+    "plain": [
+     2,
+     1,
+     10
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     5,
+     0,
+     8
+    ],
+    "plain": [
+     2,
+     1,
+     10
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     13,
+     0
+    ],
+    "plain": [
+     0,
+     13,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 19,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    5,
+    15
+   ],
+   "V0": [
+    1,
+    14
+   ],
+   "V1": [
+    4,
+    14
+   ],
+   "V2.0": [
+    7,
+    41
+   ],
+   "V2.1": [
+    7,
+    16
+   ],
+   "V2.2": [
+    5,
+    15
+   ],
+   "V2.3": [
+    5,
+    15
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 199,
+     "removal (coverage)": 4,
+     "removal (plain)": 2
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 4,
+     "removal (plain)": 2
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      199
+     ],
+     "removal (coverage)": [
+      9,
+      4
+     ],
+     "removal (plain)": [
+      11,
+      2
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 9,
+     "removal (plain)": 11
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 169
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "pairs": [
+      1,
+      169
+     ],
+     "removal (coverage)": [
+      13,
+      0
+     ],
+     "removal (plain)": [
+      13,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 13,
+     "removal (plain)": 13
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 79,
+     "removal (coverage)": 8,
+     "removal (plain)": 10
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 8,
+     "removal (plain)": 10
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      79
+     ],
+     "removal (coverage)": [
+      5,
+      8
+     ],
+     "removal (plain)": [
+      2,
+      10
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 5,
+     "removal (plain)": 2,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 90,
+     "removal (coverage)": 8,
+     "removal (plain)": 10
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 8,
+     "removal (plain)": 10
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      90
+     ],
+     "removal (coverage)": [
+      5,
+      8
+     ],
+     "removal (plain)": [
+      2,
+      10
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 5,
+     "removal (plain)": 2
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "invariance": [
+      8,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 8
+    }
+   }
+  }
+ },
+ "dropthree": {
+  "egc": {
+   "counts": {
+    "lgref": 6,
+    "lgref_v2": 14,
+    "lgref_v21_ra": 7,
+    "lgref_v22": 8,
+    "lgref_v23_c3f": 8,
+    "lgref_v23_c3f12i": 8,
+    "random_matched": 6
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 6,
+     "lgref_v2": 8,
+     "lgref_v21_ra": 7,
+     "lgref_v22": 8,
+     "lgref_v23_c3f": 8,
+     "random_matched": 6
+    },
+    "smallest": 6
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       2,
+       0,
+       3
+      ],
+      [
+       2,
+       0,
+       3
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       0,
+       3
+      ],
+      [
+       2,
+       0,
+       3
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       0,
+       2,
+       3
+      ],
+      [
+       0,
+       2,
+       3
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "game": "dropthree",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 6,
+    "noise": 11,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9289,
+    "V2.2": 0.8876,
+    "V2.3": 0.9282
+   },
+   "guarded": {
+    "C3F": 0.96,
+    "V2.2": 0.8842,
+    "V2.3": 0.96
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.9297,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.939,
+    "V2.2": 0.939,
+    "V2.3": 0.939
+   }
+  },
+  "n_rules": 5,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 121,
+    "their_right": 121,
+    "their_wrong": 59,
+    "wrong": 59
+   },
+   "V0": {
+    "gained_right": 95,
+    "lost_right": 15,
+    "new_wrong": 47,
+    "removed_wrong": 96,
+    "right": 121,
+    "their_right": 41,
+    "their_wrong": 108,
+    "wrong": 59
+   },
+   "V1": {
+    "gained_right": 24,
+    "lost_right": 18,
+    "new_wrong": 42,
+    "removed_wrong": 26,
+    "right": 121,
+    "their_right": 115,
+    "their_wrong": 43,
+    "wrong": 59
+   },
+   "V2.0": {
+    "gained_right": 35,
+    "lost_right": 0,
+    "new_wrong": 47,
+    "removed_wrong": 2,
+    "right": 121,
+    "their_right": 86,
+    "their_wrong": 14,
+    "wrong": 59
+   },
+   "V2.1": {
+    "gained_right": 17,
+    "lost_right": 0,
+    "new_wrong": 25,
+    "removed_wrong": 6,
+    "right": 121,
+    "their_right": 104,
+    "their_wrong": 40,
+    "wrong": 59
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 121,
+    "their_right": 121,
+    "their_wrong": 59,
+    "wrong": 59
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     5,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     0,
+     2,
+     3
+    ],
+    "plain": [
+     0,
+     2,
+     3
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     0,
+     2,
+     3
+    ],
+    "plain": [
+     0,
+     2,
+     3
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     5,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 4,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    1,
+    8
+   ],
+   "V0": [
+    1,
+    6
+   ],
+   "V1": [
+    0,
+    6
+   ],
+   "V2.0": [
+    2,
+    14
+   ],
+   "V2.1": [
+    2,
+    7
+   ],
+   "V2.2": [
+    1,
+    8
+   ],
+   "V2.3": [
+    1,
+    8
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 62
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "pairs": [
+      1,
+      62
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 60
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "pairs": [
+      1,
+      60
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 47,
+     "removal (coverage)": 3,
+     "removal (plain)": 3
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 3,
+     "removal (plain)": 3
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      47
+     ],
+     "removal (coverage)": [
+      0,
+      3
+     ],
+     "removal (plain)": [
+      0,
+      3
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 25,
+     "removal (coverage)": 3,
+     "removal (plain)": 3
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 3,
+     "removal (plain)": 3
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      25
+     ],
+     "removal (coverage)": [
+      0,
+      3
+     ],
+     "removal (plain)": [
+      0,
+      3
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "invariance": [
+      6,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 6
+    }
+   }
+  }
+ },
+ "homestead": {
+  "egc": {
+   "counts": {
+    "lgref": 28,
+    "lgref_v2": 85,
+    "lgref_v21_ra": 26,
+    "lgref_v22": 56,
+    "lgref_v23_c3f": 55,
+    "lgref_v23_c3f12i": 57,
+    "random_matched": 28
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 28,
+     "lgref_v2": 57,
+     "lgref_v21_ra": 26,
+     "lgref_v22": 56,
+     "lgref_v23_c3f": 55,
+     "random_matched": 28
+    },
+    "smallest": 26
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       3,
+       42,
+       0
+      ],
+      [
+       4,
+       41,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       44,
+       1
+      ],
+      [
+       0,
+       44,
+       1
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       8,
+       0,
+       37
+      ],
+      [
+       11,
+       0,
+       34
+      ]
+     ],
+     "smallest": [
+      [
+       8,
+       0,
+       37
+      ],
+      [
+       11,
+       0,
+       34
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       45,
+       0,
+       0
+      ],
+      [
+       42,
+       0,
+       3
+      ]
+     ],
+     "smallest": [
+      [
+       45,
+       0,
+       0
+      ],
+      [
+       42,
+       0,
+       3
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       41,
+       3,
+       1
+      ],
+      [
+       42,
+       2,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       13,
+       31,
+       1
+      ],
+      [
+       15,
+       29,
+       1
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       6,
+       2,
+       37
+      ],
+      [
+       10,
+       1,
+       34
+      ]
+     ],
+     "smallest": [
+      [
+       6,
+       2,
+       37
+      ],
+      [
+       10,
+       1,
+       34
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       3,
+       41,
+       1
+      ],
+      [
+       4,
+       40,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       44,
+       1
+      ],
+      [
+       0,
+       44,
+       1
+      ]
+     ]
+    }
+   }
+  },
+  "exp1": {
+   "C3F": {
+    "pool": [
+     0,
+     4,
+     0
+    ],
+    "pool+groups": [
+     0,
+     4,
+     0
+    ]
+   },
+   "V0": {
+    "pool": [
+     4,
+     0,
+     0
+    ],
+    "pool+groups": [
+     4,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "pool": [
+     3,
+     1,
+     0
+    ],
+    "pool+groups": [
+     3,
+     1,
+     0
+    ]
+   },
+   "V2.1": {
+    "pool": [
+     0,
+     4,
+     0
+    ],
+    "pool+groups": [
+     0,
+     4,
+     0
+    ]
+   },
+   "V2.2": {
+    "pool": [
+     0,
+     4,
+     0
+    ],
+    "pool+groups": [
+     0,
+     4,
+     0
+    ]
+   }
+  },
+  "exp1_closest": {
+   "C3F": {
+    "pool": {
+     "no_drought": [
+      106,
+      53
+     ],
+     "no_heating": [
+      60,
+      0
+     ],
+     "no_raid": [
+      0,
+      0
+     ],
+     "no_wolves": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_drought": [
+      106,
+      53
+     ],
+     "no_heating": [
+      60,
+      0
+     ],
+     "no_raid": [
+      0,
+      0
+     ],
+     "no_wolves": [
+      0,
+      0
+     ]
+    }
+   },
+   "V0": {
+    "pool": {
+     "no_drought": [
+      360,
+      254
+     ],
+     "no_heating": [
+      382,
+      254
+     ],
+     "no_raid": [
+      2050,
+      254
+     ],
+     "no_wolves": [
+      502,
+      254
+     ]
+    },
+    "pool+groups": {
+     "no_drought": [
+      360,
+      254
+     ],
+     "no_heating": [
+      382,
+      254
+     ],
+     "no_raid": [
+      2050,
+      254
+     ],
+     "no_wolves": [
+      502,
+      254
+     ]
+    }
+   },
+   "V1": {
+    "pool": {
+     "no_drought": [
+      1234,
+      1128
+     ],
+     "no_heating": [
+      1256,
+      1128
+     ],
+     "no_raid": [
+      0,
+      0
+     ],
+     "no_wolves": [
+      1372,
+      1126
+     ]
+    },
+    "pool+groups": {
+     "no_drought": [
+      1234,
+      1128
+     ],
+     "no_heating": [
+      1256,
+      1128
+     ],
+     "no_raid": [
+      0,
+      0
+     ],
+     "no_wolves": [
+      1372,
+      1126
+     ]
+    }
+   },
+   "V2.1": {
+    "pool": {
+     "no_drought": [
+      106,
+      53
+     ],
+     "no_heating": [
+      60,
+      0
+     ],
+     "no_raid": [
+      0,
+      0
+     ],
+     "no_wolves": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_drought": [
+      106,
+      53
+     ],
+     "no_heating": [
+      60,
+      0
+     ],
+     "no_raid": [
+      0,
+      0
+     ],
+     "no_wolves": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.2": {
+    "pool": {
+     "no_drought": [
+      106,
+      53
+     ],
+     "no_heating": [
+      60,
+      0
+     ],
+     "no_raid": [
+      0,
+      0
+     ],
+     "no_wolves": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_drought": [
+      106,
+      53
+     ],
+     "no_heating": [
+      60,
+      0
+     ],
+     "no_raid": [
+      0,
+      0
+     ],
+     "no_wolves": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.3": {
+    "pool": {
+     "no_drought": [
+      106,
+      53
+     ],
+     "no_heating": [
+      60,
+      0
+     ],
+     "no_raid": [
+      0,
+      0
+     ],
+     "no_wolves": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_drought": [
+      106,
+      53
+     ],
+     "no_heating": [
+      60,
+      0
+     ],
+     "no_raid": [
+      0,
+      0
+     ],
+     "no_wolves": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "game": "homestead",
+  "invariance": {
+   "C3F": {
+    "better": 3,
+    "noise": 14,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 11,
+    "noise": 6,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9442,
+    "V2.2": 0.7647,
+    "V2.3": 0.9489
+   },
+   "guarded": {
+    "C3F": 0.9912,
+    "V2.2": 0.6758,
+    "V2.3": 0.9912
+   },
+   "new5": {
+    "C3F": 0.9958,
+    "V2.2": 0.8654,
+    "V2.3": 0.9958
+   },
+   "old6": {
+    "C3F": 0.9495,
+    "V2.2": 0.9419,
+    "V2.3": 0.9549
+   }
+  },
+  "n_rules": 45,
+  "pairs": {
+   "C3F": {
+    "gained_right": 12,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 24,
+    "right": 461,
+    "their_right": 449,
+    "their_wrong": 542,
+    "wrong": 518
+   },
+   "V0": {
+    "gained_right": 444,
+    "lost_right": 44,
+    "new_wrong": 499,
+    "removed_wrong": 1438,
+    "right": 461,
+    "their_right": 61,
+    "their_wrong": 1457,
+    "wrong": 518
+   },
+   "V1": {
+    "gained_right": 197,
+    "lost_right": 165,
+    "new_wrong": 322,
+    "removed_wrong": 863,
+    "right": 461,
+    "their_right": 429,
+    "their_wrong": 1059,
+    "wrong": 518
+   },
+   "V2.0": {
+    "gained_right": 262,
+    "lost_right": 28,
+    "new_wrong": 160,
+    "removed_wrong": 273,
+    "right": 461,
+    "their_right": 227,
+    "their_wrong": 631,
+    "wrong": 518
+   },
+   "V2.1": {
+    "gained_right": 158,
+    "lost_right": 232,
+    "new_wrong": 60,
+    "removed_wrong": 4063,
+    "right": 461,
+    "their_right": 535,
+    "their_wrong": 4521,
+    "wrong": 518
+   },
+   "V2.2": {
+    "gained_right": 20,
+    "lost_right": 1,
+    "new_wrong": 0,
+    "removed_wrong": 29,
+    "right": 461,
+    "their_right": 442,
+    "their_wrong": 547,
+    "wrong": 518
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     4,
+     41,
+     0
+    ],
+    "plain": [
+     3,
+     42,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     43,
+     0,
+     2
+    ],
+    "plain": [
+     44,
+     0,
+     1
+    ]
+   },
+   "V1": {
+    "coverage": [
+     43,
+     0,
+     2
+    ],
+    "plain": [
+     45,
+     0,
+     0
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     39,
+     1,
+     5
+    ],
+    "plain": [
+     38,
+     3,
+     4
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     42,
+     2,
+     1
+    ],
+    "plain": [
+     41,
+     3,
+     1
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     4,
+     40,
+     1
+    ],
+    "plain": [
+     3,
+     41,
+     1
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 38,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    35,
+    55
+   ],
+   "V0": [
+    13,
+    28
+   ],
+   "V1": [
+    3,
+    28
+   ],
+   "V2.0": [
+    38,
+    85
+   ],
+   "V2.1": [
+    17,
+    26
+   ],
+   "V2.2": [
+    36,
+    56
+   ],
+   "V2.3": [
+    37,
+    57
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      3,
+      0
+     ],
+     "pairs": [
+      1,
+      0
+     ],
+     "removal (coverage)": [
+      4,
+      0
+     ],
+     "removal (plain)": [
+      3,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 3,
+     "pairs": 1,
+     "removal (coverage)": 4,
+     "removal (plain)": 3
+    }
+   },
+   "V0": {
+    "losses": {
+     "pairs": 543,
+     "removal (coverage)": 2,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      8,
+      0
+     ],
+     "pairs": [
+      1,
+      543
+     ],
+     "removal (coverage)": [
+      43,
+      2
+     ],
+     "removal (plain)": [
+      44,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 8,
+     "pairs": 1,
+     "removal (coverage)": 43,
+     "removal (plain)": 44
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 487,
+     "removal (coverage)": 2
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      6,
+      0
+     ],
+     "pairs": [
+      1,
+      487
+     ],
+     "removal (coverage)": [
+      43,
+      2
+     ],
+     "removal (plain)": [
+      45,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 6,
+     "pairs": 1,
+     "removal (coverage)": 43,
+     "removal (plain)": 45
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 188,
+     "removal (coverage)": 5,
+     "removal (plain)": 4
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 5,
+     "removal (plain)": 4
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      188
+     ],
+     "removal (coverage)": [
+      39,
+      5
+     ],
+     "removal (plain)": [
+      38,
+      4
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 39,
+     "removal (plain)": 38,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 292,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "pairs": [
+      1,
+      292
+     ],
+     "removal (coverage)": [
+      42,
+      1
+     ],
+     "removal (plain)": [
+      41,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 42,
+     "removal (plain)": 41
+    }
+   },
+   "V2.2": {
+    "losses": {
+     "pairs": 1,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      11,
+      0
+     ],
+     "pairs": [
+      1,
+      1
+     ],
+     "removal (coverage)": [
+      4,
+      1
+     ],
+     "removal (plain)": [
+      3,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "invariance": 11,
+     "pairs": 1,
+     "removal (coverage)": 4,
+     "removal (plain)": 3
+    }
+   }
+  }
+ },
+ "kriegmnk_5_5_4": {
+  "egc": {
+   "counts": {
+    "lgref": 6,
+    "lgref_v2": 10,
+    "lgref_v21_ra": 7,
+    "lgref_v22": 8,
+    "lgref_v23_c3f": 9,
+    "lgref_v23_c3f12i": 9,
+    "random_matched": 6
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 6,
+     "lgref_v2": 9,
+     "lgref_v21_ra": 7,
+     "lgref_v22": 8,
+     "lgref_v23_c3f": 9,
+     "random_matched": 6
+    },
+    "smallest": 6
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       2,
+       2,
+       1
+      ],
+      [
+       2,
+       2,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       2,
+       1
+      ],
+      [
+       2,
+       2,
+       1
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       2,
+       3,
+       0
+      ],
+      [
+       2,
+       3,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       3,
+       0
+      ],
+      [
+       2,
+       3,
+       0
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       1,
+       3,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       3,
+       2,
+       0
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       1,
+       4,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       1,
+       4,
+       0
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "game": "kriegmnk_5_5_4",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 7,
+    "noise": 9,
+    "worse": 1,
+    "worse_cells": {
+     "duplicate": [
+      0.898,
+      0.9024
+     ]
+    }
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 1.0,
+    "V2.2": 0.9388,
+    "V2.3": 1.0
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.9354,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.9795,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.983,
+    "V2.2": 0.9837,
+    "V2.3": 0.983
+   }
+  },
+  "n_rules": 5,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 709,
+    "their_right": 709,
+    "their_wrong": 39,
+    "wrong": 39
+   },
+   "V0": {
+    "gained_right": 547,
+    "lost_right": 73,
+    "new_wrong": 29,
+    "removed_wrong": 509,
+    "right": 709,
+    "their_right": 235,
+    "their_wrong": 519,
+    "wrong": 39
+   },
+   "V1": {
+    "gained_right": 0,
+    "lost_right": 58,
+    "new_wrong": 25,
+    "removed_wrong": 35,
+    "right": 709,
+    "their_right": 767,
+    "their_wrong": 49,
+    "wrong": 39
+   },
+   "V2.0": {
+    "gained_right": 10,
+    "lost_right": 2,
+    "new_wrong": 14,
+    "removed_wrong": 0,
+    "right": 709,
+    "their_right": 701,
+    "their_wrong": 25,
+    "wrong": 39
+   },
+   "V2.1": {
+    "gained_right": 2,
+    "lost_right": 6,
+    "new_wrong": 14,
+    "removed_wrong": 14,
+    "right": 709,
+    "their_right": 713,
+    "their_wrong": 39,
+    "wrong": 39
+   },
+   "V2.2": {
+    "gained_right": 2,
+    "lost_right": 0,
+    "new_wrong": 4,
+    "removed_wrong": 2,
+    "right": 709,
+    "their_right": 707,
+    "their_wrong": 37,
+    "wrong": 39
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     5,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     2,
+     2,
+     1
+    ],
+    "plain": [
+     2,
+     2,
+     1
+    ]
+   },
+   "V1": {
+    "coverage": [
+     2,
+     3,
+     0
+    ],
+    "plain": [
+     2,
+     3,
+     0
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     1,
+     3,
+     1
+    ],
+    "plain": [
+     0,
+     4,
+     1
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     1,
+     4,
+     0
+    ],
+    "plain": [
+     0,
+     4,
+     1
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     5,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 2,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    2,
+    9
+   ],
+   "V0": [
+    3,
+    6
+   ],
+   "V1": [
+    1,
+    6
+   ],
+   "V2.0": [
+    3,
+    10
+   ],
+   "V2.1": [
+    3,
+    7
+   ],
+   "V2.2": [
+    2,
+    8
+   ],
+   "V2.3": [
+    2,
+    9
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 102,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      102
+     ],
+     "removal (coverage)": [
+      2,
+      1
+     ],
+     "removal (plain)": [
+      2,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 83
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "pairs": [
+      1,
+      83
+     ],
+     "removal (coverage)": [
+      2,
+      0
+     ],
+     "removal (plain)": [
+      2,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 16,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      16
+     ],
+     "removal (coverage)": [
+      1,
+      1
+     ],
+     "removal (plain)": [
+      0,
+      1
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 1,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 20,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "pairs": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      20
+     ],
+     "removal (coverage)": [
+      1,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 1
+    }
+   },
+   "V2.2": {
+    "losses": {
+     "invariance": 1,
+     "pairs": 4
+    },
+    "net_pairs_losses": {
+     "invariance": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "invariance": [
+      7,
+      1
+     ],
+     "pairs": [
+      1,
+      4
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "invariance": 7,
+     "pairs": 1
+    }
+   }
+  }
+ },
+ "kriegtictactoe": {
+  "egc": {
+   "counts": {
+    "lgref": 8,
+    "lgref_v2": 13,
+    "lgref_v21_ra": 6,
+    "lgref_v22": 8,
+    "lgref_v23_c3f": 8,
+    "lgref_v23_c3f12i": 8,
+    "random_matched": 8
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 8,
+     "lgref_v2": 8,
+     "lgref_v21_ra": 6,
+     "lgref_v22": 8,
+     "lgref_v23_c3f": 8,
+     "random_matched": 8
+    },
+    "smallest": 6
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       3,
+       1,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       3,
+       2,
+       0
+      ],
+      [
+       3,
+       2,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       1,
+       3,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "game": "kriegtictactoe",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 16,
+    "worse": 1,
+    "worse_cells": {
+     "unfold_cases": [
+      0.819,
+      0.8211
+     ]
+    }
+   },
+   "V2.2": {
+    "better": 8,
+    "noise": 7,
+    "worse": 2,
+    "worse_cells": {
+     "duplicate": [
+      0.8739,
+      0.8771
+     ],
+     "unfold_cases": [
+      0.819,
+      0.8211
+     ]
+    }
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9519,
+    "V2.2": 0.8666,
+    "V2.3": 0.9515
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.8066,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.9118,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.9463,
+    "V2.2": 0.9469,
+    "V2.3": 0.9463
+   }
+  },
+  "n_rules": 5,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 88,
+    "their_right": 88,
+    "their_wrong": 51,
+    "wrong": 51
+   },
+   "V0": {
+    "gained_right": 70,
+    "lost_right": 20,
+    "new_wrong": 42,
+    "removed_wrong": 77,
+    "right": 88,
+    "their_right": 38,
+    "their_wrong": 86,
+    "wrong": 51
+   },
+   "V1": {
+    "gained_right": 12,
+    "lost_right": 26,
+    "new_wrong": 37,
+    "removed_wrong": 8,
+    "right": 88,
+    "their_right": 102,
+    "their_wrong": 22,
+    "wrong": 51
+   },
+   "V2.0": {
+    "gained_right": 27,
+    "lost_right": 2,
+    "new_wrong": 42,
+    "removed_wrong": 0,
+    "right": 88,
+    "their_right": 63,
+    "their_wrong": 9,
+    "wrong": 51
+   },
+   "V2.1": {
+    "gained_right": 0,
+    "lost_right": 16,
+    "new_wrong": 10,
+    "removed_wrong": 8,
+    "right": 88,
+    "their_right": 104,
+    "their_wrong": 49,
+    "wrong": 51
+   },
+   "V2.2": {
+    "gained_right": 2,
+    "lost_right": 0,
+    "new_wrong": 4,
+    "removed_wrong": 0,
+    "right": 88,
+    "their_right": 86,
+    "their_wrong": 47,
+    "wrong": 51
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     5,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     3,
+     1,
+     1
+    ],
+    "plain": [
+     3,
+     2,
+     0
+    ]
+   },
+   "V1": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     1,
+     3,
+     1
+    ],
+    "plain": [
+     0,
+     4,
+     1
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     2,
+     3,
+     0
+    ],
+    "plain": [
+     1,
+     3,
+     1
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     1,
+     3,
+     1
+    ],
+    "plain": [
+     0,
+     4,
+     1
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 4,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    2,
+    8
+   ],
+   "V0": [
+    2,
+    8
+   ],
+   "V1": [
+    0,
+    8
+   ],
+   "V2.0": [
+    3,
+    13
+   ],
+   "V2.1": [
+    2,
+    6
+   ],
+   "V2.2": [
+    3,
+    8
+   ],
+   "V2.3": [
+    2,
+    8
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {
+     "invariance": 1
+    },
+    "net_pairs_losses": {
+     "invariance": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "invariance": [
+      0,
+      1
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 62,
+     "removal (coverage)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      62
+     ],
+     "removal (coverage)": [
+      3,
+      1
+     ],
+     "removal (plain)": [
+      3,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 3,
+     "removal (plain)": 3
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 63
+    },
+    "net_pairs_losses": {
+     "pairs": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      63
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 44,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      44
+     ],
+     "removal (coverage)": [
+      1,
+      1
+     ],
+     "removal (plain)": [
+      0,
+      1
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 1,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 26,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "pairs": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      26
+     ],
+     "removal (coverage)": [
+      2,
+      0
+     ],
+     "removal (plain)": [
+      1,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 1
+    }
+   },
+   "V2.2": {
+    "losses": {
+     "invariance": 2,
+     "pairs": 4,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "invariance": 2,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "invariance": [
+      8,
+      2
+     ],
+     "pairs": [
+      1,
+      4
+     ],
+     "removal (coverage)": [
+      1,
+      1
+     ],
+     "removal (plain)": [
+      0,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "invariance": 8,
+     "pairs": 1,
+     "removal (coverage)": 1
+    }
+   }
+  }
+ },
+ "light_cycles_3p": {
+  "egc": {
+   "counts": {
+    "lgref": 11,
+    "lgref_v2": 16,
+    "lgref_v21_ra": 9,
+    "lgref_v22": 8,
+    "lgref_v23_c3f": 8,
+    "lgref_v23_c3f12i": 9,
+    "random_matched": 11
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 9,
+     "lgref_v2": 9,
+     "lgref_v21_ra": 9,
+     "lgref_v22": 8,
+     "lgref_v23_c3f": 8,
+     "random_matched": 9
+    },
+    "smallest": 8
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       1,
+       4,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       1,
+       4,
+       1
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       2,
+       1,
+       3
+      ],
+      [
+       4,
+       0,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       1,
+       3
+      ],
+      [
+       4,
+       0,
+       2
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       0,
+       3,
+       3
+      ],
+      [
+       2,
+       1,
+       3
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       2,
+       4
+      ],
+      [
+       2,
+       1,
+       3
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       0,
+       5,
+       1
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       0,
+       5,
+       1
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       1,
+       4,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       1,
+       4,
+       1
+      ]
+     ]
+    }
+   }
+  },
+  "game": "light_cycles_3p",
+  "invariance": {
+   "C3F": {
+    "better": 2,
+    "noise": 11,
+    "worse": 4,
+    "worse_cells": {
+     "case_split": [
+      0.6894,
+      0.716
+     ],
+     "inline": [
+      0.9119,
+      0.9322
+     ],
+     "share_condition": [
+      0.9413,
+      0.9631
+     ],
+     "unfold_cases": [
+      0.8741,
+      0.9181
+     ]
+    }
+   },
+   "V2.2": {
+    "better": 8,
+    "noise": 6,
+    "worse": 3,
+    "worse_cells": {
+     "case_split": [
+      0.6894,
+      0.716
+     ],
+     "inline": [
+      0.9119,
+      0.9322
+     ],
+     "unfold_cases": [
+      0.8741,
+      0.9181
+     ]
+    }
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9194,
+    "V2.2": 0.8494,
+    "V2.3": 0.901
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.8636,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 0.9871,
+    "V2.2": 0.9426,
+    "V2.3": 0.9887
+   },
+   "old6": {
+    "C3F": 0.9636,
+    "V2.2": 0.9636,
+    "V2.3": 0.9614
+   }
+  },
+  "n_rules": 6,
+  "pairs": {
+   "C3F": {
+    "gained_right": 1,
+    "lost_right": 6,
+    "new_wrong": 0,
+    "removed_wrong": 2,
+    "right": 24,
+    "their_right": 29,
+    "their_wrong": 23,
+    "wrong": 21
+   },
+   "V0": {
+    "gained_right": 21,
+    "lost_right": 4,
+    "new_wrong": 17,
+    "removed_wrong": 24,
+    "right": 24,
+    "their_right": 7,
+    "their_wrong": 28,
+    "wrong": 21
+   },
+   "V1": {
+    "gained_right": 12,
+    "lost_right": 17,
+    "new_wrong": 18,
+    "removed_wrong": 5,
+    "right": 24,
+    "their_right": 29,
+    "their_wrong": 8,
+    "wrong": 21
+   },
+   "V2.0": {
+    "gained_right": 15,
+    "lost_right": 0,
+    "new_wrong": 8,
+    "removed_wrong": 0,
+    "right": 24,
+    "their_right": 9,
+    "their_wrong": 13,
+    "wrong": 21
+   },
+   "V2.1": {
+    "gained_right": 2,
+    "lost_right": 6,
+    "new_wrong": 2,
+    "removed_wrong": 2,
+    "right": 24,
+    "their_right": 28,
+    "their_wrong": 21,
+    "wrong": 21
+   },
+   "V2.2": {
+    "gained_right": 1,
+    "lost_right": 6,
+    "new_wrong": 0,
+    "removed_wrong": 2,
+    "right": 24,
+    "their_right": 29,
+    "their_wrong": 23,
+    "wrong": 21
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     1,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     6,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     4,
+     0,
+     2
+    ],
+    "plain": [
+     2,
+     1,
+     3
+    ]
+   },
+   "V1": {
+    "coverage": [
+     2,
+     1,
+     3
+    ],
+    "plain": [
+     0,
+     3,
+     3
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     2,
+     2,
+     2
+    ],
+    "plain": [
+     0,
+     3,
+     3
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     0,
+     6,
+     0
+    ],
+    "plain": [
+     0,
+     6,
+     0
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     1,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     6,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 9,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    3,
+    8
+   ],
+   "V0": [
+    5,
+    11
+   ],
+   "V1": [
+    3,
+    11
+   ],
+   "V2.0": [
+    5,
+    16
+   ],
+   "V2.1": [
+    4,
+    9
+   ],
+   "V2.2": [
+    3,
+    8
+   ],
+   "V2.3": [
+    4,
+    9
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {
+     "invariance": 4,
+     "pairs": 6
+    },
+    "net_pairs_losses": {
+     "invariance": 4
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "invariance": [
+      2,
+      4
+     ],
+     "pairs": [
+      1,
+      6
+     ],
+     "removal (coverage)": [
+      1,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "invariance": 2,
+     "pairs": 1,
+     "removal (coverage)": 1
+    }
+   },
+   "V0": {
+    "losses": {
+     "pairs": 21,
+     "removal (coverage)": 2,
+     "removal (plain)": 3
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 3
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      21
+     ],
+     "removal (coverage)": [
+      4,
+      2
+     ],
+     "removal (plain)": [
+      2,
+      3
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 4,
+     "removal (plain)": 2
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 35,
+     "removal (coverage)": 3,
+     "removal (plain)": 3
+    },
+    "net_pairs_losses": {
+     "pairs": 1,
+     "removal (coverage)": 3,
+     "removal (plain)": 3
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      35
+     ],
+     "removal (coverage)": [
+      2,
+      3
+     ],
+     "removal (plain)": [
+      0,
+      3
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 8,
+     "removal (coverage)": 2,
+     "removal (plain)": 3
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 3
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      8
+     ],
+     "removal (coverage)": [
+      2,
+      2
+     ],
+     "removal (plain)": [
+      0,
+      3
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 8
+    },
+    "net_pairs_losses": {
+     "pairs": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      8
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V2.2": {
+    "losses": {
+     "invariance": 3,
+     "pairs": 6
+    },
+    "net_pairs_losses": {
+     "invariance": 3
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "invariance": [
+      8,
+      3
+     ],
+     "pairs": [
+      1,
+      6
+     ],
+     "removal (coverage)": [
+      1,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "invariance": 8,
+     "pairs": 1,
+     "removal (coverage)": 1
+    }
+   }
+  }
+ },
+ "montyhall": {
+  "egc": {
+   "counts": {
+    "lgref": 7,
+    "lgref_v2": 7,
+    "lgref_v21_ra": 9,
+    "lgref_v22": 10,
+    "lgref_v23_c3f": 10,
+    "lgref_v23_c3f12i": 10,
+    "random_matched": 7
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 7,
+     "lgref_v2": 7,
+     "lgref_v21_ra": 9,
+     "lgref_v22": 10,
+     "lgref_v23_c3f": 10,
+     "random_matched": 7
+    },
+    "smallest": 7
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       4,
+       0,
+       1
+      ],
+      [
+       2,
+       0,
+       3
+      ]
+     ],
+     "smallest": [
+      [
+       4,
+       0,
+       1
+      ],
+      [
+       2,
+       0,
+       3
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       0,
+       2,
+       3
+      ],
+      [
+       0,
+       2,
+       3
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       2,
+       3
+      ],
+      [
+       0,
+       2,
+       3
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       0,
+       3,
+       2
+      ],
+      [
+       0,
+       3,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       5,
+       0
+      ],
+      [
+       0,
+       5,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "game": "montyhall",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 7,
+    "noise": 10,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9931,
+    "V2.2": 0.9324,
+    "V2.3": 0.9931
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.8058,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.9133,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.9957,
+    "V2.2": 0.9957,
+    "V2.3": 0.9957
+   }
+  },
+  "n_rules": 5,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 22,
+    "their_right": 22,
+    "their_wrong": 3,
+    "wrong": 3
+   },
+   "V0": {
+    "gained_right": 19,
+    "lost_right": 2,
+    "new_wrong": 3,
+    "removed_wrong": 33,
+    "right": 22,
+    "their_right": 5,
+    "their_wrong": 33,
+    "wrong": 3
+   },
+   "V1": {
+    "gained_right": 6,
+    "lost_right": 10,
+    "new_wrong": 3,
+    "removed_wrong": 19,
+    "right": 22,
+    "their_right": 26,
+    "their_wrong": 19,
+    "wrong": 3
+   },
+   "V2.0": {
+    "gained_right": 9,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 3,
+    "right": 22,
+    "their_right": 13,
+    "their_wrong": 6,
+    "wrong": 3
+   },
+   "V2.1": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 9,
+    "right": 22,
+    "their_right": 22,
+    "their_wrong": 12,
+    "wrong": 3
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 22,
+    "their_right": 22,
+    "their_wrong": 3,
+    "wrong": 3
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     5,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "coverage": [
+     2,
+     0,
+     3
+    ],
+    "plain": [
+     4,
+     1,
+     0
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     0,
+     3,
+     2
+    ],
+    "plain": [
+     0,
+     3,
+     2
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     0,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     5,
+     0
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     5,
+     0
+    ],
+    "plain": [
+     0,
+     5,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 1,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 1,
+   "V2.1": 1,
+   "V2.2": 1,
+   "V2.3": 1
+  },
+  "validity": {
+   "C3F": [
+    2,
+    10
+   ],
+   "V0": [
+    0,
+    7
+   ],
+   "V1": [
+    1,
+    7
+   ],
+   "V2.0": [
+    3,
+    7
+   ],
+   "V2.1": [
+    2,
+    9
+   ],
+   "V2.2": [
+    2,
+    10
+   ],
+   "V2.3": [
+    2,
+    10
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 5,
+     "singletons": 1
+    },
+    "net_pairs_losses": {
+     "singletons": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      5
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      1
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 13,
+     "removal (coverage)": 3,
+     "singletons": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 3,
+     "singletons": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      13
+     ],
+     "removal (coverage)": [
+      2,
+      3
+     ],
+     "removal (plain)": [
+      4,
+      0
+     ],
+     "singletons": [
+      0,
+      1
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 4
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      2
+     ],
+     "removal (plain)": [
+      0,
+      2
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V2.1": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "pairs": [
+      1,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "invariance": [
+      7,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 7
+    }
+   }
+  }
+ },
+ "nim": {
+  "egc": {
+   "counts": {
+    "lgref": 8,
+    "lgref_v2": 8,
+    "lgref_v21_ra": 6,
+    "lgref_v22": 5,
+    "lgref_v23_c3f": 5,
+    "lgref_v23_c3f12i": 5,
+    "random_matched": 8
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 5,
+     "lgref_v2": 5,
+     "lgref_v21_ra": 5,
+     "lgref_v22": 5,
+     "lgref_v23_c3f": 5,
+     "random_matched": 5
+    },
+    "smallest": 5
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "exp1": {
+   "C3F": {
+    "pool": [
+     0,
+     2,
+     0
+    ],
+    "pool+groups": [
+     0,
+     2,
+     0
+    ]
+   },
+   "V0": {
+    "pool": [
+     2,
+     0,
+     0
+    ],
+    "pool+groups": [
+     2,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "pool": [
+     1,
+     1,
+     0
+    ],
+    "pool+groups": [
+     1,
+     1,
+     0
+    ]
+   },
+   "V2.1": {
+    "pool": [
+     0,
+     2,
+     0
+    ],
+    "pool+groups": [
+     0,
+     2,
+     0
+    ]
+   },
+   "V2.2": {
+    "pool": [
+     0,
+     2,
+     0
+    ],
+    "pool+groups": [
+     0,
+     2,
+     0
+    ]
+   }
+  },
+  "exp1_closest": {
+   "C3F": {
+    "pool": {
+     "last_taker_wins": [
+      4,
+      0
+     ],
+     "take_one_only": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "last_taker_wins": [
+      4,
+      0
+     ],
+     "take_one_only": [
+      0,
+      0
+     ]
+    }
+   },
+   "V0": {
+    "pool": {
+     "last_taker_wins": [
+      6,
+      0
+     ],
+     "take_one_only": [
+      14,
+      2
+     ]
+    },
+    "pool+groups": {
+     "last_taker_wins": [
+      6,
+      0
+     ],
+     "take_one_only": [
+      14,
+      2
+     ]
+    }
+   },
+   "V1": {
+    "pool": {
+     "last_taker_wins": [
+      20,
+      12
+     ],
+     "take_one_only": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "last_taker_wins": [
+      20,
+      12
+     ],
+     "take_one_only": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.1": {
+    "pool": {
+     "last_taker_wins": [
+      4,
+      0
+     ],
+     "take_one_only": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "last_taker_wins": [
+      4,
+      0
+     ],
+     "take_one_only": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.2": {
+    "pool": {
+     "last_taker_wins": [
+      4,
+      0
+     ],
+     "take_one_only": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "last_taker_wins": [
+      4,
+      0
+     ],
+     "take_one_only": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.3": {
+    "pool": {
+     "last_taker_wins": [
+      4,
+      0
+     ],
+     "take_one_only": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "last_taker_wins": [
+      4,
+      0
+     ],
+     "take_one_only": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "game": "nim",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 8,
+    "noise": 9,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9626,
+    "V2.2": 0.8428,
+    "V2.3": 0.9626
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.7385,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.8645,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.9493,
+    "V2.2": 0.9493,
+    "V2.3": 0.9493
+   }
+  },
+  "n_rules": 3,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 10,
+    "their_right": 10,
+    "their_wrong": 1,
+    "wrong": 1
+   },
+   "V0": {
+    "gained_right": 9,
+    "lost_right": 3,
+    "new_wrong": 0,
+    "removed_wrong": 6,
+    "right": 10,
+    "their_right": 4,
+    "their_wrong": 7,
+    "wrong": 1
+   },
+   "V1": {
+    "gained_right": 4,
+    "lost_right": 9,
+    "new_wrong": 1,
+    "removed_wrong": 3,
+    "right": 10,
+    "their_right": 15,
+    "their_wrong": 3,
+    "wrong": 1
+   },
+   "V2.0": {
+    "gained_right": 7,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 10,
+    "their_right": 3,
+    "their_wrong": 1,
+    "wrong": 1
+   },
+   "V2.1": {
+    "gained_right": 0,
+    "lost_right": 4,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 10,
+    "their_right": 14,
+    "their_wrong": 1,
+    "wrong": 1
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 10,
+    "their_right": 10,
+    "their_wrong": 1,
+    "wrong": 1
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     3,
+     0
+    ],
+    "plain": [
+     0,
+     3,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     2,
+     0,
+     1
+    ],
+    "plain": [
+     2,
+     0,
+     1
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     3,
+     0
+    ],
+    "plain": [
+     0,
+     3,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 4,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    1,
+    5
+   ],
+   "V0": [
+    0,
+    8
+   ],
+   "V1": [
+    0,
+    8
+   ],
+   "V2.0": [
+    1,
+    8
+   ],
+   "V2.1": [
+    0,
+    6
+   ],
+   "V2.2": [
+    1,
+    5
+   ],
+   "V2.3": [
+    1,
+    5
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 3
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      4,
+      0
+     ],
+     "pairs": [
+      1,
+      3
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 4,
+     "pairs": 1
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 10
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      2,
+      0
+     ],
+     "pairs": [
+      1,
+      10
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 2,
+     "pairs": 1
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      0
+     ],
+     "removal (coverage)": [
+      2,
+      1
+     ],
+     "removal (plain)": [
+      2,
+      1
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 2,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 4
+    },
+    "net_pairs_losses": {
+     "pairs": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      4
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {}
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      8,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 8
+    }
+   }
+  }
+ },
+ "othello4": {
+  "egc": {
+   "counts": {
+    "lgref": 8,
+    "lgref_v2": 25,
+    "lgref_v21_ra": 9,
+    "lgref_v22": 9,
+    "lgref_v23_c3f": 9,
+    "lgref_v23_c3f12i": 9,
+    "random_matched": 8
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 8,
+     "lgref_v2": 9,
+     "lgref_v21_ra": 9,
+     "lgref_v22": 9,
+     "lgref_v23_c3f": 9,
+     "random_matched": 8
+    },
+    "smallest": 8
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       0,
+       4,
+       2
+      ],
+      [
+       1,
+       3,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       4,
+       2
+      ],
+      [
+       1,
+       3,
+       2
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       0,
+       4,
+       2
+      ],
+      [
+       1,
+       3,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       4,
+       2
+      ],
+      [
+       1,
+       3,
+       2
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       6,
+       0
+      ],
+      [
+       0,
+       6,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "exp1": {
+   "C3F": {
+    "pool": [
+     0,
+     3,
+     0
+    ],
+    "pool+groups": [
+     0,
+     3,
+     0
+    ]
+   },
+   "V0": {
+    "pool": [
+     3,
+     0,
+     0
+    ],
+    "pool+groups": [
+     3,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "pool": [
+     3,
+     0,
+     0
+    ],
+    "pool+groups": [
+     3,
+     0,
+     0
+    ]
+   },
+   "V2.1": {
+    "pool": [
+     0,
+     3,
+     0
+    ],
+    "pool+groups": [
+     0,
+     3,
+     0
+    ]
+   },
+   "V2.2": {
+    "pool": [
+     0,
+     3,
+     0
+    ],
+    "pool+groups": [
+     0,
+     3,
+     0
+    ]
+   }
+  },
+  "exp1_closest": {
+   "C3F": {
+    "pool": {
+     "end_on_pass": [
+      936,
+      4
+     ],
+     "no_flip": [
+      0,
+      0
+     ],
+     "place_anywhere": [
+      13582,
+      4
+     ]
+    },
+    "pool+groups": {
+     "end_on_pass": [
+      936,
+      4
+     ],
+     "no_flip": [
+      0,
+      0
+     ],
+     "place_anywhere": [
+      13582,
+      4
+     ]
+    }
+   },
+   "V0": {
+    "pool": {
+     "end_on_pass": [
+      1076,
+      144
+     ],
+     "no_flip": [
+      11108,
+      144
+     ],
+     "place_anywhere": [
+      13678,
+      122
+     ]
+    },
+    "pool+groups": {
+     "end_on_pass": [
+      1076,
+      144
+     ],
+     "no_flip": [
+      11108,
+      144
+     ],
+     "place_anywhere": [
+      13678,
+      122
+     ]
+    }
+   },
+   "V1": {
+    "pool": {
+     "end_on_pass": [
+      1362,
+      430
+     ],
+     "no_flip": [
+      11394,
+      430
+     ],
+     "place_anywhere": [
+      13852,
+      352
+     ]
+    },
+    "pool+groups": {
+     "end_on_pass": [
+      1362,
+      430
+     ],
+     "no_flip": [
+      11394,
+      430
+     ],
+     "place_anywhere": [
+      13852,
+      352
+     ]
+    }
+   },
+   "V2.1": {
+    "pool": {
+     "end_on_pass": [
+      936,
+      4
+     ],
+     "no_flip": [
+      0,
+      0
+     ],
+     "place_anywhere": [
+      13582,
+      4
+     ]
+    },
+    "pool+groups": {
+     "end_on_pass": [
+      936,
+      4
+     ],
+     "no_flip": [
+      0,
+      0
+     ],
+     "place_anywhere": [
+      13582,
+      4
+     ]
+    }
+   },
+   "V2.2": {
+    "pool": {
+     "end_on_pass": [
+      936,
+      4
+     ],
+     "no_flip": [
+      0,
+      0
+     ],
+     "place_anywhere": [
+      13582,
+      4
+     ]
+    },
+    "pool+groups": {
+     "end_on_pass": [
+      936,
+      4
+     ],
+     "no_flip": [
+      0,
+      0
+     ],
+     "place_anywhere": [
+      13582,
+      4
+     ]
+    }
+   },
+   "V2.3": {
+    "pool": {
+     "end_on_pass": [
+      936,
+      4
+     ],
+     "no_flip": [
+      0,
+      0
+     ],
+     "place_anywhere": [
+      13582,
+      4
+     ]
+    },
+    "pool+groups": {
+     "end_on_pass": [
+      936,
+      4
+     ],
+     "no_flip": [
+      0,
+      0
+     ],
+     "place_anywhere": [
+      13582,
+      4
+     ]
+    }
+   }
+  },
+  "game": "othello4",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 7,
+    "noise": 10,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9513,
+    "V2.2": 0.8834,
+    "V2.3": 0.9513
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.9363,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.9668,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.9166,
+    "V2.2": 0.9166,
+    "V2.3": 0.9166
+   }
+  },
+  "n_rules": 6,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 52,
+    "their_right": 52,
+    "their_wrong": 30,
+    "wrong": 30
+   },
+   "V0": {
+    "gained_right": 46,
+    "lost_right": 11,
+    "new_wrong": 23,
+    "removed_wrong": 65,
+    "right": 52,
+    "their_right": 17,
+    "their_wrong": 72,
+    "wrong": 30
+   },
+   "V1": {
+    "gained_right": 21,
+    "lost_right": 19,
+    "new_wrong": 12,
+    "removed_wrong": 96,
+    "right": 52,
+    "their_right": 50,
+    "their_wrong": 114,
+    "wrong": 30
+   },
+   "V2.0": {
+    "gained_right": 29,
+    "lost_right": 0,
+    "new_wrong": 28,
+    "removed_wrong": 3,
+    "right": 52,
+    "their_right": 23,
+    "their_wrong": 5,
+    "wrong": 30
+   },
+   "V2.1": {
+    "gained_right": 16,
+    "lost_right": 12,
+    "new_wrong": 16,
+    "removed_wrong": 32,
+    "right": 52,
+    "their_right": 48,
+    "their_wrong": 46,
+    "wrong": 30
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 52,
+    "their_right": 52,
+    "their_wrong": 30,
+    "wrong": 30
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     6,
+     0
+    ],
+    "plain": [
+     0,
+     6,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     1,
+     2,
+     3
+    ],
+    "plain": [
+     0,
+     3,
+     3
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     1,
+     3,
+     2
+    ],
+    "plain": [
+     0,
+     4,
+     2
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     6,
+     0
+    ],
+    "plain": [
+     0,
+     6,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 11,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    3,
+    9
+   ],
+   "V0": [
+    0,
+    8
+   ],
+   "V1": [
+    0,
+    8
+   ],
+   "V2.0": [
+    5,
+    25
+   ],
+   "V2.1": [
+    3,
+    9
+   ],
+   "V2.2": [
+    3,
+    9
+   ],
+   "V2.3": [
+    3,
+    9
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 34
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      6,
+      0
+     ],
+     "pairs": [
+      1,
+      34
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 6,
+     "pairs": 1
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 31
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      6,
+      0
+     ],
+     "pairs": [
+      1,
+      31
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 6,
+     "pairs": 1
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 28,
+     "removal (coverage)": 3,
+     "removal (plain)": 3
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 3,
+     "removal (plain)": 3
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      28
+     ],
+     "removal (coverage)": [
+      1,
+      3
+     ],
+     "removal (plain)": [
+      0,
+      3
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 1,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 28,
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "pairs": [
+      1,
+      28
+     ],
+     "removal (coverage)": [
+      1,
+      2
+     ],
+     "removal (plain)": [
+      0,
+      2
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 1
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      7,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 7
+    }
+   }
+  }
+ },
+ "peg_solitaire": {
+  "egc": {
+   "counts": {
+    "lgref": 5,
+    "lgref_v2": 12,
+    "lgref_v21_ra": 6,
+    "lgref_v22": 7,
+    "lgref_v23_c3f": 7,
+    "lgref_v23_c3f12i": 7,
+    "random_matched": 5
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 5,
+     "lgref_v2": 7,
+     "lgref_v21_ra": 6,
+     "lgref_v22": 7,
+     "lgref_v23_c3f": 7,
+     "random_matched": 5
+    },
+    "smallest": 5
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       1,
+       0,
+       2
+      ],
+      [
+       1,
+       0,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       1,
+       0,
+       2
+      ],
+      [
+       1,
+       0,
+       2
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       2,
+       0,
+       1
+      ],
+      [
+       2,
+       0,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       0,
+       1
+      ],
+      [
+       2,
+       0,
+       1
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       1,
+       2,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       1,
+       2,
+       0
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "game": "peg_solitaire",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 6,
+    "noise": 11,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9828,
+    "V2.2": 0.9377,
+    "V2.3": 0.9828
+   },
+   "guarded": {
+    "C3F": 1.0,
+    "V2.2": 0.9475,
+    "V2.3": 1.0
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.9827,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.9899,
+    "V2.2": 0.9899,
+    "V2.3": 0.9899
+   }
+  },
+  "n_rules": 3,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 631,
+    "their_right": 631,
+    "their_wrong": 35,
+    "wrong": 35
+   },
+   "V0": {
+    "gained_right": 513,
+    "lost_right": 78,
+    "new_wrong": 28,
+    "removed_wrong": 158,
+    "right": 631,
+    "their_right": 196,
+    "their_wrong": 165,
+    "wrong": 35
+   },
+   "V1": {
+    "gained_right": 1,
+    "lost_right": 31,
+    "new_wrong": 34,
+    "removed_wrong": 22,
+    "right": 631,
+    "their_right": 661,
+    "their_wrong": 23,
+    "wrong": 35
+   },
+   "V2.0": {
+    "gained_right": 57,
+    "lost_right": 0,
+    "new_wrong": 2,
+    "removed_wrong": 0,
+    "right": 631,
+    "their_right": 574,
+    "their_wrong": 33,
+    "wrong": 35
+   },
+   "V2.1": {
+    "gained_right": 4,
+    "lost_right": 6,
+    "new_wrong": 0,
+    "removed_wrong": 8,
+    "right": 631,
+    "their_right": 633,
+    "their_wrong": 43,
+    "wrong": 35
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 631,
+    "their_right": 631,
+    "their_wrong": 35,
+    "wrong": 35
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     3,
+     0
+    ],
+    "plain": [
+     0,
+     3,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     1,
+     0,
+     2
+    ],
+    "plain": [
+     1,
+     0,
+     2
+    ]
+   },
+   "V1": {
+    "coverage": [
+     2,
+     0,
+     1
+    ],
+    "plain": [
+     2,
+     0,
+     1
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     1,
+     0,
+     2
+    ],
+    "plain": [
+     1,
+     0,
+     2
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     0,
+     2,
+     1
+    ],
+    "plain": [
+     0,
+     2,
+     1
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     3,
+     0
+    ],
+    "plain": [
+     0,
+     3,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 1,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 6,
+   "V2.1": 1,
+   "V2.2": 1,
+   "V2.3": 1
+  },
+  "validity": {
+   "C3F": [
+    1,
+    7
+   ],
+   "V0": [
+    3,
+    5
+   ],
+   "V1": [
+    2,
+    5
+   ],
+   "V2.0": [
+    3,
+    12
+   ],
+   "V2.1": [
+    2,
+    6
+   ],
+   "V2.2": [
+    1,
+    7
+   ],
+   "V2.3": [
+    1,
+    7
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 106,
+     "removal (coverage)": 2,
+     "removal (plain)": 2,
+     "singletons": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 2,
+     "singletons": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      106
+     ],
+     "removal (coverage)": [
+      1,
+      2
+     ],
+     "removal (plain)": [
+      1,
+      2
+     ],
+     "singletons": [
+      0,
+      1
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 65,
+     "removal (coverage)": 1,
+     "removal (plain)": 1,
+     "singletons": 1
+    },
+    "net_pairs_losses": {
+     "pairs": 1,
+     "removal (coverage)": 1,
+     "removal (plain)": 1,
+     "singletons": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      65
+     ],
+     "removal (coverage)": [
+      2,
+      1
+     ],
+     "removal (plain)": [
+      2,
+      1
+     ],
+     "singletons": [
+      0,
+      1
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 2,
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      2
+     ],
+     "removal (coverage)": [
+      1,
+      2
+     ],
+     "removal (plain)": [
+      1,
+      2
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 1,
+     "removal (plain)": 1,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 6,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      6
+     ],
+     "removal (coverage)": [
+      0,
+      1
+     ],
+     "removal (plain)": [
+      0,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "invariance": [
+      6,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 6
+    }
+   }
+  }
+ },
+ "race_dice": {
+  "egc": {
+   "counts": {
+    "lgref": 10,
+    "lgref_v2": 46,
+    "lgref_v21_ra": 16,
+    "lgref_v22": 15,
+    "lgref_v23_c3f": 16,
+    "lgref_v23_c3f12i": 16,
+    "random_matched": 10
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 10,
+     "lgref_v2": 16,
+     "lgref_v21_ra": 16,
+     "lgref_v22": 15,
+     "lgref_v23_c3f": 16,
+     "random_matched": 10
+    },
+    "smallest": 10
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       11,
+       0
+      ],
+      [
+       0,
+       11,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       11,
+       0
+      ],
+      [
+       0,
+       11,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       7,
+       0,
+       4
+      ]
+     ],
+     "smallest": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       7,
+       0,
+       4
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       8,
+       0,
+       3
+      ]
+     ],
+     "smallest": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       8,
+       0,
+       3
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       2,
+       7,
+       2
+      ],
+      [
+       3,
+       6,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       3,
+       7,
+       1
+      ],
+      [
+       3,
+       7,
+       1
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       2,
+       7,
+       2
+      ],
+      [
+       2,
+       7,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       4,
+       6,
+       1
+      ],
+      [
+       4,
+       6,
+       1
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       1,
+       10,
+       0
+      ],
+      [
+       1,
+       10,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       1,
+       10,
+       0
+      ],
+      [
+       1,
+       10,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "game": "race_dice",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 8,
+    "noise": 8,
+    "worse": 1,
+    "worse_cells": {
+     "inline": [
+      0.8317,
+      0.8425
+     ]
+    }
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9027,
+    "V2.2": 0.8169,
+    "V2.3": 0.903
+   },
+   "guarded": {
+    "C3F": 0.9934,
+    "V2.2": 0.8537,
+    "V2.3": 0.9934
+   },
+   "new5": {
+    "C3F": 0.9824,
+    "V2.2": 0.9176,
+    "V2.3": 0.9822
+   },
+   "old6": {
+    "C3F": 0.9167,
+    "V2.2": 0.917,
+    "V2.3": 0.9157
+   }
+  },
+  "n_rules": 11,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 463,
+    "their_right": 463,
+    "their_wrong": 230,
+    "wrong": 230
+   },
+   "V0": {
+    "gained_right": 409,
+    "lost_right": 43,
+    "new_wrong": 206,
+    "removed_wrong": 463,
+    "right": 463,
+    "their_right": 97,
+    "their_wrong": 487,
+    "wrong": 230
+   },
+   "V1": {
+    "gained_right": 22,
+    "lost_right": 61,
+    "new_wrong": 143,
+    "removed_wrong": 323,
+    "right": 463,
+    "their_right": 502,
+    "their_wrong": 410,
+    "wrong": 230
+   },
+   "V2.0": {
+    "gained_right": 70,
+    "lost_right": 2,
+    "new_wrong": 197,
+    "removed_wrong": 20,
+    "right": 463,
+    "their_right": 395,
+    "their_wrong": 53,
+    "wrong": 230
+   },
+   "V2.1": {
+    "gained_right": 38,
+    "lost_right": 31,
+    "new_wrong": 149,
+    "removed_wrong": 170,
+    "right": 463,
+    "their_right": 456,
+    "their_wrong": 251,
+    "wrong": 230
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 10,
+    "right": 463,
+    "their_right": 463,
+    "their_wrong": 240,
+    "wrong": 230
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     11,
+     0
+    ],
+    "plain": [
+     0,
+     11,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     7,
+     0,
+     4
+    ],
+    "plain": [
+     10,
+     0,
+     1
+    ]
+   },
+   "V1": {
+    "coverage": [
+     8,
+     0,
+     3
+    ],
+    "plain": [
+     10,
+     0,
+     1
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     2,
+     4,
+     5
+    ],
+    "plain": [
+     1,
+     5,
+     5
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     2,
+     7,
+     2
+    ],
+    "plain": [
+     2,
+     7,
+     2
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     1,
+     10,
+     0
+    ],
+    "plain": [
+     1,
+     10,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 28,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    7,
+    16
+   ],
+   "V0": [
+    3,
+    10
+   ],
+   "V1": [
+    5,
+    10
+   ],
+   "V2.0": [
+    11,
+    46
+   ],
+   "V2.1": [
+    9,
+    16
+   ],
+   "V2.2": [
+    6,
+    15
+   ],
+   "V2.3": [
+    7,
+    16
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 249,
+     "removal (coverage)": 4,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 4,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      249
+     ],
+     "removal (coverage)": [
+      7,
+      4
+     ],
+     "removal (plain)": [
+      10,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 7,
+     "removal (plain)": 10
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 204,
+     "removal (coverage)": 3,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 3,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      204
+     ],
+     "removal (coverage)": [
+      8,
+      3
+     ],
+     "removal (plain)": [
+      10,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 8,
+     "removal (plain)": 10
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 199,
+     "removal (coverage)": 5,
+     "removal (plain)": 5
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 5,
+     "removal (plain)": 5
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      199
+     ],
+     "removal (coverage)": [
+      2,
+      5
+     ],
+     "removal (plain)": [
+      1,
+      5
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 1,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 180,
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      180
+     ],
+     "removal (coverage)": [
+      2,
+      2
+     ],
+     "removal (plain)": [
+      2,
+      2
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    }
+   },
+   "V2.2": {
+    "losses": {
+     "invariance": 1
+    },
+    "net_pairs_losses": {
+     "invariance": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "invariance": [
+      8,
+      1
+     ],
+     "pairs": [
+      1,
+      0
+     ],
+     "removal (coverage)": [
+      1,
+      0
+     ],
+     "removal (plain)": [
+      1,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "invariance": 8,
+     "pairs": 1,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    }
+   }
+  }
+ },
+ "tictactoe": {
+  "egc": {
+   "counts": {
+    "lgref": 8,
+    "lgref_v2": 11,
+    "lgref_v21_ra": 8,
+    "lgref_v22": 7,
+    "lgref_v23_c3f": 7,
+    "lgref_v23_c3f12i": 7,
+    "random_matched": 8
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 7,
+     "lgref_v2": 7,
+     "lgref_v21_ra": 7,
+     "lgref_v22": 7,
+     "lgref_v23_c3f": 7,
+     "random_matched": 7
+    },
+    "smallest": 7
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       2,
+       0,
+       2
+      ],
+      [
+       2,
+       0,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       0,
+       2
+      ],
+      [
+       2,
+       0,
+       2
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       4,
+       0
+      ],
+      [
+       0,
+       4,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "exp1": {
+   "C3F": {
+    "pool": [
+     0,
+     2,
+     0
+    ],
+    "pool+groups": [
+     0,
+     2,
+     0
+    ]
+   },
+   "V0": {
+    "pool": [
+     2,
+     0,
+     0
+    ],
+    "pool+groups": [
+     2,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "pool": [
+     1,
+     1,
+     0
+    ],
+    "pool+groups": [
+     1,
+     1,
+     0
+    ]
+   },
+   "V2.1": {
+    "pool": [
+     0,
+     2,
+     0
+    ],
+    "pool+groups": [
+     0,
+     2,
+     0
+    ]
+   },
+   "V2.2": {
+    "pool": [
+     0,
+     2,
+     0
+    ],
+    "pool+groups": [
+     0,
+     2,
+     0
+    ]
+   }
+  },
+  "exp1_closest": {
+   "C3F": {
+    "pool": {
+     "no_column_line": [
+      0,
+      0
+     ],
+     "no_diagonal_line": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_column_line": [
+      0,
+      0
+     ],
+     "no_diagonal_line": [
+      0,
+      0
+     ]
+    }
+   },
+   "V0": {
+    "pool": {
+     "no_column_line": [
+      21687,
+      19974
+     ],
+     "no_diagonal_line": [
+      21332,
+      19974
+     ]
+    },
+    "pool+groups": {
+     "no_column_line": [
+      21687,
+      19974
+     ],
+     "no_diagonal_line": [
+      21332,
+      19974
+     ]
+    }
+   },
+   "V1": {
+    "pool": {
+     "no_column_line": [
+      2321,
+      1262
+     ],
+     "no_diagonal_line": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_column_line": [
+      2321,
+      1262
+     ],
+     "no_diagonal_line": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.1": {
+    "pool": {
+     "no_column_line": [
+      0,
+      0
+     ],
+     "no_diagonal_line": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_column_line": [
+      0,
+      0
+     ],
+     "no_diagonal_line": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.2": {
+    "pool": {
+     "no_column_line": [
+      0,
+      0
+     ],
+     "no_diagonal_line": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_column_line": [
+      0,
+      0
+     ],
+     "no_diagonal_line": [
+      0,
+      0
+     ]
+    }
+   },
+   "V2.3": {
+    "pool": {
+     "no_column_line": [
+      0,
+      0
+     ],
+     "no_diagonal_line": [
+      0,
+      0
+     ]
+    },
+    "pool+groups": {
+     "no_column_line": [
+      0,
+      0
+     ],
+     "no_diagonal_line": [
+      0,
+      0
+     ]
+    }
+   }
+  },
+  "game": "tictactoe",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 5,
+    "noise": 12,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9411,
+    "V2.2": 0.8857,
+    "V2.3": 0.9409
+   },
+   "guarded": {
+    "C3F": 0.9667,
+    "V2.2": 0.8866,
+    "V2.3": 0.9667
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.9141,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.9555,
+    "V2.2": 0.9555,
+    "V2.3": 0.9555
+   }
+  },
+  "n_rules": 4,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 90,
+    "their_right": 90,
+    "their_wrong": 9,
+    "wrong": 9
+   },
+   "V0": {
+    "gained_right": 75,
+    "lost_right": 13,
+    "new_wrong": 8,
+    "removed_wrong": 63,
+    "right": 90,
+    "their_right": 28,
+    "their_wrong": 64,
+    "wrong": 9
+   },
+   "V1": {
+    "gained_right": 17,
+    "lost_right": 21,
+    "new_wrong": 9,
+    "removed_wrong": 0,
+    "right": 90,
+    "their_right": 94,
+    "their_wrong": 0,
+    "wrong": 9
+   },
+   "V2.0": {
+    "gained_right": 35,
+    "lost_right": 2,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 90,
+    "their_right": 57,
+    "their_wrong": 9,
+    "wrong": 9
+   },
+   "V2.1": {
+    "gained_right": 15,
+    "lost_right": 2,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 90,
+    "their_right": 77,
+    "their_wrong": 9,
+    "wrong": 9
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 90,
+    "their_right": 90,
+    "their_wrong": 9,
+    "wrong": 9
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     4,
+     0
+    ],
+    "plain": [
+     0,
+     4,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V1": {
+    "coverage": [
+     0,
+     0,
+     0
+    ],
+    "plain": [
+     0,
+     0,
+     0
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     0,
+     2,
+     2
+    ],
+    "plain": [
+     0,
+     2,
+     2
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     0,
+     2,
+     2
+    ],
+    "plain": [
+     0,
+     2,
+     2
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     4,
+     0
+    ],
+    "plain": [
+     0,
+     4,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 4,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    1,
+    7
+   ],
+   "V0": [
+    0,
+    8
+   ],
+   "V1": [
+    0,
+    8
+   ],
+   "V2.0": [
+    2,
+    11
+   ],
+   "V2.1": [
+    2,
+    8
+   ],
+   "V2.2": [
+    1,
+    7
+   ],
+   "V2.3": [
+    1,
+    7
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 21
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      4,
+      0
+     ],
+     "pairs": [
+      1,
+      21
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 4,
+     "pairs": 1
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 30
+    },
+    "net_pairs_losses": {
+     "pairs": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      2,
+      0
+     ],
+     "pairs": [
+      1,
+      30
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "Experiment 1": 2,
+     "pairs": 1
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 2,
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      2
+     ],
+     "removal (coverage)": [
+      0,
+      2
+     ],
+     "removal (plain)": [
+      0,
+      2
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 2,
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "pairs": [
+      1,
+      2
+     ],
+     "removal (coverage)": [
+      0,
+      2
+     ],
+     "removal (plain)": [
+      0,
+      2
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "Experiment 1": [
+      0,
+      0
+     ],
+     "invariance": [
+      5,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 5
+    }
+   }
+  }
+ },
+ "tricks_mini": {
+  "egc": {
+   "counts": {
+    "lgref": 16,
+    "lgref_v2": 31,
+    "lgref_v21_ra": 20,
+    "lgref_v22": 17,
+    "lgref_v23_c3f": 17,
+    "lgref_v23_c3f12i": 17,
+    "random_matched": 16
+   },
+   "k": {
+    "pairwise": {
+     "lgref": 16,
+     "lgref_v2": 17,
+     "lgref_v21_ra": 17,
+     "lgref_v22": 17,
+     "lgref_v23_c3f": 17,
+     "random_matched": 16
+    },
+    "smallest": 16
+   },
+   "scores": {
+    "C3F": {
+     "pairwise": [
+      [
+       0,
+       8,
+       0
+      ],
+      [
+       0,
+       8,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       8,
+       0
+      ],
+      [
+       0,
+       8,
+       0
+      ]
+     ]
+    },
+    "V0": {
+     "pairwise": [
+      [
+       4,
+       3,
+       1
+      ],
+      [
+       4,
+       3,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       4,
+       3,
+       1
+      ],
+      [
+       4,
+       3,
+       1
+      ]
+     ]
+    },
+    "V1": {
+     "pairwise": [
+      [
+       2,
+       2,
+       4
+      ],
+      [
+       2,
+       1,
+       5
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       2,
+       4
+      ],
+      [
+       2,
+       1,
+       5
+      ]
+     ]
+    },
+    "V2.0": {
+     "pairwise": [
+      [
+       2,
+       4,
+       2
+      ],
+      [
+       2,
+       4,
+       2
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       6,
+       2
+      ]
+     ]
+    },
+    "V2.1": {
+     "pairwise": [
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       4,
+       3,
+       1
+      ]
+     ],
+     "smallest": [
+      [
+       2,
+       6,
+       0
+      ],
+      [
+       3,
+       5,
+       0
+      ]
+     ]
+    },
+    "V2.2": {
+     "pairwise": [
+      [
+       0,
+       8,
+       0
+      ],
+      [
+       0,
+       8,
+       0
+      ]
+     ],
+     "smallest": [
+      [
+       0,
+       8,
+       0
+      ],
+      [
+       0,
+       8,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "game": "tricks_mini",
+  "invariance": {
+   "C3F": {
+    "better": 0,
+    "noise": 17,
+    "worse": 0,
+    "worse_cells": {}
+   },
+   "V2.2": {
+    "better": 7,
+    "noise": 10,
+    "worse": 0,
+    "worse_cells": {}
+   }
+  },
+  "invariance_means": {
+   "dev5": {
+    "C3F": 0.9499,
+    "V2.2": 0.8897,
+    "V2.3": 0.9499
+   },
+   "guarded": {
+    "C3F": 0.9352,
+    "V2.2": 0.7954,
+    "V2.3": 0.9352
+   },
+   "new5": {
+    "C3F": 1.0,
+    "V2.2": 0.904,
+    "V2.3": 1.0
+   },
+   "old6": {
+    "C3F": 0.9661,
+    "V2.2": 0.9661,
+    "V2.3": 0.9661
+   }
+  },
+  "n_rules": 8,
+  "pairs": {
+   "C3F": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 94,
+    "their_right": 94,
+    "their_wrong": 61,
+    "wrong": 61
+   },
+   "V0": {
+    "gained_right": 90,
+    "lost_right": 9,
+    "new_wrong": 58,
+    "removed_wrong": 80,
+    "right": 94,
+    "their_right": 13,
+    "their_wrong": 83,
+    "wrong": 61
+   },
+   "V1": {
+    "gained_right": 19,
+    "lost_right": 16,
+    "new_wrong": 40,
+    "removed_wrong": 22,
+    "right": 94,
+    "their_right": 91,
+    "their_wrong": 43,
+    "wrong": 61
+   },
+   "V2.0": {
+    "gained_right": 39,
+    "lost_right": 2,
+    "new_wrong": 54,
+    "removed_wrong": 5,
+    "right": 94,
+    "their_right": 57,
+    "their_wrong": 12,
+    "wrong": 61
+   },
+   "V2.1": {
+    "gained_right": 29,
+    "lost_right": 6,
+    "new_wrong": 48,
+    "removed_wrong": 16,
+    "right": 94,
+    "their_right": 71,
+    "their_wrong": 29,
+    "wrong": 61
+   },
+   "V2.2": {
+    "gained_right": 0,
+    "lost_right": 0,
+    "new_wrong": 0,
+    "removed_wrong": 0,
+    "right": 94,
+    "their_right": 94,
+    "their_wrong": 61,
+    "wrong": 61
+   }
+  },
+  "removal": {
+   "C3F": {
+    "coverage": [
+     0,
+     8,
+     0
+    ],
+    "plain": [
+     0,
+     8,
+     0
+    ]
+   },
+   "V0": {
+    "coverage": [
+     5,
+     2,
+     1
+    ],
+    "plain": [
+     5,
+     2,
+     1
+    ]
+   },
+   "V1": {
+    "coverage": [
+     2,
+     4,
+     2
+    ],
+    "plain": [
+     2,
+     5,
+     1
+    ]
+   },
+   "V2.0": {
+    "coverage": [
+     0,
+     7,
+     1
+    ],
+    "plain": [
+     0,
+     7,
+     1
+    ]
+   },
+   "V2.1": {
+    "coverage": [
+     1,
+     7,
+     0
+    ],
+    "plain": [
+     0,
+     8,
+     0
+    ]
+   },
+   "V2.2": {
+    "coverage": [
+     0,
+     8,
+     0
+    ],
+    "plain": [
+     0,
+     8,
+     0
+    ]
+   }
+  },
+  "singletons": {
+   "C3F": 0,
+   "V0": 0,
+   "V1": 0,
+   "V2.0": 15,
+   "V2.1": 0,
+   "V2.2": 0,
+   "V2.3": 0
+  },
+  "validity": {
+   "C3F": [
+    7,
+    17
+   ],
+   "V0": [
+    4,
+    16
+   ],
+   "V1": [
+    6,
+    16
+   ],
+   "V2.0": [
+    9,
+    31
+   ],
+   "V2.1": [
+    9,
+    20
+   ],
+   "V2.2": [
+    7,
+    17
+   ],
+   "V2.3": [
+    7,
+    17
+   ]
+  },
+  "verdict": {
+   "C3F": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "equal",
+    "parts": {
+     "invariance": [
+      0,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "equal",
+    "wins": {}
+   },
+   "V0": {
+    "losses": {
+     "pairs": 67,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      67
+     ],
+     "removal (coverage)": [
+      5,
+      1
+     ],
+     "removal (plain)": [
+      5,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 5,
+     "removal (plain)": 5
+    }
+   },
+   "V1": {
+    "losses": {
+     "pairs": 56,
+     "removal (coverage)": 2,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 2,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      56
+     ],
+     "removal (coverage)": [
+      2,
+      2
+     ],
+     "removal (plain)": [
+      2,
+      1
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 2,
+     "removal (plain)": 2
+    }
+   },
+   "V2.0": {
+    "losses": {
+     "pairs": 56,
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_losses": {
+     "removal (coverage)": 1,
+     "removal (plain)": 1
+    },
+    "net_pairs_verdict": "loses",
+    "parts": {
+     "pairs": [
+      1,
+      56
+     ],
+     "removal (coverage)": [
+      0,
+      1
+     ],
+     "removal (plain)": [
+      0,
+      1
+     ],
+     "singletons": [
+      1,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "singletons": 1
+    }
+   },
+   "V2.1": {
+    "losses": {
+     "pairs": 54
+    },
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "pairs": [
+      1,
+      54
+     ],
+     "removal (coverage)": [
+      1,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "loses",
+    "wins": {
+     "pairs": 1,
+     "removal (coverage)": 1
+    }
+   },
+   "V2.2": {
+    "losses": {},
+    "net_pairs_losses": {},
+    "net_pairs_verdict": "strictly better",
+    "parts": {
+     "invariance": [
+      7,
+      0
+     ],
+     "pairs": [
+      0,
+      0
+     ],
+     "removal (coverage)": [
+      0,
+      0
+     ],
+     "removal (plain)": [
+      0,
+      0
+     ],
+     "singletons": [
+      0,
+      0
+     ]
+    },
+    "verdict": "strictly better",
+    "wins": {
+     "invariance": 7
+    }
+   }
+  }
+ }
+}

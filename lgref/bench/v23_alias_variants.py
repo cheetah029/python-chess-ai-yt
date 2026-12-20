@@ -21,6 +21,7 @@ import os
 import statistics
 import sys
 
+from lgref.bench import removal_touching
 from lgref.bench import rewrites
 
 RUNS = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
@@ -462,7 +463,7 @@ def build(runs=RUNS):
         lines.append('| {} | {} | {} | {} |'.format(
             label, 'yes' if ok else 'no', better,
             '; '.join(reasons) or '-'))
-    return '\n'.join(lines) + '\n'
+    return '\n'.join(lines) + '\n' + removal_touching.DB_NOTE
 
 
 def main(argv=None):
