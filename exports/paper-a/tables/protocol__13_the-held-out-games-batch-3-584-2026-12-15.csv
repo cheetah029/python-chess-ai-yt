@@ -1,0 +1,8 @@
+game,statements,rules,kind,check against the simulator,result
+go_5x5,145,9,"Go (Atari Go's family): captures, no suicide, simple ko, two passes end, area scoring, no komi; a third repetition ends drawn (the Japanese ""no result"" tradition)",150 random games,0 problems
+gardner_minichess,300,14,"chess on 5x5: check, promotion, mate and stalemate, FIDE's automatic fivefold-repetition and 75-move draws (the dead-position rule is left out, disclosed in the header)",25 random games,0 problems
+stratego_mini,81,8,"GDL-II: hidden ranks, a hidden simultaneous setup, battles, the flag; a third repetition draws",150 random games,0 problems
+colonel_blotto_mini,39,5,"simultaneous allocation, three rounds",all 20 reachable states,0 problems
+dominoes_double3,131,8,"GDL-II, chance: the draw game with a double-three set",150 random games,0 problems
+yahtzee,262,16,"GDL-II, chance: the real dice game for two (rerolls, thirteen boxes, the upper and yahtzee bonuses, the joker rules); totals as decimal digits (the largest possible total, 1,575, is below the top of 9,999)",50 random games,0 problems
+sealed_bid_auction,64,7,"GDL-II, chance: private values, first-price sealed bids, a coin for ties",all 585 reachable states,0 problems

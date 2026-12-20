@@ -1,0 +1,6 @@
+table,reaches,verdict,why
+`more`,"goal, next",language,counting order
+`opponent`,"goal, next",language,vocabulary: who the other player is
+`plus`,"legal, next",language,"addition, defined from the successor table"
+`succ`,"goal, legal, next",language,successor table: counting troops and rounds
+`troops`,"legal, next",language,the numbers 0 to 5

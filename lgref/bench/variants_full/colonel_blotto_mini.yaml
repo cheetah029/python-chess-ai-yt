@@ -1,0 +1,180 @@
+# Full-coverage reference variants for Colonel Blotto, mini (Paper A held-out set,
+# batch 3, #584).
+# round(N): the round being played (4 after the last); won(P,N): rounds
+# won. Moves are simultaneous: allocate(A,B,C) troops to the three fields.
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: colonel_blotto_mini
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-15, issue #584'
+rules:
+- allocating
+- battlefields
+- round_winning
+- rounds
+- winning
+targeted: {}
+not_covered: {}
+changes:
+- id: full_no_allocating
+  rule: allocating
+  kind: coverage
+  summary: 'No troops are sent: both players can only pass (PASS), no battlefield or round is won, and after three rounds the game is drawn.'
+  edits:
+  - replace: legal(P,allocate(A,B,C)) :- role(P) & troops(A) & troops(B) & plus(A,B,S) & plus(S,C,5)
+    with: legal(P,noop) :- role(P)
+  - remove: 'sent(P,1,A) :- does(P,allocate(A,B,C))
+
+      '
+  - remove: 'sent(P,2,B) :- does(P,allocate(A,B,C))
+
+      '
+  - remove: 'sent(P,3,C) :- does(P,allocate(A,B,C))
+
+      '
+  probes:
+  - id: a_only_pass
+    role: changed
+    says: red can only pass
+    state: round(1) won(red,0) won(blue,0)
+    expect:
+    - moves: red
+      are: noop
+  - id: b_rounds_unchanged
+    role: unchanged
+    says: after the third round the game is over
+    state: round(4) won(red,2) won(blue,1)
+    expect:
+    - terminal: true
+- id: full_no_battlefields
+  rule: battlefields
+  kind: coverage
+  summary: No battlefield is ever taken, so no round is won and every game is drawn.
+  edits:
+  - remove: 'takes(P,F) :- sent(P,F,N) & opponent(P,Q) & sent(Q,F,M) & more(N,M)
+
+      '
+  - remove: 'point(P,F,1) :- takes(P,F)
+
+      '
+  probes:
+  - id: a_no_round_won
+    role: changed
+    says: red takes no battlefield with (5,0,0) against (0,2,3); nobody wins the round
+    state: round(1) won(red,0) won(blue,0)
+    play: red=allocate(5,0,0) blue=allocate(0,2,3)
+    expect:
+    - holds: won(red,0)
+    - holds: won(blue,0)
+  - id: b_round_count_unchanged
+    role: unchanged
+    says: the round count rises
+    state: round(1) won(red,0) won(blue,0)
+    play: red=allocate(5,0,0) blue=allocate(0,2,3)
+    expect:
+    - holds: round(2)
+- id: full_no_round_winning
+  rule: round_winning
+  kind: coverage
+  summary: Battlefields are taken but no round is ever won, so every game is drawn.
+  edits:
+  - remove: 'fields(P,N) :- point(P,1,A) & point(P,2,B) & point(P,3,C) & plus(A,B,S) & plus(S,C,N)
+
+      '
+  - remove: 'roundwin(P) :- fields(P,N) & opponent(P,Q) & fields(Q,M) & more(N,M)
+
+      '
+  - remove: 'next(won(P,M)) :- roundwin(P) & true(won(P,N)) & succ(N,M)
+
+      '
+  probes:
+  - id: a_blue_does_not_win
+    role: changed
+    says: blue takes two battlefields but its count stays 0
+    state: round(1) won(red,0) won(blue,0)
+    play: red=allocate(5,0,0) blue=allocate(0,2,3)
+    expect:
+    - holds: won(blue,0)
+  - id: b_rounds_unchanged
+    role: unchanged
+    says: the round count rises
+    state: round(1) won(red,0) won(blue,0)
+    play: red=allocate(5,0,0) blue=allocate(0,2,3)
+    expect:
+    - holds: round(2)
+- id: full_no_rounds
+  rule: rounds
+  kind: coverage
+  summary: 'There is no count of rounds and no end after three: play goes on for ever.'
+  edits:
+  - remove: 'init(round(1))
+
+      '
+  - remove: 'next(round(M)) :- true(round(N)) & succ(N,M)
+
+      '
+  - remove: 'terminal :- true(round(4))
+
+      '
+  probes:
+  - id: a_no_end
+    role: changed
+    says: after three rounds the game goes on
+    state: round(4) won(red,2) won(blue,1)
+    expect:
+    - terminal: false
+  - id: b_round_won_unchanged
+    role: unchanged
+    says: blue wins the round with two battlefields
+    state: round(1) won(red,0) won(blue,0)
+    play: red=allocate(5,0,0) blue=allocate(0,2,3)
+    expect:
+    - holds: won(blue,1)
+- id: full_no_winning
+  rule: winning
+  kind: coverage
+  summary: 'Rounds are not counted toward a winner and nobody is paid: the game ends after three rounds with no goal value.'
+  edits:
+  - remove: 'init(won(red,0))
+
+      '
+  - remove: 'init(won(blue,0))
+
+      '
+  - remove: 'next(won(P,M)) :- roundwin(P) & true(won(P,N)) & succ(N,M)
+
+      '
+  - remove: 'next(won(P,N)) :- true(won(P,N)) & ~roundwin(P)
+
+      '
+  - remove: 'ahead(P) :- true(won(P,N)) & opponent(P,Q) & true(won(Q,M)) & more(N,M)
+
+      '
+  - remove: 'goal(P,100) :- ahead(P)
+
+      '
+  - remove: 'goal(P,0) :- opponent(P,Q) & ahead(Q)
+
+      '
+  - remove: 'goal(P,50) :- role(P) & ~ahead(P) & opponent(P,Q) & ~ahead(Q)
+
+      '
+  probes:
+  - id: a_no_payoff
+    role: changed
+    says: after three rounds nobody is paid
+    state: round(4) won(red,2) won(blue,1)
+    expect:
+    - terminal: true
+    - goals: red
+      are: ''
+  - id: b_ends_unchanged
+    role: unchanged
+    says: after three rounds the game is over
+    state: round(4) won(red,2) won(blue,1)
+    expect:
+    - terminal: true

@@ -42,7 +42,11 @@ def test_the_second_batch():
     assert all(catalog.game(g).split == 'heldout' for g in BATCH2)
     families = {catalog.game(g).family for g in BATCH2}
     assert len(families) == 6
-    others = {g.family for g in catalog.GAMES if g.name not in BATCH2}
+    # Batch 3 (#584) may hold relatives of earlier held-out games (Go is
+    # in Atari Go's family); the family rule keeps held-out families out
+    # of development and test, which this still checks, with batch 1.
+    others = {g.family for g in catalog.GAMES if g.name not in BATCH2
+              and g.name not in catalog.HELDOUT_BATCH_3}
     assert not families & others
     # at least three with hidden information or chance
     hidden = [g for g in BATCH2 if 'sees(' in _text(g)

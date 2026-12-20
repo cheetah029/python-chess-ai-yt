@@ -1,0 +1,224 @@
+# Full-coverage reference variants for the sealed-bid auction (Paper A held-out set,
+# batch 3, #584).
+# GDL-II. item(N): the item being sold (3 after the second);
+# phase(valuing|bidding); coins(P,N); gained(P,V): value won so far;
+# worth(P,V): P's private value for the current item.
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: sealed_bid_auction
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-15, issue #584'
+rules:
+- bidding
+- items
+- paying
+- scoring
+- seeing
+- tie_break
+- valuing
+targeted: {}
+not_covered:
+  seeing: 'Percepts only: the value, bid and winner percepts change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
+changes:
+- id: full_no_valuing
+  rule: valuing
+  kind: coverage
+  summary: 'No values are given: chance only passes (PASS) in the valuing phase, an item won is worth nothing (the winner''s gains are no longer recorded), and the bidding comes round after each item as before.'
+  edits:
+  - replace: legal(random,values(A,B)) :- true(phase(valuing)) & value(A) & value(B)
+    with: legal(random,noop) :- true(phase(valuing))
+  - remove: 'next(worth(red,A)) :- does(random,values(A,B))
+
+      '
+  - remove: 'next(worth(blue,B)) :- does(random,values(A,B))
+
+      '
+  - remove: 'value(1)
+
+      '
+  - remove: 'value(2)
+
+      '
+  - remove: 'value(3)
+
+      '
+  probes:
+  - id: a_chance_passes
+    role: changed
+    says: in the valuing phase chance can only pass
+    state: item(1) phase(valuing) coins(red,4) coins(blue,4) gained(red,0) gained(blue,0)
+    expect:
+    - moves: random
+      are: noop
+  - id: b_bidding_unchanged
+    role: unchanged
+    says: red may bid up to 4
+    state: item(1) phase(bidding) coins(red,4) coins(blue,4) gained(red,0) gained(blue,0) worth(red,3) worth(blue,1)
+    expect:
+    - legal: red bid(4)
+- id: full_no_bidding
+  rule: bidding
+  kind: coverage
+  summary: 'Nobody bids: in the bidding phase the bidders can only pass (PASS) and no item is won.'
+  edits:
+  - replace: legal(P,bid(B)) :- true(phase(bidding)) & true(coins(P,C)) & coin(B) & ~more(B,C)
+    with: legal(P,noop) :- true(phase(bidding)) & bidder(P)
+  - remove: 'winner(P) :- does(P,bid(A)) & opponent(P,Q) & does(Q,bid(B)) & more(A,B)
+
+      '
+  - remove: 'init(coins(red,4))
+
+      '
+  - remove: 'init(coins(blue,4))
+
+      '
+  probes:
+  - id: a_only_pass
+    role: changed
+    says: in the bidding phase red can only pass
+    state: item(1) phase(bidding) coins(red,4) coins(blue,4) gained(red,0) gained(blue,0) worth(red,3) worth(blue,1)
+    expect:
+    - moves: red
+      are: noop
+  - id: b_valuing_unchanged
+    role: unchanged
+    says: chance still gives the values
+    state: item(1) phase(valuing) coins(red,4) coins(blue,4) gained(red,0) gained(blue,0)
+    expect:
+    - legal: random values(3,1)
+- id: full_no_paying
+  rule: paying
+  kind: coverage
+  summary: 'The winner pays nothing: coins never change.'
+  edits:
+  - remove: 'next(coins(P,R)) :- winner(P) & true(coins(P,C)) & does(P,bid(B)) & plus(R,B,C)
+
+      '
+  - replace: next(coins(P,C)) :- true(coins(P,C)) & ~winner(P)
+    with: next(coins(P,C)) :- true(coins(P,C))
+  probes:
+  - id: a_no_payment
+    role: changed
+    says: red wins with a bid of 2 and keeps its 4 coins
+    state: item(1) phase(bidding) coins(red,4) coins(blue,4) gained(red,0) gained(blue,0) worth(red,3) worth(blue,1)
+    play: red=bid(2) blue=bid(1) random=toss(blue)
+    expect:
+    - holds: coins(red,4)
+  - id: b_gain_unchanged
+    role: unchanged
+    says: red gains the value 3
+    state: item(1) phase(bidding) coins(red,4) coins(blue,4) gained(red,0) gained(blue,0) worth(red,3) worth(blue,1)
+    play: red=bid(2) blue=bid(1) random=toss(blue)
+    expect:
+    - holds: gained(red,3)
+- id: full_no_tie_break
+  rule: tie_break
+  kind: coverage
+  summary: 'No coin is tossed: chance passes in the bidding phase, and equal bids win the item for nobody.'
+  edits:
+  - replace: legal(random,toss(P)) :- true(phase(bidding)) & bidder(P)
+    with: legal(random,noop) :- true(phase(bidding))
+  - remove: 'winner(P) :- does(P,bid(A)) & opponent(P,Q) & does(Q,bid(A)) & does(random,toss(P))
+
+      '
+  probes:
+  - id: a_tie_nobody
+    role: changed
+    says: 'equal bids: nobody pays or gains'
+    state: item(1) phase(bidding) coins(red,4) coins(blue,4) gained(red,0) gained(blue,0) worth(red,3) worth(blue,1)
+    play: red=bid(2) blue=bid(2) random=noop
+    expect:
+    - holds: coins(blue,4)
+    - holds: gained(blue,0)
+  - id: b_bids_unchanged
+    role: unchanged
+    says: red may bid up to its 4 coins
+    state: item(1) phase(bidding) coins(red,4) coins(blue,4) gained(red,0) gained(blue,0) worth(red,3) worth(blue,1)
+    expect:
+    - legal: red bid(4)
+- id: full_no_items
+  rule: items
+  kind: coverage
+  summary: 'There is no count of items and no end after the second: items are sold for ever.'
+  edits:
+  - remove: 'init(item(1))
+
+      '
+  - remove: 'next(item(2)) :- true(item(1)) & true(phase(bidding))
+
+      '
+  - remove: 'next(item(3)) :- true(item(2)) & true(phase(bidding))
+
+      '
+  - remove: 'next(item(N)) :- true(item(N)) & true(phase(valuing))
+
+      '
+  - remove: 'terminal :- true(item(3))
+
+      '
+  probes:
+  - id: a_no_end
+    role: changed
+    says: after two items the game goes on
+    state: item(3) phase(valuing) coins(red,2) coins(blue,4) gained(red,3) gained(blue,0)
+    expect:
+    - terminal: false
+  - id: b_payment_unchanged
+    role: unchanged
+    says: the winner pays its bid
+    state: item(1) phase(bidding) coins(red,4) coins(blue,4) gained(red,0) gained(blue,0) worth(red,3) worth(blue,1)
+    play: red=bid(2) blue=bid(1) random=toss(blue)
+    expect:
+    - holds: coins(red,2)
+- id: full_no_scoring
+  rule: scoring
+  kind: coverage
+  summary: 'Nothing is counted at the end: no gains are kept and nobody is paid.'
+  edits:
+  - remove: 'init(gained(red,0))
+
+      '
+  - remove: 'init(gained(blue,0))
+
+      '
+  - remove: 'next(gained(P,G)) :- winner(P) & true(gained(P,F)) & true(worth(P,V)) & plus(F,V,G)
+
+      '
+  - remove: 'next(gained(P,F)) :- true(gained(P,F)) & ~winner(P)
+
+      '
+  - remove: 'total(P,T) :- true(gained(P,G)) & true(coins(P,C)) & plus(G,C,T)
+
+      '
+  - remove: 'ahead(P) :- total(P,T) & opponent(P,Q) & total(Q,U) & more(T,U)
+
+      '
+  - remove: 'goal(P,100) :- ahead(P)
+
+      '
+  - remove: 'goal(P,0) :- opponent(P,Q) & ahead(Q)
+
+      '
+  - remove: 'goal(P,50) :- bidder(P) & ~ahead(P) & opponent(P,Q) & ~ahead(Q)
+
+      '
+  probes:
+  - id: a_no_payoff
+    role: changed
+    says: at the end red is not paid
+    state: item(3) phase(valuing) coins(red,2) coins(blue,4) gained(red,3) gained(blue,0)
+    expect:
+    - terminal: true
+    - goals: red
+      are: ''
+  - id: b_tie_unchanged
+    role: unchanged
+    says: equal bids go to the coin's winner, blue, who pays
+    state: item(1) phase(bidding) coins(red,4) coins(blue,4) gained(red,0) gained(blue,0) worth(red,3) worth(blue,1)
+    play: red=bid(2) blue=bid(2) random=toss(blue)
+    expect:
+    - holds: coins(blue,2)

@@ -1,0 +1,307 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-15
+# game: gardner_minichess
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, batch 3, #584); behaviour checked only by running the engine
+# issue: #584
+index,statement,rules,ambiguous,note
+0,role(white),,,role declaration: no rule
+1,role(black),,,role declaration: no rule
+2,"opponent(white,black)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+3,"opponent(black,white)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,index(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,index(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,index(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,index(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,index(5),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"step(n,X,Y,X,Y2) :- index(X) & succ(Y,Y2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"step(s,X,Y,X,Y2) :- index(X) & succ(Y2,Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"step(e,X,Y,X2,Y) :- succ(X,X2) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"step(w,X,Y,X2,Y) :- succ(X2,X) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"step(ne,X,Y,X2,Y2) :- succ(X,X2) & succ(Y,Y2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"step(nw,X,Y,X2,Y2) :- succ(X2,X) & succ(Y,Y2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"step(se,X,Y,X2,Y2) :- succ(X,X2) & succ(Y2,Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"step(sw,X,Y,X2,Y2) :- succ(X2,X) & succ(Y2,Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,orth(n),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+22,orth(s),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+23,orth(e),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+24,orth(w),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+25,diag(ne),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+26,diag(nw),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+27,diag(se),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+28,diag(sw),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+29,"slides(rook,D) :- orth(D)",rook,,which way the piece slides: its move
+30,"slides(bishop,D) :- diag(D)",bishop,,which way the piece slides: its move
+31,"slides(queen,D) :- orth(D)",queen,,which way the piece slides: its move
+32,"slides(queen,D) :- diag(D)",queen,,which way the piece slides: its move
+33,"one(A,B) :- succ(A,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+34,"one(A,B) :- succ(B,A)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+35,"two(A,B) :- succ(A,M) & succ(M,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+36,"two(A,B) :- succ(B,M) & succ(M,A)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+37,"leap(X,Y,X2,Y2) :- one(X,X2) & two(Y,Y2)",knight,,the knight's jump
+38,"leap(X,Y,X2,Y2) :- two(X,X2) & one(Y,Y2)",knight,,the knight's jump
+39,"forward(white,Y,Y2) :- succ(Y,Y2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+40,"forward(black,Y,Y2) :- succ(Y2,Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+41,"lastrow(white,5)",promotion,,the row where a pawn promotes
+42,"lastrow(black,1)",promotion,,the row where a pawn promotes
+43,promo(queen),promotion,,the pieces a pawn may become
+44,promo(rook),promotion,,the pieces a pawn may become
+45,promo(bishop),promotion,,the pieces a pawn may become
+46,promo(knight),promotion,,the pieces a pawn may become
+47,"differs(A,B,X,Y) :- index(A) & index(B) & index(X) & index(Y) & distinct(A,X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+48,"differs(A,B,X,Y) :- index(A) & index(B) & index(X) & index(Y) & distinct(B,Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+49,"init(at(1,1,white,rook))",rook,,a piece type's starting placement belongs to its rule
+50,"init(at(2,1,white,knight))",knight,,a piece type's starting placement belongs to its rule
+51,"init(at(3,1,white,bishop))",bishop,,a piece type's starting placement belongs to its rule
+52,"init(at(4,1,white,queen))",queen,,a piece type's starting placement belongs to its rule
+53,"init(at(5,1,white,king))",king,,a piece type's starting placement belongs to its rule
+54,"init(at(1,2,white,pawn))",pawn,,a piece type's starting placement belongs to its rule
+55,"init(at(2,2,white,pawn))",pawn,,a piece type's starting placement belongs to its rule
+56,"init(at(3,2,white,pawn))",pawn,,a piece type's starting placement belongs to its rule
+57,"init(at(4,2,white,pawn))",pawn,,a piece type's starting placement belongs to its rule
+58,"init(at(5,2,white,pawn))",pawn,,a piece type's starting placement belongs to its rule
+59,"init(at(1,4,black,pawn))",pawn,,a piece type's starting placement belongs to its rule
+60,"init(at(2,4,black,pawn))",pawn,,a piece type's starting placement belongs to its rule
+61,"init(at(3,4,black,pawn))",pawn,,a piece type's starting placement belongs to its rule
+62,"init(at(4,4,black,pawn))",pawn,,a piece type's starting placement belongs to its rule
+63,"init(at(5,4,black,pawn))",pawn,,a piece type's starting placement belongs to its rule
+64,"init(at(1,5,black,rook))",rook,,a piece type's starting placement belongs to its rule
+65,"init(at(2,5,black,knight))",knight,,a piece type's starting placement belongs to its rule
+66,"init(at(3,5,black,bishop))",bishop,,a piece type's starting placement belongs to its rule
+67,"init(at(4,5,black,queen))",queen,,a piece type's starting placement belongs to its rule
+68,"init(at(5,5,black,king))",king,,a piece type's starting placement belongs to its rule
+69,init(control(white)),alternation,,
+70,init(quiet(0)),seventy_five_moves,,
+71,"occupied(X,Y) :- true(at(X,Y,C,K))",rook;bishop;queen;pawn;check,y,"which squares hold a piece: read by sliding, the pawn's step and the check test"
+72,"own(P,X,Y) :- true(at(X,Y,P,K))",moving,,no piece may take one of its own side
+73,"ray(X,Y,D,X2,Y2) :- step(D,X,Y,X2,Y2)",rook;bishop;queen,y,sliding over empty squares: the three sliding moves
+74,"ray(X,Y,D,X3,Y3) :- ray(X,Y,D,X2,Y2) & ~occupied(X2,Y2) & step(D,X2,Y2,X3,Y3)",rook;bishop;queen,y,sliding over empty squares: the three sliding moves
+75,"pseudo(P,X,Y,X2,Y2) :- true(control(P)) & true(at(X,Y,P,K)) & slides(K,D) & ray(X,Y,D,X2,Y2) & ~own(P,X2,Y2)",rook;bishop;queen,y,the sliding pieces' moves
+76,"pseudo(P,X,Y,X2,Y2) :- true(control(P)) & true(at(X,Y,P,knight)) & leap(X,Y,X2,Y2) & ~own(P,X2,Y2)",knight,,
+77,"pseudo(P,X,Y,X2,Y2) :- true(control(P)) & true(at(X,Y,P,king)) & step(D,X,Y,X2,Y2) & ~own(P,X2,Y2)",king,,
+78,"pseudo(P,X,Y,X,Y2) :- true(control(P)) & true(at(X,Y,P,pawn)) & forward(P,Y,Y2) & ~occupied(X,Y2)",pawn,,
+79,"pseudo(P,X,Y,X2,Y2) :- true(control(P)) & true(at(X,Y,P,pawn)) & forward(P,Y,Y2) & one(X,X2) & opponent(P,Q) & true(at(X2,Y2,Q,J))",pawn,,
+80,"kingafter(P,X,Y,X2,Y2,X2,Y2) :- pseudo(P,X,Y,X2,Y2) & true(at(X,Y,P,king))",check,,
+81,"kingafter(P,X,Y,X2,Y2,A,B) :- pseudo(P,X,Y,X2,Y2) & ~true(at(X,Y,P,king)) & true(at(A,B,P,king))",check,,
+82,"look(P,X,Y,X2,Y2,D,A,B) :- kingafter(P,X,Y,X2,Y2,KX,KY) & step(D,KX,KY,A,B)",check,,
+83,"look(P,X,Y,X2,Y2,D,A2,B2) :- look(P,X,Y,X2,Y2,D,X,Y) & step(D,X,Y,A2,B2)",check,,
+84,"look(P,X,Y,X2,Y2,D,A2,B2) :- look(P,X,Y,X2,Y2,D,A,B) & ~occupied(A,B) & differs(A,B,X2,Y2) & step(D,A,B,A2,B2)",check,,
+85,"exposed(P,X,Y,X2,Y2) :- look(P,X,Y,X2,Y2,D,A,B) & opponent(P,Q) & true(at(A,B,Q,K)) & slides(K,D) & differs(A,B,X2,Y2)",check,,
+86,"exposed(P,X,Y,X2,Y2) :- kingafter(P,X,Y,X2,Y2,KX,KY) & opponent(P,Q) & true(at(A,B,Q,knight)) & leap(A,B,KX,KY) & differs(A,B,X2,Y2)",check,,
+87,"exposed(P,X,Y,X2,Y2) :- kingafter(P,X,Y,X2,Y2,KX,KY) & opponent(P,Q) & true(at(A,B,Q,king)) & step(D,A,B,KX,KY)",check,,
+88,"exposed(P,X,Y,X2,Y2) :- kingafter(P,X,Y,X2,Y2,KX,KY) & opponent(P,Q) & true(at(A,B,Q,pawn)) & forward(Q,B,KY) & one(A,KX) & differs(A,B,X2,Y2)",check,,
+89,"safe(P,X,Y,X2,Y2) :- pseudo(P,X,Y,X2,Y2) & ~exposed(P,X,Y,X2,Y2)",check,,
+90,"kingnow(P,X,Y) :- true(control(P)) & true(at(X,Y,P,king))",checkmate,,
+91,"lookn(P,D,A,B) :- kingnow(P,X,Y) & step(D,X,Y,A,B)",checkmate,,
+92,"lookn(P,D,A2,B2) :- lookn(P,D,A,B) & ~occupied(A,B) & step(D,A,B,A2,B2)",checkmate,,
+93,"incheck(P) :- lookn(P,D,A,B) & opponent(P,Q) & true(at(A,B,Q,K)) & slides(K,D)",checkmate,,
+94,"incheck(P) :- kingnow(P,X,Y) & opponent(P,Q) & true(at(A,B,Q,knight)) & leap(A,B,X,Y)",checkmate,,
+95,"incheck(P) :- kingnow(P,X,Y) & opponent(P,Q) & true(at(A,B,Q,pawn)) & forward(Q,B,Y) & one(A,X)",checkmate,,
+96,"promoting(P,X,Y,Y2) :- true(at(X,Y,P,pawn)) & lastrow(P,Y2)",promotion,,
+97,"legal(P,move(X,Y,X2,Y2)) :- safe(P,X,Y,X2,Y2) & ~promoting(P,X,Y,Y2)",moving;promotion,y,an ordinary move: any safe move that is not a promotion
+98,"legal(P,promote(X,Y,X2,Y2,K)) :- safe(P,X,Y,X2,Y2) & promoting(P,X,Y,Y2) & promo(K)",promotion,,
+99,"legal(P,noop) :- opponent(P,Q) & true(control(Q))",alternation,,
+100,"next(control(Q)) :- true(control(P)) & opponent(P,Q)",alternation,,
+101,"next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K))",moving,,
+102,"next(at(X2,Y2,P,K)) :- does(P,promote(X,Y,X2,Y2,K))",promotion,,
+103,"touched(X,Y) :- does(P,move(X,Y,X2,Y2))",moving,,
+104,"touched(X2,Y2) :- does(P,move(X,Y,X2,Y2))",moving,,
+105,"touched(X,Y) :- does(P,promote(X,Y,X2,Y2,K))",promotion,,
+106,"touched(X2,Y2) :- does(P,promote(X,Y,X2,Y2,K))",promotion,,
+107,"next(at(A,B,C,K)) :- true(at(A,B,C,K)) & ~touched(A,B)",moving,,
+108,"irreversible :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,pawn))",seventy_five_moves;repetition,y,a capture or a pawn move resets the count and clears the record
+109,"irreversible :- does(P,move(X,Y,X2,Y2)) & occupied(X2,Y2)",seventy_five_moves;repetition,y,a capture or a pawn move resets the count and clears the record
+110,"irreversible :- does(P,promote(X,Y,X2,Y2,K))",seventy_five_moves;repetition,y,a capture or a pawn move resets the count and clears the record
+111,next(quiet(0)) :- irreversible,seventy_five_moves,,
+112,"next(quiet(M)) :- true(quiet(N)) & ~irreversible & tick(N,M)",seventy_five_moves,,
+113,"tick(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+114,"tick(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+115,"tick(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+116,"tick(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+117,"tick(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+118,"tick(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+119,"tick(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+120,"tick(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+121,"tick(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+122,"tick(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+123,"tick(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+124,"tick(11,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+125,"tick(12,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+126,"tick(13,14)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+127,"tick(14,15)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+128,"tick(15,16)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+129,"tick(16,17)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+130,"tick(17,18)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+131,"tick(18,19)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+132,"tick(19,20)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+133,"tick(20,21)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+134,"tick(21,22)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+135,"tick(22,23)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+136,"tick(23,24)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+137,"tick(24,25)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+138,"tick(25,26)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+139,"tick(26,27)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+140,"tick(27,28)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+141,"tick(28,29)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+142,"tick(29,30)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+143,"tick(30,31)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+144,"tick(31,32)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+145,"tick(32,33)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+146,"tick(33,34)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+147,"tick(34,35)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+148,"tick(35,36)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+149,"tick(36,37)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+150,"tick(37,38)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+151,"tick(38,39)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+152,"tick(39,40)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+153,"tick(40,41)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+154,"tick(41,42)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+155,"tick(42,43)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+156,"tick(43,44)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+157,"tick(44,45)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+158,"tick(45,46)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+159,"tick(46,47)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+160,"tick(47,48)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+161,"tick(48,49)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+162,"tick(49,50)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+163,"tick(50,51)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+164,"tick(51,52)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+165,"tick(52,53)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+166,"tick(53,54)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+167,"tick(54,55)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+168,"tick(55,56)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+169,"tick(56,57)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+170,"tick(57,58)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+171,"tick(58,59)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+172,"tick(59,60)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+173,"tick(60,61)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+174,"tick(61,62)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+175,"tick(62,63)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+176,"tick(63,64)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+177,"tick(64,65)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+178,"tick(65,66)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+179,"tick(66,67)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+180,"tick(67,68)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+181,"tick(68,69)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+182,"tick(69,70)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+183,"tick(70,71)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+184,"tick(71,72)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+185,"tick(72,73)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+186,"tick(73,74)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+187,"tick(74,75)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+188,"tick(75,76)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+189,"tick(76,77)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+190,"tick(77,78)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+191,"tick(78,79)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+192,"tick(79,80)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+193,"tick(80,81)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+194,"tick(81,82)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+195,"tick(82,83)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+196,"tick(83,84)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+197,"tick(84,85)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+198,"tick(85,86)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+199,"tick(86,87)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+200,"tick(87,88)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+201,"tick(88,89)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+202,"tick(89,90)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+203,"tick(90,91)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+204,"tick(91,92)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+205,"tick(92,93)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+206,"tick(93,94)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+207,"tick(94,95)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+208,"tick(95,96)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+209,"tick(96,97)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+210,"tick(97,98)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+211,"tick(98,99)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+212,"tick(99,100)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+213,"tick(100,101)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+214,"tick(101,102)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+215,"tick(102,103)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+216,"tick(103,104)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+217,"tick(104,105)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+218,"tick(105,106)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+219,"tick(106,107)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+220,"tick(107,108)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+221,"tick(108,109)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+222,"tick(109,110)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+223,"tick(110,111)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+224,"tick(111,112)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+225,"tick(112,113)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+226,"tick(113,114)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+227,"tick(114,115)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+228,"tick(115,116)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+229,"tick(116,117)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+230,"tick(117,118)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+231,"tick(118,119)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+232,"tick(119,120)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+233,"tick(120,121)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+234,"tick(121,122)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+235,"tick(122,123)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+236,"tick(123,124)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+237,"tick(124,125)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+238,"tick(125,126)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+239,"tick(126,127)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+240,"tick(127,128)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+241,"tick(128,129)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+242,"tick(129,130)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+243,"tick(130,131)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+244,"tick(131,132)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+245,"tick(132,133)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+246,"tick(133,134)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+247,"tick(134,135)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+248,"tick(135,136)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+249,"tick(136,137)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+250,"tick(137,138)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+251,"tick(138,139)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+252,"tick(139,140)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+253,"tick(140,141)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+254,"tick(141,142)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+255,"tick(142,143)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+256,"tick(143,144)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+257,"tick(144,145)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+258,"tick(145,146)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+259,"tick(146,147)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+260,"tick(147,148)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+261,"tick(148,149)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+262,"tick(149,150)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+263,"tick(150,151)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+264,"code(white,king,wk)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+265,"code(white,queen,wq)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+266,"code(white,rook,wr)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+267,"code(white,bishop,wb)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+268,"code(white,knight,wn)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+269,"code(white,pawn,wp)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+270,"code(black,king,bk)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+271,"code(black,queen,bq)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+272,"code(black,rook,br)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+273,"code(black,bishop,bb)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+274,"code(black,knight,bn)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+275,"code(black,pawn,bp)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+276,"sq(X,Y,C) :- true(at(X,Y,P,K)) & code(P,K,C)",repetition,,
+277,"sq(X,Y,e) :- index(X) & index(Y) & ~occupied(X,Y)",repetition,,
+278,"row(Y,r(A,B,C,D,E)) :- sq(1,Y,A) & sq(2,Y,B) & sq(3,Y,C) & sq(4,Y,D) & sq(5,Y,E)",repetition,,
+279,"position(pos(R1,R2,R3,R4,R5,P)) :- row(1,R1) & row(2,R2) & row(3,R3) & row(4,R4) & row(5,R5) & true(control(P))",repetition,,
+280,"count(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+281,"count(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+282,"count(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+283,"recorded(S) :- true(seen(S,N))",repetition,,
+284,"next(seen(S,1)) :- position(S) & ~recorded(S) & ~irreversible",repetition,,
+285,"next(seen(S,M)) :- position(S) & true(seen(S,N)) & count(N,M) & ~irreversible",repetition,,
+286,"next(seen(S,N)) :- true(seen(S,N)) & ~position(S) & ~irreversible",repetition,,
+287,"repeated :- position(S) & true(seen(S,4))",repetition,,
+288,"mobile(P) :- safe(P,X,Y,X2,Y2)",checkmate;stalemate,y,a player with no legal move: mated or stalemated
+289,stuck(P) :- true(control(P)) & ~mobile(P),checkmate;stalemate,y,a player with no legal move: mated or stalemated
+290,mated(P) :- stuck(P) & incheck(P),checkmate,,
+291,decided :- mated(P),checkmate,,
+292,drawn :- stuck(P) & ~incheck(P),stalemate,,
+293,drawn :- repeated,repetition,,
+294,drawn :- true(quiet(150)),seventy_five_moves,,
+295,terminal :- decided,checkmate,,
+296,terminal :- drawn,stalemate;repetition;seventy_five_moves,y,every draw ends the game
+297,"goal(P,0) :- mated(P)",checkmate,,
+298,"goal(P,100) :- opponent(P,Q) & mated(Q)",checkmate,,
+299,"goal(P,50) :- role(P) & drawn & ~decided",stalemate;repetition;seventy_five_moves,y,every draw scores 50

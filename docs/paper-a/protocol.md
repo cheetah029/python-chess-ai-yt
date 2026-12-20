@@ -437,6 +437,49 @@ first batch's, they are not the work of a second, fresh agent: the
 author of the references knew the games' design. They are provisional
 like every sheet.
 
+### The held-out games, batch 3 (#584, 2026-12-15)
+
+Decided with the user while batch 3 was built: real games keep their
+real names, rules and component names; games too large at full size are
+labelled mini versions. Each game was written by Claude in infix HRF
+from rules first stated in plain words, is fingerprinted in the guard,
+and was never grouped by any method. Every game ends by its own rules
+alone (the user's rule of 2026-12-14); where the tradition has a draw
+rule for endless play it is written in, with the record in the state.
+
+| game | statements | rules | kind | check against the simulator | result |
+|---|---|---|---|---|---|
+| go_5x5 | 145 | 9 | Go (Atari Go's family): captures, no suicide, simple ko, two passes end, area scoring, no komi; a third repetition ends drawn (the Japanese "no result" tradition) | 150 random games | 0 problems |
+| gardner_minichess | 300 | 14 | chess on 5x5: check, promotion, mate and stalemate, FIDE's automatic fivefold-repetition and 75-move draws (the dead-position rule is left out, disclosed in the header) | 25 random games | 0 problems |
+| stratego_mini | 81 | 8 | GDL-II: hidden ranks, a hidden simultaneous setup, battles, the flag; a third repetition draws | 150 random games | 0 problems |
+| colonel_blotto_mini | 39 | 5 | simultaneous allocation, three rounds | all 20 reachable states | 0 problems |
+| dominoes_double3 | 131 | 8 | GDL-II, chance: the draw game with a double-three set | 150 random games | 0 problems |
+| yahtzee | 262 | 16 | GDL-II, chance: the real dice game for two (rerolls, thirteen boxes, the upper and yahtzee bonuses, the joker rules); totals as decimal digits (the largest possible total, 1,575, is below the top of 9,999) | 50 random games | 0 problems |
+| sealed_bid_auction | 64 | 7 | GDL-II, chance: private values, first-price sealed bids, a coin for ties | all 585 reachable states | 0 problems |
+
+Lengths in plies over 1,000 simulator games with uniformly random moves
+to their natural end (median / 95th percentile / longest): Go 34 / 71 /
+114; minichess 211 / 346 / 561 (723 draws, 277 mates; most draws by the
+75-move rule); Stratego 28 / 53 / 89; Blotto 3; dominoes 12 / 18 / 22;
+Yahtzee 297 / 320 / 339 (26 scored turns; random play never reached the
+upper bonus, so the hand-built tests cover both bonuses and the joker
+rules); auction 4. Go, minichess and Stratego have finitely many positions and
+a repetition rule, so every play ends; the others end by their
+structure. No number table is reached at its top (tested).
+
+The check fails on two mutated descriptions per game, and hand-built
+positions cover ko, suicide, area scoring, mate, stalemate, a pin,
+promotion, the 75-move rule and its reset, battles and the flag,
+drawing and a blocked count, and a coin toss
+(`lgref/tests/test_paper_a_heldout_batch3.py`).
+
+**Their references** were written by the same author before any
+grouping method was run on them: sheets, kinds, fixed-table verdicts
+(listed by hand, then checked against the coded cut
+`setup.fixed_table_candidates`, a syntactic computation, not a
+grouping), full-coverage removals (`reference-coverage.md`) and blank
+packets.
+
 ## Reference variants and probes
 
 Each dev game has prespecified changes, written as exact text edits.
@@ -1399,6 +1442,20 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   - *Results.* The frozen versions' results on the two games are run
     and reported post-freeze, never pooled silently with the frozen
     numbers.
+- **2026-12-15 (#584), seven more held-out games (batch 3), at the
+  user's decision.**
+  - *What.* A third batch of seven held-out games in the same set
+    (`catalog.HELDOUT_BATCH_3`; see "The held-out games, batch 3"):
+    real games under their real names and rules, mini versions where
+    the full game is too large. The development and test sets do not
+    change.
+  - *Blindness.* Each game is fingerprinted in the guard
+    (`lgref/identify/heldout_fingerprints.json`), which refuses every
+    grouping method on all nineteen held-out games until the declared
+    final run. No grouping method was run on them. Their references
+    were written by the games' author, blind to groupings and results,
+    not by a second agent, as for the second batch.
+  - *No recorded number changes.* No record covers a held-out game.
 
 - **2026-12-14 (#575), no artificial limits, at the user's decision.**
   - *The rule.* A game ends only by its own natural rules. A limit added

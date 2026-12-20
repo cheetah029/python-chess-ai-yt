@@ -1,0 +1,494 @@
+# Full-coverage reference variants for Gardner's minichess (Paper A held-out set,
+# batch 3, #584).
+# at(X,Y,C,K): C's piece K on (X,Y); control(C); quiet(N): plies since
+# the last capture or pawn move; seen(pos(...),N): a position seen N
+# times since then.
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: gardner_minichess
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-15, issue #584'
+rules:
+- alternation
+- bishop
+- check
+- checkmate
+- king
+- knight
+- moving
+- pawn
+- promotion
+- queen
+- repetition
+- rook
+- seventy_five_moves
+- stalemate
+targeted: {}
+not_covered:
+  moving: Without ordinary moves only promotions are left, and at the start no pawn can promote, so white has no legal move; the game's no-move test still sees the moves (it reads the safety test, not the legal moves), so the start is not over either. A non-terminal state with no legal move is not a game (tested).
+changes:
+- id: full_no_king
+  rule: king
+  kind: coverage
+  summary: The king cannot move. It stays on the board, since check and mate are about it (the placement convention).
+  edits:
+  - remove: 'pseudo(P,X,Y,X2,Y2) :- true(control(P)) & true(at(X,Y,P,king)) & step(D,X,Y,X2,Y2) & ~own(P,X2,Y2)
+
+      '
+  probes:
+  - id: a_king_stays
+    role: changed
+    says: white's king may not step to (5,2)
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(5,1,5,2)
+      is: false
+  - id: b_knight_unchanged
+    role: unchanged
+    says: white's knight may jump to (3,3)
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(2,1,3,3)
+- id: full_no_queen
+  rule: queen
+  kind: coverage
+  summary: 'There is no queen: the queens are not on the board at the start, and a queen (promoted, or in a probe) neither moves nor attacks.'
+  edits:
+  - remove: 'init(at(4,1,white,queen))
+
+      '
+  - remove: 'init(at(4,5,black,queen))
+
+      '
+  - remove: 'slides(queen,D) :- orth(D)
+
+      '
+  - remove: 'slides(queen,D) :- diag(D)
+
+      '
+  probes:
+  - id: a_queen_cannot_move
+    role: changed
+    says: white's queen may not move
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(4,2,4,3)
+      is: false
+  - id: b_rook_unchanged
+    role: unchanged
+    says: white's rook may move up
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(1,1,1,2)
+- id: full_no_rook
+  rule: rook
+  kind: coverage
+  summary: 'There is no rook: the rooks are not on the board at the start, and a rook neither moves nor attacks.'
+  edits:
+  - remove: 'init(at(1,1,white,rook))
+
+      '
+  - remove: 'init(at(1,5,black,rook))
+
+      '
+  - remove: 'slides(rook,D) :- orth(D)
+
+      '
+  probes:
+  - id: a_rook_cannot_move
+    role: changed
+    says: white's rook may not move
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(1,1,1,2)
+      is: false
+  - id: b_knight_unchanged
+    role: unchanged
+    says: white's knight may jump to (3,3)
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(2,1,3,3)
+- id: full_no_bishop
+  rule: bishop
+  kind: coverage
+  summary: 'There is no bishop: the bishops are not on the board at the start, and a bishop neither moves nor attacks.'
+  edits:
+  - remove: 'init(at(3,1,white,bishop))
+
+      '
+  - remove: 'init(at(3,5,black,bishop))
+
+      '
+  - remove: 'slides(bishop,D) :- diag(D)
+
+      '
+  probes:
+  - id: a_bishop_cannot_move
+    role: changed
+    says: white's bishop may not move to (2,2)
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(3,1,2,2)
+      is: false
+  - id: b_rook_unchanged
+    role: unchanged
+    says: white's rook may move up
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(1,1,1,2)
+- id: full_no_knight
+  rule: knight
+  kind: coverage
+  summary: 'There is no knight: the knights are not on the board at the start, and a knight neither moves nor attacks.'
+  edits:
+  - remove: 'init(at(2,1,white,knight))
+
+      '
+  - remove: 'init(at(2,5,black,knight))
+
+      '
+  - remove: 'pseudo(P,X,Y,X2,Y2) :- true(control(P)) & true(at(X,Y,P,knight)) & leap(X,Y,X2,Y2) & ~own(P,X2,Y2)
+
+      '
+  - remove: 'leap(X,Y,X2,Y2) :- one(X,X2) & two(Y,Y2)
+
+      '
+  - remove: 'leap(X,Y,X2,Y2) :- two(X,X2) & one(Y,Y2)
+
+      '
+  probes:
+  - id: a_knight_cannot_move
+    role: changed
+    says: white's knight may not jump
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(2,1,3,3)
+      is: false
+  - id: b_rook_unchanged
+    role: unchanged
+    says: white's rook may move up
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(1,1,1,2)
+- id: full_no_pawn
+  rule: pawn
+  kind: coverage
+  summary: 'There are no pawns: none is on the board at the start, and a pawn cannot move (so none is ever promoted).'
+  edits:
+  - remove: 'init(at(1,2,white,pawn))
+
+      '
+  - remove: 'init(at(2,2,white,pawn))
+
+      '
+  - remove: 'init(at(3,2,white,pawn))
+
+      '
+  - remove: 'init(at(4,2,white,pawn))
+
+      '
+  - remove: 'init(at(5,2,white,pawn))
+
+      '
+  - remove: 'init(at(1,4,black,pawn))
+
+      '
+  - remove: 'init(at(2,4,black,pawn))
+
+      '
+  - remove: 'init(at(3,4,black,pawn))
+
+      '
+  - remove: 'init(at(4,4,black,pawn))
+
+      '
+  - remove: 'init(at(5,4,black,pawn))
+
+      '
+  - remove: 'pseudo(P,X,Y,X,Y2) :- true(control(P)) & true(at(X,Y,P,pawn)) & forward(P,Y,Y2) & ~occupied(X,Y2)
+
+      '
+  - remove: 'pseudo(P,X,Y,X2,Y2) :- true(control(P)) & true(at(X,Y,P,pawn)) & forward(P,Y,Y2) & one(X,X2) & opponent(P,Q) & true(at(X2,Y2,Q,J))
+
+      '
+  probes:
+  - id: a_pawn_cannot_move
+    role: changed
+    says: white's pawn may not step forward
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(3,2,3,3)
+      is: false
+  - id: b_knight_unchanged
+    role: unchanged
+    says: white's knight may jump to (3,3)
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(2,1,3,3)
+- id: full_no_promotion
+  rule: promotion
+  kind: coverage
+  summary: A pawn reaching the last row stays a pawn (and can then no longer move).
+  edits:
+  - remove: 'promoting(P,X,Y,Y2) :- true(at(X,Y,P,pawn)) & lastrow(P,Y2)
+
+      '
+  - replace: legal(P,move(X,Y,X2,Y2)) :- safe(P,X,Y,X2,Y2) & ~promoting(P,X,Y,Y2)
+    with: legal(P,move(X,Y,X2,Y2)) :- safe(P,X,Y,X2,Y2)
+  - remove: 'legal(P,promote(X,Y,X2,Y2,K)) :- safe(P,X,Y,X2,Y2) & promoting(P,X,Y,Y2) & promo(K)
+
+      '
+  - remove: 'next(at(X2,Y2,P,K)) :- does(P,promote(X,Y,X2,Y2,K))
+
+      '
+  - remove: 'touched(X,Y) :- does(P,promote(X,Y,X2,Y2,K))
+
+      '
+  - remove: 'touched(X2,Y2) :- does(P,promote(X,Y,X2,Y2,K))
+
+      '
+  - remove: 'irreversible :- does(P,promote(X,Y,X2,Y2,K))
+
+      '
+  - remove: 'lastrow(white,5)
+
+      '
+  - remove: 'lastrow(black,1)
+
+      '
+  - remove: 'promo(queen)
+
+      '
+  - remove: 'promo(rook)
+
+      '
+  - remove: 'promo(bishop)
+
+      '
+  - remove: 'promo(knight)
+
+      '
+  probes:
+  - id: a_stays_pawn
+    role: changed
+    says: a pawn stepping onto the last row stays a pawn
+    state: at(1,4,white,pawn) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    play: white=move(1,4,1,5) black=noop
+    expect:
+    - holds: at(1,5,white,pawn)
+  - id: b_king_unchanged
+    role: unchanged
+    says: white's king may step to (4,2)
+    state: at(1,4,white,pawn) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(5,1,4,2)
+- id: full_no_check
+  rule: check
+  kind: coverage
+  summary: A move may leave the mover's own king attacked (and a king may then be taken); checkmate and stalemate keep their tests on the current position.
+  edits:
+  - replace: safe(P,X,Y,X2,Y2) :- pseudo(P,X,Y,X2,Y2) & ~exposed(P,X,Y,X2,Y2)
+    with: safe(P,X,Y,X2,Y2) :- pseudo(P,X,Y,X2,Y2)
+  - remove: 'kingafter(P,X,Y,X2,Y2,X2,Y2) :- pseudo(P,X,Y,X2,Y2) & true(at(X,Y,P,king))
+
+      '
+  - remove: 'kingafter(P,X,Y,X2,Y2,A,B) :- pseudo(P,X,Y,X2,Y2) & ~true(at(X,Y,P,king)) & true(at(A,B,P,king))
+
+      '
+  - remove: 'look(P,X,Y,X2,Y2,D,A,B) :- kingafter(P,X,Y,X2,Y2,KX,KY) & step(D,KX,KY,A,B)
+
+      '
+  - remove: 'look(P,X,Y,X2,Y2,D,A2,B2) :- look(P,X,Y,X2,Y2,D,X,Y) & step(D,X,Y,A2,B2)
+
+      '
+  - remove: 'look(P,X,Y,X2,Y2,D,A2,B2) :- look(P,X,Y,X2,Y2,D,A,B) & ~occupied(A,B) & differs(A,B,X2,Y2) & step(D,A,B,A2,B2)
+
+      '
+  - remove: 'exposed(P,X,Y,X2,Y2) :- look(P,X,Y,X2,Y2,D,A,B) & opponent(P,Q) & true(at(A,B,Q,K)) & slides(K,D) & differs(A,B,X2,Y2)
+
+      '
+  - remove: 'exposed(P,X,Y,X2,Y2) :- kingafter(P,X,Y,X2,Y2,KX,KY) & opponent(P,Q) & true(at(A,B,Q,knight)) & leap(A,B,KX,KY) & differs(A,B,X2,Y2)
+
+      '
+  - remove: 'exposed(P,X,Y,X2,Y2) :- kingafter(P,X,Y,X2,Y2,KX,KY) & opponent(P,Q) & true(at(A,B,Q,king)) & step(D,A,B,KX,KY)
+
+      '
+  - remove: 'exposed(P,X,Y,X2,Y2) :- kingafter(P,X,Y,X2,Y2,KX,KY) & opponent(P,Q) & true(at(A,B,Q,pawn)) & forward(Q,B,KY) & one(A,KX) & differs(A,B,X2,Y2)
+
+      '
+  probes:
+  - id: a_pinned_moves
+    role: changed
+    says: white's pinned rook may leave the king's file
+    state: at(1,1,white,king) at(1,2,white,rook) at(1,5,black,rook) at(5,5,black,king) control(white) quiet(0)
+    expect:
+    - legal: white move(1,2,2,2)
+  - id: b_75_unchanged
+    role: unchanged
+    says: 150 quiet plies end the game drawn
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(150)
+    expect:
+    - terminal: true
+    - goal: white 50
+- id: full_no_checkmate
+  rule: checkmate
+  kind: coverage
+  summary: 'Checkmate neither ends the game nor wins: a mated player passes (PASS) and play goes on.'
+  edits:
+  - replace: mated(P) :- stuck(P) & incheck(P)
+    with: legal(P,noop) :- stuck(P) & incheck(P)
+  - remove: 'decided :- mated(P)
+
+      '
+  - remove: 'terminal :- decided
+
+      '
+  - remove: 'goal(P,0) :- mated(P)
+
+      '
+  - remove: 'goal(P,100) :- opponent(P,Q) & mated(Q)
+
+      '
+  probes:
+  - id: a_mate_goes_on
+    role: changed
+    says: black, mated, passes and the game goes on
+    state: at(1,5,black,king) at(2,4,white,queen) at(3,3,white,king) control(black) quiet(0)
+    expect:
+    - terminal: false
+    - moves: black
+      are: noop
+  - id: b_stalemate_unchanged
+    role: unchanged
+    says: a stalemate still ends the game drawn
+    state: at(1,5,black,king) at(2,3,white,queen) at(3,3,white,king) control(black) quiet(0)
+    expect:
+    - terminal: true
+    - goal: black 50
+- id: full_no_stalemate
+  rule: stalemate
+  kind: coverage
+  summary: 'A stalemate neither ends the game nor draws: the stalemated player passes (PASS).'
+  edits:
+  - replace: drawn :- stuck(P) & ~incheck(P)
+    with: legal(P,noop) :- stuck(P) & ~incheck(P)
+  probes:
+  - id: a_stalemate_goes_on
+    role: changed
+    says: black, stalemated, passes and the game goes on
+    state: at(1,5,black,king) at(2,3,white,queen) at(3,3,white,king) control(black) quiet(0)
+    expect:
+    - terminal: false
+    - moves: black
+      are: noop
+  - id: b_mate_unchanged
+    role: unchanged
+    says: checkmate still wins
+    state: at(1,5,black,king) at(2,4,white,queen) at(3,3,white,king) control(black) quiet(0)
+    expect:
+    - terminal: true
+    - goal: white 100
+- id: full_no_repetition
+  rule: repetition
+  kind: coverage
+  summary: No record of positions is kept and a repeated position never draws.
+  edits:
+  - remove: 'sq(X,Y,C) :- true(at(X,Y,P,K)) & code(P,K,C)
+
+      '
+  - remove: 'sq(X,Y,e) :- index(X) & index(Y) & ~occupied(X,Y)
+
+      '
+  - remove: 'row(Y,r(A,B,C,D,E)) :- sq(1,Y,A) & sq(2,Y,B) & sq(3,Y,C) & sq(4,Y,D) & sq(5,Y,E)
+
+      '
+  - remove: 'position(pos(R1,R2,R3,R4,R5,P)) :- row(1,R1) & row(2,R2) & row(3,R3) & row(4,R4) & row(5,R5) & true(control(P))
+
+      '
+  - remove: 'recorded(S) :- true(seen(S,N))
+
+      '
+  - remove: 'next(seen(S,1)) :- position(S) & ~recorded(S) & ~irreversible
+
+      '
+  - remove: 'next(seen(S,M)) :- position(S) & true(seen(S,N)) & count(N,M) & ~irreversible
+
+      '
+  - remove: 'next(seen(S,N)) :- true(seen(S,N)) & ~position(S) & ~irreversible
+
+      '
+  - remove: 'repeated :- position(S) & true(seen(S,4))
+
+      '
+  - remove: 'drawn :- repeated
+
+      '
+  probes:
+  - id: a_fifth_time_goes_on
+    role: changed
+    says: a position seen four times before does not end the game
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0) seen(pos(r(wr,wn,wb,e,wk),r(e,e,wp,wq,e),r(e,e,e,e,e),r(bp,e,e,e,e),r(e,e,e,e,bk),white),4)
+    expect:
+    - terminal: false
+  - id: b_75_unchanged
+    role: unchanged
+    says: 150 quiet plies end the game drawn
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(150)
+    expect:
+    - terminal: true
+- id: full_no_seventy_five_moves
+  rule: seventy_five_moves
+  kind: coverage
+  summary: 'There is no 75-move rule: quiet play never ends the game by itself.'
+  edits:
+  - remove: 'init(quiet(0))
+
+      '
+  - remove: 'next(quiet(0)) :- irreversible
+
+      '
+  - remove: 'next(quiet(M)) :- true(quiet(N)) & ~irreversible & tick(N,M)
+
+      '
+  - remove: 'drawn :- true(quiet(150))
+
+      '
+  probes:
+  - id: a_quiet_goes_on
+    role: changed
+    says: 150 quiet plies do not end the game
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(150)
+    expect:
+    - terminal: false
+  - id: b_repetition_unchanged
+    role: unchanged
+    says: a fifth occurrence still draws
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0) seen(pos(r(wr,wn,wb,e,wk),r(e,e,wp,wq,e),r(e,e,e,e,e),r(bp,e,e,e,e),r(e,e,e,e,bk),white),4)
+    expect:
+    - terminal: true
+- id: full_no_alternation
+  rule: alternation
+  kind: coverage
+  summary: 'The player who has the move keeps it: white moves every turn and black only waits.'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & opponent(P,Q)
+    with: next(control(P)) :- true(control(P))
+  probes:
+  - id: a_white_keeps
+    role: changed
+    says: after white moves, white has the move again
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    play: white=move(2,1,3,3) black=noop
+    expect:
+    - holds: control(white)
+  - id: b_move_unchanged
+    role: unchanged
+    says: white's knight stands on (3,3)
+    state: at(1,1,white,rook) at(1,4,black,pawn) at(2,1,white,knight) at(3,1,white,bishop) at(3,2,white,pawn) at(4,2,white,queen) at(5,1,white,king) at(5,5,black,king) control(white) quiet(0)
+    play: white=move(2,1,3,3) black=noop
+    expect:
+    - holds: at(3,3,white,knight)

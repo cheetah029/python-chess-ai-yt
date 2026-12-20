@@ -1,0 +1,46 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-15
+# game: colonel_blotto_mini
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, batch 3, #584); behaviour checked only by running the engine
+# issue: #584
+index,statement,rules,ambiguous,note
+0,role(red),,,role declaration: no rule
+1,role(blue),,,role declaration: no rule
+2,"opponent(red,blue)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+3,"opponent(blue,red)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,troops(0),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,troops(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,troops(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,troops(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,troops(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,troops(5),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"plus(A,0,A) :- troops(A)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"plus(A,B2,C2) :- succ(B,B2) & plus(A,B,C) & succ(C,C2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"more(M,N) :- succ(N,M)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"more(M,N) :- succ(K,M) & more(K,N)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,init(round(1)),rounds,,
+20,"init(won(red,0))",winning,,
+21,"init(won(blue,0))",winning,,
+22,"legal(P,allocate(A,B,C)) :- role(P) & troops(A) & troops(B) & plus(A,B,S) & plus(S,C,5)",allocating,,
+23,"sent(P,1,A) :- does(P,allocate(A,B,C))",allocating;battlefields,y,the troops sent to each battlefield
+24,"sent(P,2,B) :- does(P,allocate(A,B,C))",allocating;battlefields,y,the troops sent to each battlefield
+25,"sent(P,3,C) :- does(P,allocate(A,B,C))",allocating;battlefields,y,the troops sent to each battlefield
+26,"takes(P,F) :- sent(P,F,N) & opponent(P,Q) & sent(Q,F,M) & more(N,M)",battlefields,,
+27,"point(P,F,1) :- takes(P,F)",battlefields;round_winning,y,a battlefield taken counts for the round
+28,"point(P,F,0) :- sent(P,F,N) & ~takes(P,F)",battlefields;round_winning,y,a battlefield taken counts for the round
+29,"fields(P,N) :- point(P,1,A) & point(P,2,B) & point(P,3,C) & plus(A,B,S) & plus(S,C,N)",round_winning,,
+30,"roundwin(P) :- fields(P,N) & opponent(P,Q) & fields(Q,M) & more(N,M)",round_winning,,
+31,"next(won(P,M)) :- roundwin(P) & true(won(P,N)) & succ(N,M)",round_winning;winning,y,a round won is counted
+32,"next(won(P,N)) :- true(won(P,N)) & ~roundwin(P)",winning,,
+33,"next(round(M)) :- true(round(N)) & succ(N,M)",rounds,,
+34,terminal :- true(round(4)),rounds,,
+35,"ahead(P) :- true(won(P,N)) & opponent(P,Q) & true(won(Q,M)) & more(N,M)",winning,,
+36,"goal(P,100) :- ahead(P)",winning,,
+37,"goal(P,0) :- opponent(P,Q) & ahead(Q)",winning,,
+38,"goal(P,50) :- role(P) & ~ahead(P) & opponent(P,Q) & ~ahead(Q)",winning,,
