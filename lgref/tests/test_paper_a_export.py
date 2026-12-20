@@ -253,7 +253,7 @@ DIRECTIVE_HEADINGS = {
     ('protocol.md', 11): 'The held-out games (2026-12-08)',
     ('protocol.md', 13): 'Reference variants and probes',
     ('protocol.md', 14): "The test set's references (stage 5, #373)",
-    ('protocol.md', 15): 'The experiments',
+    ('protocol.md', 16): 'The experiments',
     ('../lgref-versions.md', 2): 'Summary: major versions only',
     ('freeze.md', 1): 'What is frozen',
     ('lgref-v2-freeze.md', 1): 'What is frozen',
