@@ -25,6 +25,7 @@ import json
 import os
 import sys
 
+from lgref.bench import removal_touching
 from lgref.bench import v22_display as vd
 
 RUNS = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
@@ -269,7 +270,7 @@ def build(runs=RUNS):
         'Reported only, as for V2.2: D(b) with "neither matches" under '
         'control draws 0-4 (permutation seeds 0-4 of V1\'s seed-0 '
         'grouping); homestead is not included.\n',
-        sensitivity_table(runs) + '\n'])
+        sensitivity_table(runs) + '\n']) + removal_touching.DB_NOTE
 
 
 def main():

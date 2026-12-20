@@ -65,3 +65,18 @@ def test_compare_rules():
     assert rt.compare(None, None) == 0
     assert rt.compare(None, 5) == -1 and rt.compare(5, None) == 1
     assert rt.compare(2, 3) == 1 and rt.compare(3, 3) == 0
+
+
+def test_the_older_d_b_documents_end_with_the_dated_note():
+    # #615: the four older result documents with D(b) margins carry the
+    # same dated note, and two of them get it from their generators.
+    import os
+    from lgref.bench import removal_touching as rt
+    root = os.path.join(os.path.dirname(__file__), '..', '..', 'docs',
+                        'paper-a')
+    for name in ('results-v22.md', 'results-displayed-removals.md',
+                 'results-v23-amendment10.md',
+                 'results-v23-alias-variants.md'):
+        with open(os.path.join(root, name)) as handle:
+            assert handle.read().endswith(rt.DB_NOTE), name
+    assert rt.DB_NOTE.count('\n## Note') == 1

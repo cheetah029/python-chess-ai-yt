@@ -20,6 +20,24 @@ A record is `v22_display`'s: {'rows': [...], 'setup': {game: {'changes': {cid: {
 
 import collections
 
+
+# Dated note appended to the older generated result documents whose
+# removal-check margins are D(b) (#615). Their generators append it, so each
+# document stays exactly what its generator writes.
+DB_NOTE = (
+    '\n\n## Note (2026-12-19, #615): margins quoted here are D(b) margins\n'
+    '\n'
+    'Since 2026-12-19 the removal check\'s main measure is "touching" '
+    '(protocol.md, Departures).\n'
+    'Every removal-check number in this document is D(b) and stays as '
+    'written. Under D(b), many\n'
+    'rules are decided by removals that touch none of the rule, by whichever '
+    'version owns the least\n'
+    'harmful group (#613). So a D(b) margin can overstate how well a grouping '
+    'matches the rules. The\n'
+    'V2.3 final run\'s tables under touching are in '
+    '`final-run-results.md`, section 0.\n')
+
 MEASURES = ('touching', 'touching_cov', 'jaccard', 'edit_jaccard')
 
 
