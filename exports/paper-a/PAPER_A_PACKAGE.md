@@ -31,8 +31,10 @@ tables, the human check, the final Royal Chess run). Since 2026-12-19:
 V2.3 was run once on all 18 development games (2026-12-17 to 19); the
 removal check's main measure becomes "touching" (#615, the user's
 decision before the freeze, after the development results); a pooling
-guard (#612) is being added. Held-out batch 3 (7 games, #584) and the
-hidden-information targeted changes (#567) are being merged.
+guard (#612) was added, and V2.3 with it (12j) is the version to freeze
+(the user's decision, 2026-12-19). The hidden-information targeted
+changes (#567) are merged; held-out batch 3 (7 games, #584) is being
+merged, and the freeze follows it (the user's decision, 2026-12-20).
 The working title keeps the word "mechanics" as given. Everywhere else
 the project's terminology is used (Section 2).
 
