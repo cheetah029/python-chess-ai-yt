@@ -113,6 +113,184 @@ OPENING_RULE = RACE.replace(
     "barred(white) :- true(first_turn)") + "init(first_turn)\n"
 
 
+#: #576: a track of five cells; white walks up from 1 to 5, black down
+#: from 5 to 1 (the symmetry reverses the track and swaps the roles). A
+#: position that occurs a second time draws, and RECORD says how a
+#: position is written. The cells' contents are written in TRACK ORDER,
+#: so the swap must also reorder the arguments of the record.
+TRACK = """
+role(white)
+role(black)
+up(1,2)
+up(2,3)
+up(3,4)
+up(4,5)
+cell(1)
+cell(2)
+cell(3)
+cell(4)
+cell(5)
+forward(white,A,B) :- up(A,B)
+forward(black,A,B) :- up(B,A)
+home(white,5)
+home(black,1)
+code(white,w)
+code(black,b)
+occupied(X) :- true(at(P,X))
+content(X,C) :- true(at(P,X)) & code(P,C)
+content(X,e) :- cell(X) & ~occupied(X)
+legal(P,go) :- true(control(P)) & true(at(P,A)) & forward(P,A,B)
+legal(P,back) :- true(control(P)) & true(at(P,A)) & forward(P,B,A)
+legal(white,noop) :- true(control(black))
+legal(black,noop) :- true(control(white))
+next(at(P,B)) :- does(P,go) & true(at(P,A)) & forward(P,A,B)
+next(at(P,B)) :- does(P,back) & true(at(P,A)) & forward(P,B,A)
+next(at(P,A)) :- does(P,noop) & true(at(P,A))
+next(control(white)) :- true(control(black))
+next(control(black)) :- true(control(white))
+won(P) :- true(at(P,A)) & home(P,A)
+decided :- won(P)
+terminal :- decided
+terminal :- repeated
+goal(P,100) :- won(P)
+goal(P,0) :- won(Q) & distinct(P,Q)
+goal(P,50) :- role(P) & repeated & ~decided
+init(at(white,1))
+init(at(black,5))
+init(control(white))
+RECORD
+"""
+
+#: The record as one term, `snap(A,B,C,D,E,P)`: checkers_4x4's shape.
+CELLS = ("content(1,A) & content(2,B) & content(3,C) & content(4,D) & "
+         "content(5,E)")
+
+SNAP = """
+snapshot(snap(A,B,C,D,E,P)) :- CELLS & true(control(P))
+next(seen(S)) :- snapshot(S)
+next(seen(S)) :- true(seen(S))
+repeated :- snapshot(S) & true(seen(S))
+"""
+
+#: The same record as a flat fluent, `seen(A,B,C,D,E,P)`.
+FLAT = """
+next(seen(A,B,C,D,E,P)) :- CELLS & true(control(P))
+next(seen(A,B,C,D,E,P)) :- true(seen(A,B,C,D,E,P))
+repeated :- CELLS & true(control(P)) & true(seen(A,B,C,D,E,P))
+"""
+
+#: Nested, as English draughts (checkers_8x8) writes it: labelled groups
+#: g(A,B), each in track order, inside the record. The swap must send
+#: the label lo to hi (only the reordered match can force that), reverse
+#: each group, and exchange the two groups inside snap.
+NESTED = """
+grp(lo,g(A,B)) :- content(1,A) & content(2,B)
+grp(hi,g(A,B)) :- content(4,A) & content(5,B)
+snapshot(snap(L,M,H,P)) :- grp(lo,L) & content(3,M) & grp(hi,H) & ON_MOVE
+next(seen(S)) :- snapshot(S)
+next(seen(S)) :- true(seen(S))
+repeated :- snapshot(S) & true(seen(S))
+"""
+
+#: Cells in an order that is not the track order: the forced argument
+#: permutation is not a reversal.
+SHUFFLED = SNAP.replace("CELLS", CELLS.replace(
+    "content(4,D) & content(5,E)", "content(5,D) & content(4,E)"))
+
+#: Asymmetric: only white's half of the track is recorded, so whether a
+#: position repeats depends on where white is, not black.
+HALF = """
+snapshot(snap(A,B,P)) :- content(1,A) & content(2,B) & true(control(P))
+next(seen(S)) :- snapshot(S)
+next(seen(S)) :- true(seen(S))
+repeated :- snapshot(S) & true(seen(S))
+"""
+
+
+def _track(record):
+    record = record.replace("CELLS", CELLS).replace("ON_MOVE",
+                                                    "true(control(P))")
+    return _game(TRACK.replace("RECORD", record))
+
+
+TRACK_MOVED = ['1->5', '2->4', '4->2', '5->1', 'b->w', 'w->b']
+
+
+@pytest.mark.parametrize('record,orders', [
+    (SNAP, ['snap/6: [4, 3, 2, 1, 0, 5]']),
+    (FLAT, ['seen/6: [4, 3, 2, 1, 0, 5]']),
+    (NESTED, ['g/2: [1, 0]', 'snap/4: [2, 1, 0, 3]']),
+    (SHUFFLED, ['snap/6: [3, 4, 2, 0, 1, 5]']),
+], ids=['term', 'flat-fluent', 'nested', 'shuffled'])
+def test_a_record_in_track_order_is_reordered(record, orders):
+    """#576: the swap reorders the arguments of the record."""
+    found = symmetry.detect(_track(record))
+    assert found is not None, symmetry.detect.last_report
+    assert found.report['orders'] == orders
+    moved = TRACK_MOVED + (['hi->lo', 'lo->hi'] if record is NESTED else [])
+    assert found.report['moved'] == sorted(moved)
+    assert found.guards == ()
+
+
+def test_the_reordered_record_maps_states():
+    found = symmetry.detect(_track(SNAP))
+    record = ('seen', ('snap', 'w', 'e', 'e', 'e', 'b', 'white'))
+    # White on 1, black on 5, white to move: the mirror image is the
+    # same board with black to move.
+    assert found.fact(record) == \
+        ('seen', ('snap', 'w', 'e', 'e', 'e', 'b', 'black'))
+    after = ('seen', ('snap', 'e', 'w', 'e', 'b', 'e', 'black'))
+    assert found.fact(after) == \
+        ('seen', ('snap', 'e', 'w', 'e', 'b', 'e', 'white'))
+    lopsided = ('seen', ('snap', 'e', 'w', 'e', 'e', 'b', 'black'))
+    assert found.fact(lopsided) == \
+        ('seen', ('snap', 'w', 'e', 'e', 'b', 'e', 'white'))
+    assert found.fact(found.fact(lopsided)) == lopsided
+    nested = symmetry.detect(_track(NESTED))
+    assert nested.fact(('seen', ('snap', ('g', 'w', 'e'), 'e',
+                                 ('g', 'e', 'b'), 'white'))) == \
+        ('seen', ('snap', ('g', 'w', 'e'), 'e', ('g', 'e', 'b'), 'black'))
+    assert nested.fact(('seen', ('snap', ('g', 'e', 'w'), 'e',
+                                 ('g', 'e', 'b'), 'white'))) == \
+        ('seen', ('snap', ('g', 'w', 'e'), 'e', ('g', 'b', 'e'), 'black'))
+
+
+def test_a_half_record_is_not_symmetric():
+    """Reordering is proved, never assumed: a record of white's half of
+    the track has no image, and the game gets no symmetry."""
+    assert symmetry.detect(_track(HALF)) is None
+
+
+@pytest.mark.parametrize('record', [SNAP, FLAT, NESTED, SHUFFLED],
+                         ids=['term', 'flat-fluent', 'nested', 'shuffled'])
+def test_without_reordering_the_record_has_no_symmetry(record, monkeypatch):
+    """THE MUTATION CHECK for #576: with argument reordering switched off
+    the detector finds nothing on these games, as before the fix."""
+    monkeypatch.setattr(symmetry._Reorder, 'forced',
+                        lambda self, image, orders: None)
+    assert symmetry.detect(_track(record)) is None
+
+
+@pytest.mark.parametrize('order,reason', [
+    ((1, 2, 0, 3, 4, 5), 'argument order not an involution'),
+    ((5, 1, 2, 3, 4, 0), 'argument order mixes types'),
+], ids=['not-an-involution', 'mixes-types'])
+def test_a_wrong_argument_order_is_refused(order, reason, monkeypatch):
+    """The proof checks every argument order, whatever proposed it: a
+    3-cycle of snap's squares is not an involution, and exchanging a
+    square with the side to move mixes two types."""
+    original = symmetry._Reorder.forced
+
+    def wrong(self, image, orders, limit=16):
+        if 'snap' in repr(image) and ('snap', 6) not in orders:
+            return {}, {('snap', 6): order}
+        return original(self, image, orders, limit)
+
+    monkeypatch.setattr(symmetry._Reorder, 'forced', wrong)
+    assert symmetry.detect(_track(SNAP)) is None
+    assert reason in symmetry.detect.last_report['refusals']
+
+
 def test_a_naive_swap_is_found_when_it_is_the_symmetry():
     found = symmetry.detect(_game(RACE))
     assert found is not None
@@ -180,11 +358,18 @@ def _mnk(m, n, k):
 EXPECTED = {
     'breakthrough.gdl': ['1->4', '2->3', '3->2', '4->1'],
     'breakthrough5.gdl': ['1->5', '2->4', '4->2', '5->1'],
-    'checkers_4x4.gdl': ['1->4', '2->3', '3->2', '4->1'],
+    'atarigo_3x3.gdl': [],
+    'checkers_4x4.gdl': ['1->4', '2->3', '3->2', '4->1', 'bk->wk', 'bm->wm',
+                         'wk->bk', 'wm->bm'],
+    'checkers_8x8.gdl': ['1->8', '2->7', '3->6', '4->5', '5->4', '6->3',
+                         '7->2', '8->1', 'bk->wk', 'bm->wm', 'wk->bk',
+                         'wm->bm'],
     'chomp_3x3.gdl': [],
     'corridor.gdl': [],
+    'domineering_4x4.gdl': [],
     'dotsboxes_2x2.gdl': [],
     'dropthree.gdl': ['r->y', 'y->r'],
+    'connect_four.gdl': ['r->y', 'y->r'],
     'goofspiel_3.gdl': [],
     'go_5x5.gdl': [],
     'colonel_blotto_mini.gdl': [],
@@ -200,19 +385,54 @@ EXPECTED = {
     'tictactoe.gdl': ['o->x', 'x->o'],
 }
 
+#: Terms whose arguments a symmetric game's swap reorders (#576); every
+#: other game in EXPECTED reorders none. Checkers 4x4 and English
+#: draughts (#588) record past positions for the threefold-repetition
+#: draw as ordered terms, pos(...) and its rows r(...), so the half-turn
+#: of the board also reverses their arguments. Domineering (held-out,
+#: #560) is the transpose of the board with upright <-> across: the
+#: (X,Y) arguments of cover, covered and free are exchanged. The fix was
+#: designed and tested on checkers and the hand-built TRACK games, not
+#: on domineering; its symmetry was found afterwards, by the same
+#: forced-and-proved procedure.
+ORDERS = {
+    'checkers_4x4.gdl': ['pos/9: [7, 6, 5, 4, 3, 2, 1, 0, 8]'],
+    'checkers_8x8.gdl': ['pos/10: [7, 6, 5, 4, 3, 2, 1, 0, 8, 9]',
+                         'r/4: [3, 2, 1, 0]'],
+    'domineering_4x4.gdl': ['cover/2: [1, 0]', 'covered/2: [1, 0]',
+                            'free/2: [1, 0]'],
+}
+
 #: Two-role GDL-I games with no verified symmetry, and why that is
-#: right: fox and geese is asymmetric; hex's symmetry is a transpose
-#: of the board, which is not a candidate, so nothing changes there;
+#: right: fox and geese is asymmetric; hex's symmetry is a transpose of
+#: the board that also reorders the arguments of STATIC relations
+#: (`firstedge(red,X,1)` <-> `firstedge(blue,1,Y)`), and the detector
+#: reorders only the arguments of terms the static check does not
+#: cover (#576), so nothing changes there;
 #: homestead's round is red, blue, then the feeding step, which follows
 #: BLUE's turn only (`next(phase(feeding)) :- true(control(blue))`), so
 #: swapping the roles is not a symmetry of its rules. Of the held-out
-#: games, lights out has one role, and domineering's symmetry is a
-#: transpose of the board (upright <-> across), not a candidate, as in hex.
-#: Gardner's minichess (held-out batch 3, #584) swaps the colours by
-#: mirroring the rows (1 <-> 5), with white moving first: no renaming of
-#: constants alone expresses it.
+#: games, lights out has one role. Gardner's minichess (held-out batch 3,
+#: #584) swaps the colours by mirroring the rows (1 <-> 5), with white
+#: moving first: no renaming of constants alone expresses it. Of the
+#: development games of batch 3 (#578): peg solitaire has one role and
+#: light cycles three (only two-role swaps are used); the two drop shogis'
+#: symmetry is a half turn of the board, which maps column 1 to 3 but row
+#: 1 to 4, so no renaming of constants (with or without reordering a
+#: term's arguments) expresses it. Checkers, English draughts and
+#: domineering left this list with #576, which lets a swap reorder a
+#: term's arguments (see ORDERS).
 NONE = ('foxgeese_mini.gdl', 'hex_3x3.gdl', 'homestead.gdl',
-        'lightsout_3x3.gdl', 'domineering_4x4.gdl', 'gardner_minichess.gdl')
+        'lightsout_3x3.gdl', 'gardner_minichess.gdl', 'peg_solitaire.gdl',
+        'light_cycles_3p.gdl', 'drop_shogi_mini.gdl', 'dobutsu_shogi.gdl')
+
+
+#: Symmetric games whose swap holds only outside some states, and how
+#: many guards say where. Konane (held-out, #560): the opening is not
+#: symmetric (black opens from a corner or the centre, white beside the
+#: gap), so the swap is guarded by the two opening phases; once play
+#: starts, jumping treats the colours alike.
+GUARDED = {'konane_mini.gdl': ([], 4)}
 
 
 @pytest.mark.parametrize('path', _paths(), ids=os.path.basename)
@@ -220,9 +440,16 @@ def test_the_detector_on_every_repository_game(path):
     name = os.path.basename(path)
     game = GGPGame.from_file(path)
     found = symmetry.detect(game)
-    if name in EXPECTED:
+    if name in GUARDED:
+        assert found is not None, symmetry.detect.last_report
+        assert found.report['moved'] == GUARDED[name][0]
+        assert len(found.guards) == GUARDED[name][1]
+        assert all(('phase', 'first') in g or ('phase', 'second') in g
+                   for g in found.guards)
+    elif name in EXPECTED:
         assert found is not None, symmetry.detect.last_report
         assert found.report['moved'] == EXPECTED[name]
+        assert found.report['orders'] == ORDERS.get(name, [])
         assert found.guards == ()
     else:
         assert found is None
@@ -288,8 +515,15 @@ def _states(make, rng, games=3, plies=24):
 
 #: Symmetric games where both roles move at once: there is no single
 #: mover, so the mirror checks below (which compare the mover's view of
-#: s with the swapped mover's view of sigma(s)) do not apply.
-SIMULTANEOUS = ('goofspiel_3.gdl',)
+#: s with the swapped mover's view of sigma(s)) do not apply. The
+#: wrapper they use (`gdl.GdlGame`) is a single-mover model: with every
+#: role holding real moves, `current_player` is always the first role,
+#: and `execute_turn` plays the others' first move. Colonel Blotto
+#: (held-out batch 3) joined on 2026-12-15 (#593): its rules are
+#: symmetric, but the mover check read red as the mover of both s and
+#: sigma(s). These games' symmetry is checked role by role instead,
+#: directly on the GDL (`test_simultaneous_games_are_mirror_symmetric`).
+SIMULTANEOUS = ('goofspiel_3.gdl', 'colonel_blotto_mini.gdl')
 
 
 def _symmetric_games():
@@ -349,6 +583,68 @@ def test_mirror_positions_get_the_same_value(name, source):
             weights.setdefault(key, rng.uniform(-1, 1))
     for a, b in pairs:
         assert _value(weights, a) == _value(weights, b)
+
+
+def _simultaneous_path(name):
+    return [p for p in _paths() if os.path.basename(p) == name][0]
+
+
+@pytest.mark.parametrize('name', SIMULTANEOUS)
+def test_simultaneous_games_are_simultaneous(name):
+    """Every role has a real choice at the start: the mover check above
+    really cannot apply to these games."""
+    game = GGPGame.from_file(_simultaneous_path(name))
+    assert all(len(game.legal_moves(r)) > 1 for r in game.roles)
+
+
+@pytest.mark.parametrize('name', SIMULTANEOUS)
+def test_simultaneous_games_are_mirror_symmetric(name):
+    """The role swap the detector finds is a symmetry of the rules, role
+    by role: at every reachable state s, each role's legal moves at s are its
+    image's at sigma(s), a joint move and its role-swapped copy lead to
+    mirrored successors, and terminal states pay mirrored goals; the
+    start is its own mirror."""
+    from lgref.bench import wellformed
+    path = _simultaneous_path(name)
+    with open(path) as handle:
+        text = handle.read()
+    game = GGPGame(text)
+    found = symmetry.of_game(game)
+    assert found is not None, symmetry.detect.last_report
+    assert found.report['moved'] == []      # moves need no renaming
+    start = frozenset(game.state)
+    assert frozenset(found.state(start)) == start   # a symmetric start
+    states, mode = wellformed.walk(text, exhaustive=True, limit=10000)
+    assert mode == 'exhaustive'             # every reachable state
+    assert len(states) >= 20
+    checked = ended = 0
+    for state in states:
+        mirror = frozenset(found.state(state))
+        wellformed.at(game, state)
+        terminal = game.is_terminal()
+        legal = {r: sorted(game.legal_moves(r), key=repr)
+                 for r in game.roles}
+        goals = {r: wellformed.goal_values(game, r) for r in game.roles} \
+            if terminal else None
+        wellformed.at(game, mirror)
+        assert game.is_terminal() == terminal
+        if terminal:
+            for r in game.roles:
+                assert wellformed.goal_values(game, found.swap[r]) == \
+                    goals[r]
+            ended += 1
+            continue
+        for r in game.roles:
+            assert sorted(game.legal_moves(found.swap[r]), key=repr) == \
+                legal[r]
+        joint = {r: legal[r][0] for r in game.roles}
+        joint[game.roles[0]] = legal[game.roles[0]][-1]
+        after = wellformed.successor(game, state, joint)
+        swapped = {found.swap[r]: m for r, m in joint.items()}
+        assert wellformed.successor(game, mirror, swapped) == \
+            frozenset(found.state(after))
+        checked += 1
+    assert checked and ended and checked + ended == len(states)
 
 
 def _royal_positions(count=10, seed=474):

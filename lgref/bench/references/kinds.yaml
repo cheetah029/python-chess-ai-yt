@@ -63,7 +63,7 @@ game_kinds:
   # language is an OPEN decision with the user; moving a predicate
   # between the two lists is the one switch it needs.
   skirmish:
-    language: [close, coord, opponent, succ, tsucc]
+    language: [close, coord, opponent, succ]   # tsucc went with the turn limit (#575)
     ambiguous: [kingstep]
   muddychildren:
     language: [child, yesno]
@@ -90,7 +90,7 @@ game_kinds:
     language: [index, opponent, succ, touches]
     ambiguous: [firstedge, lastedge]
   checkers_4x4:
-    language: [forward, index, near, opponent, straddle, succ]
+    language: [code, dark, forward, index, near, opponent, straddle]   # #575: succ went with the turn limit; dark and code came with the repetition rule
     ambiguous: [heading, farrow]
   foxgeese_mini:
     language: [beside, hop, index, orth, straddle, succ, up]
@@ -111,7 +111,7 @@ game_kinds:
   # agent that had seen no grouping and no result, before any grouping
   # method was run on them
   lightsout_3x3:
-    language: [cell, beside, succ]
+    language: [cell, beside]          # succ went with the press limit (#575)
     ambiguous: []
   goofspiel_3:
     language: [opponent, greater, plus, succ]
@@ -123,11 +123,65 @@ game_kinds:
     language: [opponent, cell, succ]
     ambiguous: [fits]          # where a ship fits: the placement rule
   snakesladders_mini:
-    language: [player, opponent, square, plus, succ]
+    language: [player, opponent, square, plus]   # succ went with the turn limit (#575)
     ambiguous: [die, ladder, snake, jumps, plain, moves]   # the die, the ladder, the snake, the overshoot test
   domineering_4x4:
     language: [opponent, succ]
     ambiguous: []
+  # ---- development games, batch 3 (2026-12-14, #578): written by
+  # Claude, blind to every grouping and result, before any grouping
+  # method was run on them
+  connect_four:
+    language: [col, four, row, succ]
+    ambiguous: []
+  drop_shogi_mini:
+    language: [code, count, forward, near, opponent, square, succ, two]
+    ambiguous: [barred, base, farrow, kingstep]
+  dobutsu_shogi:
+    language: [code, count, diagstep, forward, near, opponent, orthstep, square, succ]
+    ambiguous: [base, farrow, reach]
+  race_dice:
+    language: [bigger, board, exact, facing, lands, lower, opponent, over, player, succ, to]
+    ambiguous: [face, homept, outside]
+  tricks_mini:
+    language: [fewer, player, rank, seat, succ, suit]
+    ambiguous: [card, higher, recipient, share]
+  light_cycles_3p:
+    language: [heading, index, step, succ]
+    ambiguous: []
+  peg_solitaire:
+    language: [fewer, index, line, succ]
+    ambiguous: [scored, worth]
+  # ---- held-out games, second batch (2026-12-14, #560): written by
+  # Claude, blind to every grouping and result, before any grouping
+  # method was run on them
+  mastermind_mini:
+    language: [colour, succ]
+    ambiguous: []
+  pig_dice:
+    language: [opponent, player, plus, succ]
+    ambiguous: [face, reaches]
+  liarsdice_mini:
+    language: [below, less, opponent, player]
+    ambiguous: [face, order, quantity]
+  konane_mini:
+    language: [beside, index, line, opponent, succ]
+    ambiguous: [opening]
+  atarigo_3x3:
+    language: [index, opponent, stone, succ, touches]
+    ambiguous: []
+  property_mini:
+    language: [opponent, player, plus, site, square, station, street, succ, wrap]
+    ambiguous: [card, colour, die, fare, partner, price, rent]
+  # ---- test games ADDED AFTER THE V1-V2.2 FREEZES (batch 3, 2026-12-15,
+  # #588): written by Claude, blind to every grouping and result, before
+  # any grouping method was run on them
+  checkers_8x8:
+    language: [code, forward, index, near, opponent, straddle]
+    ambiguous: [farrow, heading]
+  holdem_mini:
+    language: [action, atmost3, card, nextround, opponent, player, plus, rank, succ, times]
+    ambiguous: [higher, payoff, size]
   # ---- held-out games, batch 3 (2026-12-15, #584): written by
   # Claude, blind to every grouping and result, before any grouping
   # method was run on them

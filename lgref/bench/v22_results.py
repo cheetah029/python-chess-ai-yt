@@ -260,7 +260,16 @@ def _pool_fingerprint(grouping):
 def snapshot_game(game, first=False, method='lgref_v22'):
     """One game's snapshot. `first` is V2.2's withdrawn draft
     (`lgref_v22_f1`, its saved runs `v22_*`); otherwise V2.2 as
-    corrected before its test run (`lgref_v22`, runs `v22c_*`)."""
+    corrected before its test run (`lgref_v22`, runs `v22c_*`).
+    V2.2's runs were made before #575 changed five games and #579 four
+    more: the games are read as they were then
+    (`catalog.as_of(*catalog.ALL_STAGES)`)."""
+    from lgref.bench import catalog
+    with catalog.as_of(*catalog.ALL_STAGES):
+        return _snapshot_game(game, first, method)
+
+
+def _snapshot_game(game, first=False, method='lgref_v22'):
     from lgref.bench import annotation, catalog, methods, metrics
     from lgref.identify import v2
     from lgref.identify.clauses import load

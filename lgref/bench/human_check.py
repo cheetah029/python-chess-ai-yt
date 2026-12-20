@@ -64,7 +64,7 @@ import json
 import random
 import sys
 
-from lgref.bench import annotation
+from lgref.bench import annotation, catalog
 
 SEED = 0
 
@@ -191,6 +191,10 @@ class Game(object):
     """One game's statements, sheet and displayed groupings."""
 
     def __init__(self, name):
+        with catalog.as_of(*catalog.ALL_STAGES):
+            self._load(name)
+
+    def _load(self, name):
         from lgref.bench.experiments import _nodes, grouping_for
         self.name = name
         nodes = _nodes(name)
@@ -927,6 +931,14 @@ def timing(parts):
 
 
 def build(representative=DEFAULT_REPRESENTATIVE):
+    """The items. They were fixed before #575 and #579 changed nine
+    games, so every game is read as it was then
+    (`catalog.as_of(*catalog.ALL_STAGES)`)."""
+    with catalog.as_of(*catalog.ALL_STAGES):
+        return _build(representative)
+
+
+def _build(representative):
     configure(representative)
     parts = {'1': _number('1', part1()), '2': _number('2', part2()),
              '3': _number('3', {'i': part3()})}

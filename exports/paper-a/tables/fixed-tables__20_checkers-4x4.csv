@@ -1,4 +1,6 @@
 table,reaches,verdict,why
+`code`,"goal, next, terminal",language,"vocabulary: a symbol for each kind of piece, to write a position down"
+`dark`,"goal, next, terminal",language,board coordinates: the eight squares pieces stand on
 `farrow`,next,rule,the promotion row: the promotion rule
 `forward`,"goal, legal, terminal",language,board geometry: the row ahead for each side
 `heading`,"goal, legal, terminal",rule,"which way men and kings may move: the movement rule, not shared geometry"
@@ -6,4 +8,3 @@ table,reaches,verdict,why
 `near`,"goal, legal, terminal",language,board geometry: adjacent coordinates
 `opponent`,"goal, legal, terminal",language,vocabulary: who the other player is
 `straddle`,"goal, legal, next, terminal",language,board geometry: the square jumped over
-`succ`,next,language,successor table: geometry

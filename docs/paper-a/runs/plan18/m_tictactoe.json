@@ -1,0 +1,27 @@
+{
+ "game": "tictactoe",
+ "statements": 35,
+ "counts": {
+  "random_matched": 6,
+  "lgref": 6,
+  "lgref_v2": 11,
+  "lgref_v21_ra": 6,
+  "lgref_v22": 5,
+  "lgref_v23_c3f": 5,
+  "lgref_v23_c3f12i": 5
+ },
+ "texts_plain": 29,
+ "texts_union": 33,
+ "groupings_seconds": 1.4,
+ "reference_seconds": 7.7,
+ "n_states": 5478,
+ "state_set": "full probes + all 5478 reachable states",
+ "n_changes": 4,
+ "maxrss_after_refs_gb": 0.21,
+ "removal_seconds": [
+  0.7,
+  1.8,
+  0.7
+ ],
+ "maxrss_gb": 0.23
+}

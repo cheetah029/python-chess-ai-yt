@@ -7,7 +7,7 @@ othello4,dev,6,5,1 for placement (`place_anywhere`),placement,"no_flip, end_on_p
 dropthree,dev,5,5,—,—,—
 montyhall,dev,6,5,—,sequence,—
 homestead,dev,45,45,"5: calendar (`alt_no_seasons`), turns (`alt_turns_red_only`), buying (`alt_no_buying_stone`), ending (`alt_no_fame_end`, `alt_no_round_end`)",—,"no_raid, no_wolves, no_drought, no_heating"
-skirmish,test,6,6,"2 for ending (`alt_no_guard_capture_win`, `alt_no_turn_limit`)",—,"no_lancer, no_capture"
+skirmish,test,6,6,"— (two for ending until #575, when the turn limit was removed)",—,"no_lancer, no_capture"
 muddychildren,test,6,3,—,"rounds, observing, knowledge",—
 kuhnpoker,test,7,5,—,"nature, seeing",—
 leducholdem,test,10,9,—,seeing,—
@@ -22,4 +22,4 @@ chomp_3x3,test,4,4,—,—,single_square
 synth_independent,test,5,5,—,—,"no_jump, no_light"
 synth_shared,test,5,5,—,—,"no_jump, no_light"
 synth_redundant,test,6,6 (1 no_effect),—,—,"no_jump, no_light, no_lit_step"
-total,,175,156,10,19,29
+total,,175,156,8,19,29

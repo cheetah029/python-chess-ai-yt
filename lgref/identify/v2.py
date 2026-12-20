@@ -475,6 +475,106 @@ def action_families(nodes):
     return out
 
 
+def _reads_own_state(node, any_fluent=False, change=False):
+    """Amendment 11b: a `next` statement with a positive `true(h(...))`
+    where h is the fluent its head sets (11b': any fluent). With
+    `change` (amendment 12a″, 12f), also: its head term is not identical
+    to a `true(...)` term it reads (persistence under an action does not
+    change the state)."""
+    if change and _reads_own_state(node, any_fluent):
+        head = node.raw[1][1]
+        return not any(isinstance(g, tuple) and g[0] == 'true'
+                       and g[1] == head for g in node.raw[2:])
+    raw = node.raw
+    if not (isinstance(raw, tuple) and raw and raw[0] == '<='):
+        return False
+    head = raw[1]
+    if not (isinstance(head, tuple) and head[0] == 'next'):
+        return False
+    target = head[1][0] if isinstance(head[1], tuple) else head[1]
+    for goal in raw[2:]:
+        if isinstance(goal, tuple) and goal[0] == 'true':
+            name = goal[1][0] if isinstance(goal[1], tuple) else goal[1]
+            if any_fluent or name == target:
+                return True
+    return False
+
+
+def _reads_action_positively(node):
+    """Amendment 12a″ (12g): a `legal` statement, or one with a `does`
+    not under a negation (10d / 10f's notion)."""
+    if node.head_kind == 'legal':
+        return True
+    return node.kind == 'rule' and any(
+        isinstance(g, tuple) and g[0] == 'does' for g in node.raw[2:])
+
+
+def withhold_families(families, keys, floor, shape=None, nodes=None,
+                      only=None, positive=False):
+    """V2.3 amendment 10 (K): families minus the statements of every
+    action key whose own group would be left with `floor` or fewer
+    statements once its family members are taken (but at least one).
+    With `only` (amendment 12a), only the action keys in `only`. Shape
+    'own_change' is 12f's; `positive` (12g) counts only the statements
+    left that read the action positively."""
+    by_key = collections.defaultdict(set)
+    for n, key in keys.items():
+        by_key[key].add(n)
+    by_id = {x.node_id: x for x in (nodes or ())}
+    out = dict(families)
+    for key, members in by_key.items():
+        if only is not None and key not in only:
+            continue
+        taken = members & set(families)
+        left = members - taken
+        if positive:
+            left = {n for n in left if _reads_action_positively(by_id[n])}
+        if taken and left and len(left) <= floor:
+            for n in taken:
+                if shape is None or _reads_own_state(
+                        by_id[n], any_fluent=shape == 'any',
+                        change=shape == 'own_change'):
+                    out.pop(n, None)
+    if shape is not None:               # a family of < 2 dissolves
+        sizes = collections.Counter(out.values())
+        out = {n: f for n, f in out.items() if sizes[f] > 1}
+    return out
+
+
+def _reads_action(node, action):
+    """Amendment 12a: a `legal` statement for `action`, or one reading it
+    through `does`."""
+    return action in node.actions_read or (
+        node.head_kind == 'legal' and node.action_type == action)
+
+
+def k_needed(families, keys, floor, groups, nodes):
+    """V2.3 amendment 12a (checked K): the action keys K would act on
+    (some statements taken by families, 1 to `floor` left) for which a
+    statement left is, in `groups` (the grouping without K), in a group
+    where no other statement reads that action."""
+    by_key = collections.defaultdict(set)
+    for n, key in keys.items():
+        by_key[key].add(n)
+    by_id = {x.node_id: x for x in nodes}
+    where = {}
+    for g in groups:
+        for s in g:
+            where[s] = g
+    out = set()
+    for key, members in by_key.items():
+        taken = members & set(families)
+        left = members - taken
+        if not (taken and left and len(left) <= floor):
+            continue
+        for s in left:
+            others = set(where.get(s, ())) - {s}
+            if not any(_reads_action(by_id[o], key[0]) for o in others):
+                out.add(key)
+                break
+    return out
+
+
 def _head_constants(node):
     head = node.raw[1] if node.kind == 'rule' else node.raw
     out = set()
@@ -566,7 +666,26 @@ def rule_keys(nodes, exclusions=False, parts=False):
     return keys
 
 
-def key_level(communities, setup, keys):
+def connected_pieces(part, adjacency):
+    """V2.3 amendment 9 (F1): the connected pieces of `part` in the
+    statement graph (`adjacency`: node id -> neighbour ids)."""
+    todo, out = set(part), []
+    for start in sorted(part):
+        if start not in todo:
+            continue
+        todo.discard(start)
+        piece, stack = {start}, [start]
+        while stack:
+            for y in adjacency.get(stack.pop(), ()):
+                if y in todo:
+                    todo.discard(y)
+                    piece.add(y)
+                    stack.append(y)
+        out.append(piece)
+    return out
+
+
+def key_level(communities, setup, keys, adjacency=None):
     """C12: the rule level before completion. One group per key, of every
     statement outside the setup group with that key; each community's
     core keeps the statements that have no key. Setup statements are
@@ -581,7 +700,9 @@ def key_level(communities, setup, keys):
         k[0], k[1] is not None, k[1] or ''))]
     for core, _shared in communities:
         rest = set(core) - setup - keyed
-        if rest:
+        if rest and adjacency is not None:      # V2.3 amendment 9 (F1)
+            parts.extend(connected_pieces(rest, adjacency))
+        elif rest:
             parts.append(rest)
     return parts
 
@@ -958,7 +1079,8 @@ def _secondary(fragment, tied, big, g):
 
 
 def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
-           secondary=False):
+           secondary=False, action_keys=None, pool_unkeyed=None,
+           pool_mode=None, pool_nodes=None):
     """C11' (V2.2, SUBJECTIVE SUPPORT ONLY; lgref-v22-declaration.md),
     the completion that never fuses groups.
 
@@ -981,6 +1103,17 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
     in exactly one group. Without `texts` it is the withdrawn draft's rule
     (a shared member of each), kept for its saved runs.
 
+    V2.3 amendment 12b (`pool_unkeyed`, the set of KEYED statement ids,
+    families included): first, an unkeyed fragment whose highest mean
+    C7 weight to another unkeyed fragment is positive and at least its
+    highest weight to any group of 2+ is pooled; each pooled fragment
+    joins the pooled fragments at its highest positive weight, and the
+    connected components become groups. A pooled fragment with no
+    positive pooled partner is attached as before. All decided at once.
+    `pool_mode` (amendment 12a′, with `pool_nodes`): 'owns' drops a
+    pooled component every member of which is called from outside it
+    (12d); 'static' never pools a static table entry (12e).
+
     Returns (groups, shared, orphans): groups as sets (setup group
     last-in, untouched), `shared` the fragments that were tied between
     two or more groups (placed in all of them only in the first
@@ -996,10 +1129,19 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
                        | {n for n in node_ids
                           if n not in placed and n not in setup})
 
+    def foreign(f, other):
+        """Amendment 11a: `other`'s action-keyed statements all carry one
+        single key different from fragment f's."""
+        mine = action_keys.get(f)
+        found = {action_keys[o] for o in other if action_keys.get(o)}
+        return mine is not None and len(found) == 1 and mine not in found
+
     def best_of(f, targets):
         best, tied = None, []
         for j, other in enumerate(targets):
             if f in other:
+                continue
+            if action_keys is not None and foreign(f, other):
                 continue
             a = affinity_weight(frozenset([f]), other, None, g)
             if a <= (0.0,):
@@ -1010,6 +1152,12 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
                 tied.append(j)
         return tied
 
+    pooled_groups = []
+    if pool_unkeyed is not None:                # amendment 12b
+        pooled_groups = pool_fragments(fragments, big, g, pool_unkeyed,
+                                       mode=pool_mode, nodes=pool_nodes)
+        joined = set().union(*pooled_groups) if pooled_groups else set()
+        fragments = [f for f in fragments if f not in joined]
     added = collections.defaultdict(set)
     shared, orphans, alone = [], [], []
     for f in fragments:                    # all decided before any join
@@ -1051,9 +1199,180 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
         comps[find(i)].add(o)
     groups.extend(comps[r] for r in sorted(comps))
     groups.extend({f} for f in alone)
+    groups.extend(pooled_groups)
     if setup:
         groups.append(set(setup))
     return groups, sorted(shared), len(orphans)
+
+
+def static_entries(nodes):
+    """Amendment 12a′ (12e): ids of the static table entries: a ground
+    head whose predicate is static (no definition reads a fluent or an
+    action, or calls a non-static predicate, at any depth)."""
+    defs = collections.defaultdict(list)
+    for n in nodes:
+        if n.head_predicate:
+            defs[n.head_predicate].append(n)
+    dynamic, changed = set(), True
+    while changed:
+        changed = False
+        for pred, clauses in defs.items():
+            if pred not in dynamic and any(
+                    n.fluents_read or n.actions_read
+                    or n.body_predicates & dynamic
+                    or n.head_kind not in ('derived', 'fact')
+                    for n in clauses):
+                dynamic.add(pred)
+                changed = True
+
+    def ground(term):
+        if isinstance(term, str):
+            return not term.startswith('?')
+        return all(ground(t) for t in term)
+    return {n.node_id for n in nodes
+            if n.head_kind in ('derived', 'fact')
+            and n.head_predicate not in dynamic
+            and ground(n.raw[1] if n.kind == 'rule' else n.raw)}
+
+
+def _name_of(term):
+    return term[0] if isinstance(term, tuple) else term
+
+
+def is_frame(node):
+    """A `next` statement whose head term equals a `true(...)` term it
+    reads: persistence (amendment 12a″'s test, 12a‴)."""
+    raw = node.raw
+    if node.kind != 'rule' or not (isinstance(raw[1], tuple)
+                                   and raw[1][0] == 'next'):
+        return False
+    return any(isinstance(g, tuple) and g[0] == 'true' and g[1] == raw[1][1]
+               for g in raw[2:])
+
+
+def frame_enders(node, nodes):
+    """Amendment 12a‴ (12i): what ends or rewrites a frame statement's
+    fluent: the clauses defining the relations it reads under negation,
+    and the other non-frame `next` statements writing its fluent."""
+    negated = set()
+    for g in node.raw[2:]:
+        if isinstance(g, tuple) and g[0] == 'not':
+            inner = g[1]
+            if _name_of(inner) not in ('true', 'does', 'distinct'):
+                negated.add(_name_of(inner))
+    fluent = _name_of(node.raw[1][1])
+    out = set()
+    for m in nodes:
+        if m.node_id == node.node_id:
+            continue
+        head = m.raw[1] if m.kind == 'rule' else m.raw
+        if _name_of(head) in negated:
+            out.add(m.node_id)
+        elif (isinstance(head, tuple) and head[0] == 'next'
+              and _name_of(head[1]) == fluent and not is_frame(m)):
+            out.add(m.node_id)
+    return out
+
+
+def owns_nothing(component, callers):
+    """Amendment 12a′ (12d): every member of `component` is called from
+    outside it, directly or through members so called (the closure the
+    ownership split protects). `callers`: `callers_of`."""
+    protected, changed = set(), True
+    while changed:
+        changed = False
+        for s in component - protected:
+            if (callers.get(s, set()) - {s}) - (component - protected):
+                protected.add(s)
+                changed = True
+    return protected == set(component)
+
+
+#: Amendment 12a⁗ (12j): a fragment counts as tie-placed when its best and
+#: runner-up weights to groups of 2+ differ by at most this share of the
+#: best. Every guard decision on the 18 dev games and Royal 776, under all 17
+#: rewrites and 5 seeds, is the same for any value in [0, 0.0625); the first
+#: flip is at 0.0625 (race_dice), and light_cycles_3p's component needs a
+#: value below 0.40. 0.03 is the middle of the constant interval.
+POOL_TIE_EPS = 0.03
+
+
+def placement_gap(f, big, g):
+    """Amendment 12a⁗: (best - runner-up) / best of fragment f's mean C7
+    weight to the groups of 2+; 0 when the best is tied or not positive."""
+    ws = sorted((affinity_weight(frozenset([f]), u, None, g)[0] for u in big),
+                reverse=True)
+    if not ws or ws[0] <= 0 or (len(ws) > 1 and ws[1] == ws[0]):
+        return 0.0
+    second = ws[1] if len(ws) > 1 else 0.0
+    return (ws[0] - second) / ws[0]
+
+
+def pool_fragments(fragments, big, g, keyed, mode=None, nodes=None,
+                   tie_eps=None):
+    """V2.3 amendment 12b: the groups the pooled unkeyed fragments form
+    (see `attach`). `keyed` is the set of keyed statement ids. `mode`
+    'owns' / 'static' are amendment 12a′'s 12d / 12e (need `nodes`)."""
+    if mode == 'static':
+        keyed = set(keyed) | static_entries(nodes)
+    if mode in ('owns_frame', 'owns_frame_tie'):    # amendment 12a‴ (12i)
+        by_id = {n.node_id: n for n in nodes}
+        where = {s: k for k, u in enumerate(big) for s in u}
+        stay = set()
+        for f in fragments:
+            if f in keyed or not is_frame(by_id[f]):
+                continue
+            ends = frame_enders(by_id[f], nodes)
+            homes = {where.get(s) for s in ends}
+            if ends and len(homes) == 1 and None not in homes:
+                stay.add(f)
+        keyed = set(keyed) | stay
+    free = sorted(f for f in fragments if f not in keyed)
+
+    def weight(f, other):
+        return affinity_weight(frozenset([f]), other, None, g)
+
+    zero = (0.0,)
+    pooled = []
+    for f in free:
+        to_frag = max([weight(f, frozenset([h])) for h in free if h != f]
+                      or [zero])
+        to_group = max([weight(f, u) for u in big] or [zero])
+        if to_frag > zero and to_frag >= to_group:
+            pooled.append(f)
+    parent = {f: f for f in pooled}
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    joined = set()
+    for f in pooled:
+        scored = [(weight(f, frozenset([h])), h) for h in pooled if h != f]
+        scored = [(a, h) for a, h in scored if a > zero]
+        if not scored:
+            continue
+        best = max(a for a, _h in scored)
+        for a, h in scored:
+            if a == best:
+                joined |= {f, h}
+                rf, rh = find(f), find(h)
+                if rf != rh:
+                    parent[max(rf, rh)] = min(rf, rh)
+    comps = collections.defaultdict(set)
+    for f in joined:
+        comps[find(f)].add(f)
+    out = [comps[r] for r in sorted(comps)]
+    if mode in ('owns', 'owns_frame', 'owns_frame_tie'):
+        callers = callers_of(nodes)
+        out = [c for c in out if not owns_nothing(c, callers)]
+    if mode == 'owns_frame_tie':                # amendment 12a⁗ (12j)
+        eps = POOL_TIE_EPS if tie_eps is None else tie_eps
+        out = [c for c in out
+               if any(placement_gap(f, big, g) <= eps for f in c)]
+    return out
 
 
 def also_used_by(nodes, groups, shared_apart=None, communities=None):
@@ -1156,7 +1475,9 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
              token_split=True, bridge=True, keyed=False, overlap=True,
              consumer=False, tie_keys='text', secondary=False,
              majority=None, round5=False, pure_only=False, round6=False,
-             round7=False):
+             round7=False, connected=False, family_floor=None,
+             family_shape=None, no_cross_attach=False, checked_k=False,
+             pool_unkeyed=False, family_positive=False, _only=None):
     """V2 on a list of statements (`ClauseNode`s). `together` may be a
     precomputed `co_assignment` at this seed (the threshold sweep reuses
     it); it does not depend on the threshold. `completion` applies C11
@@ -1180,9 +1501,28 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     literals only (3), action families as groups (1) and definitions
     kept whole (2); `pure_only` restricts (2) to predicates that are not
     action-linked (amendment 7, round 5b); `round6` adds amendment 9;
-    `round7` adds amendment 10 on top of round 6.
+    `round7` adds amendment 10 on top of round 6. `checked_k`
+    (V2.3 amendment 12a) applies K (`family_floor`) only to the action
+    keys `k_needed` finds in the grouping without K, reusing its
+    consensus; `pool_unkeyed` is amendment 12b (`attach`).
     None of these
     changes the candidates."""
+    if checked_k and family_floor and keyed and round5 and _only is None:
+        kw = dict(seed=seed, threshold=threshold, split_rule=split_rule,
+                  completion=completion, affinity_name=affinity_name,
+                  token_split=token_split, bridge=bridge, keyed=keyed,
+                  overlap=overlap, consumer=consumer, tie_keys=tie_keys,
+                  secondary=secondary, majority=majority, round5=round5,
+                  pure_only=pure_only, round6=round6, round7=round7,
+                  connected=connected, no_cross_attach=no_cross_attach,
+                  pool_unkeyed=pool_unkeyed, family_positive=family_positive)
+        first = identify(nodes, together=together, **kw)
+        keys0 = rule_keys(nodes, exclusions=round5, parts=round6)
+        only = k_needed(action_families(nodes), keys0, family_floor,
+                        first.rule_level, nodes)
+        return identify(nodes, together=first.together,
+                        family_floor=family_floor, family_shape=family_shape,
+                        _only=frozenset(only), **kw)
     position = {n.node_id: i for i, n in enumerate(nodes)}
 
     def ordered(groups):
@@ -1241,8 +1581,19 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
     if keyed:                                                   # V2.2
         keys = rule_keys(nodes, exclusions=round5, parts=round6)  # C12
         if round5:                                  # amendment 6 (1)
-            keys.update(action_families(nodes))
-        level = key_level(communities, setup, keys)
+            families = action_families(nodes)
+            if family_floor:                        # V2.3 amendment 10/11b
+                families = withhold_families(families, keys, family_floor,
+                                             shape=family_shape, nodes=nodes,
+                                             only=_only,
+                                             positive=family_positive)
+            keys.update(families)
+        adjacency = None
+        if connected:                       # V2.3 amendment 9 (F1)
+            graph = ClauseGraph(nodes)
+            adjacency = {n.node_id: set(graph.neighbours(n.node_id))
+                         for n in nodes}
+        level = key_level(communities, setup, keys, adjacency)
         if consumer:                                            # C13
             level, _moves = consumer_place(level, setup, keys, nodes,
                                            majority=majority == 'all')
@@ -1252,7 +1603,14 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             texts=None if overlap else (
                 structural_keys(nodes) if tie_keys == 'structure'
                 else statement_texts(nodes)),
-            strict=tie_keys == 'structure', secondary=secondary)
+            strict=tie_keys == 'structure', secondary=secondary,
+            action_keys=(rule_keys(nodes, exclusions=round5, parts=round6)
+                         if no_cross_attach else None),       # 11a
+            pool_unkeyed=set(keys) if pool_unkeyed else None,  # 12b
+            pool_mode=(pool_unkeyed if pool_unkeyed in ('owns', 'static',
+                                                        'owns_frame',
+                                                        'owns_frame_tie')
+                       else None), pool_nodes=nodes)          # 12a′
         if majority == 'alone':                     # amendment 4 (iii)
             attached = place_alone(attached, setup, keys, nodes)
         if round5:                                  # amendment 6 (2)

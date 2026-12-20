@@ -1,0 +1,339 @@
+# Full-coverage reference variants for Skirmish (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One `coverage`
+# variant per rule of the reference sheet, plus two predeclared
+# alternatives for the ending, which states two separate endings
+# (taking the guard wins; eight turns is a draw). Convention PASS: a
+# player left with no legal move by a removal passes (noop).
+#
+# at(P,T,X,Y): P's piece of type T (guard or lancer) on column X, row Y.
+# tick(N) counts turns.
+game: skirmish
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, blocking, capture, ending, guard_movement, lancer_movement]
+targeted:
+  lancer_movement: no_lancer -- reused exactly (it also removes the lancers' placement, by the placement convention)
+  capture: no_capture -- reused exactly
+  guard_movement: guard_orthogonal removes only the diagonal step, a part of the rule; not reused
+not_covered: {}
+changes:
+
+  - id: full_no_guard_movement
+    rule: guard_movement
+    kind: coverage
+    summary: >-
+      Guards never move. The guards stay on the board (unlike the
+      lancer variant, their placement is kept: the guard is also what
+      the ending is about, and with no guards the start would already be
+      over). A player with no lancer has no move and passes (PASS).
+      Lancers, capture by lancers and the ending are unchanged.
+    edits:
+      - replace: "legal(P,move(guard,X,Y,U,V)) :- true(control(P)) & true(at(P,guard,X,Y)) & kingstep(X,Y,U,V) & empty(U,V)"
+        with: "legal(P,noop) :- true(control(P)) & ~haslancer(P)\nhaslancer(P) :- true(at(P,lancer,X,Y))"
+      - remove: "legal(P,move(guard,X,Y,U,V)) :- true(control(P)) & true(at(P,guard,X,Y)) & kingstep(X,Y,U,V) & enemy_at(P,U,V)\n"
+    probes:
+      - id: a_guard_step_illegal
+        role: changed
+        says: a guard may not step onto an empty square
+        state: control(white) tick(2) at(white,guard,1,1) at(white,lancer,2,1) at(black,guard,4,4)
+        expect:
+          - legal: white move(guard,1,1,2,2)
+            is: false
+      - id: b_guard_capture_illegal
+        role: changed
+        says: a guard may not take the enemy guard
+        state: control(white) tick(2) at(white,guard,3,3) at(white,lancer,1,1) at(black,guard,4,4)
+        expect:
+          - legal: white move(guard,3,3,4,4)
+            is: false
+      - id: c_lone_guard_passes
+        role: changed
+        says: a player with only a guard passes
+        state: control(white) tick(2) at(white,guard,1,1) at(black,guard,4,4)
+        expect:
+          - moves: white
+            are: noop
+      - id: d_lancer_unchanged
+        role: unchanged
+        says: a lancer still slides along its column
+        state: control(white) tick(2) at(white,guard,1,1) at(white,lancer,2,1) at(black,guard,4,4)
+        expect:
+          - legal: white move(lancer,2,1,2,4)
+      - id: e_lancer_capture_wins
+        role: unchanged
+        says: a lancer taking the enemy guard still wins
+        state: control(white) tick(2) at(white,guard,1,1) at(white,lancer,4,1) at(black,guard,4,4)
+        play: white=move(lancer,4,1,4,4) black=noop
+        expect:
+          - terminal: true
+          - goal: white 100
+
+  - id: full_no_blocking
+    rule: blocking
+    kind: coverage
+    summary: >-
+      Pieces no longer block a lancer's path: a lancer slides any
+      distance along its row or column, passing over other pieces. It
+      still lands only on an empty square or an enemy piece.
+    edits:
+      - replace: "north(X,Y,X,V) :- succ(Y,W) & empty(X,W) & north(X,W,X,V)"
+        with: "north(X,Y,X,V) :- succ(Y,W) & north(X,W,X,V)"
+      - replace: "south(X,Y,X,V) :- succ(W,Y) & empty(X,W) & south(X,W,X,V)"
+        with: "south(X,Y,X,V) :- succ(W,Y) & south(X,W,X,V)"
+      - replace: "east(X,Y,U,Y) :- succ(X,W) & empty(W,Y) & east(W,Y,U,Y)"
+        with: "east(X,Y,U,Y) :- succ(X,W) & east(W,Y,U,Y)"
+      - replace: "west(X,Y,U,Y) :- succ(W,X) & empty(W,Y) & west(W,Y,U,Y)"
+        with: "west(X,Y,U,Y) :- succ(W,X) & west(W,Y,U,Y)"
+    probes:
+      - id: a_slide_over_piece
+        role: changed
+        says: a lancer slides past a piece in its column to the empty square beyond
+        state: control(white) tick(2) at(white,guard,1,1) at(white,lancer,2,1) at(black,guard,2,2) at(black,lancer,4,4)
+        expect:
+          - legal: white move(lancer,2,1,2,3)
+      - id: b_capture_over_piece
+        role: changed
+        says: a lancer takes an enemy behind another piece
+        state: control(white) tick(2) at(white,guard,1,2) at(white,lancer,1,1) at(black,lancer,1,3) at(black,guard,1,4)
+        expect:
+          - legal: white move(lancer,1,1,1,4)
+      - id: c_no_landing_on_own
+        role: unchanged
+        says: a lancer still may not land on its own guard
+        state: control(white) tick(2) at(white,guard,2,2) at(white,lancer,2,1) at(black,guard,4,4)
+        expect:
+          - legal: white move(lancer,2,1,2,2)
+            is: false
+      - id: d_guard_unchanged
+        role: unchanged
+        says: the guard still steps diagonally
+        state: control(white) tick(2) at(white,guard,1,1) at(white,lancer,2,1) at(black,guard,4,4)
+        expect:
+          - legal: white move(guard,1,1,2,2)
+
+  - id: no_lancer
+    rule: lancer_movement
+    kind: coverage
+    reuses: no_lancer
+    summary: 'The lancer is removed from the game: no lancer move is legal, and, by
+      the convention that a piece type''s starting placement belongs to its rule group,
+      the lancers leave the initial position too. Guards, capture and the ending are
+      unchanged. (The targeted variant, reused exactly.)'
+    edits:
+    - remove: 'legal(P,move(lancer,X,Y,U,V)) :- true(control(P)) & true(at(P,lancer,X,Y))
+        & slide(X,Y,U,V) & empty(U,V)
+
+        '
+    - remove: 'legal(P,move(lancer,X,Y,U,V)) :- true(control(P)) & true(at(P,lancer,X,Y))
+        & slide(X,Y,U,V) & enemy_at(P,U,V)
+
+        '
+    - remove: 'init(at(white,lancer,2,1))
+
+        '
+    - remove: 'init(at(black,lancer,3,4))
+
+        '
+    probes:
+    - id: a_lancer_slide_illegal
+      role: changed
+      says: a lancer may not slide onto an empty square
+      state: control(white) tick(2) at(white,guard,1,1) at(white,lancer,2,1) at(black,guard,4,4)
+      expect:
+      - legal: white move(lancer,2,1,2,3)
+        is: false
+    - id: b_lancer_capture_illegal
+      role: changed
+      says: a lancer may not capture either
+      state: control(white) tick(2) at(white,guard,1,1) at(white,lancer,4,1) at(black,guard,4,4)
+      expect:
+      - legal: white move(lancer,4,1,4,4)
+        is: false
+    - id: c_guard_still_moves
+      role: unchanged
+      says: the guard still steps diagonally
+      state: control(white) tick(2) at(white,guard,1,1) at(white,lancer,2,1) at(black,guard,4,4)
+      expect:
+      - legal: white move(guard,1,1,2,2)
+    - id: d_guard_capture_still_wins
+      role: unchanged
+      says: a guard taking the enemy guard still wins
+      state: control(white) tick(2) at(white,guard,3,3) at(black,guard,4,4)
+      play: white=move(guard,3,3,4,4) black=noop
+      expect:
+      - terminal: true
+      - goal: white 100
+
+  - id: no_capture
+    rule: capture
+    kind: coverage
+    reuses: no_capture
+    summary: No piece may land on an enemy piece. Guards and lancers still move onto
+      empty squares, so a guard can never be taken and every game ends at the turn
+      limit. (The targeted variant, reused exactly.)
+    edits:
+    - remove: 'legal(P,move(guard,X,Y,U,V)) :- true(control(P)) & true(at(P,guard,X,Y))
+        & kingstep(X,Y,U,V) & enemy_at(P,U,V)
+
+        '
+    - remove: 'legal(P,move(lancer,X,Y,U,V)) :- true(control(P)) & true(at(P,lancer,X,Y))
+        & slide(X,Y,U,V) & enemy_at(P,U,V)
+
+        '
+    probes:
+    - id: a_guard_capture_illegal
+      role: changed
+      says: a guard may not step onto the enemy guard
+      state: control(white) tick(2) at(white,guard,3,3) at(black,guard,4,4) at(black,lancer,1,4)
+      expect:
+      - legal: white move(guard,3,3,4,4)
+        is: false
+    - id: b_lancer_capture_illegal
+      role: changed
+      says: a lancer may not slide onto an enemy piece
+      state: control(black) tick(3) at(white,guard,1,1) at(white,lancer,1,3) at(black,guard,4,4)
+        at(black,lancer,4,3)
+      expect:
+      - legal: black move(lancer,4,3,1,3)
+        is: false
+    - id: c_lancer_slide_unchanged
+      role: unchanged
+      says: a lancer still slides through empty squares
+      state: control(black) tick(3) at(white,guard,1,1) at(white,lancer,1,3) at(black,guard,4,4)
+        at(black,lancer,4,3)
+      expect:
+      - legal: black move(lancer,4,3,2,3)
+    - id: d_turn_limit_unchanged
+      role: unchanged
+      says: the eighth turn still ends the game drawn
+      state: control(white) tick(8) at(white,guard,1,1) at(black,guard,4,4)
+      expect:
+      - terminal: true
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: white moves every turn and black only
+      waits. Moves, capture and both endings are unchanged.
+    edits:
+      - replace: "next(control(white)) :- true(control(black))"
+        with: "next(control(black)) :- true(control(black))"
+      - replace: "next(control(black)) :- true(control(white))"
+        with: "next(control(white)) :- true(control(white))"
+    probes:
+      - id: a_white_keeps_move
+        role: changed
+        says: after white moves, white still has the move
+        state: control(white) tick(2) at(white,guard,1,1) at(white,lancer,2,1) at(black,guard,4,4)
+        play: white=move(guard,1,1,2,2) black=noop
+        expect:
+          - holds: control(white)
+          - holds: at(white,guard,2,2)
+      - id: b_turn_limit_unchanged
+        role: unchanged
+        says: the eighth tick still ends the game
+        state: control(white) tick(8) at(white,guard,1,1) at(black,guard,4,4)
+        expect:
+          - terminal: true
+
+  - id: full_no_ending
+    rule: ending
+    kind: coverage
+    summary: >-
+      The game never ends and nobody wins: taking the enemy guard does
+      not end it, and there is no turn limit (no turn count is kept). A
+      player with no piece left passes (PASS).
+    edits:
+      - replace: "terminal :- guardless(P)\n"
+        with: "legal(P,noop) :- true(control(P)) & ~haspiece(P)\nhaspiece(P) :- true(at(P,T,X,Y))\n"
+      - remove: "terminal :- true(tick(8))\n"
+      - remove: "goal(P,100) :- opponent(P,Q) & guardless(Q)\n"
+      - remove: "next(tick(N)) :- true(tick(M)) & tsucc(M,N)\n"
+    probes:
+      - id: a_guard_taken_goes_on
+        role: changed
+        says: taking the enemy guard does not end the game
+        state: control(white) tick(2) at(white,guard,3,3) at(black,guard,4,4) at(black,lancer,1,4)
+        play: white=move(guard,3,3,4,4) black=noop
+        expect:
+          - terminal: false
+          - legal: black move(lancer,1,4,1,1)
+      - id: b_no_turn_limit
+        role: changed
+        says: the eighth tick does not end the game
+        state: control(white) tick(8) at(white,guard,1,1) at(black,guard,4,4)
+        expect:
+          - terminal: false
+      - id: c_no_pieces_passes
+        role: changed
+        says: a player with no pieces passes
+        state: control(black) at(white,guard,4,4)
+        expect:
+          - terminal: false
+          - moves: black
+            are: noop
+      - id: d_moves_unchanged
+        role: unchanged
+        says: the guard still steps and captures
+        state: control(white) tick(2) at(white,guard,3,3) at(black,guard,4,4)
+        expect:
+          - legal: white move(guard,3,3,4,4)
+          - legal: white move(guard,3,3,2,2)
+
+  - id: alt_no_guard_capture_win
+    rule: ending
+    kind: alternative
+    alternative_for: ending
+    summary: >-
+      Alternative reading (the two endings as two rules): taking the
+      enemy guard neither ends the game nor wins; the game ends after
+      eight turns with no winner. A player with no piece left passes
+      (PASS).
+    edits:
+      - replace: "terminal :- guardless(P)\n"
+        with: "legal(P,noop) :- true(control(P)) & ~haspiece(P)\nhaspiece(P) :- true(at(P,T,X,Y))\n"
+      - remove: "goal(P,100) :- opponent(P,Q) & guardless(Q)\n"
+    probes:
+      - id: a_guard_taken_goes_on
+        role: changed
+        says: taking the enemy guard does not end the game
+        state: control(white) tick(2) at(white,guard,3,3) at(black,guard,4,4) at(black,lancer,1,4)
+        play: white=move(guard,3,3,4,4) black=noop
+        expect:
+          - terminal: false
+      - id: b_turn_limit_unchanged
+        role: unchanged
+        says: the eighth tick still ends the game
+        state: control(white) tick(8) at(white,guard,1,1) at(black,guard,4,4)
+        expect:
+          - terminal: true
+
+  - id: alt_no_turn_limit
+    rule: ending
+    kind: alternative
+    alternative_for: ending
+    summary: >-
+      Alternative reading (the two endings as two rules): there is no
+      turn limit and no turn count; only taking the enemy guard ends the
+      game.
+    edits:
+      - remove: "terminal :- true(tick(8))\n"
+      - remove: "next(tick(N)) :- true(tick(M)) & tsucc(M,N)\n"
+    probes:
+      - id: a_no_turn_limit
+        role: changed
+        says: the eighth tick does not end the game
+        state: control(white) tick(8) at(white,guard,1,1) at(black,guard,4,4)
+        expect:
+          - terminal: false
+      - id: b_guard_capture_wins
+        role: unchanged
+        says: taking the enemy guard still wins
+        state: control(white) tick(2) at(white,guard,3,3) at(black,guard,4,4)
+        play: white=move(guard,3,3,4,4) black=noop
+        expect:
+          - terminal: true
+          - goal: white 100

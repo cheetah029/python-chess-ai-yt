@@ -4,6 +4,7 @@
 # game: skirmish
 # how: converted mechanically from the head-predicate labels in lgref/identify/testgames/ground_truth.py (written by Claude, #315, scored and published), then the two conventions of 2026-11-27 applied: language unassigned; each piece type's starting placement moved to its own movement group
 # issue: #373
+# revised: 2026-12-14 (#575): the eight-turn draw removed at the user's decision (no artificial limits); its statements dropped, nothing else changed; by Claude (not the sheet's original author); 2026-12-16 (#603, the #579 fix): the missing goal value added at the end of the description, in the ending rule
 index,statement,rules,ambiguous,note
 0,role(white),,,role declaration: no rule
 1,role(black),,,role declaration: no rule
@@ -50,21 +51,11 @@ index,statement,rules,ambiguous,note
 42,"opponent(black,white)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
 43,"hasguard(P) :- true(at(P,guard,X,Y))",ending,,
 44,guardless(P) :- role(P) & ~hasguard(P),ending,,
-45,"tsucc(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-46,"tsucc(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-47,"tsucc(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-48,"tsucc(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-49,"tsucc(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-50,"tsucc(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-51,"tsucc(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-52,"tsucc(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
-53,"next(tick(N)) :- true(tick(M)) & tsucc(M,N)",ending,,
-54,terminal :- guardless(P),ending,,
-55,terminal :- true(tick(8)),ending,,
-56,"goal(P,100) :- opponent(P,Q) & guardless(Q)",ending,,
-57,"init(at(white,guard,1,1))",guard_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-58,"init(at(white,lancer,2,1))",lancer_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-59,"init(at(black,guard,4,4))",guard_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-60,"init(at(black,lancer,3,4))",lancer_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
-61,init(control(white)),alternation,,starting position
-62,init(tick(0)),ending,,starting position
+45,terminal :- guardless(P),ending,,
+46,"goal(P,100) :- opponent(P,Q) & guardless(Q)",ending,,
+47,"init(at(white,guard,1,1))",guard_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+48,"init(at(white,lancer,2,1))",lancer_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+49,"init(at(black,guard,4,4))",guard_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+50,"init(at(black,lancer,3,4))",lancer_movement,,"starting placement of this piece type: belongs to its rule group, by the user's convention of 2026-11-27"
+51,init(control(white)),alternation,,starting position
+52,"goal(P,0) :- guardless(P)",ending,,"the missing goal value, added in #603 (#579): the ending rule"

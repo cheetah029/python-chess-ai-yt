@@ -1,0 +1,52 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-14
+# game: light_cycles_3p
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (development set, batch 3, #578); behaviour checked only by running the engine
+# issue: #578
+index,statement,rules,ambiguous,note
+0,role(red),,,role declaration: no rule
+1,role(green),,,role declaration: no rule
+2,role(blue),,,role declaration: no rule
+3,index(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+4,index(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,index(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,index(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,index(5),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"step(north,X,Y,X,Y2) :- succ(Y,Y2) & index(X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"step(south,X,Y,X,Y2) :- succ(Y2,Y) & index(X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"step(east,X,Y,X2,Y) :- succ(X,X2) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"step(west,X,Y,X2,Y) :- succ(X2,X) & index(Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,heading(north),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+17,heading(south),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+18,heading(east),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+19,heading(west),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+20,"init(at(red,1,1))",moving,,the starting cells of the riders
+21,"init(at(green,5,1))",moving,,the starting cells of the riders
+22,"init(at(blue,3,5))",moving,,the starting cells of the riders
+23,"init(wall(1,1))",trails,,the starting cells are walls
+24,"init(wall(5,1))",trails,,the starting cells are walls
+25,"init(wall(3,5))",trails,,the starting cells are walls
+26,"alive(P) :- true(at(P,X,Y))",moving;elimination,y,"a rider still on the grid: moves, or is out"
+27,"legal(P,move(D)) :- alive(P) & heading(D)",moving,,
+28,"legal(P,noop) :- role(P) & ~alive(P)",elimination,,
+29,"target(P,X2,Y2) :- does(P,move(D)) & true(at(P,X,Y)) & step(D,X,Y,X2,Y2)",moving,,
+30,"lands(P) :- target(P,X,Y)",crashing,,leaving the grid
+31,"crash(P) :- does(P,move(D)) & ~lands(P)",crashing,,
+32,"crash(P) :- target(P,X,Y) & true(wall(X,Y))",crashing;trails,y,"a wall stops a rider: the crash, and what the trail is for"
+33,"crash(P) :- target(P,X,Y) & target(Q,X,Y) & distinct(P,Q)",crashing,,
+34,"next(at(P,X,Y)) :- target(P,X,Y) & ~crash(P)",moving;crashing,y,a rider moves on unless it crashed
+35,"next(wall(X,Y)) :- true(wall(X,Y))",trails,,
+36,"next(wall(X,Y)) :- target(P,X,Y) & ~crash(P)",trails,,
+37,next(fell(P)) :- crash(P),shared_end,,"who crashed this turn, read only when the last riders crash together"
+38,"crowded :- alive(P) & alive(Q) & distinct(P,Q)",winning,,
+39,anyone :- alive(P),winning;shared_end,y,whether anyone is left decides which payoff applies
+40,terminal :- ~crowded,winning,,
+41,"goal(P,100) :- alive(P) & ~crowded",winning,,
+42,"goal(P,0) :- role(P) & ~alive(P) & anyone",winning,,
+43,"goal(P,50) :- true(fell(P)) & ~anyone",shared_end,,
+44,"goal(P,0) :- role(P) & ~true(fell(P)) & ~anyone",shared_end,,

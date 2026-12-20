@@ -1,0 +1,13 @@
+table,reaches,verdict,why
+`atmost3`,"legal, next",language,counting: at most three bets
+`card`,legal,language,vocabulary: the cards
+`higher`,goal,rule,which rank beats which: the showdown rule
+`nextround`,next,language,counting: the next round
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`payoff`,goal,rule,the payoff: the scoring of folds and showdowns
+`player`,"goal, legal",language,vocabulary: the players
+`plus`,"goal, next",language,"addition, defined from the successor table"
+`rank`,goal,language,vocabulary: the rank of each card
+`size`,next,rule,the bet size of each round: the stakes rule
+`succ`,"goal, next",language,successor table: arithmetic
+`times`,next,language,multiplication by a count

@@ -1,0 +1,9 @@
+game,rules,coverage,alternatives,not covered
+connect_four,5,5,—,—
+drop_shogi_mini,13,13,—,—
+dobutsu_shogi,14,14,—,—
+race_dice,12,11,—,seeing
+tricks_mini,10,8,—,"dealing, seeing"
+light_cycles_3p,6,6,—,—
+peg_solitaire,3,3,—,—
+total,63,60,0,3

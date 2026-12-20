@@ -170,7 +170,7 @@ def vt_sections(text=None):
             procedure = 'delete_group'
         elif line.startswith('## Appendix: Superseded versions'):
             part, procedure = 'superseded', 'ownership'
-        heading = re.match(r'^#{2,3} Metric (\d+): (.*)$', line)
+        heading = re.match(r'^#{2,3} Metric (\d+b?): (.*)$', line)
         if heading:
             title = heading.group(2)
             if part == 'superseded':
@@ -178,7 +178,8 @@ def vt_sections(text=None):
                              else 'ownership')
             title = re.sub(r' · (delete-group|V2\.0|superseded)', '', title)
             section = {'part': part, 'procedure': procedure,
-                       'number': int(heading.group(1)), 'title': title,
+                       'number': _metric_number(heading.group(1)),
+                       'title': title,
                        'table': [], 'lines': []}
             out.append(section)
             continue
@@ -200,9 +201,18 @@ def parse_line(line):
     return comparison, split, value, rest
 
 
+def _metric_number(text):
+    """A metric's number: an int, or a string such as '5b' for a metric
+    numbered after the one before it so cited numbers stay (#594)."""
+    return int(text) if text.isdigit() else text
+
+
 def vt_csv_name(section):
-    return 'vt_{}_{}_m{:02d}_{}.csv'.format(
-        section['part'], section['procedure'], section['number'],
+    number = section['number']
+    padded = ('{:02d}'.format(number) if isinstance(number, int)
+              else '{:02d}{}'.format(int(number[:-1]), number[-1]))
+    return 'vt_{}_{}_m{}_{}.csv'.format(
+        section['part'], section['procedure'], padded,
         slug(section['title'], 40))
 
 
@@ -398,7 +408,8 @@ def expand(template, files, chosen=None):
                 'table; per-game rows in `tables/vt_{}_{}_m*.csv`'.format(
                     VT, split, part, procedure, part, procedure)))
         elif directive == '@@vt_table':
-            part, procedure, number = words[1], words[2], int(words[3])
+            part, procedure = words[1], words[2]
+            number = _metric_number(words[3])
             section = [s for s in find_sections(part, procedure)
                        if s['number'] == number][0]
             out.append(vt_table(part, procedure, number) + source_note(

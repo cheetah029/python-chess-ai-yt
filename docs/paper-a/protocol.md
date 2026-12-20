@@ -35,6 +35,7 @@ circularity, and the user must review it.
 | annotation packet (`docs/paper-a/annotation/`) | Claude | blank; for human annotators |
 | held-out games and their simulators (`lgref/bench/games/`, `lgref/bench/simulators.py`, 2026-12-08) | Claude | checked against a second implementation; no grouping method has seen them (see "The held-out games") |
 | held-out reference sheets, kinds, fixed-table verdicts and full-coverage removals (`lgref/bench/references/`, `lgref/bench/variants_full/`, #534) | a fresh Claude agent, blind to every grouping, to the method and to every result, from the plain words and the GDL only (2026-12-08) | **provisional**, like every sheet; 33 rules: 29 coverage variants (1 no_effect), 4 alternatives, 4 not covered; see `docs/paper-a/reference-coverage.md` |
+| held-out games of the second batch, their simulators, reference sheets, kinds, fixed-table verdicts and full-coverage removals (#560, 2026-12-14) | written by the games' author (Claude), blind to every grouping and every result (not a second, fresh agent as for #534) | **provisional**; 44 rules: 39 coverage variants, 5 not covered; see `docs/paper-a/reference-coverage.md` |
 | full-coverage reference variants and probes (`lgref/bench/variants_full/*.yaml`, #505) | a fresh Claude agent, blind to every grouping and result, from the plain words and the GDL only (2026-12-05) | one reference removal per rule of every dev and test sheet; see `docs/paper-a/reference-coverage.md` |
 | reference sheets, kinds, fixed-table verdicts, targeted and full-coverage removals of the three relatives of dev games (#559) | Claude, blind to every grouping and result, from the plain words and the GDL only (2026-12-14) | **provisional**, like every sheet; mirrors the family's other dev game; 17 rules: 14 coverage variants, 3 not covered |
 
@@ -72,11 +73,13 @@ excluded relatives of dev games joined development (see "Departures"). The sets 
 by **family**: two encodings of one game, or a game and its variants,
 are always in the same set.
 
-**Development (11 games).** The method may be developed, tuned and
+**Development (18 games).** The method may be developed, tuned and
 debugged on these. The first seven are the development set of the V1,
 V2.0 and V2.1 freezes (`catalog.FROZEN_DEV`), and every result of those
 versions was measured on them alone. Homestead joined on 2026-12-05
-(#491), after those freezes; see "Departures".
+(#491), after those freezes, the three relatives of dev games on
+2026-12-14 (#559), and the seven games of batch 3 on 2026-12-14 and 15
+(#578); see "Departures".
 
 | game | why it is in development |
 |---|---|
@@ -90,6 +93,7 @@ versions was measured on them alone. Homestead joined on 2026-12-05
 | Homestead | a LARGE game (303 statements, 46 reference rules), added after the V2.1 freeze so that the development set has a description large enough to show oversized groups (#491) |
 | 3x4 Breakthrough | a relative of the 5x5 pilot, excluded until 2026-12-14; joined development then (#559) |
 | Kriegspiel tic-tac-toe, Kriegspiel 5,5,4 | relatives of tic-tac-toe with hidden marks (GDL-II), excluded until 2026-12-14; joined development then (#559) |
+| Connect Four, drop shogi (small), Dobutsu shogi, dice race, tricks (small), light cycles for three, peg solitaire | batch 3 (#578): kinds of game the set lacked (chance, hidden hands, three players, simultaneous moves, one player, drops and repetition draws); Connect Four is in drop-three's family, Dobutsu shogi in the small drop shogi's |
 
 **Test (15 games).** No choice is ever made on these. They are scored
 only after the freeze.
@@ -165,8 +169,8 @@ game, and a test checks that their reachable states coincide.
 | kalah_mini | 92 | exhaustive: all 113 reachable states | 0 problems |
 | dotsboxes_2x2 | 55 | exhaustive: all 5,349 reachable states | 0 problems |
 | hex_3x3 | 34 | exhaustive: all 5,514 reachable states | 0 problems |
-| checkers_4x4 | 81 | exhaustive: all 1,556 reachable states | 0 problems |
-| foxgeese_mini | 91 | 3,000 random games, 21,866 distinct states | 0 problems |
+| checkers_4x4 | 83 | 3,000 random games played to their end, 1,642 distinct states (since #575: threefold repetition, not a turn limit; it had 81 statements and 1,556 states) | 0 problems |
+| foxgeese_mini | 72 | exhaustive: all 37,701 reachable states (since #575: no turn limit, and the traditional rule that the fox wins when the geese can no longer trap him; it had 91 statements, checked on 3,000 random games) | 0 problems |
 | chomp_3x3 | 31 | exhaustive: all 38 reachable states | 0 problems |
 | synth_independent | 33 | exhaustive: all 73 reachable states | 0 problems |
 | synth_shared | 33 | exhaustive: all 73 reachable states | 0 problems |
@@ -178,6 +182,28 @@ Random play never traps the fox, so the geese's win is exercised only
 by hand-built positions (tested) and, in stage 5, by probes.
 
 No grouping method was run on these games before they were committed.
+
+### Test games added after the V1-V2.2 freezes (#588)
+
+On 2026-12-15, at the user's decision, two games joined the test set by
+the family rule (a relative of a test game belongs in the test set).
+They were written by Claude in infix HRF before any grouping method was
+run on them, and are LABELLED as added after the V1, V2.0, V2.1 and V2.2
+freezes: every recorded result covers the fifteen games of
+`catalog.TEST_BEFORE_588`, and the frozen versions' results on the two
+new games are reported post-freeze.
+
+| game | statements | rules | kind | check against the simulator | result |
+|---|---|---|---|---|---|
+| checkers_8x8 | 142 | 9 | English draughts (checkers_4x4's family): forced capture, multiple jumps with the same piece, crowning ends the move, no move loses, a third repetition draws | 60 random games | 0 problems |
+| holdem_mini | 195 | 10 | a small hold'em (Leduc's family), GDL-II: 8 cards, antes, three betting rounds of 2, 4 and 4, two public cards, pairs | 150 random games | 0 problems |
+
+Lengths over 1,000 simulator games to their natural end (median / 95th
+percentile / longest plies): draughts 62 / 139 / 211 (39 drawn by
+repetition), hold'em 7 / 12 / 15 (744 folds, 256 showdowns). Draughts
+has finitely many positions between captures and men's moves, so the
+threefold rule ends every play; a hand of hold'em has at most three
+rounds of four bets. Tests: `lgref/tests/test_paper_a_test_batch3.py`.
 
 ### The large development games (#491)
 
@@ -229,7 +255,7 @@ one). The check fails on two mutated descriptions per game
 
 | game | statements | reference rules | check | result |
 |---|---|---|---|---|
-| breakthrough | 52 | 5 | exhaustive: all 987 reachable states | 0 problems |
+| breakthrough | 54 (52 before #603) | 5 | exhaustive: all 987 reachable states | 0 problems |
 | kriegtictactoe | 44 | 6 | 3,000 random games, 18,931 distinct states | 0 problems |
 | kriegmnk_5_5_4 | 81 | 6 | 3,000 random games, 71,909 distinct states | 0 problems |
 
@@ -248,6 +274,69 @@ full-coverage removal or a reason (`docs/paper-a/reference-coverage.md`).
 **A property of 3x4 Breakthrough as written**: it states only the
 winner's goal value, so a losing player has none. It is recorded
 (tested), not changed.
+### The development games of batch 3 (#578)
+
+On 2026-12-14 and 15, before V2.3's development verdict, the user
+approved seven more development games, each written by Claude in infix
+HRF from rules first stated in plain words (`annotation.RULES`), before
+any grouping method was run on it. Real games keep their real names,
+rules and component names (Connect Four, Dobutsu shogi, peg solitaire);
+our own designs keep generic names that borrow no product's name. Every game ends by its own rules alone: no turn
+cap and no limit added to force an end (the user's rule of 2026-12-14).
+Where the tradition has a draw rule (shogi's fourfold repetition), it is
+written in, with the record of positions in the state, as for checkers
+(#575).
+
+| game | statements | rules | kind | check against the simulator | result |
+|---|---|---|---|---|---|
+| connect_four | 90 | 5 | drop-three's family: 7x6 gravity, four in a line, a full board draws | 80 random games | 0 problems |
+| drop_shogi_mini | 119 | 13 | our own 3x4 drop shogi: chief, runner, leaper, soldier, captain; drops; capturing the chief wins; no move loses; fourfold repetition draws | 80 random games | 0 problems |
+| dobutsu_shogi | 109 | 14 | the published 3x4 shogi: lion, giraffe, elephant, chick and hen; drops; promotion; catching the lion or the try wins; no move loses; threefold repetition draws | 100 random games | 0 problems |
+| race_dice | 153 | 12 | chance (GDL-II): a backgammon-like race, two dice of 1-3, blocks, hits, bearing off, both dice used if possible, else the larger | 25 random games | 0 problems |
+| tricks_mini | 87 | 10 | three players, chance and hidden hands (GDL-II): follow suit, hearts trumps | 120 random games | 0 problems |
+| light_cycles_3p | 45 | 6 | three players moving at once; trails become walls | the first 3,000 states (breadth first) and 300 random games | 0 problems |
+| peg_solitaire | 107 | 3 | one player: jumps on the 33-hole English cross | 60 random games, and one solution replayed | 0 problems |
+
+The check fails on two mutated descriptions per game, and hand-built
+positions cover what random play rarely reaches (the try, either way,
+the hen's move, a chick dropped on the far row, a diagonal four, a
+full-board draw, riders swapping cells, a joint final crash, a trump, the
+both-dice and larger-die rules, a hit and a block, promotion, a drop
+barred from the far row, a captain returning as a soldier, and a fourth
+occurrence of the start drawing the drop shogi, a third Dobutsu
+shogi's) (`lgref/tests/
+test_paper_a_dev_batch3.py`).
+
+**Every game ends.** Lengths in plies, over 1,000 simulator games played
+with uniformly random moves to their natural end (seeds 9000-9999):
+
+| game | median | 95th percentile | longest | why every game ends |
+|---|---|---|---|---|
+| connect_four | 21 | 34 | 42 | each ply fills one of 42 cells |
+| drop_shogi_mini | 12 | 37 | 90 | positions are finite; any play that goes on repeats a position a fourth time |
+| dobutsu_shogi | 10 | 28 | 65 | positions are finite; any play that goes on repeats a position a third time |
+| race_dice | 104 | 260 | 635 | all 379,341 reachable turn-start positions can reach an end (computed); ends with probability one |
+| tricks_mini | 18 | 18 | 18 | nine deals and nine cards played |
+| light_cycles_3p | 2 | 4 | 7 | each turn adds a wall per rider; 22 open cells |
+| peg_solitaire | 25 | 27 | 30 | each move takes a peg off; at most 31 moves |
+
+Endings over the same games: drop shogi 510 south and 490 north wins by
+capture (no repetition draw arose in random play; the hand-built test
+covers it); Dobutsu shogi 795 by catching the lion, 204 by the try, 1 by
+repetition; Connect Four 566 red, 429 yellow, 5 drawn; light cycles a
+shared final crash in 246 games. No number table is reached at its top:
+a drop shogi hand holds at most two of a kind (the table goes to 3), the
+record of a position stops at three earlier occurrences (two in Dobutsu
+shogi), a race point
+holds at most three checkers, and peg solitaire is solvable to one peg
+in the centre (a solution, found by search, is replayed in the GDL).
+
+**Their references.** Reference sheets, kinds, fixed-table verdicts
+(`fixed-tables.md`), full-coverage removals (one per rule; see
+`reference-coverage.md`) and blank annotation packets were written by
+Claude from the plain words and the GDL, before any grouping method was
+run on these games. Like the held-out games' references, and unlike the
+earlier development games', they have no targeted variants.
 
 ### The held-out games (2026-12-08)
 
@@ -263,11 +352,11 @@ asymmetric moves.
 
 | game | statements | kind | check | result |
 |---|---|---|---|---|
-| lightsout_3x3 | 37 | one player, toggles, six presses | all 769 reachable states | 0 problems |
+| lightsout_3x3 | 27 | one player, toggles; ends when solved (no press limit since #575) | all 512 reachable states | 0 problems |
 | goofspiel_3 | 64 | simultaneous bids, scores | all 53 reachable states | 0 problems |
 | pentago_lite | 72 | place then turn a quadrant | 3,000 random games, 36,981 states | 0 problems |
 | battleship_mini | 42 | GDL-II, hidden ships, shots | first 200,000 states (breadth first) | 0 problems |
-| snakesladders_mini | 83 | GDL-II, random die, ladder and snake | all 337 reachable states | 0 problems |
+| snakesladders_mini | 59 | GDL-II, random die, ladder and snake (no turn limit since #575) | all 49 reachable states | 0 problems |
 | domineering_4x4 | 41 | asymmetric dominoes | all 2,443 reachable states | 0 problems |
 
 Each was written by Claude in infix HRF from rules first stated in plain
@@ -304,6 +393,49 @@ reference sheets and the removals are written by a fresh Claude agent
 that has seen no grouping and no result, from the plain words and the
 GDL only, as for the full-coverage removals of the other games (#505).
 The annotation packets (`docs/paper-a/annotation/<game>/`) are blank.
+
+### The held-out games, second batch (#560, 2026-12-14)
+
+At the user's instruction (include as many games as possible), six more
+held-out games joined the same set, from families in no set: at least
+three with hidden information or chance, and one large game.
+Three men's morris was planned and replaced by Konane before it was
+written: morris has no natural end (the pieces can shuffle for ever),
+while in Konane every move captures, so the game always ends by its own
+rules. The property-trading game is our own design (generic names, its
+own board), and it has no round limit: there is no salary, so coins
+only change hands or go to the bank (a mortgage brings in 1 coin and
+costs 2 to redeem), and it ends by bankruptcy alone, with probability
+one. Over 1,000 simulator games played to their end: median 44 plies,
+95th percentile 77, longest 147. A first draft named after a commercial
+game, with a ten-round limit, was replaced before merging, at the
+user's decision (no artificial limits, no commercial names). Mastermind
+keeps its three rows: a limited number of rows is the real game's rule
+and its scoring structure.
+
+| game | statements | kind | check | result |
+|---|---|---|---|---|
+| mastermind_mini | 41 | GDL-II: a secret code, black and white answer pegs | all 5,923 reachable states | 0 problems |
+| pig_dice | 54 | a random die: roll or hold, a 1 busts | all 910 reachable states | 0 problems |
+| liarsdice_mini | 59 | GDL-II: hidden dice, rising bids, a call | all 208 reachable states | 0 problems |
+| konane_mini | 65 | an opening of removals, then jumping captures | all 3,863 reachable states | 0 problems |
+| atarigo_3x3 | 44 | capture by liberties (recursive groups) | all 5,752 reachable states | 0 problems |
+| property_mini | 219 | LARGE, a random die and cards: buying, rent, sets, stations, houses, mortgages, tax, chance, jail; ends by bankruptcy alone | 3,000 random games (ten seeded runs of 300, 11,582 to 12,537 distinct states each; about 4 minutes per run) | 0 problems |
+
+Every game is played to its natural end in every check: no ply limit
+is used. Each is checked against a plain-Python implementation
+(`lgref.bench.simulators`) as the first batch was; the check fails on
+two mutated descriptions per game
+(`lgref/tests/test_paper_a_heldout_batch2.py`). The guard's
+fingerprints cover all twelve held-out games. No grouping method was
+run on them.
+
+**Their references** were written by the same agent that wrote the
+games, blind to every grouping and every result, from the plain words
+and the descriptions (`docs/paper-a/reference-coverage.md`). Unlike the
+first batch's, they are not the work of a second, fresh agent: the
+author of the references knew the games' design. They are provisional
+like every sheet.
 
 ### The held-out games, batch 3 (#584, 2026-12-15)
 
@@ -485,8 +617,9 @@ is **provisional**.
   by the annotation packets (`docs/paper-a/annotation/<game>/`) and
   by the blind review.
 - **Variants and probes** for the ten perfect-information test games.
-  The five card and puzzle games have hidden information and get none,
-  as Monty Hall on the development set. Each change was chosen from the
+  The five card and puzzle games have hidden information and got none,
+  as Monty Hall on the development set (until #567, 2026-12-14: see
+  "Targeted changes for the hidden-information games"). Each change was chosen from the
   game's own stated mechanism (the catalog's note for it), before any
   grouping of the game was seen:
 
@@ -525,6 +658,57 @@ printed, not the groups. The two games' changes are the ones planned
 from their descriptions beforehand: skirmish's two piece types and
 capture, and Kalah's capture and extra turn. Nothing else was run on
 any test game before the references were committed.
+
+### Targeted changes for the hidden-information games (#567)
+
+**ADDED AFTER THE V1-V2.2 FREEZES** (2026-12-14), by the user's
+decision: hidden-information games get targeted rule changes too, in
+development and test, and so does drop-three, which never had any.
+Until then none had them. That was a precedent set when Monty Hall
+joined development (#358), not a limit of the machinery: Experiment 1
+compares legal moves, successors, endings and payoffs over full states,
+which a GDL-II or GDL-III game has like any other. Since #565 (the
+user's decision of 2026-12-14) percepts are behaviour too, a fifth atom
+kind (`sees`). These 18 changes were written before #565: none edits a
+`sees` rule, and each changes the state behaviour (legal moves,
+successors, ending or payoff), as its discriminating probe shows, so
+none acts only through `sees`. Percept-only targeted changes are left
+to a later issue. Probes evaluate one state without a history of
+percepts, so a change whose effect depends on what a player knows is
+probed by what needs no knowledge (the speaker can only pass; nature's
+moves; the ending).
+
+Written blind (no grouping and no result seen), from the rules in plain
+words and the descriptions, two per game, each a rule a reader would
+name. Every probe discriminates and every variant is well-formed
+(exhaustively where the variant has at most 3,000 reachable states,
+otherwise 40 random games played to their natural end;
+`lgref/tests/test_paper_a_hidden_variants.py`).
+
+| game | set | change | probes (changed / unchanged) |
+|---|---|---|---|
+| dropthree | dev | `no_diagonal_line` | 1 / 3 |
+| dropthree | dev | `no_column_line` | 1 / 2 |
+| montyhall | dev | `host_may_open_the_car_door` | 1 / 2 |
+| montyhall | dev | `no_switching` | 1 / 2 |
+| kriegtictactoe | dev | `no_diagonal_line` | 1 / 2 |
+| kriegtictactoe | dev | `retry_allowed` | 2 / 2 |
+| kriegmnk_5_5_4 | dev | `no_diagonal_line` | 1 / 2 |
+| kriegmnk_5_5_4 | dev | `retry_allowed` | 2 / 2 |
+| muddychildren | test | `none_may_be_muddy` | 1 / 2 |
+| muddychildren | test | `two_rounds` | 1 / 2 |
+| kuhnpoker | test | `no_fold` | 1 / 2 |
+| kuhnpoker | test | `no_betting` | 2 / 1 |
+| leducholdem | test | `no_raise` | 1 / 1 |
+| leducholdem | test | `no_pair_rule` | 1 / 2 |
+| russiancards | test | `no_sum_announcement` | 1 / 1 |
+| russiancards | test | `no_hand_announcement` | 1 / 1 |
+| cherylsbirthday | test | `no_albert_first_claim` | 1 / 2 |
+| cherylsbirthday | test | `no_bernard_statement` | 1 / 2 |
+
+The frozen methods' Experiment 1 on these variants is a **post-freeze
+rerun**, on the new variants only, reported as such; every earlier
+Experiment 1 result covers the variants of its own time.
 
 ## How a grouping becomes an intervention (stage 2 builds this)
 
@@ -1218,3 +1402,236 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     and the tests that pin those runs say so.
   - *References.* Written blind, as above; LGREF and the other methods
     may run on these games from now on, as on any development game.
+- **2026-12-14 (#567), targeted changes for the hidden-information
+  games, at the user's decision.**
+  - *What.* Two targeted changes each for Kriegspiel tic-tac-toe,
+    Kriegspiel 5,5,4, Monty Hall and drop-three (development) and for
+    muddy children, Kuhn poker, Leduc hold'em, Russian cards and
+    Cheryl's birthday (test): 18 changes, ADDED AFTER THE V1-V2.2
+    FREEZES and written blind (see "Targeted changes for the
+    hidden-information games").
+  - *Why.* As many games as possible in Experiment 1. The earlier
+    absence was a precedent, not a limit. The changes were written
+    before #565 made percepts behaviour; none edits a `sees` rule and
+    each changes the state behaviour, so none acts only through `sees`.
+    Percept-only targeted changes are left to a later issue.
+  - *Results.* No method was run on them in this change. The frozen
+    methods' Experiment 1 is rerun on these variants only and reported
+    as post-freeze; the declaration's counts (10 test games with
+    variants, 20 targeted test rules, 12 development rules) describe
+    its own time and are kept.
+- **2026-12-14 (#578), at the user's decision: batch 3 of development
+  games, before V2.3's development verdict.**
+  - *The development set grew* from 11 games to 18: connect_four,
+    drop_shogi_mini, dobutsu_shogi, race_dice, tricks_mini,
+    light_cycles_3p and peg_solitaire (see "The development games of
+    batch 3"). Connect Four is in drop-three's family, which was already
+    in development; Dobutsu shogi is in the small drop shogi's.
+  - *Real games, real names (the user's decision of 2026-12-15).* A
+    real game is encoded with its real rules, name and component names;
+    our own designs keep generic names that borrow no product's name.
+    The first drafts' names gravity_four and tron_3p became connect_four
+    and light_cycles_3p before anything was committed; Dobutsu shogi was
+    added then. Its threefold-repetition draw follows the published
+    rules as commonly stated; the primary source could not be checked.
+  - *No recorded number changes.* Records made before #559 cover
+    `catalog.DEV_BEFORE_559`, and the tests that pin them name it;
+    `catalog.DEV_BEFORE_578` is the set just before batch 3.
+  - *No grouping method was run on these games before they were
+    committed.* Their references are provisional, like every other.
+  - *Design changes approved before writing:* peg solitaire uses the
+    33-hole English cross, since the 21-hole cross first proposed cannot
+    be reduced to one peg from any starting hole (exhaustive search).
+
+- **2026-12-14 (#560), six more held-out games, at the user's
+  instruction.**
+  - *What.* A second batch of six held-out games in the same set (see
+    "The held-out games, second batch"). The development and test sets
+    do not change.
+  - *Blindness.* The guard refuses every grouping method on all twelve
+    until the declared final run. The second batch's references were
+    written by the games' author, blind to groupings and results, not by
+    a second agent.
+
+- **2026-12-14 (#565), at the user's instruction: percepts are behaviour.**
+  Declared before the code.
+  - *The gap.* The atom set (legal, next, terminal, goal) never held
+    GDL-II percepts. A change to what a player is TOLD (a `sees` rule)
+    changed no atom, so it looked like no change at all. Such a change is
+    a rule change: what a player knows changes how the game is played.
+    It is why every hidden-information sheet marks its `seeing` rule
+    "not covered".
+  - *The correction.* A fifth atom kind:
+    `sees(s, joint, role)` = the set of percepts `role` receives when
+    `joint` is played at s. It is evaluated exactly where `next` is: at
+    every non-terminal state of S, for every joint move, and compared on
+    joint moves that are legal in every description compared, as `next`
+    is. A description with no percept for such a move tells the
+    player nothing there (the empty set), so removing a `sees` rule is
+    visible. In the ablation metrics a percept atom names its action as
+    a successor atom does. Nothing else in the atom set, in S or in any metric's definition
+    changes. Games without `sees` get no percept atoms, so all their
+    results are unchanged.
+  - *Old results.* Every version (V1, the baselines, V2.0, V2.1, V2.2,
+    V2.3) is rescored on the games with `sees`. Old and new numbers are
+    reported side by side, labelled as a measurement correction. The old
+    numbers stay in the record.
+  - *What it allows.* Targeted changes may now change percepts only, and
+    `seeing` rules become coverable.
+  - *The remaining limit.* GDL-III `knows` depends on the play history.
+    Positions reached in play carry it (#513), but probe states carry an
+    empty history, so a `knows`-only change is visible only at the
+    states play reaches.
+- **2026-12-15 (#588), at the user's decision: two test games added
+  after the V1-V2.2 freezes.**
+  - *What.* checkers_8x8 (English draughts) and holdem_mini, relatives of
+    checkers_4x4 and Leduc hold'em, join the test set by the family rule
+    (see "Test games added after the V1-V2.2 freezes").
+  - *No recorded number changes.* Every recorded test-set run covers the
+    fifteen games of `catalog.TEST_BEFORE_588`; `catalog.frozen_split`
+    returns them, and the tests that pin records name them.
+  - *Results.* The frozen versions' results on the two games are run
+    and reported post-freeze, never pooled silently with the frozen
+    numbers.
+- **2026-12-15 (#584), seven more held-out games (batch 3), at the
+  user's decision.**
+  - *What.* A third batch of seven held-out games in the same set
+    (`catalog.HELDOUT_BATCH_3`; see "The held-out games, batch 3"):
+    real games under their real names and rules, mini versions where
+    the full game is too large. The development and test sets do not
+    change.
+  - *Blindness.* Each game is fingerprinted in the guard
+    (`lgref/identify/heldout_fingerprints.json`), which refuses every
+    grouping method on all nineteen held-out games until the declared
+    final run. No grouping method was run on them. Their references
+    were written by the games' author, blind to groupings and results,
+    not by a second agent, as for the second batch.
+  - *No recorded number changes.* No record covers a held-out game.
+
+- **2026-12-14 (#575), no artificial limits, at the user's decision.**
+  - *The rule.* A game ends only by its own natural rules. A limit added
+    only to force an end is a cap: it cuts the game off. Fixed-length
+    structure that IS the game (Homestead's seasons, a fixed hand of
+    cards, Mastermind's rows) stays.
+  - *Held-out (before any held-out run):* Lights Out loses its six-press
+    budget (classic Lights Out has none; every 3x3 panel can be put out,
+    so play ends with probability one); snakes and ladders loses its
+    twenty-turn draw (every reachable square can still reach 9). Their
+    sheets and full-coverage removals were revised by Claude, not their
+    original blind author: the limit's rule and every edit and probe
+    that relied on it are gone; nothing else changed.
+  - *Test (measured by frozen versions):* checkers' 16-turn draw is
+    replaced by draughts' threefold-repetition draw, with the record of
+    positions in the state (cleared by a capture or a man's step, so
+    every game is finite); skirmish loses its eight-turn draw (it has no
+    draw rule; an ending is reachable from every one of its 108,992
+    states); fox and geese loses the fox's 20-turn win. Without it 52 of its
+    37,733 reachable states could never end (three geese on the far
+    row, the fox below them), so the traditional rule "the fox wins
+    when the geese can no longer trap him" was written in, as: every
+    goose left stands on the far row. It holds in 106 non-terminal
+    states, in none of which a geese win is reachable: the 52 dead ones,
+    and 54 whose only reachable ending is a fox win anyway, so no
+    outcome changes; the fox's goal values are those of any fox win
+    (100, the geese 0). Every game now ends.
+    The frozen versions are rerun on the changed games and reported
+    next to the old numbers, labelled post-freeze.
+  - *Old records stay reproducible.* No recorded number changes. Each
+    changed game's description, sheet, variants, kinds and fixed-table
+    entries are kept as they were, under `lgref/bench/frozen/before575/`
+    (one mapping, `catalog.FROZEN_COPIES`), and code that reproduces a
+    record made before #575 reads them under `catalog.as_of('before575')`:
+    the V2.1 and V2.2 snapshots and the V2.0/V2.1 review groupings. The
+    held-out guard refuses both the current and the frozen copies of the
+    held-out games (`lgref/tests/test_paper_a_frozen_copies.py`).
+  - *Measured lengths* (1,000 random games each, every game to its
+    natural end): Lights Out median 385 presses, longest 4,678; snakes
+    median 10 plies, longest 62; checkers median 6, longest 34;
+    skirmish median 16, longest 121; fox and geese median 34, longest
+    152.
+
+- **2026-12-15 (#579), an old bug fixed, at the user's decision.**
+  - *The bug.* Standard GDL requires every role to have exactly one goal
+    value in every terminal state. Tic-tac-toe, Nim, Corridor and
+    drop-three gave the loser no goal value (tic-tac-toe and drop-three
+    also gave neither player one on a full board); the engine read a
+    missing value as 0 and `wellformed.check` tolerated it, so nothing
+    flagged it. Found by a scan of every game while building batch 3.
+  - *The fix.* The missing goal values were added at the end of each
+    description, so no earlier statement moves: tic-tac-toe
+    `goal(oplayer,0) :- line(x)`, `goal(xplayer,0) :- line(o)`,
+    `goal(P,50) :- role(P) & ~open & ~line(x) & ~line(o)`; Nim
+    `goal(P,0) :- empty_pile & role(P) & ~true(control(P))`; Corridor
+    `goal(P,0) :- home(Q) & role(P) & distinct(P,Q)`; drop-three
+    `goal(yellow,0) :- line(r)`, `goal(red,0) :- line(y)`,
+    `goal(P,50) :- role(P) & ~open & ~line(r) & ~line(y)`. Every score
+    already given is unchanged on every reachable state (checked
+    exhaustively); the new statements are in each sheet's ending rule,
+    and the removals of the ending (and Nim's targeted
+    `last_taker_wins`, whose loser rule is turned round with its winner
+    rule) remove or change them too. No other edit.
+  - *3x4 Breakthrough and skirmish* had the same defect; they were fixed
+    the same way by #603, after #568 and #577 had landed (next entry).
+  - *Results.* The frozen versions' results on these games are rerun on
+    the fixed descriptions and reported next to the old numbers.
+  - *Old records stay reproducible (stage 'before579').* No recorded
+    number changes. As for #575, each fixed game's description, sheet,
+    variants, kinds and fixed-table entries are kept as they were, under
+    `lgref/bench/frozen/before579/` (`catalog.FROZEN_COPIES`). The code
+    that reproduces a record made before both changes reads every frozen
+    copy, `catalog.as_of(*catalog.ALL_STAGES)`: the V2.1 and V2.2
+    snapshots, the V2.0/V2.1 review groupings and the human-check items.
+    `as_of` takes several stages; a game frozen at more than one stage in
+    force reads its earliest copy. The metric-11 rows of these four games
+    are the same on the old and the fixed descriptions, so that table
+    keeps reading 'before575' alone
+    (`lgref/tests/test_paper_a_frozen_copies_579.py`).
+  - *Not changed here:* `behaviour.validity`'s `_defects` checks only for
+    two goal values, not for none. Adding that check would change which
+    interventions count as valid, so it is a separate, declared
+    measurement decision for later.
+
+- **2026-12-16 (#603), the #579 fix for 3x4 Breakthrough and skirmish,
+  at the user's decision.**
+  - *The fix.* As in #579, the missing goal values are appended at the
+    end of each description: 3x4 Breakthrough
+    `goal(P,0) :- arrived(Q) & opponent(P,Q)` (in the far-row rule) and
+    `goal(P,0) :- blocked(P)` (in the no-move rule); skirmish
+    `goal(P,0) :- guardless(P)` (in the ending rule). Every score already
+    given is unchanged on every reachable state (checked exhaustively, in
+    `lgref/tests/test_paper_a_goal_values.py`). The full-coverage ending
+    removals, and 3x4 Breakthrough's targeted `no_far_row_win`, remove
+    the new statements with their rules; that variant's stuck-player
+    probe now reads the loser's 0. The plain-Python simulators of both
+    games give the loser 0 too. The #559 test that recorded the defect
+    (the stuck 3x4 Breakthrough player had no goal value) now pins the 0
+    (`test_breakthrough_the_loser_has_goal_value_0`). No other edit.
+  - *Records.* 3x4 Breakthrough has no recorded number (a development
+    game since #559; nothing has been run on it). Every recorded
+    skirmish number (the V1-V2.2 test-set runs and the metric-11 rows)
+    was made before #575 and reads the frozen copy under
+    `catalog.as_of('before575')`, which keeps the old description, so no
+    new frozen stage is needed and no recorded number changes (tested).
+    The frozen versions' reruns on skirmish use the fixed description.
+- **2026-12-19 (#615), at the user's decision: the removal check's main measure is "touching".**
+  - *When.* Chosen after the development results of the V2.3 final run (`final-run-results.md`)
+    were seen, before the V2.3 freeze, and before any held-out or test-set grouping was made.
+  - *What.* Per reference rule, only valid displayed-group removals that touch at least one of
+    the rule's statements count. A version with such a removal beats a version without one; two
+    matches compare by exactness, as before. Rules with no match on either side are ties. The
+    scorer is `lgref.bench.removal_touching`; the strictly-better verdict uses it through
+    `lgref.bench.final_verdict`.
+  - *Variations reported beside it:*
+    - `touching_cov` (coverage of the rule first, then exactness), which replaces the
+      coverage-corrected D(b);
+    - D(b) itself, for reference;
+    - `jaccard` and `edit_jaccard`.
+  - *#551's equal-count check* is scored with touching too: K1 pairwise is the main result, K2
+    smallest the variation.
+  - *Why* (#613, `issue-613-steps-0-2.md`). Under D(b), a rule's closest valid removal often
+    touches none of the rule (on homestead, for 41 of 45 rules with V0 and 40 with V2.1). Its
+    value is then the rule's whole shortfall plus that removal's own collateral. So the verdict
+    reduces to which version owns the least harmful group, and one small group decides whole
+    blocks of rules. That is also why the equal-count check reversed against V0 and V2.1.
+  - *Records.* Every recorded D(b) number stays as written and is labelled D(b). The V2.3 final
+    run's tables are rescored from the same records (`runs/final_touching/`).

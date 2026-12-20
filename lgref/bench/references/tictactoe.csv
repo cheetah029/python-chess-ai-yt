@@ -3,7 +3,7 @@
 # game: tictactoe
 # how: converted mechanically from the head-predicate labels in lgref/identify/testgames/ground_truth.py; those labels were written by Claude and have been scored against before
 # issue: #347
-# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction
+# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction; 2026-12-15 (#579): the missing goal values added at the end of the description, in the ending rule
 index,statement,rules,ambiguous,note
 0,role(xplayer),,,
 1,role(oplayer),,,
@@ -40,3 +40,6 @@ index,statement,rules,ambiguous,note
 32,"init(cell(3,2,b))",marking,,
 33,"init(cell(3,3,b))",marking,,
 34,init(control(xplayer)),alternation,,
+35,"goal(oplayer,0) :- line(x)",ending,,"the missing goal value, added in #579: the ending rule"
+36,"goal(xplayer,0) :- line(o)",ending,,"the missing goal value, added in #579: the ending rule"
+37,"goal(P,50) :- role(P) & ~open & ~line(x) & ~line(o)",ending,,"the missing goal value, added in #579: the ending rule"

@@ -1,0 +1,4 @@
+game,rules,coverage,alternatives,not covered
+checkers_8x8,9,7,—,"stepping, man_movement"
+holdem_mini,10,9,—,seeing
+total,19,16,0,3

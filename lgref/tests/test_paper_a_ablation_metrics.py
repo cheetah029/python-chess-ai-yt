@@ -63,7 +63,7 @@ def test_ending_and_payoff_counted_apart():
     abl = BASE - {('terminal', 2), ('goal', 2, 'p', 100)}
     got = am.compare(abl, ref, BASE)
     assert got['collateral_by_kind'] == {'legal': 0, 'terminal': 1,
-                                         'goal': 1, 'next': 0}
+                                         'goal': 1, 'next': 0, 'sees': 0}
 
 
 def test_collateral_is_attributed_to_the_rules_that_own_it():
@@ -294,3 +294,21 @@ def test_metric_10_dedupe_gives_the_same_rows():
             ('g', 'reorder', 'ownership', 2, 'U', False)]
     unique, where = X._dedupe_rewrite_jobs(jobs)
     assert len(unique) == 2 and where == [0, 0, 1]
+
+
+def test_scatter_entropy_does_not_depend_on_iteration_order():
+    # #605: the same change set must give a bit-identical entropy
+    # whatever order its atoms (and so its action types) come in.
+    import random
+    from lgref.bench import ablation_metrics as am
+    # Counts found to give two different plain sums over 30 orders.
+    counts = [37, 5, 17, 8, 32, 29]
+    atoms = [('legal', i, 'r', ('t{}'.format(k), i))
+             for k, c in enumerate(counts) for i in range(c)]
+    values = set()
+    rng = random.Random(0)
+    for _ in range(200):
+        rng.shuffle(atoms)
+        # a list keeps the shuffled order where a set would not
+        values.add(am.scatter(atoms)['entropy'])
+    assert len(values) == 1

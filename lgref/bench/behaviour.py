@@ -11,10 +11,16 @@ BEHAVIOUR is a set of ATOMS evaluated at every state of S:
 
   legal(s, role, move)   is `move` legal for `role` in s
   next(s, joint)         the successor of a joint move (for joint moves
-                         legal in every description compared)
+                         legal in every description compared), held as
+                         a 128-bit digest of the state (#589)
   terminal(s)            does s end the game
   goal(s, role)          the goal values (at states terminal in every
                          description compared)
+  sees(s, joint, role)   what `role` is told when `joint` is played at s
+                         (GDL-II percepts; evaluated and compared exactly
+                         where `next` is). Games without `sees` have none
+                         (#565: a change to what a player is told is a
+                         rule change, and was invisible before).
 
 AGREEMENT. An atom is CHANGED by a description if its value differs
 from the unmodified game's. A candidate's change is CORRECT if its value
@@ -30,7 +36,9 @@ goal values for one role -- where the unmodified game is not already
 ill-formed in the same way at that state (see `validity`).
 """
 
+import hashlib
 import itertools
+import re
 
 from lgref.bench import probes as _probes
 from lgref.bench import wellformed
@@ -79,11 +87,30 @@ def state_set(game, base_text=None):
     return ordered, how
 
 
+def successor_key(state):
+    """A 128-bit digest standing for a successor state (#589).
+
+    Successor states are only ever compared for equality (here and in
+    `ablation_metrics.atoms`), so a digest of the state's canonical form
+    gives the same answers as the state itself, barring a collision
+    (probability about n**2 / 2**129 for n distinct states). Storing
+    the full state cost about 11.5 KB per state and made the removal
+    check of large games need tens of GB. A GDL-III `Position` includes
+    its play history. A value that is already a digest passes through,
+    so behaviours made before this change compare correctly."""
+    if isinstance(state, bytes):
+        return state
+    facts = sorted(repr(fact) for fact in state)
+    history = getattr(state, 'history', None)
+    text = repr((facts, history)) if history is not None else repr(facts)
+    return hashlib.blake2b(text.encode('utf-8'), digest_size=16).digest()
+
+
 class Behaviour(object):
     """Atoms of one description over S. `loads` False means none."""
 
     __slots__ = ('loads', 'error', 'legal', 'terminal', 'goal', 'next',
-                 'roles')
+                 'sees', 'roles')
 
     def __init__(self):
         self.loads = False
@@ -91,12 +118,29 @@ class Behaviour(object):
         self.legal = {}      # (s, role) -> frozenset of moves
         self.terminal = {}   # s -> bool
         self.goal = {}       # (s, role) -> frozenset of values
-        self.next = {}       # (s, joint) -> frozenset state
+        self.next = {}       # (s, joint) -> successor_key(state)
+        self.sees = {}       # (s, joint, role) -> frozenset of percepts
         self.roles = ()
 
 
-def behaviour(text, states):
-    """The atoms of `text` at each state of `states` (by index)."""
+_SEES = re.compile(r'(?<![A-Za-z0-9_])sees\s*\(')
+
+
+def has_percepts(text):
+    """Does the description define `sees` (GDL-II percepts)? Comments
+    (`%` infix, `;` prefix) are ignored; `(sees` is the prefix form."""
+    body = '\n'.join(re.split(r'[%;]', line, maxsplit=1)[0]
+                     for line in text.splitlines())
+    return bool(_SEES.search(body)) or '(sees ' in body
+
+
+def behaviour(text, states, successor_view=None):
+    """The atoms of `text` at each state of `states` (by index).
+
+    Successor states are kept only as digests (#589), so anything that
+    must compare them in another vocabulary (a scrambled description's
+    states renamed back, `experiments._evaluate_rewritten`) passes that
+    mapping as `successor_view`; it is applied before the digest."""
     out = Behaviour()
     try:
         game = wellformed.open_game(text)
@@ -105,6 +149,7 @@ def behaviour(text, states):
         return out
     out.loads = True
     out.roles = tuple(game.roles)
+    percepts = has_percepts(text)
     for index, state in enumerate(states):
         try:
             wellformed.at(game, state)
@@ -123,8 +168,15 @@ def behaviour(text, states):
             for joint in itertools.product(
                     *[sorted(legal[r], key=repr) for r in game.roles]):
                 moves = dict(zip(game.roles, joint))
-                out.next[(index, joint)] = wellformed.successor(
-                    game, state, moves)
+                if percepts:
+                    wellformed.at(game, state)
+                    for role in game.roles:
+                        out.sees[(index, joint, role)] = frozenset(
+                            game.percepts(role, moves))
+                successor = wellformed.successor(game, state, moves)
+                if successor_view is not None:
+                    successor = successor_view(successor)
+                out.next[(index, joint)] = successor_key(successor)
         except Exception as exc:                   # noqa: BLE001
             out.error = 'state {}: {}: {}'.format(index, type(exc).__name__,
                                                   exc)
@@ -150,13 +202,28 @@ def _atoms(base, ref, cand):
                          move in cand.legal.get(key, ())))
     for key in sorted(set(base.next) & set(ref.next) & set(cand.next),
                       key=repr):
-        rows.append((('next', key), base.next[key], ref.next[key],
-                     cand.next[key]))
+        rows.append((('next', key), successor_key(base.next[key]),
+                     successor_key(ref.next[key]),
+                     successor_key(cand.next[key])))
     for key in sorted(set(base.goal) & set(ref.goal) & set(cand.goal),
                       key=repr):
         rows.append((('goal', key), base.goal[key], ref.goal[key],
                      cand.goal[key]))
+    # Percepts are compared where successors are (joint moves legal in
+    # every description). A description with no percept for a key tells
+    # nothing there: the empty set, so removing a `sees` rule is visible.
+    joints = set(base.next) & set(ref.next) & set(cand.next)
+    none = frozenset()
+    for key in sorted({k for d in (base, ref, cand) for k in _sees(d)
+                       if k[:2] in joints}, key=repr):
+        rows.append((('sees', key), _sees(base).get(key, none),
+                     _sees(ref).get(key, none), _sees(cand).get(key, none)))
     return rows
+
+
+def _sees(beh):
+    """Percept atoms; a Behaviour pickled before #565 has none."""
+    return getattr(beh, 'sees', None) or {}
 
 
 def agreement(base, ref, cand):

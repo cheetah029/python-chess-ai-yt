@@ -1,0 +1,15 @@
+table,reaches,verdict,why
+`bigger`,"legal, next",language,counting order: the larger die
+`board`,legal,language,track coordinates: the twelve points
+`exact`,legal,language,arithmetic: a number that carries a checker exactly off
+`face`,"legal, next",rule,"the dice show 1, 2 or 3: the rolling rule's content"
+`facing`,"legal, next",language,track geometry: each player's point I is the other's 13-I
+`homept`,legal,rule,the last three points: the bearing-off rule's content
+`lands`,next,language,"arithmetic: where a checker ends, the track or off"
+`lower`,legal,language,counting order over the points
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`outside`,legal,rule,the points before the last three: the bearing-off rule's content
+`over`,"legal, next",language,arithmetic: a number larger than needed to bear off
+`player`,"goal, legal",language,vocabulary: which roles are players
+`succ`,"legal, next",language,successor table: points and counts
+`to`,"legal, next",language,addition: a point plus a die

@@ -32,6 +32,14 @@ outcome is one command away:
 Edit `decisions.json`, then rebuild. Any remaining **[PENDING: ...]**
 marker in the package says exactly what is still missing.
 
+**V2.3 (#561).** V2.3's declaration and results are on the unmerged
+branch of #532, so the package copies their numbers by hand into
+`template.md`, each with its file named; once #532 merges they can
+become `@@table` directives. Everything not yet measured is marked
+**TO FILL AFTER THE V2.3 FREEZE** (or TO FILL when the named PR merges):
+search the package for "TO FILL". The package is close to its size cap;
+superseded tables are kept as CSV pointers, not inline.
+
 ## Rebuilding
 
 ```bash
@@ -44,7 +52,11 @@ The inputs are the generated documents in `docs/paper-a/` and
 (for example `python -m lgref.bench.version_tables >
 docs/paper-a/grouping-version-tables.md`).
 `lgref/tests/test_paper_a_export.py` rebuilds the package and fails if
-any committed output differs.
+any committed output differs. It also pins every `@@table DOC N`
+directive of the template to the heading of the table it means to copy
+(`DIRECTIVE_HEADINGS`), so a table inserted earlier in a source document
+fails the build instead of shifting what the package shows (#562). A new
+directive needs its heading pinned there.
 
 ## Uploading to ChatGPT
 

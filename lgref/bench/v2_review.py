@@ -145,6 +145,15 @@ def folder(study, game, seed=0, review_dir=None):
 
 
 def groupings(study, game, seed=0):
+    """The two groupings a study compares. Every study here rates a
+    version frozen before #575 changed five games and #579 four more, so
+    the games are read as they were then
+    (`catalog.as_of(*catalog.ALL_STAGES)`)."""
+    with catalog.as_of(*catalog.ALL_STAGES):
+        return _groupings(study, game, seed)
+
+
+def _groupings(study, game, seed=0):
     from lgref.bench import methods
     from lgref.identify.clauses import load
 

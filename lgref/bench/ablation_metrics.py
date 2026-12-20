@@ -7,6 +7,9 @@ atoms:
     ('terminal', s)              s ends the game
     ('goal', s, role, value)     role's payoff in s (terminal s only)
     ('next', s, joint, s2)       the joint move leads from s to s2
+    ('sees', s, joint, role, p)  role is told p when joint is played at s
+                                 (GDL-II percepts, #565; none for games
+                                 without `sees`)
 
 The user's definition lists the first three. The fourth is added, and
 reported as its own kind, because without it a rule that only changes
@@ -62,8 +65,13 @@ def atoms(beh):
     for (index, role), values in beh.goal.items():
         for value in values:
             out.add(('goal', index, role, value))
+    from lgref.bench.behaviour import successor_key
     for (index, joint), successor in beh.next.items():
-        out.add(('next', index, joint, successor))
+        out.add(('next', index, joint, successor_key(successor)))
+    percept_map = getattr(beh, 'sees', None) or {}
+    for (index, joint, role), percepts in percept_map.items():
+        for percept in percepts:
+            out.add(('sees', index, joint, role, percept))
     return frozenset(out)
 
 
@@ -72,7 +80,7 @@ def changed(x, base):
 
 
 def kind_counts(atom_set):
-    out = {'legal': 0, 'terminal': 0, 'goal': 0, 'next': 0}
+    out = {'legal': 0, 'terminal': 0, 'goal': 0, 'next': 0, 'sees': 0}
     for atom in atom_set:
         out[atom[0]] += 1
     return out
@@ -118,7 +126,7 @@ def action_type(atom):
     'terminal' or 'goal' otherwise."""
     if atom[0] == 'legal':
         return _move_name(atom[3])
-    if atom[0] == 'next':
+    if atom[0] in ('next', 'sees'):
         names = sorted({_move_name(m) for m in atom[2]} - {'noop'})
         return names[0] if len(names) == 1 else 'joint:' + '+'.join(names)
     return atom[0]
@@ -136,7 +144,10 @@ def scatter(change_set, owners=None):
     total = float(len(change_set))
     shares = [n / total for n in by_type.values()]
     if len(shares) > 1:
-        entropy = -sum(p * math.log(p) for p in shares) / math.log(
+        # fsum is correctly rounded, so the result does not depend on
+        # the order of `shares`, which follows a set's iteration order
+        # and so varies between runs (#605).
+        entropy = -math.fsum(p * math.log(p) for p in shares) / math.log(
             len(shares))
     else:
         entropy = 0.0

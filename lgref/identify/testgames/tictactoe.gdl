@@ -39,3 +39,9 @@ init(cell(3,1,b))
 init(cell(3,2,b))
 init(cell(3,3,b))
 init(control(xplayer))
+
+% ---- the missing goal values (#579): every role has exactly one
+% goal value in every terminal state
+goal(oplayer,0) :- line(x)
+goal(xplayer,0) :- line(o)
+goal(P,50) :- role(P) & ~open & ~line(x) & ~line(o)

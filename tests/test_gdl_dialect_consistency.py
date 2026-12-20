@@ -21,7 +21,7 @@ is the guard. It checks three things, weakest to strongest:
    reasoner rather than comparing text.
 
 Statement counts differ BY DESIGN and that is not drift: prefix `(or)`
-bodies become one rule per branch, so 733 prefix forms become 772 infix
+bodies become one rule per branch, so 737 prefix forms become 776 infix
 statements. Check 2 is stated in terms of the expansion for that reason.
 """
 

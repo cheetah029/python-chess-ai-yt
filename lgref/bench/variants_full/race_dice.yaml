@@ -1,0 +1,417 @@
+# Full-coverage reference variants for the dice race (Paper A development set,
+# batch 3, #578).
+# GDL-II (a random role). cnt(P,I,N): N of P's checkers on P's own
+# point I (0 start, 13 borne off; P's point I is the other's 13-I);
+# slot(a,D), slot(b,D): the dice still to play; control(P).
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: race_dice
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #578'
+rules:
+- bearing_off
+- blocking
+- both_dice
+- hitting
+- larger_die
+- moving
+- passing
+- rolling
+- seeing
+- turns
+- using_dice
+- winning
+targeted: {}
+not_covered:
+  seeing: 'Percepts only: the rolled percepts change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
+changes:
+- id: full_no_rolling
+  rule: rolling
+  kind: coverage
+  summary: 'No dice are rolled: chance can only pass (PASS) and the player to move waits for ever, so the game never ends. Everything else is unchanged.'
+  edits:
+  - replace: legal(random,roll(A,B)) :- ~dicein & face(A) & face(B)
+    with: legal(random,noop) :- ~dicein
+  - remove: 'next(slot(a,A)) :- does(random,roll(A,B))
+
+      '
+  - remove: 'next(slot(b,B)) :- does(random,roll(A,B))
+
+      '
+  probes:
+  - id: a_no_roll
+    role: changed
+    says: at the start chance can only pass
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,3) cnt(red,1,0) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red)
+    expect:
+    - moves: random
+      are: noop
+  - id: b_dice_play_unchanged
+    role: unchanged
+    says: with dice already there red enters a checker
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,3) cnt(red,1,0) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2) slot(b,1)
+    expect:
+    - legal: red move(0,2)
+- id: full_no_moving
+  rule: moving
+  kind: coverage
+  summary: 'Checkers do not move along the track: no checker can enter or advance, so with every checker at the start bearing off never becomes possible and the player passes every roll (PASS). The game never ends. Rolling and turns are unchanged.'
+  edits:
+  - remove: 'valid(P,I,D) :- occ(P,I) & to(I,D,J) & board(J) & ~blocked(P,J)
+
+      '
+  probes:
+  - id: a_only_pass
+    role: changed
+    says: with dice 2 and 1 at the start red can only pass
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,3) cnt(red,1,0) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2) slot(b,1)
+    expect:
+    - moves: red
+      are: pass
+  - id: b_roll_unchanged
+    role: unchanged
+    says: chance still rolls two dice
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,3) cnt(red,1,0) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red)
+    play: random=roll(3,1) red=noop blue=noop
+    expect:
+    - holds: slot(a,3)
+    - holds: slot(b,1)
+- id: full_no_blocking
+  rule: blocking
+  kind: coverage
+  summary: 'Two enemy checkers no longer block a point: a checker may land there, and they stay (only a single checker is hit). The both-dice test follows the same rule.'
+  edits:
+  - remove: 'blocked(P,J) :- facing(J,K) & opponent(P,Q) & twoplus(Q,K)
+
+      '
+  - replace: valid(P,I,D) :- occ(P,I) & to(I,D,J) & board(J) & ~blocked(P,J)
+    with: valid(P,I,D) :- occ(P,I) & to(I,D,J) & board(J)
+  - replace: va(P,I1,D1,I2,D2) :- oa(P,I1,D1,I2) & to(I2,D2,J2) & board(J2) & ~blocked(P,J2)
+    with: va(P,I1,D1,I2,D2) :- oa(P,I1,D1,I2) & to(I2,D2,J2) & board(J2)
+  probes:
+  - id: a_lands_on_two
+    role: changed
+    says: red may move from 1 to 3, where blue has two checkers, and they stay
+    state: cnt(blue,0,1) cnt(blue,1,0) cnt(blue,10,2) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,2) cnt(red,1,1) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2) slot(b,3)
+    play: red=move(1,2) blue=noop random=noop
+    expect:
+    - holds: cnt(red,3,1)
+    - holds: cnt(blue,10,2)
+  - id: b_hit_unchanged
+    role: unchanged
+    says: a single blue checker is still hit back to the start
+    state: cnt(blue,0,2) cnt(blue,1,0) cnt(blue,10,1) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,2) cnt(red,1,1) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2) slot(b,3)
+    play: red=move(1,2) blue=noop random=noop
+    expect:
+    - holds: cnt(blue,10,0)
+    - holds: cnt(blue,0,3)
+- id: full_no_hitting
+  rule: hitting
+  kind: coverage
+  summary: 'A single enemy checker is not hit: a checker landing on it simply joins the point, and the enemy checker stays. Blocking is unchanged.'
+  edits:
+  - remove: 'hits(Q,K) :- does(P,move(I,D)) & to(I,D,J) & facing(J,K) & opponent(P,Q) & true(cnt(Q,K,1))
+
+      '
+  - remove: 'next(cnt(Q,K,0)) :- hits(Q,K)
+
+      '
+  - remove: 'next(cnt(Q,0,M)) :- hits(Q,K) & true(cnt(Q,0,N)) & succ(N,M)
+
+      '
+  - remove: 'changed(Q,K) :- hits(Q,K)
+
+      '
+  - remove: 'changed(Q,0) :- hits(Q,K)
+
+      '
+  probes:
+  - id: a_no_hit
+    role: changed
+    says: red lands on blue's single checker, which stays
+    state: cnt(blue,0,2) cnt(blue,1,0) cnt(blue,10,1) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,2) cnt(red,1,1) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2) slot(b,3)
+    play: red=move(1,2) blue=noop random=noop
+    expect:
+    - holds: cnt(blue,10,1)
+    - holds: cnt(red,3,1)
+  - id: b_block_unchanged
+    role: unchanged
+    says: two blue checkers still block the point
+    state: cnt(blue,0,1) cnt(blue,1,0) cnt(blue,10,2) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,2) cnt(red,1,1) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2) slot(b,3)
+    expect:
+    - legal: red move(1,2)
+      is: false
+- id: full_no_bearing_off
+  rule: bearing_off
+  kind: coverage
+  summary: 'No checker is ever borne off: checkers gather on the last points and the player passes when nothing else can move. No one wins, so the game never ends.'
+  edits:
+  - remove: 'valid(P,I,D) :- occ(P,I) & exact(I,D) & allhome(P)
+
+      '
+  - remove: 'valid(P,I,D) :- occ(P,I) & over(I,D) & allhome(P) & ~backer(P,I)
+
+      '
+  - remove: 'away(P) :- occ(P,K) & outside(K)
+
+      '
+  - remove: 'allhome(P) :- player(P) & ~away(P)
+
+      '
+  - remove: 'backer(P,I) :- occ(P,K) & lower(K,I)
+
+      '
+  - remove: 'homept(10)
+
+      '
+  - remove: 'homept(11)
+
+      '
+  - remove: 'homept(12)
+
+      '
+  - remove: 'outside(K) :- lower(K,10)
+
+      '
+  probes:
+  - id: a_no_bear_off
+    role: changed
+    says: with all red checkers home, a 3 from point 10 does not bear off
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,0) cnt(red,1,0) cnt(red,10,1) cnt(red,11,1) cnt(red,12,1) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,3) slot(b,1)
+    expect:
+    - legal: red move(10,3)
+      is: false
+  - id: b_advance_unchanged
+    role: unchanged
+    says: red may still move 10 to 11 with the 1
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,0) cnt(red,1,0) cnt(red,10,1) cnt(red,11,1) cnt(red,12,1) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,3) slot(b,1)
+    expect:
+    - legal: red move(10,1)
+- id: full_no_both_dice
+  rule: both_dice
+  kind: coverage
+  summary: 'A player need not play both dice: any die that can be played may be played first, even if it leaves the other unplayable. A die that cannot be played is still lost.'
+  edits:
+  - replace: legal(P,move(I,D)) :- true(control(P)) & both & sequel(P,I,D)
+    with: legal(P,move(I,D)) :- true(control(P)) & both & true(slot(S,D)) & valid(P,I,D)
+  - remove: 'legal(P,move(I,D)) :- true(control(P)) & both & ~canboth(P) & true(slot(S,D)) & valid(P,I,D) & ~biggerplay(P,D)
+
+      '
+  - remove: 'oa(P,I1,D1,I2) :- occ(P,I1) & face(D1) & occ(P,I2) & distinct(I2,I1)
+
+      '
+  - remove: 'oa(P,I1,D1,I1) :- twoplus(P,I1) & face(D1)
+
+      '
+  - remove: 'oa(P,I1,D1,J1) :- occ(P,I1) & to(I1,D1,J1) & board(J1)
+
+      '
+  - remove: 'stray(P,I1) :- occ(P,I1) & occ(P,K) & outside(K) & distinct(K,I1)
+
+      '
+  - remove: 'ha(P,I1,D1) :- allhome(P) & occ(P,I1) & face(D1)
+
+      '
+  - remove: 'ha(P,I1,D1) :- true(cnt(P,I1,1)) & to(I1,D1,J1) & homept(J1) & ~stray(P,I1)
+
+      '
+  - remove: 'ba(P,I1,D1,I2) :- oa(P,I1,D1,K) & lower(K,I2)
+
+      '
+  - remove: 'va(P,I1,D1,I2,D2) :- oa(P,I1,D1,I2) & to(I2,D2,J2) & board(J2) & ~blocked(P,J2)
+
+      '
+  - remove: 'va(P,I1,D1,I2,D2) :- oa(P,I1,D1,I2) & exact(I2,D2) & ha(P,I1,D1)
+
+      '
+  - remove: 'va(P,I1,D1,I2,D2) :- oa(P,I1,D1,I2) & over(I2,D2) & ha(P,I1,D1) & ~ba(P,I1,D1,I2)
+
+      '
+  - remove: 'sequel(P,I,D) :- true(slot(S,D)) & true(slot(T,E)) & distinct(S,T) & valid(P,I,D) & va(P,I,D,I2,E)
+
+      '
+  - remove: 'canboth(P) :- sequel(P,I,D)
+
+      '
+  - remove: 'biggerplay(P,D) :- true(slot(S,D)) & true(slot(T,E)) & bigger(E,D) & valid(P,I,E)
+
+      '
+  probes:
+  - id: a_either_die_first
+    role: changed
+    says: red may bear its last checker off with the 3, leaving the 1 unplayed
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,0) cnt(red,1,0) cnt(red,10,0) cnt(red,11,1) cnt(red,12,0) cnt(red,13,2) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,1) slot(b,3)
+    expect:
+    - legal: red move(11,3)
+  - id: b_smaller_alone
+    role: changed
+    says: red may play the 1 although only one die can be played
+    state: cnt(blue,0,0) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,1) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,2) cnt(red,0,0) cnt(red,1,1) cnt(red,10,0) cnt(red,11,0) cnt(red,12,2) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2) slot(b,1)
+    expect:
+    - legal: red move(1,1)
+  - id: c_pass_unchanged
+    role: unchanged
+    says: with nothing playable red passes
+    state: cnt(blue,0,1) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,2) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,3) cnt(red,1,0) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,1) slot(b,1)
+    expect:
+    - moves: red
+      are: pass
+- id: full_no_larger_die
+  rule: larger_die
+  kind: coverage
+  summary: 'When both dice cannot be played, either one may be: the larger is no longer required. Playing both when possible is unchanged.'
+  edits:
+  - replace: legal(P,move(I,D)) :- true(control(P)) & both & ~canboth(P) & true(slot(S,D)) & valid(P,I,D) & ~biggerplay(P,D)
+    with: legal(P,move(I,D)) :- true(control(P)) & both & ~canboth(P) & true(slot(S,D)) & valid(P,I,D)
+  - remove: 'biggerplay(P,D) :- true(slot(S,D)) & true(slot(T,E)) & bigger(E,D) & valid(P,I,E)
+
+      '
+  probes:
+  - id: a_smaller_allowed
+    role: changed
+    says: red may play the 1 although the 2 could be played
+    state: cnt(blue,0,0) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,1) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,2) cnt(red,0,0) cnt(red,1,1) cnt(red,10,0) cnt(red,11,0) cnt(red,12,2) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2) slot(b,1)
+    expect:
+    - legal: red move(1,1)
+  - id: b_both_unchanged
+    role: unchanged
+    says: 'red must still play both dice where it can: only 11 to 12 with the 1 is legal'
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,0) cnt(red,1,0) cnt(red,10,0) cnt(red,11,1) cnt(red,12,0) cnt(red,13,2) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,1) slot(b,3)
+    expect:
+    - moves: red
+      are: move(11,1)
+- id: full_no_passing
+  rule: passing
+  kind: coverage
+  summary: 'A die that cannot be played is not given up: the player cannot pass on, only wait (PASS noop) with the dice, and the turn never ends. The game stops there for ever.'
+  edits:
+  - replace: legal(P,pass) :- true(control(P)) & dicein & ~anyvalid(P)
+    with: legal(P,noop) :- true(control(P)) & dicein & ~anyvalid(P)
+  - remove: 'endturn :- does(P,pass)
+
+      '
+  probes:
+  - id: a_no_pass
+    role: changed
+    says: with nothing playable red may not pass, only wait
+    state: cnt(blue,0,1) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,2) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,3) cnt(red,1,0) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,1) slot(b,1)
+    expect:
+    - moves: red
+      are: noop
+  - id: b_turn_stays
+    role: changed
+    says: after waiting, red still has the turn and the dice
+    state: cnt(blue,0,1) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,2) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,3) cnt(red,1,0) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,1) slot(b,1)
+    play: red=noop blue=noop random=noop
+    expect:
+    - holds: control(red)
+    - holds: slot(a,1)
+  - id: c_moves_unchanged
+    role: unchanged
+    says: a playable die is played as before
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,3) cnt(red,1,0) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2) slot(b,1)
+    expect:
+    - legal: red move(0,2)
+- id: full_no_using_dice
+  rule: using_dice
+  kind: coverage
+  summary: 'Dice are not used up: a die played stays, so the player moves again and again with the same roll and the turn only ends by passing.'
+  edits:
+  - remove: 'spend(a) :- does(P,move(I,D)) & true(slot(a,D))
+
+      '
+  - remove: 'spend(b) :- does(P,move(I,D)) & true(slot(b,D)) & ~true(slot(a,D))
+
+      '
+  - remove: 'endturn :- does(P,move(I,D)) & oneleft
+
+      '
+  - replace: next(slot(S,D)) :- true(slot(S,D)) & ~spend(S) & ~endturn
+    with: next(slot(S,D)) :- true(slot(S,D)) & ~endturn
+  probes:
+  - id: a_die_stays
+    role: changed
+    says: after red plays the 2, both dice are still there
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,3) cnt(red,1,0) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2) slot(b,1)
+    play: red=move(0,2) blue=noop random=noop
+    expect:
+    - holds: slot(a,2)
+    - holds: slot(b,1)
+  - id: b_last_die_keeps_turn
+    role: changed
+    says: after red plays its last die, red still has the turn
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,2) cnt(red,1,1) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2)
+    play: red=move(1,2) blue=noop random=noop
+    expect:
+    - holds: control(red)
+  - id: c_move_unchanged
+    role: unchanged
+    says: the checker moves from the start to point 2
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,3) cnt(red,1,0) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2) slot(b,1)
+    play: red=move(0,2) blue=noop random=noop
+    expect:
+    - holds: cnt(red,2,1)
+    - holds: cnt(red,0,2)
+- id: full_no_turns
+  rule: turns
+  kind: coverage
+  summary: 'The turn never passes: red rolls and plays every turn, and blue only waits.'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & opponent(P,Q) & endturn
+    with: next(control(P)) :- true(control(P)) & endturn
+  probes:
+  - id: a_red_keeps_turn
+    role: changed
+    says: after red plays its last die, red still has the turn
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,2) cnt(red,1,1) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2)
+    play: red=move(1,2) blue=noop random=noop
+    expect:
+    - holds: control(red)
+  - id: b_dice_spent
+    role: unchanged
+    says: the last die is used up
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,2) cnt(red,1,1) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,2)
+    play: red=move(1,2) blue=noop random=noop
+    expect:
+    - holds: slot(a,2)
+      is: false
+- id: full_no_winning
+  rule: winning
+  kind: coverage
+  summary: 'Bearing off all three checkers does not end the game or win: a player with none left passes for ever (PASS), and the game never ends.'
+  edits:
+  - remove: 'home(P) :- true(cnt(P,13,3))
+
+      '
+  - remove: 'terminal :- home(P)
+
+      '
+  - remove: 'goal(P,100) :- home(P)
+
+      '
+  - remove: 'goal(P,0) :- opponent(P,Q) & home(Q)
+
+      '
+  - remove: 'goal(P,0) :- player(P) & ~home(P) & opponent(P,Q) & ~home(Q)
+
+      '
+  probes:
+  - id: a_no_win
+    role: changed
+    says: red with all three borne off has not won and the game goes on
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,0) cnt(red,1,0) cnt(red,10,0) cnt(red,11,0) cnt(red,12,0) cnt(red,13,3) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(blue)
+    expect:
+    - terminal: false
+    - goals: red
+      are: ''
+  - id: b_bear_off_unchanged
+    role: unchanged
+    says: a 3 still bears the checker on 10 off
+    state: cnt(blue,0,3) cnt(blue,1,0) cnt(blue,10,0) cnt(blue,11,0) cnt(blue,12,0) cnt(blue,13,0) cnt(blue,2,0) cnt(blue,3,0) cnt(blue,4,0) cnt(blue,5,0) cnt(blue,6,0) cnt(blue,7,0) cnt(blue,8,0) cnt(blue,9,0) cnt(red,0,0) cnt(red,1,0) cnt(red,10,1) cnt(red,11,1) cnt(red,12,1) cnt(red,13,0) cnt(red,2,0) cnt(red,3,0) cnt(red,4,0) cnt(red,5,0) cnt(red,6,0) cnt(red,7,0) cnt(red,8,0) cnt(red,9,0) control(red) slot(a,3) slot(b,1)
+    play: red=move(10,3) blue=noop random=noop
+    expect:
+    - holds: cnt(red,13,1)

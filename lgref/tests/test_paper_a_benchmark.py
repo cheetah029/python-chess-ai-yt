@@ -35,11 +35,17 @@ LARGE_DEV = {'homestead'}
 #: Relatives of dev games, excluded until 2026-12-14, then moved into
 #: development at the user's instruction (#559).
 RELATIVES_DEV = {'breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4'}
-DEV = FROZEN_DEV | LARGE_DEV | RELATIVES_DEV
+#: Development games of batch 3 (#578, 2026-12-14).
+BATCH3_DEV = {'connect_four', 'drop_shogi_mini', 'dobutsu_shogi', 'race_dice',
+              'tricks_mini', 'light_cycles_3p', 'peg_solitaire'}
+DEV = FROZEN_DEV | LARGE_DEV | RELATIVES_DEV | BATCH3_DEV
 #: Dev games with reference variants and probes. Drop-three and Monty
-#: Hall joined dev in #358 and are scored on groupings only.
+#: Hall joined dev in #358 with none; they, and the two Kriegspiel games
+#: (dev since #559), gained theirs on 2026-12-14 (#567), after the
+#: V1-V2.2 freezes.
 VARIANT_GAMES = {'tictactoe', 'nim', 'corridor', 'breakthrough5',
-                 'othello4', 'breakthrough'} | LARGE_DEV
+                 'othello4', 'breakthrough', 'dropthree', 'montyhall',
+                 'kriegtictactoe', 'kriegmnk_5_5_4'} | LARGE_DEV
 TEST_SEEN = {'skirmish', 'muddychildren', 'kuhnpoker', 'leducholdem',
              'russiancards', 'cherylsbirthday'}
 #: Empty since #559 (2026-12-14): its three games joined development.
@@ -66,8 +72,11 @@ def test_the_frozen_dev_set_is_kept():
     assert set(catalog.LARGE_DEV) == LARGE_DEV
     assert set(catalog.RELATIVES_DEV) == RELATIVES_DEV
     assert set(catalog.DEV_BEFORE_559) == FROZEN_DEV | LARGE_DEV
+    assert set(catalog.BATCH3_DEV) == BATCH3_DEV
+    assert set(catalog.DEV_BEFORE_578) == (FROZEN_DEV | LARGE_DEV
+                                           | RELATIVES_DEV)
     assert catalog.frozen_split('dev') == list(catalog.FROZEN_DEV)
-    assert catalog.frozen_split('test') == catalog.in_split('test')
+    assert catalog.frozen_split('test') == list(catalog.TEST_BEFORE_588)
 
 
 def test_the_sets_and_the_exclusions():
@@ -75,7 +84,10 @@ def test_the_sets_and_the_exclusions():
     assert catalog.SPLITS == ('dev', 'test', 'heldout', 'excluded')
     assert set(catalog.in_split('excluded')) == EXCLUDED
     assert TEST_SEEN <= set(catalog.in_split('test'))
-    assert len(catalog.in_split('test')) == len(TEST_SEEN) + 9
+    # nine written after the freeze, two added after V2.2 (#588)
+    assert len(catalog.in_split('test')) == len(TEST_SEEN) + 9 + 2
+    assert set(catalog.TEST_BATCH3) == {'checkers_8x8', 'holdem_mini'}
+    assert len(catalog.TEST_BEFORE_588) == 15
 
 
 def test_no_family_spans_dev_and_test():

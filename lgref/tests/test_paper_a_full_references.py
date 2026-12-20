@@ -221,13 +221,19 @@ def test_targeted_variants_are_untouched():
 
 
 def test_the_goals_expectation_reads_every_value():
-    """`goals` lists all of a role's goal values, possibly none."""
+    """`goals` lists all of a role's goal values, possibly none. Since
+    #579 Nim gives the loser 0 at the end, so "none" is read at a state
+    that has not ended."""
     text = _text('nim')
     game = wellformed.open_game(text)
     ended = {'state': 'pile(0) control(second)',
              'expect': [{'goals': 'second', 'are': '100'},
-                        {'goals': 'first', 'are': ''}]}
+                        {'goals': 'first', 'are': '0'}]}
     assert probes.run_probe(game, ended) == (True, 'ok')
+    playing = {'state': 'pile(2) control(first)',
+               'expect': [{'goals': 'first', 'are': ''},
+                          {'goals': 'second', 'are': ''}]}
+    assert probes.run_probe(game, playing) == (True, 'ok')
     wrong = {'state': 'pile(0) control(second)',
              'expect': [{'goals': 'second', 'are': ''}]}
     assert probes.run_probe(game, wrong)[0] is False
@@ -275,6 +281,7 @@ def test_snakes_overshoot_removal_changes_no_reachable_play():
     assert change.kind == 'no_effect'
     text = probes.variant_text(base, change)
     states, mode = wellformed.walk(text, exhaustive=True)
-    assert mode == 'exhaustive' and len(states) == 337
+    assert mode == 'exhaustive' and len(states) == 49    # 337 with the
+    # twenty-turn limit, removed on 2026-12-14 (#575)
     assert wellformed.check(
         text, states, SIMULATORS['snakesladders_mini']()) == []

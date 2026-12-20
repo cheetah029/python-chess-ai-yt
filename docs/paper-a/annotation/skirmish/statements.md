@@ -2,7 +2,7 @@
 
 ## The rules of play
 
-A 4x4 board. Each side has a guard and a lancer: white's on (1,1) and (2,1), black's on (4,4) and (3,4); white moves first. A guard steps one square in any direction. A lancer slides any distance along a row or a column through empty squares. A piece may move onto an empty square, or onto an enemy piece, which is captured. Taking the enemy guard wins; after eight turns the game ends with no winner.
+A 4x4 board. Each side has a guard and a lancer: white's on (1,1) and (2,1), black's on (4,4) and (3,4); white moves first. A guard steps one square in any direction. A lancer slides any distance along a row or a column through empty squares. A piece may move onto an empty square, or onto an enemy piece, which is captured. Taking the enemy guard wins.
 
 ## The statements, numbered as on the sheet
 
@@ -54,22 +54,12 @@ A 4x4 board. Each side has a guard and a lancer: white's on (1,1) and (2,1), bla
  42  opponent(black,white)
  43  hasguard(P) :- true(at(P,guard,X,Y))
  44  guardless(P) :- role(P) & ~hasguard(P)
- 45  tsucc(0,1)
- 46  tsucc(1,2)
- 47  tsucc(2,3)
- 48  tsucc(3,4)
- 49  tsucc(4,5)
- 50  tsucc(5,6)
- 51  tsucc(6,7)
- 52  tsucc(7,8)
- 53  next(tick(N)) :- true(tick(M)) & tsucc(M,N)
- 54  terminal :- guardless(P)
- 55  terminal :- true(tick(8))
- 56  goal(P,100) :- opponent(P,Q) & guardless(Q)
- 57  init(at(white,guard,1,1))
- 58  init(at(white,lancer,2,1))
- 59  init(at(black,guard,4,4))
- 60  init(at(black,lancer,3,4))
- 61  init(control(white))
- 62  init(tick(0))
+ 45  terminal :- guardless(P)
+ 46  goal(P,100) :- opponent(P,Q) & guardless(Q)
+ 47  init(at(white,guard,1,1))
+ 48  init(at(white,lancer,2,1))
+ 49  init(at(black,guard,4,4))
+ 50  init(at(black,lancer,3,4))
+ 51  init(control(white))
+ 52  goal(P,0) :- guardless(P)
 ```

@@ -1,0 +1,244 @@
+# Full-coverage reference variants for light cycles for three (Paper A development set,
+# batch 3, #578).
+# at(P,X,Y): rider P is on (X,Y); wall(X,Y): a visited cell; fell(P):
+# P crashed on the last turn. Moves are simultaneous.
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: light_cycles_3p
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #578'
+rules:
+- crashing
+- elimination
+- moving
+- shared_end
+- trails
+- winning
+targeted: {}
+not_covered: {}
+changes:
+- id: full_no_moving
+  rule: moving
+  kind: coverage
+  summary: 'Riders never move: each rider still in the game can only pass (PASS) and stays where it is. No one crashes, so the game never ends. The starting cells, walls and endings are unchanged.'
+  edits:
+  - replace: legal(P,move(D)) :- alive(P) & heading(D)
+    with: legal(P,noop) :- alive(P)
+  - remove: 'target(P,X2,Y2) :- does(P,move(D)) & true(at(P,X,Y)) & step(D,X,Y,X2,Y2)
+
+      '
+  - replace: next(at(P,X,Y)) :- target(P,X,Y) & ~crash(P)
+    with: next(at(P,X,Y)) :- true(at(P,X,Y))
+  probes:
+  - id: a_only_pass
+    role: changed
+    says: at the start red can only pass
+    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
+    expect:
+    - moves: red
+      are: noop
+  - id: b_riders_stay
+    role: changed
+    says: after all pass, every rider is where it was
+    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
+    play: red=noop green=noop blue=noop
+    expect:
+    - holds: at(red,1,1)
+    - holds: at(green,5,1)
+  - id: c_last_rider_wins
+    role: unchanged
+    says: with one rider left the game is over and that rider scores 100
+    state: at(red,2,2) fell(green) wall(1,1) wall(2,2) wall(3,5) wall(5,1)
+    expect:
+    - terminal: true
+    - goal: red 100
+    - goal: green 0
+- id: full_no_trails
+  rule: trails
+  kind: coverage
+  summary: 'Riders leave no walls: a visited cell stays open, so only leaving the grid or meeting another rider in a cell crashes. Riders may cross their own and each other''s paths. Moving, the crash rules for the grid and for meeting, and the endings are unchanged.'
+  edits:
+  - remove: 'init(wall(1,1))
+
+      '
+  - remove: 'init(wall(5,1))
+
+      '
+  - remove: 'init(wall(3,5))
+
+      '
+  - remove: 'next(wall(X,Y)) :- true(wall(X,Y))
+
+      '
+  - remove: 'next(wall(X,Y)) :- target(P,X,Y) & ~crash(P)
+
+      '
+  - remove: 'crash(P) :- target(P,X,Y) & true(wall(X,Y))
+
+      '
+  probes:
+  - id: a_old_path_is_open
+    role: changed
+    says: red moves onto a cell it visited before and does not crash
+    state: at(blue,3,4) at(green,4,2) at(red,2,2) wall(1,1) wall(1,2) wall(2,2) wall(2,3) wall(3,4) wall(3,5) wall(4,2) wall(5,1) wall(5,2)
+    play: red=move(west) green=move(north) blue=move(south)
+    expect:
+    - holds: at(red,1,2)
+    - holds: fell(red)
+      is: false
+  - id: b_no_new_wall
+    role: changed
+    says: the cell red left is not a wall
+    state: at(blue,3,4) at(green,4,2) at(red,2,2) wall(1,1) wall(1,2) wall(2,2) wall(2,3) wall(3,4) wall(3,5) wall(4,2) wall(5,1) wall(5,2)
+    play: red=move(south) green=move(north) blue=move(south)
+    expect:
+    - holds: wall(2,2)
+      is: false
+  - id: c_edge_still_crashes
+    role: unchanged
+    says: a rider that leaves the grid crashes
+    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
+    play: red=move(west) green=move(north) blue=move(east)
+    expect:
+    - holds: fell(red)
+    - holds: at(red,1,1)
+      is: false
+- id: full_no_crashing
+  rule: crashing
+  kind: coverage
+  summary: 'Riders never crash: a rider may move onto a wall or into the cell of another rider, and cannot leave the grid (a move off it is not offered). No one is ever out, so the game never ends. Walls are still left behind.'
+  edits:
+  - replace: legal(P,move(D)) :- alive(P) & heading(D)
+    with: legal(P,move(D)) :- true(at(P,X,Y)) & step(D,X,Y,X2,Y2)
+  - remove: 'lands(P) :- target(P,X,Y)
+
+      '
+  - remove: 'crash(P) :- does(P,move(D)) & ~lands(P)
+
+      '
+  - remove: 'crash(P) :- target(P,X,Y) & true(wall(X,Y))
+
+      '
+  - remove: 'crash(P) :- target(P,X,Y) & target(Q,X,Y) & distinct(P,Q)
+
+      '
+  probes:
+  - id: a_wall_is_passable
+    role: changed
+    says: red moves onto a wall and is still in the game there
+    state: at(blue,3,4) at(green,4,2) at(red,2,2) wall(1,1) wall(1,2) wall(2,2) wall(2,3) wall(3,4) wall(3,5) wall(4,2) wall(5,1) wall(5,2)
+    play: red=move(west) green=move(north) blue=move(south)
+    expect:
+    - holds: at(red,1,2)
+    - holds: fell(red)
+      is: false
+  - id: b_no_leaving
+    role: changed
+    says: in the corner red is offered only the two moves that stay on the grid
+    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
+    expect:
+    - moves: red
+      are: move(east) move(north)
+  - id: c_walls_unchanged
+    role: unchanged
+    says: the cell red moves to becomes a wall
+    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
+    play: red=move(east) green=move(north) blue=move(south)
+    expect:
+    - holds: wall(2,1)
+    - holds: at(red,2,1)
+- id: full_no_elimination
+  rule: elimination
+  kind: coverage
+  summary: 'A crash does not put a rider out: a rider that crashes stays on its cell and keeps playing. All three riders are always in, so the game never ends. Crashing is still recorded for the turn.'
+  edits:
+  - replace: next(at(P,X,Y)) :- target(P,X,Y) & ~crash(P)
+    with: 'next(at(P,X,Y)) :- target(P,X,Y) & ~crash(P)
+
+      next(at(P,X,Y)) :- crash(P) & true(at(P,X,Y))'
+  - remove: 'legal(P,noop) :- role(P) & ~alive(P)
+
+      '
+  probes:
+  - id: a_crashed_rider_stays
+    role: changed
+    says: red leaves the grid, crashes, and is still on its cell
+    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
+    play: red=move(west) green=move(north) blue=move(east)
+    expect:
+    - holds: at(red,1,1)
+  - id: b_crash_recorded
+    role: unchanged
+    says: the crash is recorded for the turn
+    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
+    play: red=move(west) green=move(north) blue=move(east)
+    expect:
+    - holds: fell(red)
+- id: full_no_winning
+  rule: winning
+  kind: coverage
+  summary: 'The game does not end when one rider is left, and no one is paid for being the last: riders still in play on; once all are out they pass for ever (PASS). The shared payoff for a final joint crash is never paid, since the game never ends.'
+  edits:
+  - remove: 'crowded :- alive(P) & alive(Q) & distinct(P,Q)
+
+      '
+  - remove: 'terminal :- ~crowded
+
+      '
+  - remove: 'goal(P,100) :- alive(P) & ~crowded
+
+      '
+  - remove: 'goal(P,0) :- role(P) & ~alive(P) & anyone
+
+      '
+  probes:
+  - id: a_last_rider_goes_on
+    role: changed
+    says: with one rider left the game goes on
+    state: at(red,2,2) fell(green) wall(1,1) wall(2,2) wall(3,5) wall(5,1)
+    expect:
+    - terminal: false
+    - legal: red move(north)
+  - id: b_crash_unchanged
+    role: unchanged
+    says: a rider that leaves the grid crashes
+    state: at(blue,3,5) at(green,5,1) at(red,1,1) wall(1,1) wall(3,5) wall(5,1)
+    play: red=move(west) green=move(north) blue=move(east)
+    expect:
+    - holds: fell(red)
+- id: full_no_shared_end
+  rule: shared_end
+  kind: coverage
+  summary: 'No one is paid when the last riders crash together: the game still ends, with no goal value for anyone. A sole survivor still wins.'
+  edits:
+  - remove: 'next(fell(P)) :- crash(P)
+
+      '
+  - remove: 'goal(P,50) :- true(fell(P)) & ~anyone
+
+      '
+  - remove: 'goal(P,0) :- role(P) & ~true(fell(P)) & ~anyone
+
+      '
+  probes:
+  - id: a_joint_crash_unpaid
+    role: changed
+    says: when no rider is left the game ends with no payoff
+    state: fell(green) fell(red) wall(1,1) wall(2,2) wall(3,5) wall(5,1)
+    expect:
+    - terminal: true
+    - goals: red
+      are: ''
+    - goals: blue
+      are: ''
+  - id: b_survivor_wins
+    role: unchanged
+    says: a sole survivor scores 100
+    state: at(red,2,2) fell(green) wall(1,1) wall(2,2) wall(3,5) wall(5,1)
+    expect:
+    - terminal: true
+    - goal: red 100

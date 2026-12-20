@@ -5,8 +5,9 @@
 % A 4x4 board. Each side has a GUARD, which steps one square in
 % any direction, and a LANCER, which slides any distance along a
 % row or column through empty squares. Landing on an enemy piece
-% captures it. Taking the enemy guard wins; after eight turns the
-% game ends drawn.
+% captures it. Taking the enemy guard wins. (An eight-turn draw, a
+% limit added only to force an end, was removed on 2026-12-14, #575, at
+% the user's decision; the game has no draw rule.)
 %
 % WHAT IT ADDS. The structure Royal Chess has and the other
 % benchmarks lack: actions with a SUBJECT -- `move(guard, ...)`
@@ -73,22 +74,12 @@ legal(black,noop) :- true(control(white))
 next(control(white)) :- true(control(black))
 next(control(black)) :- true(control(white))
 
-% ---- ending: a guard taken, or the turn limit
+% ---- ending: a guard taken
 opponent(white,black)
 opponent(black,white)
 hasguard(P) :- true(at(P,guard,X,Y))
 guardless(P) :- role(P) & ~hasguard(P)
-tsucc(0,1)
-tsucc(1,2)
-tsucc(2,3)
-tsucc(3,4)
-tsucc(4,5)
-tsucc(5,6)
-tsucc(6,7)
-tsucc(7,8)
-next(tick(N)) :- true(tick(M)) & tsucc(M,N)
 terminal :- guardless(P)
-terminal :- true(tick(8))
 goal(P,100) :- opponent(P,Q) & guardless(Q)
 
 init(at(white,guard,1,1))
@@ -96,4 +87,7 @@ init(at(white,lancer,2,1))
 init(at(black,guard,4,4))
 init(at(black,lancer,3,4))
 init(control(white))
-init(tick(0))
+
+% ---- the missing goal value (#579, #603): every role has exactly
+% one goal value in every terminal state
+goal(P,0) :- guardless(P)
