@@ -250,10 +250,10 @@ DIRECTIVE_HEADINGS = {
     ('protocol.md', 3): 'The benchmark: development, test and held-out sets',
     ('protocol.md', 4): 'The pilots',
     ('protocol.md', 5): 'The fresh test games (stage 5, #370)',
+    ('protocol.md', 11): 'The held-out games (2026-12-08)',
     ('protocol.md', 13): 'Reference variants and probes',
     ('protocol.md', 14): "The test set's references (stage 5, #373)",
     ('protocol.md', 16): 'The experiments',
-    ('reference-coverage.md', 1): 'Per game',
     ('../lgref-versions.md', 2): 'Summary: major versions only',
     ('freeze.md', 1): 'What is frozen',
     ('lgref-v2-freeze.md', 1): 'What is frozen',
@@ -262,14 +262,12 @@ DIRECTIVE_HEADINGS = {
     ('lgref-v2-freeze.md', 3):
         'How the open settings were fixed (development games only)',
     ('lgref-v21-freeze.md', 1): 'What V2.1 is',
-    ('results-v22.md', 1): 'Every round of V2.2 (all kept and runnable)',
     ('results-v22.md', 2): 'The decisions, and how each was handled',
     ('results-v22.md', 3): 'The criteria, in the declared order',
     ('results-v22.md', 4): '1. Displayed-group removals (criterion D)',
     ('results-v22.md', 5): '1. Displayed-group removals (criterion D)',
     ('results-v22.md', 35): '1. Displayed-group removals (15 test games)',
     ('methods.md', 1): 'Paper A: the grouping methods compared',
-    ('methods.md', 2): 'LGREF V2 (#423)',
     ('results-displayed-removals.md', 2): 'D(b): pairwise comparisons',
     ('results-v2.md', 1): 'The declared comparison',
     ('results-v2.md', 2): 'Exact rules',
@@ -348,3 +346,37 @@ def test_the_heading_pin_catches_a_shifted_table():
     headings, _lines = build.tables_of(shifted)[13 - 1]
     assert not ' > '.join(headings).endswith(
         DIRECTIVE_HEADINGS[('protocol.md', 13)])
+
+
+# ---- tables kept in tables/ only, to stay under the size limit (#561) -------
+
+#: Tables no longer copied into the package (decided 2026-12-16 and,
+#: reported to the user, 2026-12-18): {CSV file: (source document, table number,
+#: end of its heading path)}. Each stays in tables/ with its content, and
+#: the package names the file where the table was.
+TABLES_ONLY = {
+    'reference-coverage__01_per-game.csv':
+        ('reference-coverage.md', 1, 'Per game'),
+    'methods__02_lgref-v2-423.csv': ('methods.md', 2, 'LGREF V2 (#423)'),
+    'results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv':
+        ('results-v22.md', 1, 'Every round of V2.2 (all kept and runnable)'),
+}
+
+
+@pytest.mark.parametrize('name', sorted(TABLES_ONLY))
+def test_a_table_kept_out_of_the_package_is_in_tables(out, name):
+    doc, number, heading = TABLES_ONLY[name]
+    headings, lines = build.tables_of(build.read(doc))[number - 1]
+    assert ' > '.join(headings).endswith(heading)
+    path = os.path.join(HERE, 'tables', name)
+    with open(path, encoding='utf-8') as handle:
+        committed = handle.read()
+    assert committed == build.to_csv(build.rows_of(lines))
+    assert len(build.rows_of(lines)) > 1
+    package = out[build.PACKAGE].decode('utf-8') \
+        if isinstance(out[build.PACKAGE], bytes) else out[build.PACKAGE]
+    assert '`tables/{}`'.format(name) in package or (
+        name.startswith('reference-coverage__01_')
+        and '`tables/reference-coverage__01_*.csv`' in package)
+    assert '@@table {} {}\n'.format(doc, number) not in open(
+        os.path.join(HERE, 'template.md'), encoding='utf-8').read()
