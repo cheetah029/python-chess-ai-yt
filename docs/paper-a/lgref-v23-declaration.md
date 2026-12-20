@@ -1432,7 +1432,7 @@ measure finding.
 
 ---
 
-## Adoption record (2026-12-16): 12i is V2.3, replacing C3F
+## Adoption record (2026-12-16): 12i is V2.3, replacing C3F — SUPERSEDED by 12j (user decision 2026-12-19, after the 18-game final run; see "Adoption record (2026-12-19)" at the end)
 
 **The user's instructions:**
 - standing: "if strictly better, adopt ... as V2.3";
@@ -1555,3 +1555,127 @@ compare by exactness.
   test grouping. See protocol.md, Departures, and #613 for the reason.
 - **Earlier records:** every D(b) number in this declaration stays as written and is D(b).
   Margins quoted from D(b) are not margins under the main measure.
+
+## Amendment 12a⁗ (2026-12-19, #612): 12j, a pooled component needs a tie-placed member
+
+**The loss.** The final run showed V2.3 (12i) losing to C3F on light_cycles_3p: 6 lost right
+pairs and 4 invariance cells. The cause is pooling (12b), which pools
+`crash(P) :- target(P,X,Y) & target(Q,X,Y) & distinct(P,Q)` with
+`next(at(P,X,Y)) :- target(P,X,Y) & ~crash(P)` and so takes them out of C3F's crashing and
+moving groups.
+
+**The rule (12j).** A pooled component is kept only if at least one member's placement is a
+tie. Otherwise its members are attached by C11′, exactly as without pooling.
+- *Tie:* the relative gap between the member's best and runner-up mean C7 weight to the groups
+  of 2+ is at most ε.
+- *Why it is general:* 12b exists to rescue fragments whose placement a tie-break decides
+  (amendment 12). A component with no tie-placed member is not that case. The rule reads only
+  weights and ties on the statement graph, never names, and is not written around any game.
+
+**The proof, declared before code:**
+- (i) The guard only removes components; it never creates one.
+- (ii) A removed component's members get the same attachment as without pooling.
+- (iii) On the 18 dev games and Royal (597, 669, 772, 776), it removes exactly one
+  original-description component, light_cycles_3p's {#33, #34}. 12j's groups there equal C3F's,
+  asserted by a test.
+- (iv) Every other dev game keeps 12i's groups (tested).
+
+**ε.** The static listing (`.agents/i612`) covered the 18 dev games and Royal 776, the original
+and 17 rewrites, 5 seeds each: 66 distinct components.
+- Every guard decision is the same for any ε in [0, 0.0625).
+- The first flip is at 0.0625 (race_dice, case_split and duplicate).
+- light_cycles_3p's component needs ε < 0.40.
+- **ε = 0.03**, the middle of the constant interval, so a tie still means a tie under rounding.
+  Its decisions equal ε = 0's on all 66 components.
+- "A majority of members tied" differs from "at least one" on a single component (homestead
+  duplicate, seed 3). "At least one" is kept.
+
+**Rewrites.** Besides light_cycles_3p, the guard blocks components that exist only under
+rewrites, never on the original description:
+- homestead, duplicate (seeds 0, 1, 2, 4);
+- race_dice, 5 rewrites;
+- Royal 776, case_split (seeds 0–1) and keyword_reads.
+
+The invariance rerun is the test (coordinator's condition): no invariance cell of 12j may be
+clearly worse than 12i's.
+
+**Not addressed.** kriegtictactoe's unfold_cases pools are tied, so 12j keeps them. That
+cell (0.8190 against C3F's 0.8211) goes to the user as a trade-off.
+
+**Experiment 1 for 12j (coordinator's decision, 2026-12-19).** 12j's groupings equal 12i's on
+all 7 games with targeted variants. This is asserted when the records are assembled and tested
+by `test_12j_equals_12i_on_every_other_dev_game`. So 12i's Experiment 1 records from the final
+run are reused under 12j's name instead of being rerun.
+
+**12j against 12i: a disclosed development observation (2026-12-19).** The coordinator chose 12j
+as the candidate (option (a)). The goal was strictly better than C3F and V2.2 on light_cycles_3p.
+12j meets it: there it equals C3F in every invariance cell and every pair, and against V2.2 it has
+7 cells better, 10 in noise and 0 worse.
+Against 12i, 12j is a trade on light_cycles_3p, and only there (the other 17 dev games give the
+same groups). Removal check under touching (#615): 0/4/2.
+
+| part | 12j vs 12i on light_cycles_3p |
+|---|---|
+| invariance, better (4) | case_split 0.7160 vs 0.6894; inline 0.9322 vs 0.9119; share_condition 0.9631 vs 0.9413; unfold_cases 0.9181 vs 0.8741 |
+| invariance, worse (2) | duplicate 0.8493 vs 0.8564; successor_block 0.9353 vs 0.9433 (identical over the 5 seeds) |
+| pairs | 6 right gained, 1 right lost, 2 new wrong |
+| removal, touching | crashing and moving lost, 4 rules tied |
+
+Why the two rules are lost: 12i's pool {#33, #34} is a small group that touches both rules.
+
+Elsewhere 12j is unchanged from 12i:
+- homestead: only its duplicate cell changes, and it is noise;
+- race_dice: 5 cells change, all noise.
+
+Scores: `runs/final_12j/`, the official touching scorer on the final run's records plus 12j's runs
+(`.agents/final12j`).
+
+## Adoption record (2026-12-19): 12j is V2.3, replacing 12i
+
+**User decision, 2026-12-19, after the 18-game final run.** 12j (`lgref_v23_c3f12j`,
+`v23.RULES_C3F12J`, amendment 12a⁗) is V2.3. It is the version frozen for the held-out and test
+runs, and it supersedes 12i's adoption record of 2026-12-16. Scores are in `runs/final_12j/`,
+from the official touching scorer.
+
+**Verdict on the 18 dev games:**
+- **Against frozen V2.2:** strictly better on 14 games; loses on homestead, kriegtictactoe,
+  kriegmnk_5_5_4 and race_dice.
+- **Against C3F:** strictly better on homestead, equal on 16, loses on kriegtictactoe.
+- **Removal totals under touching** (wins/ties/losses): against V2.2 5/146/2, against C3F
+  4/149/0.
+
+**Disclosed trade against 12i, on light_cycles_3p only** (the other 17 games give identical
+groups):
+- invariance: 4 cells better, 2 worse;
+  - better: case_split 0.7160 vs 0.6894, inline 0.9322 vs 0.9119, share_condition 0.9631 vs
+    0.9413, unfold_cases 0.9181 vs 0.8741;
+  - worse: duplicate 0.8493 vs 0.8564, successor_block 0.9353 vs 0.9433, identical over the 5
+    seeds;
+- pairs: 6 right gained, 1 right lost, 2 new wrong;
+- removal under touching: 0/4/2, with crashing and moving lost to 12i's small pool {#33, #34}.
+
+On light_cycles_3p, 12j equals C3F in every cell and pair. Against V2.2 there it has 7 cells
+better, 10 in noise and 0 worse.
+
+**Disclosed losses that date from C3F (amendment 9).** None has a general fix free of losses
+elsewhere: a time box ending 2026-12-20 found none.
+- **kriegtictactoe and kriegmnk_5_5_4 (F1, the connected-pieces split).**
+  - *What moves.* In C3, the frame `next(tried(P,M,N)) :- true(tried(P,M,N))` shares a
+    community core with the two `symbol` facts, which have no rule labels. F1 splits it off, and
+    C11′ attaches it to the group of its producer,
+    `next(tried(P,M,N)) :- does(P,mark(M,N)) & ~true(cell(M,N,b))`.
+  - *Cost.* That producer has been in the marking/seeing group since V2.2. The move gives 4 new
+    wrong pairs and 2 gained right pairs on each game. On kriegtictactoe it also loses the
+    no_retry rule under touching. The invariance cells are disclosed with the verdict.
+  - *Why no fix.* The frame can avoid the wrong pairs only by staying alone or by joining
+    unlabelled statements. Splitting the `tried` writers out of the mark action's group would
+    change keying for every action that writes several fluents.
+- **homestead, the loan rule (F2, `plumb_action`).**
+  - *What moves.* The frames `next(borrowed(P)) :- true(borrowed(P))` and
+    `next(repaid(P)) :- true(repaid(P))` leave their two-frame group for the borrow and repay
+    groups.
+  - *Cost.* Every new pair is right: 6 gained, 1 lost (#199/#205). Against V2.2 it costs that
+    lost pair and the loan rule under touching (4/40/1).
+- **kriegtictactoe, unfold_cases, against C3F** (0.8190 vs 0.8211). The pooled goal
+  statements are exactly tied (gap 0), the case amendment 12 pools for, so no tie guard
+  separates them.

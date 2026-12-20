@@ -879,7 +879,8 @@ def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
     if 'k_change' in rules:                           # amendment 12a″
         floor, shape = 1, 'own_change'
     positive = 'k_pos' in rules                       # amendment 12a″ (12g)
-    pool = ('owns_frame' if 'pool_frame_ender' in rules else  # 12a‴
+    pool = ('owns_frame_tie' if 'pool_tie_guard' in rules else  # 12a⁗
+            'owns_frame' if 'pool_frame_ender' in rules else  # 12a‴
             'owns' if 'pool_owns' in rules else         # amendment 12a′
             'static' if 'pool_static' in rules else
             'pool_unkeyed' in rules)                  # amendment 12b
@@ -1191,6 +1192,14 @@ def lgref_v23_c3f12i(nodes, seed=0, together=None, **_kw):
                            'lgref_v23_c3f12i')
 
 
+def lgref_v23_c3f12j(nodes, seed=0, together=None, **_kw):
+    """Amendment 12a⁗ (#612): 12i with a pooled component kept only if at
+    least one member's placement is a tie (within POOL_TIE_EPS)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12J,
+                           'lgref_v23_c3f12j')
+
+
 def lgref_v23_r7a(nodes, seed=0, together=None, **_kw):
     """Amendment 7 (fluent-flow reading) on r4 (full A + B)."""
     from lgref.identify import v23
@@ -1298,6 +1307,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_c3f12f', lgref_v23_c3f12f),
     ('lgref_v23_c3f12g', lgref_v23_c3f12g),
     ('lgref_v23_c3f12i', lgref_v23_c3f12i),
+    ('lgref_v23_c3f12j', lgref_v23_c3f12j),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
