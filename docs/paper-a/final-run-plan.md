@@ -161,3 +161,20 @@ about 38 h strictly one after another. Using the 170 s homestead rate instead: a
    - a progress line per (game, method, stage);
    - an immediate report on the first code-check difference, or on anything that could change
      a number.
+
+## 6. Code check during the run (2026-12-17)
+
+See `tools/codecheck/README.md`.
+
+- **Where it runs:** only where a game's description and reference variants are byte-identical
+  to 94e5500's, and on evaluated fields only.
+  - Not comparable (changed by #583 / #603): tictactoe, nim, corridor, dropthree, breakthrough.
+  - Compared: breakthrough5, othello4, montyhall, homestead, kriegtictactoe, kriegmnk_5_5_4.
+    The two Krieg games and #582's games have no old rows.
+- **Games with percepts:** accepted only when proven by percept removal (#565).
+- **Montyhall:**
+  - 22 shared texts;
+  - unpatched, 22 rows differ (49 cells, 9 n_changed_atoms, 8 scatter);
+  - with `behaviour.has_percepts` patched to False, 0 rows differ.
+  - So its new-code numbers are final, and earlier montyhall numbers in V2.3 documents get a note.
+- **Homestead has no percepts:** stream A's check is the strict one.

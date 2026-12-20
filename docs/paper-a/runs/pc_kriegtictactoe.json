@@ -1,0 +1,21 @@
+{
+ "game": "kriegtictactoe",
+ "old_rows": 0,
+ "shared": 0,
+ "unpatched": {
+  "rows_differing": 0,
+  "field_differences": 0,
+  "by_field": {},
+  "first": null,
+  "seconds": 16.3,
+  "sees_atoms_in_refs": 12684
+ },
+ "patched": {
+  "rows_differing": 0,
+  "field_differences": 0,
+  "by_field": {},
+  "first": null,
+  "seconds": 15.9,
+  "sees_atoms_in_refs": 0
+ }
+}

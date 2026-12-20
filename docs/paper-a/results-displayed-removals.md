@@ -104,3 +104,12 @@ Reported only, as for V2.2: D(b) with "neither matches" under control draws 0-4 
 | deletion | V2.1 vs V1 (V1.8) | 11 / 15 / 0 (3) | 10 / 16 / 0 (3) | 10 / 16 / 0 (3) | 12 / 14 / 0 (4) | 12 / 14 / 0 (5) |
 | deletion | V2.1 vs V2.0 | 0 / 15 / 16 (1) | 0 / 14 / 17 (3) | 0 / 14 / 17 (2) | 0 / 16 / 15 (2) | 0 / 16 / 15 (3) |
 | deletion | V2.0 vs V1 (V1.8) | 22 / 4 / 0 (0) | 20 / 6 / 0 (3) | 21 / 5 / 0 (2) | 20 / 6 / 0 (2) | 20 / 6 / 0 (3) |
+
+
+## Note (2026-12-19, #615): margins quoted here are D(b) margins
+
+Since 2026-12-19 the removal check's main measure is "touching" (protocol.md, Departures).
+Every removal-check number in this document is D(b) and stays as written. Under D(b), many
+rules are decided by removals that touch none of the rule, by whichever version owns the least
+harmful group (#613). So a D(b) margin can overstate how well a grouping matches the rules. The
+V2.3 final run's tables under touching are in `final-run-results.md`, section 0.

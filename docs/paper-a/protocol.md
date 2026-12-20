@@ -1505,3 +1505,25 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     `catalog.as_of('before575')`, which keeps the old description, so no
     new frozen stage is needed and no recorded number changes (tested).
     The frozen versions' reruns on skirmish use the fixed description.
+- **2026-12-19 (#615), at the user's decision: the removal check's main measure is "touching".**
+  - *When.* Chosen after the development results of the V2.3 final run (`final-run-results.md`)
+    were seen, before the V2.3 freeze, and before any held-out or test-set grouping was made.
+  - *What.* Per reference rule, only valid displayed-group removals that touch at least one of
+    the rule's statements count. A version with such a removal beats a version without one; two
+    matches compare by exactness, as before. Rules with no match on either side are ties. The
+    scorer is `lgref.bench.removal_touching`; the strictly-better verdict uses it through
+    `lgref.bench.final_verdict`.
+  - *Variations reported beside it:*
+    - `touching_cov` (coverage of the rule first, then exactness), which replaces the
+      coverage-corrected D(b);
+    - D(b) itself, for reference;
+    - `jaccard` and `edit_jaccard`.
+  - *#551's equal-count check* is scored with touching too: K1 pairwise is the main result, K2
+    smallest the variation.
+  - *Why* (#613, `issue-613-steps-0-2.md`). Under D(b), a rule's closest valid removal often
+    touches none of the rule (on homestead, for 41 of 45 rules with V0 and 40 with V2.1). Its
+    value is then the rule's whole shortfall plus that removal's own collateral. So the verdict
+    reduces to which version owns the least harmful group, and one small group decides whole
+    blocks of rules. That is also why the equal-count check reversed against V0 and V2.1.
+  - *Records.* Every recorded D(b) number stays as written and is labelled D(b). The V2.3 final
+    run's tables are rescored from the same records (`runs/final_touching/`).
