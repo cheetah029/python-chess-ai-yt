@@ -802,7 +802,7 @@ The protocol (`docs/paper-a/protocol.md`) was recorded on 2026-11-26,
 before any Paper A result existed. Later stages may add to it but not
 change what it says about the split, the scoring or the freeze.
 
-@@table protocol.md 15
+@@table protocol.md 16
 
 **Order.** Experiments 1-3 on the development games set the protocol.
 Then the method was frozen (2026-11-27, `ab7b33b`), and only then were

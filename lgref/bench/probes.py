@@ -78,8 +78,24 @@ def load_variants(game):
 
 
 def games_with_variants():
-    return sorted(name[:-5] for name in os.listdir(VARIANT_DIR)
-                  if name.endswith('.yaml'))
+    """Games with targeted variants, as `load_variants` reads them.
+
+    Under `catalog.as_of(...)` a frozen game counts only if its frozen
+    copy has a variants file: a record made before a change saw the
+    game's variants as they were then, and a game that had none then
+    (drop-three before #567, frozen at 'before579') is not listed, so
+    `load_variants` never meets a missing frozen file."""
+    from lgref.bench.catalog import FROZEN_COPIES, frozen_stage, \
+        resource_path
+    names = {name[:-5] for name in os.listdir(VARIANT_DIR)
+             if name.endswith('.yaml')}
+    names |= {game for games in FROZEN_COPIES.values() for game in games
+              if frozen_stage(game)}
+    return sorted(
+        game for game in names
+        if os.path.exists(resource_path(
+            'variants', game, game + '.yaml',
+            os.path.join(VARIANT_DIR, game + '.yaml'))))
 
 
 def apply_edits(text, edits):
