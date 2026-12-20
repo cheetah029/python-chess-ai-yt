@@ -1432,7 +1432,7 @@ measure finding.
 
 ---
 
-## Adoption record (2026-12-16): 12i is V2.3, replacing C3F
+## Adoption record (2026-12-16): 12i is V2.3, replacing C3F — SUPERSEDED by 12j (user decision 2026-12-19, after the 18-game final run; see "Adoption record (2026-12-19)" at the end)
 
 **The user's instructions:**
 - standing: "if strictly better, adopt ... as V2.3";
@@ -1534,6 +1534,28 @@ best of the 10 is reported, and a change whose best is the 10th is widened to 20
   - sampled: drought 26, heating 8, raid 0, wolves 0;
   - the same for V2.1, V2.2, C3F and 12i. V0 is higher on every change.
 
+---
+
+## Note (2026-12-19): montyhall's numbers in this document predate #565
+
+Every montyhall number above was measured before #565 made percepts (`sees`) part of
+behaviour. They are left as written. On the final measurement code (3c0d3f6), montyhall's
+removal-check exactness includes percept atoms. The difference was proven to be the percept
+atoms alone: re-evaluated with percepts removed, all 22 shared rows match the old rows
+(`tools/codecheck/README.md`). Montyhall's final numbers are those of `final-run-results.md`.
+
+## Departure (2026-12-19, #615): the removal check's main measure is "touching"
+
+The strictly-better rule's removal-check part changed at the user's decision. Per rule, only
+removals that touch the rule count; a version with a match beats one with none; two matches
+compare by exactness.
+- **Variations:** touching_cov replaces coverage-corrected D(b) as the variation; D(b) is
+  reported for reference.
+- **When:** chosen after the V2.3 dev results, before the freeze, and before any held-out or
+  test grouping. See protocol.md, Departures, and #613 for the reason.
+- **Earlier records:** every D(b) number in this declaration stays as written and is D(b).
+  Margins quoted from D(b) are not margins under the main measure.
+
 ## Amendment 12a⁗ (2026-12-19, #612): 12j, a pooled component needs a tie-placed member
 
 **The loss.** The final run showed V2.3 (12i) losing to C3F on light_cycles_3p: 6 lost right
@@ -1607,3 +1629,53 @@ Elsewhere 12j is unchanged from 12i:
 
 Scores: `runs/final_12j/`, the official touching scorer on the final run's records plus 12j's runs
 (`.agents/final12j`).
+
+## Adoption record (2026-12-19): 12j is V2.3, replacing 12i
+
+**User decision, 2026-12-19, after the 18-game final run.** 12j (`lgref_v23_c3f12j`,
+`v23.RULES_C3F12J`, amendment 12a⁗) is V2.3. It is the version frozen for the held-out and test
+runs, and it supersedes 12i's adoption record of 2026-12-16. Scores are in `runs/final_12j/`,
+from the official touching scorer.
+
+**Verdict on the 18 dev games:**
+- **Against frozen V2.2:** strictly better on 14 games; loses on homestead, kriegtictactoe,
+  kriegmnk_5_5_4 and race_dice.
+- **Against C3F:** strictly better on homestead, equal on 16, loses on kriegtictactoe.
+- **Removal totals under touching** (wins/ties/losses): against V2.2 5/146/2, against C3F
+  4/149/0.
+
+**Disclosed trade against 12i, on light_cycles_3p only** (the other 17 games give identical
+groups):
+- invariance: 4 cells better, 2 worse;
+  - better: case_split 0.7160 vs 0.6894, inline 0.9322 vs 0.9119, share_condition 0.9631 vs
+    0.9413, unfold_cases 0.9181 vs 0.8741;
+  - worse: duplicate 0.8493 vs 0.8564, successor_block 0.9353 vs 0.9433, identical over the 5
+    seeds;
+- pairs: 6 right gained, 1 right lost, 2 new wrong;
+- removal under touching: 0/4/2, with crashing and moving lost to 12i's small pool {#33, #34}.
+
+On light_cycles_3p, 12j equals C3F in every cell and pair. Against V2.2 there it has 7 cells
+better, 10 in noise and 0 worse.
+
+**Disclosed losses that date from C3F (amendment 9).** None has a general fix free of losses
+elsewhere: a time box ending 2026-12-20 found none.
+- **kriegtictactoe and kriegmnk_5_5_4 (F1, the connected-pieces split).**
+  - *What moves.* In C3, the frame `next(tried(P,M,N)) :- true(tried(P,M,N))` shares a
+    community core with the two `symbol` facts, which have no rule labels. F1 splits it off, and
+    C11′ attaches it to the group of its producer,
+    `next(tried(P,M,N)) :- does(P,mark(M,N)) & ~true(cell(M,N,b))`.
+  - *Cost.* That producer has been in the marking/seeing group since V2.2. The move gives 4 new
+    wrong pairs and 2 gained right pairs on each game. On kriegtictactoe it also loses the
+    no_retry rule under touching. The invariance cells are disclosed with the verdict.
+  - *Why no fix.* The frame can avoid the wrong pairs only by staying alone or by joining
+    unlabelled statements. Splitting the `tried` writers out of the mark action's group would
+    change keying for every action that writes several fluents.
+- **homestead, the loan rule (F2, `plumb_action`).**
+  - *What moves.* The frames `next(borrowed(P)) :- true(borrowed(P))` and
+    `next(repaid(P)) :- true(repaid(P))` leave their two-frame group for the borrow and repay
+    groups.
+  - *Cost.* Every new pair is right: 6 gained, 1 lost (#199/#205). Against V2.2 it costs that
+    lost pair and the loan rule under touching (4/40/1).
+- **kriegtictactoe, unfold_cases, against C3F** (0.8190 vs 0.8211). The pooled goal
+  statements are exactly tied (gap 0), the case amendment 12 pools for, so no tie guard
+  separates them.

@@ -189,3 +189,12 @@ both scopes), so both statements now hold with frozen V2.2 as their source. Stat
 **Remedy, queued (coordinator's decision, 2026-12-15):** fresh primary Experiment 1 records
 for V0, V2.1 and frozen V2.2 on the 8 original dev games (`.agents/v23/run_exp1_versions.sh`),
 after the second removal analysis.
+
+
+## Note (2026-12-19, #615): margins quoted here are D(b) margins
+
+Since 2026-12-19 the removal check's main measure is "touching" (protocol.md, Departures).
+Every removal-check number in this document is D(b) and stays as written. Under D(b), many
+rules are decided by removals that touch none of the rule, by whichever version owns the least
+harmful group (#613). So a D(b) margin can overstate how well a grouping matches the rules. The
+V2.3 final run's tables under touching are in `final-run-results.md`, section 0.

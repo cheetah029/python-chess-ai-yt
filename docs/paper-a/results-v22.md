@@ -979,3 +979,12 @@ valid removals, V2.2 loses on both procedures.
   safeguard (I4) does not hold on 2 test games, kuhnpoker and
   leducholdem** (I1 and I3 hold on all 15). Reported as measured; it
   changes nothing (frozen).
+
+
+## Note (2026-12-19, #615): margins quoted here are D(b) margins
+
+Since 2026-12-19 the removal check's main measure is "touching" (protocol.md, Departures).
+Every removal-check number in this document is D(b) and stays as written. Under D(b), many
+rules are decided by removals that touch none of the rule, by whichever version owns the least
+harmful group (#613). So a D(b) margin can overstate how well a grouping matches the rules. The
+V2.3 final run's tables under touching are in `final-run-results.md`, section 0.
