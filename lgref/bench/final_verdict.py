@@ -8,11 +8,20 @@ with touching too.
 Inputs:
 - the run's records in OUT (`.agents/final/out`): disp_<game>_<method>.json (removal check),
   egc_<game>.json (#551), inv_<game>.json (invariance), exp1_<game>_<method>.json (Experiment 1);
-- the run's code, i.e. this tree at 3c0d3f6, for the groupings (pair check, singletons, pool size).
+- the run's code, i.e. this tree (3c0d3f6 for the dev final run), for the groupings (pair check, singletons,
+  pool size).
 
 Outputs: final_scores.json and final_tables.md in the output directory.
 
-usage (from the tree's root): python -m lgref.bench.final_verdict OUT_DIR RESULT_DIR [games] [--version METHOD]
+usage (from the tree's root):
+    python -m lgref.bench.final_verdict OUT_DIR RESULT_DIR [games] [--version METHOD] [--split dev|test|heldout]
+
+`--split dev` (the default) is the dev final run exactly as scored on 2026-12-19: its 18 games in GAMES' order,
+Experiment 1 on EXP1_GAMES, and with `--version` other than 12i, 12i added as a comparison ('V2.3 (12i)').
+`--split test` and `--split heldout` (the V2.3 freeze's runs, v23-heldout-and-test-run-plan.md) score the
+split's games from the catalog, Experiment 1 on the split's games that have targeted variants (none on the
+held-out games), V2.3 by default `lgref_v23` (frozen 12j), and do not add 12i: 12i is not run there. The held-out
+games are grouped only inside the declared final run (lgref.identify.heldout_guard refuses them otherwise).
 
 The pure functions below (classify_cell, pair_check, singletons, closest, compare_closest, verdict) carry the
 rules and are tested on hand-built cases in lgref/tests/test_final_verdict.py."""
@@ -40,6 +49,45 @@ FAMILIES = collections.OrderedDict([
     ('new5', ('successor_relation', 'successor_block', 'next_helper', 'legal_helper', 'permute_does')),
     ('dev5', ('case_split', 'unfold_cases', 'implied_legal', 'keyword_reads', 'share_condition')),
     ('guarded', ('guarded_successor',))])
+
+
+# The settings as declared, kept apart: main() rebinds the names above for one run (score_game reads them).
+_VERSIONS, _INV, _EXP1, _EXP1_GAMES = collections.OrderedDict(VERSIONS), INV_VERSIONS, EXP1_VERSIONS, EXP1_GAMES
+SPLITS = ('dev', 'test', 'heldout')
+V23 = 'lgref_v23'                                            # frozen V2.3 (12j) on test and held-out
+V23_12I = 'lgref_v23_c3f12i'
+
+
+def exp1_games(split):
+    """Experiment 1's games of a split: dev, the dev final run's EXP1_GAMES; test and held-out, the split's games
+    that have targeted reference variants (lgref/bench/variants/<game>.yaml)."""
+    if split == 'dev':
+        return _EXP1_GAMES
+    from lgref.bench import catalog, probes
+    return tuple(g for g in catalog.in_split(split)
+                 if os.path.exists(os.path.join(probes.VARIANT_DIR, g + '.yaml')))
+
+
+def configure(split='dev', version=None):
+    """The scorer's settings for one run: (V2.3's method, VERSIONS, INV_VERSIONS, EXP1_VERSIONS, games,
+    Experiment 1 games). Never changes the module's own tuples."""
+    if split not in SPLITS:
+        raise ValueError('split must be one of %s, not %r' % (', '.join(SPLITS), split))
+    versions = collections.OrderedDict(_VERSIONS)
+    inv, exp1 = _INV, _EXP1
+    if split == 'dev':
+        a = version or V23_12I
+        games = GAMES
+        if a != V23_12I:                                     # the dev final run compared 12j with 12i
+            versions['V2.3 (12i)'] = V23_12I
+            inv, exp1 = inv + ('V2.3 (12i)',), exp1 + ('V2.3 (12i)',)
+    else:
+        from lgref.bench import catalog
+        a = version or V23
+        if a == V23_12I:
+            raise ValueError('12i is not run on the %s games: V2.3 is 12j (lgref-v23-freeze.md)' % split)
+        games = tuple(catalog.in_split(split))
+    return a, versions, inv, exp1, games, exp1_games(split)
 
 
 # ---- pure rules (tested) ---------------------------------------------------
@@ -231,20 +279,21 @@ def score_game(out, game, groupings, labels, setup_ids):
     return res
 
 
+def _option(argv, name):
+    if name not in argv:
+        return None, argv
+    i = argv.index(name)
+    return argv[i + 1], argv[:i] + argv[i + 2:]
+
+
 def main(argv=None):
-    global A
+    global A, VERSIONS, INV_VERSIONS, EXP1_VERSIONS, EXP1_GAMES
     argv = sys.argv[1:] if argv is None else argv
-    if '--version' in argv:
-        i = argv.index('--version')
-        A = argv[i + 1]
-        argv = argv[:i] + argv[i + 2:]
-        if A != 'lgref_v23_c3f12i' and 'V2.3 (12i)' not in VERSIONS:
-            global INV_VERSIONS, EXP1_VERSIONS
-            VERSIONS['V2.3 (12i)'] = 'lgref_v23_c3f12i'
-            INV_VERSIONS = INV_VERSIONS + ('V2.3 (12i)',)
-            EXP1_VERSIONS = EXP1_VERSIONS + ('V2.3 (12i)',)
+    version, argv = _option(argv, '--version')
+    split, argv = _option(argv, '--split')
+    A, VERSIONS, INV_VERSIONS, EXP1_VERSIONS, games, EXP1_GAMES = configure(split or 'dev', version)
     out, result = argv[0], argv[1]
-    games = argv[2].split(',') if len(argv) > 2 else GAMES
+    games = argv[2].split(',') if len(argv) > 2 else games
     sys.path[:0] = ['.', 'src']
     from lgref.bench import annotation
     from lgref.bench import experiments as ex
