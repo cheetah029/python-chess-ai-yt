@@ -343,7 +343,7 @@ Development set:
 | homestead | `no_drought`: no round-3 drought | targeted; **replaces** a statement | 2 / 2 |
 | homestead | `no_heating`: no winter heating or freezing | targeted | 2 / 2 |
 
-*Source: `docs/paper-a/protocol.md`, table 13 (under "Reference variants and probes"); CSV `tables/protocol__13_reference-variants-and-probes.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 14 (under "Reference variants and probes"); CSV `tables/protocol__14_reference-variants-and-probes.csv`.*
 
 Test set (written 2026-11-27, after the freeze, before any grouping of
 those games was seen; until now the 5 hidden-information test games had
@@ -368,7 +368,7 @@ no variants, as Monty Hall on dev):
 | synth_* (each) | `no_jump`, `no_light` | targeted | 2 / 1 each |
 | synth_redundant | `no_lit_step`: the redundant rule removed | **no_effect** | 0 / 2 |
 
-*Source: `docs/paper-a/protocol.md`, table 14 (under "The test set's references (stage 5, #373)"); CSV `tables/protocol__14_the-test-set-s-references-stage-5-373.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 15 (under "The test set's references (stage 5, #373)"); CSV `tables/protocol__15_the-test-set-s-references-stage-5-373.csv`.*
 
 The first experiment is Breakthrough `no_capture`: the capture is
 illegal; the ordinary diagonal move is still legal; a move onto the far
@@ -939,7 +939,7 @@ change what it says about the split, the scoring or the freeze.
 | 4 | representation invariance: scrambled names, reordered statements, helper extraction and inlining, split or combined definitions, restructured predicates; behaviour preserved, checked exhaustively on small games and by testing on larger ones | dev, then test | 5 |
 | 5 | functional interventions against the reference variants over *S*: validity, targeted agreement, failures caused by shared infrastructure | dev, then test | 5 |
 
-*Source: `docs/paper-a/protocol.md`, table 16 (under "The experiments"); CSV `tables/protocol__16_the-experiments.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 17 (under "The experiments"); CSV `tables/protocol__17_the-experiments.csv`.*
 
 **Order.** Experiments 1-3 on the development games set the protocol.
 Then the method was frozen (2026-11-27, `ab7b33b`), and only then were
@@ -2126,7 +2126,7 @@ Every Markdown table of the Paper A results documents is exported as one
 CSV in `tables/`, named `<document>__<NN>_<heading>.csv` (NN = the
 table's position in the document):
 
-- `docs/paper-a/protocol.md`: 16 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__16_the-experiments.csv`
+- `docs/paper-a/protocol.md`: 17 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__17_the-experiments.csv`
 - `docs/paper-a/methods.md`: 3 tables, `tables/methods__01_paper-a-the-grouping-methods-compared.csv` to `tables/methods__03_the-groups-each-method-proposes-on-the-dev-games.csv`
 - `docs/paper-a/freeze.md`: 1 tables, `tables/freeze__01_what-is-frozen.csv` to `tables/freeze__01_what-is-frozen.csv`
 - `docs/paper-a/results-dev.md`: 26 tables, `tables/results-dev__01_procedure-ownership-delete-what-a-group-owns-rel.csv` to `tables/results-dev__26_experiment-3-sensitivity-of-lgref-development-se.csv`
