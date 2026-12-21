@@ -1,0 +1,129 @@
+{
+ "game": "property_mini",
+ "parts": [
+  {
+   "variant": 0,
+   "games": 5,
+   "natural": 0,
+   "moves": 1080,
+   "new_states": 1,
+   "seconds": 3.9
+  },
+  {
+   "variant": 1,
+   "games": 5,
+   "natural": 0,
+   "moves": 1080,
+   "new_states": 2,
+   "seconds": 4.2
+  },
+  {
+   "variant": 2,
+   "games": 5,
+   "natural": 5,
+   "moves": 453,
+   "new_states": 413,
+   "seconds": 1.9
+  },
+  {
+   "variant": 3,
+   "games": 5,
+   "natural": 5,
+   "moves": 225,
+   "new_states": 181,
+   "seconds": 1.5
+  },
+  {
+   "variant": 4,
+   "games": 5,
+   "natural": 5,
+   "moves": 228,
+   "new_states": 50,
+   "seconds": 1.5
+  },
+  {
+   "variant": 5,
+   "games": 5,
+   "natural": 5,
+   "moves": 249,
+   "new_states": 213,
+   "seconds": 0.1
+  },
+  {
+   "variant": 6,
+   "games": 5,
+   "natural": 5,
+   "moves": 228,
+   "new_states": 0,
+   "seconds": 1.4
+  },
+  {
+   "variant": 7,
+   "games": 5,
+   "natural": 5,
+   "moves": 188,
+   "new_states": 113,
+   "seconds": 1.0
+  },
+  {
+   "variant": 8,
+   "games": 5,
+   "natural": 5,
+   "moves": 720,
+   "new_states": 586,
+   "seconds": 4.9
+  },
+  {
+   "variant": 9,
+   "games": 5,
+   "natural": 5,
+   "moves": 252,
+   "new_states": 79,
+   "seconds": 1.4
+  },
+  {
+   "variant": 10,
+   "games": 5,
+   "natural": 5,
+   "moves": 294,
+   "new_states": 222,
+   "seconds": 1.7
+  },
+  {
+   "variant": 11,
+   "games": 5,
+   "natural": 0,
+   "moves": 1080,
+   "new_states": 841,
+   "seconds": 6.8
+  },
+  {
+   "variant": 12,
+   "games": 5,
+   "natural": 0,
+   "moves": 1080,
+   "new_states": 776,
+   "seconds": 7.9
+  },
+  {
+   "variant": 13,
+   "games": 5,
+   "natural": 5,
+   "moves": 139,
+   "new_states": 130,
+   "seconds": 0.9
+  }
+ ],
+ "base_states": 8074,
+ "base_ends": [
+  "terminal"
+ ],
+ "base_longest": 108,
+ "base_median": 43,
+ "base_moves": 9130,
+ "base_seconds": 60.3,
+ "n_states": 11681,
+ "stop": 216,
+ "seconds": 99.5,
+ "peak_mb": 40
+}

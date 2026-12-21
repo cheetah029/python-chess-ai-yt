@@ -21,7 +21,11 @@ and skipped; it never stops the run.
 The state set is the full-coverage set's own: the probes of every full
 variant, plus every reachable state when there are at most
 `behaviour.EXHAUSTIVE_LIMIT`, else `behaviour.BASE_GAMES` random games of
-the game and `behaviour.VARIANT_GAMES` of each full variant.
+the game, each to its natural end, and `behaviour.VARIANT_GAMES` of each
+full variant, each stopped after `VARIANT_STOP` x the longest base game
+(#627; `full_state_set`). The reference side and every removal are
+evaluated chunk by chunk of states from disk (`_StreamRefs`,
+`evaluate_stream`), so memory does not grow with the state set.
 
     python -m lgref.bench.v22_display run --split dev \\
         --methods lgref_v21_ra,lgref_v22 --out RUN.json

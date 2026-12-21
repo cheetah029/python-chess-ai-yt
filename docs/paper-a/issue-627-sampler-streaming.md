@@ -162,6 +162,42 @@ below). Only race_dice has base games of 200 moves or more (16).
 - *Not measured:* homestead, drop_shogi_mini and dobutsu_shogi. Their removal checks are
   the costly ones (homestead's removals took 5-6 minutes each in the final run).
 
+## 3. Streaming: equal results (2026-12-20)
+
+The streamed reference side and evaluation against the in-memory ones (`_Refs`, `evaluate`),
+on the same state set (the new sampler), compared as sorted JSON:
+
+- `lgref/tests/test_paper_a_stream_627.py`: tictactoe (5,478 states) with hand-built removals
+  whose answers are known (one that does not load, the base itself, a reference itself, an
+  empty one, one with no legal move away from the start), at chunk sizes 1, 7 and 1,000,000;
+  race_dice's V2.2 removals over every 8th state; the streamed changed atoms equal `_Refs`'s;
+  the on-disk state set equals `full_state_set` in order (nim; breakthrough5 through 14 sorted
+  runs).
+- `tools/codecheck/stream_equality.py --jobs 1 --chunk 997` (`runs/sampler_627/
+  stream_equality_dev.json`): the first displayed-group removal of V2.1 and of V2.2, by
+  ownership and by deletion (4 per game), and the reference side itself, on 11 dev games.
+  **0 differing rows, the same changed atoms on every game:**
+
+  | game | states | reference side, s (in memory / streamed) | 4 removals, s |
+  |---|---|---|---|
+  | nim | 11 | 0.0 / 0.0 | 0.0 / 0.0 |
+  | corridor | 183 | 0.2 / 0.2 | 0.4 / 0.4 |
+  | montyhall | 36 | 0.0 / 0.0 | 0.0 / 0.0 |
+  | breakthrough | 995 | 0.9 / 0.9 | 0.8 / 0.9 |
+  | othello4 | 2,934 | 24.4 / 24.7 | 8.0 / 8.0 |
+  | kriegtictactoe | 2,895 | 7.9 / 8.5 | 4.8 / 4.9 |
+  | breakthrough5 | 6,986 | 37.2 / 40.2 | 29.0 / 28.8 |
+  | tricks_mini | 5,426 | 18.8 / 19.6 | 7.9 / 8.1 |
+  | peg_solitaire | 6,728 | 16.8 / 17.5 | 22.4 / 23.4 |
+  | light_cycles_3p | 1,551 | 37.1 / 38.2 | 9.6 / 11.9 |
+  | connect_four | 7,234 | 73.3 / 74.4 | 76.4 / 74.7 |
+
+  Not run: kriegmnk_5_5_4, dobutsu_shogi, drop_shogi_mini, homestead and race_dice's whole set
+  (stopped for time; race_dice is covered by the subsample test). Streaming costs 0-8% more
+  time on these games.
+- One difference in form, not in value: the streamed row's `damage_by_rule` is key-sorted;
+  the in-memory one follows set order. Records are written with `sort_keys`.
+
 ## 4. Monopoly's reference side at the new sampler (held-out; nothing grouped)
 
 Measured with code that groups nothing (`wellformed.walk`, `full_state_chunks`, `_StreamRefs`),
