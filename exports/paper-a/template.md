@@ -33,8 +33,8 @@ removal check's main measure becomes "touching" (#615, the user's
 decision before the freeze, after the development results); a pooling
 guard (#612) was added, and V2.3 with it (12j) is the version to freeze
 (the user's decision, 2026-12-19). The hidden-information targeted
-changes (#567) are merged; held-out batch 3 (7 games, #584) is being
-merged, and the freeze follows it (the user's decision, 2026-12-20).
+changes (#567) and held-out batch 3 (eight games with Monopoly, #584)
+are merged; the freeze follows (the user's decision, 2026-12-20).
 The working title keeps the word "mechanics" as given. Everywhere else
 the project's terminology is used (Section 2).
 
@@ -288,13 +288,13 @@ game. `check_references` enforces all of this.
 
 Development set:
 
-@@table protocol.md 13
+@@table protocol.md 15
 
 Test set (written 2026-11-27, after the freeze, before any grouping of
 those games was seen; until now the 5 hidden-information test games had
 no variants, as Monty Hall on dev):
 
-@@table protocol.md 14
+@@table protocol.md 16
 
 The first experiment is Breakthrough `no_capture`: the capture is
 illegal; the ordinary diagonal move is still legal; a move onto the far
@@ -804,7 +804,7 @@ The protocol (`docs/paper-a/protocol.md`) was recorded on 2026-11-26,
 before any Paper A result existed. Later stages may add to it but not
 change what it says about the split, the scoring or the freeze.
 
-@@table protocol.md 16
+@@table protocol.md 18
 
 **Order.** Experiments 1-3 on the development games set the protocol.
 Then the method was frozen (2026-11-27, `ab7b33b`), and only then were

@@ -57,6 +57,31 @@ FIXED_TABLES = {
     'property_mini': {'card', 'colour', 'die', 'fare', 'opponent',
                       'partner', 'player', 'plus', 'price', 'rent', 'site',
                       'square', 'station', 'street', 'succ', 'wrap'},
+    # batch 3 (#584)
+    'go_5x5': {'differs', 'index', 'more', 'opponent', 'point', 'stone',
+               'succ', 'touches'},
+    'gardner_minichess': {'code', 'count', 'diag', 'differs', 'forward',
+                          'index', 'lastrow', 'leap', 'one', 'opponent',
+                          'orth', 'promo', 'slides', 'step', 'succ', 'tick',
+                          'two'},
+    'stratego_mini': {'arrangement', 'beats', 'code', 'home', 'index',
+                      'opponent', 'piece', 'soldier', 'step', 'succ'},
+    'colonel_blotto_mini': {'more', 'opponent', 'plus', 'succ', 'troops'},
+    'dominoes_double3': {'dealto', 'more', 'opponent', 'order', 'player',
+                         'plus', 'succ', 'tile'},
+    'sealed_bid_auction': {'bidder', 'coin', 'more', 'opponent', 'plus',
+                           'succ', 'value'},
+    'yahtzee': {'atleast', 'atleast63', 'below', 'bit', 'box', 'dieidx',
+                'digit', 'dsum', 'face', 'lowerbox', 'more', 'opponent',
+                'player', 'plus', 'same', 'succ', 'tens', 'times',
+                'upperbox', 'upperone', 'zero'},
+    'monopoly': {'advance', 'bit', 'building_value', 'card', 'collect',
+                 'deck_at', 'dice_rent', 'die', 'digit', 'dsum', 'fee',
+                 'follows', 'house_price', 'house_refund', 'increment',
+                 'kind', 'lot', 'more', 'mortgage_value', 'nearest',
+                 'opponent', 'player', 'plus', 'price', 'purchasable',
+                 'railroad_rent', 'rent', 'repair', 'repairs', 'step', 'succ',
+                 'tax', 'unmortgage_price', 'utility_times'},
 }
 
 #: The rules of each sheet (`setup` excluded).
@@ -85,10 +110,40 @@ RULES = {
     'property_mini': {'rolling', 'moving', 'buying', 'rent', 'sets',
                       'stations', 'houses', 'mortgages', 'tax', 'chance',
                       'jail', 'payments', 'bankruptcy', 'turns'},
+    # batch 3 (#584)
+    'go_5x5': {'placing', 'capturing', 'no_suicide', 'ko', 'passing',
+               'alternation', 'repetition', 'scoring', 'ending'},
+    'gardner_minichess': {'king', 'queen', 'rook', 'bishop', 'knight',
+                          'pawn', 'promotion', 'moving', 'check',
+                          'checkmate', 'stalemate', 'repetition',
+                          'seventy_five_moves', 'alternation'},
+    'stratego_mini': {'arranging', 'moving', 'attacking', 'flag_capture',
+                      'no_move_loss', 'alternation', 'seeing',
+                      'repetition'},
+    'colonel_blotto_mini': {'allocating', 'battlefields', 'round_winning',
+                            'rounds', 'winning'},
+    'dominoes_double3': {'dealing', 'seeing', 'laying', 'drawing',
+                         'passing', 'alternation', 'going_out', 'blocking'},
+    'sealed_bid_auction': {'valuing', 'seeing', 'bidding', 'paying',
+                           'tie_break', 'items', 'scoring'},
+    'yahtzee': {'rolling', 'seeing', 'rerolling', 'scorecard', 'upper_boxes',
+                'kinds', 'full_house', 'straights', 'yahtzee_box',
+                'chance_box', 'upper_bonus', 'yahtzee_bonus', 'joker',
+                'turns', 'ending', 'winning'},
+    'monopoly': {'first_player', 'moving', 'go_salary', 'doubles',
+                 'speeding', 'buying', 'auction', 'rent', 'monopoly_rent',
+                 'railroad_rent', 'utility_rent', 'taxes', 'cards',
+                 'card_moves', 'nearest_cards', 'money_cards',
+                 'repair_cards', 'jail_card', 'go_to_jail', 'jail',
+                 'building', 'selling', 'mortgaging', 'debts', 'bankruptcy',
+                 'money', 'turns', 'time_limit', 'seeing'},
 }
 
 #: The second batch's sheets were written for #560, on 2026-12-14.
 BATCH2 = set(catalog.HELDOUT_BATCH_2)
+
+#: The third batch's sheets were written for #584, on 2026-12-15.
+BATCH3 = set(catalog.HELDOUT_BATCH_3)
 
 
 def _kinds(game):
@@ -101,8 +156,8 @@ def _verdicts(game):
         return yaml.safe_load(handle)['fixed_tables'][game]
 
 
-def test_the_heldout_set_is_twelve_games():
-    assert len(HELDOUT) == 12 == len(RULES) == len(FIXED_TABLES)
+def test_the_heldout_set_is_twenty_games():
+    assert len(HELDOUT) == 20 == len(RULES) == len(FIXED_TABLES)
     assert set(RULES) == set(HELDOUT)
 
 
@@ -117,6 +172,9 @@ def test_sheet_matches_description_and_is_blind(game):
     if game in BATCH2:
         assert sheet.meta['issue'] == '#560'
         assert sheet.meta['date'] == '2026-12-14'
+    elif game in BATCH3:
+        assert sheet.meta['issue'] == '#584'
+        assert sheet.meta['date'] == '2026-12-15'
     else:
         assert sheet.meta['issue'] == '#534'
         assert sheet.meta['date'] == '2026-12-08'

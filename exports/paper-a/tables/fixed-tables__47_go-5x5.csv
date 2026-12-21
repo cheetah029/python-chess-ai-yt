@@ -1,0 +1,9 @@
+table,reaches,verdict,why
+`differs`,"legal, next",language,board geometry: two different points
+`index`,"goal, legal, next",language,board coordinates
+`more`,goal,language,counting order: a larger score
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`point`,goal,language,board coordinates: the points in counting order
+`stone`,"goal, legal, next",language,vocabulary: the two colours of stone
+`succ`,"goal, legal, next",language,successor table: coordinates and counts
+`touches`,"goal, legal, next",language,board geometry: orthogonally adjacent points

@@ -1,8 +1,8 @@
 """Paper A's held-out games (six on 2026-12-08, six more on 2026-12-14,
-#560). The first six agree with their
-plain-Python simulator, the comparison fails on mutants, and NO grouping
-method can run on them until the declared final run (the blindness
-guard, lgref.identify.heldout_guard).
+#560, and seven of batch 3 on 2026-12-15, #584). The first six agree
+with their plain-Python simulator, the comparison fails on mutants, and
+NO grouping method can run on them until the declared final run (the
+blindness guard, lgref.identify.heldout_guard).
 
 Both implementations of each game were written by Claude, so agreement
 rules out encoding slips, not a shared misreading of the rules.
@@ -25,10 +25,16 @@ from lgref.identify.clauses import load, normalize
 BATCH1 = ('lightsout_3x3', 'goofspiel_3', 'pentago_lite',
           'battleship_mini', 'snakesladders_mini', 'domineering_4x4')
 #: The second batch (2026-12-14, #560); their simulator checks are in
-#: test_paper_a_heldout_batch2.py. The guard covers both.
+#: test_paper_a_heldout_batch2.py.
 BATCH2 = ('mastermind_mini', 'pig_dice', 'liarsdice_mini', 'konane_mini',
           'atarigo_3x3', 'property_mini')
-HELDOUT = BATCH1 + BATCH2
+#: Batch 3 (2026-12-15, #584); their simulator checks are in
+#: test_paper_a_heldout_batch3.py, Monopoly's in
+#: test_paper_a_heldout_monopoly.py. The guard covers all three batches.
+BATCH3 = ('go_5x5', 'gardner_minichess', 'stratego_mini',
+          'colonel_blotto_mini', 'dominoes_double3', 'yahtzee',
+          'sealed_bid_auction', 'monopoly')
+HELDOUT = BATCH1 + BATCH2 + BATCH3
 
 #: Games small enough to visit every reachable state, and how many.
 #: (Lights Out and snakes lost their artificial limits on 2026-12-14,

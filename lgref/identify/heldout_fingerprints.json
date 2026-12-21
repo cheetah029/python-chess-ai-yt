@@ -12,5 +12,13 @@
   "atarigo_3x3": "378b6aac7a1f90e1127829dc4bbdfb03cd08309abf266e7f5bfffe9ec3cb481d",
   "property_mini": "a61e71a65d0dab07832bd9f385bcd5acf52376859630b8c01f108208f67fa54b",
   "lightsout_3x3@before575": "2bb12620c8c6dd0c4934eea04f316a1e099271799bcd59dbb8d97e97311a22ad",
-  "snakesladders_mini@before575": "e3af0b2e13f89a0f0dcb22721e2171ff429faceacbb4a07967d6d46d651c9b42"
+  "snakesladders_mini@before575": "e3af0b2e13f89a0f0dcb22721e2171ff429faceacbb4a07967d6d46d651c9b42",
+  "go_5x5": "2b7abbf6bd6918370597242260340975089445f4e1f0ed45373795b995edf05a",
+  "gardner_minichess": "eb05da04644b6770562e6bb108514841a8c3d871359750afd7a3a0b628ffca26",
+  "stratego_mini": "1a09492aba003eb4d4f8e263ee5265c34c9dbcf4f52b5c3664abeb01a152c196",
+  "colonel_blotto_mini": "c6f1f71780f178163246ad0c2954a9a244b01922e0ec17ce4d1515528d291c51",
+  "dominoes_double3": "bef0d5449a76eee3a35fdd8517a3932c20b79da0ab9f7d05a05f6bd13fedf2c3",
+  "sealed_bid_auction": "1618503054bec83c4de998485cc297f931ad6446fd853714beaa600bd19c5b9c",
+  "yahtzee": "c5d59d405742d957405da37d4614a11bc53c0fd7c61a980182c8e3f3997b99ef",
+  "monopoly": "04f04fad40994ed4af60c305e13e2a850a26488a9a96ad00aa2cb41ce538fadf"
 }

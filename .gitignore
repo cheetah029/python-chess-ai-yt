@@ -20,3 +20,8 @@ build/
 # Version runner cache (lgref/experiments/versions.py, version_worker.py):
 # regenerated on demand; untracked, it made the tree look dirty mid-test.
 .version-cache/
+
+# The project virtualenv (requirements.txt): per machine, never tracked.
+# A committed .venv link replaced the checkout's venv on a pull (#620).
+.venv
+.venv/

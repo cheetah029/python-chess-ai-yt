@@ -1,0 +1,290 @@
+# Full-coverage reference variants for Stratego, mini (Paper A held-out set,
+# batch 3, #584).
+# GDL-II: ranks are hidden. at(X,Y,P,K): P's piece K (flag, 1, 2, 3) on
+# (X,Y); control(setup|P); seen(pos(...),N).
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: stratego_mini
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-15, issue #584'
+rules:
+- alternation
+- arranging
+- attacking
+- flag_capture
+- moving
+- no_move_loss
+- repetition
+- seeing
+targeted: {}
+not_covered:
+  seeing: 'Percepts only: the move and battle percepts change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
+changes:
+- id: full_no_arranging
+  rule: arranging
+  kind: coverage
+  summary: 'There is no setup: no piece is ever put on the board, and both players pass for ever in the setup phase (PASS: the phase persists).'
+  edits:
+  - replace: legal(P,arrange(A,B,C,D)) :- true(control(setup)) & role(P) & arrangement(A,B,C,D)
+    with: legal(P,noop) :- true(control(setup)) & role(P)
+  - remove: 'arrangement(A,B,C,D) :- piece(A) & piece(B) & piece(C) & piece(D) & distinct(A,B) & distinct(A,C) & distinct(A,D) & distinct(B,C) & distinct(B,D) & distinct(C,D)
+
+      '
+  - remove: 'next(at(1,Y,P,A)) :- does(P,arrange(A,B,C,D)) & home(P,Y)
+
+      '
+  - remove: 'next(at(2,Y,P,B)) :- does(P,arrange(A,B,C,D)) & home(P,Y)
+
+      '
+  - remove: 'next(at(3,Y,P,C)) :- does(P,arrange(A,B,C,D)) & home(P,Y)
+
+      '
+  - remove: 'next(at(4,Y,P,D)) :- does(P,arrange(A,B,C,D)) & home(P,Y)
+
+      '
+  - replace: next(control(south)) :- true(control(setup))
+    with: next(control(setup)) :- true(control(setup))
+  - remove: 'home(south,1)
+
+      '
+  - remove: 'home(north,4)
+
+      '
+  - remove: 'piece(flag)
+
+      '
+  - remove: 'piece(1)
+
+      '
+  - remove: 'piece(2)
+
+      '
+  - remove: 'piece(3)
+
+      '
+  probes:
+  - id: a_only_pass
+    role: changed
+    says: in the setup phase south can only pass
+    state: control(setup)
+    expect:
+    - moves: south
+      are: noop
+  - id: b_moves_unchanged
+    role: unchanged
+    says: in play south may step its 1 forward
+    state: at(1,1,south,flag) at(1,4,north,3) at(2,1,south,1) at(2,4,north,flag) at(3,1,south,2) at(3,4,north,2) at(4,1,south,3) at(4,4,north,1) control(south)
+    expect:
+    - legal: south move(2,1,2,2)
+- id: full_no_moving
+  rule: moving
+  kind: coverage
+  summary: Soldiers never step onto empty squares; only attacks remain, so a player whose soldiers touch no enemy cannot move and loses.
+  edits:
+  - remove: 'legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & soldier(K) & step(X,Y,X2,Y2) & ~occupied(X2,Y2)
+
+      '
+  - remove: 'next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & ~occupied(X2,Y2)
+
+      '
+  - remove: 'mobile(P) :- true(at(X,Y,P,K)) & soldier(K) & step(X,Y,X2,Y2) & ~occupied(X2,Y2)
+
+      '
+  probes:
+  - id: a_no_step
+    role: changed
+    says: south may not step its 3 onto an empty square
+    state: at(1,1,south,flag) at(2,2,south,3) at(2,3,north,1) at(4,4,north,flag) control(south)
+    expect:
+    - legal: south move(2,2,3,2)
+      is: false
+  - id: b_attack_unchanged
+    role: unchanged
+    says: south may attack with its 3
+    state: at(1,1,south,flag) at(2,2,south,3) at(2,3,north,1) at(4,4,north,flag) control(south)
+    expect:
+    - legal: south move(2,2,2,3)
+- id: full_no_attacking
+  rule: attacking
+  kind: coverage
+  summary: 'No piece may move onto an enemy piece: there are no battles, so no flag is ever taken; the game ends by a player with no move or by repetition.'
+  edits:
+  - remove: 'legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & soldier(K) & step(X,Y,X2,Y2) & opponent(P,Q) & true(at(X2,Y2,Q,J))
+
+      '
+  - remove: 'attack(P,K,Q,J) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & true(at(X2,Y2,Q,J)) & opponent(P,Q)
+
+      '
+  - remove: 'wins(P) :- attack(P,K,Q,J) & beats(K,J)
+
+      '
+  - remove: 'wins(P) :- attack(P,K,Q,flag)
+
+      '
+  - remove: 'holds(Q) :- attack(P,K,Q,J) & beats(J,K)
+
+      '
+  - remove: 'defended :- holds(Q)
+
+      '
+  - remove: 'vacated(X2,Y2) :- does(P,move(X,Y,X2,Y2)) & ~defended
+
+      '
+  - remove: 'next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & wins(P)
+
+      '
+  - remove: 'mobile(P) :- true(at(X,Y,P,K)) & soldier(K) & step(X,Y,X2,Y2) & opponent(P,Q) & true(at(X2,Y2,Q,J))
+
+      '
+  - remove: 'beats(2,1)
+
+      '
+  - remove: 'beats(3,1)
+
+      '
+  - remove: 'beats(3,2)
+
+      '
+  probes:
+  - id: a_no_attack
+    role: changed
+    says: south may not attack with its 3
+    state: at(1,1,south,flag) at(2,2,south,3) at(2,3,north,1) at(4,4,north,flag) control(south)
+    expect:
+    - legal: south move(2,2,2,3)
+      is: false
+  - id: b_step_unchanged
+    role: unchanged
+    says: south may step its 3 onto an empty square
+    state: at(1,1,south,flag) at(2,2,south,3) at(2,3,north,1) at(4,4,north,flag) control(south)
+    expect:
+    - legal: south move(2,2,3,2)
+- id: full_no_flag_capture
+  rule: flag_capture
+  kind: coverage
+  summary: 'Taking the flag does not win: a soldier that attacks the flag fights it as a piece of no rank (both go), and losing the flag does not lose the game.'
+  edits:
+  - remove: 'wins(P) :- attack(P,K,Q,flag)
+
+      '
+  - remove: 'flagless(P) :- role(P) & ~true(control(setup)) & ~hasflag(P)
+
+      '
+  - remove: 'hasflag(P) :- true(at(X,Y,P,flag))
+
+      '
+  - remove: 'lost(P) :- flagless(P)
+
+      '
+  probes:
+  - id: a_flagless_goes_on
+    role: changed
+    says: north without its flag is still playing
+    state: at(1,1,south,flag) at(2,2,south,3) at(2,3,north,1) control(north)
+    expect:
+    - terminal: false
+  - id: b_battle_unchanged
+    role: unchanged
+    says: south's 3 beats north's 1 and takes the square
+    state: at(1,1,south,flag) at(2,2,south,3) at(2,3,north,1) at(4,4,north,flag) control(south)
+    play: south=move(2,2,2,3) north=noop
+    expect:
+    - holds: at(2,3,south,3)
+- id: full_no_no_move_loss
+  rule: no_move_loss
+  kind: coverage
+  summary: 'A player with no move does not lose: they pass (PASS) and play goes on.'
+  edits:
+  - replace: lost(P) :- stuck(P)
+    with: legal(P,noop) :- stuck(P)
+  probes:
+  - id: a_stuck_passes
+    role: changed
+    says: south with only its flag passes
+    state: at(1,1,south,flag) at(2,3,north,1) at(4,4,north,flag) control(south)
+    expect:
+    - terminal: false
+    - moves: south
+      are: noop
+  - id: b_flag_unchanged
+    role: unchanged
+    says: a player without a flag has lost
+    state: at(1,1,south,flag) at(2,2,south,3) at(2,3,north,1) control(north)
+    expect:
+    - terminal: true
+    - goal: north 0
+- id: full_no_alternation
+  rule: alternation
+  kind: coverage
+  summary: 'The player who has the move keeps it: south moves every turn and north only waits.'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & opponent(P,Q)
+    with: next(control(P)) :- true(control(P)) & role(P)
+  probes:
+  - id: a_south_keeps
+    role: changed
+    says: after south moves, south has the move again
+    state: at(1,1,south,flag) at(1,4,north,3) at(2,1,south,1) at(2,4,north,flag) at(3,1,south,2) at(3,4,north,2) at(4,1,south,3) at(4,4,north,1) control(south)
+    play: south=move(2,1,2,2) north=noop
+    expect:
+    - holds: control(south)
+  - id: b_step_unchanged
+    role: unchanged
+    says: south's 1 stands on (2,2)
+    state: at(1,1,south,flag) at(1,4,north,3) at(2,1,south,1) at(2,4,north,flag) at(3,1,south,2) at(3,4,north,2) at(4,1,south,3) at(4,4,north,1) control(south)
+    play: south=move(2,1,2,2) north=noop
+    expect:
+    - holds: at(2,2,south,1)
+- id: full_no_repetition
+  rule: repetition
+  kind: coverage
+  summary: No record of positions is kept and a repeated position never draws.
+  edits:
+  - remove: 'sq(X,Y,C) :- true(at(X,Y,P,K)) & code(P,K,C)
+
+      '
+  - remove: 'sq(X,Y,e) :- index(X) & index(Y) & ~occupied(X,Y)
+
+      '
+  - remove: 'position(pos(C0,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10,C11,C12,C13,C14,C15,P)) :- sq(1,1,C0) & sq(2,1,C1) & sq(3,1,C2) & sq(4,1,C3) & sq(1,2,C4) & sq(2,2,C5) & sq(3,2,C6) & sq(4,2,C7) & sq(1,3,C8) & sq(2,3,C9) & sq(3,3,C10) & sq(4,3,C11) & sq(1,4,C12) & sq(2,4,C13) & sq(3,4,C14) & sq(4,4,C15) & true(control(P))
+
+      '
+  - remove: 'recorded(S) :- true(seen(S,N))
+
+      '
+  - remove: 'next(seen(S,1)) :- position(S) & ~recorded(S) & ~true(control(setup))
+
+      '
+  - remove: 'next(seen(S,2)) :- position(S) & true(seen(S,1))
+
+      '
+  - remove: 'next(seen(S,N)) :- true(seen(S,N)) & ~position(S)
+
+      '
+  - remove: 'repeated :- position(S) & true(seen(S,2))
+
+      '
+  - remove: 'terminal :- repeated
+
+      '
+  - remove: 'goal(P,50) :- role(P) & repeated & ~decided
+
+      '
+  probes:
+  - id: a_third_time_goes_on
+    role: changed
+    says: the position seen twice before does not end the game
+    state: at(1,1,south,flag) at(1,4,north,3) at(2,1,south,1) at(2,4,north,flag) at(3,1,south,2) at(3,4,north,2) at(4,1,south,3) at(4,4,north,1) control(south) seen(pos(sf,s1,s2,s3,e,e,e,e,e,e,e,e,n3,nf,n2,n1,south),2)
+    expect:
+    - terminal: false
+  - id: b_flag_unchanged
+    role: unchanged
+    says: a player without a flag has lost
+    state: at(1,1,south,flag) at(2,2,south,3) at(2,3,north,1) control(north)
+    expect:
+    - terminal: true
+    - goal: south 100

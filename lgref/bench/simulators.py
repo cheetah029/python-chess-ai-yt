@@ -2485,6 +2485,1505 @@ SIMULATORS.update({
 })
 
 
+# ---- held-out games, batch 3 (2026-12-15, #584): never grouped before
+# V2.3's freeze -------------------------------------------------------------
+
+class GoFive(object):
+    """Go on 5x5: captures, no suicide, simple ko, two passes end, area
+    scoring without komi; a third occurrence of a position draws."""
+
+    roles = ('black', 'white')
+    N = 5
+    OTHER = {'black': 'white', 'white': 'black'}
+    POINTS = tuple((x, y) for y in range(1, 6) for x in range(1, 6))
+
+    def initial(self):
+        return frozenset({('cell', _num(x), _num(y), 'empty')
+                          for x, y in self.POINTS} | {('control', 'black')})
+
+    def _read(self, state):
+        board = {(int(f[1]), int(f[2])): f[3] for f in state
+                 if f[0] == 'cell'}
+        control = [f[1] for f in state if f[0] == 'control'][0]
+        ko = {(int(f[1]), int(f[2])) for f in state if f[0] == 'ko'}
+        seen = {f[1]: int(f[2]) for f in state if f[0] == 'seen'}
+        return board, control, ko, seen
+
+    def _near(self, x, y):
+        return [(a, b) for a, b in ((x + 1, y), (x - 1, y), (x, y + 1),
+                                    (x, y - 1))
+                if 1 <= a <= self.N and 1 <= b <= self.N]
+
+    def _group(self, board, x, y):
+        colour, group, todo = board[(x, y)], {(x, y)}, [(x, y)]
+        while todo:
+            for n in self._near(*todo.pop()):
+                if board[n] == colour and n not in group:
+                    group.add(n)
+                    todo.append(n)
+        return group
+
+    def _liberties(self, board, group):
+        return {n for p in group for n in self._near(*p)
+                if board[n] == 'empty'}
+
+    def _place(self, board, p, x, y):
+        """(board after, stones removed) or None if suicide."""
+        board = dict(board)
+        board[(x, y)] = p
+        removed = set()
+        for n in self._near(x, y):
+            if board[n] == self.OTHER[p]:
+                g = self._group(board, *n)
+                if not self._liberties(board, g):
+                    removed |= g
+        for s in removed:
+            board[s] = 'empty'
+        if not self._liberties(board, self._group(board, x, y)):
+            return None
+        return board, removed
+
+    def _position(self, board, control):
+        return ('pos',) + tuple(
+            ('r',) + tuple(board[(x, y)] for x in range(1, 6))
+            for y in range(1, 6)) + (control,)
+
+    def legal(self, state, role):
+        board, control, ko, _s = self._read(state)
+        if role != control:
+            return ['noop']
+        out = ['pass']
+        for (x, y), c in board.items():
+            if c == 'empty' and (x, y) not in ko and \
+                    self._place(board, role, x, y):
+                out.append(('place', _num(x), _num(y)))
+        return out
+
+    def _repeated(self, state):
+        board, control, _k, seen = self._read(state)
+        return seen.get(self._position(board, control)) == 2
+
+    def terminal(self, state):
+        return ('passedtwice',) in state or self._repeated(state)
+
+    def _area(self, board, p):
+        n = sum(1 for c in board.values() if c == p)
+        done = set()
+        for pt, c in board.items():
+            if c != 'empty' or pt in done:
+                continue
+            region, todo, touch = {pt}, [pt], set()
+            while todo:
+                for m in self._near(*todo.pop()):
+                    if board[m] == 'empty':
+                        if m not in region:
+                            region.add(m)
+                            todo.append(m)
+                    else:
+                        touch.add(board[m])
+            done |= region
+            if touch == {p}:
+                n += len(region)
+        return n
+
+    def goals(self, state):
+        board, _c, _k, _s = self._read(state)
+        if self._repeated(state):
+            return {'black': {50}, 'white': {50}}
+        b, w = self._area(board, 'black'), self._area(board, 'white')
+        if b == w:
+            return {'black': {50}, 'white': {50}}
+        return {'black': {100 if b > w else 0},
+                'white': {100 if w > b else 0}}
+
+    def next(self, state, moves):
+        board, control, _ko, seen = self._read(state)
+        seen = dict(seen)
+        here = self._position(board, control)
+        seen[here] = seen.get(here, 0) + 1
+        move = moves[control]
+        facts = {('control', self.OTHER[control])}
+        if move == 'pass':
+            facts.add(('passedtwice',) if ('passed',) in state
+                      else ('passed',))
+        else:
+            x, y = int(move[1]), int(move[2])
+            near = self._near(x, y)
+            alone = all(board[n] == self.OTHER[control] for n in near)
+            board, removed = self._place(board, control, x, y)
+            if len(removed) == 1 and alone:
+                (a, b), = removed
+                facts.add(('ko', _num(a), _num(b)))
+        facts |= {('cell', _num(x), _num(y), c) for (x, y), c in board.items()}
+        facts |= {('seen', s, _num(n)) for s, n in seen.items()}
+        return frozenset(facts)
+
+
+class StrategoMini(object):
+    """Stratego, a mini version: 4x4, a flag and soldiers of ranks 1-3 a
+    side, a hidden simultaneous setup; the higher rank wins an attack,
+    equal ranks both go; taking the flag or leaving the enemy unable to
+    move wins; a third occurrence of a position draws."""
+
+    roles = ('south', 'north')
+    OTHER = {'south': 'north', 'north': 'south'}
+    HOME = {'south': 1, 'north': 4}
+    PIECES = ('flag', '1', '2', '3')
+    SQUARES = tuple((x, y) for y in range(1, 5) for x in range(1, 5))
+
+    def initial(self):
+        return frozenset({('control', 'setup')})
+
+    def _read(self, state):
+        board = {(int(f[1]), int(f[2])): (f[3], f[4]) for f in state
+                 if f[0] == 'at'}
+        control = [f[1] for f in state if f[0] == 'control'][0]
+        seen = {f[1]: int(f[2]) for f in state if f[0] == 'seen'}
+        return board, control, seen
+
+    def _moves(self, board, p):
+        out = []
+        for (x, y), (q, k) in board.items():
+            if q != p or k == 'flag':
+                continue
+            for a, b in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if 1 <= a <= 4 and 1 <= b <= 4 and \
+                        board.get((a, b), (None,))[0] != p:
+                    out.append(('move', _num(x), _num(y), _num(a), _num(b)))
+        return out
+
+    def _position(self, board, control):
+        def code(s):
+            return board[s][0][0] + board[s][1][0] if s in board else 'e'
+        return ('pos',) + tuple(code(s) for s in self.SQUARES) + (control,)
+
+    def legal(self, state, role):
+        board, control, _s = self._read(state)
+        if control == 'setup':
+            import itertools
+            return sorted(('arrange',) + perm
+                          for perm in itertools.permutations(self.PIECES))
+        if role != control:
+            return ['noop']
+        return sorted(self._moves(board, role))
+
+    def _loser(self, state):
+        board, control, _s = self._read(state)
+        if control == 'setup':
+            return None
+        for p in self.roles:
+            if (p, 'flag') not in board.values():
+                return p
+        if not self._moves(board, control):
+            return control
+        return None
+
+    def _repeated(self, state):
+        board, control, seen = self._read(state)
+        return control != 'setup' and \
+            seen.get(self._position(board, control)) == 2
+
+    def terminal(self, state):
+        return self._loser(state) is not None or self._repeated(state)
+
+    def goals(self, state):
+        loser = self._loser(state)
+        if loser:
+            return {loser: {0}, self.OTHER[loser]: {100}}
+        return {p: {50} for p in self.roles}
+
+    def next(self, state, moves):
+        board, control, seen = self._read(state)
+        seen = dict(seen)
+        board = dict(board)
+        if control == 'setup':
+            for p in self.roles:
+                for x, k in enumerate(moves[p][1:], 1):
+                    board[(x, self.HOME[p])] = (p, k)
+            control = 'north'          # so that south moves next
+        else:
+            here = self._position(board, control)
+            seen[here] = seen.get(here, 0) + 1
+            x, y, a, b = (int(v) for v in moves[control][1:])
+            mover = board.pop((x, y))
+            if (a, b) not in board:
+                board[(a, b)] = mover
+            else:
+                k, j = mover[1], board[(a, b)][1]
+                if j == 'flag' or k > j:
+                    board[(a, b)] = mover
+                elif k == j:
+                    del board[(a, b)]
+        facts = {('control', self.OTHER[control])}
+        facts |= {('at', _num(x), _num(y), p, k)
+                  for (x, y), (p, k) in board.items()}
+        facts |= {('seen', s, _num(n)) for s, n in seen.items()}
+        return frozenset(facts)
+
+
+class ColonelBlottoMini(object):
+    """Colonel Blotto, a mini version: three rounds, five troops over
+    three battlefields at once; the most battlefields win a round, the
+    most rounds win the game."""
+
+    roles = ('red', 'blue')
+
+    def initial(self):
+        return frozenset({('round', '1'), ('won', 'red', '0'),
+                          ('won', 'blue', '0')})
+
+    def _read(self, state):
+        won = {f[1]: int(f[2]) for f in state if f[0] == 'won'}
+        rnd = [int(f[1]) for f in state if f[0] == 'round'][0]
+        return won, rnd
+
+    def legal(self, state, role):
+        return [('allocate', _num(a), _num(b), _num(5 - a - b))
+                for a in range(6) for b in range(6 - a)]
+
+    def terminal(self, state):
+        return self._read(state)[1] == 4
+
+    def goals(self, state):
+        won, _r = self._read(state)
+        r, b = won['red'], won['blue']
+        if r == b:
+            return {'red': {50}, 'blue': {50}}
+        return {'red': {100 if r > b else 0}, 'blue': {100 if b > r else 0}}
+
+    def next(self, state, moves):
+        won, rnd = self._read(state)
+        red = [int(v) for v in moves['red'][1:]]
+        blue = [int(v) for v in moves['blue'][1:]]
+        fr = sum(1 for a, b in zip(red, blue) if a > b)
+        fb = sum(1 for a, b in zip(red, blue) if b > a)
+        won = dict(won)
+        if fr > fb:
+            won['red'] += 1
+        elif fb > fr:
+            won['blue'] += 1
+        return frozenset({('round', _num(rnd + 1))}
+                         | {('won', p, _num(n)) for p, n in won.items()})
+
+
+class DominoesDouble3(object):
+    """The draw game with a double-three set: three tiles each, four in
+    the boneyard; match an open end; draw until able or the boneyard is
+    empty, then pass; first out wins; a blocked game goes to fewer pips."""
+
+    roles = ('north', 'south', 'random')
+    PLAYERS = ('north', 'south')
+    OTHER = {'north': 'south', 'south': 'north'}
+    TILES = tuple((a, b) for a in range(4) for b in range(a, 4))
+    DEAL = {6: 'north', 5: 'south', 4: 'north', 3: 'south', 2: 'north',
+            1: 'south'}
+
+    def initial(self):
+        return frozenset({('yard', _num(a), _num(b)) for a, b in self.TILES}
+                         | {('todeal', '6')})
+
+    def _read(self, state):
+        hands = {p: set() for p in self.PLAYERS}
+        yard = set()
+        ends, todeal, control = None, 0, None
+        for f in state:
+            if f[0] == 'hand':
+                hands[f[1]].add((int(f[2]), int(f[3])))
+            elif f[0] == 'yard':
+                yard.add((int(f[1]), int(f[2])))
+            elif f[0] == 'ends':
+                ends = (int(f[1]), int(f[2]))
+            elif f[0] == 'todeal':
+                todeal = int(f[1])
+            elif f[0] == 'control':
+                control = f[1]
+        return hands, yard, ends, todeal, control
+
+    @staticmethod
+    def _fits(tile, ends):
+        a, b = tile
+        out = []
+        for side, v in (('left', ends[0]), ('right', ends[1])):
+            if a == v:
+                out.append((side, b))
+            if b == v:
+                out.append((side, a))
+        return out
+
+    def _plays(self, hands, ends, p):
+        if ends is None:
+            return [('lay', _num(a), _num(b), 'left') for a, b in hands[p]]
+        return sorted({('lay', _num(a), _num(b), s) for a, b in hands[p]
+                       for s, _e in self._fits((a, b), ends)})
+
+    def _must_draw(self, state):
+        hands, yard, ends, todeal, control = self._read(state)
+        if todeal or ends is None:
+            return None
+        if not self._plays(hands, ends, control) and yard:
+            return control
+        return None
+
+    def legal(self, state, role):
+        hands, yard, ends, todeal, control = self._read(state)
+        drawer = self._must_draw(state)
+        if role == 'random':
+            if todeal:
+                return sorted(('deal', _num(a), _num(b)) for a, b in yard)
+            if drawer:
+                return sorted(('give', _num(a), _num(b)) for a, b in yard)
+            return ['noop']
+        if todeal or role != control:
+            return ['noop']
+        if drawer:
+            return ['draw']
+        plays = self._plays(hands, ends, role)
+        return plays if plays else ['pass']
+
+    def _winner(self, state):
+        hands, yard, ends, todeal, control = self._read(state)
+        if todeal:
+            return None, False
+        for p in self.PLAYERS:
+            if not hands[p]:
+                return p, True
+        if ends is not None and not yard and \
+                not any(self._plays(hands, ends, p) for p in self.PLAYERS):
+            pips = {p: sum(a + b for a, b in hands[p]) for p in self.PLAYERS}
+            if pips['north'] == pips['south']:
+                return None, True
+            return min(self.PLAYERS, key=lambda p: pips[p]), True
+        return None, False
+
+    def terminal(self, state):
+        return self._winner(state)[1]
+
+    def goals(self, state):
+        w, _t = self._winner(state)
+        if w is None:
+            return {'north': {50}, 'south': {50}, 'random': {0}}
+        return {w: {100}, self.OTHER[w]: {0}, 'random': {0}}
+
+    def next(self, state, moves):
+        hands, yard, ends, todeal, control = self._read(state)
+        hands = {p: set(h) for p, h in hands.items()}
+        yard = set(yard)
+        facts = set()
+        if todeal:
+            t = (int(moves['random'][1]), int(moves['random'][2]))
+            yard.discard(t)
+            hands[self.DEAL[todeal]].add(t)
+            if todeal > 1:
+                facts.add(('todeal', _num(todeal - 1)))
+            else:
+                control = 'north'
+        else:
+            move = moves[control]
+            if move == 'draw':
+                t = (int(moves['random'][1]), int(moves['random'][2]))
+                yard.discard(t)
+                hands[control].add(t)
+            else:
+                if move != 'pass':
+                    a, b, side = int(move[1]), int(move[2]), move[3]
+                    hands[control].discard((a, b))
+                    if ends is None:
+                        ends = (a, b)
+                    else:
+                        e = dict(self._fits((a, b), ends))[side]
+                        ends = (e, ends[1]) if side == 'left' else (ends[0], e)
+                control = self.OTHER[control]
+        if control:
+            facts.add(('control', control))
+        if ends is not None:
+            facts.add(('ends', _num(ends[0]), _num(ends[1])))
+        facts |= {('yard', _num(a), _num(b)) for a, b in yard}
+        for p, h in hands.items():
+            facts |= {('hand', p, _num(a), _num(b)) for a, b in h}
+        return frozenset(facts)
+
+
+class SealedBidAuction(object):
+    """Two items sold in turn by a first-price sealed-bid auction; private
+    values 1-3 from chance; 4 coins each, no income; a coin breaks ties;
+    value won plus coins left decides."""
+
+    roles = ('red', 'blue', 'random')
+    OTHER = {'red': 'blue', 'blue': 'red'}
+
+    def initial(self):
+        return frozenset({('item', '1'), ('phase', 'valuing'),
+                          ('coins', 'red', '4'), ('coins', 'blue', '4'),
+                          ('gained', 'red', '0'), ('gained', 'blue', '0')})
+
+    def _read(self, state):
+        def get(name):
+            return {f[1]: int(f[2]) for f in state if f[0] == name}
+        phase = [f[1] for f in state if f[0] == 'phase'][0]
+        item = [int(f[1]) for f in state if f[0] == 'item'][0]
+        return get('coins'), get('gained'), get('worth'), phase, item
+
+    def legal(self, state, role):
+        coins, _g, _w, phase, _i = self._read(state)
+        if phase == 'valuing':
+            if role == 'random':
+                return [('values', _num(a), _num(b)) for a in (1, 2, 3)
+                        for b in (1, 2, 3)]
+            return ['noop']
+        if role == 'random':
+            return [('toss', 'red'), ('toss', 'blue')]
+        return [('bid', _num(b)) for b in range(coins[role] + 1)]
+
+    def terminal(self, state):
+        return self._read(state)[4] == 3
+
+    def goals(self, state):
+        coins, gained, _w, _p, _i = self._read(state)
+        tot = {p: coins[p] + gained[p] for p in ('red', 'blue')}
+        if tot['red'] == tot['blue']:
+            return {'red': {50}, 'blue': {50}, 'random': {0}}
+        w = max(tot, key=tot.get)
+        return {w: {100}, self.OTHER[w]: {0}, 'random': {0}}
+
+    def next(self, state, moves):
+        coins, gained, worth, phase, item = self._read(state)
+        facts = set()
+        if phase == 'valuing':
+            _v, a, b = moves['random']
+            worth = {'red': int(a), 'blue': int(b)}
+            facts |= {('phase', 'bidding'), ('item', _num(item))}
+        else:
+            r, b = int(moves['red'][1]), int(moves['blue'][1])
+            w = 'red' if r > b else 'blue' if b > r else moves['random'][1]
+            coins = dict(coins)
+            gained = dict(gained)
+            coins[w] -= r if w == 'red' else b
+            gained[w] += worth[w]
+            facts |= {('phase', 'valuing'), ('item', _num(item + 1))}
+        facts |= {('coins', p, _num(n)) for p, n in coins.items()}
+        facts |= {('gained', p, _num(n)) for p, n in gained.items()}
+        if phase == 'valuing':
+            facts |= {('worth', p, _num(n)) for p, n in worth.items()}
+        return frozenset(facts)
+
+
+class GardnerMinichess(object):
+    """Gardner's 5x5 minichess: chess moves without castling, double
+    step or en passant; promotion to queen, rook, bishop or knight; a
+    move may not leave one's king attacked; checkmate wins, stalemate
+    draws; FIDE's automatic fivefold repetition and 75-move rules draw."""
+
+    roles = ('white', 'black')
+    OTHER = {'white': 'black', 'black': 'white'}
+    BACK = ('rook', 'knight', 'bishop', 'queen', 'king')
+    CODE = {'king': 'k', 'queen': 'q', 'rook': 'r', 'bishop': 'b',
+            'knight': 'n', 'pawn': 'p'}
+    KNIGHT = ((1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2),
+              (-2, -1))
+    ORTH = ((1, 0), (-1, 0), (0, 1), (0, -1))
+    DIAG = ((1, 1), (1, -1), (-1, 1), (-1, -1))
+    QUIET_END = 150
+
+    def initial(self):
+        facts = {('control', 'white'), ('quiet', '0')}
+        for x, k in enumerate(self.BACK, 1):
+            facts.add(('at', _num(x), '1', 'white', k))
+            facts.add(('at', _num(x), '5', 'black', k))
+            facts.add(('at', _num(x), '2', 'white', 'pawn'))
+            facts.add(('at', _num(x), '4', 'black', 'pawn'))
+        return frozenset(facts)
+
+    def _read(self, state):
+        board = {(int(f[1]), int(f[2])): (f[3], f[4]) for f in state
+                 if f[0] == 'at'}
+        control = [f[1] for f in state if f[0] == 'control'][0]
+        quiet = [int(f[1]) for f in state if f[0] == 'quiet'][0]
+        seen = {f[1]: int(f[2]) for f in state if f[0] == 'seen'}
+        return board, control, quiet, seen
+
+    @staticmethod
+    def _on(x, y):
+        return 1 <= x <= 5 and 1 <= y <= 5
+
+    def _attacks(self, board, p, tx, ty):
+        """Does a piece of p attack (tx,ty)?"""
+        fwd = 1 if p == 'white' else -1
+        for (x, y), (q, k) in board.items():
+            if q != p:
+                continue
+            dx, dy = tx - x, ty - y
+            if k == 'pawn' and dy == fwd and abs(dx) == 1:
+                return True
+            if k == 'knight' and (dx, dy) in self.KNIGHT:
+                return True
+            if k == 'king' and max(abs(dx), abs(dy)) == 1:
+                return True
+            if k in ('rook', 'queen', 'bishop') and (dx or dy):
+                straight = dx == 0 or dy == 0
+                diagonal = abs(dx) == abs(dy)
+                if (straight and k in ('rook', 'queen')) or \
+                        (diagonal and k in ('bishop', 'queen')):
+                    sx = (dx > 0) - (dx < 0)
+                    sy = (dy > 0) - (dy < 0)
+                    cx, cy = x + sx, y + sy
+                    while (cx, cy) != (tx, ty) and (cx, cy) not in board:
+                        cx, cy = cx + sx, cy + sy
+                    if (cx, cy) == (tx, ty):
+                        return True
+        return False
+
+    def _pseudo(self, board, p):
+        fwd = 1 if p == 'white' else -1
+        last = 5 if p == 'white' else 1
+        out = []
+        for (x, y), (q, k) in board.items():
+            if q != p:
+                continue
+            targets = []
+            if k == 'pawn':
+                if self._on(x, y + fwd) and (x, y + fwd) not in board:
+                    targets.append((x, y + fwd))
+                for dx in (-1, 1):
+                    t = (x + dx, y + fwd)
+                    if t in board and board[t][0] != p:
+                        targets.append(t)
+            elif k in ('knight', 'king'):
+                steps = self.KNIGHT if k == 'knight' else self.ORTH + self.DIAG
+                targets = [(x + a, y + b) for a, b in steps]
+            else:
+                dirs = {'rook': self.ORTH, 'bishop': self.DIAG,
+                        'queen': self.ORTH + self.DIAG}[k]
+                for a, b in dirs:
+                    cx, cy = x + a, y + b
+                    while self._on(cx, cy):
+                        targets.append((cx, cy))
+                        if (cx, cy) in board:
+                            break
+                        cx, cy = cx + a, cy + b
+            for t in targets:
+                if not self._on(*t) or board.get(t, (None,))[0] == p:
+                    continue
+                if k == 'pawn' and t[1] == last:
+                    for promo in ('queen', 'rook', 'bishop', 'knight'):
+                        out.append(('promote', _num(x), _num(y), _num(t[0]),
+                                    _num(t[1]), promo))
+                else:
+                    out.append(('move', _num(x), _num(y), _num(t[0]),
+                                _num(t[1])))
+        return out
+
+    def _apply(self, board, p, move):
+        board = dict(board)
+        x, y, a, b = (int(v) for v in move[1:5])
+        piece = board.pop((x, y))
+        board[(a, b)] = (p, move[5]) if move[0] == 'promote' else piece
+        return board
+
+    def _king(self, board, p):
+        return [s for s, v in board.items() if v == (p, 'king')][0]
+
+    def _moves(self, board, p):
+        out = []
+        for m in self._pseudo(board, p):
+            after = self._apply(board, p, m)
+            if not self._attacks(after, self.OTHER[p], *self._king(after, p)):
+                out.append(m)
+        return out
+
+    def _position(self, board, control):
+        rows = []
+        for y in range(1, 6):
+            cells = []
+            for x in range(1, 6):
+                v = board.get((x, y))
+                cells.append(v[0][0] + self.CODE[v[1]] if v else 'e')
+            rows.append(('r',) + tuple(cells))
+        return ('pos',) + tuple(rows) + (control,)
+
+    def legal(self, state, role):
+        board, control, _q, _s = self._read(state)
+        if role != control:
+            return ['noop']
+        return sorted(self._moves(board, role), key=repr)
+
+    def _status(self, state):
+        board, control, quiet, seen = self._read(state)
+        if not self._moves(board, control):
+            if self._attacks(board, self.OTHER[control],
+                             *self._king(board, control)):
+                return 'mate'
+            return 'draw'
+        if seen.get(self._position(board, control)) == 4 or \
+                quiet >= self.QUIET_END:
+            return 'draw'
+        return None
+
+    def terminal(self, state):
+        return self._status(state) is not None
+
+    def goals(self, state):
+        board, control, _q, _s = self._read(state)
+        if self._status(state) == 'mate':
+            return {control: {0}, self.OTHER[control]: {100}}
+        return {'white': {50}, 'black': {50}}
+
+    def next(self, state, moves):
+        board, control, quiet, seen = self._read(state)
+        move = moves[control]
+        x, y, a, b = (int(v) for v in move[1:5])
+        reset = board[(x, y)][1] == 'pawn' or (a, b) in board
+        here = self._position(board, control)
+        seen = {} if reset else dict(seen)
+        if not reset:
+            seen[here] = seen.get(here, 0) + 1
+        board = self._apply(board, control, move)
+        quiet = 0 if reset else quiet + 1
+        facts = {('control', self.OTHER[control]), ('quiet', _num(quiet))}
+        facts |= {('at', _num(x), _num(y), p, k)
+                  for (x, y), (p, k) in board.items()}
+        facts |= {('seen', s, _num(n)) for s, n in seen.items()}
+        return frozenset(facts)
+
+
+SIMULATORS.update({
+    'go_5x5': GoFive,
+    'gardner_minichess': GardnerMinichess,
+    'stratego_mini': StrategoMini,
+    'colonel_blotto_mini': ColonelBlottoMini,
+    'dominoes_double3': DominoesDouble3,
+    'sealed_bid_auction': SealedBidAuction,
+})
+
+
+class Yahtzee(object):
+    """Yahtzee for two players, the real rules: five dice rolled by
+    chance one at a time, up to two rerolls of any dice, thirteen boxes,
+    the upper bonus of 35 at 63, the yahtzee bonus of 100 and the joker
+    rules; totals as decimal digits."""
+
+    roles = ('red', 'blue', 'random')
+    PLAYERS = ('red', 'blue')
+    OTHER = {'red': 'blue', 'blue': 'red'}
+    UPPER = ('ones', 'twos', 'threes', 'fours', 'fives', 'sixes')
+    LOWER = ('three_kind', 'four_kind', 'full_house', 'small_straight',
+             'large_straight', 'yahtzee', 'chance')
+
+    @staticmethod
+    def _digits(n, k):
+        return tuple(_num(int(c)) for c in str(n).rjust(k, '0'))
+
+    def initial(self):
+        facts = {('control', 'red'), ('rolls', '1')}
+        facts |= {('tofill', _num(i)) for i in range(1, 6)}
+        for p in self.PLAYERS:
+            facts.add(('upper', p) + self._digits(0, 3))
+            facts.add(('total', p) + self._digits(0, 4))
+        return frozenset(facts)
+
+    def _read(self, state):
+        s = {'dice': {}, 'tofill': set(),
+             'filled': {p: set() for p in self.PLAYERS},
+             'fifty': set(), 'bonused': set(), 'upper': {}, 'total': {}}
+        for f in state:
+            if f[0] == 'die':
+                s['dice'][int(f[1])] = int(f[2])
+            elif f[0] == 'tofill':
+                s['tofill'].add(int(f[1]))
+            elif f[0] == 'filled':
+                s['filled'][f[1]].add(f[2])
+            elif f[0] in ('fifty', 'bonused'):
+                s[f[0]].add(f[1])
+            elif f[0] == 'upper':
+                s['upper'][f[1]] = int(''.join(f[2:]))
+            elif f[0] == 'total':
+                s['total'][f[1]] = int(''.join(f[2:]))
+            elif f[0] == 'control':
+                s['control'] = f[1]
+            elif f[0] == 'rolls':
+                s['rolls'] = int(f[1])
+        return s
+
+    def _boxes(self):
+        return self.UPPER + self.LOWER
+
+    def _yahtzee(self, dice):
+        return len(set(dice.values())) == 1
+
+    def _joker(self, s):
+        return self._yahtzee(s['dice']) and \
+            'yahtzee' in s['filled'][s['control']]
+
+    def _allowed(self, s):
+        p = s['control']
+        free = [b for b in self._boxes() if b not in s['filled'][p]]
+        if not self._joker(s):
+            return free
+        face = list(s['dice'].values())[0]
+        own = self.UPPER[face - 1]
+        if own in free:
+            return [own]
+        lower = [b for b in free if b in self.LOWER]
+        return lower if lower else free
+
+    def _worth(self, s, box):
+        dice = list(s['dice'].values())
+        counts = sorted((dice.count(f) for f in set(dice)), reverse=True)
+        faces = set(dice)
+        joker = self._joker(s)
+        if box in self.UPPER:
+            face = self.UPPER.index(box) + 1
+            return face * dice.count(face)
+        if box == 'three_kind':
+            return sum(dice) if counts[0] >= 3 else 0
+        if box == 'four_kind':
+            return sum(dice) if counts[0] >= 4 else 0
+        if box == 'full_house':
+            return 25 if counts[:2] == [3, 2] or joker else 0
+        if box == 'small_straight':
+            run = any(set(r) <= faces for r in ((1, 2, 3, 4), (2, 3, 4, 5),
+                                                (3, 4, 5, 6)))
+            return 30 if run or joker else 0
+        if box == 'large_straight':
+            run = faces in ({1, 2, 3, 4, 5}, {2, 3, 4, 5, 6})
+            return 40 if run or joker else 0
+        if box == 'yahtzee':
+            return 50 if counts[0] == 5 else 0
+        return sum(dice)
+
+    def legal(self, state, role):
+        s = self._read(state)
+        filling = bool(s['tofill'])
+        if role == 'random':
+            return [('roll', _num(v)) for v in range(1, 7)] if filling \
+                else ['noop']
+        if filling or role != s['control']:
+            return ['noop']
+        out = [('score', b) for b in self._allowed(s)]
+        if s['rolls'] < 3:
+            import itertools
+            out += [('reroll',) + tuple(_num(b) for b in bits)
+                    for bits in itertools.product((0, 1), repeat=5)
+                    if any(bits)]
+        return out
+
+    def terminal(self, state):
+        s = self._read(state)
+        return all(len(s['filled'][p]) == 13 for p in self.PLAYERS)
+
+    def goals(self, state):
+        t = self._read(state)['total']
+        if t['red'] == t['blue']:
+            return {'red': {50}, 'blue': {50}, 'random': {0}}
+        w = max(t, key=t.get)
+        return {w: {100}, self.OTHER[w]: {0}, 'random': {0}}
+
+    def next(self, state, moves):
+        s = self._read(state)
+        p = s['control']
+        dice, tofill = dict(s['dice']), set(s['tofill'])
+        filled = {q: set(v) for q, v in s['filled'].items()}
+        upper, total = dict(s['upper']), dict(s['total'])
+        fifty, bonused = set(s['fifty']), set(s['bonused'])
+        rolls, control = s['rolls'], p
+        if tofill:
+            i = min(tofill)
+            tofill.discard(i)
+            dice[i] = int(moves['random'][1])
+        else:
+            move = moves[p]
+            if move[0] == 'reroll':
+                for i, b in enumerate(move[1:], 1):
+                    if b == '1':
+                        tofill.add(i)
+                        dice.pop(i, None)
+                rolls += 1
+            else:
+                box = move[1]
+                v = self._worth(s, box)
+                if self._yahtzee(dice) and p in fifty:
+                    total[p] += 100
+                if box == 'yahtzee' and v == 50:
+                    fifty.add(p)
+                if box in self.UPPER:
+                    upper[p] += v
+                    if upper[p] >= 63 and p not in bonused:
+                        bonused.add(p)
+                        total[p] += 35
+                total[p] += v
+                filled[p].add(box)
+                dice, tofill, rolls = {}, {1, 2, 3, 4, 5}, 1
+                control = self.OTHER[p]
+        facts = {('control', control), ('rolls', _num(rolls))}
+        facts |= {('tofill', _num(i)) for i in tofill}
+        facts |= {('die', _num(i), _num(v)) for i, v in dice.items()}
+        for q in self.PLAYERS:
+            facts |= {('filled', q, b) for b in filled[q]}
+            facts.add(('upper', q) + self._digits(upper[q], 3))
+            facts.add(('total', q) + self._digits(total[q], 4))
+        facts |= {('fifty', q) for q in fifty}
+        facts |= {('bonused', q) for q in bonused}
+        return frozenset(facts)
+
+
+SIMULATORS.update({
+    'yahtzee': Yahtzee,
+})
+
+
+class Monopoly(object):
+    """Monopoly for two players, car and hat: the real board, prices,
+    rents, houses and hotels, the 2008-2021 US Chance and Community
+    Chest cards, jail, mortgages, auctions, debts and bankruptcy, and
+    the rulebook's time-limit game at 400 turns (the richer player wins,
+    assets as the rulebook counts them). No trading; management only on
+    the player's own turn (and while owing or deciding to buy). Money as
+    six decimal digits, turns as three."""
+
+    roles = ('car', 'hat', 'random')
+    PLAYERS = ('car', 'hat')
+    OTHER = {'car': 'hat', 'hat': 'car'}
+    SQUARES = (
+        'go', 'mediterranean_avenue', 'community_chest_1', 'baltic_avenue',
+        'income_tax', 'reading_railroad', 'oriental_avenue', 'chance_1',
+        'vermont_avenue', 'connecticut_avenue', 'jail', 'st_charles_place',
+        'electric_company', 'states_avenue', 'virginia_avenue',
+        'pennsylvania_railroad', 'st_james_place', 'community_chest_2',
+        'tennessee_avenue', 'new_york_avenue', 'free_parking',
+        'kentucky_avenue', 'chance_2', 'indiana_avenue', 'illinois_avenue',
+        'b_and_o_railroad', 'atlantic_avenue', 'ventnor_avenue',
+        'water_works', 'marvin_gardens', 'go_to_jail', 'pacific_avenue',
+        'north_carolina_avenue', 'community_chest_3', 'pennsylvania_avenue',
+        'short_line', 'chance_3', 'park_place', 'luxury_tax', 'boardwalk')
+    # lot: group, price, rent unimproved / 1-4 houses / hotel
+    LOTS = {
+        'mediterranean_avenue': ('brown', 60, (2, 10, 30, 90, 160, 250)),
+        'baltic_avenue': ('brown', 60, (4, 20, 60, 180, 320, 450)),
+        'oriental_avenue': ('light_blue', 100, (6, 30, 90, 270, 400, 550)),
+        'vermont_avenue': ('light_blue', 100, (6, 30, 90, 270, 400, 550)),
+        'connecticut_avenue': ('light_blue', 120,
+                               (8, 40, 100, 300, 450, 600)),
+        'st_charles_place': ('pink', 140, (10, 50, 150, 450, 625, 750)),
+        'states_avenue': ('pink', 140, (10, 50, 150, 450, 625, 750)),
+        'virginia_avenue': ('pink', 160, (12, 60, 180, 500, 700, 900)),
+        'st_james_place': ('orange', 180, (14, 70, 200, 550, 750, 950)),
+        'tennessee_avenue': ('orange', 180, (14, 70, 200, 550, 750, 950)),
+        'new_york_avenue': ('orange', 200, (16, 80, 220, 600, 800, 1000)),
+        'kentucky_avenue': ('red', 220, (18, 90, 250, 700, 875, 1050)),
+        'indiana_avenue': ('red', 220, (18, 90, 250, 700, 875, 1050)),
+        'illinois_avenue': ('red', 240, (20, 100, 300, 750, 925, 1100)),
+        'atlantic_avenue': ('yellow', 260, (22, 110, 330, 800, 975, 1150)),
+        'ventnor_avenue': ('yellow', 260, (22, 110, 330, 800, 975, 1150)),
+        'marvin_gardens': ('yellow', 280, (24, 120, 360, 850, 1025, 1200)),
+        'pacific_avenue': ('green', 300, (26, 130, 390, 900, 1100, 1275)),
+        'north_carolina_avenue': ('green', 300,
+                                  (26, 130, 390, 900, 1100, 1275)),
+        'pennsylvania_avenue': ('green', 320,
+                                (28, 150, 450, 1000, 1200, 1400)),
+        'park_place': ('dark_blue', 350, (35, 175, 500, 1100, 1300, 1500)),
+        'boardwalk': ('dark_blue', 400, (50, 200, 600, 1400, 1700, 2000)),
+    }
+    HOUSE_PRICE = {'brown': 50, 'light_blue': 50, 'pink': 100,
+                   'orange': 100, 'red': 150, 'yellow': 150, 'green': 200,
+                   'dark_blue': 200}
+    RAILROADS = ('reading_railroad', 'pennsylvania_railroad',
+                 'b_and_o_railroad', 'short_line')
+    UTILITIES = ('electric_company', 'water_works')
+    TAX = {'income_tax': 200, 'luxury_tax': 100}
+    DECK_AT = {'chance_1': 'chance', 'chance_2': 'chance',
+               'chance_3': 'chance', 'community_chest_1': 'community_chest',
+               'community_chest_2': 'community_chest',
+               'community_chest_3': 'community_chest'}
+    DECKS = {
+        'chance': ('advance_to_boardwalk', 'advance_to_go',
+                   'advance_to_illinois_avenue',
+                   'advance_to_st_charles_place', 'nearest_railroad_a',
+                   'nearest_railroad_b', 'nearest_utility', 'bank_dividend',
+                   'get_out_of_jail_free', 'go_back_three', 'go_to_jail',
+                   'general_repairs', 'speeding_fine',
+                   'trip_to_reading_railroad', 'chairman_of_the_board',
+                   'building_loan'),
+        'community_chest': ('advance_to_go', 'bank_error', 'doctors_fee',
+                            'sale_of_stock', 'get_out_of_jail_free',
+                            'go_to_jail', 'holiday_fund',
+                            'income_tax_refund', 'birthday',
+                            'life_insurance', 'hospital_fees', 'school_fees',
+                            'consultancy_fee', 'street_repairs',
+                            'beauty_contest', 'inheritance')}
+    COLLECT = {'bank_dividend': 50, 'building_loan': 150, 'bank_error': 200,
+               'sale_of_stock': 50, 'holiday_fund': 100,
+               'income_tax_refund': 20, 'life_insurance': 100,
+               'consultancy_fee': 25, 'beauty_contest': 10,
+               'inheritance': 100}
+    FEE = {'speeding_fine': 15, 'doctors_fee': 50, 'hospital_fees': 100,
+           'school_fees': 50}
+    ADVANCE = {'advance_to_go': 'go', 'advance_to_boardwalk': 'boardwalk',
+               'advance_to_illinois_avenue': 'illinois_avenue',
+               'advance_to_st_charles_place': 'st_charles_place',
+               'trip_to_reading_railroad': 'reading_railroad'}
+    NEAREST = {'nearest_railroad_a': 'railroad',
+               'nearest_railroad_b': 'railroad', 'nearest_utility': 'utility'}
+    REPAIR = {'general_repairs': (25, 100), 'street_repairs': (40, 115)}
+    LIMIT = 400
+
+    # ---- reading and writing states -----------------------------------
+
+    def price(self, s):
+        if s in self.LOTS:
+            return self.LOTS[s][1]
+        return 200 if s in self.RAILROADS else 150
+
+    def mortgage_value(self, s):
+        return self.price(s) // 2
+
+    def unmortgage_price(self, s):
+        return -(-self.mortgage_value(s) * 11 // 10)
+
+    def kind(self, s):
+        if s in self.LOTS:
+            return 'lot'
+        if s in self.RAILROADS:
+            return 'railroad'
+        if s in self.UTILITIES:
+            return 'utility'
+        return None
+
+    @staticmethod
+    def _digits(n, k):
+        text = str(n).rjust(k, '0')
+        if len(text) != k:
+            raise ValueError('{} does not fit {} digits'.format(n, k))
+        return tuple(text)
+
+    def initial(self):
+        facts = {('opening',), ('bankhouses', '32'), ('bankhotels', '12'),
+                 ('played', '0', '0', '0')}
+        for p in self.PLAYERS:
+            facts.add(('pos', p, 'go'))
+            facts.add(('cash', p) + self._digits(1500, 6))
+        for d, cards in self.DECKS.items():
+            facts |= {('unused', d, c) for c in cards}
+        return frozenset(facts)
+
+    def _read(self, state):
+        s = {'pos': {}, 'cash': {}, 'unused': {d: set() for d in self.DECKS},
+             'owner': {}, 'houses': {}, 'hotel': set(), 'mortgaged': set(),
+             'jailed': {}, 'holds': set(), 'bonus': set(), 'doubles': 0,
+             'flags': set(), 'bankrupt': set()}
+        for f in state:
+            k = f[0]
+            if len(f) == 1:
+                s['flags'].add(k)
+            elif k in ('pos', 'owner', 'jailed'):
+                s[k][f[1]] = int(f[2]) if k == 'jailed' else f[2]
+            elif k == 'cash':
+                s['cash'][f[1]] = int(''.join(f[2:]))
+            elif k == 'unused':
+                s['unused'][f[1]].add(f[2])
+            elif k == 'houses':
+                s['houses'][f[1]] = int(f[2])
+            elif k in ('hotel', 'mortgaged', 'bonus', 'bankrupt'):
+                s[k].add(f[1])
+            elif k == 'holds':
+                s['holds'].add((f[1], f[2]))
+            elif k in ('bankhouses', 'bankhotels', 'doubles'):
+                s[k] = int(f[1])
+            elif k == 'played':
+                s['played'] = int(''.join(f[1:]))
+            elif k in ('rolled', 'thrown'):
+                s[k] = (int(f[1]), int(f[2]))
+            elif k == 'owe':
+                s['owe'] = (f[1], f[2], int(''.join(f[3:])))
+            elif k == 'bid':
+                s['bid'] = int(''.join(f[1:]))
+            elif k in ('turn', 'auction', 'bidder', 'leader'):
+                s[k] = f[1]
+            else:
+                raise ValueError(f)
+        return s
+
+    def _write(self, s):
+        facts = {(flag,) for flag in s['flags']}
+        for p, sq in s['pos'].items():
+            facts.add(('pos', p, sq))
+        for p, n in s['cash'].items():
+            if n < 0:
+                raise ValueError('negative cash {}'.format(n))
+            facts.add(('cash', p) + self._digits(n, 6))
+        for d, cards in s['unused'].items():
+            facts |= {('unused', d, c) for c in cards}
+        facts |= {('owner', sq, p) for sq, p in s['owner'].items()}
+        facts |= {('houses', sq, str(n)) for sq, n in s['houses'].items()}
+        facts |= {('hotel', sq) for sq in s['hotel']}
+        facts |= {('mortgaged', sq) for sq in s['mortgaged']}
+        facts |= {('jailed', p, str(n)) for p, n in s['jailed'].items()}
+        facts |= {('holds', p, d) for p, d in s['holds']}
+        facts |= {('bonus', k) for k in s['bonus']}
+        facts |= {('bankrupt', p) for p in s['bankrupt']}
+        facts.add(('bankhouses', str(s['bankhouses'])))
+        facts.add(('bankhotels', str(s['bankhotels'])))
+        facts.add(('played',) + self._digits(s['played'], 3))
+        if s['doubles']:
+            facts.add(('doubles', str(s['doubles'])))
+        for k in ('rolled', 'thrown'):
+            if s.get(k):
+                facts.add((k, str(s[k][0]), str(s[k][1])))
+        if s.get('owe'):
+            p, c, n = s['owe']
+            facts.add(('owe', p, c) + self._digits(n, 6))
+        if s.get('bid') is not None:
+            facts.add(('bid',) + self._digits(s['bid'], 6))
+        for k in ('turn', 'auction', 'bidder', 'leader'):
+            if s.get(k):
+                facts.add((k, s[k]))
+        return frozenset(facts)
+
+    # ---- what the state says ------------------------------------------
+
+    def _level(self, s, sq):
+        if sq in s['hotel']:
+            return 5
+        return s['houses'].get(sq, 0)
+
+    def _group(self, sq):
+        g = self.LOTS[sq][0]
+        return [t for t in self.LOTS if self.LOTS[t][0] == g]
+
+    def _monopoly(self, s, p, sq):
+        return all(s['owner'].get(t) == p for t in self._group(sq))
+
+    def _here(self, s):
+        return s['pos'][s['turn']]
+
+    def _settling(self, s):
+        return 'arrived' in s['flags'] and not s.get('owe')
+
+    def _offer(self, s):
+        if not self._settling(s):
+            return None
+        sq = self._here(s)
+        if self.kind(sq) and sq not in s['owner']:
+            return sq
+        return None
+
+    def _charging(self, s):
+        """(owner, square) when the player on turn must pay rent here."""
+        if not self._settling(s):
+            return None
+        sq = self._here(s)
+        q = s['owner'].get(sq)
+        if q is None or q == s['turn'] or sq in s['mortgaged']:
+            return None
+        return q, sq
+
+    def _count(self, s, q, kind):
+        group = self.RAILROADS if kind == 'railroad' else self.UTILITIES
+        return sum(1 for t in group if s['owner'].get(t) == q)
+
+    def _needthrow(self, s):
+        c = self._charging(s)
+        return bool(c and c[1] in self.UTILITIES and
+                    'utility' in s['bonus'] and not s.get('thrown'))
+
+    def _fare(self, s):
+        c = self._charging(s)
+        if not c:
+            return None
+        q, sq = c
+        if sq in self.LOTS:
+            level = self._level(s, sq)
+            rent = self.LOTS[sq][2][level]
+            if level == 0 and self._monopoly(s, q, sq):
+                rent *= 2
+            return rent
+        if sq in self.RAILROADS:
+            rent = {1: 25, 2: 50, 3: 100, 4: 200}[
+                self._count(s, q, 'railroad')]
+            return rent * 2 if 'railroad' in s['bonus'] else rent
+        if 'utility' in s['bonus']:
+            return 10 * sum(s['thrown']) if s.get('thrown') else None
+        times = {1: 4, 2: 10}[self._count(s, q, 'utility')]
+        return times * sum(s['rolled'])
+
+    def _needdraw(self, s):
+        if not self._settling(s):
+            return None
+        return self.DECK_AT.get(self._here(s))
+
+    def _debt(self, s):
+        """(debtor, creditor, amount) or None."""
+        if s.get('owe'):
+            return s['owe']
+        fare = self._fare(s)
+        if fare is not None:
+            return s['turn'], self._charging(s)[0], fare
+        if self._settling(s) and self._here(s) in self.TAX:
+            return s['turn'], 'bank', self.TAX[self._here(s)]
+        return None
+
+    def _busy(self, s):
+        return bool({'opening', 'rolling'} & s['flags'] or s.get('auction')
+                    or self._needthrow(s) or self._needdraw(s) or
+                    self._offer(s) or self._debt(s))
+
+    def _behind(self, s, sq):
+        return any(self._level(s, t) < self._level(s, sq)
+                   for t in self._group(sq))
+
+    def _ahead(self, s, sq):
+        return any(self._level(s, t) > self._level(s, sq)
+                   for t in self._group(sq))
+
+    def _mortgageable(self, s, p):
+        out = []
+        for sq, o in s['owner'].items():
+            if o != p or sq in s['mortgaged']:
+                continue
+            if sq in self.LOTS and any(
+                    self._level(s, t) for t in self._group(sq)):
+                continue
+            out.append(sq)
+        return out
+
+    def _raising(self, s, p):
+        """The ways `p` may raise money: sell a house, a hotel, mortgage."""
+        out = []
+        for sq, o in s['owner'].items():
+            if o != p:
+                continue
+            if s['houses'].get(sq) and not self._ahead(s, sq):
+                out.append(('sell_house', sq))
+            if sq in s['hotel'] and s['bankhouses'] >= 4:
+                out.append(('sell_hotel', sq))
+        out += [('mortgage', sq) for sq in self._mortgageable(s, p)]
+        return out
+
+    def legal(self, state, role):
+        s = self._read(state)
+        if role == 'random':
+            if 'opening' in s['flags']:
+                return [('first', p) for p in self.PLAYERS]
+            if 'rolling' in s['flags'] or self._needthrow(s):
+                return [('dice', str(a), str(b)) for a in range(1, 7)
+                        for b in range(1, 7)]
+            deck = self._needdraw(s)
+            if deck:
+                left = s['unused'][deck]
+                if not left:
+                    left = set(self.DECKS[deck]) - (
+                        {'get_out_of_jail_free'}
+                        if any(d == deck for _p, d in s['holds']) else set())
+                return [('draw', c) for c in sorted(left)]
+            return ['noop']
+        p = role
+        out = []
+        busy = self._busy(s)
+        idle = s.get('turn') == p and not busy
+        debt = self._debt(s)
+        indebt = bool(debt and debt[0] == p)
+        deciding = bool(self._offer(s) and s.get('turn') == p)
+        cash = s['cash'][p]
+        if idle:
+            mayroll = 'mayroll' in s['flags']
+            out.append('roll' if mayroll else 'end')
+            if mayroll and p in s['jailed']:
+                if cash >= 50:
+                    out.append('pay_fine')
+                out += [('use_card', d) for q, d in s['holds'] if q == p]
+            for sq, o in s['owner'].items():
+                if o != p:
+                    continue
+                if sq in s['mortgaged']:
+                    if cash >= self.unmortgage_price(sq):
+                        out.append(('unmortgage', sq))
+                    continue
+                if sq not in self.LOTS or not self._monopoly(s, p, sq):
+                    continue
+                if any(t in s['mortgaged'] for t in self._group(sq)):
+                    continue
+                level = self._level(s, sq)
+                supply = (level < 4 and s['bankhouses'] > 0) or \
+                    (level == 4 and s['bankhotels'] > 0)
+                if supply and not self._behind(s, sq) and \
+                        cash >= self.HOUSE_PRICE[self.LOTS[sq][0]]:
+                    out.append(('build', sq))
+        if idle or indebt or deciding:
+            out += self._raising(s, p)
+        if deciding:
+            out.append('decline')
+            if cash >= self.price(self._here(s)):
+                out.append('buy')
+        if indebt:
+            if cash >= debt[2]:
+                out.append('pay')
+            elif not self._raising(s, p):
+                out.append('bankrupt')
+        if s.get('bidder') == p:
+            out.append('drop')
+            out += [('raise', str(k)) for k in (1, 10, 100)
+                    if s['bid'] + k <= cash]
+        return out or ['noop']
+
+    def terminal(self, state):
+        s = self._read(state)
+        return bool(s['bankrupt']) or s['played'] == self.LIMIT
+
+    def assets(self, s, p):
+        total = s['cash'][p]
+        for sq, o in s['owner'].items():
+            if o != p:
+                continue
+            if sq in s['mortgaged']:
+                total += self.mortgage_value(sq)
+            else:
+                total += self.price(sq)
+                if sq in self.LOTS:
+                    total += self._level(s, sq) * \
+                        self.HOUSE_PRICE[self.LOTS[sq][0]]
+        return total
+
+    def goals(self, state):
+        s = self._read(state)
+        if s['bankrupt']:
+            loser = list(s['bankrupt'])[0]
+            return {loser: {0}, self.OTHER[loser]: {100}, 'random': {0}}
+        a = {p: self.assets(s, p) for p in self.PLAYERS}
+        if a['car'] == a['hat']:
+            return {'car': {50}, 'hat': {50}, 'random': {0}}
+        w = max(a, key=a.get)
+        return {w: {100}, self.OTHER[w]: {0}, 'random': {0}}
+
+    # ---- moves ----------------------------------------------------------
+
+    def _ahead_squares(self, start, stop):
+        """Squares from the one after `start` up to the first for which
+        stop(square) holds."""
+        i = self.SQUARES.index(start)
+        out = []
+        while True:
+            i = (i + 1) % 40
+            out.append(self.SQUARES[i])
+            if stop(self.SQUARES[i]):
+                return out
+
+    def _repairs(self, s, p, card):
+        house, hotel = self.REPAIR[card]
+        total = 0
+        for sq, o in s['owner'].items():
+            if o == p and sq in self.LOTS:
+                level = self._level(s, sq)
+                total += hotel if level == 5 else house * level
+        return total
+
+    def next(self, state, moves):
+        s = self._read(state)
+        old = self._read(state)
+        flags = s['flags']
+        p = s.get('turn')
+        delta = {}
+        keep = False
+        arrive = None          # a square the player on turn arrives at
+        jailing = False
+        mr = moves['random']
+        act = [(q, moves[q]) for q in self.PLAYERS if moves[q] != 'noop']
+        mover, move = act[0] if act else (None, None)
+        name = move if isinstance(move, str) else (move[0] if move else None)
+        debt = self._debt(old)
+        if old.get('owe'):
+            keep = True
+        if self._needthrow(old):
+            keep = True
+        if debt and name != 'pay':
+            keep = True
+        if self._offer(old) and name not in ('buy', 'decline'):
+            keep = True
+        flags.discard('opening')
+        flags.discard('rolling')
+        if not keep:
+            flags.discard('arrived')
+            s['bonus'] = set()
+            s['thrown'] = None
+        if mr != 'noop' and mr[0] == 'first':
+            s['turn'] = mr[1]
+            flags.add('mayroll')
+        elif mr != 'noop' and mr[0] == 'dice' and 'rolling' in old['flags']:
+            a, b = int(mr[1]), int(mr[2])
+            s['rolled'] = (a, b)
+            jailed = p in old['jailed']
+            n = old['jailed'].get(p)
+            staysin = a != b and jailed and n < 2
+            forced = a != b and jailed and n == 2
+            speeding = a == b and old['doubles'] == 2
+            s['doubles'] = 0
+            s['jailed'].pop(p, None)
+            if staysin:
+                s['jailed'][p] = n + 1
+            if forced:
+                s['owe'] = (p, 'bank', 50)
+            if speeding:
+                jailing = True
+            elif not staysin:
+                i = self.SQUARES.index(old['pos'][p])
+                if i + a + b >= 40:
+                    delta[p] = 200
+                dest = self.SQUARES[(i + a + b) % 40]
+                if dest == 'go_to_jail':
+                    jailing = True
+                else:
+                    arrive = dest
+                    if a == b and not jailed:
+                        s['doubles'] = old['doubles'] + 1
+                        flags.add('mayroll')
+        elif mr != 'noop' and mr[0] == 'dice':
+            s['thrown'] = (int(mr[1]), int(mr[2]))
+        elif mr != 'noop' and mr[0] == 'draw':
+            card = mr[1]
+            deck = self._needdraw(old)
+            if not old['unused'][deck]:
+                s['unused'][deck] = set(self.DECKS[deck]) - (
+                    {'get_out_of_jail_free'}
+                    if any(d == deck for _q, d in old['holds']) else set())
+            s['unused'][deck].discard(card)
+            q = self.OTHER[p]
+            here = old['pos'][p]
+            if card == 'get_out_of_jail_free':
+                s['holds'].add((p, deck))
+            elif card in self.COLLECT:
+                delta[p] = self.COLLECT[card]
+            elif card in self.FEE:
+                s['owe'] = (p, 'bank', self.FEE[card])
+            elif card == 'chairman_of_the_board':
+                s['owe'] = (p, q, 50)
+            elif card == 'birthday':
+                s['owe'] = (q, p, 10)
+            elif card == 'go_to_jail':
+                jailing = True
+            elif card == 'go_back_three':
+                arrive = self.SQUARES[self.SQUARES.index(here) - 3]
+            elif card in self.REPAIR:
+                bill = self._repairs(old, p, card)
+                if bill:
+                    s['owe'] = (p, 'bank', bill)
+            else:
+                if card in self.ADVANCE:
+                    target = self.ADVANCE[card]
+                    path = self._ahead_squares(here, lambda t: t == target)
+                else:
+                    kind = self.NEAREST[card]
+                    path = self._ahead_squares(
+                        here, lambda t: self.kind(t) == kind)
+                    s['bonus'].add(kind)
+                if 'go' in path:
+                    delta[p] = 200
+                arrive = path[-1]
+        if move is not None:
+            q = mover
+            if name == 'roll':
+                flags.add('rolling')
+                flags.discard('mayroll')
+            elif name == 'end':
+                s['turn'] = self.OTHER[q]
+                flags.add('mayroll')
+                s['played'] += 1
+                s['doubles'] = 0
+                s['rolled'] = None
+            elif name == 'pay_fine':
+                delta[q] = -50
+                s['jailed'].pop(q)
+            elif name == 'use_card':
+                s['holds'].discard((q, move[1]))
+                s['jailed'].pop(q)
+            elif name == 'build':
+                sq = move[1]
+                delta[q] = -self.HOUSE_PRICE[self.LOTS[sq][0]]
+                level = self._level(old, sq)
+                if level == 4:
+                    del s['houses'][sq]
+                    s['hotel'].add(sq)
+                    s['bankhouses'] += 4
+                    s['bankhotels'] -= 1
+                else:
+                    s['houses'][sq] = level + 1
+                    s['bankhouses'] -= 1
+            elif name == 'sell_house':
+                sq = move[1]
+                delta[q] = self.HOUSE_PRICE[self.LOTS[sq][0]] // 2
+                s['houses'][sq] -= 1
+                if not s['houses'][sq]:
+                    del s['houses'][sq]
+                s['bankhouses'] += 1
+            elif name == 'sell_hotel':
+                sq = move[1]
+                delta[q] = self.HOUSE_PRICE[self.LOTS[sq][0]] // 2
+                s['hotel'].discard(sq)
+                s['houses'][sq] = 4
+                s['bankhouses'] -= 4
+                s['bankhotels'] += 1
+            elif name == 'mortgage':
+                delta[q] = self.mortgage_value(move[1])
+                s['mortgaged'].add(move[1])
+            elif name == 'unmortgage':
+                delta[q] = -self.unmortgage_price(move[1])
+                s['mortgaged'].discard(move[1])
+            elif name == 'buy':
+                sq = old['pos'][q]
+                s['owner'][sq] = q
+                delta[q] = -self.price(sq)
+            elif name == 'decline':
+                s['auction'] = old['pos'][q]
+                s['bid'] = 0
+                s['bidder'] = self.OTHER[q]
+            elif name in ('raise', 'drop'):
+                sq = old['auction']
+                last = 'lastcall' in old['flags']
+                flags.discard('lastcall')
+                s['leader'] = None
+                close = None
+                if name == 'raise':
+                    bid = old['bid'] + int(move[1])
+                    if last:
+                        close = (q, bid)
+                    else:
+                        s['bid'], s['leader'] = bid, q
+                elif old.get('leader'):
+                    close = (old['leader'], old['bid'])
+                elif last:
+                    close = (None, 0)
+                else:
+                    flags.add('lastcall')
+                if close:
+                    s['auction'] = s['bid'] = s['bidder'] = None
+                    if close[0]:
+                        s['owner'][sq] = close[0]
+                        delta[close[0]] = -close[1]
+                else:
+                    s['bidder'] = self.OTHER[q]
+            elif name == 'pay':
+                debtor, creditor, amount = debt
+                delta[debtor] = -amount
+                if creditor in self.PLAYERS:
+                    delta[creditor] = amount
+                if old.get('owe'):
+                    s['owe'] = None
+            elif name == 'bankrupt':
+                s['bankrupt'].add(q)
+        if jailing:
+            s['pos'][p] = 'jail'
+            s['jailed'][p] = 0
+            flags.discard('mayroll')
+            s['doubles'] = 0
+        if arrive is not None:
+            s['pos'][p] = arrive
+            flags.add('arrived')
+        for q, d in delta.items():
+            s['cash'][q] += d
+        return self._write(s)
+
+
+SIMULATORS.update({
+    'monopoly': Monopoly,
+})
+
+
 # ---- development games, batch 3 (2026-12-14, #578) -------------------------
 
 class PegSolitaire(object):

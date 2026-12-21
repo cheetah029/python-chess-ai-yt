@@ -380,6 +380,7 @@ by hand from the cut's definition.
 - **The Kriegspiel ending removal** lets a player who has nothing left
   to name pass (PASS): on a full grid a player may still name the
   opponent's cells until each is found taken.
+
 ## The development games of batch 3 (#578)
 
 The seven development games of batch 3 (`catalog.BATCH3_DEV`, added on
@@ -457,6 +458,41 @@ Several removals never end (no rolling, no moving, no winning, and so
 on); the well-formedness checks do not require termination, as above.
 Without their moves the two drop shogis' starts repeat until the
 repetition draw, so those removals do end.
+
+## The held-out games of batch 3 (#584)
+
+Written on **2026-12-15** by the Claude agent that wrote the games,
+under the conventions above and the authoring conditions of the batch-3
+development games (no grouping, groupings document or result opened or
+run; the guard was read, the guard's fingerprints computed).
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| go_5x5 | 9 | 9 | — | — |
+| gardner_minichess | 14 | 13 | — | moving |
+| stratego_mini | 8 | 7 | — | seeing |
+| colonel_blotto_mini | 5 | 5 | — | — |
+| dominoes_double3 | 8 | 6 | — | dealing, seeing |
+| yahtzee | 16 | 14 | — | seeing, scorecard |
+| sealed_bid_auction | 7 | 6 | — | seeing |
+| **total** | **67** | **60** | **0** | **7** |
+
+- **Minichess `moving`**: without ordinary moves white has none at the
+  start (no pawn can promote), while the no-move test (which reads the
+  safety test, not the legal moves) still sees moves, so the start is a
+  non-terminal state with no legal move: not a game (tested). A piece's removal removes its starting
+  placement and its attacks; the king keeps its placement (check is
+  about it).
+- **Yahtzee `scorecard`**: without the scorecard there is no box to
+  fill, and under the game's own ending (no empty box left) the start
+  is terminal (tested). Each kind of box is its own rule, and its
+  removal takes the box off the card.
+- **Dominoes `dealing`**: without the deal both hands are empty and both
+  players are out at the start, terminal (tested).
+- **`seeing`** (Stratego, dominoes, Yahtzee, auction): percepts only.
+- Several removals never end (no placing in Go ends by two passes; no
+  arranging in Stratego, no passing in dominoes and others stall); the
+  well-formedness checks do not require termination.
 
 ## The held-out games, second batch (#560)
 
@@ -546,6 +582,36 @@ original authors), changing only what the limit touched:
   limit were replaced (skirmish `no_capture`, fox and geese
   `no_fox_capture`), and the copies reused in the full-coverage set
   were updated with them.
+
+### Monopoly (#584, its own PR)
+
+Written on **2026-12-15** by the Claude agent that wrote the game, under
+the same conditions (no grouping, groupings document or result opened
+or run; the guard read and the fingerprint computed).
+
+| game | rules | coverage | alternatives | not covered |
+|---|---|---|---|---|
+| monopoly | 29 | 28 | — | seeing |
+
+- **`seeing`**: percepts only (both players see every move).
+- Random play never builds a hotel (50 random games compared with the
+  simulator: 617 houses built, no hotel), so the removal check's random
+  states would never show hotels. The probes of the `building`,
+  `selling` and `rent` removals therefore include positions with a
+  hotel, with a hotel sale due, and with a housing shortage (no house in
+  the bank to build; too few to break a hotel back into four houses).
+- The `bankruptcy` removal leaves a player who cannot pay with a pass
+  (PASS): the debt stays, and that play never ends. The `money` removal
+  freezes both players' cash. Neither needs to end to be well-formed.
+- The `selling` and `mortgaging` removals take the move away also as a
+  way to raise money for a debt, so a debtor with nothing else left may
+  declare bankruptcy (a first draft removed only the moves and left a
+  debtor with no legal move; the well-formedness walk caught it).
+- The removal check holds every description's successors at once, which
+  for a game this size needs more memory than the machine has (#589's
+  estimate, from property_mini's measured 11.5 KB a state); Monopoly is
+  held-out, so its removal check runs only in the final declared run,
+  after #589 (successors as hashes, or streaming).
 
 ## Checks
 

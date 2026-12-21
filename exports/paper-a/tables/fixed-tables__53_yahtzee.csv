@@ -1,0 +1,22 @@
+table,reaches,verdict,why
+`atleast`,"legal, next",language,counting order: at least
+`atleast63`,next,rule,63 or more: the upper bonus rule's content
+`below`,next,language,counting order over the dice
+`bit`,"legal, next",language,vocabulary: kept or rerolled
+`box`,"legal, terminal",rule,the thirteen boxes of the scorecard
+`dieidx`,"legal, next",language,vocabulary: the five dice
+`digit`,next,language,the decimal digits
+`dsum`,next,language,adding two digits with a carry
+`face`,"legal, next",rule,the faces of a die: the rolling rule's content
+`lowerbox`,"legal, terminal",rule,the lower boxes of the scorecard
+`more`,"goal, legal, next",language,counting order
+`opponent`,"goal, legal, next",language,vocabulary: who the other player is
+`player`,"goal, legal, terminal",language,vocabulary: which roles are players
+`plus`,next,language,"addition, defined from the successor table"
+`same`,next,language,equality of digits
+`succ`,"goal, legal, next",language,successor table: counting
+`tens`,next,language,a number written as two digits
+`times`,next,language,multiplication by a count
+`upperbox`,"legal, next, terminal",rule,which number each upper box counts
+`upperone`,"legal, next",rule,the upper boxes
+`zero`,legal,rule,a reroll rerolls at least one die

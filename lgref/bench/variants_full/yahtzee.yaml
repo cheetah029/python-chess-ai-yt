@@ -1,0 +1,600 @@
+# Full-coverage reference variants for Yahtzee (Paper A held-out set,
+# batch 3, #584).
+# GDL-II (a random role). die(I,V): die I shows V; tofill(I): die I is
+# still to be rolled; rolls(N): the rolls made this turn; filled(P,C);
+# upper(P,H,T,U) and total(P,Th,H,T,U): decimal digits; fifty(P): P's
+# yahtzee box holds 50; bonused(P): P has the upper bonus.
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: yahtzee
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-15, issue #584'
+rules:
+- chance_box
+- ending
+- full_house
+- joker
+- kinds
+- rerolling
+- rolling
+- scorecard
+- seeing
+- straights
+- turns
+- upper_bonus
+- upper_boxes
+- winning
+- yahtzee_bonus
+- yahtzee_box
+targeted: {}
+not_covered:
+  seeing: 'Percepts only: the roll and reroll percepts change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
+  scorecard: Without the scorecard there is no box to fill, so under the game's own ending (no empty box left) the start is already terminal, which is not a game (tested).
+changes:
+- id: full_no_rolling
+  rule: rolling
+  kind: coverage
+  summary: 'The dice are never rolled: chance only passes, the dice stay unrolled, and nobody can ever score; the game never ends.'
+  edits:
+  - replace: legal(random,roll(V)) :- filling & face(V)
+    with: legal(random,noop) :- filling
+  - remove: 'next(die(I,V)) :- first(I) & does(random,roll(V))
+
+      '
+  - remove: 'earlier(I) :- true(tofill(I)) & true(tofill(J)) & below(J,I)
+
+      '
+  - remove: 'first(I) :- true(tofill(I)) & ~earlier(I)
+
+      '
+  probes:
+  - id: a_no_roll
+    role: changed
+    says: at the start chance can only pass
+    state: control(red) rolls(1) tofill(1) tofill(2) tofill(3) tofill(4) tofill(5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - moves: random
+      are: noop
+  - id: b_score_unchanged
+    role: unchanged
+    says: with dice on the table red may score chance
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(chance)
+- id: full_no_rerolling
+  rule: rerolling
+  kind: coverage
+  summary: 'No die may be rerolled: the first roll is scored.'
+  edits:
+  - remove: 'legal(P,reroll(A,B,C,D,E)) :- true(control(P)) & ~filling & true(rolls(N)) & distinct(N,3) & bit(A) & bit(B) & bit(C) & bit(D) & bit(E) & ~zero(A,B,C,D,E)
+
+      '
+  - remove: 'zero(0,0,0,0,0)
+
+      '
+  - remove: 'again(1) :- does(P,reroll(1,B,C,D,E))
+
+      '
+  - remove: 'again(2) :- does(P,reroll(A,1,C,D,E))
+
+      '
+  - remove: 'again(3) :- does(P,reroll(A,B,1,D,E))
+
+      '
+  - remove: 'again(4) :- does(P,reroll(A,B,C,1,E))
+
+      '
+  - remove: 'again(5) :- does(P,reroll(A,B,C,D,1))
+
+      '
+  - remove: 'rerolling :- does(P,reroll(A,B,C,D,E))
+
+      '
+  - remove: 'next(tofill(I)) :- again(I)
+
+      '
+  - remove: 'next(rolls(M)) :- true(rolls(N)) & rerolling & succ(N,M)
+
+      '
+  - remove: 'next(rolls(N)) :- true(rolls(N)) & ~rerolling & ~scoring
+
+      '
+  - remove: 'init(rolls(1))
+
+      '
+  - remove: 'next(rolls(1)) :- scoring
+
+      '
+  probes:
+  - id: a_no_reroll
+    role: changed
+    says: red may not reroll
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red reroll(1,1,1,1,1)
+      is: false
+  - id: b_score_unchanged
+    role: unchanged
+    says: red may score the run as a large straight
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(large_straight)
+- id: full_no_upper_boxes
+  rule: upper_boxes
+  kind: coverage
+  summary: 'There are no upper boxes: the scorecard has only the seven lower boxes (so no upper bonus either).'
+  edits:
+  - remove: 'upperbox(1,ones)
+
+      '
+  - remove: 'upperbox(2,twos)
+
+      '
+  - remove: 'upperbox(3,threes)
+
+      '
+  - remove: 'upperbox(4,fours)
+
+      '
+  - remove: 'upperbox(5,fives)
+
+      '
+  - remove: 'upperbox(6,sixes)
+
+      '
+  - remove: 'upperone(C) :- upperbox(F,C)
+
+      '
+  - remove: 'worth(C,V) :- upperbox(F,C) & facesum(F,V)
+
+      '
+  - remove: 'facesum(F,T) :- count(F,N) & times(F,N,T)
+
+      '
+  probes:
+  - id: a_no_ones
+    role: changed
+    says: red may not score ones
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(ones)
+      is: false
+  - id: b_chance_unchanged
+    role: unchanged
+    says: red may score chance
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(chance)
+- id: full_no_kinds
+  rule: kinds
+  kind: coverage
+  summary: There are no three-of-a-kind and four-of-a-kind boxes.
+  edits:
+  - remove: 'lowerbox(three_kind)
+
+      '
+  - remove: 'lowerbox(four_kind)
+
+      '
+  - remove: 'kind(3) :- count(F,N) & atleast(3,N)
+
+      '
+  - remove: 'kind(4) :- count(F,N) & atleast(4,N)
+
+      '
+  - remove: 'worth(three_kind,S) :- kind(3) & dicesum(S)
+
+      '
+  - remove: 'worth(three_kind,0) :- ~kind(3)
+
+      '
+  - remove: 'worth(four_kind,S) :- kind(4) & dicesum(S)
+
+      '
+  - remove: 'worth(four_kind,0) :- ~kind(4)
+
+      '
+  probes:
+  - id: a_no_three_kind
+    role: changed
+    says: red may not score three of a kind
+    state: control(red) rolls(1) die(1,6) die(2,6) die(3,6) die(4,2) die(5,1) upper(red,0,6,0) total(red,0,0,6,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(three_kind)
+      is: false
+  - id: b_chance_unchanged
+    role: unchanged
+    says: red may score chance
+    state: control(red) rolls(1) die(1,6) die(2,6) die(3,6) die(4,2) die(5,1) upper(red,0,6,0) total(red,0,0,6,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(chance)
+- id: full_no_full_house
+  rule: full_house
+  kind: coverage
+  summary: There is no full-house box.
+  edits:
+  - remove: 'lowerbox(full_house)
+
+      '
+  - remove: 'pair2 :- count(F,2)
+
+      '
+  - remove: 'triple3 :- count(F,3)
+
+      '
+  - remove: 'fullhouse :- triple3 & pair2
+
+      '
+  - remove: 'worth(full_house,25) :- fullhouse
+
+      '
+  - remove: 'worth(full_house,0) :- ~fullhouse & ~jokered
+
+      '
+  probes:
+  - id: a_no_full_house
+    role: changed
+    says: red may not score a full house
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(full_house)
+      is: false
+  - id: b_chance_unchanged
+    role: unchanged
+    says: red may score chance
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(chance)
+- id: full_no_straights
+  rule: straights
+  kind: coverage
+  summary: There are no straight boxes.
+  edits:
+  - remove: 'lowerbox(small_straight)
+
+      '
+  - remove: 'lowerbox(large_straight)
+
+      '
+  - remove: 'has(V) :- true(die(I,V))
+
+      '
+  - remove: 'run4 :- has(1) & has(2) & has(3) & has(4)
+
+      '
+  - remove: 'run4 :- has(2) & has(3) & has(4) & has(5)
+
+      '
+  - remove: 'run4 :- has(3) & has(4) & has(5) & has(6)
+
+      '
+  - remove: 'run5 :- has(1) & has(2) & has(3) & has(4) & has(5)
+
+      '
+  - remove: 'run5 :- has(2) & has(3) & has(4) & has(5) & has(6)
+
+      '
+  - remove: 'worth(small_straight,30) :- run4
+
+      '
+  - remove: 'worth(small_straight,0) :- ~run4 & ~jokered
+
+      '
+  - remove: 'worth(large_straight,40) :- run5
+
+      '
+  - remove: 'worth(large_straight,0) :- ~run5 & ~jokered
+
+      '
+  probes:
+  - id: a_no_straight
+    role: changed
+    says: red may not score a large straight
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(large_straight)
+      is: false
+  - id: b_chance_unchanged
+    role: unchanged
+    says: red may score chance
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(chance)
+- id: full_no_yahtzee_box
+  rule: yahtzee_box
+  kind: coverage
+  summary: There is no yahtzee box (so no yahtzee bonus and no joker either).
+  edits:
+  - remove: 'lowerbox(yahtzee)
+
+      '
+  - remove: 'kind(5) :- count(F,5)
+
+      '
+  - remove: 'worth(yahtzee,50) :- kind(5)
+
+      '
+  - remove: 'worth(yahtzee,0) :- ~kind(5)
+
+      '
+  probes:
+  - id: a_no_yahtzee
+    role: changed
+    says: red may not score yahtzee
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(yahtzee)
+      is: false
+  - id: b_chance_unchanged
+    role: unchanged
+    says: red may score chance
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(chance)
+- id: full_no_chance_box
+  rule: chance_box
+  kind: coverage
+  summary: There is no chance box.
+  edits:
+  - remove: 'lowerbox(chance)
+
+      '
+  - remove: 'worth(chance,S) :- dicesum(S)
+
+      '
+  probes:
+  - id: a_no_chance
+    role: changed
+    says: red may not score chance
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(chance)
+      is: false
+  - id: b_ones_unchanged
+    role: unchanged
+    says: red may score ones
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    expect:
+    - legal: red score(ones)
+- id: full_no_upper_bonus
+  rule: upper_bonus
+  kind: coverage
+  summary: 'There is no upper bonus: 63 in the upper boxes earns nothing, and the upper subtotal is not kept.'
+  edits:
+  - remove: 'init(upper(red,0,0,0))
+
+      '
+  - remove: 'init(upper(blue,0,0,0))
+
+      '
+  - remove: 'newupper(P,H2,T2,U2) :- does(P,score(C)) & upperone(C) & gain(P,T,U) & true(upper(P,H,T1,U1)) & dsum(U1,U,0,U2,C0) & dsum(T1,T,C0,T2,C1) & dsum(H,0,C1,H2,C2)
+
+      '
+  - remove: 'next(upper(P,H,T,U)) :- newupper(P,H,T,U)
+
+      '
+  - remove: 'updated(P) :- newupper(P,H,T,U)
+
+      '
+  - remove: 'next(upper(P,H,T,U)) :- true(upper(P,H,T,U)) & ~updated(P)
+
+      '
+  - remove: 'atleast63(H,T,U) :- digit(H) & digit(T) & digit(U) & distinct(H,0)
+
+      '
+  - remove: 'atleast63(0,T,U) :- digit(T) & digit(U) & atleast(7,T)
+
+      '
+  - remove: 'atleast63(0,6,U) :- digit(U) & atleast(3,U)
+
+      '
+  - remove: 'earnsbonus(P) :- newupper(P,H,T,U) & atleast63(H,T,U) & ~true(bonused(P))
+
+      '
+  - remove: 'next(bonused(P)) :- earnsbonus(P)
+
+      '
+  - remove: 'next(bonused(P)) :- true(bonused(P))
+
+      '
+  - remove: 'step2(P,A,B,C,D) :- earnsbonus(P) & step1(P,W,X,Y,Z) & dsum(Z,5,0,D,C0) & dsum(Y,3,C0,C,C1) & dsum(X,0,C1,B,C2) & dsum(W,0,C2,A,C3)
+
+      '
+  probes:
+  - id: a_no_bonus
+    role: changed
+    says: scoring 18 in sixes on top of 60 adds 18 and no bonus
+    state: control(red) rolls(1) die(1,6) die(2,6) die(3,6) die(4,2) die(5,1) upper(red,0,6,0) total(red,0,0,6,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    play: red=score(sixes) blue=noop random=noop
+    expect:
+    - holds: total(red,0,0,7,8)
+  - id: b_card_unchanged
+    role: unchanged
+    says: the sixes box is filled
+    state: control(red) rolls(1) die(1,6) die(2,6) die(3,6) die(4,2) die(5,1) upper(red,0,6,0) total(red,0,0,6,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    play: red=score(sixes) blue=noop random=noop
+    expect:
+    - holds: filled(red,sixes)
+- id: full_no_yahtzee_bonus
+  rule: yahtzee_bonus
+  kind: coverage
+  summary: 'There is no yahtzee bonus: a further five of a kind earns nothing extra.'
+  edits:
+  - remove: 'next(fifty(P)) :- does(P,score(yahtzee)) & kind(5)
+
+      '
+  - remove: 'next(fifty(P)) :- true(fifty(P))
+
+      '
+  - remove: 'extra(P) :- does(P,score(C)) & kind(5) & true(fifty(P))
+
+      '
+  - remove: 'step3(P,A,B,C,D) :- extra(P) & step2(P,W,X,Y,Z) & dsum(X,1,0,B,C2) & dsum(W,0,C2,A,C3) & same(Y,C) & same(Z,D)
+
+      '
+  probes:
+  - id: a_no_extra
+    role: changed
+    says: five 3s scored in threes add 15 and no bonus
+    state: control(red) rolls(1) die(1,3) die(2,3) die(3,3) die(4,3) die(5,3) filled(red,yahtzee) upper(red,0,0,0) total(red,0,0,5,0) upper(blue,0,0,0) total(blue,0,0,0,0) fifty(red)
+    play: red=score(threes) blue=noop random=noop
+    expect:
+    - holds: total(red,0,0,6,5)
+  - id: b_joker_unchanged
+    role: unchanged
+    says: red must still score the threes box
+    state: control(red) rolls(1) die(1,3) die(2,3) die(3,3) die(4,3) die(5,3) filled(red,yahtzee) upper(red,0,0,0) total(red,0,0,5,0) upper(blue,0,0,0) total(blue,0,0,0,0) fifty(red)
+    expect:
+    - legal: red score(chance)
+      is: false
+- id: full_no_joker
+  rule: joker
+  kind: coverage
+  summary: 'There are no joker rules: five of a kind with the yahtzee box filled may be scored in any empty box, at its ordinary value.'
+  edits:
+  - replace: allowed(P,C) :- true(control(P)) & ~joker(P) & open(P,C)
+    with: allowed(P,C) :- true(control(P)) & open(P,C)
+  - remove: 'joker(P) :- true(control(P)) & kind(5) & true(filled(P,yahtzee))
+
+      '
+  - remove: 'anylower(P) :- lowerbox(C) & open(P,C)
+
+      '
+  - remove: 'faceopen(P) :- yface(F) & upperbox(F,C) & open(P,C)
+
+      '
+  - remove: 'allowed(P,C) :- joker(P) & yface(F) & upperbox(F,C) & open(P,C)
+
+      '
+  - remove: 'allowed(P,C) :- joker(P) & ~faceopen(P) & lowerbox(C) & open(P,C)
+
+      '
+  - remove: 'allowed(P,C) :- joker(P) & ~faceopen(P) & ~anylower(P) & upperone(C) & open(P,C)
+
+      '
+  - remove: 'jokered :- joker(P)
+
+      '
+  - remove: 'yface(F) :- count(F,5)
+
+      '
+  - remove: 'worth(full_house,25) :- jokered
+
+      '
+  - remove: 'worth(small_straight,30) :- jokered
+
+      '
+  - remove: 'worth(large_straight,40) :- jokered
+
+      '
+  - replace: worth(full_house,0) :- ~fullhouse & ~jokered
+    with: worth(full_house,0) :- ~fullhouse
+  - replace: worth(small_straight,0) :- ~run4 & ~jokered
+    with: worth(small_straight,0) :- ~run4
+  - replace: worth(large_straight,0) :- ~run5 & ~jokered
+    with: worth(large_straight,0) :- ~run5
+  probes:
+  - id: a_any_box
+    role: changed
+    says: red may score five 3s as chance
+    state: control(red) rolls(1) die(1,3) die(2,3) die(3,3) die(4,3) die(5,3) filled(red,yahtzee) upper(red,0,0,0) total(red,0,0,5,0) upper(blue,0,0,0) total(blue,0,0,0,0) fifty(red)
+    expect:
+    - legal: red score(chance)
+  - id: b_bonus_unchanged
+    role: unchanged
+    says: scoring them in threes still adds 15 and the bonus of 100
+    state: control(red) rolls(1) die(1,3) die(2,3) die(3,3) die(4,3) die(5,3) filled(red,yahtzee) upper(red,0,0,0) total(red,0,0,5,0) upper(blue,0,0,0) total(blue,0,0,0,0) fifty(red)
+    play: red=score(threes) blue=noop random=noop
+    expect:
+    - holds: total(red,0,1,6,5)
+- id: full_no_turns
+  rule: turns
+  kind: coverage
+  summary: 'The turn never passes: red plays every turn; once red''s card is full red can only pass (PASS), and the game never ends.'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & opponent(P,Q) & scoring
+    with: 'next(control(P)) :- true(control(P)) & scoring
+
+      anyopen(P) :- open(P,C)
+
+      legal(P,noop) :- true(control(P)) & ~filling & ~anyopen(P)'
+  probes:
+  - id: a_red_keeps
+    role: changed
+    says: after red scores, red has the turn again
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    play: red=score(chance) blue=noop random=noop
+    expect:
+    - holds: control(red)
+  - id: b_card_unchanged
+    role: unchanged
+    says: the chance box is filled
+    state: control(red) rolls(1) die(1,1) die(2,2) die(3,3) die(4,4) die(5,5) upper(red,0,0,0) total(red,0,0,0,0) upper(blue,0,0,0) total(blue,0,0,0,0)
+    play: red=score(chance) blue=noop random=noop
+    expect:
+    - holds: filled(red,chance)
+- id: full_no_ending
+  rule: ending
+  kind: coverage
+  summary: 'Full scorecards do not end the game: play goes on, and a player with nothing to score passes (PASS).'
+  edits:
+  - replace: terminal :- ~unfilled
+    with: legal(P,noop) :- true(control(P)) & ~filling & ~unfilled
+  probes:
+  - id: a_no_end
+    role: changed
+    says: with both cards full the game goes on
+    state: control(red) rolls(1) tofill(1) tofill(2) tofill(3) tofill(4) tofill(5) filled(red,ones) filled(red,twos) filled(red,threes) filled(red,fours) filled(red,fives) filled(red,sixes) filled(red,three_kind) filled(red,four_kind) filled(red,full_house) filled(red,small_straight) filled(red,large_straight) filled(red,yahtzee) filled(red,chance) filled(blue,ones) filled(blue,twos) filled(blue,threes) filled(blue,fours) filled(blue,fives) filled(blue,sixes) filled(blue,three_kind) filled(blue,four_kind) filled(blue,full_house) filled(blue,small_straight) filled(blue,large_straight) filled(blue,yahtzee) filled(blue,chance) upper(red,0,0,0) total(red,0,1,2,0) upper(blue,0,0,0) total(blue,0,0,9,5)
+    expect:
+    - terminal: false
+  - id: b_payoff_unchanged
+    role: unchanged
+    says: the higher total is still worth 100
+    state: control(red) rolls(1) tofill(1) tofill(2) tofill(3) tofill(4) tofill(5) filled(red,ones) filled(red,twos) filled(red,threes) filled(red,fours) filled(red,fives) filled(red,sixes) filled(red,three_kind) filled(red,four_kind) filled(red,full_house) filled(red,small_straight) filled(red,large_straight) filled(red,yahtzee) filled(red,chance) filled(blue,ones) filled(blue,twos) filled(blue,threes) filled(blue,fours) filled(blue,fives) filled(blue,sixes) filled(blue,three_kind) filled(blue,four_kind) filled(blue,full_house) filled(blue,small_straight) filled(blue,large_straight) filled(blue,yahtzee) filled(blue,chance) upper(red,0,0,0) total(red,0,1,2,0) upper(blue,0,0,0) total(blue,0,0,9,5)
+    expect:
+    - goal: red 100
+- id: full_no_winning
+  rule: winning
+  kind: coverage
+  summary: 'Nobody is paid: the game ends when the cards are full, with no goal value for the players.'
+  edits:
+  - remove: 'beats(P) :- true(total(P,A,B,C,D)) & opponent(P,Q) & true(total(Q,A2,B2,C2,D2)) & more(A,A2)
+
+      '
+  - remove: 'beats(P) :- true(total(P,A,B,C,D)) & opponent(P,Q) & true(total(Q,A,B2,C2,D2)) & more(B,B2)
+
+      '
+  - remove: 'beats(P) :- true(total(P,A,B,C,D)) & opponent(P,Q) & true(total(Q,A,B,C2,D2)) & more(C,C2)
+
+      '
+  - remove: 'beats(P) :- true(total(P,A,B,C,D)) & opponent(P,Q) & true(total(Q,A,B,C,D2)) & more(D,D2)
+
+      '
+  - remove: 'goal(P,100) :- beats(P)
+
+      '
+  - remove: 'goal(P,0) :- opponent(P,Q) & beats(Q)
+
+      '
+  - remove: 'goal(P,50) :- player(P) & ~beats(P) & opponent(P,Q) & ~beats(Q)
+
+      '
+  probes:
+  - id: a_no_payoff
+    role: changed
+    says: full cards end the game with no payoff
+    state: control(red) rolls(1) tofill(1) tofill(2) tofill(3) tofill(4) tofill(5) filled(red,ones) filled(red,twos) filled(red,threes) filled(red,fours) filled(red,fives) filled(red,sixes) filled(red,three_kind) filled(red,four_kind) filled(red,full_house) filled(red,small_straight) filled(red,large_straight) filled(red,yahtzee) filled(red,chance) filled(blue,ones) filled(blue,twos) filled(blue,threes) filled(blue,fours) filled(blue,fives) filled(blue,sixes) filled(blue,three_kind) filled(blue,four_kind) filled(blue,full_house) filled(blue,small_straight) filled(blue,large_straight) filled(blue,yahtzee) filled(blue,chance) upper(red,0,0,0) total(red,0,1,2,0) upper(blue,0,0,0) total(blue,0,0,9,5)
+    expect:
+    - terminal: true
+    - goals: red
+      are: ''
+  - id: b_ends_unchanged
+    role: unchanged
+    says: full cards end the game
+    state: control(red) rolls(1) tofill(1) tofill(2) tofill(3) tofill(4) tofill(5) filled(red,ones) filled(red,twos) filled(red,threes) filled(red,fours) filled(red,fives) filled(red,sixes) filled(red,three_kind) filled(red,four_kind) filled(red,full_house) filled(red,small_straight) filled(red,large_straight) filled(red,yahtzee) filled(red,chance) filled(blue,ones) filled(blue,twos) filled(blue,threes) filled(blue,fours) filled(blue,fives) filled(blue,sixes) filled(blue,three_kind) filled(blue,four_kind) filled(blue,full_house) filled(blue,small_straight) filled(blue,large_straight) filled(blue,yahtzee) filled(blue,chance) upper(red,0,0,0) total(red,0,1,2,0) upper(blue,0,0,0) total(blue,0,0,9,5)
+    expect:
+    - terminal: true

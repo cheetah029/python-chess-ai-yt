@@ -1,0 +1,11 @@
+table,reaches,verdict,why
+`arrangement`,legal,rule,the orders a side may set up in: the setup rule
+`beats`,next,rule,the order of the ranks: the attack rule's content
+`code`,"goal, next, terminal",language,"vocabulary: a name for each piece, to record positions"
+`home`,next,rule,each side's home row: the setup rule's content
+`index`,"goal, legal, next, terminal",language,board coordinates
+`opponent`,"goal, legal, next, terminal",language,vocabulary: who the other player is
+`piece`,legal,rule,the four pieces of a side: the setup rule's content
+`soldier`,"goal, legal, terminal",rule,which pieces may move (not the flag): the moving rule's content
+`step`,"goal, legal, terminal",language,board geometry: orthogonally adjacent squares
+`succ`,"goal, legal, terminal",language,board geometry: the next row or column

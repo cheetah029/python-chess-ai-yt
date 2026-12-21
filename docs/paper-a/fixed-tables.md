@@ -521,6 +521,158 @@ The two test games added after the V1-V2.2 freezes (#588, 2026-12-15) were added
 | `succ` | goal, next | **language** | successor table: arithmetic |
 | `times` | next | **language** | multiplication by a count |
 
+The held-out games of batch 3 below (#584, 2026-12-15) were added by hand, from the cut's definition above; the candidates were then checked against `setup.fixed_table_candidates` (a syntactic computation, not a grouping).
+
+## go_5x5
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `differs` | legal, next | **language** | board geometry: two different points |
+| `index` | goal, legal, next | **language** | board coordinates |
+| `more` | goal | **language** | counting order: a larger score |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `point` | goal | **language** | board coordinates: the points in counting order |
+| `stone` | goal, legal, next | **language** | vocabulary: the two colours of stone |
+| `succ` | goal, legal, next | **language** | successor table: coordinates and counts |
+| `touches` | goal, legal, next | **language** | board geometry: orthogonally adjacent points |
+
+## gardner_minichess
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `code` | goal, next, terminal | **language** | vocabulary: a name for each piece, to record positions |
+| `count` | next | **language** | successor table: counting repetitions |
+| `diag` | goal, legal, terminal | **language** | vocabulary: the four diagonal directions |
+| `differs` | goal, legal, terminal | **language** | board geometry: two different squares |
+| `forward` | goal, legal, terminal | **language** | board geometry: forward for each side |
+| `index` | goal, legal, next, terminal | **language** | board coordinates |
+| `lastrow` | legal | **rule** | the row where a pawn promotes: the promotion rule's content |
+| `leap` | goal, legal, terminal | **rule** | the knight's jump: the knight's move itself |
+| `one` | goal, legal, terminal | **language** | board geometry: the next row or column either way |
+| `opponent` | goal, legal, next, terminal | **language** | vocabulary: who the other player is |
+| `orth` | goal, legal, terminal | **language** | vocabulary: the four straight directions |
+| `promo` | legal | **rule** | the pieces a pawn may become: the promotion rule's content |
+| `slides` | goal, legal, terminal | **rule** | which pieces slide in which directions: the rook, bishop and queen moves |
+| `step` | goal, legal, terminal | **language** | board geometry: the next square in a direction |
+| `succ` | goal, legal, terminal | **language** | board geometry: the next row or column |
+| `tick` | next | **language** | successor table: counting plies |
+| `two` | goal, legal, terminal | **language** | board geometry: two rows or columns apart |
+
+## stratego_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `arrangement` | legal | **rule** | the orders a side may set up in: the setup rule |
+| `beats` | next | **rule** | the order of the ranks: the attack rule's content |
+| `code` | goal, next, terminal | **language** | vocabulary: a name for each piece, to record positions |
+| `home` | next | **rule** | each side's home row: the setup rule's content |
+| `index` | goal, legal, next, terminal | **language** | board coordinates |
+| `opponent` | goal, legal, next, terminal | **language** | vocabulary: who the other player is |
+| `piece` | legal | **rule** | the four pieces of a side: the setup rule's content |
+| `soldier` | goal, legal, terminal | **rule** | which pieces may move (not the flag): the moving rule's content |
+| `step` | goal, legal, terminal | **language** | board geometry: orthogonally adjacent squares |
+| `succ` | goal, legal, terminal | **language** | board geometry: the next row or column |
+
+## colonel_blotto_mini
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `more` | goal, next | **language** | counting order |
+| `opponent` | goal, next | **language** | vocabulary: who the other player is |
+| `plus` | legal, next | **language** | addition, defined from the successor table |
+| `succ` | goal, legal, next | **language** | successor table: counting troops and rounds |
+| `troops` | legal, next | **language** | the numbers 0 to 5 |
+
+## dominoes_double3
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `dealto` | next | **rule** | who receives each tile of the deal: the dealing rule's content |
+| `more` | goal | **language** | counting order |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `order` | goal | **language** | the tiles in counting order, to add up pips |
+| `player` | goal, legal, terminal | **language** | vocabulary: which roles are players |
+| `plus` | goal | **language** | addition, defined from the successor table |
+| `succ` | goal, next | **language** | successor table: counting |
+| `tile` | goal, legal, next, terminal | **rule** | the double-three set: the tiles dealt and laid |
+
+## sealed_bid_auction
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `bidder` | goal, legal | **language** | vocabulary: which roles bid |
+| `coin` | legal | **language** | the numbers 0 to 4: the possible bids |
+| `more` | goal, legal, next | **language** | counting order |
+| `opponent` | goal, next | **language** | vocabulary: who the other bidder is |
+| `plus` | goal, next | **language** | addition, defined from the successor table |
+| `succ` | goal, legal, next | **language** | successor table: counting |
+| `value` | legal | **rule** | the values 1 to 3: the valuing rule's content |
+
+## yahtzee
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `atleast` | legal, next | **language** | counting order: at least |
+| `atleast63` | next | **rule** | 63 or more: the upper bonus rule's content |
+| `below` | next | **language** | counting order over the dice |
+| `bit` | legal, next | **language** | vocabulary: kept or rerolled |
+| `box` | legal, terminal | **rule** | the thirteen boxes of the scorecard |
+| `dieidx` | legal, next | **language** | vocabulary: the five dice |
+| `digit` | next | **language** | the decimal digits |
+| `dsum` | next | **language** | adding two digits with a carry |
+| `face` | legal, next | **rule** | the faces of a die: the rolling rule's content |
+| `lowerbox` | legal, terminal | **rule** | the lower boxes of the scorecard |
+| `more` | goal, legal, next | **language** | counting order |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `player` | goal, legal, terminal | **language** | vocabulary: which roles are players |
+| `plus` | next | **language** | addition, defined from the successor table |
+| `same` | next | **language** | equality of digits |
+| `succ` | goal, legal, next | **language** | successor table: counting |
+| `tens` | next | **language** | a number written as two digits |
+| `times` | next | **language** | multiplication by a count |
+| `upperbox` | legal, next, terminal | **rule** | which number each upper box counts |
+| `upperone` | legal, next | **rule** | the upper boxes |
+| `zero` | legal | **rule** | a reroll rerolls at least one die |
+
+## monopoly
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `advance` | next | **rule** | where each advance card sends the player: the card rule's content |
+| `bit` | goal, legal, next | **language** | a carry: 0 or 1 |
+| `building_value` | goal | **rule** | houses and hotels at their purchase price: the time limit's count |
+| `card` | legal, next | **rule** | the cards of each deck |
+| `collect` | next | **rule** | what each money card pays |
+| `deck_at` | legal, next | **rule** | which squares draw from which deck |
+| `dice_rent` | legal, next | **rule** | 4 or 10 times the dice: the utility rent |
+| `die` | legal | **rule** | the faces of a die: the dice rule's content |
+| `digit` | goal, legal, next | **language** | the decimal digits |
+| `dsum` | goal, legal, next | **language** | adding two digits with a carry |
+| `fee` | next | **rule** | what each fee card charges |
+| `follows` | goal, legal, next | **language** | board geometry: the next square clockwise |
+| `house_price` | legal, next | **rule** | the house price of each colour group |
+| `house_refund` | next | **rule** | half the house price: what a building sells back for |
+| `increment` | legal, next | **rule** | the raises allowed in an auction: 1, 10 or 100 |
+| `kind` | legal, next | **rule** | the railroads and utilities |
+| `lot` | goal, legal, next | **rule** | the lots and their colour groups |
+| `more` | goal, legal, next | **language** | counting order |
+| `mortgage_value` | goal, next | **rule** | the mortgage value of each property |
+| `nearest` | next | **rule** | what each nearest card looks for |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `player` | goal, legal, next | **language** | vocabulary: which roles are players |
+| `plus` | goal, legal, next | **language** | addition, defined from the successor table |
+| `price` | goal, legal, next | **rule** | the printed price of each property |
+| `purchasable` | legal, next | **rule** | the squares that can be bought |
+| `railroad_rent` | legal, next | **rule** | the railroad rent by the number held |
+| `rent` | legal, next | **rule** | the printed rents of each lot |
+| `repair` | next | **rule** | what each repair card charges a house and a hotel |
+| `repairs` | next | **rule** | the repair cards |
+| `step` | next | **language** | board geometry: the next square clockwise, go after Boardwalk |
+| `succ` | goal, legal, next | **language** | successor table: counting |
+| `tax` | legal, next | **rule** | what each tax square charges |
+| `unmortgage_price` | legal, next | **rule** | the mortgage value plus 10%, rounded up |
+| `utility_times` | legal, next | **rule** | the utility multiplier by the number held |
+
 ## Effect on metric 11 (setup/language classification)
 
 LGREF's two verdicts are scored for "language, not an ablation candidate": the frozen reference first, then the amended one. The last column lists the rule statements that the definitive indicator (no state dependence at any depth) still marks as language. Under the amendment those are errors.
