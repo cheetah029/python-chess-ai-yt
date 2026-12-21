@@ -134,14 +134,32 @@ def action_type(atom):
 
 def scatter(change_set, owners=None):
     """Metric 7 for one ablation's changed atoms."""
-    if not change_set:
-        return {'n_action_types': 0, 'n_rules': 0, 'concentration': None,
-                'entropy': None}
+    by_type, rules = scatter_parts(change_set, owners)
+    return scatter_from(by_type, rules)
+
+
+def scatter_parts(change_set, owners=None):
+    """({action type: atoms}, {rules hit}) of a set of changed atoms.
+    Both add up over disjoint parts of the set, so the removal check can
+    build them chunk by chunk of states (#627) and finish with
+    `scatter_from`."""
     by_type = {}
     for atom in change_set:
         t = action_type(atom)
         by_type[t] = by_type.get(t, 0) + 1
-    total = float(len(change_set))
+    rules = set()
+    if owners:
+        for atom in change_set:
+            rules |= {o for o, atoms_o in owners.items() if atom in atoms_o}
+    return by_type, rules
+
+
+def scatter_from(by_type, rules):
+    """Metric 7 from `scatter_parts` (summed over the parts)."""
+    total = float(sum(by_type.values()))
+    if not total:
+        return {'n_action_types': 0, 'n_rules': 0, 'concentration': None,
+                'entropy': None}
     shares = [n / total for n in by_type.values()]
     if len(shares) > 1:
         # fsum is correctly rounded, so the result does not depend on
@@ -151,9 +169,5 @@ def scatter(change_set, owners=None):
             len(shares))
     else:
         entropy = 0.0
-    rules = set()
-    if owners:
-        for atom in change_set:
-            rules |= {o for o, atoms_o in owners.items() if atom in atoms_o}
     return {'n_action_types': len(by_type), 'n_rules': len(rules),
             'concentration': max(shares), 'entropy': entropy}

@@ -141,16 +141,36 @@ def behaviour(text, states, successor_view=None):
     must compare them in another vocabulary (a scrambled description's
     states renamed back, `experiments._evaluate_rewritten`) passes that
     mapping as `successor_view`; it is applied before the digest."""
+    game, out = open_for_behaviour(text)
+    if game is not None:
+        behaviour_at(game, text, states, out, successor_view=successor_view)
+    return out
+
+
+def open_for_behaviour(text):
+    """(game, empty Behaviour): the game is None, and the Behaviour says
+    why, when the description does not load. With `behaviour_at`, a
+    description's behaviour is built chunk by chunk over one opened game
+    (#627); `behaviour` is the same two calls over all of S at once."""
     out = Behaviour()
     try:
         game = wellformed.open_game(text)
     except Exception as exc:                       # noqa: BLE001
         out.error = '{}: {}'.format(type(exc).__name__, exc)
-        return out
+        return None, out
     out.loads = True
     out.roles = tuple(game.roles)
+    return game, out
+
+
+def behaviour_at(game, text, states, out, start=0, successor_view=None):
+    """Add the atoms at `states` to `out`, the state at position i of
+    `states` being state `start + i` of S. Every atom is keyed by its
+    state's index, so the atoms of S are the union of the atoms of its
+    chunks, and `out.error` is the last error met, as over S at once."""
     percepts = has_percepts(text)
-    for index, state in enumerate(states):
+    for offset, state in enumerate(states):
+        index = start + offset
         try:
             wellformed.at(game, state)
             terminal = game.is_terminal()
@@ -292,14 +312,32 @@ def validity(text, states, cand=None, base=None):
     have count against the candidate.
     """
     cand = cand or behaviour(text, states)
-    if not cand.loads:
-        return False, 'does not load: ' + (cand.error or '')
-    if cand.error:
-        return False, cand.error
+    inherited = _defects(base) if base is not None else set()
+    return validity_from(text, cand.loads, cand.error,
+                         first_caused(_defects(cand) - inherited),
+                         base.roles if base is not None else None)
+
+
+def first_caused(caused):
+    """The first of a set of caused defects, as `validity` reports it,
+    or None. The first over S is the first of the chunks' firsts."""
+    return min(caused, key=lambda d: (d[0], d[1], repr(d[2])),
+               default=None)
+
+
+def validity_from(text, loads, error, caused, base_roles=None):
+    """`validity` from what it reads of the candidate's behaviour:
+    whether it loads, its last error, and its first caused defect
+    (`first_caused`), so a behaviour built chunk by chunk (#627) gives
+    the same verdict as one built whole."""
+    if not loads:
+        return False, 'does not load: ' + (error or '')
+    if error:
+        return False, error
     game = wellformed.open_game(text)
-    if base is not None and tuple(game.roles) != tuple(base.roles):
+    if base_roles is not None and tuple(game.roles) != tuple(base_roles):
         return False, 'roles changed: {} -> {}'.format(
-            list(base.roles), list(game.roles))
+            list(base_roles), list(game.roles))
     if not game.roles:
         return False, 'no roles'
     if game.is_terminal():
@@ -307,11 +345,8 @@ def validity(text, states, cand=None, base=None):
     for role in game.roles:
         if not game.legal_moves(role):
             return False, 'no legal move for {} at the start'.format(role)
-    inherited = _defects(base) if base is not None else set()
-    caused = sorted(_defects(cand) - inherited,
-                    key=lambda d: (d[0], d[1], repr(d[2])))
-    if caused:
-        index, kind, role = caused[0]
+    if caused is not None:
+        index, kind, role = caused
         return False, 'state {}: {} has {}'.format(
             index, role, 'no legal move' if kind == 'no legal move'
             else 'two goal values')
