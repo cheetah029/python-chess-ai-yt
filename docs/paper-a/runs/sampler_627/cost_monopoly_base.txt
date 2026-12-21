@@ -1,0 +1,6 @@
+tools/plan/sampler_cost.py monopoly (2026-12-20, branch claude/removal-nocap-627 at 9a717a0):
+base: 200 games to their natural end, all terminal; 455,366 distinct states; 456,157 moves;
+longest 5,529 moves, median 1,951; 480.8 s; peak 106 MB (walks only, states held as digests).
+(The run went on to the variants at 50 games each and was stopped after two of them:
+variant 0: 50/50 natural, 105,098 moves, +104,912 states, 117.9 s;
+variant 1: 50/50 natural, 68,034 moves, +37,058 states, 49.0 s.)

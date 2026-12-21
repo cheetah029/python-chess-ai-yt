@@ -1,0 +1,121 @@
+{
+ "game": "gardner_minichess",
+ "parts": [
+  {
+   "variant": 0,
+   "games": 5,
+   "natural": 5,
+   "moves": 196,
+   "new_states": 185,
+   "seconds": 0.2
+  },
+  {
+   "variant": 1,
+   "games": 5,
+   "natural": 5,
+   "moves": 1076,
+   "new_states": 1077,
+   "seconds": 1.3
+  },
+  {
+   "variant": 2,
+   "games": 5,
+   "natural": 5,
+   "moves": 959,
+   "new_states": 957,
+   "seconds": 1.1
+  },
+  {
+   "variant": 3,
+   "games": 5,
+   "natural": 5,
+   "moves": 737,
+   "new_states": 738,
+   "seconds": 0.8
+  },
+  {
+   "variant": 4,
+   "games": 5,
+   "natural": 5,
+   "moves": 808,
+   "new_states": 806,
+   "seconds": 1.0
+  },
+  {
+   "variant": 5,
+   "games": 5,
+   "natural": 5,
+   "moves": 554,
+   "new_states": 555,
+   "seconds": 0.7
+  },
+  {
+   "variant": 6,
+   "games": 5,
+   "natural": 5,
+   "moves": 634,
+   "new_states": 587,
+   "seconds": 0.7
+  },
+  {
+   "variant": 7,
+   "games": 5,
+   "natural": 5,
+   "moves": 632,
+   "new_states": 569,
+   "seconds": 0.6
+  },
+  {
+   "variant": 8,
+   "games": 5,
+   "natural": 5,
+   "moves": 1145,
+   "new_states": 1036,
+   "seconds": 1.4
+  },
+  {
+   "variant": 9,
+   "games": 5,
+   "natural": 5,
+   "moves": 805,
+   "new_states": 183,
+   "seconds": 1.0
+  },
+  {
+   "variant": 10,
+   "games": 5,
+   "natural": 5,
+   "moves": 622,
+   "new_states": 511,
+   "seconds": 0.5
+  },
+  {
+   "variant": 11,
+   "games": 5,
+   "natural": 5,
+   "moves": 896,
+   "new_states": 895,
+   "seconds": 1.5
+  },
+  {
+   "variant": 12,
+   "games": 5,
+   "natural": 5,
+   "moves": 1779,
+   "new_states": 1777,
+   "seconds": 3.2
+  }
+ ],
+ "base_states": 34502,
+ "base_ends": [
+  "terminal"
+ ],
+ "base_longest": 415,
+ "base_median": 223,
+ "base_moves": 34916,
+ "base_seconds": 37.4,
+ "n_states": 44378,
+ "stop": 830,
+ "seconds": 51.5,
+ "peak_mb": 224
+}

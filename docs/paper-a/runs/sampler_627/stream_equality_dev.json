@@ -1,0 +1,189 @@
+[
+ {
+  "chunk": 997,
+  "diffs": [],
+  "game": "nim",
+  "how": "full probes + all 10 reachable states",
+  "n_diffs": 0,
+  "n_jobs": 4,
+  "n_states": 11,
+  "same_refs": true,
+  "seconds": {
+   "eval_new": 0.0,
+   "eval_old": 0.0,
+   "refs_new": 0.0,
+   "refs_old": 0.0,
+   "states": 0.0
+  }
+ },
+ {
+  "chunk": 997,
+  "diffs": [],
+  "game": "corridor",
+  "how": "full probes + all 181 reachable states",
+  "n_diffs": 0,
+  "n_jobs": 4,
+  "n_states": 183,
+  "same_refs": true,
+  "seconds": {
+   "eval_new": 0.4,
+   "eval_old": 0.4,
+   "refs_new": 0.2,
+   "refs_old": 0.2,
+   "states": 0.0
+  }
+ },
+ {
+  "chunk": 997,
+  "diffs": [],
+  "game": "montyhall",
+  "how": "full probes + all 34 reachable states",
+  "n_diffs": 0,
+  "n_jobs": 4,
+  "n_states": 36,
+  "same_refs": true,
+  "seconds": {
+   "eval_new": 0.0,
+   "eval_old": 0.0,
+   "refs_new": 0.0,
+   "refs_old": 0.0,
+   "states": 0.0
+  }
+ },
+ {
+  "chunk": 997,
+  "diffs": [],
+  "game": "breakthrough",
+  "how": "full probes + all 987 reachable states",
+  "n_diffs": 0,
+  "n_jobs": 4,
+  "n_states": 995,
+  "same_refs": true,
+  "seconds": {
+   "eval_new": 0.9,
+   "eval_old": 0.8,
+   "refs_new": 0.9,
+   "refs_old": 0.9,
+   "states": 0.2
+  }
+ },
+ {
+  "chunk": 997,
+  "diffs": [],
+  "game": "othello4",
+  "how": "full probes + 200 base games to their natural end (longest 15 moves) + 50 per full variant, stopped after 2 x 15 = 30 moves (250 of 300 ended)",
+  "n_diffs": 0,
+  "n_jobs": 4,
+  "n_states": 2934,
+  "same_refs": true,
+  "seconds": {
+   "eval_new": 8.0,
+   "eval_old": 8.0,
+   "refs_new": 24.7,
+   "refs_old": 24.4,
+   "states": 10.0
+  }
+ },
+ {
+  "chunk": 997,
+  "diffs": [],
+  "game": "kriegtictactoe",
+  "how": "full probes + 200 base games to their natural end (longest 17 moves) + 50 per full variant, stopped after 2 x 17 = 34 moves (149 of 250 ended)",
+  "n_diffs": 0,
+  "n_jobs": 4,
+  "n_states": 2895,
+  "same_refs": true,
+  "seconds": {
+   "eval_new": 4.9,
+   "eval_old": 4.8,
+   "refs_new": 8.5,
+   "refs_old": 7.9,
+   "states": 2.4
+  }
+ },
+ {
+  "chunk": 997,
+  "diffs": [],
+  "game": "breakthrough5",
+  "how": "full probes + 200 base games to their natural end (longest 33 moves) + 50 per full variant, stopped after 2 x 33 = 66 moves (300 of 300 ended)",
+  "n_diffs": 0,
+  "n_jobs": 4,
+  "n_states": 6986,
+  "same_refs": true,
+  "seconds": {
+   "eval_new": 28.8,
+   "eval_old": 29.0,
+   "refs_new": 40.2,
+   "refs_old": 37.2,
+   "states": 3.7
+  }
+ },
+ {
+  "chunk": 997,
+  "diffs": [],
+  "game": "tricks_mini",
+  "how": "full probes + 200 base games to their natural end (longest 18 moves) + 50 per full variant, stopped after 2 x 18 = 36 moves (200 of 400 ended)",
+  "n_diffs": 0,
+  "n_jobs": 4,
+  "n_states": 5426,
+  "same_refs": true,
+  "seconds": {
+   "eval_new": 8.1,
+   "eval_old": 7.9,
+   "refs_new": 19.6,
+   "refs_old": 18.8,
+   "states": 3.8
+  }
+ },
+ {
+  "chunk": 997,
+  "diffs": [],
+  "game": "peg_solitaire",
+  "how": "full probes + 200 base games to their natural end (longest 28 moves) + 50 per full variant, stopped after 2 x 28 = 56 moves (50 of 150 ended)",
+  "n_diffs": 0,
+  "n_jobs": 4,
+  "n_states": 6728,
+  "same_refs": true,
+  "seconds": {
+   "eval_new": 23.4,
+   "eval_old": 22.4,
+   "refs_new": 17.5,
+   "refs_old": 16.8,
+   "states": 4.3
+  }
+ },
+ {
+  "chunk": 997,
+  "diffs": [],
+  "game": "light_cycles_3p",
+  "how": "full probes + 200 base games to their natural end (longest 6 moves) + 50 per full variant, stopped after 2 x 6 = 12 moves (100 of 300 ended)",
+  "n_diffs": 0,
+  "n_jobs": 4,
+  "n_states": 1551,
+  "same_refs": true,
+  "seconds": {
+   "eval_new": 11.9,
+   "eval_old": 9.6,
+   "refs_new": 38.2,
+   "refs_old": 37.1,
+   "states": 2.0
+  }
+ },
+ {
+  "chunk": 997,
+  "diffs": [],
+  "game": "connect_four",
+  "how": "full probes + 200 base games to their natural end (longest 42 moves) + 50 per full variant, stopped after 2 x 42 = 84 moves (150 of 250 ended)",
+  "n_diffs": 0,
+  "n_jobs": 4,
+  "n_states": 7234,
+  "same_refs": true,
+  "seconds": {
+   "eval_new": 74.7,
+   "eval_old": 76.4,
+   "refs_new": 74.4,
+   "refs_old": 73.3,
+   "states": 8.6
+  }
+ }
+]

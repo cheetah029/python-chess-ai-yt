@@ -1,0 +1,182 @@
+== property_mini sampler Sun Dec 20 19:29:55 PST 2026
+base 10 games, 473 states, 3s, peak 34 MB
+base 20 games, 867 states, 6s, peak 34 MB
+base 30 games, 1318 states, 9s, peak 34 MB
+base 40 games, 1743 states, 12s, peak 34 MB
+base 50 games, 2187 states, 16s, peak 34 MB
+base 60 games, 2545 states, 18s, peak 34 MB
+base 70 games, 2919 states, 21s, peak 34 MB
+base 80 games, 3351 states, 24s, peak 34 MB
+base 90 games, 3803 states, 28s, peak 34 MB
+base 100 games, 4190 states, 31s, peak 34 MB
+base 110 games, 4526 states, 33s, peak 34 MB
+base 120 games, 4893 states, 36s, peak 34 MB
+base 130 games, 5334 states, 39s, peak 35 MB
+base 140 games, 5726 states, 42s, peak 35 MB
+base 150 games, 6180 states, 46s, peak 35 MB
+base 160 games, 6570 states, 49s, peak 35 MB
+base 170 games, 6908 states, 51s, peak 35 MB
+base 180 games, 7324 states, 54s, peak 35 MB
+base 190 games, 7722 states, 58s, peak 35 MB
+base 200 games, 8074 states, 60s, peak 35 MB
+{"game": "property_mini", "parts": [], "base_states": 8074, "base_ends": ["terminal"], "base_longest": 108, "base_median": 43, "base_moves": 9130, "base_seconds": 60.3}
+variant 0: 0/5 natural, 1080 moves, +1 states, 3.9s peak 35 MB
+variant 1: 0/5 natural, 1080 moves, +2 states, 4.2s peak 35 MB
+variant 2: 5/5 natural, 453 moves, +413 states, 1.9s peak 35 MB
+variant 3: 5/5 natural, 225 moves, +181 states, 1.5s peak 35 MB
+variant 4: 5/5 natural, 228 moves, +50 states, 1.5s peak 36 MB
+variant 5: 5/5 natural, 249 moves, +213 states, 0.1s peak 39 MB
+variant 6: 5/5 natural, 228 moves, +0 states, 1.4s peak 40 MB
+variant 7: 5/5 natural, 188 moves, +113 states, 1.0s peak 40 MB
+variant 8: 5/5 natural, 720 moves, +586 states, 4.9s peak 40 MB
+variant 9: 5/5 natural, 252 moves, +79 states, 1.4s peak 40 MB
+variant 10: 5/5 natural, 294 moves, +222 states, 1.7s peak 40 MB
+variant 11: 0/5 natural, 1080 moves, +841 states, 6.8s peak 40 MB
+variant 12: 0/5 natural, 1080 moves, +776 states, 7.9s peak 40 MB
+variant 13: 5/5 natural, 139 moves, +130 states, 0.9s peak 40 MB
+total 11681 states, 99s, peak 40 MB
+       99.66 real        98.89 user         0.33 sys
+            42254336  maximum resident set size
+            35504536  peak memory footprint
+== property_mini per-state Sun Dec 20 19:31:35 PST 2026
+states 125 (full probes + 3 base games to their natural end (longest 48 moves) + 0 per full variant, stopped after 2 x 48 = 96 moves (0 of 0 ended)), 58.3s, 0 MB on disk
+  base behaviour done at 2s
+  reference 1 of 14 done at 3s
+  reference 2 of 14 done at 4s
+  reference 3 of 14 done at 6s
+  reference 4 of 14 done at 8s
+  reference 5 of 14 done at 10s
+  reference 6 of 14 done at 10s
+  reference 7 of 14 done at 11s
+  reference 8 of 14 done at 12s
+  reference 9 of 14 done at 14s
+  reference 10 of 14 done at 16s
+  reference 11 of 14 done at 17s
+  reference 12 of 14 done at 18s
+  reference 13 of 14 done at 20s
+  reference 14 of 14 done at 22s
+references 14 (14 load), 21.7s, 0 MB on disk; per behaviour 1.4s, 11.59 ms per state
+       80.16 real        79.65 user         0.23 sys
+            48906240  maximum resident set size
+            42140056  peak memory footprint
+== yahtzee sampler Sun Dec 20 19:32:55 PST 2026
+base 10 games, 2868 states, 2s, peak 43 MB
+base 20 games, 5773 states, 4s, peak 44 MB
+base 30 games, 8596 states, 5s, peak 44 MB
+base 40 games, 11596 states, 7s, peak 44 MB
+base 50 games, 14469 states, 9s, peak 44 MB
+base 60 games, 17347 states, 11s, peak 44 MB
+base 70 games, 20283 states, 13s, peak 46 MB
+base 80 games, 23250 states, 14s, peak 47 MB
+base 90 games, 26167 states, 16s, peak 47 MB
+base 100 games, 29051 states, 18s, peak 47 MB
+base 110 games, 31942 states, 19s, peak 47 MB
+base 120 games, 34840 states, 21s, peak 47 MB
+base 130 games, 37759 states, 23s, peak 48 MB
+base 140 games, 40662 states, 25s, peak 48 MB
+base 150 games, 43604 states, 27s, peak 48 MB
+base 160 games, 46527 states, 28s, peak 48 MB
+base 170 games, 49467 states, 30s, peak 48 MB
+base 180 games, 52380 states, 32s, peak 48 MB
+base 190 games, 55214 states, 34s, peak 49 MB
+base 200 games, 58124 states, 35s, peak 49 MB
+{"game": "yahtzee", "parts": [], "base_states": 58124, "base_ends": ["terminal"], "base_longest": 329, "base_median": 294, "base_moves": 58933, "base_seconds": 35.4}
+variant 0: 0/5 natural, 3290 moves, +0 states, 0.1s peak 49 MB
+variant 1: 5/5 natural, 780 moves, +777 states, 0.5s peak 54 MB
+variant 2: 5/5 natural, 856 moves, +824 states, 0.5s peak 56 MB
+variant 3: 5/5 natural, 1232 moves, +1165 states, 0.8s peak 62 MB
+variant 4: 5/5 natural, 1381 moves, +1239 states, 0.9s peak 68 MB
+variant 5: 5/5 natural, 1232 moves, +1132 states, 0.8s peak 75 MB
+variant 6: 5/5 natural, 1381 moves, +1316 states, 0.9s peak 82 MB
+variant 7: 5/5 natural, 1381 moves, +1131 states, 0.9s peak 89 MB
+variant 8: 5/5 natural, 1502 moves, +1498 states, 1.0s peak 96 MB
+variant 9: 5/5 natural, 1502 moves, +1181 states, 1.0s peak 104 MB
+variant 10: 5/5 natural, 1502 moves, +0 states, 1.0s peak 110 MB
+variant 11: 0/5 natural, 3290 moves, +765 states, 0.7s peak 117 MB
+variant 12: 0/5 natural, 3290 moves, +68 states, 1.2s peak 122 MB
+variant 13: 5/5 natural, 1502 moves, +0 states, 0.9s peak 125 MB
+total 69220 states, 47s, peak 125 MB
+       46.79 real        46.52 user         0.14 sys
+           131776512  maximum resident set size
+           125059552  peak memory footprint
+== yahtzee per-state Sun Dec 20 19:33:42 PST 2026
+states 853 (full probes + 3 base games to their natural end (longest 292 moves) + 0 per full variant, stopped after 2 x 292 = 584 moves (0 of 0 ended)), 2.9s, 0 MB on disk
+  base behaviour done at 2s
+  reference 1 of 14 done at 4s
+  reference 2 of 14 done at 5s
+  reference 3 of 14 done at 7s
+  reference 4 of 14 done at 9s
+  reference 5 of 14 done at 12s
+  reference 6 of 14 done at 14s
+  reference 7 of 14 done at 16s
+  reference 8 of 14 done at 19s
+  reference 9 of 14 done at 21s
+  reference 10 of 14 done at 24s
+  reference 11 of 14 done at 26s
+  reference 12 of 14 done at 29s
+  reference 13 of 14 done at 31s
+  reference 14 of 14 done at 34s
+references 14 (14 load), 33.9s, 4 MB on disk; per behaviour 2.3s, 2.65 ms per state
+       37.16 real        36.88 user         0.14 sys
+           166543360  maximum resident set size
+           159793680  peak memory footprint
+== gardner_minichess sampler Sun Dec 20 19:34:19 PST 2026
+base 10 games, 1825 states, 2s, peak 55 MB
+base 20 games, 3224 states, 4s, peak 55 MB
+base 30 games, 4756 states, 5s, peak 55 MB
+base 40 games, 6047 states, 7s, peak 56 MB
+base 50 games, 7286 states, 8s, peak 56 MB
+base 60 games, 8786 states, 9s, peak 56 MB
+base 70 games, 10661 states, 11s, peak 57 MB
+base 80 games, 13385 states, 14s, peak 57 MB
+base 90 games, 14884 states, 16s, peak 58 MB
+base 100 games, 16029 states, 17s, peak 58 MB
+base 110 games, 17492 states, 19s, peak 58 MB
+base 120 games, 19777 states, 21s, peak 60 MB
+base 130 games, 22144 states, 24s, peak 61 MB
+base 140 games, 24028 states, 26s, peak 62 MB
+base 150 games, 25410 states, 28s, peak 62 MB
+base 160 games, 27107 states, 29s, peak 62 MB
+base 170 games, 29135 states, 32s, peak 62 MB
+base 180 games, 30840 states, 33s, peak 62 MB
+base 190 games, 32653 states, 35s, peak 62 MB
+base 200 games, 34502 states, 37s, peak 62 MB
+{"game": "gardner_minichess", "parts": [], "base_states": 34502, "base_ends": ["terminal"], "base_longest": 415, "base_median": 223, "base_moves": 34916, "base_seconds": 37.4}
+variant 0: 5/5 natural, 196 moves, +185 states, 0.2s peak 72 MB
+variant 1: 5/5 natural, 1076 moves, +1077 states, 1.3s peak 83 MB
+variant 2: 5/5 natural, 959 moves, +957 states, 1.1s peak 93 MB
+variant 3: 5/5 natural, 737 moves, +738 states, 0.8s peak 103 MB
+variant 4: 5/5 natural, 808 moves, +806 states, 1.0s peak 119 MB
+variant 5: 5/5 natural, 554 moves, +555 states, 0.7s peak 128 MB
+variant 6: 5/5 natural, 634 moves, +587 states, 0.7s peak 135 MB
+variant 7: 5/5 natural, 632 moves, +569 states, 0.6s peak 148 MB
+variant 8: 5/5 natural, 1145 moves, +1036 states, 1.4s peak 168 MB
+variant 9: 5/5 natural, 805 moves, +183 states, 1.0s peak 187 MB
+variant 10: 5/5 natural, 622 moves, +511 states, 0.5s peak 190 MB
+variant 11: 5/5 natural, 896 moves, +895 states, 1.5s peak 221 MB
+variant 12: 5/5 natural, 1779 moves, +1777 states, 3.2s peak 224 MB
+total 44378 states, 51s, peak 224 MB
+       51.79 real        51.43 user         0.19 sys
+           235700224  maximum resident set size
+           232489536  peak memory footprint
+== gardner_minichess per-state Sun Dec 20 19:35:11 PST 2026
+states 547 (full probes + 3 base games to their natural end (longest 275 moves) + 0 per full variant, stopped after 2 x 275 = 550 moves (0 of 0 ended)), 2.5s, 2 MB on disk
+  base behaviour done at 1s
+  reference 1 of 13 done at 2s
+  reference 2 of 13 done at 3s
+  reference 3 of 13 done at 4s
+  reference 4 of 13 done at 6s
+  reference 5 of 13 done at 7s
+  reference 6 of 13 done at 8s
+  reference 7 of 13 done at 10s
+  reference 8 of 13 done at 11s
+  reference 9 of 13 done at 13s
+  reference 10 of 13 done at 14s
+  reference 11 of 13 done at 15s
+  reference 12 of 13 done at 16s
+  reference 13 of 13 done at 18s
+references 13 (13 load), 17.6s, 4 MB on disk; per behaviour 1.3s, 2.30 ms per state
+       20.33 real        20.15 user         0.10 sys
+           169902080  maximum resident set size
+           163135992  peak memory footprint
+== done Sun Dec 20 19:35:31 PST 2026

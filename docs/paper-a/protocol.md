@@ -1031,6 +1031,11 @@ and is the union of:
   cases. The bound is cost: one candidate is evaluated in every state of
   *S*, there are up to ~180 candidates per game, and Othello's 62,789
   reachable states take about two minutes per candidate.
+- *Since #627 (2026-12-20), for the removal check's full-coverage set:*
+  the base games are played to their natural end, and each full
+  variant's games stop after 2 x L moves, L the longest base game.
+  Until then every random game stopped at 200 plies, a limit that was
+  never declared. See "Departures".
 
 Negative controls are the `no_effect` change and the `unchanged` probes.
 
@@ -1635,6 +1640,51 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     blocks of rules. That is also why the equal-count check reversed against V0 and V2.1.
   - *Records.* Every recorded D(b) number stays as written and is labelled D(b). The V2.3 final
     run's tables are rescored from the same records (`runs/final_touching/`).
+- **2026-12-20 (#627), at the user's decision: the removal check's random games.**
+  - *What was wrong.* For a game with more than 10,000 reachable states, the removal check's
+    state set (`v22_display.full_state_set`) is built from 200 random games of the game and 50
+    of each full-coverage removal. All of them stopped at 200 plies, `wellformed.walk`'s
+    default. The limit was never declared. On the development games it cut 16 of race_dice's
+    200 base games; on the held-out games it would cut most of Yahtzee's, Monopoly's and about
+    half of gardner_minichess's.
+  - *The sampler now.* The 200 base games (seed 0) are played to their natural end: no limit.
+    Every base game of every development game ends (checked for all 12 games built from random
+    games). L is the longest of them, in moves. Each full variant's 50 games (seed 1) may never
+    end, so they stop after 2 x L moves (`v22_display.VARIANT_STOP`); a game whose terminal
+    state comes by then ends naturally. The state set's description (`state_set` in the
+    records) names L, the stop and how many variant games ended.
+  - *The stop, from development evidence* (`issue-627-sampler-streaming.md`, section 2;
+    `lgref.bench.variant_stop`). Multipliers 1, 2, 4, 8 and 32 were compared on every
+    development game built from random games:
+    - eight games settle by 2x: a longer stop adds no state and no natural ending;
+    - on homestead, drop_shogi_mini, dobutsu_shogi and light_cycles_3p the state set keeps
+      growing with the stop (homestead 30,064 states at 2x, 83,238 at 32x), and a few variant
+      games end very late (homestead 730 moves, about 30 L; drop_shogi_mini 2,362);
+    - of the variant games that end by 32x, 2x lets 94.4% (homestead), 92.9%
+      (drop_shogi_mini) and 98.7% (dobutsu_shogi) end, and all of them in the other games;
+    - the removal check's verdicts did not move with the stop where it was measured:
+      race_dice has the same state set at every multiplier, and on light_cycles_3p (976 to
+      2,410 states from 1x to 4x, 6,667 at the old sampler) V2.3's wins, ties and losses
+      against every version, and every rule's outcome, are the same at 1x, 2x and 4x and in
+      the recorded run, under touching and under D(b).
+    So 2x was kept: the cheapest stop at which most games settle, with no measured effect on
+    a verdict. Homestead's, drop_shogi_mini's and dobutsu_shogi's verdicts were not measured
+    at other stops.
+  - *Streaming.* The reference side and each removal's evaluation are computed in chunks of
+    2,000 states (`v22_display._StreamRefs`, `evaluate_stream`), and the state set itself is
+    written to disk in sorted runs (`full_state_chunks`). Every atom is keyed by its state, and
+    every number of a removal's row is a count, a union or a first element over atoms, so the
+    rows are the same as before, only memory and time change. Tested equal to the in-memory
+    code on hand-built removals and on development games (`issue-627-sampler-streaming.md`,
+    section 3).
+  - *Records.* Every recorded number stays as written. Records made before this change read the
+    old sampler under `catalog.as_of('before627')` (a stage with no game files; it is in
+    `ALL_STAGES`), and the reference cache key names the sampler. The new sampler changes the
+    state set, against every record so far, on race_dice, homestead (47,231 states to 30,064),
+    drop_shogi_mini (22,450 to 20,368), dobutsu_shogi (10,084 to 9,556), light_cycles_3p
+    (6,667 to 1,551) and kriegtictactoe (2,896 to 2,895).
+  - *Not changed:* the targeted experiments' state set (`behaviour.state_set`) and the 40
+    own-play games of `behaviour.validity` still stop at 200 plies.
 - **2026-12-20 (#632), an old bug fixed, at the user's decision: the pair check counts every pair of overlapping groups.**
   - *When.* Found by the equal-count investigation, before the V2.3 freeze and before any
     held-out or test-set grouping was made.

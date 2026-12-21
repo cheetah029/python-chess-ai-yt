@@ -1,0 +1,129 @@
+{
+ "game": "yahtzee",
+ "parts": [
+  {
+   "variant": 0,
+   "games": 5,
+   "natural": 0,
+   "moves": 3290,
+   "new_states": 0,
+   "seconds": 0.1
+  },
+  {
+   "variant": 1,
+   "games": 5,
+   "natural": 5,
+   "moves": 780,
+   "new_states": 777,
+   "seconds": 0.5
+  },
+  {
+   "variant": 2,
+   "games": 5,
+   "natural": 5,
+   "moves": 856,
+   "new_states": 824,
+   "seconds": 0.5
+  },
+  {
+   "variant": 3,
+   "games": 5,
+   "natural": 5,
+   "moves": 1232,
+   "new_states": 1165,
+   "seconds": 0.8
+  },
+  {
+   "variant": 4,
+   "games": 5,
+   "natural": 5,
+   "moves": 1381,
+   "new_states": 1239,
+   "seconds": 0.9
+  },
+  {
+   "variant": 5,
+   "games": 5,
+   "natural": 5,
+   "moves": 1232,
+   "new_states": 1132,
+   "seconds": 0.8
+  },
+  {
+   "variant": 6,
+   "games": 5,
+   "natural": 5,
+   "moves": 1381,
+   "new_states": 1316,
+   "seconds": 0.9
+  },
+  {
+   "variant": 7,
+   "games": 5,
+   "natural": 5,
+   "moves": 1381,
+   "new_states": 1131,
+   "seconds": 0.9
+  },
+  {
+   "variant": 8,
+   "games": 5,
+   "natural": 5,
+   "moves": 1502,
+   "new_states": 1498,
+   "seconds": 1.0
+  },
+  {
+   "variant": 9,
+   "games": 5,
+   "natural": 5,
+   "moves": 1502,
+   "new_states": 1181,
+   "seconds": 1.0
+  },
+  {
+   "variant": 10,
+   "games": 5,
+   "natural": 5,
+   "moves": 1502,
+   "new_states": 0,
+   "seconds": 1.0
+  },
+  {
+   "variant": 11,
+   "games": 5,
+   "natural": 0,
+   "moves": 3290,
+   "new_states": 765,
+   "seconds": 0.7
+  },
+  {
+   "variant": 12,
+   "games": 5,
+   "natural": 0,
+   "moves": 3290,
+   "new_states": 68,
+   "seconds": 1.2
+  },
+  {
+   "variant": 13,
+   "games": 5,
+   "natural": 5,
+   "moves": 1502,
+   "new_states": 0,
+   "seconds": 0.9
+  }
+ ],
+ "base_states": 58124,
+ "base_ends": [
+  "terminal"
+ ],
+ "base_longest": 329,
+ "base_median": 294,
+ "base_moves": 58933,
+ "base_seconds": 35.4,
+ "n_states": 69220,
+ "stop": 658,
+ "seconds": 46.5,
+ "peak_mb": 125
+}
