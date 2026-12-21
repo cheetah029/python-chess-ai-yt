@@ -124,8 +124,9 @@ def _sample(game, base_text, add):
                             keep=False, on_state=visit)
         return 'full probes + {} base games + {} per full variant'.format(
             behaviour.BASE_GAMES, behaviour.VARIANT_GAMES)
+    base_games, variant_games = game_counts(game)
     lengths = []
-    wellformed.walk(base_text, games=behaviour.BASE_GAMES, seed=0,
+    wellformed.walk(base_text, games=base_games, seed=0,
                     max_plies=None, keep=False, on_state=visit,
                     on_game=lambda _i, _end, moves: lengths.append(moves))
     longest = max(lengths)
@@ -140,14 +141,35 @@ def _sample(game, base_text, add):
         # stop + 1 visited states: plies 0 to stop, so a game whose
         # terminal state is at ply `stop` ends naturally
         wellformed.walk(probes.variant_text(base_text, change),
-                        games=behaviour.VARIANT_GAMES, seed=1,
+                        games=variant_games, seed=1,
                         max_plies=stop + 1, keep=False, on_state=visit,
                         on_game=count)
     return ('full probes + {} base games to their natural end (longest '
             '{} moves) + {} per full variant, stopped after {} x {} = '
-            '{} moves ({} of {} ended)'.format(
-                behaviour.BASE_GAMES, longest, behaviour.VARIANT_GAMES,
-                VARIANT_STOP, longest, stop, ended[0], ended[1]))
+            '{} moves ({} of {} ended){}'.format(
+                base_games, longest, variant_games,
+                VARIANT_STOP, longest, stop, ended[0], ended[1],
+                '; fewer games (#631)' if game in FEWER_GAMES else ''))
+
+
+#: Games whose removal check is too costly at `behaviour.BASE_GAMES` and
+#: `VARIANT_GAMES` (#631): they use `FEWER_COUNTS` instead, the first
+#: games of the same seeded games, each played as the sampler plays it.
+#: Which games belong here is decided by the main session from the
+#: declared cost rule (protocol.md, Departures, #631); empty until then.
+FEWER_GAMES = ()
+
+#: (base games, games per full variant) for `FEWER_GAMES`: one eighth of
+#: (200, 50), the smallest setting at which no development game's
+#: touching verdict moved (docs/paper-a/issue-631-fewer-games.md).
+FEWER_COUNTS = (25, 6)
+
+
+def game_counts(game):
+    """(base games, games per full variant) of `game`'s state set."""
+    if game in FEWER_GAMES:
+        return FEWER_COUNTS
+    return behaviour.BASE_GAMES, behaviour.VARIANT_GAMES
 
 
 #: States per sorted run when S is built on disk (`full_state_chunks`).

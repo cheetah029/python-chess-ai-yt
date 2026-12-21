@@ -1685,3 +1685,27 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     (6,667 to 1,551) and kriegtictactoe (2,896 to 2,895).
   - *Not changed:* the targeted experiments' state set (`behaviour.state_set`) and the 40
     own-play games of `behaviour.validity` still stop at 200 plies.
+- **2026-12-21 (#631), at the user's decision: fewer whole games for removal checks that would
+  take too long. Declared before any held-out or test-set removal check.**
+  - *Why.* At #627's sampler (200 base games, 50 per full variant), Monopoly's removal check
+    would take about six days for its reference side alone (about 3.4 million states, 5.8 ms
+    per state per behaviour; measured with code that groups nothing,
+    `issue-627-sampler-streaming.md`, section 4).
+  - *The rule.* A game in `v22_display.FEWER_GAMES` builds its removal-check state set from
+    the first 25 base games (seed 0) and the first 6 games of each full variant (seed 1)
+    (`FEWER_COUNTS`), one eighth of 200 and 50: the same seeded games, fewer of them. Each
+    base game is still played to its natural end and each variant game to the 2 x L stop, L
+    the longest of the 25 base games. No game is cut.
+  - *Evidence* (development games only, `issue-631-fewer-games.md`, section 3). On nine dev
+    games (light_cycles_3p, kriegtictactoe, othello4, tricks_mini, peg_solitaire,
+    breakthrough5, connect_four, kriegmnk_5_5_4 and race_dice), V2.3's removal check against
+    the six versions was rerun at 200/50, 100/25, 50/12, 25/6 and 12/3 games. Under touching
+    (the main measure), no rule's outcome changed on any game down to 25/6. At 12/3,
+    race_dice's touching changed on one rule. Under D(b), for reference, one race_dice rule
+    changed at 25/6. So 25/6 is the smallest tested count at which the main measure did not
+    move.
+  - *Which games.* A game is listed when its removal check, estimated from cost probes that
+    group nothing, would exceed a declared cost. **The cost bound is to be set by the main
+    session**, from the estimates in `issue-631-fewer-games.md`, section 4. Monopoly is over
+    any bound considered. gardner_minichess, yahtzee and property_mini are listed or not
+    depending on the bound; the section gives their numbers.

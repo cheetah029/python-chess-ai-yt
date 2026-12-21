@@ -61,3 +61,68 @@ So with b base games and v games per variant:
 games, not its removal check.** With 800 to 1,000 removal texts, no game count gives a check of
 2-3 hours: even with almost no states, own play alone (40 games of a candidate up to
 11,058 moves, #630) costs about 27 hours. This is sent back as a trade-off (section 4).
+
+## 3. Development evidence: do fewer games change the verdicts? (2026-12-21)
+
+`tools/plan/count_sensitivity.py` (records: `runs/games_631/*.json`). For each setting, the
+removal check of V2.3 against the six versions, streamed, scored by touching (the main
+measure) and D(b). The cells count rule outcomes that differ from (200, 50), over the 12
+comparisons (six versions x two measures). Seconds are wall clock; two cells (peg_solitaire
+200:50, race_dice 25:6) include a stretch when the machine slept.
+
+| game | 200:50 | 100:25 | 50:12 | 25:6 | 12:3 |
+|---|---|---|---|---|---|
+| light_cycles_3p | 1,551 states | 821: 0 of 72 differ | 414: 0 | 159: 0 | 88: 0 |
+| kriegtictactoe | 2,895 | 1,528: 0 of 55 | 795: 0 | 414: 0 | 186: 0 |
+| othello4 | 2,934 | 1,601: 0 of 60 | 860: 0 | 462: 0 | 246: 0 |
+| tricks_mini | 5,426 | 2,829: 0 of 96 | 1,436: 0 | 737: 0 | 386: 0 |
+| peg_solitaire | 6,728 | 3,409: 0 of 36 | 1,730: 0 | 880: 0 | 437: 0 |
+| breakthrough5 | 6,986 | 3,526: 0 of 60 | 1,813: 0 | 909: 0 | 457: 0 |
+| connect_four | 7,234 | 3,692: 0 of 30 | 1,810: 0 | 937: 0 | 504: 0 |
+| kriegmnk_5_5_4 | 8,844 | 4,413: 0 of 60 | 2,221: 0 | 1,123: 0 | 545: 0 |
+| race_dice | 34,599 | 17,345: 0 of 132 | RACE50 | 4,349: 1 of 132 | 1,886: 11 of 132 |
+
+- **Touching, the main measure: no rule outcome changes down to (25, 6) on any of the nine
+  games.** At (12, 3), race_dice's touching against V2.1 changes on one rule (`both_dice`:
+  wins/ties/losses 1/4/6 become 2/3/6).
+- **D(b):** at (25, 6) one race_dice rule changes (`using_dice` against V2.2: 1/10/0 becomes
+  0/11/0). At (12, 3) race_dice's D(b) changes on 10 rules (against V2.0, V2.1 and V2.2; against
+  V2.1, 2/7/2 becomes 8/1/2).
+- So (25, 6), one eighth of the games, is the smallest tested setting at which the main
+  measure never moves. D(b), reported for reference, moves on one rule there.
+
+## 4. Which held-out games would need fewer games, and the open trade-offs
+
+Estimates from cost probes that group nothing (`issue-627-sampler-streaming.md`, section 4).
+Removal texts are not counted, because counting them would mean grouping. Development games
+have 1.0 to 1.3 texts per statement. One behaviour costs |S| x (time per state); a removal
+costs one behaviour plus its own play. Own play is a few seconds except on Monopoly (about
+2 minutes under #630). At 25/6, |S| is about one eighth of 200/50.
+
+| game | statements, texts | 200/50: one behaviour | reference side | removals | 25/6: one behaviour | reference side | removals |
+|---|---|---|---|---|---|---|---|
+| property_mini | 219, 220-285 | 12.5 min | 3.1 h | 46-59 h | 1.6 min | 24 min | 6-8 h |
+| gardner_minichess | 300, 300-390 | 9.7 min | 2.3 h | 48-63 h | 1.2 min | 17 min | 6-8 h |
+| yahtzee | 262, 262-340 | 8.1 min | 2.0 h | 35-46 h | 1.0 min | 15 min | 4.4-5.7 h |
+| monopoly | 796, 800-1,000 | 5.4 h | 6.5 days | about 4,300 h or more | 39 min | 19 h | 550-680 h |
+
+For scale, the dev final run's most costly game, homestead, took 24 h of removals (85,657 s,
+`final-run-plan.md`), and race_dice 1.75 h.
+
+**Trade-offs sent back to the main session (not settled here):**
+
+1. **The cost bound.** With a bound near homestead's 24 hours, property_mini, gardner_minichess,
+   yahtzee and Monopoly would all be listed. With a bound of about 100 hours, only Monopoly
+   would be.
+2. **Monopoly is still too costly at 25/6** (19 h of reference side, about 550 h of removals). A
+   check of about 2 to 3 hours is out of reach at any game count, because Monopoly has about
+   800 to 1,000 removal texts. The options:
+   - fewer variant games than 6 for Monopoly; 25/1 and 25/0 are being tested on the dev games
+     (section 5);
+   - fewer base games than 25, where race_dice's verdict already moved at 12/3;
+   - leave Monopoly's removal check out of the held-out results and report its other
+     measures;
+   - run it over several days.
+3. **#630's own play on Monopoly.** 40 candidate games of up to 11,058 moves each, about 2
+   minutes per removal, about 27 hours over 800 removals. Fewer own-play games for long games
+   would be a separate declared rule.
