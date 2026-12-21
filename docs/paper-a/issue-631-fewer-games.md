@@ -126,3 +126,22 @@ For scale, the dev final run's most costly game, homestead, took 24 h of removal
 3. **#630's own play on Monopoly.** 40 candidate games of up to 11,058 moves each, about 2
    minutes per removal, about 27 hours over 800 removals. Fewer own-play games for long games
    would be a separate declared rule.
+
+## 5. Fewer variant games: 25/1 and 25/0 (2026-12-21)
+
+The same nine games, the same scoring, with 25 base games and 1 or 0 games per full variant
+(0: the probes and the base games only). States at 25/1 and 25/0: light_cycles_3p 66 and 41,
+kriegtictactoe 275 and 252, othello4 304 and 266, tricks_mini 477 and 413, peg_solitaire 623
+and 569, breakthrough5 465 and 375, connect_four 572 and 489, kriegmnk_5_5_4 735 and 658,
+race_dice 3,002 and 2,719.
+
+- **Touching: no rule's outcome changed on any of the nine games**, at 25/1 or at 25/0.
+- D(b): only the same race_dice rule as at 50/12 and 25/6 changed (`using_dice` against V2.2).
+- So on the development games, the base-game count is what matters: 25 base games kept every
+  touching verdict, with or without variant games. At 12/3, race_dice moved; 12/0 was not
+  tested.
+
+For Monopoly, 25/0 is about 57,000 states, about 5.5 minutes per behaviour: about 2.7 h of
+reference side, and about 100 h of removals at 800 texts (about 73 h of behaviours and 27 h of
+own play). It is still far over 2-3 hours. 25/0 is not declared: dropping the variant games is
+a further choice for the main session (section 4).

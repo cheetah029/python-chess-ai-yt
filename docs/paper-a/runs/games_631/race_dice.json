@@ -712,6 +712,480 @@
    "seconds": 10327.6,
    "state_set": "full probes + 200 base games to their natural end (longest 324 moves) + 50 per full variant, stopped after 2 x 324 = 648 moves (346 of 550 ended)"
   },
+  "25:0": {
+   "n_states": 2719,
+   "reference_seconds": 90.6,
+   "removals": 123,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": 0,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": 0,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 0,
+      "winning": 0
+     },
+     "ties": 11,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 5,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": 0,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": 0,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 0,
+      "winning": 0
+     },
+     "ties": 11,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "bearing_off": 1,
+      "blocking": 1,
+      "both_dice": 1,
+      "hitting": 1,
+      "larger_die": 1,
+      "moving": -1,
+      "passing": 1,
+      "rolling": 1,
+      "turns": 1,
+      "using_dice": 1,
+      "winning": 1
+     },
+     "ties": 0,
+     "wins": 10
+    },
+    "V0 touching": {
+     "losses": 4,
+     "none": 3,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": 1,
+      "hitting": -1,
+      "larger_die": -1,
+      "moving": -1,
+      "passing": -1,
+      "rolling": 0,
+      "turns": 1,
+      "using_dice": 1,
+      "winning": 1
+     },
+     "ties": 3,
+     "wins": 4
+    },
+    "V1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "bearing_off": 1,
+      "blocking": 1,
+      "both_dice": 1,
+      "hitting": 1,
+      "larger_die": 1,
+      "moving": 1,
+      "passing": 1,
+      "rolling": -1,
+      "turns": 1,
+      "using_dice": 1,
+      "winning": 1
+     },
+     "ties": 0,
+     "wins": 10
+    },
+    "V1 touching": {
+     "losses": 2,
+     "none": 4,
+     "rules": {
+      "bearing_off": -1,
+      "blocking": 0,
+      "both_dice": 1,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": -1,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 1,
+      "using_dice": 1,
+      "winning": 1
+     },
+     "ties": 5,
+     "wins": 4
+    },
+    "V2.0 db": {
+     "losses": 5,
+     "none": 0,
+     "rules": {
+      "bearing_off": 1,
+      "blocking": -1,
+      "both_dice": -1,
+      "hitting": -1,
+      "larger_die": -1,
+      "moving": -1,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 0,
+      "winning": 0
+     },
+     "ties": 5,
+     "wins": 1
+    },
+    "V2.0 touching": {
+     "losses": 4,
+     "none": 3,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": -1,
+      "hitting": -1,
+      "larger_die": -1,
+      "moving": 0,
+      "passing": -1,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 0,
+      "winning": 0
+     },
+     "ties": 7,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 2,
+     "none": 0,
+     "rules": {
+      "bearing_off": 1,
+      "blocking": 0,
+      "both_dice": 0,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": 1,
+      "passing": 0,
+      "rolling": -1,
+      "turns": 0,
+      "using_dice": -1,
+      "winning": 0
+     },
+     "ties": 7,
+     "wins": 2
+    },
+    "V2.1 touching": {
+     "losses": 6,
+     "none": 2,
+     "rules": {
+      "bearing_off": -1,
+      "blocking": -1,
+      "both_dice": 0,
+      "hitting": -1,
+      "larger_die": 0,
+      "moving": -1,
+      "passing": 0,
+      "rolling": -1,
+      "turns": 1,
+      "using_dice": -1,
+      "winning": 0
+     },
+     "ties": 4,
+     "wins": 1
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": 0,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": 0,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 0,
+      "winning": 0
+     },
+     "ties": 11,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 5,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": 0,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": 0,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 1,
+      "winning": 0
+     },
+     "ties": 10,
+     "wins": 1
+    }
+   },
+   "seconds": 1423.5,
+   "state_set": "full probes + 25 base games to their natural end (longest 242 moves) + 0 per full variant, stopped after 2 x 242 = 484 moves (0 of 0 ended)"
+  },
+  "25:1": {
+   "n_states": 3002,
+   "reference_seconds": 83.3,
+   "removals": 123,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": 0,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": 0,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 0,
+      "winning": 0
+     },
+     "ties": 11,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 5,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": 0,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": 0,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 0,
+      "winning": 0
+     },
+     "ties": 11,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "bearing_off": 1,
+      "blocking": 1,
+      "both_dice": 1,
+      "hitting": 1,
+      "larger_die": 1,
+      "moving": -1,
+      "passing": 1,
+      "rolling": 1,
+      "turns": 1,
+      "using_dice": 1,
+      "winning": 1
+     },
+     "ties": 0,
+     "wins": 10
+    },
+    "V0 touching": {
+     "losses": 4,
+     "none": 3,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": 1,
+      "hitting": -1,
+      "larger_die": -1,
+      "moving": -1,
+      "passing": -1,
+      "rolling": 0,
+      "turns": 1,
+      "using_dice": 1,
+      "winning": 1
+     },
+     "ties": 3,
+     "wins": 4
+    },
+    "V1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "bearing_off": 1,
+      "blocking": 1,
+      "both_dice": 1,
+      "hitting": 1,
+      "larger_die": 1,
+      "moving": 1,
+      "passing": 1,
+      "rolling": -1,
+      "turns": 1,
+      "using_dice": 1,
+      "winning": 1
+     },
+     "ties": 0,
+     "wins": 10
+    },
+    "V1 touching": {
+     "losses": 2,
+     "none": 4,
+     "rules": {
+      "bearing_off": -1,
+      "blocking": 0,
+      "both_dice": 1,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": -1,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 1,
+      "using_dice": 1,
+      "winning": 1
+     },
+     "ties": 5,
+     "wins": 4
+    },
+    "V2.0 db": {
+     "losses": 5,
+     "none": 0,
+     "rules": {
+      "bearing_off": 1,
+      "blocking": -1,
+      "both_dice": -1,
+      "hitting": -1,
+      "larger_die": -1,
+      "moving": -1,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 0,
+      "winning": 0
+     },
+     "ties": 5,
+     "wins": 1
+    },
+    "V2.0 touching": {
+     "losses": 4,
+     "none": 3,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": -1,
+      "hitting": -1,
+      "larger_die": -1,
+      "moving": 0,
+      "passing": -1,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 0,
+      "winning": 0
+     },
+     "ties": 7,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 2,
+     "none": 0,
+     "rules": {
+      "bearing_off": 1,
+      "blocking": 0,
+      "both_dice": 0,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": 1,
+      "passing": 0,
+      "rolling": -1,
+      "turns": 0,
+      "using_dice": -1,
+      "winning": 0
+     },
+     "ties": 7,
+     "wins": 2
+    },
+    "V2.1 touching": {
+     "losses": 6,
+     "none": 2,
+     "rules": {
+      "bearing_off": -1,
+      "blocking": -1,
+      "both_dice": 0,
+      "hitting": -1,
+      "larger_die": 0,
+      "moving": -1,
+      "passing": 0,
+      "rolling": -1,
+      "turns": 1,
+      "using_dice": -1,
+      "winning": 0
+     },
+     "ties": 4,
+     "wins": 1
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": 0,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": 0,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 0,
+      "winning": 0
+     },
+     "ties": 11,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 5,
+     "rules": {
+      "bearing_off": 0,
+      "blocking": 0,
+      "both_dice": 0,
+      "hitting": 0,
+      "larger_die": 0,
+      "moving": 0,
+      "passing": 0,
+      "rolling": 0,
+      "turns": 0,
+      "using_dice": 1,
+      "winning": 0
+     },
+     "ties": 10,
+     "wins": 1
+    }
+   },
+   "seconds": 1443.3,
+   "state_set": "full probes + 25 base games to their natural end (longest 242 moves) + 1 per full variant, stopped after 2 x 242 = 484 moves (7 of 11 ended)"
+  },
   "25:6": {
    "n_states": 4349,
    "reference_seconds": 133.0,
