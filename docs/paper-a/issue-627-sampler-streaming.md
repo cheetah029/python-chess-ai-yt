@@ -161,3 +161,50 @@ below). Only race_dice has base games of 200 moves or more (16).
   `runs/final_touching/final_tables.md`). 8x and 32x were not run (about 20 and 40 minutes).
 - *Not measured:* homestead, drop_shogi_mini and dobutsu_shogi. Their removal checks are
   the costly ones (homestead's removals took 5-6 minutes each in the final run).
+
+## 4. Monopoly's reference side at the new sampler (held-out; nothing grouped)
+
+Measured with code that groups nothing (`wellformed.walk`, `full_state_chunks`, `_StreamRefs`),
+each job alone through memguard and `isolated.sh`, with `/usr/bin/time -l`. Records:
+`runs/sampler_627/cost_monopoly_*`.
+
+- **Base games** (`tools/plan/sampler_cost.py`, walks only): all 200 end naturally; 455,366
+  distinct states; longest 5,529 moves, median 1,951; 481 s; peak 106 MB. So L = 5,529 and the
+  2x stop is 11,058 moves.
+- **Variant games**, 5 per full variant instead of 50 (the same seeds' first five games):
+  131 of 140 end naturally (two removals' games mostly do not); 419,211 moves, 290,795 states
+  not met by the other variants' games, 424 s, peak 319 MB. Scaled to 50 games: about 2.9
+  million variant states and about 70 minutes, so S would hold about 3.3 million states (the
+  old sampler's held 157,862).
+- **Cost of one behaviour** (`tools/plan/measure_refs.py monopoly DIR 3 0`: 3 base games, no
+  variant games, 7,265 states): the base behaviour took 42 s and each reference about 42 s,
+  **5.8 ms per state**. Peak memory was not the issue (the chunks are on disk).
+- **So, at the new sampler:** one behaviour over S is about 3.3 million x 5.8 ms, about 5.3
+  hours. The reference side (29 behaviours) would take about 6 days, and every displayed-group
+  removal about 5 hours more. Even the base games alone (455,366 states) cost about 44 minutes
+  per behaviour. At the old sampler (157,862 states) it is about 15 minutes per behaviour.
+
+Streaming makes Monopoly fit in memory, not in time. The user's fallback applies ("if
+necessary you can reduce the sample size"): section 5 proposes a declared rule. It is NOT
+applied.
+
+## 5. Proposed rule for long games (not applied; for the main session)
+
+The removal check's cost is (states in S) x (time per state) x (number of behaviours). For
+Monopoly the time per state is 5.8 ms; for the development games it is far smaller.
+
+**Option A, a declared state budget, drawn evenly.** Build S by the declared sampler (base
+games to their end, variants to 2 x L), then, if it holds more than B states, keep B of them
+drawn uniformly with a fixed seed (the probes always kept). Every game is still played to its
+natural end (or the variant stop); only the number of states scored is bounded. B is chosen
+from the time per state: for example B = 40,000 gives Monopoly about 4 minutes per behaviour
+(about 2 hours for the reference side, and about 4 minutes per removal).
+
+**Option B, fewer games for long games.** Keep every state of fewer games: base games in seed
+order to their natural end until about B/2 states, and variant games in seed order until about
+B/(2 x the number of variants) states each. Each game kept is whole; fewer games are seen.
+
+Either rule needs its own value (B) chosen and declared, and applies to every game whose S
+exceeds B, which on the development set would be race_dice (34,599) at B = 30,000 and none at
+B = 40,000 (homestead's 30,064 at 2x). Section 4's measurements of gardner_minichess, yahtzee
+and property_mini give their time per state.

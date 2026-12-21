@@ -36,6 +36,8 @@ def main(argv=None):
     parser.add_argument('--variant-games', type=int,
                         default=behaviour.VARIANT_GAMES)
     parser.add_argument('--multiplier', type=int, default=vd.VARIANT_STOP)
+    parser.add_argument('--longest', type=int, default=None,
+                        help='L from an earlier run: skip the base games')
     parser.add_argument('--out', required=True)
     args = parser.parse_args(argv)
     text = open(catalog.game_path(args.game)).read()
@@ -50,18 +52,21 @@ def main(argv=None):
                 i + 1, len(keys), time.time() - started, rss_mb()),
                 flush=True)
 
-    wellformed.walk(text, games=args.base_games, seed=0, max_plies=None,
-                    keep=False, on_game=base_game,
-                    on_state=lambda i, p, s: keys.add(
-                        behaviour.successor_key(s)))
-    moves = sorted(m for _e, m in lengths)
-    longest = moves[-1]
-    out.update(base_states=len(keys), base_ends=sorted({e for e, _m in
-                                                         lengths}),
-               base_longest=longest, base_median=moves[len(moves) // 2],
-               base_moves=sum(moves),
-               base_seconds=round(time.time() - started, 1))
-    print(json.dumps(out), flush=True)
+    if args.longest is None:
+        wellformed.walk(text, games=args.base_games, seed=0, max_plies=None,
+                        keep=False, on_game=base_game,
+                        on_state=lambda i, p, s: keys.add(
+                            behaviour.successor_key(s)))
+        moves = sorted(m for _e, m in lengths)
+        longest = moves[-1]
+        out.update(base_states=len(keys),
+                   base_ends=sorted({e for e, _m in lengths}),
+                   base_longest=longest, base_median=moves[len(moves) // 2],
+                   base_moves=sum(moves),
+                   base_seconds=round(time.time() - started, 1))
+        print(json.dumps(out), flush=True)
+    else:
+        longest = args.longest
     stop = args.multiplier * longest
     for change in probes.load_full_variants(args.game)[1]:
         t0, ends, before = time.time(), [], len(keys)
