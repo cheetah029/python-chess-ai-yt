@@ -1,0 +1,1063 @@
+[
+ {
+  "exhaustive": true,
+  "game": "tictactoe",
+  "n_reachable": 5478
+ },
+ {
+  "exhaustive": true,
+  "game": "nim",
+  "n_reachable": 10
+ },
+ {
+  "exhaustive": true,
+  "game": "corridor",
+  "n_reachable": 181
+ },
+ {
+  "base_ends": [
+   "terminal"
+  ],
+  "base_longest": 33,
+  "base_median": 15,
+  "base_seconds": 1.8,
+  "by_multiplier": {
+   "1": {
+    "added_by_variants": 3799,
+    "n_states": 6590,
+    "natural_games": 252,
+    "natural_share": 0.84,
+    "stop": 33,
+    "variant_games": 300
+   },
+   "2": {
+    "added_by_variants": 4195,
+    "n_states": 6986,
+    "natural_games": 300,
+    "natural_share": 1.0,
+    "stop": 66,
+    "variant_games": 300
+   },
+   "32": {
+    "added_by_variants": 4195,
+    "n_states": 6986,
+    "natural_games": 300,
+    "natural_share": 1.0,
+    "stop": 1056,
+    "variant_games": 300
+   },
+   "4": {
+    "added_by_variants": 4195,
+    "n_states": 6986,
+    "natural_games": 300,
+    "natural_share": 1.0,
+    "stop": 132,
+    "variant_games": 300
+   },
+   "8": {
+    "added_by_variants": 4195,
+    "n_states": 6986,
+    "natural_games": 300,
+    "natural_share": 1.0,
+    "stop": 264,
+    "variant_games": 300
+   }
+  },
+  "exhaustive": false,
+  "game": "breakthrough5",
+  "n_base_states": 2776,
+  "n_old_states": 6986,
+  "old_base_reaching_200": 0,
+  "seconds": 4.0,
+  "variants": [
+   {
+    "change": "alt_no_straight_move",
+    "games": 50,
+    "longest_natural": 27,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.2
+   },
+   {
+    "change": "no_diagonal_move",
+    "games": 50,
+    "longest_natural": 30,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.2
+   },
+   {
+    "change": "no_capture",
+    "games": 50,
+    "longest_natural": 18,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.2
+   },
+   {
+    "change": "no_far_row_win",
+    "games": 50,
+    "longest_natural": 50,
+    "natural": 50,
+    "natural_by_1": 2,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.5
+   },
+   {
+    "change": "full_no_alternation",
+    "games": 50,
+    "longest_natural": 16,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.1
+   },
+   {
+    "change": "full_no_move_loss",
+    "games": 50,
+    "longest_natural": 27,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.2
+   }
+  ]
+ },
+ {
+  "base_ends": [
+   "terminal"
+  ],
+  "base_longest": 15,
+  "base_median": 13,
+  "base_seconds": 6.9,
+  "by_multiplier": {
+   "1": {
+    "added_by_variants": 1223,
+    "n_states": 2933,
+    "natural_games": 250,
+    "natural_share": 0.8333333333333334,
+    "stop": 15,
+    "variant_games": 300
+   },
+   "2": {
+    "added_by_variants": 1224,
+    "n_states": 2934,
+    "natural_games": 250,
+    "natural_share": 0.8333333333333334,
+    "stop": 30,
+    "variant_games": 300
+   },
+   "32": {
+    "added_by_variants": 1224,
+    "n_states": 2934,
+    "natural_games": 250,
+    "natural_share": 0.8333333333333334,
+    "stop": 480,
+    "variant_games": 300
+   },
+   "4": {
+    "added_by_variants": 1224,
+    "n_states": 2934,
+    "natural_games": 250,
+    "natural_share": 0.8333333333333334,
+    "stop": 60,
+    "variant_games": 300
+   },
+   "8": {
+    "added_by_variants": 1224,
+    "n_states": 2934,
+    "natural_games": 250,
+    "natural_share": 0.8333333333333334,
+    "stop": 120,
+    "variant_games": 300
+   }
+  },
+  "exhaustive": false,
+  "game": "othello4",
+  "n_base_states": 1703,
+  "n_old_states": 2934,
+  "old_base_reaching_200": 0,
+  "seconds": 13.0,
+  "variants": [
+   {
+    "change": "no_flip",
+    "games": 50,
+    "longest_natural": 12,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.4
+   },
+   {
+    "change": "end_on_pass",
+    "games": 50,
+    "longest_natural": 12,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.5
+   },
+   {
+    "change": "place_anywhere",
+    "games": 50,
+    "longest_natural": 12,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.6
+   },
+   {
+    "change": "full_no_game_end",
+    "games": 50,
+    "longest_natural": null,
+    "natural": 0,
+    "natural_by_1": 0,
+    "natural_by_2": 0,
+    "natural_by_32": 0,
+    "natural_by_4": 0,
+    "natural_by_8": 0,
+    "seconds": 1.6
+   },
+   {
+    "change": "full_no_alternation",
+    "games": 50,
+    "longest_natural": 2,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.0
+   },
+   {
+    "change": "full_no_scoring",
+    "games": 50,
+    "longest_natural": 15,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.6
+   }
+  ]
+ },
+ {
+  "exhaustive": true,
+  "game": "dropthree",
+  "n_reachable": 7157
+ },
+ {
+  "exhaustive": true,
+  "game": "montyhall",
+  "n_reachable": 34
+ },
+ {
+  "base_ends": [
+   "terminal"
+  ],
+  "base_longest": 24,
+  "base_median": 24,
+  "base_seconds": 5.5,
+  "by_multiplier": {
+   "1": {
+    "added_by_variants": 22080,
+    "n_states": 26542,
+    "natural_games": 2300,
+    "natural_share": 0.92,
+    "stop": 24,
+    "variant_games": 2500
+   },
+   "2": {
+    "added_by_variants": 25602,
+    "n_states": 30064,
+    "natural_games": 2304,
+    "natural_share": 0.9216,
+    "stop": 48,
+    "variant_games": 2500
+   },
+   "32": {
+    "added_by_variants": 78776,
+    "n_states": 83238,
+    "natural_games": 2440,
+    "natural_share": 0.976,
+    "stop": 768,
+    "variant_games": 2500
+   },
+   "4": {
+    "added_by_variants": 31932,
+    "n_states": 36394,
+    "natural_games": 2321,
+    "natural_share": 0.9284,
+    "stop": 96,
+    "variant_games": 2500
+   },
+   "8": {
+    "added_by_variants": 42124,
+    "n_states": 46586,
+    "natural_games": 2363,
+    "natural_share": 0.9452,
+    "stop": 192,
+    "variant_games": 2500
+   }
+  },
+  "exhaustive": false,
+  "game": "homestead",
+  "n_base_states": 4413,
+  "n_old_states": 47231,
+  "old_base_reaching_200": 0,
+  "seconds": 98.2,
+  "variants": [
+   {
+    "change": "full_no_stocks",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 2.0
+   },
+   {
+    "change": "full_no_calendar",
+    "games": 50,
+    "longest_natural": 730,
+    "natural": 44,
+    "natural_by_1": 0,
+    "natural_by_2": 0,
+    "natural_by_32": 44,
+    "natural_by_4": 0,
+    "natural_by_8": 11,
+    "seconds": 11.2
+   },
+   {
+    "change": "alt_no_seasons",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_turns",
+    "games": 50,
+    "longest_natural": 491,
+    "natural": 50,
+    "natural_by_1": 0,
+    "natural_by_2": 4,
+    "natural_by_32": 50,
+    "natural_by_4": 20,
+    "natural_by_8": 42,
+    "seconds": 3.8
+   },
+   {
+    "change": "alt_turns_red_only",
+    "games": 50,
+    "longest_natural": 16,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.5
+   },
+   {
+    "change": "full_no_feeding",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_rest",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_chop",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_woodcutter",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_regrowth",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_quarry",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_well",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_harvest",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_voyage",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_fish",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_hunt",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_mill",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_grain_price",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_market",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_weave",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_festival",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_buying",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "alt_no_buying_stone",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_sheep",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_dog",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_wages",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_wall",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_lambing",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_wool",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_trade",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_farm",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_house",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_boat",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_orchard",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_chapel",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_building",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_gift",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_loan",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_tax",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_bandits",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_fame",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.7
+   },
+   {
+    "change": "full_no_clearcut",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_ending",
+    "games": 50,
+    "longest_natural": null,
+    "natural": 0,
+    "natural_by_1": 0,
+    "natural_by_2": 0,
+    "natural_by_32": 0,
+    "natural_by_4": 0,
+    "natural_by_8": 0,
+    "seconds": 27.7
+   },
+   {
+    "change": "alt_no_fame_end",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "alt_no_round_end",
+    "games": 50,
+    "longest_natural": 706,
+    "natural": 46,
+    "natural_by_1": 0,
+    "natural_by_2": 0,
+    "natural_by_32": 46,
+    "natural_by_4": 1,
+    "natural_by_8": 10,
+    "seconds": 12.2
+   },
+   {
+    "change": "full_no_scoring",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "no_raid",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.9
+   },
+   {
+    "change": "no_wolves",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "no_drought",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "no_heating",
+    "games": 50,
+    "longest_natural": 24,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.9
+   }
+  ]
+ },
+ {
+  "base_ends": [
+   "terminal"
+  ],
+  "base_longest": 42,
+  "base_median": 21,
+  "base_seconds": 6.2,
+  "by_multiplier": {
+   "1": {
+    "added_by_variants": 3467,
+    "n_states": 7184,
+    "natural_games": 150,
+    "natural_share": 0.6,
+    "stop": 42,
+    "variant_games": 250
+   },
+   "2": {
+    "added_by_variants": 3517,
+    "n_states": 7234,
+    "natural_games": 150,
+    "natural_share": 0.6,
+    "stop": 84,
+    "variant_games": 250
+   },
+   "32": {
+    "added_by_variants": 3517,
+    "n_states": 7234,
+    "natural_games": 150,
+    "natural_share": 0.6,
+    "stop": 1344,
+    "variant_games": 250
+   },
+   "4": {
+    "added_by_variants": 3517,
+    "n_states": 7234,
+    "natural_games": 150,
+    "natural_share": 0.6,
+    "stop": 168,
+    "variant_games": 250
+   },
+   "8": {
+    "added_by_variants": 3517,
+    "n_states": 7234,
+    "natural_games": 150,
+    "natural_share": 0.6,
+    "stop": 336,
+    "variant_games": 250
+   }
+  },
+  "exhaustive": false,
+  "game": "connect_four",
+  "n_base_states": 3715,
+  "n_old_states": 7234,
+  "old_base_reaching_200": 0,
+  "seconds": 21.9,
+  "variants": [
+   {
+    "change": "full_no_dropping",
+    "games": 50,
+    "longest_natural": null,
+    "natural": 0,
+    "natural_by_1": 0,
+    "natural_by_2": 0,
+    "natural_by_32": 0,
+    "natural_by_4": 0,
+    "natural_by_8": 0,
+    "seconds": 5.4
+   },
+   {
+    "change": "full_no_gravity",
+    "games": 50,
+    "longest_natural": 38,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.5
+   },
+   {
+    "change": "full_no_alternation",
+    "games": 50,
+    "longest_natural": 15,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.3
+   },
+   {
+    "change": "full_no_lines",
+    "games": 50,
+    "longest_natural": 42,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_ending",
+    "games": 50,
+    "longest_natural": null,
+    "natural": 0,
+    "natural_by_1": 0,
+    "natural_by_2": 0,
+    "natural_by_32": 0,
+    "natural_by_4": 0,
+    "natural_by_8": 0,
+    "seconds": 6.2
+   }
+  ]
+ }
+]

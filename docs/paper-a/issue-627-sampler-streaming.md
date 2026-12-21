@@ -59,3 +59,80 @@
 - the equality runs: seconds per dev game;
 - Monopoly's reference side: 375 s to build the state set at the old
   sampler; the new one, measured in section 3.
+
+## 2. The variant stop: development evidence (2026-12-20)
+
+`python -m lgref.bench.variant_stop` (records in `runs/sampler_627/survey_*.json`; one survey per
+game, 4 s to 804 s). Each variant game is played once, up to 32 x L moves; a smaller stop
+visits a prefix of the same games, so every multiplier is read from the same games. S counts
+the probes, the base games to their natural end and the variant games up to the stop. "Old S"
+is the sampler of every record so far (every walk stopped at 200 plies).
+
+Six dev games have at most 10,000 reachable states and are enumerated, so the sampler does
+not touch them: tictactoe (5,478), nim (10), corridor (181), dropthree (7,157), montyhall (34),
+breakthrough (987).
+
+**Every base game of every dev game ends naturally** (200 of 200 in each of the 12 games
+below). Only race_dice has base games of 200 moves or more (16).
+
+### States in S by multiplier
+
+| game | L (median) | old S | S at 1x | S at 2x | S at 4x | S at 8x | S at 32x |
+|---|---|---|---|---|---|---|---|
+| race_dice | 324 (104) | 33,644 | 34,599 | 34,599 | 34,599 | 34,599 | 34,599 |
+| breakthrough5 | 33 (15) | 6,986 | 6,590 | 6,986 | 6,986 | 6,986 | 6,986 |
+| othello4 | 15 (13) | 2,934 | 2,933 | 2,934 | 2,934 | 2,934 | 2,934 |
+| homestead | 24 (24) | 47,231 | 26,542 | 30,064 | 36,394 | 46,586 | 83,238 |
+| connect_four | 42 (21) | 7,234 | 7,184 | 7,234 | 7,234 | 7,234 | 7,234 |
+| drop_shogi_mini | 82 (12) | 22,450 | 14,580 | 20,368 | 28,800 | 41,001 | 88,483 |
+| dobutsu_shogi | 66 (10) | 10,084 | 8,747 | 9,556 | 10,407 | 10,951 | 10,964 |
+| tricks_mini | 18 (18) | 5,426 | 5,384 | 5,426 | 5,426 | 5,426 | 5,426 |
+| light_cycles_3p | 6 (2) | 6,667 | 976 | 1,551 | 2,410 | 3,626 | 6,621 |
+| peg_solitaire | 28 (25) | 6,728 | 6,581 | 6,728 | 6,728 | 6,728 | 6,728 |
+| kriegtictactoe | 17 (10) | 2,896 | 2,794 | 2,895 | 2,896 | 2,896 | 2,896 |
+| kriegmnk_5_5_4 | 47 (25) | 8,844 | 8,634 | 8,844 | 8,844 | 8,844 | 8,844 |
+
+### Variant games that end naturally by the stop
+
+| game | variant games | by 1x | by 2x | by 4x | by 8x | by 32x |
+|---|---|---|---|---|---|---|
+| race_dice | 550 | 62.9% | 62.9% | 62.9% | 62.9% | 62.9% |
+| breakthrough5 | 300 | 84.0% | 100% | 100% | 100% | 100% |
+| othello4 | 300 | 83.3% | 83.3% | 83.3% | 83.3% | 83.3% |
+| homestead | 2,500 | 92.0% | 92.2% | 92.8% | 94.5% | 97.6% |
+| connect_four | 250 | 60.0% | 60.0% | 60.0% | 60.0% | 60.0% |
+| drop_shogi_mini | 650 | 87.7% | 90.5% | 93.4% | 94.9% | 97.4% |
+| dobutsu_shogi | 700 | 97.7% | 98.7% | 99.4% | 99.9% | 100% |
+| tricks_mini | 400 | 50.0% | 50.0% | 50.0% | 50.0% | 50.0% |
+| light_cycles_3p | 300 | 31.0% | 33.3% | 33.3% | 33.3% | 33.3% |
+| peg_solitaire | 150 | 33.3% | 33.3% | 33.3% | 33.3% | 33.3% |
+| kriegtictactoe | 250 | 58.0% | 59.6% | 60.0% | 60.0% | 60.0% |
+| kriegmnk_5_5_4 | 250 | 57.6% | 60.0% | 60.0% | 60.0% | 60.0% |
+
+### What it shows
+
+- **Eight games settle by 2x** (race_dice already at 1x; kriegtictactoe at 4x): a larger stop
+  adds no state and no natural ending. The variant games that do not end by 2x never end
+  (0 of 50 by 32x, removals of the ending, of moving, of rolling and the like) and only
+  revisit states.
+- **Four games do not settle, and the stop decides their S:**
+  - *homestead* (L = 24, a fixed-length game): two removals' games end as late as 706 and 730
+    moves (about 30 L); one removal's games never end (0 of 50 by 32x). S grows
+    from 30,064 (2x) to 83,238 (32x); the old sampler's 47,231 lies near 8x.
+  - *drop_shogi_mini* (L = 82): the no-capturing removal's games end as late as 2,362 moves;
+    its states also grow with every move (2,921 facts after 3,000 moves against 15 at the
+    start), so a long stop costs time and memory more than in proportion.
+  - *dobutsu_shogi* (L = 66): nearly settled by 8x (10,951 against 10,964).
+  - *light_cycles_3p* (L = 6: most base games end within 2 moves): four removals' games never
+    end and keep reaching new states. 2x stops them after 12 moves; S is 1,551 against the
+    old 6,667.
+- **So the stop changes S, against every record so far, on five dev games besides race_dice**
+  at 2x: homestead, drop_shogi_mini, dobutsu_shogi, light_cycles_3p and kriegtictactoe (one
+  state). At 8x the same five less kriegtictactoe; at 32x homestead, drop_shogi_mini,
+  dobutsu_shogi and light_cycles_3p (32 x 6 = 192 moves, still short of the old 200 plies). No
+  multiplier keeps every dev S but race_dice's: the old stop was a fixed 200 plies, and L
+  differs by game.
+- *Check of the survey.* Its "old S" equals the recorded `n_states` of the V2.3 final run's
+  removal-check records (`.agents/final/out`, made at 3c0d3f6) on all 12 games. (A first run
+  played light_cycles_3p's variants only to 32 x 6 = 192 moves and so missed 46 old states;
+  the survey now plays at least 200 plies, and light_cycles_3p was rerun.)

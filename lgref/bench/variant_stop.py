@@ -72,7 +72,9 @@ def survey(game, multipliers=MULTIPLIERS, progress=print):
     old_keys = set(old_base) | probe_keys
     row['old_base_reaching_200'] = sum(1 for _e, m in base_ends if m >= 200)
 
-    top = max(multipliers) * longest
+    # play at least the old sampler's 200 plies, so its S is complete
+    # even where the largest stop is shorter (light_cycles_3p: 32 x 6)
+    top = max(max(multipliers) * longest, 199)
     first_ply = {}                    # digest -> earliest ply, all variants
     ends = {m: [0, 0] for m in multipliers}   # m -> [natural, games]
     variants = []
