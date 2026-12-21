@@ -1,0 +1,6 @@
+states 149448 (full probes + 200 base games to their natural end (longest 415 moves) + 50 per full variant, stopped after 2 x 415 = 830 moves (650 of 650 ended)), 243.7s, 671 MB on disk
+  base behaviour done at 581s
+time: command terminated abnormally
+      840.53 real       836.18 user         2.96 sys
+           958988288  maximum resident set size
+           933528608  peak memory footprint

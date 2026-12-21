@@ -352,6 +352,11 @@ FROZEN_COPIES = {
     'before575': ('checkers_4x4', 'foxgeese_mini', 'skirmish',
                   'lightsout_3x3', 'snakesladders_mini'),
     'before579': ('tictactoe', 'nim', 'corridor', 'dropthree'),
+    # #627 (2026-12-20) changed no game file: it changed how the removal
+    # check samples its states (`v22_display.full_state_set`). Records
+    # made before then read the old sampler, every random game stopped
+    # at 200 plies, under this stage.
+    'before627': (),
 }
 
 #: Every stage, oldest first: what a record made before every change
@@ -388,6 +393,13 @@ def frozen_stage(name):
         if stage in _AS_OF and name in FROZEN_COPIES[stage]:
             return stage
     return None
+
+
+def stage_in_force(stage):
+    """Is `stage` in force (inside `as_of(..., stage, ...)`)?"""
+    if stage not in FROZEN_COPIES:
+        raise KeyError('no stage {!r}'.format(stage))
+    return stage in _AS_OF
 
 
 def frozen_file(stage, *parts):

@@ -1,0 +1,24 @@
+== connect_four in memory
+7234 6.9 69.2
+       76.37 real        76.08 user         0.19 sys
+           321650688  maximum resident set size
+           295617136  peak memory footprint
+== connect_four streamed
+states 7234 (full probes + 200 base games to their natural end (longest 42 moves) + 50 per full variant, stopped after 2 x 42 = 84 moves (150 of 250 ended)), 7.4s, 4 MB on disk
+  base behaviour done at 8s
+references 5 (5 load), 62.5s, 23 MB on disk; per behaviour 10.4s, 1.44 ms per state
+       69.99 real        69.74 user         0.19 sys
+           200212480  maximum resident set size
+           173982224  peak memory footprint
+== race_dice in memory
+34599 53.2 569.7
+      623.51 real       621.09 user         1.41 sys
+          1238646784  maximum resident set size
+          1264600336  peak memory footprint
+== race_dice streamed
+states 34599 (full probes + 200 base games to their natural end (longest 324 moves) + 50 per full variant, stopped after 2 x 324 = 648 moves (346 of 550 ended)), 52.0s, 18 MB on disk
+  base behaviour done at 44s
+references 11 (11 load), 495.0s, 58 MB on disk; per behaviour 41.3s, 1.19 ms per state
+      547.22 real       544.49 user         1.30 sys
+           192233472  maximum resident set size
+           184140304  peak memory footprint

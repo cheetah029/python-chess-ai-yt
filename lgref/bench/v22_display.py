@@ -21,7 +21,11 @@ and skipped; it never stops the run.
 The state set is the full-coverage set's own: the probes of every full
 variant, plus every reachable state when there are at most
 `behaviour.EXHAUSTIVE_LIMIT`, else `behaviour.BASE_GAMES` random games of
-the game and `behaviour.VARIANT_GAMES` of each full variant.
+the game, each to its natural end, and `behaviour.VARIANT_GAMES` of each
+full variant, each stopped after `VARIANT_STOP` x the longest base game
+(#627; `full_state_set`). The reference side and every removal are
+evaluated chunk by chunk of states from disk (`_StreamRefs`,
+`evaluate_stream`), so memory does not grow with the state set.
 
     python -m lgref.bench.v22_display run --split dev \\
         --methods lgref_v21_ra,lgref_v22 --out RUN.json
@@ -58,30 +62,158 @@ METRICS = (
 )
 
 
+#: The stop of a full variant's random games, as a multiple of L, the
+#: longest of the base description's random games played to their natural
+#: end (#627; the value and its evidence: protocol.md, Departures, and
+#: docs/paper-a/issue-627-sampler-streaming.md).
+VARIANT_STOP = 2
+
+#: The stage under which `full_state_set` uses the sampler of every record
+#: made before #627: every random game stopped at 200 plies.
+OLD_SAMPLER_STAGE = 'before627'
+
+
 def full_state_set(game, base_text):
-    """(states, how) for the full-coverage references of `game`."""
+    """(states, how) for the full-coverage references of `game`.
+
+    For a game with more than `behaviour.EXHAUSTIVE_LIMIT` reachable
+    states (#627): `behaviour.BASE_GAMES` random games of the base
+    description (seed 0), each to its natural end, and
+    `behaviour.VARIANT_GAMES` of each full variant (seed 1), each
+    stopped after `VARIANT_STOP` x L moves, L the longest base game. A
+    variant game that ends by then ends naturally. Under
+    `catalog.as_of('before627')` every random game stops at 200 plies,
+    as in every record made before then. `full_state_chunks` writes the
+    same states, in the same order, to disk without holding them."""
     states = set()
+    how = _sample(game, base_text, states.add)
+    return sorted(states, key=state_order), how
+
+
+def state_order(state):
+    """The order of S: a state's sorted fact reprs."""
+    return sorted(map(repr, state))
+
+
+def _sample(game, base_text, add):
+    """Call `add` on every state of S (repeats included); return `how`.
+    Random games keep no state of their own (`walk(keep=False)`), so the
+    caller decides what is held."""
+    from lgref.bench import catalog
     _meta, changes = probes.load_full_variants(game)
     for change in changes:
         for probe in change.probes:
-            states.add(frozenset(probes._state(probe['state'])))
+            add(frozenset(probes._state(probe['state'])))
     found, mode = wellformed.walk(base_text, exhaustive=True,
                                   limit=behaviour.EXHAUSTIVE_LIMIT)
     if mode == 'exhaustive':
-        states.update(found)
-        how = 'full probes + all {} reachable states'.format(len(found))
-    else:
-        found, _m = wellformed.walk(base_text, games=behaviour.BASE_GAMES,
-                                    seed=0)
-        states.update(found)
+        for state in found:
+            add(state)
+        return 'full probes + all {} reachable states'.format(len(found))
+    del found
+
+    def visit(_i, _ply, state):
+        add(state)
+
+    if catalog.stage_in_force(OLD_SAMPLER_STAGE):
+        wellformed.walk(base_text, games=behaviour.BASE_GAMES, seed=0,
+                        keep=False, on_state=visit)
         for change in changes:
-            more, _m = wellformed.walk(
-                probes.variant_text(base_text, change),
-                games=behaviour.VARIANT_GAMES, seed=1)
-            states.update(more)
-        how = 'full probes + {} base games + {} per full variant'.format(
+            wellformed.walk(probes.variant_text(base_text, change),
+                            games=behaviour.VARIANT_GAMES, seed=1,
+                            keep=False, on_state=visit)
+        return 'full probes + {} base games + {} per full variant'.format(
             behaviour.BASE_GAMES, behaviour.VARIANT_GAMES)
-    return sorted(states, key=lambda s: sorted(map(repr, s))), how
+    lengths = []
+    wellformed.walk(base_text, games=behaviour.BASE_GAMES, seed=0,
+                    max_plies=None, keep=False, on_state=visit,
+                    on_game=lambda _i, _end, moves: lengths.append(moves))
+    longest = max(lengths)
+    stop = VARIANT_STOP * longest
+    ended = [0, 0]
+
+    def count(_i, end, _moves):
+        ended[0] += end != 'max_plies'
+        ended[1] += 1
+
+    for change in changes:
+        # stop + 1 visited states: plies 0 to stop, so a game whose
+        # terminal state is at ply `stop` ends naturally
+        wellformed.walk(probes.variant_text(base_text, change),
+                        games=behaviour.VARIANT_GAMES, seed=1,
+                        max_plies=stop + 1, keep=False, on_state=visit,
+                        on_game=count)
+    return ('full probes + {} base games to their natural end (longest '
+            '{} moves) + {} per full variant, stopped after {} x {} = '
+            '{} moves ({} of {} ended)'.format(
+                behaviour.BASE_GAMES, longest, behaviour.VARIANT_GAMES,
+                VARIANT_STOP, longest, stop, ended[0], ended[1]))
+
+
+#: States per sorted run when S is built on disk (`full_state_chunks`).
+#: Changes memory and time only, never S or its order.
+RUN = 5000
+
+
+def full_state_chunks(game, base_text, path, chunk=None, run=None):
+    """Write S to `path` as `_StreamRefs` reads it (one pickled list of
+    states per chunk of `chunk` states, in `full_state_set`'s order)
+    without holding S: a state is kept as a 128-bit digest to drop
+    repeats (#589's `successor_key`), and the states themselves go to
+    sorted runs on disk, merged at the end. Returns (number of states,
+    how)."""
+    import heapq
+    import pickle  # nosec B403: our own files, written here
+    import tempfile
+    chunk = chunk or CHUNK
+    run = run or RUN
+    seen, buffer, runs = set(), [], []
+    spill = tempfile.mkdtemp(prefix='lgref_runs_',
+                             dir=os.path.dirname(os.path.abspath(path)))
+
+    def flush():
+        if not buffer:
+            return
+        buffer.sort(key=lambda pair: pair[0])
+        name = os.path.join(spill, 'run_{}.pkl'.format(len(runs)))
+        with open(name, 'wb') as handle:
+            for pair in buffer:
+                pickle.dump(pair, handle, protocol=4)
+        runs.append(name)
+        del buffer[:]
+
+    def add(state):
+        key = behaviour.successor_key(state)
+        if key in seen:
+            return
+        seen.add(key)
+        buffer.append((state_order(state), state))
+        if len(buffer) >= run:
+            flush()
+
+    how = _sample(game, base_text, add)
+    flush()
+    n = len(seen)
+    seen.clear()
+    merged = heapq.merge(*[_read_stream(r) for r in runs],
+                         key=lambda pair: pair[0])
+
+    def parts():
+        part = []
+        for _key, state in merged:
+            part.append(state)
+            if len(part) == chunk:
+                yield part
+                part = []
+        if part:
+            yield part
+
+    try:
+        _dump_stream(path, parts())
+    finally:
+        import shutil
+        shutil.rmtree(spill, ignore_errors=True)
+    return n, how
 
 
 def display_interventions(nodes, grouping, procedure):
@@ -184,7 +316,10 @@ def evaluate(refs, job):
     """One removal's row, as `experiments._evaluate` measures it, minus
     the behavioural agreement (precision and recall against each
     reference), which no declared metric reads and which needs the
-    whole reference behaviours. Never raises."""
+    whole reference behaviours. Never raises. With a `_StreamRefs`, the
+    row is built chunk by chunk of states (#627), with the same values."""
+    if isinstance(refs, _StreamRefs):
+        return evaluate_stream(refs, job)
     from lgref.bench import ablation_metrics as am
     (game, method, procedure, index, text, touched, empty, n_relaxed,
      n_protected, draw) = job
@@ -226,6 +361,240 @@ def evaluate(refs, job):
                           '{}: {}'.format(type(error).__name__, error))
 
 
+# ---- the streamed reference side (#627) ------------------------------------
+#
+# Every atom of a behaviour is keyed by its state's index, and everything
+# a removal's row reports is a count, a union or a first element over
+# atoms: the changed atoms, their kinds, collateral and shortfall against
+# each reference, the rules they hit, the first caused defect, whether
+# anything changed. So all of it adds up exactly over chunks of S. The
+# reference side is written to disk chunk by chunk (the states, the base
+# behaviour, each full reference's changed atoms) and every removal is
+# evaluated by reading those files in step, so memory holds one chunk of
+# each, whatever the number of states.
+
+#: States per chunk. Changes memory and time only, never a result.
+CHUNK = 2000
+
+
+def _chunks(items, size):
+    for start in range(0, len(items), size):
+        yield start, items[start:start + size]
+
+
+def _dump_stream(path, parts):
+    import pickle  # nosec B403: our own files, written here
+    with open(path, 'wb') as handle:
+        for part in parts:
+            pickle.dump(part, handle, protocol=4)
+
+
+def _read_stream(path):
+    import pickle  # nosec B403: our own files, written by _dump_stream
+    with open(path, 'rb') as handle:
+        while True:
+            try:
+                yield pickle.load(handle)  # nosec B301
+            except EOFError:
+                return
+
+
+class _StreamRefs(object):
+    """The reference side of `_Refs`, kept on disk in chunks of states.
+
+    In memory: the number of states, the chunk bounds, the base roles,
+    the full references (changes, touched statements) and which of them
+    load. On disk, in `directory`: `states.pkl` (the states, one list
+    per chunk), `base.pkl` (the base description's Behaviour of each
+    chunk) and `ref_<k>.pkl` (each loading reference's changed atoms
+    r ^ base of each chunk)."""
+
+    FIELDS = ('n_states', 'chunk', 'starts', 'base_roles', 'cids',
+              'changes', 'touched', 'loads')
+
+    def __init__(self, game, base_text, states, directory, chunk=CHUNK,
+                 progress=None):
+        """`states`: the list S, or None when `full_state_chunks` has
+        already written `states.pkl` in `directory` with this `chunk`.
+        `progress(text)`, if given, is told when each part is done."""
+        from lgref.bench import ablation_metrics as am
+        os.makedirs(directory, exist_ok=True)
+        self.directory = directory
+        self.chunk = chunk
+        if states is not None:
+            _dump_stream(self._path('states'),
+                         (part for _s, part in _chunks(states, chunk)))
+        sizes = [len(part) for part in _read_stream(self._path('states'))]
+        self.starts = [sum(sizes[:k]) for k in range(len(sizes))]
+        self.n_states = sum(sizes)
+        say = progress or (lambda text: None)
+        game_b, base = behaviour.open_for_behaviour(base_text)
+        self.base_roles = base.roles
+
+        def state_parts():
+            return zip(self.starts, _read_stream(self._path('states')))
+
+        def base_parts():
+            for start, part in state_parts():
+                out = _fresh(base)
+                if game_b is not None:
+                    behaviour.behaviour_at(game_b, base_text, part, out,
+                                           start)
+                yield out
+
+        _dump_stream(self._path('base'), base_parts())
+        say('base behaviour done')
+        self.changes, self.touched, self.loads = {}, {}, {}
+        self.cids = []
+        full = probes.load_full_variants(game)[1]
+        for change in full:
+            text = probes.variant_text(base_text, change)
+            self.changes[change.id] = change
+            self.touched[change.id] = ex.edited_statements(base_text, text)
+            game_r, ref = behaviour.open_for_behaviour(text)
+            self.loads[change.id] = ref.loads
+            if not ref.loads:
+                continue
+            k = len(self.cids)
+            self.cids.append(change.id)
+
+            def ref_parts(game_r=game_r, ref=ref, text=text):
+                for (start, part), base_c in zip(
+                        state_parts(), _read_stream(self._path('base'))):
+                    out = _fresh(ref)
+                    behaviour.behaviour_at(game_r, text, part, out, start)
+                    yield am.changed(am.atoms(out), am.atoms(base_c))
+
+            _dump_stream(self._path('ref_{}'.format(k)), ref_parts())
+            say('reference {} of {} done'.format(len(self.changes),
+                                                 len(full)))
+
+    def _path(self, name):
+        return os.path.join(self.directory, name + '.pkl')
+
+    def parts(self):
+        """(start, states, base Behaviour, {cid: changed atoms}) per
+        chunk, in order of S; the owners are the loading references, in
+        the order `_Refs.owners` has them."""
+        streams = [_read_stream(self._path('ref_{}'.format(k)))
+                   for k in range(len(self.cids))]
+        for start, states, base_c, *crs in zip(
+                self.starts, _read_stream(self._path('states')),
+                _read_stream(self._path('base')), *streams):
+            yield start, states, base_c, dict(zip(self.cids, crs))
+
+    def fields(self):
+        return {name: getattr(self, name) for name in self.FIELDS}
+
+    @classmethod
+    def opened(cls, directory, fields):
+        self = cls.__new__(cls)
+        self.directory = directory
+        self.__dict__.update(fields)
+        return self
+
+
+def _fresh(like):
+    """An empty Behaviour with the loading status and roles of `like`."""
+    out = behaviour.Behaviour()
+    out.loads, out.error, out.roles = like.loads, like.error, like.roles
+    return out
+
+
+def evaluate_stream(refs, job):
+    """`evaluate` over a `_StreamRefs`: the same row, chunk by chunk."""
+    from lgref.bench import ablation_metrics as am
+    (game, method, procedure, index, text, touched, empty, n_relaxed,
+     n_protected, draw) = job
+    try:
+        kinds = ('exactness', 'collateral', 'shortfall')
+        game_c, cand = behaviour.open_for_behaviour(text)
+        error, caused, changes = cand.error, None, False
+        n_changed, by_type, hit = 0, {}, set()
+        per_ref = {cid: {'n': dict.fromkeys(kinds, 0),
+                         'kind': {k: am.kind_counts(()) for k in kinds},
+                         'damaged': {}, 'unowned': 0}
+                   for cid in refs.cids}
+        if game_c is None:
+            changes = True
+        for start, states, base_c, crs in (refs.parts() if game_c
+                                           is not None else ()):
+            part = _fresh(cand)
+            behaviour.behaviour_at(game_c, text, states, part, start)
+            if part.error:
+                error = part.error
+            first = behaviour.first_caused(behaviour._defects(part)
+                                           - behaviour._defects(base_c))
+            if first is not None and caused is None:
+                caused = first
+            changes = changes or behaviour.changes_anything(base_c, part)
+            ca = am.changed(am.atoms(part), am.atoms(base_c))
+            del part
+            n_changed += len(ca)
+            types, rules = am.scatter_parts(ca, crs)
+            for t, n in types.items():
+                by_type[t] = by_type.get(t, 0) + n
+            hit |= rules
+            for cid, cr in crs.items():
+                got = per_ref[cid]
+                collateral = ca - cr
+                for name, atoms_ in (('exactness', ca ^ cr),
+                                     ('collateral', collateral),
+                                     ('shortfall', cr - ca)):
+                    got['n'][name] += len(atoms_)
+                    for k, n in am.kind_counts(atoms_).items():
+                        got['kind'][name][k] += n
+                for atom in collateral:
+                    owners = [o for o, atoms_o in crs.items()
+                              if o != cid and atom in atoms_o]
+                    if not owners:
+                        got['unowned'] += 1
+                    for o in owners:
+                        got['damaged'][o] = got['damaged'].get(o, 0) + 1
+        if empty:
+            valid, reason = False, 'empty'
+        else:
+            valid, reason = behaviour.validity_from(
+                text, cand.loads, error, caused, refs.base_roles)
+        row = {'game': game, 'method': method, 'procedure': procedure,
+               'draw': draw, 'group': index, 'empty': empty,
+               'valid': valid, 'invalid_reason': None if valid else reason,
+               'changes': (not empty) and changes,
+               'touched': sorted(touched), 'n_relaxed': n_relaxed,
+               'n_protected': n_protected, 'changes_by_ref': {}}
+        row['scatter'] = (am.scatter_from(by_type, hit) if cand.loads
+                          else None)
+        row['n_changed_atoms'] = n_changed if cand.loads else None
+        for cid, change in refs.changes.items():
+            results = probes.run_probes(text, change)
+            passed = sorted(p for p, (ok, _r) in results.items() if ok)
+            ref_touched = refs.touched[cid]
+            union = set(touched) | ref_touched
+            ablation = None
+            if cand.loads and cid in per_ref:
+                got = per_ref[cid]
+                ablation = {
+                    'exactness': got['n']['exactness'],
+                    'collateral': got['n']['collateral'],
+                    'shortfall': got['n']['shortfall'],
+                    'exactness_by_kind': got['kind']['exactness'],
+                    'collateral_by_kind': got['kind']['collateral'],
+                    'shortfall_by_kind': got['kind']['shortfall'],
+                    'rules_broken': sorted(got['damaged']),
+                    'damage_by_rule': dict(sorted(got['damaged'].items())),
+                    'collateral_unowned': got['unowned']}
+            row['changes_by_ref'][cid] = {
+                'probes_passed': passed, 'n_probes': len(results),
+                'all_probes': len(passed) == len(results),
+                'edit_jaccard': (len(set(touched) & ref_touched)
+                                 / float(len(union)) if union else None),
+                'ablation': ablation}
+        return row
+    except Exception as error:                    # noqa: BLE001
+        return failed_row(game, method, procedure, index,
+                          '{}: {}'.format(type(error).__name__, error))
+
+
 # ---- the cache of the reference side (#499, round time) --------------------
 #
 # The state set, the base behaviour and each full reference's changed
@@ -240,9 +609,13 @@ _KEYED_SOURCES = ('behaviour.py', 'probes.py', 'wellformed.py',
 
 
 def cache_key(game, base_text):
-    """SHA-256 of everything the reference side depends on."""
+    """SHA-256 of everything the reference side depends on, the sampler
+    in force included (#627)."""
     import hashlib
+    from lgref.bench import catalog
     h = hashlib.sha256(base_text.encode('utf-8'))
+    if catalog.stage_in_force(OLD_SAMPLER_STAGE):
+        h.update(OLD_SAMPLER_STAGE.encode('ascii'))
     with open(os.path.join(probes.FULL_VARIANT_DIR, game + '.yaml'),
               'rb') as handle:
         h.update(handle.read())
@@ -279,6 +652,41 @@ def _load_refs(game, base_text, cache):
                         protocol=4)
         os.replace(path + '.tmp', path)
     return states, how, refs, time.time() - started, False
+
+
+def _load_stream_refs(game, base_text, cache):
+    """(how, `_StreamRefs`, seconds, from cache, temporary directory or
+    None). Without `cache` the chunks go to a temporary directory, which
+    the caller removes (`shutil.rmtree`) when the game is done."""
+    import pickle  # nosec B403: our own cache files, written below
+    import shutil
+    import tempfile
+    started = time.time()
+    if cache:
+        os.makedirs(cache, exist_ok=True)
+        directory = os.path.join(cache, 'stream_{}_{}'.format(
+            game, cache_key(game, base_text)))
+        meta = os.path.join(directory, 'meta.pkl')
+        if os.path.exists(meta):
+            with open(meta, 'rb') as handle:
+                how, fields = pickle.load(handle)  # nosec B301
+            return (how, _StreamRefs.opened(directory, fields),
+                    time.time() - started, True, None)
+        building = directory + '.tmp'
+        shutil.rmtree(building, ignore_errors=True)
+        temporary = None
+    else:
+        building = temporary = tempfile.mkdtemp(prefix='lgref_refs_')
+    os.makedirs(building, exist_ok=True)
+    _n, how = full_state_chunks(game, base_text,
+                                os.path.join(building, 'states.pkl'))
+    refs = _StreamRefs(game, base_text, None, building)
+    if cache:
+        with open(os.path.join(building, 'meta.pkl'), 'wb') as handle:
+            pickle.dump((how, refs.fields()), handle, protocol=4)
+        os.replace(building, directory)
+        refs = _StreamRefs.opened(directory, refs.fields())
+    return how, refs, time.time() - started, False, temporary
 
 
 class _RowCache(object):
@@ -323,8 +731,19 @@ def game_rows(game, groupings, cache=None):
     with open(catalog.game_path(game)) as handle:
         base_text = handle.read()
     nodes = ex._nodes(game)
-    states, how, refs, ref_seconds, cached = _load_refs(game, base_text,
-                                                        cache)
+    how, refs, ref_seconds, cached, temporary = _load_stream_refs(
+        game, base_text, cache)
+    try:
+        return _game_rows(game, groupings, cache, base_text, nodes, how,
+                          refs, ref_seconds, cached, started)
+    finally:
+        if temporary:
+            import shutil
+            shutil.rmtree(temporary, ignore_errors=True)
+
+
+def _game_rows(game, groupings, cache, base_text, nodes, how, refs,
+               ref_seconds, cached, started):
     store = _RowCache(cache, game, cache_key(game, base_text)
                       if cache else None)
     rows, evaluated, reused = [], 0, 0
@@ -358,7 +777,7 @@ def game_rows(game, groupings, cache=None):
                     row.update(valid=False, invalid_reason='empty',
                                changes=False)
                 rows.append(row)
-    setup = {'state_set': how, 'n_states': len(states),
+    setup = {'state_set': how, 'n_states': refs.n_states,
              'changes': {cid: {'kind': c.kind, 'rule': c.rule,
                                'touched': sorted(refs.touched[cid])}
                          for cid, c in refs.changes.items()},
