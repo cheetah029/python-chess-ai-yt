@@ -60,7 +60,8 @@ on either side):
   - kriegtictactoe: 1 invariance cell;
   - light_cycles_3p: 4 invariance cells and 6 lost right pairs, though touching wins 2 rules
     there (2/4/0).
-- **Against V0, V1, V2.0 and V2.1:** no game is strictly better under the strict rule.
+- **Against V0, V1, V2.0 and V2.1:** under the strict rule, strictly better only on montyhall
+  against V2.1; on no game against V0, V1 or V2.0 (corrected 2026-12-20, #624).
 
 ## 1. How the verdict is scored
 
@@ -146,9 +147,10 @@ the main result, K2 smallest the variation.
   - corridor: 2/0/4 against V0, 0/1/5 against V2.0.
 - On dobutsu_shogi, drop_shogi_mini, race_dice and corridor, V2.3 ties V2.2 and C3F on every
   removal rule, so these losses are shared with V2.2 and C3F, not new in V2.3.
-- Every game has at least one removal-rule loss to some older version, so under the strict rule
-  V2.3 is not strictly better than V0, V1, V2.0 or V2.1 on any game. Per game, with the strict
-  and net pair rules, see `final_tables.md`.
+- Under the strict rule V2.3 is strictly better than V2.1 on montyhall only, and on no game
+  against V0, V1 or V2.0. Per game, with the strict and net pair rules, see `final_tables.md`.
+  (Corrected 2026-12-20, #624: this line said "on no game", reasoning from a removal loss to
+  *some* older version; montyhall has none against V2.1.)
 - **One-statement groups:** V2.3 has 1 on montyhall and 1 on peg_solitaire, 0 elsewhere. V0 and
   V1 have none. V2.0 has many (up to 38 on homestead).
 
