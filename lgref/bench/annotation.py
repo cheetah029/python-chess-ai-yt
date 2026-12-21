@@ -711,6 +711,38 @@ RULES = {
         'coin. Both see the bids and the winner. At the end, each bidder\'s '
         'value won plus coins left decides: the higher total wins, equal '
         'totals draw.'),
+    'monopoly': (
+        'Monopoly for two players, car and hat, on the real board (US '
+        'edition), each starting on go with 1,500; a chance roll decides who '
+        'moves first. A turn: roll two dice and move clockwise; passing or '
+        'landing on go earns 200; doubles roll again, and a third double in '
+        'a turn goes straight to jail. Landing on an unowned lot, railroad or '
+        'utility, the player may buy it at its price (raising money first if '
+        'needed); otherwise it is auctioned, the other player bidding first, '
+        'each in turn raising by 1, 10 or 100 within their cash or dropping '
+        'out, and the last one left pays their bid (nobody bidding: the bank '
+        'keeps it). Landing on the other player\'s unmortgaged property pays '
+        'rent: a lot\'s printed rent, doubled when unimproved and the owner '
+        'holds the whole colour group, or its rent with 1-4 houses or a '
+        'hotel; a railroad 25, 50, 100 or 200 by how many the owner holds; a '
+        'utility 4 times the dice, or 10 times with both. Income tax costs '
+        '200, luxury tax 100. Chance and community chest draw a card from '
+        'their deck (the real 2008-2021 cards: advancing to named squares or '
+        'the nearest railroad or utility, going back three, going to jail, '
+        'Get Out of Jail Free, money from or to the bank or the other player, '
+        'repairs by houses and hotels); decks are reshuffled when empty. In '
+        'jail a player may pay 50 or use the card before rolling, or roll for '
+        'doubles (freed, moving without rolling again); the third failure '
+        'pays 50 and moves. The owner of a whole unmortgaged group may build '
+        'houses evenly, the fifth being a hotel, from the bank\'s 32 houses '
+        'and 12 hotels; buildings sell back at half price, evenly. A property '
+        'with no building in its group may be mortgaged for half its price '
+        'and unmortgaged for that plus 10%; it then charges no rent. Building '
+        'and mortgaging happen on one\'s own turn. A player who owes more '
+        'than their cash must sell and mortgage; one who still cannot pay is '
+        'bankrupt and loses. No trading. After 400 turns the richer player '
+        'wins, counting cash, properties at price (mortgaged at half) and '
+        'buildings at cost; equal assets draw.'),
     'synth_independent': _SYNTH_RULES,
     'synth_shared': _SYNTH_RULES,
     'synth_redundant': _SYNTH_RULES + (

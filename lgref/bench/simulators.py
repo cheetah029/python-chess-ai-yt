@@ -3330,6 +3330,660 @@ SIMULATORS.update({
 })
 
 
+class Monopoly(object):
+    """Monopoly for two players, car and hat: the real board, prices,
+    rents, houses and hotels, the 2008-2021 US Chance and Community
+    Chest cards, jail, mortgages, auctions, debts and bankruptcy, and
+    the rulebook's time-limit game at 400 turns (the richer player wins,
+    assets as the rulebook counts them). No trading; management only on
+    the player's own turn (and while owing or deciding to buy). Money as
+    six decimal digits, turns as three."""
+
+    roles = ('car', 'hat', 'random')
+    PLAYERS = ('car', 'hat')
+    OTHER = {'car': 'hat', 'hat': 'car'}
+    SQUARES = (
+        'go', 'mediterranean_avenue', 'community_chest_1', 'baltic_avenue',
+        'income_tax', 'reading_railroad', 'oriental_avenue', 'chance_1',
+        'vermont_avenue', 'connecticut_avenue', 'jail', 'st_charles_place',
+        'electric_company', 'states_avenue', 'virginia_avenue',
+        'pennsylvania_railroad', 'st_james_place', 'community_chest_2',
+        'tennessee_avenue', 'new_york_avenue', 'free_parking',
+        'kentucky_avenue', 'chance_2', 'indiana_avenue', 'illinois_avenue',
+        'b_and_o_railroad', 'atlantic_avenue', 'ventnor_avenue',
+        'water_works', 'marvin_gardens', 'go_to_jail', 'pacific_avenue',
+        'north_carolina_avenue', 'community_chest_3', 'pennsylvania_avenue',
+        'short_line', 'chance_3', 'park_place', 'luxury_tax', 'boardwalk')
+    # lot: group, price, rent unimproved / 1-4 houses / hotel
+    LOTS = {
+        'mediterranean_avenue': ('brown', 60, (2, 10, 30, 90, 160, 250)),
+        'baltic_avenue': ('brown', 60, (4, 20, 60, 180, 320, 450)),
+        'oriental_avenue': ('light_blue', 100, (6, 30, 90, 270, 400, 550)),
+        'vermont_avenue': ('light_blue', 100, (6, 30, 90, 270, 400, 550)),
+        'connecticut_avenue': ('light_blue', 120,
+                               (8, 40, 100, 300, 450, 600)),
+        'st_charles_place': ('pink', 140, (10, 50, 150, 450, 625, 750)),
+        'states_avenue': ('pink', 140, (10, 50, 150, 450, 625, 750)),
+        'virginia_avenue': ('pink', 160, (12, 60, 180, 500, 700, 900)),
+        'st_james_place': ('orange', 180, (14, 70, 200, 550, 750, 950)),
+        'tennessee_avenue': ('orange', 180, (14, 70, 200, 550, 750, 950)),
+        'new_york_avenue': ('orange', 200, (16, 80, 220, 600, 800, 1000)),
+        'kentucky_avenue': ('red', 220, (18, 90, 250, 700, 875, 1050)),
+        'indiana_avenue': ('red', 220, (18, 90, 250, 700, 875, 1050)),
+        'illinois_avenue': ('red', 240, (20, 100, 300, 750, 925, 1100)),
+        'atlantic_avenue': ('yellow', 260, (22, 110, 330, 800, 975, 1150)),
+        'ventnor_avenue': ('yellow', 260, (22, 110, 330, 800, 975, 1150)),
+        'marvin_gardens': ('yellow', 280, (24, 120, 360, 850, 1025, 1200)),
+        'pacific_avenue': ('green', 300, (26, 130, 390, 900, 1100, 1275)),
+        'north_carolina_avenue': ('green', 300,
+                                  (26, 130, 390, 900, 1100, 1275)),
+        'pennsylvania_avenue': ('green', 320,
+                                (28, 150, 450, 1000, 1200, 1400)),
+        'park_place': ('dark_blue', 350, (35, 175, 500, 1100, 1300, 1500)),
+        'boardwalk': ('dark_blue', 400, (50, 200, 600, 1400, 1700, 2000)),
+    }
+    HOUSE_PRICE = {'brown': 50, 'light_blue': 50, 'pink': 100,
+                   'orange': 100, 'red': 150, 'yellow': 150, 'green': 200,
+                   'dark_blue': 200}
+    RAILROADS = ('reading_railroad', 'pennsylvania_railroad',
+                 'b_and_o_railroad', 'short_line')
+    UTILITIES = ('electric_company', 'water_works')
+    TAX = {'income_tax': 200, 'luxury_tax': 100}
+    DECK_AT = {'chance_1': 'chance', 'chance_2': 'chance',
+               'chance_3': 'chance', 'community_chest_1': 'community_chest',
+               'community_chest_2': 'community_chest',
+               'community_chest_3': 'community_chest'}
+    DECKS = {
+        'chance': ('advance_to_boardwalk', 'advance_to_go',
+                   'advance_to_illinois_avenue',
+                   'advance_to_st_charles_place', 'nearest_railroad_a',
+                   'nearest_railroad_b', 'nearest_utility', 'bank_dividend',
+                   'get_out_of_jail_free', 'go_back_three', 'go_to_jail',
+                   'general_repairs', 'speeding_fine',
+                   'trip_to_reading_railroad', 'chairman_of_the_board',
+                   'building_loan'),
+        'community_chest': ('advance_to_go', 'bank_error', 'doctors_fee',
+                            'sale_of_stock', 'get_out_of_jail_free',
+                            'go_to_jail', 'holiday_fund',
+                            'income_tax_refund', 'birthday',
+                            'life_insurance', 'hospital_fees', 'school_fees',
+                            'consultancy_fee', 'street_repairs',
+                            'beauty_contest', 'inheritance')}
+    COLLECT = {'bank_dividend': 50, 'building_loan': 150, 'bank_error': 200,
+               'sale_of_stock': 50, 'holiday_fund': 100,
+               'income_tax_refund': 20, 'life_insurance': 100,
+               'consultancy_fee': 25, 'beauty_contest': 10,
+               'inheritance': 100}
+    FEE = {'speeding_fine': 15, 'doctors_fee': 50, 'hospital_fees': 100,
+           'school_fees': 50}
+    ADVANCE = {'advance_to_go': 'go', 'advance_to_boardwalk': 'boardwalk',
+               'advance_to_illinois_avenue': 'illinois_avenue',
+               'advance_to_st_charles_place': 'st_charles_place',
+               'trip_to_reading_railroad': 'reading_railroad'}
+    NEAREST = {'nearest_railroad_a': 'railroad',
+               'nearest_railroad_b': 'railroad', 'nearest_utility': 'utility'}
+    REPAIR = {'general_repairs': (25, 100), 'street_repairs': (40, 115)}
+    LIMIT = 400
+
+    # ---- reading and writing states -----------------------------------
+
+    def price(self, s):
+        if s in self.LOTS:
+            return self.LOTS[s][1]
+        return 200 if s in self.RAILROADS else 150
+
+    def mortgage_value(self, s):
+        return self.price(s) // 2
+
+    def unmortgage_price(self, s):
+        return -(-self.mortgage_value(s) * 11 // 10)
+
+    def kind(self, s):
+        if s in self.LOTS:
+            return 'lot'
+        if s in self.RAILROADS:
+            return 'railroad'
+        if s in self.UTILITIES:
+            return 'utility'
+        return None
+
+    @staticmethod
+    def _digits(n, k):
+        text = str(n).rjust(k, '0')
+        if len(text) != k:
+            raise ValueError('{} does not fit {} digits'.format(n, k))
+        return tuple(text)
+
+    def initial(self):
+        facts = {('opening',), ('bankhouses', '32'), ('bankhotels', '12'),
+                 ('played', '0', '0', '0')}
+        for p in self.PLAYERS:
+            facts.add(('pos', p, 'go'))
+            facts.add(('cash', p) + self._digits(1500, 6))
+        for d, cards in self.DECKS.items():
+            facts |= {('unused', d, c) for c in cards}
+        return frozenset(facts)
+
+    def _read(self, state):
+        s = {'pos': {}, 'cash': {}, 'unused': {d: set() for d in self.DECKS},
+             'owner': {}, 'houses': {}, 'hotel': set(), 'mortgaged': set(),
+             'jailed': {}, 'holds': set(), 'bonus': set(), 'doubles': 0,
+             'flags': set(), 'bankrupt': set()}
+        for f in state:
+            k = f[0]
+            if len(f) == 1:
+                s['flags'].add(k)
+            elif k in ('pos', 'owner', 'jailed'):
+                s[k][f[1]] = int(f[2]) if k == 'jailed' else f[2]
+            elif k == 'cash':
+                s['cash'][f[1]] = int(''.join(f[2:]))
+            elif k == 'unused':
+                s['unused'][f[1]].add(f[2])
+            elif k == 'houses':
+                s['houses'][f[1]] = int(f[2])
+            elif k in ('hotel', 'mortgaged', 'bonus', 'bankrupt'):
+                s[k].add(f[1])
+            elif k == 'holds':
+                s['holds'].add((f[1], f[2]))
+            elif k in ('bankhouses', 'bankhotels', 'doubles'):
+                s[k] = int(f[1])
+            elif k == 'played':
+                s['played'] = int(''.join(f[1:]))
+            elif k in ('rolled', 'thrown'):
+                s[k] = (int(f[1]), int(f[2]))
+            elif k == 'owe':
+                s['owe'] = (f[1], f[2], int(''.join(f[3:])))
+            elif k == 'bid':
+                s['bid'] = int(''.join(f[1:]))
+            elif k in ('turn', 'auction', 'bidder', 'leader'):
+                s[k] = f[1]
+            else:
+                raise ValueError(f)
+        return s
+
+    def _write(self, s):
+        facts = {(flag,) for flag in s['flags']}
+        for p, sq in s['pos'].items():
+            facts.add(('pos', p, sq))
+        for p, n in s['cash'].items():
+            if n < 0:
+                raise ValueError('negative cash {}'.format(n))
+            facts.add(('cash', p) + self._digits(n, 6))
+        for d, cards in s['unused'].items():
+            facts |= {('unused', d, c) for c in cards}
+        facts |= {('owner', sq, p) for sq, p in s['owner'].items()}
+        facts |= {('houses', sq, str(n)) for sq, n in s['houses'].items()}
+        facts |= {('hotel', sq) for sq in s['hotel']}
+        facts |= {('mortgaged', sq) for sq in s['mortgaged']}
+        facts |= {('jailed', p, str(n)) for p, n in s['jailed'].items()}
+        facts |= {('holds', p, d) for p, d in s['holds']}
+        facts |= {('bonus', k) for k in s['bonus']}
+        facts |= {('bankrupt', p) for p in s['bankrupt']}
+        facts.add(('bankhouses', str(s['bankhouses'])))
+        facts.add(('bankhotels', str(s['bankhotels'])))
+        facts.add(('played',) + self._digits(s['played'], 3))
+        if s['doubles']:
+            facts.add(('doubles', str(s['doubles'])))
+        for k in ('rolled', 'thrown'):
+            if s.get(k):
+                facts.add((k, str(s[k][0]), str(s[k][1])))
+        if s.get('owe'):
+            p, c, n = s['owe']
+            facts.add(('owe', p, c) + self._digits(n, 6))
+        if s.get('bid') is not None:
+            facts.add(('bid',) + self._digits(s['bid'], 6))
+        for k in ('turn', 'auction', 'bidder', 'leader'):
+            if s.get(k):
+                facts.add((k, s[k]))
+        return frozenset(facts)
+
+    # ---- what the state says ------------------------------------------
+
+    def _level(self, s, sq):
+        if sq in s['hotel']:
+            return 5
+        return s['houses'].get(sq, 0)
+
+    def _group(self, sq):
+        g = self.LOTS[sq][0]
+        return [t for t in self.LOTS if self.LOTS[t][0] == g]
+
+    def _monopoly(self, s, p, sq):
+        return all(s['owner'].get(t) == p for t in self._group(sq))
+
+    def _here(self, s):
+        return s['pos'][s['turn']]
+
+    def _settling(self, s):
+        return 'arrived' in s['flags'] and not s.get('owe')
+
+    def _offer(self, s):
+        if not self._settling(s):
+            return None
+        sq = self._here(s)
+        if self.kind(sq) and sq not in s['owner']:
+            return sq
+        return None
+
+    def _charging(self, s):
+        """(owner, square) when the player on turn must pay rent here."""
+        if not self._settling(s):
+            return None
+        sq = self._here(s)
+        q = s['owner'].get(sq)
+        if q is None or q == s['turn'] or sq in s['mortgaged']:
+            return None
+        return q, sq
+
+    def _count(self, s, q, kind):
+        group = self.RAILROADS if kind == 'railroad' else self.UTILITIES
+        return sum(1 for t in group if s['owner'].get(t) == q)
+
+    def _needthrow(self, s):
+        c = self._charging(s)
+        return bool(c and c[1] in self.UTILITIES and
+                    'utility' in s['bonus'] and not s.get('thrown'))
+
+    def _fare(self, s):
+        c = self._charging(s)
+        if not c:
+            return None
+        q, sq = c
+        if sq in self.LOTS:
+            level = self._level(s, sq)
+            rent = self.LOTS[sq][2][level]
+            if level == 0 and self._monopoly(s, q, sq):
+                rent *= 2
+            return rent
+        if sq in self.RAILROADS:
+            rent = {1: 25, 2: 50, 3: 100, 4: 200}[
+                self._count(s, q, 'railroad')]
+            return rent * 2 if 'railroad' in s['bonus'] else rent
+        if 'utility' in s['bonus']:
+            return 10 * sum(s['thrown']) if s.get('thrown') else None
+        times = {1: 4, 2: 10}[self._count(s, q, 'utility')]
+        return times * sum(s['rolled'])
+
+    def _needdraw(self, s):
+        if not self._settling(s):
+            return None
+        return self.DECK_AT.get(self._here(s))
+
+    def _debt(self, s):
+        """(debtor, creditor, amount) or None."""
+        if s.get('owe'):
+            return s['owe']
+        fare = self._fare(s)
+        if fare is not None:
+            return s['turn'], self._charging(s)[0], fare
+        if self._settling(s) and self._here(s) in self.TAX:
+            return s['turn'], 'bank', self.TAX[self._here(s)]
+        return None
+
+    def _busy(self, s):
+        return bool({'opening', 'rolling'} & s['flags'] or s.get('auction')
+                    or self._needthrow(s) or self._needdraw(s) or
+                    self._offer(s) or self._debt(s))
+
+    def _behind(self, s, sq):
+        return any(self._level(s, t) < self._level(s, sq)
+                   for t in self._group(sq))
+
+    def _ahead(self, s, sq):
+        return any(self._level(s, t) > self._level(s, sq)
+                   for t in self._group(sq))
+
+    def _mortgageable(self, s, p):
+        out = []
+        for sq, o in s['owner'].items():
+            if o != p or sq in s['mortgaged']:
+                continue
+            if sq in self.LOTS and any(
+                    self._level(s, t) for t in self._group(sq)):
+                continue
+            out.append(sq)
+        return out
+
+    def _raising(self, s, p):
+        """The ways `p` may raise money: sell a house, a hotel, mortgage."""
+        out = []
+        for sq, o in s['owner'].items():
+            if o != p:
+                continue
+            if s['houses'].get(sq) and not self._ahead(s, sq):
+                out.append(('sell_house', sq))
+            if sq in s['hotel'] and s['bankhouses'] >= 4:
+                out.append(('sell_hotel', sq))
+        out += [('mortgage', sq) for sq in self._mortgageable(s, p)]
+        return out
+
+    def legal(self, state, role):
+        s = self._read(state)
+        if role == 'random':
+            if 'opening' in s['flags']:
+                return [('first', p) for p in self.PLAYERS]
+            if 'rolling' in s['flags'] or self._needthrow(s):
+                return [('dice', str(a), str(b)) for a in range(1, 7)
+                        for b in range(1, 7)]
+            deck = self._needdraw(s)
+            if deck:
+                left = s['unused'][deck]
+                if not left:
+                    left = set(self.DECKS[deck]) - (
+                        {'get_out_of_jail_free'}
+                        if any(d == deck for _p, d in s['holds']) else set())
+                return [('draw', c) for c in sorted(left)]
+            return ['noop']
+        p = role
+        out = []
+        busy = self._busy(s)
+        idle = s.get('turn') == p and not busy
+        debt = self._debt(s)
+        indebt = bool(debt and debt[0] == p)
+        deciding = bool(self._offer(s) and s.get('turn') == p)
+        cash = s['cash'][p]
+        if idle:
+            mayroll = 'mayroll' in s['flags']
+            out.append('roll' if mayroll else 'end')
+            if mayroll and p in s['jailed']:
+                if cash >= 50:
+                    out.append('pay_fine')
+                out += [('use_card', d) for q, d in s['holds'] if q == p]
+            for sq, o in s['owner'].items():
+                if o != p:
+                    continue
+                if sq in s['mortgaged']:
+                    if cash >= self.unmortgage_price(sq):
+                        out.append(('unmortgage', sq))
+                    continue
+                if sq not in self.LOTS or not self._monopoly(s, p, sq):
+                    continue
+                if any(t in s['mortgaged'] for t in self._group(sq)):
+                    continue
+                level = self._level(s, sq)
+                supply = (level < 4 and s['bankhouses'] > 0) or \
+                    (level == 4 and s['bankhotels'] > 0)
+                if supply and not self._behind(s, sq) and \
+                        cash >= self.HOUSE_PRICE[self.LOTS[sq][0]]:
+                    out.append(('build', sq))
+        if idle or indebt or deciding:
+            out += self._raising(s, p)
+        if deciding:
+            out.append('decline')
+            if cash >= self.price(self._here(s)):
+                out.append('buy')
+        if indebt:
+            if cash >= debt[2]:
+                out.append('pay')
+            elif not self._raising(s, p):
+                out.append('bankrupt')
+        if s.get('bidder') == p:
+            out.append('drop')
+            out += [('raise', str(k)) for k in (1, 10, 100)
+                    if s['bid'] + k <= cash]
+        return out or ['noop']
+
+    def terminal(self, state):
+        s = self._read(state)
+        return bool(s['bankrupt']) or s['played'] == self.LIMIT
+
+    def assets(self, s, p):
+        total = s['cash'][p]
+        for sq, o in s['owner'].items():
+            if o != p:
+                continue
+            if sq in s['mortgaged']:
+                total += self.mortgage_value(sq)
+            else:
+                total += self.price(sq)
+                if sq in self.LOTS:
+                    total += self._level(s, sq) * \
+                        self.HOUSE_PRICE[self.LOTS[sq][0]]
+        return total
+
+    def goals(self, state):
+        s = self._read(state)
+        if s['bankrupt']:
+            loser = list(s['bankrupt'])[0]
+            return {loser: {0}, self.OTHER[loser]: {100}, 'random': {0}}
+        a = {p: self.assets(s, p) for p in self.PLAYERS}
+        if a['car'] == a['hat']:
+            return {'car': {50}, 'hat': {50}, 'random': {0}}
+        w = max(a, key=a.get)
+        return {w: {100}, self.OTHER[w]: {0}, 'random': {0}}
+
+    # ---- moves ----------------------------------------------------------
+
+    def _ahead_squares(self, start, stop):
+        """Squares from the one after `start` up to the first for which
+        stop(square) holds."""
+        i = self.SQUARES.index(start)
+        out = []
+        while True:
+            i = (i + 1) % 40
+            out.append(self.SQUARES[i])
+            if stop(self.SQUARES[i]):
+                return out
+
+    def _repairs(self, s, p, card):
+        house, hotel = self.REPAIR[card]
+        total = 0
+        for sq, o in s['owner'].items():
+            if o == p and sq in self.LOTS:
+                level = self._level(s, sq)
+                total += hotel if level == 5 else house * level
+        return total
+
+    def next(self, state, moves):
+        s = self._read(state)
+        old = self._read(state)
+        flags = s['flags']
+        p = s.get('turn')
+        delta = {}
+        keep = False
+        arrive = None          # a square the player on turn arrives at
+        jailing = False
+        mr = moves['random']
+        act = [(q, moves[q]) for q in self.PLAYERS if moves[q] != 'noop']
+        mover, move = act[0] if act else (None, None)
+        name = move if isinstance(move, str) else (move[0] if move else None)
+        debt = self._debt(old)
+        if old.get('owe'):
+            keep = True
+        if self._needthrow(old):
+            keep = True
+        if debt and name != 'pay':
+            keep = True
+        if self._offer(old) and name not in ('buy', 'decline'):
+            keep = True
+        flags.discard('opening')
+        flags.discard('rolling')
+        if not keep:
+            flags.discard('arrived')
+            s['bonus'] = set()
+            s['thrown'] = None
+        if mr != 'noop' and mr[0] == 'first':
+            s['turn'] = mr[1]
+            flags.add('mayroll')
+        elif mr != 'noop' and mr[0] == 'dice' and 'rolling' in old['flags']:
+            a, b = int(mr[1]), int(mr[2])
+            s['rolled'] = (a, b)
+            jailed = p in old['jailed']
+            n = old['jailed'].get(p)
+            staysin = a != b and jailed and n < 2
+            forced = a != b and jailed and n == 2
+            speeding = a == b and old['doubles'] == 2
+            s['doubles'] = 0
+            s['jailed'].pop(p, None)
+            if staysin:
+                s['jailed'][p] = n + 1
+            if forced:
+                s['owe'] = (p, 'bank', 50)
+            if speeding:
+                jailing = True
+            elif not staysin:
+                i = self.SQUARES.index(old['pos'][p])
+                if i + a + b >= 40:
+                    delta[p] = 200
+                dest = self.SQUARES[(i + a + b) % 40]
+                if dest == 'go_to_jail':
+                    jailing = True
+                else:
+                    arrive = dest
+                    if a == b and not jailed:
+                        s['doubles'] = old['doubles'] + 1
+                        flags.add('mayroll')
+        elif mr != 'noop' and mr[0] == 'dice':
+            s['thrown'] = (int(mr[1]), int(mr[2]))
+        elif mr != 'noop' and mr[0] == 'draw':
+            card = mr[1]
+            deck = self._needdraw(old)
+            if not old['unused'][deck]:
+                s['unused'][deck] = set(self.DECKS[deck]) - (
+                    {'get_out_of_jail_free'}
+                    if any(d == deck for _q, d in old['holds']) else set())
+            s['unused'][deck].discard(card)
+            q = self.OTHER[p]
+            here = old['pos'][p]
+            if card == 'get_out_of_jail_free':
+                s['holds'].add((p, deck))
+            elif card in self.COLLECT:
+                delta[p] = self.COLLECT[card]
+            elif card in self.FEE:
+                s['owe'] = (p, 'bank', self.FEE[card])
+            elif card == 'chairman_of_the_board':
+                s['owe'] = (p, q, 50)
+            elif card == 'birthday':
+                s['owe'] = (q, p, 10)
+            elif card == 'go_to_jail':
+                jailing = True
+            elif card == 'go_back_three':
+                arrive = self.SQUARES[self.SQUARES.index(here) - 3]
+            elif card in self.REPAIR:
+                bill = self._repairs(old, p, card)
+                if bill:
+                    s['owe'] = (p, 'bank', bill)
+            else:
+                if card in self.ADVANCE:
+                    target = self.ADVANCE[card]
+                    path = self._ahead_squares(here, lambda t: t == target)
+                else:
+                    kind = self.NEAREST[card]
+                    path = self._ahead_squares(
+                        here, lambda t: self.kind(t) == kind)
+                    s['bonus'].add(kind)
+                if 'go' in path:
+                    delta[p] = 200
+                arrive = path[-1]
+        if move is not None:
+            q = mover
+            if name == 'roll':
+                flags.add('rolling')
+                flags.discard('mayroll')
+            elif name == 'end':
+                s['turn'] = self.OTHER[q]
+                flags.add('mayroll')
+                s['played'] += 1
+                s['doubles'] = 0
+                s['rolled'] = None
+            elif name == 'pay_fine':
+                delta[q] = -50
+                s['jailed'].pop(q)
+            elif name == 'use_card':
+                s['holds'].discard((q, move[1]))
+                s['jailed'].pop(q)
+            elif name == 'build':
+                sq = move[1]
+                delta[q] = -self.HOUSE_PRICE[self.LOTS[sq][0]]
+                level = self._level(old, sq)
+                if level == 4:
+                    del s['houses'][sq]
+                    s['hotel'].add(sq)
+                    s['bankhouses'] += 4
+                    s['bankhotels'] -= 1
+                else:
+                    s['houses'][sq] = level + 1
+                    s['bankhouses'] -= 1
+            elif name == 'sell_house':
+                sq = move[1]
+                delta[q] = self.HOUSE_PRICE[self.LOTS[sq][0]] // 2
+                s['houses'][sq] -= 1
+                if not s['houses'][sq]:
+                    del s['houses'][sq]
+                s['bankhouses'] += 1
+            elif name == 'sell_hotel':
+                sq = move[1]
+                delta[q] = self.HOUSE_PRICE[self.LOTS[sq][0]] // 2
+                s['hotel'].discard(sq)
+                s['houses'][sq] = 4
+                s['bankhouses'] -= 4
+                s['bankhotels'] += 1
+            elif name == 'mortgage':
+                delta[q] = self.mortgage_value(move[1])
+                s['mortgaged'].add(move[1])
+            elif name == 'unmortgage':
+                delta[q] = -self.unmortgage_price(move[1])
+                s['mortgaged'].discard(move[1])
+            elif name == 'buy':
+                sq = old['pos'][q]
+                s['owner'][sq] = q
+                delta[q] = -self.price(sq)
+            elif name == 'decline':
+                s['auction'] = old['pos'][q]
+                s['bid'] = 0
+                s['bidder'] = self.OTHER[q]
+            elif name in ('raise', 'drop'):
+                sq = old['auction']
+                last = 'lastcall' in old['flags']
+                flags.discard('lastcall')
+                s['leader'] = None
+                close = None
+                if name == 'raise':
+                    bid = old['bid'] + int(move[1])
+                    if last:
+                        close = (q, bid)
+                    else:
+                        s['bid'], s['leader'] = bid, q
+                elif old.get('leader'):
+                    close = (old['leader'], old['bid'])
+                elif last:
+                    close = (None, 0)
+                else:
+                    flags.add('lastcall')
+                if close:
+                    s['auction'] = s['bid'] = s['bidder'] = None
+                    if close[0]:
+                        s['owner'][sq] = close[0]
+                        delta[close[0]] = -close[1]
+                else:
+                    s['bidder'] = self.OTHER[q]
+            elif name == 'pay':
+                debtor, creditor, amount = debt
+                delta[debtor] = -amount
+                if creditor in self.PLAYERS:
+                    delta[creditor] = amount
+                if old.get('owe'):
+                    s['owe'] = None
+            elif name == 'bankrupt':
+                s['bankrupt'].add(q)
+        if jailing:
+            s['pos'][p] = 'jail'
+            s['jailed'][p] = 0
+            flags.discard('mayroll')
+            s['doubles'] = 0
+        if arrive is not None:
+            s['pos'][p] = arrive
+            flags.add('arrived')
+        for q, d in delta.items():
+            s['cash'][q] += d
+        return self._write(s)
+
+
+SIMULATORS.update({
+    'monopoly': Monopoly,
+})
+
+
 # ---- development games, batch 3 (2026-12-14, #578) -------------------------
 
 class PegSolitaire(object):
