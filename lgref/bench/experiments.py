@@ -439,6 +439,9 @@ def rewrite_ablation_rows(games, method='lgref', seed=0, workers=1,
                                  item.text, item.empty))
             rewritten_base = behaviour.behaviour(
                 rewrites.to_text(new_forms), mapped)
+            # the ORIGINAL description's stop, so a rewrite does not
+            # change where its candidates' own-play games stop (#630)
+            rewritten_base.own_stop = behaviour.own_play_stop(base_text)
             args = (states, mapped, inverse, base_atoms, ref_atoms, owners,
                     rewritten_base, bool(records))
             # With `dedupe`, each distinct intervention text is evaluated
@@ -762,6 +765,7 @@ def intervention_rows(games, methods=None, seed=0,
         nodes = _nodes(game)
         states, how = _state_set(game, base_text, records)
         base_beh = behaviour.behaviour(base_text, states)
+        base_beh.own_stop = behaviour.own_play_stop(base_text)
         refs = {}
         for change in probes.load_variants(game)[1]:
             text = probes.variant_text(base_text, change)

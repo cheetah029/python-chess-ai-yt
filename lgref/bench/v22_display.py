@@ -66,7 +66,7 @@ METRICS = (
 #: longest of the base description's random games played to their natural
 #: end (#627; the value and its evidence: protocol.md, Departures, and
 #: docs/paper-a/issue-627-sampler-streaming.md).
-VARIANT_STOP = 2
+VARIANT_STOP = behaviour.VARIANT_STOP
 
 #: The stage under which `full_state_set` uses the sampler of every record
 #: made before #627: every random game stopped at 200 plies.
@@ -129,6 +129,8 @@ def _sample(game, base_text, add):
                     max_plies=None, keep=False, on_state=visit,
                     on_game=lambda _i, _end, moves: lengths.append(moves))
     longest = max(lengths)
+    behaviour._LONGEST[(wellformed.description_id(base_text),
+                        behaviour.BASE_GAMES)] = longest
     stop = VARIANT_STOP * longest
     ended = [0, 0]
 
@@ -298,6 +300,7 @@ class _Refs(object):
         from lgref.bench import ablation_metrics as am
         self.states = states
         self.base = behaviour.behaviour(base_text, states)
+        self.base.own_stop = behaviour.own_play_stop(base_text)
         self.base_atoms = am.atoms(self.base)
         self.changes, self.changed, self.touched = {}, {}, {}
         for change in probes.load_full_variants(game)[1]:
@@ -410,7 +413,7 @@ class _StreamRefs(object):
     r ^ base of each chunk)."""
 
     FIELDS = ('n_states', 'chunk', 'starts', 'base_roles', 'cids',
-              'changes', 'touched', 'loads')
+              'changes', 'touched', 'loads', 'own_stop')
 
     def __init__(self, game, base_text, states, directory, chunk=CHUNK,
                  progress=None):
@@ -430,6 +433,7 @@ class _StreamRefs(object):
         say = progress or (lambda text: None)
         game_b, base = behaviour.open_for_behaviour(base_text)
         self.base_roles = base.roles
+        self.own_stop = behaviour.own_play_stop(base_text)
 
         def state_parts():
             return zip(self.starts, _read_stream(self._path('states')))
@@ -555,7 +559,8 @@ def evaluate_stream(refs, job):
             valid, reason = False, 'empty'
         else:
             valid, reason = behaviour.validity_from(
-                text, cand.loads, error, caused, refs.base_roles)
+                text, cand.loads, error, caused, refs.base_roles,
+                own_stop=getattr(refs, 'own_stop', None))
         row = {'game': game, 'method': method, 'procedure': procedure,
                'draw': draw, 'group': index, 'empty': empty,
                'valid': valid, 'invalid_reason': None if valid else reason,
@@ -616,6 +621,8 @@ def cache_key(game, base_text):
     h = hashlib.sha256(base_text.encode('utf-8'))
     if catalog.stage_in_force(OLD_SAMPLER_STAGE):
         h.update(OLD_SAMPLER_STAGE.encode('ascii'))
+    if catalog.stage_in_force('before630'):
+        h.update(b'before630')
     with open(os.path.join(probes.FULL_VARIANT_DIR, game + '.yaml'),
               'rb') as handle:
         h.update(handle.read())

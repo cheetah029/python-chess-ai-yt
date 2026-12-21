@@ -48,6 +48,52 @@ BASE_GAMES = 200
 VARIANT_GAMES = 50
 VALIDITY_GAMES = 40
 
+#: The stop of a random game of a description that may never end (a
+#: rule-removed variant, or a candidate's own-play games in `validity`),
+#: as a multiple of L, the longest of the base description's
+#: `BASE_GAMES` random games (seed 0) played to their natural end
+#: (#627, #630). It is a variant stop, not a cap: the base games, the
+#: real game, are never cut.
+VARIANT_STOP = 2
+
+#: Records made before #630 read the old limit (every random game of
+#: `state_set` and of `validity`'s own play stopped at 200 plies) under
+#: `catalog.as_of('before630')`; 'before627' implies it (#627 came first).
+OLD_STAGES = ('before627', 'before630')
+
+
+def old_sampler():
+    """Is a stage in force under which random games stop at 200 plies?"""
+    from lgref.bench import catalog
+    return any(catalog.stage_in_force(stage) for stage in OLD_STAGES)
+
+
+#: {(description id, BASE_GAMES): L}, so L is measured once per
+#: description (`longest_base_game`, `state_set`).
+_LONGEST = {}
+
+
+def longest_base_game(base_text):
+    """L: the longest of `BASE_GAMES` random games (seed 0) of the base
+    description, each played to its natural end."""
+    key = (wellformed.description_id(base_text), BASE_GAMES)
+    if key not in _LONGEST:
+        lengths = []
+        wellformed.walk(base_text, games=BASE_GAMES, seed=0,
+                        max_plies=None, keep=False,
+                        on_game=lambda _i, _e, moves: lengths.append(moves))
+        _LONGEST[key] = max(lengths)
+    return _LONGEST[key]
+
+
+def own_play_stop(base_text):
+    """The stop, in moves, of `validity`'s own-play games of a candidate
+    built on `base_text`: `VARIANT_STOP` x L (#630); None under an old
+    stage (they then stop at 200 plies, as before)."""
+    if old_sampler():
+        return None
+    return VARIANT_STOP * longest_base_game(base_text)
+
 
 def state_set(game, base_text=None):
     """(sorted list of states, description of how S was built)."""
@@ -66,6 +112,39 @@ def state_set(game, base_text=None):
     if mode == 'exhaustive':
         states.update(found)
         how = 'probes + all {} reachable states'.format(len(found))
+    elif not old_sampler():
+        texts = [_probes.variant_text(base_text, c) for c in changes]
+        base_states, variant_states = set(), set()
+
+        def visit_base(_i, _ply, state):
+            base_states.add(state)
+
+        lengths = []
+        wellformed.walk(base_text, games=BASE_GAMES, seed=0,
+                        max_plies=None, keep=False, on_state=visit_base,
+                        on_game=lambda _i, _e, moves: lengths.append(moves))
+        longest = max(lengths)
+        _LONGEST[(wellformed.description_id(base_text), BASE_GAMES)] = \
+            longest
+        stop = VARIANT_STOP * longest
+        ended = [0, 0]
+
+        def count(_i, end, _moves):
+            ended[0] += end != 'max_plies'
+            ended[1] += 1
+
+        for text in texts:
+            wellformed.walk(text, games=VARIANT_GAMES, seed=1,
+                            max_plies=stop + 1, keep=False,
+                            on_state=lambda _i, _p, st: variant_states.add(
+                                st), on_game=count)
+        states |= base_states | variant_states
+        how = ('probes + {} base random games to their natural end ({} '
+               'states, longest {} moves) + {} per variant, stopped after '
+               '{} x {} = {} moves ({} states; {} of {} ended)'.format(
+                   BASE_GAMES, len(base_states), longest, VARIANT_GAMES,
+                   VARIANT_STOP, longest, stop, len(variant_states),
+                   ended[0], ended[1]))
     else:
         found, _m = wellformed.walk(base_text, games=BASE_GAMES, seed=0)
         states.update(found)
@@ -110,7 +189,7 @@ class Behaviour(object):
     """Atoms of one description over S. `loads` False means none."""
 
     __slots__ = ('loads', 'error', 'legal', 'terminal', 'goal', 'next',
-                 'sees', 'roles')
+                 'sees', 'roles', 'own_stop')
 
     def __init__(self):
         self.loads = False
@@ -121,6 +200,8 @@ class Behaviour(object):
         self.next = {}       # (s, joint) -> successor_key(state)
         self.sees = {}       # (s, joint, role) -> frozenset of percepts
         self.roles = ()
+        # set on a base description's behaviour: `own_play_stop` (#630)
+        self.own_stop = None
 
 
 _SEES = re.compile(r'(?<![A-Za-z0-9_])sees\s*\(')
@@ -302,7 +383,7 @@ def _defects(beh):
     return out
 
 
-def validity(text, states, cand=None, base=None):
+def validity(text, states, cand=None, base=None, own_stop=None):
     """(valid, reason). `cand` reuses an already computed Behaviour.
 
     S holds probe states that the unmodified game never reaches, and the
@@ -310,12 +391,20 @@ def validity(text, states, cand=None, base=None):
     side to move, say). A defect the candidate shares with `base` at the
     same state is inherited, not caused, so only defects `base` does not
     have count against the candidate.
+
+    `own_stop` is the stop of the candidate's own-play games
+    (`own_play_stop` of the base description, #630), by default `base`'s
+    own; it must be known unless an old stage is in force (they then
+    stop at 200 plies).
     """
     cand = cand or behaviour(text, states)
+    if own_stop is None and base is not None:
+        own_stop = getattr(base, 'own_stop', None)
     inherited = _defects(base) if base is not None else set()
     return validity_from(text, cand.loads, cand.error,
                          first_caused(_defects(cand) - inherited),
-                         base.roles if base is not None else None)
+                         base.roles if base is not None else None,
+                         own_stop=own_stop)
 
 
 def first_caused(caused):
@@ -325,7 +414,8 @@ def first_caused(caused):
                default=None)
 
 
-def validity_from(text, loads, error, caused, base_roles=None):
+def validity_from(text, loads, error, caused, base_roles=None,
+                  own_stop=None):
     """`validity` from what it reads of the candidate's behaviour:
     whether it loads, its last error, and its first caused defect
     (`first_caused`), so a behaviour built chunk by chunk (#627) gives
@@ -350,8 +440,13 @@ def validity_from(text, loads, error, caused, base_roles=None):
         return False, 'state {}: {} has {}'.format(
             index, role, 'no legal move' if kind == 'no legal move'
             else 'two goal values')
+    if own_stop is None and not old_sampler():
+        raise ValueError('validity needs own_stop (own_play_stop of the '
+                         'base description, #630)')
+    plies = 200 if own_stop is None else own_stop + 1
     try:
-        own, _mode = wellformed.walk(text, games=VALIDITY_GAMES, seed=7)
+        own, _mode = wellformed.walk(text, games=VALIDITY_GAMES, seed=7,
+                                     max_plies=plies)
         problems = wellformed.check(text, own)
     except Exception as exc:                       # noqa: BLE001
         return False, 'own play fails: {}: {}'.format(

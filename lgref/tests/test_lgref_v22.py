@@ -381,7 +381,9 @@ def test_light_evaluation_matches_experiment_one_on_nim():
         text = probes.variant_text(base_text, change)
         full[change.id] = (change, behaviour.behaviour(text, states),
                            ex.edited_statements(base_text, text))
-    ex._share(states, behaviour.behaviour(base_text, states), full, False)
+    base_beh = behaviour.behaviour(base_text, states)
+    base_beh.own_stop = behaviour.own_play_stop(base_text)
+    ex._share(states, base_beh, full, False)
     grouping = methods.lgref_v22(nodes, seed=0)
     for procedure in vd.PROCEDURES:
         for k, item, _e in vd.display_interventions(nodes, grouping,
