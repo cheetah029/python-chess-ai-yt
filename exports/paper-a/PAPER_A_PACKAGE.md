@@ -27,8 +27,14 @@ on the unmerged branch of #532 (`claude/v23-value-flow-532`, at
 09ccc2c); numbers from there are copied by hand with their file named.
 Not yet measured: **TO FILL AFTER THE V2.3 FREEZE** (V2.3's test and
 held-out runs, whether it replaces V2.2 as representative, the final
-tables, the human check, the final Royal Chess run). In progress: #559,
-#560 and hidden-information targeted changes (Section 3).
+tables, the human check, the final Royal Chess run). Since 2026-12-19:
+V2.3 was run once on all 18 development games (2026-12-17 to 19); the
+removal check's main measure becomes "touching" (#615, the user's
+decision before the freeze, after the development results); a pooling
+guard (#612) was added, and V2.3 with it (12j) is the version to freeze
+(the user's decision, 2026-12-19). The hidden-information targeted
+changes (#567) and held-out batch 3 (eight games with Monopoly, #584)
+are merged; the freeze follows (the user's decision, 2026-12-20).
 The working title keeps the word "mechanics" as given. Everywhere else
 the project's terminology is used (Section 2).
 
@@ -59,11 +65,12 @@ The protocol asks five questions:
 headline, built on V2.0, is kept in Appendix E):
 
 1. **A benchmark with development, test and held-out sets cut by
-   family** (Section 3): 8 development games (homestead, 303 statements,
-   added in #491; three more joining under #559, in progress), 15 test
-   games (seen: V1, V2.0, V2.1 and V2.2 were each run on them once,
-   after their freezes) and 6 held-out games no method has grouped
-   (6 more being added under #560, in progress). Each game has a
+   family** (Section 3): 18 development games (the original 7;
+   homestead, 303 statements, #491; three relatives, #559; seven of
+   batch 3, #578), 17 test games (seen: V1, V2.0, V2.1 and V2.2 were
+   each run on 15 of them once, after their freezes; two were added
+   under #588) and 12 held-out games no method has grouped (6 of
+   2026-12-08 and 6 of #560; 7 more being added under #584). Each game has a
    provisional reference sheet and blind reference removals of its rules
    (a few rules not covered); targeted rule changes with executable
    probes exist for 12 rules of the 7 frozen development games, 4 of
@@ -167,10 +174,13 @@ encodings of one game, or a game and its variants, are always in the
 same set) and are never pooled. Pinned in `lgref/bench/catalog.py` and
 `lgref/tests/test_paper_a_benchmark.py`.
 
-**Development set (8 games).** The method may be developed, tuned and
+**Development set (18 games).** The method may be developed, tuned and
 debugged on these. The first seven are the development set of the V1,
 V2.0 and V2.1 freezes (`catalog.FROZEN_DEV`); homestead joined on
-2026-12-05 (#491).
+2026-12-05 (#491), three relatives of development games on 2026-12-14
+(#559, below) and the seven development games of batch 3 (#578).
+Results recorded before each addition are read from frozen copies of
+the games (`catalog.as_of`) and are unchanged.
 
 | game | why it is in development |
 |---|---|
@@ -188,9 +198,11 @@ V2.0 and V2.1 freezes (`catalog.FROZEN_DEV`); homestead joined on
 
 *Source: `docs/paper-a/protocol.md`, table 2 (under "The benchmark: development, test and held-out sets"); CSV `tables/protocol__02_the-benchmark-development-test-and-held-out-sets.csv`.*
 
-**Test set (15 games).** No choice is ever made on these; each
-version is scored on them only after its freeze. **Disclosed: the test
-set has been seen.** V1, V2.0, V2.1 and V2.2 were each run on it once,
+**Test set (17 games).** No choice is ever made on these; each
+version is scored on them only after its freeze. Two (English draughts
+and a small hold'em) were added under #588, after the V1-V2.2 freezes.
+**Disclosed: the test set has been seen.** V1, V2.0, V2.1 and V2.2 were
+each run on its first 15 games once,
 after their freezes, so every V2.x result on it was known before V2.3's
 development began (`finish-plan-2026-12-08.md`, decision 1.2). V2.3 is
 developed on development games only; its single test-set run will be
@@ -236,9 +248,10 @@ entry point refuses them; the one final run is unlocked only by a file
 naming the frozen V2.3 commit plus a matching environment variable.
 Their sheets and full-coverage removals (no targeted variants) were
 written by a fresh Claude agent blind to every grouping and result
-(#534). **Six more held-out games are being added under #560**, 12 in
-all (in progress: at least 3 with hidden information or chance, one of
-200+ statements; same procedure).
+(#534). **Six more held-out games were added under #560** (2026-12-14;
+Liar's dice, Mastermind, Pig and Property bring hidden information or chance),
+12 in all, by the same procedure; seven more are being added under
+#584.
 
 | game | statements | kind | check | result |
 |---|---|---|---|---|
@@ -251,15 +264,13 @@ all (in progress: at least 3 with hidden information or chance, one of
 
 *Source: `docs/paper-a/protocol.md`, table 11 (under "The held-out games (2026-12-08)"); CSV `tables/protocol__11_the-held-out-games-2026-12-08.csv`.*
 
-**Joining development (in progress, #559; user's decision
-2026-12-14).** 3x4 Breakthrough (the 5x5 pilot's family), Kriegspiel
+**Joined development (#559; user's decision 2026-12-14).** 3x4 Breakthrough (the 5x5 pilot's family), Kriegspiel
 tic-tac-toe and Kriegspiel 5,5,4 (tic-tac-toe's family) were excluded:
 a relative is in development, so they could not be test games. Joining
-development keeps each family in one set. Until #559 merges the catalog
-lists them as excluded; their sheets, removals and checks are being
-written, for V2.3's battery. They add two hidden-information games to
-development (Monty Hall is the only one today). TO FILL when #559
-merges: their statement counts and results.
+development keeps each family in one set. They add two
+hidden-information games to development (with Monty Hall, three). Their
+statement counts and results are in the V2.3 tables (TO FILL AFTER THE
+V2.3 FREEZE).
 
 **Statements per game** (from the V2.1 display table): development:
 tic-tac-toe 35, Nim 22, Corridor 44, 5x5 Breakthrough 75, 4x4 Othello
@@ -343,7 +354,7 @@ Development set:
 | homestead | `no_drought`: no round-3 drought | targeted; **replaces** a statement | 2 / 2 |
 | homestead | `no_heating`: no winter heating or freezing | targeted | 2 / 2 |
 
-*Source: `docs/paper-a/protocol.md`, table 14 (under "Reference variants and probes"); CSV `tables/protocol__14_reference-variants-and-probes.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 15 (under "Reference variants and probes"); CSV `tables/protocol__15_reference-variants-and-probes.csv`.*
 
 Test set (written 2026-11-27, after the freeze, before any grouping of
 those games was seen; until now the 5 hidden-information test games had
@@ -368,7 +379,7 @@ no variants, as Monty Hall on dev):
 | synth_* (each) | `no_jump`, `no_light` | targeted | 2 / 1 each |
 | synth_redundant | `no_lit_step`: the redundant rule removed | **no_effect** | 0 / 2 |
 
-*Source: `docs/paper-a/protocol.md`, table 15 (under "The test set's references (stage 5, #373)"); CSV `tables/protocol__15_the-test-set-s-references-stage-5-373.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 16 (under "The test set's references (stage 5, #373)"); CSV `tables/protocol__16_the-test-set-s-references-stage-5-373.csv`.*
 
 The first experiment is Breakthrough `no_capture`: the capture is
 illegal; the ordinary diagonal move is still legal; a move onto the far
@@ -776,8 +787,11 @@ over the 8 games, 5 seeds):
 No consistency cell is clearly worse; 62 are clearly better. The 7 small
 dev games' groups equal V2.2's. Homestead: no one-statement group,
 ungrouped statement or merged rule; BCubed 0.499 (V2.2 0.495);
-Experiment 1's closest interventions equal V2.2's on its 4 targeted
-rules. Homestead's removal check (ownership, wins / ties
+Experiment 1's closest interventions equal those of V2.2's iteration 1
+on its 4 targeted rules (corrected 2026-12-19: this was reported as
+frozen V2.2, which had no homestead Experiment 1 record then; the final
+run of 2026-12-17 to 19 measured frozen V2.2 there, TO FILL AFTER THE
+V2.3 FREEZE). Homestead's removal check (ownership, wins / ties
 / losses for C3F):
 
 | against | plain | coverage-corrected |
@@ -939,7 +953,7 @@ change what it says about the split, the scoring or the freeze.
 | 4 | representation invariance: scrambled names, reordered statements, helper extraction and inlining, split or combined definitions, restructured predicates; behaviour preserved, checked exhaustively on small games and by testing on larger ones | dev, then test | 5 |
 | 5 | functional interventions against the reference variants over *S*: validity, targeted agreement, failures caused by shared infrastructure | dev, then test | 5 |
 
-*Source: `docs/paper-a/protocol.md`, table 17 (under "The experiments"); CSV `tables/protocol__17_the-experiments.csv`.*
+*Source: `docs/paper-a/protocol.md`, table 18 (under "The experiments"); CSV `tables/protocol__18_the-experiments.csv`.*
 
 **Order.** Experiments 1-3 on the development games set the protocol.
 Then the method was frozen (2026-11-27, `ab7b33b`), and only then were
@@ -2126,7 +2140,7 @@ Every Markdown table of the Paper A results documents is exported as one
 CSV in `tables/`, named `<document>__<NN>_<heading>.csv` (NN = the
 table's position in the document):
 
-- `docs/paper-a/protocol.md`: 17 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__17_the-experiments.csv`
+- `docs/paper-a/protocol.md`: 18 tables, `tables/protocol__01_who-wrote-what.csv` to `tables/protocol__18_the-experiments.csv`
 - `docs/paper-a/methods.md`: 3 tables, `tables/methods__01_paper-a-the-grouping-methods-compared.csv` to `tables/methods__03_the-groups-each-method-proposes-on-the-dev-games.csv`
 - `docs/paper-a/freeze.md`: 1 tables, `tables/freeze__01_what-is-frozen.csv` to `tables/freeze__01_what-is-frozen.csv`
 - `docs/paper-a/results-dev.md`: 26 tables, `tables/results-dev__01_procedure-ownership-delete-what-a-group-owns-rel.csv` to `tables/results-dev__26_experiment-3-sensitivity-of-lgref-development-se.csv`
@@ -2135,7 +2149,7 @@ table's position in the document):
 - `docs/paper-a/results-logic.md`: 9 tables, `tables/results-logic__01_how-moves-and-fluents-are-mapped.csv` to `tables/results-logic__09_test-set-procedure-delete-group.csv`
 - `docs/paper-a/results-postfreeze.md`: 10 tables, `tables/results-postfreeze__01_development-set.csv` to `tables/results-postfreeze__10_test-set.csv`
 - `docs/paper-a/results-random-draws.md`: 1 tables, `tables/results-random-draws__01_thirty-draws.csv` to `tables/results-random-draws__01_thirty-draws.csv`
-- `docs/paper-a/fixed-tables.md`: 54 tables, `tables/fixed-tables__01_nim.csv` to `tables/fixed-tables__54_effect-on-metric-11-setup-language-classificatio.csv`
+- `docs/paper-a/fixed-tables.md`: 55 tables, `tables/fixed-tables__01_nim.csv` to `tables/fixed-tables__55_effect-on-metric-11-setup-language-classificatio.csv`
 - `docs/paper-a/lgref-v2-proposal.md`: 8 tables, `tables/lgref-v2-proposal__01_development-set-evidence.csv` to `tables/lgref-v2-proposal__08_evidence-deliberately-not-used.csv`
 - `docs/paper-a/lgref-v2-declaration.md`: 1 tables, `tables/lgref-v2-declaration__01_open-settings-and-how-each-is-fixed-development.csv` to `tables/lgref-v2-declaration__01_open-settings-and-how-each-is-fixed-development.csv`
 - `docs/paper-a/lgref-v2-freeze.md`: 3 tables, `tables/lgref-v2-freeze__01_what-is-frozen.csv` to `tables/lgref-v2-freeze__03_how-the-open-settings-were-fixed-development-gam.csv`
@@ -2144,7 +2158,7 @@ table's position in the document):
 - `docs/paper-a/lgref-v21-freeze.md`: 2 tables, `tables/lgref-v21-freeze__01_what-v2-1-is.csv` to `tables/lgref-v21-freeze__02_the-development-check-it-passed.csv`
 - `docs/paper-a/results-v21.md`: 7 tables, `tables/results-v21__01_paper-a-lgref-v2-1-beside-v2-0-453.csv` to `tables/results-v21__07_the-frozen-v2-1-on-the-test-set-run-once.csv`
 - `docs/paper-a/results-v22.md`: 36 tables, `tables/results-v22__01_every-round-of-v2-2-all-kept-and-runnable.csv` to `tables/results-v22__36_1-displayed-group-removals-15-test-games.csv`
-- `docs/paper-a/reference-coverage.md`: 7 tables, `tables/reference-coverage__01_per-game.csv` to `tables/reference-coverage__07_test-games-added-after-the-v1-v2-2-freezes-588.csv`
+- `docs/paper-a/reference-coverage.md`: 8 tables, `tables/reference-coverage__01_per-game.csv` to `tables/reference-coverage__08_monopoly-584-its-own-pr.csv`
 - `docs/lgref-versions.md`: 7 tables, `tables/lgref-versions__01_baselines-are-not-versions.csv` to `tables/lgref-versions__07_v2-a-hierarchy-of-candidate-groups-423.csv`
 - `docs/paper-a/results-displayed-removals.md`: 3 tables, `tables/results-displayed-removals__01_validity-of-the-displayed-group-removals.csv` to `tables/results-displayed-removals__03_sensitivity-to-the-control-draw-7-frozen-develop.csv`
 - `docs/paper-a/grouping-version-tables.md`: one CSV per metric table, `tables/vt_<part>_<procedure>_m<NN>_<metric>.csv` (48 files), and `tables/vt_comparison_lines.csv`

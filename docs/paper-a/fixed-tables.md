@@ -634,6 +634,45 @@ The held-out games of batch 3 below (#584, 2026-12-15) were added by hand, from 
 | `upperone` | legal, next | **rule** | the upper boxes |
 | `zero` | legal | **rule** | a reroll rerolls at least one die |
 
+## monopoly
+
+| table | reaches | verdict | why |
+|---|---|---|---|
+| `advance` | next | **rule** | where each advance card sends the player: the card rule's content |
+| `bit` | goal, legal, next | **language** | a carry: 0 or 1 |
+| `building_value` | goal | **rule** | houses and hotels at their purchase price: the time limit's count |
+| `card` | legal, next | **rule** | the cards of each deck |
+| `collect` | next | **rule** | what each money card pays |
+| `deck_at` | legal, next | **rule** | which squares draw from which deck |
+| `dice_rent` | legal, next | **rule** | 4 or 10 times the dice: the utility rent |
+| `die` | legal | **rule** | the faces of a die: the dice rule's content |
+| `digit` | goal, legal, next | **language** | the decimal digits |
+| `dsum` | goal, legal, next | **language** | adding two digits with a carry |
+| `fee` | next | **rule** | what each fee card charges |
+| `follows` | goal, legal, next | **language** | board geometry: the next square clockwise |
+| `house_price` | legal, next | **rule** | the house price of each colour group |
+| `house_refund` | next | **rule** | half the house price: what a building sells back for |
+| `increment` | legal, next | **rule** | the raises allowed in an auction: 1, 10 or 100 |
+| `kind` | legal, next | **rule** | the railroads and utilities |
+| `lot` | goal, legal, next | **rule** | the lots and their colour groups |
+| `more` | goal, legal, next | **language** | counting order |
+| `mortgage_value` | goal, next | **rule** | the mortgage value of each property |
+| `nearest` | next | **rule** | what each nearest card looks for |
+| `opponent` | goal, legal, next | **language** | vocabulary: who the other player is |
+| `player` | goal, legal, next | **language** | vocabulary: which roles are players |
+| `plus` | goal, legal, next | **language** | addition, defined from the successor table |
+| `price` | goal, legal, next | **rule** | the printed price of each property |
+| `purchasable` | legal, next | **rule** | the squares that can be bought |
+| `railroad_rent` | legal, next | **rule** | the railroad rent by the number held |
+| `rent` | legal, next | **rule** | the printed rents of each lot |
+| `repair` | next | **rule** | what each repair card charges a house and a hotel |
+| `repairs` | next | **rule** | the repair cards |
+| `step` | next | **language** | board geometry: the next square clockwise, go after Boardwalk |
+| `succ` | goal, legal, next | **language** | successor table: counting |
+| `tax` | legal, next | **rule** | what each tax square charges |
+| `unmortgage_price` | legal, next | **rule** | the mortgage value plus 10%, rounded up |
+| `utility_times` | legal, next | **rule** | the utility multiplier by the number held |
+
 ## Effect on metric 11 (setup/language classification)
 
 LGREF's two verdicts are scored for "language, not an ablation candidate": the frozen reference first, then the amended one. The last column lists the rule statements that the definitive indicator (no state dependence at any depth) still marks as language. Under the amendment those are errors.

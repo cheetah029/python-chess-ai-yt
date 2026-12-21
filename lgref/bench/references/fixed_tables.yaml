@@ -418,3 +418,38 @@ fixed_tables:
     upperbox: {verdict: rule, why: "which number each upper box counts"}
     upperone: {verdict: rule, why: "the upper boxes"}
     zero: {verdict: rule, why: "a reroll rerolls at least one die"}
+  monopoly:
+    advance: {verdict: rule, why: "where each advance card sends the player: the card rule's content"}
+    bit: {verdict: language, why: "a carry: 0 or 1"}
+    building_value: {verdict: rule, why: "houses and hotels at their purchase price: the time limit's count"}
+    card: {verdict: rule, why: "the cards of each deck"}
+    collect: {verdict: rule, why: "what each money card pays"}
+    deck_at: {verdict: rule, why: "which squares draw from which deck"}
+    dice_rent: {verdict: rule, why: "4 or 10 times the dice: the utility rent"}
+    die: {verdict: rule, why: "the faces of a die: the dice rule's content"}
+    digit: {verdict: language, why: "the decimal digits"}
+    dsum: {verdict: language, why: "adding two digits with a carry"}
+    fee: {verdict: rule, why: "what each fee card charges"}
+    follows: {verdict: language, why: "board geometry: the next square clockwise"}
+    house_price: {verdict: rule, why: "the house price of each colour group"}
+    house_refund: {verdict: rule, why: "half the house price: what a building sells back for"}
+    increment: {verdict: rule, why: "the raises allowed in an auction: 1, 10 or 100"}
+    kind: {verdict: rule, why: "the railroads and utilities"}
+    lot: {verdict: rule, why: "the lots and their colour groups"}
+    more: {verdict: language, why: "counting order"}
+    mortgage_value: {verdict: rule, why: "the mortgage value of each property"}
+    nearest: {verdict: rule, why: "what each nearest card looks for"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    plus: {verdict: language, why: "addition, defined from the successor table"}
+    price: {verdict: rule, why: "the printed price of each property"}
+    purchasable: {verdict: rule, why: "the squares that can be bought"}
+    railroad_rent: {verdict: rule, why: "the railroad rent by the number held"}
+    rent: {verdict: rule, why: "the printed rents of each lot"}
+    repair: {verdict: rule, why: "what each repair card charges a house and a hotel"}
+    repairs: {verdict: rule, why: "the repair cards"}
+    step: {verdict: language, why: "board geometry: the next square clockwise, go after Boardwalk"}
+    succ: {verdict: language, why: "successor table: counting"}
+    tax: {verdict: rule, why: "what each tax square charges"}
+    unmortgage_price: {verdict: rule, why: "the mortgage value plus 10%, rounded up"}
+    utility_times: {verdict: rule, why: "the utility multiplier by the number held"}

@@ -46,8 +46,8 @@ the other in test would leak the answer.
             never grouped by any method until V2.3 is frozen, scored once
             in the declared final run. Never pooled with test. A second
             batch of six (HELDOUT_BATCH_2) joined on 2026-12-14 (#560).
-            A third batch of seven (HELDOUT_BATCH_3) joined on 2026-12-15
-            (#584).
+            A third batch (HELDOUT_BATCH_3, #584) joined on 2026-12-15:
+            seven games, then Monopoly, its eighth, in its own PR.
   excluded  a relative of a dev game, kept out of test. Empty since
             2026-12-14 (#559): the 3x4 Breakthrough and the two
             Kriegspiel tic-tac-toe games, the three it held, are now
@@ -261,6 +261,11 @@ GAMES = [
     Game('sealed_bid_auction', 'heldout', 'auction', 'heldout',
          _new('sealed_bid_auction'), 'private values from chance, '
          'simultaneous first-price sealed bids, a coin for ties'),
+    Game('monopoly', 'heldout', 'property', 'heldout', _new('monopoly'),
+         'large, chance: the real board game for two (rents, houses and '
+         'hotels, cards, jail, mortgages, auctions, debts, bankruptcy), no '
+         'trading, the rulebook\'s time limit at 400 turns; money as '
+         'decimal digits'),
 ]
 
 #: The held-out games of the second batch (#560, 2026-12-14).
@@ -300,7 +305,7 @@ TEST_BEFORE_588 = tuple(g.name for g in GAMES
 #: The held-out games of batch 3 (#584, 2026-12-15).
 HELDOUT_BATCH_3 = ('go_5x5', 'gardner_minichess', 'stratego_mini',
                    'colonel_blotto_mini', 'dominoes_double3', 'yahtzee',
-                   'sealed_bid_auction')
+                   'sealed_bid_auction', 'monopoly')
 
 #: Development games added after the V2.1 freeze (#491, 2026-12-05).
 LARGE_DEV = ('homestead',)

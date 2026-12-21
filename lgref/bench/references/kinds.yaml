@@ -206,3 +206,6 @@ game_kinds:
   yahtzee:
     language: [atleast, below, bit, dieidx, digit, dsum, more, opponent, player, plus, same, succ, tens, times]
     ambiguous: [atleast63, box, face, lowerbox, upperbox, upperone, zero]
+  monopoly:
+    language: [bit, digit, dsum, follows, more, opponent, player, plus, step, succ]
+    ambiguous: [advance, building_value, card, collect, deck_at, dice_rent, die, fee, house_price, house_refund, increment, kind, lot, mortgage_value, nearest, price, purchasable, railroad_rent, rent, repair, repairs, tax, unmortgage_price, utility_times]

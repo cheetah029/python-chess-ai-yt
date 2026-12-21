@@ -251,9 +251,9 @@ DIRECTIVE_HEADINGS = {
     ('protocol.md', 4): 'The pilots',
     ('protocol.md', 5): 'The fresh test games (stage 5, #370)',
     ('protocol.md', 11): 'The held-out games (2026-12-08)',
-    ('protocol.md', 14): 'Reference variants and probes',
-    ('protocol.md', 15): "The test set's references (stage 5, #373)",
-    ('protocol.md', 17): 'The experiments',
+    ('protocol.md', 15): 'Reference variants and probes',
+    ('protocol.md', 16): "The test set's references (stage 5, #373)",
+    ('protocol.md', 18): 'The experiments',
     ('../lgref-versions.md', 2): 'Summary: major versions only',
     ('freeze.md', 1): 'What is frozen',
     ('lgref-v2-freeze.md', 1): 'What is frozen',
@@ -337,15 +337,15 @@ def test_the_heading_pin_catches_a_shifted_table():
     """Mutation check: a table inserted before the pinned one moves it,
     and the pinned heading no longer matches."""
     text = build.read('protocol.md')
-    assert ' > '.join(build.tables_of(text)[14 - 1][0]).endswith(
-        DIRECTIVE_HEADINGS[('protocol.md', 14)])
+    assert ' > '.join(build.tables_of(text)[15 - 1][0]).endswith(
+        DIRECTIVE_HEADINGS[('protocol.md', 15)])
     shifted = text.replace('## Reference variants and probes',
                            '| x |\n|---|\n| 1 |\n\n'
                            '## Reference variants and probes', 1)
     assert shifted != text
-    headings, _lines = build.tables_of(shifted)[14 - 1]
+    headings, _lines = build.tables_of(shifted)[15 - 1]
     assert not ' > '.join(headings).endswith(
-        DIRECTIVE_HEADINGS[('protocol.md', 14)])
+        DIRECTIVE_HEADINGS[('protocol.md', 15)])
 
 
 # ---- tables kept in tables/ only, to stay under the size limit (#561) -------
