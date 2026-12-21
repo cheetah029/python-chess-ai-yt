@@ -198,6 +198,19 @@ on the same state set (the new sampler), compared as sorted JSON:
 - One difference in form, not in value: the streamed row's `damage_by_rule` is key-sorted;
   the in-memory one follows set order. Records are written with `sort_keys`.
 
+### Memory: in memory against streamed, same state set
+
+Each alone, under `/usr/bin/time -l` (`runs/sampler_627/memory_in_memory_vs_streamed.log`): the
+state set plus the whole reference side, `_Refs` against `full_state_chunks` + `_StreamRefs`.
+
+| game | states | in memory: peak, time | streamed: peak, time |
+|---|---|---|---|
+| connect_four | 7,234 | 282 MB, 76 s | 166 MB, 70 s |
+| race_dice | 34,599 | 1,206 MB, 624 s | 176 MB, 547 s |
+
+The streamed peak hardly moves with the state set (166 MB at 7,234 states, 176 MB at 34,599,
+58 MB on property_mini's 41,652 in section 4); the in-memory one grows with it.
+
 ## 4. Monopoly's reference side at the new sampler (held-out; nothing grouped)
 
 Measured with code that groups nothing (`wellformed.walk`, `full_state_chunks`, `_StreamRefs`),
@@ -224,6 +237,29 @@ Streaming makes Monopoly fit in memory, not in time. The user's fallback applies
 necessary you can reduce the sample size"): section 5 proposes a declared rule. It is NOT
 applied.
 
+### The other large held-out games, at the new sampler
+
+`tools/plan/measure_refs.py GAME DIR` (the two halves of the streamed reference side, as in the
+run plan's measurement), alone, under `/usr/bin/time -l`; each run was stopped once the base
+behaviour was done, so the reference side's total is the base behaviour's time times the number
+of behaviours (the references cost about what the base does: Monopoly's sample, above). Records:
+`runs/sampler_627/refs_*.log`, `cost_*_v5.json`.
+
+| game | L (median) | S (old) | variant games ended | half 1: S on disk | one behaviour | ms per state | behaviours | reference side, estimated | peak memory |
+|---|---|---|---|---|---|---|---|---|---|
+| property_mini | 108 (43) | 41,652 (40,332) | 494 of 700 | 494 s | 753 s | 18 | 15 | about 3.1 h | 58 MB |
+| gardner_minichess | 415 (223) | 149,448 | 650 of 650 | 244 s | 581 s | 3.9 | 14 | about 2.3 h | 890 MB |
+| yahtzee | 329 (294) | 167,485 | 550 of 700 | 163 s | 483 s | 2.9 | 15 | about 2.0 h | 273 MB |
+| monopoly | 5,529 (1,951) | about 3.3 million (157,862) | about 94% (5-game sample) | about 80 min (walks) | about 5.3 h | 5.8 | 29 | about 6 days | (not run whole) |
+
+- Every base game of the four games ends naturally (200 of 200 each).
+- Peak memory stays far below what the in-memory side needed (property_mini about 6.5 GB
+  before #589). gardner_minichess's 890 MB was not broken down; S itself is on disk (671 MB),
+  and the engine keeps up to 256 models in its cache (`ggp.game._MODEL_CACHE`).
+- A displayed-group removal costs about one behaviour more (plus its validity games and
+  probes): about 12 minutes on property_mini, 10 on gardner_minichess, 8 on yahtzee, 5 hours
+  on Monopoly.
+
 ## 5. Proposed rule for long games (not applied; for the main session)
 
 The removal check's cost is (states in S) x (time per state) x (number of behaviours). For
@@ -242,5 +278,7 @@ B/(2 x the number of variants) states each. Each game kept is whole; fewer games
 
 Either rule needs its own value (B) chosen and declared, and applies to every game whose S
 exceeds B, which on the development set would be race_dice (34,599) at B = 30,000 and none at
-B = 40,000 (homestead's 30,064 at 2x). Section 4's measurements of gardner_minichess, yahtzee
-and property_mini give their time per state.
+B = 40,000 (homestead's 30,064 at 2x). A budget in states is not a budget in time: the time per
+state ranges from 2.9 ms (yahtzee) to 18 ms (property_mini), so a time budget (B = the states
+that fit T minutes per behaviour at the game's measured rate) is the other way to set it. At
+B = 40,000, gardner_minichess and yahtzee would also be cut (149,448 and 167,485 states).
