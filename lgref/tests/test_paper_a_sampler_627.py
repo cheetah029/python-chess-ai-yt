@@ -103,6 +103,18 @@ def test_a_variant_game_ending_at_the_stop_ends_naturally(fake_game,
     assert '(2 of 2 ended)' in how
 
 
+def test_base_games_longer_than_200_moves_are_played_out(
+        fake_game, monkeypatch):
+    """The base games are never cut: a 250-move base game is visited to
+    its terminal state, and L = 250 sets the variant stop."""
+    monkeypatch.setattr(vd.probes, 'variant_text',
+                        lambda base, ch: counter(250, 300))
+    monkeypatch.setattr(vd, 'VARIANT_STOP', 1)
+    states, how = vd.full_state_set('fake', counter(250, 300))
+    assert counts(states) == list(range(251))
+    assert 'longest 250 moves' in how and '(2 of 2 ended)' in how
+
+
 def test_the_old_sampler_is_kept_under_before627(fake_game, monkeypatch):
     monkeypatch.setattr(vd.probes, 'variant_text',
                         lambda base, ch: counter(6, 400, ends=False))

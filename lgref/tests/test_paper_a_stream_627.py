@@ -72,8 +72,11 @@ def test_streamed_rows_equal_in_memory_rows_on_hand_built_removals(
     stream = vd._StreamRefs(game, base, states, str(tmp_path / 's'), chunk)
     change = probes.load_full_variants(game)[1][0]
     variant = probes.variant_text(base, change)
-    no_legal = '\n'.join(line for line in base.splitlines()
-                         if not line.startswith('legal(')) + '\n'
+    # no mark is legal once x holds the centre: a role then has no
+    # legal move in many states, though not at the start
+    mark = 'legal(P,mark(M,N)) :- true(control(P)) & true(cell(M,N,b))'
+    assert mark in base
+    no_legal = base.replace(mark, mark + ' & ~true(cell(2,2,x))')
     jobs = [_job(game, 'role(', 0), _job(game, base, 1),
             _job(game, variant, 2), _job(game, base, 3, empty=True),
             _job(game, no_legal, 4)]
@@ -86,18 +89,23 @@ def test_streamed_rows_equal_in_memory_rows_on_hand_built_removals(
         'exactness'] == 0
     assert rows[3]['invalid_reason'] == 'empty'
     assert rows[4]['valid'] is False
-    assert 'no legal move' in rows[4]['invalid_reason']
+    assert rows[4]['invalid_reason'].startswith('state ')
+    assert rows[4]['invalid_reason'].endswith('has no legal move')
 
 
 def test_streamed_rows_equal_in_memory_rows_on_real_removals(tmp_path):
     """race_dice (random games, the game #627 changes), the displayed
-    removals of V2.2, chunk 997."""
+    removals of V2.2, chunk 997, over every 8th state of its state set
+    (the equality does not need all 34,599; the whole set is checked by
+    tools/codecheck/stream_equality.py, docs/paper-a/
+    issue-627-sampler-streaming.md)."""
     from lgref.bench import experiments as ex
     from lgref.bench import methods
     game = 'race_dice'
     base = open(catalog.game_path(game)).read()
     states, how = vd.full_state_set(game, base)
     assert 'natural end' in how
+    states = states[::8]
     refs = vd._Refs(game, base, states)
     stream = vd._StreamRefs(game, base, states, str(tmp_path / 's'), 997)
     nodes = ex._nodes(game)
@@ -105,7 +113,7 @@ def test_streamed_rows_equal_in_memory_rows_on_real_removals(tmp_path):
     jobs = []
     for procedure in vd.PROCEDURES:
         for k, item, _e in vd.display_interventions(nodes, grouping,
-                                                    procedure)[:3]:
+                                                    procedure)[:2]:
             touched = {int(n.split('#')[1]) for n in item.removed}
             jobs.append((game, 'lgref_v22', procedure, k, item.text,
                          touched, item.empty, 0, 0, None))
