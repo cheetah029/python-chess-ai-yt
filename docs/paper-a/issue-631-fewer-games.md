@@ -80,13 +80,13 @@ comparisons (six versions x two measures). Seconds are wall clock; two cells (pe
 | breakthrough5 | 6,986 | 3,526: 0 of 60 | 1,813: 0 | 909: 0 | 457: 0 |
 | connect_four | 7,234 | 3,692: 0 of 30 | 1,810: 0 | 937: 0 | 504: 0 |
 | kriegmnk_5_5_4 | 8,844 | 4,413: 0 of 60 | 2,221: 0 | 1,123: 0 | 545: 0 |
-| race_dice | 34,599 | 17,345: 0 of 132 | RACE50 | 4,349: 1 of 132 | 1,886: 11 of 132 |
+| race_dice | 34,599 | 17,345: 0 of 132 | 8,623: 1 of 132 | 4,349: 1 of 132 | 1,886: 11 of 132 |
 
 - **Touching, the main measure: no rule outcome changes down to (25, 6) on any of the nine
   games.** At (12, 3), race_dice's touching against V2.1 changes on one rule (`both_dice`:
   wins/ties/losses 1/4/6 become 2/3/6).
-- **D(b):** at (25, 6) one race_dice rule changes (`using_dice` against V2.2: 1/10/0 becomes
-  0/11/0). At (12, 3) race_dice's D(b) changes on 10 rules (against V2.0, V2.1 and V2.2; against
+- **D(b):** at (50, 12) and (25, 6) the same race_dice rule changes (`using_dice` against
+  V2.2: 1/10/0 becomes 0/11/0). At (12, 3) race_dice's D(b) changes on 10 rules (against V2.0, V2.1 and V2.2; against
   V2.1, 2/7/2 becomes 8/1/2).
 - So (25, 6), one eighth of the games, is the smallest tested setting at which the main
   measure never moves. D(b), reported for reference, moves on one rule there.

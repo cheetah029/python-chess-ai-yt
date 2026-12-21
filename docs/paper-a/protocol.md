@@ -1701,9 +1701,9 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     breakthrough5, connect_four, kriegmnk_5_5_4 and race_dice), V2.3's removal check against
     the six versions was rerun at 200/50, 100/25, 50/12, 25/6 and 12/3 games. Under touching
     (the main measure), no rule's outcome changed on any game down to 25/6. At 12/3,
-    race_dice's touching changed on one rule. Under D(b), for reference, one race_dice rule
-    changed at 25/6. So 25/6 is the smallest tested count at which the main measure did not
-    move.
+    race_dice's touching changed on one rule. Under D(b), for reference, the same race_dice
+    rule changed at 50/12 and at 25/6. So 25/6 is the smallest tested count at which the main
+    measure did not move.
   - *Which games.* A game is listed when its removal check, estimated from cost probes that
     group nothing, would exceed a declared cost. **The cost bound is to be set by the main
     session**, from the estimates in `issue-631-fewer-games.md`, section 4. Monopoly is over
