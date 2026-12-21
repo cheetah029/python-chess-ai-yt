@@ -4,16 +4,26 @@
 2026-12-20: freeze V2.3 "AFTER PR #585 (held-out batch 3, 7 games, #584) merges, at that main
 commit; then run the held-out games and the test set ('run everything together')." A second
 decision of the same day put Monopoly (#584, its own PR from `claude/monopoly-heldout-584`) in
-the held-out set with every measure, so **Monopoly's PR merges before the freeze** too. V2.3 has
-**not yet run** on any held-out game or on the test set.
+the held-out set with every measure; it merged first (PR #626, 6d9b34d), so the held-out set is
+20 games. V2.3 has **not yet run** on any held-out game or on the test set.
 
-**The frozen commit is the one that adds this document**, as for V2.2. It sits on main after PR
-#585 and Monopoly's PR have merged. Its branch also adds, in the commits just before it, the
+**The frozen commit is main's merge commit of the pull request that adds this document** (its tree
+is the one the full suites tested); `heldout-final-run.md` names its SHA. It sits on main after PR
+#585 and Monopoly's PR #626. Its branch also adds, in the commits just before it, the
 stable name `lgref_v23`, the V2.3-shaped null `random_matched_v23` and the measurement-tool
 changes the run plan needs (see "Names", "The null" and "The measurement tools" below). None of these changes how any method groups,
 and nothing in `lgref/identify/` changes. Every held-out and test-set run records the commit it
 ran at. After this point nothing below changes for V2.3. A change after the runs would be V2.4:
 it would be run on every set and reported beside V2.0 to V2.3.
+
+**What may still change after the freeze, and why it is not a new version.** The protocol freezes
+the grouping and intervention code. Two measurement changes decided by the user on 2026-12-20
+(#627) land after this commit, in `lgref/bench/` only: the removal check's random sample games
+play to their natural end (the undeclared 200-ply stop is removed; a declared stop applies only to
+rule-removed variants that may never end), and the removal check streams its states so that
+Monopoly fits in memory. Neither changes how any method groups; streaming must give byte-identical
+results (tested), and race_dice, the one development game the old stop affected, is re-measured
+under the new sampler for every version.
 
 ## What V2.3 is
 

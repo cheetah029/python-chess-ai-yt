@@ -1,5 +1,17 @@
 # V2.3 on the held-out games and the test set (plan, not started)
 
+**Update (2026-12-20, evening; supersedes this plan where they differ).**
+- Monopoly merged (PR #626, 6d9b34d), so the held-out set is 20 games.
+- The frozen commit is main's merge commit of the freeze pull request, not a rebased commit "F"
+  (question 16 is settled that way).
+- Question 15 is decided (#627, the user): random sample games play to their natural end; a
+  declared stop, chosen from evidence on dev data, applies only to rule-removed variants that may
+  never end; the removal check streams its states so Monopoly fits in memory, reducing the sample
+  only if necessary; race_dice's dev removal check is re-measured for every version.
+- No 12k can remove the light_cycles trade (declaration, amendment 12a⁗′).
+The plan's sections are brought up to date in the follow-up pull request that adds
+`heldout-final-run.md`.
+
 **Status:** 2026-12-20. **Nothing is started.** The user decided on 2026-12-20 to freeze V2.3
 after PR #585 (held-out batch 3, #584) merges, and then to "run everything together": the
 held-out games and the test set. #585 merged on 2026-12-15 (c35e6ed). The user's decisions of
