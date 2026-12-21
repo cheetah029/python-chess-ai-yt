@@ -6,6 +6,7 @@ hand-built candidates and real removals, for several chunk sizes.
 """
 
 import json
+import os
 import random
 
 import pytest
@@ -134,3 +135,26 @@ def test_stream_refs_hold_the_same_changed_atoms(tmp_path, tictactoe):
     assert merged == {cid: set(c) for cid, c in refs.owners.items()}
     reopened = vd._StreamRefs.opened(stream.directory, stream.fields())
     assert [p[0] for p in reopened.parts()] == stream.starts
+
+
+# ---- S built on disk --------------------------------------------------------
+
+@pytest.mark.parametrize('game,run,chunk', [('nim', 3, 4),
+                                            ('breakthrough5', 500, 333)])
+def test_state_chunks_equal_the_state_set_in_order(tmp_path, game, run,
+                                                   chunk):
+    """full_state_chunks writes exactly full_state_set's states, in its
+    order, in chunks of `chunk`, through sorted runs of `run` states
+    (nim: enumerated; breakthrough5: random games, 14 runs)."""
+    base = open(catalog.game_path(game)).read()
+    states, how = vd.full_state_set(game, base)
+    path = str(tmp_path / 'states.pkl')
+    n, how2 = vd.full_state_chunks(game, base, path, chunk=chunk, run=run)
+    parts = list(vd._read_stream(path))
+    assert how2 == how and n == len(states)
+    assert [s for part in parts for s in part] == states
+    assert all(len(p) == chunk for p in parts[:-1])
+    assert os.listdir(str(tmp_path)) == ['states.pkl']   # runs removed
+    refs = vd._StreamRefs(game, base, None, str(tmp_path), chunk)
+    assert refs.n_states == len(states)
+    assert refs.starts == list(range(0, len(states), chunk))

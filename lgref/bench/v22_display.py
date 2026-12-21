@@ -79,57 +79,137 @@ def full_state_set(game, base_text):
     stopped after `VARIANT_STOP` x L moves, L the longest base game. A
     variant game that ends by then ends naturally. Under
     `catalog.as_of('before627')` every random game stops at 200 plies,
-    as in every record made before then."""
-    from lgref.bench import catalog
+    as in every record made before then. `full_state_chunks` writes the
+    same states, in the same order, to disk without holding them."""
     states = set()
+    how = _sample(game, base_text, states.add)
+    return sorted(states, key=state_order), how
+
+
+def state_order(state):
+    """The order of S: a state's sorted fact reprs."""
+    return sorted(map(repr, state))
+
+
+def _sample(game, base_text, add):
+    """Call `add` on every state of S (repeats included); return `how`.
+    Random games keep no state of their own (`walk(keep=False)`), so the
+    caller decides what is held."""
+    from lgref.bench import catalog
     _meta, changes = probes.load_full_variants(game)
     for change in changes:
         for probe in change.probes:
-            states.add(frozenset(probes._state(probe['state'])))
+            add(frozenset(probes._state(probe['state'])))
     found, mode = wellformed.walk(base_text, exhaustive=True,
                                   limit=behaviour.EXHAUSTIVE_LIMIT)
     if mode == 'exhaustive':
-        states.update(found)
-        how = 'full probes + all {} reachable states'.format(len(found))
-    elif catalog.stage_in_force(OLD_SAMPLER_STAGE):
-        found, _m = wellformed.walk(base_text, games=behaviour.BASE_GAMES,
-                                    seed=0)
-        states.update(found)
+        for state in found:
+            add(state)
+        return 'full probes + all {} reachable states'.format(len(found))
+    del found
+
+    def visit(_i, _ply, state):
+        add(state)
+
+    if catalog.stage_in_force(OLD_SAMPLER_STAGE):
+        wellformed.walk(base_text, games=behaviour.BASE_GAMES, seed=0,
+                        keep=False, on_state=visit)
         for change in changes:
-            more, _m = wellformed.walk(
-                probes.variant_text(base_text, change),
-                games=behaviour.VARIANT_GAMES, seed=1)
-            states.update(more)
-        how = 'full probes + {} base games + {} per full variant'.format(
+            wellformed.walk(probes.variant_text(base_text, change),
+                            games=behaviour.VARIANT_GAMES, seed=1,
+                            keep=False, on_state=visit)
+        return 'full probes + {} base games + {} per full variant'.format(
             behaviour.BASE_GAMES, behaviour.VARIANT_GAMES)
-    else:
-        lengths = []
-        found, _m = wellformed.walk(
-            base_text, games=behaviour.BASE_GAMES, seed=0, max_plies=None,
-            on_game=lambda _i, _end, moves: lengths.append(moves))
-        states.update(found)
-        longest = max(lengths)
-        stop = VARIANT_STOP * longest
-        ended = [0, 0]
+    lengths = []
+    wellformed.walk(base_text, games=behaviour.BASE_GAMES, seed=0,
+                    max_plies=None, keep=False, on_state=visit,
+                    on_game=lambda _i, _end, moves: lengths.append(moves))
+    longest = max(lengths)
+    stop = VARIANT_STOP * longest
+    ended = [0, 0]
 
-        def count(_i, end, _moves):
-            ended[0] += end != 'max_plies'
-            ended[1] += 1
+    def count(_i, end, _moves):
+        ended[0] += end != 'max_plies'
+        ended[1] += 1
 
-        for change in changes:
-            # stop + 1 visited states: plies 0 to stop, so a game whose
-            # terminal state is at ply `stop` ends naturally
-            more, _m = wellformed.walk(
-                probes.variant_text(base_text, change),
-                games=behaviour.VARIANT_GAMES, seed=1, max_plies=stop + 1,
-                on_game=count)
-            states.update(more)
-        how = ('full probes + {} base games to their natural end (longest '
-               '{} moves) + {} per full variant, stopped after {} x {} = '
-               '{} moves ({} of {} ended)'.format(
-                   behaviour.BASE_GAMES, longest, behaviour.VARIANT_GAMES,
-                   VARIANT_STOP, longest, stop, ended[0], ended[1]))
-    return sorted(states, key=lambda s: sorted(map(repr, s))), how
+    for change in changes:
+        # stop + 1 visited states: plies 0 to stop, so a game whose
+        # terminal state is at ply `stop` ends naturally
+        wellformed.walk(probes.variant_text(base_text, change),
+                        games=behaviour.VARIANT_GAMES, seed=1,
+                        max_plies=stop + 1, keep=False, on_state=visit,
+                        on_game=count)
+    return ('full probes + {} base games to their natural end (longest '
+            '{} moves) + {} per full variant, stopped after {} x {} = '
+            '{} moves ({} of {} ended)'.format(
+                behaviour.BASE_GAMES, longest, behaviour.VARIANT_GAMES,
+                VARIANT_STOP, longest, stop, ended[0], ended[1]))
+
+
+#: States per sorted run when S is built on disk (`full_state_chunks`).
+#: Changes memory and time only, never S or its order.
+RUN = 5000
+
+
+def full_state_chunks(game, base_text, path, chunk=None, run=None):
+    """Write S to `path` as `_StreamRefs` reads it (one pickled list of
+    states per chunk of `chunk` states, in `full_state_set`'s order)
+    without holding S: a state is kept as a 128-bit digest to drop
+    repeats (#589's `successor_key`), and the states themselves go to
+    sorted runs on disk, merged at the end. Returns (number of states,
+    how)."""
+    import heapq
+    import pickle  # nosec B403: our own files, written here
+    import tempfile
+    chunk = chunk or CHUNK
+    run = run or RUN
+    seen, buffer, runs = set(), [], []
+    spill = tempfile.mkdtemp(prefix='lgref_runs_',
+                             dir=os.path.dirname(os.path.abspath(path)))
+
+    def flush():
+        if not buffer:
+            return
+        buffer.sort(key=lambda pair: pair[0])
+        name = os.path.join(spill, 'run_{}.pkl'.format(len(runs)))
+        with open(name, 'wb') as handle:
+            for pair in buffer:
+                pickle.dump(pair, handle, protocol=4)
+        runs.append(name)
+        del buffer[:]
+
+    def add(state):
+        key = behaviour.successor_key(state)
+        if key in seen:
+            return
+        seen.add(key)
+        buffer.append((state_order(state), state))
+        if len(buffer) >= run:
+            flush()
+
+    how = _sample(game, base_text, add)
+    flush()
+    n = len(seen)
+    seen.clear()
+    merged = heapq.merge(*[_read_stream(r) for r in runs],
+                         key=lambda pair: pair[0])
+
+    def parts():
+        part = []
+        for _key, state in merged:
+            part.append(state)
+            if len(part) == chunk:
+                yield part
+                part = []
+        if part:
+            yield part
+
+    try:
+        _dump_stream(path, parts())
+    finally:
+        import shutil
+        shutil.rmtree(spill, ignore_errors=True)
+    return n, how
 
 
 def display_interventions(nodes, grouping, procedure):
@@ -328,19 +408,30 @@ class _StreamRefs(object):
     FIELDS = ('n_states', 'chunk', 'starts', 'base_roles', 'cids',
               'changes', 'touched', 'loads')
 
-    def __init__(self, game, base_text, states, directory, chunk=CHUNK):
+    def __init__(self, game, base_text, states, directory, chunk=CHUNK,
+                 progress=None):
+        """`states`: the list S, or None when `full_state_chunks` has
+        already written `states.pkl` in `directory` with this `chunk`.
+        `progress(text)`, if given, is told when each part is done."""
         from lgref.bench import ablation_metrics as am
         os.makedirs(directory, exist_ok=True)
         self.directory = directory
-        self.n_states, self.chunk = len(states), chunk
-        self.starts = [start for start, _p in _chunks(states, chunk)]
-        _dump_stream(self._path('states'),
-                     (part for _s, part in _chunks(states, chunk)))
+        self.chunk = chunk
+        if states is not None:
+            _dump_stream(self._path('states'),
+                         (part for _s, part in _chunks(states, chunk)))
+        sizes = [len(part) for part in _read_stream(self._path('states'))]
+        self.starts = [sum(sizes[:k]) for k in range(len(sizes))]
+        self.n_states = sum(sizes)
+        say = progress or (lambda text: None)
         game_b, base = behaviour.open_for_behaviour(base_text)
         self.base_roles = base.roles
 
+        def state_parts():
+            return zip(self.starts, _read_stream(self._path('states')))
+
         def base_parts():
-            for start, part in _chunks(states, chunk):
+            for start, part in state_parts():
                 out = _fresh(base)
                 if game_b is not None:
                     behaviour.behaviour_at(game_b, base_text, part, out,
@@ -348,9 +439,11 @@ class _StreamRefs(object):
                 yield out
 
         _dump_stream(self._path('base'), base_parts())
+        say('base behaviour done')
         self.changes, self.touched, self.loads = {}, {}, {}
         self.cids = []
-        for change in probes.load_full_variants(game)[1]:
+        full = probes.load_full_variants(game)[1]
+        for change in full:
             text = probes.variant_text(base_text, change)
             self.changes[change.id] = change
             self.touched[change.id] = ex.edited_statements(base_text, text)
@@ -363,13 +456,14 @@ class _StreamRefs(object):
 
             def ref_parts(game_r=game_r, ref=ref, text=text):
                 for (start, part), base_c in zip(
-                        _chunks(states, chunk),
-                        _read_stream(self._path('base'))):
+                        state_parts(), _read_stream(self._path('base'))):
                     out = _fresh(ref)
                     behaviour.behaviour_at(game_r, text, part, out, start)
                     yield am.changed(am.atoms(out), am.atoms(base_c))
 
             _dump_stream(self._path('ref_{}'.format(k)), ref_parts())
+            say('reference {} of {} done'.format(len(self.changes),
+                                                 len(full)))
 
     def _path(self, name):
         return os.path.join(self.directory, name + '.pkl')
@@ -579,9 +673,10 @@ def _load_stream_refs(game, base_text, cache):
         temporary = None
     else:
         building = temporary = tempfile.mkdtemp(prefix='lgref_refs_')
-    states, how = full_state_set(game, base_text)
-    refs = _StreamRefs(game, base_text, states, building)
-    del states
+    os.makedirs(building, exist_ok=True)
+    _n, how = full_state_chunks(game, base_text,
+                                os.path.join(building, 'states.pkl'))
+    refs = _StreamRefs(game, base_text, None, building)
     if cache:
         with open(os.path.join(building, 'meta.pkl'), 'wb') as handle:
             pickle.dump((how, refs.fields()), handle, protocol=4)

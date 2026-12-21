@@ -136,3 +136,28 @@ below). Only race_dice has base games of 200 moves or more (16).
   removal-check records (`.agents/final/out`, made at 3c0d3f6) on all 12 games. (A first run
   played light_cycles_3p's variants only to 32 x 6 = 192 moves and so missed 46 old states;
   the survey now plays at least 200 plies, and light_cycles_3p was rerun.)
+
+### Do the removal check's verdicts move with the stop?
+
+- *race_dice:* S is the same set at every multiplier from 1x to 32x (34,599 states), so its
+  removal-check verdicts cannot change with the multiplier. They can change against the
+  recorded run, whose S (33,644) cut 16 base games at 200 plies.
+- *light_cycles_3p*, the cheapest game whose S moves most with the stop
+  (`tools/plan/stop_sensitivity.py`, `runs/sampler_627/sens_light_cycles.json`): V2.3
+  (`lgref_v23_c3f12i`) against each version, every displayed-group removal of the seven
+  versions, streamed. 1x (976 states, 153 s), 2x (1,551, 338 s) and 4x (2,410, 641 s) give the
+  same wins/ties/losses and the same outcome on every rule, under touching and under D(b):
+
+  | against | touching | D(b) |
+  |---|---|---|
+  | V0 | 3/2/1 | 2/1/3 |
+  | V1 | 2/3/1 | 0/3/3 |
+  | V2.0 | 0/5/1 | 0/3/3 |
+  | V2.1 | 0/6/0 | 0/6/0 |
+  | V2.2 | 2/4/0 | 0/6/0 |
+  | C3F | 2/4/0 | 0/6/0 |
+
+  These are also the recorded final-run numbers on the old S (6,667 states;
+  `runs/final_touching/final_tables.md`). 8x and 32x were not run (about 20 and 40 minutes).
+- *Not measured:* homestead, drop_shogi_mini and dobutsu_shogi. Their removal checks are
+  the costly ones (homestead's removals took 5-6 minutes each in the final run).
