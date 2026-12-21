@@ -25,3 +25,39 @@ for time and memory (another agent runs homestead until about 01:30).
 (references + removals) x |S| x (time per state) + removals x (own-play time), and |S| is
 about b x (states per base game) + v x (variants) x (states per variant game). Each term is
 measured by a cost probe that groups nothing.
+
+## 2. What a removal check on Monopoly costs, by game count (cost probes, nothing grouped)
+
+Measured on #627's branch (`docs/paper-a/issue-627-sampler-streaming.md` section 4; walks and
+reference code only):
+
+| quantity | value | source |
+|---|---|---|
+| states per base game | 2,277 (455,366 over 200 games) | `cost_monopoly_base.txt` |
+| states per variant game | about 2,077 (290,795 over 140 games, 5 per variant) | `cost_monopoly_variants_5games.json` |
+| full variants | 28 (29 behaviours with the base) | |
+| time per state of one behaviour | 5.8 ms | `measure_refs.py monopoly DIR 3 0` |
+| moves per variant game | about 2,994 (419,211 over 140), at about 990 moves/s | the same sample |
+| removal texts | not measured (grouping is not allowed); dev games have 1.0 to 1.3 texts per statement (`final-run-plan.md`, section 2), so about 800 to 1,000 for Monopoly's 796 statements | |
+
+So with b base games and v games per variant:
+
+- |S| is about 2,277 b + 28 x 2,077 v = 2,277 b + 58,156 v (plus probes);
+- one behaviour takes about |S| x 5.8 ms;
+- the reference side takes 29 behaviours; each removal takes one more, plus its own-play games.
+  Under #630 those stop at 2 x L, and a candidate's own play is about 40 x 2,994 moves, about
+  2 minutes, if candidates play like the reference removals (it was 40 x 200 plies, about 8 s,
+  before #630).
+
+| b, v | S | one behaviour | reference side | 800 removals |
+|---|---|---|---|---|
+| 200, 50 (now) | about 3.36 M | 5.4 h | 6.5 days | far beyond |
+| 25, 6 | about 406 k | 39 min | 19 h | about 550 h |
+| 25, 1 | about 115 k | 11 min | 5.4 h | about 175 h |
+| 20, 0 | about 46 k | 4.4 min | 2.1 h | about 85 h (60 h of it behaviours, 27 h own play) |
+| 5, 0 | about 11 k | 1.1 min | 32 min | about 42 h |
+
+**So "about 2-3 hours" fits Monopoly's reference side at about 20 base games and no variant
+games, not its removal check.** With 800 to 1,000 removal texts, no game count gives a check of
+2-3 hours: even with almost no states, own play alone (40 games of a candidate up to
+11,058 moves, #630) costs about 27 hours. This is sent back as a trade-off (section 4).
