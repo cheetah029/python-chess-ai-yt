@@ -1,7 +1,8 @@
 # LGREF V2.3: the frozen method
 
-**Status (2026-12-20).** **Frozen** at the user's explicit approval. The user's decision of
-2026-12-20: freeze V2.3 "AFTER PR #585 (held-out batch 3, 7 games, #584) merges, at that main
+**Status (2026-12-21).** **Not yet frozen.** On 2026-12-20 the user approved freezing V2.3 once
+their decisions are built in. The freeze is the merge commit of this PR, made only after the
+user's explicit go. The user's decision of 2026-12-20: freeze V2.3 "AFTER PR #585 (held-out batch 3, 7 games, #584) merges, at that main
 commit; then run the held-out games and the test set ('run everything together')." A second
 decision of the same day put Monopoly (#584, its own PR from `claude/monopoly-heldout-584`) in
 the held-out set with every measure; it merged first (PR #626, 6d9b34d), so the held-out set is
@@ -43,8 +44,12 @@ engine only, and none changes how any method groups:
   out of the allowed memory.
 - **#631 (PR #642):** property_mini, gardner_minichess and yahtzee, whose removal check would
   cost more than 24 hours, use fewer whole games: 25 base games and 6 per removed rule, never a
-  move cap. **Monopoly has no removal check** (user decision, 2026-12-21); it gets every other
-  measure.
+  move cap.
+- **#644 (this branch):** **Monopoly has no removal check** (user decision, 2026-12-21, "Do
+  other tests only"). `v22_display.NO_REMOVAL_GAMES = ('monopoly',)`; the removal and #551
+  builders refuse it; `lgref.bench.run_stages` gives it only invariance, Experiment 2 and the
+  snapshot; the scorer decides its verdict from invariance and one-statement groups and shows
+  "not measured" in its removal, #551 and validity cells.
 - **#636 (PR #643):** the engine keeps at most 8 compiled rule texts in memory; rows are
   byte-identical with the cache at 1, 8 and unbounded, on three dev games.
 The dev games the new sampler affects (race_dice, homestead, drop_shogi_mini, dobutsu_shogi,
@@ -319,8 +324,9 @@ V0, V1 and V2.0, whose groups overlap, the side result reads their net totals.
 - **Scoring:** `lgref.bench.final_verdict --split test` or `--split heldout`, with the three-part
   verdict (#638): working_first as the removal check's measure; touching, touching_cov, D(b),
   jaccard and edit_jaccard beside it; pairs, Experiment 1 and #551 (K1 and K2) as side results.
-  Monopoly has no removal check (#631), so its verdict has two parts (the scorer's handling of
-  that is not built yet; it must be before the held-out run).
+  Monopoly has no removal check (#644): its verdict has two parts, invariance and one-statement
+  groups (one part, one-statement groups, against V0-V2.1, which invariance does not compare).
+  Each game's stages come from `lgref.bench.run_stages`.
 - **Sets are never pooled.** Held-out, test and development results are reported apart.
 - **Nothing in `lgref/identify/` that affects grouping or intervention changes** (protocol.md,
   "The freeze"). If a bug is found, it is fixed as V2.4, run on every set and reported beside

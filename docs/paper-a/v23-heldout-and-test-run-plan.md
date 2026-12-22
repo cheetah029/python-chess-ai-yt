@@ -15,8 +15,13 @@
   check at 25 base games and 6 per removed rule (cost bound 24 hours). **Monopoly has no removal
   check** (user decision, 2026-12-21), so it has no #551 records and no validity column; it gets
   invariance, one-statement groups (counted from its groupings), the pair check, Experiment 2 and
-  the snapshot. Its verdict has two parts. *Not built yet:* the scorer reads removal records for
-  every game; it must be told to skip Monopoly's removal part before the held-out run.
+  the snapshot. Its verdict has two parts. **Built (#644):** `v22_display.NO_REMOVAL_GAMES`,
+  refusals in the removal and #551 builders, `lgref.bench.run_stages` (each game's stages, for
+  the drivers), and the scorer's "not measured" handling. Against V0-V2.1, which invariance does
+  not compare, Monopoly's verdict rests on one-statement groups alone.
+- **Scorer, dev setting:** for 12k and `lgref_v23` it adds 12i and 12j as comparisons, so it
+  remakes 12k's committed tables; this was a change the plan had said the scorer would not need.
+- **Scorer, test and held-out:** asking for 12j (as for 12i) is refused there.
 - **Engine memory (#636):** at most 8 compiled rule texts are cached.
 - The dev games the new sampler affects are re-measured and re-scored before these runs.
 
@@ -337,6 +342,8 @@ per-version loops and the status files stay. They need these changes:
   `final_verdict`.
 - `EXP1_GAMES`: the 15 test games with targeted variants (`final_verdict.exp1_games('test')`).
 - `SMALL` and the stream A games: the lists of section 6.
+- Each game's stages from `python -m lgref.bench.run_stages --split test|heldout` (#644): no
+  removal or #551 stage for Monopoly, Experiment 1 only where targeted variants exist.
 - `export LGREF_HELDOUT_FINAL_RUN` and the start-of-stream checks of section 3.
 - The code check step (`cache_compare.py`) compares with 94e5500's dev cache, which has no test
   or held-out rows. It is replaced by the test-set check of section 8, or dropped.

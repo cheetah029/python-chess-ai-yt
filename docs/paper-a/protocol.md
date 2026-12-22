@@ -1739,3 +1739,22 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     - against V2.2, C3F, 12i and 12j, nothing changes;
     - every remaining loss to V0, V1 and V2.0 comes from the deletion test, by 1 to 5 rules in a
       game. A single lost rule is a loss for the game.
+- **2026-12-21 (#644), the user's decision: Monopoly has no removal check.** The user decided "Do
+  other tests only" for Monopoly (2026-12-21). Its removal check would take about 100 hours even
+  at 25 sample games (#631's cost model), so it is not run.
+  - *What is skipped.* The removal check and everything built from its rows: the #551
+    equal-count records and validity. `v22_display.NO_REMOVAL_GAMES = ('monopoly',)` is the one
+    list. `v22_display.run`, `v22_display.game_rows` and `equal_count.run` refuse a listed game
+    before any grouping, with a message naming #644.
+  - *What still runs.* Invariance, the pair check (a side result), one-statement groups,
+    Experiment 2 and the snapshot. `lgref.bench.run_stages` gives each test and held-out game's
+    stages; Monopoly's are invariance, Experiment 2 and the snapshot.
+  - *Scoring.* For a listed game `final_verdict` reads no removal, #551 or validity record. Its
+    verdict is decided by invariance and one-statement groups. The removal part is not
+    measured, so it neither wins nor loses. Invariance is measured only against frozen V2.2 and
+    C3F, so against V0, V1, V2.0 and V2.1 Monopoly's verdict rests on one-statement groups alone.
+    The removal, #551 and validity cells read "not measured", Monopoly is left out of those
+    totals, and a line under the verdict table says so. Any other game with no removal records
+    is still an error.
+  - *Effect on recorded numbers.* None. No development game is listed, and the dev tables are
+    remade byte for byte (`test_dev_tables_are_unchanged`).
