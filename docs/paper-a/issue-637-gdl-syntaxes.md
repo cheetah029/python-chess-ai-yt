@@ -131,11 +131,14 @@ prefix file with a message naming the converter." with:
 > - **The project's own files are infix.** `lgref.identify.load` reads the official infix form
 >   only and refuses prefix, as before.
 > - **LGREF also accepts other GDL syntaxes as input** through `lgref.gdl_syntax.load` (#637):
->   prefix KIF, Prolog style, and infix variants (periods, `<=`, `|`, several lines).
->   `lgref.gdl_syntax` turns each into the canonical infix text and loads it through the same path,
->   so the statements and the grouping are identical (tested on every dev game). Mixed syntax is
->   refused with a message. This is for reading other people's descriptions; it does not change the
->   rule that the project's files, documents and explanations use infix only.
+>   prefix KIF, Prolog style and infix variants (periods, `<=`, `|`, several lines).
+>   **Mixed syntax is accepted per statement**: a statement starting with `(` is prefix, any other
+>   is infix or Prolog style with mixed operators. `lgref.gdl_syntax` turns the text into the
+>   canonical infix and loads it through the same path, so the statements and the grouping are
+>   identical (tested on every dev game, single-syntax and randomly mixed). Truly ambiguous text
+>   (a `;` that could be a comment or "or", one name in two spellings) is refused with the line
+>   and the reason. This is for reading other people's descriptions; the project's own files,
+>   documents and explanations still use infix only.
 
 ## 8. Results (2026-12-21)
 
@@ -158,3 +161,41 @@ prefix file with a message naming the converter." with:
   | KIF not folded to lowercase | 21 |
   | conjuncts in reverse order | 109 |
   | the mixed-syntax refusal removed | 3 |
+
+## 9. Mixed syntax per statement (user request and coordinator decisions, 2026-12-21)
+
+The user asked for files that mix syntaxes to work. The coordinator settled the rules.
+- **Per statement.** A statement starting with `(` is prefix; any other is infix or Prolog style,
+  with mixed operators allowed (`:-`/`<=`, `&`/`,`, `~`/`not`/`\+`, `|`/`;`/`or`).
+- **Variables.** `?x` or uppercase, one convention per statement; `_` names are variables.
+- **`;` by place.** Inside an infix/Prolog statement, between literals or inside brackets, it is
+  "or". At the start of a line, after a complete prefix statement, or inside a prefix statement,
+  it is a comment. Refused: a line starting with `;` directly after a line that ended an
+  infix/Prolog statement without `.`. A blank line in between makes it a comment.
+- **Spelling.** Names are folded to lowercase only in prefix statements. A name spelled two ways
+  that differ only by case is refused, prefix statements included. This replaces the earlier
+  fold-together choice of section 2, so the hand-written montyhall KIF now spells each name one way.
+- **Detection.** `detect()` returns `mixed` when statements use different syntaxes. Statements
+  with no telling operator (facts, `h :- b`) fit both infix and Prolog and do not count.
+
+**Proof.**
+- `write_dialects.write_mixed` gives each statement a random syntax (lowercase KIF, infix or
+  Prolog) and random operators, comments, periods and line breaks. It also writes pairs of rules
+  with one head as one rule with "or". 5 seeds per dev game, 90 files.
+- All 186 files (90 mixed, 90 single-syntax, 6 hand-written) load to the official statements and
+  give the official grouping, for 12j and for 12k (186 of 186 each; 12k from PR #635 stacked in a
+  scratch clone).
+
+Tests: 245 passed. Mutations, each caught:
+
+| mutation | tests failing |
+|---|---|
+| negation dropped | 125 |
+| "or" reversed | 98 |
+| prefix not folded | 21 |
+| conjuncts reversed | 205 |
+| spelling check off | 2 |
+| `;` ambiguity check off | 1 |
+| line-start `;` read as "or" | 133 |
+| variable-style check off | 1 |
+| line-continuation lookahead off | 2 |

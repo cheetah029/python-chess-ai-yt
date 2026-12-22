@@ -47,29 +47,51 @@ report/      Phase 7 — figures, tables, reproduction
 reference/   HELD-OUT seed labels — not a package, cannot be imported
 ```
 
-## Accepted input: GDL in several syntaxes (#637)
+## Accepted input: GDL in several syntaxes, also mixed (#637)
 
-LGREF reads a game description written in any of these GDL syntaxes and groups it exactly as it
-groups the same game in the project's official infix form:
+LGREF reads a game description written in any of these GDL syntaxes, or in a mix of them, and
+groups it exactly as it groups the same game in the project's official infix form.
 
-| syntax | a rule looks like | "not" | "or" in a body | comments |
-|---|---|---|---|---|
-| infix HRF (official) | `h :- b1 & b2` (`<=` also accepted) | `~p` | `a \| b` | `%` |
-| prefix KIF | `(<= h b1 b2)` | `(not p)` | `(or a b)` | `;` |
-| Prolog style | `h :- b1, b2.` | `\+ p`, `not(p)` | `( a ; b )` | `%`, `/* */` |
+**The syntax is decided per statement.**
+- A statement that starts with `(` is prefix KIF: `(<= h b1 b2)`, `(not p)`, `(or a b)`,
+  `(and a b)`, `?x` variables. KIF is case-insensitive, so its names are folded to lowercase.
+- Any other statement is infix or Prolog style, and their operators may be mixed freely:
 
-- A statement may end with a `.` and may span several lines; whitespace is free.
-- KIF is case-insensitive.
+| meaning | accepted forms |
+|---|---|
+| rule | `h :- body`, `h <= body` |
+| and | `&`, `,` |
+| not | `~p`, `not p`, `not(p)`, `\+ p` |
+| or | `\|`, `;`, `or`, `or(a, b)` |
+
+- Variables are uppercase or `_` names, or `?x`, but one convention per statement.
+- `X = c` is resolved by substitution, and `X \= Y` means distinct.
+- A statement may end with `.` and may span several lines.
+- Comments: `%` and `/* */` everywhere. `;` means "or" inside an infix or Prolog-style statement,
+  and a comment at the start of a line or after a prefix statement.
+- An "or" body becomes one rule per branch, in the order `docs/gdl/build_integrated.py` writes.
 - GDL-II (`sees`, `random`) and GDL-III (`knows`) keywords are ordinary names in every syntax.
-- An "or" body becomes one rule per branch, as `docs/gdl/build_integrated.py` writes it.
-- Text that mixes two syntaxes is refused with a message naming the two signals.
 
-Use `lgref.gdl_syntax.load(path_or_text)` for the normalised statements, or
-`lgref.gdl_syntax.to_canonical(text)` for the canonical infix text. `lgref.identify.load` is
-unchanged: it reads the official infix form only. Every dev game, written mechanically in five
-variants and by hand for nim, tictactoe and montyhall, loads to the official statements and the
-official V2.3 grouping (`tools/gdl_syntax/verify.py`, `lgref/tests/test_gdl_syntax.py`). The plan
-and the full mapping are in `docs/paper-a/issue-637-gdl-syntaxes.md`.
+**Refused, with the line and the reason:**
+- a line starting with `;` directly after a statement that ended without `.`: it could be a
+  comment, or "or" continuing that statement;
+- a name spelled two ways that differ only by case;
+- quoted names;
+- "not" over a conjunction;
+- unbalanced brackets.
+
+**Entry points.** `lgref.gdl_syntax.load(path_or_text)` gives the normalised statements, and
+`lgref.gdl_syntax.to_canonical(text)` gives the canonical infix text. `lgref.identify.load` is
+unchanged: it reads the official infix form only.
+
+**Proof.** Every dev game loads to the official statements and the official V2.3 grouping when it
+is written:
+- in five single-syntax variants;
+- in five randomly mixed variants (a random syntax per statement, random operators);
+- by hand, for nim, tictactoe and montyhall.
+
+See `tools/gdl_syntax/verify.py` and `lgref/tests/test_gdl_syntax.py`. The plan and the full
+mapping are in `docs/paper-a/issue-637-gdl-syntaxes.md`.
 
 ## Storage
 
