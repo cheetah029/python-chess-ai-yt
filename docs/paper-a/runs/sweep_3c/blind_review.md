@@ -38,3 +38,24 @@ on 6 of the 10 games:
 It differs on hub homestead (I read it as mostly worse; the reviewer preferred the variant) and
 on hub race_dice (I read it as worse; the reviewer called it a tie). It also differs on shared
 state ×0.5's drop_shogi_mini and race_dice, which I left undecided.
+
+## Two more reviewers (added 2026-12-22 after the freeze, at the user's question on reviewer count)
+
+These are fresh reviewers on the same combined files: Claude Opus (r2) and Claude Haiku (r3).
+Answers are in `blind_answers/`, decoded by `tools/sweep3c/decode_blind.py`.
+
+| game | hub 6%: r1 / r2 / r3 | shared ×0.5: r1 / r2 / r3 |
+|---|---|---|
+| dobutsu_shogi | variant / variant / variant | 12k / variant / variant |
+| drop_shogi_mini | — | 12k / 12k / variant |
+| homestead | variant / variant / 12k | 12k / 12k / 12k |
+| peg_solitaire | — | variant / variant / variant |
+| race_dice | tie / 12k / variant | tie / tie / variant |
+| tricks_mini | 12k / 12k / tie | variant / variant / variant |
+
+**All three reviewers together:**
+- hub 6%: variant 6, 12k 4, tie 2. By majority, the variant wins 2 games, 12k 1, and 1 has no majority.
+- shared ×0.5: variant 10, 12k 6, tie 2. By majority, the variant wins 3 games, 12k 2, and 1 is a tie.
+
+The smallest model, Haiku, gives the variants most of their lead: 5 to 1 on shared ×0.5. Opus alone
+gives hub 2-2 and shared 3-2-1.
