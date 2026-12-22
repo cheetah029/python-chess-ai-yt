@@ -66,7 +66,7 @@ def test_pair_check_groups_and_map_agree_on_a_partition():
 
 def test_score_game_uses_the_groups_and_keeps_the_old_count():
     import inspect
-    src = inspect.getsource(sf.score_game)
+    src = inspect.getsource(sf._other_scores)   # score_game calls it for every game (#644 split it out)
     assert "pair_check(groups[A], groups[m], labels)" in src
     assert "res['pairs_last_group']" in src
 
@@ -246,7 +246,7 @@ def test_the_verdict_has_three_parts_and_reports_the_rest_beside_it():
     # #638: removal (working_first), invariance and one-statement groups decide; pairs and Experiment 1 do
     # not. The verdict before #638 is kept as verdict_615.
     import inspect
-    src = inspect.getsource(sf.score_game)
+    src = inspect.getsource(sf._other_scores)   # score_game calls it for every game (#644 split it out)
     tail = src[src.index("res['verdict'] = {}"):]
     decided = tail[:tail.index('v, losses, wins = verdict(parts)')]
     assert "parts['removal (working_first)']" in decided

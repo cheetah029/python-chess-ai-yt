@@ -229,6 +229,19 @@ def score_game(out, game, groupings, labels, setup_ids):
     from lgref.bench import v22_display as vd
     from lgref.bench import removal_touching as rt
     res = {'game': game, 'version': A}
+    measured = game not in vd.NO_REMOVAL_GAMES
+    if not measured:
+        # #644: no removal check, so no removal, #551 or validity record is read. The verdict's parts are
+        # invariance (against INV_VERSIONS only) and one-statement groups; the removal part neither wins nor loses.
+        res.update(removal_measured=False, n_rules=None, validity=None, removal=None, egc=None)
+    else:
+        _removal_scores(res, out, game, rt, vd)
+    _other_scores(res, out, game, groupings, labels, setup_ids)
+    return res
+
+
+def _removal_scores(res, out, game, rt, vd):
+    """The removal check's rows, validity and #551 records of a game that has a removal check."""
     statements = rt.rule_statements(game)
     rec = display_record(out, game)
     res['n_rules'] = len(vd.rules_of(rec, [game]))
@@ -250,6 +263,11 @@ def score_game(out, game, groupings, labels, setup_ids):
             for meas in ('working_first', 'touching', 'touching_cov', 'db'):
                 d = rt.score(egc, a, b, game, meas, statements, sizes=SIZES.get(game))
                 res['egc']['scores'][name][label + ' ' + meas] = (d['wins'], d['ties'], d['losses'], d['none'])
+
+
+def _other_scores(res, out, game, groupings, labels, setup_ids):
+    """Invariance, pairs, one-statement groups, Experiment 1 and the verdict."""
+    measured = res.get('removal_measured', True)
     # invariance
     inv = _load(os.path.join(out, 'inv_%s.json' % game))['rows']
     per = collections.defaultdict(list)
@@ -295,8 +313,9 @@ def score_game(out, game, groupings, labels, setup_ids):
     res['verdict'] = {}
     for name in VERSIONS:
         parts = {}
-        p = res['removal'][name]['working_first']
-        parts['removal (working_first)'] = (p[0], p[2])
+        if measured:
+            p = res['removal'][name]['working_first']
+            parts['removal (working_first)'] = (p[0], p[2])
         if name in res['invariance']:
             parts['invariance'] = (res['invariance'][name]['better'], res['invariance'][name]['worse'])
         s_ours, s_them = res['singletons']['V2.3'], res['singletons'][name]
@@ -314,8 +333,9 @@ def score_game(out, game, groupings, labels, setup_ids):
             side['Experiment 1'] = (e['pool'][0] + e['pool+groups'][0], e['pool'][2] + e['pool+groups'][2])
         # The verdict as scored before #638 (touching, pairs strict, Experiment 1 in the verdict) and its
         # net-pairs variation, kept for comparison.
-        old = {'removal (touching)': (res['removal'][name]['touching'][0], res['removal'][name]['touching'][2]),
-               'pairs': strict, 'singletons': parts['singletons']}
+        old = {'pairs': strict, 'singletons': parts['singletons']}
+        if measured:
+            old['removal (touching)'] = (res['removal'][name]['touching'][0], res['removal'][name]['touching'][2])
         if 'invariance' in parts:
             old['invariance'] = parts['invariance']
         if 'Experiment 1' in side:
@@ -325,7 +345,6 @@ def score_game(out, game, groupings, labels, setup_ids):
         res['verdict'][name] = {'verdict': v, 'losses': losses, 'wins': wins, 'parts': parts, 'side': side,
                                 'verdict_615': v615, 'losses_615': losses615,
                                 'net_pairs_verdict_615': v615n, 'net_pairs_losses_615': losses615n}
-    return res
 
 
 def _option(argv, name):
@@ -370,10 +389,29 @@ def _wtl(x):
     return '%d/%d/%d' % tuple(x[:3])
 
 
+NOT_MEASURED = 'not measured'
+
+
+def _measured(score):
+    return score.get('removal_measured', True)
+
+
+def _unmeasured_note(games, s):
+    """The footnote under a removal, #551 or validity table when a game has no removal check (#644); none
+    otherwise, so tables of runs where every game has one are unchanged."""
+    none = [g for g in games if not _measured(s[g])]
+    if not none:
+        return []
+    return ['\n%s: %s, no removal check (#644, user decision 2026-12-21), so no removal, #551 or validity '
+            'record; left out of the totals.' % (NOT_MEASURED, ', '.join(none))]
+
+
 def tables(s, names):
     """Markdown tables of a final_scores dict (the verdict, every removal measure, #551, invariance, pairs,
-    one-statement groups, validity, Experiment 1)."""
+    one-statement groups, validity, Experiment 1). A game with no removal check (#644) shows 'not measured' in
+    the removal, #551 and validity cells, is left out of their totals, and has a line under the verdict."""
     games = list(s)
+    counted = [g for g in games if _measured(s[g])]
     out = ['## Verdict per game (parts: removal check by working_first, invariance, one-statement groups)\n',
            '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
     for g in games:
@@ -385,6 +423,11 @@ def tables(s, names):
                 c += ' (' + ', '.join('%s %d' % kv for kv in sorted(v['losses'].items())) + ')'
             cells.append(c)
         out.append('| %s | %s |' % (g, ' | '.join(cells)))
+    for g in games:
+        if not _measured(s[g]):
+            out.append('\n%s: removal check not measured (#644); its verdict is decided by invariance (against %s) '
+                       'and one-statement groups only, and the removal part neither wins nor loses.'
+                       % (g, ', '.join(s[g]['invariance']) or 'no version'))
     if all('verdict_615' in s[g]['verdict'][n] for g in games for n in names):
         out += ['\n## Verdict as scored before #638 (touching, strict pairs, Experiment 1 in the verdict)\n',
                 '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
@@ -398,20 +441,28 @@ def tables(s, names):
         out += ['\n## Removal check, %s: W/T/L (rules with no match on either side)\n' % title,
                 '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
         for g in games:
+            if not _measured(s[g]):
+                out.append('| %s | %s |' % (g, ' | '.join([NOT_MEASURED] * len(names))))
+                continue
             out.append('| %s | %s |' % (g, ' | '.join('%s (%d)' % (_wtl(s[g]['removal'][n][meas]), s[g]['removal'][n][meas][3])
                                                     for n in names)))
-        tot = [[sum(s[g]['removal'][n][meas][i] for g in games) for i in range(4)] for n in names]
+        tot = [[sum(s[g]['removal'][n][meas][i] for g in counted) for i in range(4)] for n in names]
         out.append('| **total** | %s |' % ' | '.join('%s (%d)' % (_wtl(t), t[3]) for t in tot))
+        out += _unmeasured_note(games, s)
     for key, title in (('K1 working_first', '#551 K1 pairwise, working_first (side result)'),
                        ('K1 touching', '#551 K1 pairwise, touching'), ('K2 touching', '#551 K2 smallest, touching'),
                        ('K1 touching_cov', '#551 K1, touching_cov'), ('K1 db', '#551 K1, D(b) (reference)')):
         out += ['\n## %s: W/T/L (no match on either side)\n' % title,
                 '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
         for g in games:
+            if not _measured(s[g]):
+                out.append('| %s | %s |' % (g, ' | '.join([NOT_MEASURED] * len(names))))
+                continue
             out.append('| %s | %s |' % (g, ' | '.join('%s (%d)' % (_wtl(s[g]['egc']['scores'][n][key]), s[g]['egc']['scores'][n][key][3])
                                                     for n in names)))
-        tot = [[sum(s[g]['egc']['scores'][n][key][i] for g in games) for i in range(4)] for n in names]
+        tot = [[sum(s[g]['egc']['scores'][n][key][i] for g in counted) for i in range(4)] for n in names]
         out.append('| **total** | %s |' % ' | '.join('%s (%d)' % (_wtl(t), t[3]) for t in tot))
+        out += _unmeasured_note(games, s)
     inv_names = list(next(iter(s.values()))['invariance'])
     out += ['\n## Invariance (17 rewrites, 5 seeds): better / noise / worse cells, and the worse cells\n',
             '| game | ' + ' | '.join('vs ' + n for n in inv_names) + ' | worse cells |', '|---|' + '---|' * (len(inv_names) + 1)]
@@ -439,8 +490,13 @@ def tables(s, names):
     out += ['\n## One-statement groups and validity (valid / displayed groups)\n',
             '| game | ' + ' | '.join(['V2.3'] + names) + ' |', '|---|' + '---|' * (len(names) + 1)]
     for g in games:
+        if not _measured(s[g]):
+            out.append('| %s | %s |' % (g, ' | '.join('%d; %s' % (s[g]['singletons'][n], NOT_MEASURED)
+                                                    for n in ['V2.3'] + names)))
+            continue
         out.append('| %s | %s |' % (g, ' | '.join('%d; %s' % (s[g]['singletons'][n], '%d/%d' % tuple(s[g]['validity'][n]) if s[g]['validity'][n] else '-')
                                                 for n in ['V2.3'] + names)))
+    out += _unmeasured_note(games, s)
     exp = [n for n in names if any(n in s[g].get('exp1', {}) for g in games)]
     out += ['\n## Experiment 1 primary: W/T/L by exactness, pool | pool + displayed groups\n',
             '| game | ' + ' | '.join(exp) + ' |', '|---|' + '---|' * len(exp)]

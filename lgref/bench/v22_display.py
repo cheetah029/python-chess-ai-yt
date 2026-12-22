@@ -72,6 +72,22 @@ VARIANT_STOP = 2
 #: made before #627: every random game stopped at 200 plies.
 OLD_SAMPLER_STAGE = 'before627'
 
+#: Games that have no removal check at all (#644; user decision
+#: 2026-12-21, "Do other tests only"): Monopoly's would take about 100
+#: hours at 25 base games (#631). The removal-record builder refuses them,
+#: so do the #551 equal-count records (built from the same rows), and the
+#: scorer reads no removal record for them (`final_verdict`).
+NO_REMOVAL_GAMES = ('monopoly',)
+
+
+def require_removal_check(game):
+    """Raise ValueError if `game` has no removal check (#644)."""
+    if game in NO_REMOVAL_GAMES:
+        raise ValueError(
+            '%s has no removal check (#644, user decision 2026-12-21: '
+            'other tests only); its removal and #551 records are never '
+            'built' % game)
+
 
 def full_state_set(game, base_text):
     """(states, how) for the full-coverage references of `game`.
@@ -748,6 +764,7 @@ def game_rows(game, groupings, cache=None):
     from it when present and stored otherwise; the rows are the same
     either way (tested)."""
     from lgref.bench import catalog
+    require_removal_check(game)
     started = time.time()
     with open(catalog.game_path(game)) as handle:
         base_text = handle.read()
@@ -824,6 +841,8 @@ def run(games, methods, seed=0, out=None, cache=None):
         if old.get('methods') == list(methods) and old.get('seed') == seed:
             record = old
             record.setdefault('resumed_at', []).append(ex.commit())
+    for game in games:
+        require_removal_check(game)                 # before any grouping
     for game in games:
         if game in record['setup']:
             continue
