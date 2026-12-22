@@ -1758,6 +1758,13 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     property_mini 46-59 h, gardner_minichess 48-63 h, yahtzee 35-46 h. **These three are
     listed** and run at 25/6. **Monopoly** (about 4,300 h; still about 550 h at 25/6) is over
     the bound too but is **not listed yet**: its treatment is held for the user's decision.
+  - **User decision, 2026-12-22: 25 base games and 1 per full variant** for the three listed
+    games ("You can do 25 + 1 per rule, and also run all 3 at once if possible"), so the run
+    ends by the 23rd. `FEWER_COUNTS = (25, 1)`. Evidence: at 25/1 (and at 25/0) no touching
+    verdict moved on any of the nine development games (`runs/games_631`, commit 712ada1).
+    That evidence is under touching; it was not rechecked under working_first (#638), because
+    the `runs/games_631` records keep only the scores, not the removal rows, and rerunning the
+    nine games would take hours. Monopoly has no removal check (#644).
 
 - **2026-12-21 (#638), the user's decisions: the verdict rule and the deletion test.**
   - *When.* Decided after the development results and the equal-count investigation
@@ -1799,3 +1806,36 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     - against V2.2, C3F, 12i and 12j, nothing changes;
     - every remaining loss to V0, V1 and V2.0 comes from the deletion test, by 1 to 5 rules in a
       game. A single lost rule is a loss for the game.
+- **2026-12-21 (#644), the user's decision: Monopoly has no removal check.** The user decided "Do
+  other tests only" for Monopoly (2026-12-21). Its removal check would take about 100 hours even
+  at 25 sample games (#631's cost model), so it is not run.
+  - *What is skipped.* The removal check and everything built from its rows: the #551
+    equal-count records and validity. `v22_display.NO_REMOVAL_GAMES = ('monopoly',)` is the one
+    list. `v22_display.run`, `v22_display.game_rows` and `equal_count.run` refuse a listed game
+    before any grouping, with a message naming #644.
+  - *What still runs.* Invariance, the pair check (a side result), one-statement groups,
+    Experiment 2 and the snapshot. `lgref.bench.run_stages` gives each test and held-out game's
+    stages; Monopoly's are invariance, Experiment 2 and the snapshot.
+  - *Scoring.* For a listed game `final_verdict` reads no removal, #551 or validity record. Its
+    verdict is decided by invariance and one-statement groups. The removal part is not
+    measured, so it neither wins nor loses. Invariance is measured only against frozen V2.2 and
+    C3F, so against V0, V1, V2.0 and V2.1 Monopoly's verdict would rest on one-statement groups
+    alone. **User decision, 2026-12-22, "Add the rewording test":** on Monopoly only, invariance
+    (the same 17 rewrites × 5 seeds) also runs for V0, V1, V2.0 and V2.1, so its verdict against
+    every version has two parts, invariance and one-statement groups
+    (`final_verdict.inv_versions`, `run_stages.invariance_methods`). Other games are unchanged.
+    A compared version missing from an invariance record is an error, not noise.
+  - *Measured cost of the extra invariance* (`tools/plan/time_inv_644.py`,
+    `runs/inv644_timing_royal776.jsonl`). Monopoly itself cannot be grouped before the freeze
+    (the held-out guard), so one cell (the original and the `duplicate` rewrite, which adds
+    statements, seed 0) was timed on Royal Chess's 776-statement description, the nearest in size
+    to Monopoly's 796. Original / rewrite grouping: V0 1.2 s / 2.3 s, V1 1.1 / 2.2, V2.0 19.3 /
+    41.9, V2.1 21.0 / 42.4; peak memory 0.12-0.19 GB. Projected to 5 seeds × (1 original + 17
+    rewrites): V0 about 3 minutes, V1 about 3, V2.0 about 61, V2.1 about 62, about 2.2 hours in
+    all. This is an estimate from a stand-in game, not a Monopoly measurement.
+    The removal, #551 and validity cells read "not measured", Monopoly is left out of those
+    totals, and a line under the verdict table says so. The invariance table has its extra
+    columns ("-" for the other games) and a footnote. Any other game with no removal records
+    is still an error.
+  - *Effect on recorded numbers.* None. No development game is listed, and the dev tables are
+    remade byte for byte (`test_dev_tables_are_unchanged`).

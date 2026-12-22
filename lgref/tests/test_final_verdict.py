@@ -1,5 +1,11 @@
 """Hand-built cases with known answers for the official verdict scorer (lgref.bench.final_verdict)."""
 
+import json
+import os
+
+import pytest
+
+from lgref.bench import catalog
 from lgref.bench import final_verdict as sf
 
 
@@ -60,7 +66,7 @@ def test_pair_check_groups_and_map_agree_on_a_partition():
 
 def test_score_game_uses_the_groups_and_keeps_the_old_count():
     import inspect
-    src = inspect.getsource(sf.score_game)
+    src = inspect.getsource(sf._other_scores)   # score_game calls it for every game (#644 split it out)
     assert "pair_check(groups[A], groups[m], labels)" in src
     assert "res['pairs_last_group']" in src
 
@@ -115,6 +121,119 @@ def test_tables_render_a_minimal_score():
     assert '| g | 3/1 | 0/0 (3/1) | 0/0 (3/1) |' in text
 
 
+# ---- splits (the V2.3 freeze: test and held-out runs) -------------------------
+
+RUNS = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'paper-a', 'runs')
+DEV_VERSIONS = ['V0', 'V1', 'V2.0', 'V2.1', 'V2.2', 'C3F']
+
+
+def test_dev_settings_are_the_dev_final_runs():
+    """--split dev (the default) is the dev final run as scored: 12j gets 12i as an extra comparison, 12k (and
+    the frozen name) 12i and 12j, 12i none, and the games and Experiment 1 games are the declared tuples."""
+    a, versions, inv, exp1, games, exp1_games = sf.configure('dev', 'lgref_v23_c3f12j')
+    assert a == 'lgref_v23_c3f12j'
+    assert list(versions) == DEV_VERSIONS + ['V2.3 (12i)'] and versions['V2.3 (12i)'] == 'lgref_v23_c3f12i'
+    assert inv == ('V2.2', 'C3F', 'V2.3 (12i)')
+    assert exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F', 'V2.3 (12i)')
+    assert games == sf.GAMES and len(games) == 18 and set(games) == set(catalog.in_split('dev'))
+    assert exp1_games == ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4', 'breakthrough', 'homestead')
+    a, versions, inv, exp1, games, _e = sf.configure()
+    assert a == 'lgref_v23_c3f12i' and list(versions) == DEV_VERSIONS
+    assert inv == ('V2.2', 'C3F') and exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F')
+    # 12k's dev run (runs/final_12k_verdict638) against both earlier V2.3 versions; the frozen name likewise
+    for name in ('lgref_v23_c3f12k', 'lgref_v23'):
+        a, versions, inv, exp1, games, _e = sf.configure('dev', name)
+        assert a == name and list(versions) == DEV_VERSIONS + ['V2.3 (12i)', 'V2.3 (12j)']
+        assert versions['V2.3 (12j)'] == 'lgref_v23_c3f12j'
+        assert inv == ('V2.2', 'C3F', 'V2.3 (12i)', 'V2.3 (12j)')
+        assert exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F', 'V2.3 (12i)', 'V2.3 (12j)')
+    # any other version keeps the old rule: 12i added
+    assert list(sf.configure('dev', 'lgref_v23_c3f')[1]) == DEV_VERSIONS + ['V2.3 (12i)']
+
+
+def test_configure_leaves_the_declared_settings_alone():
+    for _ in range(2):
+        sf.configure('dev', 'lgref_v23_c3f12j')
+        sf.configure('test')
+    assert list(sf.VERSIONS) == DEV_VERSIONS
+    assert sf.INV_VERSIONS == ('V2.2', 'C3F') and sf.EXP1_VERSIONS == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F')
+
+
+def test_test_split_settings():
+    """--split test: the 17 test games from the catalog, V2.3 is frozen 12k (`lgref_v23`), no 12i or 12j, and
+    Experiment 1 on the 15 games with targeted variants (not the two added by #588)."""
+    a, versions, inv, exp1, games, exp1_games = sf.configure('test')
+    assert a == 'lgref_v23' and list(versions) == DEV_VERSIONS
+    assert inv == ('V2.2', 'C3F') and exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F')
+    assert games == tuple(catalog.in_split('test')) and len(games) == 17
+    assert len(exp1_games) == 15 and set(games) - set(exp1_games) == {'checkers_8x8', 'holdem_mini'}
+    assert sf.configure('test', 'lgref_v23_c3f12k')[0] == 'lgref_v23_c3f12k'
+
+
+def test_heldout_split_settings():
+    """--split heldout: the catalog's held-out games, no targeted variants, so no Experiment 1."""
+    a, versions, _i, _e, games, exp1_games = sf.configure('heldout')
+    assert a == 'lgref_v23' and list(versions) == DEV_VERSIONS
+    assert games == tuple(catalog.in_split('heldout')) and len(games) >= 19
+    assert set(catalog.HELDOUT_BATCH_3) <= set(games)
+    assert exp1_games == ()
+
+
+def test_12i_12j_and_unknown_splits_are_refused():
+    for split in ('test', 'heldout'):
+        for earlier in ('lgref_v23_c3f12i', 'lgref_v23_c3f12j'):
+            with pytest.raises(ValueError):
+                sf.configure(split, earlier)
+    with pytest.raises(ValueError):
+        sf.configure('excluded')
+
+
+@pytest.mark.parametrize('stem, version', [('final_12k_verdict638', 'lgref_v23_c3f12k')])
+def test_dev_tables_are_unchanged(stem, version):
+    """The committed dev tables are what tables() makes of the committed scores under the dev settings, byte for
+    byte (the JSON is written with sorted keys, so the version order is restored first). Only runs scored by
+    the current scorer (#638) can be remade: runs/final_12j, final_touching, final_12k and final_12j_pairs632
+    were scored before #638, have no working_first rows, and stay as written."""
+    _a, versions, inv, _x, games, _y = sf.configure('dev', version)
+    with open(os.path.join(RUNS, stem, 'final_scores.json')) as handle:
+        scores = json.load(handle)
+    assert set(scores) == set(games)
+    for game in scores:
+        scores[game]['invariance'] = {n: scores[game]['invariance'][n] for n in inv}
+    with open(os.path.join(RUNS, stem, 'final_tables.md')) as handle:
+        assert sf.tables({g: scores[g] for g in games}, list(versions)) == handle.read()
+
+
+def test_main_reads_split_and_version(monkeypatch, tmp_path):
+    """main() passes --split and --version to configure(), and scores the split's games with those settings
+    (grouping and scoring replaced: nothing is grouped)."""
+    from lgref.bench import annotation
+    from lgref.bench import experiments as ex
+    seen = []
+
+    class Sheet(object):
+        rows = []
+
+    def fake_score(out, game, groupings, labels, setup_ids):
+        seen.append((game, sf.A, list(sf.VERSIONS), sf.EXP1_GAMES, sorted(groupings)))
+        return {'verdict': {}}
+    monkeypatch.setattr(ex, '_nodes', lambda game: [])
+    monkeypatch.setattr(ex, 'grouping_for', lambda m, nodes, seed: object())
+    monkeypatch.setattr(annotation, 'reference', lambda game: Sheet())
+    monkeypatch.setattr(sf, 'score_game', fake_score)
+    monkeypatch.setattr(sf, 'tables', lambda s, names: '')
+    for name in ('A', 'VERSIONS', 'INV_VERSIONS', 'EXP1_VERSIONS', 'EXP1_GAMES'):
+        monkeypatch.setattr(sf, name, getattr(sf, name))
+    assert sf.main([str(tmp_path), str(tmp_path / 'r'), 'kalah_mini,hex_3x3', '--split', 'test']) == 0
+    assert [s[0] for s in seen] == ['kalah_mini', 'hex_3x3']
+    assert seen[0][1] == 'lgref_v23' and seen[0][2] == DEV_VERSIONS
+    assert 'kalah_mini' in seen[0][3] and 'lgref_v23_c3f12i' not in seen[0][4]
+    seen[:] = []
+    assert sf.main([str(tmp_path), str(tmp_path / 'r'), 'nim', '--version', 'lgref_v23_c3f12j']) == 0
+    assert seen[0][1] == 'lgref_v23_c3f12j' and seen[0][2] == DEV_VERSIONS + ['V2.3 (12i)']
+    assert 'lgref_v23_c3f12i' in seen[0][4]
+
+
 def test_pair_net_known_answers():
     base = {'right': 5, 'wrong': 3}
     assert sf.pair_net(dict(base, their_right=4, their_wrong=3)) == (1, 0)
@@ -127,7 +246,7 @@ def test_the_verdict_has_three_parts_and_reports_the_rest_beside_it():
     # #638: removal (working_first), invariance and one-statement groups decide; pairs and Experiment 1 do
     # not. The verdict before #638 is kept as verdict_615.
     import inspect
-    src = inspect.getsource(sf.score_game)
+    src = inspect.getsource(sf._other_scores)   # score_game calls it for every game (#644 split it out)
     tail = src[src.index("res['verdict'] = {}"):]
     decided = tail[:tail.index('v, losses, wins = verdict(parts)')]
     assert "parts['removal (working_first)']" in decided

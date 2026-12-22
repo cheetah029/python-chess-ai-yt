@@ -120,6 +120,7 @@ def run(game, methods, focus, out, cache=None, seed=0):
     """One game: K1 for `focus` against every other method, and K2 for all
     of them, in one record (rows as `v22_display.game_rows`)."""
     from lgref.identify import v2
+    vd.require_removal_check(game)                  # #644, before any grouping
     nodes = ex._nodes(game)
     g = _graph(nodes)
     keys = v2.structural_keys(nodes)

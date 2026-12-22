@@ -19,11 +19,22 @@ kept beside it as `pairs_last_group`.
 Inputs:
 - the run's records in OUT (`.agents/final/out`): disp_<game>_<method>.json (removal check),
   egc_<game>.json (#551), inv_<game>.json (invariance), exp1_<game>_<method>.json (Experiment 1);
-- the run's code, i.e. this tree at 3c0d3f6, for the groupings (pair check, singletons, pool size).
+- the run's code, i.e. this tree (3c0d3f6 for the dev final run), for the groupings (pair check, singletons,
+  pool size).
 
 Outputs: final_scores.json and final_tables.md in the output directory.
 
-usage (from the tree's root): python -m lgref.bench.final_verdict OUT_DIR RESULT_DIR [games] [--version METHOD]
+usage (from the tree's root):
+    python -m lgref.bench.final_verdict OUT_DIR RESULT_DIR [games] [--version METHOD] [--split dev|test|heldout]
+                                               [--sizes FILE]
+
+`--split dev` (the default) is the dev final run exactly as scored on 2026-12-19: its 18 games in GAMES' order,
+Experiment 1 on EXP1_GAMES, and the earlier V2.3 versions added as comparisons: none for 12i, 12i ('V2.3 (12i)')
+for 12j and any other version, 12i and 12j ('V2.3 (12j)') for 12k and `lgref_v23`.
+`--split test` and `--split heldout` (the V2.3 freeze's runs, v23-heldout-and-test-run-plan.md) score the
+split's games from the catalog, Experiment 1 on the split's games that have targeted variants (none on the
+held-out games), V2.3 by default `lgref_v23` (frozen 12k), and add no earlier V2.3: 12i and 12j are not run
+there. The held-out games are grouped only inside the declared final run (lgref.identify.heldout_guard refuses them otherwise).
 
 The pure functions below (classify_cell, pair_check, singletons, closest, compare_closest, verdict) carry the
 rules and are tested on hand-built cases in lgref/tests/test_final_verdict.py."""
@@ -48,11 +59,71 @@ GAMES = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4', 'dropthree
 EXP1_GAMES = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4', 'breakthrough', 'homestead')
 EXP1_VERSIONS = ('V0', 'V1', 'V2.1', 'V2.2', 'C3F')          # V2.0 was not in the decided Experiment 1 set
 INV_VERSIONS = ('V2.2', 'C3F')                               # the invariance battery's comparisons
+# A game with no removal check (v22_display.NO_REMOVAL_GAMES, #644) is also compared by invariance against these,
+# so its verdict against them is not one-statement groups alone (user decision 2026-12-22, "Add the rewording
+# test"). Every other game keeps INV_VERSIONS.
+INV_EXTRA_NO_REMOVAL = ('V0', 'V1', 'V2.0', 'V2.1')
 FAMILIES = collections.OrderedDict([
     ('old6', ('scramble', 'reorder', 'extract', 'inline', 'duplicate', 'permute')),
     ('new5', ('successor_relation', 'successor_block', 'next_helper', 'legal_helper', 'permute_does')),
     ('dev5', ('case_split', 'unfold_cases', 'implied_legal', 'keyword_reads', 'share_condition')),
     ('guarded', ('guarded_successor',))])
+
+
+# The settings as declared, kept apart: main() rebinds the names above for one run (score_game reads them).
+_VERSIONS, _INV, _EXP1, _EXP1_GAMES = collections.OrderedDict(VERSIONS), INV_VERSIONS, EXP1_VERSIONS, EXP1_GAMES
+SPLITS = ('dev', 'test', 'heldout')
+V23 = 'lgref_v23'                                            # frozen V2.3 (12k) on test and held-out
+V23_12I = 'lgref_v23_c3f12i'
+V23_12J = 'lgref_v23_c3f12j'
+V23_12K = 'lgref_v23_c3f12k'
+# The earlier V2.3 versions each dev run was scored against, by the run's V2.3 (dev only): 12j's final run
+# against 12i (runs/final_12j), 12k's against 12i and 12j (runs/final_12k, runs/final_12k_verdict638), any
+# other version against 12i as before. None of them is run on the test or held-out games.
+_DEV_EARLIER = {V23_12I: (), V23_12J: (('V2.3 (12i)', V23_12I),),
+                V23_12K: (('V2.3 (12i)', V23_12I), ('V2.3 (12j)', V23_12J)),
+                V23: (('V2.3 (12i)', V23_12I), ('V2.3 (12j)', V23_12J))}
+
+
+def exp1_games(split):
+    """Experiment 1's games of a split: dev, the dev final run's EXP1_GAMES; test and held-out, the split's games
+    that have targeted reference variants (lgref/bench/variants/<game>.yaml)."""
+    if split == 'dev':
+        return _EXP1_GAMES
+    from lgref.bench import catalog, probes
+    return tuple(g for g in catalog.in_split(split)
+                 if os.path.exists(os.path.join(probes.VARIANT_DIR, g + '.yaml')))
+
+
+def inv_versions(game):
+    """The versions V2.3's invariance is compared with on `game`, in VERSIONS' order."""
+    from lgref.bench import v22_display as vd
+    if game in vd.NO_REMOVAL_GAMES:
+        extra = [n for n in INV_EXTRA_NO_REMOVAL if n in VERSIONS and n not in INV_VERSIONS]
+        return tuple(n for n in VERSIONS if n in INV_VERSIONS or n in extra)
+    return tuple(INV_VERSIONS)
+
+
+def configure(split='dev', version=None):
+    """The scorer's settings for one run: (V2.3's method, VERSIONS, INV_VERSIONS, EXP1_VERSIONS, games,
+    Experiment 1 games). Never changes the module's own tuples."""
+    if split not in SPLITS:
+        raise ValueError('split must be one of %s, not %r' % (', '.join(SPLITS), split))
+    versions = collections.OrderedDict(_VERSIONS)
+    inv, exp1 = _INV, _EXP1
+    if split == 'dev':
+        a = version or V23_12I
+        games = GAMES
+        for name, method in _DEV_EARLIER.get(a, (('V2.3 (12i)', V23_12I),)):
+            versions[name] = method
+            inv, exp1 = inv + (name,), exp1 + (name,)
+    else:
+        from lgref.bench import catalog
+        a = version or V23
+        if a in (V23_12I, V23_12J):
+            raise ValueError('%s is not run on the %s games: V2.3 is 12k (lgref-v23-freeze.md)' % (a, split))
+        games = tuple(catalog.in_split(split))
+    return a, versions, inv, exp1, games, exp1_games(split)
 
 
 # ---- pure rules (tested) ---------------------------------------------------
@@ -171,6 +242,20 @@ def score_game(out, game, groupings, labels, setup_ids):
     from lgref.bench import v22_display as vd
     from lgref.bench import removal_touching as rt
     res = {'game': game, 'version': A}
+    measured = game not in vd.NO_REMOVAL_GAMES
+    if not measured:
+        # #644: no removal check, so no removal, #551 or validity record is read. The verdict's parts are
+        # invariance (against every version: inv_versions) and one-statement groups; the removal part neither
+        # wins nor loses.
+        res.update(removal_measured=False, n_rules=None, validity=None, removal=None, egc=None)
+    else:
+        _removal_scores(res, out, game, rt, vd)
+    _other_scores(res, out, game, groupings, labels, setup_ids)
+    return res
+
+
+def _removal_scores(res, out, game, rt, vd):
+    """The removal check's rows, validity and #551 records of a game that has a removal check."""
     statements = rt.rule_statements(game)
     rec = display_record(out, game)
     res['n_rules'] = len(vd.rules_of(rec, [game]))
@@ -192,6 +277,11 @@ def score_game(out, game, groupings, labels, setup_ids):
             for meas in ('working_first', 'touching', 'touching_cov', 'db'):
                 d = rt.score(egc, a, b, game, meas, statements, sizes=SIZES.get(game))
                 res['egc']['scores'][name][label + ' ' + meas] = (d['wins'], d['ties'], d['losses'], d['none'])
+
+
+def _other_scores(res, out, game, groupings, labels, setup_ids):
+    """Invariance, pairs, one-statement groups, Experiment 1 and the verdict."""
+    measured = res.get('removal_measured', True)
     # invariance
     inv = _load(os.path.join(out, 'inv_%s.json' % game))['rows']
     per = collections.defaultdict(list)
@@ -199,8 +289,13 @@ def score_game(out, game, groupings, labels, setup_ids):
         per[(r['method'], r['rewrite'])].append(r['f1'])
     res['invariance'] = {}
     rewrites = sorted({rw for (_m, rw) in per})
-    for name in INV_VERSIONS:
+    compared = inv_versions(game)
+    for name in compared:
         m = VERSIONS[name]
+        missing = [rw for rw in rewrites if (m, rw) not in per or (A, rw) not in per]
+        if not rewrites or missing:                   # a missing record is refused, never read as noise
+            raise ValueError('invariance record of %s lacks rows of %s (%s) or V2.3 on: %s'
+                             % (game, name, m, ', '.join(missing) or 'every rewrite'))
         cells = {rw: classify_cell(per[(A, rw)], per[(m, rw)]) for rw in rewrites}
         res['invariance'][name] = {
             'better': sum(v == 'better' for v in cells.values()), 'worse': sum(v == 'worse' for v in cells.values()),
@@ -209,7 +304,7 @@ def score_game(out, game, groupings, labels, setup_ids):
                             for rw, v in cells.items() if v == 'worse'}}
     res['invariance_means'] = {
         fam: {name: round(st.mean(st.mean(per[(m, rw)]) for rw in rws if (m, rw) in per), 4)
-              for name, m in [('V2.3', A)] + [(n, VERSIONS[n]) for n in INV_VERSIONS]}
+              for name, m in [('V2.3', A)] + [(n, VERSIONS[n]) for n in compared]}
         for fam, rws in FAMILIES.items()}
     # pair check and singletons
     idx = lambda s: int(s.split('#')[1])
@@ -237,8 +332,9 @@ def score_game(out, game, groupings, labels, setup_ids):
     res['verdict'] = {}
     for name in VERSIONS:
         parts = {}
-        p = res['removal'][name]['working_first']
-        parts['removal (working_first)'] = (p[0], p[2])
+        if measured:
+            p = res['removal'][name]['working_first']
+            parts['removal (working_first)'] = (p[0], p[2])
         if name in res['invariance']:
             parts['invariance'] = (res['invariance'][name]['better'], res['invariance'][name]['worse'])
         s_ours, s_them = res['singletons']['V2.3'], res['singletons'][name]
@@ -256,8 +352,9 @@ def score_game(out, game, groupings, labels, setup_ids):
             side['Experiment 1'] = (e['pool'][0] + e['pool+groups'][0], e['pool'][2] + e['pool+groups'][2])
         # The verdict as scored before #638 (touching, pairs strict, Experiment 1 in the verdict) and its
         # net-pairs variation, kept for comparison.
-        old = {'removal (touching)': (res['removal'][name]['touching'][0], res['removal'][name]['touching'][2]),
-               'pairs': strict, 'singletons': parts['singletons']}
+        old = {'pairs': strict, 'singletons': parts['singletons']}
+        if measured:
+            old['removal (touching)'] = (res['removal'][name]['touching'][0], res['removal'][name]['touching'][2])
         if 'invariance' in parts:
             old['invariance'] = parts['invariance']
         if 'Experiment 1' in side:
@@ -267,27 +364,26 @@ def score_game(out, game, groupings, labels, setup_ids):
         res['verdict'][name] = {'verdict': v, 'losses': losses, 'wins': wins, 'parts': parts, 'side': side,
                                 'verdict_615': v615, 'losses_615': losses615,
                                 'net_pairs_verdict_615': v615n, 'net_pairs_losses_615': losses615n}
-    return res
+
+
+def _option(argv, name):
+    if name not in argv:
+        return None, argv
+    i = argv.index(name)
+    return argv[i + 1], argv[:i] + argv[i + 2:]
 
 
 def main(argv=None):
-    global A
+    global A, VERSIONS, INV_VERSIONS, EXP1_VERSIONS, EXP1_GAMES
     argv = sys.argv[1:] if argv is None else argv
-    if '--version' in argv:
-        i = argv.index('--version')
-        A = argv[i + 1]
-        argv = argv[:i] + argv[i + 2:]
-        if A != 'lgref_v23_c3f12i' and 'V2.3 (12i)' not in VERSIONS:
-            global INV_VERSIONS, EXP1_VERSIONS
-            VERSIONS['V2.3 (12i)'] = 'lgref_v23_c3f12i'
-            INV_VERSIONS = INV_VERSIONS + ('V2.3 (12i)',)
-            EXP1_VERSIONS = EXP1_VERSIONS + ('V2.3 (12i)',)
-    if '--sizes' in argv:
-        i = argv.index('--sizes')
-        SIZES.update(_load(argv[i + 1]))
-        argv = argv[:i] + argv[i + 2:]
+    version, argv = _option(argv, '--version')
+    split, argv = _option(argv, '--split')
+    A, VERSIONS, INV_VERSIONS, EXP1_VERSIONS, games, EXP1_GAMES = configure(split or 'dev', version)
+    sizes, argv = _option(argv, '--sizes')
+    if sizes:
+        SIZES.update(_load(sizes))
     out, result = argv[0], argv[1]
-    games = argv[2].split(',') if len(argv) > 2 else GAMES
+    games = argv[2].split(',') if len(argv) > 2 else games
     sys.path[:0] = ['.', 'src']
     from lgref.bench import annotation
     from lgref.bench import experiments as ex
@@ -312,10 +408,29 @@ def _wtl(x):
     return '%d/%d/%d' % tuple(x[:3])
 
 
+NOT_MEASURED = 'not measured'
+
+
+def _measured(score):
+    return score.get('removal_measured', True)
+
+
+def _unmeasured_note(games, s):
+    """The footnote under a removal, #551 or validity table when a game has no removal check (#644); none
+    otherwise, so tables of runs where every game has one are unchanged."""
+    none = [g for g in games if not _measured(s[g])]
+    if not none:
+        return []
+    return ['\n%s: %s, no removal check (#644, user decision 2026-12-21), so no removal, #551 or validity '
+            'record; left out of the totals.' % (NOT_MEASURED, ', '.join(none))]
+
+
 def tables(s, names):
     """Markdown tables of a final_scores dict (the verdict, every removal measure, #551, invariance, pairs,
-    one-statement groups, validity, Experiment 1)."""
+    one-statement groups, validity, Experiment 1). A game with no removal check (#644) shows 'not measured' in
+    the removal, #551 and validity cells, is left out of their totals, and has a line under the verdict."""
     games = list(s)
+    counted = [g for g in games if _measured(s[g])]
     out = ['## Verdict per game (parts: removal check by working_first, invariance, one-statement groups)\n',
            '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
     for g in games:
@@ -327,6 +442,11 @@ def tables(s, names):
                 c += ' (' + ', '.join('%s %d' % kv for kv in sorted(v['losses'].items())) + ')'
             cells.append(c)
         out.append('| %s | %s |' % (g, ' | '.join(cells)))
+    for g in games:
+        if not _measured(s[g]):
+            out.append('\n%s: removal check not measured (#644); its verdict is decided by invariance (against %s) '
+                       'and one-statement groups only, and the removal part neither wins nor loses.'
+                       % (g, ', '.join(s[g]['invariance']) or 'no version'))
     if all('verdict_615' in s[g]['verdict'][n] for g in games for n in names):
         out += ['\n## Verdict as scored before #638 (touching, strict pairs, Experiment 1 in the verdict)\n',
                 '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
@@ -340,28 +460,44 @@ def tables(s, names):
         out += ['\n## Removal check, %s: W/T/L (rules with no match on either side)\n' % title,
                 '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
         for g in games:
+            if not _measured(s[g]):
+                out.append('| %s | %s |' % (g, ' | '.join([NOT_MEASURED] * len(names))))
+                continue
             out.append('| %s | %s |' % (g, ' | '.join('%s (%d)' % (_wtl(s[g]['removal'][n][meas]), s[g]['removal'][n][meas][3])
                                                     for n in names)))
-        tot = [[sum(s[g]['removal'][n][meas][i] for g in games) for i in range(4)] for n in names]
+        tot = [[sum(s[g]['removal'][n][meas][i] for g in counted) for i in range(4)] for n in names]
         out.append('| **total** | %s |' % ' | '.join('%s (%d)' % (_wtl(t), t[3]) for t in tot))
+        out += _unmeasured_note(games, s)
     for key, title in (('K1 working_first', '#551 K1 pairwise, working_first (side result)'),
                        ('K1 touching', '#551 K1 pairwise, touching'), ('K2 touching', '#551 K2 smallest, touching'),
                        ('K1 touching_cov', '#551 K1, touching_cov'), ('K1 db', '#551 K1, D(b) (reference)')):
         out += ['\n## %s: W/T/L (no match on either side)\n' % title,
                 '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
         for g in games:
+            if not _measured(s[g]):
+                out.append('| %s | %s |' % (g, ' | '.join([NOT_MEASURED] * len(names))))
+                continue
             out.append('| %s | %s |' % (g, ' | '.join('%s (%d)' % (_wtl(s[g]['egc']['scores'][n][key]), s[g]['egc']['scores'][n][key][3])
                                                     for n in names)))
-        tot = [[sum(s[g]['egc']['scores'][n][key][i] for g in games) for i in range(4)] for n in names]
+        tot = [[sum(s[g]['egc']['scores'][n][key][i] for g in counted) for i in range(4)] for n in names]
         out.append('| **total** | %s |' % ' | '.join('%s (%d)' % (_wtl(t), t[3]) for t in tot))
-    inv_names = list(next(iter(s.values()))['invariance'])
+        out += _unmeasured_note(games, s)
+    seen = {n for g in games for n in s[g]['invariance']}
+    inv_names = [n for n in names if n in seen] + sorted(seen - set(names))
     out += ['\n## Invariance (17 rewrites, 5 seeds): better / noise / worse cells, and the worse cells\n',
             '| game | ' + ' | '.join('vs ' + n for n in inv_names) + ' | worse cells |', '|---|' + '---|' * (len(inv_names) + 1)]
     for g in games:
         i = s[g]['invariance']
         worse = '; '.join('%s: %s' % (n, ', '.join('%s %.4f vs %.4f' % (rw, a, b) for rw, (a, b) in sorted(i[n]['worse_cells'].items())))
-                          for n in inv_names if i[n]['worse_cells'])
-        out.append('| %s | %s | %s |' % (g, ' | '.join('%d/%d/%d' % (i[n]['better'], i[n]['noise'], i[n]['worse']) for n in inv_names), worse or '-'))
+                          for n in inv_names if n in i and i[n]['worse_cells'])
+        out.append('| %s | %s | %s |' % (g, ' | '.join('%d/%d/%d' % (i[n]['better'], i[n]['noise'], i[n]['worse']) if n in i else '-'
+                                                     for n in inv_names), worse or '-'))
+    extra = [g for g in games if not _measured(s[g]) and set(s[g]['invariance']) & set(INV_EXTRA_NO_REMOVAL)]
+    if extra:
+        out.append('\n%s: no removal check (#644), so V2.3 is also compared by invariance with %s (user decision '
+                   '2026-12-22); without it, its verdict against them would rest on one-statement groups alone. '
+                   '"-": not compared.' % (', '.join(extra), ', '.join(
+                       n for n in INV_EXTRA_NO_REMOVAL if any(n in s[g]['invariance'] for g in extra))))
     out += ['\n## Pair check: new wrong / lost right (their right/wrong); V2.3 right/wrong in the second column\n',
             '| game | V2.3 | ' + ' | '.join(names) + ' |', '|---|---|' + '---|' * len(names)]
     for g in games:
@@ -381,8 +517,13 @@ def tables(s, names):
     out += ['\n## One-statement groups and validity (valid / displayed groups)\n',
             '| game | ' + ' | '.join(['V2.3'] + names) + ' |', '|---|' + '---|' * (len(names) + 1)]
     for g in games:
+        if not _measured(s[g]):
+            out.append('| %s | %s |' % (g, ' | '.join('%d; %s' % (s[g]['singletons'][n], NOT_MEASURED)
+                                                    for n in ['V2.3'] + names)))
+            continue
         out.append('| %s | %s |' % (g, ' | '.join('%d; %s' % (s[g]['singletons'][n], '%d/%d' % tuple(s[g]['validity'][n]) if s[g]['validity'][n] else '-')
                                                 for n in ['V2.3'] + names)))
+    out += _unmeasured_note(games, s)
     exp = [n for n in names if any(n in s[g].get('exp1', {}) for g in games)]
     out += ['\n## Experiment 1 primary: W/T/L by exactness, pool | pool + displayed groups\n',
             '| game | ' + ' | '.join(exp) + ' |', '|---|' + '---|' * len(exp)]

@@ -1224,6 +1224,22 @@ def lgref_v23_c3f12k(nodes, seed=0, together=None, **_kw):
                            'lgref_v23_c3f12k')
 
 
+#: The development method frozen as V2.3 (lgref-v23-freeze.md): the one
+#: place that says which it is. `lgref_v23` and `random_matched_v23`
+#: follow it.
+V23_FROZEN = 'lgref_v23_c3f12k'
+
+
+def lgref_v23(nodes, seed=0, together=None, **_kw):
+    """LGREF V2.3, FROZEN (lgref-v23-freeze.md): the development method
+    named by `V23_FROZEN` (amendment 12k, #634), the same grouping under
+    V2.3's own name. The development name stays: every record made
+    before the freeze carries it (runs/final_12k)."""
+    grouping = V2_METHODS[V23_FROZEN](nodes, seed=seed, together=together)
+    grouping.method = 'lgref_v23'
+    return grouping
+
+
 def lgref_v23_r7a(nodes, seed=0, together=None, **_kw):
     """Amendment 7 (fluent-flow reading) on r4 (full A + B)."""
     from lgref.identify import v23
@@ -1275,6 +1291,16 @@ def random_matched_v22(nodes, seed=0, reference=None, **_kw):
     return random_matched_v2(
         nodes, seed=seed, reference=reference or lgref_v22(nodes, seed=0),
         _label='random_matched_v22')
+
+
+def random_matched_v23(nodes, seed=0, reference=None, **_kw):
+    """V0 re-drawn to V2.3's shapes: `random_matched_v2`'s permutation
+    applied to frozen V2.3's output. `reference` defaults to V2.3 at
+    seed 0 (the experiments runner passes V2.3 at the same seed, as for
+    `random_matched_v22`)."""
+    return random_matched_v2(
+        nodes, seed=seed, reference=reference or lgref_v23(nodes, seed=0),
+        _label='random_matched_v23')
 
 
 V2_METHODS = collections.OrderedDict([
@@ -1337,6 +1363,8 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
     ('random_matched_v22', random_matched_v22),
+    ('lgref_v23', lgref_v23),
+    ('random_matched_v23', random_matched_v23),
 ])
 
 SEEDED = SEEDED | frozenset(V2_METHODS)
