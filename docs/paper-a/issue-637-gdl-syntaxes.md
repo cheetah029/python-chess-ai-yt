@@ -141,7 +141,9 @@ prefix file with a message naming the converter." with:
 
 - Every dev game in the five mechanical variants (KIF, KIF in capitals, Prolog with `\+`, Prolog
   with `not(...)` over several lines, infix with periods, `<=`, CRLF and broken lines): statements
-  identical to the official file (90 of 90), and the 12j grouping identical (90 of 90).
+  identical to the official file (90 of 90), and the 12j grouping identical (90 of 90). The 12k
+  grouping (PR #635 at 82a5f19, stacked in a scratch clone) is identical too (96 of 96, hand files
+  included).
 - Hand-written: nim in KIF (with `(or (and ...))`), Prolog (with `;`) and infix (with `|`);
   tictactoe in Prolog (with `;` and `\=`); montyhall (GDL-II) in mixed-case KIF and in Prolog:
   statements and groupings identical (6 of 6).
