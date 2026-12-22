@@ -1,0 +1,233 @@
+{
+ "game": "monopoly",
+ "parts": [
+  {
+   "variant": 0,
+   "games": 5,
+   "natural": 5,
+   "moves": 8351,
+   "new_states": 8345,
+   "seconds": 8.0
+  },
+  {
+   "variant": 1,
+   "games": 5,
+   "natural": 5,
+   "moves": 6850,
+   "new_states": 5440,
+   "seconds": 4.3
+  },
+  {
+   "variant": 2,
+   "games": 5,
+   "natural": 5,
+   "moves": 3575,
+   "new_states": 3565,
+   "seconds": 3.3
+  },
+  {
+   "variant": 3,
+   "games": 5,
+   "natural": 5,
+   "moves": 11409,
+   "new_states": 11205,
+   "seconds": 12.6
+  },
+  {
+   "variant": 4,
+   "games": 5,
+   "natural": 5,
+   "moves": 12830,
+   "new_states": 12486,
+   "seconds": 14.2
+  },
+  {
+   "variant": 5,
+   "games": 5,
+   "natural": 5,
+   "moves": 19494,
+   "new_states": 19424,
+   "seconds": 22.0
+  },
+  {
+   "variant": 6,
+   "games": 5,
+   "natural": 5,
+   "moves": 11245,
+   "new_states": 11208,
+   "seconds": 11.3
+  },
+  {
+   "variant": 7,
+   "games": 5,
+   "natural": 5,
+   "moves": 8448,
+   "new_states": 6328,
+   "seconds": 9.3
+  },
+  {
+   "variant": 8,
+   "games": 5,
+   "natural": 5,
+   "moves": 14465,
+   "new_states": 7663,
+   "seconds": 16.8
+  },
+  {
+   "variant": 9,
+   "games": 5,
+   "natural": 5,
+   "moves": 16685,
+   "new_states": 12003,
+   "seconds": 19.2
+  },
+  {
+   "variant": 10,
+   "games": 5,
+   "natural": 5,
+   "moves": 11254,
+   "new_states": 75,
+   "seconds": 12.1
+  },
+  {
+   "variant": 11,
+   "games": 5,
+   "natural": 5,
+   "moves": 20725,
+   "new_states": 20425,
+   "seconds": 23.5
+  },
+  {
+   "variant": 12,
+   "games": 5,
+   "natural": 5,
+   "moves": 7300,
+   "new_states": 7193,
+   "seconds": 8.5
+  },
+  {
+   "variant": 13,
+   "games": 5,
+   "natural": 5,
+   "moves": 10464,
+   "new_states": 9213,
+   "seconds": 12.2
+  },
+  {
+   "variant": 14,
+   "games": 5,
+   "natural": 5,
+   "moves": 10722,
+   "new_states": 9469,
+   "seconds": 12.4
+  },
+  {
+   "variant": 15,
+   "games": 5,
+   "natural": 5,
+   "moves": 9233,
+   "new_states": 9094,
+   "seconds": 10.6
+  },
+  {
+   "variant": 16,
+   "games": 5,
+   "natural": 5,
+   "moves": 11254,
+   "new_states": 0,
+   "seconds": 13.3
+  },
+  {
+   "variant": 17,
+   "games": 5,
+   "natural": 5,
+   "moves": 18736,
+   "new_states": 15406,
+   "seconds": 22.1
+  },
+  {
+   "variant": 18,
+   "games": 5,
+   "natural": 5,
+   "moves": 18516,
+   "new_states": 15698,
+   "seconds": 21.9
+  },
+  {
+   "variant": 19,
+   "games": 5,
+   "natural": 5,
+   "moves": 20752,
+   "new_states": 17848,
+   "seconds": 24.3
+  },
+  {
+   "variant": 20,
+   "games": 5,
+   "natural": 5,
+   "moves": 11133,
+   "new_states": 7260,
+   "seconds": 12.4
+  },
+  {
+   "variant": 21,
+   "games": 5,
+   "natural": 5,
+   "moves": 7089,
+   "new_states": 3040,
+   "seconds": 8.0
+  },
+  {
+   "variant": 22,
+   "games": 5,
+   "natural": 5,
+   "moves": 2152,
+   "new_states": 2084,
+   "seconds": 2.1
+  },
+  {
+   "variant": 23,
+   "games": 5,
+   "natural": 5,
+   "moves": 24978,
+   "new_states": 24725,
+   "seconds": 29.3
+  },
+  {
+   "variant": 24,
+   "games": 5,
+   "natural": 0,
+   "moves": 55290,
+   "new_states": 0,
+   "seconds": 17.4
+  },
+  {
+   "variant": 25,
+   "games": 5,
+   "natural": 1,
+   "moves": 48723,
+   "new_states": 45341,
+   "seconds": 53.7
+  },
+  {
+   "variant": 26,
+   "games": 5,
+   "natural": 5,
+   "moves": 6284,
+   "new_states": 6257,
+   "seconds": 7.0
+  },
+  {
+   "variant": 27,
+   "games": 5,
+   "natural": 5,
+   "moves": 11254,
+   "new_states": 0,
+   "seconds": 12.3
+  }
+ ],
+ "n_states": 290795,
+ "stop": 11058,
+ "seconds": 424.0,
+ "peak_mb": 319
+}

@@ -27,6 +27,7 @@ Run as a module for the full check of a pilot:
 import argparse
 import collections
 import hashlib
+import itertools
 import random
 import sys
 
@@ -176,11 +177,23 @@ def successor(game, state, moves):
 
 
 def walk(text, exhaustive=False, limit=100000, games=200, seed=0,
-         max_plies=200):
+         max_plies=200, on_game=None, on_state=None, keep=True):
     """States of the game described by `text`, and how they were found.
 
     Returns (states, mode). Exhaustive mode stops at `limit` states and
     says so in `mode`, so a truncated census is never read as complete.
+
+    A random game visits the states at plies 0, 1, ... and stops at a
+    terminal state, at a state where a role has no legal move ('stuck'),
+    or after visiting `max_plies` states ('max_plies'): with
+    `max_plies=k`, the states at plies 0 to k-1. `max_plies=None` plays
+    every game to its natural end (#627); a game that never ends then
+    never returns, so use it only on descriptions whose games end.
+    `on_game(index, end, moves)` is called after each random game with
+    how it ended and the number of moves played; `on_state(index, ply,
+    state)` for every state visited, repeats included. Neither changes
+    what `walk` returns. `keep=False` keeps no state (the random games
+    then return none), for callers that read them through `on_state`.
     """
     game = open_game(text)
     root = position(game)
@@ -208,10 +221,14 @@ def walk(text, exhaustive=False, limit=100000, games=200, seed=0,
         rng = random.Random(seed * 100003 + index)  # nosec B311: play
         state = root
         plies, end = [], 'max_plies'
-        for _ply in range(max_plies):
-            if state not in seen:
+        played = 0
+        for _ply in (itertools.count() if max_plies is None
+                     else range(max_plies)):
+            if keep and state not in seen:
                 seen.add(state)
                 order.append(state)
+            if on_state is not None:
+                on_state(index, played, state)
             at(game, state)
             if game.is_terminal():
                 end = 'terminal'
@@ -228,6 +245,9 @@ def walk(text, exhaustive=False, limit=100000, games=200, seed=0,
             if _RECORDERS:
                 plies.append([_term(joint[r]) for r in game.roles])
             state = successor(game, state, joint)
+            played += 1
+        if on_game is not None:
+            on_game(index, end, played)
         if _RECORDERS:
             at(game, state)
             _record(text, game, seed, index, plies, end, max_plies)

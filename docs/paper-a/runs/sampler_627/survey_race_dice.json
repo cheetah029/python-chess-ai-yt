@@ -1,0 +1,192 @@
+[
+ {
+  "base_ends": [
+   "terminal"
+  ],
+  "base_longest": 324,
+  "base_median": 104,
+  "base_seconds": 20.0,
+  "by_multiplier": {
+   "1": {
+    "added_by_variants": 12974,
+    "n_states": 34599,
+    "natural_games": 346,
+    "natural_share": 0.6290909090909091,
+    "stop": 324,
+    "variant_games": 550
+   },
+   "2": {
+    "added_by_variants": 12974,
+    "n_states": 34599,
+    "natural_games": 346,
+    "natural_share": 0.6290909090909091,
+    "stop": 648,
+    "variant_games": 550
+   },
+   "32": {
+    "added_by_variants": 12974,
+    "n_states": 34599,
+    "natural_games": 346,
+    "natural_share": 0.6290909090909091,
+    "stop": 10368,
+    "variant_games": 550
+   },
+   "4": {
+    "added_by_variants": 12974,
+    "n_states": 34599,
+    "natural_games": 346,
+    "natural_share": 0.6290909090909091,
+    "stop": 1296,
+    "variant_games": 550
+   },
+   "8": {
+    "added_by_variants": 12974,
+    "n_states": 34599,
+    "natural_games": 346,
+    "natural_share": 0.6290909090909091,
+    "stop": 2592,
+    "variant_games": 550
+   }
+  },
+  "exhaustive": false,
+  "game": "race_dice",
+  "n_base_states": 21618,
+  "n_old_states": 33644,
+  "old_base_reaching_200": 16,
+  "seconds": 213.3,
+  "variants": [
+   {
+    "change": "full_no_rolling",
+    "games": 50,
+    "longest_natural": null,
+    "natural": 0,
+    "natural_by_1": 0,
+    "natural_by_2": 0,
+    "natural_by_32": 0,
+    "natural_by_4": 0,
+    "natural_by_8": 0,
+    "seconds": 33.8
+   },
+   {
+    "change": "full_no_moving",
+    "games": 50,
+    "longest_natural": null,
+    "natural": 0,
+    "natural_by_1": 0,
+    "natural_by_2": 0,
+    "natural_by_32": 0,
+    "natural_by_4": 0,
+    "natural_by_8": 0,
+    "seconds": 36.8
+   },
+   {
+    "change": "full_no_blocking",
+    "games": 50,
+    "longest_natural": 228,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 4.1
+   },
+   {
+    "change": "full_no_hitting",
+    "games": 50,
+    "longest_natural": 69,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 1.9
+   },
+   {
+    "change": "full_no_bearing_off",
+    "games": 50,
+    "longest_natural": null,
+    "natural": 0,
+    "natural_by_1": 0,
+    "natural_by_2": 0,
+    "natural_by_32": 0,
+    "natural_by_4": 0,
+    "natural_by_8": 0,
+    "seconds": 41.2
+   },
+   {
+    "change": "full_no_both_dice",
+    "games": 50,
+    "longest_natural": 266,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 2.5
+   },
+   {
+    "change": "full_no_larger_die",
+    "games": 50,
+    "longest_natural": 266,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 4.5
+   },
+   {
+    "change": "full_no_passing",
+    "games": 50,
+    "longest_natural": 266,
+    "natural": 46,
+    "natural_by_1": 46,
+    "natural_by_2": 46,
+    "natural_by_32": 46,
+    "natural_by_4": 46,
+    "natural_by_8": 46,
+    "seconds": 7.1
+   },
+   {
+    "change": "full_no_using_dice",
+    "games": 50,
+    "longest_natural": 40,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 0.8
+   },
+   {
+    "change": "full_no_turns",
+    "games": 50,
+    "longest_natural": 39,
+    "natural": 50,
+    "natural_by_1": 50,
+    "natural_by_2": 50,
+    "natural_by_32": 50,
+    "natural_by_4": 50,
+    "natural_by_8": 50,
+    "seconds": 1.0
+   },
+   {
+    "change": "full_no_winning",
+    "games": 50,
+    "longest_natural": null,
+    "natural": 0,
+    "natural_by_1": 0,
+    "natural_by_2": 0,
+    "natural_by_32": 0,
+    "natural_by_4": 0,
+    "natural_by_8": 0,
+    "seconds": 43.8
+   }
+  ]
+ }
+]

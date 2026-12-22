@@ -1714,3 +1714,67 @@ one-statement group, a loss in the singletons part against both. It is not propo
 
 **Decision.** None needed from this amendment: 12j stays V2.3. The trade against 12i on
 light_cycles_3p remains disclosed as in the adoption record of 2026-12-19.
+
+## Amendment 12k (2026-12-21, #634): statements left alone in a group, declared before scoring
+
+**The weakness.** V2.3 (12j) leaves two statements in groups of their own on the 18 development
+games:
+- montyhall's "the game ends at step 4" (`terminal :- true(step(4))`). The reference sheet puts it
+  with the step counter.
+- peg solitaire's "there is one player" (`role(player)`). The sheet gives it no rule.
+
+V2.1 and V2.2 have the same two. The statement graph has no edge from either one to any group, so
+attachment has nothing to go on. Found by the equal-count investigation
+(`eqcount-validity-results.md`, section 3.2). Measured as a post-processing step there
+(`eqcount-fix-candidates.md`, draft F1′s).
+
+**The rule (12k = 12j, then this step).** For each statement in a group of its own:
+1. If other statements use it (it is a helper) and all of those users sit in one group, it joins
+   that group.
+2. If nothing uses it (it states an ending, a score, a legal move or what a player sees), it joins
+   the group that changes a fluent it reads, if exactly one group does.
+3. A lone role fact joins the setup group (the starting description, never removed). With no setup
+   group it stays.
+4. Otherwise it stays alone. It never joins another statement that is alone.
+
+"Reads" and "changes" are traced through helpers. So `holds(step(4))` with
+`holds(X) :- true(X)` reads `step`, and `after(step(4), R, M)` used by a generic `next` changes it.
+Every decision is made from 12j's grouping as given, so the order in which lone groups are visited
+cannot change the result. Code: `lgref/identify/v23_lone.py`, method `lgref_v23_c3f12k`. 12j is
+unchanged and stays registered.
+
+**Differences from the measured draft F1′s** (stated so the rerun can check them):
+- the draft visited lone groups one after another; 12k decides them all from 12j's grouping;
+- 12k never moves a statement into another lone statement's group;
+- a lone role fact with no setup group stays (the draft fell through to the users step).
+None of these arises on the 18 original descriptions (12k's groups equal the draft's there). The
+invariance rerun checks the rewrites.
+
+**The proof, declared before scoring:**
+- (i) montyhall: `terminal :- true(step(4))` joins {next(step(2)), next(step(3)), next(step(4))};
+  peg solitaire: `role(player)` joins the setup group. No one-statement group is left on a dev game.
+- (ii) the other 16 dev games: groups identical to 12j's (tested).
+- (iii) invariance: no cell worse than 12j's on the 18 dev games × 17 rewrites × 5 seeds. The
+  battery is rerun for 12k on all 18 games, because rewritten descriptions can differ even where
+  the original does not (the draft changed homestead's duplicate cell).
+- (iv) removal check (touching), pairs (overlap-aware, #633) and the equal-count records: 12k is
+  scored on montyhall and peg solitaire from new records. The other 16 games reuse 12j's records
+  (identical groups, asserted when assembling).
+- (v) the verdict tables against every version are regenerated with `lgref.bench.final_verdict`
+  from main plus #633.
+
+**Tests.** `lgref/tests/test_v23_lone.py`:
+- hand-built cases: users in one group; users in two groups (stays); no users and one writer
+  group; two writer groups (stays); a fluent reached through helpers; decisions read the grouping
+  as given; never joining a lone statement; a lone role fact into setup; no setup group (stays);
+  nothing alone (no change);
+- order independence over every permutation of the groups;
+- 12k against 12j on the 18 dev games.
+Mutation: putting the writers step before the users step fails 2 tests.
+
+## Adoption record (2026-12-21, #634): 12k is V2.3, replacing 12j
+
+**User decision, 2026-12-21**, after the equal-count investigation's report: the one-statement-group
+fix is adopted into V2.3 before the freeze. 12k (`lgref_v23_c3f12k`, `v23.RULES_C3F12K`) is V2.3, the
+version to freeze for the held-out and test runs. It replaces 12j's adoption record of 2026-12-19,
+subject to the proof above. Its scores go in `runs/final_12k/`.

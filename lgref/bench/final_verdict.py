@@ -5,6 +5,10 @@ Since 2026-12-19 (#615) the removal-check part is "touching" (lgref.bench.remova
 the variation, D(b) is reported for reference, and #551's equal-count check (K1 main, K2 variation) is scored
 with touching too.
 
+Since 2026-12-20 (#632) the pair check counts every pair of statements that share a group, so the overlapping
+groupings of V0 and V1 keep all their pairs; the count before #632 (each statement in its last group only) is
+kept beside it as `pairs_last_group`.
+
 Inputs:
 - the run's records in OUT (`.agents/final/out`): disp_<game>_<method>.json (removal check),
   egc_<game>.json (#551), inv_<game>.json (invariance), exp1_<game>_<method>.json (Experiment 1);
@@ -103,15 +107,21 @@ def classify_cell(ours, theirs):
 
 
 def pair_check(ours, theirs, labels):
-    """Sheet pairs. `ours`/`theirs`: {statement index: group id}; `labels`: {statement index: set of sheet rules}
-    (only labelled statements count). A pair is right if the two statements share a sheet rule.
+    """Sheet pairs. `ours`/`theirs`: the groupings, each either a list of groups (iterables of statement
+    indices; groups may overlap) or, the form used before 2026-12-20 (#632), a {statement index: group id} map.
+    `labels`: {statement index: set of sheet rules} (only labelled statements count). A pair is right if the two
+    statements share a sheet rule. With a list of groups, a pair counts once if the two statements share at least
+    one group, so overlapping groupings (V0, V1) keep every co-grouped pair. The map form gives each statement
+    one group only (#632: it lost the pairs of overlapping groupings) and is kept for the older records.
     Returns right/wrong counts of ours and theirs, and ours' new wrong pairs and lost right pairs against theirs."""
-    def pairs(assign):
-        by = collections.defaultdict(list)
-        for i, k in assign.items():
-            if i in labels:
+    def pairs(grouping):
+        if isinstance(grouping, dict):
+            by = collections.defaultdict(list)
+            for i, k in grouping.items():
                 by[k].append(i)
-        return {tuple(sorted(p)) for v in by.values() for p in itertools.combinations(v, 2)}
+            grouping = by.values()
+        return {tuple(sorted(p)) for g in grouping
+                for p in itertools.combinations(sorted({i for i in g if i in labels}), 2)}
     ok = lambda p: bool(labels[p[0]] & labels[p[1]])
     po, pt = pairs(ours), pairs(theirs)
     return {'right': sum(map(ok, po)), 'wrong': sum(not ok(p) for p in po),
@@ -231,8 +241,11 @@ def score_game(out, game, groupings, labels, setup_ids):
         for fam, rws in FAMILIES.items()}
     # pair check and singletons
     idx = lambda s: int(s.split('#')[1])
+    groups = {m: [[idx(s) for s in g] for g in groupings[m].groups] for m in groupings}
+    res['pairs'] = {name: pair_check(groups[A], groups[m], labels) for name, m in VERSIONS.items()}
+    # The count before #632 (each statement in its last group only), kept beside the corrected one.
     assign = {m: {idx(s): k for k, g in enumerate(groupings[m].groups) for s in g} for m in groupings}
-    res['pairs'] = {name: pair_check(assign[A], assign[m], labels) for name, m in VERSIONS.items()}
+    res['pairs_last_group'] = {name: pair_check(assign[A], assign[m], labels) for name, m in VERSIONS.items()}
     res['singletons'] = {name: singletons(groupings[m].groups, setup_ids.get(m, frozenset()))
                          for name, m in [('V2.3', A)] + list(VERSIONS.items())}
     # Experiment 1
@@ -366,6 +379,15 @@ def tables(s, names):
         any_ = p[names[0]]
         out.append('| %s | %d/%d | %s |' % (g, any_['right'], any_['wrong'], ' | '.join(
             '%d/%d (%d/%d)' % (p[n]['new_wrong'], p[n]['lost_right'], p[n]['their_right'], p[n]['their_wrong']) for n in names)))
+    if all('pairs_last_group' in s[g] for g in games):
+        out += ['\n## Pair check as counted before #632 (each statement in its last group only; V0 and V1 overlap)\n',
+                '| game | V2.3 | ' + ' | '.join(names) + ' |', '|---|---|' + '---|' * len(names)]
+        for g in games:
+            p = s[g]['pairs_last_group']
+            any_ = p[names[0]]
+            out.append('| %s | %d/%d | %s |' % (g, any_['right'], any_['wrong'], ' | '.join(
+                '%d/%d (%d/%d)' % (p[n]['new_wrong'], p[n]['lost_right'], p[n]['their_right'], p[n]['their_wrong'])
+                for n in names)))
     out += ['\n## One-statement groups and validity (valid / displayed groups)\n',
             '| game | ' + ' | '.join(['V2.3'] + names) + ' |', '|---|' + '---|' * (len(names) + 1)]
     for g in games:
