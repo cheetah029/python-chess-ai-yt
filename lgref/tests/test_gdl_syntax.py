@@ -174,7 +174,11 @@ def test_semicolon_by_place(text, where):
     ('role(a) ; comment', ('means "or"',)),
     ('role(wHite).\n(role white)', ("'wHite'", "'white'", 'spelled')),
     ('(ROLE a)\n(role b)', ("'ROLE'", "'role'")),
-    ('p(X) :- q(?x)', ('both as ?x and as X',)),
+    ('p(Pile) :- q(PILE)', ("'PILE'", "'Pile'", 'differ only by case')),
+    ('p :- (a b & c)', ('either way',)),
+    ('(<= (p ?x) q(X))', ("'X'", 'variable', 'constant')),
+    ('p :- (TRUE (control P)) & true(x)', ("'TRUE'", "'true'", 'spelled')),
+    ('p :- (a ~ b)', ('expected',)),
     ("role('White').", ('quoted',)),
     ('p :- a(X,).', ('expected',)),
     ('p :- (a.', ('bracket',)),
@@ -232,5 +236,40 @@ def test_every_dev_game_mixed_per_statement_loads_identically(game, seed):
     path = catalog.game_path(game)
     official = load(path)
     text = write_dialects.write_mixed(parse_infix(open(path).read()), seed)
+    got = gs.load(text)
+    assert [(n.index, n.node_id, n.raw) for n in got] == [(n.index, n.node_id, n.raw) for n in official]
+
+
+def test_two_variable_styles_in_one_statement_are_two_variables():
+    got = forms('p(X) :- q(X, ?x)')
+    (_lt, head, q) = got[0]
+    assert head == ('p', '?x') and q[1] == '?x' and q[2] not in ('?x',) and q[2].startswith('?')
+    assert forms('p(?x) :- q(?x, Y)') == forms('p(X) :- q(X, Y)')
+
+
+@pytest.mark.parametrize('text,want', [
+    ('legal(P, mark(X)) :- (true (control P)) & ~(true (cell X b))',
+     'legal(P,mark(X)) :- true(control(P)) & ~true(cell(X,b))'),
+    ('next(cell(M, x)) :- (does ?p (mark M))', 'next(cell(M,x)) :- does(P,mark(M))'),
+    ('p(X) :- (not (q X)), (r X)', 'p(X) :- ~q(X) & r(X)'),
+    ('p(X) :- (or (q X) (r X))', 'p(X) :- q(X)\np(X) :- r(X)'),
+    ('p(X) :- (does ?r mark(X)) & s(X)', 'p(X) :- does(R,mark(X)) & s(X)'),
+    ('p :- (a)', 'p :- a'),
+    ('p :- (a & b) | (c)', 'p :- a & b\np :- c'),
+    ('(<= (legal ?p noop) true(control(?p)))', 'legal(P,noop) :- true(control(P))'),
+    ('(<= (p ?x) (q ?x) r(?x, s(t)))', 'p(X) :- q(X) & r(X,s(t))'),
+    ('(legal ?p noop) :- true(control(?p))', 'legal(P,noop) :- true(control(P))'),
+    ('legal(P, (mark (f X) b)) :- true(control(P))', 'legal(P,mark(f(X),b)) :- true(control(P))'),
+])
+def test_prefix_and_infix_pieces_within_one_statement(text, want):
+    assert forms(text) == parse_infix(want + '\n')
+
+
+@pytest.mark.parametrize('game', catalog.in_split('dev'))
+@pytest.mark.parametrize('seed', write_dialects.MIXED_SEEDS)
+def test_every_dev_game_mixed_within_statements_loads_identically(game, seed):
+    path = catalog.game_path(game)
+    official = load(path)
+    text = write_dialects.write_mixed_within(parse_infix(open(path).read()), seed)
     got = gs.load(text)
     assert [(n.index, n.node_id, n.raw) for n in got] == [(n.index, n.node_id, n.raw) for n in official]

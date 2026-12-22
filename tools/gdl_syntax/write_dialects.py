@@ -177,6 +177,86 @@ def write_mixed(forms, seed):
     return '\n'.join(out) + '\n'
 
 
+def write_mixed_within(forms, seed):
+    """Syntax mixed WITHIN statements (#637, user follow-up): every literal and term written at random as
+    an infix term or a prefix list, every variable at random as X or ?x (one spelling per variable per
+    statement), negation and "and" at random; prefix statements holding infix-style terms (only ?x
+    variables there); prefix heads with infix bodies. Lowercase names only."""
+    rng = random.Random(1000 + seed)
+    out = ['%% syntax mixed within statements, seed %d (#637)' % seed]
+
+    def var_style(f):
+        styles = {}
+
+        def walk(t):
+            if isinstance(t, tuple):
+                for x in t:
+                    walk(x)
+            elif is_var(t):
+                styles.setdefault(t, rng.choice(['X', '?x']))
+        walk(f)
+        return styles
+
+    for f in forms:
+        h, b = split(f)
+        rule = isinstance(f, tuple) and f and f[0] == '<='
+        prefix_stmt = rng.random() < 0.3
+        styles = var_style(f)
+
+        def v(t, in_prefix):
+            if in_prefix or styles[t] == '?x':
+                return t
+            return t[1:].upper()
+
+        def term(t, in_prefix, kif_ok=True):
+            """A term: a name, a variable, an infix call f(a,b) or a prefix list (f a b)."""
+            if isinstance(t, str):
+                return v(t, in_prefix) if is_var(t) else t
+            if len(t) == 1:
+                return t[0]
+            if kif_ok and rng.random() < 0.5:
+                return '(%s)' % ' '.join([t[0]] + [term(a, in_prefix) for a in t[1:]])
+            return '%s(%s)' % (t[0], ','.join(term(a, in_prefix, kif_ok) for a in t[1:]))
+
+        def kif_lit(x, in_prefix):
+            if isinstance(x, tuple) and x[0] == 'not':
+                return '(not %s)' % kif_lit(x[1], in_prefix)
+            if isinstance(x, tuple) and len(x) > 1:
+                if rng.random() < 0.3:                   # an infix-style call as the list's item
+                    return '%s(%s)' % (x[0], ','.join(term(a, in_prefix) for a in x[1:]))
+                return '(%s)' % ' '.join([x[0]] + [term(a, in_prefix) for a in x[1:]])
+            return x if isinstance(x, str) else x[0]
+
+        def text_lit(x):
+            if isinstance(x, tuple) and x[0] == 'not':
+                if rng.random() < 0.3:
+                    return '(not %s)' % kif_lit(x[1], False)
+                inner = text_lit(x[1])
+                return rng.choice(['~' + inner, '\\+ ' + inner, 'not ' + inner])
+            if isinstance(x, tuple) and len(x) > 1 and rng.random() < 0.4:
+                return kif_lit(x, False)
+            return term(x, False, kif_ok=False) if rng.random() < 0.5 else term(x, False)
+
+        if prefix_stmt:
+            if rule:
+                out.append('(<= %s%s)' % (kif_lit(h, True), ''.join(' ' + kif_lit(x, True) for x in b)))
+            else:
+                out.append(kif_lit(h, True) if isinstance(h, tuple) and len(h) > 1 else '(%s)' % kif_lit(h, True))
+            continue
+        if rule and b and isinstance(h, tuple) and len(h) > 1 and rng.random() < 0.2:
+            head = '(%s)' % ' '.join([h[0]] + [term(a, False) for a in h[1:]])   # a prefix head
+        else:
+            head = term(h, False, kif_ok=False)
+        if b:
+            parts = [text_lit(b[0])]
+            for x in b[1:]:
+                parts.append(rng.choice([' & ', ', ', ' &\n    ']) + text_lit(x))
+            out.append('%s %s %s.' % (head, rng.choice([':-', '<=']), ''.join(parts)))
+        else:
+            out.append(head + '.')
+    return '\n'.join(out) + '\n'
+
+
 def main(path, out_dir):
     forms = parse_infix(open(path).read())
     base = os.path.splitext(os.path.basename(path))[0]
@@ -187,6 +267,8 @@ def main(path, out_dir):
     for seed in MIXED_SEEDS:
         with open(os.path.join(out_dir, '%s.mixed%d.gdl' % (base, seed)), 'w') as handle:
             handle.write(write_mixed(forms, seed))
+        with open(os.path.join(out_dir, '%s.within%d.gdl' % (base, seed)), 'w') as handle:
+            handle.write(write_mixed_within(forms, seed))
 
 
 if __name__ == '__main__':
