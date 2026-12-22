@@ -47,3 +47,25 @@ def test_the_doc_states_it():
     assert 'strictly better only on montyhall\n  against V2.1' in text
     assert 'strictly better than V2.1 on montyhall only' in text
     assert 'no game is strictly better under the strict rule' not in text
+
+
+def test_the_pair_check_rescore_keeps_the_old_count_and_every_strict_verdict():
+    # #632: the rescored 12j records keep the old count beside the corrected one, and only V0's and V1's
+    # pair counts and one net-pairs variation (tictactoe against V1) change.
+    import json
+    import os
+    runs = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'paper-a', 'runs')
+    old = json.load(open(os.path.join(runs, 'final_12j', 'final_scores.json')))
+    new = json.load(open(os.path.join(runs, 'final_12j_pairs632', 'final_scores.json')))
+    games = [g for g in old if isinstance(old[g], dict) and 'verdict' in old[g]]
+    assert len(games) == 18 and set(games) <= set(new)
+    flips = set()
+    for g in games:
+        assert new[g]['pairs_last_group'] == old[g]['pairs'], g
+        for n in old[g]['verdict']:
+            assert new[g]['verdict'][n]['verdict'] == old[g]['verdict'][n]['verdict'], (g, n)
+            if new[g]['verdict'][n]['net_pairs_verdict'] != old[g]['verdict'][n]['net_pairs_verdict']:
+                flips.add((g, n))
+            if n not in ('V0', 'V1'):
+                assert new[g]['pairs'][n] == old[g]['pairs'][n], (g, n)
+    assert flips == {('tictactoe', 'V1')}
