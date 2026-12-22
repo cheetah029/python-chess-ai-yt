@@ -1261,14 +1261,14 @@ def _shape(grouping):
             grouping.contexts)
 
 
-def test_the_frozen_target_is_12j():
+def test_the_frozen_target_is_12k():
     """The one place naming frozen V2.3's development method."""
-    assert methods.V23_FROZEN == 'lgref_v23_c3f12j'
+    assert methods.V23_FROZEN == 'lgref_v23_c3f12k'
 
 
 @pytest.mark.parametrize('game', catalog.in_split('dev'))
-def test_frozen_v23_is_12j(game):
-    """`lgref_v23` is its target (12j) under V2.3's own name, on every
+def test_frozen_v23_is_12k(game):
+    """`lgref_v23` is its target (12k) under V2.3's own name, on every
     development game: the same groups, core, candidates and ownership
     contexts, with a shared co-assignment. The target is called
     directly, not through `V23_FROZEN`, so a changed target fails here."""
@@ -1276,9 +1276,9 @@ def test_frozen_v23_is_12j(game):
     nodes = load(catalog.game_path(game))
     together = v2.co_assignment(nodes, seed=0)
     a = methods.lgref_v23(nodes, together=together)
-    b = methods.lgref_v23_c3f12j(nodes, together=together)
+    b = methods.lgref_v23_c3f12k(nodes, together=together)
     assert _shape(a) == _shape(b), game
-    assert a.method == 'lgref_v23' and b.method == 'lgref_v23_c3f12j'
+    assert a.method == 'lgref_v23' and b.method == 'lgref_v23_c3f12k'
     assert a.info.get('n_pool') == b.info.get('n_pool')
 
 
@@ -1289,7 +1289,7 @@ def test_frozen_v23_is_registered_and_runs_through_the_guard():
     assert 'lgref_v23' in methods.SEEDED
     nodes = load(catalog.game_path('nim'))
     got = methods.run('lgref_v23', nodes, seed=1)
-    assert _shape(got) == _shape(methods.lgref_v23_c3f12j(nodes, seed=1))
+    assert _shape(got) == _shape(methods.lgref_v23_c3f12k(nodes, seed=1))
 
 
 def test_null_for_v23_permutes_v23():

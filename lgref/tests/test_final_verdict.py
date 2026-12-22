@@ -128,8 +128,8 @@ DEV_VERSIONS = ['V0', 'V1', 'V2.0', 'V2.1', 'V2.2', 'C3F']
 
 
 def test_dev_settings_are_the_dev_final_runs():
-    """--split dev (the default) is the dev final run as scored: 12j gets 12i as an extra comparison, 12i gets
-    none, and the games and Experiment 1 games are the declared tuples."""
+    """--split dev (the default) is the dev final run as scored: 12j gets 12i as an extra comparison, 12k (and
+    the frozen name) 12i and 12j, 12i none, and the games and Experiment 1 games are the declared tuples."""
     a, versions, inv, exp1, games, exp1_games = sf.configure('dev', 'lgref_v23_c3f12j')
     assert a == 'lgref_v23_c3f12j'
     assert list(versions) == DEV_VERSIONS + ['V2.3 (12i)'] and versions['V2.3 (12i)'] == 'lgref_v23_c3f12i'
@@ -140,8 +140,15 @@ def test_dev_settings_are_the_dev_final_runs():
     a, versions, inv, exp1, games, _e = sf.configure()
     assert a == 'lgref_v23_c3f12i' and list(versions) == DEV_VERSIONS
     assert inv == ('V2.2', 'C3F') and exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F')
-    # the dev alias run (if ever made) is scored like 12j's
-    assert list(sf.configure('dev', 'lgref_v23')[1]) == DEV_VERSIONS + ['V2.3 (12i)']
+    # 12k's dev run (runs/final_12k_verdict638) against both earlier V2.3 versions; the frozen name likewise
+    for name in ('lgref_v23_c3f12k', 'lgref_v23'):
+        a, versions, inv, exp1, games, _e = sf.configure('dev', name)
+        assert a == name and list(versions) == DEV_VERSIONS + ['V2.3 (12i)', 'V2.3 (12j)']
+        assert versions['V2.3 (12j)'] == 'lgref_v23_c3f12j'
+        assert inv == ('V2.2', 'C3F', 'V2.3 (12i)', 'V2.3 (12j)')
+        assert exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F', 'V2.3 (12i)', 'V2.3 (12j)')
+    # any other version keeps the old rule: 12i added
+    assert list(sf.configure('dev', 'lgref_v23_c3f')[1]) == DEV_VERSIONS + ['V2.3 (12i)']
 
 
 def test_configure_leaves_the_declared_settings_alone():
@@ -153,14 +160,14 @@ def test_configure_leaves_the_declared_settings_alone():
 
 
 def test_test_split_settings():
-    """--split test: the 17 test games from the catalog, V2.3 is frozen 12j (`lgref_v23`), no 12i, and
+    """--split test: the 17 test games from the catalog, V2.3 is frozen 12k (`lgref_v23`), no 12i or 12j, and
     Experiment 1 on the 15 games with targeted variants (not the two added by #588)."""
     a, versions, inv, exp1, games, exp1_games = sf.configure('test')
     assert a == 'lgref_v23' and list(versions) == DEV_VERSIONS
     assert inv == ('V2.2', 'C3F') and exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F')
     assert games == tuple(catalog.in_split('test')) and len(games) == 17
     assert len(exp1_games) == 15 and set(games) - set(exp1_games) == {'checkers_8x8', 'holdem_mini'}
-    assert sf.configure('test', 'lgref_v23_c3f12j')[0] == 'lgref_v23_c3f12j'
+    assert sf.configure('test', 'lgref_v23_c3f12k')[0] == 'lgref_v23_c3f12k'
 
 
 def test_heldout_split_settings():
@@ -172,18 +179,21 @@ def test_heldout_split_settings():
     assert exp1_games == ()
 
 
-def test_12i_and_unknown_splits_are_refused():
+def test_12i_12j_and_unknown_splits_are_refused():
     for split in ('test', 'heldout'):
-        with pytest.raises(ValueError):
-            sf.configure(split, 'lgref_v23_c3f12i')
+        for earlier in ('lgref_v23_c3f12i', 'lgref_v23_c3f12j'):
+            with pytest.raises(ValueError):
+                sf.configure(split, earlier)
     with pytest.raises(ValueError):
         sf.configure('excluded')
 
 
-@pytest.mark.parametrize('stem, version', [('final_12j', 'lgref_v23_c3f12j'), ('final_touching', None)])
+@pytest.mark.parametrize('stem, version', [('final_12k_verdict638', 'lgref_v23_c3f12k')])
 def test_dev_tables_are_unchanged(stem, version):
     """The committed dev tables are what tables() makes of the committed scores under the dev settings, byte for
-    byte (the JSON is written with sorted keys, so the version order is restored first)."""
+    byte (the JSON is written with sorted keys, so the version order is restored first). Only runs scored by
+    the current scorer (#638) can be remade: runs/final_12j, final_touching, final_12k and final_12j_pairs632
+    were scored before #638, have no working_first rows, and stay as written."""
     _a, versions, inv, _x, games, _y = sf.configure('dev', version)
     with open(os.path.join(RUNS, stem, 'final_scores.json')) as handle:
         scores = json.load(handle)
