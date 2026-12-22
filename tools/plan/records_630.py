@@ -36,7 +36,9 @@ from lgref.bench import wellformed  # noqa: E402
 
 def own_play_verdicts(text, stops):
     """{stop: (valid, reason)} of the own-play step at each stop (in
-    visited plies; 200 = the old limit), from one set of games."""
+    visited plies; 200 = the old limit), from one set of games; None
+    when every game ends before the shorter stop (the same games, so
+    the same verdict)."""
     events = []
     try:
         wellformed.walk(text, games=behaviour.VALIDITY_GAMES, seed=7,
@@ -46,6 +48,11 @@ def own_play_verdicts(text, stops):
         bad = (False, 'own play fails: {}: {}'.format(
             type(exc).__name__, exc))
         return {stop: bad for stop in stops}
+    # A game that ends before the shorter stop is played the same under
+    # both stops; if every game does, both walks visit the same states
+    # in the same order and the verdicts are equal without a check.
+    if all(ply < min(stops) - 1 for ply, _s in events):
+        return None
     out = {}
     for stop in stops:
         seen, order = set(), []
@@ -62,6 +69,11 @@ def own_play_verdicts(text, stops):
         out[stop] = ((False, 'own play: ' + problems[0]) if problems
                      else (True, 'ok'))
     return out
+
+
+def _drop_programs():
+    import ggp.game
+    ggp.game._PROGRAMS.clear()
 
 
 def reached_own_play(row):
@@ -144,7 +156,7 @@ def main(out_dir, result_path, games):
             texts['exp1'] = texts_of(game, nodes, base_groupings, 'build')
             kinds['exp1'] = exp1
         verdict_cache, changed, checked, missing = {}, [], 0, 0
-        unreproduced = []
+        unreproduced, same = [], 0
         for kind, paths in kinds.items():
             for path in paths:
                 with open(path) as handle:
@@ -161,8 +173,20 @@ def main(out_dir, result_path, games):
                     digest = hashlib.sha256(text.encode('utf-8')).hexdigest()
                     if digest not in verdict_cache:
                         verdict_cache[digest] = own_play_verdicts(text, stops)
+                        # each text compiles its own program, which the
+                        # engine keeps (with up to 256 models) for the
+                        # whole process: drop them, or memory grows
+                        # with every text (5 GB on drop_shogi_mini)
+                        _drop_programs()
                     got = verdict_cache[digest]
                     checked += 1
+                    if checked % 50 == 0:
+                        print('  {} {} rows, {} texts, {:.0f}s'.format(
+                            game, checked, len(verdict_cache),
+                            time.time() - started), flush=True)
+                    if got is None:
+                        same += 1
+                        continue
                     recorded = (bool(row['valid']),
                                 row.get('invalid_reason') or 'ok')
                     old, new = got[200], got[new_stop]
@@ -176,6 +200,7 @@ def main(out_dir, result_path, games):
         info.update(rows_checked=checked, texts=len(verdict_cache),
                     rows_missing_text=missing, rows_changed=changed,
                     rows_not_reproduced=unreproduced,
+                    rows_same_games=same,
                     seconds=round(time.time() - started, 1))
         result[game] = info
         print('{}: L {}, own play {} -> {} plies, {} rows checked ({} '
