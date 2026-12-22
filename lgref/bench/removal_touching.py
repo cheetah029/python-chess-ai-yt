@@ -1,4 +1,17 @@
-"""The removal check's main measure from 2026-12-19 (#615): "touching".
+"""The removal check's main measure from 2026-12-21 (#638): "working_first"; before that (from 2026-12-19,
+#615) "touching".
+
+working_first (the user's rule, 2026-12-21). Per reference rule, a version's candidates are its non-empty
+removals that touch at least one of the rule's statements and that are useful: they change the game closer
+to the rule's real change than removing nothing would (exactness below the reference change's size, the
+`n_atoms` of the record's setup). Its best match is its closest useful candidate that leaves a working game
+(a valid removal) if it has one; otherwise its closest useful candidate that does not. The two versions'
+best matches compare by exactness only (smaller is better), so a closer non-working match beats a further
+working one. Ranking working matches first brought back the bias for many small groups, because small
+groups leave a working game more often (docs/paper-a/eqcount-fix-candidates.md, M-g). A version with a
+match beats one without; rules with no match on either side are ties.
+
+"touching" (#615), kept as a variation:
 
 Per reference rule, only valid removals that touch at least one of the rule's statements count. A version
 with such a removal (a match) beats a version without one; two matches compare by exactness (smaller is
@@ -38,7 +51,7 @@ DB_NOTE = (
     'V2.3 final run\'s tables under touching are in '
     '`final-run-results.md`, section 0.\n')
 
-MEASURES = ('touching', 'touching_cov', 'jaccard', 'edit_jaccard')
+MEASURES = ('working_first', 'touching', 'touching_cov', 'jaccard', 'edit_jaccard')
 
 
 def rule_statements(game):
@@ -72,6 +85,45 @@ def candidates(record, method, game, procedure='ownership'):
 
 def _touched(row):
     return set(row.get('touched') or ())
+
+
+def all_candidates(record, method, game, procedure='ownership'):
+    """{rule: [(row, ablation, agreement, change id)]} of the method's non-empty removals on the game,
+    valid (leaving a working game) or not (#638)."""
+    changes = record['setup'][game]['changes']
+    out = collections.defaultdict(list)
+    for row in record['rows']:
+        if row['method'] != method or row['procedure'] != procedure or row.get('game', game) != game \
+                or row['empty']:
+            continue
+        for cid, agree in (row.get('changes_by_ref') or {}).items():
+            ab = (agree or {}).get('ablation')
+            if ab is not None:
+                out[changes[cid]['rule']].append((row, ab, agree, cid))
+    return out
+
+
+def reference_sizes(record, game, sizes=None):
+    """{change id: |reference change|}: the record's `n_atoms` (#638), else `sizes` (for records made before
+    #638). A change with no size known raises an error rather than guessing."""
+    out = {}
+    for cid, c in record['setup'][game]['changes'].items():
+        n = c.get('n_atoms', (sizes or {}).get(cid))
+        if n is None and 'n_atoms' not in c and cid not in (sizes or {}):
+            raise KeyError('no reference size for %s on %s' % (cid, game))
+        out[cid] = n
+    return out
+
+
+def working_first(cands, statements, sizes):
+    """The best match under working_first (see the module docstring), or None."""
+    useful = [c for c in cands if _touched(c[0]) & statements and sizes.get(c[3]) is not None
+              and c[1]['exactness'] < sizes[c[3]]]
+    working = [c[1]['exactness'] for c in useful if _valid(c[0])]
+    if working:
+        return min(working)
+    rest = [c[1]['exactness'] for c in useful]
+    return min(rest) if rest else None
 
 
 # ---- per-rule values: smaller is better; None = no match -------------------
@@ -113,17 +165,24 @@ def compare(a, b):
     return (a < b) - (a > b)
 
 
-def score(record, a, b, game, measure='touching', statements=None, procedure='ownership'):
+def score(record, a, b, game, measure='touching', statements=None, procedure='ownership', sizes=None):
     """Wins/ties/losses of method a against method b on one game, plus 'none' (rules with no match on either
     side) and the per-rule outcomes. For 'db', rules where either side has no valid removal are skipped, as
-    in `v22_display.d_b`."""
+    in `v22_display.d_b`. `sizes`: {change id: |reference change|} for records made before #638."""
     statements = rule_statements(game) if statements is None else statements
-    ca, cb = candidates(record, a, game, procedure), candidates(record, b, game, procedure)
+    if measure == 'working_first':
+        ref = reference_sizes(record, game, sizes)
+        ca, cb = all_candidates(record, a, game, procedure), all_candidates(record, b, game, procedure)
+    else:
+        ca, cb = candidates(record, a, game, procedure), candidates(record, b, game, procedure)
     rules = sorted({c['rule'] for c in record['setup'][game]['changes'].values()})
     out = {'wins': 0, 'ties': 0, 'losses': 0, 'none': 0, 'rules': {}}
     for rule in rules:
         st = statements.get(rule, set())
-        va, vb = value(measure, ca.get(rule, []), st), value(measure, cb.get(rule, []), st)
+        if measure == 'working_first':
+            va, vb = working_first(ca.get(rule, []), st, ref), working_first(cb.get(rule, []), st, ref)
+        else:
+            va, vb = value(measure, ca.get(rule, []), st), value(measure, cb.get(rule, []), st)
         if measure == 'db' and (va is None or vb is None):
             continue
         o = compare(va, vb)
