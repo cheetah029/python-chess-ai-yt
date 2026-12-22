@@ -270,6 +270,38 @@ measured: every measured test game except checkers_8x8 costs seconds per removal
 yet a measured total. **No figure exists for the held-out games.** The section 2 timing runs
 close both gaps before the freeze.
 
+## 6′. The run for the 23rd (2026-12-22; supersedes section 6 where they differ)
+
+User decisions of 2026-12-22: freeze when ready; property_mini, gardner_minichess and yahtzee at
+25 base games and 1 per removed rule (#631), all three at once if memory allows; everything,
+export included, by the 23rd.
+
+**Drivers:** `tools/plan/v23run/` (`common.sh`, `stream.sh`, `start_all.sh`, `score.sh`). Each
+game's stages and invariance methods come from `python -m lgref.bench.run_stages`. Every job
+goes through memguard (`--max-jobs 5 --min-free-gb 6`) and `isolated.sh`. A stream starts only
+at the frozen commit, with `heldout-final-run.md` naming it and `LGREF_HELDOUT_FINAL_RUN` set.
+Steps are resumable: a finished step is never rerun.
+
+| stream | games | stages | estimate (not measured on these games) |
+|---|---|---|---|
+| property_mini | 1 held-out | removal × 7, #551, invariance, Exp 2, snapshot | a few hours: about 6-8 h of removals at 25/6, less at 25/1 |
+| gardner_minichess | 1 held-out | the same | the same |
+| yahtzee | 1 held-out | the same | 4.4-5.7 h at 25/6, less at 25/1 |
+| heldout | the other 17 held-out, Monopoly last | the same; Monopoly: invariance (6 versions, about 2.2 h), Exp 2, snapshot | unknown; small games, seconds per removal |
+| test | 17 test games | the same, plus Experiment 1 on 15 | under a day (user's working figure); checkers_8x8 about 13-19 min per method |
+
+**Memory.** property_mini's removal check needed about 6.5 GB before #589 and before streaming
+(#627); the streamed check holds one chunk of states at a time, and 25/1 makes the state set
+smaller still, so its peak should be lower, but it is not measured. Three at 6.5 GB need about
+20 GB beside the rest. On 32 GB with the 6 GB gate this fits only when no suite is running.
+memguard starts a job only with 6 GB free, so the order decides who waits: the three large
+games are started first, largest state set first (property_mini, gardner_minichess, yahtzee),
+then the held-out and test streams fill the free slots. The watchdog stops the newest job if
+less than 2 GB is free; a stopped step is rerun at the same commit.
+
+**Scoring:** `score.sh` after every stream reports ALLDONE: `final_verdict --split test` and
+`--split heldout`, into separate result directories.
+
 ## 6. Order and overlap (at most 2 streams, never next to a full test suite)
 
 **Step 0, quick, in one stream:** group every game with every version once and count the
