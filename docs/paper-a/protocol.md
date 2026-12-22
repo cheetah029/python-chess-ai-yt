@@ -1699,6 +1699,34 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     No strict verdict changes. One net-pairs variation changes: tictactoe against V1 goes from
     "loses" to "strictly better". Only V0's and V1's counts change. The old count reproduces
     `runs/final_12j/` exactly, and those files stay as written.
+- **2026-12-21 (#631), at the user's decision: fewer whole games for removal checks that would
+  take too long. Declared before any held-out or test-set removal check.**
+  - *Why.* At #627's sampler (200 base games, 50 per full variant), Monopoly's removal check
+    would take about six days for its reference side alone (about 3.4 million states, 5.8 ms
+    per state per behaviour; measured with code that groups nothing,
+    `issue-627-sampler-streaming.md`, section 4).
+  - *The rule.* A game in `v22_display.FEWER_GAMES` builds its removal-check state set from
+    the first 25 base games (seed 0) and the first 6 games of each full variant (seed 1)
+    (`FEWER_COUNTS`), one eighth of 200 and 50: the same seeded games, fewer of them. Each
+    base game is still played to its natural end and each variant game to the 2 x L stop, L
+    the longest of the 25 base games. No game is cut.
+  - *Evidence* (development games only, `issue-631-fewer-games.md`, section 3). On nine dev
+    games (light_cycles_3p, kriegtictactoe, othello4, tricks_mini, peg_solitaire,
+    breakthrough5, connect_four, kriegmnk_5_5_4 and race_dice), V2.3's removal check against
+    the six versions was rerun at 200/50, 100/25, 50/12, 25/6 and 12/3 games. Under touching
+    (the main measure), no rule's outcome changed on any game down to 25/6. At 12/3,
+    race_dice's touching changed on one rule. Under D(b), for reference, one race_dice rule
+    changed, at both 50/12 and 25/6. So 25/6 is the smallest tested count at which the main
+    measure did not move.
+  - *Which games: the cost bound is 24 hours* (decided 2026-12-21). A game is listed when its
+    full removal check (200/50), estimated from cost probes that group nothing, would take
+    more than 24 hours. That is about homestead's cost (24 h of removals in the dev final run),
+    the longest development game, so no listed game would have cost less than a development
+    game that was run in full. The estimates (`issue-631-fewer-games.md`, section 4):
+    property_mini 46-59 h, gardner_minichess 48-63 h, yahtzee 35-46 h. **These three are
+    listed** and run at 25/6. **Monopoly** (about 4,300 h; still about 550 h at 25/6) is over
+    the bound too but is **not listed yet**: its treatment is held for the user's decision.
+
 - **2026-12-21 (#638), the user's decisions: the verdict rule and the deletion test.**
   - *When.* Decided after the development results and the equal-count investigation
     (`eqcount-validity-results.md`, `eqcount-fix-candidates.md`, on branch
