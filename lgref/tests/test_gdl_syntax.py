@@ -1,0 +1,182 @@
+"""#637: GDL in several syntaxes (lgref.gdl_syntax). Hand-built cases per syntax element, detection and
+refusals, and every dev game in every mechanical variant against the official file."""
+
+import os
+import sys
+
+import pytest
+
+from ggp.infix import parse_infix
+from lgref import gdl_syntax as gs
+from lgref.bench import catalog
+from lgref.identify.clauses import load
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOLS = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'tools', 'gdl_syntax')
+sys.path.insert(0, TOOLS)
+import write_dialects  # noqa: E402
+
+CANON = 'legal(P,mark(X)) :- true(control(P)) & ~true(cell(X)) & distinct(X,P)\n'
+
+
+def forms(text):
+    return parse_infix(gs.to_canonical(text))
+
+
+@pytest.mark.parametrize('text', [
+    CANON,                                                                       # infix
+    'legal(P, mark(X)) :- true(control(P)) & ~true(cell(X)) & distinct(X, P).',  # infix, period
+    'legal(P,mark(X)) <= true(control(P)) & ~true(cell(X)) & distinct(X,P)',     # infix, <=
+    'legal(P,mark(X)) :-\n    true(control(P)) &\n\t~true(cell(X))\n    & distinct(X,P)',  # several lines
+    '(<= (legal ?p (mark ?x)) (true (control ?p)) (not (true (cell ?x))) (distinct ?x ?p))',  # KIF
+    '(<= (LEGAL ?P (MARK ?X)) (TRUE (CONTROL ?P)) (NOT (TRUE (CELL ?X))) (DISTINCT ?X ?P))',  # KIF capitals
+    '(<= (legal ?p (mark ?x)) (and (true (control ?p)) (not (true (cell ?x)))) (distinct ?x ?p))',
+    'legal(P, mark(X)) :- true(control(P)), \\+ true(cell(X)), distinct(X, P).',  # Prolog
+    'legal(P, mark(X)) :- true(control(P)), not(true(cell(X))), X \\= P.',       # Prolog not(), \=
+    'legal(P,mark(X)) :- true(control(P)), \\+true(cell(X)), distinct(X,P).\r\n',  # CRLF, \+ unspaced
+])
+def test_every_way_of_writing_one_rule(text):
+    assert forms(text) == parse_infix(CANON)
+
+
+def test_facts_and_zero_arity_names():
+    want = parse_infix('role(a)\nterminal :- open\nopen :- true(gate)\n')
+    for text in ('role(a)\nterminal :- open\nopen :- true(gate)\n',
+                 'role(a).\nterminal :- open.\nopen :- true(gate).\n',
+                 '(role a)\n(<= terminal open)\n(<= open (true gate))\n',
+                 '(role a)\n(<= (terminal) (open))\n(<= (open) (true (gate)))\n'):
+        assert forms(text) == want
+
+
+def test_a_fact_with_a_variable_is_a_rule_in_every_syntax():
+    want = parse_infix('same(X,X)\n')
+    assert want == [('<=', ('same', '?x', '?x'))]
+    for text in ('same(X,X).', '(<= (same ?x ?x))', '(same ?x ?x)', 'same(X, X).'):
+        assert forms(text) == want
+
+
+@pytest.mark.parametrize('text', [
+    'p(X) :- a(X) | b(X)',
+    'p(X) :- a(X) ; b(X).',
+    'p(X) :- ( a(X) ; b(X) ).',
+    '(<= (p ?x) (or (a ?x) (b ?x)))',
+])
+def test_or_becomes_one_rule_per_branch_in_order(text):
+    assert forms(text) == parse_infix('p(X) :- a(X)\np(X) :- b(X)\n')
+
+
+def test_two_ors_expand_first_outermost_as_build_integrated_does():
+    from ggp.infix import forms_to_infix_lines
+    from ggp.parser import parse
+    kif = '(<= (p ?x) (or (a ?x) (b ?x)) (c ?x) (or (d ?x) (e ?x)))'
+    official = forms_to_infix_lines(parse(kif))            # build_integrated.py's converter
+    assert gs.to_canonical(kif).splitlines() == official
+    assert gs.to_canonical('p(X) :- (a(X) ; b(X)), c(X), (d(X) ; e(X)).').splitlines() == official
+    assert official == ['p(X) :- a(X) & c(X) & d(X)', 'p(X) :- a(X) & c(X) & e(X)',
+                        'p(X) :- b(X) & c(X) & d(X)', 'p(X) :- b(X) & c(X) & e(X)']
+
+
+def test_or_of_conjunctions():
+    want = parse_infix('p :- a & b\np :- c\n')
+    for text in ('p :- (a & b) | c', 'p :- a, b ; c.', '(<= p (or (and a b) c))'):
+        assert forms(text) == want
+
+
+def test_equality_is_resolved_as_in_build_integrated():
+    want = parse_infix('p(c) :- q(c)\n')
+    for text in ('(<= (p ?x) (q ?x) (= ?x c))', 'p(X) :- q(X), X = c.'):
+        assert forms(text) == want
+
+
+def test_comments_in_every_syntax():
+    want = parse_infix('role(a)\n')
+    for text in ('% c\nrole(a) % c\n', '; c\n(role a) ; c\n', '/* c\n c */ role(a). % c\n'):
+        assert forms(text) == want
+
+
+def test_underscore_and_anonymous_variables_get_safe_names():
+    got = forms('p(X) :- q(X, _), r(_Y, _), s(_Y).')
+    (_, head, q, r, s) = got[0]
+    assert head == ('p', '?x')
+    assert q[2] != r[2] and q[2].startswith('?anon') and r[2].startswith('?anon')
+    assert r[1] == s[1] and r[1] != '?x'
+
+
+def test_gdl_ii_and_iii_keywords_pass_through():
+    want = parse_infix('role(random)\nsees(R,seen(X)) :- does(R,look(X))\n'
+                       'knows(R,p) :- true(q)\n')
+    for text in ('role(random).\nsees(R, seen(X)) :- does(R, look(X)).\nknows(R, p) :- true(q).',
+                 '(ROLE RANDOM)\n(<= (SEES ?r (SEEN ?x)) (DOES ?r (LOOK ?x)))\n(<= (KNOWS ?r p) (TRUE q))'):
+        assert forms(text) == want
+
+
+@pytest.mark.parametrize('text,dialect', [
+    (CANON, gs.INFIX),
+    ('role(a)\nrole(b)\n', gs.INFIX),                    # shared features only: read as infix
+    ('p :- q.\n', gs.INFIX),
+    ('p :- q, r.\n', gs.PROLOG),
+    ('p :- \\+ q.\n', gs.PROLOG),
+    ('(role a)', gs.PREFIX),
+    ('; header\n(role a)', gs.PREFIX),
+])
+def test_detection(text, dialect):
+    assert gs.detect(text) == dialect
+
+
+def test_shared_features_read_the_same_in_infix_and_prolog():
+    assert forms('p :- q\nr(a)\n') == forms('p :- q.\nr(a).\n')
+
+
+@pytest.mark.parametrize('text,words', [
+    ('p :- a & b, c', ("'&'", "','")),
+    ('p :- ~a, b.', ("infix '~'", "Prolog-style ','")),
+    ('p :- a & b\nq :- \\+ c', ("infix '&'", "Prolog-style '\\\\+'")),
+    ('p :- a | b\nq(_X) :- r(_X)', ("infix '|'", 'underscore variable')),
+    ('p :- ~a\nq :- \\+ b', ("'~'", "'\\\\+'")),
+    ('p :- a | b ; c', ("'|'", "';'")),
+    ('(role a)\np :- q', ('prefix', ':-')),
+    ('p :-\n a\n & b.\nq :- c', ('several lines', '"."')),
+    ("role('White').", ('quoted',)),
+    ('p :- a(X,).', ('expected',)),
+    ('p :- (a.', ('bracket',)),
+    ('p :- a.b', ('unexpected',)),
+    ('p :- ~(a & b)', ('"not" over',)),
+    ('p :- X(a)', ('variable',)),
+])
+def test_refusals_name_the_problem(text, words):
+    with pytest.raises(gs.SyntaxProblem) as e:
+        gs.to_canonical(text)
+    for w in words:
+        assert w in str(e.value), str(e.value)
+
+
+def test_load_takes_a_path_or_text(tmp_path):
+    f = tmp_path / 'g.gdl'
+    f.write_text('(role a)\n(<= terminal (true (done)))\n')
+    a, b = gs.load(str(f)), gs.load(f.read_text())
+    assert [(n.node_id, n.raw) for n in a] == [(n.node_id, n.raw) for n in b]
+
+
+def test_lgref_identify_load_is_unchanged_and_still_refuses_prefix(tmp_path):
+    f = tmp_path / 'g.gdl'
+    f.write_text('(<= terminal (true (done)))\n')
+    with pytest.raises(ValueError):
+        load(str(f))
+
+
+@pytest.mark.parametrize('game', catalog.in_split('dev'))
+@pytest.mark.parametrize('variant', write_dialects.VARIANTS)
+def test_every_dev_game_in_every_variant_loads_identically(game, variant):
+    path = catalog.game_path(game)
+    official = load(path)
+    text = write_dialects.write(parse_infix(open(path).read()), variant)
+    got = gs.load(text)
+    assert [(n.index, n.node_id, n.raw) for n in got] == [(n.index, n.node_id, n.raw) for n in official]
+
+
+@pytest.mark.parametrize('name', sorted(os.listdir(os.path.join(TOOLS, 'hand'))))
+def test_hand_written_descriptions_load_identically(name):
+    game = name.split('.')[0]
+    official = load(catalog.game_path(game))
+    got = gs.load(open(os.path.join(TOOLS, 'hand', name), newline='').read())
+    assert [(n.index, n.node_id, n.raw) for n in got] == [(n.index, n.node_id, n.raw) for n in official]

@@ -44,7 +44,8 @@ grouping code, and it is today's.
 **Case.** KIF is case-insensitive in the GGP literature (`(ROLE white)` = `(role white)`), so KIF
 text is folded to lowercase. In infix and Prolog style, case decides variable against constant, so
 constants keep their spelling. No dev game has a mixed-case constant (checked), so folding loses
-nothing there; a KIF file whose constants differ only by case is refused.
+nothing there. (Two KIF spellings that differ only by case are the same name by KIF's own
+definition, so they are folded together, not refused.)
 
 **Variables.** All variables become lowercase internal names, as `parse_infix` already does (`FF`
 → `?ff`).
@@ -121,3 +122,37 @@ an ambiguity of meaning, and a test checks that both readings give the same stat
   KIF stays the only dialect where `<=` comes first.
 - **Q5.** Quoted atoms (`'White'`) and Prolog operators other than the above: **proposed**
   refused with a clear message.
+
+## 7. Proposed new wording for CLAUDE.md's "GDL dialect" section (for the coordinator; not edited here)
+
+Replace the bullet "**The LGREF framework takes infix as input.** `lgref.identify.load` refuses a
+prefix file with a message naming the converter." with:
+
+> - **The project's own files are infix.** `lgref.identify.load` reads the official infix form
+>   only and refuses prefix, as before.
+> - **LGREF also accepts other GDL syntaxes as input** through `lgref.gdl_syntax.load` (#637):
+>   prefix KIF, Prolog style, and infix variants (periods, `<=`, `|`, several lines).
+>   `lgref.gdl_syntax` turns each into the canonical infix text and loads it through the same path,
+>   so the statements and the grouping are identical (tested on every dev game). Mixed syntax is
+>   refused with a message. This is for reading other people's descriptions; it does not change the
+>   rule that the project's files, documents and explanations use infix only.
+
+## 8. Results (2026-12-21)
+
+- Every dev game in the five mechanical variants (KIF, KIF in capitals, Prolog with `\+`, Prolog
+  with `not(...)` over several lines, infix with periods, `<=`, CRLF and broken lines): statements
+  identical to the official file (90 of 90), and the 12j grouping identical (90 of 90).
+- Hand-written: nim in KIF (with `(or (and ...))`), Prolog (with `;`) and infix (with `|`);
+  tictactoe in Prolog (with `;` and `\=`); montyhall (GDL-II) in mixed-case KIF and in Prolog:
+  statements and groupings identical (6 of 6).
+- Tests: `lgref/tests/test_gdl_syntax.py`, 142 cases (each syntax element, detection, every
+  refusal, every game × variant, every hand file).
+- Mutation checks, each caught:
+
+  | mutation | tests failing |
+  |---|---|
+  | negation read as positive | 45 |
+  | `or` branches in reverse order | 12 |
+  | KIF not folded to lowercase | 21 |
+  | conjuncts in reverse order | 109 |
+  | the mixed-syntax refusal removed | 3 |

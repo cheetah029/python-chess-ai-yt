@@ -47,6 +47,30 @@ report/      Phase 7 — figures, tables, reproduction
 reference/   HELD-OUT seed labels — not a package, cannot be imported
 ```
 
+## Accepted input: GDL in several syntaxes (#637)
+
+LGREF reads a game description written in any of these GDL syntaxes and groups it exactly as it
+groups the same game in the project's official infix form:
+
+| syntax | a rule looks like | "not" | "or" in a body | comments |
+|---|---|---|---|---|
+| infix HRF (official) | `h :- b1 & b2` (`<=` also accepted) | `~p` | `a \| b` | `%` |
+| prefix KIF | `(<= h b1 b2)` | `(not p)` | `(or a b)` | `;` |
+| Prolog style | `h :- b1, b2.` | `\+ p`, `not(p)` | `( a ; b )` | `%`, `/* */` |
+
+- A statement may end with a `.` and may span several lines; whitespace is free.
+- KIF is case-insensitive.
+- GDL-II (`sees`, `random`) and GDL-III (`knows`) keywords are ordinary names in every syntax.
+- An "or" body becomes one rule per branch, as `docs/gdl/build_integrated.py` writes it.
+- Text that mixes two syntaxes is refused with a message naming the two signals.
+
+Use `lgref.gdl_syntax.load(path_or_text)` for the normalised statements, or
+`lgref.gdl_syntax.to_canonical(text)` for the canonical infix text. `lgref.identify.load` is
+unchanged: it reads the official infix form only. Every dev game, written mechanically in five
+variants and by hand for nim, tictactoe and montyhall, loads to the official statements and the
+official V2.3 grouping (`tools/gdl_syntax/verify.py`, `lgref/tests/test_gdl_syntax.py`). The plan
+and the full mapping are in `docs/paper-a/issue-637-gdl-syntaxes.md`.
+
 ## Storage
 
 Raw per-game and per-position records are Parquet, written
