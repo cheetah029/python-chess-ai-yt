@@ -1704,8 +1704,11 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     race_dice's touching changed on one rule. Under D(b), for reference, one race_dice rule
     changed, at both 50/12 and 25/6. So 25/6 is the smallest tested count at which the main
     measure did not move.
-  - *Which games.* A game is listed when its removal check, estimated from cost probes that
-    group nothing, would exceed a declared cost. **The cost bound is to be set by the main
-    session**, from the estimates in `issue-631-fewer-games.md`, section 4. Monopoly is over
-    any bound considered. gardner_minichess, yahtzee and property_mini are listed or not
-    depending on the bound; the section gives their numbers.
+  - *Which games: the cost bound is 24 hours* (decided 2026-12-21). A game is listed when its
+    full removal check (200/50), estimated from cost probes that group nothing, would take
+    more than 24 hours. That is about homestead's cost (24 h of removals in the dev final run),
+    the longest development game, so no listed game would have cost less than a development
+    game that was run in full. The estimates (`issue-631-fewer-games.md`, section 4):
+    property_mini 46-59 h, gardner_minichess 48-63 h, yahtzee 35-46 h. **These three are
+    listed** and run at 25/6. **Monopoly** (about 4,300 h; still about 550 h at 25/6) is over
+    the bound too but is **not listed yet**: its treatment is held for the user's decision.

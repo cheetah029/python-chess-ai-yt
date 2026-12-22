@@ -22,8 +22,11 @@ def fake(monkeypatch):
 
 
 def test_counts_are_the_full_ones_unless_listed(monkeypatch):
-    assert vd.FEWER_GAMES == ()          # nothing listed until decided
+    # the 24-hour bound (2026-12-21); Monopoly held for the user
+    assert vd.FEWER_GAMES == ('property_mini', 'gardner_minichess',
+                              'yahtzee')
     assert vd.FEWER_COUNTS == (25, 6)
+    assert vd.game_counts('yahtzee') == (25, 6)
     assert vd.game_counts('monopoly') == (behaviour.BASE_GAMES,
                                           behaviour.VARIANT_GAMES)
     monkeypatch.setattr(vd, 'FEWER_GAMES', ('monopoly',))

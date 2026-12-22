@@ -145,3 +145,10 @@ For Monopoly, 25/0 is about 57,000 states, about 5.5 minutes per behaviour: abou
 reference side, and about 100 h of removals at 800 texts (about 73 h of behaviours and 27 h of
 own play). It is still far over 2-3 hours. 25/0 is not declared: dropping the variant games is
 a further choice for the main session (section 4).
+
+## 6. Decided (2026-12-21, main session, from sections 3-5)
+
+The cost bound is 24 hours: about homestead's removal-check cost, the longest dev game. Every
+game whose full removal check is estimated over it is listed. **property_mini,
+gardner_minichess and yahtzee** go on `FEWER_GAMES` at 25/6. **Monopoly** is over the bound but
+is held for the user's decision and is not listed.
