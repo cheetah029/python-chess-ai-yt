@@ -9,12 +9,14 @@ Variants (each mechanical, from the parsed statements, in the same order):
 
 usage: python tools/gdl_syntax/write_dialects.py GAME_FILE OUT_DIR"""
 import os
+import random
 import sys
 
 sys.path[:0] = ['.', 'src']
 from ggp.infix import parse_infix  # noqa: E402
 
 VARIANTS = ('kif', 'kif_upper', 'prolog', 'prolog_not', 'infix_dots')
+MIXED_SEEDS = (0, 1, 2, 3, 4)
 
 
 def is_var(t):
@@ -97,6 +99,84 @@ def write(forms, variant):
     return newline.join(lines) + newline
 
 
+def text_term(t, qvars):
+    if isinstance(t, str):
+        if is_var(t):
+            return t if qvars else t[1:].upper()
+        return t
+    if len(t) == 1:
+        return text_term(t[0], qvars)
+    return '%s(%s)' % (t[0], ','.join(text_term(a, qvars) for a in t[1:]))
+
+
+def write_mixed(forms, seed):
+    """A random syntax per statement (lowercase KIF, or infix/Prolog with random operators), plus random
+    comments, periods, line breaks and spacing. Only lowercase names, so no name gets two spellings."""
+    rng = random.Random(seed)
+    out = ['%% mixed syntax, seed %d (#637)' % seed]
+    prev = None                        # 'dot', 'prefix' or 'open' (a text statement ended by a line end)
+    i = 0
+    while i < len(forms):
+        f = forms[i]
+        i += 1
+        h, b = split(f)
+        merge = None
+        if b and i < len(forms) and rng.random() < 0.5:
+            h2, b2 = split(forms[i])
+            if h2 == h and b2 and isinstance(forms[i], tuple) and forms[i][0] == '<=':
+                merge = b2                 # two rules with one head: written as one rule with "or"
+                i += 1
+        r = rng.random()
+        if r < 0.15:
+            out.append(rng.choice(['% a comment', '/* a block comment */']))
+        elif r < 0.25 and prev in ('dot', 'prefix'):
+            out.append('; a KIF-style comment')
+        elif r < 0.3:
+            out.append('')
+            if rng.random() < 0.5:
+                out.append('; a comment after a blank line')
+        kind = rng.choice(['kif', 'text', 'text'])
+        if kind == 'kif' and merge is not None:
+            conj = lambda bb: '(and %s)' % ' '.join(kif_term(x) for x in bb) if len(bb) > 1 else kif_term(bb[0])
+            out.append('(<= %s (or %s %s))' % (kif_term(h), conj(b), conj(merge)))
+            prev = 'prefix'
+            continue
+        if kind == 'kif':
+            if isinstance(f, tuple) and f and f[0] == '<=':
+                out.append('(<= %s%s)%s' % (kif_term(h, False, rng.random() < 0.5),
+                                            ''.join(' ' + kif_term(x, False, rng.random() < 0.5) for x in b),
+                                            rng.choice(['', ' ; trailing comment', '.'])))
+            else:
+                out.append(kif_term(h, False, rng.random() < 0.5))
+            prev = 'prefix'
+            continue
+        qv = rng.random() < 0.3
+
+        def lit(x):
+            if isinstance(x, tuple) and x[0] == 'not':
+                inner = text_term(x[1], qv)
+                return rng.choice(['~' + inner, '\\+ ' + inner, 'not ' + inner, 'not(%s)' % inner])
+            return text_term(x, qv)
+        dot = rng.random() < 0.5
+
+        def body(bb):
+            parts = [lit(bb[0])]
+            for x in bb[1:]:
+                op = rng.choice([' & ', ', ', ' &\n    ', ',\n\t'])
+                parts.append(op + lit(x))
+            return ''.join(parts)
+        if merge is not None:
+            line = '%s %s (%s)%s(%s)' % (text_term(h, qv), rng.choice([':-', '<=']), body(b),
+                                         rng.choice([' | ', ' ; ', ' or ', ' |\n    ']), body(merge))
+        elif b:
+            line = '%s %s %s' % (text_term(h, qv), rng.choice([':-', '<=']), body(b))
+        else:
+            line = text_term(h, qv)
+        out.append(line + ('.' if dot else '') + rng.choice(['', '  % note']))
+        prev = 'dot' if dot else 'open'
+    return '\n'.join(out) + '\n'
+
+
 def main(path, out_dir):
     forms = parse_infix(open(path).read())
     base = os.path.splitext(os.path.basename(path))[0]
@@ -104,6 +184,9 @@ def main(path, out_dir):
     for v in VARIANTS:
         with open(os.path.join(out_dir, '%s.%s.gdl' % (base, v)), 'w', newline='') as handle:
             handle.write(write(forms, v))
+    for seed in MIXED_SEEDS:
+        with open(os.path.join(out_dir, '%s.mixed%d.gdl' % (base, seed)), 'w') as handle:
+            handle.write(write_mixed(forms, seed))
 
 
 if __name__ == '__main__':

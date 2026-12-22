@@ -116,6 +116,8 @@ def test_gdl_ii_and_iii_keywords_pass_through():
     ('p :- q.\n', gs.INFIX),
     ('p :- q, r.\n', gs.PROLOG),
     ('p :- \\+ q.\n', gs.PROLOG),
+    ('role(a).\np :- q, r.\n', gs.PROLOG),
+    ('(role a)\np :- q & r\n', gs.MIXED),
     ('(role a)', gs.PREFIX),
     ('; header\n(role a)', gs.PREFIX),
 ])
@@ -127,27 +129,69 @@ def test_shared_features_read_the_same_in_infix_and_prolog():
     assert forms('p :- q\nr(a)\n') == forms('p :- q.\nr(a).\n')
 
 
+@pytest.mark.parametrize('text,want', [
+    ('p :- a & b, c', 'p :- a & b & c'),
+    ('p :- ~a, b.', 'p :- ~a & b'),
+    ('p :- not a & \\+ b, ~c', 'p :- ~a & ~b & ~c'),
+    ('p <= a, b & c.', 'p :- a & b & c'),
+    ('p :- a | b ; c or d', 'p :- a\np :- b\np :- c\np :- d'),
+    ('p :- or(a, b), c', 'p :- a & c\np :- b & c'),
+])
+def test_operators_may_be_mixed_within_a_statement(text, want):
+    assert forms(text) == parse_infix(want + '\n')
+
+
+def test_statements_may_each_use_their_own_syntax():
+    mixed = """(role a)
+q(X) :- r(X), \\+ s(X).
+(<= (t ?x) (r ?x) (not (s ?x)))
+u(X) <= r(X) & ~s(X)
+v(X) :- r(X) | s(X)
+"""
+    want = parse_infix('role(a)\nq(X) :- r(X) & ~s(X)\nt(X) :- r(X) & ~s(X)\nu(X) :- r(X) & ~s(X)\n'
+                       'v(X) :- r(X)\nv(X) :- s(X)\n')
+    assert forms(mixed) == want
+    assert gs.detect(mixed) == gs.MIXED
+
+
+@pytest.mark.parametrize('text,where', [
+    ('; header\n(role a) ; after a prefix statement\nrole(b).\n; after a "."\n', 'comment'),
+    ('p :- a ; b.', 'or'),
+    ('p :- (a\n; b).', 'or inside brackets'),
+    ('p :- a ;\n b.', 'or at a line end'),
+    ('role(a)\n\n; a comment after a blank line\n', 'comment'),
+])
+def test_semicolon_by_place(text, where):
+    got = forms(text)
+    if where == 'comment':
+        assert all(f[0] == 'role' for f in got)
+    else:
+        assert got == parse_infix('p :- a\np :- b\n')
+
+
 @pytest.mark.parametrize('text,words', [
-    ('p :- a & b, c', ("'&'", "','")),
-    ('p :- ~a, b.', ("infix '~'", "Prolog-style ','")),
-    ('p :- a & b\nq :- \\+ c', ("infix '&'", "Prolog-style '\\\\+'")),
-    ('p :- a | b\nq(_X) :- r(_X)', ("infix '|'", 'underscore variable')),
-    ('p :- ~a\nq :- \\+ b', ("'~'", "'\\\\+'")),
-    ('p :- a | b ; c', ("'|'", "';'")),
-    ('(role a)\np :- q', ('prefix', ':-')),
-    ('p :-\n a\n & b.\nq :- c', ('several lines', '"."')),
+    ('role(a)\n; comment or or?\n', ('could be a comment', 'line 2')),
+    ('role(a) ; comment', ('means "or"',)),
+    ('role(wHite).\n(role white)', ("'wHite'", "'white'", 'spelled')),
+    ('(ROLE a)\n(role b)', ("'ROLE'", "'role'")),
+    ('p(X) :- q(?x)', ('both as ?x and as X',)),
     ("role('White').", ('quoted',)),
     ('p :- a(X,).', ('expected',)),
     ('p :- (a.', ('bracket',)),
     ('p :- a.b', ('unexpected',)),
     ('p :- ~(a & b)', ('"not" over',)),
     ('p :- X(a)', ('variable',)),
+    ('(role a', ('unbalanced',)),
 ])
 def test_refusals_name_the_problem(text, words):
     with pytest.raises(gs.SyntaxProblem) as e:
         gs.to_canonical(text)
     for w in words:
         assert w in str(e.value), str(e.value)
+
+
+def test_question_mark_variables_in_infix():
+    assert forms('p(?x) :- q(?x) & ~r(?x)') == forms('p(X) :- q(X) & ~r(X)')
 
 
 def test_load_takes_a_path_or_text(tmp_path):
@@ -179,4 +223,14 @@ def test_hand_written_descriptions_load_identically(name):
     game = name.split('.')[0]
     official = load(catalog.game_path(game))
     got = gs.load(open(os.path.join(TOOLS, 'hand', name), newline='').read())
+    assert [(n.index, n.node_id, n.raw) for n in got] == [(n.index, n.node_id, n.raw) for n in official]
+
+
+@pytest.mark.parametrize('game', catalog.in_split('dev'))
+@pytest.mark.parametrize('seed', write_dialects.MIXED_SEEDS)
+def test_every_dev_game_mixed_per_statement_loads_identically(game, seed):
+    path = catalog.game_path(game)
+    official = load(path)
+    text = write_dialects.write_mixed(parse_infix(open(path).read()), seed)
+    got = gs.load(text)
     assert [(n.index, n.node_id, n.raw) for n in got] == [(n.index, n.node_id, n.raw) for n in official]
