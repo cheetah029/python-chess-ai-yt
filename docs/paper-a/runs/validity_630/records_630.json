@@ -1,0 +1,953 @@
+{
+ "breakthrough": {
+  "L": 11,
+  "own_play_plies": {
+   "new": 23,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 578,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 548,
+  "seconds": 4.8,
+  "targeted_state_set": {
+   "how_new": "probes + all 987 reachable states",
+   "new": 994,
+   "old": 994,
+   "same": true
+  },
+  "texts": 64
+ },
+ "breakthrough5": {
+  "L": 33,
+  "own_play_plies": {
+   "new": 67,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 699,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "seconds": 81.8,
+  "targeted_state_set": {
+   "how_new": "probes + 200 base random games to their natural end (2776 states, longest 33 moves) + 50 per variant, stopped after 2 x 33 = 66 moves (3196 states; 150 of 150 ended)",
+   "new": 5884,
+   "old": 5884,
+   "same": true
+  },
+  "texts": 82
+ },
+ "connect_four": {
+  "L": 42,
+  "own_play_plies": {
+   "new": 85,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 43,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "seconds": 30.8,
+  "texts": 10
+ },
+ "corridor": {
+  "L": 21,
+  "own_play_plies": {
+   "new": 43,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 734,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "seconds": 19.1,
+  "targeted_state_set": {
+   "how_new": "probes + all 181 reachable states",
+   "new": 182,
+   "old": 182,
+   "same": true
+  },
+  "texts": 82
+ },
+ "dobutsu_shogi": {
+  "L": 66,
+  "own_play_plies": {
+   "new": 133,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 336,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 335,
+  "seconds": 760.9,
+  "texts": 65
+ },
+ "drop_shogi_mini": {
+  "L": 82,
+  "own_play_plies": {
+   "new": 165,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 341,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 340,
+  "seconds": 577.5,
+  "texts": 68
+ },
+ "dropthree": {
+  "L": 12,
+  "own_play_plies": {
+   "new": 25,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 115,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "seconds": 14.4,
+  "targeted_state_set": {
+   "how_new": "probes + all 7157 reachable states",
+   "new": 7159,
+   "old": 7159,
+   "same": true
+  },
+  "texts": 15
+ },
+ "homestead": {
+  "L": 24,
+  "own_play_plies": {
+   "new": 49,
+   "old": 200
+  },
+  "rows_changed": [
+   {
+    "key": [
+     "lgref",
+     "ownership",
+     6
+    ],
+    "kind": "disp",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) borrowed(red) fame(blue,3) fame(red,0) farms(blue,0) farms(red,0) flock(blue,0) flock(red,0) forest(4) gifted(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,0) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,3) has(red,fruit,0) has(red,stone,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,2) phase(feeding) price(2) repaid(blue)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v2",
+     "ownership",
+     45
+    ],
+    "kind": "disp",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v2",
+     "delete_group",
+     45
+    ],
+    "kind": "disp",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref|lgref_v23_c3f12i",
+     "ownership",
+     6
+    ],
+    "kind": "egc",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) borrowed(red) fame(blue,3) fame(red,0) farms(blue,0) farms(red,0) flock(blue,0) flock(red,0) forest(4) gifted(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,0) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,3) has(red,fruit,0) has(red,stone,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,2) phase(feeding) price(2) repaid(blue)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v2|lgref_v23_c3f12i",
+     "ownership",
+     31
+    ],
+    "kind": "egc",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v2|lgref_v23_c3f12i",
+     "delete_group",
+     31
+    ],
+    "kind": "egc",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref@min",
+     "ownership",
+     5
+    ],
+    "kind": "egc",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) borrowed(red) fame(blue,3) fame(red,0) farms(blue,0) farms(red,0) flock(blue,0) flock(red,0) forest(4) gifted(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,0) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,3) has(red,fruit,0) has(red,stone,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,2) phase(feeding) price(2) repaid(blue)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f12i",
+     "ownership",
+     13
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,well) built(red,mill) fame(blue,2) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f12i",
+     "ownership",
+     14
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,boat) built(red,mill) fame(blue,1) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,1) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f12i",
+     "ownership",
+     263
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f12i",
+     "ownership",
+     479
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f12i",
+     "delete_group",
+     13
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,well) built(red,mill) fame(blue,2) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f12i",
+     "delete_group",
+     14
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,boat) built(red,mill) fame(blue,1) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,1) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f12i",
+     "delete_group",
+     263
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f12i",
+     "delete_group",
+     479
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "random_matched",
+     "ownership",
+     17
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) borrowed(red) built(blue,mill) built(red,boat) built(red,wall) farms(blue,0) farms(red,2) flock(blue,0) flock(red,0) forest(4) gifted(red) guarded(red) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,2) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,stone,1) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) borrowed(red) built(blue,boat) built(blue,well) built(red,boat) built(red,mill) built(red,orchard) built(red,wall) built(red,well) farms(blue,0) farms(red,2) flock(blue,2) flock(red,2) forest(4) gifted(blue) gifted(red) has(blue,cloth,3) has(blue,coin,1) has(blue,fruit,0) has(blue,grain,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wool,4) hired(red) houses(blue,0) houses(red,3) phase(feeding) price(2) sailed(blue)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v21_ra",
+     "ownership",
+     13
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,well) built(red,mill) fame(blue,2) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v21_ra",
+     "ownership",
+     14
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,boat) built(red,mill) fame(blue,1) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,1) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v21_ra",
+     "ownership",
+     263
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v21_ra",
+     "ownership",
+     472
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v21_ra",
+     "delete_group",
+     13
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,well) built(red,mill) fame(blue,2) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v21_ra",
+     "delete_group",
+     14
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,boat) built(red,mill) fame(blue,1) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,1) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v21_ra",
+     "delete_group",
+     263
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v21_ra",
+     "delete_group",
+     472
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v22",
+     "ownership",
+     13
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,well) built(red,mill) fame(blue,2) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v22",
+     "ownership",
+     14
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,boat) built(red,mill) fame(blue,1) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,1) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v22",
+     "ownership",
+     263
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v22",
+     "ownership",
+     472
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v22",
+     "delete_group",
+     13
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,well) built(red,mill) fame(blue,2) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v22",
+     "delete_group",
+     14
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,boat) built(red,mill) fame(blue,1) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,1) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v22",
+     "delete_group",
+     263
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v22",
+     "delete_group",
+     472
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f",
+     "ownership",
+     13
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,well) built(red,mill) fame(blue,2) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f",
+     "ownership",
+     14
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,boat) built(red,mill) fame(blue,1) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,1) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f",
+     "ownership",
+     263
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f",
+     "ownership",
+     479
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f",
+     "delete_group",
+     13
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,well) built(red,mill) fame(blue,2) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f",
+     "delete_group",
+     14
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: built(blue,boat) built(red,mill) fame(blue,1) fame(red,2) farms(blue,1) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(red) has(blue,cloth,0) has(blue,coin,1) has(blue,fruit,0) has(blue,grain,0) has(blue,stone,1) has(blue,wood,1) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) built(blue,boat) built(blue,orchard) built(red,wall) fame(blue,2) fame(red,1) farms(blue,0) farms(red,1) flock(blue,0) flock(red,0) forest(4) gifted(blue) guarded(blue) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,4) has(blue,grain,1) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) houses(blue,0) houses(red,1) phase(feeding) price(1)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f",
+     "delete_group",
+     263
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   },
+   {
+    "key": [
+     "lgref_v23_c3f",
+     "delete_group",
+     479
+    ],
+    "kind": "exp1",
+    "new": [
+     true,
+     "ok"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, blue has no legal move: borrowed(red) built(blue,well) built(red,mill) fame(blue,5) fame(red,1) farms(blue,1) farms(red,1) flock(blue,1) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) has(blue,cloth,0) has(blue,coin,0) has(blue,fruit,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,0) has(red,fruit,0) has(red,wood,0) has(red,wool,0) hired(red) houses(blue,1) houses(red,1) phase(feeding) price(2) repaid(red)"
+    ]
+   }
+  ],
+  "rows_checked": 4840,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 4612,
+  "seconds": 602.5,
+  "targeted_state_set": {
+   "how_new": "probes + 200 base random games to their natural end (4413 states, longest 24 moves) + 50 per variant, stopped after 2 x 24 = 48 moves (1932 states; 200 of 200 ended)",
+   "new": 6289,
+   "old": 6289,
+   "same": true
+  },
+  "texts": 669
+ },
+ "kriegmnk_5_5_4": {
+  "L": 47,
+  "own_play_plies": {
+   "new": 95,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 138,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 132,
+  "seconds": 19.3,
+  "targeted_state_set": {
+   "how_new": "probes + 200 base random games to their natural end (5097 states, longest 47 moves) + 50 per variant, stopped after 2 x 47 = 94 moves (2096 states; 100 of 100 ended)",
+   "new": 7158,
+   "old": 7158,
+   "same": true
+  },
+  "texts": 14
+ },
+ "kriegtictactoe": {
+  "L": 17,
+  "own_play_plies": {
+   "new": 35,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 128,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 128,
+  "seconds": 5.7,
+  "targeted_state_set": {
+   "how_new": "probes + 200 base random games to their natural end (1663 states, longest 17 moves) + 50 per variant, stopped after 2 x 17 = 34 moves (762 states; 99 of 100 ended)",
+   "new": 2352,
+   "old": 2353,
+   "same": false
+  },
+  "texts": 15
+ },
+ "light_cycles_3p": {
+  "L": 6,
+  "own_play_plies": {
+   "new": 13,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 230,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 135,
+  "seconds": 3.7,
+  "texts": 35
+ },
+ "montyhall": {
+  "L": 3,
+  "own_play_plies": {
+   "new": 7,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 128,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "seconds": 1.9,
+  "targeted_state_set": {
+   "how_new": "probes + all 34 reachable states",
+   "new": 34,
+   "old": 34,
+   "same": true
+  },
+  "texts": 9
+ },
+ "nim": {
+  "L": 5,
+  "own_play_plies": {
+   "new": 11,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 200,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "seconds": 1.9,
+  "targeted_state_set": {
+   "how_new": "probes + all 10 reachable states",
+   "new": 10,
+   "old": 10,
+   "same": true
+  },
+  "texts": 17
+ },
+ "othello4": {
+  "L": 15,
+  "own_play_plies": {
+   "new": 31,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 695,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "seconds": 279.6,
+  "targeted_state_set": {
+   "how_new": "probes + 200 base random games to their natural end (1703 states, longest 15 moves) + 50 per variant, stopped after 2 x 15 = 30 moves (1192 states; 150 of 150 ended)",
+   "new": 2777,
+   "old": 2777,
+   "same": true
+  },
+  "texts": 79
+ },
+ "peg_solitaire": {
+  "L": 28,
+  "own_play_plies": {
+   "new": 57,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 103,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 87,
+  "seconds": 31.3,
+  "texts": 19
+ },
+ "race_dice": {
+  "L": 324,
+  "own_play_plies": {
+   "new": 649,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 387,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 52,
+  "seconds": 584.8,
+  "texts": 100
+ },
+ "tictactoe": {
+  "L": 9,
+  "own_play_plies": {
+   "new": 19,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 407,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "seconds": 12.8,
+  "targeted_state_set": {
+   "how_new": "probes + all 5478 reachable states",
+   "new": 5478,
+   "old": 5478,
+   "same": true
+  },
+  "texts": 47
+ },
+ "tricks_mini": {
+  "L": 18,
+  "own_play_plies": {
+   "new": 37,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 432,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 237,
+  "seconds": 13.4,
+  "texts": 53
+ }
+}

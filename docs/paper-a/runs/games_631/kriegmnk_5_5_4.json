@@ -1,0 +1,1160 @@
+{
+ "game": "kriegmnk_5_5_4",
+ "settings": {
+  "100:25": {
+   "n_states": 4413,
+   "reference_seconds": 43.4,
+   "removals": 38,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 1,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 2,
+     "wins": 2
+    },
+    "V0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 3,
+     "wins": 1
+    },
+    "V1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 1,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 3,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 1
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": -1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    }
+   },
+   "seconds": 234.1,
+   "state_set": "full probes + 100 base games to their natural end (longest 47 moves) + 25 per full variant, stopped after 2 x 47 = 94 moves (75 of 125 ended)"
+  },
+  "12:3": {
+   "n_states": 545,
+   "reference_seconds": 6.6,
+   "removals": 38,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 1,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 2,
+     "wins": 2
+    },
+    "V0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 3,
+     "wins": 1
+    },
+    "V1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 1,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 3,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 1
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": -1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    }
+   },
+   "seconds": 33.8,
+   "state_set": "full probes + 12 base games to their natural end (longest 39 moves) + 3 per full variant, stopped after 2 x 39 = 78 moves (9 of 15 ended)"
+  },
+  "200:50": {
+   "n_states": 8844,
+   "reference_seconds": 79.0,
+   "removals": 38,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 1,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 2,
+     "wins": 2
+    },
+    "V0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 3,
+     "wins": 1
+    },
+    "V1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 1,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 3,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 1
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": -1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    }
+   },
+   "seconds": 434.3,
+   "state_set": "full probes + 200 base games to their natural end (longest 47 moves) + 50 per full variant, stopped after 2 x 47 = 94 moves (150 of 250 ended)"
+  },
+  "25:0": {
+   "n_states": 658,
+   "reference_seconds": 15.1,
+   "removals": 38,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 1,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 2,
+     "wins": 2
+    },
+    "V0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 3,
+     "wins": 1
+    },
+    "V1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 1,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 3,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 1
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": -1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    }
+   },
+   "seconds": 85.8,
+   "state_set": "full probes + 25 base games to their natural end (longest 45 moves) + 0 per full variant, stopped after 2 x 45 = 90 moves (0 of 0 ended)"
+  },
+  "25:1": {
+   "n_states": 735,
+   "reference_seconds": 15.8,
+   "removals": 38,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 1,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 2,
+     "wins": 2
+    },
+    "V0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 3,
+     "wins": 1
+    },
+    "V1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 1,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 3,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 1
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": -1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    }
+   },
+   "seconds": 85.2,
+   "state_set": "full probes + 25 base games to their natural end (longest 45 moves) + 1 per full variant, stopped after 2 x 45 = 90 moves (3 of 5 ended)"
+  },
+  "25:6": {
+   "n_states": 1123,
+   "reference_seconds": 12.1,
+   "removals": 38,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 1,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 2,
+     "wins": 2
+    },
+    "V0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 3,
+     "wins": 1
+    },
+    "V1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 1,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 3,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 1
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": -1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    }
+   },
+   "seconds": 65.3,
+   "state_set": "full probes + 25 base games to their natural end (longest 45 moves) + 6 per full variant, stopped after 2 x 45 = 90 moves (18 of 30 ended)"
+  },
+  "50:12": {
+   "n_states": 2221,
+   "reference_seconds": 22.9,
+   "removals": 38,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 1,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 2,
+     "wins": 2
+    },
+    "V0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 1,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 3,
+     "wins": 1
+    },
+    "V1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 1,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 3,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 1
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 1,
+     "none": 2,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": -1
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": -1,
+      "no_retry": 0
+     },
+     "ties": 4,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "alternation": 0,
+      "ending": 0,
+      "lines": 0,
+      "marking": 0,
+      "no_retry": 0
+     },
+     "ties": 5,
+     "wins": 0
+    }
+   },
+   "seconds": 123.2,
+   "state_set": "full probes + 50 base games to their natural end (longest 47 moves) + 12 per full variant, stopped after 2 x 47 = 94 moves (36 of 60 ended)"
+  }
+ }
+}

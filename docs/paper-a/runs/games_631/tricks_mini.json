@@ -1,0 +1,1412 @@
+{
+ "game": "tricks_mini",
+ "settings": {
+  "100:25": {
+   "n_states": 2829,
+   "reference_seconds": 22.7,
+   "removals": 98,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 1,
+      "turns": 0
+     },
+     "ties": 2,
+     "wins": 5
+    },
+    "V0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 1
+     },
+     "ties": 2,
+     "wins": 4
+    },
+    "V1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 1,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 7,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 6,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    }
+   },
+   "seconds": 239.8,
+   "state_set": "full probes + 100 base games to their natural end (longest 18 moves) + 25 per full variant, stopped after 2 x 18 = 36 moves (100 of 200 ended)"
+  },
+  "12:3": {
+   "n_states": 386,
+   "reference_seconds": 6.1,
+   "removals": 98,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 1,
+      "turns": 0
+     },
+     "ties": 2,
+     "wins": 5
+    },
+    "V0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 1
+     },
+     "ties": 2,
+     "wins": 4
+    },
+    "V1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 1,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 7,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 6,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    }
+   },
+   "seconds": 53.5,
+   "state_set": "full probes + 12 base games to their natural end (longest 18 moves) + 3 per full variant, stopped after 2 x 18 = 36 moves (12 of 24 ended)"
+  },
+  "200:50": {
+   "n_states": 5426,
+   "reference_seconds": 34.4,
+   "removals": 98,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 1,
+      "turns": 0
+     },
+     "ties": 2,
+     "wins": 5
+    },
+    "V0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 1
+     },
+     "ties": 2,
+     "wins": 4
+    },
+    "V1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 1,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 7,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 6,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    }
+   },
+   "seconds": 399.4,
+   "state_set": "full probes + 200 base games to their natural end (longest 18 moves) + 50 per full variant, stopped after 2 x 18 = 36 moves (200 of 400 ended)"
+  },
+  "25:0": {
+   "n_states": 413,
+   "reference_seconds": 5.5,
+   "removals": 98,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 1,
+      "turns": 0
+     },
+     "ties": 2,
+     "wins": 5
+    },
+    "V0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 1
+     },
+     "ties": 2,
+     "wins": 4
+    },
+    "V1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 1,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 7,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 6,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    }
+   },
+   "seconds": 55.0,
+   "state_set": "full probes + 25 base games to their natural end (longest 18 moves) + 0 per full variant, stopped after 2 x 18 = 36 moves (0 of 0 ended)"
+  },
+  "25:1": {
+   "n_states": 477,
+   "reference_seconds": 5.1,
+   "removals": 98,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 1,
+      "turns": 0
+     },
+     "ties": 2,
+     "wins": 5
+    },
+    "V0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 1
+     },
+     "ties": 2,
+     "wins": 4
+    },
+    "V1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 1,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 7,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 6,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    }
+   },
+   "seconds": 56.4,
+   "state_set": "full probes + 25 base games to their natural end (longest 18 moves) + 1 per full variant, stopped after 2 x 18 = 36 moves (4 of 8 ended)"
+  },
+  "25:6": {
+   "n_states": 737,
+   "reference_seconds": 8.2,
+   "removals": 98,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 1,
+      "turns": 0
+     },
+     "ties": 2,
+     "wins": 5
+    },
+    "V0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 1
+     },
+     "ties": 2,
+     "wins": 4
+    },
+    "V1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 1,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 7,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 6,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    }
+   },
+   "seconds": 80.8,
+   "state_set": "full probes + 25 base games to their natural end (longest 18 moves) + 6 per full variant, stopped after 2 x 18 = 36 moves (24 of 48 ended)"
+  },
+  "50:12": {
+   "n_states": 1436,
+   "reference_seconds": 13.5,
+   "removals": 98,
+   "scores": {
+    "C3F db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "C3F touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 1,
+      "turns": 0
+     },
+     "ties": 2,
+     "wins": 5
+    },
+    "V0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 1,
+      "playing": 0,
+      "scoring": 1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 1
+     },
+     "ties": 2,
+     "wins": 4
+    },
+    "V1 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V1 touching": {
+     "losses": 1,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 1,
+      "playing": 0,
+      "scoring": -1,
+      "trick_winning": 1,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 5,
+     "wins": 2
+    },
+    "V2.0 db": {
+     "losses": 1,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 7,
+     "wins": 0
+    },
+    "V2.0 touching": {
+     "losses": 2,
+     "none": 1,
+     "rules": {
+      "ending": -1,
+      "following_suit": -1,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 6,
+     "wins": 0
+    },
+    "V2.1 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.1 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 db": {
+     "losses": 0,
+     "none": 0,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    },
+    "V2.2 touching": {
+     "losses": 0,
+     "none": 3,
+     "rules": {
+      "ending": 0,
+      "following_suit": 0,
+      "leading": 0,
+      "playing": 0,
+      "scoring": 0,
+      "trick_winning": 0,
+      "trumps": 0,
+      "turns": 0
+     },
+     "ties": 8,
+     "wins": 0
+    }
+   },
+   "seconds": 134.6,
+   "state_set": "full probes + 50 base games to their natural end (longest 18 moves) + 12 per full variant, stopped after 2 x 18 = 36 moves (48 of 96 ended)"
+  }
+ }
+}

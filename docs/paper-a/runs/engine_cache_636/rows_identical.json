@@ -1,0 +1,44 @@
+{
+ "breakthrough5": {
+  "identical": true,
+  "programs_left": {
+   "1": 1,
+   "1000000": 21,
+   "8": 8
+  },
+  "rows": 36,
+  "seconds": {
+   "1": 110.2,
+   "1000000": 116.5,
+   "8": 114.4
+  }
+ },
+ "kriegtictactoe": {
+  "identical": true,
+  "programs_left": {
+   "1": 1,
+   "1000000": 21,
+   "8": 8
+  },
+  "rows": 32,
+  "seconds": {
+   "1": 22.0,
+   "1000000": 23.5,
+   "8": 22.5
+  }
+ },
+ "othello4": {
+  "identical": true,
+  "programs_left": {
+   "1": 1,
+   "1000000": 23,
+   "8": 8
+  },
+  "rows": 36,
+  "seconds": {
+   "1": 102.7,
+   "1000000": 105.0,
+   "8": 105.3
+  }
+ }
+}

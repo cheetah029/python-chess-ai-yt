@@ -174,7 +174,8 @@ def breakthrough():
     ref_text = probes.variant_text(text, changes['no_capture'])
     return {'text': text, 'states': states, 'ref_text': ref_text,
             'base': B.behaviour(text, states),
-            'ref': B.behaviour(ref_text, states)}
+            'ref': B.behaviour(ref_text, states),
+            'own_stop': B.own_play_stop(text)}
 
 
 def test_the_reference_agrees_with_itself(breakthrough):
@@ -231,7 +232,8 @@ def test_a_description_that_does_not_load(breakthrough):
 def test_reference_variant_is_valid(breakthrough):
     ok, reason = B.validity(breakthrough['ref_text'],
                             breakthrough['states'], breakthrough['ref'],
-                            base=breakthrough['base'])
+                            base=breakthrough['base'],
+                            own_stop=breakthrough['own_stop'])
     assert ok, reason
 
 
