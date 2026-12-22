@@ -1,0 +1,12 @@
+{
+ "A": "lgref_v23_c3f12k",
+ "B": "sweep_hub_0.06",
+ "folder": "docs/paper-a/review-v2/sweep_hub_0.06/tricks_mini/pair-0a6cccee75",
+ "game": "tricks_mini",
+ "identical": false,
+ "methods": [
+  "sweep_hub_0.06",
+  "lgref_v23_c3f12k"
+ ],
+ "study": "sweep_hub_0.06"
+}

@@ -25,7 +25,7 @@ that share 12k's group.
 | kriegtictactoe | V2.2 | invariance (duplicate, unfold_cases), deletion test (no_retry) | yes, no loss-free fix found | same record (F1, connected pieces); time box ended 2026-12-20 | the `tried` frame joins its producer's marking/seeing group; no_retry then shares a 7-statement group with marking and seeing |
 | kriegtictactoe | C3F | invariance (unfold_cases) | yes | same record | the pooled goal statements tie exactly (gap 0), so the tie guard cannot separate them |
 | kriegmnk_5_5_4 | V2.2 | invariance (duplicate) | yes | same record (F1) | as kriegtictactoe |
-| race_dice | V2.2 | invariance (inline, 0.8317 vs 0.8425) | **recorded, not diagnosed** | `final-run-results.md` section 0; equal to C3F, so it dates from C3F | not read here: it needs the inline rewrite's groupings, not the removal records |
+| race_dice | V2.2 | invariance (inline, 0.8317 vs 0.8425) | recorded in `final-run-results.md`; **diagnosed here** (2026-12-22) | dates from C3F (equal to it). Under the inline rewrite, 12k groups rolling statement #88 with #90-#92 and puts #89 and #93-#95 with using_dice #134: 7 pairs that are apart on the original. V2.2 keeps them apart; both versions share the other 540 merges inline causes. |
 
 ## 2. Losses against V0, V1, V2.0 and V2.1: 64 rule losses on 17 games, not examined
 
@@ -93,3 +93,26 @@ group against 301 in a 4-statement group.
   fix would be designed only after it.
 - Kind B is the scoring rule as the user chose it. Five rules are lost because the other
   version's only candidate breaks the game but changes fewer atoms.
+
+## 4. The strict bound, as a variation (coordinator decision 2026-12-22)
+
+"Useful removal" asks for a removal closer than the reference change's size (strict "<"). This
+was rescored with "≤" from the same records, with no play (`tools/sweep3c/rescore_le.py`). The
+"<" rescore reproduces the recorded totals exactly.
+
+| against | "<" (main) W/T/L | "≤" W/T/L |
+|---|---|---|
+| V0 | 64/69/20 | 64/63/26 |
+| V1 | 58/83/12 | 58/80/15 |
+| V2.0 | 48/80/25 | 46/77/30 |
+| V2.1 | 41/105/7 | 40/103/10 |
+| V2.2 | 3/148/2 | 4/147/2 |
+| C3F | 3/150/0 | 3/150/0 |
+
+Six game-level verdicts change under "≤":
+- five strictly better become losses: drop_shogi_mini against V1, homestead against V0 and
+  V2.1, kriegtictactoe against V2.1, race_dice against V0;
+- one loss becomes strictly better: peg_solitaire against V1.
+
+"≤" counts a removal that shares nothing with the rule's change as a match, and older,
+finer or random groupings have more of those. The main measure stays "<".
