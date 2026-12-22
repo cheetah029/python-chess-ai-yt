@@ -12,7 +12,8 @@
   with a rule removed stops at 2 × L in the state sets and at 4 × L in the validity check's own
   play (L is the game's longest base game). No 200-ply stop is left.
 - **Fewer whole games (#631):** property_mini, gardner_minichess and yahtzee run the removal
-  check at 25 base games and 6 per removed rule (cost bound 24 hours). **Monopoly has no removal
+  check at 25 base games and 1 per removed rule (user decision 2026-12-22; first set at 6; cost
+  bound 24 hours). **Monopoly has no removal
   check** (user decision, 2026-12-21), so it has no #551 records and no validity column; it gets
   invariance, one-statement groups (counted from its groupings), the pair check, Experiment 2 and
   the snapshot. Its verdict has two parts. **Built (#644):** `v22_display.NO_REMOVAL_GAMES`,
@@ -93,7 +94,7 @@ new games (#588). Those reruns are labelled post-freeze. The old records stay as
 
 | measurement | needs | test | held-out |
 |---|---|---|---|
-| removal check (working_first main since #638; touching, touching_cov, D(b), jaccard, edit_jaccard), 7 versions | full-coverage reference removals (`variants_full`) | all 17 have them | 19: every held-out game but Monopoly (#631); property_mini, gardner_minichess and yahtzee at 25 / 6 games |
+| removal check (working_first main since #638; touching, touching_cov, D(b), jaccard, edit_jaccard), 7 versions | full-coverage reference removals (`variants_full`) | all 17 have them | 19: every held-out game but Monopoly (#631); property_mini, gardner_minichess and yahtzee at 25 / 1 games |
 | #551 at an equal group count (K1 main, K2 variation) | the same | yes | yes |
 | invariance (Experiment 4, projected BCubed), 17 rewrites × 5 seeds | the description only | yes | yes |
 | pair check against the reference sheets (side result since #638) | sheets | yes | yes |

@@ -43,7 +43,8 @@ engine only, and none changes how any method groups:
   drop_shogi_mini could be measured only at 2 × and 4 × L (all 341 rows match); 8 × and 32 × ran
   out of the allowed memory.
 - **#631 (PR #642):** property_mini, gardner_minichess and yahtzee, whose removal check would
-  cost more than 24 hours, use fewer whole games: 25 base games and 6 per removed rule, never a
+  cost more than 24 hours, use fewer whole games: 25 base games and 1 per removed rule (user
+  decision 2026-12-22; first set at 6), never a
   move cap.
 - **#644 (this branch):** **Monopoly has no removal check** (user decision, 2026-12-21, "Do
   other tests only"). `v22_display.NO_REMOVAL_GAMES = ('monopoly',)`; the removal and #551

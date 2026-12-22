@@ -174,14 +174,16 @@ def _sample(game, base_text, add):
 #: `VARIANT_GAMES` (#631): they use `FEWER_COUNTS` instead, the first
 #: games of the same seeded games, each played as the sampler plays it.
 #: Listed by the declared cost bound (protocol.md, Departures, #631): a
-#: full removal check estimated over 24 hours. Monopoly is over it too
-#: and held for the user's decision, so it is not listed.
+#: full removal check estimated over 24 hours. Monopoly is over it too,
+#: but has no removal check at all (`NO_REMOVAL_GAMES`, #644).
 FEWER_GAMES = ('property_mini', 'gardner_minichess', 'yahtzee')
 
-#: (base games, games per full variant) for `FEWER_GAMES`: one eighth of
-#: (200, 50), the smallest setting at which no development game's
-#: touching verdict moved (docs/paper-a/issue-631-fewer-games.md).
-FEWER_COUNTS = (25, 6)
+#: (base games, games per full variant) for `FEWER_GAMES`: 25 base games
+#: and 1 per full variant (user decision 2026-12-22, to finish by the
+#: 23rd). At 25/1 no touching verdict moved on any of the nine development
+#: games tried (docs/paper-a/issue-631-fewer-games.md); 25/6 was the
+#: setting first chosen.
+FEWER_COUNTS = (25, 1)
 
 
 def game_counts(game):

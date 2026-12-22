@@ -1758,6 +1758,13 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     property_mini 46-59 h, gardner_minichess 48-63 h, yahtzee 35-46 h. **These three are
     listed** and run at 25/6. **Monopoly** (about 4,300 h; still about 550 h at 25/6) is over
     the bound too but is **not listed yet**: its treatment is held for the user's decision.
+  - **User decision, 2026-12-22: 25 base games and 1 per full variant** for the three listed
+    games ("You can do 25 + 1 per rule, and also run all 3 at once if possible"), so the run
+    ends by the 23rd. `FEWER_COUNTS = (25, 1)`. Evidence: at 25/1 (and at 25/0) no touching
+    verdict moved on any of the nine development games (`runs/games_631`, commit 712ada1).
+    That evidence is under touching; it was not rechecked under working_first (#638), because
+    the `runs/games_631` records keep only the scores, not the removal rows, and rerunning the
+    nine games would take hours. Monopoly has no removal check (#644).
 
 - **2026-12-21 (#638), the user's decisions: the verdict rule and the deletion test.**
   - *When.* Decided after the development results and the equal-count investigation
