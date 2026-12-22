@@ -1,7 +1,14 @@
 """The strictly-better verdict of a V2.3 version against V0, V1, V2.0, V2.1, frozen V2.2 and C3F (and any
 other version given), the official scorer for the dev, held-out and test runs.
 
-Since 2026-12-19 (#615) the removal-check part is "touching" (lgref.bench.removal_touching); touching_cov is
+Since 2026-12-21 (#638, the user's decisions) the verdict has three parts: the removal check scored by
+"working_first" (lgref.bench.removal_touching), invariance, and one-statement groups. Experiment 1 (agreement
+with the reference sheet), the pair check (net totals against V0, V1 and V2.0, the strict rule against later
+versions) and #551's equal-count check are reported beside it as side results, and the verdict as scored
+before #638 (`verdict_615`) is kept too. Removal records made before #638 carry no reference sizes; pass them
+with --sizes FILE ({game: {change id: size}}).
+
+From 2026-12-19 (#615) to #638 the removal-check part was "touching" (lgref.bench.removal_touching); touching_cov is
 the variation, D(b) is reported for reference, and #551's equal-count check (K1 main, K2 variation) is scored
 with touching too.
 
@@ -39,6 +46,8 @@ import statistics as st
 import sys
 
 A = 'lgref_v23_c3f12i'
+SIZES = {}                                                   # {game: {change id: |reference change|}}, --sizes
+NET_PAIR_VERSIONS = ('V0', 'V1', 'V2.0')                     # pairs read by net totals (#638)
 VERSIONS = collections.OrderedDict([
     ('V0', 'random_matched'), ('V1', 'lgref'), ('V2.0', 'lgref_v2'), ('V2.1', 'lgref_v21_ra'),
     ('V2.2', 'lgref_v22'), ('C3F', 'lgref_v23_c3f')])
@@ -176,6 +185,15 @@ def verdict(parts):
     return ('strictly better' if wins else 'equal'), losses, wins
 
 
+def pair_net(pc):
+    """The pair check by net totals: (1, 0) if V2.3 has at least as many right pairs and at most as many wrong
+    pairs (and is not identical), (0, 1) for the reverse, else (0, 0)."""
+    same = (pc['right'], pc['wrong']) == (pc['their_right'], pc['their_wrong'])
+    win = pc['right'] >= pc['their_right'] and pc['wrong'] <= pc['their_wrong'] and not same
+    loss = pc['right'] <= pc['their_right'] and pc['wrong'] >= pc['their_wrong'] and not same
+    return (int(win), int(loss))
+
+
 # ---- reading the run --------------------------------------------------------
 
 def _load(path):
@@ -212,13 +230,15 @@ def score_game(out, game, groupings, labels, setup_ids):
         for meas in ('touching', 'touching_cov', 'jaccard', 'edit_jaccard', 'db'):
             d = rt.score(rec, A, m, game, meas, statements)
             res['removal'][name][meas] = (d['wins'], d['ties'], d['losses'], d['none'])
+        d = rt.score(rec, A, m, game, 'working_first', statements, sizes=SIZES.get(game))
+        res['removal'][name]['working_first'] = (d['wins'], d['ties'], d['losses'], d['none'])
     egc = _load(os.path.join(out, 'egc_%s.json' % game))
     res['egc'] = {'k': egc['setup'][game]['k'], 'counts': egc['setup'][game].get('counts'), 'scores': {}}
     for name, m in VERSIONS.items():
         res['egc']['scores'][name] = {}
         for label, a, b in (('K1', '%s|%s' % (A, m), '%s|%s' % (m, A)), ('K2', A + '@min', m + '@min')):
-            for meas in ('touching', 'touching_cov', 'db'):
-                d = rt.score(egc, a, b, game, meas, statements)
+            for meas in ('working_first', 'touching', 'touching_cov', 'db'):
+                d = rt.score(egc, a, b, game, meas, statements, sizes=SIZES.get(game))
                 res['egc']['scores'][name][label + ' ' + meas] = (d['wins'], d['ties'], d['losses'], d['none'])
     # invariance
     inv = _load(os.path.join(out, 'inv_%s.json' % game))['rows']
@@ -265,30 +285,36 @@ def score_game(out, game, groupings, labels, setup_ids):
     res['verdict'] = {}
     for name in VERSIONS:
         parts = {}
-        p = res['removal'][name]['touching']
-        parts['removal (touching)'] = (p[0], p[2])
+        p = res['removal'][name]['working_first']
+        parts['removal (working_first)'] = (p[0], p[2])
         if name in res['invariance']:
             parts['invariance'] = (res['invariance'][name]['better'], res['invariance'][name]['worse'])
-        pc = res['pairs'][name]
-        parts['pairs'] = (int(pc['gained_right'] + pc['removed_wrong'] > 0),
-                          pc['new_wrong'] + pc['lost_right'])
         s_ours, s_them = res['singletons']['V2.3'], res['singletons'][name]
         parts['singletons'] = (int(s_ours < s_them), max(0, s_ours - s_them))
+        v, losses, wins = verdict(parts)
+        # Side results (#638): not part of the verdict.
+        pc = res['pairs'][name]
+        strict = (int(pc['gained_right'] + pc['removed_wrong'] > 0), pc['new_wrong'] + pc['lost_right'])
+        net = pair_net(pc)
+        side = {'pairs': net if name in NET_PAIR_VERSIONS else strict,
+                'pairs_reading': 'net' if name in NET_PAIR_VERSIONS else 'strict',
+                'pairs strict': strict, 'pairs net': net}
         if 'exp1' in res and name in res['exp1']:
             e = res['exp1'][name]
-            parts['Experiment 1'] = (e['pool'][0] + e['pool+groups'][0], e['pool'][2] + e['pool+groups'][2])
-        v, losses, wins = verdict(parts)
-        # Variation for the older versions: the strict pair rule (no new wrong, no lost right) flags every
-        # different partition; here the pair part is the net count instead (a loss if V2.3 has fewer right pairs
-        # and more wrong pairs at once, a win if it has more right and fewer wrong).
-        net = dict(parts)
-        net['pairs'] = (int(pc['right'] >= pc['their_right'] and pc['wrong'] <= pc['their_wrong']
-                            and (pc['right'], -pc['wrong']) != (pc['their_right'], -pc['their_wrong'])),
-                        int(pc['right'] <= pc['their_right'] and pc['wrong'] >= pc['their_wrong']
-                            and (pc['right'], -pc['wrong']) != (pc['their_right'], -pc['their_wrong'])))
-        v2_, losses2, wins2 = verdict(net)
-        res['verdict'][name] = {'verdict': v, 'losses': losses, 'wins': wins, 'parts': parts,
-                                'net_pairs_verdict': v2_, 'net_pairs_losses': losses2}
+            side['Experiment 1'] = (e['pool'][0] + e['pool+groups'][0], e['pool'][2] + e['pool+groups'][2])
+        # The verdict as scored before #638 (touching, pairs strict, Experiment 1 in the verdict) and its
+        # net-pairs variation, kept for comparison.
+        old = {'removal (touching)': (res['removal'][name]['touching'][0], res['removal'][name]['touching'][2]),
+               'pairs': strict, 'singletons': parts['singletons']}
+        if 'invariance' in parts:
+            old['invariance'] = parts['invariance']
+        if 'Experiment 1' in side:
+            old['Experiment 1'] = side['Experiment 1']
+        v615, losses615, _w = verdict(old)
+        v615n, losses615n, _w = verdict(dict(old, pairs=net))
+        res['verdict'][name] = {'verdict': v, 'losses': losses, 'wins': wins, 'parts': parts, 'side': side,
+                                'verdict_615': v615, 'losses_615': losses615,
+                                'net_pairs_verdict_615': v615n, 'net_pairs_losses_615': losses615n}
     return res
 
 
@@ -305,6 +331,9 @@ def main(argv=None):
     version, argv = _option(argv, '--version')
     split, argv = _option(argv, '--split')
     A, VERSIONS, INV_VERSIONS, EXP1_VERSIONS, games, EXP1_GAMES = configure(split or 'dev', version)
+    sizes, argv = _option(argv, '--sizes')
+    if sizes:
+        SIZES.update(_load(sizes))
     out, result = argv[0], argv[1]
     games = argv[2].split(',') if len(argv) > 2 else games
     sys.path[:0] = ['.', 'src']
@@ -335,7 +364,7 @@ def tables(s, names):
     """Markdown tables of a final_scores dict (the verdict, every removal measure, #551, invariance, pairs,
     one-statement groups, validity, Experiment 1)."""
     games = list(s)
-    out = ['## Verdict per game (removal part: touching)\n',
+    out = ['## Verdict per game (parts: removal check by working_first, invariance, one-statement groups)\n',
            '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
     for g in games:
         cells = []
@@ -346,7 +375,15 @@ def tables(s, names):
                 c += ' (' + ', '.join('%s %d' % kv for kv in sorted(v['losses'].items())) + ')'
             cells.append(c)
         out.append('| %s | %s |' % (g, ' | '.join(cells)))
-    for meas, title in (('touching', 'touching (main)'), ('touching_cov', 'touching_cov (variation)'),
+    if all('verdict_615' in s[g]['verdict'][n] for g in games for n in names):
+        out += ['\n## Verdict as scored before #638 (touching, strict pairs, Experiment 1 in the verdict)\n',
+                '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
+        for g in games:
+            out.append('| %s | %s |' % (g, ' | '.join(
+                {'strictly better': 'better', 'equal': 'equal', 'loses': 'LOSES'}[s[g]['verdict'][n]['verdict_615']]
+                for n in names)))
+    for meas, title in (('working_first', 'working_first (main)'), ('touching', 'touching (variation; main before #638)'),
+                        ('touching_cov', 'touching_cov (variation)'),
                         ('db', 'D(b) (reference)'), ('jaccard', 'jaccard'), ('edit_jaccard', 'edit_jaccard')):
         out += ['\n## Removal check, %s: W/T/L (rules with no match on either side)\n' % title,
                 '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]
@@ -355,7 +392,8 @@ def tables(s, names):
                                                     for n in names)))
         tot = [[sum(s[g]['removal'][n][meas][i] for g in games) for i in range(4)] for n in names]
         out.append('| **total** | %s |' % ' | '.join('%s (%d)' % (_wtl(t), t[3]) for t in tot))
-    for key, title in (('K1 touching', '#551 K1 pairwise, touching (main)'), ('K2 touching', '#551 K2 smallest, touching'),
+    for key, title in (('K1 working_first', '#551 K1 pairwise, working_first (side result)'),
+                       ('K1 touching', '#551 K1 pairwise, touching'), ('K2 touching', '#551 K2 smallest, touching'),
                        ('K1 touching_cov', '#551 K1, touching_cov'), ('K1 db', '#551 K1, D(b) (reference)')):
         out += ['\n## %s: W/T/L (no match on either side)\n' % title,
                 '| game | ' + ' | '.join(names) + ' |', '|---|' + '---|' * len(names)]

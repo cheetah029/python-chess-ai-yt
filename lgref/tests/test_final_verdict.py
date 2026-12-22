@@ -106,8 +106,8 @@ def test_verdict_rules():
 def test_tables_render_a_minimal_score():
     names = ['V2.2', 'C3F']
     part = {'verdict': 'equal', 'losses': {}, 'wins': {}}
-    rem = {m: (0, 1, 0, 0) for m in ('touching', 'touching_cov', 'jaccard', 'edit_jaccard', 'db')}
-    egc = {k: (0, 1, 0, 0) for k in ('K1 touching', 'K2 touching', 'K1 touching_cov', 'K1 db')}
+    rem = {m: (0, 1, 0, 0) for m in ('working_first', 'touching', 'touching_cov', 'jaccard', 'edit_jaccard', 'db')}
+    egc = {k: (0, 1, 0, 0) for k in ('K1 working_first', 'K1 touching', 'K2 touching', 'K1 touching_cov', 'K1 db')}
     s = {'g': {
         'verdict': {n: dict(part) for n in names}, 'removal': {n: dict(rem) for n in names},
         'egc': {'scores': {n: dict(egc) for n in names}},
@@ -222,3 +222,25 @@ def test_main_reads_split_and_version(monkeypatch, tmp_path):
     assert sf.main([str(tmp_path), str(tmp_path / 'r'), 'nim', '--version', 'lgref_v23_c3f12j']) == 0
     assert seen[0][1] == 'lgref_v23_c3f12j' and seen[0][2] == DEV_VERSIONS + ['V2.3 (12i)']
     assert 'lgref_v23_c3f12i' in seen[0][4]
+
+
+def test_pair_net_known_answers():
+    base = {'right': 5, 'wrong': 3}
+    assert sf.pair_net(dict(base, their_right=4, their_wrong=3)) == (1, 0)
+    assert sf.pair_net(dict(base, their_right=6, their_wrong=3)) == (0, 1)
+    assert sf.pair_net(dict(base, their_right=4, their_wrong=2)) == (0, 0)        # mixed: neither
+    assert sf.pair_net(dict(base, their_right=5, their_wrong=3)) == (0, 0)        # identical
+
+
+def test_the_verdict_has_three_parts_and_reports_the_rest_beside_it():
+    # #638: removal (working_first), invariance and one-statement groups decide; pairs and Experiment 1 do
+    # not. The verdict before #638 is kept as verdict_615.
+    import inspect
+    src = inspect.getsource(sf.score_game)
+    tail = src[src.index("res['verdict'] = {}"):]
+    decided = tail[:tail.index('v, losses, wins = verdict(parts)')]
+    assert "parts['removal (working_first)']" in decided
+    assert "parts['invariance']" in decided and "parts['singletons']" in decided
+    assert "parts['pairs']" not in decided and 'Experiment 1' not in decided
+    assert sf.NET_PAIR_VERSIONS == ('V0', 'V1', 'V2.0')
+    assert "'verdict_615'" in tail
