@@ -27,6 +27,44 @@ def test_pair_check_ignores_unlabelled_statements():
     assert (r['right'], r['wrong'], r['new_wrong']) == (0, 1, 1)
 
 
+def test_pair_check_counts_every_pair_of_overlapping_groups():
+    # #632: V0 and V1 groups overlap. Statement 3 is in both groups of theirs, so theirs co-groups 13, 23 and
+    # 34, 35, 45. The map form keeps 3 only in its last group and loses 13 and 23.
+    labels = {1: {'a'}, 2: {'a'}, 3: {'a', 'b'}, 4: {'b'}, 5: {'b'}}
+    ours = [[1, 2, 3], [4, 5]]                  # 12 r, 13 r, 23 r, 45 r
+    theirs = [[1, 2, 3], [3, 4, 5]]             # 12 r, 13 r, 23 r, 34 r, 35 r, 45 r
+    r = sf.pair_check(ours, theirs, labels)
+    assert (r['right'], r['wrong']) == (4, 0)
+    assert (r['their_right'], r['their_wrong']) == (6, 0)
+    assert r['lost_right'] == 2 and r['new_wrong'] == 0     # 34 and 35 lost
+    assert r['gained_right'] == 0 and r['removed_wrong'] == 0
+    last = sf.pair_check({1: 0, 2: 0, 3: 0, 4: 1, 5: 1}, {1: 0, 2: 0, 3: 1, 4: 1, 5: 1}, labels)
+    assert (last['their_right'], last['their_wrong']) == (4, 0)     # the old count: 12, 34, 35, 45
+
+
+def test_pair_check_counts_a_pair_in_two_groups_once():
+    labels = {1: {'a'}, 2: {'b'}}
+    r = sf.pair_check([[1, 2], [1, 2]], [[1], [2]], labels)
+    assert (r['right'], r['wrong'], r['new_wrong'], r['their_wrong']) == (0, 1, 1, 0)
+
+
+def test_pair_check_groups_and_map_agree_on_a_partition():
+    labels = {1: {'a'}, 2: {'a'}, 3: {'b'}, 4: {'b'}, 5: {'a', 'b'}}
+    ours_map, theirs_map = {1: 0, 2: 0, 3: 1, 4: 1, 5: 1}, {1: 0, 2: 1, 3: 0, 4: 1, 5: 1}
+    as_groups = lambda m: [[i for i in m if m[i] == k] for k in sorted(set(m.values()))]
+    assert sf.pair_check(as_groups(ours_map), as_groups(theirs_map), labels) == \
+        sf.pair_check(ours_map, theirs_map, labels)
+    # unlabelled statements are ignored in both forms
+    assert sf.pair_check([[1, 2, 9]], [[1], [2, 9]], {1: {'a'}, 2: {'b'}})['wrong'] == 1
+
+
+def test_score_game_uses_the_groups_and_keeps_the_old_count():
+    import inspect
+    src = inspect.getsource(sf.score_game)
+    assert "pair_check(groups[A], groups[m], labels)" in src
+    assert "res['pairs_last_group']" in src
+
+
 def test_singletons_excludes_the_setup_group():
     setup = frozenset({'init#1'})
     assert sf.singletons([{'init#1'}, {'a#2'}, {'b#3', 'c#4'}], setup) == 1

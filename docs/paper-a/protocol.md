@@ -1685,3 +1685,17 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     (6,667 to 1,551) and kriegtictactoe (2,896 to 2,895).
   - *Not changed:* the targeted experiments' state set (`behaviour.state_set`) and the 40
     own-play games of `behaviour.validity` still stop at 200 plies.
+- **2026-12-20 (#632), an old bug fixed, at the user's decision: the pair check counts every pair of overlapping groups.**
+  - *When.* Found by the equal-count investigation, before the V2.3 freeze and before any
+    held-out or test-set grouping was made.
+  - *What was wrong.* `final_verdict.pair_check` gave each statement one group only, the last
+    one listed. V0's and V1's groupings overlap (5 to 81 statements per game), so most of their
+    co-grouped pairs were never counted. On homestead V0 was scored 61 right and 1,457 wrong
+    pairs; its groups hold 183 right and 4,455 wrong. The bug dates from the scorer's first
+    version.
+  - *What changed.* A pair now counts, once, if its two statements share at least one group.
+    The count before #632 is kept beside it as `pairs_last_group` and gets its own table.
+  - *Effect on the development results* (`runs/final_12j_pairs632/`, the same records rescored).
+    No strict verdict changes. One net-pairs variation changes: tictactoe against V1 goes from
+    "loses" to "strictly better". Only V0's and V1's counts change. The old count reproduces
+    `runs/final_12j/` exactly, and those files stay as written.
