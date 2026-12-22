@@ -51,6 +51,7 @@ Also includes:
         step cap. Returns {role: goal} dict.
 """
 
+import collections as _collections
 import hashlib as _hashlib
 import os as _os
 import random as _random
@@ -67,7 +68,16 @@ from . import fast as _fast
 #: pickling them (`lgref.experiments.fastcopy`). So a game pickles only
 #: this key, and a copy in the same process re-attaches to the same
 #: program -- and to its cache of models, which copies then share.
-_PROGRAMS = {}
+#:
+#: The cache keeps the `_PROGRAM_CACHE` most recently used programs
+#: (#636). Before, it kept every description a process ever opened, each
+#: with up to `_MODEL_CACHE` models, so a run over hundreds of candidate
+#: descriptions grew to several GB. A game already holding an evicted
+#: program keeps using it; a copy made after the eviction compiles the
+#: description again. Compiling is deterministic and a model depends
+#: only on its state, so every answer is the same either way.
+_PROGRAMS = _collections.OrderedDict()
+_PROGRAM_CACHE = 8
 
 
 def _term_key(term):
@@ -157,6 +167,10 @@ class GGPGame:
             program = _fast.compile_kb(self._rules_kb)
             program.models = {}
             _PROGRAMS[key] = program
+            while len(_PROGRAMS) > _PROGRAM_CACHE:
+                _PROGRAMS.popitem(last=False)
+        else:
+            _PROGRAMS.move_to_end(key)
         return program
 
     def __getstate__(self):
