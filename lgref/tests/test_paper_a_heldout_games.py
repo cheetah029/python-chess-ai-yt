@@ -237,8 +237,31 @@ def test_the_declared_final_run_is_permitted(tmp_path, monkeypatch):
     ClauseGraph(nodes)                                 # permitted
 
 
-def test_no_declaration_is_committed_yet():
-    assert not os.path.exists(guard.DECLARATION)
+def test_declaration_names_the_frozen_v23_commit():
+    """heldout-final-run.md names a 40-character frozen commit that is an
+    ancestor of HEAD and whose tree holds V2.3's freeze document and the
+    stable name lgref_v23."""
+    import re
+    import subprocess
+    with open(guard.DECLARATION) as handle:
+        found = re.findall(r'^Frozen commit: ([0-9a-f]{40})\s*$', handle.read(), re.MULTILINE)
+    assert len(found) == 1
+    sha = found[0]
+    repo = guard.REPO
+
+    def git(*args):
+        return subprocess.run(['git', '-C', repo] + list(args), capture_output=True, text=True)
+    if git('rev-parse', '--is-inside-work-tree').returncode != 0:
+        pytest.skip('not a git checkout')
+    assert git('merge-base', '--is-ancestor', sha, 'HEAD').returncode == 0
+    assert git('cat-file', '-e', sha + ':docs/paper-a/lgref-v23-freeze.md').returncode == 0
+    methods = git('show', sha + ':lgref/bench/methods.py').stdout
+    assert "'lgref_v23'" in methods
+
+
+def test_declaration_alone_does_not_permit_the_run(monkeypatch):
+    monkeypatch.delenv(guard.ENV, raising=False)
+    assert not guard.final_run_permitted()
 
 
 def test_default_listings_leave_the_heldout_games_out():
