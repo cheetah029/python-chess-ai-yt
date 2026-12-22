@@ -49,7 +49,9 @@ engine only, and none changes how any method groups:
   other tests only"). `v22_display.NO_REMOVAL_GAMES = ('monopoly',)`; the removal and #551
   builders refuse it; `lgref.bench.run_stages` gives it only invariance, Experiment 2 and the
   snapshot; the scorer decides its verdict from invariance and one-statement groups and shows
-  "not measured" in its removal, #551 and validity cells.
+  "not measured" in its removal, #551 and validity cells. On Monopoly only, invariance is also
+  run for V0, V1, V2.0 and V2.1 (user decision 2026-12-22), about 2.2 hours more, estimated from
+  Royal Chess's 776 statements.
 - **#636 (PR #643):** the engine keeps at most 8 compiled rule texts in memory; rows are
   byte-identical with the cache at 1, 8 and unbounded, on three dev games.
 The dev games the new sampler affects (race_dice, homestead, drop_shogi_mini, dobutsu_shogi,
@@ -324,8 +326,9 @@ V0, V1 and V2.0, whose groups overlap, the side result reads their net totals.
 - **Scoring:** `lgref.bench.final_verdict --split test` or `--split heldout`, with the three-part
   verdict (#638): working_first as the removal check's measure; touching, touching_cov, D(b),
   jaccard and edit_jaccard beside it; pairs, Experiment 1 and #551 (K1 and K2) as side results.
-  Monopoly has no removal check (#644): its verdict has two parts, invariance and one-statement
-  groups (one part, one-statement groups, against V0-V2.1, which invariance does not compare).
+  Monopoly has no removal check (#644): its verdict against every version has two parts,
+  invariance and one-statement groups. Its invariance compares all six versions; every other
+  game's compares frozen V2.2 and C3F.
   Each game's stages come from `lgref.bench.run_stages`.
 - **Sets are never pooled.** Held-out, test and development results are reported apart.
 - **Nothing in `lgref/identify/` that affects grouping or intervention changes** (protocol.md,
