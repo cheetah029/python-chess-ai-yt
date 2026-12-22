@@ -49,9 +49,12 @@ def _read(path):
 
 def test_the_mapping_and_the_order():
     assert set(FROZEN) == set(ADDED)
-    # 'before627' (#627) freezes no file: it keeps the old sampler
-    assert catalog.ALL_STAGES == ('before575', 'before579', 'before627')
+    # 'before627' (#627) and 'before630' (#630) freeze no file: they
+    # keep the old samplers
+    assert catalog.ALL_STAGES == ('before575', 'before579', 'before627',
+                                  'before630')
     assert catalog.FROZEN_COPIES['before627'] == ()
+    assert catalog.FROZEN_COPIES['before630'] == ()
     # the two stages freeze different games
     assert not set(FROZEN) & set(catalog.FROZEN_COPIES['before575'])
 

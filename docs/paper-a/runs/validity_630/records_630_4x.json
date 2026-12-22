@@ -1,0 +1,337 @@
+{
+ "breakthrough": {
+  "L": 11,
+  "own_play_plies": {
+   "new": 45,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 578,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 578,
+  "seconds": 5.1,
+  "targeted_state_set": {
+   "how_new": "probes + all 987 reachable states",
+   "new": 994,
+   "old": 994,
+   "same": true
+  },
+  "texts": 64
+ },
+ "breakthrough5": {
+  "L": 33,
+  "own_play_plies": {
+   "new": 133,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 699,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 699,
+  "seconds": 24.7,
+  "targeted_state_set": {
+   "how_new": "probes + 200 base random games to their natural end (2776 states, longest 33 moves) + 50 per variant, stopped after 2 x 33 = 66 moves (3196 states; 150 of 150 ended)",
+   "new": 5884,
+   "old": 5884,
+   "same": true
+  },
+  "texts": 82
+ },
+ "connect_four": {
+  "L": 42,
+  "own_play_plies": {
+   "new": 169,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 43,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 43,
+  "seconds": 13.6,
+  "texts": 10
+ },
+ "corridor": {
+  "L": 21,
+  "own_play_plies": {
+   "new": 85,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 734,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 370,
+  "seconds": 9.9,
+  "targeted_state_set": {
+   "how_new": "probes + all 181 reachable states",
+   "new": 182,
+   "old": 182,
+   "same": true
+  },
+  "texts": 82
+ },
+ "dobutsu_shogi": {
+  "L": 66,
+  "own_play_plies": {
+   "new": 265,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 336,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 335,
+  "seconds": 679.0,
+  "texts": 65
+ },
+ "drop_shogi_mini": {
+  "L": 82,
+  "own_play_plies": {
+   "new": 329,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 341,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 340,
+  "seconds": 577.1,
+  "texts": 68
+ },
+ "dropthree": {
+  "L": 12,
+  "own_play_plies": {
+   "new": 49,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 115,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 115,
+  "seconds": 6.1,
+  "targeted_state_set": {
+   "how_new": "probes + all 7157 reachable states",
+   "new": 7159,
+   "old": 7159,
+   "same": true
+  },
+  "texts": 15
+ },
+ "homestead": {
+  "L": 24,
+  "own_play_plies": {
+   "new": 97,
+   "old": 200
+  },
+  "rows_changed": [
+   {
+    "key": [
+     "random_matched",
+     "ownership",
+     17
+    ],
+    "kind": "exp1",
+    "new": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) borrowed(red) built(blue,orchard) built(blue,well) built(red,boat) built(red,mill) built(red,orchard) built(red,wall) farms(blue,0) farms(red,2) flock(blue,0) flock(red,0) forest(4) gifted(blue) gifted(red) guarded(blue) guarded(red) has(blue,cloth,0) has(blue,coin,2) has(blue,fruit,1) has(blue,grain,0) has(blue,wood,0) has(blue,wool,0) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wool,0) houses(blue,1) houses(red,3) phase(feeding) price(2)"
+    ],
+    "old": [
+     false,
+     "own play: non-terminal state, red has no legal move: borrowed(blue) borrowed(red) built(blue,boat) built(blue,well) built(red,boat) built(red,mill) built(red,orchard) built(red,wall) built(red,well) farms(blue,0) farms(red,2) flock(blue,2) flock(red,2) forest(4) gifted(blue) gifted(red) has(blue,cloth,3) has(blue,coin,1) has(blue,fruit,0) has(blue,grain,0) has(blue,wood,0) has(blue,wool,4) has(red,cloth,0) has(red,coin,2) has(red,fruit,0) has(red,wool,4) hired(red) houses(blue,0) houses(red,3) phase(feeding) price(2) sailed(blue)"
+    ]
+   }
+  ],
+  "rows_checked": 4840,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 4612,
+  "seconds": 653.9,
+  "targeted_state_set": {
+   "how_new": "probes + 200 base random games to their natural end (4413 states, longest 24 moves) + 50 per variant, stopped after 2 x 24 = 48 moves (1932 states; 200 of 200 ended)",
+   "new": 6289,
+   "old": 6289,
+   "same": true
+  },
+  "texts": 669
+ },
+ "kriegmnk_5_5_4": {
+  "L": 47,
+  "own_play_plies": {
+   "new": 189,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 138,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 138,
+  "seconds": 20.9,
+  "targeted_state_set": {
+   "how_new": "probes + 200 base random games to their natural end (5097 states, longest 47 moves) + 50 per variant, stopped after 2 x 47 = 94 moves (2096 states; 100 of 100 ended)",
+   "new": 7158,
+   "old": 7158,
+   "same": true
+  },
+  "texts": 14
+ },
+ "kriegtictactoe": {
+  "L": 17,
+  "own_play_plies": {
+   "new": 69,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 128,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 128,
+  "seconds": 6.2,
+  "targeted_state_set": {
+   "how_new": "probes + 200 base random games to their natural end (1663 states, longest 17 moves) + 50 per variant, stopped after 2 x 17 = 34 moves (762 states; 99 of 100 ended)",
+   "new": 2352,
+   "old": 2353,
+   "same": false
+  },
+  "texts": 15
+ },
+ "light_cycles_3p": {
+  "L": 6,
+  "own_play_plies": {
+   "new": 25,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 230,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 135,
+  "seconds": 4.0,
+  "texts": 35
+ },
+ "montyhall": {
+  "L": 3,
+  "own_play_plies": {
+   "new": 13,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 128,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 128,
+  "seconds": 1.0,
+  "targeted_state_set": {
+   "how_new": "probes + all 34 reachable states",
+   "new": 34,
+   "old": 34,
+   "same": true
+  },
+  "texts": 9
+ },
+ "nim": {
+  "L": 5,
+  "own_play_plies": {
+   "new": 21,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 200,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 200,
+  "seconds": 1.0,
+  "targeted_state_set": {
+   "how_new": "probes + all 10 reachable states",
+   "new": 10,
+   "old": 10,
+   "same": true
+  },
+  "texts": 17
+ },
+ "othello4": {
+  "L": 15,
+  "own_play_plies": {
+   "new": 61,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 695,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 596,
+  "seconds": 124.6,
+  "targeted_state_set": {
+   "how_new": "probes + 200 base random games to their natural end (1703 states, longest 15 moves) + 50 per variant, stopped after 2 x 15 = 30 moves (1192 states; 150 of 150 ended)",
+   "new": 2777,
+   "old": 2777,
+   "same": true
+  },
+  "texts": 79
+ },
+ "peg_solitaire": {
+  "L": 28,
+  "own_play_plies": {
+   "new": 113,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 103,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 96,
+  "seconds": 34.9,
+  "texts": 19
+ },
+ "race_dice": {
+  "L": 324,
+  "own_play_plies": {
+   "new": 1297,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 387,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 52,
+  "seconds": 789.2,
+  "texts": 100
+ },
+ "tictactoe": {
+  "L": 9,
+  "own_play_plies": {
+   "new": 37,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 407,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 407,
+  "seconds": 6.0,
+  "targeted_state_set": {
+   "how_new": "probes + all 5478 reachable states",
+   "new": 5478,
+   "old": 5478,
+   "same": true
+  },
+  "texts": 47
+ },
+ "tricks_mini": {
+  "L": 18,
+  "own_play_plies": {
+   "new": 73,
+   "old": 200
+  },
+  "rows_changed": [],
+  "rows_checked": 432,
+  "rows_missing_text": 0,
+  "rows_not_reproduced": [],
+  "rows_same_games": 237,
+  "seconds": 14.2,
+  "texts": 53
+ }
+}

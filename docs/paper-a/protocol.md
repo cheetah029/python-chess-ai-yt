@@ -1683,8 +1683,40 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     state set, against every record so far, on race_dice, homestead (47,231 states to 30,064),
     drop_shogi_mini (22,450 to 20,368), dobutsu_shogi (10,084 to 9,556), light_cycles_3p
     (6,667 to 1,551) and kriegtictactoe (2,896 to 2,895).
-  - *Not changed:* the targeted experiments' state set (`behaviour.state_set`) and the 40
-    own-play games of `behaviour.validity` still stop at 200 plies.
+  - *Not changed here:* the targeted experiments' state set (`behaviour.state_set`) and the 40
+    own-play games of `behaviour.validity` still stopped at 200 plies; #630 (next entry)
+    removes those limits too.
+- **2026-12-20 (#630), at the user's decision: no 200-ply limit left in the targeted state set
+  or in the validity check's own play.**
+  - *The targeted experiments' state set* (`behaviour.state_set`, Experiment 1 and the rewrite
+    check) uses the removal check's sampler (#627): its 200 base games play to their natural
+    end, and each targeted variant's 50 games stop after 2 x L moves.
+  - *The validity check's own play.* A candidate is valid only if 40 random games of the
+    candidate itself (seed 7) meet no defect. A candidate is a description with a rule
+    removed, and may never end, so its games need a stop: they stop after 4 x L moves, L the
+    longest of the BASE description's 200 random games played to their natural end
+    (`behaviour.own_play_stop`, `OWN_PLAY_STOP = 4`). This is a variant stop, not a cap: the
+    base games, the real game, are never cut. A rewritten description's candidates use the
+    original description's L, so an equivalent rewrite cannot move the stop.
+  - *Why 4 x L* (`issue-630-own-play-stop.md`, decided 2026-12-21 from the evidence). The
+    removal check's rows were judged at own-play stops of 2, 4, 8 and 32 x L and
+    max(200, 2 x L) on the development games. 4 is the smallest multiplier at which every
+    measured validity verdict, and every touching and D(b) rule outcome, settled. At 2 x L,
+    three of homestead's removals missed a defect that comes later in their own games, and
+    one rule's outcome moved. Disclosed: race_dice was measured up to 8 x L.
+    drop_shogi_mini was measured only at 2 x L and 4 x L, where its verdicts matched the old
+    200 plies on all 341 rows, because higher stops ran out of memory.
+  - *Records at 4 x L* (`issue-630-records.md`). Against the old 200 plies, no development
+    removal-check, #551 or Experiment 1 row changes its validity. One homestead Experiment 1
+    row stays invalid with a different defect named. kriegtictactoe's targeted state set
+    loses one state, which no final-run record uses.
+  - *A missing stop is an error.* The stop travels with the base description's behaviour;
+    if no stop is known and no old stage is in force, the validity check raises instead of
+    falling back to 200 plies.
+  - *Records.* Every recorded number stays as written: records made before this change read
+    the old limits under `catalog.as_of('before630')` (a stage with no game files, in
+    `ALL_STAGES`; `'before627'` implies it). Which development records change is listed in
+    `issue-630-records.md`.
 - **2026-12-20 (#632), an old bug fixed, at the user's decision: the pair check counts every pair of overlapping groups.**
   - *When.* Found by the equal-count investigation, before the V2.3 freeze and before any
     held-out or test-set grouping was made.
