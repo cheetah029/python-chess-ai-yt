@@ -1,5 +1,24 @@
 # #630: which development records change
 
+**Since 2026-12-21 the own-play stop is 4 x L** (`issue-630-own-play-stop.md`). Section "At 4 x
+L" below is the current answer. The 2 x L sections are kept as first measured.
+
+## At 4 x L (current; `runs/validity_630/records_630_4x.json`)
+
+Every row of all 18 development games was judged again with the 4 x L stop. Every row's text
+was rebuilt, and every old verdict reproduced the recorded one.
+
+- **No row changes its validity**, in the removal check, #551 or Experiment 1. Homestead's 40
+  rows that changed at 2 x L are back to their recorded verdicts.
+- One homestead Experiment 1 row (V0, ownership, group 17) stays invalid, but the defect it
+  names is a different state. No score reads the reason, so no number changes.
+- kriegtictactoe's targeted state set still loses one state (2,353 -> 2,352). No final-run
+  record uses it.
+- **So no development record needs rerunning for #630's own-play stop.** Own play now runs
+  from 13 moves (montyhall) to 1,297 (race_dice), against 200 before.
+
+## At 2 x L (first measured, superseded)
+
 `tools/plan/records_630.py` (record: `runs/validity_630/records_630.json`), on the V2.3 final run's
 records (`.agents/final/out`, made at 3c0d3f6 with the 200-ply limits).
 

@@ -52,14 +52,15 @@ def small(monkeypatch):
 
 # ---- own_play_stop and validity --------------------------------------------
 
-def test_own_play_stop_is_twice_the_longest_base_game(small):
+def test_own_play_stop_is_four_times_the_longest_base_game(small):
     assert behaviour.longest_base_game(counter(6)) == 6
-    assert behaviour.own_play_stop(counter(6)) == 12
-    assert behaviour.own_play_stop(counter(250, 300)) == 500
+    assert behaviour.own_play_stop(counter(6)) == 24
+    assert behaviour.own_play_stop(counter(250, 300)) == 1000
     for stage in ('before630', 'before627'):
         with catalog.as_of(stage):
             assert behaviour.own_play_stop(counter(6)) is None
     assert behaviour.VARIANT_STOP == vd.VARIANT_STOP == 2
+    assert behaviour.OWN_PLAY_STOP == 4
 
 
 def _validity(text, own_stop):
@@ -88,7 +89,7 @@ def test_a_missing_stop_fails_loudly(small):
 
 
 def test_validity_reads_the_stop_from_the_base_behaviour(small):
-    cand = counter(6, 40, ends=False, stuck_at=15)
+    cand = counter(6, 40, ends=False, stuck_at=27)
     base = behaviour.behaviour(counter(6), [])
     base.own_stop = behaviour.own_play_stop(counter(6))
     assert behaviour.validity(cand, [], base=base) == (True, 'ok')
@@ -108,9 +109,9 @@ def test_removal_check_refs_carry_the_stop(small, tmp_path, monkeypatch):
     monkeypatch.setattr(vd.ex, 'edited_statements', lambda a, b: set())
     base = counter(6)
     states, _how = vd.full_state_set('fake', base)
-    assert vd._Refs('fake', base, states).base.own_stop == 12
+    assert vd._Refs('fake', base, states).base.own_stop == 24
     stream = vd._StreamRefs('fake', base, states, str(tmp_path / 's'))
-    assert stream.own_stop == 12 and 'own_stop' in stream.fields()
+    assert stream.own_stop == 24 and 'own_stop' in stream.fields()
     with catalog.as_of('before630'):
         assert vd._Refs('fake', base, states).base.own_stop is None
 

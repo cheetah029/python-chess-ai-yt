@@ -48,13 +48,21 @@ BASE_GAMES = 200
 VARIANT_GAMES = 50
 VALIDITY_GAMES = 40
 
-#: The stop of a random game of a description that may never end (a
-#: rule-removed variant, or a candidate's own-play games in `validity`),
-#: as a multiple of L, the longest of the base description's
-#: `BASE_GAMES` random games (seed 0) played to their natural end
+#: The stop of a random game of a rule-removed variant, which may never
+#: end (the state sets of #627 and #630), as a multiple of L, the
+#: longest of the base description's `BASE_GAMES` random games (seed 0)
+#: played to their natural end
 #: (#627, #630). It is a variant stop, not a cap: the base games, the
 #: real game, are never cut.
 VARIANT_STOP = 2
+
+#: The stop of `validity`'s own-play games of a candidate, as a multiple
+#: of the base description's L (#630): 4, the smallest multiplier at
+#: which every measured validity verdict settled on the development
+#: games (2, 4, 8 and 32 x L and max(200, 2 x L) compared;
+#: docs/paper-a/issue-630-own-play-stop.md). At 2 x L, three of
+#: homestead's removals met no late defect and one rule's outcome moved.
+OWN_PLAY_STOP = 4
 
 #: Records made before #630 read the old limit (every random game of
 #: `state_set` and of `validity`'s own play stopped at 200 plies) under
@@ -88,11 +96,11 @@ def longest_base_game(base_text):
 
 def own_play_stop(base_text):
     """The stop, in moves, of `validity`'s own-play games of a candidate
-    built on `base_text`: `VARIANT_STOP` x L (#630); None under an old
+    built on `base_text`: `OWN_PLAY_STOP` x L (#630); None under an old
     stage (they then stop at 200 plies, as before)."""
     if old_sampler():
         return None
-    return VARIANT_STOP * longest_base_game(base_text)
+    return OWN_PLAY_STOP * longest_base_game(base_text)
 
 
 def state_set(game, base_text=None):

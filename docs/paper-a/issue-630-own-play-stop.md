@@ -1,7 +1,8 @@
 # #630: which own-play stop do the validity verdicts settle at?
 
 `tools/plan/own_play_stop.py` (record: `runs/validity_630/own_play_stop.json`), 2026-12-21.
-**Measured only; nothing is applied.** The code still uses 2 x L, pending the user's decision.
+**Decided 2026-12-21 (main session, from this evidence): the own-play stop is 4 x L**
+(`behaviour.OWN_PLAY_STOP = 4`).
 
 ## What was measured
 
@@ -25,14 +26,15 @@
 | nim, tictactoe, corridor, breakthrough, dropthree, othello4, kriegtictactoe, tricks_mini, breakthrough5, peg_solitaire, kriegmnk_5_5_4, connect_four, dobutsu_shogi | 5-66 | 20-131 each | none | none |
 | race_dice (longest stop 8x: 32 x 324 moves was too long) | 324 | 139 | none | none |
 
-- **Not measured: drop_shogi_mini.** Its candidates' states grow with every move. At 8x (656
-  moves) the run reached 5.5 GB, and at 4x the memory watchdog stopped it (5.7 GB, swap +1.3
-  GB). In the #630 records survey its 2x verdicts equalled the old 200-ply ones on all 341
-  rows.
+- **drop_shogi_mini was measured at 2 x L and 4 x L only.** Its candidates' states grow with
+  every move. This tool reached 5.5 GB at 8x (656 moves), and at 4x the memory watchdog
+  stopped it (5.7 GB, swap +1.3 GB). The lighter records survey (`tools/plan/records_630.py`,
+  about 2.6 GB at most) then judged its 341 rows at 2x and at 4x: the verdicts matched the
+  old 200 plies on all of them. 8x and 32x were not measured.
 - Only the removal-check records were rescored. On homestead, 2x also changes 4 rows of #551
   and 33 of Experiment 1 (`issue-630-records.md`).
 
-## Recommendation (not applied)
+## Recommendation (adopted 2026-12-21)
 
 **4 x L.** It is the smallest multiplier at which the validity verdicts settle on every
 measured game. At 4x, every verdict and every touching and D(b) rule outcome equals the
