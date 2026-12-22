@@ -47,6 +47,65 @@ report/      Phase 7 — figures, tables, reproduction
 reference/   HELD-OUT seed labels — not a package, cannot be imported
 ```
 
+## Accepted input: GDL in several syntaxes, mixed wherever unambiguous (#637)
+
+LGREF reads a game description written in any of these GDL syntaxes, or in a mix of them, even
+within one statement. It groups the description exactly as it groups the same game in the
+project's official infix form.
+
+**Statements.**
+- A statement that starts with `(` is prefix KIF: `(<= h b1 b2)`, `(not p)`, `(or a b)`,
+  `(and a b)`, `?x` variables. KIF is case-insensitive, so its names are folded to lowercase.
+- Any other statement is infix or Prolog style, and their operators may be mixed freely:
+
+| meaning | accepted forms |
+|---|---|
+| rule | `h :- body`, `h <= body` |
+| and | `&`, `,` |
+| not | `~p`, `not p`, `not(p)`, `\+ p` |
+| or | `\|`, `;`, `or`, `or(a, b)` |
+
+**Mixing within a statement.**
+- An infix or Prolog body may hold prefix pieces: `(true (control P))`, `(does ?p (mark M))`,
+  `(not (q X))`, or a prefix list as an argument, `does(P, (mark M))`.
+- A prefix statement may hold infix-style terms: `(<= (legal ?p noop) true(control(?p)))`.
+- A prefix head may take an infix body: `(legal ?p noop) :- true(control(?p))`.
+- A bracket of space-separated items with no infix operator is a prefix piece. A bracket with one
+  item, or with operators, is grouping: `(a)`, `(a & b)`.
+
+**Variables.** `X` and `?x` may appear side by side; they are different variables. `_` names are
+variables too.
+
+**Other rules.**
+- `X = c` is resolved by substitution, and `X \= Y` means distinct.
+- A statement may end with `.` and may span several lines.
+- Comments: `%` and `/* */` everywhere. `;` means "or" inside an infix or Prolog-style statement,
+  and a comment at the start of a line or after a prefix statement.
+- An "or" body becomes one rule per branch, in the order `docs/gdl/build_integrated.py` writes.
+- GDL-II (`sees`, `random`) and GDL-III (`knows`) keywords are ordinary names in every syntax.
+
+**Refused, with the line and the reason:**
+- a `;` line directly after a statement that ended without `.` (comment, or "or" continuing it?);
+- a bracket that holds both space-separated items and an infix operator;
+- an uppercase name inside an infix-style term of a prefix statement (variable or constant?);
+- two variables that differ only by case (`Pile`, `PILE`);
+- a name spelled two ways that differ only by case;
+- quoted names, "not" over a conjunction, unbalanced brackets.
+
+**Entry points.** `lgref.gdl_syntax.load(path_or_text)` gives the normalised statements, and
+`lgref.gdl_syntax.to_canonical(text)` gives the canonical infix text. `lgref.identify.load` is
+unchanged: it reads the official infix form only.
+
+**Proof.** Every dev game loads to the official statements and the official V2.3 grouping when it
+is written:
+- in five single-syntax variants;
+- in five variants mixed per statement;
+- in five variants mixed within statements (per literal and per term);
+- by hand, for nim, tictactoe and montyhall.
+
+See `tools/gdl_syntax/verify.py` and `lgref/tests/test_gdl_syntax.py`. The plan and the full
+mapping are in `docs/paper-a/issue-637-gdl-syntaxes.md`.
+
 ## Storage
 
 Raw per-game and per-position records are Parquet, written

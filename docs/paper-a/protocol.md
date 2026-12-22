@@ -1726,3 +1726,44 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     property_mini 46-59 h, gardner_minichess 48-63 h, yahtzee 35-46 h. **These three are
     listed** and run at 25/6. **Monopoly** (about 4,300 h; still about 550 h at 25/6) is over
     the bound too but is **not listed yet**: its treatment is held for the user's decision.
+
+- **2026-12-21 (#638), the user's decisions: the verdict rule and the deletion test.**
+  - *When.* Decided after the development results and the equal-count investigation
+    (`eqcount-validity-results.md`, `eqcount-fix-candidates.md`, on branch
+    `claude/eqcount-validity`). This came before the V2.3 freeze and before any held-out or
+    test-set grouping was made.
+  - *The deletion test (removal check), measure `working_first`.* For each reference rule, each
+    version's best match is chosen and compared like this:
+    - its closest removal that touches the rule and leaves a working game, if it has one;
+    - otherwise its closest such removal that does not leave a working game;
+    - either way, the removal must change the game closer to the rule's real change than removing
+      nothing would;
+    - the two versions' best matches are then compared by closeness alone.
+  - *Why.* Requiring a working game rewarded many small groups for their own sake. Small groups
+    leave a working game more often: 34% of one-statement removals do, against 9% for 17 or
+    more statements. Arbitrary splits of the reference sheet's own grouping beat it (110 rules to
+    55). On the known-answer tests, `working_first` prefers the sheet's grouping in all three
+    directions:
+    - against arbitrary splits, 130 runs to 13;
+    - against random merges, 122 to 0;
+    - against same-size reshuffles, 123 to 3.
+    Ranking working matches first brought the bias back (64 runs to 84 against splits).
+  - *The verdict.* "Strictly better" means winning at least one, and losing none, of the deletion
+    test, invariance, and one-statement groups.
+  - *Side results*, reported but outside the verdict, because they rest on how one person's
+    reference sheet splits the lines into rules:
+    - Experiment 1 (agreement with the sheet);
+    - the pair check (net totals against V0, V1 and V2.0; the strict rule against later versions);
+    - #551's equal-count check (merging damages the finer grouping even when it is the sheet's own).
+    The verdict as scored before #638 is kept beside the new one.
+  - *Monopoly.* Its deletion test would take about 100 hours even at 25 sample games, so it gets
+    the other tests only.
+  - *Records.* Records now store each reference change's size. For the 18 dev records made
+    before this, `runs/reference_sizes_dev.json` holds the sizes, taken from the final run's
+    cached reference sides. No recorded number changes.
+  - *Effect on the development results* (V2.3 as 12k, `runs/final_12k_verdict638/`):
+    - against V0, V1, V2.0 and V2.1, V2.3 is strictly better on 6, 7, 2 and 11 games (before:
+      0, 0, 0 and 1);
+    - against V2.2, C3F, 12i and 12j, nothing changes;
+    - every remaining loss to V0, V1 and V2.0 comes from the deletion test, by 1 to 5 rules in a
+      game. A single lost rule is a loss for the game.

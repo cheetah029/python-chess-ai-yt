@@ -158,3 +158,13 @@ def test_state_chunks_equal_the_state_set_in_order(tmp_path, game, run,
     refs = vd._StreamRefs(game, base, None, str(tmp_path), chunk)
     assert refs.n_states == len(states)
     assert refs.starts == list(range(0, len(states), chunk))
+
+
+def test_stream_and_in_memory_reference_sizes_agree(tmp_path, tictactoe):
+    # #638: each reference change's size (removing nothing scores it) is the same streamed or in memory.
+    game, base, states, refs = tictactoe
+    stream = vd._StreamRefs(game, base, states, str(tmp_path / 's'), 333)
+    sizes = vd.reference_sizes(refs)
+    assert sizes == vd.reference_sizes(stream)
+    assert sizes == {cid: (None if c is None else len(c)) for cid, c in refs.changed.items()}
+    assert any(n for n in sizes.values())
