@@ -1,5 +1,25 @@
 # V2.3 on the held-out games and the test set (plan, not started)
 
+**Update (2026-12-21; supersedes this plan where they differ).**
+- **V2.3 is 12k** (`lgref_v23_c3f12k`, amendment 12k, #634, merged in PR #635), adopted by the
+  user on 2026-12-21. `lgref_v23` gives exactly its groups (`test_frozen_v23_is_12k`). 12i and
+  12j are not run on the test or held-out games, and the scorer refuses them there.
+- **The verdict has three parts** (#638): the removal check measured by working_first,
+  invariance, and one-statement groups. Pairs and Experiment 1 are side results. touching,
+  touching_cov, D(b), jaccard and edit_jaccard stay beside working_first as variations, and #551
+  (K1 and K2) is a side result. `final_verdict` takes `--sizes FILE` for working_first.
+- **Sampler and validity (#627, #630):** random sample games play to their natural end; a game
+  with a rule removed stops at 2 × L in the state sets and at 4 × L in the validity check's own
+  play (L is the game's longest base game). No 200-ply stop is left.
+- **Fewer whole games (#631):** property_mini, gardner_minichess and yahtzee run the removal
+  check at 25 base games and 6 per removed rule (cost bound 24 hours). **Monopoly has no removal
+  check** (user decision, 2026-12-21), so it has no #551 records and no validity column; it gets
+  invariance, one-statement groups (counted from its groupings), the pair check, Experiment 2 and
+  the snapshot. Its verdict has two parts. *Not built yet:* the scorer reads removal records for
+  every game; it must be told to skip Monopoly's removal part before the held-out run.
+- **Engine memory (#636):** at most 8 compiled rule texts are cached.
+- The dev games the new sampler affects are re-measured and re-scored before these runs.
+
 **Update (2026-12-20, evening; supersedes this plan where they differ).**
 - Monopoly merged (PR #626, 6d9b34d), so the held-out set is 20 games.
 - The frozen commit is main's merge commit of the freeze pull request, not a rebased commit "F"
@@ -50,9 +70,9 @@ The freeze itself is recorded in `lgref-v23-freeze.md`.
 
 The dev final run used 7 versions: V0 (`random_matched`), V1 (`lgref`), V2.0 (`lgref_v2`),
 V2.1 (`lgref_v21_ra`), frozen V2.2 (`lgref_v22`), C3F (`lgref_v23_c3f`) and V2.3. Here V2.3 is
-**`lgref_v23`**, the frozen name, which gives exactly the groups of `lgref_v23_c3f12j`
-(`test_frozen_v23_is_12j`, all 18 dev games). **12i is not run** on the test or held-out games
-(decided, question 3).
+**`lgref_v23`**, the frozen name, which gives exactly the groups of `lgref_v23_c3f12k`
+(`test_frozen_v23_is_12k`, all 18 dev games). **12i and 12j are not run** on the test or
+held-out games (decided, question 3, carried over to 12k).
 
 The test set needs all 7 versions anyway. The protocol promises reruns of the frozen versions
 on test games whose behaviour changed: percepts (#565, the five hidden-information games),
@@ -63,10 +83,10 @@ new games (#588). Those reruns are labelled post-freeze. The old records stay as
 
 | measurement | needs | test | held-out |
 |---|---|---|---|
-| removal check (touching main; touching_cov, D(b), jaccard, edit_jaccard), 7 versions | full-coverage reference removals (`variants_full`) | all 17 have them | all 20 have them (batch 3's came with #585; Monopoly's come with its PR) |
+| removal check (working_first main since #638; touching, touching_cov, D(b), jaccard, edit_jaccard), 7 versions | full-coverage reference removals (`variants_full`) | all 17 have them | 19: every held-out game but Monopoly (#631); property_mini, gardner_minichess and yahtzee at 25 / 6 games |
 | #551 at an equal group count (K1 main, K2 variation) | the same | yes | yes |
 | invariance (Experiment 4, projected BCubed), 17 rewrites × 5 seeds | the description only | yes | yes |
-| pair check against the reference sheets | sheets | yes | yes |
+| pair check against the reference sheets (side result since #638) | sheets | yes | yes |
 | one-statement groups, validity | removal records | yes | yes |
 | Experiment 1 primary (targeted changes) | targeted variants | 15 games: the 10 perfect-information games and the 5 hidden-information games (#567); none for checkers_8x8 or holdem_mini | **none**: held-out games have no targeted variants (protocol.md) |
 | Experiment 2 (BCubed against the sheets, 30 seeds for the nulls V0 and `random_matched_v23`) | sheets | yes, as V2.2's test run did | yes |
@@ -279,20 +299,22 @@ record is made at F).** None of it changes how any method groups; nothing in `lg
 changes.
 
 - **`methods.lgref_v23`**, frozen V2.3: the method named by `methods.V23_FROZEN`
-  (`lgref_v23_c3f12j`) under V2.3's own name, registered in `V2_METHODS`. Tests:
-  `test_frozen_v23_is_12j` (groups, core, candidates and contexts equal `lgref_v23_c3f12j`'s on
-  all 18 dev games; about 40 s) and `test_the_frozen_target_is_12j`.
+  (`lgref_v23_c3f12k`) under V2.3's own name, registered in `V2_METHODS`. Tests:
+  `test_frozen_v23_is_12k` (groups, core, candidates and contexts equal `lgref_v23_c3f12k`'s on
+  all 18 dev games; about 40 s) and `test_the_frozen_target_is_12k`.
 - **`methods.random_matched_v23`**, the V2.3-shaped null, built as `random_matched_v22` is:
   `random_matched_v2`'s seeded permutation applied to V2.3's output, default reference V2.3 at
   seed 0; `experiments.grouping_for` matches it to V2.3 at the run's own seed. Tests:
   `test_null_for_v23_permutes_v23`, `test_null_for_v23_is_matched_at_the_same_seed_by_the_runner`.
 - **`lgref/bench/final_verdict.py`** (the official scorer) takes `--split dev|test|heldout`:
-  - `dev` (the default) is unchanged: `GAMES`, `EXP1_GAMES`, and 12i added as a comparison when
-    `--version` is not 12i. `test_dev_tables_are_unchanged` remakes the committed
-    `runs/final_12j` and `runs/final_touching` tables from their scores, byte for byte.
+  - `dev` (the default): `GAMES`, `EXP1_GAMES`, and the earlier V2.3 versions as comparisons
+    (12i for 12j; 12i and 12j for 12k and `lgref_v23`; 12i for any other version).
+    `test_dev_tables_are_unchanged` remakes the committed `runs/final_12k_verdict638` tables from
+    their scores, byte for byte. Runs scored before #638 have no working_first rows and stay as
+    written.
   - `test` and `heldout`: the games from `catalog.in_split`, V2.3 as `lgref_v23` by default,
     Experiment 1 only on the split's games with a targeted-variants file (15 test games; no
-    held-out game), and no 12i (asking for 12i there is refused).
+    held-out game), and no 12i or 12j (asking for either there is refused).
   - Its invariance families (`FAMILIES`) are the dev battery's. They stay unless question 10
     adds set 2.
 - **`lgref/bench/v23_snapshot.py`** (new): per game and method (default `lgref_v23` and
@@ -310,7 +332,7 @@ per-version loops and the status files stay. They need these changes:
 - `F`, `CODE`, `CACHE`, `OUT`: a new run directory (for example `.agents/v23run/`), a fresh
   cache, and `CODE` checked out at F.
 - `V7`: `lgref_v23_c3f12i` becomes `lgref_v23`. The same in `EXP1_M` and `INV_M`, and in
-  `--focus` for `equal_count`. 12i is not run.
+  `--focus` for `equal_count`. 12i and 12j are not run.
 - `--split dev` becomes `--split test` or `--split heldout`, for every runner and for
   `final_verdict`.
 - `EXP1_GAMES`: the 15 test games with targeted variants (`final_verdict.exp1_games('test')`).
@@ -323,7 +345,9 @@ per-version loops and the status files stay. They need these changes:
 
 **If the frozen method changes before the freeze** (a time-boxed attempt to remove 12j's
 light_cycles_3p trade against 12i was started on 2026-12-20; if it succeeds and the user adopts
-it, a successor of 12j is frozen instead). Then change only:
+it, a successor of 12j is frozen instead). Then change only the items below. *This happened on
+2026-12-21: 12k replaced 12j, and every item below was changed. The scorer also needed one
+change, so that its dev setting remakes 12k's committed tables (12i and 12j as comparisons).*
 - `methods.V23_FROZEN` (the one place naming the target; `lgref_v23` and `random_matched_v23`
   follow it);
 - the two tests that pin it: `test_the_frozen_target_is_12j` and `test_frozen_v23_is_12j`
@@ -357,9 +381,10 @@ be written after the freeze without changing F's `lgref/`.
   `claude/monopoly-heldout-584`) merges before the freeze.
 - **2.** **The stable name `lgref_v23`** is added with the freeze, with the equality test on all 18
   dev games, as V2.2's `lgref_v22` was. The test and held-out records use `lgref_v23`; the dev
-  records keep `lgref_v23_c3f12j`.
+  records keep `lgref_v23_c3f12j` (12k's dev records keep `lgref_v23_c3f12k`).
 - **3.** **12i is not run** on the test or held-out games. The frozen version is 12j. 12i and 12j
-  differ only where pooling without a tie occurs. The scorer does not add 12i there.
+  differ only where pooling without a tie occurs. The scorer does not add 12i there. *Since
+  2026-12-21 the frozen version is 12k, and 12j is not run there either.*
 - **4.** **A V2.3-shaped null** (`random_matched_v23`) is added with the freeze, so Experiment 2 can be
   compared with V2.2's test run.
 - **6.** **Tooling with the freeze:** the scorer change, the snapshot tool and the null are in F, so
@@ -372,7 +397,7 @@ be written after the freeze without changing F's `lgref/`.
 - **5.** **The run tree.** At F, with the declaration file copied in untracked (records name F)? Or at
   the later declaration commit (records name that commit, and a check shows that only the
   guard test differs)? *Recommendation:* at F.
-- **7.** **Invariance methods and rewrites on test and held-out.** The dev battery is 12j against
+- **7.** **Invariance methods and rewrites on test and held-out.** The dev battery is 12j (12k since 2026-12-21) against
   V2.2 and C3F, with 17 rewrites. V2.2's test claim (b) was a mean over the old six rewrites,
   at least V1's 0.9401. *Recommendation:* the dev battery, plus V1 and V2.1 on the old six
   rewrites, for continuity with V2.2's claim (b). V1 and V2.1 group quickly.

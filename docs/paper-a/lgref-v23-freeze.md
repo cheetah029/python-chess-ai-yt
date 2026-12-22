@@ -7,6 +7,18 @@ decision of the same day put Monopoly (#584, its own PR from `claude/monopoly-he
 the held-out set with every measure; it merged first (PR #626, 6d9b34d), so the held-out set is
 20 games. V2.3 has **not yet run** on any held-out game or on the test set.
 
+**Update (2026-12-21), before the freeze commit.** Two more user decisions of 2026-12-21 are
+built in, so this record now describes them:
+- **12k is V2.3**, replacing 12j: a statement left alone in a group joins the group of the
+  statements that use it, or else the one group that changes what it reads (amendment 12k, #634,
+  merged in PR #635). See "What V2.3 is".
+- **The verdict has three parts** (#638): the removal check by *working_first*, invariance, and
+  one-statement groups. The pair check and Experiment 1 are reported beside the verdict, not
+  inside it: the user judged that agreement with one reference grouping cannot decide "strictly
+  better", because a game's rules can be grouped in more than one reasonable way. See "The
+  development verdict it passed".
+The freeze itself, and the held-out and test runs, still wait for the user's explicit go.
+
 **The frozen commit is main's merge commit of the pull request that adds this document** (its tree
 is the one the full suites tested); `heldout-final-run.md` names its SHA. It sits on main after PR
 #585 and Monopoly's PR #626. Its branch also adds, in the commits just before it, the
@@ -16,21 +28,36 @@ and nothing in `lgref/identify/` changes. Every held-out and test-set run record
 ran at. After this point nothing below changes for V2.3. A change after the runs would be V2.4:
 it would be run on every set and reported beside V2.0 to V2.3.
 
-**What may still change after the freeze, and why it is not a new version.** The protocol freezes
-the grouping and intervention code. Two measurement changes decided by the user on 2026-12-20
-(#627) land after this commit, in `lgref/bench/` only: the removal check's random sample games
-play to their natural end (the undeclared 200-ply stop is removed; a declared stop applies only to
-rule-removed variants that may never end), and the removal check streams its states so that
-Monopoly fits in memory. Neither changes how any method groups; streaming must give byte-identical
-results (tested), and race_dice, the one development game the old stop affected, is re-measured
-under the new sampler for every version.
+**Measurement changes made before the freeze, and why none is a new version.** The protocol
+freezes the grouping and intervention code. These changes are in `lgref/bench/` and the game
+engine only, and none changes how any method groups:
+- **#627 (merged, PR #629):** the removal check's random sample games play to their natural end
+  (the undeclared 200-ply stop is removed); a game with a rule removed stops at 2 × L, L being
+  the longest base game. The removal check streams its states so that Monopoly fits in memory;
+  streaming gives byte-identical results (tested).
+- **#630 (PR #641):** no 200-ply stop in the targeted state set or in the validity check's own
+  play. Own play of a game with a rule removed stops at 4 × L, chosen from a test of 2, 4, 8 and
+  32 × L and max(200, 2 × L) on the dev games: from 4 × L on, every row equals the longest stop.
+  Recomputed at 4 × L, no dev removal-check, equal-count or Experiment 1 verdict changes.
+  drop_shogi_mini could be measured only at 2 × and 4 × L (all 341 rows match); 8 × and 32 × ran
+  out of the allowed memory.
+- **#631 (PR #642):** property_mini, gardner_minichess and yahtzee, whose removal check would
+  cost more than 24 hours, use fewer whole games: 25 base games and 6 per removed rule, never a
+  move cap. **Monopoly has no removal check** (user decision, 2026-12-21); it gets every other
+  measure.
+- **#636 (PR #643):** the engine keeps at most 8 compiled rule texts in memory; rows are
+  byte-identical with the cache at 1, 8 and unbounded, on three dev games.
+The dev games the new sampler affects (race_dice, homestead, drop_shogi_mini, dobutsu_shogi,
+light_cycles_3p, kriegtictactoe) are re-measured under it for every version before the
+held-out and test runs, and re-scored; the tables below are from before that re-measurement.
 
 ## What V2.3 is
 
-V2.3 is **12j**, the method `lgref_v23_c3f12j` (rules `v23.RULES_C3F12J`, amendment 12a⁗ of
-`lgref-v23-declaration.md`). The user adopted it on 2026-12-19, after the 18-game development
-final run. It replaced 12i (adopted 2026-12-16), which had replaced C3F (adopted 2026-12-14).
-See the declaration's "Adoption record (2026-12-19)".
+V2.3 is **12k**, the method `lgref_v23_c3f12k` (rules `v23.RULES_C3F12K`, amendment 12k of
+`lgref-v23-declaration.md`). The user adopted it on 2026-12-21. It is 12j (adopted 2026-12-19,
+after the 18-game development final run) plus one step after grouping. 12j replaced 12i
+(adopted 2026-12-16), which had replaced C3F (adopted 2026-12-14). See the declaration's
+"Adoption record (2026-12-21, #634)".
 
 V2.3 is frozen V2.2 (round 6) run on a rewritten reading of the statements, plus later changes
 to how the rule level is built. Each layer is one declared amendment:
@@ -51,13 +78,18 @@ to how the rule level is built. Each layer is one declared amendment:
 | K withholds only state changes | | 12a″ (12f) |
 | a frame statement stays with what ends it | | 12a‴ (12i) |
 | the tie guard | a pooled component is kept only if at least one member's placement is a tie | 12a⁗ (12j) |
+| lone placement | a statement alone in a group joins its users' group if they share one, else the one group changing a fluent it reads; a lone role fact joins the setup group; all decided from 12j's grouping, never into another lone statement | 12k (#634) |
 
 **The exact configuration**, read from the code at the frozen commit:
 
-- `lgref.identify.v23.analyse(nodes, v23.RULES_C3F12J, with_twins=True)` builds the view. The
+- `lgref.identify.v23.analyse(nodes, v23.RULES_C3F12K, with_twins=True)` builds the view. The
   rules are: `stubs`, `moves`, `copies`, `plumbing`, `classes`, `varmove`, `twins`, `aliases`,
   `implied`, `fluentflow`, `p1`, `p2`, `connected`, `plumb_action`, `k_checked`,
-  `pool_unkeyed`, `pool_owns`, `k_change`, `pool_frame_ender`, `pool_tie_guard`.
+  `pool_unkeyed`, `pool_owns`, `k_change`, `pool_frame_ender`, `pool_tie_guard`, and
+  `lone_placement` (12k).
+- `lone_placement` runs after grouping, in `lgref.bench.methods` (`lgref.identify.v23_lone.place_lone`).
+  It keeps the ablation pool and rebuilds the displayed candidates and the rule-level context from
+  the changed groups, as V2.2 does. Its moves are recorded in `info['lone_moves']`.
 - The grouping is `lgref.identify.v2.identify(..., keyed=True, overlap=False, consumer=True,
   tie_keys='structure', secondary=True, majority='alone', round5=True, pure_only=True,
   round6=True, round7=False, connected=True, family_floor=1, family_shape='own_change',
@@ -79,7 +111,7 @@ No setting is open.
 
 ## Every development candidate stays runnable
 
-Every V2.3 development candidate keeps its own method in `lgref.bench.methods.V2_METHODS` (37
+Every V2.3 development candidate keeps its own method in `lgref.bench.methods.V2_METHODS` (38
 in all, besides the frozen name `lgref_v23` and its null):
 
 - amendments 1-3: `lgref_v23_r1`, `lgref_v23_r2`, `lgref_v23_r3`;
@@ -94,19 +126,21 @@ in all, besides the frozen name `lgref_v23` and its null):
 - amendment 11 (tried, not adopted): `lgref_v23_c3f11a`, `lgref_v23_c3f11b`,
   `lgref_v23_c3f11bp`, `lgref_v23_c3f11c`;
 - amendment 12: `lgref_v23_c3f12a`, `lgref_v23_c3f12b`, `lgref_v23_c3f12c`, `lgref_v23_c3f12d`,
-  `lgref_v23_c3f12e`, `lgref_v23_c3f12f`, `lgref_v23_c3f12g`, `lgref_v23_c3f12i`, and the
-  frozen `lgref_v23_c3f12j`.
+  `lgref_v23_c3f12e`, `lgref_v23_c3f12f`, `lgref_v23_c3f12g`, `lgref_v23_c3f12i`,
+  `lgref_v23_c3f12j`, and the frozen `lgref_v23_c3f12k`.
 
 Frozen V2.2 (`lgref_v22`) and its rounds stay as recorded in `lgref-v22-freeze.md`.
 
 **Names.** V2.3's own name is `lgref_v23`, as V2.2's is `lgref_v22`. One constant,
-`methods.V23_FROZEN = 'lgref_v23_c3f12j'`, says which development method it is; `lgref_v23`
+`methods.V23_FROZEN = 'lgref_v23_c3f12k'`, says which development method it is; `lgref_v23`
 calls that method and relabels its output. So `methods.lgref_v23` gives exactly the same output
-as `methods.lgref_v23_c3f12j` (groups, core, candidates and ownership contexts; only the label
-differs). This is checked on all 18 development games by `test_frozen_v23_is_12j`
-(`lgref/tests/test_lgref_v23.py`; about 40 s, homestead about 22 s of it), which calls 12j
-directly, and `test_the_frozen_target_is_12j` pins the constant.
-The development name stays: every record made before the freeze carries it (`runs/final_12j`).
+as `methods.lgref_v23_c3f12k` (groups, core, candidates and ownership contexts; only the label
+differs). This is checked on all 18 development games by `test_frozen_v23_is_12k`
+(`lgref/tests/test_lgref_v23.py`; about 40 s), which calls 12k directly, and
+`test_the_frozen_target_is_12k` pins the constant. With the constant set back to 12j, 18 of the
+20 frozen tests fail.
+The development name stays: every record made before the freeze carries it (`runs/final_12k`,
+`runs/final_12k_verdict638`).
 The test and held-out runs use `lgref_v23`.
 
 **The null.** `random_matched_v23` is V0 redrawn to V2.3's shapes, built exactly as
@@ -117,70 +151,101 @@ V2.3 at the run's own seed. Tests: `test_null_for_v23_permutes_v23`,
 `test_null_for_v23_defaults_to_v23_at_seed_zero` and
 `test_null_for_v23_is_matched_at_the_same_seed_by_the_runner`.
 
-**The measurement tools.** `lgref.bench.final_verdict` takes `--split dev|test|heldout`.
-`dev`, the default, is the dev final run exactly as scored: its committed tables
-(`runs/final_12j`, `runs/final_touching`) are remade byte for byte from their scores
-(`test_dev_tables_are_unchanged`). `test` and `heldout` take the split's games from the catalog,
-score V2.3 as `lgref_v23`, run Experiment 1 only on games with targeted variants (15 test games,
-no held-out game), and do not add 12i, which is not run there. The snapshot is the new
+**The measurement tools.** `lgref.bench.final_verdict` takes `--split dev|test|heldout` and
+`--sizes FILE` (the size of each reference change, which working_first needs where the records
+do not carry it). `dev`, the default, scores the dev games with the earlier V2.3 versions as
+comparisons: 12i for 12j's run, 12i and 12j for 12k's (and for `lgref_v23`). Its committed
+12k tables (`runs/final_12k_verdict638`) are remade byte for byte from their scores
+(`test_dev_tables_are_unchanged`). The runs scored before #638 (`runs/final_12j`,
+`final_touching`, `final_12k`, `final_12j_pairs632`) have no working_first rows, so the current
+tables cannot be remade from them; they stay as written. `test` and `heldout` take the split's
+games from the catalog, score V2.3 as `lgref_v23`, run Experiment 1 only on games with targeted
+variants (15 test games, no held-out game), and add no earlier V2.3: asking for 12i or 12j there
+is refused. The snapshot is the new
 `lgref.bench.v23_snapshot`, on the current descriptions. These are measurement tools in
 `lgref/bench/`, not grouping code.
 
 ## The development verdict it passed
 
-The verdict is the strictly-better rule, scored by `lgref.bench.final_verdict` with the removal
-check's main measure "touching" (`lgref.bench.removal_touching`; protocol.md, Departures,
-2026-12-19). It covers the 18 development games of the final run (main at 3c0d3f6, 2026-12-17
-to 12-19), with 12j's own runs added. Sources: the declaration's "Adoption record (2026-12-19)",
-and `runs/final_12j/final_tables.md` and `final_scores.json`.
+**The verdict** (#638, user decisions of 2026-12-21; protocol.md, Departures). V2.3 is strictly
+better than a version on a game when it wins at least one of three parts and loses none:
+- **the removal check, measured by working_first** (`lgref.bench.removal_touching`): for each
+  reference rule, each version's best removal is its closest one that touches the rule, is
+  differs from the real change by less than the real change's own size, and leaves a working game; if none leaves a working game, the
+  closest one that does not. The closer best removal wins the rule.
+- **invariance**: the same game written in 17 logically equivalent ways, 5 seeds each.
+- **one-statement groups**: fewer is better.
+
+The pair check (agreement with the reference sheet's pairs: net totals for V0, V1 and V2.0, the
+strict count for the later versions) and Experiment 1 are **side results**, reported beside the
+verdict. The verdict as scored before #638 is kept in the tables (`verdict_615`).
+
+Scored by `lgref.bench.final_verdict` on the 18 development games: the final run's records (main
+at 3c0d3f6, 2026-12-17 to 12-19), with 12j's runs and 12k's new records on montyhall and
+peg_solitaire added (12k's groups equal 12j's on the other 16 games). Sources:
+`runs/final_12k_verdict638/final_tables.md` and `final_scores.json`.
 
 **Per game, V2.3 against each version** (strictly better / equal / loses):
 
 | against | strictly better | equal | loses |
 |---|---|---|---|
-| frozen V2.2 | 14 | 0 | 4: homestead, kriegtictactoe, kriegmnk_5_5_4, race_dice |
-| C3F | 1 (homestead) | 16 | 1: kriegtictactoe |
-| 12i | 0 | 17 | 1: light_cycles_3p |
-| V2.1 | 1 (montyhall) | 0 | 17 |
-| V2.0, V1, V0 | 0 | 0 | 18 each |
+| frozen V2.2 | 14 | 0 | 4: homestead (removal 1), kriegtictactoe (invariance 2, removal 1), kriegmnk_5_5_4 (invariance 1), race_dice (invariance 1) |
+| C3F | 3: montyhall, homestead, peg_solitaire | 14 | 1: kriegtictactoe (invariance 1) |
+| 12i | 2: montyhall, peg_solitaire | 15 | 1: light_cycles_3p (invariance 2) |
+| 12j | 2: montyhall, peg_solitaire | 16 | 0 |
+| V2.1 | 11 | 1: tricks_mini | 6: nim, corridor, breakthrough, dobutsu_shogi, drop_shogi_mini, race_dice |
+| V2.0 | 2: tictactoe, dropthree | 0 | 16 |
+| V1 | 7 | 0 | 11 |
+| V0 | 6 | 0 | 12 |
+
+Every loss to V0, V1, V2.0 and V2.1 is a removal-check loss of 1 to 5 rules on that game.
 
 **Totals over the 18 games:**
 
-| against | removal check, touching (main) | #551 at an equal group count, K1 (main) | invariance cells: better / noise / worse | pairs: new wrong / lost right |
-|---|---|---|---|---|
-| frozen V2.2 | 5 / 146 / 2 | 5 / 141 / 7 | 133 / 169 / 4 | 8 / 1 |
-| C3F | 4 / 149 / 0 | 4 / 145 / 4 | 3 / 302 / 1 | 0 / 0 |
-| 12i | 0 / 151 / 2 | 1 / 150 / 2 | 4 / 300 / 2 | 2 / 1 |
-| V2.1 | 38 / 90 / 25 | 18 / 93 / 42 | not measured | 477 / 378 |
-| V2.0 | 38 / 68 / 47 | 47 / 66 / 40 | not measured | 814 / 42 |
-| V1 | 74 / 66 / 13 | 51 / 81 / 21 | not measured | 1,010 / 618 |
-| V0 | 71 / 45 / 37 | 49 / 53 / 51 | not measured | 1,457 / 461 |
+| against | removal check, working_first (main) | invariance cells: better / noise / worse | pairs: new wrong / lost right (side) |
+|---|---|---|---|
+| frozen V2.2 | 3 / 148 / 2 | 133 / 169 / 4 | 8 / 1 |
+| C3F | 3 / 150 / 0 | 3 / 302 / 1 | 0 / 0 |
+| 12i | 1 / 152 / 0 | 4 / 300 / 2 | 2 / 1 |
+| 12j | 0 / 153 / 0 | 0 / 306 / 0 | 0 / 0 |
+| V2.1 | 41 / 105 / 7 | not measured | 477 / 376 |
+| V2.0 | 48 / 80 / 25 | not measured | 814 / 40 |
+| V1 | 58 / 83 / 12 | not measured | 729 / 1,511 |
+| V0 | 64 / 69 / 20 | not measured | 1,344 / 688 |
 
-Removal-check cells are V2.3's wins / ties / losses over the reference rules. A tie includes a
-rule with no valid touching removal on either side. Invariance is 17 rewrites × 5 seeds per
-game. A cell is better or worse only when the seed ranges do not overlap.
+Removal-check cells are V2.3's wins / ties / losses over the reference rules; a tie includes a
+rule with no useful removal on either side. A cell of invariance is better or worse only when the
+seed ranges do not overlap. Pairs are counted over every pair of overlapping groups (#632); for
+V0, V1 and V2.0, whose groups overlap, the side result reads their net totals.
 
-- **Experiment 1** (closest valid intervention by exactness, 19 targeted changes on 7 games,
-  pool and pool + displayed groups): V0 19 / 0 / 0, V1 15 / 4 / 0, V2.1, V2.2 and C3F
-  0 / 19 / 0. These are 12i's records. They are reused because 12j's groupings equal 12i's on
-  all 7 games (`test_12j_equals_12i_on_every_other_dev_game`).
-- **One-statement groups:** 1 on montyhall and 1 on peg_solitaire, as frozen V2.2 and C3F.
-- **At an equal group count (#551, reported beside the verdict, not inside it), V2.3 wins fewer
-  rules than it loses against V0 (49 / 53 / 51), V2.1 (18 / 93 / 42) and frozen V2.2
-  (5 / 141 / 7).**
+- **One-statement groups:** none on any development game. 12j, 12i, C3F and frozen V2.2 each have
+  one on montyhall and one on peg_solitaire.
+- **Experiment 1** (side result; closest valid intervention by exactness, 19 targeted changes on
+  7 games, pool and pool + displayed groups): V0 19 / 0 / 0, V1 15 / 4 / 0, V2.1, V2.2, C3F, 12i
+  and 12j 0 / 19 / 0. 12k's groups equal 12j's on all 7 games.
+- **Other removal measures and the equal-count records** (#551) are in the same tables as
+  variations, outside the verdict. Under touching, the main measure before #638, V2.3 is
+  5 / 146 / 2 against V2.2 and 71 / 45 / 37 against V0. At an equal group count (#551, K1,
+  touching) it wins fewer rules than it loses against V0 (49 / 53 / 51), V2.1 (18 / 94 / 41) and
+  frozen V2.2 (6 / 140 / 7).
 
-`final-run-results.md`, section 0, gives the same tables for 12i. 12i and 12j differ only on
-light_cycles_3p (the declaration, amendment 12a⁗). That document said in two places that no game
-is strictly better than V0-V2.1; montyhall is, against V2.1, in both scorings. The sentence is
-corrected in PR #625 (#624). No number changes.
+**12j's verdict, for the record** (as adopted on 2026-12-19, touching and strict pairs, before
+#638): `runs/final_12j/final_tables.md`; its tables are summarised in the declaration's
+"Adoption record (2026-12-19)" and in `final-run-results.md`, section 0.
 
 ## Disclosures
 
 - **The adoption departs from the declared acceptance rule.** The rule asks for V2.3 to be at
   least as good as frozen V2.2 on every measure, and clearly better on one
-  (`lgref-v23-declaration.md`, "The acceptance rule"). 12j loses to V2.2 on 4 of the 18
-  development games (homestead, kriegtictactoe, kriegmnk_5_5_4, race_dice). The user adopted it
-  on 2026-12-19 knowing that. The losses are listed in the next item.
+  (`lgref-v23-declaration.md`, "The acceptance rule"). V2.3 loses to V2.2 on 4 of the 18
+  development games (homestead, kriegtictactoe, kriegmnk_5_5_4, race_dice), as 12j did. The user
+  adopted 12j on 2026-12-19 and 12k on 2026-12-21 knowing that. The losses are listed in the next
+  item.
+- **The verdict rule changed after development results were seen** (#638, 2026-12-21): working_first
+  replaced touching as the removal check's measure, and the pair check and Experiment 1 left the
+  verdict. Against V2.2 and C3F the game counts are unchanged; against V0-V2.1 V2.3 now wins some
+  games it lost before (for example 6 against V0 instead of 0), because the strict pair check had
+  decided those games. Both verdicts are in the tables.
 - **Losses that date from C3F (amendment 9).** A time box ending 2026-12-20 found no general fix
   that has no loss elsewhere.
   - *kriegtictactoe and kriegmnk_5_5_4 (F1):* the `tried` frame moves to its producer's group.
@@ -199,7 +264,11 @@ corrected in PR #625 (#624). No number changes.
     vs 0.9433);
   - 6 right pairs gained, 1 lost, 2 new wrong;
   - in the removal check under touching, 0 / 4 / 2: crashing and moving are lost to 12i's small
-    pool.
+    pool. Under working_first (#638) it is 1 / 5 / 0 instead, and the pairs are a side result, so
+    under the new verdict the trade is the 2 worse invariance cells alone.
+  - Amendment 12a⁗′ (2026-12-20) proved that no grouping can remove this trade, because the
+    strict pair check counted any lost pair as a loss. Since #638 pairs no longer decide the
+    verdict; the proof stands as written for the rule it was made under.
 - **Royal Chess was inspected during development**, as for V2.2. Its descriptions of 597, 669,
   772 and 776 statements were scored against the inspection page's categories. Royal 597's
   trade-off under 12f motivated 12i (amendment 12a‴). Royal 776 was in 12j's tolerance listing
@@ -210,6 +279,9 @@ corrected in PR #625 (#624). No number changes.
     run's dev results;
   - 12j itself (amendment 12a⁗), chosen after the final run showed 12i's loss on
     light_cycles_3p, with its tolerance 0.03 picked from a constant interval;
+  - 12k (amendment 12k, #634), found by the equal-count investigation on the dev games;
+  - the three-part verdict and working_first (#638, 2026-12-21);
+  - the own-play stop of 4 × L (#630) and fewer whole games for three costly held-out games (#631);
   - earlier, as for V2.2: D's both-valid form and the coverage correction.
 
   Each is disclosed in its amendment or departure. Every recorded D(b) number stays as written.
@@ -243,10 +315,12 @@ corrected in PR #625 (#624). No number changes.
 - **Test:** the 17 games of `catalog.in_split('test')`. checkers_8x8 and holdem_mini are labelled
   as added after the V1-V2.2 freezes (#588).
 - **Versions:** V2.3 (`lgref_v23`) with V0, V1, V2.0, V2.1, frozen V2.2 and C3F, as in the dev
-  final run. 12i is not run on the test or held-out games.
-- **Scoring:** `lgref.bench.final_verdict --split test` or `--split heldout`, touching as the
-  main measure; touching_cov, D(b), jaccard and edit_jaccard beside it; #551 with K1 main and K2
-  as the variation.
+  final run. 12i and 12j are not run on the test or held-out games.
+- **Scoring:** `lgref.bench.final_verdict --split test` or `--split heldout`, with the three-part
+  verdict (#638): working_first as the removal check's measure; touching, touching_cov, D(b),
+  jaccard and edit_jaccard beside it; pairs, Experiment 1 and #551 (K1 and K2) as side results.
+  Monopoly has no removal check (#631), so its verdict has two parts (the scorer's handling of
+  that is not built yet; it must be before the held-out run).
 - **Sets are never pooled.** Held-out, test and development results are reported apart.
 - **Nothing in `lgref/identify/` that affects grouping or intervention changes** (protocol.md,
   "The freeze"). If a bug is found, it is fixed as V2.4, run on every set and reported beside
