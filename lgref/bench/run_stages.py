@@ -12,10 +12,15 @@ so which game skips what is decided in one place and tested:
   (`final_verdict.exp1_games`; none on the held-out games);
 - every game has invariance, Experiment 2 and the snapshot. The pair check
   and the one-statement groups are read from the groupings when scoring.
+- invariance runs V2.3 and the versions it is compared with
+  (`invariance_methods`): frozen V2.2 and C3F, and on a game with no removal
+  check also V0, V1, V2.0 and V2.1 (user decision 2026-12-22,
+  `final_verdict.inv_versions`).
 
     python -m lgref.bench.run_stages --split heldout
 
-prints one line per game: the game, then its stages in order.
+prints one line per game: the game, then its stages in order, the
+invariance stage as `invariance:<method,method,...>`.
 """
 
 import argparse
@@ -53,6 +58,19 @@ def stages(game, split):
     return out
 
 
+def invariance_methods(game, split):
+    """The methods of `game`'s invariance stage: V2.3 first, then the versions it is compared with."""
+    from lgref.bench import final_verdict as fv
+    a, versions, inv, _x, _g, _e = fv.configure(split)
+    saved = fv.VERSIONS, fv.INV_VERSIONS
+    fv.VERSIONS, fv.INV_VERSIONS = versions, inv
+    try:
+        names = fv.inv_versions(game)
+    finally:
+        fv.VERSIONS, fv.INV_VERSIONS = saved
+    return [a] + [versions[n] for n in names]
+
+
 def plan(split):
     """{game: stages} for every game of the split, in the catalog's order."""
     from lgref.bench import catalog
@@ -64,7 +82,9 @@ def main(argv=None):
     p.add_argument('--split', required=True, choices=('test', 'heldout'))
     args = p.parse_args(argv)
     for game, st in plan(args.split).items():
-        sys.stdout.write('%s %s\n' % (game, ' '.join(st)))
+        words = ['invariance:' + ','.join(invariance_methods(game, args.split)) if s_ == 'invariance' else s_
+                 for s_ in st]
+        sys.stdout.write('%s %s\n' % (game, ' '.join(words)))
     return 0
 
 

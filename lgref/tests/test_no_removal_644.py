@@ -77,7 +77,17 @@ def test_test_split_stages_have_experiment1_only_with_targeted_variants():
 def test_the_stage_listing_prints_one_line_per_game(capsys):
     assert run_stages.main(['--split', 'heldout']) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert 'monopoly invariance experiment2 snapshot' in lines and len(lines) == 20
+    assert ('monopoly invariance:lgref_v23,random_matched,lgref,lgref_v2,lgref_v21_ra,lgref_v22,lgref_v23_c3f '
+            'experiment2 snapshot') in lines and len(lines) == 20
+    others = [line for line in lines if not line.startswith('monopoly ')]
+    assert all(' invariance:lgref_v23,lgref_v22,lgref_v23_c3f ' in line for line in others)
+
+
+def test_monopolys_invariance_stage_lists_the_four_oldest_versions():
+    assert run_stages.invariance_methods('monopoly', 'heldout') == [
+        'lgref_v23', 'random_matched', 'lgref', 'lgref_v2', 'lgref_v21_ra', 'lgref_v22', 'lgref_v23_c3f']
+    assert run_stages.invariance_methods('kalah_mini', 'test') == ['lgref_v23', 'lgref_v22', 'lgref_v23_c3f']
+    assert sf.INV_VERSIONS == ('V2.2', 'C3F')          # the module's settings are left alone
 
 
 # ---- the scorer -----------------------------------------------------------------------------------------------
@@ -95,19 +105,24 @@ def heldout(monkeypatch):
     return a, versions
 
 
-def _hand_built_monopoly(tmp_path, heldout):
-    """V2.3 groups {1,2} {3,4}; V2.2 the same plus a one-statement group; the rest one group. Invariance: V2.3
-    above V2.2 and C3F on one of the 17 rewrites (better), seeds equal elsewhere (noise). No removal or #551 record exists."""
+def _hand_built_monopoly(tmp_path, heldout, scramble=None):
+    """V2.3 groups {1,2} {3,4}; V2.2 the same plus a one-statement group; the rest one group. Invariance on the
+    'scramble' rewrite: V2.3 at 0.9, every version at 0.8 unless `scramble` ({name: f1}) says otherwise, so V2.3 is
+    better there; seeds equal on the other 16 rewrites (noise). Rows for V2.3 and every version it is compared with
+    (#644: all six on Monopoly). No removal or #551 record exists."""
     a, versions = heldout
+    scramble = dict(scramble or {})
     ours = [['monopoly#1', 'monopoly#2'], ['monopoly#3', 'monopoly#4']]
     groupings = {a: _grouping(ours)}
     for name, m in versions.items():
         groupings[m] = _grouping([['monopoly#1', 'monopoly#2'], ['monopoly#3'], ['monopoly#4']]
                                  if name == 'V2.2' else [['monopoly#1', 'monopoly#2', 'monopoly#3', 'monopoly#4']])
     rows = []
-    for m in [a] + [versions[n] for n in sf.INV_VERSIONS]:
+    level = {a: 0.9}
+    level.update({versions[n]: scramble.get(n, 0.8) for n in sf.inv_versions('monopoly')})
+    for m, f1 in level.items():
         for seed in range(5):
-            rows.append({'method': m, 'rewrite': 'scramble', 'f1': (0.9 if m == a else 0.8) + seed * 0.001})
+            rows.append({'method': m, 'rewrite': 'scramble', 'f1': f1 + seed * 0.001})
             for rw in [r for fam in sf.FAMILIES.values() for r in fam if r != 'scramble']:
                 rows.append({'method': m, 'rewrite': rw, 'f1': 0.85 + seed * 0.01})
     with open(os.path.join(str(tmp_path), 'inv_monopoly.json'), 'w') as handle:
@@ -120,9 +135,9 @@ def test_a_game_with_no_removal_records_scores_from_invariance_and_singletons(tm
     res = _hand_built_monopoly(tmp_path, heldout)
     assert res['removal_measured'] is False
     assert res['removal'] is None and res['egc'] is None and res['validity'] is None
+    assert sf.inv_versions('monopoly') == ('V0', 'V1', 'V2.0', 'V2.1', 'V2.2', 'C3F')
     for name, v in res['verdict'].items():
-        expected = {'invariance', 'singletons'} if name in sf.INV_VERSIONS else {'singletons'}
-        assert set(v['parts']) == expected, name
+        assert set(v['parts']) == {'invariance', 'singletons'}, name       # every version, V0-V2.1 included
         assert not any(k.startswith('removal') for k in v['parts'])
     # V2.2: invariance 1 better, 0 worse; singletons 0 against 2 -> strictly better
     assert res['verdict']['V2.2']['parts']['invariance'] == (1, 0)
@@ -130,8 +145,9 @@ def test_a_game_with_no_removal_records_scores_from_invariance_and_singletons(tm
     assert res['verdict']['V2.2']['verdict'] == 'strictly better'
     # C3F: one group of four, no singleton: invariance better on one rewrite
     assert res['verdict']['C3F']['verdict'] == 'strictly better'
-    # V0: only the singletons part, 0 against 0 -> equal
-    assert res['verdict']['V0']['parts'] == {'singletons': (0, 0)} and res['verdict']['V0']['verdict'] == 'equal'
+    # V0: invariance better on one rewrite, singletons 0 against 0 -> strictly better
+    assert res['verdict']['V0']['parts'] == {'invariance': (1, 0), 'singletons': (0, 0)}
+    assert res['verdict']['V0']['verdict'] == 'strictly better'
     # the side results are still there
     assert res['verdict']['V2.2']['side']['pairs_reading'] == 'strict'
     assert res['verdict']['V0']['side']['pairs_reading'] == 'net'
@@ -156,6 +172,13 @@ def test_the_tables_show_not_measured_and_keep_monopoly_out_of_the_totals(tmp_pa
     singles = {'V2.3': 0, 'V2.2': 2}
     row = '| monopoly | %s |' % ' | '.join('%d; not measured' % singles.get(n, 0) for n in ['V2.3'] + names)
     assert row in both
+    # invariance: Monopoly's extra columns, '-' for a game not compared with them, and the footnote (#644)
+    assert '| game | vs V2.2 | vs C3F | worse cells |' in alone and 'vs V0' not in alone
+    assert '| game | vs V0 | vs V1 | vs V2.0 | vs V2.1 | vs V2.2 | vs C3F | worse cells |' in both
+    assert '| tictactoe | - | - | - | - | 5/12/0 | 0/17/0 | - |' in both
+    assert '| monopoly | 1/16/0 | 1/16/0 | 1/16/0 | 1/16/0 | 1/16/0 | 1/16/0 | - |' in both
+    assert ('monopoly: no removal check (#644), so V2.3 is also compared by invariance with V0, V1, V2.0, V2.1'
+            in both)
 
 
 def test_a_measured_game_still_needs_its_removal_records(tmp_path, heldout):
@@ -164,3 +187,46 @@ def test_a_measured_game_still_needs_its_removal_records(tmp_path, heldout):
     groupings = {m: _grouping([['kalah_mini#1']]) for m in [a] + list(versions.values())}
     with pytest.raises((IOError, OSError)):
         sf.score_game(str(tmp_path), 'kalah_mini', groupings, {}, {})
+
+
+def test_invariance_decides_monopoly_against_v1(tmp_path, heldout):
+    """V1 above V2.3 on one rewrite and equal singletons: V2.3 loses to V1 on invariance alone. Before #644's
+    extra versions, the verdict against V1 would have been 'equal' (singletons only)."""
+    res = _hand_built_monopoly(tmp_path, heldout, scramble={'V1': 0.95})
+    v = res['verdict']['V1']
+    assert v['parts'] == {'invariance': (0, 1), 'singletons': (0, 0)}
+    assert v['verdict'] == 'loses' and v['losses'] == {'invariance': 1}
+    assert res['invariance']['V1']['worse_cells'] == {'scramble': (0.902, 0.952)}
+    assert res['verdict']['V2.0']['verdict'] == 'strictly better'
+
+
+def test_other_games_have_no_invariance_part_against_the_four_oldest(heldout):
+    from lgref.bench import catalog
+    for split in ('dev', 'test', 'heldout'):
+        for game in catalog.in_split(split):
+            if game in vd.NO_REMOVAL_GAMES:
+                continue
+            assert sf.inv_versions(game) == sf.INV_VERSIONS == ('V2.2', 'C3F'), game
+    with open(os.path.join(RUNS, 'final_12k_verdict638', 'final_scores.json')) as handle:
+        dev = json.load(handle)
+    for game, score in dev.items():
+        assert not set(score['invariance']) & {'V0', 'V1', 'V2.0', 'V2.1'}, game
+        assert 'invariance' not in score['verdict']['V1']['parts'], game
+
+
+def test_a_missing_invariance_record_is_refused(tmp_path, heldout):
+    """A compared version with no rows is an error, not noise: Monopoly without V1's rows, and a measured game
+    without C3F's."""
+    a, versions = heldout
+    rows = [r for r in _rows_for(a, versions, sf.inv_versions('monopoly')) if r['method'] != versions['V1']]
+    with open(os.path.join(str(tmp_path), 'inv_monopoly.json'), 'w') as handle:
+        json.dump({'rows': rows}, handle)
+    groupings = {m: _grouping([['monopoly#1']]) for m in [a] + list(versions.values())}
+    with pytest.raises(ValueError, match='V1'):
+        sf.score_game(str(tmp_path), 'monopoly', groupings, {}, {})
+
+
+def _rows_for(a, versions, names):
+    return [{'method': m, 'rewrite': rw, 'f1': 0.85 + seed * 0.01}
+            for m in [a] + [versions[n] for n in names]
+            for rw in [r for fam in sf.FAMILIES.values() for r in fam] for seed in range(5)]

@@ -59,6 +59,10 @@ GAMES = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4', 'dropthree
 EXP1_GAMES = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4', 'breakthrough', 'homestead')
 EXP1_VERSIONS = ('V0', 'V1', 'V2.1', 'V2.2', 'C3F')          # V2.0 was not in the decided Experiment 1 set
 INV_VERSIONS = ('V2.2', 'C3F')                               # the invariance battery's comparisons
+# A game with no removal check (v22_display.NO_REMOVAL_GAMES, #644) is also compared by invariance against these,
+# so its verdict against them is not one-statement groups alone (user decision 2026-12-22, "Add the rewording
+# test"). Every other game keeps INV_VERSIONS.
+INV_EXTRA_NO_REMOVAL = ('V0', 'V1', 'V2.0', 'V2.1')
 FAMILIES = collections.OrderedDict([
     ('old6', ('scramble', 'reorder', 'extract', 'inline', 'duplicate', 'permute')),
     ('new5', ('successor_relation', 'successor_block', 'next_helper', 'legal_helper', 'permute_does')),
@@ -89,6 +93,15 @@ def exp1_games(split):
     from lgref.bench import catalog, probes
     return tuple(g for g in catalog.in_split(split)
                  if os.path.exists(os.path.join(probes.VARIANT_DIR, g + '.yaml')))
+
+
+def inv_versions(game):
+    """The versions V2.3's invariance is compared with on `game`, in VERSIONS' order."""
+    from lgref.bench import v22_display as vd
+    if game in vd.NO_REMOVAL_GAMES:
+        extra = [n for n in INV_EXTRA_NO_REMOVAL if n in VERSIONS and n not in INV_VERSIONS]
+        return tuple(n for n in VERSIONS if n in INV_VERSIONS or n in extra)
+    return tuple(INV_VERSIONS)
 
 
 def configure(split='dev', version=None):
@@ -232,7 +245,8 @@ def score_game(out, game, groupings, labels, setup_ids):
     measured = game not in vd.NO_REMOVAL_GAMES
     if not measured:
         # #644: no removal check, so no removal, #551 or validity record is read. The verdict's parts are
-        # invariance (against INV_VERSIONS only) and one-statement groups; the removal part neither wins nor loses.
+        # invariance (against every version: inv_versions) and one-statement groups; the removal part neither
+        # wins nor loses.
         res.update(removal_measured=False, n_rules=None, validity=None, removal=None, egc=None)
     else:
         _removal_scores(res, out, game, rt, vd)
@@ -275,8 +289,13 @@ def _other_scores(res, out, game, groupings, labels, setup_ids):
         per[(r['method'], r['rewrite'])].append(r['f1'])
     res['invariance'] = {}
     rewrites = sorted({rw for (_m, rw) in per})
-    for name in INV_VERSIONS:
+    compared = inv_versions(game)
+    for name in compared:
         m = VERSIONS[name]
+        missing = [rw for rw in rewrites if (m, rw) not in per or (A, rw) not in per]
+        if not rewrites or missing:                   # a missing record is refused, never read as noise
+            raise ValueError('invariance record of %s lacks rows of %s (%s) or V2.3 on: %s'
+                             % (game, name, m, ', '.join(missing) or 'every rewrite'))
         cells = {rw: classify_cell(per[(A, rw)], per[(m, rw)]) for rw in rewrites}
         res['invariance'][name] = {
             'better': sum(v == 'better' for v in cells.values()), 'worse': sum(v == 'worse' for v in cells.values()),
@@ -285,7 +304,7 @@ def _other_scores(res, out, game, groupings, labels, setup_ids):
                             for rw, v in cells.items() if v == 'worse'}}
     res['invariance_means'] = {
         fam: {name: round(st.mean(st.mean(per[(m, rw)]) for rw in rws if (m, rw) in per), 4)
-              for name, m in [('V2.3', A)] + [(n, VERSIONS[n]) for n in INV_VERSIONS]}
+              for name, m in [('V2.3', A)] + [(n, VERSIONS[n]) for n in compared]}
         for fam, rws in FAMILIES.items()}
     # pair check and singletons
     idx = lambda s: int(s.split('#')[1])
@@ -463,14 +482,22 @@ def tables(s, names):
         tot = [[sum(s[g]['egc']['scores'][n][key][i] for g in counted) for i in range(4)] for n in names]
         out.append('| **total** | %s |' % ' | '.join('%s (%d)' % (_wtl(t), t[3]) for t in tot))
         out += _unmeasured_note(games, s)
-    inv_names = list(next(iter(s.values()))['invariance'])
+    seen = {n for g in games for n in s[g]['invariance']}
+    inv_names = [n for n in names if n in seen] + sorted(seen - set(names))
     out += ['\n## Invariance (17 rewrites, 5 seeds): better / noise / worse cells, and the worse cells\n',
             '| game | ' + ' | '.join('vs ' + n for n in inv_names) + ' | worse cells |', '|---|' + '---|' * (len(inv_names) + 1)]
     for g in games:
         i = s[g]['invariance']
         worse = '; '.join('%s: %s' % (n, ', '.join('%s %.4f vs %.4f' % (rw, a, b) for rw, (a, b) in sorted(i[n]['worse_cells'].items())))
-                          for n in inv_names if i[n]['worse_cells'])
-        out.append('| %s | %s | %s |' % (g, ' | '.join('%d/%d/%d' % (i[n]['better'], i[n]['noise'], i[n]['worse']) for n in inv_names), worse or '-'))
+                          for n in inv_names if n in i and i[n]['worse_cells'])
+        out.append('| %s | %s | %s |' % (g, ' | '.join('%d/%d/%d' % (i[n]['better'], i[n]['noise'], i[n]['worse']) if n in i else '-'
+                                                     for n in inv_names), worse or '-'))
+    extra = [g for g in games if not _measured(s[g]) and set(s[g]['invariance']) & set(INV_EXTRA_NO_REMOVAL)]
+    if extra:
+        out.append('\n%s: no removal check (#644), so V2.3 is also compared by invariance with %s (user decision '
+                   '2026-12-22); without it, its verdict against them would rest on one-statement groups alone. '
+                   '"-": not compared.' % (', '.join(extra), ', '.join(
+                       n for n in INV_EXTRA_NO_REMOVAL if any(n in s[g]['invariance'] for g in extra))))
     out += ['\n## Pair check: new wrong / lost right (their right/wrong); V2.3 right/wrong in the second column\n',
             '| game | V2.3 | ' + ' | '.join(names) + ' |', '|---|---|' + '---|' * len(names)]
     for g in games:
