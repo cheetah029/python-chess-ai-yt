@@ -893,7 +893,7 @@ def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
                        _family_shape=shape, _no_cross=cross,
                        _checked_k=checked, _pool_unkeyed=pool,
                        _family_positive=positive),
-            nodes, rules)
+            nodes, rules, nodes)
     keep = [n for n in view if n.index not in aside]
     grouping = _lgref_v22(keep, seed=seed, together=None, _label=label,
                           _majority='alone', _round5=True, _pure_only=True,
@@ -905,17 +905,18 @@ def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
                           _family_positive=positive)
     grouping.info['views'] = sorted(views)
     grouping.info['set_aside'] = sorted(aside)
-    return _v23_after(grouping, view, rules)
+    return _v23_after(grouping, view, rules, nodes)
 
 
-def _v23_after(grouping, view, rules):
+def _v23_after(grouping, view, rules, nodes=None):
     """Amendment 10b/10c's after-completion steps: K4 ('lone_apart')
     moves a lone action-keyed statement out of a group holding another
     action's keyed statements; K3t ('toggle_pair') merges a toggle
     pair's legal groups."""
     from lgref.identify import v2, v23
     lone = 'lone_apart' in rules or 'lone_apart_pos' in rules
-    if not lone and 'toggle_pair' not in rules:
+    placing = 'lone_placement' in rules                 # amendment 12k
+    if not lone and 'toggle_pair' not in rules and not placing:
         return grouping
     groups = [set(g) for g in grouping.groups]
     core = [set(g) for g in grouping.core]
@@ -943,6 +944,19 @@ def _v23_after(grouping, view, rules):
                 core[j] |= core[i]
                 groups[i], core[i] = set(), set()
         grouping.info['toggle_pairs'] = pairs
+    if placing:                                         # amendment 12k
+        from lgref.identify import v23_lone
+        setup = frozenset(grouping.info.get('setup') or ())
+        shown = [frozenset(g) for g in groups if g and not (setup and frozenset(g) == setup)]
+        if any(g != c for g, c in zip(groups, core)):
+            raise ValueError('12k expects core == groups (as 12j gives)')
+        placed, new_setup, moves = v23_lone.place_lone(nodes if nodes is not None else view,
+                                                       shown, setup)
+        groups = [set(g) for g in placed] + ([set(new_setup)] if new_setup else [])
+        core = [set(g) for g in groups]
+        grouping.info = dict(grouping.info)
+        grouping.info['setup'] = sorted(new_setup)
+        grouping.info['lone_moves'] = [(s_, t if t == 'setup' else list(t)) for s_, t in moves]
     keep = [k for k, g in enumerate(groups) if g]
     groups = [groups[k] for k in keep]
     core = [core[k] for k in keep]
@@ -1200,6 +1214,16 @@ def lgref_v23_c3f12j(nodes, seed=0, together=None, **_kw):
                            'lgref_v23_c3f12j')
 
 
+def lgref_v23_c3f12k(nodes, seed=0, together=None, **_kw):
+    """Amendment 12k (#634): 12j, then each statement left alone in a group
+    joins the group of the statements that use it, or else the one group
+    that changes a fluent it reads; a lone role fact joins the setup group
+    (lgref.identify.v23_lone)."""
+    from lgref.identify import v23
+    return _lgref_v23_with(nodes, seed, together, v23.RULES_C3F12K,
+                           'lgref_v23_c3f12k')
+
+
 def lgref_v23_r7a(nodes, seed=0, together=None, **_kw):
     """Amendment 7 (fluent-flow reading) on r4 (full A + B)."""
     from lgref.identify import v23
@@ -1308,6 +1332,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_c3f12g', lgref_v23_c3f12g),
     ('lgref_v23_c3f12i', lgref_v23_c3f12i),
     ('lgref_v23_c3f12j', lgref_v23_c3f12j),
+    ('lgref_v23_c3f12k', lgref_v23_c3f12k),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),
