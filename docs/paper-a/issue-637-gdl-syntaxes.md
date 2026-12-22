@@ -199,3 +199,54 @@ Tests: 245 passed. Mutations, each caught:
 | line-start `;` read as "or" | 133 |
 | variable-style check off | 1 |
 | line-continuation lookahead off | 2 |
+
+## 10. Syntax mixed within a statement (user follow-up and coordinator decisions, 2026-12-21)
+
+The user asked: "What if a statement itself mixes some syntax but is still unambiguous? Should that
+be accepted as well?" The coordinator's answer was yes, with these rules.
+
+- **Two variable styles are two variables.** `X` becomes `?x`. A `?x` whose name an uppercase
+  variable of the same statement already uses gets a fresh name, so `P` and `?p` stay apart. This
+  reverses section 9's "one convention per statement".
+  - Refused: two uppercase variables that differ only by case (`Pile`, `PILE`), which the canonical
+    form would merge.
+- **Prefix pieces in infix/Prolog statements.**
+  - A bracket in a literal or argument place that holds space-separated items and no infix
+    operator is a prefix literal or term: `(true (control P))`, `(does ?p (mark M))`.
+  - A bracket with one item, or with operators only between items, is grouping: `(a)`,
+    `(a & b)`, `(not p)`.
+  - Refused: a bracket holding both, e.g. `(a b & c)`.
+  - A list's first item is a predicate or function name, even in capitals.
+  - Uppercase items after it are the statement's variables, as in infix.
+  - Names inside prefix pieces are folded to lowercase; two spellings of one name are still
+    refused.
+- **Infix-style terms in prefix statements.** `(<= (legal ?p noop) true(control(?p)))`
+  - Refused: an uppercase name inside such a term (variable as in infix, or constant as in KIF?).
+- **A prefix head with an infix body.** `(legal ?p noop) :- true(control(?p))` is read as one
+  infix statement.
+
+**Proof.**
+- `write_dialects.write_mixed_within` (5 seeds per dev game, 90 files) writes each literal and term
+  at random as an infix term or a prefix list, and each variable at random as `X` or `?x` (one
+  spelling per variable per statement). It uses every negation form, prefix statements holding
+  infix terms, and prefix heads with infix bodies.
+- All 90 load to the official statements, as do the 186 earlier files (276 in all).
+- Groupings: all 276 files give the official 12j grouping (276 of 276) and, with PR #635 stacked in a scratch clone, the official 12k grouping (276 of 276).
+- Tests: 351 passed.
+
+Mutations, each caught:
+
+| mutation | tests failing |
+|---|---|
+| prefix pieces never recognised | 96 |
+| ambiguous-bracket refusal off | 1 |
+| `?p` merged with `P` | 1 |
+| uppercase in a prefix statement's infix term not refused | 1 |
+| case-only variable clash not refused | 1 |
+| prefix head with infix body not read | 88 |
+| prefix pieces not folded | 21 |
+| negation dropped | 209 |
+| "or" order reversed | 100 |
+| spelling check off | 3 |
+| `;` ambiguity check off | 1 |
+| conjunct order reversed | 300 |

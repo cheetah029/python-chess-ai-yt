@@ -185,13 +185,19 @@ Rules:
 - **LGREF also accepts other GDL syntaxes as input** through
   `lgref.gdl_syntax.load` (#637, the user's request of 2026-12-21): prefix
   KIF, Prolog style and infix variants (periods, `<=`, `|`, several lines).
-  **Mixed syntax is accepted per statement**: a statement starting with `(`
-  is prefix; any other is infix or Prolog style, with mixed operators. The
-  text becomes canonical infix and loads through the same path, so the
-  statements and the grouping are identical. That is tested on every dev
-  game, in single-syntax and randomly mixed files. Truly ambiguous text is
-  refused with the line and the reason: a `;` that could be a comment or
-  "or", or one name in two spellings. This is for reading other people's
+  **Syntax may be mixed within a statement wherever it is unambiguous**: a
+  statement starting with `(` is prefix; any other is infix or Prolog style,
+  with mixed operators, and either may hold pieces of the other (a prefix
+  list such as `(true (control P))` inside an infix body, an infix term such
+  as `true(control(?p))` inside a prefix statement, `X` and `?x` variables
+  side by side). The text becomes canonical infix and loads through the same
+  path, so the statements and the grouping are identical. That is tested on
+  every dev game, in single-syntax files and in files mixed per statement and
+  within statements. Truly ambiguous text is refused with the line and the
+  reason: a `;` that could be a comment or "or", a bracket that could be
+  prefix or infix grouping, an uppercase name inside a prefix statement that
+  could be a variable or a constant, two variables that differ only by case,
+  or one name in two spellings. This is for reading other people's
   descriptions; the project's own files, documents and explanations still
   use infix only.
 - **After changing any step file, rebuild BOTH**, in this order:
