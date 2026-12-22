@@ -1,0 +1,22 @@
+% Single-pile nim, written by hand in Prolog style (#637).
+role(first).  role(second).
+legal(P, take(1)) :- true(control(P)), true(pile(N)), positive(N).
+legal(P, take(2)) :- true(control(P)), true(pile(N)), atleast2(N).
+legal(first, noop) :- true(control(second)).
+legal(second, noop) :- true(control(first)).
+next(pile(M)) :-
+    (   does(P, take(1)), true(pile(N)), succ(M, N)
+    ;   does(P, take(2)), true(pile(N)), succ(K, N), succ(M, K)
+    ).
+succ(0, 1). succ(1, 2). succ(2, 3). succ(3, 4). succ(4, 5).
+positive(N) :- succ(M, N).
+atleast2(N) :- succ(K, N), positive(K).
+next(control(first)) :- true(control(second)).
+next(control(second)) :- true(control(first)).
+empty_pile :- true(pile(0)).
+terminal :- empty_pile.
+goal(P, 100) :- empty_pile, true(control(P)).
+init(pile(5)).
+init(control(first)).
+/* the losing player's score */
+goal(P, 0) :- empty_pile, role(P), \+ true(control(P)).
