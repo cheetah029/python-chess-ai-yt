@@ -94,6 +94,9 @@ RULES_C3F12I = RULES_C3F12F + ('pool_frame_ender',)
 # Amendment 12a⁗ (#612): 12i with a pooled component kept only if at least
 # one member is tie-placed (v2.POOL_TIE_EPS).
 RULES_C3F12J = RULES_C3F12I + ('pool_tie_guard',)
+# Amendment 12k (#634): 12j with statements left alone in a group placed where
+# their users, or the fluent they read, say they belong (lgref.identify.v23_lone).
+RULES_C3F12K = RULES_C3F12J + ('lone_placement',)
 RULES_C3F12G = RULES_C3F + ('k_own_state', 'k_change', 'k_pos',
                             'pool_unkeyed', 'pool_owns')
 #: amendment 7 on top of each alias candidate
