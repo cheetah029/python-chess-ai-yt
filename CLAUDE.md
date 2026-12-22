@@ -180,8 +180,26 @@ Rules:
   prefix KIF in a document, a commit message, or an explanation to the
   user. The prefix file exists only because the 11 step fragments are
   still authored in that dialect and some older tooling reads them.
-- **The LGREF framework takes infix as input.** `lgref.identify.load`
-  refuses a prefix file with a message naming the converter.
+- **The project's own files are infix.** `lgref.identify.load` reads the
+  official infix form only and refuses prefix, as before.
+- **LGREF also accepts other GDL syntaxes as input** through
+  `lgref.gdl_syntax.load` (#637, the user's request of 2026-12-21): prefix
+  KIF, Prolog style and infix variants (periods, `<=`, `|`, several lines).
+  **Syntax may be mixed within a statement wherever it is unambiguous**: a
+  statement starting with `(` is prefix; any other is infix or Prolog style,
+  with mixed operators, and either may hold pieces of the other (a prefix
+  list such as `(true (control P))` inside an infix body, an infix term such
+  as `true(control(?p))` inside a prefix statement, `X` and `?x` variables
+  side by side). The text becomes canonical infix and loads through the same
+  path, so the statements and the grouping are identical. That is tested on
+  every dev game, in single-syntax files and in files mixed per statement and
+  within statements. Truly ambiguous text is refused with the line and the
+  reason: a `;` that could be a comment or "or", a bracket that could be
+  prefix or infix grouping, an uppercase name inside a prefix statement that
+  could be a variable or a constant, two variables that differ only by case,
+  or one name in two spellings. This is for reading other people's
+  descriptions; the project's own files, documents and explanations still
+  use infix only.
 - **After changing any step file, rebuild BOTH**, in this order:
 
   ```bash

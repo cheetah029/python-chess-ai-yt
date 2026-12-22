@@ -1,0 +1,197 @@
+{
+ "breakthrough": {
+  "full_no_alternation": 2684,
+  "full_no_move_loss": 310,
+  "no_capture": 982,
+  "no_far_row_win": 1470
+ },
+ "breakthrough5": {
+  "alt_no_straight_move": 34346,
+  "full_no_alternation": 125300,
+  "full_no_move_loss": 62,
+  "no_capture": 47242,
+  "no_diagonal_move": 57639,
+  "no_far_row_win": 20808
+ },
+ "connect_four": {
+  "full_no_alternation": 79264,
+  "full_no_dropping": 98441,
+  "full_no_ending": 11579,
+  "full_no_gravity": 443865,
+  "full_no_lines": 11469
+ },
+ "corridor": {
+  "full_no_alternation": 686,
+  "full_no_ending": 172,
+  "full_no_movement": 428,
+  "full_no_tempo": 772,
+  "no_blocking": 76,
+  "no_boundary": 0
+ },
+ "dobutsu_shogi": {
+  "full_no_alternation": 120888,
+  "full_no_capturing": 33582,
+  "full_no_diag": 15689,
+  "full_no_dropping": 37102,
+  "full_no_hand": 20460,
+  "full_no_king": 53880,
+  "full_no_king_capture": 33892,
+  "full_no_moving": 124955,
+  "full_no_no_move_loss": 28,
+  "full_no_orth": 27704,
+  "full_no_pawn": 7486,
+  "full_no_promotion": 5973,
+  "full_no_repetition": 121189,
+  "full_no_try": 3391
+ },
+ "drop_shogi_mini": {
+  "full_no_alternation": 343914,
+  "full_no_capturing": 135816,
+  "full_no_chief": 134719,
+  "full_no_chief_capture": 71477,
+  "full_no_dropping": 52518,
+  "full_no_hand": 91356,
+  "full_no_leaper": 26158,
+  "full_no_moving": 376552,
+  "full_no_no_move_loss": 47,
+  "full_no_promotion": 72446,
+  "full_no_repetition": 343932,
+  "full_no_runner": 96897,
+  "full_no_soldier": 12734
+ },
+ "dropthree": {
+  "full_no_alternation": 23636,
+  "full_no_dropping": 40276,
+  "full_no_ending": 12618,
+  "full_no_gravity": 77092,
+  "full_no_lines": 12412
+ },
+ "homestead": {
+  "alt_no_buying_stone": 28952,
+  "alt_no_fame_end": 6250,
+  "alt_no_round_end": 24809,
+  "alt_no_seasons": 39447,
+  "alt_turns_red_only": 351022,
+  "full_no_bandits": 2072,
+  "full_no_boat": 10702,
+  "full_no_building": 68808,
+  "full_no_buying": 94164,
+  "full_no_calendar": 60741,
+  "full_no_chapel": 55,
+  "full_no_chop": 54104,
+  "full_no_clearcut": 3290,
+  "full_no_dog": 355481,
+  "full_no_ending": 31059,
+  "full_no_fame": 84184,
+  "full_no_farm": 14374,
+  "full_no_feeding": 14531,
+  "full_no_festival": 4159,
+  "full_no_fish": 19915,
+  "full_no_gift": 19292,
+  "full_no_grain_price": 24730,
+  "full_no_harvest": 18805,
+  "full_no_house": 9138,
+  "full_no_hunt": 1740,
+  "full_no_lambing": 1870,
+  "full_no_loan": 29521,
+  "full_no_market": 104879,
+  "full_no_mill": 14300,
+  "full_no_orchard": 15572,
+  "full_no_quarry": 63828,
+  "full_no_regrowth": 8988,
+  "full_no_rest": 63828,
+  "full_no_scoring": 4256,
+  "full_no_sheep": 23955,
+  "full_no_stocks": 74340,
+  "full_no_tax": 1838,
+  "full_no_trade": 97802,
+  "full_no_turns": 351022,
+  "full_no_voyage": 704,
+  "full_no_wages": 4390,
+  "full_no_wall": 4932,
+  "full_no_weave": 16881,
+  "full_no_well": 17233,
+  "full_no_woodcutter": 136256,
+  "full_no_wool": 7080,
+  "no_drought": 318,
+  "no_heating": 508,
+  "no_raid": 6123,
+  "no_wolves": 1064
+ },
+ "kriegmnk_5_5_4": {
+  "full_no_alternation": 254730,
+  "full_no_ending": 34794,
+  "full_no_lines": 32748,
+  "full_no_marking": 412389,
+  "full_no_retry": 199729
+ },
+ "kriegtictactoe": {
+  "full_no_alternation": 25368,
+  "full_no_ending": 7484,
+  "full_no_lines": 6328,
+  "full_no_marking": 45471,
+  "full_no_retry": 22868
+ },
+ "light_cycles_3p": {
+  "full_no_crashing": 623360,
+  "full_no_elimination": 790509,
+  "full_no_moving": 501713,
+  "full_no_shared_end": 790354,
+  "full_no_trails": 799272,
+  "full_no_winning": 2074
+ },
+ "montyhall": {
+  "full_no_choosing": 32,
+  "full_no_hiding": 108,
+  "full_no_opening": 108,
+  "full_no_payoff": 24,
+  "full_no_switching": 26
+ },
+ "nim": {
+  "full_no_alternation": 32,
+  "full_no_ending": 10,
+  "full_no_taking": 52
+ },
+ "othello4": {
+  "end_on_pass": 960,
+  "full_no_alternation": 11694,
+  "full_no_game_end": 1300,
+  "full_no_scoring": 650,
+  "no_flip": 11214,
+  "place_anywhere": 14172
+ },
+ "peg_solitaire": {
+  "full_no_ending": 2491,
+  "full_no_jumping": 89935,
+  "full_no_scoring": 64288
+ },
+ "race_dice": {
+  "full_no_bearing_off": 6624,
+  "full_no_blocking": 3162,
+  "full_no_both_dice": 313,
+  "full_no_hitting": 20178,
+  "full_no_larger_die": 171,
+  "full_no_moving": 165772,
+  "full_no_passing": 650,
+  "full_no_rolling": 386276,
+  "full_no_turns": 45948,
+  "full_no_using_dice": 126604,
+  "full_no_winning": 7962
+ },
+ "tictactoe": {
+  "full_no_alternation": 32334,
+  "full_no_ending": 5010,
+  "full_no_lines": 4868,
+  "full_no_marking": 44312
+ },
+ "tricks_mini": {
+  "full_no_ending": 429,
+  "full_no_following_suit": 5450,
+  "full_no_leading": 11772,
+  "full_no_playing": 25156,
+  "full_no_scoring": 20571,
+  "full_no_trick_winning": 3390,
+  "full_no_trumps": 980,
+  "full_no_turns": 7784
+ }
+}

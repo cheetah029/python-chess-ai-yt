@@ -314,6 +314,17 @@ class _Refs(object):
         self.owners = {cid: c for cid, c in self.changed.items()
                        if c is not None}
 
+    def sizes(self):
+        """{change id: number of changed atoms}, None where the reference
+        does not load (#638: removing nothing scores exactly this)."""
+        return {cid: (None if c is None else len(c))
+                for cid, c in self.changed.items()}
+
+
+def reference_sizes(refs):
+    """{change id: |reference change|} for `_Refs` or `_StreamRefs`."""
+    return refs.sizes()
+
 
 def evaluate(refs, job):
     """One removal's row, as `experiments._evaluate` measures it, minus
@@ -475,6 +486,16 @@ class _StreamRefs(object):
 
     def _path(self, name):
         return os.path.join(self.directory, name + '.pkl')
+
+    def sizes(self):
+        """{change id: number of changed atoms}, None where the reference
+        does not load; summed over the chunks, whose atoms are disjoint
+        because each names its state (#638)."""
+        out = {cid: None for cid in self.changes}
+        for k, cid in enumerate(self.cids):
+            out[cid] = sum(len(c) for c in
+                           _read_stream(self._path('ref_{}'.format(k))))
+        return out
 
     def parts(self):
         """(start, states, base Behaviour, {cid: changed atoms}) per
@@ -784,9 +805,11 @@ def _game_rows(game, groupings, cache, base_text, nodes, how, refs,
                     row.update(valid=False, invalid_reason='empty',
                                changes=False)
                 rows.append(row)
+    sizes = reference_sizes(refs)
     setup = {'state_set': how, 'n_states': refs.n_states,
              'changes': {cid: {'kind': c.kind, 'rule': c.rule,
-                               'touched': sorted(refs.touched[cid])}
+                               'touched': sorted(refs.touched[cid]),
+                               'n_atoms': sizes[cid]}
                          for cid, c in refs.changes.items()},
              'seconds': round(time.time() - started, 1),
              'reference_seconds': round(ref_seconds, 1),
