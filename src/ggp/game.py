@@ -368,7 +368,10 @@ class GGPGame:
                 self._model(), ('legal', player, '?move'))), key=_term_key)
         kb = self._state_kb()
         r = self._resolver(kb)
-        return [b['?move'] for b in r.query(('legal', player, '?move'))]
+        # #651: the same total order (and set semantics) as the compiled path, so a game on the
+        # resolver path does not depend on the order of its statements
+        return sorted({b['?move'] for b in r.query(('legal', player, '?move'))},
+                      key=_term_key)
 
     def legal_moves(self, player):
         """Return a list of legal move terms for `player` in the
