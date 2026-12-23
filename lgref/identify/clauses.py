@@ -173,6 +173,9 @@ def detect_predicate_aliases(forms):
     canon_base = {p: {_canonical_clause(a, b) for a, b in cs}
                   for p, cs in clauses.items()}
 
+    from lgref.identify import v23_order
+    if v23_order.active():            # V2.3 final amendment (#653)
+        return _aliases_unambiguous(clauses, arity, canon_base)
     found = {}        # variant -> (base, extra positions)
     changed = True
     while changed:
@@ -198,6 +201,41 @@ def detect_predicate_aliases(forms):
                         break
                 if variant in found:
                     break
+    return {v: b for v, (b, _e) in found.items()}
+
+
+def _aliases_unambiguous(clauses, arity, canon_base):
+    """V2.3 final amendment (#653): `detect_predicate_aliases` where a variant that matches two
+    or more bases in one pass gets NO base (instead of the first in file order), and keeps none
+    for the rest of the search. The mutual-variant guard is unchanged."""
+    import itertools
+    found, dead = {}, set()
+    changed = True
+    while changed:
+        changed = False
+        for variant in clauses:
+            if variant in found or variant in dead:
+                continue
+            cands = []
+            for base in clauses:
+                if base == variant or base in found and found[base][0] == variant:
+                    continue
+                extra_n = arity[variant] - arity[base]
+                if extra_n <= 0:
+                    continue
+                for extra in itertools.combinations(range(arity[variant]), extra_n):
+                    trial = dict(found)
+                    trial[variant] = (base, extra)
+                    if _is_variant(clauses[variant], extra, canon_base[base], trial):
+                        cands.append((base, extra))
+                        break
+            if not cands:
+                continue
+            if len(cands) > 1:
+                dead.add(variant)
+                continue
+            found[variant] = cands[0]
+            changed = True
     return {v: b for v, (b, _e) in found.items()}
 
 
@@ -289,6 +327,11 @@ def _canonical_clause(args, body):
     return head, tuple(sorted(repr(number(g)) for g in ordered))
 
 
+def _order_free():
+    from lgref.identify import v23_order
+    return v23_order.active()
+
+
 def _collect_body_predicates(goals, out):
     """Predicate names a body calls, ignoring GDL control forms."""
     for goal in goals:
@@ -298,8 +341,8 @@ def _collect_body_predicates(goals, out):
         if name in ('not', 'or', 'and'):
             _collect_body_predicates(list(goal[1:]), out)
         elif name in ('true', 'next', 'init'):
-            if len(goal) > 1 and isinstance(goal[1], tuple):
-                out.add(goal[1][0])
+            if len(goal) > 1 and isinstance(goal[1], tuple) and not _order_free():
+                out.add(goal[1][0])     # a fluent name (old bug #11: kept out in the amendment)
         elif name in ('does',):
             continue
         elif name == 'distinct':
@@ -391,14 +434,16 @@ class ClauseNode(object):
             inner = head[1]
             name = canonical_predicate(head_predicate(inner) or 'next',
                                        self._context.aliases)
-            self.head_predicate = name
+            # V2.3 final amendment: a fluent's writers are named in their own namespace, so a
+            # relation that shares the fluent's name is not merged with them (a name dependence)
+            self.head_predicate = ('fluent:' + name) if _order_free() else name
             self.head_kind = 'fluent_write'
             self.fluents_written.add(name)
             return
         if pred == 'init' and isinstance(head, tuple) and len(head) > 1:
             name = canonical_predicate(head_predicate(head[1]) or 'init',
                                        self._context.aliases)
-            self.head_predicate = name
+            self.head_predicate = ('fluent:' + name) if _order_free() else name
             self.head_kind = 'fluent_init'
             self.fluents_written.add(name)
             return

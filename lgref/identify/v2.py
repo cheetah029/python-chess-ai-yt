@@ -118,16 +118,23 @@ def run_seeds(seed, runs=CONSENSUS_RUNS):
     return [runs * seed + i for i in range(runs)]
 
 
-def co_assignment(nodes, seed=0, runs=CONSENSUS_RUNS, weights=None):
+def co_assignment(nodes, seed=0, runs=None, weights=None):
     """{frozenset({a, b}): runs that put a and b in one community}, over
     `runs` runs of V1's pipeline (coverage-calibrated Louvain, generic
     board updates held out, communities of 2+), each on its own random
     statement order and Louvain seed."""
+    from lgref.identify import v23_order
     weights = weights or WEIGHTS
     together = collections.Counter()
+    order_free = v23_order.active()                 # V2.3 final amendment (#653)
+    if runs is None:
+        runs = v23_order.RUNS if order_free else CONSENSUS_RUNS
     for s in run_seeds(seed, runs):
-        order = list(nodes)
-        random.Random(s).shuffle(order)  # nosec B311: a seeded order
+        if order_free:
+            order = v23_order.start_order(nodes, s)
+        else:
+            order = list(nodes)
+            random.Random(s).shuffle(order)  # nosec B311: a seeded order
         graph = ClauseGraph(order)
         resolution = _cluster.calibrate_resolution(graph, seed=s,
                                                    weights=weights)
@@ -138,14 +145,21 @@ def co_assignment(nodes, seed=0, runs=CONSENSUS_RUNS, weights=None):
             for i in range(len(members)):
                 for j in range(i + 1, len(members)):
                     together[frozenset((members[i], members[j]))] += 1
+    if order_free:
+        together = v23_order.symmetrize(together, nodes)
     return together
 
 
-def consensus_partition(nodes, together, runs=CONSENSUS_RUNS,
+def consensus_partition(nodes, together, runs=None,
                         threshold=None):
     """Connected components (2+ statements) of the pairs together in at
     least `threshold` of the runs, ordered by size, then position."""
-    threshold = CONSENSUS_THRESHOLD if threshold is None else threshold
+    from lgref.identify import v23_order
+    order_free = v23_order.active()                 # V2.3 final amendment (#653)
+    if runs is None:
+        runs = v23_order.RUNS if order_free else CONSENSUS_RUNS
+    if threshold is None:
+        threshold = v23_order.SHARE if order_free else CONSENSUS_THRESHOLD
     position = {n.node_id: i for i, n in enumerate(nodes)}
     parent = {n.node_id: n.node_id for n in nodes}
 
@@ -461,10 +475,15 @@ def action_families(nodes):
     and are the same after `_canonical_rule`. A family's key is
     (FAMILY + a digest of its canonical form, None)."""
     import hashlib
+    from lgref.identify import v23_order
     classes = collections.defaultdict(list)
     for n in nodes:
         if _reads_does(n.raw):
-            classes[_canonical_rule(n.raw)].append(n.node_id)
+            raw = n.raw
+            if v23_order.active() and isinstance(raw, tuple) and len(raw) > 2 \
+                    and raw[0] == '<=':            # V2.3 final amendment: body sorted by shape
+                raw = ('<=', raw[1]) + tuple(sorted(raw[2:], key=v23_order.body_shape))
+            classes[_canonical_rule(raw)].append(n.node_id)
     out = {}
     for form, members in classes.items():
         if len(members) > 1:
@@ -796,11 +815,35 @@ def consumer_place(level, setup, keys, nodes, majority=False):
     return [u for u in level if u], moves
 
 
+def _strongest_generic(groups, keys, action, s, nodes):
+    """V2.3 final amendment (#653): `generic_group` when several groups of 2+ hold the action's
+    subject-free keyed statements: the one with the largest total C7 weight to `s`; on a tie,
+    none."""
+    cands = [k for k, u in enumerate(groups)
+             if len(u) > 1 and any(keys.get(x) == (action, None) for x in u)]
+    if len(cands) <= 1:
+        return cands[0] if cands else None
+    g = _cluster.weighted_graph(ClauseGraph(list(nodes)), WEIGHTS)
+
+    def total(k):
+        return round(sum(g[s][y]['weight'] for y in groups[k] if g.has_edge(s, y)), _DIGITS)
+    best = max(total(k) for k in cands)
+    top = [k for k in cands if total(k) == best]
+    return top[0] if len(top) == 1 else None
+
+
+#: The fragments C11' (`attach`) last left alone because the strict tie keys could not break
+#: their tie. V2.2 amendment 4 (iii) declares that `place_alone` acts on these only; 12k applies
+#: it to every one-statement group (old bug #76, corrected only for the V2.3 final amendment).
+STRICT_ALONE = set()
+
+
 def place_alone(groups, setup, keys, nodes):
     """Amendment 4, alternative (iii): a one-statement group (outside the
     setup group) whose statement has a `majority_action` with a
     subject-free key group of 2+ joins that group. All decided on the
     groups as given."""
+    from lgref.identify import v23_order
     callers = callers_of(nodes)
     groups = [set(g) for g in groups]
     setup = set(setup)
@@ -809,8 +852,13 @@ def place_alone(groups, setup, keys, nodes):
         if len(g) != 1 or g == setup:
             continue
         s = next(iter(g))
+        if v23_order.active() and s not in STRICT_ALONE:
+            continue        # V2.3 final amendment, old bug #76: only what the strict tie left alone
         action = majority_action(s, callers, keys)
-        t = generic_group(groups, keys, action) if action else None
+        if action and v23_order.active():     # V2.3 final amendment: strongest group, else none
+            t = _strongest_generic(groups, keys, action, s, nodes)
+        else:
+            t = generic_group(groups, keys, action) if action else None
         if t is not None and t != k:
             moves.append((k, s, t))
     for k, s, t in moves:
@@ -1121,6 +1169,8 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
     least one group (I1); groups of 2+ never merge with each other; and
     the result does not depend on the order of anything.
     """
+    from lgref.identify import v23_order
+    order_free = v23_order.active()
     setup = frozenset(setup)
     units = [frozenset(u) for u in rule_level if frozenset(u) != setup]
     placed = set().union(*units) if units else set()
@@ -1160,6 +1210,7 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
         fragments = [f for f in fragments if f not in joined]
     added = collections.defaultdict(set)
     shared, orphans, alone = [], [], []
+    STRICT_ALONE.clear()                # the fragments the strict tie leaves alone (#76)
     for f in fragments:                    # all decided before any join
         tied = best_of(f, big)
         if not tied:
@@ -1170,13 +1221,19 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
             if texts is not None:               # no overlap (corrected)
                 if secondary:                   # round 3 (amendment 3)
                     tied = _secondary(f, tied, big, g)
+                if order_free and len(tied) > 1 and pool_nodes is not None:
+                    tied = v23_order.closest_heads(f, tied, big, pool_nodes)
                 if len(tied) > 1:
                     ranked = sorted((tie_hash(texts, f, big[j]), j)
                                     for j in tied)
-                    if strict and ranked[0][0] == ranked[1][0]:
+                    if order_free:      # V2.3 final amendment: every group still tied, no pick
+                        pass
+                    elif strict and ranked[0][0] == ranked[1][0]:
                         alone.append(f)         # iteration 2: no pick
+                        STRICT_ALONE.add(f)
                         continue
-                    tied = [ranked[0][1]]
+                    else:
+                        tied = [ranked[0][1]]
         for j in tied:
             added[j].add(f)
     groups = [set(u) | added[j] for j, u in enumerate(big)]

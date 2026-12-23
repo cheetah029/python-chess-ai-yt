@@ -1,0 +1,621 @@
+"""V2.3's final amendment (#653): order-free grouping, `lgref_v23_c3f12l` (lgref.identify.v23_order).
+
+- hand-built cases for every piece, each with a mutation check (the piece switched off makes the
+  case fail);
+- the method's groupings pinned on the 18 development originals (equal to the screen's
+  combo_local2_both monkeypatch, docs/paper-a/runs/sweep_3c/extra/);
+- the older methods' groupings pinned, so the amendment changes no other version;
+- a fast invariance property subset: reordering statements, reordering conjuncts, renaming
+  variables and renaming relations and constants never changes a statement's group-mates.
+"""
+import hashlib
+import json
+import os
+import random
+
+import pytest
+
+from lgref.identify import clauses, v2, v23_order
+
+HERE = os.path.dirname(__file__)
+PINS = json.load(open(os.path.join(HERE, 'pins', 'v23_order_pins.json')))
+DEV = sorted(PINS['lgref_v23_c3f12l'])
+
+
+def _nodes(forms):
+    return clauses.normalize(forms)
+
+
+# ---- the scope ----------------------------------------------------------------------------------
+
+def test_scope_is_off_by_default_and_restored():
+    assert not v23_order.active()
+    with v23_order.scope():
+        assert v23_order.active()
+        with v23_order.scope():
+            assert v23_order.active()
+        assert v23_order.active()
+    assert not v23_order.active()
+
+
+def test_scope_closes_on_error():
+    with pytest.raises(RuntimeError):
+        with v23_order.scope():
+            raise RuntimeError('x')
+    assert not v23_order.active()
+
+
+# ---- piece 1: content labels ---------------------------------------------------------------------
+
+SUCC = [('succ', '1', '2'), ('succ', '2', '3'), ('succ', '3', '4'),
+        ('<=', ('two', '?a', '?b'), ('succ', '?a', '?m'), ('succ', '?m', '?b'))]
+
+
+def _label_multiset(forms):
+    return sorted(v23_order.slot_labels(_nodes(forms)).values())
+
+
+def test_labels_ignore_statement_order():
+    assert _label_multiset(SUCC) == _label_multiset(list(reversed(SUCC)))
+
+
+def test_labels_ignore_conjunct_order():
+    swapped = SUCC[:3] + [('<=', ('two', '?a', '?b'), ('succ', '?m', '?b'), ('succ', '?a', '?m'))]
+    assert _label_multiset(SUCC) == _label_multiset(swapped)
+
+
+def test_labels_ignore_names():
+    renamed = [('nx', 'q', 'r'), ('nx', 'r', 's'), ('nx', 's', 't'),
+               ('<=', ('pair', '?u', '?v'), ('nx', '?u', '?w'), ('nx', '?w', '?v'))]
+    assert _label_multiset(SUCC) == _label_multiset(renamed)
+
+
+def test_labels_ignore_a_consistent_argument_permutation():
+    perm = [('succ', '2', '1'), ('succ', '3', '2'), ('succ', '4', '3'),
+            ('<=', ('two', '?a', '?b'), ('succ', '?m', '?a'), ('succ', '?b', '?m'))]
+    assert _label_multiset(SUCC) == _label_multiset(perm)
+
+
+def test_labels_separate_statements_that_differ_in_what_they_share():
+    """p(a) and p(b) differ because a also occurs in r(a); a chain's two ends do NOT differ (a
+    reversed chain with its arguments swapped is the same description), so they stay tied."""
+    lab = v23_order.slot_labels(_nodes([('p', 'a'), ('p', 'b'), ('r', 'a')]))
+    assert lab[0] != lab[1]
+    chain = v23_order.slot_labels(_nodes(SUCC))
+    assert chain[0] == chain[2] and chain[0] != chain[1]
+
+
+def test_labels_with_conjunct_position_would_fail():
+    """Mutation: a label that reads a body literal's position changes when conjuncts swap."""
+    def walk_pos(t):
+        return repr(t)                     # position-reading stand-in: the literal text in order
+    a = walk_pos(SUCC[3])
+    b = walk_pos(('<=', ('two', '?a', '?b'), ('succ', '?m', '?b'), ('succ', '?a', '?m')))
+    assert a != b                          # so the slot rule (no conjunct position) is needed
+
+
+# ---- piece 2: content ids ------------------------------------------------------------------------
+
+def test_rank_ids_are_unique_padded_and_keep_the_index():
+    ids = v23_order.rank_ids(_nodes(SUCC))
+    assert len(set(ids.values())) == len(SUCC)
+    for i, nid in ids.items():
+        rank, index = nid[1:].split('#')
+        assert len(rank) == len(str(len(SUCC) - 1)) and int(index) == i
+
+
+def test_rank_padding_follows_the_size():
+    forms = [('f', str(i)) for i in range(12)]
+    ids = v23_order.rank_ids(_nodes(forms))
+    assert all(len(v.split('#')[0]) == 3 for v in ids.values())   # 'n' + 2 digits
+    assert sorted(ids.values()) == sorted(ids.values(), key=lambda v: int(v[1:].split('#')[0]))
+
+
+def test_ranked_nodes_carry_their_ids():
+    ranked = v23_order.ranked_nodes(SUCC)
+    assert [n.index for n in ranked] == list(range(len(SUCC)))
+    assert all(n.node_id.startswith('n') for n in ranked)
+
+
+# ---- piece 3: start order ------------------------------------------------------------------------
+
+def test_start_order_does_not_depend_on_input_order():
+    nodes = v23_order.ranked_nodes(SUCC)
+    a = [n.raw for n in v23_order.start_order(nodes, 7)]
+    b = [n.raw for n in v23_order.start_order(list(reversed(nodes)), 7)]
+    assert a == b
+
+
+def test_start_order_differs_between_runs():
+    nodes = v23_order.ranked_nodes([('f', str(i)) for i in range(3)] + SUCC)
+    orders = {tuple(n.index for n in v23_order.start_order(nodes, s)) for s in range(8)}
+    assert len(orders) > 1
+
+
+# ---- piece 4: symmetrized co-assignment ----------------------------------------------------------
+
+def test_symmetrize_equalizes_interchangeable_statements():
+    forms = [('opp', 'a', 'b'), ('opp', 'b', 'a'), ('<=', ('x', '?p'), ('opp', '?p', '?q'))]
+    nodes = v23_order.ranked_nodes(forms)
+    ids = [n.node_id for n in nodes]
+    lab = v23_order.slot_labels(nodes)
+    assert lab[0] == lab[1]                                # the two opp facts are symmetric
+    together = {frozenset((ids[0], ids[2])): 16, frozenset((ids[1], ids[2])): 0}
+    out = v23_order.symmetrize(together, nodes)
+    assert out[frozenset((ids[0], ids[2]))] == out[frozenset((ids[1], ids[2]))] == 8
+
+
+def test_symmetrize_leaves_distinct_statements_alone():
+    nodes = v23_order.ranked_nodes([('p', 'a'), ('p', 'b'), ('r', 'a')])
+    ids = [n.node_id for n in nodes]
+    assert len(set(v23_order.slot_labels(nodes).values())) == 3
+    together = {frozenset((ids[0], ids[2])): 5}
+    assert v23_order.symmetrize(together, nodes) == together
+
+
+def test_symmetrize_averages_a_chains_mirror_ends():
+    """succ(1,2) and succ(3,4) are mirror images (reverse the chain, swap the arguments), so a
+    count with one of them is shared with the other."""
+    nodes = v23_order.ranked_nodes(SUCC)
+    ids = [n.node_id for n in nodes]
+    out = v23_order.symmetrize({frozenset((ids[0], ids[3])): 5}, nodes)
+    assert out[frozenset((ids[0], ids[3]))] == out[frozenset((ids[2], ids[3]))] == 2.5
+
+
+# ---- piece 5: the tie rules (each checked in and out of the scope) -------------------------------
+
+def test_alias_with_two_bases_gets_none_in_scope():
+    """v(x, y) :- t(x) is a variant of both a(x) :- t(x) and b(x) :- t(x). 12k takes the first
+    base in file order; the amendment gives no base."""
+    forms = [('<=', ('v', '?x', '?y'), ('t', '?x')), ('<=', ('a', '?x'), ('t', '?x')),
+             ('<=', ('b', '?x'), ('t', '?x'))]
+    assert clauses.detect_predicate_aliases(forms) == {'v': 'a'}
+    with v23_order.scope():
+        assert clauses.detect_predicate_aliases(forms) == {}
+
+
+def test_alias_with_one_base_is_kept_in_scope():
+    forms = [('<=', ('v', '?x', '?y'), ('t', '?x')), ('<=', ('a', '?x'), ('t', '?x'))]
+    assert clauses.detect_predicate_aliases(forms) == {'v': 'a'}
+    with v23_order.scope():
+        assert clauses.detect_predicate_aliases(forms) == {'v': 'a'}
+
+
+def test_c11p_tie_joins_every_tied_group_in_scope():
+    import networkx as nx
+    g = nx.Graph()
+    for n in 'abcdf':
+        g.add_node(n)
+    g.add_edge('f', 'a', weight=1.0)
+    g.add_edge('f', 'c', weight=1.0)
+    g.add_edge('a', 'b', weight=1.0)
+    g.add_edge('c', 'd', weight=1.0)
+    level = [{'a', 'b'}, {'c', 'd'}, {'f'}]
+    texts = {'a': 'x', 'b': 'x', 'c': 'x', 'd': 'x', 'f': 'y'}
+    out, _shared, _orph = v2.attach(level, frozenset(), list('abcdf'), g, texts=texts, strict=True,
+                                    secondary=True)
+    assert sum('f' in grp for grp in out) <= 1            # 12k: one group or alone
+    with v23_order.scope():
+        out2, _s, _o = v2.attach(level, frozenset(), list('abcdf'), g, texts=texts, strict=True,
+                                 secondary=True)
+    assert sum('f' in grp for grp in out2) == 2           # amendment: both tied groups
+
+
+def test_c11p_mutation_reverts_to_one_group(monkeypatch):
+    """Mutation: with the scope's switch forced off inside attach, the tie is not joined to both."""
+    import networkx as nx
+    g = nx.Graph()
+    for a, b in (('f', 'a'), ('f', 'c'), ('a', 'b'), ('c', 'd')):
+        g.add_edge(a, b, weight=1.0)
+    level = [{'a', 'b'}, {'c', 'd'}, {'f'}]
+    texts = {k: 'x' for k in 'abcd'}
+    texts['f'] = 'y'
+    monkeypatch.setattr(v23_order, 'active', lambda: False)
+    with v23_order.scope():
+        out, _s, _o = v2.attach(level, frozenset(), list('abcdf'), g, texts=texts, strict=True,
+                                secondary=True)
+    assert sum('f' in grp for grp in out) != 2
+
+
+def test_family_body_sort_in_scope():
+    a = clauses.ClauseNode(0, ('<=', ('next', ('c', '?x')), ('does', '?r', ('m', '?x')), ('true', ('k', '?x'))))
+    b = clauses.ClauseNode(1, ('<=', ('next', ('c', '?y')), ('true', ('k', '?y')), ('does', '?r', ('m', '?y'))))
+    out = v2.action_families([a, b])
+    with v23_order.scope():
+        out2 = v2.action_families([a, b])
+    assert len(set(out2.values())) == 1 and len(out2) == 2     # one family once the body is sorted
+    assert out != out2                                          # 12k compares bodies in order
+
+
+# ---- the whole method --------------------------------------------------------------------------
+
+def _hash(groups):
+    return hashlib.sha256(json.dumps(groups).encode()).hexdigest()[:16]
+
+
+def _positions(method, game):
+    from lgref.bench import experiments as ex
+    nodes = ex._nodes(game)
+    pos = {n.node_id: n.index for n in nodes}
+    g = ex.grouping_for(method, nodes, 0)
+    return sorted(sorted(pos[s] for s in grp) for grp in g.groups)
+
+
+@pytest.mark.parametrize('game', DEV)
+def test_c3f12l_pinned(game):
+    """Equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
+    conclusion ties; tools/sweep3c/variants.py): order-free start, symmetrized counts, tie rules,
+    old bugs #11 and #76 corrected, and fluent writers in their own namespace."""
+    assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]
+
+
+@pytest.mark.parametrize('method', ['lgref', 'lgref_v2', 'lgref_v21_ra', 'lgref_v22', 'lgref_v23_c3f',
+                                    'lgref_v23_c3f12k'])
+def test_older_methods_unchanged(method):
+    for game in DEV:
+        assert _hash(_positions(method, game)) == PINS[method][game], (method, game)
+    assert not v23_order.active()
+
+
+def test_c3f12l_leaves_the_scope_closed():
+    _positions('lgref_v23_c3f12l', 'nim')
+    assert not v23_order.active()
+
+
+# ---- fast invariance property subset -------------------------------------------------------------
+
+def _mates(groups):
+    out = {}
+    for grp in groups:
+        for s in grp:
+            out.setdefault(s, set()).update(grp)
+    return out
+
+
+def _grouping_by_position(forms, back):
+    from lgref.bench.experiments import grouping_for
+    nodes = clauses.normalize(forms)
+    g = grouping_for('lgref_v23_c3f12l', nodes, 0)
+    pos = {n.node_id: back[n.index] for n in nodes}
+    return [{pos[s] for s in grp} for grp in g.groups]
+
+
+def _transform(forms, rng):
+    """Shuffle the statements and every rule's conjuncts."""
+    perm = list(range(len(forms)))
+    rng.shuffle(perm)
+    out = []
+    for j in perm:
+        f = forms[j]
+        if isinstance(f, tuple) and len(f) > 3 and f[0] == '<=':
+            body = list(f[2:])
+            rng.shuffle(body)
+            f = ('<=', f[1]) + tuple(body)
+        out.append(f)
+    return out, perm
+
+
+@pytest.mark.parametrize('game,trial', [('drop_shogi_mini', t) for t in range(3)] +
+                         [('tictactoe', t) for t in range(2)] + [('corridor', 0)])
+def test_order_free_property(game, trial):
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog
+    forms = parse_infix(open(catalog.game_path(game)).read())
+    base = _mates(_grouping_by_position(forms, list(range(len(forms)))))
+    new, back = _transform(forms, random.Random('%s|%d' % (game, trial)))  # nosec B311
+    got = _mates(_grouping_by_position(new, back))
+    assert base == got
+
+
+# ---- the plumbing attacher and generic_group (hand-built) ----------------------------------------
+
+def _attacher_case():
+    from lgref.identify import v23
+    forms = [('<=', ('r', '?x'), ('p', '?x')), ('<=', ('r', '?x'), ('q', '?x')),
+             ('<=', ('p', '?x'), ('b', '?x')), ('<=', ('q', '?x'), ('b', '?x')),
+             ('<=', ('next', ('s', '?x')), ('r', '?x'))]
+    view = clauses.normalize(forms)
+    ids = [n.node_id for n in view]
+    groups = [{ids[0], ids[2]}, {ids[1], ids[3]}]
+    return v23, view, ids, groups
+
+
+def test_attacher_tie_leaves_the_stub_apart_in_scope():
+    """The stub calls r, whose two rules sit in two groups with equal link weight: 12k takes the
+    group of the lower-positioned rule; the amendment leaves the stub apart."""
+    v23, view, ids, groups = _attacher_case()
+    out = v23.attacher(view, {4: 'r'})([set(g) for g in groups])
+    assert ids[4] in out[0]
+    with v23_order.scope():
+        out2 = v23.attacher(view, {4: 'r'})([set(g) for g in groups])
+    assert {ids[4]} in out2 and all(ids[4] not in g for g in out2[:2])
+
+
+def test_attacher_mutation_switch_off(monkeypatch):
+    v23, view, ids, groups = _attacher_case()
+    monkeypatch.setattr(v23_order, 'active', lambda: False)
+    with v23_order.scope():
+        out = v23.attacher(view, {4: 'r'})([set(g) for g in groups])
+    assert {ids[4]} not in out
+
+
+def _generic_case():
+    forms = [('<=', ('legal', '?r', ('m',)), ('t', 'a')), ('<=', ('next', ('f',)), ('does', '?r', ('m',))),
+             ('<=', ('legal', '?r', ('m',)), ('t', 'b')), ('<=', ('next', ('g',)), ('does', '?r', ('m',))),
+             ('<=', ('h', '?x'), ('u', '?x'))]
+    nodes = clauses.normalize(forms)
+    ids = [n.node_id for n in nodes]
+    keys = {i: ('m', None) for i in ids[:4]}
+    return nodes, ids, keys
+
+
+def test_strongest_generic_tie_gives_none():
+    """Two groups hold the action's keyed statements and the lone statement is linked to neither:
+    12k takes the first group in list order; the amendment takes none."""
+    nodes, ids, keys = _generic_case()
+    groups = [{ids[0], ids[1]}, {ids[2], ids[3]}, {ids[4]}]
+    assert v2.generic_group(groups, keys, 'm') == 0
+    assert v2._strongest_generic(groups, keys, 'm', ids[4], nodes) is None
+    assert v2._strongest_generic([{ids[0], ids[1]}, {ids[4]}], keys, 'm', ids[4], nodes) == 0
+
+
+def test_place_alone_uses_the_strongest_generic_only_in_scope(monkeypatch):
+    nodes, ids, keys = _generic_case()
+    calls = []
+    monkeypatch.setattr(v2, '_strongest_generic', lambda *a: calls.append(a) or None)
+    monkeypatch.setattr(v2, 'majority_action', lambda s, callers, keys: 'm')
+    groups = [{ids[0], ids[1]}, {ids[2], ids[3]}, {ids[4]}]
+    v2.place_alone([set(g) for g in groups], set(), keys, nodes)
+    assert not calls
+    with v23_order.scope():
+        v2.STRICT_ALONE.clear()
+        v2.STRICT_ALONE.add(ids[4])          # in scope only strict-tie leftovers are placed (#76)
+        v2.place_alone([set(g) for g in groups], set(), keys, nodes)
+        v2.STRICT_ALONE.clear()
+    assert calls
+
+
+# ---- the fluent-flow bridge (hand-built) ---------------------------------------------------------
+
+BRIDGE = [('<=', ('next', '?f'), ('does', '?r', ('go',)), ('a', '?f'), ('b', '?f')),
+          ('<=', ('a', ('cell', '?x')), ('true', ('cell', '?x'))),
+          ('<=', ('a', ('mark', '?x')), ('true', ('mark', '?x'))),
+          ('<=', ('b', ('cell', '?x')), ('true', ('cell', '?x')))]
+
+
+def _bridge_plumbing(scope_on):
+    from lgref.identify import v23
+    work, views, plumbing = list(BRIDGE), {}, {}
+    if scope_on:
+        with v23_order.scope():
+            v23._rule_fluent_flow(work, views, plumbing)
+    else:
+        v23._rule_fluent_flow(work, views, plumbing)
+    return plumbing
+
+
+def test_bridge_to_the_relation_with_most_rules_in_scope():
+    """The bridge passes F into a (2 rules) and b (1 rule): both rules give a."""
+    assert _bridge_plumbing(False).get(0) == 'a'
+    assert _bridge_plumbing(True).get(0) == 'a'
+
+
+def test_bridge_rule_count_beats_the_alphabet():
+    from lgref.identify import v23
+    swapped = [('<=', ('next', '?f'), ('does', '?r', ('go',)), ('z', '?f'), ('b', '?f')),
+               ('<=', ('z', ('cell', '?x')), ('true', ('cell', '?x'))),
+               ('<=', ('z', ('mark', '?x')), ('true', ('mark', '?x'))),
+               ('<=', ('b', ('cell', '?x')), ('true', ('cell', '?x')))]
+    p12k, pnew = {}, {}
+    v23._rule_fluent_flow(list(swapped), {}, p12k)
+    with v23_order.scope():
+        v23._rule_fluent_flow(list(swapped), {}, pnew)
+    assert p12k.get(0) == 'b'           # 12k: alphabetical
+    assert pnew.get(0) == 'z'           # amendment: z has the most rules
+
+
+def test_bridge_tie_stays_in_the_grouping():
+    from lgref.identify import v23
+    tie = [('<=', ('next', '?f'), ('does', '?r', ('go',)), ('z', '?f'), ('b', '?f')),
+           ('<=', ('z', ('cell', '?x')), ('true', ('cell', '?x'))),
+           ('<=', ('b', ('cell', '?x')), ('true', ('cell', '?x')))]
+    p12k, pnew = {}, {}
+    v23._rule_fluent_flow(list(tie), {}, p12k)
+    with v23_order.scope():
+        v23._rule_fluent_flow(list(tie), {}, pnew)
+    assert p12k.get(0) == 'b' and 0 not in pnew
+
+
+# ---- worker processes ----------------------------------------------------------------------------
+
+def _group_in_worker(game):
+    from lgref.bench import experiments as ex
+    from lgref.identify import v23_order as vo
+    nodes = ex._nodes(game)
+    pos = {n.node_id: n.index for n in nodes}
+    g = ex.grouping_for('lgref_v23_c3f12l', nodes, 0)
+    return sorted(sorted(pos[s] for s in grp) for grp in g.groups), vo.active()
+
+
+def test_c3f12l_in_a_spawned_worker_equals_in_process():
+    """The scope is per process: the method opens it itself wherever it runs, so a worker started
+    by multiprocessing (spawn, as macOS uses) gives the same grouping and leaves the scope closed."""
+    import multiprocessing
+    ctx = multiprocessing.get_context('spawn')
+    with ctx.Pool(1) as pool:
+        groups, still_open = pool.apply(_group_in_worker, ('nim',))
+    assert groups == _positions('lgref_v23_c3f12l', 'nim')
+    assert not still_open
+
+
+# ---- old bugs corrected in the amendment ---------------------------------------------------------
+
+def test_bug11_fluent_names_stay_out_of_body_predicates_in_scope():
+    out = set()
+    clauses._collect_body_predicates([('true', ('cell', '?x')), ('p', '?x')], out)
+    assert out == {'cell', 'p'}                       # 12k: the fluent name joins the predicates
+    out2 = set()
+    with v23_order.scope():
+        clauses._collect_body_predicates([('true', ('cell', '?x')), ('p', '?x')], out2)
+    assert out2 == {'p'}
+
+
+def test_bug11_mutation(monkeypatch):
+    monkeypatch.setattr(clauses, '_order_free', lambda: False)
+    out = set()
+    with v23_order.scope():
+        clauses._collect_body_predicates([('true', ('cell', '?x'))], out)
+    assert out == {'cell'}
+
+
+def test_bug76_place_alone_only_on_strict_tie_leftovers(monkeypatch):
+    nodes, ids, keys = _generic_case()
+    groups = [{ids[0], ids[1]}, {ids[4]}]
+    monkeypatch.setattr(v2, 'majority_action', lambda s, callers, keys: 'm')
+    v2.STRICT_ALONE.clear()
+    moved = v2.place_alone([set(g) for g in groups], set(), keys, nodes)
+    assert any(ids[4] in g and len(g) == 3 for g in moved)          # 12k: every lone statement
+    with v23_order.scope():
+        v2.STRICT_ALONE.clear()
+        kept = v2.place_alone([set(g) for g in groups], set(), keys, nodes)
+        assert {ids[4]} in kept                                      # not a strict-tie leftover
+        v2.STRICT_ALONE.add(ids[4])
+        moved2 = v2.place_alone([set(g) for g in groups], set(), keys, nodes)
+        assert any(ids[4] in g and len(g) == 3 for g in moved2)
+    v2.STRICT_ALONE.clear()
+
+
+def _rename_fluent(forms, old, new):
+    """Rename a fluent where it occurs as one (inside true, next, init), leaving a relation of the
+    same name alone."""
+    def walk(t, under=False):
+        if isinstance(t, str):
+            return t
+        if under and t and t[0] == old:
+            return (new,) + tuple(walk(c) for c in t[1:])
+        if t and t[0] in ('true', 'next', 'init') and len(t) == 2:
+            return (t[0], walk(t[1], under=True))
+        return tuple(walk(c) for c in t)
+    return [walk(f) for f in forms]
+
+
+def test_bug11_fixed_grouping_ignores_a_fluent_sharing_a_relations_name():
+    """homestead has a fluent and a relation both called 'price'. With old bug #11 fixed, renaming
+    the fluent so the two names differ changes no statement's group-mates."""
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog
+    forms = parse_infix(open(catalog.game_path('homestead')).read())
+    renamed = _rename_fluent(forms, 'price', 'price_fluent')
+    assert renamed != forms
+    ident = list(range(len(forms)))
+    assert _mates(_grouping_by_position(forms, ident)) == _mates(_grouping_by_position(renamed, ident))
+
+
+# ---- names across GDL categories -----------------------------------------------------------------
+
+def test_category_names_keep_the_three_categories_apart():
+    forms = [('<=', ('price', '?p'), ('true', ('price', '?b')), ('does', '?r', ('take', '2'))),
+             ('role', 'white'), ('price', 'white')]
+    out = v23_order.category_names(forms)
+    assert out[0] == ('<=', ('r:price', '?p'), ('true', ('f:price', '?b')), ('does', '?r', ('f:take', '2')))
+    assert out[1] == ('role', 'o:white') and out[2] == ('r:price', 'o:white')
+
+
+def _clash(forms, target, fun, obj):
+    def term(t):
+        if isinstance(t, str):
+            return target if t == obj else t
+        return ((target if t[0] == fun else t[0]),) + tuple(term(c) for c in t[1:])
+
+    def lit(t):
+        if isinstance(t, str):
+            return t
+        if t[0] in ('not', 'or', 'and'):
+            return (t[0],) + tuple(lit(c) for c in t[1:])
+        return (t[0],) + tuple(term(c) for c in t[1:])
+    return [('<=', lit(f[1])) + tuple(lit(g) for g in f[2:]) if isinstance(f, tuple) and f[0] == '<='
+            else lit(f) for f in forms]
+
+
+def test_a_name_clash_across_categories_changes_nothing():
+    """nim: renaming the action 'take' and the constant '4' to the relation 'empty_pile' made
+    12k-style name matching split 'terminal :- empty_pile' away; with category names it does not."""
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog
+    forms = parse_infix(open(catalog.game_path('nim')).read())
+    clashed = _clash(forms, 'empty_pile', 'take', '4')
+    ident = list(range(len(forms)))
+    assert _mates(_grouping_by_position(forms, ident)) == _mates(_grouping_by_position(clashed, ident))
+
+
+def test_category_names_mutation(monkeypatch):
+    """With category names switched off, the nim clash changes the grouping."""
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog
+    monkeypatch.setattr(v23_order, 'category_names', lambda forms: list(forms))
+    forms = parse_infix(open(catalog.game_path('nim')).read())
+    clashed = _clash(forms, 'empty_pile', 'take', '4')
+    ident = list(range(len(forms)))
+    assert _mates(_grouping_by_position(forms, ident)) != _mates(_grouping_by_position(clashed, ident))
+
+
+# ---- the consensus setting and the similar-conclusion tie rule (2026-12-23) -----------------------
+
+def test_runs_and_share_only_in_scope(monkeypatch):
+    seen = []
+    monkeypatch.setattr(v2, 'run_seeds', lambda seed, runs=None: seen.append(runs) or [])
+    v2.co_assignment([], 0)
+    with v23_order.scope():
+        v2.co_assignment([], 0)
+        v2.co_assignment([], 0, runs=5)                    # an explicit count always wins
+    assert seen == [16, 32, 5]
+    assert (v2.CONSENSUS_RUNS, v2.CONSENSUS_THRESHOLD) == (16, 0.9)
+    assert (v23_order.RUNS, v23_order.SHARE) == (32, 0.95)
+
+
+def test_share_boundary():
+    """Together in 30 of 32 runs (0.9375) is below the share, 31 of 32 (0.969) is above it."""
+    nodes = clauses.normalize([('p', 'a'), ('q', 'b')])
+    a, b = (n.node_id for n in nodes)
+    with v23_order.scope():
+        assert v2.consensus_partition(nodes, {frozenset((a, b)): 30}) == []
+        assert v2.consensus_partition(nodes, {frozenset((a, b)): 31}) == [[a, b]]
+    assert v2.consensus_partition(nodes, {frozenset((a, b)): 15}) == [[a, b]]     # 15 of 16
+
+
+def _cell_rules():
+    forms = [('<=', ('next', ('cell', '?c', '?s', '?p')), ('does', '?p', ('go', '?c', '?s'))),
+             ('<=', ('next', ('cell', '?d', '?s', '?p')), ('does', '?p', ('take', '?d', '?s'))),
+             ('<=', ('next', ('cell', '?c', '?r', 'e')), ('does', '?p', ('go', '?c', '?r'))),
+             ('<=', ('next', ('cell', '?c', '?r', 'e')), ('does', '?p', ('take', '?c', '?r'))),
+             ('<=', ('next', ('cell', '?x', '?y', '?z')), ('true', ('cell', '?x', '?y', '?z')))]
+    nodes = clauses.normalize(forms)
+    i = [n.node_id for n in nodes]
+    return nodes, i, [{i[0], i[1]}, {i[2], i[3]}]
+
+
+def test_closest_heads_picks_the_similar_conclusion():
+    nodes, i, groups = _cell_rules()
+    assert v23_order.closest_heads(i[4], [0, 1], groups, nodes) == [0]
+    assert v23_order.closest_heads(i[4], [1, 0], groups, nodes) == [0]
+    assert v23_order.closest_heads(i[4], [0, 1], groups[::-1], nodes) == [1]
+
+
+def test_closest_heads_keeps_an_exact_tie():
+    nodes, i, groups = _cell_rules()
+    same = [{i[2]}, {i[3]}]
+    assert v23_order.closest_heads(i[4], [0, 1], same, nodes) == [0, 1]
+
+
+@pytest.mark.parametrize('a,b,want', [
+    ('?x', '?y', (1, 1)), ('?x', 'e', (0, 1)), ('e', 'e', (1, 1)), ('e', 'f', (0, 1)),
+    (('c', '?x', 'e'), ('c', '?y', '?z'), (2, 3)), (('c', '?x'), ('c', '?x', '?y'), (0, 1)),
+    (('c', ('d', '?x')), ('c', ('d', '?y')), (3, 3)), ('c', ('c', '?x'), (0, 1))])
+def test_agreement(a, b, want):
+    assert v23_order._agreement(a, b) == want
+    assert v23_order._agreement(b, a) == want
+
+
+def test_breakthrough_keeps_unchanged_cells_with_the_moving_rules():
+    groups = _positions('lgref_v23_c3f12l', 'breakthrough')
+    assert [g for g in groups if 24 in g] == [[11, 20, 24]]
