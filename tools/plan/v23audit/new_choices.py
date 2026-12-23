@@ -1,8 +1,7 @@
 """The order-free amendment's own choices that no sweep varied (#648): each alternative grouped on the
-18 development originals (seed 0) and compared with V2.3 (12l), and checked for order effects on two
-small games.
+18 development originals and their 17 rewrites (seed 0) and compared with V2.3 (12l).
 
-    python tools/plan/v23audit/new_choices.py OUT.json
+    python tools/plan/v23audit/new_choices.py RUNS_DIR OUT.json          (the committed summary)
     python tools/plan/v23audit/new_choices.py --rewrites OUT.json VARIANT CACHE_DIR [GAME ...]
 
 --rewrites: one variant on the originals and the 17 rewrites at seed 0, with each input's groups (hashed)
@@ -27,7 +26,6 @@ Nothing is adopted. No game is played.
 """
 import json
 import os
-import random
 import sys
 import time
 from fractions import Fraction
@@ -37,7 +35,6 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path[:0] = [REPO, os.path.join(REPO, 'src'), HERE]
 import invariance_property as ip  # noqa: E402
 
-SMALL = ('corridor', 'breakthrough')
 REACHED = {'n': 0}
 
 
@@ -146,27 +143,6 @@ NAMES = ('base', 'heads_max', 'heads_min', 'heads_sum', 'heads_no_variables', 'h
          'start_reversed', 'standard_reversed', 'representative_first') + tuple(EDITS)
 
 
-def one(name):
-    from ggp.infix import parse_infix
-    from lgref.bench import catalog
-    patch(name)
-    rec = {'groups': {}, 'reached': {}, 'order_effects': 0, 'order_cases': 0}
-    for game in ip.DEV:
-        REACHED['n'] = 0
-        forms = parse_infix(open(catalog.game_path(game), encoding='utf-8').read())
-        base = ip.partition(forms, list(range(len(forms))))
-        rec['groups'][game] = sorted(sorted(g) for g in base)
-        rec['reached'][game] = REACHED['n']
-        if game in SMALL:
-            for kind in ('order', 'all'):
-                for trial in range(3):
-                    rng = random.Random('%s|%s|%d' % (game, kind, trial))  # nosec B311: a seeded trial
-                    new, back = ip.TRANSFORMS[kind](forms, rng)
-                    rec['order_cases'] += 1
-                    rec['order_effects'] += bool(ip.differences(base, ip.partition(new, back)))
-    return rec
-
-
 #: variants that change the consensus runs' start, which the cache key does not hold
 START_CHANGED = ('start_reversed',)
 
@@ -209,26 +185,28 @@ def main(argv):
     if argv[0] == '--rewrites':
         rewrites_run(argv[1], argv[2], argv[3], argv[4:] or ip.DEV)
         return
-    if len(argv) == 2:                  # one variant per process: the patches are never undone
-        with open(argv[0], 'w') as h:
-            json.dump(one(argv[1]), h)
-        return
-    import subprocess  # nosec B404: this script again
-    out, base = {}, None
-    for name in NAMES:
-        t, part = time.time(), argv[0] + '.' + name
-        subprocess.run([sys.executable, os.path.abspath(__file__), part, name], check=True)  # nosec B603
-        r = json.load(open(part))
-        os.remove(part)
-        base = base or r['groups']
-        out[name] = {'games': len(base), 'originals_differ': sorted(g for g in base if r['groups'][g] != base[g]),
-                     'one_statement_groups': sum(len(x) == 1 for g in r['groups'].values() for x in g),
-                     'reached_on': sorted(g for g, n in r['reached'].items() if n),
-                     'order_effects': [r['order_effects'], r['order_cases']],
-                     'groups': {g: r['groups'][g] for g in base if r['groups'][g] != base[g]}}
-        print(name, {k: v for k, v in out[name].items() if k != 'groups'}, '%.0fs' % (time.time() - t), flush=True)
-        with open(argv[0], 'w') as h:
-            json.dump(out, h, sort_keys=True)
+    folder, out = argv
+    base = json.load(open(os.path.join(folder, 'base.json')))['cells']
+    if len(base) != 18 * 18:
+        raise ValueError('the base run has %d of 324 inputs' % len(base))
+    res = {}
+    for name in NAMES[1:]:
+        got = json.load(open(os.path.join(folder, name + '.json')))['cells']
+        if set(got) != set(base):
+            raise ValueError('%s: %d inputs' % (name, len(got)))
+        differ = sorted(k for k in base if got[k][0] != base[k][0])
+        rewords = [k for k in base if not k.endswith('|original')]
+        d = {k: got[k][1] - base[k][1] for k in rewords}
+        res[name] = {
+            'games': 18, 'originals_differ': [k.split('|')[0] for k in differ if k.endswith('|original')],
+            'inputs_differ': [len(differ), len(base)], 'inputs': differ,
+            'invariance_seed0': {'cells': len(d), 'better': sum(x > 0.01 for x in d.values()),
+                                 'worse': sum(x < -0.01 for x in d.values()),
+                                 'mean': round(sum(d.values()) / len(d), 5)}}
+        print(name, res[name]['originals_differ'], res[name]['inputs_differ'], res[name]['invariance_seed0'])
+    with open(out, 'w', encoding='utf-8') as h:
+        json.dump(res, h, indent=1, sort_keys=True)
+        h.write('\n')
 
 
 if __name__ == '__main__':

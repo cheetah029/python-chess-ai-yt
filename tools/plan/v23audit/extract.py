@@ -116,7 +116,7 @@ def _executed_nodes(tree, executed):
 
 #: Files audited STATICALLY: every line, run or not (a superset of the executed path, so a branch
 #: the traced inputs never took cannot be missed). Other files are audited on their traced lines.
-STATIC = ('lgref/identify/v23.py', 'lgref/identify/v23_lone.py', 'lgref/identify/v2.py',
+STATIC = ('lgref/identify/v23.py', 'lgref/identify/v23_order.py', 'lgref/identify/v23_lone.py', 'lgref/identify/v2.py',
           'lgref/identify/cluster.py', 'lgref/identify/graph.py', 'lgref/identify/clauses.py',
           'lgref/identify/heldout_guard.py')
 

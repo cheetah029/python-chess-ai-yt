@@ -84,6 +84,12 @@ def _results(names, tables):
         elif name in tables[NEW_CHOICES]:
             r, path = tables[NEW_CHOICES][name], NEW_CHOICES
             text = 'against V2.3 (12l): groups differ on %d of %d originals' % (len(r['originals_differ']), r['games'])
+            if 'inputs_differ' in r:
+                i = r['invariance_seed0']
+                text += ', %d of %d originals and rewrites' % tuple(r['inputs_differ'])
+                text += ('; no effect' if not r['inputs_differ'][0] else
+                         '; invariance at one seed %d cells better, %d worse of %d' % (
+                             i['better'], i['worse'], i['cells']))
         else:
             raise KeyError('no result for variant ' + name)
         lines.append('%s: %s' % (name, text))
