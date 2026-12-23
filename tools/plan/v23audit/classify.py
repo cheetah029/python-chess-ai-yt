@@ -18,6 +18,8 @@ import autoclass  # noqa: E402
 import decisions as dec  # noqa: E402
 import extract  # noqa: E402
 import independent  # noqa: E402
+import nodemap  # noqa: E402
+import nodes as nd  # noqa: E402
 
 
 def decide(item):
@@ -123,7 +125,22 @@ def build(trace):
     for e in out:
         if e['kind'] == 'choice' and 'independent' not in e:
             e['found_by'] = 'audit'
-    return {'method': trace['method'], 'independent': ind, 'frozen': 'e3e9d35465b1af439fb69f4a6a87a876726dd19a',
+    for key, (cls, note, record, earlier) in sorted(dec.PROTOCOL.items()):
+        entry = {'key': key, 'kind': 'protocol', 'cls': cls, 'note': note, 'record': record}
+        if cls == dec.N:
+            entry['disclosed'] = 'not varied (audit #648, 2026-12-22): a protocol decision reported as fixed'
+        out.append(entry)
+    reg = {'items': out, 'lines': trace['lines']}
+    node_rows = [{'key': n['key'], 'col': n['col'], 'detail': n['detail'], 'how': list(n['mapped'] or ('', ''))}
+                 for n in nodemap.map_nodes(reg)]
+    pins = []
+    for rel, ls in sorted(trace['lines'].items()):
+        for name, a, b, h, entered in nd.functions(rel, set(ls)):
+            if entered:
+                pins.append({'file': rel, 'function': name, 'line': a, 'end': b, 'sha256_16': h,
+                             'nodes': sum(1 for n in node_rows if n['key'].startswith(rel + ':')
+                                          and a <= int(n['key'].split(':')[1]) <= b)})
+    return {'method': trace['method'], 'independent': ind, 'nodes': node_rows, 'functions': pins, 'frozen': 'e3e9d35465b1af439fb69f4a6a87a876726dd19a',
             'traced': trace['done'], 'lines': trace['lines'], 'items': out}
 
 

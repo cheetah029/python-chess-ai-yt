@@ -450,3 +450,108 @@ NONNUMERIC = {
 }
 for _k, _d in NONNUMERIC.items():
     CHOICES[_k] = (_d['cls'], _d['decides'], _d.get('record', ''), _d.get('earlier', ''))
+
+# ---- Decisions about V2.3 OUTSIDE the method code (user, 2026-12-22 17:23): measurement settings,
+# verdict rules, game and rewrite sets, reference sheets, reviewer setup. Each: value, varied or
+# NOT VARIED, the record or the disclosure.
+PA = 'docs/paper-a/'
+PROTOCOL = {
+    'protocol:base_games': (V, 'base games per reference rule: 200 (removal check)', PA + 'issue-631-fewer-games.md', ''),
+    'protocol:variant_games': (V, 'variant games: 50', PA + 'issue-631-fewer-games.md', ''),
+    'protocol:fewer_counts': (V, 'the three big held-out games: 25 + 1 per rule (only the touching measure could '
+                                 'check it from the records)', PA + 'issue-631-fewer-games.md', ''),
+    'protocol:validity_games': (N, 'validity games: 40, checked once, never varied', '', ''),
+    'protocol:exhaustive_limit': (N, 'games with at most 10,000 states are enumerated whole, larger ones sampled',
+                                  '', ''),
+    'protocol:variant_stop': (V, 'variant games stop at 2 x the base game length L', PA + 'issue-627-sampler-streaming.md', ''),
+    'protocol:own_play_stop': (V, 'own-play stop at 4 x L', PA + 'issue-630-own-play-stop.md', ''),
+    'protocol:stream_chunk': (S, 'streaming chunk sizes (RUN 5000, CHUNK 2000): memory only, results tested equal',
+                              PA + 'issue-627-sampler-streaming.md', ''),
+    'protocol:invariance_seeds': (V, 'invariance seeds: 5 (every subset of 1-5 re-scored for the finalists)',
+                                  PA + 'runs/sweep_3c/decision.md', ''),
+    'protocol:invariance_cell_rule': (N, "a cell is better or worse only if every seed of one side is above every seed "
+                                         "of the other (else noise)", '', ''),
+    'protocol:invariance_metric': (N, 'invariance is scored with BCubed F1 against the original grouping', '', ''),
+    'protocol:rewrite_set': (N, 'the 17 rewrites: old six, new five, five rewordings, guarded successor', '', ''),
+    'protocol:dev_games': (N, 'the 18 development games', '', ''),
+    'protocol:exp2_draws': (N, 'Experiment 2: 30 random draws', '', ''),
+    'protocol:useful_bound': (V, "a removal is useful only if exactness < the reference change's size ('<=' rescored "
+                                 'as a variation)', PA + 'runs/sweep_3c/decision.md', ''),
+    'protocol:working_first': (V, 'the removal measure: working game first, closer wins (touching, coverage, Jaccard '
+                                  'compared)', PA + 'v23-removal-measure-note.md', ''),
+    'protocol:verdict_three_parts': (N, 'strictly better = win one of removal, invariance and one-statement groups and '
+                                        'lose none (user decision #638; alternatives not measured)', '', ''),
+    'protocol:side_results': (S, 'pairs, Experiment 1 and K1/K2 are side results, not requirements (user decision)', '', ''),
+    'protocol:equal_count': (V, 'equal group count reported as a variation only (#551)',
+                             PA + 'equal-group-count-declaration.md', ''),
+    'protocol:reference_sheets': (N, 'the hand-written reference sheets of each game (the user doubts they are ground '
+                                     'truth); one sheet per game, never varied', '', ''),
+    'protocol:reviewer_setup': (V, 'blind review: combined packets, one reviewer per variant, then two more (Opus, Haiku)',
+                                PA + 'runs/sweep_3c/blind_review.md', ''),
+    'protocol:screen_margin': (N, 'sweep stage 2 drops a variant with any cell more than 0.01 below 12k at one seed', '', ''),
+    'protocol:monopoly_no_removal': (S, 'Monopoly has no removal check (user decision); rewording test only', '', ''),
+    'protocol:null_baseline': (S, 'the null is random_matched, matched to V2.3 group sizes (random_matched_v23)', '', ''),
+}
+
+# ---- Decision nodes that the mechanical rules of nodemap.py leave, judged one line at a time.
+# Key 'file:line' -> (how, reason or entry). 'part of' names a registry entry.
+_SUB = ('structural', 'a subset test between computed sets')
+_UF = ('structural', 'union-find picks the smaller root id; the components it finds do not depend on it')
+_ONE = ('structural', 'the single element of a set already checked to have one member')
+_HOLD = ('structural', 'the group that holds a given statement (groups are disjoint)')
+_IDX = ('structural', 'builds an index or a count from a dict; the result does not depend on iteration order')
+_ALL = ('structural', 'an all-or-nothing check that stops at the first failure; the outcome does not depend on '
+                      'the order it checks in')
+_MAX = ('structural', 'a maximum search; ties are collected, not broken by order')
+NODE_LINES = {
+    'lgref/bench/methods.py:177': ('part of', 'choice:min_group_size'),
+    'lgref/bench/methods.py:931': _HOLD, 'lgref/bench/methods.py:940': _HOLD, 'lgref/bench/methods.py:941': _HOLD,
+    'lgref/identify/clauses.py:233': _ALL, 'lgref/identify/clauses.py:243': _ALL,
+    'lgref/identify/clauses.py:255': _SUB,
+    'lgref/identify/clauses.py:601': ('part of', 'choice:ind_006'),
+    'lgref/identify/clauses.py:748': ('part of', 'lgref/identify/clauses.py:713:default:1'),
+    'lgref/identify/cluster.py:299': ('part of', 'lgref/identify/cluster.py:125:constant:0.25'),
+    'lgref/identify/cluster.py:356': ('part of', 'lgref/identify/cluster.py:322:constant:0.03'),
+    'lgref/identify/cluster.py:407': ('part of', 'choice:min_group_size'),
+    'lgref/identify/cluster.py:493': _SUB, 'lgref/identify/cluster.py:582': _SUB, 'lgref/identify/cluster.py:595': _IDX,
+    'lgref/identify/graph.py:148': _IDX, 'lgref/identify/graph.py:189': _IDX, 'lgref/identify/graph.py:231': _IDX,
+    'lgref/identify/graph.py:252': _IDX,
+    'lgref/identify/graph.py:205': ('part of', 'lgref/identify/graph.py:65:constant:20'),
+    'lgref/identify/graph.py:208': ('part of', 'lgref/identify/graph.py:61:constant:0.08'),
+    'lgref/identify/v2.py:158': ('part of', 'choice:ind_049'),
+    'lgref/identify/v2.py:209': _MAX, 'lgref/identify/v2.py:231': ('structural', 'a merge joins more than one cluster'),
+    'lgref/identify/v2.py:226': _UF, 'lgref/identify/v2.py:284': _UF, 'lgref/identify/v2.py:390': _UF,
+    'lgref/identify/v2.py:1196': _UF, 'lgref/identify/v2.py:1363': _UF,
+    'lgref/identify/v2.py:268': ('part of', 'lgref/identify/v2.py:74:constant:\'components\''),
+    'lgref/identify/v2.py:374': ('structural', 'a non-positive affinity is no partner'),
+    'lgref/identify/v2.py:469': _IDX, 'lgref/identify/v2.py:521': _IDX, 'lgref/identify/v2.py:525': _IDX,
+    'lgref/identify/v2.py:557': _IDX, 'lgref/identify/v2.py:565': _ALL, 'lgref/identify/v2.py:570': _ALL,
+    'lgref/identify/v2.py:605': _IDX, 'lgref/identify/v2.py:615': _ALL, 'lgref/identify/v2.py:617': _ALL,
+    'lgref/identify/v2.py:532': ('part of', 'lgref/bench/methods.py:880:literal:1'),
+    'lgref/identify/v2.py:568': ('part of', 'lgref/bench/methods.py:880:literal:1'),
+    'lgref/identify/v2.py:621': _ONE, 'lgref/identify/v2.py:652': _ONE, 'lgref/identify/v2.py:655': _ONE,
+    'lgref/identify/v2.py:659': _IDX, 'lgref/identify/v2.py:695': _IDX,
+    'lgref/identify/v2.py:733': ('part of', 'lgref/identify/v2.py:734:literal:2'),
+    'lgref/identify/v2.py:784': _ONE, 'lgref/identify/v2.py:792': _IDX, 'lgref/identify/v2.py:811': _ONE,
+    'lgref/identify/v2.py:994': _ONE, 'lgref/identify/v2.py:1219': _IDX,
+    'lgref/identify/v2.py:1221': ('structural', 'a statement that reads a fluent or an action is not static'),
+    'lgref/identify/v2.py:1354': ('structural', 'only positive weights count'),
+    'lgref/identify/v2.py:1357': _MAX,
+    'lgref/identify/v2.py:1374': ('part of', 'lgref/identify/v2.py:1297:constant:0.03'),
+    'lgref/identify/v2.py:1409': _IDX, 'lgref/identify/v2.py:1693': _SUB, 'lgref/identify/v2.py:1704': _IDX,
+    'lgref/identify/v23.py:163': _ALL, 'lgref/identify/v23.py:221': _ALL, 'lgref/identify/v23.py:247': _IDX,
+    'lgref/identify/v23.py:291': ('part of', 'choice:ind_025'),
+    'lgref/identify/v23.py:310': _SUB, 'lgref/identify/v23.py:317': ('part of', 'choice:ind_016'),
+    'lgref/identify/v23.py:366': ('part of', 'choice:ind_024'), 'lgref/identify/v23.py:463': ('part of', 'choice:ind_027'),
+    'lgref/identify/v23.py:457': ('part of', 'choice:name_sorted_rewriting'),
+    'lgref/identify/v23.py:424': ('part of', 'choice:ind_019'),
+    'lgref/identify/v23.py:483': _ONE, 'lgref/identify/v23.py:489': ('structural', 'the head must have both positions'),
+    'lgref/identify/v23.py:710': ('part of', 'choice:ind_032'),
+    'lgref/identify/v23.py:757': _IDX, 'lgref/identify/v23.py:810': _IDX,
+    'lgref/identify/v23.py:812': ('part of', 'choice:ind_014'),
+    'lgref/identify/v23.py:908': ('part of', 'choice:class_representative'),
+    'lgref/identify/v23.py:945': _IDX, 'lgref/identify/v23.py:1139': _IDX, 'lgref/identify/v23.py:1142': _IDX,
+    'lgref/identify/v23.py:1145': _ONE,
+    'lgref/identify/v23_lone.py:126': _SUB, 'lgref/identify/v23_lone.py:164': _ONE,
+    'lgref/identify/v23_lone.py:172': _ONE,
+}

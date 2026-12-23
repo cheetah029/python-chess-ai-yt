@@ -54,7 +54,7 @@ def stale(registry, root=REPO):
     """Entries whose file line no longer reads as recorded."""
     out = []
     for e in registry['items']:
-        if e['kind'] == 'choice':
+        if e['kind'] in ('choice', 'protocol'):
             continue
         path = os.path.join(root, e['file'])
         text = open(path).read().split('\n') if os.path.exists(path) else []
@@ -76,6 +76,33 @@ def record_exists(record, root=REPO):
     return not anchor or any(line.startswith(anchor) for line in open(full, encoding='utf-8'))
 
 
+def node_problems(registry, root=REPO):
+    """Every decision-bearing node is mapped, the stored node list is the one the code gives now, and
+    every entered function's source hash is unchanged (else it needs re-review)."""
+    import nodemap
+    import nodes as nd
+    out = []
+    now = nodemap.map_nodes(registry, root)
+    keys = {e['key'] for e in registry['items']}
+    for n in now:
+        if not n['mapped']:
+            out.append('unmapped decision node: %s %s' % (n['key'], n['detail']))
+        elif n['mapped'][0] == 'part of' and not n['mapped'][1].startswith('its comparisons') \
+                and n['mapped'][1] not in keys:
+            out.append('decision node mapped to a missing entry: %s -> %s' % (n['key'], n['mapped'][1]))
+    stored = sorted((n['key'], n['col'], n['detail']) for n in registry.get('nodes', []))
+    if stored != sorted((n['key'], n['col'], n['detail']) for n in now):
+        out.append('the decision nodes changed since the registry was built: re-review')
+    cache = {}
+    for p in registry.get('functions', []):
+        if p['file'] not in cache:
+            cache[p['file']] = {(name, a): h for name, a, _b, h, _e in nd.functions(p['file'], set(), root)}
+        hashes = cache[p['file']]
+        if hashes.get((p['function'], p['line'])) != p['sha256_16']:
+            out.append('function source changed: %s %s' % (p['file'], p['function']))
+    return out
+
+
 def problems(registry, root=REPO):
     """Every reason the registry is incomplete or wrong; empty when it is right."""
     out = ['unregistered: ' + k for k in unregistered(registry, root)]
@@ -83,6 +110,7 @@ def problems(registry, root=REPO):
     keys = {e['key'] for e in registry['items']}
     out += ['missing choice: ' + k for k in CHOICE_KEYS if k not in keys]
     by = {e['key']: e for e in registry['items']}
+    out += node_problems(registry, root)
     ind = registry.get('independent', [])
     if len(ind) != 108:
         out.append('the independent list has %d items, not 108' % len(ind))
@@ -96,6 +124,8 @@ def problems(registry, root=REPO):
         if r.get('bug') and not r.get('bug_why'):
             out.append('independent #%d is a bug without an explanation' % r['n'])
     for e in registry['items']:
+        if e['kind'] == 'protocol' and e['cls'] == 'varied' and not record_exists(e['record'], root):
+            out.append('protocol entry without an existing record: ' + e['key'])
         if e['kind'] == 'choice' and not e.get('independent') and e.get('found_by') != 'audit':
             out.append('choice neither in the independent list nor found by the audit: ' + e['key'])
         if e['key'].startswith('choice:ind_'):

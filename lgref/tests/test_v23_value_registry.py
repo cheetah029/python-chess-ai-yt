@@ -200,3 +200,123 @@ def test_an_unmapped_independent_item_fails(registry):
     ind = [dict(r, key='choice:no_such') if r['n'] == 90 else r for r in registry['independent']]
     got = check.problems(dict(registry, independent=ind))
     assert 'independent #90 maps to no registry entry' in got
+
+
+# ---- node-level coverage, function pins and the protocol section -----------------------------
+
+def test_every_decision_node_is_mapped(registry):
+    import nodemap
+    nodes = nodemap.map_nodes(registry)
+    assert len(nodes) > 1800
+    assert [n['key'] for n in nodes if not n['mapped']] == []
+
+
+def test_node_rules_on_a_hand_built_module(tmp_path):
+    import nodemap
+    import nodes as nd
+    text = textwrap.dedent('''\
+        def f(xs, w):
+            best = max(xs, key=len)
+            if isinstance(w, str):
+                return best
+            for x in xs:
+                if x > w:
+                    return x
+            return sorted(xs)
+        ''')
+    (tmp_path / 'fake.py').write_text(text)
+    found = nd.decision_nodes('fake.py', set(range(1, 10)), root=str(tmp_path))
+    kinds = sorted({(n['kind'], n['detail']) for n in found})
+    assert ('call', 'max(key=)') in kinds and ('firstmatch', 'for-loop with break/return') in kinds
+    assert ('compare', 'Gt') in kinds and ('call', 'sorted') in kinds
+    reg = {'items': [], 'lines': {'fake.py': list(range(1, 10))}}
+    mapped = {(n['line'], n['kind']): n['mapped'] for n in nodemap.map_nodes(reg, root=str(tmp_path))}
+    assert mapped[(3, 'test')] is not None              # the isinstance test is structural
+    assert mapped[(6, 'compare')] is None               # x > w needs a judgement: unmapped
+    assert mapped[(5, 'firstmatch')] is None
+
+
+def test_a_changed_function_needs_re_review(tmp_path, registry):
+    import shutil
+    for rel in registry['lines']:
+        dest = tmp_path / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(os.path.join(REPO, rel), dest)
+    pin = next(p for p in registry['functions'] if p['function'] == 'place_lone')
+    path = tmp_path / pin['file']
+    text = path.read_text().split('\n')
+    text[pin['line']] = text[pin['line']] + '  # edited'
+    path.write_text('\n'.join(text))
+    got = check.node_problems(registry, root=str(tmp_path))
+    assert 'function source changed: %s place_lone' % pin['file'] in got
+
+
+def test_every_traced_function_is_pinned(registry):
+    pinned = {(p['file'], p['function']) for p in registry['functions']}
+    assert ('lgref/identify/v23_lone.py', 'place_lone') in pinned
+    assert ('lgref/identify/v2.py', 'attach') in pinned
+    assert len(pinned) > 150
+
+
+def test_protocol_decisions_are_registered(registry):
+    proto = {e['key']: e for e in registry['items'] if e['kind'] == 'protocol'}
+    for key in ('protocol:base_games', 'protocol:validity_games', 'protocol:own_play_stop', 'protocol:useful_bound',
+                'protocol:working_first', 'protocol:verdict_three_parts', 'protocol:rewrite_set',
+                'protocol:dev_games', 'protocol:reference_sheets', 'protocol:reviewer_setup',
+                'protocol:invariance_seeds', 'protocol:exp2_draws'):
+        assert key in proto, key
+    for e in proto.values():
+        assert e['cls'] in check.CLASSES
+        assert e['cls'] != 'NOT VARIED' or e['disclosed']
+        assert e['cls'] != 'varied' or check.record_exists(e['record'])
+
+
+# ---- the invariance property guard (fast subset; the full run is tools/plan/v23audit/invariance_property.py)
+
+KNOWN_ORDER_EFFECTS = {
+    # (game, transformation, trial): statements whose group-mates change, and the registry decisions
+    # the attribution tool traced them to (tools/plan/v23audit/attribute.py). After the amendment that
+    # makes these decisions order-free, this table must become empty.
+    ('tictactoe', 'order', 2): ([12, 13, 14, 15, 16, 17, 18, 23, 24, 35, 36, 37],
+                                ('choice:consensus_shuffle_from_input_order', 'choice:ind_001')),
+    ('corridor', 'conjuncts', 2): ([12, 13, 14, 25, 28, 31, 32], ('choice:ind_057',)),
+}
+
+
+@pytest.mark.parametrize('case', sorted(KNOWN_ORDER_EFFECTS))
+def test_known_order_effects_are_registered_decisions(case, registry):
+    import random
+    import invariance_property as ip
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog
+    game, kind, trial = case
+    forms = parse_infix(open(catalog.game_path(game)).read())
+    base = ip.partition(forms, list(range(len(forms))))
+    new, back = ip.TRANSFORMS[kind](forms, random.Random('%s|%s|%d' % (game, kind, trial)))
+    changed, causes = KNOWN_ORDER_EFFECTS[case]
+    assert ip.differences(base, ip.partition(new, back)) == changed
+    by = {e['key']: e for e in registry['items']}
+    for key in causes:
+        assert key in by and by[key]['priority'] in (1, 2), key
+
+
+@pytest.mark.parametrize('game', ['montyhall', 'nim', 'tictactoe'])
+def test_renaming_never_changes_the_grouping(game):
+    import random
+    import invariance_property as ip
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog
+    forms = parse_infix(open(catalog.game_path(game)).read())
+    base = ip.partition(forms, list(range(len(forms))))
+    for kind in ('variables', 'names'):
+        for trial in range(2):
+            new, back = ip.TRANSFORMS[kind](forms, random.Random('%s|%s|%d' % (game, kind, trial)))
+            assert ip.differences(base, ip.partition(new, back)) == [], (game, kind, trial)
+
+
+def test_differences_compares_group_mates():
+    import invariance_property as ip
+    a = frozenset([frozenset([0, 1]), frozenset([2])])
+    b = frozenset([frozenset([0]), frozenset([1, 2])])
+    assert ip.differences(a, a) == []
+    assert ip.differences(a, b) == [0, 1, 2]
