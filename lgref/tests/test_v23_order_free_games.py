@@ -20,7 +20,8 @@ import order_free_check as ofc  # noqa: E402
 HAND = ofc.hand_built()
 NAMES = ('same_shape_conditions', 'alias_chain', 'two_bridges_one_relation', 'one_bridge_two_relations',
          'or_branches', 'distinct_arguments', 'mirror_roles', 'stub_chain_by_name', 'shared_names',
-         'helper_two_subjects', 'helper_three_subjects', 'helper_four_subjects')
+         'helper_two_subjects', 'helper_three_subjects', 'helper_four_subjects',
+         'frame_cases_one_action')
 
 
 def test_the_hand_built_games_are_all_there():
@@ -51,6 +52,20 @@ def test_no_pick_hides_behind_the_standard_form(game, monkeypatch):
     monkeypatch.setattr(v23_order, 'standard_form', lambda forms: (list(forms), list(range(len(forms)))))
     rows = ofc.check(game, HAND[game], kinds=('order', 'conjuncts'), trials=4, method='lgref_v23')
     assert [(r['kind'], r['trial'], r['changed']) for r in rows if r['changed']] == []
+
+
+def test_cases_of_one_action_are_not_a_family():
+    """Found by blind review on Royal Chess, not by any development check: with the action blanked, the frame
+    cases of jump_capture became equal up to variable names and were split off as families (8cf9d2d)."""
+    import family_check
+    forms = HAND['frame_cases_one_action']
+    at = {k: [i for i, f in enumerate(forms) if f[0] == '<=' and f[1][0] == 'next' and f[1][1][0] == k]
+          for k in ('cell', 'count')}
+    found, _twins, _sizes, _n = family_check.read(forms, final=True)
+    assert [m for m, _a in found] == [at['count']] and len(found[0][1]) == 2
+    jump = [i for i in at['cell'] if forms[i][2][2][0] == 'jump']
+    groups = ip.partition(forms, list(range(len(forms))), 'lgref_v23')
+    assert len(jump) == 6 and any(set(jump) <= g for g in groups)
 
 
 def test_v23_calls_no_rule_outside_its_scope():

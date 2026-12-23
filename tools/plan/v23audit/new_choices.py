@@ -82,6 +82,12 @@ EDITS = {
     'pool_tie_to_group': ('pool_fragments', 'to_frag >= to_group', 'to_frag > to_group'),
     'strays_tie_stay': ('_strays', 'tied = [j for j in tied if len(groups[j]) == size]', 'tied = list(tied)'),
     'definitions_count_only': ('definitions_whole', ' and not order_free:', ' and False:'),
+    # families (#653): 1b373b4 asks for two actions; family_any is 8cf9d2d, family_narrow drops a one-action
+    # class only when its statements have conditions besides the action
+    'family_any': ('action_families', 'if v23_order.active() and len(set()', 'if False and len(set()'),
+    'family_narrow': ('action_families', '(actions[m] for m in members))) < 2:',
+                      '(actions[m] for m in members))) < 2 \\\n                and any(_has_other_conditions(n.raw)'
+                      ' for n in nodes if n.node_id in members):'),
     'definitions_actions_first': ('definitions_whole', ' and not order_free:', ':'),
     'definitions_tie_hash': ('definitions_whole', '                tied = []\n',
                              '                tied = [ranked[0][1]]\n'),
@@ -92,7 +98,13 @@ EDITS = {
 }
 
 
+def _has_other_conditions(raw):
+    return any(not (isinstance(g, tuple) and g[0] == 'does') for g in raw[2:]) if raw[0] == '<=' else False
+
+
 def edit(name):
+    from lgref.identify import v2
+    v2.__dict__['_has_other_conditions'] = _has_other_conditions
     source_edit(*EDITS[name])
 
 
@@ -214,7 +226,8 @@ def patch_one(name):
 
 NAMES = ('base', 'heads_max', 'heads_min', 'heads_sum', 'heads_no_variables', 'heads_name_only', 'ranks_reversed',
          'start_reversed', 'standard_reversed', 'standard_opposite',
-         'representative_first') + tuple(e for e in EDITS if e != 'definitions_actions_first')
+         'representative_first') + tuple(e for e in EDITS if e not in ('definitions_actions_first', 'family_any',
+                                                                       'family_narrow'))
 
 
 #: variants that change the consensus runs' start, which the cache key does not hold
