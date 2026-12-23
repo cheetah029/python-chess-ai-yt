@@ -1241,14 +1241,15 @@ def lgref_v23_c3f12k(nodes, seed=0, together=None, **_kw):
 #: The development method frozen as V2.3 (lgref-v23-freeze.md): the one
 #: place that says which it is. `lgref_v23` and `random_matched_v23`
 #: follow it.
-V23_FROZEN = 'lgref_v23_c3f12k'
+V23_FROZEN = 'lgref_v23_c3f12l'
 
 
 def lgref_v23(nodes, seed=0, together=None, **_kw):
     """LGREF V2.3, FROZEN (lgref-v23-freeze.md): the development method
-    named by `V23_FROZEN` (amendment 12k, #634), the same grouping under
-    V2.3's own name. The development name stays: every record made
-    before the freeze carries it (runs/final_12k)."""
+    named by `V23_FROZEN` (the order-free amendment 12l, #653), the same
+    grouping under V2.3's own name. V2.3 was first frozen as 12k at
+    e3e9d35 (#634); 12k keeps its development name and its records
+    (runs/final_12k)."""
     grouping = V2_METHODS[V23_FROZEN](nodes, seed=seed, together=together)
     grouping.method = 'lgref_v23'
     return grouping
