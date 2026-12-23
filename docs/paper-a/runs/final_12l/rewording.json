@@ -1,0 +1,55 @@
+{
+ "12k": {
+  "better": 17,
+  "games_with_a_worse_cell": [
+   "corridor",
+   "homestead",
+   "light_cycles_3p",
+   "nim"
+  ],
+  "mean": 0.00303,
+  "same": 284,
+  "worse": {
+   "corridor legal_helper": -0.0254,
+   "homestead extract": -0.0136,
+   "light_cycles_3p duplicate": -0.0992,
+   "nim inline": -0.0367,
+   "nim share_condition": -0.0336
+  }
+ },
+ "C3F": {
+  "better": 19,
+  "games_with_a_worse_cell": [
+   "corridor",
+   "dropthree",
+   "light_cycles_3p",
+   "nim"
+  ],
+  "mean": 0.00317,
+  "same": 282,
+  "worse": {
+   "corridor legal_helper": -0.0254,
+   "dropthree unfold_cases": -0.0136,
+   "light_cycles_3p duplicate": -0.0992,
+   "nim inline": -0.0367,
+   "nim share_condition": -0.0336
+  }
+ },
+ "V2.2": {
+  "better": 148,
+  "games_with_a_worse_cell": [
+   "dropthree",
+   "kriegmnk_5_5_4",
+   "light_cycles_3p",
+   "nim"
+  ],
+  "mean": 0.0534,
+  "same": 154,
+  "worse": {
+   "dropthree unfold_cases": -0.0136,
+   "kriegmnk_5_5_4 duplicate": -0.0045,
+   "light_cycles_3p duplicate": -0.0992,
+   "nim inline": -0.0367
+  }
+ }
+}
