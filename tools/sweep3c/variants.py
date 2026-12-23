@@ -25,6 +25,7 @@ CONSTS = {
     'cluster.DEFAULT_OVERLAP_THRESHOLD': ('overlap_threshold',),
     'graph.UBIQUITOUS_READ_FRACTION': (),
     'graph.MIN_CLAUSES_FOR_UBIQUITY_CUT': (),
+    'v2.SPLIT_RULE': (),
 }
 # calibrate_resolution's bounds have no module constant
 BOUNDS = ('lo', 'hi', 'steps')
@@ -113,12 +114,167 @@ def apply(spec):
                                   type({'lo': 0.5, 'hi': 64.0, 'steps': 10}[name])(value))
             assert hit == 1, hit
             notes.append('resolution %s=%s' % (name, value))
+        elif kind == 'patch':
+            _PATCHES[name]()
+            notes.append('patch=' + name)
         elif kind == 'algo':
             cluster._base_communities = _igraph_detector(name)
             notes.append('algo=' + name)
         else:
             raise ValueError(kind)
     return '; '.join(notes)
+
+
+# ---- amendment 9's declared alternatives (added 2026-12-22, after the freeze) ----
+_F1 = {'pieces': [], 'singles': set()}
+
+
+def _track_f1():
+    """Wrap v2.key_level so the F1 split of each community's unkeyed remainder is recorded:
+    'pieces' = the 2+ pieces other than the largest of a remainder that split, 'singles' = its
+    one-statement pieces. Reset at every call (identify calls key_level once, then attach)."""
+    from lgref.identify import v2
+    if getattr(v2.key_level, '_sweep', False):
+        return
+    orig = v2.key_level
+
+    def key_level(communities, setup, keys, adjacency=None):
+        _F1['pieces'], _F1['singles'] = [], set()
+        if adjacency is not None:
+            setup_ = frozenset(setup)
+            keyed = set()
+            by_key = {}
+            for n, key in keys.items():
+                if n not in setup_:
+                    by_key.setdefault(key, set()).add(n)
+            keyed = set().union(*by_key.values()) if by_key else set()
+            for core, _shared in communities:
+                rest = set(core) - setup_ - keyed
+                if not rest:
+                    continue
+                pieces = v2.connected_pieces(rest, adjacency)
+                if len(pieces) < 2:
+                    continue
+                big = sorted((p for p in pieces if len(p) > 1), key=lambda p: (-len(p), sorted(p)))
+                _F1['pieces'].extend(frozenset(p) for p in big[1:])
+                _F1['singles'].update(next(iter(p)) for p in pieces if len(p) == 1)
+        return orig(communities, setup, keys, adjacency)
+    key_level._sweep = True
+    v2.key_level = key_level
+
+
+def _p_f1_positive():
+    """Connectivity = only edges with positive C7 weight (the weighted graph), not any typed edge."""
+    from lgref.identify import cluster, graph, v2
+    orig = graph.ClauseGraph.neighbours
+
+    def neighbours(self, node_id, kinds=None):
+        wg = self.__dict__.get('_sweep_wg')
+        if wg is None:
+            wg = cluster.weighted_graph(self, v2.WEIGHTS)
+            self.__dict__['_sweep_wg'] = wg
+        return [y for y in orig(self, node_id, kinds)
+                if wg.has_edge(node_id, y) and wg[node_id][y]['weight'] > 0]
+    graph.ClauseGraph.neighbours = neighbours
+
+
+def _p_f1_final():
+    """F1 splits every group of the final level (after C11'), and C11' runs again on the pieces."""
+    from lgref.identify import v2
+    from lgref.identify.graph import ClauseGraph
+    orig = v2.attach
+
+    def attach(rule_level, setup, node_ids, g, **kw):
+        groups, shared, orphans = orig(rule_level, setup, node_ids, g, **kw)
+        nodes = kw.get('pool_nodes')
+        if nodes is None:
+            return groups, shared, orphans
+        cg = ClauseGraph(nodes)
+        adj = {n.node_id: set(cg.neighbours(n.node_id)) for n in nodes}
+        setup_ = frozenset(setup)
+        pieces = []
+        for grp in groups:
+            if frozenset(grp) == setup_:
+                continue
+            pieces.extend(v2.connected_pieces(set(grp), adj))
+        if len(pieces) == len([x for x in groups if frozenset(x) != setup_]):
+            return groups, shared, orphans
+        return orig(pieces + ([set(setup_)] if setup_ else []), setup, node_ids, g, **kw)
+    v2.attach = attach
+
+
+def _p_f1_piece_unit():
+    """A 2+ piece of a split remainder (all but the largest) is also re-attached through C11' as a
+    unit: it joins the group of 2+ (not itself such a piece) at its highest positive mean C7
+    weight; ties by the smallest sorted member list; all decided at once."""
+    from lgref.identify import v2
+    _track_f1()
+    orig = v2.attach
+
+    def attach(rule_level, setup, node_ids, g, **kw):
+        marked = set(_F1['pieces'])
+        setup_ = frozenset(setup)
+        units = [frozenset(u) for u in rule_level]
+        targets = [u for u in units if len(u) > 1 and u != setup_ and u not in marked]
+        moves = {}
+        for u in units:
+            if u not in marked:
+                continue
+            best = None
+            for t in targets:
+                a = v2.affinity_weight(u, t, None, g)
+                if a <= (0.0,):
+                    continue
+                if best is None or a > best[0] or (a == best[0] and sorted(t) < sorted(best[1])):
+                    best = (a, t)
+            if best is not None:
+                moves[u] = best[1]
+        if not moves:
+            return orig(rule_level, setup, node_ids, g, **kw)
+        grow = {}
+        for u, t in moves.items():
+            grow.setdefault(t, set()).update(u)
+        level = []
+        for u in units:
+            if u in moves:
+                continue
+            level.append(set(u) | grow.get(u, set()))
+        return orig(level, setup, node_ids, g, **kw)
+    v2.attach = attach
+
+
+def _p_f1_strongest():
+    """A one-statement piece of a split remainder re-attaches to the group of its strongest single
+    C7 edge (max, not mean). Applied through v2.affinity_weight for those fragments only."""
+    from lgref.identify import v2
+    _track_f1()
+    orig = v2.affinity_weight
+
+    def affinity_weight(a, b, together, g, runs=v2.CONSENSUS_RUNS):
+        if len(a) == 1 and next(iter(a)) in _F1['singles']:
+            x = next(iter(a))
+            w = [g[x][y]['weight'] for y in b if g.has_edge(x, y)]
+            return (round(max(w) if w else 0.0, v2._DIGITS),)
+        return orig(a, b, together, g, runs)
+    v2.affinity_weight = affinity_weight
+
+
+def _p_f2_all():
+    """F2's test: a stub is not plumbing only if EVERY `does` move is a term (declared: if any is).
+    The declaration's table lists 'any' as the alternative, which is the declared rule itself
+    (not plumbing unless every move is a variable = not plumbing if any move is a term); the
+    distinct alternative is 'all'."""
+    from lgref.identify import v23
+
+    def _names_an_action(form):
+        does = [g for g in v23._body(form) if isinstance(g, tuple) and len(g) == 3 and g[0] == 'does']
+        return bool(does) and all(not v23._is_var(g[2]) for g in does)
+    v23._names_an_action = _names_an_action
+
+
+_PATCHES = {'f1_positive': _p_f1_positive, 'f1_final': _p_f1_final,
+            'f1_piece_unit': _p_f1_piece_unit, 'f1_strongest': _p_f1_strongest,
+            'f2_all': _p_f2_all}
 
 
 def _w(edge, x):
@@ -149,6 +305,13 @@ def build():
         out['share_%s' % t] = [('const', 'v2.CONSENSUS_THRESHOLD', t)]
     for e in (0.0, 0.0625, 0.1):
         out['tie_eps_%s' % e] = [('const', 'v2.POOL_TIE_EPS', e)]
+    for x in (0.1, 0.5, 0.75):   # added 2026-12-22 after the freeze: never varied before
+        out['overlap_%s' % x] = [('const', 'cluster.DEFAULT_OVERLAP_THRESHOLD', x)]
+    for n in (10, 30, 40):
+        out['ubiq_min_%d' % n] = [('const', 'graph.MIN_CLAUSES_FOR_UBIQUITY_CUT', n)]
+    out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
+    for name in _PATCHES:
+        out['a9_' + name] = [('patch', name, '')]
     for a in ('leiden', 'infomap', 'walktrap', 'fastgreedy', 'label_propagation', 'leading_eigenvector'):
         out['algo_' + a] = [('algo', a, '')]
     return out
