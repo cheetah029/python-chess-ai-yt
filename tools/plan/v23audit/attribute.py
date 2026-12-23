@@ -44,7 +44,7 @@ def case(forms, game, kind, trial, patch=None):
     from lgref.identify import v2
     rec = []
     orig_co = v2.co_assignment
-    if patch in ('consensus', 'both', 'all'):
+    if patch in ('consensus', 'both'):
         def co(nodes, *a, **k):
             return orig_co(sorted(nodes, key=_content_key), *a, **k)
         v2.co_assignment = co
@@ -59,13 +59,30 @@ def case(forms, game, kind, trial, patch=None):
         v2._canonical_rule = _canonical_sorted
     from lgref.identify import clauses
     orig_id = clauses.ClauseNode.node_id
+    orig_norm = clauses.normalize
     if patch == 'all':
-        import hashlib
+        # name- and order-free ids and consensus order: a Weisfeiler-Lehman label of each statement over
+        # the statement graph and the atoms it shares, with no argument paths (the screen's
+        # _content_order_total(paths=False)); statements equal under it are interchangeable
+        sys.path.insert(0, '/Users/ag/Code/python-chess-ai-yt/.agents/sweep3c')
+        from tools.sweep3c import variants as sv
+
+        def norm(forms, *a, **k):
+            nodes = orig_norm(forms, *a, **k)
+            ordered = sv._content_order_total(nodes, paths=False)
+            AUDIT_IDS.clear()
+            for rank, n in enumerate(ordered):
+                AUDIT_IDS[id(n)] = 'n%04d' % rank
+            return nodes
 
         def content_id(self):
-            return '{}#{}'.format(self.head_predicate or '?',
-                                  hashlib.sha256(repr(_sorted_raw(self.raw)).encode()).hexdigest()[:12])
+            return AUDIT_IDS.get(id(self)) or orig_id.fget(self)
         clauses.ClauseNode.node_id = property(content_id)
+        clauses.normalize = norm
+
+        def co2(nodes, *a, **k):
+            return orig_co(sorted(nodes, key=lambda n: n.node_id), *a, **k)
+        v2.co_assignment = co2
     try:
         def run(fs, back):
             rec.clear()
@@ -83,6 +100,7 @@ def case(forms, game, kind, trial, patch=None):
         v2._canonical_rule = ORIG_CANON
         v2.co_assignment = orig_co
         clauses.ClauseNode.node_id = orig_id
+        clauses.normalize = orig_norm
     return ip.differences(b, t), bc == tc
 
 
@@ -123,6 +141,7 @@ def main(src, out):
 
 
 ORIG_CANON = None
+AUDIT_IDS = {}
 
 if __name__ == '__main__':
     main(*sys.argv[1:3])
