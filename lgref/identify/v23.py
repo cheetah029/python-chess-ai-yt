@@ -213,12 +213,32 @@ def _defined(forms):
     return out
 
 
+def _replaced(term, name_of):
+    """`term` with every name `t` replaced by `name_of(t)`; variables stay."""
+    if isinstance(term, tuple):
+        return tuple(_replaced(c, name_of) for c in term)
+    return term if _is_var(term) else name_of(term)
+
+
+def _exact(form):
+    """A text equal for two statements exactly when they differ only in variable names and in the order
+    of conditions (`v23_order.canonical_body`)."""
+    from lgref.identify import v23_order
+    if _is_rule(form):
+        return repr(v23_order.canonical_body(form[1], form[2:]))
+    return repr(v23_order.canonical_body(form, ()))
+
+
 def _canonical_rules(forms, indices, names, rep=None):
     """The rules at `indices` with every name in `names` replaced by one
     placeholder, every other name by its class representative `rep`, and
     variables renamed in order of first appearance, as a sorted tuple (a
-    multiset)."""
+    multiset). In V2.3's final amendment (#653) by `canonical_body`."""
+    from lgref.identify import v23_order
     rep = rep or {}
+    if v23_order.active():
+        return tuple(sorted(_exact(_replaced(forms[i], lambda t: '\x00self' if t in names else rep.get(t, t)))
+                            for i in indices))
     out = []
     for i in indices:
         mapping = {}
@@ -359,9 +379,7 @@ def _representative(composed, written):
     none of them has a claim over the others; every reading stays in the view. Before it: the first."""
     from lgref.identify import v23_order
     if v23_order.active():
-        def key(f):
-            return repr(v23_order.canonical_body(f[1], f[2:]) if _is_rule(f) else f)
-        if len({key(f) for f in composed}) > 1:
+        if len({_exact(f) for f in composed}) > 1:
             return written
     return composed[0]
 
@@ -690,7 +708,10 @@ class ViewNode(clauses.ClauseNode):
 
 
 def _union_features(node, others):
-    for other in others:
+    from lgref.identify import v23_order
+    types = {x.action_type for x in [node] + list(others)} - {None}
+    if v23_order.active() and len(types) > 1:       # #653: several action types, so none of them
+        node.action_type = None
         for attr in ('body_predicates', 'fluents_read', 'fluents_written',
                      'actions_read', 'knowledge_read', 'piece_types',
                      'action_subjects', 'negated_goals'):
@@ -698,7 +719,7 @@ def _union_features(node, others):
         node.generic_effect = node.generic_effect or other.generic_effect
         node.terminal_dependency = (node.terminal_dependency
                                     or other.terminal_dependency)
-        if node.action_type is None:
+        if node.action_type is None and not (v23_order.active() and len(types) > 1):
             node.action_type = other.action_type
 
 
@@ -715,13 +736,16 @@ def semantic_view(nodes, rules=RULES):
 
 def _read(nodes, views):
     forms = [n.raw for n in nodes]
-    first = [views[i][0] if i in views else f for i, f in enumerate(forms)]
+    first = [_representative(views[i], f) if i in views else f for i, f in enumerate(forms)]
     vocabulary = clauses.Vocabulary.derive(first)
     out = []
     for i, node in enumerate(nodes):
         if i in views:
             made = []
-            for form in views[i]:
+            readings = views[i]
+            if first[i] is not readings[0]:      # read differently by its callers (#653): its text
+                readings = [first[i]] + list(readings)      # stays as written, with all their features
+            for form in readings:
                 v = ViewNode(node.index, form, vocabulary)
                 v._original_id = node.node_id
                 v.original_raw = node.raw
@@ -754,7 +778,12 @@ def _canonical_form(form, rep):
     """The form with relation names replaced by their class and variables
     renamed in order of first appearance, the body taken in a fixed order
     (sorted by each literal's shape with variables blanked), so neither
-    variable names nor literal order matter."""
+    variable names nor literal order matter. In V2.3's final amendment (#653)
+    by `canonical_body`, which is exact also for literals of one shape."""
+    from lgref.identify import v23_order
+    if v23_order.active():
+        return _exact(_replaced(form, lambda t: rep.get(t, t)))
+
     def shape(term):
         if _is_var(term):
             return '?'
@@ -945,11 +974,11 @@ def twins(forms, views, copies, skip=()):
     for j, form in enumerate(forms):
         if j in candidates or j in skip:
             continue
-        key = _canonical_form(views[j][0] if j in views else form, rep)
+        key = _canonical_form(_representative(views[j], form) if j in views else form, rep)
         live.setdefault(key, []).append(j)
     out = {}
     for i in sorted(candidates):
-        key = _canonical_form(views[i][0] if i in views else forms[i], rep)
+        key = _canonical_form(_representative(views[i], forms[i]) if i in views else forms[i], rep)
         match = live.get(key, [])
         if len(match) == 1:
             out[i] = match[0]
