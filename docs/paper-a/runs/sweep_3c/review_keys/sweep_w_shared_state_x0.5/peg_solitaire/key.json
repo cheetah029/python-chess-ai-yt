@@ -1,0 +1,12 @@
+{
+ "A": "lgref_v23_c3f12k",
+ "B": "sweep_w_shared_state_x0.5",
+ "folder": "docs/paper-a/review-v2/sweep_w_shared_state_x0.5/peg_solitaire/pair-c1d54ee582",
+ "game": "peg_solitaire",
+ "identical": false,
+ "methods": [
+  "sweep_w_shared_state_x0.5",
+  "lgref_v23_c3f12k"
+ ],
+ "study": "sweep_w_shared_state_x0.5"
+}

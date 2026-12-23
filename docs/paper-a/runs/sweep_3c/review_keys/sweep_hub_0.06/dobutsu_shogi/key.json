@@ -1,0 +1,12 @@
+{
+ "A": "sweep_hub_0.06",
+ "B": "lgref_v23_c3f12k",
+ "folder": "docs/paper-a/review-v2/sweep_hub_0.06/dobutsu_shogi/pair-20c2e8c1fb",
+ "game": "dobutsu_shogi",
+ "identical": false,
+ "methods": [
+  "sweep_hub_0.06",
+  "lgref_v23_c3f12k"
+ ],
+ "study": "sweep_hub_0.06"
+}

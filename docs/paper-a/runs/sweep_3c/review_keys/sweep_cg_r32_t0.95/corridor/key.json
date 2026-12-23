@@ -1,0 +1,12 @@
+{
+ "A": "sweep_cg_r32_t0.95",
+ "B": "lgref_v23_c3f12k",
+ "folder": "docs/paper-a/review-v2/sweep_cg_r32_t0.95/corridor/pair-d0cefc12bb",
+ "game": "corridor",
+ "identical": false,
+ "methods": [
+  "sweep_cg_r32_t0.95",
+  "lgref_v23_c3f12k"
+ ],
+ "study": "sweep_cg_r32_t0.95"
+}

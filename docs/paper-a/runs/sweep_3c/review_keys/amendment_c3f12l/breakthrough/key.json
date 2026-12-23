@@ -1,0 +1,12 @@
+{
+ "A": "lgref_v23_c3f12l",
+ "B": "lgref_v23_c3f12k",
+ "folder": "/Users/ag/Code/python-chess-ai-yt/.agents/sweep3c/docs/paper-a/review-v2/amendment_c3f12l/amendment_c3f12l/breakthrough/pair-72b04cc943",
+ "game": "breakthrough",
+ "identical": false,
+ "methods": [
+  "lgref_v23_c3f12l",
+  "lgref_v23_c3f12k"
+ ],
+ "study": "amendment_c3f12l"
+}
