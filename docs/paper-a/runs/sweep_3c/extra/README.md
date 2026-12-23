@@ -30,3 +30,33 @@ The variants are in `tools/sweep3c/variants.py`, all as monkeypatches; nothing i
   second grouping pass with the stub returned to the view, which is not a clean monkeypatch.
 - **Not interpreted further:** in a9_f1_piece_unit, the largest piece of a split remainder stays
   in place. That choice is this screen's reading of the declaration.
+
+## Order-free amendment candidates (2026-12-22 evening)
+
+The acceptance test is the audit's invariance property test (`tools/sweep3c/property_variant.py`,
+which wraps `.agents/v23audit/tools/plan/v23audit/invariance_property.py`): 18 dev games ×
+5 transforms (order, conjuncts, variables, names, all) × 10 trials, with 0 changed group-mates
+required.
+
+| candidate | property differences | notes |
+|---|---|---|
+| 12k | many (drop_shogi order 6 of 10 trials, …) | file-order start, order-dependent ties |
+| co_content_order (structural-signature WL, global sort + shuffle) | not run in full | 5 seeds: 0/306/0 cells, reorder perfect 86/90 vs 77/90; removal race_dice 1 W / 1 L |
+| combo_qual2 (path-free content ids + family sort + qualitative ties) | 10/900 (drop_shogi order, all) | the audit's own `patch='all'` fails the same way |
+| combo_a: (a) slot labels (functor/index paths, no conjunct position) as ids and start order | 0/900 | +1 one-statement group (breakthrough; C11′ alone) |
+| combo_ab: (a) + (b′) co-assignment symmetrized over residual tie classes | 0/900 | 5 seeds: 8/292/6, mean +0.0009; removal 1/40/0; +1 one-statement group; helper rewrites 73-78/90 perfect vs 90 |
+| combo_ab_c11both (C11′ tie: join every tied group) | 0/900, also with the fixed ids | +0 one-statement groups; 1 seed: 10/23, mean −0.0022 |
+| combo_localR_alone: per-statement start key sha256(seed, label after R rounds) | R=1 fails (drop_shogi); R=2, 3, 6 pass on drop_shogi | helper rewrites restored at R=2 (17-18/18) |
+
+Notes:
+- **R is a hand-chosen value**, varied over 1, 2, 3 and 6. R=2 was chosen: it is the smallest
+  value that passes the property test, and the best on the local-edit rewrites.
+- **The sha256 per-run key** replaces `random.Random(s).shuffle`. It is the run's seeded
+  randomness, not an arbitrary pick. Statements with equal labels get equal keys, and (b′) makes
+  the outcome independent of their order.
+- **Content ids** are `n<rank>#<index>`. The rank is unique and decides every comparison; the
+  `#index` is kept only because the measurement code (experiments.py:795/797,
+  v22_display.py:779/780, final_verdict.py:215) reads a position from it. For the final build,
+  pad the rank to the width of `len(nodes)`.
+- **The C11′ 'writes the fluent' key** does not split breakthrough's frame-axiom tie: both tied
+  groups (the two sides' moves) write `cell`, so it is a true symmetry.

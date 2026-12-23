@@ -1346,7 +1346,7 @@ def build():
                                 ('src', I + 'v2:1176', ('ranked[0][0] == ranked[1][0]', 'True'))]
     out['combo_ab_c11fluent'] = out['pab_slots_sym'] + (out['att_weight_alone'] + out['c11p_fluent_alone'] + out['gg_total']
                                                        + out['alias_none'] + [('patch', 'bridge_most_rules_keep', '')])
-    for r in (2, 6):
+    for r in (1, 2, 3, 6):
         local = [('setattr', I + 'v2:_sweep_local_order', _local_order_fn(r)),
                  ('src', I + 'v2:129', ('order = list(nodes)', 'order = _sweep_local_order(nodes, s)')),
                  ('src', I + 'v2:130', ('random.Random(s).shuffle(order)', 'None'))]
