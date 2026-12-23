@@ -1,0 +1,45 @@
+{
+ "game": "tictactoe",
+ "cases": [
+  {
+   "kind": "groups",
+   "trial": 0,
+   "differences": []
+  },
+  {
+   "kind": "groups",
+   "trial": 1,
+   "differences": []
+  },
+  {
+   "kind": "groups",
+   "trial": 2,
+   "differences": []
+  },
+  {
+   "kind": "desc",
+   "trial": 0,
+   "differences": []
+  },
+  {
+   "kind": "desc",
+   "trial": 1,
+   "differences": []
+  },
+  {
+   "kind": "desc",
+   "trial": 2,
+   "differences": []
+  },
+  {
+   "kind": "run",
+   "trial": 0,
+   "differences": []
+  },
+  {
+   "kind": "verdict_functions",
+   "trial": 0,
+   "differences": []
+  }
+ ]
+}
