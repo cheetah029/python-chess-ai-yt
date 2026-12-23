@@ -27,8 +27,11 @@ SIZES = json.load(open('docs/paper-a/runs/reference_sizes_dev.json'))
 
 def removal(v):
     out = {}
+    from tools.sweep3c.stage1 import DEV
     for path in sorted(glob.glob('.out/s3_%s_*.json' % v)):
         game = path[len('.out/s3_%s_' % v):-5]
+        if game not in DEV:       # another variant whose name extends this one's
+            continue
         mine = json.load(open(path))
         rows = [dict(r, method='sweep') for r in mine['rows'] if r['game'] == game]
         fv.A = A

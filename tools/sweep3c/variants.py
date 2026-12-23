@@ -100,6 +100,11 @@ def apply(spec):
     importlib.import_module('lgref.bench.methods')
     importlib.import_module('lgref.bench.experiments')
     notes, src_edits = [], []
+    # Order of application: values and helpers first, then every source edit (batched below, before
+    # any wrapper), then the wrappers ('patch', 'ident', 'plumbtie', 'algo'), so an edit is always
+    # made to the original function and a wrapper always wraps the edited one.
+    late = [x for x in spec if x[0] in ('patch', 'ident', 'plumbtie', 'algo')]
+    spec = [x for x in spec if x[0] not in ('patch', 'ident', 'plumbtie', 'algo')]
     for kind, name, value in spec:
         if kind == 'weight':
             assert name in v2.WEIGHTS, name
@@ -143,6 +148,18 @@ def apply(spec):
     if src_edits:                           # every edit of one module recompiled at once
         from tools.sweep3c import srcpatch
         notes.append('rebound: ' + ','.join(srcpatch.patch(src_edits)))
+    for kind, name, value in late:
+        if kind == 'ident':
+            _force_identify(name, value)
+            notes.append('identify(%s=%r)' % (name, value))
+        elif kind == 'patch':
+            (_PATCHES.get(name) or _PATCHES_LATE[name])()
+            notes.append('patch=' + name)
+        elif kind == 'plumbtie':
+            notes.append(_plumb_tie_patch())
+        elif kind == 'algo':
+            cluster._base_communities = _igraph_detector(name)
+            notes.append('algo=' + name)
     return '; '.join(notes)
 
 
@@ -1059,6 +1076,19 @@ def _fluent_key(f, tied, big, nodes):
     return keep if keep else tied
 
 
+def _local_order_fn(rounds):
+    """The consensus start order as a per-statement key: sha256(run seed, the statement's own
+    content label after `rounds` refinement rounds). A local edit changes only the keys of nearby
+    statements, unlike one global sort followed by a seeded shuffle. Statements with equal labels
+    get equal keys; (b') symmetrization makes the result independent of their order."""
+    import hashlib
+
+    def order(nodes, s):
+        lab = _content_labels_slots(nodes, rounds=rounds)
+        return sorted(nodes, key=lambda n: hashlib.sha256(('%d|%s' % (s, lab[n.node_id])).encode()).hexdigest())
+    return order
+
+
 def _w(edge, x):
     return ('weight', edge, x)
 
@@ -1316,6 +1346,13 @@ def build():
                                 ('src', I + 'v2:1176', ('ranked[0][0] == ranked[1][0]', 'True'))]
     out['combo_ab_c11fluent'] = out['pab_slots_sym'] + (out['att_weight_alone'] + out['c11p_fluent_alone'] + out['gg_total']
                                                        + out['alias_none'] + [('patch', 'bridge_most_rules_keep', '')])
+    for r in (2, 6):
+        local = [('setattr', I + 'v2:_sweep_local_order', _local_order_fn(r)),
+                 ('src', I + 'v2:129', ('order = list(nodes)', 'order = _sweep_local_order(nodes, s)')),
+                 ('src', I + 'v2:130', ('random.Random(s).shuffle(order)', 'None'))]
+        base_ab = out['pab_slots_sym'] + local
+        out['combo_local%d_alone' % r] = base_ab + ties
+        out['combo_local%d_both' % r] = base_ab + ties_b
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
