@@ -1,0 +1,174 @@
+{
+ "note": "one representative trial per (game, transformation) with a change; probes switch the suspected decision to an order- and name-free version in-process (tools/plan/v23audit/attribute.py)",
+ "rows": [
+  {
+   "game": "tictactoe",
+   "kind": "order",
+   "trial": 2,
+   "n_changed": 12,
+   "after_consensus_fix": 12,
+   "after_family_fix": 12,
+   "after_both": 12,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42) + choice:ind_001 (#1, node ids carry the statement position)",
+   "after_all": 0,
+   "trials_changed_of_10": 4
+  },
+  {
+   "game": "tictactoe",
+   "kind": "all",
+   "trial": 2,
+   "n_changed": 12,
+   "after_consensus_fix": 12,
+   "after_family_fix": 12,
+   "after_both": 12,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42) + choice:ind_001 (#1, node ids carry the statement position)",
+   "after_all": 0,
+   "trials_changed_of_10": 2
+  },
+  {
+   "game": "corridor",
+   "kind": "conjuncts",
+   "trial": 2,
+   "n_changed": 7,
+   "after_consensus_fix": 7,
+   "after_family_fix": 0,
+   "after_both": 0,
+   "cause": "choice:ind_057 (#57)",
+   "trials_changed_of_10": 5
+  },
+  {
+   "game": "corridor",
+   "kind": "all",
+   "trial": 0,
+   "n_changed": 7,
+   "after_consensus_fix": 7,
+   "after_family_fix": 0,
+   "after_both": 0,
+   "cause": "choice:ind_057 (#57)",
+   "trials_changed_of_10": 6
+  },
+  {
+   "game": "dropthree",
+   "kind": "order",
+   "trial": 4,
+   "n_changed": 16,
+   "after_consensus_fix": 0,
+   "after_family_fix": 16,
+   "after_both": 0,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42)",
+   "trials_changed_of_10": 2
+  },
+  {
+   "game": "dropthree",
+   "kind": "all",
+   "trial": 1,
+   "n_changed": 16,
+   "after_consensus_fix": 0,
+   "after_family_fix": 16,
+   "after_both": 0,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42)",
+   "trials_changed_of_10": 2
+  },
+  {
+   "game": "homestead",
+   "kind": "order",
+   "trial": 1,
+   "n_changed": 7,
+   "after_consensus_fix": 0,
+   "after_family_fix": 7,
+   "after_both": 0,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42)",
+   "trials_changed_of_10": 2
+  },
+  {
+   "game": "homestead",
+   "kind": "conjuncts",
+   "trial": 0,
+   "n_changed": 25,
+   "after_consensus_fix": 25,
+   "after_family_fix": 0,
+   "after_both": 0,
+   "cause": "choice:ind_057 (#57)",
+   "trials_changed_of_10": 10
+  },
+  {
+   "game": "homestead",
+   "kind": "all",
+   "trial": 0,
+   "n_changed": 41,
+   "after_consensus_fix": 41,
+   "after_family_fix": 0,
+   "after_both": 0,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42) + choice:ind_057 (#57)",
+   "trials_changed_of_10": 10
+  },
+  {
+   "game": "dobutsu_shogi",
+   "kind": "order",
+   "trial": 5,
+   "n_changed": 19,
+   "after_consensus_fix": 0,
+   "after_family_fix": 19,
+   "after_both": 0,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42)",
+   "trials_changed_of_10": 1
+  },
+  {
+   "game": "dobutsu_shogi",
+   "kind": "all",
+   "trial": 5,
+   "n_changed": 19,
+   "after_consensus_fix": 0,
+   "after_family_fix": 19,
+   "after_both": 0,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42)",
+   "trials_changed_of_10": 1
+  },
+  {
+   "game": "drop_shogi_mini",
+   "kind": "order",
+   "trial": 0,
+   "n_changed": 29,
+   "after_consensus_fix": 0,
+   "after_family_fix": 29,
+   "after_both": 0,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42)",
+   "trials_changed_of_10": 6
+  },
+  {
+   "game": "drop_shogi_mini",
+   "kind": "all",
+   "trial": 1,
+   "n_changed": 29,
+   "after_consensus_fix": 29,
+   "after_family_fix": 29,
+   "after_both": 29,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42) + choice:ind_001 (#1, node ids carry the statement position)",
+   "after_all": 0,
+   "trials_changed_of_10": 4
+  },
+  {
+   "game": "race_dice",
+   "kind": "order",
+   "trial": 0,
+   "n_changed": 18,
+   "after_consensus_fix": 0,
+   "after_family_fix": 18,
+   "after_both": 0,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42)",
+   "trials_changed_of_10": 9
+  },
+  {
+   "game": "race_dice",
+   "kind": "all",
+   "trial": 0,
+   "n_changed": 18,
+   "after_consensus_fix": 18,
+   "after_family_fix": 18,
+   "after_both": 18,
+   "cause": "choice:consensus_shuffle_from_input_order (#47, #42) + choice:ind_001 (#1, node ids carry the statement position)",
+   "after_all": 0,
+   "trials_changed_of_10": 7
+  }
+ ]
+}

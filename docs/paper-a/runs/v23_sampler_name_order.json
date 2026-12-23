@@ -1,0 +1,40 @@
+{
+ "connect_four": {
+  "names": {
+   "alternation": 0,
+   "dropping": 0,
+   "ending": 0,
+   "gravity": 0,
+   "lines": 0
+  },
+  "hashed": {
+   "alternation": 0,
+   "dropping": 0,
+   "ending": 0,
+   "gravity": 0,
+   "lines": 0
+  },
+  "changed_rules": [],
+  "how_names": "",
+  "how_hashed": ""
+ },
+ "kriegtictactoe": {
+  "names": {
+   "alternation": 0,
+   "ending": 0,
+   "lines": 0,
+   "marking": 0,
+   "no_retry": -1
+  },
+  "hashed": {
+   "alternation": 0,
+   "ending": 0,
+   "lines": 0,
+   "marking": 0,
+   "no_retry": -1
+  },
+  "changed_rules": [],
+  "how_names": "",
+  "how_hashed": ""
+ }
+}

@@ -1,0 +1,7939 @@
+{
+"method": "lgref_v23_c3f12k",
+"trials": 10,
+"rows": [
+{
+"game": "tictactoe",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "order",
+"trial": 2,
+"n_changed": 12,
+"changed": [
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+23,
+24,
+35,
+36,
+37
+]
+},
+{
+"game": "tictactoe",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "order",
+"trial": 6,
+"n_changed": 12,
+"changed": [
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+23,
+24,
+35,
+36,
+37
+]
+},
+{
+"game": "tictactoe",
+"kind": "order",
+"trial": 7,
+"n_changed": 12,
+"changed": [
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+23,
+24,
+35,
+36,
+37
+]
+},
+{
+"game": "tictactoe",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "order",
+"trial": 9,
+"n_changed": 12,
+"changed": [
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+23,
+24,
+35,
+36,
+37
+]
+},
+{
+"game": "tictactoe",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "all",
+"trial": 2,
+"n_changed": 12,
+"changed": [
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+23,
+24,
+35,
+36,
+37
+]
+},
+{
+"game": "tictactoe",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "all",
+"trial": 4,
+"n_changed": 12,
+"changed": [
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+23,
+24,
+35,
+36,
+37
+]
+},
+{
+"game": "tictactoe",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tictactoe",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "nim",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 7,
+"changed": [
+12,
+13,
+14,
+25,
+28,
+31,
+32
+]
+},
+{
+"game": "corridor",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 7,
+"changed": [
+12,
+13,
+14,
+25,
+28,
+31,
+32
+]
+},
+{
+"game": "corridor",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 7,
+"changed": [
+12,
+13,
+14,
+25,
+28,
+31,
+32
+]
+},
+{
+"game": "corridor",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 7,
+"changed": [
+12,
+13,
+14,
+25,
+28,
+31,
+32
+]
+},
+{
+"game": "corridor",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 7,
+"changed": [
+12,
+13,
+14,
+25,
+28,
+31,
+32
+]
+},
+{
+"game": "corridor",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "all",
+"trial": 0,
+"n_changed": 7,
+"changed": [
+12,
+13,
+14,
+25,
+28,
+31,
+32
+]
+},
+{
+"game": "corridor",
+"kind": "all",
+"trial": 1,
+"n_changed": 7,
+"changed": [
+12,
+13,
+14,
+25,
+28,
+31,
+32
+]
+},
+{
+"game": "corridor",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "all",
+"trial": 3,
+"n_changed": 7,
+"changed": [
+12,
+13,
+14,
+25,
+28,
+31,
+32
+]
+},
+{
+"game": "corridor",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "all",
+"trial": 5,
+"n_changed": 7,
+"changed": [
+12,
+13,
+14,
+25,
+28,
+31,
+32
+]
+},
+{
+"game": "corridor",
+"kind": "all",
+"trial": 6,
+"n_changed": 7,
+"changed": [
+12,
+13,
+14,
+25,
+28,
+31,
+32
+]
+},
+{
+"game": "corridor",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "corridor",
+"kind": "all",
+"trial": 8,
+"n_changed": 7,
+"changed": [
+12,
+13,
+14,
+25,
+28,
+31,
+32
+]
+},
+{
+"game": "corridor",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough5",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "othello4",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "order",
+"trial": 4,
+"n_changed": 16,
+"changed": [
+19,
+20,
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30,
+31,
+45,
+46,
+47
+]
+},
+{
+"game": "dropthree",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "order",
+"trial": 9,
+"n_changed": 16,
+"changed": [
+19,
+20,
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30,
+31,
+45,
+46,
+47
+]
+},
+{
+"game": "dropthree",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "all",
+"trial": 1,
+"n_changed": 16,
+"changed": [
+19,
+20,
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30,
+31,
+45,
+46,
+47
+]
+},
+{
+"game": "dropthree",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dropthree",
+"kind": "all",
+"trial": 9,
+"n_changed": 16,
+"changed": [
+19,
+20,
+21,
+22,
+23,
+24,
+25,
+26,
+27,
+28,
+29,
+30,
+31,
+45,
+46,
+47
+]
+},
+{
+"game": "montyhall",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "montyhall",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "order",
+"trial": 1,
+"n_changed": 7,
+"changed": [
+36,
+37,
+38,
+47,
+48,
+116,
+228
+]
+},
+{
+"game": "homestead",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "order",
+"trial": 6,
+"n_changed": 8,
+"changed": [
+195,
+198,
+199,
+200,
+201,
+203,
+204,
+205
+]
+},
+{
+"game": "homestead",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 25,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+195,
+197,
+198,
+199,
+251
+]
+},
+{
+"game": "homestead",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 41,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 41,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 41,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 25,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 41,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 9,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+195,
+197,
+198,
+199
+]
+},
+{
+"game": "homestead",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 41,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 25,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+195,
+197,
+198,
+199,
+251
+]
+},
+{
+"game": "homestead",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 38,
+"changed": [
+24,
+40,
+75,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+197,
+220,
+224,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "homestead",
+"kind": "all",
+"trial": 0,
+"n_changed": 41,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "all",
+"trial": 1,
+"n_changed": 32,
+"changed": [
+36,
+37,
+38,
+47,
+48,
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+116,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+228,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "all",
+"trial": 2,
+"n_changed": 41,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "all",
+"trial": 3,
+"n_changed": 38,
+"changed": [
+24,
+40,
+75,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+197,
+220,
+224,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "all",
+"trial": 4,
+"n_changed": 41,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "all",
+"trial": 5,
+"n_changed": 41,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "all",
+"trial": 6,
+"n_changed": 25,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+195,
+197,
+198,
+199,
+251
+]
+},
+{
+"game": "homestead",
+"kind": "all",
+"trial": 7,
+"n_changed": 45,
+"changed": [
+24,
+36,
+37,
+38,
+40,
+47,
+48,
+75,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+106,
+108,
+112,
+116,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+188,
+190,
+191,
+192,
+193,
+194,
+197,
+220,
+224,
+228,
+251,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "all",
+"trial": 8,
+"n_changed": 25,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+87,
+88,
+89,
+90,
+91,
+97,
+100,
+101,
+102,
+188,
+190,
+191,
+192,
+193,
+194,
+195,
+197,
+198,
+199,
+252
+]
+},
+{
+"game": "homestead",
+"kind": "all",
+"trial": 9,
+"n_changed": 25,
+"changed": [
+72,
+75,
+76,
+77,
+78,
+106,
+108,
+112,
+119,
+120,
+121,
+122,
+123,
+124,
+126,
+181,
+184,
+185,
+186,
+187,
+195,
+197,
+198,
+199,
+251
+]
+},
+{
+"game": "breakthrough",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "breakthrough",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegtictactoe",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "kriegmnk_5_5_4",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "connect_four",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "order",
+"trial": 5,
+"n_changed": 19,
+"changed": [
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+75,
+76,
+87,
+88,
+96,
+97,
+98
+]
+},
+{
+"game": "dobutsu_shogi",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "all",
+"trial": 5,
+"n_changed": 19,
+"changed": [
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+75,
+76,
+87,
+88,
+96,
+97,
+98
+]
+},
+{
+"game": "dobutsu_shogi",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "dobutsu_shogi",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "order",
+"trial": 0,
+"n_changed": 29,
+"changed": [
+0,
+1,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+21,
+22,
+23,
+24,
+44,
+45,
+46,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58
+]
+},
+{
+"game": "drop_shogi_mini",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "order",
+"trial": 2,
+"n_changed": 29,
+"changed": [
+0,
+1,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+21,
+22,
+23,
+24,
+44,
+45,
+46,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58
+]
+},
+{
+"game": "drop_shogi_mini",
+"kind": "order",
+"trial": 3,
+"n_changed": 29,
+"changed": [
+0,
+1,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+21,
+22,
+23,
+24,
+44,
+45,
+46,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58
+]
+},
+{
+"game": "drop_shogi_mini",
+"kind": "order",
+"trial": 4,
+"n_changed": 23,
+"changed": [
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58
+]
+},
+{
+"game": "drop_shogi_mini",
+"kind": "order",
+"trial": 5,
+"n_changed": 29,
+"changed": [
+0,
+1,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+21,
+22,
+23,
+24,
+44,
+45,
+46,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58
+]
+},
+{
+"game": "drop_shogi_mini",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "order",
+"trial": 9,
+"n_changed": 29,
+"changed": [
+0,
+1,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+21,
+22,
+23,
+24,
+44,
+45,
+46,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58
+]
+},
+{
+"game": "drop_shogi_mini",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "all",
+"trial": 1,
+"n_changed": 29,
+"changed": [
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+42,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58,
+79,
+80,
+81,
+83,
+85
+]
+},
+{
+"game": "drop_shogi_mini",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "all",
+"trial": 3,
+"n_changed": 29,
+"changed": [
+0,
+1,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+21,
+22,
+23,
+24,
+44,
+45,
+46,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58
+]
+},
+{
+"game": "drop_shogi_mini",
+"kind": "all",
+"trial": 4,
+"n_changed": 29,
+"changed": [
+0,
+1,
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+21,
+22,
+23,
+24,
+44,
+45,
+46,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58
+]
+},
+{
+"game": "drop_shogi_mini",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "all",
+"trial": 7,
+"n_changed": 29,
+"changed": [
+4,
+5,
+6,
+7,
+8,
+9,
+10,
+11,
+12,
+13,
+14,
+15,
+16,
+17,
+18,
+42,
+51,
+52,
+53,
+54,
+55,
+56,
+57,
+58,
+79,
+80,
+81,
+83,
+85
+]
+},
+{
+"game": "drop_shogi_mini",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "drop_shogi_mini",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "light_cycles_3p",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "peg_solitaire",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "order",
+"trial": 0,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "order",
+"trial": 1,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "order",
+"trial": 2,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "order",
+"trial": 3,
+"n_changed": 29,
+"changed": [
+3,
+4,
+5,
+6,
+46,
+47,
+48,
+49,
+50,
+51,
+52,
+53,
+54,
+55,
+100,
+101,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116,
+149,
+150,
+151,
+152
+]
+},
+{
+"game": "race_dice",
+"kind": "order",
+"trial": 4,
+"n_changed": 39,
+"changed": [
+3,
+4,
+5,
+6,
+49,
+50,
+51,
+52,
+53,
+54,
+55,
+88,
+96,
+97,
+98,
+100,
+101,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116,
+117,
+118,
+119,
+134,
+140,
+141,
+144,
+145,
+146,
+149,
+150,
+151,
+152
+]
+},
+{
+"game": "race_dice",
+"kind": "order",
+"trial": 5,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "order",
+"trial": 6,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "order",
+"trial": 8,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "order",
+"trial": 9,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "all",
+"trial": 0,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "all",
+"trial": 2,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "all",
+"trial": 3,
+"n_changed": 29,
+"changed": [
+3,
+4,
+5,
+6,
+46,
+47,
+48,
+49,
+50,
+51,
+52,
+53,
+54,
+55,
+100,
+101,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116,
+149,
+150,
+151,
+152
+]
+},
+{
+"game": "race_dice",
+"kind": "all",
+"trial": 4,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "all",
+"trial": 6,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "race_dice",
+"kind": "all",
+"trial": 8,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "race_dice",
+"kind": "all",
+"trial": 9,
+"n_changed": 18,
+"changed": [
+46,
+47,
+48,
+50,
+51,
+52,
+53,
+54,
+55,
+102,
+104,
+110,
+111,
+112,
+113,
+114,
+115,
+116
+]
+},
+{
+"game": "tricks_mini",
+"kind": "order",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "order",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "order",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "order",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "order",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "order",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "order",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "order",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "order",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "order",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "conjuncts",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "conjuncts",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "conjuncts",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "conjuncts",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "conjuncts",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "conjuncts",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "conjuncts",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "conjuncts",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "conjuncts",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "conjuncts",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "variables",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "variables",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "variables",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "variables",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "variables",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "variables",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "variables",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "variables",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "variables",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "variables",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "names",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "names",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "names",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "names",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "names",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "names",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "names",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "names",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "names",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "names",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "all",
+"trial": 0,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "all",
+"trial": 1,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "all",
+"trial": 2,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "all",
+"trial": 3,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "all",
+"trial": 4,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "all",
+"trial": 5,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "all",
+"trial": 6,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "all",
+"trial": 7,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "all",
+"trial": 8,
+"n_changed": 0,
+"changed": []
+},
+{
+"game": "tricks_mini",
+"kind": "all",
+"trial": 9,
+"n_changed": 0,
+"changed": []
+}
+]
+}
