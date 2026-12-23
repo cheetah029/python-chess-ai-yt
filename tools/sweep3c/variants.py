@@ -918,7 +918,9 @@ def _p_content_ids(order=None):
         nodes = orig_norm(forms, *a, **k)
         _KEEP.append(nodes)              # keep the objects alive so an id() is never reused
         for rank, n in enumerate((order or (lambda ns: _content_order_total(ns, paths=False)))(nodes)):
-            _CID[id(n)] = 'n%04d' % rank
+            # rank first (unique, so it alone orders the ids); '#index' kept only because the
+            # measurement tools read a statement's position from its id
+            _CID[id(n)] = 'n%04d#%d' % (rank, n.index)
         return nodes
 
     def node_id(self):
@@ -1040,6 +1042,21 @@ def _p_symmetrize(labels_of):
 
 _PATCHES_LATE['content_ids_slots'] = lambda: _p_content_ids(_content_order_slots)
 _PATCHES_LATE['symmetrize_slots'] = lambda: _p_symmetrize(_content_labels_slots)
+
+
+def _fluent_key(f, tied, big, nodes):
+    """C11' tie, a qualitative key after the secondary key: keep the tied groups holding a statement
+    that WRITES a fluent the fragment reads or writes (for a frame axiom, the group that changes
+    the same fluent). If none or all qualify, the tie is unchanged."""
+    if len(tied) <= 1 or nodes is None:
+        return tied
+    by = {n.node_id: n for n in nodes}
+    me = by.get(f)
+    if me is None:
+        return tied
+    fl = set(me.fluents_read) | set(me.fluents_written)
+    keep = [j for j in tied if any(fl & set(by[x].fluents_written) for x in big[j] if x in by and x != f)]
+    return keep if keep else tied
 
 
 def _w(edge, x):
@@ -1293,6 +1310,12 @@ def build():
     ties_b = (out['att_weight_alone'] + out['c11p_tie_both'] + out['gg_total'] + out['alias_none']
               + [('patch', 'bridge_most_rules_keep', '')])
     out['combo_ab_c11both'] = out['pab_slots_sym'] + ties_b
+    out['c11p_fluent_alone'] = [('setattr', I + 'v2:_sweep_fluent', _fluent_key),
+                                ('src', I + 'v2:1172', ('tied = _secondary(f, tied, big, g)',
+                                                        'tied = _sweep_fluent(f, _secondary(f, tied, big, g), big, pool_nodes)')),
+                                ('src', I + 'v2:1176', ('ranked[0][0] == ranked[1][0]', 'True'))]
+    out['combo_ab_c11fluent'] = out['pab_slots_sym'] + (out['att_weight_alone'] + out['c11p_fluent_alone'] + out['gg_total']
+                                                       + out['alias_none'] + [('patch', 'bridge_most_rules_keep', '')])
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
