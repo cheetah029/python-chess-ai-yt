@@ -722,10 +722,15 @@ def test_one_rule_of_two_actions_is_a_shared_rule():
     assert len(got) == 2 and len(set(got.values())) == 1
 
 
-def test_a_helper_with_only_the_action_as_its_condition_stays_a_family():
-    """vacated(from) and vacated(to) of one move, with no other condition, as in 12k (and Royal Chess's boulder)."""
-    pair = [('<=', ('vacated', '?a'), ('does', '?p', ('move', '?a', '?b'))),
-            ('<=', ('vacated', '?b'), ('does', '?p', ('move', '?a', '?b')))]
+@pytest.mark.parametrize('extra,family', [
+    ((), True),                                                       # vacated(from), vacated(to)
+    ((('true', ('at', '?a')),), False),                               # the condition names a square of the move
+    ((('not', ('true', ('at', '?b'))),), False),
+    ((('or', ('true', ('at', '?a')), ('open',)),), False),
+    ((('true', ('fame', '?p', '?n')), ('succ', '?n', '?m')), True)])  # nothing of the move is used
+def test_when_cases_of_one_action_are_a_family(extra, family):
+    pair = [('<=', ('vacated', x, '?m'), ('does', '?p', ('move', '?a', '?b'))) + extra for x in ('?a', '?b')]
+    if family and extra:      # homestead's fame for building: the move holds only constants
+        pair = [('<=', ('next', ('fame', '?p', '?m')), ('does', '?p', ('build', x))) + extra for x in ('farm', 'well')]
     with v23_order.scope():
-        assert len(v2.action_families(clauses.normalize(pair))) == 2
-        assert v2.action_families(clauses.normalize([r + (('true', ('at', '?a')),) for r in pair])) == {}
+        assert len(v2.action_families(clauses.normalize(pair))) == (2 if family else 0)
