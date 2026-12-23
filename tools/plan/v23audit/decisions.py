@@ -249,6 +249,7 @@ NEW = 'docs/paper-a/runs/sweep_3c/extra/new_choices.json# "'
 TABLE.update({
     'lgref/identify/v23.py:713:1': (S, UNIQUE + ' (the readings name more than one action)', '', ''),
     'lgref/identify/v2.py:468:3': (S, ARITY, '', ''),
+    'lgref/identify/v2.py:527:2': (S, UNIQUE + ' (one action or several; choice:o_family_one_action)', '', ''),
     'lgref/identify/v2.py:484:3': (S, ARITY, '', ''),
     'lgref/bench/methods.py:1217:0': (S, SEED, '', ''),
     'lgref/identify/clauses.py:234:1': (S, UNIQUE + ' (the relation fits as an alias in more than one way)', '', ''),
@@ -564,6 +565,7 @@ _ALL = ('structural', 'an all-or-nothing check that stops at the first failure; 
                       'the order it checks in')
 _MAX = ('structural', 'a maximum search; ties are collected, not broken by order')
 NODE_LINES = {
+    'lgref/identify/v2.py:685': ('part of', 'choice:o_parts_floor'),
     'lgref/identify/v23.py:490': _IDX,
     'lgref/identify/v23.py:1058': ('structural', 'each set-aside statement is placed on its own: only statements that '
                                   'are not set aside are counted, so the loop order does not matter'),

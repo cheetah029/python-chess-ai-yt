@@ -60,7 +60,7 @@ def test_known_settings_are_registered_as_found(registry):
     assert by['CONSENSUS_THRESHOLD'] == {'varied'}
     assert by['UBIQUITOUS_READ_FRACTION'] == {'varied'}
     for name in ('DEFAULT_OVERLAP_THRESHOLD', 'MIN_CLAUSES_FOR_UBIQUITY_CUT', '_DIGITS', 'RUNS', 'SHARE',
-                 'START_ROUNDS'):
+                 'START_ROUNDS', 'SUBJECT_FLOOR', 'PARTS_FLOOR'):
         assert by[name] == {'varied'}, name
 
 
