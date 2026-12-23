@@ -357,6 +357,11 @@ FROZEN_COPIES = {
     # made before then read the old sampler, every random game stopped
     # at 200 plies, under this stage.
     'before627': (),
+    # #630 (2026-12-20) changed no game file either: the targeted
+    # experiments' state set (`behaviour.state_set`) and `validity`'s
+    # own-play games stopped at 200 plies before it. 'before627' implies
+    # this stage too (`behaviour.old_sampler`).
+    'before630': (),
 }
 
 #: Every stage, oldest first: what a record made before every change

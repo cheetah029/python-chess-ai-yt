@@ -1680,6 +1680,41 @@ elsewhere: a time box ending 2026-12-20 found none.
   statements are exactly tied (gap 0), the case amendment 12 pools for, so no tie guard
   separates them.
 
+## Amendment 12a⁗′ (2026-12-20): no 12k can remove the light_cycles_3p trade (a null result, declared before any code)
+
+**The request.** A successor 12k that is equal to or better than both 12i and 12j on
+light_cycles_3p in every invariance cell, every pair and every touching removal rule, and gives
+12j's groups on the other 17 dev games.
+
+**The pair part cannot be met by any grouping.** The pair check is strict (`final_verdict.pair_check`
+and `score_game`): any new wrong pair or lost right pair is a loss. Displayed groups are a partition.
+So 12k must keep every right pair of 12i and of 12j, and add no wrong pair that either lacks.
+- 12i has the right pair #33–#34 (`crash(P) :- target(P,X,Y) & target(Q,X,Y) & distinct(P,Q)`,
+  crashing; `next(at(P,X,Y)) :- target(P,X,Y) & ~crash(P)`, crashing and moving).
+- 12j has the right pair #34–#26 (`alive(P) :- true(at(P,X,Y))`, elimination and moving).
+- In a partition, #33 is then grouped with #26. Their rules share nothing (crashing against
+  elimination and moving), so #33–#26 is a wrong pair. Neither 12i nor 12j has it.
+
+So every grouping loses a pair to 12i or to 12j. This holds whatever the method is, so no rule
+on GDL shapes can avoid it. The invariance and removal parts were not measured: they cannot
+undo a pair loss.
+
+**The closest groupings, for the record** (`.agents/lc-fix-diag/lcenum.py`; every placement of
+#33 and #34, the other groups fixed, which 12i and 12j share):
+
+| placement | right / wrong | vs 12i (new wrong + lost right) | vs 12j |
+|---|---|---|---|
+| 12i: {#33, #34} | 24 / 21 | 0 | 6 |
+| 12j: #34 with #26–#31, #33 with #32, #35, #36 | 29 / 23 | 3 | 0 |
+| #34 as 12j, #33 alone | 28 / 21 | 1 (#33–#34) | 1 (#32–#33) |
+| #33 and #34 both with #26–#31 | 31 / 24 | 3 | 4 |
+
+None is at 0 against both. "#33 alone" is the only one with one loss each side. It also adds a
+one-statement group, a loss in the singletons part against both. It is not proposed.
+
+**Decision.** None needed from this amendment: 12j stays V2.3. The trade against 12i on
+light_cycles_3p remains disclosed as in the adoption record of 2026-12-19.
+
 ## Amendment 12k (2026-12-21, #634): statements left alone in a group, declared before scoring
 
 **The weakness.** V2.3 (12j) leaves two statements in groups of their own on the 18 development

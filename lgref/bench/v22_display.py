@@ -66,11 +66,27 @@ METRICS = (
 #: longest of the base description's random games played to their natural
 #: end (#627; the value and its evidence: protocol.md, Departures, and
 #: docs/paper-a/issue-627-sampler-streaming.md).
-VARIANT_STOP = 2
+VARIANT_STOP = behaviour.VARIANT_STOP
 
 #: The stage under which `full_state_set` uses the sampler of every record
 #: made before #627: every random game stopped at 200 plies.
 OLD_SAMPLER_STAGE = 'before627'
+
+#: Games that have no removal check at all (#644; user decision
+#: 2026-12-21, "Do other tests only"): Monopoly's would take about 100
+#: hours at 25 base games (#631). The removal-record builder refuses them,
+#: so do the #551 equal-count records (built from the same rows), and the
+#: scorer reads no removal record for them (`final_verdict`).
+NO_REMOVAL_GAMES = ('monopoly',)
+
+
+def require_removal_check(game):
+    """Raise ValueError if `game` has no removal check (#644)."""
+    if game in NO_REMOVAL_GAMES:
+        raise ValueError(
+            '%s has no removal check (#644, user decision 2026-12-21: '
+            'other tests only); its removal and #551 records are never '
+            'built' % game)
 
 
 def full_state_set(game, base_text):
@@ -124,11 +140,14 @@ def _sample(game, base_text, add):
                             keep=False, on_state=visit)
         return 'full probes + {} base games + {} per full variant'.format(
             behaviour.BASE_GAMES, behaviour.VARIANT_GAMES)
+    base_games, variant_games = game_counts(game)
     lengths = []
-    wellformed.walk(base_text, games=behaviour.BASE_GAMES, seed=0,
+    wellformed.walk(base_text, games=base_games, seed=0,
                     max_plies=None, keep=False, on_state=visit,
                     on_game=lambda _i, _end, moves: lengths.append(moves))
     longest = max(lengths)
+    behaviour._LONGEST[(wellformed.description_id(base_text),
+                        behaviour.BASE_GAMES)] = longest
     stop = VARIANT_STOP * longest
     ended = [0, 0]
 
@@ -140,14 +159,38 @@ def _sample(game, base_text, add):
         # stop + 1 visited states: plies 0 to stop, so a game whose
         # terminal state is at ply `stop` ends naturally
         wellformed.walk(probes.variant_text(base_text, change),
-                        games=behaviour.VARIANT_GAMES, seed=1,
+                        games=variant_games, seed=1,
                         max_plies=stop + 1, keep=False, on_state=visit,
                         on_game=count)
     return ('full probes + {} base games to their natural end (longest '
             '{} moves) + {} per full variant, stopped after {} x {} = '
-            '{} moves ({} of {} ended)'.format(
-                behaviour.BASE_GAMES, longest, behaviour.VARIANT_GAMES,
-                VARIANT_STOP, longest, stop, ended[0], ended[1]))
+            '{} moves ({} of {} ended){}'.format(
+                base_games, longest, variant_games,
+                VARIANT_STOP, longest, stop, ended[0], ended[1],
+                '; fewer games (#631)' if game in FEWER_GAMES else ''))
+
+
+#: Games whose removal check is too costly at `behaviour.BASE_GAMES` and
+#: `VARIANT_GAMES` (#631): they use `FEWER_COUNTS` instead, the first
+#: games of the same seeded games, each played as the sampler plays it.
+#: Listed by the declared cost bound (protocol.md, Departures, #631): a
+#: full removal check estimated over 24 hours. Monopoly is over it too,
+#: but has no removal check at all (`NO_REMOVAL_GAMES`, #644).
+FEWER_GAMES = ('property_mini', 'gardner_minichess', 'yahtzee')
+
+#: (base games, games per full variant) for `FEWER_GAMES`: 25 base games
+#: and 1 per full variant (user decision 2026-12-22, to finish by the
+#: 23rd). At 25/1 no touching verdict moved on any of the nine development
+#: games tried (docs/paper-a/issue-631-fewer-games.md); 25/6 was the
+#: setting first chosen.
+FEWER_COUNTS = (25, 1)
+
+
+def game_counts(game):
+    """(base games, games per full variant) of `game`'s state set."""
+    if game in FEWER_GAMES:
+        return FEWER_COUNTS
+    return behaviour.BASE_GAMES, behaviour.VARIANT_GAMES
 
 
 #: States per sorted run when S is built on disk (`full_state_chunks`).
@@ -298,6 +341,7 @@ class _Refs(object):
         from lgref.bench import ablation_metrics as am
         self.states = states
         self.base = behaviour.behaviour(base_text, states)
+        self.base.own_stop = behaviour.own_play_stop(base_text)
         self.base_atoms = am.atoms(self.base)
         self.changes, self.changed, self.touched = {}, {}, {}
         for change in probes.load_full_variants(game)[1]:
@@ -421,7 +465,7 @@ class _StreamRefs(object):
     r ^ base of each chunk)."""
 
     FIELDS = ('n_states', 'chunk', 'starts', 'base_roles', 'cids',
-              'changes', 'touched', 'loads')
+              'changes', 'touched', 'loads', 'own_stop')
 
     def __init__(self, game, base_text, states, directory, chunk=CHUNK,
                  progress=None):
@@ -441,6 +485,7 @@ class _StreamRefs(object):
         say = progress or (lambda text: None)
         game_b, base = behaviour.open_for_behaviour(base_text)
         self.base_roles = base.roles
+        self.own_stop = behaviour.own_play_stop(base_text)
 
         def state_parts():
             return zip(self.starts, _read_stream(self._path('states')))
@@ -576,7 +621,8 @@ def evaluate_stream(refs, job):
             valid, reason = False, 'empty'
         else:
             valid, reason = behaviour.validity_from(
-                text, cand.loads, error, caused, refs.base_roles)
+                text, cand.loads, error, caused, refs.base_roles,
+                own_stop=getattr(refs, 'own_stop', None))
         row = {'game': game, 'method': method, 'procedure': procedure,
                'draw': draw, 'group': index, 'empty': empty,
                'valid': valid, 'invalid_reason': None if valid else reason,
@@ -637,6 +683,8 @@ def cache_key(game, base_text):
     h = hashlib.sha256(base_text.encode('utf-8'))
     if catalog.stage_in_force(OLD_SAMPLER_STAGE):
         h.update(OLD_SAMPLER_STAGE.encode('ascii'))
+    if catalog.stage_in_force('before630'):
+        h.update(b'before630')
     with open(os.path.join(probes.FULL_VARIANT_DIR, game + '.yaml'),
               'rb') as handle:
         h.update(handle.read())
@@ -748,6 +796,7 @@ def game_rows(game, groupings, cache=None):
     from it when present and stored otherwise; the rows are the same
     either way (tested)."""
     from lgref.bench import catalog
+    require_removal_check(game)
     started = time.time()
     with open(catalog.game_path(game)) as handle:
         base_text = handle.read()
@@ -824,6 +873,8 @@ def run(games, methods, seed=0, out=None, cache=None):
         if old.get('methods') == list(methods) and old.get('seed') == seed:
             record = old
             record.setdefault('resumed_at', []).append(ex.commit())
+    for game in games:
+        require_removal_check(game)                 # before any grouping
     for game in games:
         if game in record['setup']:
             continue

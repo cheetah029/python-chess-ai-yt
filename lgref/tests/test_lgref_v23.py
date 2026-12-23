@@ -1249,3 +1249,103 @@ def test_12j_light_cycles_equals_c3f_and_homestead_equals_12i():
 @pytest.mark.parametrize('game', [g for g in catalog.in_split('dev') if g != 'light_cycles_3p'])
 def test_12j_equals_12i_on_every_other_dev_game(game):
     assert _index_groups(methods.lgref_v23_c3f12j, game) == _index_groups(methods.lgref_v23_c3f12i, game)
+
+
+# ---- the freeze (lgref-v23-freeze.md): V2.3's own name and its null --------
+
+def _shape(grouping):
+    """Everything a run reads from a grouping, apart from its name."""
+    return (sorted(map(sorted, grouping.groups)),
+            sorted(map(sorted, grouping.core)),
+            [(c.core, c.shared, c.level) for c in grouping.candidates],
+            grouping.contexts)
+
+
+def test_the_frozen_target_is_12k():
+    """The one place naming frozen V2.3's development method."""
+    assert methods.V23_FROZEN == 'lgref_v23_c3f12k'
+
+
+@pytest.mark.parametrize('game', catalog.in_split('dev'))
+def test_frozen_v23_is_12k(game):
+    """`lgref_v23` is its target (12k) under V2.3's own name, on every
+    development game: the same groups, core, candidates and ownership
+    contexts, with a shared co-assignment. The target is called
+    directly, not through `V23_FROZEN`, so a changed target fails here."""
+    from lgref.identify import v2
+    nodes = load(catalog.game_path(game))
+    together = v2.co_assignment(nodes, seed=0)
+    a = methods.lgref_v23(nodes, together=together)
+    b = methods.lgref_v23_c3f12k(nodes, together=together)
+    assert _shape(a) == _shape(b), game
+    assert a.method == 'lgref_v23' and b.method == 'lgref_v23_c3f12k'
+    assert a.info.get('n_pool') == b.info.get('n_pool')
+
+
+def test_frozen_v23_is_registered_and_runs_through_the_guard():
+    assert methods.V2_METHODS['lgref_v23'] is methods.lgref_v23
+    assert methods.V2_METHODS['random_matched_v23'] is \
+        methods.random_matched_v23
+    assert 'lgref_v23' in methods.SEEDED
+    nodes = load(catalog.game_path('nim'))
+    got = methods.run('lgref_v23', nodes, seed=1)
+    assert _shape(got) == _shape(methods.lgref_v23_c3f12k(nodes, seed=1))
+
+
+def test_null_for_v23_permutes_v23():
+    """`random_matched_v23` is `random_matched_v2`'s permutation applied
+    to V2.3's output, as `random_matched_v22` is for V2.2."""
+    nodes = load(catalog.game_path('nim'))
+    ref = methods.lgref_v23(nodes, seed=0)
+    null = methods.random_matched_v23(nodes, seed=3, reference=ref)
+    assert null.method == 'random_matched_v23'
+    assert sorted(len(g) for g in null.groups) == sorted(
+        len(g) for g in ref.groups)
+    assert len(null.candidates) == len(ref.candidates)
+    assert len(null.contexts) == len(ref.contexts)
+    ident = methods.random_matched_v2(nodes, seed=3, reference=ref)
+    assert sorted(map(sorted, ident.groups)) == sorted(
+        map(sorted, null.groups))
+    # the default reference is V2.3 at seed 0
+    default = methods.random_matched_v23(nodes, seed=3)
+    assert sorted(map(sorted, default.groups)) == sorted(
+        map(sorted, null.groups))
+    # a different seed draws a different permutation
+    other = methods.random_matched_v23(nodes, seed=4, reference=ref)
+    assert sorted(map(sorted, other.groups)) != sorted(
+        map(sorted, null.groups))
+
+
+def test_null_for_v23_is_matched_at_the_same_seed_by_the_runner(
+        monkeypatch):
+    """The experiments runner matches the null to V2.3 at the run's own
+    seed (as for every other null), unless a reference is given."""
+    from lgref.bench import experiments as ex
+    nodes = load(catalog.game_path('nim'))
+    seen = []
+    real = methods.lgref_v23
+
+    def spy(nodes, seed=0, **kw):
+        seen.append(seed)
+        return real(nodes, seed=seed, **kw)
+    monkeypatch.setattr(methods, 'lgref_v23', spy)
+    got = ex.grouping_for('random_matched_v23', nodes, 2)
+    assert seen == [2]
+    want = methods.random_matched_v2(nodes, seed=2,
+                                     reference=real(nodes, seed=2))
+    assert sorted(map(sorted, got.groups)) == sorted(map(sorted, want.groups))
+
+
+def test_null_for_v23_defaults_to_v23_at_seed_zero(monkeypatch):
+    nodes = load(catalog.game_path('nim'))
+    seen = []
+    real = methods.lgref_v23
+
+    def spy(nodes, seed=0, **kw):
+        seen.append(seed)
+        return real(nodes, seed=seed, **kw)
+    monkeypatch.setattr(methods, 'lgref_v23', spy)
+    methods.random_matched_v23(nodes, seed=5)
+    assert seen == [0]
+    methods.random_matched_v23(nodes, seed=5, reference=real(nodes))
+    assert seen == [0]                        # a given reference is used

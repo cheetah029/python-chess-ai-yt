@@ -1,0 +1,4 @@
+{"method": "random_matched", "rewrite": "duplicate", "statements": 776, "original_s": 1.2, "rewrite_s": 2.3, "seeded": true, "peak_gb": 0.12}
+{"method": "lgref", "rewrite": "duplicate", "statements": 776, "original_s": 1.1, "rewrite_s": 2.2, "seeded": true, "peak_gb": 0.12}
+{"method": "lgref_v2", "rewrite": "duplicate", "statements": 776, "original_s": 19.3, "rewrite_s": 41.9, "seeded": true, "peak_gb": 0.18}
+{"method": "lgref_v21_ra", "rewrite": "duplicate", "statements": 776, "original_s": 21.0, "rewrite_s": 42.4, "seeded": true, "peak_gb": 0.19}

@@ -1683,8 +1683,40 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     state set, against every record so far, on race_dice, homestead (47,231 states to 30,064),
     drop_shogi_mini (22,450 to 20,368), dobutsu_shogi (10,084 to 9,556), light_cycles_3p
     (6,667 to 1,551) and kriegtictactoe (2,896 to 2,895).
-  - *Not changed:* the targeted experiments' state set (`behaviour.state_set`) and the 40
-    own-play games of `behaviour.validity` still stop at 200 plies.
+  - *Not changed here:* the targeted experiments' state set (`behaviour.state_set`) and the 40
+    own-play games of `behaviour.validity` still stopped at 200 plies; #630 (next entry)
+    removes those limits too.
+- **2026-12-20 (#630), at the user's decision: no 200-ply limit left in the targeted state set
+  or in the validity check's own play.**
+  - *The targeted experiments' state set* (`behaviour.state_set`, Experiment 1 and the rewrite
+    check) uses the removal check's sampler (#627): its 200 base games play to their natural
+    end, and each targeted variant's 50 games stop after 2 x L moves.
+  - *The validity check's own play.* A candidate is valid only if 40 random games of the
+    candidate itself (seed 7) meet no defect. A candidate is a description with a rule
+    removed, and may never end, so its games need a stop: they stop after 4 x L moves, L the
+    longest of the BASE description's 200 random games played to their natural end
+    (`behaviour.own_play_stop`, `OWN_PLAY_STOP = 4`). This is a variant stop, not a cap: the
+    base games, the real game, are never cut. A rewritten description's candidates use the
+    original description's L, so an equivalent rewrite cannot move the stop.
+  - *Why 4 x L* (`issue-630-own-play-stop.md`, decided 2026-12-21 from the evidence). The
+    removal check's rows were judged at own-play stops of 2, 4, 8 and 32 x L and
+    max(200, 2 x L) on the development games. 4 is the smallest multiplier at which every
+    measured validity verdict, and every touching and D(b) rule outcome, settled. At 2 x L,
+    three of homestead's removals missed a defect that comes later in their own games, and
+    one rule's outcome moved. Disclosed: race_dice was measured up to 8 x L.
+    drop_shogi_mini was measured only at 2 x L and 4 x L, where its verdicts matched the old
+    200 plies on all 341 rows, because higher stops ran out of memory.
+  - *Records at 4 x L* (`issue-630-records.md`). Against the old 200 plies, no development
+    removal-check, #551 or Experiment 1 row changes its validity. One homestead Experiment 1
+    row stays invalid with a different defect named. kriegtictactoe's targeted state set
+    loses one state, which no final-run record uses.
+  - *A missing stop is an error.* The stop travels with the base description's behaviour;
+    if no stop is known and no old stage is in force, the validity check raises instead of
+    falling back to 200 plies.
+  - *Records.* Every recorded number stays as written: records made before this change read
+    the old limits under `catalog.as_of('before630')` (a stage with no game files, in
+    `ALL_STAGES`; `'before627'` implies it). Which development records change is listed in
+    `issue-630-records.md`.
 - **2026-12-20 (#632), an old bug fixed, at the user's decision: the pair check counts every pair of overlapping groups.**
   - *When.* Found by the equal-count investigation, before the V2.3 freeze and before any
     held-out or test-set grouping was made.
@@ -1699,6 +1731,41 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     No strict verdict changes. One net-pairs variation changes: tictactoe against V1 goes from
     "loses" to "strictly better". Only V0's and V1's counts change. The old count reproduces
     `runs/final_12j/` exactly, and those files stay as written.
+- **2026-12-21 (#631), at the user's decision: fewer whole games for removal checks that would
+  take too long. Declared before any held-out or test-set removal check.**
+  - *Why.* At #627's sampler (200 base games, 50 per full variant), Monopoly's removal check
+    would take about six days for its reference side alone (about 3.4 million states, 5.8 ms
+    per state per behaviour; measured with code that groups nothing,
+    `issue-627-sampler-streaming.md`, section 4).
+  - *The rule.* A game in `v22_display.FEWER_GAMES` builds its removal-check state set from
+    the first 25 base games (seed 0) and the first 6 games of each full variant (seed 1)
+    (`FEWER_COUNTS`), one eighth of 200 and 50: the same seeded games, fewer of them. Each
+    base game is still played to its natural end and each variant game to the 2 x L stop, L
+    the longest of the 25 base games. No game is cut.
+  - *Evidence* (development games only, `issue-631-fewer-games.md`, section 3). On nine dev
+    games (light_cycles_3p, kriegtictactoe, othello4, tricks_mini, peg_solitaire,
+    breakthrough5, connect_four, kriegmnk_5_5_4 and race_dice), V2.3's removal check against
+    the six versions was rerun at 200/50, 100/25, 50/12, 25/6 and 12/3 games. Under touching
+    (the main measure), no rule's outcome changed on any game down to 25/6. At 12/3,
+    race_dice's touching changed on one rule. Under D(b), for reference, one race_dice rule
+    changed, at both 50/12 and 25/6. So 25/6 is the smallest tested count at which the main
+    measure did not move.
+  - *Which games: the cost bound is 24 hours* (decided 2026-12-21). A game is listed when its
+    full removal check (200/50), estimated from cost probes that group nothing, would take
+    more than 24 hours. That is about homestead's cost (24 h of removals in the dev final run),
+    the longest development game, so no listed game would have cost less than a development
+    game that was run in full. The estimates (`issue-631-fewer-games.md`, section 4):
+    property_mini 46-59 h, gardner_minichess 48-63 h, yahtzee 35-46 h. **These three are
+    listed** and run at 25/6. **Monopoly** (about 4,300 h; still about 550 h at 25/6) is over
+    the bound too but is **not listed yet**: its treatment is held for the user's decision.
+  - **User decision, 2026-12-22: 25 base games and 1 per full variant** for the three listed
+    games ("You can do 25 + 1 per rule, and also run all 3 at once if possible"), so the run
+    ends by the 23rd. `FEWER_COUNTS = (25, 1)`. Evidence: at 25/1 (and at 25/0) no touching
+    verdict moved on any of the nine development games (`runs/games_631`, commit 712ada1).
+    That evidence is under touching; it was not rechecked under working_first (#638), because
+    the `runs/games_631` records keep only the scores, not the removal rows, and rerunning the
+    nine games would take hours. Monopoly has no removal check (#644).
+
 - **2026-12-21 (#638), the user's decisions: the verdict rule and the deletion test.**
   - *When.* Decided after the development results and the equal-count investigation
     (`eqcount-validity-results.md`, `eqcount-fix-candidates.md`, on branch
@@ -1739,3 +1806,36 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     - against V2.2, C3F, 12i and 12j, nothing changes;
     - every remaining loss to V0, V1 and V2.0 comes from the deletion test, by 1 to 5 rules in a
       game. A single lost rule is a loss for the game.
+- **2026-12-21 (#644), the user's decision: Monopoly has no removal check.** The user decided "Do
+  other tests only" for Monopoly (2026-12-21). Its removal check would take about 100 hours even
+  at 25 sample games (#631's cost model), so it is not run.
+  - *What is skipped.* The removal check and everything built from its rows: the #551
+    equal-count records and validity. `v22_display.NO_REMOVAL_GAMES = ('monopoly',)` is the one
+    list. `v22_display.run`, `v22_display.game_rows` and `equal_count.run` refuse a listed game
+    before any grouping, with a message naming #644.
+  - *What still runs.* Invariance, the pair check (a side result), one-statement groups,
+    Experiment 2 and the snapshot. `lgref.bench.run_stages` gives each test and held-out game's
+    stages; Monopoly's are invariance, Experiment 2 and the snapshot.
+  - *Scoring.* For a listed game `final_verdict` reads no removal, #551 or validity record. Its
+    verdict is decided by invariance and one-statement groups. The removal part is not
+    measured, so it neither wins nor loses. Invariance is measured only against frozen V2.2 and
+    C3F, so against V0, V1, V2.0 and V2.1 Monopoly's verdict would rest on one-statement groups
+    alone. **User decision, 2026-12-22, "Add the rewording test":** on Monopoly only, invariance
+    (the same 17 rewrites × 5 seeds) also runs for V0, V1, V2.0 and V2.1, so its verdict against
+    every version has two parts, invariance and one-statement groups
+    (`final_verdict.inv_versions`, `run_stages.invariance_methods`). Other games are unchanged.
+    A compared version missing from an invariance record is an error, not noise.
+  - *Measured cost of the extra invariance* (`tools/plan/time_inv_644.py`,
+    `runs/inv644_timing_royal776.jsonl`). Monopoly itself cannot be grouped before the freeze
+    (the held-out guard), so one cell (the original and the `duplicate` rewrite, which adds
+    statements, seed 0) was timed on Royal Chess's 776-statement description, the nearest in size
+    to Monopoly's 796. Original / rewrite grouping: V0 1.2 s / 2.3 s, V1 1.1 / 2.2, V2.0 19.3 /
+    41.9, V2.1 21.0 / 42.4; peak memory 0.12-0.19 GB. Projected to 5 seeds × (1 original + 17
+    rewrites): V0 about 3 minutes, V1 about 3, V2.0 about 61, V2.1 about 62, about 2.2 hours in
+    all. This is an estimate from a stand-in game, not a Monopoly measurement.
+    The removal, #551 and validity cells read "not measured", Monopoly is left out of those
+    totals, and a line under the verdict table says so. The invariance table has its extra
+    columns ("-" for the other games) and a footnote. Any other game with no removal records
+    is still an error.
+  - *Effect on recorded numbers.* None. No development game is listed, and the dev tables are
+    remade byte for byte (`test_dev_tables_are_unchanged`).
