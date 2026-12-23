@@ -457,6 +457,26 @@ def _canonical_rule(raw):
     return repr(walk(raw))
 
 
+def _condition_reads_the_move(raw):
+    """True if a condition of the rule, other than `does`, uses a variable of the move in its `does`."""
+    from lgref.identify.v23_order import _variables
+    move, rest = set(), set()
+
+    def walk(term):
+        if isinstance(term, str):
+            return
+        if term and term[0] == 'does' and len(term) == 3:
+            _variables(term[2], move)
+        elif term and term[0] in ('not', 'or', 'and'):
+            for t in term[1:]:
+                walk(t)
+        else:
+            _variables(term, rest)
+    for goal in raw[2:]:
+        walk(goal)
+    return bool(move & rest)
+
+
 def _any_action(term):
     """`term` with the move of every does(R, M) replaced by one placeholder, as `_canonical_rule` does."""
     if isinstance(term, str):
@@ -483,9 +503,9 @@ def action_families(nodes):
     class of two or more statements that read an action through `does`
     and are the same after `_canonical_rule`. A family's key is
     (FAMILY + a digest of its canonical form, None). In V2.3's final
-    amendment (#653), statements of ONE action are a family only if they
-    have no other condition: once the action is blanked, a condition such
-    as distinct(F, FF) no longer says which argument FF was, so different
+    amendment (#653), statements of ONE action are no family if another
+    condition uses a variable of the move: once the action is blanked,
+    distinct(F, FF) no longer says which argument FF was, so different
     cases of one action would read alike."""
     import hashlib
     from lgref.identify import v23_order
@@ -502,11 +522,10 @@ def action_families(nodes):
             classes[form].append(n.node_id)
     out = {}
     actions = {n.node_id: n.actions_read for n in nodes} if v23_order.active() else {}
-    conditions = {n.node_id: [g for g in n.raw[2:] if g[0] != 'does'] for n in nodes
-                  if n.kind == 'rule'} if v23_order.active() else {}
+    raws = {n.node_id: n.raw for n in nodes}
     for form, members in classes.items():
         if v23_order.active() and len(set().union(*(actions[m] for m in members))) < 2 \
-                and any(conditions[m] for m in members):
+                and any(_condition_reads_the_move(raws[m]) for m in members):
             continue        # V2.3 final amendment: cases of one action, see the docstring
         if len(members) > 1:
             key = (FAMILY + hashlib.sha256(form.encode('utf-8'))
