@@ -9,7 +9,7 @@ wins / ties / losses in rules, working first. Records: `audit_variants.json`, `r
 |---|---|---|---|---|
 | i6_slot_positions | how the subject slot is chosen | 12 / 2 | order-free core, 5 seeds: 13/292/1. 32 runs, removal: homestead 0/33/12 (11 of the 12 new against V2.2), nim 1/2/0, corridor 1/5/0 | tested, not adopted |
 | i6 + slotclass_3 | both | - | the same removal result | tested, not adopted |
-| slotclass_3 | a subject slot needs 3 places, not 2 | 7 / 2 | order-free core, 5 seeds: 8/297/1. Removal on the final code: PENDING-SLOT3 | PENDING-SLOT3 |
+| slotclass_3 | a subject slot needs 3 places, not 2 | 7 / 2 | order-free core, 5 seeds: 8/297/1. Removal against the final method (5e2a425): nim 1/2/0, corridor 1/5/0, homestead 0/45/0, no new loss to V2.2 | decision pending |
 | hubfloor_5 | the hub cut's floor is 5 readers, not 3 | 1 / 0 | order-free core, 5 seeds: 2/304/0. 32 runs, 1 seed: 1 better, 1 worse; removal on montyhall against 12k: 0/3/2 | tested, not adopted |
 | bisect_arith | linear, not logarithmic, bisection | 10 / 5 | order-free core, 5 seeds: 6/297/3 | tested, not adopted (mixed; homestead worse) |
 | opt_majority_all | majority placement for every helper | 9 / 5 | order-free core, 5 seeds: 6/295/5 | tested, not adopted (mixed; all 5 worse cells are homestead) |
