@@ -279,8 +279,8 @@ CONSTANTS = {
     ('lgref/identify/v23_order.py', 'SHARE'): (V, 'consensus share 0.95 (0.85, 0.9 and 0.95 crossed with three run counts)',
                                                AUDIT + 'cg_r32_t0.95"', ''),
     ('lgref/identify/v23_order.py', 'START_ROUNDS'): (
-        V, 'label rounds of the start key: 2 (1, 2, 3 and 6 were compared: 1 left order effects, and 2 kept local '
-        'edits local best); compared at 16 runs, share 0.9', EXTRA + '| combo_localR_alone', ''),
+        V, 'label rounds of the start key: 2 (1, 2, 3 and 6 were compared at 16 runs, share 0.9: 1 left order '
+        'effects, and 2 kept local edits local best)', EXTRA + '| combo_localR_alone', ''),
     ('lgref/identify/v23_order.py', 'UNORDERED'): (S, 'the GDL forms whose parts have no order', '', ''),
     ('lgref/identify/v23_order.py', '_STATE'): (S, "the amendment's switch, closed outside V2.3", '', ''),
     ('lgref/identify/v23_order.py', '_KEY_REL'): (S, 'GDL keywords', '', ''),
@@ -357,6 +357,14 @@ CHOICES = {
                                     'behaviour, compared as 12j against 12k only together with steps 1-2)', '', ''),
     'choice:louvain_threshold': (N, "networkx's Louvain stops when a pass gains less than 1e-07 modularity (the "
                                     "library default, networkx 3.2.1; never set or varied)", '', ''),
+    'choice:split_guard_one_unit': (
+        N, 'the ownership split lifts a restriction (a guard) only when exactly one other group or statement tests '
+        'it; one that several test is kept. Any number of users was never tried. It decides what a removal does, not '
+        'any group', '', ''),
+    'choice:split_test_site': (
+        N, 'a condition is a pure test when the other positive conditions bind all its variables and it is not the '
+        'only condition; only such a condition can be lifted. No other definition was tried. It decides what a '
+        'removal does, not any group', '', ''),
     'choice:order': (S, 'deterministic orders (statement position, canonical text, structural hash) used to make '
                         'the output reproducible; their effect is measured by the reorder, permute and scramble '
                         'rewrites of the invariance test', '', ''),

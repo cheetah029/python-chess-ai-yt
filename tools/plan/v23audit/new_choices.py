@@ -2,7 +2,12 @@
 18 development originals (seed 0) and compared with V2.3 (12l), and checked for order effects on two
 small games.
 
-    python tools/plan/v23audit/new_choices.py OUT.json [VARIANT ...]
+    python tools/plan/v23audit/new_choices.py OUT.json
+    python tools/plan/v23audit/new_choices.py --rewrites OUT.json VARIANT CACHE_DIR [GAME ...]
+
+--rewrites: one variant on the originals and the 17 rewrites at seed 0, with each input's groups (hashed)
+and its invariance F1. The consensus counts are cached by their exact input and shared between variants;
+START_CHANGED variants change what the consensus reads without changing its input, so they never use it.
 
 Alternatives (each replaces one function of lgref.identify.v23_order or v23 in memory only):
 - heads_max, heads_min, heads_sum: C11' ties by the best, the worst or the summed similarity of the
@@ -162,7 +167,48 @@ def one(name):
     return rec
 
 
+#: variants that change the consensus runs' start, which the cache key does not hold
+START_CHANGED = ('start_reversed',)
+
+
+def rewrites_run(out, name, folder, games):
+    import hashlib
+    import older_methods
+    from lgref.bench import experiments as ex
+    from lgref.identify import v2
+    patch(name)
+    count = {'hit': 0, 'miss': 0}
+    if name not in START_CHANGED:
+        os.makedirs(folder, exist_ok=True)
+        v2.co_assignment = older_methods.cached(v2.co_assignment, folder, count)
+    plain, seen = ex.grouping_for, []
+
+    def grouping_for(method, nodes, seed, **kw):
+        g = plain(method, nodes, seed, **kw)
+        at = {n.node_id: n.index for n in nodes}
+        text = json.dumps(sorted(sorted(at[s] for s in x) for x in g.groups if x))
+        seen.append(hashlib.sha256(text.encode('utf-8')).hexdigest()[:16])
+        return g
+    ex.grouping_for = grouping_for
+    rec = {'variant': name, 'cells': {}}
+    for game in games:
+        t = time.time()
+        del seen[:]
+        rows = ex.invariance_rows([game], ['lgref_v23_c3f12l'], seeds=(0,), rewrite_names=list(ip.REWRITES_17))
+        if len(seen) != len(rows) + 1:                   # the original once, then each rewrite
+            raise ValueError('%d groupings for %d rows' % (len(seen), len(rows)))
+        rec['cells'][game + '|original'] = [seen[0], 1.0]
+        for h, r in zip(seen[1:], rows):
+            rec['cells']['%s|%s' % (game, r['rewrite'])] = [h, r['f1']]
+        print(name, game, count, '%.0fs' % (time.time() - t), flush=True)
+        with open(out, 'w') as h:
+            json.dump(rec, h)
+
+
 def main(argv):
+    if argv[0] == '--rewrites':
+        rewrites_run(argv[1], argv[2], argv[3], argv[4:] or ip.DEV)
+        return
     if len(argv) == 2:                  # one variant per process: the patches are never undone
         with open(argv[0], 'w') as h:
             json.dump(one(argv[1]), h)

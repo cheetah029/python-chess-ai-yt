@@ -99,6 +99,8 @@ def add_evidence(out, tables):
         e['cls'], e['results'] = dec.V, _results(names, tables)[0]
         e['record'] = _results(names, tables)[1]
         e.pop('disclosed', None)
+        e['varied_on'] = sorted({('V2.3 (12l)' if n in tables[NEW_CHOICES] and n not in tables[AUDIT_VARIANTS]
+                                  else tables[AUDIT_VARIANTS][n]['against']) for n in names})
     for name, key in ev.PENDING.items():
         by[key].setdefault('decision_pending', []).append(name)
     for name, (key, text) in ev.DECIDED.items():

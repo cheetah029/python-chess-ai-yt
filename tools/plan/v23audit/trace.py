@@ -1,6 +1,10 @@
 """Trace the lines V2.3 (lgref_v23_c3f12l, the order-free amendment) executes (#648).
 
-    python tools/plan/v23audit/trace.py OUT.json [GAME ...] [--rewrites a,b,...]
+    python tools/plan/v23audit/trace.py OUT.json [GAME ...] [--rewrites a,b,...] [--cache DIR]
+
+With --cache, each game's original is traced whole; on the rewrites the consensus counts
+(v2.co_assignment, nearly all the time) come from a cache keyed by their exact input, or are computed
+untraced. `consensus_gaps.py` then lists every line of the consensus code that no original reached.
 
 Groups each game's original (seed 0) and, with --rewrites, each rewrite of it, under a line tracer
 restricted to files under lgref/ and ggp/. Only the method's own work is traced: normalizing the
@@ -70,11 +74,30 @@ def main(argv):
         i = rest.index('--rewrites')
         rws = [r for r in rest[i + 1].split(',') if r]
         rest = rest[:i] + rest[i + 2:]
+    cache = None
+    if '--cache' in rest:
+        i = rest.index('--cache')
+        cache = rest[i + 1]
+        rest = rest[:i] + rest[i + 2:]
     games = rest or list(DEV)
     from ggp.infix import parse_infix
     from lgref.bench import catalog, rewrites
     from lgref.bench.experiments import grouping_for
     from lgref.identify.clauses import normalize
+    from lgref.identify import v2
+    real, quick = v2.co_assignment, None
+    if cache:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import older_methods
+
+        def untraced(*args, **kw):
+            sys.settrace(None)
+            try:
+                return real(*args, **kw)
+            finally:
+                sys.settrace(_global)
+        os.makedirs(cache, exist_ok=True)
+        quick = older_methods.cached(untraced, cache, {'hit': 0, 'miss': 0})
     done = set()
     if os.path.exists(out):
         old = json.load(open(out))
@@ -88,6 +111,7 @@ def main(argv):
                 continue
             t = time.time()
             f2 = forms if rw == 'original' else rewrites.rewrite(rw, forms, seed=0)[0]
+            v2.co_assignment = quick if quick and rw != 'original' else real
             nodes = traced(normalize, f2)
             traced(grouping_for, METHOD, nodes, 0)
             done.add((game, rw))

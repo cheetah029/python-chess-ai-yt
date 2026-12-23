@@ -160,4 +160,10 @@ EVIDENCE = {
     'choice:ind_099': ('i99_flow_positive_reads', 'i99b_flow_flatten_and'),
     'choice:ind_101': ('i101_lone_reads_view',),
     'choice:ind_102': ('i102_lone_chain',),
+    # varied on the final method itself (new_choices.json, 2026-12-23)
+    'lgref/identify/v2.py:944:literal:True': ('round6_no_exclusions', 'round6_no_parts'),
+    'choice:definitions_whole_order': ('definitions_count_only', 'definitions_tie_hash'),
+    'choice:pool_ties_go_to_pool': ('pool_tie_to_group',),
+    'choice:strays_count_then_size': ('strays_tie_stay',),
+    'choice:ind_055': ('subject_all_mentioned',),
 }

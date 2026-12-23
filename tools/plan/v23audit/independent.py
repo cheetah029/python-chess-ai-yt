@@ -116,6 +116,9 @@ OVER = {
     103: dict(status='disputed', why='a consistency check that raises; it decides nothing'),
     104: dict(status='matched', key='choice:linkage'),
     105: dict(status='matched', key='lgref/identify/v2.py:257:literal:2'),
+    108: dict(cls='varied', record='docs/paper-a/runs/sweep_3c/extra/ownership_split.json# "procedures"',
+              alternatives=['delete the whole group (procedure delete_group, run on every game)'],
+              note_declared='decides what a removal deletes, not any group; varied on 12k, not on the final method'),
     106: dict(status='disputed', why='candidate listing order only (the ablation pool), no membership'),
     107: dict(status='disputed', why='bookkeeping of display candidates; decides no group'),
 }
