@@ -644,3 +644,27 @@ def test_a_definition_tied_between_groups_becomes_its_own_group_in_scope():
     with v23_order.scope():
         inside = run(bigger)
     assert inside == run(bigger) == {frozenset((p,)), frozenset((h1, h2, q, r))}
+
+
+@pytest.mark.parametrize('n,outside,inside', [(1, 0, 0), (2, 2, 0), (3, 3, 0), (4, 4, 4), (5, 5, 5)])
+def test_an_argument_names_a_subject_from_four_constants_in_scope(n, outside, inside):
+    actions = [('take', str(i)) for i in range(n)]
+    assert len(clauses.discover_subject_slots(actions)[1]) == outside
+    with v23_order.scope():
+        assert len(clauses.discover_subject_slots(actions)[1]) == inside
+
+
+def test_nim_has_one_taking_rule():
+    groups = _positions('lgref_v23_c3f12l', 'nim')
+    assert [2, 3, 6, 7, 13, 14] in groups and [8, 9, 10, 11, 12] in groups
+
+
+def test_the_standard_form_is_made_in_scope(monkeypatch):
+    """Its labels must not read the game through the older, order-dependent steps."""
+    seen = []
+    real = v23_order._stable
+    monkeypatch.setattr(v23_order, '_stable', lambda nodes: seen.append(v23_order.active()) or real(nodes))
+    v23_order.standard_form(v23_order.category_names([('p', 'a'), ('p', 'b')]))
+    _positions('lgref_v23_c3f12l', 'nim')
+    assert seen and all(seen)
+    assert not v23_order.active()

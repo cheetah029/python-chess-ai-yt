@@ -48,7 +48,10 @@ The pieces:
    rule, the names and the variables are put in an order read from the content labels alone. Whatever
    a later step decides, it cannot depend on how the file was written. Rules are compared by an exact
    normal form (`canonical_body`), not by the order their conditions were written in.
-8. The consensus runs (`RUNS`) and share (`SHARE`): 32 and 0.95 instead of 12k's 16 and 0.9, which
+8. `SUBJECT_FLOOR`: an action's argument names its subject (which piece, which good) only if it takes at
+   least 4 different constants, instead of 2. At 2, "take 1" and "take 2" were two subjects. Chosen from
+   2, 3, 4 and 5 (docs/paper-a/runs/sweep_3c/extra/): 5 loses three homestead rules in the removal check.
+9. The consensus runs (`RUNS`) and share (`SHARE`): 32 and 0.95 instead of 12k's 16 and 0.9, which
    were tuned under the file-order start. Chosen from runs 16/32/64 x share 0.85/0.9/0.95: the
    fewest runs at which the most development games keep 12k's groups (64 gives the same groups).
 """
@@ -61,6 +64,7 @@ from fractions import Fraction
 RUNS = 32
 SHARE = 0.95
 START_ROUNDS = 2
+SUBJECT_FLOOR = 4
 #: Forms whose parts have no order.
 UNORDERED = ('and', 'or', 'distinct')
 
@@ -358,9 +362,10 @@ def standard_form(forms):
     alone, so two files that differ only in those become the same input, and no later step can see
     how the file was written. Names whose labels are equal are told apart by `_settle`."""
     from lgref.identify import clauses
-    vocabulary = clauses.Vocabulary.derive(forms)
-    nodes = [clauses.ClauseNode(i, form, vocabulary) for i, form in enumerate(forms)]
-    color, nbr = _stable(nodes)
+    with scope():                 # the labels, too, must read the game order-free
+        vocabulary = clauses.Vocabulary.derive(forms)
+        nodes = [clauses.ClauseNode(i, form, vocabulary) for i, form in enumerate(forms)]
+        color, nbr = _stable(nodes)
     atoms = [k for k in color if k[0] == 'a' and k[1][:2] in ('r:', 'f:', 'o:')]
     width = len(str(len(atoms)))
 
