@@ -16,6 +16,7 @@ Alternatives (each replaces one function of lgref.identify.v23_order or v23 in m
 - heads_name_only: only the name concluded about (the fluent or relation) is compared;
 - ranks_reversed: content ids count down instead of up; start_reversed: the start keys sort down;
 - standard_reversed: the standard form's statements in the opposite order;
+- standard_opposite: its statements and its names both in the opposite order;
 - representative_first: a rule read differently by several callers goes on as the smallest reading
   (by its exact normal form), not as written;
 - the last older decisions without a variant, as one-line source edits: pool_tie_to_group (#69's `>`),
@@ -143,6 +144,29 @@ def patch_one(name):
             new, order = plain['standard_form'](forms)
             return new[::-1], order[::-1]
         o.standard_form = standard_form
+    elif name == 'standard_opposite':          # statements AND names in the opposite order
+        import re
+
+        def standard_form(forms):
+            new, order = plain['standard_form'](forms)
+            top = {}
+
+            def names(t):
+                if isinstance(t, str):
+                    if re.fullmatch(r'[rfo]:\d+', t):
+                        top[t[0]] = max(top.get(t[0], 0), int(t[2:]))
+                else:
+                    for c in t:
+                        names(c)
+            names(tuple(new))
+            most = max(top.values(), default=0)
+
+            def flip(t):
+                if isinstance(t, str):
+                    return '%s%0*d' % (t[:2], len(t) - 2, most - int(t[2:])) if re.fullmatch(r'[rfo]:\d+', t) else t
+                return tuple(flip(c) for c in t)
+            return [flip(f) for f in new][::-1], order[::-1]
+        o.standard_form = standard_form
     elif name == 'representative_first':
         def key(f):
             return repr(o.canonical_body(f[1], f[2:]) if f[0] == '<=' else f)
@@ -157,7 +181,7 @@ def patch_one(name):
 
 
 NAMES = ('base', 'heads_max', 'heads_min', 'heads_sum', 'heads_no_variables', 'heads_name_only', 'ranks_reversed',
-         'start_reversed', 'standard_reversed', 'representative_first') + tuple(EDITS)
+         'start_reversed', 'standard_reversed', 'standard_opposite', 'representative_first') + tuple(EDITS)
 
 
 #: variants that change the consensus runs' start, which the cache key does not hold
@@ -222,9 +246,13 @@ def main(argv):
         raise ValueError('the base run has %d of 324 inputs' % len(base))
     res = {}
     for name in NAMES[1:]:
+        if not os.path.exists(os.path.join(folder, name + '.json')):
+            print('not run:', name)
+            continue
         got = json.load(open(os.path.join(folder, name + '.json')))['cells']
         if set(got) != set(base):
-            raise ValueError('%s: %d inputs' % (name, len(got)))
+            print('not finished: %s (%d inputs)' % (name, len(got)))
+            continue
         differ = sorted(k for k in base if got[k][0] != base[k][0])
         rewords = [k for k in base if not k.endswith('|original')]
         d = {k: got[k][1] - base[k][1] for k in rewords}

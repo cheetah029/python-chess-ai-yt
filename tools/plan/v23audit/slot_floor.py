@@ -1,5 +1,6 @@
 """The subject slot's floor (clauses.discover_subject_slots): how many different constants an action's
-argument must take in the legal rules to count as naming the subject. V2.3 uses 2. (#645, #648)
+argument must take in the legal rules to count as naming the subject. V2.3 used 2 up to 5e2a425, where the
+runs in runs/sweep_3c/extra/slot_floor were made; since b1c8e1a it uses 4 (v23_order.SUBJECT_FLOOR). (#645, #648)
 
     python tools/plan/v23audit/slot_floor.py census OUT.json
     python tools/plan/v23audit/slot_floor.py originals OUT.json FLOOR
@@ -22,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path[:0] = [REPO, os.path.join(REPO, 'src'), HERE]
 METHOD = 'lgref_v23_c3f12l'
-LINE = 'if best_size < 2 or (len(sized) > 1'
+LINE = 'if best_size < floor or (len(sized) > 1'
 
 
 def rebuild(edit):
@@ -37,8 +38,8 @@ def rebuild(edit):
 
 
 def set_floor(floor):
-    if floor != 2:
-        rebuild(lambda t: t.replace('best_size < 2 or', 'best_size < %d or' % floor))
+    from lgref.identify import v23_order
+    v23_order.SUBJECT_FLOOR = floor
 
 
 def rewrite_names():

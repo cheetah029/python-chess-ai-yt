@@ -25,3 +25,25 @@ wins / ties / losses in rules, working first. Records: `audit_variants.json`, `r
 | subjparts_3 | subject parts need 3 subjects, not 2 | 1 / 0 | being measured on the final code | decision pending |
 
 The decisions are the main session's, of 2026-12-23. The numbers were recomputed from the records.
+
+## Decisions nothing had varied before 2026-12-23
+
+Run on the method at 5e2a425 (subject slot value 2), one seed, the 18 originals and their 17 rewrites
+(`new_choices.json`, `tools/plan/v23audit/new_choices.py`). Cells count as better or worse beyond 0.01.
+
+| alternative | what it changes | inputs that change, of 324 | better / worse | mean | decision |
+|---|---|---|---|---|---|
+| heads_max | similar conclusions by the best statement | 0 | 0 / 0 | +0.00000 | tested, no effect |
+| heads_min | by the worst statement | 2 | 0 / 0 | -0.00001 | tested, not adopted |
+| heads_sum | by the sum | 0 | 0 / 0 | +0.00000 | tested, no effect |
+| heads_no_variables | variables do not count as agreeing | 19 | 0 / 0 | -0.00001 | tested, not adopted |
+| heads_name_only | only the name concluded about counts | 19 | 0 / 0 | -0.00001 | tested, not adopted |
+| representative_first | a statement read differently keeps the smallest reading | 0 | 0 / 0 | +0.00000 | tested, no effect |
+| pool_tie_to_group | pooling: the group wins a tie | 18 | 0 / 1 | -0.00008 | tested, not adopted |
+| strays_tie_stay | a stray tied on callers stays put | 0 | 0 / 0 | +0.00000 | tested, no effect |
+| definitions_tie_hash | a definition tie goes by hash | 0 | 0 / 0 | +0.00000 | tested, no effect |
+| round6_no_exclusions | round 6 without exclusions | 0 | 0 / 0 | +0.00000 | tested, no effect |
+| round6_no_parts | round 6 without parts | 0 | 0 / 0 | +0.00000 | tested, no effect |
+| subject_all_mentioned | a key names every subject mentioned | 2 | 0 / 1 | -0.00034 | tested, not adopted |
+| definitions_count_only | a helper's definitions by count only, not by their users' actions | 3 | 1 / 0 | +0.00007 | better at one seed: 5 seeds running |
+| standard_reversed, standard_opposite, ranks_reversed, start_reversed | the direction of the content orders | running | | | shows whether any step still picks by that order |

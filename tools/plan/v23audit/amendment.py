@@ -18,7 +18,7 @@ ROUNDS = 'docs/paper-a/runs/sweep_3c/label_rounds/README.md'
 
 
 #: functions that older versions also run: an entry about them must not cover their other decisions
-SHARED = {(V2, 'definitions_whole'), (V23, '_read'), (V23, '_union_features'),
+SHARED = {(CL, 'discover_subject_slots'), (V2, 'definitions_whole'), (V23, '_read'), (V23, '_union_features'),
           (V2, 'attach'), (V2, 'place_alone'), (V23, 'attacher'), (V23, '_rule_fluent_flow'),
           (ME, 'lgref_v23_c3f12l'), (CL, '_collect_body_predicates')}
 
@@ -46,7 +46,7 @@ AMENDMENT = {
         "each consensus run starts from the statements sorted by sha256(run seed | the statement's label after "
         "2 rounds): the run's seeded randomness, the same for any writing order",
         ["12k's shuffle of the file order", 'one content order, then a seeded shuffle', 'no shuffle'],
-        evidence=('r32h_no_local', 'co_content_order', 'start_reversed')),
+        evidence=('r32h_no_local', 'co_content_order')),
     'choice:o_labels': _d(
         V, ((O, '_content_graph'), (O, '_refine'), (O, '_stable'), (O, 'slot_labels')),
         'a statement is described by refining, until nothing more splits, over statements, names, argument '
@@ -56,7 +56,7 @@ AMENDMENT = {
     'choice:o_content_ids': _d(
         V, ((O, 'rank_ids'), (O, 'ranked_nodes'), (O, 'map_back')),
         "a statement's id is its rank by label, so every comparison of ids reads content",
-        ['name#file index (12k)', 'ranks counting down'], evidence=('pa_slots', 'i1_id_padded', 'ranks_reversed')),
+        ['name#file index (12k)', 'ranks counting down'], evidence=('pa_slots', 'i1_id_padded')),
     'choice:o_symmetrize': _d(
         V, ((O, 'symmetrize'),),
         'co-assignment counts of statements with equal labels are averaged (the mean)',
@@ -68,7 +68,8 @@ AMENDMENT = {
         'the game is first put in one standard form (statements, conditions, names and variables ordered by '
         'content), so no later step can see how it was written; ties are followed until one form is smallest',
         ['no standard form (2c6aa35: 3 of 9 hand-built games depended on the writing order)',
-         'the statements in the opposite order'], evidence=('standard_reversed',)),
+         'the statements in the opposite order (not finished)'],
+        record='docs/paper-a/runs/sweep_3c/extra/order_free_checks.md', limits='varied by its absence only'),
     'choice:o_exact_rules': _d(
         S, ((O, 'canonical_body'), (O, '_plain'), (O, '_rename'), (O, '_variables'),
             (V23, '_exact'), (V23, '_replaced')),
@@ -139,6 +140,11 @@ AMENDMENT = {
         'a definition tied between groups on count, total link and size becomes its own group',
         ['the smallest hash (12k; up to 4a7499b)'], evidence=('definitions_tie_hash',),
         limits='the tie is not reached on the originals; see the property test\'s count'),
+    'choice:o_subject_floor': _d(
+        V, ((CL, 'discover_subject_slots'),),
+        'an action argument names its subject only if the legal rules give it at least 4 different constants',
+        ['2 (up to 5e2a425)', '3', '5'], record='docs/paper-a/runs/sweep_3c/extra/slot_floor/README.md',
+        limits='adopted at 5 seeds on the final method; two originals change'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',

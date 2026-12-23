@@ -19,7 +19,8 @@ import order_free_check as ofc  # noqa: E402
 
 HAND = ofc.hand_built()
 NAMES = ('same_shape_conditions', 'alias_chain', 'two_bridges_one_relation', 'one_bridge_two_relations',
-         'or_branches', 'distinct_arguments', 'mirror_roles', 'stub_chain_by_name', 'shared_names')
+         'or_branches', 'distinct_arguments', 'mirror_roles', 'stub_chain_by_name', 'shared_names',
+         'helper_two_subjects', 'helper_three_subjects', 'helper_four_subjects')
 
 
 def test_the_hand_built_games_are_all_there():
@@ -50,6 +51,14 @@ def test_no_pick_hides_behind_the_standard_form(game, monkeypatch):
     monkeypatch.setattr(v23_order, 'standard_form', lambda forms: (list(forms), list(range(len(forms)))))
     rows = ofc.check(game, HAND[game], kinds=('order', 'conjuncts'), trials=4, method='lgref_v23')
     assert [(r['kind'], r['trial'], r['changed']) for r in rows if r['changed']] == []
+
+
+def test_v23_calls_no_rule_outside_its_scope():
+    """Every order-free rule is switched by the scope, so a step called outside it silently takes 12k's rule
+    (the standard form's labels did, up to 5e2a425)."""
+    import scope_check
+    for name in ('alias_chain', 'stub_chain_by_name'):
+        assert scope_check.outside(HAND[name]) - scope_check.EXPECTED == set()
 
 
 def _reading(action, reads):

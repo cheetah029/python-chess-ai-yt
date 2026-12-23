@@ -15,11 +15,13 @@ PENDING = {
     'i36_same_head_always': 'choice:ind_036',
     'i52_setup_role': 'choice:ind_052',
     'subjparts_3': 'lgref/identify/v2.py:654:literal:2',
-    'slotclass_3': 'choice:ind_006',
 }
 #: better-scoring alternatives with a decision: variant -> (registry entry, the decision); all in DECISIONS
 DECISIONS = 'docs/paper-a/runs/sweep_3c/extra/decisions.md'
 DECIDED = {
+    'slotclass_3': (
+        'choice:ind_006',
+        'measured again at 3, 4 and 5 on the final method: 4 adopted (choice:o_subject_floor)'),
     'i6_slot_positions': (
         'choice:ind_006',
         'tested, not adopted: loses 12 homestead rules in the removal check (0/33/12), with or without slotclass_3'),
@@ -40,6 +42,42 @@ DECIDED = {
     'i24_rule1_any_occurrence': ('choice:ind_024', 'tested, not adopted: mixed (16 better, 12 worse)'),
     'min3_detect': ('choice:min_group_size', 'tested, not adopted: large losses (21 worse cells, the worst -0.11)'),
     'opt_secondary_False': ('choice:secondary_tie_total_then_size', 'tested, not adopted: mixed, mean change below 0'),
+    'heads_max': (
+        'choice:o_closest_heads_mean',
+        'tested, no effect: 0 of 324 inputs change, 0 cells better, 0 worse at one seed'),
+    'heads_min': (
+        'choice:o_closest_heads_mean',
+        'tested, not adopted: 2 of 324 inputs change, 0 cells better, 0 worse at one seed'),
+    'heads_sum': (
+        'choice:o_closest_heads_mean',
+        'tested, no effect: 0 of 324 inputs change, 0 cells better, 0 worse at one seed'),
+    'heads_no_variables': (
+        'choice:o_agreement',
+        'tested, not adopted: 19 of 324 inputs change, 0 cells better, 0 worse at one seed'),
+    'heads_name_only': (
+        'choice:o_agreement',
+        'tested, not adopted: 19 of 324 inputs change, 0 cells better, 0 worse at one seed'),
+    'representative_first': (
+        'choice:o_representative',
+        'tested, no effect: 0 of 324 inputs change, 0 cells better, 0 worse at one seed'),
+    'pool_tie_to_group': (
+        'choice:pool_ties_go_to_pool',
+        'tested, not adopted: 18 of 324 inputs change, 0 cells better, 1 worse at one seed'),
+    'strays_tie_stay': (
+        'choice:strays_count_then_size',
+        'tested, no effect: 0 of 324 inputs change, 0 cells better, 0 worse at one seed'),
+    'definitions_tie_hash': (
+        'choice:definitions_whole_order',
+        'tested, no effect: 0 of 324 inputs change, 0 cells better, 0 worse at one seed'),
+    'round6_no_exclusions': (
+        'lgref/identify/v2.py:944:literal:True',
+        'tested, no effect: 0 of 324 inputs change, 0 cells better, 0 worse at one seed'),
+    'round6_no_parts': (
+        'lgref/identify/v2.py:944:literal:True',
+        'tested, no effect: 0 of 324 inputs change, 0 cells better, 0 worse at one seed'),
+    'subject_all_mentioned': (
+        'choice:ind_055',
+        'tested, not adopted: 2 of 324 inputs change, 0 cells better, 1 worse at one seed'),
     'opt_majority_None': ('choice:ind_076', 'tested, no effect at 5 seeds'),
 }
 EVIDENCE = {
@@ -56,8 +94,8 @@ EVIDENCE = {
     'lgref/bench/methods.py:891:literal:True': ('opt_round5_False', 'opt_pure_only_False', 'opt_round6_False'),
     'lgref/bench/methods.py:899:literal:True': ('opt_round5_False', 'opt_pure_only_False'),
     'lgref/bench/methods.py:900:literal:True': ('opt_round6_False',),
-    'lgref/identify/clauses.py:687:literal:2': ('slotclass_3',),
-    'lgref/identify/clauses.py:774:default:1': ('termdepth_0', 'termdepth_2'),
+    'lgref/identify/clauses.py:656:literal:2': ('slotclass_3',),
+    'lgref/identify/clauses.py:779:default:1': ('termdepth_0', 'termdepth_2'),
     'lgref/identify/cluster.py:125:constant:0.25': _OV,
     'lgref/identify/cluster.py:355:literal:0.5': ('bisect_arith',),
     'lgref/identify/cluster.py:364:default:2': _MIN,

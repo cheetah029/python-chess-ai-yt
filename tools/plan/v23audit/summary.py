@@ -24,7 +24,7 @@ def main(path):
         by = collections.OrderedDict()
         for e in items:
             if e['cls'] == cls:
-                where = e['key'] if e['kind'] == 'choice' else '%s:%d' % (e['file'].split('/')[-1], e['line'])
+                where = e['key'] if 'file' not in e else '%s:%d' % (e['file'].split('/')[-1], e['line'])
                 by.setdefault((e['note'], e.get('earlier', '')), []).append(where)
         for (note, earlier), where in by.items():
             print('- %s. At %s.%s' % (note, ', '.join(sorted(set(where))),
@@ -80,7 +80,9 @@ def reconciliation(path):
         if r['status'] == 'matched' and e.get('priority'):
             r = dict(r, priority=e['priority'])
         ind.append(r)
-    rank = lambda r: (0 if r['bug'] else 1, r['priority'] if r['status'] != 'disputed' else 9, r['n'])
+
+    def rank(r):
+        return (0 if r['bug'] else 1, r['priority'] if r['status'] != 'disputed' else 9, r['n'])
     print('\n### The independent reader\'s 108 decisions, reconciled (bugs, then order-dependent first)\n')
     print('| # | status | registry entry | bug? | priority | order or names | varied? | first alternative |')
     print('|---|---|---|---|---|---|---|---|')

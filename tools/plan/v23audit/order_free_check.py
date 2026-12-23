@@ -1,7 +1,7 @@
 """Does V2.3 give the same groups however a game is written? Hand-built and random small games (#648).
 
     python tools/plan/v23audit/order_free_check.py OUT.json [--random N] [--first K] [--trials T]
-        [--method M] [--dev a,b]
+        [--method M] [--dev a,b] [--case game|rewrite,...] [--variant NAME]
 
 The dev games never reach some order-dependent steps, so the property test on them can pass while
 the method still depends on the writing order. Here:
@@ -150,6 +150,13 @@ def main(argv):
         from lgref.bench import catalog
         for g in argv[argv.index('--dev') + 1].split(','):
             games[g] = parse_infix(open(catalog.game_path(g), encoding='utf-8').read())
+    if '--case' in argv:
+        import slot_floor
+        for c in argv[argv.index('--case') + 1].split(','):
+            games[c] = slot_floor.forms_of(*c.split('|'))
+    if '--variant' in argv:
+        import new_choices
+        new_choices.patch(argv[argv.index('--variant') + 1])
     rows = []
     for name, forms in games.items():
         t = time.time()

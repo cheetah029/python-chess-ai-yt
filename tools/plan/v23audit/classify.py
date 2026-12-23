@@ -107,10 +107,6 @@ def add_evidence(out, tables):
         e.pop('disclosed', None)
         e['varied_on'] = sorted({('V2.3 (12l)' if n in tables[NEW_CHOICES] and n not in tables[AUDIT_VARIANTS]
                                   else tables[AUDIT_VARIANTS][n]['against']) for n in names})
-    for name, key in ev.PENDING.items():
-        by[key].setdefault('decision_pending', []).append(name)
-    for name, (key, text) in ev.DECIDED.items():
-        by[key].setdefault('decisions', []).append('%s: %s (%s)' % (name, text, ev.DECISIONS))
     for key, d in am.AMENDMENT.items():
         new = [p for p in d['places'] if p not in am.SHARED]
         e = {'key': key, 'kind': 'choice', 'cls': d['cls'], 'note': d['decides'], 'record': d['record'],
@@ -124,6 +120,10 @@ def add_evidence(out, tables):
             e['limits'] = d['limits']
         out.append(e)
         by[key] = e
+    for name, key in ev.PENDING.items():
+        by[key].setdefault('decision_pending', []).append(name)
+    for name, (key, text) in ev.DECIDED.items():
+        by[key].setdefault('decisions', []).append('%s: %s (%s)' % (name, text, ev.DECISIONS))
     for key, now in am.RESOLVED.items():
         by[key]['resolved_by'] = now
         by[key]['order'] = 'was: %s; V2.3 (12l) no longer takes this step (%s)' % (by[key].get('order', ''), now)
