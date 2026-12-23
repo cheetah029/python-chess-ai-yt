@@ -99,6 +99,8 @@ def add_evidence(out, tables):
         e['cls'], e['results'] = dec.V, _results(names, tables)[0]
         e['record'] = _results(names, tables)[1]
         e.pop('disclosed', None)
+    for name, key in ev.PENDING.items():
+        by[key].setdefault('decision_pending', []).append(name)
     for key, d in am.AMENDMENT.items():
         new = [p for p in d['places'] if p not in am.SHARED]
         e = {'key': key, 'kind': 'choice', 'cls': d['cls'], 'note': d['decides'], 'record': d['record'],
@@ -207,7 +209,8 @@ def build(trace, tables=None):
                 pins.append({'file': rel, 'function': name, 'line': a, 'end': b, 'sha256_16': h,
                              'nodes': sum(1 for n in node_rows if n['key'].startswith(rel + ':')
                                           and a <= int(n['key'].split(':')[1]) <= b)})
-    return {'method': trace['method'], 'independent': ind, 'nodes': node_rows, 'functions': pins, 'code': trace.get('commit', ''),
+    return {'method': trace['method'], 'independent': ind, 'nodes': node_rows, 'functions': pins,
+            'code': trace.get('commit', ''),
             'traced': trace['done'], 'lines': trace['lines'], 'items': out}
 
 

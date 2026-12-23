@@ -9,6 +9,29 @@ Keys of literals are 'file:line:kind:value' (moved to new code by remap.py).
 _MIN = ('min3_all', 'min3_detect')
 _OV = ('overlap_0.1', 'overlap_0.5', 'overlap_0.75', 'overlap2_0.1', 'overlap2_0.5', 'overlap2_0.75')
 
+#: alternatives with more better than worse invariance cells at one seed and no recorded decision
+#: (2026-12-23): variant -> registry entry. The coordinator decides; each entry says so until then.
+PENDING = {
+    'i36_same_head_always': 'choice:ind_036',
+    'i6_slot_positions': 'choice:ind_006',
+    'slotclass_3': 'choice:ind_006',
+    'bisect_arith': 'lgref/identify/cluster.py:355:literal:0.5',
+    'opt_majority_all': "lgref/bench/methods.py:890:literal:'alone'",
+    'opt_round6_False': 'lgref/bench/methods.py:900:literal:True',
+    'hubfloor_5': 'lgref/identify/graph.py:207:literal:3',
+    'i10_pieces_positive': 'choice:ind_010',
+    'i48_coassign_shared': 'choice:ind_048',
+    'i52_setup_role': 'choice:ind_052',
+    'i24_rule1_any_occurrence': 'choice:ind_024',
+    'min3_detect': 'choice:min_group_size',
+    'opt_secondary_False': 'choice:secondary_tie_total_then_size',
+    'subjparts_3': 'lgref/identify/v2.py:654:literal:2',
+}
+#: better-scoring alternatives with a decision: variant -> the decision and where it is recorded
+DECIDED = {
+    'opt_majority_None': "no decision needed: V2.3's order-free amendment leaves the step nothing to move "
+                         '(choice:o_place_alone_off)',
+}
 EVIDENCE = {
     'lgref/bench/methods.py:150:default:True': ('v1overlap_off',),
     'lgref/bench/methods.py:152:default:2': _MIN,
@@ -42,11 +65,11 @@ EVIDENCE = {
     'lgref/identify/v2.py:774:literal:1': _MIN,
     'lgref/identify/v2.py:800:literal:1': _MIN,
     'lgref/identify/v2.py:864:literal:1': _MIN,
-    'lgref/identify/v2.py:1189:literal:1': _MIN,
-    'lgref/identify/v2.py:1190:literal:1': _MIN,
-    "lgref/identify/v2.py:1543:default:'share_weight'": ('opt_affinity_name_weight',),
-    'lgref/identify/v2.py:1543:default:False': ('opt_completion_True',),
-    'lgref/identify/v2.py:1544:default:True': ('opt_token_split_False', 'opt_bridge_False'),
+    'lgref/identify/v2.py:1194:literal:1': _MIN,
+    'lgref/identify/v2.py:1195:literal:1': _MIN,
+    "lgref/identify/v2.py:1548:default:'share_weight'": ('opt_affinity_name_weight',),
+    'lgref/identify/v2.py:1548:default:False': ('opt_completion_True',),
+    'lgref/identify/v2.py:1549:default:True': ('opt_token_split_False', 'opt_bridge_False'),
     'lgref/identify/v23_lone.py:148:literal:1': _MIN,
     'lgref/identify/v23_lone.py:163:literal:1': ('lone_majority',),
     'lgref/identify/v23_lone.py:165:literal:2': _MIN,

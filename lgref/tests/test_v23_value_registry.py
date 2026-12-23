@@ -358,6 +358,20 @@ def test_differences_compares_group_mates():
     assert ip.differences(a, b) == [0, 1, 2]
 
 
+def test_every_better_scoring_alternative_has_a_decision_or_is_pending(registry):
+    """An alternative with more better than worse cells may not go unmentioned (i36 had been)."""
+    import evidence
+    with open(os.path.join(REPO, 'docs', 'paper-a', 'runs', 'sweep_3c', 'extra', 'audit_variants.json')) as h:
+        got = json.load(h)
+    used = {v for names in evidence.EVIDENCE.values() for v in names}
+    better = {n for n, d in got.items() if n in used and 'invariance_seed0_vs_12k' in d
+              and d['invariance_seed0_vs_12k']['better'] > d['invariance_seed0_vs_12k']['worse']}
+    assert better - set(evidence.PENDING) - set(evidence.DECIDED) == set()
+    by = {e['key']: e for e in registry['items']}
+    for name, key in evidence.PENDING.items():
+        assert name in by[key]['decision_pending'], name
+
+
 # ---- the tools that keep the registry on the code ----------------------------------------------
 
 def test_line_map_moves_unchanged_lines_only():

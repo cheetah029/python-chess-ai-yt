@@ -41,6 +41,17 @@ def test_random_game_is_grouped_the_same_however_written(seed):
     assert [(r['kind'], r['trial'], r['changed']) for r in rows if r['changed']] == []
 
 
+@pytest.mark.parametrize('game', ('stub_chain_by_name', 'two_bridges_one_relation', 'alias_chain'))
+def test_no_pick_hides_behind_the_standard_form(game, monkeypatch):
+    """The standard form gives every writing the same first caller, base or rule, so a step that takes
+    the first of several equals passes the tests above and is still arbitrary. With the game read as
+    written instead, such a step shows (tools/plan/v23audit/hidden_picks.py)."""
+    from lgref.identify import v23_order
+    monkeypatch.setattr(v23_order, 'standard_form', lambda forms: (list(forms), list(range(len(forms)))))
+    rows = ofc.check(game, HAND[game], kinds=('order', 'conjuncts'), trials=4, method='lgref_v23')
+    assert [(r['kind'], r['trial'], r['changed']) for r in rows if r['changed']] == []
+
+
 # ---- the games and transforms do what they claim ----------------------------------------------
 
 def test_alias_chain_really_depends_on_order_without_a_standard_form():
