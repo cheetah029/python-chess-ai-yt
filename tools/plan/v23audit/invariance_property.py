@@ -24,7 +24,7 @@ import sys
 import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path[:0] = [REPO, os.path.join(REPO, 'src')]
+sys.path[:0] = [REPO, os.path.join(REPO, 'src'), os.path.dirname(os.path.abspath(__file__))]
 METHOD = 'lgref_v23_c3f12l'
 DEV = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4', 'dropthree', 'montyhall',
        'homestead', 'breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4', 'connect_four',
@@ -170,6 +170,8 @@ def differences(base, other):
 def run(games=DEV, kinds=KINDS, trials=10, log=print):
     from ggp.infix import parse_infix
     from lgref.bench import catalog
+    import reach
+    count = reach.install()
     rows = []
     for game in games:
         forms = parse_infix(open(catalog.game_path(game)).read())
@@ -177,12 +179,13 @@ def run(games=DEV, kinds=KINDS, trials=10, log=print):
         for kind in kinds:
             for trial in range(trials):
                 t = time.time()
+                count['full_ties'] = 0
                 rng = random.Random('%s|%s|%d' % (game, kind, trial))  # nosec B311: a seeded trial
                 new, back = TRANSFORMS[kind](forms, rng)
                 got = partition(new, back)
                 diff = differences(base, got)
                 rows.append({'game': game, 'kind': kind, 'trial': trial, 'n_changed': len(diff),
-                             'changed': diff})
+                             'changed': diff, 'full_ties': count['full_ties']})
                 log('%s %s %d changed=%d %.1fs' % (game, kind, trial, len(diff), time.time() - t))
     return rows
 

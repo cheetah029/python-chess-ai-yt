@@ -82,6 +82,9 @@ def run(tree, out, folder, games, seeds):
     assert v2.__file__.startswith(os.path.abspath(tree)), v2.__file__
     os.makedirs(folder, exist_ok=True)
     count = {'hit': 0, 'miss': 0}
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import reach
+    ties = reach.install()
     v2.co_assignment = cached(v2.co_assignment, folder, count)
     names = ['original'] + sorted(rewrites.REWRITES) + sorted(set(rewrites.REPRESENTATION_REWRITES)
                                                               - set(rewrites.REWRITES))
@@ -103,7 +106,8 @@ def run(tree, out, folder, games, seeds):
             with open(out + '.tmp', 'w') as h:
                 json.dump({'tree': tree, 'cells': cells}, h)
             os.replace(out + '.tmp', out)
-        print('%s cells=%d cache %s %.0fs' % (game, len(cells), count, time.time() - t), flush=True)
+        print('%s cells=%d cache %s definition ties %s %.0fs' % (game, len(cells), count, ties, time.time() - t),
+              flush=True)
 
 
 def plain(tree, out, games):
