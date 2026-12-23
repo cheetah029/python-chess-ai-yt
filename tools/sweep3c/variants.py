@@ -1062,9 +1062,13 @@ def build():
         ('src', V_ + '422', ('flows = fluent in args', 'flows = bool((_vars(fluent) | move_vars) & set(args))'))]
     out['i20_bridge_copy_guards'] = [
         ('src', V_ + '437', ("('next', pos, does_at)", "('next', pos, [i for i in range(len(_body(work[b]))) if i != pos])")),
+        ('src', V_ + '316', ('pairs = {(d[1], d[2]) for d in does_literals}',
+                             "pairs = {(d[1], d[2]) for d in does_literals if len(d) == 3 and d[0] == 'does'}")),
         ('src', V_ + '330', ('if _is_var(d[2]) and not any', "if len(d) == 3 and d[0] == 'does' and _is_var(d[2]) and not any"))]
     out['i25_stub_guards'] = [
         ('src', V_ + '300', ('return None', 'does.append(position)')),
+        ('src', V_ + '316', ('pairs = {(d[1], d[2]) for d in does_literals}',
+                             "pairs = {(d[1], d[2]) for d in does_literals if len(d) == 3 and d[0] == 'does'}")),
         ('src', V_ + '330', ('if _is_var(d[2]) and not any', "if len(d) == 3 and d[0] == 'does' and _is_var(d[2]) and not any"))]
     out['i27_rule2_majority'] = [
         ('src', V_ + '462', ('pairs = None', 'pairs = None; _cnt = collections.Counter(); _n = [0]')),
@@ -1085,6 +1089,8 @@ def build():
     out['a2_plumb_tie_keep'] = [('plumbtie', '', '')]
     for a in ('leiden', 'infomap', 'walktrap', 'fastgreedy', 'label_propagation', 'leading_eigenvector'):
         out['algo_' + a] = [('algo', a, '')]
+    from tools.sweep3c import variants_audit   # the audit's multi-line alternatives (#648)
+    variants_audit.add(out, _PATCHES_LATE)
     return out
 
 
