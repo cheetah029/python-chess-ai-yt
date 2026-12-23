@@ -915,8 +915,9 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
     moves whole to the group holding most of its statements; on a tie,
     the largest total C7 weight from its statements, then the largest
     group, then the smallest structural hash of (definition, group); if
-    all tie, it becomes its own group. All decided on the groups as
-    given. With `pure_only` (amendment 7), action-linked predicates
+    all tie, it becomes its own group (in V2.3's final amendment, at once
+    when the first three tie: no hash decides). All decided on the groups
+    as given. With `pure_only` (amendment 7), action-linked predicates
     (`action_linked`) are left to the action and fact rules. With
     `round6` (amendment 9): definitions split by `subject_parts` are
     units per subject; (a) a unit already in a group holding one of its
@@ -983,8 +984,12 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
                 for t in sorted(texts[s] for s in groups[k] - members):
                     h.update(t.encode('utf-8') + b'\n')
                 return h.hexdigest()
+            from lgref.identify import v23_order
             ranked = sorted((digest(k), k) for k in tied)
-            tied = [ranked[0][1]] if ranked[0][0] != ranked[1][0] else []
+            if v23_order.active():      # V2.3 final amendment (#653): no pick by hash; its own group
+                tied = []
+            else:
+                tied = [ranked[0][1]] if ranked[0][0] != ranked[1][0] else []
         target = tied[0] if tied else None
         if target is not None and set(homes) == {target}:
             continue
