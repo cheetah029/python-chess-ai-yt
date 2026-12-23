@@ -648,7 +648,12 @@ def discover_subject_slots(actions):
     first-argument rule gave it, so nothing measured before changes; what
     changes is that the answer no longer depends on where the subject
     happens to be written.
+
+    V2.3's final amendment (#653) asks for `v23_order.SUBJECT_FLOOR` distinct
+    constants instead of two.
     """
+    from lgref.identify import v23_order
+    floor = v23_order.SUBJECT_FLOOR if v23_order.active() else 2
     seen = collections.defaultdict(
         lambda: collections.defaultdict(set))
     for action in actions:
@@ -684,7 +689,7 @@ def discover_subject_slots(actions):
              tuple(sorted(members)))
             for members in classes.values())
         best_size, best = sized[-1]
-        if best_size < 2 or (len(sized) > 1
+        if best_size < floor or (len(sized) > 1
                              and sized[-2][0] == best_size):
             continue
         by_arity = collections.defaultdict(set)

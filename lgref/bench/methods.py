@@ -1221,9 +1221,9 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     the result is mapped back to the caller's ids. `together` is ignored: a co-assignment made
     outside the scope is over other ids and another start order."""
     from lgref.identify import v23, v23_order
-    forms, order = v23_order.standard_form(v23_order.category_names([n.raw for n in nodes]))
-    ranked = v23_order.ranked_nodes(forms)
     with v23_order.scope():
+        forms, order = v23_order.standard_form(v23_order.category_names([n.raw for n in nodes]))
+        ranked = v23_order.ranked_nodes(forms)
         grouping = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
     grouping = v23_order.map_back(grouping, ranked, [nodes[i] for i in order])
     place = {n.node_id: k for k, n in enumerate(nodes)}
