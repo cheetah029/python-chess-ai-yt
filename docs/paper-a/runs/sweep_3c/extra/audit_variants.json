@@ -1,0 +1,3078 @@
+{
+ "a2_plumb_tie_keep": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "a9_f1_final": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough5",
+   "connect_four",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "a9_f1_piece_unit": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 51,
+   "mean": -0.0022,
+   "worse": 2
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead",
+   "kriegmnk_5_5_4",
+   "race_dice"
+  ]
+ },
+ "a9_f1_positive": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "a9_f1_strongest": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 17,
+   "mean": -0.0009,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead"
+  ]
+ },
+ "a9_f2_all": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "abl_c11alone": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "abl_full": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "abl_full_runs32": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "abl_full_runs64": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice"
+  ]
+ },
+ "abl_no_att": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "abl_no_bug11ns": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "abl_no_cat": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "abl_no_fam": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "abl_no_ggab": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "abl_no_local": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "abl_no_sym": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "abl_nosym_runs32": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "abl_nosym_runs64": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice"
+  ]
+ },
+ "algo_fastgreedy": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "nim",
+   "othello4",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "algo_infomap": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "nim",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "algo_label_propagation": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "nim",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "algo_leading_eigenvector": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "nim",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "algo_leiden": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "homestead",
+   "kriegtictactoe",
+   "othello4",
+   "race_dice"
+  ]
+ },
+ "algo_walktrap": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "nim",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "alias_none": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 17,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "att_alone": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  }
+ },
+ "att_hash": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  }
+ },
+ "att_larger": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  }
+ },
+ "att_weight": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  }
+ },
+ "att_weight_alone": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "att_weight_both": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": -0.0,
+   "worse": 0
+  }
+ },
+ "bisect_arith": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 10,
+   "cells": 306,
+   "mean": 0.001,
+   "worse": 5
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "kriegtictactoe",
+   "race_dice"
+  ]
+ },
+ "bridge_keep": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  }
+ },
+ "bridge_most_rules": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  }
+ },
+ "bridge_most_rules_keep": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  }
+ },
+ "bug11_no_fluent_names": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "bug76_alone_only": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "c11p_tie_alone": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 3,
+   "cells": 306,
+   "mean": 0.0002,
+   "worse": 3
+  },
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "nim"
+  ]
+ },
+ "c11p_tie_both": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 3,
+   "cells": 306,
+   "mean": -0.0011,
+   "worse": 6
+  }
+ },
+ "cg_r16_t0.85": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "cg_r16_t0.9": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "cg_r16_t0.95": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice"
+  ]
+ },
+ "cg_r32_t0.85": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "cg_r32_t0.9": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "cg_r32_t0.95": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 15,
+   "cells": 306,
+   "mean": -0.0006,
+   "worse": 15
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim"
+  ]
+ },
+ "cg_r64_t0.85": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "cg_r64_t0.9": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice"
+  ]
+ },
+ "cg_r64_t0.95": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim"
+  ]
+ },
+ "cl2b+bisect_arith": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 21,
+   "cells": 306,
+   "mean": 0.0006,
+   "worse": 20
+  }
+ },
+ "cl2b+bugs": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 15,
+   "cells": 306,
+   "mean": -0.0007,
+   "worse": 22
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "cl2b+bugs2": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   141,
+   324
+  ],
+  "invariance_seed0_vs_12k": {
+   "better": 14,
+   "cells": 306,
+   "mean": -0.001,
+   "worse": 25
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "cl2b+bugs3": {
+  "against": "12k",
+  "inputs_differ": [
+   141,
+   324
+  ]
+ },
+ "cl2b+hubfloor_5": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 13,
+   "cells": 306,
+   "mean": -0.0007,
+   "worse": 22
+  }
+ },
+ "cl2b+i10_pieces_positive": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 14,
+   "cells": 306,
+   "mean": -0.0007,
+   "worse": 22
+  }
+ },
+ "cl2b+i6_slot_positions": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 25,
+   "cells": 306,
+   "mean": 0.0023,
+   "worse": 20
+  }
+ },
+ "cl2b+opt_majority_None": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 13,
+   "cells": 306,
+   "mean": -0.0009,
+   "worse": 22
+  }
+ },
+ "cl2b+opt_majority_all": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 20,
+   "cells": 306,
+   "mean": -0.0005,
+   "worse": 26
+  }
+ },
+ "cl2b+opt_round6_False": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 17,
+   "cells": 306,
+   "mean": -0.0003,
+   "worse": 22
+  }
+ },
+ "cl2b+slotclass_3": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 20,
+   "cells": 306,
+   "mean": 0.0012,
+   "worse": 21
+  }
+ },
+ "co_content_noshuffle": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 8,
+   "cells": 306,
+   "mean": -0.0017,
+   "worse": 17
+  }
+ },
+ "co_content_order": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 6,
+   "cells": 306,
+   "mean": -0.0012,
+   "worse": 14
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "drop_shogi_mini",
+   "race_dice"
+  ]
+ },
+ "co_content_total": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 10,
+   "cells": 306,
+   "mean": 0.0001,
+   "worse": 13
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "co_content_total2": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 7,
+   "cells": 306,
+   "mean": -0.0007,
+   "worse": 11
+  }
+ },
+ "combo_a": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 9,
+   "cells": 306,
+   "mean": -0.0015,
+   "worse": 19
+  },
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "combo_ab": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 14,
+   "cells": 306,
+   "mean": -0.0004,
+   "worse": 18
+  },
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "combo_ab_c11both": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 10,
+   "cells": 306,
+   "mean": -0.0022,
+   "worse": 23
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "combo_ab_c11fluent": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "combo_local2_alone": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 17,
+   "cells": 306,
+   "mean": 0.0008,
+   "worse": 18
+  },
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "combo_local2_both": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 13,
+   "cells": 306,
+   "mean": -0.0009,
+   "worse": 22
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "combo_qual": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 10,
+   "cells": 306,
+   "mean": -0.001,
+   "worse": 16
+  }
+ },
+ "combo_qual2": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 11,
+   "cells": 306,
+   "mean": -0.0023,
+   "worse": 17
+  }
+ },
+ "combo_qual_both": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 6,
+   "cells": 306,
+   "mean": -0.0026,
+   "worse": 20
+  }
+ },
+ "compose_canon": {
+  "against": "12k",
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  }
+ },
+ "cov_tol_0.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "homestead"
+  ]
+ },
+ "cov_tol_0.01": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "homestead"
+  ]
+ },
+ "cov_tol_0.02": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": -0.0,
+   "worse": 3
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "cov_tol_0.05": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "drop_shogi_mini"
+  ]
+ },
+ "cov_tol_0.1": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "light_cycles_3p"
+  ]
+ },
+ "digits_6": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "digits_9": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "fam_body_sorted": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "gg_unique": {
+  "against": "12k",
+  "inputs_differ": [
+   0,
+   324
+  ]
+ },
+ "holdout_off": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 20,
+   "cells": 306,
+   "mean": 0.0015,
+   "worse": 24
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "hub_0.04": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "hub_0.06": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "homestead",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "hub_0.1": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough5",
+   "drop_shogi_mini",
+   "tricks_mini"
+  ]
+ },
+ "hub_0.12": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough5",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "tricks_mini"
+  ]
+ },
+ "hub_0.16": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "othello4",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "hubfloor_2": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "hubfloor_4": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   1,
+   324
+  ],
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "hubfloor_5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 1,
+   "cells": 306,
+   "mean": 0.0001,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "montyhall"
+  ]
+ },
+ "i101_lone_reads_view": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i102_lone_chain": {
+  "against": "12k",
+  "inputs_differ": [
+   0,
+   324
+  ]
+ },
+ "i10_pieces_positive": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0001,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead"
+  ]
+ },
+ "i12_rule3_in_loop": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   1,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i15_alias_top_only": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   5,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i15b_alias_no_chain": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i18_ff_in_loop": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i18b_ff_after_loop": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   1,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i19_bridge_any_shared_var": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 10,
+  "originals_differ": [
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "peg_solitaire",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "i1_id_padded": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i1b_id_position_only": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i20_bridge_copy_guards": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   17,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i23_rule1_all_at_once": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i24_rule1_any_occurrence": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 16,
+   "cells": 306,
+   "mean": 0.0001,
+   "worse": 12
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "light_cycles_3p",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "i25_stub_guards": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 13,
+   "cells": 306,
+   "mean": -0.0002,
+   "worse": 13
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "montyhall",
+   "nim",
+   "peg_solitaire"
+  ]
+ },
+ "i26_keep_free_moves": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   2,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i27_rule2_majority": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i27b_rule2_does_last": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i28_rule3_role_first": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i29_reach_more_heads": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i30_twins_majority": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i33_vocab_from_originals": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i35_edge_max": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 16,
+   "cells": 306,
+   "mean": 0.0002,
+   "worse": 16
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "light_cycles_3p",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "i36_same_head_always": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 9,
+   "cells": 306,
+   "mean": 0.001,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead",
+   "nim"
+  ]
+ },
+ "i37_temporal_keep_hubs": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 33,
+   "cells": 306,
+   "mean": 0.0001,
+   "worse": 35
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "corridor",
+   "dobutsu_shogi",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "montyhall",
+   "nim",
+   "othello4",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "i39_shared_all_readers": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 3,
+   "cells": 306,
+   "mean": -0.0,
+   "worse": 6
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead"
+  ]
+ },
+ "i40_legality_next_only": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 1,
+   "cells": 306,
+   "mean": -0.0001,
+   "worse": 3
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead"
+  ]
+ },
+ "i48_coassign_shared": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 52,
+   "cells": 306,
+   "mean": 0.0056,
+   "worse": 31
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "nim",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "i49_consensus_strict": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i4_next_head": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 18,
+   "cells": 306,
+   "mean": -0.0021,
+   "worse": 29
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "montyhall",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "i51_generic_strongest": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i52_setup_role": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 10,
+   "cells": 306,
+   "mean": 0.001,
+   "worse": 3
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "montyhall",
+   "nim",
+   "othello4",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "i54_k_needed_all": {
+  "against": "12k",
+  "inputs_differ": [
+   0,
+   324
+  ]
+ },
+ "i56_subjparts_1": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i58_family_no_override": {
+  "against": "12k",
+  "inputs_differ": [
+   126,
+   324
+  ]
+ },
+ "i5_subject_all": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i60_merge_action_keys": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 6,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 6
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "corridor",
+   "homestead",
+   "nim"
+  ]
+ },
+ "i67_orphans_alone": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i68_pool_after_attach": {
+  "against": "12k",
+  "inputs_differ": [
+   18,
+   324
+  ]
+ },
+ "i6_slot_positions": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 12,
+   "cells": 306,
+   "mean": 0.0021,
+   "worse": 2
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "corridor",
+   "homestead",
+   "nim"
+  ]
+ },
+ "i71_enders_positive_guards": {
+  "against": "12k",
+  "inputs_differ": [
+   0,
+   324
+  ]
+ },
+ "i72_pool_unique_best": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": -0.0003,
+   "worse": 2
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead"
+  ]
+ },
+ "i75_gap_no_group": {
+  "against": "12k",
+  "inputs_differ": [
+   0,
+   324
+  ]
+ },
+ "i79_defs_no_role_sees": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i7_generic_all": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i86_defs_before_attach": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 7,
+   "cells": 306,
+   "mean": -0.0012,
+   "worse": 13
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "othello4",
+   "race_dice"
+  ]
+ },
+ "i88_plumb_before_defs": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i8_or_branches_conditional": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i92_setaside_to_setup": {
+  "against": "12k",
+  "inputs_differ": [
+   0,
+   324
+  ]
+ },
+ "i95_users_via_aliases": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i96_ignore_setup_users": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i98_most_writers": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   17,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i99_flow_positive_reads": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i99b_flow_flatten_and": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "i9_negated_only_if_never_positive": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "link_c11p_complete": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 2,
+  "originals_differ": [
+   "corridor",
+   "homestead",
+   "light_cycles_3p",
+   "nim",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "link_c11p_single": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 7,
+   "cells": 306,
+   "mean": -0.0003,
+   "worse": 12
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "light_cycles_3p",
+   "othello4",
+   "race_dice"
+  ]
+ },
+ "link_c2_complete": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "link_c2_single": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "lone_majority": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "lone_role_off": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "peg_solitaire"
+  ]
+ },
+ "lone_writers_first": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   2,
+   324
+  ],
+  "invariance_seed0_vs_12k": {
+   "better": 0,
+   "cells": 306,
+   "mean": -0.0002,
+   "worse": 2
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "louvain_thr_1e-10": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "louvain_thr_1e-4": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "majority_ge_half": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "min3_all": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "montyhall",
+   "nim",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "min3_detect": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 24,
+   "cells": 306,
+   "mean": 0.0008,
+   "worse": 21
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "nim",
+   "othello4",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "opt_affinity_name_weight": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "opt_bridge_False": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "opt_completion_True": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "opt_consumer_False": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 28,
+   "cells": 306,
+   "mean": -0.0011,
+   "worse": 37
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "light_cycles_3p",
+   "nim",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "opt_keyed_False": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 136,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "montyhall",
+   "nim",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "opt_majority_None": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 2,
+   "cells": 306,
+   "mean": 0.0002,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead"
+  ]
+ },
+ "opt_majority_all": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 9,
+   "cells": 306,
+   "mean": 0.0006,
+   "worse": 5
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead",
+   "tricks_mini"
+  ]
+ },
+ "opt_overlap_True": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 4,
+   "cells": 306,
+   "mean": -0.0013,
+   "worse": 9
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim"
+  ]
+ },
+ "opt_pure_only_False": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 1,
+   "cells": 306,
+   "mean": -0.0001,
+   "worse": 4
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "light_cycles_3p",
+   "peg_solitaire",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "opt_round5_False": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 5,
+   "cells": 306,
+   "mean": -0.0021,
+   "worse": 14
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "nim",
+   "othello4",
+   "peg_solitaire",
+   "race_dice"
+  ]
+ },
+ "opt_round6_False": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 4,
+   "cells": 306,
+   "mean": 0.0004,
+   "worse": 2
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead"
+  ]
+ },
+ "opt_round7_True": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 5,
+   "cells": 306,
+   "mean": -0.0043,
+   "worse": 29
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "opt_secondary_False": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 4,
+   "cells": 306,
+   "mean": -0.0001,
+   "worse": 2
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "drop_shogi_mini"
+  ]
+ },
+ "opt_tie_keys_text": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   19,
+   324
+  ],
+  "invariance_seed0_vs_12k": {
+   "better": 5,
+   "cells": 306,
+   "mean": -0.0005,
+   "worse": 5
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "opt_token_split_False": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "overlap2_0.1": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "overlap2_0.5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "overlap2_0.75": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "overlap_0.1": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "overlap_0.5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "overlap_0.75": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "pa_slots": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 6,
+   "cells": 306,
+   "mean": -0.0019,
+   "worse": 15
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "pab_slots_sym": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 11,
+   "cells": 306,
+   "mean": -0.0008,
+   "worse": 14
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "drop_shogi_mini",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "r16h_no_sym": {
+  "against": "12k",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "corridor",
+   "homestead",
+   "nim"
+  ]
+ },
+ "r32+hub5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 15,
+   "cells": 306,
+   "mean": -0.0005,
+   "worse": 16
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "montyhall",
+   "nim"
+  ]
+ },
+ "r32+i6": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 25,
+   "cells": 306,
+   "mean": 0.0025,
+   "worse": 15
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim"
+  ]
+ },
+ "r32+i6+slot3": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 26,
+   "cells": 306,
+   "mean": 0.0026,
+   "worse": 15
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim"
+  ]
+ },
+ "r32a": {
+  "against": "12k",
+  "games_grouped": 7,
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim"
+  ]
+ },
+ "r32h": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "corridor",
+   "drop_shogi_mini",
+   "homestead",
+   "nim"
+  ]
+ },
+ "r32h_no_att": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "r32h_no_bug11ns": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead"
+  ]
+ },
+ "r32h_no_bug76": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "r32h_no_cat": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "r32h_no_fam": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "r32h_no_ggab": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "r32h_no_local": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "drop_shogi_mini"
+  ]
+ },
+ "r32h_no_names": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "homestead"
+  ]
+ },
+ "r32h_no_sym": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "r32h_symmax": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "r32h_symmedian": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "r32h_symmin": {
+  "against": "12l at 2c6aa35",
+  "games_grouped": 5,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "res_steps_14": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "drop_shogi_mini"
+  ]
+ },
+ "res_steps_6": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "kriegtictactoe",
+   "race_dice"
+  ]
+ },
+ "res_wide": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "drop_shogi_mini"
+  ]
+ },
+ "runs_32": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "runs_4": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "homestead",
+   "race_dice"
+  ]
+ },
+ "runs_64": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "drop_shogi_mini"
+  ]
+ },
+ "runs_8": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "share_0.5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "dropthree",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "share_0.6": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "dropthree",
+   "homestead",
+   "nim",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "share_0.7": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "dropthree",
+   "homestead",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "share_0.8": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "race_dice",
+   "tictactoe"
+  ]
+ },
+ "share_0.95": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "drop_shogi_mini"
+  ]
+ },
+ "share_1.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "drop_shogi_mini"
+  ]
+ },
+ "slotclass_3": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 7,
+   "cells": 306,
+   "mean": 0.0011,
+   "worse": 2
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "corridor",
+   "nim"
+  ]
+ },
+ "split_largest": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "subjparts_3": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   3,
+   324
+  ],
+  "invariance_seed0_vs_12k": {
+   "better": 1,
+   "cells": 306,
+   "mean": 0.0001,
+   "worse": 0
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "termdepth_0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "termdepth_2": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "tie_eps_0.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "tie_eps_0.0625": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "tie_eps_0.1": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "token_gt1": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "token_gt3": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "ubiq_min_10": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "ubiq_min_30": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 1,
+   "cells": 17,
+   "mean": -0.0122,
+   "worse": 3
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "nim"
+  ]
+ },
+ "ubiq_min_40": {
+  "against": "12k",
+  "games_grouped": 18,
+  "invariance_seed0_vs_12k": {
+   "better": 3,
+   "cells": 51,
+   "mean": -0.005,
+   "worse": 6
+  },
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "montyhall",
+   "nim",
+   "tictactoe"
+  ]
+ },
+ "v1overlap_off": {
+  "against": "12k",
+  "games_grouped": 18,
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "w_all_equal": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "nim",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "w_co_activation_0.5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "w_co_activation_1.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "w_co_use_0.5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "w_co_use_1.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": []
+ },
+ "w_legality_x0.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "corridor",
+   "homestead"
+  ]
+ },
+ "w_legality_x0.5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "corridor",
+   "homestead"
+  ]
+ },
+ "w_legality_x2.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "homestead",
+   "nim"
+  ]
+ },
+ "w_predicate_x0.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 6,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "nim",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "w_predicate_x0.5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "connect_four",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "light_cycles_3p",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "w_predicate_x2.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "breakthrough",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "nim",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "w_same_head_x0.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 33,
+  "originals_differ": [
+   "breakthrough",
+   "breakthrough5",
+   "connect_four",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "montyhall",
+   "nim",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "w_same_head_x0.5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "kriegmnk_5_5_4",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "nim",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "w_same_head_x2.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "connect_four",
+   "corridor",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "light_cycles_3p",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe",
+   "tricks_mini"
+  ]
+ },
+ "w_shared_state_x0.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "peg_solitaire",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "w_shared_state_x0.5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "peg_solitaire",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "w_shared_state_x2.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 1,
+  "originals_differ": [
+   "drop_shogi_mini",
+   "homestead",
+   "race_dice",
+   "tricks_mini"
+  ]
+ },
+ "w_temporal_x0.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "light_cycles_3p",
+   "race_dice"
+  ]
+ },
+ "w_temporal_x0.5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "homestead",
+   "light_cycles_3p",
+   "race_dice"
+  ]
+ },
+ "w_temporal_x2.0": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "drop_shogi_mini",
+   "homestead",
+   "race_dice"
+  ]
+ },
+ "w_terminal_0.25": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "montyhall",
+   "othello4",
+   "peg_solitaire",
+   "race_dice"
+  ]
+ },
+ "w_terminal_0.5": {
+  "against": "12k",
+  "games_grouped": 18,
+  "new_one_statement_groups": 0,
+  "originals_differ": [
+   "breakthrough",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "dropthree",
+   "homestead",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "montyhall",
+   "othello4",
+   "peg_solitaire",
+   "race_dice",
+   "tictactoe"
+  ]
+ }
+}

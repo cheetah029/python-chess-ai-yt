@@ -32,7 +32,7 @@ OVER = {
              priority=2, order='names: a fluent sharing a name with a predicate', exposed=NAMES),
     12: dict(priority=2, order='possibly: each step reads the previous one', exposed='none expected',
              alternatives=['rule 3 inside the fixed-point loop', 'fluent flow after rules 1/2']),
-    13: dict(status='matched', key='lgref/identify/v23.py:749:default:False', cls='varied',
+    13: dict(status='matched', key='lgref/identify/v23.py:781:default:False', cls='varied',
              record=D23 + '## Amendment 6'),
     14: dict(cls='varied', record=D23 + '## Amendment 8'),
     16: dict(cls='varied', record=D23 + '## Amendment 4'),
@@ -83,7 +83,7 @@ OVER = {
                                'place_alone runs on EVERY one-statement group outside setup (v2.py:807-810), e.g. a '
                                'key with a single statement. Inherited from V2.2',
              earlier=D22 + '## Amendment 4', alternatives=['only strict-tie leftovers (as declared)', 'plurality']),
-    77: dict(status='matched', key='lgref/identify/v2.py:734:literal:2'),
+    77: dict(status='matched', key='lgref/identify/v2.py:765:literal:2'),
     78: dict(status='matched', key='choice:first_group_found'),
     79: dict(note_declared='as declared (V2.2 amendment 6 change 2 excepts only legal, next, init, goal and '
                            'terminal; role and sees definitions are included)', earlier=D22 + '## Amendment 6'),
@@ -114,7 +114,7 @@ OVER = {
               alternatives=['read the V2.3 view forms, as every other step does']),
     103: dict(status='disputed', why='a consistency check that raises; it decides nothing'),
     104: dict(status='matched', key='choice:linkage'),
-    105: dict(status='matched', key='lgref/identify/v2.py:243:literal:2'),
+    105: dict(status='matched', key='lgref/identify/v2.py:257:literal:2'),
     106: dict(status='disputed', why='candidate listing order only (the ablation pool), no membership'),
     107: dict(status='disputed', why='bookkeeping of display candidates; decides no group'),
 }
