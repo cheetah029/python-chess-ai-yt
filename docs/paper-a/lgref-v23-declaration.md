@@ -1778,3 +1778,53 @@ Mutation: putting the writers step before the users step fails 2 tests.
 fix is adopted into V2.3 before the freeze. 12k (`lgref_v23_c3f12k`, `v23.RULES_C3F12K`) is V2.3, the
 version to freeze for the held-out and test runs. It replaces 12j's adoption record of 2026-12-19,
 subject to the proof above. Its scores go in `runs/final_12k/`.
+
+## Amendment 12l (2026-12-22 to 12-23, #653): no decision by order, name or arbitrary pick
+
+**User decision, 2026-12-22:** decisions that depend on the order of the statements are an unresolved
+V2.3 defect; the best alternative is adopted as part of V2.3, not as V2.4. V2.3 had been frozen as
+12k at e3e9d35 the same day. **This departs from the freeze rule** ("if a bug is found, it is fixed as
+V2.4"). No test-set or held-out result had been read by anyone, only step names, times and row
+counts. 12k's runs at e3e9d35 are kept, and 12k is reported beside the final V2.3.
+
+**What changes.** 12l is 12k run inside `lgref.identify.v23_order.scope()`. Older methods never enter
+the scope and are unchanged (1,620 development inputs each, hash-equal to e3e9d35 at 1e1d07c).
+
+| decision | 12k | 12l |
+|---|---|---|
+| statement ids and comparisons | file position | rank of a content label |
+| start order of each Louvain run | seeded shuffle of the file order | seeded hash of each statement's local content |
+| interchangeable statements | whichever comes first | co-assignment averaged over the class |
+| consensus | 16 runs, share 0.9 | 32 runs, share 0.95 |
+| exact tie at completion (C11') | fixed pick by a hash of the text | the group whose rules conclude something of the most similar form; every group still tied |
+| other ties (callee, base, bridge, generic) | first found or alphabetical | most rules or strongest link; on a tie, none |
+| names | a fluent and a relation sharing a name could be confused | read in their GDL category |
+| old bugs #11, #76 | present | corrected |
+
+**Evidence** (development games; `runs/sweep_3c/`):
+- Property test, 18 games x 5 changes (order, conjuncts, variables, names, all) x 10 trials: 0 of 900 differ.
+- Removal check against 12k on the 5 games where the 32-run version differs: 1 win / 70 ties / 0 losses,
+  measured before the similar-conclusion tie rule. That rule changes only breakthrough, back to 12k's groups.
+- Rewording against 12k, 5 seeds: PENDING-REWORDING.
+- Eight new games written after both versions were fixed (`new_games/`): the same groups at seed 0 in all
+  eight; F1 against the authors' keys 0 better / 8 same / 0 worse, mean +0.0011.
+- Royal Chess (776 statements, inspection only), seeds 0-2: right pairs 6778-7047 to 7271-7567, wrong
+  pairs 1875-2154 to 1711-1763.
+
+**What speaks against it, disclosed:**
+- **Blind reviewers preferred 12k.** The first amendment lost 3 to 16 (2 ties) over 7 games; the 32-run version
+  lost 2 to 13 over 5. The tie rule then restored breakthrough; on the 4 games that still differ the votes are 2 to 10.
+- A time-boxed attempt to recover those placements (2026-12-23) found:
+  - corridor: an exact tie, which 12k settles by its fixed hash pick;
+  - homestead: 12k's grouping of the price reset comes from confusing the fluent `price` with an unrelated
+    relation `price`; with only the relation renamed, 12k gives 12l's placement;
+  - drop_shogi_mini: 12k itself keeps the preferred group in 15 of 20 shuffles.
+- The consensus setting and the tie rule were chosen on development games, after reading the reviews.
+- Grouping takes about twice as long.
+- The new games are small and written by AI; their authors' sessions loaded the project's general notes.
+
+## Adoption record (2026-12-23, #653): 12l is V2.3, replacing 12k
+
+12l (`lgref_v23_c3f12l`, `v23.RULES_C3F12L`) is V2.3. The user approved the plan on 2026-12-23 and asked for
+the new-games check before the freeze; its pass rule was written before any game existed, and it passed. The
+test games were not used to choose.

@@ -1,5 +1,14 @@
 # LGREF V2.3: the frozen method
 
+**Amended freeze (2026-12-23, #653). This paragraph replaces the status below where they differ.** V2.3 was
+frozen as 12k at e3e9d35 on 2026-12-22. Its decisions that depended on statement order, on names or on an
+arbitrary pick were then corrected as part of V2.3 (user decision, 2026-12-22), before any test-set or held-out
+result was read. **V2.3 is now 12l, `lgref_v23_c3f12l`:** 12k inside `lgref.identify.v23_order.scope()`, with 32
+consensus runs at share 0.95. See the declaration's "Amendment 12l" for the changes, the evidence and what
+speaks against it. The frozen commit is the one `heldout-final-run.md` names. The records of V0 to V2.2 and C3F
+made at e3e9d35 are kept, because their groupings are proved identical; 12k's are kept and reported beside V2.3.
+The sections below describe 12k, which 12l contains.
+
 **Status (2026-12-21).** **Not yet frozen.** On 2026-12-20 the user approved freezing V2.3 once
 their decisions are built in. The freeze is the merge commit of this PR, made only after the
 user's explicit go. The user's decision of 2026-12-20: freeze V2.3 "AFTER PR #585 (held-out batch 3, 7 games, #584) merges, at that main

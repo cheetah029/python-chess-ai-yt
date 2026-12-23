@@ -207,12 +207,13 @@ def detect_predicate_aliases(forms):
 def _aliases_unambiguous(clauses, arity, canon_base):
     """V2.3 final amendment (#653): `detect_predicate_aliases` where a variant that matches two
     or more bases in one pass gets NO base (instead of the first in file order), and keeps none
-    for the rest of the search. The mutual-variant guard is unchanged."""
+    for the rest of the search. Every relation of a pass is judged by the variants found in the
+    passes before it, so the relations' order plays no part. The mutual-variant guard is unchanged."""
     import itertools
     found, dead = {}, set()
     changed = True
     while changed:
-        changed = False
+        changed, new = False, {}
         for variant in clauses:
             if variant in found or variant in dead:
                 continue
@@ -234,8 +235,9 @@ def _aliases_unambiguous(clauses, arity, canon_base):
             if len(cands) > 1:
                 dead.add(variant)
                 continue
-            found[variant] = cands[0]
+            new[variant] = cands[0]
             changed = True
+        found.update(new)
     return {v: b for v, (b, _e) in found.items()}
 
 
@@ -306,6 +308,9 @@ def _canonical_clause(args, body):
     """A statement up to variable renaming: variables numbered by first
     appearance in the head, then in the body taken in a fixed order that
     does not depend on the variables' own names."""
+    from lgref.identify import v23_order
+    if v23_order.active():            # V2.3 final amendment (#653): exact, also for literals of one shape
+        return v23_order.canonical_body(tuple(args), tuple(body))
     def shape(term):
         if isinstance(term, tuple):
             return tuple(shape(t) for t in term)
@@ -366,6 +371,16 @@ def head_predicate(term):
     if isinstance(term, str):
         return term
     return None
+
+
+def _unnamed(term):
+    """V2.3 final amendment (#653), an old bug: a term that is only a variable, as F in `next(F)` or M
+    in `does(R, M)`, has no name of its own; its spelling was read as one."""
+    return _order_free() and isinstance(term, str) and is_variable(term)
+
+
+def _named(term):
+    return None if _unnamed(term) else head_predicate(term)
 
 
 class ClauseNode(object):
@@ -432,26 +447,28 @@ class ClauseNode(object):
 
         if pred == 'next' and isinstance(head, tuple) and len(head) > 1:
             inner = head[1]
-            name = canonical_predicate(head_predicate(inner) or 'next',
+            name = canonical_predicate(_named(inner) or 'next',
                                        self._context.aliases)
             # V2.3 final amendment: a fluent's writers are named in their own namespace, so a
             # relation that shares the fluent's name is not merged with them (a name dependence)
             self.head_predicate = ('fluent:' + name) if _order_free() else name
             self.head_kind = 'fluent_write'
-            self.fluents_written.add(name)
+            if not _unnamed(inner):
+                self.fluents_written.add(name)
             return
         if pred == 'init' and isinstance(head, tuple) and len(head) > 1:
-            name = canonical_predicate(head_predicate(head[1]) or 'init',
+            name = canonical_predicate(_named(head[1]) or 'init',
                                        self._context.aliases)
             self.head_predicate = ('fluent:' + name) if _order_free() else name
             self.head_kind = 'fluent_init'
-            self.fluents_written.add(name)
+            if not _unnamed(head[1]):
+                self.fluents_written.add(name)
             return
         if pred == 'legal' and isinstance(head, tuple) and len(head) > 2:
             self.head_predicate = 'legal'
             self.head_kind = 'legal'
             action = head[2]
-            action_name = head_predicate(action)
+            action_name = _named(action)
             # Any action name the description uses. Royal Chess happens
             # to use move/transform/manipulate; another game will use
             # something else entirely, and that is not this module's
@@ -495,7 +512,7 @@ class ClauseNode(object):
             return
         if name == 'true' and len(goal) > 1:
             fluent = canonical_predicate(
-                head_predicate(goal[1]) or '', self._context.aliases)
+                _named(goal[1]) or '', self._context.aliases)
             if fluent:
                 self.fluents_read.add(fluent)
                 if negated:
@@ -503,7 +520,7 @@ class ClauseNode(object):
             return
         if name == 'does' and len(goal) > 2:
             action = goal[2]
-            action_name = head_predicate(action)
+            action_name = _named(action)
             if action_name:
                 self.actions_read.add(action_name)
             # A `does` term whose discriminator slot holds a VARIABLE
