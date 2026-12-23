@@ -18,7 +18,7 @@ ROUNDS = 'docs/paper-a/runs/sweep_3c/label_rounds/README.md'
 
 
 #: functions that older versions also run: an entry about them must not cover their other decisions
-SHARED = {(V2, 'subject_parts'), (CL, 'discover_subject_slots'), (V2, 'definitions_whole'),
+SHARED = {(V2, 'action_families'), (V2, 'subject_parts'), (CL, 'discover_subject_slots'), (V2, 'definitions_whole'),
           (V23, '_read'), (V23, '_union_features'),
           (V2, 'attach'), (V2, 'place_alone'), (V23, 'attacher'), (V23, '_rule_fluent_flow'),
           (ME, 'lgref_v23_c3f12l'), (CL, '_collect_body_predicates')}
@@ -158,6 +158,14 @@ AMENDMENT = {
         ["first the group whose users name the most different actions (V2.2's round 6, up to b1c8e1a)"],
         record='docs/paper-a/runs/sweep_3c/extra/definitions_count/README.md',
         limits='adopted on two rewrites of homestead at 5 seeds; no original changes, so no removal evidence'),
+    'choice:o_family_one_action': _d(
+        V, ((V2, 'action_families'), (V2, '_condition_reads_the_move'), (V2, '_any_action')),
+        'statements of one action are no family if a condition other than does uses a variable of the move: with the '
+        'action blanked, that condition no longer says which argument it is about',
+        ['every class is a family (8cf9d2d; splits jump_capture on Royal Chess)', 'a family needs two actions',
+         'one action only without any other condition'],
+        record='docs/paper-a/runs/sweep_3c/extra/families/README.md',
+        limits='adopted on one input at 5 seeds, chosen after the scores of the second version; no original changes'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',
