@@ -318,3 +318,135 @@ CHOICES = {
                         'the output reproducible; their effect is measured by the reorder, permute and scramble '
                         'rewrites of the invariance test', '', ''),
 }
+
+# ---- Non-numeric decisions (user, 2026-12-22 17:05): every tie-break, aggregation, "which side wins"
+# rule, on/off switch and seed derivation on V2.3's path, each counted once. `order`: can the
+# decision depend on statement ORDER (or on names)? `exposed`: which rewrites would show it.
+# `alternatives`: order-independent ones worth testing, the principled content-based one first.
+# `priority`: 1 = position-dependent tie (top), 2 = name-dependent or arbitrary-but-order-free,
+# 3 = an aggregation or design rule with no order effect.
+NONNUMERIC = {
+    'choice:tie_plumbing_lowest_callee': dict(
+        cls=N, priority=1,
+        where='lgref/identify/v23.py:1001-1012 (attacher, amendment 2 (a), also twins and aliases)',
+        decides='a set-aside pass-through stub (or twin, or alias) joins the group holding most of its '
+                "callee's statements; on a tie, the group holding the callee statement that comes FIRST in "
+                'the description',
+        order='yes: position-based tie (members are in statement order)',
+        exposed='reorder and permute, only on games where a stub ties between two groups',
+        record='', earlier='',
+        alternatives=['the group with the strongest total edge weight to the callee statements it holds',
+                      "the structural-hash tie rule C11' uses (order- and name-free), alone on an exact tie",
+                      'the larger group', 'keep the stub in the grouping (amendment 2 (a) alternative, '
+                      'being screened)', 'leave the stub apart']),
+    'choice:alias_first_base': dict(
+        cls=N, priority=1,
+        where='lgref/identify/clauses.py:180-200 (detect_predicate_aliases)',
+        decides='a predicate that is an argument-dropping variant of several base predicates takes the '
+                'FIRST base in the order the description defines them',
+        order='yes: dictionary order is first-definition order',
+        exposed='reorder, only when a variant matches two bases',
+        record='', earlier='',
+        alternatives=['no alias when the base is ambiguous', 'the base with the most uses',
+                      'the base with the smallest structural hash']),
+    'choice:first_group_found': dict(
+        cls=N, priority=1,
+        where='lgref/identify/v2.py:742 (generic_group, used by C13 majority placement) over the level in '
+              "ordered() order (size, then statement position, v2.py:1527-1530)",
+        decides="a helper moves to the FIRST group of 2+ holding the action's subject-free keyed statements; "
+                'between two such groups of equal size, the one whose statements come first',
+        order='yes: position decides between equal-size groups',
+        exposed='reorder, only when two such groups exist',
+        record='', earlier='',
+        alternatives=['the group with the strongest total edge weight to the helper',
+                      'no move when the group is not unique', 'the larger group, then the structural hash']),
+    'choice:consensus_shuffle_from_input_order': dict(
+        cls=N, priority=1,
+        where='lgref/identify/v2.py:128-130 (co_assignment); cluster.weighted_graph adds edges in position '
+              'order (cluster.py:238)',
+        decides='each consensus run shuffles the statements with Random(seed) starting from the INPUT order, '
+                "and Louvain visits nodes in that order: a reordered description gives different runs",
+        order='yes: the same seed gives a different shuffle of a reordered description',
+        exposed='reorder, permute, scramble (measured: the invariance cells are exactly this effect, '
+                'damped by the 16-run consensus)',
+        record='', earlier='',
+        alternatives=['sort the statements by structural hash before shuffling (order-free start)',
+                      'more runs (varied: runs_4 to runs_64)']),
+    'choice:name_sorted_rewriting': dict(
+        cls=N, priority=2,
+        where="lgref/identify/v23.py:360 and 457 (stub and class rules: `for name in sorted(defined)`, "
+              'first-found loops)',
+        decides='the reading rules visit relation names in ALPHABETICAL order and act on the first match',
+        order='names: renaming can change the visiting order; outcome changes only if two rules interact',
+        exposed='scramble (renaming)',
+        record='', earlier='',
+        alternatives=['apply all matches of one pass at once (order-free fixed point)',
+                      'visit by structural hash']),
+    'choice:class_representative': dict(
+        cls=S, priority=3,
+        where='lgref/identify/v23.py:256 and 908 (rep = min of a same-up-to-name class)',
+        decides='a class of relations identical up to name is labelled by its alphabetically first member',
+        order='names, but only as a label: equality between canonical forms is the same for any choice',
+        exposed='none expected',
+        record='', earlier='',
+        alternatives=['any fixed label (no effect expected)']),
+    'choice:tie_structural_hash': dict(
+        cls=N, priority=2,
+        where="lgref/identify/v2.py:1052-1060, 1165-1176 (C11' tie_hash with tie_keys='structure', strict)",
+        decides='a fragment tied between groups (after weight, total weight and size) joins the group with the '
+                "smallest SHA-256 of the statements' structural signatures; an exact hash tie leaves it alone",
+        order='no: structural signatures read no position and no name',
+        exposed='none (order- and name-free), but the pick is arbitrary among truly tied groups',
+        record='', earlier=D22 + '## Amendment 2',
+        alternatives=['leave the fragment alone on any tie', 'keep it in every tied group (overlap)',
+                      'the group with the most statements of the same action key']),
+    'choice:secondary_tie_total_then_size': dict(
+        cls=N, priority=3,
+        where="lgref/identify/v2.py:1065-1078 (_secondary, amendment 3) and 908-917 (definitions_whole)",
+        decides='among tied groups, the largest TOTAL edge weight wins, then the LARGER group',
+        order='no', exposed='none',
+        record='', earlier=D22 + '## Amendment 3',
+        alternatives=['the smaller group second', 'mean instead of total weight', 'no secondary key']),
+    'choice:definitions_whole_order': dict(
+        cls=N, priority=3,
+        where='lgref/identify/v2.py:886-925 (round 6, definitions_whole)',
+        decides="a helper's definitions go to the group whose keyed users name the most distinct actions, then "
+                'the group with the most of its definitions, then total weight, then size, then a content hash',
+        order='no (the last key is a content hash)', exposed='scramble only if the hash reads names',
+        record='', earlier=D22 + '## Amendment 9',
+        alternatives=['homes count first', 'leave in place on a tie']),
+    'choice:strays_count_then_size': dict(
+        cls=N, priority=3,
+        where='lgref/identify/v2.py:996-1012 (_strays, round 6)',
+        decides='a stray statement moves to the group holding most of its callers, then the larger group; '
+                'still tied, it stays',
+        order='no', exposed='none', record='', earlier=D22 + '## Amendment 9',
+        alternatives=['strongest total edge weight instead of caller count', 'stay on any tie']),
+    'choice:pool_ties_go_to_pool': dict(
+        cls=N, priority=3,
+        where='lgref/identify/v2.py:1338-1341 (pool_fragments, amendment 12b)',
+        decides="a fragment whose best link to another fragment EQUALS its best link to a group is pooled with "
+                'fragments (>=)',
+        order='no', exposed='none', record='', earlier='',
+        alternatives=['the group wins a tie (>)', 'leave apart on a tie']),
+    'choice:consumer_keyed_wins': dict(
+        cls=N, priority=3,
+        where='lgref/identify/v2.py:781 (consumer_place, C13)',
+        decides="a helper used from several groups goes to the one keyed caller group when exactly one exists",
+        order='no', exposed='none', record='', earlier=D22 + '## Amendment 1',
+        alternatives=['majority of all callers', 'strongest total edge weight']),
+    'choice:plumbing_count_aggregation': dict(
+        cls=N, priority=3,
+        where='lgref/identify/v23.py:1001 (attacher)',
+        decides="a stub's home is chosen by the COUNT of callee statements in a group",
+        order='no', exposed='none', record='', earlier='',
+        alternatives=['total edge weight', 'share of the group']),
+    'choice:seed_derivation': dict(
+        cls=S, priority=3,
+        where='lgref/identify/v2.py:117-118 (run_seeds: runs x seed + i)',
+        decides='the consensus runs of seed s use seeds 16s..16s+15, so the 5 measured seeds never share a run',
+        order='no', exposed='none', record='', earlier='',
+        alternatives=['any disjoint derivation (no effect expected beyond the seed variation already measured)']),
+}
+for _k, _d in NONNUMERIC.items():
+    CHOICES[_k] = (_d['cls'], _d['decides'], _d.get('record', ''), _d.get('earlier', ''))

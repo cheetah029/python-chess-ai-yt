@@ -15,6 +15,17 @@ CHOICE_KEYS = ('choice:community_detector', 'choice:linkage', 'choice:consensus'
                'choice:louvain_threshold')
 
 
+#: The non-numeric decisions (tie-breaks, aggregations, which side wins, seed derivation); each needs
+#: where, order dependence, exposing rewrites, alternatives and a priority.
+NONNUMERIC_KEYS = (
+    'choice:tie_plumbing_lowest_callee', 'choice:alias_first_base', 'choice:first_group_found',
+    'choice:consensus_shuffle_from_input_order', 'choice:name_sorted_rewriting', 'choice:class_representative',
+    'choice:tie_structural_hash', 'choice:secondary_tie_total_then_size', 'choice:definitions_whole_order',
+    'choice:strays_count_then_size', 'choice:pool_ties_go_to_pool', 'choice:consumer_keyed_wins',
+    'choice:plumbing_count_aggregation', 'choice:seed_derivation')
+CHOICE_KEYS = CHOICE_KEYS + NONNUMERIC_KEYS
+
+
 def item_key(it):
     return '%s:%d:%s:%s' % (it['file'], it['line'], it['kind'], it['value'])
 
@@ -72,6 +83,10 @@ def problems(registry, root=REPO):
     keys = {e['key'] for e in registry['items']}
     out += ['missing choice: ' + k for k in CHOICE_KEYS if k not in keys]
     for e in registry['items']:
+        if e['key'] in NONNUMERIC_KEYS:
+            for field in ('where', 'order', 'exposed', 'alternatives', 'priority'):
+                if not e.get(field):
+                    out.append('non-numeric choice without %s: %s' % (field, e['key']))
         if e['cls'] not in CLASSES:
             out.append('bad class %r: %s' % (e['cls'], e['key']))
         if e['cls'] == 'varied' and not (e.get('record') and record_exists(e['record'], root)):

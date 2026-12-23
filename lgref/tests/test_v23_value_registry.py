@@ -156,3 +156,21 @@ def test_live_trace_of_one_game_is_inside_the_registry(registry):
     for path, got in tr.LINES.items():
         rel = os.path.relpath(path, REPO)
         assert got <= stored.get(rel, set()), (rel, sorted(got - stored.get(rel, set()))[:10])
+
+
+def test_every_non_numeric_decision_is_described(registry):
+    by = {e['key']: e for e in registry['items']}
+    for key in check.NONNUMERIC_KEYS:
+        e = by[key]
+        assert e['where'] and e['order'] and e['exposed'] and e['alternatives'], key
+        assert e['priority'] in (1, 2, 3), key
+    top = [k for k in check.NONNUMERIC_KEYS if by[k]['priority'] == 1]
+    assert 'choice:tie_plumbing_lowest_callee' in top
+    assert all(by[k]['order'].startswith('yes') for k in top)
+
+
+def test_a_non_numeric_decision_without_alternatives_fails(registry):
+    items = [dict(e, alternatives=[]) if e['key'] == 'choice:alias_first_base' else e
+             for e in registry['items']]
+    got = check.problems(dict(registry, items=items))
+    assert 'non-numeric choice without alternatives: choice:alias_first_base' in got

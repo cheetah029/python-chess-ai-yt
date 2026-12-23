@@ -31,5 +31,18 @@ def main(path):
                                       (' Varied for an older version: `%s`.' % earlier) if earlier else ''))
 
 
+def nonnumeric(path):
+    reg = json.load(open(path, encoding='utf-8'))
+    rows = sorted((e for e in reg['items'] if e.get('priority')), key=lambda e: (e['priority'], e['key']))
+    print('\n### Non-numeric decisions (priority 1 = position-dependent tie)\n')
+    print('| priority | decision | where | depends on order? | exposed by | varied? | alternatives (principled first) |')
+    print('|---|---|---|---|---|---|---|')
+    for e in rows:
+        varied = e['cls'] + ((' (older: %s)' % e['earlier']) if e.get('earlier') else '')
+        print('| %d | %s | %s | %s | %s | %s | %s |' % (e['priority'], e['note'], e['where'], e['order'],
+                                                    e['exposed'], varied, '; '.join(e['alternatives'])))
+
+
 if __name__ == '__main__':
     main(sys.argv[1])
+    nonnumeric(sys.argv[1])

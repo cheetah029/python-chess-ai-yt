@@ -24973,6 +24973,37 @@
    "record": ""
   },
   {
+   "key": "choice:alias_first_base",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a predicate that is an argument-dropping variant of several base predicates takes the FIRST base in the order the description defines them",
+   "record": "",
+   "where": "lgref/identify/clauses.py:180-200 (detect_predicate_aliases)",
+   "order": "yes: dictionary order is first-definition order",
+   "exposed": "reorder, only when a variant matches two bases",
+   "alternatives": [
+    "no alias when the base is ambiguous",
+    "the base with the most uses",
+    "the base with the smallest structural hash"
+   ],
+   "priority": 1,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+  },
+  {
+   "key": "choice:class_representative",
+   "kind": "choice",
+   "cls": "structural",
+   "note": "a class of relations identical up to name is labelled by its alphabetically first member",
+   "record": "",
+   "where": "lgref/identify/v23.py:256 and 908 (rep = min of a same-up-to-name class)",
+   "order": "names, but only as a label: equality between canonical forms is the same for any choice",
+   "exposed": "none expected",
+   "alternatives": [
+    "any fixed label (no effect expected)"
+   ],
+   "priority": 3
+  },
+  {
    "key": "choice:community_detector",
    "kind": "choice",
    "cls": "varied",
@@ -24987,11 +25018,78 @@
    "record": "tools/sweep3c/variants.py:share_"
   },
   {
+   "key": "choice:consensus_shuffle_from_input_order",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "each consensus run shuffles the statements with Random(seed) starting from the INPUT order, and Louvain visits nodes in that order: a reordered description gives different runs",
+   "record": "",
+   "where": "lgref/identify/v2.py:128-130 (co_assignment); cluster.weighted_graph adds edges in position order (cluster.py:238)",
+   "order": "yes: the same seed gives a different shuffle of a reordered description",
+   "exposed": "reorder, permute, scramble (measured: the invariance cells are exactly this effect, damped by the 16-run consensus)",
+   "alternatives": [
+    "sort the statements by structural hash before shuffling (order-free start)",
+    "more runs (varied: runs_4 to runs_64)"
+   ],
+   "priority": 1,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+  },
+  {
+   "key": "choice:consumer_keyed_wins",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a helper used from several groups goes to the one keyed caller group when exactly one exists",
+   "record": "",
+   "where": "lgref/identify/v2.py:781 (consumer_place, C13)",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "majority of all callers",
+    "strongest total edge weight"
+   ],
+   "priority": 3,
+   "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 1",
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 1"
+  },
+  {
+   "key": "choice:definitions_whole_order",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a helper's definitions go to the group whose keyed users name the most distinct actions, then the group with the most of its definitions, then total weight, then size, then a content hash",
+   "record": "",
+   "where": "lgref/identify/v2.py:886-925 (round 6, definitions_whole)",
+   "order": "no (the last key is a content hash)",
+   "exposed": "scramble only if the hash reads names",
+   "alternatives": [
+    "homes count first",
+    "leave in place on a tie"
+   ],
+   "priority": 3,
+   "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 9",
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 9"
+  },
+  {
    "key": "choice:edge_types",
    "kind": "choice",
    "cls": "varied",
    "note": "the five edge types and the two that are off; each weight was set to 0",
    "record": "tools/sweep3c/variants.py:w_legality_x0.0"
+  },
+  {
+   "key": "choice:first_group_found",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a helper moves to the FIRST group of 2+ holding the action's subject-free keyed statements; between two such groups of equal size, the one whose statements come first",
+   "record": "",
+   "where": "lgref/identify/v2.py:742 (generic_group, used by C13 majority placement) over the level in ordered() order (size, then statement position, v2.py:1527-1530)",
+   "order": "yes: position decides between equal-size groups",
+   "exposed": "reorder, only when two such groups exist",
+   "alternatives": [
+    "the group with the strongest total edge weight to the helper",
+    "no move when the group is not unique",
+    "the larger group, then the structural hash"
+   ],
+   "priority": 1,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
   },
   {
    "key": "choice:linkage",
@@ -25018,11 +25116,145 @@
    "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
   },
   {
+   "key": "choice:name_sorted_rewriting",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "the reading rules visit relation names in ALPHABETICAL order and act on the first match",
+   "record": "",
+   "where": "lgref/identify/v23.py:360 and 457 (stub and class rules: `for name in sorted(defined)`, first-found loops)",
+   "order": "names: renaming can change the visiting order; outcome changes only if two rules interact",
+   "exposed": "scramble (renaming)",
+   "alternatives": [
+    "apply all matches of one pass at once (order-free fixed point)",
+    "visit by structural hash"
+   ],
+   "priority": 2,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+  },
+  {
    "key": "choice:order",
    "kind": "choice",
    "cls": "structural",
    "note": "deterministic orders (statement position, canonical text, structural hash) used to make the output reproducible; their effect is measured by the reorder, permute and scramble rewrites of the invariance test",
    "record": ""
+  },
+  {
+   "key": "choice:plumbing_count_aggregation",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a stub's home is chosen by the COUNT of callee statements in a group",
+   "record": "",
+   "where": "lgref/identify/v23.py:1001 (attacher)",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "total edge weight",
+    "share of the group"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+  },
+  {
+   "key": "choice:pool_ties_go_to_pool",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a fragment whose best link to another fragment EQUALS its best link to a group is pooled with fragments (>=)",
+   "record": "",
+   "where": "lgref/identify/v2.py:1338-1341 (pool_fragments, amendment 12b)",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "the group wins a tie (>)",
+    "leave apart on a tie"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+  },
+  {
+   "key": "choice:secondary_tie_total_then_size",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "among tied groups, the largest TOTAL edge weight wins, then the LARGER group",
+   "record": "",
+   "where": "lgref/identify/v2.py:1065-1078 (_secondary, amendment 3) and 908-917 (definitions_whole)",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "the smaller group second",
+    "mean instead of total weight",
+    "no secondary key"
+   ],
+   "priority": 3,
+   "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 3",
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 3"
+  },
+  {
+   "key": "choice:seed_derivation",
+   "kind": "choice",
+   "cls": "structural",
+   "note": "the consensus runs of seed s use seeds 16s..16s+15, so the 5 measured seeds never share a run",
+   "record": "",
+   "where": "lgref/identify/v2.py:117-118 (run_seeds: runs x seed + i)",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "any disjoint derivation (no effect expected beyond the seed variation already measured)"
+   ],
+   "priority": 3
+  },
+  {
+   "key": "choice:strays_count_then_size",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a stray statement moves to the group holding most of its callers, then the larger group; still tied, it stays",
+   "record": "",
+   "where": "lgref/identify/v2.py:996-1012 (_strays, round 6)",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "strongest total edge weight instead of caller count",
+    "stay on any tie"
+   ],
+   "priority": 3,
+   "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 9",
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 9"
+  },
+  {
+   "key": "choice:tie_plumbing_lowest_callee",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a set-aside pass-through stub (or twin, or alias) joins the group holding most of its callee's statements; on a tie, the group holding the callee statement that comes FIRST in the description",
+   "record": "",
+   "where": "lgref/identify/v23.py:1001-1012 (attacher, amendment 2 (a), also twins and aliases)",
+   "order": "yes: position-based tie (members are in statement order)",
+   "exposed": "reorder and permute, only on games where a stub ties between two groups",
+   "alternatives": [
+    "the group with the strongest total edge weight to the callee statements it holds",
+    "the structural-hash tie rule C11' uses (order- and name-free), alone on an exact tie",
+    "the larger group",
+    "keep the stub in the grouping (amendment 2 (a) alternative, being screened)",
+    "leave the stub apart"
+   ],
+   "priority": 1,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+  },
+  {
+   "key": "choice:tie_structural_hash",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a fragment tied between groups (after weight, total weight and size) joins the group with the smallest SHA-256 of the statements' structural signatures; an exact hash tie leaves it alone",
+   "record": "",
+   "where": "lgref/identify/v2.py:1052-1060, 1165-1176 (C11' tie_hash with tie_keys='structure', strict)",
+   "order": "no: structural signatures read no position and no name",
+   "exposed": "none (order- and name-free), but the pick is arbitrary among truly tied groups",
+   "alternatives": [
+    "leave the fragment alone on any tie",
+    "keep it in every tied group (overlap)",
+    "the group with the most statements of the same action key"
+   ],
+   "priority": 2,
+   "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 2",
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 2"
   }
  ]
 }

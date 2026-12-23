@@ -79,8 +79,15 @@ def build(trace):
         out.append(entry)
     for key, (cls, note, record, earlier) in sorted(dec.CHOICES.items()):
         entry = {'key': key, 'kind': 'choice', 'cls': cls, 'note': note, 'record': record}
+        if key in dec.NONNUMERIC:
+            d = dec.NONNUMERIC[key]
+            entry.update(where=d['where'], order=d['order'], exposed=d['exposed'],
+                         alternatives=d['alternatives'], priority=d['priority'])
+        if earlier:
+            entry['earlier'] = earlier
         if cls == dec.N:
-            entry['disclosed'] = 'not varied for V2.3 (audit #648, 2026-12-22); never varied'
+            entry['disclosed'] = 'not varied for V2.3 (audit #648, 2026-12-22); ' + (
+                'varied only for an older version: ' + earlier if earlier else 'never varied')
         out.append(entry)
     return {'method': trace['method'], 'frozen': 'e3e9d35465b1af439fb69f4a6a87a876726dd19a',
             'traced': trace['done'], 'lines': trace['lines'], 'items': out}
