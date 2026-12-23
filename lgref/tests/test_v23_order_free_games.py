@@ -52,6 +52,30 @@ def test_no_pick_hides_behind_the_standard_form(game, monkeypatch):
     assert [(r['kind'], r['trial'], r['changed']) for r in rows if r['changed']] == []
 
 
+def _reading(action, reads):
+    """A stand-in for one reading of a statement: just what _union_features merges."""
+    import types
+    sets = {k: set() for k in ('body_predicates', 'fluents_read', 'fluents_written', 'actions_read', 'knowledge_read',
+                               'piece_types', 'action_subjects', 'negated_goals')}
+    return types.SimpleNamespace(**dict(sets, fluents_read={reads}, action_type=action, generic_effect=reads == 'z',
+                                        terminal_dependency=False))
+
+
+@pytest.mark.parametrize('scope_on', (False, True))
+def test_readings_of_one_statement_keep_all_their_features(scope_on):
+    """Every reading's features are merged, inside and outside the amendment. No development original has a
+    statement with two readings, so only this test sees a merge that drops one (67022c9 did)."""
+    import contextlib
+    from lgref.identify import v23, v23_order
+    for actions in (('go', 'go', None), ('go', 'sit', 'go'), (None, 'go', 'go')):
+        node, *others = [_reading(a, r) for a, r in zip(actions, 'xyz')]
+        with v23_order.scope() if scope_on else contextlib.nullcontext():
+            v23._union_features(node, others)
+        assert node.fluents_read == {'x', 'y', 'z'} and node.generic_effect, actions
+        several = len(set(actions) - {None}) > 1
+        assert node.action_type == (None if scope_on and several else 'go'), actions
+
+
 # ---- the games and transforms do what they claim ----------------------------------------------
 
 def test_alias_chain_really_depends_on_order_without_a_standard_form():
