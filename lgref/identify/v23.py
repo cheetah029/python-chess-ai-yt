@@ -456,12 +456,11 @@ def _rule_fluent_flow(work, views, plumbing=None):
         for name in bridges:
             for b, _p, _d in bridges[name]:
                 feeds[b].add(name)
-        after = _defined(work)       # the rules each relation has once the views are made
-        for b, names in feeds.items():
+        for b, names in feeds.items():   # rule counts as written (before the views replace them)
             if len(names) < 2 or b not in plumbing:
                 continue
-            top = max(len(after.get(n, ())) for n in names)
-            best = [n for n in names if len(after.get(n, ())) == top]
+            top = max(len(defined[n]) for n in names)
+            best = [n for n in names if len(defined[n]) == top]
             if len(best) == 1:
                 plumbing[b] = best[0]
             else:

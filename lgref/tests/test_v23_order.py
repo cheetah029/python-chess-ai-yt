@@ -303,3 +303,141 @@ def test_order_free_property(game, trial):
     new, back = _transform(forms, random.Random('%s|%d' % (game, trial)))  # nosec B311
     got = _mates(_grouping_by_position(new, back))
     assert base == got
+
+
+# ---- the plumbing attacher and generic_group (hand-built) ----------------------------------------
+
+def _attacher_case():
+    from lgref.identify import v23
+    forms = [('<=', ('r', '?x'), ('p', '?x')), ('<=', ('r', '?x'), ('q', '?x')),
+             ('<=', ('p', '?x'), ('b', '?x')), ('<=', ('q', '?x'), ('b', '?x')),
+             ('<=', ('next', ('s', '?x')), ('r', '?x'))]
+    view = clauses.normalize(forms)
+    ids = [n.node_id for n in view]
+    groups = [{ids[0], ids[2]}, {ids[1], ids[3]}]
+    return v23, view, ids, groups
+
+
+def test_attacher_tie_leaves_the_stub_apart_in_scope():
+    """The stub calls r, whose two rules sit in two groups with equal link weight: 12k takes the
+    group of the lower-positioned rule; the amendment leaves the stub apart."""
+    v23, view, ids, groups = _attacher_case()
+    out = v23.attacher(view, {4: 'r'})([set(g) for g in groups])
+    assert ids[4] in out[0]
+    with v23_order.scope():
+        out2 = v23.attacher(view, {4: 'r'})([set(g) for g in groups])
+    assert {ids[4]} in out2 and all(ids[4] not in g for g in out2[:2])
+
+
+def test_attacher_mutation_switch_off(monkeypatch):
+    v23, view, ids, groups = _attacher_case()
+    monkeypatch.setattr(v23_order, 'active', lambda: False)
+    with v23_order.scope():
+        out = v23.attacher(view, {4: 'r'})([set(g) for g in groups])
+    assert {ids[4]} not in out
+
+
+def _generic_case():
+    forms = [('<=', ('legal', '?r', ('m',)), ('t', 'a')), ('<=', ('next', ('f',)), ('does', '?r', ('m',))),
+             ('<=', ('legal', '?r', ('m',)), ('t', 'b')), ('<=', ('next', ('g',)), ('does', '?r', ('m',))),
+             ('<=', ('h', '?x'), ('u', '?x'))]
+    nodes = clauses.normalize(forms)
+    ids = [n.node_id for n in nodes]
+    keys = {i: ('m', None) for i in ids[:4]}
+    return nodes, ids, keys
+
+
+def test_strongest_generic_tie_gives_none():
+    """Two groups hold the action's keyed statements and the lone statement is linked to neither:
+    12k takes the first group in list order; the amendment takes none."""
+    nodes, ids, keys = _generic_case()
+    groups = [{ids[0], ids[1]}, {ids[2], ids[3]}, {ids[4]}]
+    assert v2.generic_group(groups, keys, 'm') == 0
+    assert v2._strongest_generic(groups, keys, 'm', ids[4], nodes) is None
+    assert v2._strongest_generic([{ids[0], ids[1]}, {ids[4]}], keys, 'm', ids[4], nodes) == 0
+
+
+def test_place_alone_uses_the_strongest_generic_only_in_scope(monkeypatch):
+    nodes, ids, keys = _generic_case()
+    calls = []
+    monkeypatch.setattr(v2, '_strongest_generic', lambda *a: calls.append(a) or None)
+    monkeypatch.setattr(v2, 'majority_action', lambda s, callers, keys: 'm')
+    groups = [{ids[0], ids[1]}, {ids[2], ids[3]}, {ids[4]}]
+    v2.place_alone([set(g) for g in groups], set(), keys, nodes)
+    assert not calls
+    with v23_order.scope():
+        v2.place_alone([set(g) for g in groups], set(), keys, nodes)
+    assert calls
+
+
+# ---- the fluent-flow bridge (hand-built) ---------------------------------------------------------
+
+BRIDGE = [('<=', ('next', '?f'), ('does', '?r', ('go',)), ('a', '?f'), ('b', '?f')),
+          ('<=', ('a', ('cell', '?x')), ('true', ('cell', '?x'))),
+          ('<=', ('a', ('mark', '?x')), ('true', ('mark', '?x'))),
+          ('<=', ('b', ('cell', '?x')), ('true', ('cell', '?x')))]
+
+
+def _bridge_plumbing(scope_on):
+    from lgref.identify import v23
+    work, views, plumbing = list(BRIDGE), {}, {}
+    if scope_on:
+        with v23_order.scope():
+            v23._rule_fluent_flow(work, views, plumbing)
+    else:
+        v23._rule_fluent_flow(work, views, plumbing)
+    return plumbing
+
+
+def test_bridge_to_the_relation_with_most_rules_in_scope():
+    """The bridge passes F into a (2 rules) and b (1 rule): both rules give a."""
+    assert _bridge_plumbing(False).get(0) == 'a'
+    assert _bridge_plumbing(True).get(0) == 'a'
+
+
+def test_bridge_rule_count_beats_the_alphabet():
+    from lgref.identify import v23
+    swapped = [('<=', ('next', '?f'), ('does', '?r', ('go',)), ('z', '?f'), ('b', '?f')),
+               ('<=', ('z', ('cell', '?x')), ('true', ('cell', '?x'))),
+               ('<=', ('z', ('mark', '?x')), ('true', ('mark', '?x'))),
+               ('<=', ('b', ('cell', '?x')), ('true', ('cell', '?x')))]
+    p12k, pnew = {}, {}
+    v23._rule_fluent_flow(list(swapped), {}, p12k)
+    with v23_order.scope():
+        v23._rule_fluent_flow(list(swapped), {}, pnew)
+    assert p12k.get(0) == 'b'           # 12k: alphabetical
+    assert pnew.get(0) == 'z'           # amendment: z has the most rules
+
+
+def test_bridge_tie_stays_in_the_grouping():
+    from lgref.identify import v23
+    tie = [('<=', ('next', '?f'), ('does', '?r', ('go',)), ('z', '?f'), ('b', '?f')),
+           ('<=', ('z', ('cell', '?x')), ('true', ('cell', '?x'))),
+           ('<=', ('b', ('cell', '?x')), ('true', ('cell', '?x')))]
+    p12k, pnew = {}, {}
+    v23._rule_fluent_flow(list(tie), {}, p12k)
+    with v23_order.scope():
+        v23._rule_fluent_flow(list(tie), {}, pnew)
+    assert p12k.get(0) == 'b' and 0 not in pnew
+
+
+# ---- worker processes ----------------------------------------------------------------------------
+
+def _group_in_worker(game):
+    from lgref.bench import experiments as ex
+    from lgref.identify import v23_order as vo
+    nodes = ex._nodes(game)
+    pos = {n.node_id: n.index for n in nodes}
+    g = ex.grouping_for('lgref_v23_c3f12l', nodes, 0)
+    return sorted(sorted(pos[s] for s in grp) for grp in g.groups), vo.active()
+
+
+def test_c3f12l_in_a_spawned_worker_equals_in_process():
+    """The scope is per process: the method opens it itself wherever it runs, so a worker started
+    by multiprocessing (spawn, as macOS uses) gives the same grouping and leaves the scope closed."""
+    import multiprocessing
+    ctx = multiprocessing.get_context('spawn')
+    with ctx.Pool(1) as pool:
+        groups, still_open = pool.apply(_group_in_worker, ('nim',))
+    assert groups == _positions('lgref_v23_c3f12l', 'nim')
+    assert not still_open
