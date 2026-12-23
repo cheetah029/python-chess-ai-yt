@@ -678,7 +678,7 @@ def _aliases_alt(mode):
     return detect
 
 
-def _content_order_total(nodes, rounds=4):
+def _content_order_total(nodes, rounds=4, paths=True):
     """co_content_total: like _content_order, but the refinement also runs over the atoms
     (constants and relation names, labelled only as 'atom', with the argument path of each
     occurrence), so statements that differ only in which constants they share separate (succ(1,2)
@@ -707,7 +707,7 @@ def _content_order_total(nodes, rounds=4):
         for path, atom in occ:
             key = ('a', atom)
             nbr.setdefault(key, [])
-            lab = 'p' + '.'.join(map(str, path))
+            lab = ('p' + '.'.join(map(str, path))) if paths else 'occ'
             nbr[('s', n.node_id)].append((lab, key))
             nbr[key].append((lab, ('s', n.node_id)))
     label = {k: (v2.structural_signature(next(n for n in nodes if n.node_id == k[1])) if k[0] == 's' else 'atom')
@@ -831,6 +831,41 @@ def _ff_after(work, views, plumbing, rules):
     if 'fluentflow' in rules:
         v23._rule_fluent_flow(work, views, plumbing)
     return False
+
+
+def _p_defs_before_attach():
+    """#86: definitions kept whole BEFORE C11' attachment (12k: after attachment and place_alone).
+    The level C11' receives is first passed through definitions_whole with 12k's flags; the later
+    call becomes the identity."""
+    from lgref.identify import v2
+    dw, att = v2.definitions_whole, v2.attach
+
+    def attach(rule_level, setup, node_ids, g, **kw):
+        nodes = kw.get('pool_nodes')
+        if nodes is not None:
+            rule_level = dw([set(u) for u in rule_level], nodes, setup, g, v2.structural_keys(nodes),
+                            pure_only=True, round6=True, round7=False)
+        return att(rule_level, setup, node_ids, g, **kw)
+    v2.attach = attach
+    v2.definitions_whole = lambda attached, *a, **k: attached
+
+
+_PATCHES_LATE['defs_before_attach'] = _p_defs_before_attach
+
+
+def _or_conditional(node, goal, negated):
+    """#8: the branches of an `or` are alternatives, so a read inside one is not a definite
+    positive read: each branch is walked as a conditional (negated) read. Returns True."""
+    for sub in goal[1:]:
+        node._walk_goal(sub, True)
+    return True
+
+
+def _role_positions(heads, f, arity, roles):
+    """#28 role first: positions (other than the fluent's) holding roles or variables in every head."""
+    from lgref.identify import v23
+    return {p for p in range(1, arity + 1)
+            if p != f and all(v23._is_var(h[p]) or h[p] in roles for h in heads)}
 
 
 def _w(edge, x):
@@ -997,6 +1032,53 @@ def build():
                                  ('src', V_ + '632', ('_rule_fluent_flow(work, views, plumbing)', 'pass')),
                                  ('src', V_ + '641', ("if 'copies' in rules:", "if _sweep_ff(work, views, plumbing, rules) or 'copies' in rules:"))]
     out['i33_vocab_from_originals'] = [('src', V_ + '687', ('clauses.Vocabulary.derive(first)', 'clauses.Vocabulary.derive(forms)'))]
+    out['i35_edge_max'] = [('src', I + 'cluster:240', ("g[a][b]['weight'] += w", "g[a][b]['weight'] = max(g[a][b]['weight'], w)"))]
+    out['i60_merge_action_keys'] = [('src', I + 'v2:697', ('by_key[key].add(n)', 'by_key[(key[0], None)].add(n)'))]
+    out['i56_subjparts_1'] = [('src', I + 'v2:623', ('>= 2', '>= 1'))]
+    out['i72_pool_unique_best'] = [('src', I + 'v2:1359', ('if a == best:', 'if a == best and sum(1 for b_, _h in scored if b_ == best) == 1:'))]
+    out['i67_orphans_alone'] = [('src', I + 'v2:1193', ('for j in best_of(o, lone):', 'for j in ():'))]
+    out['i23_rule1_all_at_once'] = [
+        ('src', V_ + '357', ('occurrences = _occurrences(work)', 'occurrences = _occurrences(work); _w0 = list(work)')),
+        ('src', V_ + '367', ('_stub(work[index])', '_stub(_w0[index])')),
+        ('src', V_ + '379', ('_compose(work[stub_index], info, work[rule_index],', '_compose(_w0[stub_index], info, _w0[rule_index],')),
+        ('src', V_ + '389', ('_body(work[stub_index])', '_body(_w0[stub_index])'))]
+    out['i12_rule3_in_loop'] = [
+        ('src', V_ + '638', ('changed |= _rule2(work, views, classes)',
+                             "changed |= _rule2(work, views, classes); changed |= bool(_rule3(work, views, copies, exclude)) if 'copies' in rules else False")),
+        ('src', V_ + '641', ("if 'copies' in rules:", 'if False:'))]
+    out['i86_defs_before_attach'] = [('patch', 'defs_before_attach', '')]
+    out['i9_negated_only_if_never_positive'] = [
+        ('setattr', C_ + '_sweep_pos', {}),
+        ('src', C_ + '455', ('self.fluents_read.add(fluent)',
+                             'self.fluents_read.add(fluent); (None if negated else _sweep_pos.setdefault(id(self), set()).add(fluent))')),
+        ('src', C_ + '381', ('self._collect_pieces(form)',
+                             'self.negated_goals -= _sweep_pos.pop(id(self), set()); self._collect_pieces(form)'))]
+    out['i8_or_branches_conditional'] = [
+        ('setattr', C_ + '_sweep_or', _or_conditional),
+        ('src', C_ + '447', ("if name in ('or', 'and'):",
+                             "if name == 'or' and _sweep_or(self, goal, negated):\n            return\n        if name in ('or', 'and'):"))]
+    out['i19_bridge_any_shared_var'] = [
+        ('src', V_ + '421', ('if _is_var(fluent):', 'if True:')),
+        ('src', V_ + '422', ('flows = fluent in args', 'flows = bool((_vars(fluent) | move_vars) & set(args))'))]
+    out['i20_bridge_copy_guards'] = [
+        ('src', V_ + '437', ("('next', pos, does_at)", "('next', pos, [i for i in range(len(_body(work[b]))) if i != pos])")),
+        ('src', V_ + '330', ('if _is_var(d[2]) and not any', "if len(d) == 3 and d[0] == 'does' and _is_var(d[2]) and not any"))]
+    out['i25_stub_guards'] = [
+        ('src', V_ + '300', ('return None', 'does.append(position)')),
+        ('src', V_ + '330', ('if _is_var(d[2]) and not any', "if len(d) == 3 and d[0] == 'does' and _is_var(d[2]) and not any"))]
+    out['i27_rule2_majority'] = [
+        ('src', V_ + '462', ('pairs = None', 'pairs = None; _cnt = collections.Counter(); _n = [0]')),
+        ('src', V_ + '478', ('pairs = here if pairs is None else pairs & here',
+                             '_cnt.update(here); _n[0] += 1; pairs = here if pairs is None else pairs | here')),
+        ('src', V_ + '481', ('if not pairs or len(pairs) != 1:',
+                             'pairs = {p for p in _cnt if 2 * _cnt[p] > _n[0]} if pairs else pairs\n        if not pairs or len(pairs) != 1:'))]
+    out['i27b_rule2_does_last'] = [('src', V_ + '493', ("view = ('<=', head, does) + tuple(body)",
+                                                        "view = ('<=', head) + tuple(body) + (does,)"))]
+    out['i28_rule3_role_first'] = [('setattr', V_ + '_sweep_roles', _role_positions),
+                                   ('src', V_ + '594', ('if p != f and all(', 'if p != f and p not in _sweep_roles(heads, f, arity, roles) and all('))]
+    out['co_content_total2'] = [('setattr', I + 'v2:_sweep_content_order',
+                                 lambda nodes: _content_order_total(nodes, paths=False)),
+                                ('src', I + 'v2:129', ('order = list(nodes)', 'order = _sweep_content_order(nodes)'))]
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
