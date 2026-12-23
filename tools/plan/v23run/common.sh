@@ -4,6 +4,7 @@ R=${R:-/Users/ag/Code/python-chess-ai-yt/.agents/v23run}
 CODE=$R/code; CACHE=$R/cache; OUT=$R/out
 : "${FROZEN:?set FROZEN to the frozen commit SHA}"
 export LGREF_HELDOUT_FINAL_RUN=$FROZEN
+export LGREF_SAMPLER_CACHE=$CACHE   # #654: Experiment 1 reads the removal cache's sampler orders
 # memguard: up to 5 heavy jobs, each waits for 6 GB free (the 6 GB gate stays; the watchdog stops the newest on pressure)
 G="python3 $HOME/.local/memguard/memguard.py run --max-jobs 5 --min-free-gb 6 -- $HOME/.local/memguard/isolated.sh ./.venv/bin/python -u"
 V7=random_matched,lgref,lgref_v2,lgref_v21_ra,lgref_v22,lgref_v23_c3f,lgref_v23

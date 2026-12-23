@@ -680,6 +680,13 @@ def _reference_fragility(base_beh, refs):
             for cid in owned}
 
 
+def _share_in_order(order, *share_args):
+    """Pool initializer: the parent's sampling order (#654), then `_share`."""
+    from lgref.bench import sampler_order
+    sampler_order.use(order)
+    _share(*share_args)
+
+
 def _evaluate_jobs(jobs, workers, share_args, records, game, keys):
     """Evaluate jobs, in a pool when workers > 1; rows in job order."""
     import concurrent.futures
@@ -696,9 +703,10 @@ def _evaluate_jobs(jobs, workers, share_args, records, game, keys):
                     done, len(jobs), time.time() - started))
         return out
     out = [None] * len(jobs)
+    import ggp.game
     with concurrent.futures.ProcessPoolExecutor(
-            max_workers=workers, initializer=_share,
-            initargs=share_args) as pool:
+            max_workers=workers, initializer=_share_in_order,
+            initargs=(ggp.game.SAMPLING_ORDER,) + tuple(share_args)) as pool:
         futures = {pool.submit(_evaluate, job): i
                    for i, job in enumerate(jobs)}
         for done, future in enumerate(
@@ -765,6 +773,9 @@ def intervention_rows(games, methods=None, seed=0,
         with open(catalog.game_path(game)) as handle:
             base_text = handle.read()
         nodes = _nodes(game)
+        from lgref.bench import sampler_order, v22_display
+        order = sampler_order.order_for(game, v22_display.cache_key(game, base_text))
+        sampler_order.use(order)                  # #654: the game's one sampling order
         states, how = _state_set(game, base_text, records)
         base_beh = behaviour.behaviour(base_text, states)
         base_beh.own_stop = behaviour.own_play_stop(base_text)
@@ -773,7 +784,7 @@ def intervention_rows(games, methods=None, seed=0,
             text = probes.variant_text(base_text, change)
             refs[change.id] = (change, behaviour.behaviour(text, states),
                                edited_statements(base_text, text))
-        setup[game] = {'state_set': how, 'n_states': len(states),
+        setup[game] = {'state_set': how, 'n_states': len(states), 'sampler_order': order,
                        'changes': {cid: {'kind': c.kind,
                                          'touched': sorted(t)}
                                    for cid, (c, _b, t) in refs.items()},

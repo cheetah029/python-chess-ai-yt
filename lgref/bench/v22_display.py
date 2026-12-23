@@ -41,6 +41,30 @@ from lgref.bench import behaviour, probes, wellformed
 from lgref.bench import experiments as ex
 from lgref.bench.interventions import Intervention, to_text
 from lgref.identify.intervention import ablate_forms, removed_by_ablation
+# cache-neutral:begin
+from lgref.bench import sampler_order as _sampler  # noqa: E402  (#654)
+
+
+class _NeutralFile(object):
+    """A source read for the cache key without its cache-neutral blocks (#654)."""
+
+    def __init__(self, path, mode='r'):
+        self._path, self._mode = path, mode
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self):
+        with open(self._path, 'rb') as handle:
+            return _sampler.neutral(handle.read())
+
+
+def _neutral_open(path, mode='r', *a, **k):
+    return _NeutralFile(path, mode) if 'b' in mode else open(path, mode, *a, **k)
+# cache-neutral:end
 
 PROCEDURES = ('ownership', 'delete_group')
 
@@ -678,6 +702,9 @@ _KEYED_SOURCES = ('behaviour.py', 'probes.py', 'wellformed.py',
 def cache_key(game, base_text):
     """SHA-256 of everything the reference side depends on, the sampler
     in force included (#627)."""
+    # cache-neutral:begin
+    open = _neutral_open  # noqa: A001  (the sources are hashed without their cache-neutral blocks, #654)
+    # cache-neutral:end
     import hashlib
     from lgref.bench import catalog
     h = hashlib.sha256(base_text.encode('utf-8'))
@@ -801,8 +828,17 @@ def game_rows(game, groupings, cache=None):
     with open(catalog.game_path(game)) as handle:
         base_text = handle.read()
     nodes = ex._nodes(game)
+    # cache-neutral:begin
+    _key = cache_key(game, base_text)
+    _order = _sampler.order_for(game, _key, cache)
+    _sampler.use(_order)
+    # cache-neutral:end
     how, refs, ref_seconds, cached, temporary = _load_stream_refs(
         game, base_text, cache)
+    # cache-neutral:begin
+    _sampler.remember(cache, game, _key, _order)
+    how = {'how': how, 'sampler_order': _order}
+    # cache-neutral:end
     try:
         return _game_rows(game, groupings, cache, base_text, nodes, how,
                           refs, ref_seconds, cached, started)
@@ -857,6 +893,10 @@ def _game_rows(game, groupings, cache, base_text, nodes, how, refs,
              'reference_seconds': round(ref_seconds, 1),
              'references_cached': cached,
              'removals_evaluated': evaluated, 'removals_reused': reused}
+    # cache-neutral:begin
+    if isinstance(how, dict):
+        setup['state_set'], setup['sampler_order'] = how['how'], how['sampler_order']
+    # cache-neutral:end
     return rows, setup
 
 

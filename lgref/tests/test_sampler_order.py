@@ -1,0 +1,135 @@
+"""#654: the sampler's move order does not depend on names; every version of one game uses one sample
+(a game already sampled keeps its order); scoring refuses versions measured with different orders."""
+import hashlib
+import json
+import os
+
+import pytest
+
+import ggp.game as gg
+from ggp.infix import parse_infix
+
+from lgref.bench import catalog, sampler_order, wellformed
+from lgref.bench.interventions import to_text
+
+
+def _renamed(forms):
+    names = set()
+
+    def walk(t):
+        if isinstance(t, str):
+            if not t.startswith('?') and t not in gg._GDL_WORDS and not t.lstrip('-').isdigit():
+                names.add(t)
+        else:
+            for x in t:
+                walk(x)
+    for f in forms:
+        walk(f)
+    return {n: 'q' + hashlib.sha256(n.encode()).hexdigest()[:8] for n in names}
+
+
+def _apply(t, m):
+    return m.get(t, t) if isinstance(t, str) else tuple(_apply(x, m) for x in t)
+
+
+def _sample(text, back=None, games=8):
+    out = set()
+    wellformed.walk(text, games=games, seed=0, max_plies=None, keep=False,
+                    on_state=lambda i, p, s: out.add(tuple(sorted(
+                        repr(_apply(f, back)) if back else repr(f) for f in s))))
+    return out
+
+
+@pytest.fixture
+def order():
+    old = gg.SAMPLING_ORDER
+    yield
+    gg.SAMPLING_ORDER = old
+
+
+@pytest.mark.parametrize('game', ['connect_four', 'kriegtictactoe', 'breakthrough5'])
+def test_a_renamed_game_gives_the_same_sample(game, order):
+    forms = parse_infix(open(catalog.game_path(game)).read())
+    m = _renamed(forms)
+    inv = {v: k for k, v in m.items()}
+    renamed = to_text([_apply(f, m) for f in forms])
+    sampler_order.use('structural')
+    assert _sample(to_text(forms)) == _sample(renamed, inv)
+
+
+def test_the_name_order_can_differ_under_renaming(order):
+    forms = parse_infix(open(catalog.game_path('breakthrough5')).read())
+    m = _renamed(forms)
+    inv = {v: k for k, v in m.items()}
+    sampler_order.use('name')
+    assert _sample(to_text(forms)) != _sample(to_text([_apply(f, m) for f in forms]), inv)
+
+
+def test_structural_order_breaks_ties_by_spelling_and_keeps_every_move(order):
+    sampler_order.use('structural')
+    g = gg.GGPGame(open(catalog.game_path('tictactoe')).read())
+    for r in g.roles:
+        moves = g.legal_moves(r)
+        assert sorted(map(repr, moves)) == sorted(map(repr, g._raw_legal_moves(r)))
+
+
+def test_a_cached_sample_keeps_its_order(tmp_path):
+    cache = str(tmp_path)
+    assert sampler_order.order_for('g', 'k1', cache) == 'structural'       # never sampled: new order
+    os.makedirs(os.path.join(cache, 'stream_g_k1'))
+    assert sampler_order.order_for('g', 'k1', cache) == 'name'             # cached before #654: name
+    sampler_order.remember(cache, 'g', 'k1', 'name')
+    assert json.load(open(os.path.join(cache, 'sampler_orders.json'))) == {'g|k1': 'name'}
+    with pytest.raises(ValueError):
+        sampler_order.remember(cache, 'g', 'k1', 'structural')             # never silently mixed
+    sampler_order.remember(cache, 'h', 'k2', 'structural')
+    assert sampler_order.order_for('h', 'k2', cache) == 'structural'
+
+
+def test_the_removal_record_says_which_order(tmp_path, order):
+    from lgref.bench import experiments as ex, v22_display as vd
+    nodes = ex._nodes('tictactoe')
+    groupings = {'lgref_v23_c3f12k': ex.grouping_for('lgref_v23_c3f12k', nodes, 0)}
+    _rows, setup = vd.game_rows('tictactoe', groupings, str(tmp_path))
+    assert setup['sampler_order'] == 'structural' and isinstance(setup['state_set'], str)
+    reg = json.load(open(os.path.join(str(tmp_path), 'sampler_orders.json')))
+    assert list(reg.values()) == ['structural']
+    _rows, again = vd.game_rows('tictactoe', groupings, str(tmp_path))     # reused from the cache
+    assert again['sampler_order'] == 'structural' and again['references_cached']
+
+
+def test_scoring_refuses_mixed_orders():
+    assert sampler_order.check_same([None, 'name'], 'g') == 'name'
+    assert sampler_order.check_same(['structural', 'structural'], 'g') == 'structural'
+    with pytest.raises(ValueError):
+        sampler_order.check_same(['structural', None], 'g')
+
+
+def test_display_record_refuses_mixed_orders(tmp_path, monkeypatch):
+    from lgref.bench import final_verdict as fv
+    monkeypatch.setattr(fv, 'A', 'a')
+    monkeypatch.setattr(fv, 'VERSIONS', {'B': 'b'})
+    for m, o in (('a', 'structural'), ('b', None)):
+        setup = {'changes': {}}
+        if o:
+            setup['sampler_order'] = o
+        json.dump({'rows': [], 'setup': {'g': setup}}, open(str(tmp_path / ('disp_g_%s.json' % m)), 'w'))
+    with pytest.raises(ValueError):
+        fv.display_record(str(tmp_path), 'g')
+
+
+def test_cache_neutral_blocks_are_out_of_the_cache_key():
+    from lgref.bench import v22_display as vd
+    raw = open(vd.__file__, 'rb').read()
+    clean = sampler_order.neutral(raw)
+    assert b'cache-neutral' not in clean and b'_sampler' not in clean
+    assert b'cache-neutral:begin' in raw
+    assert sampler_order.neutral(b'a\n# cache-neutral:begin\nb\n# cache-neutral:end\nc') == b'a\nc'
+
+
+def test_pool_workers_inherit_the_order(order, monkeypatch):
+    from lgref.bench import experiments as ex
+    gg.SAMPLING_ORDER = 'name'
+    monkeypatch.setattr(ex, '_share', lambda *a: None)
+    ex._share_in_order('structural')
+    assert gg.SAMPLING_ORDER == 'structural'

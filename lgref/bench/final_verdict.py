@@ -226,15 +226,22 @@ def _load(path):
 
 def display_record(out, game):
     """One removal-check record for the game: the rows of the 7 methods' records; their setups must agree."""
-    rows, setup = [], None
+    from lgref.bench import sampler_order
+    rows, setup, orders = [], None, []
     for m in [A] + list(VERSIONS.values()):
         r = _load(os.path.join(out, 'disp_%s_%s.json' % (game, m)))
         s = r['setup'][game]
+        orders.append(s.get('sampler_order'))
         if setup is None:
             setup = s
         elif s['changes'] != setup['changes']:
             raise ValueError('reference changes differ between records of %s' % game)
         rows += [x for x in r['rows'] if x['game'] == game]
+    egc = os.path.join(out, 'egc_%s.json' % game)
+    if os.path.exists(egc):
+        orders.append(_load(egc)['setup'][game].get('sampler_order'))
+    # #654: one game, one state sample: refuse versions measured with different sampler orders
+    setup = dict(setup, sampler_order=sampler_order.check_same(orders, game))
     return {'rows': rows, 'setup': {game: setup}}
 
 
