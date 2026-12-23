@@ -1023,7 +1023,35 @@ def _content_order_slots(nodes):
     return sorted(nodes, key=lambda n: lab[n.node_id])
 
 
-def _p_symmetrize(labels_of):
+def _head_key(f, tied, big, pool_nodes):
+    """Keep the tied groups whose rules conclude something of the most similar form to statement `f`:
+    the mean, over the group's statements, of the share of head positions that agree (the same
+    constant, or a variable in both). Uses no order and no hash; a remaining tie stays a tie."""
+    from fractions import Fraction
+    nodes = pool_nodes if isinstance(pool_nodes, dict) else {n.node_id: n for n in pool_nodes}
+
+    def head(i):
+        raw = nodes[i].raw
+        return raw[1] if isinstance(raw, tuple) and raw[0] == '<=' else raw
+
+    def match(a, b):           # (agreeing leaves, all leaves)
+        va, vb = (isinstance(t, str) and t.startswith('?') for t in (a, b))
+        if isinstance(a, str) and isinstance(b, str):
+            return (1 if a == b or (va and vb) else 0), 1
+        if isinstance(a, tuple) and isinstance(b, tuple) and len(a) == len(b):
+            got = [match(x, y) for x, y in zip(a, b)]
+            return sum(x for x, _ in got), sum(y for _, y in got)
+        return 0, 1
+
+    def score(j):
+        vals = [Fraction(*match(head(f), head(o))) for o in big[j]]
+        return sum(vals) / len(vals)
+    scores = {j: score(j) for j in tied}
+    top = max(scores.values())
+    return [j for j in tied if scores[j] == top]
+
+
+def _p_symmetrize(labels_of, how='mean'):
     """(b'): after the consensus runs, the co-assignment counts are averaged over the residual tie
     classes (statements with equal content labels): every pair across classes A and B gets the mean
     count over all A x B pairs, every pair inside a class the mean over that class's internal pairs.
@@ -1044,6 +1072,14 @@ def _p_symmetrize(labels_of):
         of = {i: lab[i] for i in lab}
         sums, cnts = _c.Counter(), _c.Counter()
         ids = [n.node_id for n in nodes]
+        if how != 'mean':      # the class pair's min, max or median count: also independent of order
+            vals = _c.defaultdict(list)
+            for x, y in itertools.combinations(ids, 2):
+                vals[tuple(sorted((of[x], of[y])))].append(together.get(frozenset((x, y)), 0))
+            pick = {'min': min, 'max': max, 'median': lambda v: sorted(v)[len(v) // 2]}[how]
+            one = {k: pick(v) for k, v in vals.items()}
+            return _c.Counter({frozenset((x, y)): one[tuple(sorted((of[x], of[y])))]
+                               for x, y in itertools.combinations(ids, 2) if one[tuple(sorted((of[x], of[y])))]})
         for x, y in itertools.combinations(ids, 2):
             key = tuple(sorted((of[x], of[y])))
             sums[key] += together.get(frozenset((x, y)), 0)
@@ -1059,6 +1095,8 @@ def _p_symmetrize(labels_of):
 
 _PATCHES_LATE['content_ids_slots'] = lambda: _p_content_ids(_content_order_slots)
 _PATCHES_LATE['symmetrize_slots'] = lambda: _p_symmetrize(_content_labels_slots)
+for _how in ('min', 'max', 'median'):
+    _PATCHES_LATE['symmetrize_slots_' + _how] = lambda _how=_how: _p_symmetrize(_content_labels_slots, _how)
 
 
 def _fluent_key(f, tied, big, nodes):
@@ -1470,6 +1508,27 @@ def build():
     out['r32+hub5'] = r32 + out['hubfloor_5']
     out['r32+i6+slot3'] = r32 + out['i6_slot_positions'] + out['slotclass_3']
     out['r32+i6+hub5'] = r32 + out['i6_slot_positions'] + out['hubfloor_5']
+    # Time-boxed fix of the four placements the blind reviewers objected to (user, 2026-12-23): C11' leaves an
+    # exactly tied statement alone instead of joining every tied group; then one piece at a time.
+    c95 = [('const', 'v2.CONSENSUS_RUNS', 32), ('const', 'v2.CONSENSUS_THRESHOLD', 0.95)]
+    alone = lambda skip=(): [x for k in parts if k != 'c11' and k not in skip for x in parts[k]] + out['c11p_tie_alone'] + c95
+    out['r32a'] = alone()
+    out['r32a_nosym'] = alone(('sym',))
+    out['r32a_nobug11ns'] = alone(('bug11ns',))
+    out['r32a_nobug76'] = alone(('bug76',))
+    headtie = [('setattr', I + 'v2:_sweep_head', _head_key),
+               ('src', I + 'v2:1172', ('tied = _secondary(f, tied, big, g)',
+                                       'tied = _sweep_head(f, _secondary(f, tied, big, g), big, pool_nodes)'))]
+    head = lambda skip=(): [x for k in parts if k != 'c11' and k not in skip for x in parts[k]] + headtie + out['c11p_tie_both'] + c95
+    out['r32h'] = head()
+    for k in ('sym', 'bug11ns', 'bug76', 'att', 'ggab', 'local', 'fam', 'cat'):
+        out['r32h_no_' + k] = head((k,))
+    out['r32h_no_names'] = head(('bug11ns', 'cat'))
+    out['r16h_no_sym'] = [x for x in head(('sym',)) if x not in c95]
+    for how in ('min', 'max', 'median'):
+        out['r32h_sym' + how] = head(('sym',)) + [('patch', 'symmetrize_slots_' + how, '')]
+    for how in ('min', 'max', 'median'):
+        out['r32a_sym' + how] = alone(('sym',)) + [('patch', 'symmetrize_slots_' + how, '')]
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
