@@ -15,7 +15,7 @@ Alternatives (each replaces one function of lgref.identify.v23_order or v23 in m
   (by its exact normal form), not as written;
 - the last older decisions without a variant, as one-line source edits: pool_tie_to_group (#69's `>`),
   strays_tie_stay (a stray tied on callers stays), definitions_count_only (round 6 without the users'
-  actions), definitions_tie_apart (a full tie makes its own group, not the smallest hash),
+  actions), definitions_tie_hash (a full tie goes to the smallest hash, as before),
   round6_no_exclusions and round6_no_parts (how round 6 reads the rule keys), subject_all_mentioned
   (#55: a key carries every subject it names, not only a single one).
 Nothing is adopted. No game is played.
@@ -78,8 +78,8 @@ EDITS = {
     'pool_tie_to_group': ('pool_fragments', 'to_frag >= to_group', 'to_frag > to_group'),
     'strays_tie_stay': ('_strays', 'tied = [j for j in tied if len(groups[j]) == size]', 'tied = list(tied)'),
     'definitions_count_only': ('definitions_whole', 'if set(homes) & set(by_group):', 'if False:'),
-    'definitions_tie_apart': ('definitions_whole', 'tied = [ranked[0][1]] if ranked[0][0] != ranked[1][0] else []',
-                              'tied = []'),
+    'definitions_tie_hash': ('definitions_whole', '                tied = []\n',
+                             '                tied = [ranked[0][1]]\n'),
     'round6_no_exclusions': ('definitions_whole', 'exclusions=True, parts=True', 'exclusions=False, parts=True'),
     'round6_no_parts': ('definitions_whole', 'exclusions=True, parts=True', 'exclusions=True, parts=False'),
     'subject_all_mentioned': ('rule_keys', 'if len(mentioned) == 1 else None)',

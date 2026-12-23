@@ -18,7 +18,8 @@ ROUNDS = 'docs/paper-a/runs/sweep_3c/label_rounds/README.md'
 
 
 #: functions that older versions also run: an entry about them must not cover their other decisions
-SHARED = {(V2, 'attach'), (V2, 'place_alone'), (V23, 'attacher'), (V23, '_rule_fluent_flow'),
+SHARED = {(V2, 'definitions_whole'), (V23, '_read'), (V23, '_union_features'),
+          (V2, 'attach'), (V2, 'place_alone'), (V23, 'attacher'), (V23, '_rule_fluent_flow'),
           (ME, 'lgref_v23_c3f12l'), (CL, '_collect_body_predicates')}
 
 
@@ -69,12 +70,14 @@ AMENDMENT = {
         ['no standard form (2c6aa35: 3 of 9 hand-built games depended on the writing order)',
          'the statements in the opposite order'], evidence=('standard_reversed',)),
     'choice:o_exact_rules': _d(
-        S, ((O, 'canonical_body'), (O, '_plain'), (O, '_rename'), (O, '_variables')),
+        S, ((O, 'canonical_body'), (O, '_plain'), (O, '_rename'), (O, '_variables'),
+            (V23, '_exact'), (V23, '_replaced')),
         'two rules are the same if one is the other with its conditions reordered and variables renamed (exact)',
         ['none: this is the definition of the same rule']),
     'choice:o_representative': _d(
-        V, ((V23, '_representative'),),
-        'a rule that several callers read differently goes on as written; every reading stays in the view',
+        V, ((V23, '_representative'), (V23, '_read'), (V23, '_union_features')),
+        'a statement that several callers read differently stays as written, with the features of every reading '
+        'and, if they name different actions, no single action',
         ['the reading of the caller written first (12k)', 'the smallest reading'],
         evidence=('compose_canon', 'representative_first')),
     'choice:o_closest_heads': _d(
@@ -131,6 +134,11 @@ AMENDMENT = {
         V, ((CL, '_order_free'), (CL, '_collect_body_predicates')),
         'a fluent and a relation of the same name are not merged (old bug #11, and the writers of a fluent have '
         'their own namespace)', ['merged by name (12k)'], evidence=('r32h_no_bug11ns', 'bug11_no_fluent_names')),
+    'choice:o_definition_tie': _d(
+        V, ((V2, 'definitions_whole'),),
+        'a definition tied between groups on count, total link and size becomes its own group',
+        ['the smallest hash (12k; up to 4a7499b)'], evidence=('definitions_tie_hash',),
+        limits='the tie is not reached on the originals; see the property test\'s count'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',

@@ -31,7 +31,7 @@ OVER = {
              priority=2, order='names: a fluent sharing a name with a predicate', exposed=NAMES),
     12: dict(priority=2, order='possibly: each step reads the previous one', exposed='none expected',
              alternatives=['rule 3 inside the fixed-point loop', 'fluent flow after rules 1/2']),
-    13: dict(status='matched', key='lgref/identify/v23.py:781:default:False', cls='varied',
+    13: dict(status='matched', key='lgref/identify/v23.py:812:default:False', cls='varied',
              record=D23 + '## Amendment 6'),
     14: dict(cls='varied', record=D23 + '## Amendment 8'),
     16: dict(cls='varied', record=D23 + '## Amendment 4'),

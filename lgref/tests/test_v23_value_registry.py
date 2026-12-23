@@ -370,6 +370,10 @@ def test_every_better_scoring_alternative_has_a_decision_or_is_pending(registry)
     by = {e['key']: e for e in registry['items']}
     for name, key in evidence.PENDING.items():
         assert name in by[key]['decision_pending'], name
+    with open(os.path.join(REPO, evidence.DECISIONS), encoding='utf-8') as h:
+        text = h.read()
+    for name, (key, _why) in evidence.DECIDED.items():
+        assert any(d.startswith(name + ':') for d in by[key]['decisions']) and '| %s |' % name in text, name
 
 
 # ---- the tools that keep the registry on the code ----------------------------------------------

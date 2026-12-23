@@ -101,6 +101,8 @@ def add_evidence(out, tables):
         e.pop('disclosed', None)
     for name, key in ev.PENDING.items():
         by[key].setdefault('decision_pending', []).append(name)
+    for name, (key, text) in ev.DECIDED.items():
+        by[key].setdefault('decisions', []).append('%s: %s (%s)' % (name, text, ev.DECISIONS))
     for key, d in am.AMENDMENT.items():
         new = [p for p in d['places'] if p not in am.SHARED]
         e = {'key': key, 'kind': 'choice', 'cls': d['cls'], 'note': d['decides'], 'record': d['record'],

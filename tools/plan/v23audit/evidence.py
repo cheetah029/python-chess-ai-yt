@@ -13,24 +13,29 @@ _OV = ('overlap_0.1', 'overlap_0.5', 'overlap_0.75', 'overlap2_0.1', 'overlap2_0
 #: (2026-12-23): variant -> registry entry. The coordinator decides; each entry says so until then.
 PENDING = {
     'i36_same_head_always': 'choice:ind_036',
-    'i6_slot_positions': 'choice:ind_006',
-    'slotclass_3': 'choice:ind_006',
-    'bisect_arith': 'lgref/identify/cluster.py:355:literal:0.5',
-    'opt_majority_all': "lgref/bench/methods.py:890:literal:'alone'",
-    'opt_round6_False': 'lgref/bench/methods.py:900:literal:True',
-    'hubfloor_5': 'lgref/identify/graph.py:207:literal:3',
-    'i10_pieces_positive': 'choice:ind_010',
-    'i48_coassign_shared': 'choice:ind_048',
     'i52_setup_role': 'choice:ind_052',
-    'i24_rule1_any_occurrence': 'choice:ind_024',
-    'min3_detect': 'choice:min_group_size',
-    'opt_secondary_False': 'choice:secondary_tie_total_then_size',
     'subjparts_3': 'lgref/identify/v2.py:654:literal:2',
+    'slotclass_3': 'choice:ind_006',
 }
-#: better-scoring alternatives with a decision: variant -> the decision and where it is recorded
+#: better-scoring alternatives with a decision: variant -> (registry entry, the decision); all in DECISIONS
+DECISIONS = 'docs/paper-a/runs/sweep_3c/extra/decisions.md'
 DECIDED = {
-    'opt_majority_None': "no decision needed: V2.3's order-free amendment leaves the step nothing to move "
-                         '(choice:o_place_alone_off)',
+    'i6_slot_positions': ('choice:ind_006',
+        'tested, not adopted: loses 12 homestead rules in the removal check (0/33/12), with or without slotclass_3'),
+    'hubfloor_5': ('lgref/identify/graph.py:207:literal:3',
+        'tested, not adopted: loses 2 montyhall rules in the removal check (0/3/2)'),
+    'bisect_arith': ('lgref/identify/cluster.py:355:literal:0.5',
+        'tested, not adopted: mixed at 5 seeds (6 better, 3 worse)'),
+    'opt_majority_all': ("lgref/bench/methods.py:890:literal:'alone'",
+        'tested, not adopted: mixed at 5 seeds (6 better, 5 worse)'),
+    'opt_round6_False': ('lgref/bench/methods.py:900:literal:True',
+        'tested, not adopted: mixed at 5 seeds (5 better, 3 worse)'),
+    'i10_pieces_positive': ('choice:ind_010', 'tested, not adopted: no effect at 5 seeds'),
+    'i48_coassign_shared': ('choice:ind_048', 'tested, not adopted: large losses (31 worse cells, the worst -0.18)'),
+    'i24_rule1_any_occurrence': ('choice:ind_024', 'tested, not adopted: mixed (16 better, 12 worse)'),
+    'min3_detect': ('choice:min_group_size', 'tested, not adopted: large losses (21 worse cells, the worst -0.11)'),
+    'opt_secondary_False': ('choice:secondary_tie_total_then_size', 'tested, not adopted: mixed, mean change below 0'),
+    'opt_majority_None': ('choice:ind_076', 'tested, no effect at 5 seeds'),
 }
 EVIDENCE = {
     'lgref/bench/methods.py:150:default:True': ('v1overlap_off',),
