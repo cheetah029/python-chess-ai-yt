@@ -100,7 +100,7 @@ _GDL_WORDS = frozenset(['<=', 'not', 'or', 'and', 'true', 'next', 'init', 'legal
                         'terminal', 'role', 'distinct', 'sees', 'random', 'knows', 'base', 'input'])
 
 
-def structural_labels(forms, rounds=None):
+def structural_labels(forms, rounds=None, individualize=True, cap=None):
     """{constant: name-free label}: Weisfeiler-Lehman refinement over the statements and the
     constants they mention, where an occurrence is labelled by its argument path inside its literal
     (the literal's place in a body is not read, nor a statement's place in the description). GDL
@@ -148,6 +148,18 @@ def structural_labels(forms, rounds=None):
             nbr.setdefault(('a', atom), []).append((lab, ('s', sid)))
             nbr[('s', sid)].append((lab, ('a', atom)))
     label = {k: (stmt_shape[k[1]] if k[0] == 's' else 'c') for k in nbr}
+    label, done = _refine(nbr, label, rounds)
+    global LAST_ROUNDS, LAST_INDIVIDUALIZED
+    LAST_ROUNDS = done                     # the rounds the last call refined (records and tests)
+    LAST_INDIVIDUALIZED = {'steps': 0, 'capped': False, 'automorphic': 0}
+    if individualize and rounds is None:
+        label = _individualize(nbr, label, INDIVIDUALIZE_CAP if cap is None else cap, LAST_INDIVIDUALIZED)
+    return {k[1]: v for k, v in label.items() if k[0] == 'a'}
+
+
+def _refine(nbr, label, rounds=None):
+    """Weisfeiler-Lehman refinement of `label` over `nbr`, to convergence (or `rounds`)."""
+    import hashlib
     done = 0
     while True:
         if rounds is not None and done >= rounds:
@@ -157,9 +169,53 @@ def structural_labels(forms, rounds=None):
         if rounds is None and len(set(new.values())) == len(set(label.values())):
             break                                  # converged: the partition no longer splits
         label, done = new, done + 1
-    global LAST_ROUNDS
-    LAST_ROUNDS = done                     # the rounds the last call refined (records and tests)
-    return {k[1]: v for k, v in label.items() if k[0] == 'a'}
+    return label, done
+
+
+#: Seconds individualization-refinement may spend on one game before falling back to the plain
+#: converged order (#654); the time and whether the cap was hit are recorded in LAST_INDIVIDUALIZED.
+INDIVIDUALIZE_CAP = 60.0
+LAST_INDIVIDUALIZED = None
+
+
+def _individualize(nbr, label, cap, info):
+    """Individualization-refinement (#654): while some constants still share a label, take the tied
+    class with the smallest label, individualize each member in turn, refine to convergence, and keep
+    the branch whose sorted label multiset is smallest. When every branch gives the same multiset the
+    members are automorphic (interchangeable by a symmetry of the description): any of them may be
+    taken, and the one with the smallest spelling is (the only use of names, between symmetric
+    constants). Stops when no constant shares a label; past `cap` seconds the plain converged labels
+    are returned instead."""
+    import time
+    start = time.time()
+    plain = label
+    while True:
+        classes = {}
+        for k, v in label.items():
+            if k[0] == 'a':
+                classes.setdefault(v, []).append(k)
+        tied = sorted((v, sorted(ks, key=lambda k: _term_key(k[1]))) for v, ks in classes.items() if len(ks) > 1)
+        if not tied:
+            break
+        _v, members = tied[0]
+        best = None
+        sigs = set()
+        for m in members:
+            if time.time() - start > cap:
+                info.update(capped=True, seconds=round(time.time() - start, 3))
+                return plain
+            trial = dict(label)
+            trial[m] = label[m] + '*'
+            trial, _n = _refine(nbr, trial)
+            sig = tuple(sorted(trial.values()))
+            sigs.add(sig)
+            if best is None or sig < best[0]:
+                best = (sig, trial)
+        info['steps'] += 1
+        info['automorphic'] += len(sigs) == 1
+        label = best[1]
+    info['seconds'] = round(time.time() - start, 3)
+    return label
 
 
 def _structural_key(term, labels):

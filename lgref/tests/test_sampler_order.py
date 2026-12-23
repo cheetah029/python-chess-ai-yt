@@ -187,3 +187,41 @@ def test_refinement_stops_exactly_at_convergence(path):
 def test_the_converged_partition_equals_a_large_fixed_depth(path):
     forms = parse_infix(open(path).read())
     assert _partition(gg.structural_labels(forms)) == _partition(gg.structural_labels(forms, rounds=20))
+
+
+def _cycles(names):
+    """Facts for a hexagon and two triangles: every constant has two neighbours, so plain refinement
+    cannot tell a hexagon corner from a triangle corner, though no symmetry maps one to the other."""
+    hexa, t1, t2 = names[:6], names[6:9], names[9:12]
+    forms = []
+    for ring in (hexa, t1, t2):
+        for i, a in enumerate(ring):
+            b = ring[(i + 1) % len(ring)]
+            forms += [('edge', a, b), ('edge', b, a)]
+    return forms
+
+
+NAMES = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p1', 'p2', 'p3', 'r1', 'r2', 'r3']
+
+
+def test_individualization_splits_what_refinement_cannot():
+    forms = _cycles(NAMES)
+    plain = gg.structural_labels(forms, individualize=False)
+    assert len({plain[n] for n in NAMES}) == 1                 # all 12 corners look alike
+    full = gg.structural_labels(forms)
+    assert len({full[n] for n in NAMES}) == 12                 # every corner told apart
+    info = dict(gg.LAST_INDIVIDUALIZED)
+    assert info['steps'] >= 1 and not info['capped']
+    assert info['automorphic'] < info['steps']                # a hexagon corner is not a triangle corner
+    # the first individualized corner is chosen by structure, not by name: renaming gives the same
+    # multiset of labels
+    other = ['z%02d' % (97 - i) for i in range(12)]
+    renamed = gg.structural_labels(_cycles(other))
+    assert sorted(renamed[n] for n in other) == sorted(full[n] for n in NAMES)
+
+
+def test_the_time_cap_falls_back_to_the_converged_order():
+    forms = _cycles(NAMES)
+    got = gg.structural_labels(forms, cap=0.0)
+    assert gg.LAST_INDIVIDUALIZED['capped']
+    assert got == gg.structural_labels(forms, individualize=False)

@@ -68,6 +68,7 @@ def main(out):
         def labels(forms, rounds=rounds):
             out = orig_labels(forms, rounds=rounds)
             conv['rounds'] = gg.LAST_ROUNDS
+            conv['individualized'] = dict(gg.LAST_INDIVIDUALIZED or {})
             return out
         gg.structural_labels = labels
         for game in GAMES:
@@ -94,7 +95,7 @@ def main(out):
                     if {tuple(sorted(repr(_apply(eval(f), mm)) for f in st)) for st in b} == a:  # nosec B307
                         mirror = mm
                         break
-            row = {'rounds_used': conv.get('rounds'), 'tie_share': round(tie_share, 4), 'identical': a == b,
+            row = {'rounds_used': conv.get('rounds'), 'individualized': conv.get('individualized'), 'tie_share': round(tie_share, 4), 'identical': a == b,
                    'identical_up_to_mirror': a == b or mirror is not None, 'shared': len(a & b),
                    'total': len(a | b), 'seconds_per_game': round(secs, 3)}
             res['%s|%s' % (rounds if rounds is not None else 'converged', game)] = row
