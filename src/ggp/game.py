@@ -99,11 +99,15 @@ _GDL_WORDS = frozenset(['<=', 'not', 'or', 'and', 'true', 'next', 'init', 'legal
                         'terminal', 'role', 'distinct', 'sees', 'random', 'knows', 'base', 'input'])
 
 
-def structural_labels(forms, rounds=4):
+def structural_labels(forms, rounds=1):
     """{constant: name-free label}: Weisfeiler-Lehman refinement over the statements and the
     constants they mention, where an occurrence is labelled by its argument path inside its literal
     (the literal's place in a body is not read, nor a statement's place in the description). GDL
-    keywords and numbers keep their own text; every other constant starts as 'c'."""
+    keywords and numbers keep their own text; every other constant starts as 'c'.
+
+    rounds=1 (#654, docs/paper-a/runs/sampler_rounds.json): 1, 2, 3, 4 and 6 rounds all give
+    identical samples for consistently renamed games and no structural ties on connect_four,
+    kriegtictactoe, breakthrough5 and tictactoe, so the smallest is used."""
     import hashlib
 
     def is_const(t):

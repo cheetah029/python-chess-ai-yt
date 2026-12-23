@@ -1,0 +1,145 @@
+{
+ "games_per_sample": 10,
+ "rows": {
+  "1|connect_four": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 240,
+   "total": 240,
+   "seconds_per_game": 0.011
+  },
+  "1|kriegtictactoe": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 109,
+   "total": 109,
+   "seconds_per_game": 0.003
+  },
+  "1|breakthrough5": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 136,
+   "total": 136,
+   "seconds_per_game": 0.009
+  },
+  "1|tictactoe": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 81,
+   "total": 81,
+   "seconds_per_game": 0.002
+  },
+  "2|connect_four": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 206,
+   "total": 206,
+   "seconds_per_game": 0.017
+  },
+  "2|kriegtictactoe": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 90,
+   "total": 90,
+   "seconds_per_game": 0.003
+  },
+  "2|breakthrough5": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 193,
+   "total": 193,
+   "seconds_per_game": 0.011
+  },
+  "2|tictactoe": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 81,
+   "total": 81,
+   "seconds_per_game": 0.001
+  },
+  "3|connect_four": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 206,
+   "total": 206,
+   "seconds_per_game": 0.015
+  },
+  "3|kriegtictactoe": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 90,
+   "total": 90,
+   "seconds_per_game": 0.002
+  },
+  "3|breakthrough5": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 193,
+   "total": 193,
+   "seconds_per_game": 0.009
+  },
+  "3|tictactoe": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 74,
+   "total": 74,
+   "seconds_per_game": 0.002
+  },
+  "4|connect_four": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 240,
+   "total": 240,
+   "seconds_per_game": 0.017
+  },
+  "4|kriegtictactoe": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 109,
+   "total": 109,
+   "seconds_per_game": 0.004
+  },
+  "4|breakthrough5": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 193,
+   "total": 193,
+   "seconds_per_game": 0.01
+  },
+  "4|tictactoe": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 81,
+   "total": 81,
+   "seconds_per_game": 0.003
+  },
+  "6|connect_four": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 240,
+   "total": 240,
+   "seconds_per_game": 0.016
+  },
+  "6|kriegtictactoe": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 90,
+   "total": 90,
+   "seconds_per_game": 0.002
+  },
+  "6|breakthrough5": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 193,
+   "total": 193,
+   "seconds_per_game": 0.01
+  },
+  "6|tictactoe": {
+   "tie_share": 0.0,
+   "identical": true,
+   "shared": 81,
+   "total": 81,
+   "seconds_per_game": 0.001
+  }
+ }
+}
