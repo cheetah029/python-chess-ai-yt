@@ -18,7 +18,7 @@ import importlib
 import sys
 import types
 
-_KINDS = (types.FunctionType, staticmethod, classmethod)
+_KINDS = (types.FunctionType, staticmethod, classmethod, property)
 
 
 def _enclosing(tree, line):
@@ -39,8 +39,14 @@ def _enclosing(tree, line):
 
 
 def _rebuild(old_obj, new_obj, real_globals):
-    unwrap = (lambda o: o.__func__) if isinstance(old_obj, (staticmethod, classmethod)) else (lambda o: o)
-    wrap = type(old_obj) if isinstance(old_obj, (staticmethod, classmethod)) else (lambda f: f)
+    if isinstance(old_obj, property):
+        if old_obj.fset or old_obj.fdel:
+            raise ValueError('a property with a setter or deleter is not patchable')
+        unwrap, wrap = (lambda o: o.fget), (lambda f: property(f, doc=old_obj.__doc__))
+    elif isinstance(old_obj, (staticmethod, classmethod)):
+        unwrap, wrap = (lambda o: o.__func__), type(old_obj)
+    else:
+        unwrap, wrap = (lambda o: o), (lambda f: f)
     old, new = unwrap(old_obj), unwrap(new_obj)
     if old.__closure__:
         raise ValueError('%s has a closure (super() or nesting): not patchable' % old.__qualname__)

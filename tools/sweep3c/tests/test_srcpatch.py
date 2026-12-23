@@ -92,3 +92,14 @@ def test_variants_batch_src_edits():
     from tools.sweep3c import variants
     src = inspect.getsource(variants.apply)
     assert 'src_edits.append' in src and 'srcpatch.patch(src_edits)' in src
+
+
+def test_property(tmp_path, monkeypatch):
+    pkg = tmp_path / 'lgref_toyprop'
+    pkg.mkdir()
+    (pkg / '__init__.py').write_text('')
+    (pkg / 'p.py').write_text('class A(object):\n    @property\n    def v(self):\n        return 1\n')
+    monkeypatch.syspath_prepend(str(tmp_path))
+    mod = importlib.import_module('lgref_toyprop.p')
+    srcpatch.patch([('lgref_toyprop.p', 4, 'return 1', 'return 2')])
+    assert mod.A().v == 2 and isinstance(mod.A.__dict__['v'], property)

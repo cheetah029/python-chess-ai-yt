@@ -868,6 +868,35 @@ def _role_positions(heads, f, arity, roles):
             if p != f and all(v23._is_var(h[p]) or h[p] in roles for h in heads)}
 
 
+_ATT = {'fn': None, 'used': False}
+
+
+def _set_attach(fn):
+    _ATT['fn'], _ATT['used'] = fn, False
+
+
+def _attach_used():
+    return _ATT['used']
+
+
+def _p_plumb_before_defs():
+    """#88: plumbing, twins and aliases are re-attached BEFORE definitions-whole and strays
+    (12k: after them, at the end of _lgref_v22). definitions_whole first runs the pending
+    attacher on its input; _lgref_v22 then skips its own re-attachment."""
+    from lgref.identify import v2
+    dw = v2.definitions_whole
+
+    def definitions_whole(groups, *a, **k):
+        if _ATT['fn'] is not None:
+            groups = [set(g) for g in _ATT['fn'](groups)]
+            _ATT['used'] = True
+        return dw(groups, *a, **k)
+    v2.definitions_whole = definitions_whole
+
+
+_PATCHES_LATE['plumb_before_defs'] = _p_plumb_before_defs
+
+
 def _w(edge, x):
     return ('weight', edge, x)
 
@@ -1083,6 +1112,18 @@ def build():
     out['co_content_total2'] = [('setattr', I + 'v2:_sweep_content_order',
                                  lambda nodes: _content_order_total(nodes, paths=False)),
                                 ('src', I + 'v2:129', ('order = list(nodes)', 'order = _sweep_content_order(nodes)'))]
+    out['i88_plumb_before_defs'] = [
+        ('setattr', B + 'methods:_sweep_set_attach', _set_attach), ('setattr', B + 'methods:_sweep_attach_used', _attach_used),
+        ('patch', 'plumb_before_defs', ''),
+        ('src', B + 'methods:680', ('from lgref.identify import v2', 'from lgref.identify import v2; _sweep_set_attach(_attach)')),
+        ('src', B + 'methods:691', ('result.rule_level = _attach(result.rule_level)',
+                                    'result.rule_level = result.rule_level if _sweep_attach_used() else _attach(result.rule_level)'))]
+    out['i30_twins_majority'] = [('src', V_ + '922', ('if len(match) == 1:',
+                                                    "if len(match) > 1:\n            out[i] = ('twins', tuple(match))\n        if len(match) == 1:"))]
+    out['i1_id_padded'] = [('src', C_ + '556', ("'{}#{}'.format(self.head_predicate or '?', self.index)",
+                                              "'{}#{:06d}'.format(self.head_predicate or '?', self.index)"))]
+    out['i1b_id_position_only'] = [('src', C_ + '556', ("'{}#{}'.format(self.head_predicate or '?', self.index)",
+                                                      "'#{:06d}'.format(self.index)"))]
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
