@@ -1089,6 +1089,84 @@ def _local_order_fn(rounds):
     return order
 
 
+_KEY_REL = frozenset({'true', 'next', 'init', 'does', 'legal', 'goal', 'terminal', 'role', 'distinct',
+                      'not', 'or', 'and', 'sees', 'base', 'input', '<='})
+
+
+def _category_names(forms):
+    """As lgref.identify.v23_order.category_names on the amendment branch: relation constants
+    'r:', function constants 'f:', object constants 'o:' (numbers and keywords unchanged)."""
+    def obj(t):
+        if t.startswith('?') or t.lstrip('-').isdigit():
+            return t
+        return 'o:' + t
+
+    def term(t):
+        if isinstance(t, str):
+            return obj(t)
+        return ('f:' + t[0],) + tuple(term(c) for c in t[1:])
+
+    def lit(t):
+        if isinstance(t, str):
+            return t if t in _KEY_REL else 'r:' + t
+        h = t[0]
+        if h in ('not', 'or', 'and'):
+            return (h,) + tuple(lit(c) for c in t[1:])
+        if h in _KEY_REL:
+            return (h,) + tuple(term(c) for c in t[1:])
+        return ('r:' + h,) + tuple(term(c) for c in t[1:])
+    out = []
+    for f in forms:
+        if isinstance(f, tuple) and f and f[0] == '<=':
+            out.append(('<=', lit(f[1])) + tuple(lit(g) for g in f[2:]))
+        else:
+            out.append(lit(f))
+    return out
+
+
+def _p_cat_names():
+    """The 12k method reads its statements with every name in its GDL category, and the result is
+    mapped back by statement index (as the amendment's lgref_v23_c3f12l does)."""
+    from lgref.bench import methods
+    from lgref.identify import clauses
+    from lgref.identify.v2 import Candidate
+    inner = methods.V2_METHODS['lgref_v23_c3f12k']
+
+    def remap(x, m):
+        if isinstance(x, str):
+            return m.get(x, x)
+        if isinstance(x, frozenset):
+            return frozenset(remap(y, m) for y in x)
+        if isinstance(x, set):
+            return {remap(y, m) for y in x}
+        if isinstance(x, list):
+            return [remap(y, m) for y in x]
+        if isinstance(x, tuple):
+            return tuple(remap(y, m) for y in x)
+        if isinstance(x, dict):
+            return {remap(k, m): remap(v, m) for k, v in x.items()}
+        if isinstance(x, Candidate):
+            return Candidate(remap(x.core, m), remap(x.shared, m), x.level, x.context)
+        return x
+
+    def method(nodes, seed=0, together=None, **kw):
+        renamed = clauses.normalize(_category_names([n.raw for n in nodes]))
+        g = inner(renamed, seed=seed, together=None)
+        m = {r.node_id: o.node_id for r, o in zip(renamed, nodes)}
+        g.groups = [frozenset(remap(x, m)) for x in g.groups]
+        g.core = [frozenset(remap(x, m)) for x in g.core]
+        g.node_ids = [m.get(i, i) for i in g.node_ids]
+        g.info = remap(g.info, m)
+        if hasattr(g, 'candidates'):
+            g.candidates = [remap(c, m) for c in g.candidates]
+            g.contexts = [remap(c, m) for c in g.contexts]
+        return g
+    methods.V2_METHODS['lgref_v23_c3f12k'] = method
+
+
+_PATCHES_LATE['cat_names'] = _p_cat_names
+
+
 def _w(edge, x):
     return ('weight', edge, x)
 
@@ -1353,6 +1431,14 @@ def build():
         base_ab = out['pab_slots_sym'] + local
         out['combo_local%d_alone' % r] = base_ab + ties
         out['combo_local%d_both' % r] = base_ab + ties_b
+    for x in ('i6_slot_positions', 'slotclass_3', 'hubfloor_5', 'opt_majority_None', 'i10_pieces_positive',
+              'bisect_arith', 'opt_majority_all', 'opt_round6_False'):
+        out['cl2b+' + x] = out['combo_local2_both'] + out[x]
+    out['cl2b+bugs'] = out['combo_local2_both'] + out['bug11_no_fluent_names'] + out['bug76_alone_only']
+    out['fluent_ns'] = [('src', I + 'clauses:394', ('self.head_predicate = name', "self.head_predicate = 'fluent:' + name")),
+                        ('src', I + 'clauses:401', ('self.head_predicate = name', "self.head_predicate = 'fluent:' + name"))]
+    out['cl2b+bugs2'] = out['cl2b+bugs'] + out['fluent_ns']
+    out['cl2b+bugs3'] = out['cl2b+bugs2'] + [('patch', 'cat_names', '')]
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
