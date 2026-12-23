@@ -23,3 +23,13 @@ meaningless and slows the work.
 - Say what each option changes in practice and what it costs, with a concrete example.
 - Keep it short but self-contained: someone who missed the agent reports must understand it.
 Related: [[feedback-develop-until-approved]].
+
+**Repeated 2026-12-21, more strongly:** the user could not answer two questions and wrote that
+"C3F", "peg_solitaire", "strict pair rule", "touching" / "any useful" are cryptic, code-like
+jargon. So game IDs, version codes and measure names need explaining too, not only agent labels:
+- versions: say "the version before the last fix" or "random grouping (V0)" with a one-line
+  meaning, never a bare code;
+- games: "Peg Solitaire (a one-player jumping puzzle)", not `peg_solitaire`;
+- measures: describe what is computed ("remove each group and see whether the game changes the
+  way removing the real rule does"), never just its name;
+- before any decision, explain each concept from scratch with a small example.
