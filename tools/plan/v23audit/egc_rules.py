@@ -37,6 +37,20 @@ def make(rule):
                 continue
             if rule == 'stop':
                 break
+            if rule == 'capped':
+                # merge every tied pair only if the result stays at or above k; else stop
+                parent0 = list(range(len(groups)))
+
+                def f0(x):
+                    while parent0[x] != x:
+                        x = parent0[x]
+                    return x
+                for i, j in tied:
+                    ri, rj = f0(i), f0(j)
+                    if ri != rj:
+                        parent0[rj] = ri
+                if len({f0(n) for n in range(len(groups))}) < max(k, 1):
+                    break
             parent = list(range(len(groups)))
 
             def find(x):
@@ -60,14 +74,15 @@ def main(out):
     from lgref.identify import v2
     V = ['lgref_v23_c3f12k', 'random_matched', 'lgref', 'lgref_v2', 'lgref_v21_ra', 'lgref_v22', 'lgref_v23_c3f']
     res = {}
-    for game in fv.GAMES:
+    for game in (sys.argv[2].split(',') if len(sys.argv) > 2 else fv.GAMES):
         nodes = ex._nodes(game)
         gs = {m: ex.grouping_for(m, nodes, 0) for m in V}
         g = ec._graph(nodes)
         keys = v2.structural_keys(nodes)
         row = {}
-        for rule in ('recorded', 'stop', 'merge_all'):
-            ec.merge_down = ORIG if rule == 'recorded' else make('stop' if rule == 'stop' else 'all')
+        for rule in ('recorded', 'stop', 'merge_all', 'capped'):
+            ec.merge_down = ORIG if rule == 'recorded' else make({'stop': 'stop', 'merge_all': 'all',
+                                                                    'capped': 'capped'}[rule])
             try:
                 cells = {}
                 for b in V[1:]:
@@ -84,7 +99,19 @@ def main(out):
         off = {rule: sum(1 for c in row[rule].values() for lab, v in c.items()
                          if lab != 'groups' and v[0] != v[1]) for rule in row}
         diff = {rule: sorted(c for c in row[rule] if row[rule][c]['groups'] != row['recorded'][c]['groups'])
-                for rule in ('stop', 'merge_all')}
+                for rule in ('stop', 'merge_all', 'capped')}
+        cnt = {}
+        for rule in row:
+            at = above = below = 0
+            for c in row[rule].values():
+                for lab, v in c.items():
+                    if lab == 'groups':
+                        continue
+                    at += v[0] == v[1]
+                    above += v[0] > v[1]
+                    below += v[0] < v[1]
+            cnt[rule] = (at, above, below)
+        print(game, 'at/above/below k:', cnt, flush=True)
         print(game, 'not at k:', off, 'changed vs recorded:', diff, flush=True)
     json.dump(res, open(out, 'w'))
 
