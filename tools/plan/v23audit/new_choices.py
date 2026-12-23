@@ -3,6 +3,7 @@
 
     python tools/plan/v23audit/new_choices.py RUNS_DIR OUT.json          (the committed summary)
     python tools/plan/v23audit/new_choices.py --rewrites OUT.json VARIANT CACHE_DIR [GAME ...]
+        [--seeds N] [--only REWRITE,...]
 
 --rewrites: one variant on the originals and the 17 rewrites at seed 0, with each input's groups (hashed)
 and its invariance F1. The consensus counts are cached by their exact input and shared between variants;
@@ -90,16 +91,32 @@ EDITS = {
 
 
 def edit(name):
+    source_edit(*EDITS[name])
+
+
+def source_edit(fn, old, new):
     import inspect
     from lgref.identify import v2
-    fn, old, new = EDITS[name]
     text = inspect.getsource(getattr(v2, fn))
     if text.count(old) != 1:
-        raise ValueError('%s: %r occurs %d times in %s' % (name, old, text.count(old), fn))
+        raise ValueError('%r occurs %d times in %s' % (old, text.count(old), fn))
     exec(compile(text.replace(old, new), 'edited ' + fn, 'exec'), v2.__dict__)  # nosec B102: this repo's code
 
 
 def patch(name):
+    """Apply a variant; 'a+b' applies both. slotN: the subject slot needs N constants (slot_floor.py);
+    partsN: a helper is split by subject only with N different subjects (V2.3: 2)."""
+    for part in name.split('+'):
+        if part[:4] == 'slot' and part[4:].isdigit():
+            import slot_floor
+            slot_floor.set_floor(int(part[4:]))
+        elif part[:5] == 'parts' and part[5:].isdigit():
+            source_edit('subject_parts', 'if len(set(found)) >= 2:', 'if len(set(found)) >= %s:' % part[5:])
+        else:
+            patch_one(part)
+
+
+def patch_one(name):
     from lgref.identify import v23, v23_order as o
     if name in EDITS:
         edit(name)
@@ -147,14 +164,14 @@ NAMES = ('base', 'heads_max', 'heads_min', 'heads_sum', 'heads_no_variables', 'h
 START_CHANGED = ('start_reversed',)
 
 
-def rewrites_run(out, name, folder, games):
+def rewrites_run(out, name, folder, games, seeds=1, names=ip.REWRITES_17):
     import hashlib
     import older_methods
     from lgref.bench import experiments as ex
     from lgref.identify import v2
     patch(name)
     count = {'hit': 0, 'miss': 0}
-    if name not in START_CHANGED:
+    if not set(name.split('+')) & set(START_CHANGED):
         os.makedirs(folder, exist_ok=True)
         v2.co_assignment = older_methods.cached(v2.co_assignment, folder, count)
     plain, seen = ex.grouping_for, []
@@ -170,12 +187,19 @@ def rewrites_run(out, name, folder, games):
     for game in games:
         t = time.time()
         del seen[:]
-        rows = ex.invariance_rows([game], ['lgref_v23_c3f12l'], seeds=(0,), rewrite_names=list(ip.REWRITES_17))
-        if len(seen) != len(rows) + 1:                   # the original once, then each rewrite
+        rows = ex.invariance_rows([game], ['lgref_v23_c3f12l'], seeds=tuple(range(seeds)), rewrite_names=list(names))
+        if len(seen) != len(rows) + seeds:                 # each seed's original once, at the first rewrite
             raise ValueError('%d groupings for %d rows' % (len(seen), len(rows)))
-        rec['cells'][game + '|original'] = [seen[0], 1.0]
-        for h, r in zip(seen[1:], rows):
-            rec['cells']['%s|%s' % (game, r['rewrite'])] = [h, r['f1']]
+        firsts, after = seen[:2 * seeds], seen[1:2 * seeds:2] + seen[2 * seeds:]
+        rec['cells'][game + '|original'] = [firsts[0], 1.0] if seeds == 1 else [firsts[::2], [1.0] * seeds]
+        for h, r in zip(after, rows):
+            key = '%s|%s' % (game, r['rewrite'])
+            if seeds == 1:
+                rec['cells'][key] = [h, r['f1']]
+            else:
+                cell = rec['cells'].setdefault(key, [[], []])
+                cell[0].append(h)
+                cell[1].append(r['f1'])
         print(name, game, count, '%.0fs' % (time.time() - t), flush=True)
         with open(out, 'w') as h:
             json.dump(rec, h)
@@ -183,7 +207,14 @@ def rewrites_run(out, name, folder, games):
 
 def main(argv):
     if argv[0] == '--rewrites':
-        rewrites_run(argv[1], argv[2], argv[3], argv[4:] or ip.DEV)
+        rest, seeds, names = argv[4:], 1, ip.REWRITES_17
+        if '--seeds' in rest:
+            i = rest.index('--seeds')
+            seeds, rest = int(rest[i + 1]), rest[:i] + rest[i + 2:]
+        if '--only' in rest:
+            i = rest.index('--only')
+            names, rest = rest[i + 1].split(','), rest[:i] + rest[i + 2:]
+        rewrites_run(argv[1], argv[2], argv[3], rest or ip.DEV, seeds, names)
         return
     folder, out = argv
     base = json.load(open(os.path.join(folder, 'base.json')))['cells']
