@@ -13,7 +13,9 @@ while true; do
   if [ -z "$line" ]; then [ -f .out/q2.keep ] || break; sleep 20; continue; fi
   set -- $line; TAG=$1; V=$2; SEEDS=$3; G=$4; [ "$G" = all ] && G=$DEVG
   t=$(date +%s); echo "Q2 start $TAG $V $(date +%H:%M:%S)" >> .out/q2_status
-  if [ "$TAG" = r1 ]; then
+  if [ "$TAG" = s3 ]; then
+    for g in $(echo $G | tr ',' ' '); do echo "$V $g" | bash tools/sweep3c/stage3.sh; done
+  elif [ "$TAG" = r1 ]; then
     PYTHONPATH=.:src python3 $HOME/.local/memguard/memguard.py run --max-jobs 7 -- $HOME/.local/memguard/isolated.sh $PY -u tools/sweep3c/stage1r.py $V .out/r1_$V.json > .out/r1_$V.log 2>&1
   else
     PYTHONPATH=.:src python3 $HOME/.local/memguard/memguard.py run --max-jobs 7 -- $HOME/.local/memguard/isolated.sh $PY -u tools/sweep3c/run_variant.py $V -- invariance --split dev --games $G --methods lgref_v23_c3f12k --seeds $SEEDS --rewrites $ALL --out .out/${TAG}_$V.json > .out/${TAG}_$V.log 2>&1

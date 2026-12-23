@@ -757,12 +757,15 @@ def _p_bridge(mode):
                     if mode == 'keep':
                         pick = None
                     else:
-                        if mode == 'most_rules':
+                        if mode in ('most_rules', 'most_rules_keep'):
                             top = max(len(defined[n]) for n in names)
                             names = [n for n in names if len(defined[n]) == top]
-                        best = min(key[n] for n in names)
-                        tied = [n for n in names if key[n] == best]
-                        pick = tied[0] if len(tied) == 1 else None
+                        if mode == 'most_rules_keep':
+                            pick = names[0] if len(names) == 1 else None
+                        else:
+                            best = min(key[n] for n in names)
+                            tied = [n for n in names if key[n] == best]
+                            pick = tied[0] if len(tied) == 1 else None
                     if pick is None:
                         del plumbing[b]
                     else:
@@ -773,6 +776,7 @@ def _p_bridge(mode):
 
 
 _PATCHES_LATE = {'bridge_most_rules': _p_bridge('most_rules'), 'bridge_hash': _p_bridge('hash'),
+                 'bridge_most_rules_keep': _p_bridge('most_rules_keep'),
                  'bridge_keep': _p_bridge('keep')}
 
 
@@ -1124,6 +1128,12 @@ def build():
                                               "'{}#{:06d}'.format(self.head_predicate or '?', self.index)"))]
     out['i1b_id_position_only'] = [('src', C_ + '556', ("'{}#{}'.format(self.head_predicate or '?', self.index)",
                                                       "'#{:06d}'.format(self.index)"))]
+    out['bridge_most_rules_keep'] = [('patch', 'bridge_most_rules_keep', '')]
+    # the qualitative-only combination of the order-dependent decisions (no hash or file-order pick)
+    out['combo_qual'] = (out['co_content_order'] + out['att_weight_alone'] + out['c11p_tie_alone']
+                         + out['gg_total'] + out['alias_none'] + [('patch', 'bridge_most_rules_keep', '')])
+    out['combo_qual_both'] = (out['co_content_order'] + out['att_weight_both'] + out['c11p_tie_both']
+                              + out['gg_total'] + out['alias_none'] + [('patch', 'bridge_most_rules_keep', '')])
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
