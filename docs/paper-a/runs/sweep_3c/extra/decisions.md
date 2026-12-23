@@ -22,7 +22,7 @@ wins / ties / losses in rules, working first. Records: `audit_variants.json`, `r
 | opt_secondary_False | no second tie key | 4 / 2 | none; mean −0.0001 | tested, not adopted |
 | i36_same_head_always | rules with one head are linked even when their subjects differ | 9 / 0 | being measured on the final code | decision pending |
 | i52_setup_role | role facts belong to the setup group | 10 / 3 | being measured on the final code | decision pending |
-| subjparts_3 | subject parts need 3 subjects, not 2 | 1 / 0 | being measured on the final code | decision pending |
+| subjparts_3 | subject parts need 3 subjects, not 2 | 1 / 0 | on top of slot value 4: one input can change, +0.0017 at 5 seeds, no order effect, no removal evidence (`parts_floor/README.md`) | passes the rule; to be committed by the main session |
 
 The decisions are the main session's, of 2026-12-23. The numbers were recomputed from the records.
 
