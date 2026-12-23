@@ -353,6 +353,19 @@ def _compose(stub_form, stub_info, rule_form, tag):
     return ('<=', head) + tuple(does + rest) if does or rest else head
 
 
+def _representative(composed, written):
+    """The one form of a rule read through several callers that later steps go on with. In V2.3's
+    final amendment (#653), when the callers read it differently, it is the rule as written, since
+    none of them has a claim over the others; every reading stays in the view. Before it: the first."""
+    from lgref.identify import v23_order
+    if v23_order.active():
+        def key(f):
+            return repr(v23_order.canonical_body(f[1], f[2:]) if _is_rule(f) else f)
+        if len({key(f) for f in composed}) > 1:
+            return written
+    return composed[0]
+
+
 def _rule1(work, views, classes=None, plumbing=None):
     """Pass-through stubs. Returns True if anything changed. `plumbing`
     collects {stub index: callee relation} (amendment 2 (a))."""
@@ -384,7 +397,7 @@ def _rule1(work, views, classes=None, plumbing=None):
                     composed.append(got)
             if composed:
                 views[rule_index] = composed
-                work[rule_index] = composed[0]
+                work[rule_index] = _representative(composed, work[rule_index])
                 changed = True
         if plumbing is not None and any(i in views for i in defined[name]):
             for stub_index, _info in stubs:
@@ -444,7 +457,7 @@ def _rule_fluent_flow(work, views, plumbing=None):
                     composed.append(got)
             if composed:
                 views[rule_index] = composed
-                work[rule_index] = composed[0]
+                work[rule_index] = _representative(composed, work[rule_index])
                 changed = True
         if plumbing is not None:
             for b, _p, _d in bridges[name]:

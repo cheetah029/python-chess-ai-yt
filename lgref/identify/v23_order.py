@@ -11,7 +11,7 @@ are unchanged.
 
 The pieces:
 
-1. Content labels (`slot_labels`): Weisfeiler-Lehman over five kinds of node.
+1. Content labels (`slot_labels`): Weisfeiler-Lehman over five kinds of node, refined until stable.
    - statements, starting from V2.2's structural signature;
    - atoms (constants and relation names), starting as 'atom';
    - argument slots, a path of (functor, index) steps, starting as 'slot'. A body literal's
@@ -20,7 +20,7 @@ The pieces:
    - occurrences, starting as 'occ'. Each links its statement, its slot and its atom or variable.
    The typed statement graph's edges are kept. A consistent permutation of a relation's
    arguments maps slots onto slots, and no name enters a label.
-2. Content ids (`ranked_nodes`): each statement's id is its rank in the label order (6 rounds),
+2. Content ids (`ranked_nodes`): each statement's id is its rank in the label order,
    zero-padded to the width of the description's size, then '#index'. The rank is unique and
    decides every comparison of ids. The index is kept only because measurement code reads a
    position from the id.
@@ -28,14 +28,14 @@ The pieces:
    START_ROUNDS rounds), replaces the seeded shuffle of the file order. It is the run's seeded
    randomness, not an arbitrary pick. START_ROUNDS = 2 was chosen from 1, 2, 3 and 6: 1 fails
    the property test, and 2 is best on the local-edit rewrites.
-4. Symmetrized co-assignment (`symmetrize`): statements whose 6-round labels are equal are
+4. Symmetrized co-assignment (`symmetrize`): statements whose labels are equal are
    interchangeable. The co-assignment counts are averaged over their classes, so nothing depends
    on which of them came first.
 5. Names in their GDL category (`category_names`): the method reads the description with relation
    constants, function constants and object constants prefixed apart, which is the same game, so
    no step can match a fluent, an action or a constant with a relation of the same name.
 6. The remaining tie rules switched by `active()`:
-   - action families compare bodies sorted by shape;
+   - action families and predicate variants compare rules by `canonical_body`;
    - C11' keeps the tied groups whose rules conclude something of the most similar form
      (`closest_heads`), and joins every group still tied after that (no hash pick);
    - the plumbing attacher takes the strongest total link weight, and on an exact tie the stub
@@ -44,7 +44,11 @@ The pieces:
    - a predicate variant matching several bases gets no base;
    - a fluent-flow bridge feeding several relations goes to the one with the most rules, and on a
      tie stays in the grouping.
-7. The consensus runs (`RUNS`) and share (`SHARE`): 32 and 0.95 instead of 12k's 16 and 0.9, which
+7. One standard form (`standard_form`): before anything else, the statements, the conditions of each
+   rule, the names and the variables are put in an order read from the content labels alone. Whatever
+   a later step decides, it cannot depend on how the file was written. Rules are compared by an exact
+   normal form (`canonical_body`), not by the order their conditions were written in.
+8. The consensus runs (`RUNS`) and share (`SHARE`): 32 and 0.95 instead of 12k's 16 and 0.9, which
    were tuned under the file-order start. Chosen from runs 16/32/64 x share 0.85/0.9/0.95: the
    fewest runs at which the most development games keep 12k's groups (64 gives the same groups).
 """
@@ -57,7 +61,8 @@ from fractions import Fraction
 RUNS = 32
 SHARE = 0.95
 START_ROUNDS = 2
-LABEL_ROUNDS = 6
+#: Forms whose parts have no order.
+UNORDERED = ('and', 'or', 'distinct')
 
 _STATE = {'on': False}
 
@@ -80,9 +85,8 @@ def _sha(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 
-def slot_labels(nodes, rounds=LABEL_ROUNDS):
-    """{statement index: content label} (see the module doc, piece 1). Keyed by index, so it can
-    be computed before ids are assigned."""
+def _content_graph(nodes):
+    """({node: its starting label}, {node: [(kind of link, node)]}) of piece 1."""
     from lgref.identify import v2
     from lgref.identify.graph import ClauseGraph
     cg = ClauseGraph(list(nodes))
@@ -121,10 +125,39 @@ def slot_labels(nodes, rounds=LABEL_ROUNDS):
         if isinstance(t[0], str):
             leaf(t[0], slot + ((f, 0),), si)
         for i, c in enumerate(t[1:], 1):
-            step = (f, 'b') if (f == '<=' and i > 1) or f in ('and', 'or') else (f, i)
+            step = (f, 'b') if (f == '<=' and i > 1) or f in UNORDERED else (f, i)
             walk(c, slot + (step,), si)
     for n in nodes:
         walk(n.raw, (), n.index)
+    return label, nbr
+
+
+def _refine(color, nbr):
+    """`color` ({node: number}) refined by the colors of the linked nodes until no class splits."""
+    classes = len(set(color.values()))
+    while True:
+        key = {k: (c, tuple(sorted((e, color[o]) for e, o in nbr.get(k, ())))) for k, c in color.items()}
+        rank = {x: i for i, x in enumerate(sorted(set(key.values())))}
+        color = {k: rank[x] for k, x in key.items()}
+        if len(rank) == classes:
+            return color
+        classes = len(rank)
+
+
+def _stable(nodes):
+    """({node: number}, links): the content labels refined until stable. Numbers follow content only."""
+    label, nbr = _content_graph(nodes)
+    rank = {x: i for i, x in enumerate(sorted(set(label.values())))}
+    return _refine({k: rank[x] for k, x in label.items()}, nbr), nbr
+
+
+def slot_labels(nodes, rounds=None):
+    """{statement index: content label} (see the module doc, piece 1), refined until stable, or for
+    `rounds` rounds. Keyed by index, so it can be computed before ids are assigned."""
+    if rounds is None:
+        color, _nbr = _stable(nodes)
+        return {n.index: '%08d' % color[('s', n.index)] for n in nodes}
+    label, nbr = _content_graph(nodes)
     for _ in range(rounds):
         label = {k: _sha(label[k] + '|' + '|'.join(sorted(e + ':' + label[o] for e, o in nbr.get(k, ()))))
                  for k in label}
@@ -192,6 +225,156 @@ def closest_heads(fragment, tied, groups, nodes):
     return [j for j in tied if score[j] == best]
 
 
+def _rename(term, names):
+    if isinstance(term, str):
+        return names.get(term, term)
+    return tuple(_rename(t, names) for t in term)
+
+
+def _variables(term, out):
+    if isinstance(term, str):
+        if term.startswith('?'):
+            out.add(term)
+    else:
+        for t in term:
+            _variables(t, out)
+    return out
+
+
+def canonical_body(head, body):
+    """(head, body literals) in an exact normal form: equal for two rules if and only if one is the
+    other with its conditions reordered (also the parts of `and`, `or` and `distinct`) and its
+    variables renamed. The literals are placed one by one, always the one that reads smallest once
+    the variables named so far are filled in. Where several read the same, each is tried and the
+    smallest result kept, except that a literal sharing no unnamed variable with another open one
+    is interchangeable with its equals, so one stands for all."""
+    def show(term, names):
+        """`term` with named variables filled in and the others numbered within it."""
+        local = {}
+
+        def walk(t):
+            if isinstance(t, str):
+                if t.startswith('?'):
+                    return names[t] if t in names else local.setdefault(t, '?new%d' % len(local))
+                return t
+            return tuple(walk(c) for c in t)
+        return repr(walk(term))
+
+    def arranged(term, names):
+        """Every order of `term`'s unordered parts that sorting by how they read leaves open."""
+        if isinstance(term, str) or not any(isinstance(c, tuple) or term[0] in UNORDERED for c in term[1:]):
+            return [term]
+        out = []
+        for parts in itertools.product(*(arranged(c, names) for c in term[1:])):
+            if term[0] not in UNORDERED:
+                out.append(term[:1] + parts)
+                continue
+            runs = [list(r) for _k, r in itertools.groupby(sorted(parts, key=lambda c: show(c, names)),
+                                                           key=lambda c: show(c, names))]
+            for combo in itertools.product(*(sorted(set(itertools.permutations(r))) for r in runs)):
+                out.append(term[:1] + tuple(c for r in combo for c in r))
+        return list(dict.fromkeys(out))
+
+    def name(term, names):
+        names = dict(names)
+
+        def walk(t):
+            if isinstance(t, str):
+                if t.startswith('?') and t not in names:
+                    names[t] = '?v%d' % len(names)
+            else:
+                for c in t:
+                    walk(c)
+        walk(term)
+        return names
+
+    def place(names, left):
+        if not left:
+            return ()
+        shown = [[(show(t, names), t) for t in arranged(g, names)] for g in left]
+        low = min(x for options in shown for x, _t in options)
+        tied = {i: [t for x, t in options if x == low] for i, options in enumerate(shown)}
+        tied = {i: ts for i, ts in tied.items() if ts}
+        if sum(map(len, tied.values())) > 1:
+            fresh = [_variables(g, set()) - set(names) for g in left]
+            free = [i for i in tied if not any(fresh[i] & fresh[j] for j in range(len(left)) if j != i)]
+            if free:                              # it can go first: it changes nothing for the others
+                tied = {free[0]: tied[free[0]][:1]}
+        best = None
+        for i, terms in tied.items():
+            for t in terms:
+                named = name(t, names)
+                got = (_rename(t, named),) + place(named, left[:i] + left[i + 1:])
+                if best is None or repr(got) < repr(best):
+                    best = got
+        return best
+    names = name(head, {})
+    return _rename(head, names), place(names, tuple(body))
+
+
+def standard_form(forms):
+    """(`forms` in one standard form, order): order[k] is the original position of statement k.
+
+    Statements, conditions, names and variables are put in an order read from the content labels
+    alone, so two files that differ only in those become the same input, and no later step can see
+    how the file was written. Names whose labels are equal are told apart by singling one out and
+    refining again; every choice is compared by the whole form it leads to, and the smallest form is
+    kept. Interchangeable names (mirror images) lead to the same form, so their choice does not matter."""
+    from lgref.identify import clauses
+    vocabulary = clauses.Vocabulary.derive(forms)
+    nodes = [clauses.ClauseNode(i, form, vocabulary) for i, form in enumerate(forms)]
+    color, nbr = _stable(nodes)
+    atoms = [k for k in color if k[0] == 'a' and k[1][:2] in ('r:', 'f:', 'o:')]
+    width = len(str(len(atoms)))
+
+    def written(color):
+        """(text, forms, order) once every name has its own number."""
+        names = {k[1]: '%s%0*d' % (k[1][:2], width, r)
+                 for r, k in enumerate(sorted(atoms, key=color.__getitem__))}
+
+        def rule(form):
+            form = _rename(form, names)
+            if isinstance(form, tuple) and form and form[0] == '<=':
+                head, body = canonical_body(form[1], form[2:])
+                return ('<=', head) + body
+            return form
+        new = [rule(f) for f in forms]
+        order = sorted(range(len(forms)), key=lambda i: repr(new[i]))
+        return repr([new[i] for i in order]), [new[i] for i in order], order
+
+    def tied(color):
+        """The names of the smallest class of two or more, the first by content; none if all differ."""
+        classes = {}
+        for k in atoms:
+            classes.setdefault(color[k], []).append(k)
+        open_ = [(len(v), c) for c, v in classes.items() if len(v) > 1]
+        return classes[min(open_)[1]] if open_ else []
+
+    def single(color, k):
+        return _refine({x: (2 * c + (x != k)) for x, c in color.items()}, nbr)
+
+    def one_way(color):
+        while True:
+            names = tied(color)
+            if not names:
+                return written(color)
+            color = single(color, names[0])
+
+    def best(color):
+        names = tied(color)
+        if not names:
+            return written(color)
+        first = single(color, names[0])
+        result, text = best(first), one_way(first)[0]
+        for k in names[1:]:
+            other = single(color, k)
+            if one_way(other)[0] != text:          # not a mirror image of the first: look at all of it
+                result = min(result, best(other), key=lambda r: r[0])
+        return result
+    _text, new, order = best(color)
+    return new, order
+
+
 def body_shape(term):
     """A literal's shape with variables blanked (the family body sort key)."""
     if isinstance(term, str):
@@ -244,10 +427,8 @@ def category_names(forms):
 
 
 def ranked_nodes(forms):
-    """The statements of `forms`, with every name in its category (`category_names`), normalized
-    inside the scope, with content ids."""
+    """The statements of `forms` (see `standard_form`), normalized inside the scope, with content ids."""
     from lgref.identify import clauses
-    forms = category_names(forms)
     with scope():
         vocabulary = clauses.Vocabulary.derive(forms)
         plain = [clauses.ClauseNode(i, form, vocabulary) for i, form in enumerate(forms)]

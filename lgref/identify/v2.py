@@ -457,6 +457,15 @@ def _canonical_rule(raw):
     return repr(walk(raw))
 
 
+def _any_action(term):
+    """`term` with the move of every does(R, M) replaced by one placeholder, as `_canonical_rule` does."""
+    if isinstance(term, str):
+        return term
+    if term and term[0] == 'does' and len(term) == 3:
+        return ('does', term[1], '<ACTION>')
+    return tuple(_any_action(t) for t in term)
+
+
 def _reads_does(term):
     if isinstance(term, str):
         return False
@@ -481,9 +490,12 @@ def action_families(nodes):
         if _reads_does(n.raw):
             raw = n.raw
             if v23_order.active() and isinstance(raw, tuple) and len(raw) > 2 \
-                    and raw[0] == '<=':            # V2.3 final amendment: body sorted by shape
-                raw = ('<=', raw[1]) + tuple(sorted(raw[2:], key=v23_order.body_shape))
-            classes[_canonical_rule(raw)].append(n.node_id)
+                    and raw[0] == '<=':            # V2.3 final amendment: the conditions' order is not read
+                raw = _any_action(raw)
+                form = repr(v23_order.canonical_body(raw[1], raw[2:]))
+            else:
+                form = _canonical_rule(raw)
+            classes[form].append(n.node_id)
     out = {}
     for form, members in classes.items():
         if len(members) > 1:
