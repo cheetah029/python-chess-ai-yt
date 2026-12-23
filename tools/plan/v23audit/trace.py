@@ -1,4 +1,4 @@
-"""Trace the lines V2.3 (lgref_v23_c3f12k, frozen) executes (#648).
+"""Trace the lines V2.3 (lgref_v23_c3f12l, the order-free amendment) executes (#648).
 
     python tools/plan/v23audit/trace.py OUT.json [GAME ...] [--rewrites a,b,...]
 
@@ -8,6 +8,7 @@ statements and grouping them. Parsing the file and applying the rewrite (measure
 not. The output maps each file to its sorted executed lines, with the games and rewrites traced.
 Resumable: an existing OUT is merged into, and (game, rewrite) pairs already done are skipped.
 """
+import dis
 import json
 import os
 import sys
@@ -17,13 +18,24 @@ import time
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path[:0] = [REPO, os.path.join(REPO, 'src')]
 ROOTS = tuple(os.path.join(REPO, d) + os.sep for d in ('lgref', 'ggp'))
-METHOD = 'lgref_v23_c3f12k'
+METHOD = 'lgref_v23_c3f12l'
 DEV = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4', 'dropthree', 'montyhall',
        'homestead', 'breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4', 'connect_four',
        'dobutsu_shogi', 'drop_shogi_mini', 'light_cycles_3p', 'peg_solitaire', 'race_dice',
        'tricks_mini')
 
 LINES = {}
+_LEFT = {}          # code object -> its lines not recorded yet
+
+
+def _left(code):
+    """The lines of `code` that are not recorded yet. A code object with none left can add nothing,
+    so it is not traced again: the line set is the same, only faster."""
+    left = _LEFT.get(code)
+    if left is None:
+        left = _LEFT[code] = {ln for _, ln in dis.findlinestarts(code)}
+    left -= LINES[code.co_filename]
+    return left
 
 
 def _local(frame, event, arg):
@@ -37,7 +49,7 @@ def _global(frame, event, arg):
     if not name.startswith(ROOTS) or os.sep + 'tests' + os.sep in name:
         return None
     LINES.setdefault(name, set()).add(frame.f_code.co_firstlineno)
-    return _local
+    return _local if _left(frame.f_code) else None
 
 
 def traced(fn, *args, **kw):

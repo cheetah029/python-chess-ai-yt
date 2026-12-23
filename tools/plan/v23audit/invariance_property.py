@@ -1,4 +1,4 @@
-"""Empirical invariance property test of V2.3 (#648): group each dev game with 12k (seed 0) under
+"""Empirical invariance property test of V2.3 (#648): group each dev game with 12l (seed 0) under
 randomized behaviour-preserving transformations and report every one that changes the grouping.
 
     python tools/plan/v23audit/invariance_property.py OUT.json [--trials N] [--games a,b] [--kinds k,...]
@@ -7,13 +7,16 @@ Transformations (each seeded, mapped back to the original statements before comp
 - order:     the statements in a random order;
 - conjuncts: the body literals of every rule in a random order;
 - variables: every rule's variables renamed consistently to fresh random names;
-- names:     every predicate, fluent, action and constant renamed consistently (the bench's
-             `scramble` rewrite, which keeps GDL keywords and numbers);
-- all:       the four together.
+- names:     every predicate, fluent, action and constant renamed consistently to random names
+             (GDL keywords and numbers kept);
+- all:       the four together;
+- branches, distinct, everything (not in the default list): the branches of or/and shuffled, the
+             arguments of distinct swapped, and these two together with `all`.
 A grouping is compared as a partition of the original statement positions. A difference is a
 statement whose group-mates differ; every difference must trace to a registry decision marked
 order- or name-dependent, otherwise it is a missed decision.
 """
+import hashlib
 import json
 import os
 import random
@@ -22,7 +25,7 @@ import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 sys.path[:0] = [REPO, os.path.join(REPO, 'src')]
-METHOD = 'lgref_v23_c3f12k'
+METHOD = 'lgref_v23_c3f12l'
 DEV = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4', 'dropthree', 'montyhall',
        'homestead', 'breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4', 'connect_four',
        'dobutsu_shogi', 'drop_shogi_mini', 'light_cycles_3p', 'peg_solitaire', 'race_dice',
@@ -79,9 +82,47 @@ def t_variables(forms, rng):
 
 
 def t_names(forms, rng):
-    from lgref.bench import rewrites
-    new, prov = rewrites.rewrite('scramble', forms, seed=rng.randrange(10 ** 6))
-    return list(new), list(range(len(forms)))
+    """Every non-keyword, non-numeric symbol renamed to a fresh name drawn from `rng`, so each trial
+    also draws a new ALPHABETICAL order. (Until 2026-12-23 this called the bench's `scramble`, which
+    ignores its seed: all trials of a game were one and the same renaming.)"""
+    from lgref.identify.clauses import is_variable
+    from lgref.identify.robustness import KEYWORDS, _is_number
+    salt = rng.randrange(10 ** 12)
+
+    def walk(t):
+        if isinstance(t, tuple):
+            return tuple(walk(c) for c in t)
+        if is_variable(t) or t in KEYWORDS or _is_number(t):
+            return t
+        return 'x' + hashlib.sha256(('%d|%s' % (salt, t)).encode('utf-8')).hexdigest()[:10]
+    return [walk(f) for f in forms], list(range(len(forms)))
+
+
+def _map_inside(term, fn):
+    """`fn` applied to every compound term of `term`, innermost first."""
+    if isinstance(term, str):
+        return term
+    return fn(tuple(_map_inside(t, fn) for t in term))
+
+
+def t_branches(forms, rng):
+    """The branches of every or(...) and the parts of every and(...), at any depth, in a random order."""
+    def fn(t):
+        if t and t[0] in ('or', 'and') and len(t) > 2:
+            kids = list(t[1:])
+            rng.shuffle(kids)
+            return (t[0],) + tuple(kids)
+        return t
+    return [_map_inside(f, fn) for f in forms], list(range(len(forms)))
+
+
+def t_distinct(forms, rng):
+    """The two arguments of every distinct(X, Y) swapped at random (it is symmetric)."""
+    def fn(t):
+        if t and t[0] == 'distinct' and len(t) == 3 and rng.random() < 0.5:
+            return (t[0], t[2], t[1])
+        return t
+    return [_map_inside(f, fn) for f in forms], list(range(len(forms)))
 
 
 def t_all(forms, rng):
@@ -92,17 +133,24 @@ def t_all(forms, rng):
     return f, p4
 
 
+def t_everything(forms, rng):
+    """`all`, plus the branches of or/and and the arguments of distinct."""
+    f, _ = t_branches(forms, rng)
+    f, _ = t_distinct(f, rng)
+    return t_all(f, rng)
+
+
 TRANSFORMS = {'order': t_order, 'conjuncts': t_conjuncts, 'variables': t_variables, 'names': t_names,
-              'all': t_all}
+              'all': t_all, 'branches': t_branches, 'distinct': t_distinct, 'everything': t_everything}
 
 
-def partition(forms, back):
-    """The 12k grouping of `forms` as a set of frozensets of ORIGINAL positions (back[j] = the
+def partition(forms, back, method=None):
+    """The V2.3 (12l) grouping of `forms` as a set of frozensets of ORIGINAL positions (back[j] = the
     original position of statement j)."""
     from lgref.bench.experiments import grouping_for
     from lgref.identify.clauses import normalize
     nodes = normalize(forms)
-    g = grouping_for(METHOD, nodes, 0)
+    g = grouping_for(method or METHOD, nodes, 0)
     pos = {n.node_id: back[n.index] for n in nodes}
     return frozenset(frozenset(pos[s] for s in grp) for grp in g.groups if grp)
 

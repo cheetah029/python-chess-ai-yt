@@ -1,0 +1,18 @@
+% Pass-through relations called in a chain and a move-carrying relation: the reading rules visit
+% relation names in sorted order, so a renaming changes which one is rewritten first.
+role(a)
+init(s(1))
+init(c(1))
+legal(R,go(X)) :- role(R) & true(s(X))
+legal(R,sit(X)) :- role(R) & true(c(X))
+next(F) :- does(R,M) & alpha(F,R,M)
+alpha(F,R,M) :- beta(F,R,M)
+alpha(c(Y),R,sit(X)) :- succ(X,Y)
+beta(s(Y),R,go(X)) :- succ(X,Y)
+beta(c(X),R,go(Y)) :- true(c(X)) & true(s(Y))
+beta(F,R,M) :- gamma(F,M)
+gamma(s(X),sit(Y)) :- true(s(X)) & true(c(Y))
+succ(1,2)
+succ(2,3)
+terminal :- true(s(3))
+goal(a,100) :- true(c(3))
