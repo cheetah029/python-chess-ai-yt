@@ -508,3 +508,51 @@ def test_bug11_fixed_grouping_ignores_a_fluent_sharing_a_relations_name():
     assert renamed != forms
     ident = list(range(len(forms)))
     assert _mates(_grouping_by_position(forms, ident)) == _mates(_grouping_by_position(renamed, ident))
+
+
+# ---- names across GDL categories -----------------------------------------------------------------
+
+def test_category_names_keep_the_three_categories_apart():
+    forms = [('<=', ('price', '?p'), ('true', ('price', '?b')), ('does', '?r', ('take', '2'))),
+             ('role', 'white'), ('price', 'white')]
+    out = v23_order.category_names(forms)
+    assert out[0] == ('<=', ('r:price', '?p'), ('true', ('f:price', '?b')), ('does', '?r', ('f:take', '2')))
+    assert out[1] == ('role', 'o:white') and out[2] == ('r:price', 'o:white')
+
+
+def _clash(forms, target, fun, obj):
+    def term(t):
+        if isinstance(t, str):
+            return target if t == obj else t
+        return ((target if t[0] == fun else t[0]),) + tuple(term(c) for c in t[1:])
+
+    def lit(t):
+        if isinstance(t, str):
+            return t
+        if t[0] in ('not', 'or', 'and'):
+            return (t[0],) + tuple(lit(c) for c in t[1:])
+        return (t[0],) + tuple(term(c) for c in t[1:])
+    return [('<=', lit(f[1])) + tuple(lit(g) for g in f[2:]) if isinstance(f, tuple) and f[0] == '<='
+            else lit(f) for f in forms]
+
+
+def test_a_name_clash_across_categories_changes_nothing():
+    """nim: renaming the action 'take' and the constant '4' to the relation 'empty_pile' made
+    12k-style name matching split 'terminal :- empty_pile' away; with category names it does not."""
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog
+    forms = parse_infix(open(catalog.game_path('nim')).read())
+    clashed = _clash(forms, 'empty_pile', 'take', '4')
+    ident = list(range(len(forms)))
+    assert _mates(_grouping_by_position(forms, ident)) == _mates(_grouping_by_position(clashed, ident))
+
+
+def test_category_names_mutation(monkeypatch):
+    """With category names switched off, the nim clash changes the grouping."""
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog
+    monkeypatch.setattr(v23_order, 'category_names', lambda forms: list(forms))
+    forms = parse_infix(open(catalog.game_path('nim')).read())
+    clashed = _clash(forms, 'empty_pile', 'take', '4')
+    ident = list(range(len(forms)))
+    assert _mates(_grouping_by_position(forms, ident)) != _mates(_grouping_by_position(clashed, ident))

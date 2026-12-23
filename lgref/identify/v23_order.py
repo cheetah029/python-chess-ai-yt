@@ -31,7 +31,10 @@ The pieces:
 4. Symmetrized co-assignment (`symmetrize`): statements whose 6-round labels are equal are
    interchangeable. The co-assignment counts are averaged over their classes, so nothing depends
    on which of them came first.
-5. The remaining tie rules switched by `active()`:
+5. Names in their GDL category (`category_names`): the method reads the description with relation
+   constants, function constants and object constants prefixed apart, which is the same game, so
+   no step can match a fluent, an action or a constant with a relation of the same name.
+6. The remaining tie rules switched by `active()`:
    - action families compare bodies sorted by shape;
    - C11' joins every group still tied after the secondary key (no hash pick);
    - the plumbing attacher takes the strongest total link weight, and on an exact tie the stub
@@ -169,9 +172,48 @@ def shape_key(form):
     return '(' + ','.join(shape_key(c) for c in form) + ')'
 
 
+_KEY_REL = frozenset({'true', 'next', 'init', 'does', 'legal', 'goal', 'terminal', 'role', 'distinct',
+                      'not', 'or', 'and', 'sees', 'base', 'input', '<='})
+
+
+def category_names(forms):
+    """`forms` with every name put in its GDL category: relation constants get 'r:', function
+    constants 'f:', object constants 'o:' (numbers and the GDL keywords stay as they are). GDL keeps
+    the three categories apart, so this is the same game. It stops any step from matching names
+    across categories: a fluent, an action or a constant that shares a relation's name."""
+    def obj(t):
+        if t.startswith('?') or t.lstrip('-').isdigit():
+            return t
+        return 'o:' + t
+
+    def term(t):
+        if isinstance(t, str):
+            return obj(t)
+        return ('f:' + t[0],) + tuple(term(c) for c in t[1:])
+
+    def lit(t):
+        if isinstance(t, str):
+            return t if t in _KEY_REL else 'r:' + t
+        h = t[0]
+        if h in ('not', 'or', 'and'):
+            return (h,) + tuple(lit(c) for c in t[1:])
+        if h in _KEY_REL:
+            return (h,) + tuple(term(c) for c in t[1:])
+        return ('r:' + h,) + tuple(term(c) for c in t[1:])
+    out = []
+    for f in forms:
+        if isinstance(f, tuple) and f and f[0] == '<=':
+            out.append(('<=', lit(f[1])) + tuple(lit(g) for g in f[2:]))
+        else:
+            out.append(lit(f))
+    return out
+
+
 def ranked_nodes(forms):
-    """The statements of `forms`, normalized inside the scope, with content ids."""
+    """The statements of `forms`, with every name in its category (`category_names`), normalized
+    inside the scope, with content ids."""
     from lgref.identify import clauses
+    forms = category_names(forms)
     with scope():
         vocabulary = clauses.Vocabulary.derive(forms)
         plain = [clauses.ClauseNode(i, form, vocabulary) for i, form in enumerate(forms)]
