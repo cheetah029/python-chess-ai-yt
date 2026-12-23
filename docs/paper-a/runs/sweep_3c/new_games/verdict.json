@@ -1,0 +1,50 @@
+{
+ "per_game": {
+  "glasshouse": [
+   0.0,
+   "noise",
+   "seeds with equal f1 5/5"
+  ],
+  "heralds_and_lancers": [
+   0.0,
+   "noise",
+   "seeds with equal f1 5/5"
+  ],
+  "kilnyard": [
+   0.0,
+   "noise",
+   "seeds with equal f1 5/5"
+  ],
+  "pearl_divers": [
+   0.0,
+   "noise",
+   "seeds with equal f1 5/5"
+  ],
+  "shrineraid": [
+   0.0028,
+   "noise",
+   "seeds with equal f1 2/5"
+  ],
+  "spice_stalls": [
+   0.0,
+   "noise",
+   "seeds with equal f1 5/5"
+  ],
+  "springdash": [
+   0.0,
+   "noise",
+   "seeds with equal f1 5/5"
+  ],
+  "wellbeds": [
+   0.006,
+   "noise",
+   "seeds with equal f1 3/5"
+  ]
+ },
+ "mean_diff": 0.0010940176765194265,
+ "cells": {
+  "better": 0,
+  "noise": 8,
+  "worse": 0
+ }
+}
