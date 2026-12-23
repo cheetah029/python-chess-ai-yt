@@ -901,6 +901,147 @@ def _p_plumb_before_defs():
 _PATCHES_LATE['plumb_before_defs'] = _p_plumb_before_defs
 
 
+_CID = {}
+_KEEP = []
+
+
+def _p_content_ids(order=None):
+    """#1 with #47 (the audit's order-free ids): every statement's node id is its rank in the
+    path-free content order (_content_order_total(paths=False)), 'n0000', 'n0001', ..., assigned
+    when the description is normalized; statements equal under that order keep file order among
+    themselves. The consensus start order then sorts by these ids."""
+    import sys as _sys
+    from lgref.identify import clauses, v2
+    orig_norm, orig_id, orig_co = clauses.normalize, clauses.ClauseNode.node_id, v2.co_assignment
+
+    def normalize(forms, *a, **k):
+        nodes = orig_norm(forms, *a, **k)
+        _KEEP.append(nodes)              # keep the objects alive so an id() is never reused
+        for rank, n in enumerate((order or (lambda ns: _content_order_total(ns, paths=False)))(nodes)):
+            _CID[id(n)] = 'n%04d' % rank
+        return nodes
+
+    def node_id(self):
+        return _CID.get(id(self)) or orig_id.fget(self)
+    clauses.ClauseNode.node_id = property(node_id)
+    for m in list(_sys.modules.values()):
+        d = getattr(m, '__dict__', None)
+        if d and (getattr(m, '__name__', '') or '').startswith(('lgref', 'tools')):
+            for k2, v in list(d.items()):
+                if v is orig_norm:
+                    d[k2] = normalize
+
+    def co(nodes, *a, **k):
+        return orig_co(sorted(nodes, key=lambda n: n.node_id), *a, **k)
+    v2.co_assignment = co
+
+
+_PATCHES_LATE['content_ids'] = _p_content_ids
+
+
+_LABEL = {}
+
+
+def _content_labels_slots(nodes, rounds=6):
+    """Option (a)'s labels: {node id: label}. Weisfeiler-Lehman over statements (start: structural
+    signature), atoms (constants and relation names, start 'atom'), argument SLOTS (a path of
+    (functor, index) steps, start 'slot'), per-statement variables (start 'var') and occurrences
+    (start 'occ'; each links its statement, slot and atom or variable), plus the typed statement
+    graph's edges. A slot is named by functor and index, so a consistent permutation of a relation's
+    arguments maps slots onto slots and changes no label, and no name enters a label."""
+    import hashlib
+    from lgref.identify import v2
+    from lgref.identify.graph import ClauseGraph
+    cg = ClauseGraph(list(nodes))
+    nbr, label = {}, {}
+
+    def add(a, b, e):
+        nbr.setdefault(a, []).append((e, b))
+        nbr.setdefault(b, []).append((e, a))
+    for n in nodes:
+        nbr.setdefault(('s', n.node_id), [])
+        label[('s', n.node_id)] = v2.structural_signature(n)
+    for kind in sorted(cg.edges):
+        for a, b in cg.edges[kind]:
+            add(('s', a), ('s', b), kind)
+    count = [0]
+
+    def leaf(t, slot, sid):
+        count[0] += 1
+        o = ('o', count[0])
+        label[o] = 'occ'
+        add(o, ('s', sid), 'in')
+        label.setdefault(('slot', slot), 'slot')
+        add(o, ('slot', slot), 'at')
+        key = ('v', sid, t) if t.startswith('?') else ('a', t)
+        label.setdefault(key, 'var' if t.startswith('?') else 'atom')
+        add(o, key, 'is')
+
+    def walk(t, slot, sid):
+        if isinstance(t, str):
+            leaf(t, slot, sid)
+            return
+        if not t:
+            return
+        f = t[0] if isinstance(t[0], str) else '?'
+        if isinstance(t[0], str):
+            leaf(t[0], slot + ((f, 0),), sid)
+        for i, c in enumerate(t[1:], 1):
+            # a body literal's place in its conjunction (or disjunction) is no slot: conjunct
+            # order must not enter a label
+            step = (f, 'b') if (f == '<=' and i > 1) or f in ('and', 'or') else (f, i)
+            walk(c, slot + (step,), sid)
+    for n in nodes:
+        walk(n.raw, (), n.node_id)
+    for _ in range(rounds):
+        label = {k: hashlib.sha256((label[k] + '|' + '|'.join(sorted(e + ':' + label[o] for e, o in nbr.get(k, ()))))
+                                   .encode('utf-8')).hexdigest() for k in label}
+    return {n.node_id: label[('s', n.node_id)] for n in nodes}
+
+
+def _content_order_slots(nodes):
+    lab = _content_labels_slots(nodes)
+    return sorted(nodes, key=lambda n: lab[n.node_id])
+
+
+def _p_symmetrize(labels_of):
+    """(b'): after the consensus runs, the co-assignment counts are averaged over the residual tie
+    classes (statements with equal content labels): every pair across classes A and B gets the mean
+    count over all A x B pairs, every pair inside a class the mean over that class's internal pairs.
+    Symmetric statements are then treated identically; nothing depends on which comes first."""
+    import collections as _c
+    import itertools
+    from lgref.identify import v2
+    orig = v2.co_assignment
+
+    def co_assignment(nodes, *a, **k):
+        together = orig(nodes, *a, **k)
+        lab = labels_of(nodes)
+        cls = _c.defaultdict(list)
+        for n in nodes:
+            cls[lab[n.node_id]].append(n.node_id)
+        if all(len(v) == 1 for v in cls.values()):
+            return together
+        of = {i: lab[i] for i in lab}
+        sums, cnts = _c.Counter(), _c.Counter()
+        ids = [n.node_id for n in nodes]
+        for x, y in itertools.combinations(ids, 2):
+            key = tuple(sorted((of[x], of[y])))
+            sums[key] += together.get(frozenset((x, y)), 0)
+            cnts[key] += 1
+        out = _c.Counter()
+        for x, y in itertools.combinations(ids, 2):
+            key = tuple(sorted((of[x], of[y])))
+            if sums[key]:
+                out[frozenset((x, y))] = sums[key] / float(cnts[key])
+        return out
+    v2.co_assignment = co_assignment
+
+
+_PATCHES_LATE['content_ids_slots'] = lambda: _p_content_ids(_content_order_slots)
+_PATCHES_LATE['symmetrize_slots'] = lambda: _p_symmetrize(_content_labels_slots)
+
+
 def _w(edge, x):
     return ('weight', edge, x)
 
@@ -1134,6 +1275,21 @@ def build():
                          + out['gg_total'] + out['alias_none'] + [('patch', 'bridge_most_rules_keep', '')])
     out['combo_qual_both'] = (out['co_content_order'] + out['att_weight_both'] + out['c11p_tie_both']
                               + out['gg_total'] + out['alias_none'] + [('patch', 'bridge_most_rules_keep', '')])
+    out['combo_qual2'] = ([('patch', 'content_ids', '')] + out['fam_body_sorted'] + out['att_weight_alone']
+                          + out['c11p_tie_alone'] + out['gg_total'] + out['alias_none']
+                          + [('patch', 'bridge_most_rules_keep', '')])
+    core = [('patch', 'content_ids', '')] + out['fam_body_sorted']
+    out['pc_core'] = core
+    for extra in ('att_weight_alone', 'c11p_tie_alone', 'gg_total', 'alias_none'):
+        out['pc_core+' + extra] = core + out[extra]
+    out['pc_core+bridge'] = core + [('patch', 'bridge_most_rules_keep', '')]
+    out['pa_slots'] = [('patch', 'content_ids_slots', '')] + out['fam_body_sorted']
+    out['pb_sym'] = [('patch', 'content_ids', '')] + out['fam_body_sorted'] + [('patch', 'symmetrize_slots', '')]
+    out['pab_slots_sym'] = [('patch', 'content_ids_slots', '')] + out['fam_body_sorted'] + [('patch', 'symmetrize_slots', '')]
+    ties = (out['att_weight_alone'] + out['c11p_tie_alone'] + out['gg_total'] + out['alias_none']
+            + [('patch', 'bridge_most_rules_keep', '')])
+    out['combo_a'] = out['pa_slots'] + ties
+    out['combo_ab'] = out['pab_slots_sym'] + ties
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
