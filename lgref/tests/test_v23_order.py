@@ -619,3 +619,28 @@ def test_agreement(a, b, want):
 def test_breakthrough_keeps_unchanged_cells_with_the_moving_rules():
     groups = _positions('lgref_v23_c3f12l', 'breakthrough')
     assert [g for g in groups if 24 in g] == [[11, 20, 24]]
+
+
+def test_a_definition_tied_between_groups_becomes_its_own_group_in_scope():
+    """helper(a) and helper(b), one in each of two equal groups: 12k picks a group by a hash of the text,
+    V2.3 leaves the definition whole and apart. Outside a full tie both do the same."""
+    import networkx as nx
+    nodes = clauses.normalize([('helper', 'a'), ('helper', 'b'), ('p', 'a'), ('q', 'b')])
+    h1, h2, p, q = (n.node_id for n in nodes)
+    texts = {n.node_id: repr(n.raw) for n in nodes}
+    g = nx.Graph()
+    g.add_nodes_from(texts)
+
+    def run(groups):
+        return {frozenset(x) for x in v2.definitions_whole(groups, nodes, set(), g, texts)}
+    tie = [{h1, p}, {h2, q}]
+    assert frozenset((h1, h2)) not in run(tie)
+    with v23_order.scope():
+        assert run(tie) == {frozenset((h1, h2)), frozenset((p,)), frozenset((q,))}
+    r = clauses.normalize([('helper', 'a'), ('helper', 'b'), ('p', 'a'), ('q', 'b'), ('q', 'c')])[4].node_id
+    texts[r] = "('q', 'c')"
+    g.add_node(r)
+    bigger = [{h1, p}, {h2, q, r}]
+    with v23_order.scope():
+        inside = run(bigger)
+    assert inside == run(bigger) == {frozenset((p,)), frozenset((h1, h2, q, r))}
