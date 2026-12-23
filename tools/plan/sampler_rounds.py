@@ -18,7 +18,14 @@ from ggp.infix import parse_infix  # noqa: E402
 from lgref.bench import catalog, wellformed  # noqa: E402
 from lgref.bench.interventions import to_text  # noqa: E402
 
-GAMES = ('connect_four', 'kriegtictactoe', 'breakthrough5', 'tictactoe')
+GAMES = ('connect_four', 'kriegtictactoe', 'breakthrough5', 'tictactoe',
+         'lgref/tests/gdl_fixtures/tictactoe_words.gdl', 'lgref/tests/gdl_fixtures/breakthrough5_words.gdl')
+#: mirrors accepted as 'identical up to a mirror' (word-coordinate games)
+_TTT = [{'left': 'right', 'right': 'left'}, {'top': 'bottom', 'bottom': 'top'},
+        {'left': 'right', 'right': 'left', 'top': 'bottom', 'bottom': 'top'},
+        {'left': 'top', 'top': 'left', 'centre': 'middle', 'middle': 'centre', 'right': 'bottom', 'bottom': 'right'}]
+_BT = [{'one': 'five', 'five': 'one', 'two': 'four', 'four': 'two'}]
+MIRRORS = {'lgref/tests/gdl_fixtures/tictactoe_words.gdl': _TTT, 'lgref/tests/gdl_fixtures/breakthrough5_words.gdl': _BT}
 ROUNDS = (1, 2, 3, 4, 6)
 N_GAMES = 10
 
@@ -58,7 +65,8 @@ def main(out):
     for rounds in ROUNDS:
         gg.structural_labels = lambda forms, rounds=rounds: orig_labels(forms, rounds=rounds)
         for game in GAMES:
-            forms = parse_infix(open(catalog.game_path(game)).read())
+            path = game if game.endswith('.gdl') else catalog.game_path(game)
+            forms = parse_infix(open(path).read())
             m = _names(forms)
             inv = {v: k for k, v in m.items()}
 
@@ -74,7 +82,14 @@ def main(out):
             secs = (time.time() - t) / N_GAMES
             tie_share = stats['tied'] / float(stats['lists'] or 1)
             b = sample(to_text([_apply(f, m) for f in forms]), inv)
-            row = {'tie_share': round(tie_share, 4), 'identical': a == b, 'shared': len(a & b),
+            mirror = None
+            if a != b:
+                for mm in MIRRORS.get(game, []):
+                    if {tuple(sorted(repr(_apply(eval(f), mm)) for f in st)) for st in b} == a:  # nosec B307
+                        mirror = mm
+                        break
+            row = {'tie_share': round(tie_share, 4), 'identical': a == b,
+                   'identical_up_to_mirror': a == b or mirror is not None, 'shared': len(a & b),
                    'total': len(a | b), 'seconds_per_game': round(secs, 3)}
             res['%d|%s' % (rounds, game)] = row
             print(rounds, game, row, flush=True)

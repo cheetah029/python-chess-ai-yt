@@ -4,6 +4,7 @@
   "1|connect_four": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 240,
    "total": 240,
    "seconds_per_game": 0.011
@@ -11,6 +12,7 @@
   "1|kriegtictactoe": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 109,
    "total": 109,
    "seconds_per_game": 0.003
@@ -18,34 +20,55 @@
   "1|breakthrough5": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 136,
    "total": 136,
-   "seconds_per_game": 0.009
+   "seconds_per_game": 0.01
   },
   "1|tictactoe": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 81,
    "total": 81,
    "seconds_per_game": 0.002
   },
+  "1|lgref/tests/gdl_fixtures/tictactoe_words.gdl": {
+   "tie_share": 0.0,
+   "identical": true,
+   "identical_up_to_mirror": true,
+   "shared": 78,
+   "total": 78,
+   "seconds_per_game": 0.002
+  },
+  "1|lgref/tests/gdl_fixtures/breakthrough5_words.gdl": {
+   "tie_share": 0.8962,
+   "identical": true,
+   "identical_up_to_mirror": true,
+   "shared": 181,
+   "total": 181,
+   "seconds_per_game": 0.01
+  },
   "2|connect_four": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 206,
    "total": 206,
-   "seconds_per_game": 0.017
+   "seconds_per_game": 0.018
   },
   "2|kriegtictactoe": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 90,
    "total": 90,
-   "seconds_per_game": 0.003
+   "seconds_per_game": 0.004
   },
   "2|breakthrough5": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 193,
    "total": 193,
    "seconds_per_game": 0.011
@@ -53,48 +76,87 @@
   "2|tictactoe": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 81,
    "total": 81,
-   "seconds_per_game": 0.001
+   "seconds_per_game": 0.003
+  },
+  "2|lgref/tests/gdl_fixtures/tictactoe_words.gdl": {
+   "tie_share": 0.0,
+   "identical": true,
+   "identical_up_to_mirror": true,
+   "shared": 84,
+   "total": 84,
+   "seconds_per_game": 0.003
+  },
+  "2|lgref/tests/gdl_fixtures/breakthrough5_words.gdl": {
+   "tie_share": 0.9065,
+   "identical": true,
+   "identical_up_to_mirror": true,
+   "shared": 137,
+   "total": 137,
+   "seconds_per_game": 0.01
   },
   "3|connect_four": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 206,
    "total": 206,
-   "seconds_per_game": 0.015
+   "seconds_per_game": 0.017
   },
   "3|kriegtictactoe": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 90,
    "total": 90,
-   "seconds_per_game": 0.002
+   "seconds_per_game": 0.006
   },
   "3|breakthrough5": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 193,
    "total": 193,
-   "seconds_per_game": 0.009
+   "seconds_per_game": 0.012
   },
   "3|tictactoe": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 74,
    "total": 74,
-   "seconds_per_game": 0.002
+   "seconds_per_game": 0.004
+  },
+  "3|lgref/tests/gdl_fixtures/tictactoe_words.gdl": {
+   "tie_share": 0.0,
+   "identical": true,
+   "identical_up_to_mirror": true,
+   "shared": 80,
+   "total": 80,
+   "seconds_per_game": 0.005
+  },
+  "3|lgref/tests/gdl_fixtures/breakthrough5_words.gdl": {
+   "tie_share": 0.0,
+   "identical": true,
+   "identical_up_to_mirror": true,
+   "shared": 171,
+   "total": 171,
+   "seconds_per_game": 0.015
   },
   "4|connect_four": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 240,
    "total": 240,
-   "seconds_per_game": 0.017
+   "seconds_per_game": 0.027
   },
   "4|kriegtictactoe": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 109,
    "total": 109,
    "seconds_per_game": 0.004
@@ -102,44 +164,82 @@
   "4|breakthrough5": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 193,
    "total": 193,
-   "seconds_per_game": 0.01
+   "seconds_per_game": 0.015
   },
   "4|tictactoe": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 81,
    "total": 81,
    "seconds_per_game": 0.003
   },
+  "4|lgref/tests/gdl_fixtures/tictactoe_words.gdl": {
+   "tie_share": 0.0,
+   "identical": true,
+   "identical_up_to_mirror": true,
+   "shared": 75,
+   "total": 75,
+   "seconds_per_game": 0.004
+  },
+  "4|lgref/tests/gdl_fixtures/breakthrough5_words.gdl": {
+   "tie_share": 0.0,
+   "identical": true,
+   "identical_up_to_mirror": true,
+   "shared": 148,
+   "total": 148,
+   "seconds_per_game": 0.013
+  },
   "6|connect_four": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 240,
    "total": 240,
-   "seconds_per_game": 0.016
+   "seconds_per_game": 0.024
   },
   "6|kriegtictactoe": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 90,
    "total": 90,
-   "seconds_per_game": 0.002
+   "seconds_per_game": 0.003
   },
   "6|breakthrough5": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 193,
    "total": 193,
-   "seconds_per_game": 0.01
+   "seconds_per_game": 0.014
   },
   "6|tictactoe": {
    "tie_share": 0.0,
    "identical": true,
+   "identical_up_to_mirror": true,
    "shared": 81,
    "total": 81,
-   "seconds_per_game": 0.001
+   "seconds_per_game": 0.003
+  },
+  "6|lgref/tests/gdl_fixtures/tictactoe_words.gdl": {
+   "tie_share": 0.0,
+   "identical": true,
+   "identical_up_to_mirror": true,
+   "shared": 76,
+   "total": 76,
+   "seconds_per_game": 0.004
+  },
+  "6|lgref/tests/gdl_fixtures/breakthrough5_words.gdl": {
+   "tie_share": 0.0,
+   "identical": true,
+   "identical_up_to_mirror": true,
+   "shared": 139,
+   "total": 139,
+   "seconds_per_game": 0.012
   }
  }
 }

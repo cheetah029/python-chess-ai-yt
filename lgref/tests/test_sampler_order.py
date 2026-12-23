@@ -133,3 +133,29 @@ def test_pool_workers_inherit_the_order(order, monkeypatch):
     monkeypatch.setattr(ex, '_share', lambda *a: None)
     ex._share_in_order('structural')
     assert gg.SAMPLING_ORDER == 'structural'
+
+
+WORD_GAMES = [os.path.join(os.path.dirname(__file__), 'gdl_fixtures', g)
+              for g in ('tictactoe_words.gdl', 'breakthrough5_words.gdl')]
+
+
+@pytest.mark.parametrize('path', WORD_GAMES)
+def test_word_coordinates_give_a_tie_free_rename_invariant_sample(path, order, monkeypatch):
+    """#654: with word coordinates nothing is a number, so only the structure tells the squares apart;
+    at the chosen 3 rounds no legal-move list holds a structural tie and a renamed game samples the
+    same states (docs/paper-a/runs/sampler_rounds.json)."""
+    forms = parse_infix(open(path).read())
+    m = _renamed(forms)
+    inv = {v: k for k, v in m.items()}
+    sampler_order.use('structural')
+    ties = []
+    orig = gg.GGPGame._ordered
+
+    def ordered(self, terms):
+        if self._labels is not None and len(terms) > 1:
+            keys = [repr(gg._structural_key(t, self._labels)) for t in terms]
+            ties.append(len(set(keys)) < len(keys))
+        return orig(self, terms)
+    monkeypatch.setattr(gg.GGPGame, '_ordered', ordered)
+    assert _sample(to_text(forms)) == _sample(to_text([_apply(f, m) for f in forms]), inv)
+    assert ties and not any(ties)

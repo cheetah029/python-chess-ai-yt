@@ -99,15 +99,17 @@ _GDL_WORDS = frozenset(['<=', 'not', 'or', 'and', 'true', 'next', 'init', 'legal
                         'terminal', 'role', 'distinct', 'sees', 'random', 'knows', 'base', 'input'])
 
 
-def structural_labels(forms, rounds=1):
+def structural_labels(forms, rounds=3):
     """{constant: name-free label}: Weisfeiler-Lehman refinement over the statements and the
     constants they mention, where an occurrence is labelled by its argument path inside its literal
     (the literal's place in a body is not read, nor a statement's place in the description). GDL
     keywords and numbers keep their own text; every other constant starts as 'c'.
 
-    rounds=1 (#654, docs/paper-a/runs/sampler_rounds.json): 1, 2, 3, 4 and 6 rounds all give
-    identical samples for consistently renamed games and no structural ties on connect_four,
-    kriegtictactoe, breakthrough5 and tictactoe, so the smallest is used."""
+    rounds=3 (#654, docs/paper-a/runs/sampler_rounds.json): on connect_four, kriegtictactoe,
+    breakthrough5, tictactoe and the word-coordinate test games (lgref/tests/gdl_fixtures), every value of
+    1, 2, 3, 4 and 6 gave identical samples for a consistently renamed game. But with 1 or 2 rounds,
+    90% of breakthrough5_words' move lists held structural ties, broken by spelling. 3 is the
+    smallest value with no ties on any game."""
     import hashlib
 
     def is_const(t):
