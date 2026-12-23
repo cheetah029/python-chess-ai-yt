@@ -88,6 +88,70 @@ def _term_key(term):
     return (0, str(term))
 
 
+#: The order legal moves and roles come out in (#654). 'name' sorts them by spelling (_term_key);
+#: 'structural' sorts them by a name-free label of every constant, from the description's shape, and
+#: breaks the remaining ties (structurally identical moves only) by spelling. Read when a game is
+#: built; lgref.bench.sampler_order sets it per game, so every version of one game uses one order.
+SAMPLING_ORDER = 'name'
+SAMPLING_ORDERS = ('name', 'structural')
+
+_GDL_WORDS = frozenset(['<=', 'not', 'or', 'and', 'true', 'next', 'init', 'legal', 'does', 'goal',
+                        'terminal', 'role', 'distinct', 'sees', 'random', 'knows', 'base', 'input'])
+
+
+def structural_labels(forms, rounds=4):
+    """{constant: name-free label}: Weisfeiler-Lehman refinement over the statements and the
+    constants they mention, where an occurrence is labelled by its argument path inside its literal
+    (the literal's place in a body is not read, nor a statement's place in the description). GDL
+    keywords and numbers keep their own text; every other constant starts as 'c'."""
+    import hashlib
+
+    def is_const(t):
+        return isinstance(t, str) and not t.startswith('?')
+
+    def fixed(t):
+        return t in _GDL_WORDS or t.lstrip('-').isdigit()
+
+    occ = {}
+    stmt_shape = {}
+
+    def walk(term, path, sid, out):
+        if isinstance(term, str):
+            if is_const(term) and not fixed(term):
+                out.append((path, term))
+                return 'c'
+            return term if is_const(term) else 'v'
+        return '(' + ' '.join(walk(t, path + (i,), sid, out) for i, t in enumerate(term)) + ')'
+
+    for sid, form in enumerate(forms):
+        out = []
+        if isinstance(form, tuple) and form and form[0] == '<=':
+            parts = [walk(form[1], ('h',), sid, out)]
+            body = sorted(walk(g, ('b',), sid, out) for g in form[2:])
+            shape = parts[0] + ' :- ' + ' & '.join(body)
+        else:
+            shape = walk(form, ('f',), sid, out)
+        stmt_shape[sid] = shape
+        occ[sid] = out
+    nbr = {('s', sid): [] for sid in occ}
+    for sid, out in occ.items():
+        for path, atom in out:
+            lab = '.'.join(map(str, path))
+            nbr.setdefault(('a', atom), []).append((lab, ('s', sid)))
+            nbr[('s', sid)].append((lab, ('a', atom)))
+    label = {k: (stmt_shape[k[1]] if k[0] == 's' else 'c') for k in nbr}
+    for _ in range(rounds):
+        label = {k: hashlib.sha256((label[k] + '|' + '|'.join(sorted(e + ':' + label[o] for e, o in nbr[k])))
+                                   .encode('utf-8')).hexdigest()[:20] for k in nbr}
+    return {k[1]: v for k, v in label.items() if k[0] == 'a'}
+
+
+def _structural_key(term, labels):
+    if isinstance(term, tuple):
+        return (1, tuple(_structural_key(t, labels) for t in term))
+    return (0, labels.get(term, str(term)))
+
+
 class GGPGame:
     """A Game driven by a GDL ruleset."""
 
@@ -123,7 +187,11 @@ class GGPGame:
             self._rules_kb.add_clause(form)
         self.dialect = _dialect.detect(forms)
         self.state = self._initial_state()
-        self.roles = self._compute_roles()
+        self.sampling_order = SAMPLING_ORDER
+        if self.sampling_order not in SAMPLING_ORDERS:
+            raise ValueError('sampling order must be one of {}'.format(SAMPLING_ORDERS))
+        self._labels = structural_labels(forms) if self.sampling_order == 'structural' else None
+        self.roles = self._ordered(self._compute_roles())
         # GDL-III only (#280): the play so far, as joint moves, and the
         # model that answers `knows` against it. None otherwise, which
         # keeps GDL-I and GDL-II on the plain resolver.
@@ -370,6 +438,12 @@ class GGPGame:
         r = self._resolver(kb)
         return [b['?move'] for b in r.query(('legal', player, '?move'))]
 
+    def _ordered(self, terms):
+        """`terms` (already sorted by spelling) in this game's sampling order (#654)."""
+        if self._labels is None:
+            return terms
+        return sorted(terms, key=lambda t: (_structural_key(t, self._labels), _term_key(t)))
+
     def legal_moves(self, player):
         """Return a list of legal move terms for `player` in the
         current state. Empty list if the player is unknown or has
@@ -377,7 +451,7 @@ class GGPGame:
         successor state would occur a third time are filtered
         (noop is never filtered — it belongs to the waiting
         player, whose "turn" is not a board action)."""
-        moves = self._raw_legal_moves(player)
+        moves = self._ordered(self._raw_legal_moves(player))
         if not self.enforce_repetition:
             return moves
         return [m for m in moves
