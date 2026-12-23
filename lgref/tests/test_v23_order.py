@@ -219,7 +219,7 @@ def test_c11p_mutation_reverts_to_one_group(monkeypatch):
 
 def test_family_body_sort_in_scope():
     a = clauses.ClauseNode(0, ('<=', ('next', ('c', '?x')), ('does', '?r', ('m', '?x')), ('true', ('k', '?x'))))
-    b = clauses.ClauseNode(1, ('<=', ('next', ('c', '?y')), ('true', ('k', '?y')), ('does', '?r', ('m', '?y'))))
+    b = clauses.ClauseNode(1, ('<=', ('next', ('c', '?y')), ('true', ('k', '?y')), ('does', '?r', ('n', '?y'))))
     out = v2.action_families([a, b])
     with v23_order.scope():
         out2 = v2.action_families([a, b])
@@ -698,3 +698,25 @@ def test_a_split_helper_goes_to_most_of_itself_in_scope():
     assert legal in home()                      # before: with the rules that use it
     with v23_order.scope():
         assert home() == {h1, h2, h3, p}        # with most of itself
+
+
+def _unchanged(action, *pairs):
+    """`a square keeps its piece` under an action with three squares, as cases of one condition each."""
+    return ('<=', ('next', ('cell', '?f', '?r', '?p')),
+            ('does', '?m', (action, '?f1', '?r1', '?f2', '?r2', '?f3', '?r3')),
+            ('true', ('cell', '?f', '?r', '?p'))) + tuple(('distinct', '?' + a, '?' + b) for a, b in pairs)
+
+
+def test_cases_of_one_action_are_not_a_shared_rule():
+    """Royal Chess's jump capture: with the action blanked, three of its eight frame cases read alike."""
+    one = [_unchanged('jump', ('f', 'f1'), ('f', 'f2'), ('r', 'r3')), _unchanged('jump', ('f', 'f1'), ('r', 'r2'), ('f', 'f3')),
+           _unchanged('jump', ('r', 'r1'), ('f', 'f2'), ('f', 'f3'))]
+    with v23_order.scope():
+        assert v2.action_families(clauses.normalize(one)) == {}
+
+
+def test_one_rule_of_two_actions_is_a_shared_rule():
+    two = [_unchanged('jump', ('f', 'f1'), ('f', 'f2'), ('r', 'r3')), _unchanged('swap', ('r', 'r3'), ('f', 'f2'), ('f', 'f1'))]
+    with v23_order.scope():
+        got = v2.action_families(clauses.normalize(two))
+    assert len(got) == 2 and len(set(got.values())) == 1

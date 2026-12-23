@@ -482,7 +482,9 @@ def action_families(nodes):
     """Amendment 6, change 1 (C14): {statement id: family key} for every
     class of two or more statements that read an action through `does`
     and are the same after `_canonical_rule`. A family's key is
-    (FAMILY + a digest of its canonical form, None)."""
+    (FAMILY + a digest of its canonical form, None). In V2.3's final
+    amendment (#653) a family needs two different actions: it is one rule
+    that several actions share, not several cases of one action."""
     import hashlib
     from lgref.identify import v23_order
     classes = collections.defaultdict(list)
@@ -497,7 +499,10 @@ def action_families(nodes):
                 form = _canonical_rule(raw)
             classes[form].append(n.node_id)
     out = {}
+    actions = {n.node_id: n.actions_read for n in nodes} if v23_order.active() else {}
     for form, members in classes.items():
+        if v23_order.active() and len(set().union(*(actions[m] for m in members))) < 2:
+            continue        # V2.3 final amendment: cases of one action are that action's own rule
         if len(members) > 1:
             key = (FAMILY + hashlib.sha256(form.encode('utf-8'))
                    .hexdigest()[:12], None)
