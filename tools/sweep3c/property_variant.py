@@ -3,6 +3,7 @@
 variables, names, all) x TRIALS trials; a case passes when no statement's group-mates change.
     python tools/sweep3c/property_variant.py VARIANT OUT.json [TRIALS]"""
 import json
+import os
 import sys
 
 sys.path[:0] = ['.', 'src', '/Users/ag/Code/python-chess-ai-yt/.agents/v23audit/tools/plan/v23audit']
@@ -10,6 +11,10 @@ from tools.sweep3c import variants  # noqa: E402
 
 
 def main(v, out, trials=10):
+    if v.startswith('r32+') and os.path.exists('.out/skip_property_candidates'):
+        # coordinator, 2026-12-23: the full property test runs once, on the final combination only
+        print('PROPERTY %s: skipped (run once on the final combination)' % v)
+        return
     note = 'base' if v == 'base' else variants.apply(variants.get(v))
     import invariance_property as ip
     rows = ip.run(trials=int(trials), log=lambda s: print(s, flush=True))

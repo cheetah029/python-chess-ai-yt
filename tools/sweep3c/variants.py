@@ -1465,6 +1465,11 @@ def build():
     for r in (16, 32, 64):
         for t in (0.85, 0.9, 0.95):
             out['cg_r%d_t%s' % (r, t)] = full + [('const', 'v2.CONSENSUS_RUNS', r), ('const', 'v2.CONSENSUS_THRESHOLD', t)]
+    r32 = out['cg_r32_t0.95']
+    out['r32+i6'] = r32 + out['i6_slot_positions']
+    out['r32+hub5'] = r32 + out['hubfloor_5']
+    out['r32+i6+slot3'] = r32 + out['i6_slot_positions'] + out['slotclass_3']
+    out['r32+i6+hub5'] = r32 + out['i6_slot_positions'] + out['hubfloor_5']
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
