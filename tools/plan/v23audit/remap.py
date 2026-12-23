@@ -2,7 +2,7 @@
 
     python tools/plan/v23audit/remap.py OLD_COMMIT [--write]
 
-decisions.py and independent.py name code as `path.py:LINE` or `path.py:LINE-LINE` (and v23.py's rule
+decisions.py, independent.py and evidence.py name code as `path.py:LINE` or `path.py:LINE-LINE` (and v23.py's rule
 chain by line number). Every unchanged line is moved to where it now is (difflib over whole files). A
 line that was edited or deleted has no new place: it is listed, and left as it was with --write, so
 the registry build then fails on it until it is judged again. Nothing is moved by guess.
@@ -62,7 +62,7 @@ def remap_text(text, of):
 
 def main(argv):
     of = maps(argv[0])
-    for name in ('decisions.py', 'independent.py'):
+    for name in ('decisions.py', 'independent.py', 'evidence.py'):
         path = os.path.join(HERE, name)
         text = open(path, encoding='utf-8').read()
         new, lost = remap_text(text, of)

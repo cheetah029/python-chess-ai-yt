@@ -23,8 +23,7 @@ OVER = {
             exposed=ORDER + '; ' + NAMES + ' (only where a sort on ids feeds a step that is not order-free)',
             alternatives=['sort by structural signature, then content hash', 'sort by position explicitly']),
     2: dict(status='matched', key='choice:alias_first_base'),
-    3: dict(priority=1, order='yes: which of a mutual pair becomes the base follows file order', exposed=ORDER,
-            alternatives=['neither (no alias for a mutual pair)', 'the one with the smaller structural hash']),
+    3: dict(cls='structural', priority=3, order='no', exposed='none', alternatives=['none: a variant has more arguments than its base, so no two can be variants of each other']),
     11: dict(bug=True, bug_why='`_collect_body_predicates` is documented as "Predicate names a body calls" but adds '
                                'fluent names from true/next/init, so a fluent and a same-named predicate merge in the '
                                'terminal closure (V1 code). It reaches V2.3 through F1, whose connectivity reads '
@@ -72,6 +71,8 @@ OVER = {
     61: dict(status='matched', key='choice:a9_connectivity',
              note_declared='as declared (amendment 9: "any edge, of any type")'),
     62: dict(status='matched', key='choice:consumer_keyed_wins'),
+    63: dict(cls='varied', record=D23 + '## Amendment 12 ',
+             alternatives=['fragments join fragments first: this is 12b pooling, which V2.3 does']),
     64: dict(status='matched', key='choice:linkage'),
     65: dict(status='matched', key='choice:secondary_tie_total_then_size'),
     66: dict(status='matched', key='choice:tie_structural_hash'),

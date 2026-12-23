@@ -1,9 +1,9 @@
 """V2.3's value registry (#648): every literal and hard-coded choice on the lines V2.3
-(lgref_v23_c3f12k, frozen at e3e9d35) executes on the 18 dev games and their 17 rewrites is
-registered with exactly one class, and each 'varied' entry names a record that exists.
+(lgref_v23_c3f12l, the order-free amendment of #653) executes on the 18 dev games and their 17
+rewrites is registered with exactly one class, and each 'varied' entry names a record that exists.
 
 The traced line set is stored in the registry (tools/plan/v23audit/trace.py measured it). These
-tests re-read the frozen source, so a new constant, a moved line or a missing record fails here.
+tests re-read the source, so a new constant, a moved line or a missing record fails here.
 """
 import json
 import os
@@ -35,7 +35,8 @@ def test_registry_covers_the_traced_inputs(registry):
     assert len(games) == 18
     assert 'original' in rewrites and len(rewrites) == 18     # the original and the 17 rewrites
     assert len(registry['traced']) == 18 * 18
-    assert registry['method'] == 'lgref_v23_c3f12k'
+    from lgref.bench import methods
+    assert registry['method'] == methods.V23_FROZEN == 'lgref_v23_c3f12l'
 
 
 def test_every_entry_has_one_known_class(registry):
@@ -58,9 +59,51 @@ def test_known_settings_are_registered_as_found(registry):
     assert by['CONSENSUS_RUNS'] == {'varied'}
     assert by['CONSENSUS_THRESHOLD'] == {'varied'}
     assert by['UBIQUITOUS_READ_FRACTION'] == {'varied'}
-    assert by['DEFAULT_OVERLAP_THRESHOLD'] == {'being screened'}
-    assert by['MIN_CLAUSES_FOR_UBIQUITY_CUT'] == {'being screened'}
-    assert by['_DIGITS'] == {'NOT VARIED'}
+    for name in ('DEFAULT_OVERLAP_THRESHOLD', 'MIN_CLAUSES_FOR_UBIQUITY_CUT', '_DIGITS', 'RUNS', 'SHARE',
+                 'START_ROUNDS'):
+        assert by[name] == {'varied'}, name
+
+
+def test_nothing_is_still_being_screened(registry):
+    assert [e['key'] for e in registry['items'] if e['cls'] == 'being screened'] == []
+
+
+def test_the_amendments_decisions_are_registered(registry):
+    import amendment
+    by = {e['key']: e for e in registry['items']}
+    for key, d in amendment.AMENDMENT.items():
+        e = by[key]
+        assert e['cls'] == d['cls'] and e['where'] == amendment.where(*d['places']), key
+        assert e['alternatives'] and e['order'].startswith('no'), key
+        if e['cls'] == 'varied':
+            assert e['record'] and (e.get('results') or e.get('limits')), key
+    # every function of the amendment's module is some entry's place, or only plumbing of the scope
+    import nodes as nd
+    named = {f for d in amendment.AMENDMENT.values() for _p, f in d['places']}
+    listed = {f for f, _a, _b, _h, ran in nd.functions(amendment.O, set(registry['lines'][amendment.O])) if ran}
+    helpers = {'active', 'scope', '_sha', '_remap', '_ranked_class', 'node_id'}
+    inner = {'add', 'leaf', 'walk', 'tied', 'split', 'step', 'one_way', 'best', 'text', 'link', 'build', 'head',
+             'written', 'rule', 'swappable', 'normal', 'obj', 'term', 'lit'}
+    assert listed - named - helpers - inner == set()
+
+
+def test_order_dependent_steps_are_resolved(registry):
+    """Each step of 12k that read the writing order or a name says what V2.3 does now."""
+    by = {e['key']: e for e in registry['items']}
+    order = [e['key'] for e in registry['items'] if e['kind'] == 'choice' and str(e.get('order')).startswith('yes')]
+    assert order == []
+    import amendment
+    for key, now in amendment.RESOLVED.items():
+        assert by[key]['resolved_by'] == now and by[now]['order'].startswith('no'), key
+
+
+def test_evidence_is_read_from_the_committed_summaries(registry):
+    import evidence
+    by = {e['key']: e for e in registry['items']}
+    for key, names in evidence.EVIDENCE.items():
+        e = by[key]
+        assert e['cls'] == 'varied' and [r.split(':')[0] for r in e['results']] == list(names), key
+        assert check.record_exists(e['record']), key
 
 
 # ---- hand-built cases: the check catches what it should --------------------------------------
@@ -166,7 +209,7 @@ def test_every_non_numeric_decision_is_described(registry):
         assert e['priority'] in (1, 2, 3), key
     top = [k for k in check.NONNUMERIC_KEYS if by[k]['priority'] == 1]
     assert 'choice:tie_plumbing_lowest_callee' in top
-    assert all(by[k]['order'].startswith('yes') for k in top)
+    assert all(by[k]['order'].startswith('was: yes') and by[k]['resolved_by'] for k in top)
 
 
 def test_a_non_numeric_decision_without_alternatives_fails(registry):
@@ -273,31 +316,24 @@ def test_protocol_decisions_are_registered(registry):
 
 # ---- the invariance property guard (fast subset; the full run is tools/plan/v23audit/invariance_property.py)
 
-KNOWN_ORDER_EFFECTS = {
-    # (game, transformation, trial): statements whose group-mates change, and the registry decisions
-    # the attribution tool traced them to (tools/plan/v23audit/attribute.py). After the amendment that
-    # makes these decisions order-free, this table must become empty.
-    ('tictactoe', 'order', 2): ([12, 13, 14, 15, 16, 17, 18, 23, 24, 35, 36, 37],
-                                ('choice:consensus_shuffle_from_input_order', 'choice:ind_001')),
-    ('corridor', 'conjuncts', 2): ([12, 13, 14, 25, 28, 31, 32], ('choice:ind_057',)),
-}
+#: (game, transformation, trial) where 12k's groups changed with the writing (#648). V2.3 must not
+#: change on any of them; 12k still does, so the cases still test something.
+ORDER_EFFECTS_OF_12K = (('tictactoe', 'order', 2), ('corridor', 'conjuncts', 2))
 
 
-@pytest.mark.parametrize('case', sorted(KNOWN_ORDER_EFFECTS))
-def test_known_order_effects_are_registered_decisions(case, registry):
+@pytest.mark.parametrize('case', ORDER_EFFECTS_OF_12K)
+def test_12ks_order_effects_are_gone(case):
     import random
     import invariance_property as ip
     from ggp.infix import parse_infix
     from lgref.bench import catalog
     game, kind, trial = case
     forms = parse_infix(open(catalog.game_path(game)).read())
-    base = ip.partition(forms, list(range(len(forms))))
     new, back = ip.TRANSFORMS[kind](forms, random.Random('%s|%s|%d' % (game, kind, trial)))
-    changed, causes = KNOWN_ORDER_EFFECTS[case]
-    assert ip.differences(base, ip.partition(new, back)) == changed
-    by = {e['key']: e for e in registry['items']}
-    for key in causes:
-        assert key in by and by[key]['priority'] in (1, 2), key
+    same = list(range(len(forms)))
+    for method, changes in (('lgref_v23', False), ('lgref_v23_c3f12k', True)):
+        got = ip.differences(ip.partition(forms, same, method), ip.partition(new, back, method))
+        assert bool(got) == changes, method
 
 
 @pytest.mark.parametrize('game', ['montyhall', 'nim', 'tictactoe'])
@@ -320,3 +356,32 @@ def test_differences_compares_group_mates():
     b = frozenset([frozenset([0]), frozenset([1, 2])])
     assert ip.differences(a, a) == []
     assert ip.differences(a, b) == [0, 1, 2]
+
+
+# ---- the tools that keep the registry on the code ----------------------------------------------
+
+def test_line_map_moves_unchanged_lines_only():
+    import remap
+    old, new = ['a', 'b', 'c', 'd'], ['x', 'a', 'b', 'C', 'd']
+    assert remap.line_map(old, new) == {1: 2, 2: 3, 4: 5}
+    text, lost = remap.remap_text('lgref/a/b.py:2 lgref/a/b.py:3 lgref/a/b.py:1-4', lambda p: remap.line_map(old, new))
+    assert text == 'lgref/a/b.py:3 lgref/a/b.py:3 lgref/a/b.py:2-5' and lost == ['lgref/a/b.py:3']
+
+
+def test_older_methods_cache_key_reads_every_field():
+    """Two nodes that differ in one field, or in order, must not share a cached consensus."""
+    import older_methods as om
+    from lgref.identify.clauses import normalize
+    a, b = normalize([('p', 'a'), ('<=', ('q', '?x'), ('p', '?x'))])
+    before = om.node_text(b)
+    assert before != om.node_text(a) and before == om.node_text(b)
+    b.fluents_read = set(b.fluents_read) | {'new'}
+    assert om.node_text(b) != before
+    calls, count = [], {'hit': 0, 'miss': 0}
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        f = om.cached(lambda nodes, seed=0, weights=None: calls.append(seed) or {'n': len(nodes)}, d, count)
+        assert f([a, b], seed=1) == f([a, b], seed=1) == {'n': 2}
+        f([b, a], seed=1)
+        f([a, b], seed=2)
+    assert calls == [1, 1, 2] and count == {'hit': 1, 'miss': 3}

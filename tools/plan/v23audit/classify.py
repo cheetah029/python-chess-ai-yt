@@ -15,7 +15,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import autoclass  # noqa: E402
+import amendment as am  # noqa: E402
 import decisions as dec  # noqa: E402
+import evidence as ev  # noqa: E402
 import extract  # noqa: E402
 import independent  # noqa: E402
 import nodemap  # noqa: E402
@@ -57,7 +59,71 @@ def decide(item):
     return ('UNDECIDED', '', '', '')
 
 
-def build(trace):
+AUDIT_VARIANTS = 'docs/paper-a/runs/sweep_3c/extra/audit_variants.json'
+NEW_CHOICES = 'docs/paper-a/runs/sweep_3c/extra/new_choices.json'
+
+
+def _results(names, tables):
+    """(result lines, record) of the named variants, read from the committed summaries."""
+    lines, record = [], ''
+    for name in names:
+        if name in tables[AUDIT_VARIANTS]:
+            r, path = tables[AUDIT_VARIANTS][name], AUDIT_VARIANTS
+            text = 'against ' + r['against']
+            if 'originals_differ' in r:
+                text += ': groups differ on %d of %d originals' % (len(r['originals_differ']), r['games_grouped'])
+                if r['new_one_statement_groups']:
+                    text += ', %+d one-statement groups' % r['new_one_statement_groups']
+            if 'inputs_differ' in r:
+                text += '%s %d of %d originals and rewrites' % (
+                    ',' if 'originals_differ' in r else ': groups differ on', *r['inputs_differ'])
+            if 'invariance_seed0_vs_12k' in r:
+                i = r['invariance_seed0_vs_12k']
+                text += '; invariance at one seed %d cells better, %d worse of %d' % (
+                    i['better'], i['worse'], i['cells'])
+        elif name in tables[NEW_CHOICES]:
+            r, path = tables[NEW_CHOICES][name], NEW_CHOICES
+            text = 'against V2.3 (12l): groups differ on %d of %d originals' % (len(r['originals_differ']), r['games'])
+        else:
+            raise KeyError('no result for variant ' + name)
+        lines.append('%s: %s' % (name, text))
+        record = record or '%s# "%s"' % (path, name)
+    return lines, record
+
+
+def add_evidence(out, tables):
+    """Mark every entry the sweep varied, add the amendment's decisions, and mark the steps it replaced."""
+    by = {e['key']: e for e in out}
+    for key, names in ev.EVIDENCE.items():
+        e = by[key]                                     # a key that no longer exists is an error
+        e['cls'], e['results'] = dec.V, _results(names, tables)[0]
+        e['record'] = _results(names, tables)[1]
+        e.pop('disclosed', None)
+    for key, d in am.AMENDMENT.items():
+        new = [p for p in d['places'] if p not in am.SHARED]
+        e = {'key': key, 'kind': 'choice', 'cls': d['cls'], 'note': d['decides'], 'record': d['record'],
+             'where': am.where(*d['places']), 'node_where': am.where(*new) if new else '',
+             'order': 'no: decided by content only', 'exposed': 'none', 'priority': 3, 'found_by': 'audit',
+             'alternatives': d['alternatives']}
+        if d['evidence']:
+            e['results'], record = _results(d['evidence'], tables)
+            e['record'] = e['record'] or record
+        if d['limits']:
+            e['limits'] = d['limits']
+        out.append(e)
+        by[key] = e
+    for key, now in am.RESOLVED.items():
+        by[key]['resolved_by'] = now
+        by[key]['order'] = 'was: %s; V2.3 (12l) no longer takes this step (%s)' % (by[key].get('order', ''), now)
+        if now not in by:
+            raise KeyError(now)
+    return out
+
+
+def build(trace, tables=None):
+    if tables is None:
+        tables = {p: json.load(open(os.path.join(nd.REPO, p), encoding='utf-8'))
+                  for p in (AUDIT_VARIANTS, NEW_CHOICES)}
     items = extract.extract(trace)
     defaults = {(i['file'], i['line'], i['value']) for i in items if i['kind'] == 'default'}
     constants = {(i['file'], i['line'], i['value']) for i in items if i['kind'] == 'constant'}
@@ -111,6 +177,7 @@ def build(trace):
             entry['disclosed'] = 'not varied for V2.3 (audit #648, 2026-12-22); ' + (
                 'varied only for an older version: ' + r['earlier'] if r['earlier'] else 'never varied')
         out.append(entry)
+    add_evidence(out, tables)
     by_key = {e['key']: e for e in out}
     for r in ind:
         if r['status'] in ('new', 'matched'):
@@ -140,7 +207,7 @@ def build(trace):
                 pins.append({'file': rel, 'function': name, 'line': a, 'end': b, 'sha256_16': h,
                              'nodes': sum(1 for n in node_rows if n['key'].startswith(rel + ':')
                                           and a <= int(n['key'].split(':')[1]) <= b)})
-    return {'method': trace['method'], 'independent': ind, 'nodes': node_rows, 'functions': pins, 'frozen': 'e3e9d35465b1af439fb69f4a6a87a876726dd19a',
+    return {'method': trace['method'], 'independent': ind, 'nodes': node_rows, 'functions': pins, 'code': trace.get('commit', ''),
             'traced': trace['done'], 'lines': trace['lines'], 'items': out}
 
 

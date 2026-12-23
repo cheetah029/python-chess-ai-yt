@@ -11,6 +11,7 @@ D23 = 'docs/paper-a/lgref-v23-declaration.md#'
 D22 = 'docs/paper-a/lgref-v22-declaration.md#'
 F21 = 'docs/paper-a/lgref-v21-freeze.md#'
 SW = 'tools/sweep3c/variants.py:'
+EXTRA = 'docs/paper-a/runs/sweep_3c/extra/README.md#'
 SEEDS = 'docs/paper-a/runs/sweep_3c/decision.md### Seed count'
 INV = 'docs/paper-a/protocol.md#'   # the rewrites measure order and naming effects
 
@@ -72,22 +73,22 @@ TABLE = {
     'lgref/identify/clauses.py:83': (S, ARITY + ' (knows/2, knows/3)', '', ''),
     'lgref/identify/clauses.py:156:2': (S, ARITY + ' (a rule has a head and a body)', '', ''),
     'lgref/identify/clauses.py:168:1': (S, 'one predicate with several arities is skipped: ' + UNIQUE, '', ''),
-    'lgref/identify/clauses.py:448:1': (S, ARITY, '', ''),
-    'lgref/identify/clauses.py:459:1': (S, ARITY, '', ''),
-    'lgref/identify/clauses.py:467:2': (S, ARITY, '', ''),
-    'lgref/identify/clauses.py:513:1': (S, ARITY, '', ''),
-    'lgref/identify/clauses.py:521:2': (S, ARITY, '', ''),
-    'lgref/identify/clauses.py:656:1': (S, ARITY + ' (an action with arguments)', '', ''),
-    'lgref/identify/clauses.py:688:2': (N, 'a subject slot needs a class of at least 2 places', '', ''),
-    'lgref/identify/clauses.py:688:1': (S, UNIQUE + ' (two classes of the same best size: no subject)', '', ''),
-    'lgref/identify/clauses.py:728:1': (S, ARITY, '', ''),
-    'lgref/identify/clauses.py:743:1': (S, ARITY, '', ''),
-    'lgref/identify/clauses.py:760:2': (S, ARITY, '', ''),
-    'lgref/identify/clauses.py:775:1': (N, "the terminal closure's default depth 1 (how far terminal's helpers are "
+    'lgref/identify/clauses.py:447:1': (S, ARITY, '', ''),
+    'lgref/identify/clauses.py:458:1': (S, ARITY, '', ''),
+    'lgref/identify/clauses.py:466:2': (S, ARITY, '', ''),
+    'lgref/identify/clauses.py:512:1': (S, ARITY, '', ''),
+    'lgref/identify/clauses.py:520:2': (S, ARITY, '', ''),
+    'lgref/identify/clauses.py:655:1': (S, ARITY + ' (an action with arguments)', '', ''),
+    'lgref/identify/clauses.py:687:2': (N, 'a subject slot needs a class of at least 2 places', '', ''),
+    'lgref/identify/clauses.py:687:1': (S, UNIQUE + ' (two classes of the same best size: no subject)', '', ''),
+    'lgref/identify/clauses.py:727:1': (S, ARITY, '', ''),
+    'lgref/identify/clauses.py:742:1': (S, ARITY, '', ''),
+    'lgref/identify/clauses.py:759:2': (S, ARITY, '', ''),
+    'lgref/identify/clauses.py:774:1': (N, "the terminal closure's default depth 1 (how far terminal's helpers are "
                                            'followed)', '', ''),
-    'lgref/identify/clauses.py:301:1': (S, ARITY, '', ''),
-    'lgref/identify/clauses.py:438:False': (S, 'the polarity of a goal as it is walked', '', ''),
-    'lgref/identify/clauses.py:507:True': (S, 'the polarity of a goal under not', '', ''),
+    'lgref/identify/clauses.py:300:1': (S, ARITY, '', ''),
+    'lgref/identify/clauses.py:437:False': (S, 'the polarity of a goal as it is walked', '', ''),
+    'lgref/identify/clauses.py:506:True': (S, 'the polarity of a goal under not', '', ''),
     # ---- lgref/identify/cluster.py
     'lgref/identify/cluster.py:235:0.0': (S, 'an edge type with no weight contributes nothing', '', ''),
     'lgref/identify/cluster.py:289:True': (S, 'a networkx argument (edge data wanted)', '', ''),
@@ -229,7 +230,7 @@ TABLE = {
     'lgref/identify/v23_lone.py:171:1': (V, "12k's second step: the one group that changes a fluent the statement "
                                             'reads (exactly one writer)', D23 + '## Amendment 12k', ''),
     'lgref/identify/v23_lone.py:173:2': (N, 'part of the minimum group size 2 (choice:min_group_size)', '', ''),
-    'lgref/identify/clauses.py:658:1': (S, 'positions in a term are counted from 1 (after the name)', '', ''),
+    'lgref/identify/clauses.py:657:1': (S, 'positions in a term are counted from 1 (after the name)', '', ''),
     'lgref/identify/cluster.py:328:0.0': (S, 'an empty graph has coverage 0', '', ''),
     'lgref/identify/v2.py:1065:1': (S, UNIQUE, '', ''),
     'lgref/identify/v2.py:1068:1': (S, UNIQUE, '', ''),
@@ -242,8 +243,46 @@ TABLE = {
     'lgref/identify/v23_lone.py:163:1': (N, "12k step 1's 'all users in one group' (choice:12k_users_all_one_group)", '', ''),
     'lgref/identify/v23_lone.py:165:2': (N, 'part of the minimum group size 2 (choice:min_group_size)', '', ''),
 }
+# ---- the order-free amendment 12l (#653), judged 2026-12-23
+AUDIT = 'docs/paper-a/runs/sweep_3c/extra/audit_variants.json# "'
+NEW = 'docs/paper-a/runs/sweep_3c/extra/new_choices.json# "'
+TABLE.update({
+    'lgref/identify/v2.py:464:3': (S, ARITY, '', ''),
+    'lgref/bench/methods.py:1217:0': (S, SEED, '', ''),
+    'lgref/identify/clauses.py:234:1': (S, UNIQUE + ' (the relation fits as an alias in more than one way)', '', ''),
+    'lgref/identify/v2.py:454:3': (S, ARITY, '', ''),
+    'lgref/identify/v2.py:492:2': (S, ARITY + ' (a rule with a body)', '', ''),
+    'lgref/identify/v2.py:1236:1': (S, UNIQUE, '', ''),
+    'lgref/identify/v23.py:364:1': (S, UNIQUE + ' (the callers read the rule differently)', '', ''),
+    'lgref/identify/v23.py:473:2': (S, UNIQUE + ' (the bridge feeds one relation: nothing to choose)', '', ''),
+    'lgref/identify/v23.py:477:1': (S, UNIQUE, '', ''),
+    'lgref/identify/v23.py:1042:1': (S, 'counting', '', ''),
+    'lgref/identify/v23.py:1045:1': (S, UNIQUE, '', ''),
+    'lgref/identify/v23.py:1048:12': (V, 'link weights are rounded to 12 digits before ties are found, as _DIGITS does (6 and 9 change nothing)', AUDIT + 'digits_6"', ''),
+    'lgref/identify/v23.py:1051:1': (S, UNIQUE, '', ''),
+    'lgref/identify/v23_order.py:126:0': (S, 'the name of a term is its place 0', '', ''),
+    'lgref/identify/v23_order.py:127:1': (S, 'arguments are counted from 1 (after the name)', '', ''),
+    'lgref/identify/v23_order.py:128:1': (S, ARITY + ' (a rule: head, then its conditions, which have no order)', '', ''),
+    'lgref/identify/v23_order.py:170:0': (S, 'the width of the largest rank; an empty description gives 0', '', ''),
+    'lgref/identify/v23_order.py:189:2': (S, 'pairs of statements', '', ''),
+    'lgref/identify/v23_order.py:194:2': (S, 'pairs of statements', '', ''),
+    'lgref/identify/v23_order.py:191:0': (S, 'a pair never together counts zero', '', ''),
+    'lgref/identify/v23_order.py:207:1': (V, 'every place of a conclusion counts the same', NEW + 'heads_name_only"', ''),
+    'lgref/identify/v23_order.py:208:1': (V, 'a place where a name meets a term counts as one disagreeing place', NEW + 'heads_name_only"', ''),
+    'lgref/identify/v23_order.py:256:1': (S, UNIQUE + ' (more than one name looks alike)', '', ''),
+})
 # Module constants, by (file, constant name); 'name:value' narrows to one value
 CONSTANTS = {
+    ('lgref/identify/v23_order.py', 'RUNS'): (V, '32 consensus runs (16, 32 and 64 crossed with three shares)',
+                                              AUDIT + 'cg_r32_t0.95"', ''),
+    ('lgref/identify/v23_order.py', 'SHARE'): (V, 'consensus share 0.95 (0.85, 0.9 and 0.95 crossed with three run counts)',
+                                               AUDIT + 'cg_r32_t0.95"', ''),
+    ('lgref/identify/v23_order.py', 'START_ROUNDS'): (
+        V, 'label rounds of the start key: 2 (1, 2, 3 and 6 were compared: 1 left order effects, and 2 kept local '
+        'edits local best); compared at 16 runs, share 0.9', EXTRA + '| combo_localR_alone', ''),
+    ('lgref/identify/v23_order.py', 'UNORDERED'): (S, 'the GDL forms whose parts have no order', '', ''),
+    ('lgref/identify/v23_order.py', '_STATE'): (S, "the amendment's switch, closed outside V2.3", '', ''),
+    ('lgref/identify/v23_order.py', '_KEY_REL'): (S, 'GDL keywords', '', ''),
     ('lgref/identify/cluster.py', 'COVERAGE_TOLERANCE'): (V, 'coverage tolerance', SW + 'cov_tol_', ''),
     ('lgref/identify/cluster.py', 'DEFAULT_WEIGHTS:3.0'): (V, 'legality edge weight', SW + 'w_legality_', ''),
     ('lgref/identify/cluster.py', 'DEFAULT_WEIGHTS:2.5'): (V, 'shared-state edge weight', SW + 'w_shared_state_', ''),
@@ -267,8 +306,11 @@ CONSTANTS = {
     ('lgref/identify/heldout_guard.py', '*'): (M, 'the held-out guard: refuses held-out games before the freeze, never '
                                                   'changes a grouping', '', ''),
     ('lgref/identify/v2.py', 'AFFINITIES'): (S, 'names of the two affinities', '', ''),
-    ('lgref/identify/v2.py', 'CONSENSUS_RUNS'): (V, 'consensus runs', SW + 'runs_', ''),
-    ('lgref/identify/v2.py', 'CONSENSUS_THRESHOLD'): (V, 'consensus share', SW + 'share_', ''),
+    ('lgref/identify/v2.py', 'CONSENSUS_RUNS'): (
+        V, "12k's 16 consensus runs. V2.3 (12l) uses v23_order.RUNS; this value stays only as the divisor of the "
+        'co-assignment share in `affinity`, where a constant factor changes no comparison', SW + 'runs_', ''),
+    ('lgref/identify/v2.py', 'CONSENSUS_THRESHOLD'): (
+        V, "12k's consensus share 0.9; V2.3 (12l) uses v23_order.SHARE", SW + 'share_', ''),
     ('lgref/identify/v2.py', 'POOL_TIE_EPS'): (V, 'pool tie tolerance', SW + 'tie_eps_', ''),
     ('lgref/identify/v2.py', 'SPLIT_RULE'): (B, "the split rule 'components'", '', ''),
     ('lgref/identify/v2.py', 'SPLIT_RULES'): (S, 'names of the split rules', '', ''),
@@ -285,7 +327,7 @@ CONSTANTS = {
 # 12k's rule chain in v23.py: line -> amendment that switched the rules on (each compared on and off)
 CHAIN = {45: 'Amendment 1', 47: 'Amendment 2', 49: 'Amendment 3', 52: 'Amendment 4',
          60: 'Amendment 8', 62: 'Amendment 9', 86: 'Amendment 12', 90: 'Amendment 12', 93: 'Amendment 12',
-         96: 'Amendment 12a⁗', 99: 'Amendment 12k'}
+         96: 'Amendment 12a⁗', 99: 'Amendment 12k', 101: 'Amendment 12l'}
 
 # Hard-coded choices that are not literals (found by reading the traced functions)
 CHOICES = {
@@ -362,7 +404,7 @@ NONNUMERIC = {
                       'no move when the group is not unique', 'the larger group, then the structural hash']),
     'choice:consensus_shuffle_from_input_order': dict(
         cls=N, priority=1,
-        where='lgref/identify/v2.py:132-132 (co_assignment); cluster.weighted_graph adds edges in position '
+        where='lgref/identify/v2.py:132 (co_assignment); cluster.weighted_graph adds edges in position '
               'order (cluster.py:238)',
         decides='each consensus run shuffles the statements with Random(seed) starting from the INPUT order, '
                 "and Louvain visits nodes in that order: a reordered description gives different runs",
@@ -506,12 +548,16 @@ _ALL = ('structural', 'an all-or-nothing check that stops at the first failure; 
                       'the order it checks in')
 _MAX = ('structural', 'a maximum search; ties are collected, not broken by order')
 NODE_LINES = {
+    'lgref/identify/v23.py:472': _IDX,
+    'lgref/identify/v23.py:1027': ('structural', 'each set-aside statement is placed on its own: only statements that '
+                                  'are not set aside are counted, so the loop order does not matter'),
+    'lgref/identify/v23.py:1049': _MAX,
     'lgref/bench/methods.py:177': ('part of', 'choice:min_group_size'),
     'lgref/bench/methods.py:931': _HOLD, 'lgref/bench/methods.py:940': _HOLD, 'lgref/bench/methods.py:941': _HOLD,
-    'lgref/identify/clauses.py:273': _ALL, 'lgref/identify/clauses.py:283': _ALL,
-    'lgref/identify/clauses.py:295': _SUB,
-    'lgref/identify/clauses.py:663': ('part of', 'choice:ind_006'),
-    'lgref/identify/clauses.py:810': ('part of', 'lgref/identify/clauses.py:775:default:1'),
+    'lgref/identify/clauses.py:272': _ALL, 'lgref/identify/clauses.py:282': _ALL,
+    'lgref/identify/clauses.py:294': _SUB,
+    'lgref/identify/clauses.py:662': ('part of', 'choice:ind_006'),
+    'lgref/identify/clauses.py:809': ('part of', 'lgref/identify/clauses.py:774:default:1'),
     'lgref/identify/cluster.py:299': ('part of', 'lgref/identify/cluster.py:125:constant:0.25'),
     'lgref/identify/cluster.py:356': ('part of', 'lgref/identify/cluster.py:322:constant:0.03'),
     'lgref/identify/cluster.py:407': ('part of', 'choice:min_group_size'),
