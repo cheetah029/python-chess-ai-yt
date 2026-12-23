@@ -1,5 +1,2211 @@
 {
  "method": "lgref_v23_c3f12k",
+ "independent": [
+  {
+   "n": 1,
+   "status": "new",
+   "where": "clauses.py:549-556",
+   "decides": "node id = canonical head predicate + \"#\" + file index; every later \"sorted(ids)\" sorts by name, then by index as a STRING (\"p#10\" < \"p#2\")",
+   "order": "names and positions: node ids are name#index and some sorts read them as strings",
+   "exposed": "reorder (statement order); permute where literal order matters; scramble (renaming) (only where a sort on ids feeds a step that is not order-free)",
+   "priority": 2,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "sort by structural signature, then content hash",
+    "sort by position explicitly"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_001",
+   "why": ""
+  },
+  {
+   "n": 2,
+   "status": "matched",
+   "where": "clauses.py:176-201",
+   "decides": "structural predicate aliases (#320): first (variant, base, extra-positions) found in file order (OrderedDict) and `combinations` order wins (`break`)",
+   "order": "yes (order): a predicate that is a variant of two bases takes the base defined first in the file",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "priority": 1,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "refuse when two bases fit",
+    "pick by a content rule"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:alias_first_base",
+   "why": ""
+  },
+  {
+   "n": 3,
+   "status": "new",
+   "where": "clauses.py:184-186",
+   "decides": "a variant may not take a base that is itself a variant of it (mutual-variant guard), else any base",
+   "order": "yes: which of a mutual pair becomes the base follows file order",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "priority": 1,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "neither (no alias for a mutual pair)",
+    "the one with the smaller structural hash"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_003",
+   "why": ""
+  },
+  {
+   "n": 4,
+   "status": "new",
+   "where": "clauses.py:390-404",
+   "decides": "a `next(f(...))` / `init(f(...))` statement's head predicate is the FLUENT name (so `same_head` links all writers of one fluent and node ids carry the fluent name)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "head predicate 'next' for all, or (fluent, kind)"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_004",
+   "why": ""
+  },
+  {
+   "n": 5,
+   "status": "new",
+   "where": "clauses.py:405-425",
+   "decides": "`legal` action type = functor of the move term; subject = constants at the discovered subject slot",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "read subject from every constant"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_005",
+   "why": ""
+  },
+  {
+   "n": 6,
+   "status": "new",
+   "where": "clauses.py:621-628",
+   "decides": "subject slot = the constant class with the MOST distinct constants; at least two; a tie between the top two gives no slot",
+   "order": "no (sorted)",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "most positions",
+    "union of tied classes"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_006",
+   "why": ""
+  },
+  {
+   "n": 7,
+   "status": "new",
+   "where": "clauses.py:671-687",
+   "decides": "\"generic effect\" if ANY subject-slot position holds a variable (or, with no slot, no constant at all)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "ALL positions variable"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_007",
+   "why": ""
+  },
+  {
+   "n": 8,
+   "status": "new",
+   "where": "clauses.py:443-450",
+   "decides": "`or` / `and` bodies read as positive; `not` marks everything under it negated",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "treat disjunction branches separately"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_008",
+   "why": ""
+  },
+  {
+   "n": 9,
+   "status": "new",
+   "where": "clauses.py:451-458",
+   "decides": "a fluent read both positively and negatively in one statement goes into negated_goals, and `graph._shared_state_edges` then treats it as negative only",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "positive if any positive read"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_009",
+   "why": ""
+  },
+  {
+   "n": 10,
+   "status": "new",
+   "where": "clauses.py:509-529",
+   "decides": "piece_types = any subject constant anywhere in the statement, negated parts included",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "positive literals only (as rule_keys does with exclusions)"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_010",
+   "why": ""
+  },
+  {
+   "n": 11,
+   "status": "new",
+   "where": "clauses.py:712-758",
+   "decides": "terminal predicates = keywords + their DIRECT callees (depth 1); `_collect_body_predicates` (292-312) adds fluent names from `true(...)`, so a fluent and a same-named predicate are merged in this closure",
+   "order": "names: a fluent sharing a name with a predicate",
+   "exposed": "scramble (renaming)",
+   "priority": 2,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "separate fluent and predicate namespaces",
+    "unbounded closure"
+   ],
+   "bug": true,
+   "bug_why": "`_collect_body_predicates` is documented as \"Predicate names a body calls\" but adds fluent names from true/next/init, so a fluent and a same-named predicate merge in the terminal closure (V1 code). It reaches V2.3 through F1, whose connectivity reads terminal edges (#61). The depth of 1 itself is documented and was measured on Royal Chess",
+   "declared": "",
+   "key": "choice:ind_011",
+   "why": ""
+  },
+  {
+   "n": 12,
+   "status": "new",
+   "where": "v23.py:927-965",
+   "decides": "which amendments run and in what order: preprocess (aliases, implied) -> fluent flow -> rules 1/2 alternating to a fixed point -> rule 3 once -> plumb_action filter -> alias callers -> twins",
+   "order": "possibly: each step reads the previous one",
+   "exposed": "none expected",
+   "priority": 2,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "rule 3 inside the fixed-point loop",
+    "fluent flow after rules 1/2"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_012",
+   "why": ""
+  },
+  {
+   "n": 13,
+   "status": "matched",
+   "where": "v23.py:749-778",
+   "decides": "an alias (amendment 4) = a relation with exactly one statement, a single positive non-connective literal, head args distinct variables equal to the literal's variables",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "varied",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 6",
+   "earlier": "",
+   "alternatives": [
+    "allow several-literal aliases",
+    "narrow / keyword variants (tested earlier, off)"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "lgref/identify/v23.py:749:default:False",
+   "why": ""
+  },
+  {
+   "n": 14,
+   "status": "new",
+   "where": "v23.py:781-822",
+   "decides": "P1 keeps an alias whose every caller has a terminal/goal head; P2 keeps one whose literal calls a derived relation used elsewhere",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "varied",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 8",
+   "earlier": "",
+   "alternatives": [
+    "either alone (C1/C2), neither"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_014",
+   "why": ""
+  },
+  {
+   "n": 15,
+   "status": "new",
+   "where": "v23.py:831-850",
+   "decides": "alias calls are unfolded inside connectives too, repeatedly (chains)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "top-level only"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_015",
+   "why": ""
+  },
+  {
+   "n": 16,
+   "status": "new",
+   "where": "v23.py:853-864 + 315-319",
+   "decides": "`legal(R, M)` beside a positive `does(R, M)` with identical arguments is dropped (\"implied\")",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "varied",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 4",
+   "earlier": "",
+   "alternatives": [
+    "keep",
+    "drop also when unifiable"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_016",
+   "why": ""
+  },
+  {
+   "n": 17,
+   "status": "matched",
+   "where": "v23.py:630, 238-270",
+   "decides": "relations identical up to name are one class (fixed point) when used by rules 1/2 and twins; class representative = alphabetically smallest name",
+   "order": "no in practice (rep only used for equality tests)",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "no classes"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:class_representative",
+   "why": ""
+  },
+  {
+   "n": 18,
+   "status": "new",
+   "where": "v23.py:631-632, 394-449",
+   "decides": "fluent flow (amendment 7) runs FIRST, before rules 1/2",
+   "order": "possibly: fluent flow runs first",
+   "exposed": "none expected",
+   "priority": 2,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "after rules 1/2",
+    "inside the loop"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_018",
+   "why": ""
+  },
+  {
+   "n": 19,
+   "status": "new",
+   "where": "v23.py:421-428",
+   "decides": "a fluent-flow bridge = `next(F)` passing variable F whole into a call, or ground `next(c)` calling with move variables only",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "any shared variable"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_019",
+   "why": ""
+  },
+  {
+   "n": 20,
+   "status": "new",
+   "where": "v23.py:437 + 336-351",
+   "decides": "fluent flow composes only the bridge's head and `does` into the callee's rules; the bridge's other conditions (guards) are NOT copied",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "copy guards (full composition, as rule 1 does via stub)"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "as declared (amendment 7: \"Other conditions in the bridge (guards) are not copied\")",
+   "key": "choice:ind_020",
+   "why": ""
+  },
+  {
+   "n": 21,
+   "status": "new",
+   "where": "v23.py:430, 446-448",
+   "decides": "a bridge that passes the fluent into SEVERAL relations is recorded as plumbing of the alphabetically first one (`plumbing.setdefault` inside `for name in sorted(bridges)`); `attacher` then sends it to that relation's group",
+   "order": "names: the alphabetically first relation",
+   "exposed": "scramble (renaming)",
+   "priority": 2,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "the group holding most of all callees' rules (content)",
+    "leave the bridge grouped",
+    "refuse when several"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_021",
+   "why": ""
+  },
+  {
+   "n": 22,
+   "status": "new",
+   "where": "v23.py:442-444, 383-386",
+   "decides": "when a rule is reached through several bridges/stubs, the FIRST composition (stub order = occurrence order, i.e. file position) becomes the statement's `raw`; the others only add their features by union (660-670, `action_type` from the first)",
+   "order": "yes: the first composition (stub occurrence order = file position) becomes raw",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "priority": 1,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "read the union of all views in every reader",
+    "pick the composition with the smallest structural hash"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_022",
+   "why": ""
+  },
+  {
+   "n": 23,
+   "status": "matched",
+   "where": "v23.py:360, 374-386",
+   "decides": "rule 1 processes relations in alphabetical order and rewrites `work` as it goes; a rule once viewed is never re-viewed (`if rule_index in views`)",
+   "order": "maybe (names): the first composition to reach a rule is final",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "compute all compositions on the unmodified forms, then iterate"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:name_sorted_rewriting",
+   "why": ""
+  },
+  {
+   "n": 24,
+   "status": "new",
+   "where": "v23.py:366-372",
+   "decides": "rule 1 needs EVERY occurrence of the relation (class) to be the single call of a pass-through stub at its call position",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "majority of occurrences",
+    "any occurrence"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_024",
+   "why": ""
+  },
+  {
+   "n": 25,
+   "status": "new",
+   "where": "v23.py:301-311",
+   "decides": "a stub = next/legal head, only `does` literals plus exactly one call, call arguments all variables, head variables covered by call + does",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "allow other guard literals"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_025",
+   "why": ""
+  },
+  {
+   "n": 26,
+   "status": "new",
+   "where": "v23.py:322-333",
+   "decides": "a composed `does(R, M)` whose move variable occurs nowhere else is dropped",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "keep"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_026",
+   "why": ""
+  },
+  {
+   "n": 27,
+   "status": "new",
+   "where": "v23.py:478-483",
+   "decides": "rule 2 applies only when exactly one (role position, move position) pair is consistent over ALL calls; the `does` is put first in the body",
+   "order": "no (body position of does is only read by order-sensitive readers, see 31)",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "majority of calls",
+    "append last"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_027",
+   "why": ""
+  },
+  {
+   "n": 28,
+   "status": "new",
+   "where": "v23.py:575-617",
+   "decides": "rule 3 (copies): an unreachable relation with exactly ONE fluent-shaped head position becomes a `next`; move position chosen before role, \"so an all-variable position is a role\"; a does only if exactly one of each",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "allow several fluent positions",
+    "role first"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_028",
+   "why": ""
+  },
+  {
+   "n": 29,
+   "status": "new",
+   "where": "v23.py:530-546",
+   "decides": "\"reachable\" = called, at any depth, from statements headed by legal/next/terminal/goal/sees/init",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "include role/base/input heads"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_029",
+   "why": ""
+  },
+  {
+   "n": 30,
+   "status": "new",
+   "where": "v23.py:902-924",
+   "decides": "a copy is set aside with its twin only if its canonical view equals EXACTLY ONE live statement (several matches: not set aside)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "attach to the majority group of all matches"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_030",
+   "why": ""
+  },
+  {
+   "n": 31,
+   "status": "matched",
+   "where": "v23.py:942-944",
+   "decides": "plumb_action: a stub whose `does` names an action (not a bare variable) is NOT plumbing, it stays in the grouping",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "all stubs plumbing",
+    "none"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:a9_f2_test",
+   "why": ""
+  },
+  {
+   "n": 32,
+   "status": "new",
+   "where": "v23.py:962-964 + 709-718",
+   "decides": "varmove: a variable is never an action name (removed from actions_read / action_type)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "varied",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 2",
+   "earlier": "",
+   "alternatives": [
+    "keep as a wildcard action"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_032",
+   "why": ""
+  },
+  {
+   "n": 33,
+   "status": "new",
+   "where": "v23.py:686-688",
+   "decides": "the vocabulary (aliases #320, subject slots, terminal closure) of a viewed game is re-derived from the FIRST view form of each statement, not from the original text",
+   "order": "yes, through #22 (the first view form)",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "priority": 1,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "derive the vocabulary from the original statements",
+    "from all views"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_033",
+   "why": ""
+  },
+  {
+   "n": 34,
+   "status": "new",
+   "where": "methods.py:897-907",
+   "decides": "set-aside statements (plumbing, twins, aliases) are removed BEFORE the consensus, graph and grouping (they change edge weights, the ubiquity cut and coverage calibration) and re-attached afterwards",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "varied",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 2",
+   "earlier": "",
+   "alternatives": [
+    "group them normally",
+    "attach before definitions_whole"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_034",
+   "why": ""
+  },
+  {
+   "n": 35,
+   "status": "new",
+   "where": "graph.py:97-116, cluster.py:206-243",
+   "decides": "the six edge types and their SUM into one weight (edge kinds added, directed predicate edges both ways => a mutual call counts twice)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "max over edge kinds",
+    "count a mutual call once"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_035",
+   "why": ""
+  },
+  {
+   "n": 36,
+   "status": "new",
+   "where": "graph.py:148-156",
+   "decides": "same_head edges skipped between statements whose subject sets are both non-empty and disjoint",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "always link",
+    "link only identical subjects"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_036",
+   "why": ""
+  },
+  {
+   "n": 37,
+   "status": "new",
+   "where": "graph.py:165-196",
+   "decides": "temporal edges skip a statement's own read-then-write and ubiquitous fluents",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "keep"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_037",
+   "why": ""
+  },
+  {
+   "n": 38,
+   "status": "matched",
+   "where": "graph.py:205-208",
+   "decides": "ubiquitous-fluent cut uses `>= cutoff` and is skipped below 20 statements (operator and the existence of the skip)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "`>`",
+    "no skip"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "lgref/identify/graph.py:65:constant:20",
+   "why": ""
+  },
+  {
+   "n": 39,
+   "status": "new",
+   "where": "graph.py:234-235",
+   "decides": "shared_state edges only between POSITIVE readers",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "all readers"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_039",
+   "why": ""
+  },
+  {
+   "n": 40,
+   "status": "new",
+   "where": "graph.py:245-255",
+   "decides": "legality edge: legal(action) <-> ANY statement reading that action via does (not only next statements)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "next statements only"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_040",
+   "why": ""
+  },
+  {
+   "n": 41,
+   "status": "matched",
+   "where": "v2.py:55",
+   "decides": "C7: terminal edge switched off in every graph V2 builds",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "keep at V1's 0.5"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "lgref/identify/v2.py:55:constant:0.0",
+   "why": ""
+  },
+  {
+   "n": 42,
+   "status": "matched",
+   "where": "methods.py:117-118 / cluster.py:252-272",
+   "decides": "community detector = networkx Louvain (modularity)",
+   "order": "yes (order): Louvain's result depends on node insertion order; the consensus averages it over 16 shuffles but does not remove it",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "priority": 1,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "Leiden (already wired, `leiden_detector`), Infomap, label propagation"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:community_detector",
+   "why": ""
+  },
+  {
+   "n": 43,
+   "status": "matched",
+   "where": "cluster.py:333-360",
+   "decides": "resolution = the largest whose coverage (core statements only) stays within tolerance of the coverage at lo, by geometric bisection; `>= floor` keeps a tie",
+   "order": "maybe (coverage is from order-dependent Louvain)",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "modularity-optimal resolution",
+    "fixed resolution"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "lgref/identify/cluster.py:355:literal:0.5",
+   "why": ""
+  },
+  {
+   "n": 44,
+   "status": "matched",
+   "where": "cluster.py:389-395",
+   "decides": "generic board updates are held out of the partition and re-attached as shared members",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "partition everything (`detect(overlap=False)`)"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "lgref/identify/cluster.py:365:default:True",
+   "why": ""
+  },
+  {
+   "n": 45,
+   "status": "matched",
+   "where": "cluster.py:407-409",
+   "decides": "communities of one statement are dropped",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "keep singletons"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:min_group_size",
+   "why": ""
+  },
+  {
+   "n": 46,
+   "status": "matched",
+   "where": "v2.py:117-118",
+   "decides": "run seeds = 16*seed + i; the SAME seed drives the shuffle, the resolution search and Louvain",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "independent streams"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:seed_derivation",
+   "why": ""
+  },
+  {
+   "n": 47,
+   "status": "matched",
+   "where": "v2.py:128-131",
+   "decides": "each consensus run shuffles the statement list with `random.Random(s)` starting from FILE order",
+   "order": "yes (order): a reordered file gives different shuffled orders, hence different counts",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "priority": 1,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "sort by a content key first, then shuffle"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:consensus_shuffle_from_input_order",
+   "why": ""
+  },
+  {
+   "n": 48,
+   "status": "new",
+   "where": "v2.py:136-140",
+   "decides": "co-assignment counts only CORE members of each run's communities (shared members ignored)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "include shared"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_048",
+   "why": ""
+  },
+  {
+   "n": 49,
+   "status": "new",
+   "where": "v2.py:158-169",
+   "decides": "consensus communities = connected components (single linkage) of pairs at or above the share (`>= threshold - 1e-12`)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "average linkage of the share",
+    "cliques",
+    "> instead of >="
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_049",
+   "why": ""
+  },
+  {
+   "n": 50,
+   "status": "matched",
+   "where": "cluster.py:282-301",
+   "decides": "shared members (C10 / overlap step) on the consensus partition: share of weighted degree `>=` threshold, also for statements in no community",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "`>`",
+    "only partitioned statements"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "lgref/identify/cluster.py:125:constant:0.25",
+   "why": ""
+  },
+  {
+   "n": 51,
+   "status": "new",
+   "where": "cluster.py:616-636",
+   "decides": "a held-out generic statement is shared into EVERY community it has an edge to",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "strongest community only"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_051",
+   "why": ""
+  },
+  {
+   "n": 52,
+   "status": "new",
+   "where": "v2.py:1566-1567",
+   "decides": "setup group (C8) = the `init` statements only (role facts join only via 12k)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "init + role + static facts"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_052",
+   "why": ""
+  },
+  {
+   "n": 53,
+   "status": "new",
+   "where": "v2.py:1510-1525",
+   "decides": "checked K: the method runs `identify` twice, the second with K limited to the keys `k_needed` finds in the first pass's grouping",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "varied",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 12 ",
+   "earlier": "",
+   "alternatives": [
+    "K always",
+    "K never"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_053",
+   "why": ""
+  },
+  {
+   "n": 54,
+   "status": "new",
+   "where": "v2.py:565-574",
+   "decides": "k_needed: a key is needed if ANY statement left with it sits in a group where no OTHER statement reads that action",
+   "order": "no (set loop with break)",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "ALL left statements"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_054",
+   "why": ""
+  },
+  {
+   "n": 55,
+   "status": "new",
+   "where": "v2.py:629-656",
+   "decides": "rule key = the ONE action a statement is about (legal head or does); subject only when exactly one subject constant is mentioned (positive literals and head, exclusions=True), else None",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "multi-action keys",
+    "subject from any constant"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_055",
+   "why": ""
+  },
+  {
+   "n": 56,
+   "status": "new",
+   "where": "v2.py:657-665",
+   "decides": "subject parts (amendment 9b): helper definitions whose every clause names exactly one subject in its head constants, >= 2 subjects; key (action, subject) if one action else a hash of predicate name + subject",
+   "order": "no for membership (the hash is only an identity)",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "split also with one subject"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_056",
+   "why": ""
+  },
+  {
+   "n": 57,
+   "status": "new",
+   "where": "v2.py:458-475 + 428-443",
+   "decides": "action family = 2+ statements reading `does` that are identical after the action term is replaced by a placeholder and variables are numbered by FIRST OCCURRENCE in BODY ORDER (body NOT sorted)",
+   "order": "yes: the ORDER OF LITERALS inside one statement changes its canonical form",
+   "exposed": "permute (literal order inside a statement); reorder only if it reorders literals",
+   "priority": 1,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "canonicalise with the body sorted by shape, as v23._canonical_form does"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_057",
+   "why": ""
+  },
+  {
+   "n": 58,
+   "status": "new",
+   "where": "v2.py:1590",
+   "decides": "a family key OVERRIDES the statement's action key (`keys.update(families)`)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "keep action key, families as subgroups"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_058",
+   "why": ""
+  },
+  {
+   "n": 59,
+   "status": "new",
+   "where": "v2.py:520-541",
+   "decides": "K withholds family members of a key whose own group would keep 1..floor statements; with 'own_change' only members that read their own fluent positively and do not merely persist it; a family left with < 2 dissolves",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "varied",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 12 ",
+   "earlier": "",
+   "alternatives": [
+    "withhold all members",
+    "'own'",
+    "'any'"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_059",
+   "why": ""
+  },
+  {
+   "n": 60,
+   "status": "new",
+   "where": "v2.py:688-707",
+   "decides": "key_level: one group per key (setup excluded); a community's unkeyed rest kept together",
+   "order": "no (part order sorted by key incl. action names, but order unused for membership)",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "merge keys with the same action"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_060",
+   "why": ""
+  },
+  {
+   "n": 61,
+   "status": "matched",
+   "where": "v2.py:703-704 + 1592-1595",
+   "decides": "F1: the unkeyed rest is split into connected pieces using graph.neighbours over ALL edge types, including terminal edges, which carry weight 0 in C7 (and co_activation / co_use, empty)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "use only edges with positive C7 weight"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "as declared (amendment 9: \"any edge, of any type\")",
+   "key": "choice:a9_connectivity",
+   "why": ""
+  },
+  {
+   "n": 62,
+   "status": "matched",
+   "where": "v2.py:774-791",
+   "decides": "consumer placement (C13): only a DERIVED unkeyed statement (not facts) moves; to its callers' single group of 2+; if several, to its KEYED callers' single group",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "facts too",
+    "majority group"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:consumer_keyed_wins",
+   "why": ""
+  },
+  {
+   "n": 63,
+   "status": "new",
+   "where": "v2.py:1124-1131",
+   "decides": "attach fragments = one-statement groups plus unplaced statements (incl. consensus-shared members), groups of 2+ only as targets",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "let fragments join fragments first"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_063",
+   "why": ""
+  },
+  {
+   "n": 64,
+   "status": "matched",
+   "where": "v2.py:1139-1153",
+   "decides": "a fragment joins the group of 2+ with the highest MEAN C7 weight (mean, not total or max); weight 0 is never a join",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "total weight",
+    "max edge"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:linkage",
+   "why": ""
+  },
+  {
+   "n": 65,
+   "status": "matched",
+   "where": "v2.py:1171-1172, 1068-1078",
+   "decides": "on a tie: secondary key = largest TOTAL weight, then the LARGEST group",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "smallest group",
+    "mean of shared-neighbour counts"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:secondary_tie_total_then_size",
+   "why": ""
+  },
+  {
+   "n": 66,
+   "status": "matched",
+   "where": "v2.py:1173-1179, 1056-1065, 1032-1047",
+   "decides": "then the group with the SMALLEST SHA-256 of the name-free structural signatures; equal hashes (strict) -> the fragment stays alone",
+   "order": "no for order/names, but an arbitrary pick (hash order is a fixed pseudo-random choice)",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "leave every remaining tie alone",
+    "place by a further content key (caller/flow relation)"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:tie_structural_hash",
+   "why": ""
+  },
+  {
+   "n": 67,
+   "status": "new",
+   "where": "v2.py:1183-1200",
+   "decides": "orphans (no positive weight to a group) join each other by best mean weight, connected components",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "leave orphans alone"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_067",
+   "why": ""
+  },
+  {
+   "n": 68,
+   "status": "new",
+   "where": "v2.py:1156-1160",
+   "decides": "pooling (12b) is decided BEFORE ordinary attachment, on the same fragment set",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "after attachment"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_068",
+   "why": ""
+  },
+  {
+   "n": 69,
+   "status": "matched",
+   "where": "v2.py:1340-1342",
+   "decides": "pool a free (unkeyed, families count as keyed) fragment when its best weight to another free fragment is positive and `>=` its best weight to any group",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "`>`"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:pool_ties_go_to_pool",
+   "why": ""
+  },
+  {
+   "n": 70,
+   "status": "new",
+   "where": "v2.py:1322-1329",
+   "decides": "frame guard (12i): a frame fragment whose enders all lie in ONE group of 2+ (none unplaced) is treated as keyed, never pooled",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "varied",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 12 ",
+   "earlier": "",
+   "alternatives": [
+    "any enders in one group (majority)"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_070",
+   "why": ""
+  },
+  {
+   "n": 71,
+   "status": "new",
+   "where": "v2.py:1253-1274",
+   "decides": "frame enders = definitions of relations the frame reads under negation (not true/does/distinct) + other non-frame `next` writers of its fluent",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "include positive guards"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_071",
+   "why": ""
+  },
+  {
+   "n": 72,
+   "status": "new",
+   "where": "v2.py:1352-1363",
+   "decides": "pooled fragments join ALL partners at their best positive weight; components become groups",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "best partner only"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_072",
+   "why": ""
+  },
+  {
+   "n": 73,
+   "status": "new",
+   "where": "v2.py:1368-1370, 1277-1288",
+   "decides": "owns guard (12d): a pooled component every member of which is called from outside it is dropped",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "varied",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 12 ",
+   "earlier": "",
+   "alternatives": [
+    "require only one member unowned"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_073",
+   "why": ""
+  },
+  {
+   "n": 74,
+   "status": "new",
+   "where": "v2.py:1371-1374",
+   "decides": "tie guard (12j): a component is kept if ANY member is tie-placed",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "varied",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 12a⁗",
+   "earlier": "",
+   "alternatives": [
+    "ALL members",
+    "majority"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_074",
+   "why": ""
+  },
+  {
+   "n": 75,
+   "status": "new",
+   "where": "v2.py:1300-1308",
+   "decides": "placement_gap: a fragment whose best group weight is 0 (or tied) counts as gap 0, i.e. tie-placed",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "treat \"no positive group\" separately"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_075",
+   "why": ""
+  },
+  {
+   "n": 76,
+   "status": "new",
+   "where": "v2.py:1614-1615, 799-819",
+   "decides": "majority 'alone' (iii): EVERY one-statement group (not only hash-tie leftovers, despite the docstring at 1498-1500) with a strict-majority action among its keyed direct callers joins that action's subject-free key group of 2+",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 4",
+   "alternatives": [
+    "only strict-tie leftovers (as declared)",
+    "plurality"
+   ],
+   "bug": true,
+   "bug_why": "declared (V2.2 amendment 4 (iii)) \"only for fragments the tie keys leave alone\"; place_alone runs on EVERY one-statement group outside setup (v2.py:807-810), e.g. a key with a single statement. Inherited from V2.2",
+   "declared": "",
+   "key": "choice:ind_076",
+   "why": ""
+  },
+  {
+   "n": 77,
+   "status": "matched",
+   "where": "v2.py:727-736",
+   "decides": "majority = strict (> half) of keyed direct callers; family-keyed callers count with their FAMILY key as the \"action\", so the target can be a family group",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "plurality",
+    "map family keys back to actions"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "lgref/identify/v2.py:734:literal:2",
+   "why": ""
+  },
+  {
+   "n": 78,
+   "status": "matched",
+   "where": "v2.py:739-746",
+   "decides": "generic_group returns the FIRST group in list order holding a (action, None) key; list order is `attach`'s (groups sorted by node-id strings)",
+   "order": "maybe (names/order): only matters if two groups hold such statements, which key_level normally prevents",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "refuse when two"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:first_group_found",
+   "why": ""
+  },
+  {
+   "n": 79,
+   "status": "new",
+   "where": "v2.py:1616-1621 + 876-882",
+   "decides": "definitions kept whole: definitions are statements with one head predicate, EXCEPT legal/next/init/goal/terminal; `role` and `sees` heads are NOT excluded (all role facts are one definition)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 6",
+   "alternatives": [
+    "exclude role/sees too"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "as declared (V2.2 amendment 6 change 2 excepts only legal, next, init, goal and terminal; role and sees definitions are included)",
+   "key": "choice:ind_079",
+   "why": ""
+  },
+  {
+   "n": 80,
+   "status": "new",
+   "where": "v2.py:874",
+   "decides": "pure_only: action-linked predicates are skipped by definitions-whole",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 7",
+   "alternatives": [
+    "include them"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_080",
+   "why": ""
+  },
+  {
+   "n": 81,
+   "status": "matched",
+   "where": "v2.py:890-902",
+   "decides": "round 6 (a): a definition unit in a group holding one of its keyed callers goes to the group with the most DISTINCT keys among its keyed callers, then most of its own statements",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "most callers",
+    "weight"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:definitions_whole_order",
+   "why": ""
+  },
+  {
+   "n": 82,
+   "status": "matched",
+   "where": "v2.py:903-907",
+   "decides": "otherwise: the group holding most of its statements",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "heaviest group"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:definitions_whole_order",
+   "why": ""
+  },
+  {
+   "n": 83,
+   "status": "matched",
+   "where": "v2.py:908-916",
+   "decides": "tie: largest total C7 weight from its statements, then the LARGEST group",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "smallest group"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:definitions_whole_order",
+   "why": ""
+  },
+  {
+   "n": 84,
+   "status": "matched",
+   "where": "v2.py:917-927",
+   "decides": "then smallest SHA-256 digest of (structural signatures of the definition, of the group); equal -> the definition becomes its own group",
+   "order": "no for order/names; arbitrary pick",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "stay split",
+    "own group directly"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:definitions_whole_order",
+   "why": ""
+  },
+  {
+   "n": 85,
+   "status": "matched",
+   "where": "v2.py:943-944, 983-1013",
+   "decides": "strays (9a'): a one-statement plain helper joins the group holding most of its direct callers; tie -> larger group; still tied -> stays",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "stay on any tie"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:strays_count_then_size",
+   "why": ""
+  },
+  {
+   "n": 86,
+   "status": "new",
+   "where": "v2.py:1614-1621",
+   "decides": "step order on the keyed level: key_level -> consumer placement -> pooling -> attachment -> place_alone -> definitions-whole -> strays",
+   "order": "possibly: each step reads the previous grouping",
+   "exposed": "none expected",
+   "priority": 2,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "definitions-whole before attachment",
+    "strays before definitions-whole"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_086",
+   "why": ""
+  },
+  {
+   "n": 87,
+   "status": "disputed",
+   "where": "v2.py:1622, 1528-1531",
+   "decides": "final group order: by size, then statement positions (display order only; also the index space used by `also_used_by` and 12k's move records)",
+   "order": "yes (order) but membership unaffected",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "priority": 1,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "content order"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "",
+   "why": "display order only: group membership does not depend on it (the index space it gives is read for listing and move records)"
+  },
+  {
+   "n": 88,
+   "status": "new",
+   "where": "methods.py:906-907 / v23.py:975-1015",
+   "decides": "plumbing, twins and aliases are re-attached AFTER definitions-whole and strays, BEFORE 12k",
+   "order": "possibly",
+   "exposed": "none expected",
+   "priority": 2,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "attach set-aside statements before the rule level is final"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_088",
+   "why": ""
+  },
+  {
+   "n": 89,
+   "status": "matched",
+   "where": "v23.py:996-998, 1001-1007",
+   "decides": "plumbing joins the group holding MOST of its callee relation's statements (count, not weight)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "weight",
+    "caller groups"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:plumbing_count_aggregation",
+   "why": ""
+  },
+  {
+   "n": 90,
+   "status": "matched",
+   "where": "v23.py:1004-1007, 996-998",
+   "decides": "count tie: the group holding the LOWEST-POSITIONED statement of the callee (members in file-index order); for an alias, the first caller in file order",
+   "order": "yes (order)",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "priority": 1,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "weight, then structural hash",
+    "leave alone on ties"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:tie_plumbing_lowest_callee",
+   "why": ""
+  },
+  {
+   "n": 91,
+   "status": "disputed",
+   "where": "v23.py:990-991",
+   "decides": "a twin joins its live twin's group (always, no count)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "none proposed"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "",
+   "why": "no alternative: a twin is by definition grouped with its live twin"
+  },
+  {
+   "n": 92,
+   "status": "new",
+   "where": "v23.py:1008-1010",
+   "decides": "a set-aside statement with no member in any group becomes a group of its own (then 12k may move it)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "setup group"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_092",
+   "why": ""
+  },
+  {
+   "n": 93,
+   "status": "matched",
+   "where": "v23_lone.py:154-157",
+   "decides": "12k: a lone `role` statement joins the setup group (only if one exists)",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "leave alone",
+    "join the group that reads role"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:12k_role_to_setup",
+   "why": ""
+  },
+  {
+   "n": 94,
+   "status": "matched",
+   "where": "v23_lone.py:158-167",
+   "decides": "priority: users first; if a lone statement HAS users but they are in several groups (or any is in setup), it stays alone and the fluent rule is NOT tried",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "fall back to the fluent rule"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "as declared (amendment 12k: step 2 only when nothing uses it; step 4 \"otherwise it stays alone\")",
+   "key": "choice:12k_step_order",
+   "why": ""
+  },
+  {
+   "n": 95,
+   "status": "new",
+   "where": "v23_lone.py:158",
+   "decides": "users = statements whose body calls the lone statement's head predicate (by raw name, not canonical alias), keywords excluded",
+   "order": "names only in the sense of matching a predicate name, no order",
+   "exposed": "scramble (renaming)",
+   "priority": 2,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "read through #320 aliases"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_095",
+   "why": ""
+  },
+  {
+   "n": 96,
+   "status": "new",
+   "where": "v23_lone.py:160-161",
+   "decides": "any user in the setup group blocks the move",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "ignore setup users"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_096",
+   "why": ""
+  },
+  {
+   "n": 97,
+   "status": "matched",
+   "where": "v23_lone.py:162-166",
+   "decides": "target needs ALL users in exactly ONE group, of size >= 2",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "majority of users"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:12k_users_all_one_group",
+   "why": ""
+  },
+  {
+   "n": 98,
+   "status": "new",
+   "where": "v23_lone.py:168-174",
+   "decides": "fluent rule: join the ONE group (of 2+) changing a fluent the statement reads; several writer groups -> stays",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "most writers",
+    "weight"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_098",
+   "why": ""
+  },
+  {
+   "n": 99,
+   "status": "new",
+   "where": "v23_lone.py:46-53, 85-86",
+   "decides": "Flow reads `not` and `or` bodies as reads (a negated `true` counts), `and` is not flattened",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "positive reads only",
+    "flatten `and`"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_099",
+   "why": ""
+  },
+  {
+   "n": 100,
+   "status": "disputed",
+   "where": "v23_lone.py:79-131",
+   "decides": "read / write positions traced through shared variables to a fixed point; writes seeded only from `next(V)` with a variable argument plus ground `next` heads",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "none proposed"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "",
+   "why": "a fixed point of shared-variable tracing: not a choice (no alternative computes the same reading differently)"
+  },
+  {
+   "n": 101,
+   "status": "new",
+   "where": "methods.py:953",
+   "decides": "12k reads the ORIGINAL statements (`nodes`), not the V2.3 view forms everything else used",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "read the V2.3 view forms, as every other step does"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "not declared either way: the 12k declaration does not say which statements it reads; a choice that was never stated",
+   "key": "choice:ind_101",
+   "why": ""
+  },
+  {
+   "n": 102,
+   "status": "new",
+   "where": "v23_lone.py:178-186",
+   "decides": "lone statements only join groups of 2+ (never another lone one); all decided on the input grouping",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "chain lone placements"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_102",
+   "why": ""
+  },
+  {
+   "n": 103,
+   "status": "disputed",
+   "where": "methods.py:951-952",
+   "decides": "12k requires core == groups and raises otherwise",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "none proposed"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "",
+   "why": "a consistency check that raises; it decides nothing"
+  },
+  {
+   "n": 104,
+   "status": "matched",
+   "where": "v2.py:187-235",
+   "decides": "C2 hierarchy: average linkage (total weight / size product), all tied best pairs merged at once",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "complete / single linkage"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:linkage",
+   "why": ""
+  },
+  {
+   "n": 105,
+   "status": "matched",
+   "where": "v2.py:240-243",
+   "decides": "C3 name tokens: head predicate split on \"_\", tokens longer than 2 letters",
+   "order": "names, by design",
+   "exposed": "scramble (renaming)",
+   "priority": 2,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "other tokenisers"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "lgref/identify/v2.py:243:literal:2",
+   "why": ""
+  },
+  {
+   "n": 106,
+   "status": "disputed",
+   "where": "v2.py:1549-1552",
+   "decides": "merge candidates listed in position order",
+   "order": "yes (order), listing only",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "priority": 1,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "none proposed"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "",
+   "why": "candidate listing order only (the ablation pool), no membership"
+  },
+  {
+   "n": 107,
+   "status": "disputed",
+   "where": "methods.py:690-695",
+   "decides": "one 'display' candidate per displayed group except setup; a displayed group equal to a pool candidate is the pool's",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "none proposed"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "",
+   "why": "bookkeeping of display candidates; decides no group"
+  },
+  {
+   "n": 108,
+   "status": "new",
+   "where": "cluster.py:451-496, 499-613",
+   "decides": "ownership split: a test site = a non-only conjunct whose variables are bound elsewhere; guards = predicates tested by exactly one other unit; protected = called from outside",
+   "order": "no",
+   "exposed": "none",
+   "priority": 3,
+   "cls": "NOT VARIED",
+   "record": "",
+   "earlier": "",
+   "alternatives": [
+    "none proposed"
+   ],
+   "bug": false,
+   "bug_why": "",
+   "declared": "",
+   "key": "choice:ind_108",
+   "why": ""
+  }
+ ],
  "frozen": "e3e9d35465b1af439fb69f4a6a87a876726dd19a",
  "traced": [
   [
@@ -9560,7 +11766,10 @@
    "key": "lgref/identify/cluster.py:125:constant:0.25",
    "cls": "being screened",
    "note": "a statement is also shared with a second community when 25% of its edge weight goes there",
-   "record": ""
+   "record": "",
+   "independent": [
+    50
+   ]
   },
   {
    "file": "lgref/identify/cluster.py",
@@ -10341,7 +12550,10 @@
    "cls": "NOT VARIED",
    "note": "the resolution search bisects in log space (geometric mean); a linear midpoint was never tried",
    "record": "",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    43
+   ]
   },
   {
    "file": "lgref/identify/cluster.py",
@@ -10418,7 +12630,10 @@
    "cls": "NOT VARIED",
    "note": "generic board updates held out of the partition and reattached to every community they serve (hold_out_generic)",
    "record": "",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    44
+   ]
   },
   {
    "file": "lgref/identify/cluster.py",
@@ -11033,7 +13248,10 @@
    "key": "lgref/identify/graph.py:65:constant:20",
    "cls": "being screened",
    "note": "below 20 statements the hub cut is skipped",
-   "record": ""
+   "record": "",
+   "independent": [
+    38
+   ]
   },
   {
    "file": "lgref/identify/graph.py",
@@ -12189,7 +14407,10 @@
    "key": "lgref/identify/v2.py:55:constant:0.0",
    "cls": "varied",
    "note": "the ending edge is off",
-   "record": "tools/sweep3c/variants.py:w_terminal_"
+   "record": "tools/sweep3c/variants.py:w_terminal_",
+   "independent": [
+    41
+   ]
   },
   {
    "file": "lgref/identify/v2.py",
@@ -12867,7 +15088,10 @@
    "cls": "NOT VARIED",
    "note": "a name token must be longer than 2 characters (C3/C9 name tokens)",
    "record": "",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    105
+   ]
   },
   {
    "file": "lgref/identify/v2.py",
@@ -14687,7 +16911,10 @@
    "note": "majority action means a strict majority (more than half) of keyed callers",
    "record": "",
    "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 4",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 4"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 4",
+   "independent": [
+    77
+   ]
   },
   {
    "file": "lgref/identify/v2.py",
@@ -22155,7 +24382,10 @@
    "key": "lgref/identify/v23.py:749:default:False",
    "cls": "varied",
    "note": "amendment 4's full alias reading (narrow and keyword-only were compared in amendments 4 and 6)",
-   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 6"
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 6",
+   "independent": [
+    13
+   ]
   },
   {
    "file": "lgref/identify/v23.py",
@@ -24912,7 +27142,10 @@
    "cls": "NOT VARIED",
    "note": "12k step 3: a lone role fact joins the setup group (staying alone was the 12j behaviour, compared as 12j against 12k only together with steps 1-2)",
    "record": "",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    93
+   ]
   },
   {
    "key": "choice:12k_step_order",
@@ -24920,7 +27153,11 @@
    "cls": "NOT VARIED",
    "note": "12k tries the users step before the writer step (the reverse order changes results: its mutation test fails 2 tests); never measured on the dev games",
    "record": "",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    94
+   ],
+   "declared": "as declared (amendment 12k: step 2 only when nothing uses it; step 4 \"otherwise it stays alone\")"
   },
   {
    "key": "choice:12k_users_all_one_group",
@@ -24928,49 +27165,63 @@
    "cls": "NOT VARIED",
    "note": "12k step 1: a lone helper joins its users' group only when ALL its users sit in one group (a majority of users was never tried)",
    "record": "",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    97
+   ]
   },
   {
    "key": "choice:a2_plumbing_tie",
    "kind": "choice",
    "cls": "being screened",
    "note": "amendment 2 (a): plumbing re-attaches to the most callee rules, ties to the lowest position (alternative: keep the stub)",
-   "record": ""
+   "record": "",
+   "found_by": "audit"
   },
   {
    "key": "choice:a9_connectivity",
    "kind": "choice",
    "cls": "being screened",
    "note": "amendment 9 F1's connectivity: any typed edge (alternative: positive C7 weight only)",
-   "record": ""
+   "record": "",
+   "independent": [
+    61
+   ],
+   "declared": "as declared (amendment 9: \"any edge, of any type\")"
   },
   {
    "key": "choice:a9_f2_test",
    "kind": "choice",
    "cls": "being screened",
    "note": "amendment 9 F2: a stub is plumbing only if every does move is a variable (alternative: if any)",
-   "record": ""
+   "record": "",
+   "independent": [
+    31
+   ]
   },
   {
    "key": "choice:a9_piece_2plus",
    "kind": "choice",
    "cls": "being screened",
    "note": "amendment 9: a connected piece of 2+ stays a group (alternative: re-attached through C11' as a unit)",
-   "record": ""
+   "record": "",
+   "found_by": "audit"
   },
   {
    "key": "choice:a9_reattach",
    "kind": "choice",
    "cls": "being screened",
    "note": "amendment 9: re-attachment by C11' mean weight (alternative: the piece's strongest single edge)",
-   "record": ""
+   "record": "",
+   "found_by": "audit"
   },
   {
    "key": "choice:a9_split_scope",
    "kind": "choice",
    "cls": "being screened",
    "note": "amendment 9 F1 splits the unkeyed remainder of each community (alternative: every final group)",
-   "record": ""
+   "record": "",
+   "found_by": "audit"
   },
   {
    "key": "choice:alias_first_base",
@@ -24987,7 +27238,10 @@
     "the base with the smallest structural hash"
    ],
    "priority": 1,
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    2
+   ]
   },
   {
    "key": "choice:class_representative",
@@ -25001,21 +27255,28 @@
    "alternatives": [
     "any fixed label (no effect expected)"
    ],
-   "priority": 3
+   "priority": 3,
+   "independent": [
+    17
+   ]
   },
   {
    "key": "choice:community_detector",
    "kind": "choice",
    "cls": "varied",
    "note": "Louvain community detection inside each consensus run",
-   "record": "tools/sweep3c/variants.py:algo_"
+   "record": "tools/sweep3c/variants.py:algo_",
+   "independent": [
+    42
+   ]
   },
   {
    "key": "choice:consensus",
    "kind": "choice",
    "cls": "varied",
    "note": "statements are grouped when they share a community in a share of the runs",
-   "record": "tools/sweep3c/variants.py:share_"
+   "record": "tools/sweep3c/variants.py:share_",
+   "found_by": "audit"
   },
   {
    "key": "choice:consensus_shuffle_from_input_order",
@@ -25031,7 +27292,10 @@
     "more runs (varied: runs_4 to runs_64)"
    ],
    "priority": 1,
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    47
+   ]
   },
   {
    "key": "choice:consumer_keyed_wins",
@@ -25048,7 +27312,10 @@
    ],
    "priority": 3,
    "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 1",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 1"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 1",
+   "independent": [
+    62
+   ]
   },
   {
    "key": "choice:definitions_whole_order",
@@ -25065,14 +27332,21 @@
    ],
    "priority": 3,
    "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 9",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 9"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 9",
+   "independent": [
+    81,
+    82,
+    83,
+    84
+   ]
   },
   {
    "key": "choice:edge_types",
    "kind": "choice",
    "cls": "varied",
    "note": "the five edge types and the two that are off; each weight was set to 0",
-   "record": "tools/sweep3c/variants.py:w_legality_x0.0"
+   "record": "tools/sweep3c/variants.py:w_legality_x0.0",
+   "found_by": "audit"
   },
   {
    "key": "choice:first_group_found",
@@ -25089,7 +27363,10 @@
     "the larger group, then the structural hash"
    ],
    "priority": 1,
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    78
+   ]
   },
   {
    "key": "choice:linkage",
@@ -25097,7 +27374,11 @@
    "cls": "NOT VARIED",
    "note": "groups are compared by the MEAN edge weight over their statement pairs (average linkage) in C2's hierarchy, C11's affinity and C11′ placement; single or complete linkage was never tried",
    "record": "",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    64,
+    104
+   ]
   },
   {
    "key": "choice:louvain_threshold",
@@ -25105,7 +27386,8 @@
    "cls": "NOT VARIED",
    "note": "networkx's Louvain stops when a pass gains less than 1e-07 modularity (the library default, networkx 3.2.1; never set or varied)",
    "record": "",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "found_by": "audit"
   },
   {
    "key": "choice:min_group_size",
@@ -25113,7 +27395,10 @@
    "cls": "NOT VARIED",
    "note": "the minimum size 2 of a group, family or community: one-statement units are fragments, dropped or re-placed; a minimum of 3 was never tried. One setting used in many places: methods.detect and cluster.cluster min_size, consensus parts, families, C11' groups of 2+ against fragments, 12k's lone placement",
    "record": "",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    45
+   ]
   },
   {
    "key": "choice:name_sorted_rewriting",
@@ -25129,14 +27414,18 @@
     "visit by structural hash"
    ],
    "priority": 2,
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    23
+   ]
   },
   {
    "key": "choice:order",
    "kind": "choice",
    "cls": "structural",
    "note": "deterministic orders (statement position, canonical text, structural hash) used to make the output reproducible; their effect is measured by the reorder, permute and scramble rewrites of the invariance test",
-   "record": ""
+   "record": "",
+   "found_by": "audit"
   },
   {
    "key": "choice:plumbing_count_aggregation",
@@ -25152,7 +27441,10 @@
     "share of the group"
    ],
    "priority": 3,
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    89
+   ]
   },
   {
    "key": "choice:pool_ties_go_to_pool",
@@ -25168,7 +27460,10 @@
     "leave apart on a tie"
    ],
    "priority": 3,
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    69
+   ]
   },
   {
    "key": "choice:secondary_tie_total_then_size",
@@ -25186,7 +27481,10 @@
    ],
    "priority": 3,
    "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 3",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 3"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 3",
+   "independent": [
+    65
+   ]
   },
   {
    "key": "choice:seed_derivation",
@@ -25200,7 +27498,10 @@
    "alternatives": [
     "any disjoint derivation (no effect expected beyond the seed variation already measured)"
    ],
-   "priority": 3
+   "priority": 3,
+   "independent": [
+    46
+   ]
   },
   {
    "key": "choice:strays_count_then_size",
@@ -25217,7 +27518,10 @@
    ],
    "priority": 3,
    "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 9",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 9"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 9",
+   "independent": [
+    85
+   ]
   },
   {
    "key": "choice:tie_plumbing_lowest_callee",
@@ -25236,7 +27540,10 @@
     "leave the stub apart"
    ],
    "priority": 1,
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    90
+   ]
   },
   {
    "key": "choice:tie_structural_hash",
@@ -25254,7 +27561,1261 @@
    ],
    "priority": 2,
    "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 2",
-   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 2"
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 2",
+   "independent": [
+    66
+   ]
+  },
+  {
+   "key": "choice:ind_001",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "node id = canonical head predicate + \"#\" + file index; every later \"sorted(ids)\" sorts by name, then by index as a STRING (\"p#10\" < \"p#2\")",
+   "record": "",
+   "where": "clauses.py:549-556",
+   "order": "names and positions: node ids are name#index and some sorts read them as strings",
+   "exposed": "reorder (statement order); permute where literal order matters; scramble (renaming) (only where a sort on ids feeds a step that is not order-free)",
+   "alternatives": [
+    "sort by structural signature, then content hash",
+    "sort by position explicitly"
+   ],
+   "priority": 2,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    1
+   ]
+  },
+  {
+   "key": "choice:ind_003",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a variant may not take a base that is itself a variant of it (mutual-variant guard), else any base",
+   "record": "",
+   "where": "clauses.py:184-186",
+   "order": "yes: which of a mutual pair becomes the base follows file order",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "alternatives": [
+    "neither (no alias for a mutual pair)",
+    "the one with the smaller structural hash"
+   ],
+   "priority": 1,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    3
+   ]
+  },
+  {
+   "key": "choice:ind_004",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a `next(f(...))` / `init(f(...))` statement's head predicate is the FLUENT name (so `same_head` links all writers of one fluent and node ids carry the fluent name)",
+   "record": "",
+   "where": "clauses.py:390-404",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "head predicate 'next' for all, or (fluent, kind)"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    4
+   ]
+  },
+  {
+   "key": "choice:ind_005",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "`legal` action type = functor of the move term; subject = constants at the discovered subject slot",
+   "record": "",
+   "where": "clauses.py:405-425",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "read subject from every constant"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    5
+   ]
+  },
+  {
+   "key": "choice:ind_006",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "subject slot = the constant class with the MOST distinct constants; at least two; a tie between the top two gives no slot",
+   "record": "",
+   "where": "clauses.py:621-628",
+   "order": "no (sorted)",
+   "exposed": "none",
+   "alternatives": [
+    "most positions",
+    "union of tied classes"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    6
+   ]
+  },
+  {
+   "key": "choice:ind_007",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "\"generic effect\" if ANY subject-slot position holds a variable (or, with no slot, no constant at all)",
+   "record": "",
+   "where": "clauses.py:671-687",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "ALL positions variable"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    7
+   ]
+  },
+  {
+   "key": "choice:ind_008",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "`or` / `and` bodies read as positive; `not` marks everything under it negated",
+   "record": "",
+   "where": "clauses.py:443-450",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "treat disjunction branches separately"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    8
+   ]
+  },
+  {
+   "key": "choice:ind_009",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a fluent read both positively and negatively in one statement goes into negated_goals, and `graph._shared_state_edges` then treats it as negative only",
+   "record": "",
+   "where": "clauses.py:451-458",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "positive if any positive read"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    9
+   ]
+  },
+  {
+   "key": "choice:ind_010",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "piece_types = any subject constant anywhere in the statement, negated parts included",
+   "record": "",
+   "where": "clauses.py:509-529",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "positive literals only (as rule_keys does with exclusions)"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    10
+   ]
+  },
+  {
+   "key": "choice:ind_011",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "terminal predicates = keywords + their DIRECT callees (depth 1); `_collect_body_predicates` (292-312) adds fluent names from `true(...)`, so a fluent and a same-named predicate are merged in this closure",
+   "record": "",
+   "where": "clauses.py:712-758",
+   "order": "names: a fluent sharing a name with a predicate",
+   "exposed": "scramble (renaming)",
+   "alternatives": [
+    "separate fluent and predicate namespaces",
+    "unbounded closure"
+   ],
+   "priority": 2,
+   "bug": "`_collect_body_predicates` is documented as \"Predicate names a body calls\" but adds fluent names from true/next/init, so a fluent and a same-named predicate merge in the terminal closure (V1 code). It reaches V2.3 through F1, whose connectivity reads terminal edges (#61). The depth of 1 itself is documented and was measured on Royal Chess",
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    11
+   ]
+  },
+  {
+   "key": "choice:ind_012",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "which amendments run and in what order: preprocess (aliases, implied) -> fluent flow -> rules 1/2 alternating to a fixed point -> rule 3 once -> plumb_action filter -> alias callers -> twins",
+   "record": "",
+   "where": "v23.py:927-965",
+   "order": "possibly: each step reads the previous one",
+   "exposed": "none expected",
+   "alternatives": [
+    "rule 3 inside the fixed-point loop",
+    "fluent flow after rules 1/2"
+   ],
+   "priority": 2,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    12
+   ]
+  },
+  {
+   "key": "choice:ind_014",
+   "kind": "choice",
+   "cls": "varied",
+   "note": "P1 keeps an alias whose every caller has a terminal/goal head; P2 keeps one whose literal calls a derived relation used elsewhere",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 8",
+   "where": "v23.py:781-822",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "either alone (C1/C2), neither"
+   ],
+   "priority": 3,
+   "independent": [
+    14
+   ]
+  },
+  {
+   "key": "choice:ind_015",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "alias calls are unfolded inside connectives too, repeatedly (chains)",
+   "record": "",
+   "where": "v23.py:831-850",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "top-level only"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    15
+   ]
+  },
+  {
+   "key": "choice:ind_016",
+   "kind": "choice",
+   "cls": "varied",
+   "note": "`legal(R, M)` beside a positive `does(R, M)` with identical arguments is dropped (\"implied\")",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 4",
+   "where": "v23.py:853-864 + 315-319",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "keep",
+    "drop also when unifiable"
+   ],
+   "priority": 3,
+   "independent": [
+    16
+   ]
+  },
+  {
+   "key": "choice:ind_018",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "fluent flow (amendment 7) runs FIRST, before rules 1/2",
+   "record": "",
+   "where": "v23.py:631-632, 394-449",
+   "order": "possibly: fluent flow runs first",
+   "exposed": "none expected",
+   "alternatives": [
+    "after rules 1/2",
+    "inside the loop"
+   ],
+   "priority": 2,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    18
+   ]
+  },
+  {
+   "key": "choice:ind_019",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a fluent-flow bridge = `next(F)` passing variable F whole into a call, or ground `next(c)` calling with move variables only",
+   "record": "",
+   "where": "v23.py:421-428",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "any shared variable"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    19
+   ]
+  },
+  {
+   "key": "choice:ind_020",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "fluent flow composes only the bridge's head and `does` into the callee's rules; the bridge's other conditions (guards) are NOT copied",
+   "record": "",
+   "where": "v23.py:437 + 336-351",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "copy guards (full composition, as rule 1 does via stub)"
+   ],
+   "priority": 3,
+   "declared": "as declared (amendment 7: \"Other conditions in the bridge (guards) are not copied\")",
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    20
+   ]
+  },
+  {
+   "key": "choice:ind_021",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a bridge that passes the fluent into SEVERAL relations is recorded as plumbing of the alphabetically first one (`plumbing.setdefault` inside `for name in sorted(bridges)`); `attacher` then sends it to that relation's group",
+   "record": "",
+   "where": "v23.py:430, 446-448",
+   "order": "names: the alphabetically first relation",
+   "exposed": "scramble (renaming)",
+   "alternatives": [
+    "the group holding most of all callees' rules (content)",
+    "leave the bridge grouped",
+    "refuse when several"
+   ],
+   "priority": 2,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    21
+   ]
+  },
+  {
+   "key": "choice:ind_022",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "when a rule is reached through several bridges/stubs, the FIRST composition (stub order = occurrence order, i.e. file position) becomes the statement's `raw`; the others only add their features by union (660-670, `action_type` from the first)",
+   "record": "",
+   "where": "v23.py:442-444, 383-386",
+   "order": "yes: the first composition (stub occurrence order = file position) becomes raw",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "alternatives": [
+    "read the union of all views in every reader",
+    "pick the composition with the smallest structural hash"
+   ],
+   "priority": 1,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    22
+   ]
+  },
+  {
+   "key": "choice:ind_024",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "rule 1 needs EVERY occurrence of the relation (class) to be the single call of a pass-through stub at its call position",
+   "record": "",
+   "where": "v23.py:366-372",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "majority of occurrences",
+    "any occurrence"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    24
+   ]
+  },
+  {
+   "key": "choice:ind_025",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a stub = next/legal head, only `does` literals plus exactly one call, call arguments all variables, head variables covered by call + does",
+   "record": "",
+   "where": "v23.py:301-311",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "allow other guard literals"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    25
+   ]
+  },
+  {
+   "key": "choice:ind_026",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a composed `does(R, M)` whose move variable occurs nowhere else is dropped",
+   "record": "",
+   "where": "v23.py:322-333",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "keep"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    26
+   ]
+  },
+  {
+   "key": "choice:ind_027",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "rule 2 applies only when exactly one (role position, move position) pair is consistent over ALL calls; the `does` is put first in the body",
+   "record": "",
+   "where": "v23.py:478-483",
+   "order": "no (body position of does is only read by order-sensitive readers, see 31)",
+   "exposed": "none",
+   "alternatives": [
+    "majority of calls",
+    "append last"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    27
+   ]
+  },
+  {
+   "key": "choice:ind_028",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "rule 3 (copies): an unreachable relation with exactly ONE fluent-shaped head position becomes a `next`; move position chosen before role, \"so an all-variable position is a role\"; a does only if exactly one of each",
+   "record": "",
+   "where": "v23.py:575-617",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "allow several fluent positions",
+    "role first"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    28
+   ]
+  },
+  {
+   "key": "choice:ind_029",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "\"reachable\" = called, at any depth, from statements headed by legal/next/terminal/goal/sees/init",
+   "record": "",
+   "where": "v23.py:530-546",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "include role/base/input heads"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    29
+   ]
+  },
+  {
+   "key": "choice:ind_030",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a copy is set aside with its twin only if its canonical view equals EXACTLY ONE live statement (several matches: not set aside)",
+   "record": "",
+   "where": "v23.py:902-924",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "attach to the majority group of all matches"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    30
+   ]
+  },
+  {
+   "key": "choice:ind_032",
+   "kind": "choice",
+   "cls": "varied",
+   "note": "varmove: a variable is never an action name (removed from actions_read / action_type)",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 2",
+   "where": "v23.py:962-964 + 709-718",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "keep as a wildcard action"
+   ],
+   "priority": 3,
+   "independent": [
+    32
+   ]
+  },
+  {
+   "key": "choice:ind_033",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "the vocabulary (aliases #320, subject slots, terminal closure) of a viewed game is re-derived from the FIRST view form of each statement, not from the original text",
+   "record": "",
+   "where": "v23.py:686-688",
+   "order": "yes, through #22 (the first view form)",
+   "exposed": "reorder (statement order); permute where literal order matters",
+   "alternatives": [
+    "derive the vocabulary from the original statements",
+    "from all views"
+   ],
+   "priority": 1,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    33
+   ]
+  },
+  {
+   "key": "choice:ind_034",
+   "kind": "choice",
+   "cls": "varied",
+   "note": "set-aside statements (plumbing, twins, aliases) are removed BEFORE the consensus, graph and grouping (they change edge weights, the ubiquity cut and coverage calibration) and re-attached afterwards",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 2",
+   "where": "methods.py:897-907",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "group them normally",
+    "attach before definitions_whole"
+   ],
+   "priority": 3,
+   "independent": [
+    34
+   ]
+  },
+  {
+   "key": "choice:ind_035",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "the six edge types and their SUM into one weight (edge kinds added, directed predicate edges both ways => a mutual call counts twice)",
+   "record": "",
+   "where": "graph.py:97-116, cluster.py:206-243",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "max over edge kinds",
+    "count a mutual call once"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    35
+   ]
+  },
+  {
+   "key": "choice:ind_036",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "same_head edges skipped between statements whose subject sets are both non-empty and disjoint",
+   "record": "",
+   "where": "graph.py:148-156",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "always link",
+    "link only identical subjects"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    36
+   ]
+  },
+  {
+   "key": "choice:ind_037",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "temporal edges skip a statement's own read-then-write and ubiquitous fluents",
+   "record": "",
+   "where": "graph.py:165-196",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "keep"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    37
+   ]
+  },
+  {
+   "key": "choice:ind_039",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "shared_state edges only between POSITIVE readers",
+   "record": "",
+   "where": "graph.py:234-235",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "all readers"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    39
+   ]
+  },
+  {
+   "key": "choice:ind_040",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "legality edge: legal(action) <-> ANY statement reading that action via does (not only next statements)",
+   "record": "",
+   "where": "graph.py:245-255",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "next statements only"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    40
+   ]
+  },
+  {
+   "key": "choice:ind_048",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "co-assignment counts only CORE members of each run's communities (shared members ignored)",
+   "record": "",
+   "where": "v2.py:136-140",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "include shared"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    48
+   ]
+  },
+  {
+   "key": "choice:ind_049",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "consensus communities = connected components (single linkage) of pairs at or above the share (`>= threshold - 1e-12`)",
+   "record": "",
+   "where": "v2.py:158-169",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "average linkage of the share",
+    "cliques",
+    "> instead of >="
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    49
+   ]
+  },
+  {
+   "key": "choice:ind_051",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a held-out generic statement is shared into EVERY community it has an edge to",
+   "record": "",
+   "where": "cluster.py:616-636",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "strongest community only"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    51
+   ]
+  },
+  {
+   "key": "choice:ind_052",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "setup group (C8) = the `init` statements only (role facts join only via 12k)",
+   "record": "",
+   "where": "v2.py:1566-1567",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "init + role + static facts"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    52
+   ]
+  },
+  {
+   "key": "choice:ind_053",
+   "kind": "choice",
+   "cls": "varied",
+   "note": "checked K: the method runs `identify` twice, the second with K limited to the keys `k_needed` finds in the first pass's grouping",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 12 ",
+   "where": "v2.py:1510-1525",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "K always",
+    "K never"
+   ],
+   "priority": 3,
+   "independent": [
+    53
+   ]
+  },
+  {
+   "key": "choice:ind_054",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "k_needed: a key is needed if ANY statement left with it sits in a group where no OTHER statement reads that action",
+   "record": "",
+   "where": "v2.py:565-574",
+   "order": "no (set loop with break)",
+   "exposed": "none",
+   "alternatives": [
+    "ALL left statements"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    54
+   ]
+  },
+  {
+   "key": "choice:ind_055",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "rule key = the ONE action a statement is about (legal head or does); subject only when exactly one subject constant is mentioned (positive literals and head, exclusions=True), else None",
+   "record": "",
+   "where": "v2.py:629-656",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "multi-action keys",
+    "subject from any constant"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    55
+   ]
+  },
+  {
+   "key": "choice:ind_056",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "subject parts (amendment 9b): helper definitions whose every clause names exactly one subject in its head constants, >= 2 subjects; key (action, subject) if one action else a hash of predicate name + subject",
+   "record": "",
+   "where": "v2.py:657-665",
+   "order": "no for membership (the hash is only an identity)",
+   "exposed": "none",
+   "alternatives": [
+    "split also with one subject"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    56
+   ]
+  },
+  {
+   "key": "choice:ind_057",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "action family = 2+ statements reading `does` that are identical after the action term is replaced by a placeholder and variables are numbered by FIRST OCCURRENCE in BODY ORDER (body NOT sorted)",
+   "record": "",
+   "where": "v2.py:458-475 + 428-443",
+   "order": "yes: the ORDER OF LITERALS inside one statement changes its canonical form",
+   "exposed": "permute (literal order inside a statement); reorder only if it reorders literals",
+   "alternatives": [
+    "canonicalise with the body sorted by shape, as v23._canonical_form does"
+   ],
+   "priority": 1,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    57
+   ]
+  },
+  {
+   "key": "choice:ind_058",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a family key OVERRIDES the statement's action key (`keys.update(families)`)",
+   "record": "",
+   "where": "v2.py:1590",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "keep action key, families as subgroups"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    58
+   ]
+  },
+  {
+   "key": "choice:ind_059",
+   "kind": "choice",
+   "cls": "varied",
+   "note": "K withholds family members of a key whose own group would keep 1..floor statements; with 'own_change' only members that read their own fluent positively and do not merely persist it; a family left with < 2 dissolves",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 12 ",
+   "where": "v2.py:520-541",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "withhold all members",
+    "'own'",
+    "'any'"
+   ],
+   "priority": 3,
+   "independent": [
+    59
+   ]
+  },
+  {
+   "key": "choice:ind_060",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "key_level: one group per key (setup excluded); a community's unkeyed rest kept together",
+   "record": "",
+   "where": "v2.py:688-707",
+   "order": "no (part order sorted by key incl. action names, but order unused for membership)",
+   "exposed": "none",
+   "alternatives": [
+    "merge keys with the same action"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    60
+   ]
+  },
+  {
+   "key": "choice:ind_063",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "attach fragments = one-statement groups plus unplaced statements (incl. consensus-shared members), groups of 2+ only as targets",
+   "record": "",
+   "where": "v2.py:1124-1131",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "let fragments join fragments first"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    63
+   ]
+  },
+  {
+   "key": "choice:ind_067",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "orphans (no positive weight to a group) join each other by best mean weight, connected components",
+   "record": "",
+   "where": "v2.py:1183-1200",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "leave orphans alone"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    67
+   ]
+  },
+  {
+   "key": "choice:ind_068",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "pooling (12b) is decided BEFORE ordinary attachment, on the same fragment set",
+   "record": "",
+   "where": "v2.py:1156-1160",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "after attachment"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    68
+   ]
+  },
+  {
+   "key": "choice:ind_070",
+   "kind": "choice",
+   "cls": "varied",
+   "note": "frame guard (12i): a frame fragment whose enders all lie in ONE group of 2+ (none unplaced) is treated as keyed, never pooled",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 12 ",
+   "where": "v2.py:1322-1329",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "any enders in one group (majority)"
+   ],
+   "priority": 3,
+   "independent": [
+    70
+   ]
+  },
+  {
+   "key": "choice:ind_071",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "frame enders = definitions of relations the frame reads under negation (not true/does/distinct) + other non-frame `next` writers of its fluent",
+   "record": "",
+   "where": "v2.py:1253-1274",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "include positive guards"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    71
+   ]
+  },
+  {
+   "key": "choice:ind_072",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "pooled fragments join ALL partners at their best positive weight; components become groups",
+   "record": "",
+   "where": "v2.py:1352-1363",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "best partner only"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    72
+   ]
+  },
+  {
+   "key": "choice:ind_073",
+   "kind": "choice",
+   "cls": "varied",
+   "note": "owns guard (12d): a pooled component every member of which is called from outside it is dropped",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 12 ",
+   "where": "v2.py:1368-1370, 1277-1288",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "require only one member unowned"
+   ],
+   "priority": 3,
+   "independent": [
+    73
+   ]
+  },
+  {
+   "key": "choice:ind_074",
+   "kind": "choice",
+   "cls": "varied",
+   "note": "tie guard (12j): a component is kept if ANY member is tie-placed",
+   "record": "docs/paper-a/lgref-v23-declaration.md### Amendment 12a⁗",
+   "where": "v2.py:1371-1374",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "ALL members",
+    "majority"
+   ],
+   "priority": 3,
+   "independent": [
+    74
+   ]
+  },
+  {
+   "key": "choice:ind_075",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "placement_gap: a fragment whose best group weight is 0 (or tied) counts as gap 0, i.e. tie-placed",
+   "record": "",
+   "where": "v2.py:1300-1308",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "treat \"no positive group\" separately"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    75
+   ]
+  },
+  {
+   "key": "choice:ind_076",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "majority 'alone' (iii): EVERY one-statement group (not only hash-tie leftovers, despite the docstring at 1498-1500) with a strict-majority action among its keyed direct callers joins that action's subject-free key group of 2+",
+   "record": "",
+   "where": "v2.py:1614-1615, 799-819",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "only strict-tie leftovers (as declared)",
+    "plurality"
+   ],
+   "priority": 3,
+   "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 4",
+   "bug": "declared (V2.2 amendment 4 (iii)) \"only for fragments the tie keys leave alone\"; place_alone runs on EVERY one-statement group outside setup (v2.py:807-810), e.g. a key with a single statement. Inherited from V2.2",
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 4",
+   "independent": [
+    76
+   ]
+  },
+  {
+   "key": "choice:ind_079",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "definitions kept whole: definitions are statements with one head predicate, EXCEPT legal/next/init/goal/terminal; `role` and `sees` heads are NOT excluded (all role facts are one definition)",
+   "record": "",
+   "where": "v2.py:1616-1621 + 876-882",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "exclude role/sees too"
+   ],
+   "priority": 3,
+   "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 6",
+   "declared": "as declared (V2.2 amendment 6 change 2 excepts only legal, next, init, goal and terminal; role and sees definitions are included)",
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 6",
+   "independent": [
+    79
+   ]
+  },
+  {
+   "key": "choice:ind_080",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "pure_only: action-linked predicates are skipped by definitions-whole",
+   "record": "",
+   "where": "v2.py:874",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "include them"
+   ],
+   "priority": 3,
+   "earlier": "docs/paper-a/lgref-v22-declaration.md### Amendment 7",
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); varied only for an older version: docs/paper-a/lgref-v22-declaration.md### Amendment 7",
+   "independent": [
+    80
+   ]
+  },
+  {
+   "key": "choice:ind_086",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "step order on the keyed level: key_level -> consumer placement -> pooling -> attachment -> place_alone -> definitions-whole -> strays",
+   "record": "",
+   "where": "v2.py:1614-1621",
+   "order": "possibly: each step reads the previous grouping",
+   "exposed": "none expected",
+   "alternatives": [
+    "definitions-whole before attachment",
+    "strays before definitions-whole"
+   ],
+   "priority": 2,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    86
+   ]
+  },
+  {
+   "key": "choice:ind_088",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "plumbing, twins and aliases are re-attached AFTER definitions-whole and strays, BEFORE 12k",
+   "record": "",
+   "where": "methods.py:906-907 / v23.py:975-1015",
+   "order": "possibly",
+   "exposed": "none expected",
+   "alternatives": [
+    "attach set-aside statements before the rule level is final"
+   ],
+   "priority": 2,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    88
+   ]
+  },
+  {
+   "key": "choice:ind_092",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "a set-aside statement with no member in any group becomes a group of its own (then 12k may move it)",
+   "record": "",
+   "where": "v23.py:1008-1010",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "setup group"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    92
+   ]
+  },
+  {
+   "key": "choice:ind_095",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "users = statements whose body calls the lone statement's head predicate (by raw name, not canonical alias), keywords excluded",
+   "record": "",
+   "where": "v23_lone.py:158",
+   "order": "names only in the sense of matching a predicate name, no order",
+   "exposed": "scramble (renaming)",
+   "alternatives": [
+    "read through #320 aliases"
+   ],
+   "priority": 2,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    95
+   ]
+  },
+  {
+   "key": "choice:ind_096",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "any user in the setup group blocks the move",
+   "record": "",
+   "where": "v23_lone.py:160-161",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "ignore setup users"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    96
+   ]
+  },
+  {
+   "key": "choice:ind_098",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "fluent rule: join the ONE group (of 2+) changing a fluent the statement reads; several writer groups -> stays",
+   "record": "",
+   "where": "v23_lone.py:168-174",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "most writers",
+    "weight"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    98
+   ]
+  },
+  {
+   "key": "choice:ind_099",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "Flow reads `not` and `or` bodies as reads (a negated `true` counts), `and` is not flattened",
+   "record": "",
+   "where": "v23_lone.py:46-53, 85-86",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "positive reads only",
+    "flatten `and`"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    99
+   ]
+  },
+  {
+   "key": "choice:ind_101",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "12k reads the ORIGINAL statements (`nodes`), not the V2.3 view forms everything else used",
+   "record": "",
+   "where": "methods.py:953",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "read the V2.3 view forms, as every other step does"
+   ],
+   "priority": 3,
+   "declared": "not declared either way: the 12k declaration does not say which statements it reads; a choice that was never stated",
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    101
+   ]
+  },
+  {
+   "key": "choice:ind_102",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "lone statements only join groups of 2+ (never another lone one); all decided on the input grouping",
+   "record": "",
+   "where": "v23_lone.py:178-186",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "chain lone placements"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    102
+   ]
+  },
+  {
+   "key": "choice:ind_108",
+   "kind": "choice",
+   "cls": "NOT VARIED",
+   "note": "ownership split: a test site = a non-only conjunct whose variables are bound elsewhere; guards = predicates tested by exactly one other unit; protected = called from outside",
+   "record": "",
+   "where": "cluster.py:451-496, 499-613",
+   "order": "no",
+   "exposed": "none",
+   "alternatives": [
+    "none proposed"
+   ],
+   "priority": 3,
+   "disclosed": "not varied for V2.3 (audit #648, 2026-12-22); never varied",
+   "independent": [
+    108
+   ]
   }
  ]
 }

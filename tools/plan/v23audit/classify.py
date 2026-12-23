@@ -17,6 +17,7 @@ sys.path.insert(0, HERE)
 import autoclass  # noqa: E402
 import decisions as dec  # noqa: E402
 import extract  # noqa: E402
+import independent  # noqa: E402
 
 
 def decide(item):
@@ -89,7 +90,40 @@ def build(trace):
             entry['disclosed'] = 'not varied for V2.3 (audit #648, 2026-12-22); ' + (
                 'varied only for an older version: ' + earlier if earlier else 'never varied')
         out.append(entry)
-    return {'method': trace['method'], 'frozen': 'e3e9d35465b1af439fb69f4a6a87a876726dd19a',
+    # the independent reader's 108 decisions (#648): new ones become choice: entries; every entry
+    # records which independent items it answers, or that the audit found it alone
+    ind = independent.table()
+    for r in ind:
+        if r['status'] != 'new':
+            continue
+        entry = {'key': r['key'], 'kind': 'choice', 'cls': r['cls'], 'note': r['decides'], 'record': r['record'],
+                 'where': r['where'], 'order': r['order'], 'exposed': r['exposed'],
+                 'alternatives': r['alternatives'], 'priority': r['priority']}
+        if r['earlier']:
+            entry['earlier'] = r['earlier']
+        if r['bug']:
+            entry['bug'] = r['bug_why']
+        if r['declared']:
+            entry['declared'] = r['declared']
+        if r['cls'] == dec.N:
+            entry['disclosed'] = 'not varied for V2.3 (audit #648, 2026-12-22); ' + (
+                'varied only for an older version: ' + r['earlier'] if r['earlier'] else 'never varied')
+        out.append(entry)
+    by_key = {e['key']: e for e in out}
+    for r in ind:
+        if r['status'] in ('new', 'matched'):
+            e = by_key.get(r['key'])
+            if e is None:
+                raise KeyError('independent #%d maps to a missing entry %s' % (r['n'], r['key']))
+            e.setdefault('independent', []).append(r['n'])
+            if r['status'] == 'matched' and r['bug']:
+                e['bug'] = r['bug_why']
+            if r['status'] == 'matched' and r['declared']:
+                e['declared'] = r['declared']
+    for e in out:
+        if e['kind'] == 'choice' and 'independent' not in e:
+            e['found_by'] = 'audit'
+    return {'method': trace['method'], 'independent': ind, 'frozen': 'e3e9d35465b1af439fb69f4a6a87a876726dd19a',
             'traced': trace['done'], 'lines': trace['lines'], 'items': out}
 
 

@@ -174,3 +174,29 @@ def test_a_non_numeric_decision_without_alternatives_fails(registry):
              for e in registry['items']]
     got = check.problems(dict(registry, items=items))
     assert 'non-numeric choice without alternatives: choice:alias_first_base' in got
+
+
+def test_every_independent_item_is_reconciled(registry):
+    ind = registry['independent']
+    assert [r['n'] for r in ind] == list(range(1, 109))
+    keys = {e['key'] for e in registry['items']}
+    for r in ind:
+        assert r['status'] in ('new', 'matched', 'disputed'), r['n']
+        if r['status'] == 'disputed':
+            assert r['why'], r['n']
+        else:
+            assert r['key'] in keys, r['n']
+    bugs = {r['n'] for r in ind if r['bug']}
+    assert bugs == {11, 76}
+
+
+def test_every_choice_has_a_source(registry):
+    for e in registry['items']:
+        if e['kind'] == 'choice':
+            assert e.get('independent') or e.get('found_by') == 'audit', e['key']
+
+
+def test_an_unmapped_independent_item_fails(registry):
+    ind = [dict(r, key='choice:no_such') if r['n'] == 90 else r for r in registry['independent']]
+    got = check.problems(dict(registry, independent=ind))
+    assert 'independent #90 maps to no registry entry' in got

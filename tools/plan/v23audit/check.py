@@ -82,7 +82,26 @@ def problems(registry, root=REPO):
     out += ['stale line: ' + k for k in stale(registry, root)]
     keys = {e['key'] for e in registry['items']}
     out += ['missing choice: ' + k for k in CHOICE_KEYS if k not in keys]
+    by = {e['key']: e for e in registry['items']}
+    ind = registry.get('independent', [])
+    if len(ind) != 108:
+        out.append('the independent list has %d items, not 108' % len(ind))
+    for r in ind:
+        if r['status'] in ('new', 'matched') and r['key'] not in by:
+            out.append('independent #%d maps to no registry entry' % r['n'])
+        if r['status'] == 'disputed' and not r.get('why'):
+            out.append('independent #%d disputed without a reason' % r['n'])
+        if r['status'] not in ('new', 'matched', 'disputed'):
+            out.append('independent #%d has status %r' % (r['n'], r['status']))
+        if r.get('bug') and not r.get('bug_why'):
+            out.append('independent #%d is a bug without an explanation' % r['n'])
     for e in registry['items']:
+        if e['kind'] == 'choice' and not e.get('independent') and e.get('found_by') != 'audit':
+            out.append('choice neither in the independent list nor found by the audit: ' + e['key'])
+        if e['key'].startswith('choice:ind_'):
+            for field in ('where', 'order', 'exposed', 'alternatives', 'priority'):
+                if not e.get(field):
+                    out.append('new choice without %s: %s' % (field, e['key']))
         if e['key'] in NONNUMERIC_KEYS:
             for field in ('where', 'order', 'exposed', 'alternatives', 'priority'):
                 if not e.get(field):

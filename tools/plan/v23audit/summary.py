@@ -43,6 +43,28 @@ def nonnumeric(path):
                                                     e['exposed'], varied, '; '.join(e['alternatives'])))
 
 
+def reconciliation(path):
+    reg = json.load(open(path, encoding='utf-8'))
+    by = {e['key']: e for e in reg['items']}
+    ind = []
+    for r in reg['independent']:
+        e = by.get(r['key'], {})
+        if r['status'] == 'matched' and e.get('priority'):
+            r = dict(r, priority=e['priority'])
+        ind.append(r)
+    rank = lambda r: (0 if r['bug'] else 1, r['priority'] if r['status'] != 'disputed' else 9, r['n'])
+    print('\n### The independent reader\'s 108 decisions, reconciled (bugs, then order-dependent first)\n')
+    print('| # | status | registry entry | bug? | priority | order or names | varied? | first alternative |')
+    print('|---|---|---|---|---|---|---|---|')
+    for r in sorted(ind, key=rank):
+        varied = r['cls'] + (' (older: %s)' % r['earlier'] if r['earlier'] else '')
+        print('| %d | %s | %s | %s | %s | %s | %s | %s |' % (
+            r['n'], r['status'], r['key'] or r['why'], 'BUG' if r['bug'] else (r['declared'] or ''),
+            r['priority'] if r['status'] != 'disputed' else '-', r['order'][:90], varied if r['status'] == 'new'
+            else 'see entry', r['alternatives'][0] if r['status'] != 'disputed' else '-'))
+
+
 if __name__ == '__main__':
     main(sys.argv[1])
     nonnumeric(sys.argv[1])
+    reconciliation(sys.argv[1])
