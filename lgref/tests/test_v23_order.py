@@ -243,7 +243,8 @@ def _positions(method, game):
 
 @pytest.mark.parametrize('game', DEV)
 def test_c3f12l_pinned(game):
-    """Equal to the screen's combo_local2_both monkeypatch on every dev original (seed 0)."""
+    """Equal to the screen's cl2b+bugs2 monkeypatch on every dev original (seed 0): combo_local2_both,
+    old bugs #11 and #76 corrected, and fluent writers in their own namespace."""
     assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]
 
 
@@ -366,7 +367,10 @@ def test_place_alone_uses_the_strongest_generic_only_in_scope(monkeypatch):
     v2.place_alone([set(g) for g in groups], set(), keys, nodes)
     assert not calls
     with v23_order.scope():
+        v2.STRICT_ALONE.clear()
+        v2.STRICT_ALONE.add(ids[4])          # in scope only strict-tie leftovers are placed (#76)
         v2.place_alone([set(g) for g in groups], set(), keys, nodes)
+        v2.STRICT_ALONE.clear()
     assert calls
 
 
@@ -441,3 +445,66 @@ def test_c3f12l_in_a_spawned_worker_equals_in_process():
         groups, still_open = pool.apply(_group_in_worker, ('nim',))
     assert groups == _positions('lgref_v23_c3f12l', 'nim')
     assert not still_open
+
+
+# ---- old bugs corrected in the amendment ---------------------------------------------------------
+
+def test_bug11_fluent_names_stay_out_of_body_predicates_in_scope():
+    out = set()
+    clauses._collect_body_predicates([('true', ('cell', '?x')), ('p', '?x')], out)
+    assert out == {'cell', 'p'}                       # 12k: the fluent name joins the predicates
+    out2 = set()
+    with v23_order.scope():
+        clauses._collect_body_predicates([('true', ('cell', '?x')), ('p', '?x')], out2)
+    assert out2 == {'p'}
+
+
+def test_bug11_mutation(monkeypatch):
+    monkeypatch.setattr(clauses, '_order_free', lambda: False)
+    out = set()
+    with v23_order.scope():
+        clauses._collect_body_predicates([('true', ('cell', '?x'))], out)
+    assert out == {'cell'}
+
+
+def test_bug76_place_alone_only_on_strict_tie_leftovers(monkeypatch):
+    nodes, ids, keys = _generic_case()
+    groups = [{ids[0], ids[1]}, {ids[4]}]
+    monkeypatch.setattr(v2, 'majority_action', lambda s, callers, keys: 'm')
+    v2.STRICT_ALONE.clear()
+    moved = v2.place_alone([set(g) for g in groups], set(), keys, nodes)
+    assert any(ids[4] in g and len(g) == 3 for g in moved)          # 12k: every lone statement
+    with v23_order.scope():
+        v2.STRICT_ALONE.clear()
+        kept = v2.place_alone([set(g) for g in groups], set(), keys, nodes)
+        assert {ids[4]} in kept                                      # not a strict-tie leftover
+        v2.STRICT_ALONE.add(ids[4])
+        moved2 = v2.place_alone([set(g) for g in groups], set(), keys, nodes)
+        assert any(ids[4] in g and len(g) == 3 for g in moved2)
+    v2.STRICT_ALONE.clear()
+
+
+def _rename_fluent(forms, old, new):
+    """Rename a fluent where it occurs as one (inside true, next, init), leaving a relation of the
+    same name alone."""
+    def walk(t, under=False):
+        if isinstance(t, str):
+            return t
+        if under and t and t[0] == old:
+            return (new,) + tuple(walk(c) for c in t[1:])
+        if t and t[0] in ('true', 'next', 'init') and len(t) == 2:
+            return (t[0], walk(t[1], under=True))
+        return tuple(walk(c) for c in t)
+    return [walk(f) for f in forms]
+
+
+def test_bug11_fixed_grouping_ignores_a_fluent_sharing_a_relations_name():
+    """homestead has a fluent and a relation both called 'price'. With old bug #11 fixed, renaming
+    the fluent so the two names differ changes no statement's group-mates."""
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog
+    forms = parse_infix(open(catalog.game_path('homestead')).read())
+    renamed = _rename_fluent(forms, 'price', 'price_fluent')
+    assert renamed != forms
+    ident = list(range(len(forms)))
+    assert _mates(_grouping_by_position(forms, ident)) == _mates(_grouping_by_position(renamed, ident))

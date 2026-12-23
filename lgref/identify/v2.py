@@ -825,6 +825,12 @@ def _strongest_generic(groups, keys, action, s, nodes):
     return top[0] if len(top) == 1 else None
 
 
+#: The fragments C11' (`attach`) last left alone because the strict tie keys could not break
+#: their tie. V2.2 amendment 4 (iii) declares that `place_alone` acts on these only; 12k applies
+#: it to every one-statement group (old bug #76, corrected only for the V2.3 final amendment).
+STRICT_ALONE = set()
+
+
 def place_alone(groups, setup, keys, nodes):
     """Amendment 4, alternative (iii): a one-statement group (outside the
     setup group) whose statement has a `majority_action` with a
@@ -839,6 +845,8 @@ def place_alone(groups, setup, keys, nodes):
         if len(g) != 1 or g == setup:
             continue
         s = next(iter(g))
+        if v23_order.active() and s not in STRICT_ALONE:
+            continue        # V2.3 final amendment, old bug #76: only what the strict tie left alone
         action = majority_action(s, callers, keys)
         if action and v23_order.active():     # V2.3 final amendment: strongest group, else none
             t = _strongest_generic(groups, keys, action, s, nodes)
@@ -1195,6 +1203,7 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
         fragments = [f for f in fragments if f not in joined]
     added = collections.defaultdict(set)
     shared, orphans, alone = [], [], []
+    STRICT_ALONE.clear()                # the fragments the strict tie leaves alone (#76)
     for f in fragments:                    # all decided before any join
         tied = best_of(f, big)
         if not tied:
@@ -1212,6 +1221,7 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
                         pass
                     elif strict and ranked[0][0] == ranked[1][0]:
                         alone.append(f)         # iteration 2: no pick
+                        STRICT_ALONE.add(f)
                         continue
                     else:
                         tied = [ranked[0][1]]
