@@ -47090,10 +47090,9 @@
   {
    "key": "protocol:exp2_draws",
    "kind": "protocol",
-   "cls": "NOT VARIED",
-   "note": "Experiment 2: 30 random draws",
-   "record": "",
-   "disclosed": "not varied (audit #648, 2026-12-22): a protocol decision reported as fixed"
+   "cls": "varied",
+   "note": "Experiment 2: 30 random draws (10, 20, 50 varied: no conclusion changes)",
+   "record": "docs/paper-a/v23-measure-variations.md"
   },
   {
    "key": "protocol:fewer_counts",
@@ -47105,10 +47104,9 @@
   {
    "key": "protocol:invariance_cell_rule",
    "kind": "protocol",
-   "cls": "NOT VARIED",
+   "cls": "varied",
    "note": "a cell is better or worse only if every seed of one side is above every seed of the other (else noise)",
-   "record": "",
-   "disclosed": "not varied (audit #648, 2026-12-22): a protocol decision reported as fixed"
+   "record": "docs/paper-a/v23-measure-variations.md"
   },
   {
    "key": "protocol:invariance_metric",
@@ -47172,10 +47170,9 @@
   {
    "key": "protocol:screen_margin",
    "kind": "protocol",
-   "cls": "NOT VARIED",
-   "note": "sweep stage 2 drops a variant with any cell more than 0.01 below 12k at one seed",
-   "record": "",
-   "disclosed": "not varied (audit #648, 2026-12-22): a protocol decision reported as fixed"
+   "cls": "varied",
+   "note": "sweep stage 2 drops a variant with any cell more than 0.01 below 12k at one seed (0.005 and 0.02 varied)",
+   "record": "docs/paper-a/v23-measure-variations.md"
   },
   {
    "key": "protocol:side_results",

@@ -469,12 +469,13 @@ PROTOCOL = {
                               PA + 'issue-627-sampler-streaming.md', ''),
     'protocol:invariance_seeds': (V, 'invariance seeds: 5 (every subset of 1-5 re-scored for the finalists)',
                                   PA + 'runs/sweep_3c/decision.md', ''),
-    'protocol:invariance_cell_rule': (N, "a cell is better or worse only if every seed of one side is above every seed "
-                                         "of the other (else noise)", '', ''),
+    'protocol:invariance_cell_rule': (V, "a cell is better or worse only if every seed of one side is above every seed "
+                                         "of the other (else noise)", PA + 'v23-measure-variations.md', ''),
     'protocol:invariance_metric': (N, 'invariance is scored with BCubed F1 against the original grouping', '', ''),
     'protocol:rewrite_set': (N, 'the 17 rewrites: old six, new five, five rewordings, guarded successor', '', ''),
     'protocol:dev_games': (N, 'the 18 development games', '', ''),
-    'protocol:exp2_draws': (N, 'Experiment 2: 30 random draws', '', ''),
+    'protocol:exp2_draws': (V, 'Experiment 2: 30 random draws (10, 20, 50 varied: no conclusion changes)',
+                            PA + 'v23-measure-variations.md', ''),
     'protocol:useful_bound': (V, "a removal is useful only if exactness < the reference change's size ('<=' rescored "
                                  'as a variation)', PA + 'runs/sweep_3c/decision.md', ''),
     'protocol:working_first': (V, 'the removal measure: working game first, closer wins (touching, coverage, Jaccard '
@@ -488,7 +489,8 @@ PROTOCOL = {
                                      'truth); one sheet per game, never varied', '', ''),
     'protocol:reviewer_setup': (V, 'blind review: combined packets, one reviewer per variant, then two more (Opus, Haiku)',
                                 PA + 'runs/sweep_3c/blind_review.md', ''),
-    'protocol:screen_margin': (N, 'sweep stage 2 drops a variant with any cell more than 0.01 below 12k at one seed', '', ''),
+    'protocol:screen_margin': (V, 'sweep stage 2 drops a variant with any cell more than 0.01 below 12k at one seed '
+                                  '(0.005 and 0.02 varied)', PA + 'v23-measure-variations.md', ''),
     'protocol:monopoly_no_removal': (S, 'Monopoly has no removal check (user decision); rewording test only', '', ''),
     'protocol:null_baseline': (S, 'the null is random_matched, matched to V2.3 group sizes (random_matched_v23)', '', ''),
 }

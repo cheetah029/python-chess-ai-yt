@@ -49,8 +49,8 @@ TABLE = {
     B + 'final_verdict.py:482': (S, 'the four counts W/T/L/none', '', ''),
     B + 'metrics.py:83': (S, 'F1 is the harmonic mean', '', ''), B + 'metrics.py:84': (S, 'F1 of nothing is 0', '', ''),
     B + 'metrics.py:98': (S, 'counting', '', ''),
-    B + 'metrics.py:99': (N, 'a statement counts as covered when it sits in a group of 2+ (the coverage reading)', '',
-                          ''),
+    B + 'metrics.py:99': (V, 'a statement counts as covered when it sits in a group of 2+ (3+ varied: the ranking '
+                             'changes; a side measure)', PA + 'v23-measure-variations.md', ''),
     B + 'metrics.py:108': (S, 'a statement shared by more than one reference rule', '', ''),
     B + 'probes.py:90': (S, "strip the '.json' suffix", '', ''),
     B + 'probes.py:114': (S, UNIQ, '', ''), B + 'probes.py:131': (S, UNIQ, '', ''), B + 'probes.py:134': (S, UNIQ, '', ''),
@@ -129,11 +129,11 @@ NODE_LINES = {
 }
 _DEC = {'cls': N, 'record': ''}
 MEASURES = {
-    'measure:equal_count_full_tie': dict(cls=N, record='', note='equal count merge_down: a FULL tie goes to the '
+    'measure:equal_count_full_tie': dict(cls=V, record=PA + 'v23-measure-variations.md', note='equal count merge_down: a FULL tie goes to the '
                                          'first pair in group-list order', where=B + 'equal_count.py:65-80',
                                          arbitrary='ARBITRARY (position): fix prepared on claude/egc-full-tie (#650); '
                                          'alternatives: stop at a full tie, or merge every tied pair at once'),
-    'measure:sampler_move_order': dict(cls=N, record='', note='random play draws from legal moves sorted by name, '
+    'measure:sampler_move_order': dict(cls=V, record=PA + 'v23-measure-variations.md', note='random play draws from legal moves sorted by name, '
                                        'roles sorted by name', where=B + 'wellformed.py:237-240',
                                        arbitrary='ARBITRARY (names): order-free; measured: 0 verdict changes on '
                                        'connect_four and kriegtictactoe under a hashed order'),
@@ -145,14 +145,15 @@ MEASURES = {
                                             'goal values; the measures read every value (wellformed.goal_values) '
                                             'and mark two values a defect', where='src/ggp/game.py:goal',
                                             arbitrary='ARBITRARY (order) for players only; not a measure'),
-    'measure:invariance_cell_rule': dict(cls=N, record='', note='a cell is better/worse only if every seed of one side '
+    'measure:invariance_cell_rule': dict(cls=V, record=PA + 'v23-measure-variations.md', note='a cell is better/worse only if every seed of one side '
                                          'beats every seed of the other', where=B + 'final_verdict.py:131-139'),
     'measure:working_first': dict(cls='varied', record=PA + 'v23-removal-measure-note.md',
                                   note='the removal measure: working removals first, then the closest; useful only '
                                   'below the reference size', where=B + 'removal_touching.py:118-126'),
-    'measure:net_pair_versions': dict(cls=N, record='', note='net pairs are read against V0, V1, V2.0 only',
+    'measure:net_pair_versions': dict(cls=V, record=PA + 'v23-measure-variations.md', note='net pairs are read against V0, V1, V2.0 only',
                                       where=B + 'final_verdict.py:52'),
-    'measure:exp1_versions': dict(cls=N, record='', note='Experiment 1 compares V0, V1, V2.1, V2.2, C3F (not V2.0)',
+    'measure:exp1_versions': dict(cls=N, record='', disclosed='not varied: no Experiment 1 records for V2.0',
+                                  note='Experiment 1 compares V0, V1, V2.1, V2.2, C3F (not V2.0)',
                                   where=B + 'final_verdict.py:60'),
     'measure:review_side_draw': dict(cls=S, record='', note='blind review: the A/B side of a pair is a seeded hash '
                                      'draw', where=B + 'v2_review.py:60-63'),
