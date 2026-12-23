@@ -97,10 +97,7 @@ def test_the_setup_group_is_never_merged():
                            ids, info={'setup': sorted(setup)})
     m = ec.merged_grouping(grp, nodes, 2)
     assert setup in m.groups
-    # the toy's legal/next pairs are structurally identical with equal weights: a full tie stops
-    # merging before k (#650), so at least 2 groups remain, the same in any group order
-    assert len(ec.displayed(m)) >= 2
-    assert m.info['merged_to'] == len(ec.displayed(m))
+    assert len(ec.displayed(m)) == 2
     assert m.info['merged_from'] == len(ids) - 1
     assert sorted(s for x in m.groups for s in x) == sorted(ids)
 
@@ -115,7 +112,7 @@ def test_k1_pairwise_merges_only_the_finer():
                           'coarse', nodes)
     assert k == 2
     assert _sets(pair['coarse|fine'].groups) == _sets(coarse.groups)
-    assert len(ec.displayed(pair['fine|coarse'])) >= 2           # a full tie stops early (#650)
+    assert len(ec.displayed(pair['fine|coarse'])) == 2
 
 
 def test_k2_smallest_brings_everyone_to_the_minimum():
@@ -126,23 +123,40 @@ def test_k2_smallest_brings_everyone_to_the_minimum():
                                frozenset(ids[6:])], ids)
     k, out = ec.smallest({'a': a, 'b': b}, nodes)
     assert k == 3
-    assert all(len(ec.displayed(x)) >= 3 for x in out.values())  # a full tie stops early (#650)
-    assert any(len(ec.displayed(x)) == 3 for x in out.values())    # the coarse one is as given
+    assert all(len(ec.displayed(x)) == 3 for x in out.values())
 
 
-def test_a_full_tie_stops_merging():
-    # #650: a-b and c-d have equal mean and total weight, equal merged size and identical
-    # structural keys: nothing qualitative picks one, so neither is merged (before: list order).
+def test_a_full_tie_merges_every_tied_pair():
+    # #650: a-b and c-d tie on every key, so both merge at once, in any group order (before: the
+    # first pair in list order merged alone)
     g = _graph([('a', 'b', 2.0), ('c', 'd', 2.0)])
     same = {s: 'k' for s in 'abcd'}
     groups = [{'a'}, {'b'}, {'c'}, {'d'}]
-    got = _sets(ec.merge_down(groups, 3, g, same))
-    assert got == [['a'], ['b'], ['c'], ['d']]
-    assert _sets(ec.merge_down(list(reversed(groups)), 3, g, same)) == got
+    got = _sets(ec.merge_down(groups, 2, g, same))
+    assert got == [['a', 'b'], ['c', 'd']]
+    assert _sets(ec.merge_down(list(reversed(groups)), 2, g, same)) == got
 
 
-def test_a_tie_broken_by_keys_still_merges():
+def test_tied_pairs_sharing_a_group_merge_together():
+    g = _graph([('a', 'b', 2.0), ('b', 'c', 2.0)])
+    same = {s: 'k' for s in 'abcd'}
+    assert _sets(ec.merge_down([{'a'}, {'b'}, {'c'}, {'d'}], 2, g, same)) == [['a', 'b', 'c'], ['d']]
+
+
+def test_a_tie_broken_by_keys_still_merges_one_pair():
     g = _graph([('a', 'b', 2.0), ('c', 'd', 2.0)])
     keys = {'a': 'k1', 'b': 'k1', 'c': 'k2', 'd': 'k2'}
     groups = [{'a'}, {'b'}, {'c'}, {'d'}]
     assert _sets(ec.merge_down(groups, 3, g, keys)) == [['a', 'b'], ['c'], ['d']]
+
+
+def test_a_full_tie_that_would_pass_k_stops():
+    # #650: merging both tied pairs would leave 2 groups for k = 3, so nothing merges
+    g = _graph([('a', 'b', 2.0), ('c', 'd', 2.0)])
+    same = {s: 'k' for s in 'abcde'}
+    groups = [{'a'}, {'b'}, {'c'}, {'d'}, {'e'}]
+    got = _sets(ec.merge_down(groups, 4, g, same))
+    assert got == [['a'], ['b'], ['c'], ['d'], ['e']]
+    assert _sets(ec.merge_down(list(reversed(groups)), 4, g, same)) == got
+    # with k = 3 the same tie fits exactly
+    assert _sets(ec.merge_down(groups, 3, g, same)) == [['a', 'b'], ['c', 'd'], ['e']]
