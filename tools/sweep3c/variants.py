@@ -1439,6 +1439,32 @@ def build():
                         ('src', I + 'clauses:401', ('self.head_predicate = name', "self.head_predicate = 'fluent:' + name"))]
     out['cl2b+bugs2'] = out['cl2b+bugs'] + out['fluent_ns']
     out['cl2b+bugs3'] = out['cl2b+bugs2'] + [('patch', 'cat_names', '')]
+    local2 = [('setattr', I + 'v2:_sweep_local_order', _local_order_fn(2)),
+              ('src', I + 'v2:129', ('order = list(nodes)', 'order = _sweep_local_order(nodes, s)')),
+              ('src', I + 'v2:130', ('random.Random(s).shuffle(order)', 'None'))]
+    parts = {
+        'ids': [('patch', 'content_ids_slots', '')],
+        'fam': out['fam_body_sorted'],
+        'sym': [('patch', 'symmetrize_slots', '')],
+        'local': local2,
+        'att': out['att_weight_alone'],
+        'c11': out['c11p_tie_both'],
+        'ggab': out['gg_total'] + out['alias_none'] + [('patch', 'bridge_most_rules_keep', '')],
+        'bug11ns': out['bug11_no_fluent_names'] + out['fluent_ns'],
+        'bug76': out['bug76_alone_only'],
+        'cat': [('patch', 'cat_names', '')],
+    }
+    full = [x for k in parts for x in parts[k]]
+    out['abl_full'] = full
+    for drop in ('sym', 'local', 'att', 'ggab', 'fam', 'cat', 'bug11ns'):
+        out['abl_no_' + drop] = [x for k in parts if k != drop for x in parts[k]]
+    out['abl_c11alone'] = [x for k in parts if k != 'c11' for x in parts[k]] + out['c11p_tie_alone']
+    for r in (32, 64):
+        out['abl_full_runs%d' % r] = full + [('const', 'v2.CONSENSUS_RUNS', r)]
+        out['abl_nosym_runs%d' % r] = out['abl_no_sym'] + [('const', 'v2.CONSENSUS_RUNS', r)]
+    for r in (16, 32, 64):
+        for t in (0.85, 0.9, 0.95):
+            out['cg_r%d_t%s' % (r, t)] = full + [('const', 'v2.CONSENSUS_RUNS', r), ('const', 'v2.CONSENSUS_THRESHOLD', t)]
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
