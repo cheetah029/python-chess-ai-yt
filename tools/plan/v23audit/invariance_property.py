@@ -2,6 +2,7 @@
 randomized behaviour-preserving transformations and report every one that changes the grouping.
 
     python tools/plan/v23audit/invariance_property.py OUT.json [--trials N] [--games a,b] [--kinds k,...]
+        [--cache DIR]
 
 Transformations (each seeded, mapped back to the original statements before comparing):
 - order:     the statements in a random order;
@@ -199,6 +200,12 @@ def main(argv):
     trials = int(argv[argv.index('--trials') + 1]) if '--trials' in argv else 10
     games = argv[argv.index('--games') + 1].split(',') if '--games' in argv else DEV
     kinds = argv[argv.index('--kinds') + 1].split(',') if '--kinds' in argv else KINDS
+    if '--cache' in argv:       # consensus counts reused for an identical input only (older_methods.cached)
+        import older_methods
+        from lgref.identify import v2
+        os.makedirs(argv[argv.index('--cache') + 1], exist_ok=True)
+        v2.co_assignment = older_methods.cached(v2.co_assignment, argv[argv.index('--cache') + 1],
+                                                {'hit': 0, 'miss': 0})
     rows = run(games, kinds, trials, log=lambda s: print(s, flush=True))
     with open(out, 'w') as h:
         json.dump({'method': METHOD, 'trials': trials, 'rows': rows}, h, indent=0)

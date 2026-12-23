@@ -18,7 +18,7 @@ import new_choices  # noqa: E402
 import older_methods  # noqa: E402
 import slot_floor  # noqa: E402
 
-LINE = 'if len(set(found)) >= 2:'
+LINE = 'if len(set(found)) >= floor:'
 
 
 def main(out, folder, slot='4'):

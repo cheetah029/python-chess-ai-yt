@@ -81,7 +81,8 @@ def _about(term):
 EDITS = {
     'pool_tie_to_group': ('pool_fragments', 'to_frag >= to_group', 'to_frag > to_group'),
     'strays_tie_stay': ('_strays', 'tied = [j for j in tied if len(groups[j]) == size]', 'tied = list(tied)'),
-    'definitions_count_only': ('definitions_whole', 'if set(homes) & set(by_group):', 'if False:'),
+    'definitions_count_only': ('definitions_whole', ' and not order_free:', ' and False:'),
+    'definitions_actions_first': ('definitions_whole', ' and not order_free:', ':'),
     'definitions_tie_hash': ('definitions_whole', '                tied = []\n',
                              '                tied = [ranked[0][1]]\n'),
     'round6_no_exclusions': ('definitions_whole', 'exclusions=True, parts=True', 'exclusions=False, parts=True'),
@@ -112,7 +113,8 @@ def patch(name):
             import slot_floor
             slot_floor.set_floor(int(part[4:]))
         elif part[:5] == 'parts' and part[5:].isdigit():
-            source_edit('subject_parts', 'if len(set(found)) >= 2:', 'if len(set(found)) >= %s:' % part[5:])
+            from lgref.identify import v23_order
+            v23_order.PARTS_FLOOR = int(part[5:])
         elif part in ('roles_all', 'roles_only', 'roles_small'):
             roles_to_setup(part)
         else:
@@ -211,7 +213,8 @@ def patch_one(name):
 
 
 NAMES = ('base', 'heads_max', 'heads_min', 'heads_sum', 'heads_no_variables', 'heads_name_only', 'ranks_reversed',
-         'start_reversed', 'standard_reversed', 'standard_opposite', 'representative_first') + tuple(EDITS)
+         'start_reversed', 'standard_reversed', 'standard_opposite',
+         'representative_first') + tuple(e for e in EDITS if e != 'definitions_actions_first')
 
 
 #: variants that change the consensus runs' start, which the cache key does not hold

@@ -18,7 +18,8 @@ ROUNDS = 'docs/paper-a/runs/sweep_3c/label_rounds/README.md'
 
 
 #: functions that older versions also run: an entry about them must not cover their other decisions
-SHARED = {(CL, 'discover_subject_slots'), (V2, 'definitions_whole'), (V23, '_read'), (V23, '_union_features'),
+SHARED = {(V2, 'subject_parts'), (CL, 'discover_subject_slots'), (V2, 'definitions_whole'),
+          (V23, '_read'), (V23, '_union_features'),
           (V2, 'attach'), (V2, 'place_alone'), (V23, 'attacher'), (V23, '_rule_fluent_flow'),
           (ME, 'lgref_v23_c3f12l'), (CL, '_collect_body_predicates')}
 
@@ -145,6 +146,18 @@ AMENDMENT = {
         'an action argument names its subject only if the legal rules give it at least 4 different constants',
         ['2 (up to 5e2a425)', '3', '5'], record='docs/paper-a/runs/sweep_3c/extra/slot_floor/README.md',
         limits='adopted at 5 seeds on the final method; two originals change'),
+    'choice:o_parts_floor': _d(
+        V, ((V2, 'subject_parts'),),
+        'a helper whose every rule names one subject is split by subject only if it names at least 3 different ones',
+        ['2 (up to b1c8e1a)', '4 (the same groups on every input)'],
+        record='docs/paper-a/runs/sweep_3c/extra/parts_floor/README.md',
+        limits='adopted on one input, +0.0017 at 5 seeds; no original reaches it, so no removal evidence'),
+    'choice:o_definitions_by_count': _d(
+        V, ((V2, 'definitions_whole'),),
+        'a helper split between groups goes to the group holding most of it, whatever actions its users name',
+        ["first the group whose users name the most different actions (V2.2's round 6, up to b1c8e1a)"],
+        record='docs/paper-a/runs/sweep_3c/extra/definitions_count/README.md',
+        limits='adopted on two rewrites of homestead at 5 seeds; no original changes, so no removal evidence'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',
@@ -153,6 +166,7 @@ AMENDMENT = {
 
 # older entry -> what V2.3 does now
 RESOLVED = {
+    'choice:definitions_whole_order': 'choice:o_definitions_by_count',
     'choice:tie_plumbing_lowest_callee': 'choice:o_plumbing_weight',
     'choice:alias_first_base': 'choice:o_alias_ambiguous',
     'choice:first_group_found': 'choice:o_generic_strongest',

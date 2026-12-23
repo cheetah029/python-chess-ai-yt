@@ -84,7 +84,7 @@ OVER = {
                                'place_alone runs on EVERY one-statement group outside setup (v2.py:807-810), e.g. a '
                                'key with a single statement. Inherited from V2.2',
              earlier=D22 + '## Amendment 4', alternatives=['only strict-tie leftovers (as declared)', 'plurality']),
-    77: dict(status='matched', key='lgref/identify/v2.py:765:literal:2'),
+    77: dict(status='matched', key='lgref/identify/v2.py:767:literal:2'),
     78: dict(status='matched', key='choice:first_group_found'),
     79: dict(note_declared='as declared (V2.2 amendment 6 change 2 excepts only legal, next, init, goal and '
                            'terminal; role and sees definitions are included)', earlier=D22 + '## Amendment 6'),
