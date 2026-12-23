@@ -1,6 +1,7 @@
 """Does V2.3 give the same groups however a game is written? Hand-built and random small games (#648).
 
-    python tools/plan/v23audit/order_free_check.py OUT.json [--random N] [--first K] [--trials T] [--method M]
+    python tools/plan/v23audit/order_free_check.py OUT.json [--random N] [--first K] [--trials T]
+        [--method M] [--dev a,b]
 
 The dev games never reach some order-dependent steps, so the property test on them can pass while
 the method still depends on the writing order. Here:
@@ -144,6 +145,11 @@ def main(argv):
     games = {} if '--no-hand' in argv else hand_built()
     for i in range(first, first + n):
         games['random_%d' % i] = random_game(i)
+    if '--dev' in argv:
+        from ggp.infix import parse_infix
+        from lgref.bench import catalog
+        for g in argv[argv.index('--dev') + 1].split(','):
+            games[g] = parse_infix(open(catalog.game_path(g), encoding='utf-8').read())
     rows = []
     for name, forms in games.items():
         t = time.time()
@@ -153,8 +159,8 @@ def main(argv):
         for r in got:
             if r['changed']:
                 bad[r['kind']] = bad.get(r['kind'], 0) + 1
-        print('%s statements=%d cases=%d different=%s %.1fs' % (name, len(forms), len(got), bad or 0,
-                                                              time.time() - t), flush=True)
+        print('%s statements=%d cases=%d different=%s %.1fs' % (
+            name, len(forms), len(got), bad or 0, time.time() - t), flush=True)
         with open(argv[0], 'w') as h:
             json.dump({'method': method, 'trials': trials, 'rows': rows}, h)
     different = [r for r in rows if r['changed']]
