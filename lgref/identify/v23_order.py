@@ -36,19 +36,26 @@ The pieces:
    no step can match a fluent, an action or a constant with a relation of the same name.
 6. The remaining tie rules switched by `active()`:
    - action families compare bodies sorted by shape;
-   - C11' joins every group still tied after the secondary key (no hash pick);
+   - C11' keeps the tied groups whose rules conclude something of the most similar form
+     (`closest_heads`), and joins every group still tied after that (no hash pick);
    - the plumbing attacher takes the strongest total link weight, and on an exact tie the stub
      stays apart;
    - generic_group takes the group of strongest total weight, and on a tie none;
    - a predicate variant matching several bases gets no base;
    - a fluent-flow bridge feeding several relations goes to the one with the most rules, and on a
      tie stays in the grouping.
+7. The consensus runs (`RUNS`) and share (`SHARE`): 32 and 0.95 instead of 12k's 16 and 0.9, which
+   were tuned under the file-order start. Chosen from runs 16/32/64 x share 0.85/0.9/0.95: the
+   fewest runs at which the most development games keep 12k's groups (64 gives the same groups).
 """
 import collections
 import contextlib
 import hashlib
 import itertools
+from fractions import Fraction
 
+RUNS = 32
+SHARE = 0.95
 START_ROUNDS = 2
 LABEL_ROUNDS = 6
 
@@ -156,6 +163,33 @@ def symmetrize(together, nodes):
         if sums[key]:
             out[frozenset((x, y))] = sums[key] / float(cnts[key])
     return out
+
+
+def _agreement(a, b):
+    """(agreeing leaves, all leaves) of two terms: the same name, or a variable in both."""
+    if isinstance(a, tuple) and isinstance(b, tuple) and len(a) == len(b):
+        pairs = [_agreement(x, y) for x, y in zip(a, b)]
+        return sum(p for p, _ in pairs), sum(q for _, q in pairs)
+    if isinstance(a, str) and isinstance(b, str):
+        return int(a == b or (a.startswith('?') and b.startswith('?'))), 1
+    return 0, 1
+
+
+def closest_heads(fragment, tied, groups, nodes):
+    """The groups of `tied` (indices into `groups`) whose statements conclude something of the most
+    similar form to `fragment`: the mean, over the group's statements, of the share of head leaves
+    that agree. Exact fractions, so no rounding makes or breaks a tie; an exact tie stays a tie.
+    For example, "an unchanged cell keeps its content" joins the rules that put a piece on a cell,
+    not the rules that empty one."""
+    by_id = {n.node_id: n for n in nodes}
+
+    def head(node_id):
+        raw = by_id[node_id].raw
+        return raw[1] if isinstance(raw, tuple) and raw[0] == '<=' else raw
+    mine = head(fragment)
+    score = {j: sum(Fraction(*_agreement(mine, head(o))) for o in groups[j]) / len(groups[j]) for j in tied}
+    best = max(score.values())
+    return [j for j in tied if score[j] == best]
 
 
 def body_shape(term):

@@ -118,7 +118,7 @@ def run_seeds(seed, runs=CONSENSUS_RUNS):
     return [runs * seed + i for i in range(runs)]
 
 
-def co_assignment(nodes, seed=0, runs=CONSENSUS_RUNS, weights=None):
+def co_assignment(nodes, seed=0, runs=None, weights=None):
     """{frozenset({a, b}): runs that put a and b in one community}, over
     `runs` runs of V1's pipeline (coverage-calibrated Louvain, generic
     board updates held out, communities of 2+), each on its own random
@@ -127,6 +127,8 @@ def co_assignment(nodes, seed=0, runs=CONSENSUS_RUNS, weights=None):
     weights = weights or WEIGHTS
     together = collections.Counter()
     order_free = v23_order.active()                 # V2.3 final amendment (#653)
+    if runs is None:
+        runs = v23_order.RUNS if order_free else CONSENSUS_RUNS
     for s in run_seeds(seed, runs):
         if order_free:
             order = v23_order.start_order(nodes, s)
@@ -148,11 +150,16 @@ def co_assignment(nodes, seed=0, runs=CONSENSUS_RUNS, weights=None):
     return together
 
 
-def consensus_partition(nodes, together, runs=CONSENSUS_RUNS,
+def consensus_partition(nodes, together, runs=None,
                         threshold=None):
     """Connected components (2+ statements) of the pairs together in at
     least `threshold` of the runs, ordered by size, then position."""
-    threshold = CONSENSUS_THRESHOLD if threshold is None else threshold
+    from lgref.identify import v23_order
+    order_free = v23_order.active()                 # V2.3 final amendment (#653)
+    if runs is None:
+        runs = v23_order.RUNS if order_free else CONSENSUS_RUNS
+    if threshold is None:
+        threshold = v23_order.SHARE if order_free else CONSENSUS_THRESHOLD
     position = {n.node_id: i for i, n in enumerate(nodes)}
     parent = {n.node_id: n.node_id for n in nodes}
 
@@ -1214,10 +1221,12 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
             if texts is not None:               # no overlap (corrected)
                 if secondary:                   # round 3 (amendment 3)
                     tied = _secondary(f, tied, big, g)
+                if order_free and len(tied) > 1 and pool_nodes is not None:
+                    tied = v23_order.closest_heads(f, tied, big, pool_nodes)
                 if len(tied) > 1:
                     ranked = sorted((tie_hash(texts, f, big[j]), j)
                                     for j in tied)
-                    if order_free:      # V2.3 final amendment: every tied group, no pick
+                    if order_free:      # V2.3 final amendment: every group still tied, no pick
                         pass
                     elif strict and ranked[0][0] == ranked[1][0]:
                         alone.append(f)         # iteration 2: no pick

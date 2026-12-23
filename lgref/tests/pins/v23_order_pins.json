@@ -120,14 +120,14 @@
   "tricks_mini": "53ac233d9543f7f9"
  },
  "lgref_v23_c3f12l": {
-  "breakthrough": "4180395929c4a77e",
+  "breakthrough": "24cbb0b563b6ac02",
   "breakthrough5": "ce6f017e94d8369c",
   "connect_four": "b50ae06ad7cd9813",
   "corridor": "52a342f5b7572b08",
   "dobutsu_shogi": "454738cb0d693ec2",
-  "drop_shogi_mini": "5ec42e563b07d14b",
+  "drop_shogi_mini": "c33811193dcba48f",
   "dropthree": "871515f8c5dcb99d",
-  "homestead": "e1e31d2b0de3e225",
+  "homestead": "773acbc948ff93e4",
   "kriegmnk_5_5_4": "0a5549e468be45c7",
   "kriegtictactoe": "cc78da7e013e815a",
   "light_cycles_3p": "8f7aef62aedcdb5b",
@@ -135,8 +135,8 @@
   "nim": "a6abf3f3884820bb",
   "othello4": "1bbe71f2091554ff",
   "peg_solitaire": "ca0d9cf33311aed0",
-  "race_dice": "d537f962fa9d08e5",
-  "tictactoe": "3cc09d1255f0dff0",
+  "race_dice": "5d6f75a9bf117de7",
+  "tictactoe": "0442c22e261230f7",
   "tricks_mini": "53ac233d9543f7f9"
  }
 }

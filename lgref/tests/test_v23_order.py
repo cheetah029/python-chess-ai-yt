@@ -243,7 +243,8 @@ def _positions(method, game):
 
 @pytest.mark.parametrize('game', DEV)
 def test_c3f12l_pinned(game):
-    """Equal to the screen's cl2b+bugs2 monkeypatch on every dev original (seed 0): combo_local2_both,
+    """Equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
+    conclusion ties; tools/sweep3c/variants.py): order-free start, symmetrized counts, tie rules,
     old bugs #11 and #76 corrected, and fluent writers in their own namespace."""
     assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]
 
@@ -556,3 +557,65 @@ def test_category_names_mutation(monkeypatch):
     clashed = _clash(forms, 'empty_pile', 'take', '4')
     ident = list(range(len(forms)))
     assert _mates(_grouping_by_position(forms, ident)) != _mates(_grouping_by_position(clashed, ident))
+
+
+# ---- the consensus setting and the similar-conclusion tie rule (2026-12-23) -----------------------
+
+def test_runs_and_share_only_in_scope(monkeypatch):
+    seen = []
+    monkeypatch.setattr(v2, 'run_seeds', lambda seed, runs=None: seen.append(runs) or [])
+    v2.co_assignment([], 0)
+    with v23_order.scope():
+        v2.co_assignment([], 0)
+        v2.co_assignment([], 0, runs=5)                    # an explicit count always wins
+    assert seen == [16, 32, 5]
+    assert (v2.CONSENSUS_RUNS, v2.CONSENSUS_THRESHOLD) == (16, 0.9)
+    assert (v23_order.RUNS, v23_order.SHARE) == (32, 0.95)
+
+
+def test_share_boundary():
+    """Together in 30 of 32 runs (0.9375) is below the share, 31 of 32 (0.969) is above it."""
+    nodes = clauses.normalize([('p', 'a'), ('q', 'b')])
+    a, b = (n.node_id for n in nodes)
+    with v23_order.scope():
+        assert v2.consensus_partition(nodes, {frozenset((a, b)): 30}) == []
+        assert v2.consensus_partition(nodes, {frozenset((a, b)): 31}) == [[a, b]]
+    assert v2.consensus_partition(nodes, {frozenset((a, b)): 15}) == [[a, b]]     # 15 of 16
+
+
+def _cell_rules():
+    forms = [('<=', ('next', ('cell', '?c', '?s', '?p')), ('does', '?p', ('go', '?c', '?s'))),
+             ('<=', ('next', ('cell', '?d', '?s', '?p')), ('does', '?p', ('take', '?d', '?s'))),
+             ('<=', ('next', ('cell', '?c', '?r', 'e')), ('does', '?p', ('go', '?c', '?r'))),
+             ('<=', ('next', ('cell', '?c', '?r', 'e')), ('does', '?p', ('take', '?c', '?r'))),
+             ('<=', ('next', ('cell', '?x', '?y', '?z')), ('true', ('cell', '?x', '?y', '?z')))]
+    nodes = clauses.normalize(forms)
+    i = [n.node_id for n in nodes]
+    return nodes, i, [{i[0], i[1]}, {i[2], i[3]}]
+
+
+def test_closest_heads_picks_the_similar_conclusion():
+    nodes, i, groups = _cell_rules()
+    assert v23_order.closest_heads(i[4], [0, 1], groups, nodes) == [0]
+    assert v23_order.closest_heads(i[4], [1, 0], groups, nodes) == [0]
+    assert v23_order.closest_heads(i[4], [0, 1], groups[::-1], nodes) == [1]
+
+
+def test_closest_heads_keeps_an_exact_tie():
+    nodes, i, groups = _cell_rules()
+    same = [{i[2]}, {i[3]}]
+    assert v23_order.closest_heads(i[4], [0, 1], same, nodes) == [0, 1]
+
+
+@pytest.mark.parametrize('a,b,want', [
+    ('?x', '?y', (1, 1)), ('?x', 'e', (0, 1)), ('e', 'e', (1, 1)), ('e', 'f', (0, 1)),
+    (('c', '?x', 'e'), ('c', '?y', '?z'), (2, 3)), (('c', '?x'), ('c', '?x', '?y'), (0, 1)),
+    (('c', ('d', '?x')), ('c', ('d', '?y')), (3, 3)), ('c', ('c', '?x'), (0, 1))])
+def test_agreement(a, b, want):
+    assert v23_order._agreement(a, b) == want
+    assert v23_order._agreement(b, a) == want
+
+
+def test_breakthrough_keeps_unchanged_cells_with_the_moving_rules():
+    groups = _positions('lgref_v23_c3f12l', 'breakthrough')
+    assert [g for g in groups if 24 in g] == [[11, 20, 24]]
