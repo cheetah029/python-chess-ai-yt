@@ -94,22 +94,24 @@ def _term_key(term):
 #: built; lgref.bench.sampler_order sets it per game, so every version of one game uses one order.
 SAMPLING_ORDER = 'name'
 SAMPLING_ORDERS = ('name', 'structural')
+LAST_ROUNDS = None
 
 _GDL_WORDS = frozenset(['<=', 'not', 'or', 'and', 'true', 'next', 'init', 'legal', 'does', 'goal',
                         'terminal', 'role', 'distinct', 'sees', 'random', 'knows', 'base', 'input'])
 
 
-def structural_labels(forms, rounds=3):
+def structural_labels(forms, rounds=None):
     """{constant: name-free label}: Weisfeiler-Lehman refinement over the statements and the
     constants they mention, where an occurrence is labelled by its argument path inside its literal
     (the literal's place in a body is not read, nor a statement's place in the description). GDL
     keywords and numbers keep their own text; every other constant starts as 'c'.
 
-    rounds=3 (#654, docs/paper-a/runs/sampler_rounds.json): on connect_four, kriegtictactoe,
-    breakthrough5, tictactoe and the word-coordinate test games (lgref/tests/gdl_fixtures), every value of
-    1, 2, 3, 4 and 6 gave identical samples for a consistently renamed game. But with 1 or 2 rounds,
-    90% of breakthrough5_words' move lists held structural ties, broken by spelling. 3 is the
-    smallest value with no ties on any game."""
+    The refinement runs until the partition of constants stops changing, i.e. until the number of
+    distinct labels stops growing (#654). Weisfeiler-Lehman refinement only ever splits classes, so
+    more rounds never create a tie and the order is valid at any depth; stopping at convergence leaves
+    no hand-chosen value. `rounds` fixes the depth instead (tests only). The rounds each game needed
+    are in docs/paper-a/runs/sampler_rounds.json.
+    """
     import hashlib
 
     def is_const(t):
@@ -146,9 +148,17 @@ def structural_labels(forms, rounds=3):
             nbr.setdefault(('a', atom), []).append((lab, ('s', sid)))
             nbr[('s', sid)].append((lab, ('a', atom)))
     label = {k: (stmt_shape[k[1]] if k[0] == 's' else 'c') for k in nbr}
-    for _ in range(rounds):
-        label = {k: hashlib.sha256((label[k] + '|' + '|'.join(sorted(e + ':' + label[o] for e, o in nbr[k])))
-                                   .encode('utf-8')).hexdigest()[:20] for k in nbr}
+    done = 0
+    while True:
+        if rounds is not None and done >= rounds:
+            break
+        new = {k: hashlib.sha256((label[k] + '|' + '|'.join(sorted(e + ':' + label[o] for e, o in nbr[k])))
+                                 .encode('utf-8')).hexdigest()[:20] for k in nbr}
+        if rounds is None and len(set(new.values())) == len(set(label.values())):
+            break                                  # converged: the partition no longer splits
+        label, done = new, done + 1
+    global LAST_ROUNDS
+    LAST_ROUNDS = done                     # the rounds the last call refined (records and tests)
     return {k[1]: v for k, v in label.items() if k[0] == 'a'}
 
 

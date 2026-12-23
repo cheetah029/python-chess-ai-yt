@@ -26,7 +26,7 @@ _TTT = [{'left': 'right', 'right': 'left'}, {'top': 'bottom', 'bottom': 'top'},
         {'left': 'top', 'top': 'left', 'centre': 'middle', 'middle': 'centre', 'right': 'bottom', 'bottom': 'right'}]
 _BT = [{'one': 'five', 'five': 'one', 'two': 'four', 'four': 'two'}]
 MIRRORS = {'lgref/tests/gdl_fixtures/tictactoe_words.gdl': _TTT, 'lgref/tests/gdl_fixtures/breakthrough5_words.gdl': _BT}
-ROUNDS = (1, 2, 3, 4, 6)
+ROUNDS = (1, 2, 3, 4, 6, None)            # None: refine until the partition converges
 N_GAMES = 10
 
 
@@ -63,7 +63,13 @@ def main(out):
     gg.SAMPLING_ORDER = 'structural'
     res = {}
     for rounds in ROUNDS:
-        gg.structural_labels = lambda forms, rounds=rounds: orig_labels(forms, rounds=rounds)
+        conv = {}
+
+        def labels(forms, rounds=rounds):
+            out = orig_labels(forms, rounds=rounds)
+            conv['rounds'] = gg.LAST_ROUNDS
+            return out
+        gg.structural_labels = labels
         for game in GAMES:
             path = game if game.endswith('.gdl') else catalog.game_path(game)
             forms = parse_infix(open(path).read())
@@ -88,10 +94,10 @@ def main(out):
                     if {tuple(sorted(repr(_apply(eval(f), mm)) for f in st)) for st in b} == a:  # nosec B307
                         mirror = mm
                         break
-            row = {'tie_share': round(tie_share, 4), 'identical': a == b,
+            row = {'rounds_used': conv.get('rounds'), 'tie_share': round(tie_share, 4), 'identical': a == b,
                    'identical_up_to_mirror': a == b or mirror is not None, 'shared': len(a & b),
                    'total': len(a | b), 'seconds_per_game': round(secs, 3)}
-            res['%d|%s' % (rounds, game)] = row
+            res['%s|%s' % (rounds if rounds is not None else 'converged', game)] = row
             print(rounds, game, row, flush=True)
     json.dump({'games_per_sample': N_GAMES, 'rows': res}, open(out, 'w'), indent=1)
 

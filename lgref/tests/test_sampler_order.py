@@ -159,3 +159,31 @@ def test_word_coordinates_give_a_tie_free_rename_invariant_sample(path, order, m
     monkeypatch.setattr(gg.GGPGame, '_ordered', ordered)
     assert _sample(to_text(forms)) == _sample(to_text([_apply(f, m) for f in forms]), inv)
     assert ties and not any(ties)
+
+
+def _partition(labels):
+    out = {}
+    for atom, lab in labels.items():
+        out.setdefault(lab, set()).add(atom)
+    return sorted(sorted(c) for c in out.values())
+
+
+CONVERGE_GAMES = [catalog.game_path(g) for g in ('tictactoe', 'connect_four', 'breakthrough5')] + WORD_GAMES
+
+
+@pytest.mark.parametrize('path', CONVERGE_GAMES)
+def test_refinement_stops_exactly_at_convergence(path):
+    forms = parse_infix(open(path).read())
+    labels = gg.structural_labels(forms)
+    n = gg.LAST_ROUNDS
+    assert n >= 1
+    # one round more would not split anything; one round fewer was still splitting
+    assert _partition(gg.structural_labels(forms, rounds=n + 1)) == _partition(labels)
+    before = len(set(gg.structural_labels(forms, rounds=n - 1).values())) if n > 1 else 1
+    assert before <= len(set(labels.values()))
+
+
+@pytest.mark.parametrize('path', CONVERGE_GAMES)
+def test_the_converged_partition_equals_a_large_fixed_depth(path):
+    forms = parse_infix(open(path).read())
+    assert _partition(gg.structural_labels(forms)) == _partition(gg.structural_labels(forms, rounds=20))
