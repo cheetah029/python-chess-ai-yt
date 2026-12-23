@@ -51,7 +51,10 @@ The pieces:
 8. `SUBJECT_FLOOR`: an action's argument names its subject (which piece, which good) only if it takes at
    least 4 different constants, instead of 2. At 2, "take 1" and "take 2" were two subjects. Chosen from
    2, 3, 4 and 5 (docs/paper-a/runs/sweep_3c/extra/): 5 loses three homestead rules in the removal check.
-9. The consensus runs (`RUNS`) and share (`SHARE`): 32 and 0.95 instead of 12k's 16 and 0.9, which
+9. Helpers: one is split by subject only if its rules name at least `PARTS_FLOOR` = 3 subjects, instead of 2
+   (one development input, +0.0017; 4 gives the same); and a helper split between groups goes to the group
+   holding most of its rules, without first counting the actions its users name (two inputs, +0.0001 mean).
+10. The consensus runs (`RUNS`) and share (`SHARE`): 32 and 0.95 instead of 12k's 16 and 0.9, which
    were tuned under the file-order start. Chosen from runs 16/32/64 x share 0.85/0.9/0.95: the
    fewest runs at which the most development games keep 12k's groups (64 gives the same groups).
 """
@@ -65,6 +68,7 @@ RUNS = 32
 SHARE = 0.95
 START_ROUNDS = 2
 SUBJECT_FLOOR = 4
+PARTS_FLOOR = 3
 #: Forms whose parts have no order.
 UNORDERED = ('and', 'or', 'distinct')
 

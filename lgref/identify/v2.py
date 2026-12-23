@@ -626,8 +626,10 @@ def subject_parts(nodes):
     the plain helper definitions (not action-linked, not legal / next /
     init / goal / terminal) whose every clause names exactly one
     discovered action subject among its head's constants, with at least
-    two different subjects; `actions` are the actions that subject
-    belongs to."""
+    two different subjects (three in V2.3's final amendment, #653);
+    `actions` are the actions that subject belongs to."""
+    from lgref.identify import v23_order
+    floor = v23_order.PARTS_FLOOR if v23_order.active() else 2
     subjects = collections.defaultdict(set)
     for n in nodes:
         if n.head_kind == 'legal' and n.action_type:
@@ -651,7 +653,7 @@ def subject_parts(nodes):
                 break
             found.append(next(iter(ps)))
         else:
-            if len(set(found)) >= 2:
+            if len(set(found)) >= floor:
                 for c, p in zip(clauses, found):
                     out[c.node_id] = (pred, p, frozenset(owner[p]))
     return out
@@ -923,8 +925,12 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
     units per subject; (a) a unit already in a group holding one of its
     keyed direct callers moves whole to the group holding the most
     distinct keys among its keyed callers; (a') a plain helper left
-    alone joins the group holding most of its direct callers."""
+    alone joins the group holding most of its direct callers. V2.3's
+    final amendment (#653) leaves out (a): a definition goes to the group
+    holding most of it, whatever actions its users name."""
     import hashlib
+    from lgref.identify import v23_order
+    order_free = v23_order.active()
     groups = [set(x) for x in groups]
     setup = set(setup)
     where = {}
@@ -955,7 +961,7 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
             for c in users:
                 if c in keys and c in where:
                     by_group[where[c]].add(keys[c])
-            if set(homes) & set(by_group):
+            if set(homes) & set(by_group) and not order_free:
                 top = max(len(v) for v in by_group.values())
                 tied = [k for k, v in by_group.items() if len(v) == top]
                 if len(tied) > 1:
@@ -984,9 +990,8 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
                 for t in sorted(texts[s] for s in groups[k] - members):
                     h.update(t.encode('utf-8') + b'\n')
                 return h.hexdigest()
-            from lgref.identify import v23_order
             ranked = sorted((digest(k), k) for k in tied)
-            if v23_order.active():      # V2.3 final amendment (#653): no pick by hash; its own group
+            if order_free:      # V2.3 final amendment (#653): no pick by hash; its own group
                 tied = []
             else:
                 tied = [ranked[0][1]] if ranked[0][0] != ranked[1][0] else []

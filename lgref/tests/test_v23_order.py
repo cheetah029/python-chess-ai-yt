@@ -668,3 +668,33 @@ def test_the_standard_form_is_made_in_scope(monkeypatch):
     _positions('lgref_v23_c3f12l', 'nim')
     assert seen and all(seen)
     assert not v23_order.active()
+
+
+@pytest.mark.parametrize('named,outside,inside', [(1, 0, 0), (2, 2, 0), (3, 3, 3), (4, 4, 4)])
+def test_a_helper_is_split_from_three_subjects_in_scope(named, outside, inside):
+    pieces = ['rook', 'king', 'pawn', 'lion']
+    nodes = clauses.normalize([('<=', ('legal', '?p', ('move', x, '?a')), ('true', ('at', x, '?a')), ('role', '?p'))
+                               for x in pieces] + [('step', x, '1') for x in pieces[:named]])
+    assert len(v2.subject_parts(nodes)) == outside
+    with v23_order.scope():
+        assert len(v2.subject_parts(nodes)) == inside
+
+
+def test_a_split_helper_goes_to_most_of_itself_in_scope():
+    """helper has two rules in one group and one in another whose rules, its users, name an action."""
+    import networkx as nx
+    nodes = clauses.normalize([('<=', ('helper', '?x'), ('p', '?x')), ('<=', ('helper', '?x'), ('q', '?x')),
+                               ('<=', ('helper', '?x'), ('s', '?x')), ('p', 'a'),
+                               ('<=', ('legal', '?r', ('go', '?x')), ('role', '?r'), ('helper', '?x')),
+                               ('<=', ('next', ('at', '?x')), ('does', '?r', ('go', '?x')), ('helper', '?x'))])
+    h1, h2, h3, p, legal, nxt = (n.node_id for n in nodes)
+    texts = {n.node_id: repr(n.raw) for n in nodes}
+    g = nx.Graph()
+    g.add_nodes_from(texts)
+
+    def home():
+        out = v2.definitions_whole([{h1, h2, p}, {h3, legal, nxt}], nodes, set(), g, texts, round6=True)
+        return next(frozenset(x) for x in out if h1 in x)
+    assert legal in home()                      # before: with the rules that use it
+    with v23_order.scope():
+        assert home() == {h1, h2, h3, p}        # with most of itself
