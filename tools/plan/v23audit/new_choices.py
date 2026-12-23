@@ -113,8 +113,38 @@ def patch(name):
             slot_floor.set_floor(int(part[4:]))
         elif part[:5] == 'parts' and part[5:].isdigit():
             source_edit('subject_parts', 'if len(set(found)) >= 2:', 'if len(set(found)) >= %s:' % part[5:])
+        elif part in ('roles_all', 'roles_only', 'roles_small'):
+            roles_to_setup(part)
         else:
             patch_one(part)
+
+
+def roles_to_setup(rule):
+    """Where role facts go (#645, i52). roles_all: always the setup group, with the init statements (C8).
+    roles_only: a finished group that holds nothing but role facts joins the setup group, which extends
+    12k's step for a lone role fact to any number. roles_small: a role fact in a finished group of
+    fewer than 3 joins the setup group."""
+    from lgref.identify import v23_lone
+    if rule == 'roles_all':
+        source_edit('identify', "if n.head_kind == 'fluent_init')        # C8",
+                    "if n.head_kind in ('fluent_init', 'role'))        # C8")
+        return
+    plain = v23_lone.place_lone
+
+    def place_lone(nodes, groups, setup):
+        groups, setup, moves = plain(nodes, groups, setup)
+        role = {n.node_id for n in nodes if n.head_kind == 'role'}
+        if not setup:
+            return groups, setup, moves
+        out, new = [], set(setup)
+        for g in groups:
+            go = set(g) & role if (len(g) < 3 if rule == 'roles_small' else set(g) <= role) else set()
+            new |= go
+            moves = moves + [(s, 'setup') for s in sorted(go)]
+            if set(g) - go:
+                out.append(type(g)(set(g) - go))
+        return out, type(setup)(new), moves
+    v23_lone.place_lone = place_lone
 
 
 def patch_one(name):

@@ -20,8 +20,8 @@ wins / ties / losses in rules, working first. Records: `audit_variants.json`, `r
 | i24_rule1_any_occurrence | a pass-through relation may have other uses | 16 / 12 | none | tested, not adopted (mixed) |
 | min3_detect | communities of 3 or more | 24 / 21 | none; worst cell −0.11 | tested, not adopted (large losses) |
 | opt_secondary_False | no second tie key | 4 / 2 | none; mean −0.0001 | tested, not adopted |
-| i36_same_head_always | rules with one head are linked even when their subjects differ | 9 / 0 | being measured on the final code | decision pending |
-| i52_setup_role | role facts belong to the setup group | 10 / 3 | being measured on the final code | decision pending |
+| i36_same_head_always | rules with one head are linked even when their subjects differ | 9 / 0 | on slot value 4, one seed, 253 cells: 2 better, 0 worse, mean +0.0003. homestead gets worse groups: the legality of buying stone is copied into the sheep, dog and woodcutter groups and its effect is split off; voyage loses its cost. Royal Chess (slot value 2, seed 0): 2256 wrong pairs against 2003. The homestead removal check did not finish (one removal ran 2 h), so "no removal loss" is not shown (main session) | not adopted |
+| i52_setup_role | role facts belong to the setup group | 10 / 3 | on slot value 4 and subject parts 3: loses two removal rules (5 won, 2 lost); three versions compared (`roles_setup/README.md`) | not adopted |
 | subjparts_3 | subject parts need 3 subjects, not 2 | 1 / 0 | on top of slot value 4: one input can change, +0.0017 at 5 seeds, no order effect, no removal evidence (`parts_floor/README.md`) | passes the rule; to be committed by the main session |
 
 The decisions are the main session's, of 2026-12-23. The numbers were recomputed from the records.
@@ -45,5 +45,5 @@ Run on the method at 5e2a425 (subject slot value 2), one seed, the 18 originals 
 | round6_no_exclusions | round 6 without exclusions | 0 | 0 / 0 | +0.00000 | tested, no effect |
 | round6_no_parts | round 6 without parts | 0 | 0 / 0 | +0.00000 | tested, no effect |
 | subject_all_mentioned | a key names every subject mentioned | 2 | 0 / 1 | -0.00034 | tested, not adopted |
-| definitions_count_only | a helper's definitions by count only, not by their users' actions | 3 | 1 / 0 | +0.00007 | better at one seed: 5 seeds running |
+| definitions_count_only | a helper's definitions by count only, not by their users' actions | 3 | 1 / 0 | +0.00007 | 5 seeds on slot value 4: 2 better, 0 worse, no original changes, no order effect (`definitions_count/README.md`): passes the rule |
 | standard_reversed, standard_opposite, ranks_reversed, start_reversed | the direction of the content orders | running | | | shows whether any step still picks by that order |

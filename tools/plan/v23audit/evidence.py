@@ -11,14 +11,19 @@ _OV = ('overlap_0.1', 'overlap_0.5', 'overlap_0.75', 'overlap2_0.1', 'overlap2_0
 
 #: alternatives with more better than worse invariance cells at one seed and no recorded decision
 #: (2026-12-23): variant -> registry entry. The coordinator decides; each entry says so until then.
-PENDING = {
-    'i36_same_head_always': 'choice:ind_036',
-    'i52_setup_role': 'choice:ind_052',
-    'subjparts_3': 'lgref/identify/v2.py:654:literal:2',
-}
+PENDING = {}
 #: better-scoring alternatives with a decision: variant -> (registry entry, the decision); all in DECISIONS
 DECISIONS = 'docs/paper-a/runs/sweep_3c/extra/decisions.md'
 DECIDED = {
+    'i52_setup_role': (
+        'choice:ind_052',
+        'not adopted: 5 removal rules won, 2 lost (roles_setup/README.md)'),
+    'i36_same_head_always': (
+        'choice:ind_036',
+        'not adopted: worse homestead groups, more wrong pairs on Royal Chess, removal check not finished'),
+    'subjparts_3': (
+        'choice:ind_056',
+        'measured on slot value 4: 3 passes the rule on one input (parts_floor/README.md)'),
     'slotclass_3': (
         'choice:ind_006',
         'measured again at 3, 4 and 5 on the final method: 4 adopted (choice:o_subject_floor)'),
