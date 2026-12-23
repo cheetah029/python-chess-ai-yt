@@ -56,14 +56,17 @@ def merge_down(groups, k, g, keys):
     """`groups` (displayed, frozensets) merged by M1 until k remain.
     `keys`: {statement id: structural key}. Returns a list of frozensets
     (the merged ones last, in merge order); fewer than k+1 groups: as
-    given."""
+    given. A full tie between the best candidate merges stops merging
+    (#650): the result may then keep more than k groups. Weights are
+    compared after rounding to 9 digits, a disclosed tolerance for float
+    noise."""
     groups = [frozenset(x) for x in groups]
 
     def gkey(x):
         return tuple(sorted(repr(keys[s]) for s in x))
 
     while len(groups) > max(k, 1):
-        best = None
+        best, tied = None, False
         for i in range(len(groups)):
             for j in range(i + 1, len(groups)):
                 a, b = groups[i], groups[j]
@@ -72,7 +75,14 @@ def merge_down(groups, k, g, keys):
                 pair = tuple(sorted((gkey(a), gkey(b))))
                 rank = (-mean, -round(total, 9), len(a | b), pair)
                 if best is None or rank < best[0]:
-                    best = (rank, i, j)
+                    best, tied = (rank, i, j), False
+                elif rank == best[0]:
+                    tied = True
+        if tied:
+            # #650: a FULL tie (mean, total, size and structural keys all equal) gives no
+            # qualitative reason to merge either pair; picking one would be decided by list
+            # order. Merging stops: fewer than k+1 groups cannot be reached without it.
+            break
         _rank, i, j = best
         merged = groups[i] | groups[j]
         groups = [x for n, x in enumerate(groups) if n not in (i, j)]
