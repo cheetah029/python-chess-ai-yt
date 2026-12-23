@@ -30,6 +30,10 @@ DEV = ('tictactoe', 'nim', 'corridor', 'breakthrough5', 'othello4', 'dropthree',
        'homestead', 'breakthrough', 'kriegtictactoe', 'kriegmnk_5_5_4', 'connect_four',
        'dobutsu_shogi', 'drop_shogi_mini', 'light_cycles_3p', 'peg_solitaire', 'race_dice',
        'tricks_mini')
+#: the 17 declared rewrites of the invariance test (bench.rewrites.REWRITES and REPRESENTATION_REWRITES hold 11)
+REWRITES_17 = ('scramble', 'reorder', 'extract', 'inline', 'duplicate', 'permute', 'successor_relation',
+               'successor_block', 'next_helper', 'legal_helper', 'permute_does', 'case_split', 'unfold_cases',
+               'implied_legal', 'keyword_reads', 'share_condition', 'guarded_successor')
 KINDS = ('order', 'conjuncts', 'variables', 'names', 'all')
 
 

@@ -86,8 +86,8 @@ def run(tree, out, folder, games, seeds):
     import reach
     ties = reach.install()
     v2.co_assignment = cached(v2.co_assignment, folder, count)
-    names = ['original'] + sorted(rewrites.REWRITES) + sorted(set(rewrites.REPRESENTATION_REWRITES)
-                                                              - set(rewrites.REWRITES))
+    from invariance_property import REWRITES_17
+    names = ['original'] + list(REWRITES_17)
     cells = json.load(open(out))['cells'] if os.path.exists(out) else {}
     for game in games:
         t = time.time()
