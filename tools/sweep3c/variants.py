@@ -94,7 +94,12 @@ def _igraph_detector(name):
 
 def apply(spec):
     """Apply one variant; returns a short log line."""
-    notes = []
+    # Import every module whose defaults bind module constants BEFORE any change, so a 'src' edit
+    # and a 'const' change are never order-dependent (methods.detect binds
+    # cluster.DEFAULT_OVERLAP_THRESHOLD at import).
+    importlib.import_module('lgref.bench.methods')
+    importlib.import_module('lgref.bench.experiments')
+    notes, src_edits = [], []
     for kind, name, value in spec:
         if kind == 'weight':
             assert name in v2.WEIGHTS, name
@@ -114,14 +119,30 @@ def apply(spec):
                                   type({'lo': 0.5, 'hi': 64.0, 'steps': 10}[name])(value))
             assert hit == 1, hit
             notes.append('resolution %s=%s' % (name, value))
+        elif kind == 'src':                 # name: 'module:line', value: (old, new); applied together below
+            mod_name, line = name.rsplit(':', 1)
+            src_edits.append((mod_name, int(line), value[0], value[1]))
+            notes.append('%s:%s %r->%r' % (mod_name, line, value[0], value[1]))
+        elif kind == 'setattr':             # name: 'module:attr', value: an object
+            mod_name, attr = name.rsplit(':', 1)
+            setattr(importlib.import_module(mod_name), attr, value)
+            notes.append('%s.%s set' % (mod_name, attr))
+        elif kind == 'ident':               # force one v2.identify keyword on every call
+            _force_identify(name, value)
+            notes.append('identify(%s=%r)' % (name, value))
         elif kind == 'patch':
-            _PATCHES[name]()
+            (_PATCHES.get(name) or _PATCHES_LATE[name])()
             notes.append('patch=' + name)
+        elif kind == 'plumbtie':
+            notes.append(_plumb_tie_patch())
         elif kind == 'algo':
             cluster._base_communities = _igraph_detector(name)
             notes.append('algo=' + name)
         else:
             raise ValueError(kind)
+    if src_edits:                           # every edit of one module recompiled at once
+        from tools.sweep3c import srcpatch
+        notes.append('rebound: ' + ','.join(srcpatch.patch(src_edits)))
     return '; '.join(notes)
 
 
@@ -272,9 +293,544 @@ def _p_f2_all():
     v23._names_an_action = _names_an_action
 
 
+def _p_lone_writers_first():
+    """12k: try the writer step before the users step (a lone statement with users that fails the
+    writer step still tries the users step)."""
+    from tools.sweep3c import srcpatch
+    from lgref.identify import v23_lone
+
+    def writer_ok(flow, groups, k, s):
+        reads = flow.reads.get(s, set())
+        writers = {j for j, grp in enumerate(groups)
+                   if j != k and any(flow.writes.get(x, set()) & reads for x in grp)}
+        return bool(reads) and len(writers) == 1 and len(groups[next(iter(writers))]) >= 2
+    v23_lone._sweep_writer_ok = writer_ok
+    srcpatch.patch([('lgref.identify.v23_lone', 159, 'if users:',
+                     'if users and not _sweep_writer_ok(flow, groups, k, s):')])
+
+
 _PATCHES = {'f1_positive': _p_f1_positive, 'f1_final': _p_f1_final,
             'f1_piece_unit': _p_f1_piece_unit, 'f1_strongest': _p_f1_strongest,
-            'f2_all': _p_f2_all}
+            'f2_all': _p_f2_all, 'lone_writers_first': _p_lone_writers_first}
+
+
+
+
+# ---- amendment 2 (a)'s declared alternative (added 2026-12-22, after the freeze) ----
+# 12k: a plumbing stub joins the group holding most of its callee's rules; a TIE goes to the group
+# holding the lowest-positioned such rule. Alternative: on a tie, keep the stub in the grouping
+# (not set aside), as F2 does for action-naming stubs. Two passes: pass 1 is 12k and records the
+# tied stubs; pass 2 deletes them from the plumbing map (as `plumb_action` does), so they are
+# grouped as ordinary statements.
+_TIES = set()
+_KEEP = set()
+
+
+def _plumb_tie_patch():
+    from lgref.identify import v23
+    from lgref.bench import methods as M
+    orig_analyse = v23.analyse
+
+    def analyse(nodes, *a, **k):
+        view, views, plumbing = orig_analyse(nodes, *a, **k)
+        for i in list(plumbing):
+            if i in _KEEP:
+                del plumbing[i]
+        return view, views, plumbing
+
+    def attacher(view, plumbing):
+        by_index = {n.index: n for n in view}
+        defined = {}
+        for n in view:
+            head = v23._name(v23._head(getattr(n, 'original_raw', n.raw)))
+            if head:
+                defined.setdefault(head, []).append(n.index)
+
+        def attach(groups):
+            groups = [set(g) for g in groups]
+            for stub_index in sorted(plumbing):
+                callee = plumbing[stub_index]
+                if isinstance(callee, int):
+                    members = [by_index[callee].node_id]
+                elif isinstance(callee, tuple):
+                    members = [by_index[i].node_id for i in callee[1] if i not in plumbing]
+                else:
+                    members = [by_index[i].node_id for i in sorted(defined.get(callee, []))
+                               if i not in plumbing]
+                best, counts = None, []
+                for kk, group in enumerate(groups):
+                    count = sum(1 for m in members if m in group)
+                    if not count:
+                        continue
+                    counts.append(count)
+                    first = min(members.index(m) for m in members if m in group)
+                    rank = (-count, first)
+                    if best is None or rank < best[0]:
+                        best = (rank, kk)
+                if isinstance(callee, str) and counts and counts.count(max(counts)) > 1:
+                    _TIES.add(stub_index)
+                node_id = by_index[stub_index].node_id
+                if best is None:
+                    groups.append({node_id})
+                else:
+                    groups[best[1]].add(node_id)
+            return groups
+        return attach
+
+    v23.analyse = analyse
+    v23.attacher = attacher
+    orig = M.V2_METHODS['lgref_v23_c3f12k']
+
+    def two_pass(nodes, seed=0, together=None, **kw):
+        _KEEP.clear(); _TIES.clear()
+        first = orig(nodes, seed=seed, together=None, **kw)
+        import sys as _s
+        print('plumbing ties kept:', sorted(_TIES), file=_s.stderr, flush=True)
+        if not _TIES:
+            return first
+        _KEEP.update(_TIES)
+        try:
+            return orig(nodes, seed=seed, together=None, **kw)
+        finally:
+            _KEEP.clear()
+    M.V2_METHODS['lgref_v23_c3f12k'] = two_pass
+    return 'plumbing tie: keep the stub in the grouping (two passes)'
+
+
+def _force_identify(key, value):
+    from lgref.identify import v2
+    orig = v2.identify
+    import inspect as _inspect
+    assert key in _inspect.signature(orig).parameters, key
+
+    def identify(nodes, **kw):
+        kw[key] = value
+        return orig(nodes, **kw)
+    identify._sweep_forced = (key, value)
+    v2.identify = identify
+
+
+def _major_home(users, home):
+    """12k step 1 alternative: the group holding more than half of the users, else None."""
+    import collections as _c
+    count = _c.Counter(j for x in users for j in home.get(x, ()))
+    if not count:
+        return None
+    (j, n), = count.most_common(1)
+    return j if 2 * n > len(users) and list(count.values()).count(n) == 1 else None
+
+
+def _single_link(a, b, g):
+    w = [g[x][y]['weight'] if g.has_edge(x, y) else 0.0 for x in a for y in b]
+    return max(w) if w else 0.0
+
+
+def _complete_link(a, b, g):
+    w = [g[x][y]['weight'] if g.has_edge(x, y) else 0.0 for x in a for y in b]
+    return min(w) if w else 0.0
+
+
+def _affinity_link(fn):
+    def affinity_weight(a, b, together, g, runs=None):
+        from lgref.identify import v2
+        return (round(fn(a, b, g), v2._DIGITS),)
+    return affinity_weight
+
+
+def _content_order(nodes, rounds=3):
+    """Batch 3 (4): the statements sorted by a content key that reads no position and no name:
+    V2.2's structural signature, refined `rounds` times by the sorted (edge type, neighbour key)
+    pairs of the typed graph (Weisfeiler-Lehman). Statements whose keys still tie keep their
+    file order (sorted() is stable): that residual order dependence is disclosed."""
+    import hashlib
+    from lgref.identify import v2
+    from lgref.identify.graph import ClauseGraph
+    cg = ClauseGraph(list(nodes))
+    nbr = {n.node_id: [] for n in nodes}
+    for kind in sorted(cg.edges):
+        for a, b in cg.edges[kind]:
+            nbr[a].append((kind, b))
+            nbr[b].append((kind, a))
+    label = {n.node_id: v2.structural_signature(n) for n in nodes}
+    for _ in range(rounds):
+        label = {i: hashlib.sha256((label[i] + '|' + '|'.join(sorted(k + ':' + label[o] for k, o in nbr[i])))
+                                   .encode('utf-8')).hexdigest() for i in label}
+    return sorted(nodes, key=lambda n: label[n.node_id])
+
+
+def _group_hash(group, sig):
+    import hashlib
+    h = hashlib.sha256()
+    for t in sorted(sig[x] for x in group):
+        h.update(t.encode('utf-8') + b'\n')
+    return h.hexdigest()
+
+
+_WG = {}
+
+
+def _wgraph(nodes):
+    from lgref.identify import cluster, v2
+    from lgref.identify.graph import ClauseGraph
+    key = id(nodes)
+    if key not in _WG:
+        _WG.clear()
+        _WG[key] = (cluster.weighted_graph(ClauseGraph(list(nodes)), v2.WEIGHTS),
+                    {n.node_id: v2.structural_signature(n) for n in nodes}, nodes)
+    return _WG[key]
+
+
+def _gg_alt(mode):
+    """Batch 3 (3): place_alone's generic_group when 2+ groups hold the action's subject-free keyed
+    statements (12k takes the first in level order)."""
+    def gg(groups, keys, action, s, nodes):
+        cands = [k for k, u in enumerate(groups)
+                 if len(u) > 1 and any(keys.get(x) == (action, None) for x in u)]
+        if len(cands) <= 1:
+            return cands[0] if cands else None
+        if mode == 'unique':
+            return None
+        g, sig, _n = _wgraph(nodes)
+        if mode == 'total':
+            def tot(k):
+                return round(sum(g[s][y]['weight'] for y in groups[k] if g.has_edge(s, y)), 12)
+            best = max(tot(k) for k in cands)
+            top = [k for k in cands if tot(k) == best]
+            return top[0] if len(top) == 1 else None
+        if mode == 'larger_hash':
+            size = max(len(groups[k]) for k in cands)
+            top = sorted((_group_hash(groups[k], sig), k) for k in cands if len(groups[k]) == size)
+            return top[0][1] if len(top) == 1 or top[0][0] != top[1][0] else None
+        raise ValueError(mode)
+    return gg
+
+
+import collections as _collections
+_TIES = _collections.Counter()
+
+
+def _attacher_alt(mode):
+    """Batch 3 (1): v23.attacher with another tie rule when 2+ groups hold the most callee rules
+    (12k: the group holding the lowest-positioned callee rule). Modes: 'weight' (largest total C7
+    weight from the stub to the callee rules in the group, then content hash, exact tie: alone),
+    'hash' (smallest content hash, exact tie: alone), 'alone' (the stub stays a group of its own),
+    'larger' (larger group, then content hash, exact tie: alone)."""
+    from lgref.identify import v23
+
+    def attacher(view, plumbing):
+        by_index = {n.index: n for n in view}
+        defined = {}
+        for n in view:
+            head = v23._name(v23._head(getattr(n, 'original_raw', n.raw)))
+            if head:
+                defined.setdefault(head, []).append(n.index)
+
+        def attach(groups):
+            groups = [set(gr) for gr in groups]
+            g, sig, _n = _wgraph(view)
+            for stub_index in sorted(plumbing):
+                callee = plumbing[stub_index]
+                if isinstance(callee, int):
+                    members = [by_index[callee].node_id]
+                elif isinstance(callee, tuple):
+                    members = [by_index[i].node_id for i in callee[1] if i not in plumbing]
+                else:
+                    members = [by_index[i].node_id for i in sorted(defined.get(callee, []))
+                               if i not in plumbing]
+                node_id = by_index[stub_index].node_id
+                counts = {k: sum(1 for m in members if m in gr) for k, gr in enumerate(groups)}
+                top = max(counts.values()) if counts else 0
+                tied = [k for k, c in counts.items() if c == top and c > 0]
+                pick = None
+                if len(tied) == 1:
+                    pick = tied[0]
+                elif tied and mode != 'alone':
+                    if mode == 'weight':
+                        def w(k):
+                            return round(sum(g[node_id][m]['weight'] for m in members
+                                             if m in groups[k] and g.has_edge(node_id, m)), 12)
+                        best = max(w(k) for k in tied)
+                        tied = [k for k in tied if w(k) == best]
+                    elif mode == 'larger':
+                        size = max(len(groups[k]) for k in tied)
+                        tied = [k for k in tied if len(groups[k]) == size]
+                    elif mode in ('weight_alone', 'weight_both'):
+                        def w(k):
+                            return round(sum(g[node_id][m]['weight'] for m in members
+                                             if m in groups[k] and g.has_edge(node_id, m)), 12)
+                        best = max(w(k) for k in tied)
+                        tied = [k for k in tied if w(k) == best]
+                    if len(tied) == 1:
+                        pick = tied[0]
+                    elif mode == 'weight_both':
+                        pick = list(tied)
+                        _TIES['attacher_symmetric'] += 1
+                    elif mode == 'weight_alone':
+                        _TIES['attacher_symmetric'] += 1
+                    else:
+                        hs = sorted((_group_hash(groups[k], sig), k) for k in tied)
+                        if hs[0][0] != hs[1][0]:
+                            pick = hs[0][1]
+                if pick is None:
+                    groups.append({node_id})
+                elif isinstance(pick, list):
+                    for k in pick:
+                        groups[k].add(node_id)
+                else:
+                    groups[pick].add(node_id)
+            return groups
+        return attach
+    return attacher
+
+
+def _canon_rule_sorted(orig):
+    """#57: action families compare statements with the body sorted by each literal's shape
+    (variables blanked), as v23._canonical_form does, so conjunct order cannot change a family."""
+    def shape(t):
+        if isinstance(t, str):
+            return '?' if t.startswith('?') else t
+        return '(' + ','.join(shape(c) for c in t) + ')'
+
+    def canonical(raw):
+        if isinstance(raw, tuple) and len(raw) > 2 and raw[0] == '<=':
+            raw = ('<=', raw[1]) + tuple(sorted(raw[2:], key=shape))
+        return orig(raw)
+    return canonical
+
+
+def _aliases_alt(mode):
+    """Batch 3 (2), #2/#3: clauses.detect_predicate_aliases when a variant matches 2+ bases in one
+    pass (12k: the first base in file order). Modes: 'none' (an ambiguous variant gets no base),
+    'most_uses' (the base called most often; tie: none), 'hash' (the base whose name-free
+    statement shapes sort first; tie: none). The mutual-variant guard is kept."""
+    import collections as _c
+    import itertools
+    import re
+    from lgref.identify import clauses as C
+
+    def blank(c):
+        return re.sub(r"'[^'?][^']*'", "'_'", repr(c))
+
+    def detect(forms):
+        clauses = _c.OrderedDict()
+        for form in forms:
+            if not (isinstance(form, tuple) and len(form) > 2 and form[0] == '<='):
+                continue
+            head = form[1]
+            pred = C.head_predicate(head)
+            if not pred or pred in C.CONTROL_FORMS or pred in C.ROLE_FORMS:
+                continue
+            args = tuple(head[1:]) if isinstance(head, tuple) else ()
+            clauses.setdefault(pred, []).append((args, tuple(form[2:])))
+        arity = {}
+        for pred, cs in list(clauses.items()):
+            sizes = {len(a) for a, _b in cs}
+            if len(sizes) != 1:
+                del clauses[pred]
+            else:
+                arity[pred] = sizes.pop()
+        canon_base = {p: {C._canonical_clause(a, b) for a, b in cs} for p, cs in clauses.items()}
+        uses = _c.Counter()
+        for form in forms:
+            if isinstance(form, tuple) and form and form[0] == '<=':
+                for name in re.findall(r"\('([^'?][^']*)'", repr(form[2:])):
+                    uses[name] += 1
+        found, dead = {}, set()
+        changed = True
+        while changed:
+            changed = False
+            for variant in clauses:
+                if variant in found or variant in dead:
+                    continue
+                cands = []
+                for base in clauses:
+                    if base == variant or base in found and found[base][0] == variant:
+                        continue
+                    extra_n = arity[variant] - arity[base]
+                    if extra_n <= 0:
+                        continue
+                    for extra in itertools.combinations(range(arity[variant]), extra_n):
+                        trial = dict(found)
+                        trial[variant] = (base, extra)
+                        if C._is_variant(clauses[variant], extra, canon_base[base], trial):
+                            cands.append((base, extra))
+                            break
+                if not cands:
+                    continue
+                if len(cands) > 1:
+                    if mode == 'none':
+                        dead.add(variant)
+                        continue
+                    if mode == 'most_uses':
+                        best = max(uses[b] for b, _e in cands)
+                        top = [c for c in cands if uses[c[0]] == best]
+                    else:
+                        key = {b: sorted(blank(x) for x in canon_base[b]) for b, _e in cands}
+                        best = min(key.values())
+                        top = [c for c in cands if key[c[0]] == best]
+                    if len(top) != 1:
+                        dead.add(variant)
+                        continue
+                    cands = top
+                found[variant] = cands[0]
+                changed = True
+        return {v: b for v, (b, _e) in found.items()}
+    return detect
+
+
+def _content_order_total(nodes, rounds=4):
+    """co_content_total: like _content_order, but the refinement also runs over the atoms
+    (constants and relation names, labelled only as 'atom', with the argument path of each
+    occurrence), so statements that differ only in which constants they share separate (succ(1,2)
+    from succ(2,3) by the chain). Reads no position and no name; ties left are statements that
+    are interchangeable under some renaming-and-reordering of the description."""
+    import hashlib
+    from lgref.identify import v2
+    from lgref.identify.graph import ClauseGraph
+    cg = ClauseGraph(list(nodes))
+    nbr = {('s', n.node_id): [] for n in nodes}
+    for kind in sorted(cg.edges):
+        for a, b in cg.edges[kind]:
+            nbr[('s', a)].append((kind, ('s', b)))
+            nbr[('s', b)].append((kind, ('s', a)))
+
+    def walk(t, path, out):
+        if isinstance(t, str):
+            if not t.startswith('?'):
+                out.append((path, t))
+            return
+        for i, c in enumerate(t):
+            walk(c, path + (i,), out)
+    for n in nodes:
+        occ = []
+        walk(n.raw, (), occ)
+        for path, atom in occ:
+            key = ('a', atom)
+            nbr.setdefault(key, [])
+            lab = 'p' + '.'.join(map(str, path))
+            nbr[('s', n.node_id)].append((lab, key))
+            nbr[key].append((lab, ('s', n.node_id)))
+    label = {k: (v2.structural_signature(next(n for n in nodes if n.node_id == k[1])) if k[0] == 's' else 'atom')
+             for k in nbr}
+    for _ in range(rounds):
+        label = {k: hashlib.sha256((label[k] + '|' + '|'.join(sorted(e + ':' + label[o] for e, o in nbr[k])))
+                                   .encode('utf-8')).hexdigest() for k in nbr}
+    return sorted(nodes, key=lambda n: label[('s', n.node_id)])
+
+
+def _shape_key(form):
+    """A form's shape with every variable blanked to '?' and every name to '_': reads no position,
+    no name and no variable spelling."""
+    if isinstance(form, str):
+        return '?' if form.startswith('?') else '_'
+    return '(' + ','.join(_shape_key(c) for c in form) + ')'
+
+
+def _p_bridge(mode):
+    """#21: a fluent-flow bridge that passes the fluent into SEVERAL relations (12k: plumbing of the
+    alphabetically first). 'most_rules': the relation with the most rules, tie by content key,
+    exact tie: keep the bridge in the grouping; 'hash': smallest content key of the relation's
+    rules, exact tie: keep; 'keep': the bridge stays in the grouping (not plumbing)."""
+    def apply_():
+        from tools.sweep3c import srcpatch
+        from lgref.identify import v23
+        seen = {}
+
+        def note(plumbing, b, name):
+            seen.setdefault(b, []).append(name)
+            plumbing.setdefault(b, name)
+        v23._sweep_bridge_note = note
+        srcpatch.patch([('lgref.identify.v23', 448, 'plumbing.setdefault(b, name)',
+                         '_sweep_bridge_note(plumbing, b, name)')])
+        inner = v23._rule_fluent_flow
+
+        def flow(work, views, plumbing=None):
+            seen.clear()
+            out = inner(work, views, plumbing)
+            if plumbing is not None:
+                defined = v23._defined(work)
+                for b, names in seen.items():
+                    names = sorted(set(names))
+                    if len(names) < 2:
+                        continue
+                    key = {n: sorted(_shape_key(work[i]) for i in defined[n]) for n in names}
+                    if mode == 'keep':
+                        pick = None
+                    else:
+                        if mode == 'most_rules':
+                            top = max(len(defined[n]) for n in names)
+                            names = [n for n in names if len(defined[n]) == top]
+                        best = min(key[n] for n in names)
+                        tied = [n for n in names if key[n] == best]
+                        pick = tied[0] if len(tied) == 1 else None
+                    if pick is None:
+                        del plumbing[b]
+                    else:
+                        plumbing[b] = pick
+            return out
+        v23._rule_fluent_flow = flow
+    return apply_
+
+
+_PATCHES_LATE = {'bridge_most_rules': _p_bridge('most_rules'), 'bridge_hash': _p_bridge('hash'),
+                 'bridge_keep': _p_bridge('keep')}
+
+
+def _positive_part(form):
+    """#10: a statement's head and its positive body literals (negated literals dropped)."""
+    if isinstance(form, tuple) and len(form) > 2 and form[0] == '<=':
+        return (form[1],) + tuple(g for g in form[2:]
+                                  if not (isinstance(g, tuple) and g and g[0] == 'not'))
+    return form
+
+
+def _strongest_communities(g, node, owner, touched):
+    """#51: a held-out generic statement goes to the community it has the most total edge weight
+    to; on an exact tie, to every tied one (no arbitrary pick)."""
+    tot = {}
+    for _, other, data in g.edges(node, data=True):
+        if other in owner:
+            tot[owner[other]] = tot.get(owner[other], 0.0) + data.get('weight', 0.0)
+    if not tot:
+        return sorted(touched)
+    best = max(round(v, 12) for v in tot.values())
+    return sorted(k for k, v in tot.items() if round(v, 12) == best)
+
+
+def _most_writers(groups, writers, flow, reads):
+    """#98: the lone statement joins the writer group with the most statements changing a fluent it
+    reads; on a tie it stays (no arbitrary pick)."""
+    if not reads or not writers:
+        return None
+    count = {j: sum(1 for x in groups[j] if flow.writes.get(x, set()) & reads) for j in writers}
+    best = max(count.values())
+    top = [j for j, c in count.items() if c == best]
+    return top[0] if len(top) == 1 else None
+
+
+_ALIAS = {}
+
+
+def _set_aliases(nodes):
+    """#95: the #320 alias map of the statements place_lone reads (variant -> base)."""
+    from lgref.identify import clauses as C
+    _ALIAS.clear()
+    _ALIAS.update(C.detect_predicate_aliases([n.raw for n in nodes]))
+
+
+def _al(name):
+    seen = set()
+    while name in _ALIAS and name not in seen:
+        seen.add(name)
+        name = _ALIAS[name]
+    return name
+
+
+def _ff_after(work, views, plumbing, rules):
+    from lgref.identify import v23
+    if 'fluentflow' in rules:
+        v23._rule_fluent_flow(work, views, plumbing)
+    return False
 
 
 def _w(edge, x):
@@ -309,9 +865,142 @@ def build():
         out['overlap_%s' % x] = [('const', 'cluster.DEFAULT_OVERLAP_THRESHOLD', x)]
     for n in (10, 30, 40):
         out['ubiq_min_%d' % n] = [('const', 'graph.MIN_CLAUSES_FOR_UBIQUITY_CUT', n)]
+    # ---- the value audit's NOT VARIED items (#648), screened after the freeze ----
+    I, B = 'lgref.identify.', 'lgref.bench.'
+    for x in (0.1, 0.5, 0.75):     # redo: methods.detect binds its own default (bug in the first screen)
+        out['overlap2_%s' % x] = [('const', 'cluster.DEFAULT_OVERLAP_THRESHOLD', x),
+                                  ('src', B + 'methods:151', ('_cluster.DEFAULT_OVERLAP_THRESHOLD', repr(x)))]
+    detect3 = [('src', B + 'methods:152', ('min_size=2', 'min_size=3')),
+               ('src', I + 'cluster:364', ('min_size=2', 'min_size=3'))]
+    out['min3_detect'] = detect3
+    out['min3_all'] = detect3 + [
+        ('src', I + 'v2:168', ('len(g) >= 2', 'len(g) >= 3')),
+        ('src', I + 'v2:470', ('len(members) > 1', 'len(members) > 2')),
+        ('src', I + 'v2:540', ('sizes[f] > 1', 'sizes[f] > 2')),
+        ('src', I + 'v2:743', ('len(unit) > 1', 'len(unit) > 2')),
+        ('src', I + 'v2:769', ('len(u) > 1', 'len(u) > 2')),
+        ('src', I + 'v2:1127', ('len(u) > 1', 'len(u) > 2')),
+        ('src', I + 'v2:1128', ('next(iter(u)) for u in units if len(u) == 1',
+                                'n for u in units if len(u) <= 2 for n in u')),
+        ('src', I + 'v23_lone:165', ('>= 2', '>= 3')),
+        ('src', I + 'v23_lone:173', ('>= 2', '>= 3'))]
+    for n in (2, 4, 5):
+        out['hubfloor_%d' % n] = [('src', I + 'graph:207', ('max(3,', 'max(%d,' % n))]
+    for n in (1, 3):
+        out['token_gt%d' % n] = [('src', I + 'v2:243', ('len(t) > 2', 'len(t) > %d' % n))]
+    out['slotclass_3'] = [('src', I + 'clauses:626', ('best_size < 2', 'best_size < 3'))]
+    out['subjparts_3'] = [('src', I + 'v2:623', ('>= 2', '>= 3'))]
+    for d in (0, 2):
+        out['termdepth_%d' % d] = [('src', I + 'clauses:713', ('depth=1', 'depth=%d' % d))]
+    # batch 2
+    out['bisect_arith'] = [('src', I + 'cluster:355', ('(lo * hi) ** 0.5', '(lo + hi) / 2.0'))]
+    out['holdout_off'] = [('src', I + 'cluster:365', ('hold_out_generic=True', 'hold_out_generic=False'))]
+    out['v1overlap_off'] = [('src', B + 'methods:150', ('overlap=True', 'overlap=False'))]
+    for d in (6, 9):
+        out['digits_%d' % d] = [('setattr', I + 'v2:_DIGITS', d)]
+    for name, fn in (('single', _single_link), ('complete', _complete_link)):
+        out['link_c11p_' + name] = [('setattr', I + 'v2:affinity_weight', _affinity_link(fn))]
+        out['link_c2_' + name] = [('setattr', I + 'v2:_sweep_link', fn),
+                                  ('src', I + 'v2:208', ('total / float(len(a) * len(b))', '_sweep_link(a, b, g)'))]
+    for t in ('1e-4', '1e-10'):
+        out['louvain_thr_' + t] = [('src', I + 'cluster:264', ('seed=seed)', 'seed=seed, threshold=%s)' % t))]
+    out['lone_majority'] = [('setattr', I + 'v23_lone:_sweep_major_home', _major_home),
+                            ('src', I + 'v23_lone:163', ('if len(homes) == 1:', 'if _sweep_major_home(users, home) is not None:')),
+                            ('src', I + 'v23_lone:164', ('j = next(iter(homes))', 'j = _sweep_major_home(users, home)'))]
+    out['lone_role_off'] = [('src', I + 'v23_lone:156', ("target[k] = 'setup'", 'pass'))]
+    out['lone_writers_first'] = [('patch', 'lone_writers_first', '')]
+    for key, val in (('tie_keys', 'text'), ('secondary', False), ('round7', True), ('keyed', False),
+                     ('overlap', True), ('consumer', False), ('majority', 'all'), ('majority', None),
+                     ('round5', False), ('pure_only', False), ('round6', False),
+                     ('affinity_name', 'weight'), ('completion', True), ('token_split', False),
+                     ('bridge', False)):
+        out['opt_%s_%s' % (key, val)] = [('ident', key, val)]
+    out['majority_ge_half'] = [('src', I + 'v2:734', ('2 * count > total', '2 * count >= total'))]
+    # batch 3 (4): co_assignment's start order by content
+    out['co_content_order'] = [('setattr', I + 'v2:_sweep_content_order', _content_order),
+                               ('src', I + 'v2:129', ('order = list(nodes)', 'order = _sweep_content_order(nodes)'))]
+    out['co_content_noshuffle'] = out['co_content_order'] + [
+        ('src', I + 'v2:130', ('random.Random(s).shuffle(order)', 'None'))]
+    for m in ('weight', 'hash', 'alone', 'larger', 'weight_alone', 'weight_both'):
+        out['att_' + m] = [('setattr', 'lgref.identify.v23:attacher', _attacher_alt(m))]
+    for m in ('unique', 'total', 'larger_hash'):
+        out['gg_' + m] = [('setattr', I + 'v2:_sweep_gg', _gg_alt(m)),
+                          ('src', I + 'v2:813', ('generic_group(groups, keys, action)',
+                                                 '_sweep_gg(groups, keys, action, s, nodes)'))]
+    from lgref.identify import v2 as _v2
+    out['fam_body_sorted'] = [('setattr', I + 'v2:_canonical_rule', _canon_rule_sorted(_v2._canonical_rule))]
+    for m in ('none', 'most_uses', 'hash'):
+        out['alias_' + m] = [('setattr', I + 'clauses:detect_predicate_aliases', _aliases_alt(m))]
+    out['co_content_total'] = [('setattr', I + 'v2:_sweep_content_order', _content_order_total),
+                               ('src', I + 'v2:129', ('order = list(nodes)', 'order = _sweep_content_order(nodes)'))]
+    # audit bugs (#649): corrected behaviour as a variant
+    out['bug76_alone_only'] = [('setattr', I + 'v2:_sweep_alone', set()),
+                               ('src', I + 'v2:1161', ('added = collections.defaultdict(set)',
+                                                       'added = collections.defaultdict(set); _sweep_alone.clear()')),
+                               ('src', I + 'v2:1177', ('alone.append(f)', 'alone.append(f); _sweep_alone.add(f)')),
+                               ('src', I + 'v2:809', ('if len(g) != 1 or g == setup:',
+                                                      'if len(g) != 1 or g == setup or next(iter(g)) not in _sweep_alone:'))]
+    out['bug11_no_fluent_names'] = [('src', I + 'clauses:302', ('out.add(goal[1][0])', 'pass'))]
+    out['i101_lone_reads_view'] = [('src', B + 'methods:953', ('nodes if nodes is not None else view', 'view'))]
+    for m in ('most_rules', 'hash', 'keep'):
+        out['bridge_' + m] = [('patch', 'bridge_' + m, '')]
+    out['compose_canon'] = [('setattr', 'lgref.identify.v23:_sweep_shape', _shape_key),
+                            ('src', 'lgref.identify.v23:385', ('work[rule_index] = composed[0]',
+                                                               'work[rule_index] = min(composed, key=_sweep_shape)')),
+                            ('src', 'lgref.identify.v23:444', ('work[rule_index] = composed[0]',
+                                                               'work[rule_index] = min(composed, key=_sweep_shape)'))]
+    out['c11p_tie_alone'] = [('src', I + 'v2:1176', ('ranked[0][0] == ranked[1][0]', 'True'))]
+    out['c11p_tie_both'] = [('src', I + 'v2:1176', ('strict and ranked[0][0] == ranked[1][0]', 'False')),
+                            ('src', I + 'v2:1179', ('tied = [ranked[0][1]]', 'pass'))]
+    # independent reader's priority-3 items (first alternative each)
+    C_ = I + 'clauses:'
+    out['i4_next_head'] = [('src', C_ + '394', ('self.head_predicate = name', "self.head_predicate = 'next'")),
+                           ('src', C_ + '401', ('self.head_predicate = name', "self.head_predicate = 'init'"))]
+    out['i5_subject_all'] = [('src', C_ + '421', ('self._context.subject_positions(action)',
+                                                  'range(1, len(action)) if isinstance(action, tuple) else ()'))]
+    out['i6_slot_positions'] = [('src', C_ + '622', ('(len(set().union(*(places[p] for p in members))),',
+                                                     '(len(members),'))]
+    out['i7_generic_all'] = [('src', C_ + '685', ('return any(', 'return all('))]
+    out['i10_pieces_positive'] = [('setattr', C_ + '_sweep_positive_part', _positive_part),
+                                  ('src', C_ + '529', ('walk(form)', 'walk(_sweep_positive_part(form))'))]
+    out['i15_alias_top_only'] = [('src', 'lgref.identify.v23:837', ('return (term[0],) + tuple(goal(t) for t in term[1:])', 'return term'))]
+    out['i15b_alias_no_chain'] = [('src', 'lgref.identify.v23:845', ('return goal(_subst(literal_r, mapping))', 'return _subst(literal_r, mapping)'))]
+    out['i29_reach_more_heads'] = [('src', 'lgref.identify.v23:535', ('in KEYWORD_HEADS:', "in KEYWORD_HEADS + ('role', 'base', 'input'):"))]
+    out['i26_keep_free_moves'] = [('src', 'lgref.identify.v23:350', ('does = _without_free_moves(head, does, rest)', 'does = does'))]
+    out['i24_rule1_any_occurrence'] = [('src', 'lgref.identify.v23:369', ('stubs = None', 'continue'))]
+    out['i36_same_head_always'] = [('src', 'lgref.identify.graph:154', ('if subjects_a and subjects_b and not (subjects_a & subjects_b):', 'if False:'))]
+    out['i39_shared_all_readers'] = [('src', 'lgref.identify.graph:234', ('positive = [n for n in readers if fluent not in n.negated_goals]', 'positive = list(readers)'))]
+    out['i40_legality_next_only'] = [('src', 'lgref.identify.graph:250', ('for action in node.actions_read:', "for action in (node.actions_read if node.head_kind == 'fluent_write' else ()):"))]
+    out['i48_coassign_shared'] = [('src', 'lgref.identify.v2:137', ('members = sorted(rule.clause_ids)', 'members = sorted(set(rule.clause_ids) | set(rule.shared_clause_ids))'))]
+    out['i49_consensus_strict'] = [('src', 'lgref.identify.v2:159', ('if count / float(runs) >= threshold - 1e-12:', 'if count / float(runs) > threshold + 1e-12:'))]
+    out['i52_setup_role'] = [('src', 'lgref.identify.v2:1567', ("if n.head_kind == 'fluent_init')        # C8", "if n.head_kind in ('fluent_init', 'role'))        # C8"))]
+    out['i79_defs_no_role_sees'] = [('src', 'lgref.identify.v2:877', ('if n.head_kind not in _NOT_DEFINITIONS and n.head_predicate \\', "if n.head_kind not in _NOT_DEFINITIONS + ('role',) and n.head_predicate not in (None, 'sees') \\"))]
+    out['i37_temporal_keep_hubs'] = [('src', I + 'graph:190', ('if fluent in ubiquitous:', 'if False:'))]
+    out['i51_generic_strongest'] = [('setattr', I + 'cluster:_sweep_strongest', _strongest_communities),
+                                    ('src', I + 'cluster:634', ('for idx in sorted(touched):',
+                                                                'for idx in _sweep_strongest(g, node, owner, touched):'))]
+    out['i99_flow_positive_reads'] = [('src', I + 'v23_lone:49', ("lit[0] in ('not', 'or')", "lit[0] in ('or',)"))]
+    out['i99b_flow_flatten_and'] = [('src', I + 'v23_lone:49', ("lit[0] in ('not', 'or')", "lit[0] in ('not', 'or', 'and')"))]
+    out['i96_ignore_setup_users'] = [('src', I + 'v23_lone:160', ('if any(x in setup for x in users):', 'if False:'))]
+    out['i98_most_writers'] = [('setattr', I + 'v23_lone:_sweep_mw', _most_writers),
+                               ('src', I + 'v23_lone:171', ('if reads and len(writers) == 1:',
+                                                            'if _sweep_mw(groups, writers, flow, reads) is not None:')),
+                               ('src', I + 'v23_lone:172', ('j = next(iter(writers))',
+                                                            'j = _sweep_mw(groups, writers, flow, reads)'))]
+    L_, V_ = I + 'v23_lone:', 'lgref.identify.v23:'
+    out['i95_users_via_aliases'] = [('setattr', L_ + '_sweep_set_aliases', _set_aliases), ('setattr', L_ + '_sweep_al', _al),
+                                    ('src', L_ + '139', ('flow = Flow(nodes)', 'flow = Flow(nodes); _sweep_set_aliases(nodes)')),
+                                    ('src', L_ + '158', ('and h in flow.calls[x]]', 'and _sweep_al(h) in {_sweep_al(c) for c in flow.calls[x]}]'))]
+    out['i18_ff_in_loop'] = [('src', V_ + '632', ('_rule_fluent_flow(work, views, plumbing)', 'pass')),
+                             ('src', V_ + '634', ('changed = False', "changed = bool(_rule_fluent_flow(work, views, plumbing)) if 'fluentflow' in rules else False"))]
+    out['i18b_ff_after_loop'] = [('setattr', V_ + '_sweep_ff', _ff_after),
+                                 ('src', V_ + '632', ('_rule_fluent_flow(work, views, plumbing)', 'pass')),
+                                 ('src', V_ + '641', ("if 'copies' in rules:", "if _sweep_ff(work, views, plumbing, rules) or 'copies' in rules:"))]
+    out['i33_vocab_from_originals'] = [('src', V_ + '687', ('clauses.Vocabulary.derive(first)', 'clauses.Vocabulary.derive(forms)'))]
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
+    out['a2_plumb_tie_keep'] = [('plumbtie', '', '')]
     for a in ('leiden', 'infomap', 'walktrap', 'fastgreedy', 'label_propagation', 'leading_eigenvector'):
         out['algo_' + a] = [('algo', a, '')]
     return out
