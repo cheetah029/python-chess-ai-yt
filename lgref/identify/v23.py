@@ -710,8 +710,8 @@ class ViewNode(clauses.ClauseNode):
 def _union_features(node, others):
     from lgref.identify import v23_order
     types = {x.action_type for x in [node] + list(others)} - {None}
-    if v23_order.active() and len(types) > 1:       # #653: several action types, so none of them
-        node.action_type = None
+    several = v23_order.active() and len(types) > 1     # #653: several action types, so none of them
+    for other in others:
         for attr in ('body_predicates', 'fluents_read', 'fluents_written',
                      'actions_read', 'knowledge_read', 'piece_types',
                      'action_subjects', 'negated_goals'):
@@ -719,8 +719,10 @@ def _union_features(node, others):
         node.generic_effect = node.generic_effect or other.generic_effect
         node.terminal_dependency = (node.terminal_dependency
                                     or other.terminal_dependency)
-        if node.action_type is None and not (v23_order.active() and len(types) > 1):
+        if node.action_type is None:
             node.action_type = other.action_type
+    if several:
+        node.action_type = None
 
 
 def semantic_view(nodes, rules=RULES):
