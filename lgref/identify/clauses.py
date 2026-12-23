@@ -205,8 +205,8 @@ def detect_predicate_aliases(forms):
 
 
 def _aliases_unambiguous(clauses, arity, canon_base):
-    """V2.3 final amendment (#653): `detect_predicate_aliases` where a variant that matches two
-    or more bases in one pass gets NO base (instead of the first in file order), and keeps none
+    """V2.3 final amendment (#653): `detect_predicate_aliases` where a variant that fits in two or
+    more ways in one pass (two bases, or one base with other argument positions) gets NO base (instead of the first in file order), and keeps none
     for the rest of the search. Every relation of a pass is judged by the variants found in the
     passes before it, so the relations' order plays no part. The mutual-variant guard is unchanged."""
     import itertools
@@ -228,8 +228,7 @@ def _aliases_unambiguous(clauses, arity, canon_base):
                     trial = dict(found)
                     trial[variant] = (base, extra)
                     if _is_variant(clauses[variant], extra, canon_base[base], trial):
-                        cands.append((base, extra))
-                        break
+                        cands.append((base, extra))     # every fit counts, also several of one base
             if not cands:
                 continue
             if len(cands) > 1:

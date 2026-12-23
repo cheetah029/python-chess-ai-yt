@@ -196,3 +196,71 @@ def test_standard_form_is_one_form():
             got, o2 = v23_order.standard_form(v23_order.category_names(new))
             assert got == want
             assert [back[i] for i in o2] == order
+
+
+# ---- large but ordinary shapes stay fast (the first exact search was exponential on them) ---------------
+
+@pytest.fixture
+def few_refinements(monkeypatch):
+    """Counts the refinements instead of the seconds, so the test does not depend on the machine."""
+    calls = []
+    real = v23_order._refine
+    monkeypatch.setattr(v23_order, '_refine', lambda c, n: calls.append(1) or real(c, n))
+    return calls
+
+
+V20 = ['?x%d' % i for i in range(20)]
+
+
+@pytest.mark.parametrize('body', [
+    [('distinct', a, b) for a, b in itertools.combinations(V20, 2)],
+    [('adj', a, b) for a, b in zip(V20, V20[1:])],
+    [('adj', a, b) for a, b in zip(V20, V20[1:] + V20[:1])],
+    [('or',) + tuple(('p', a) for a in V20)],
+    [('p', a) for a in V20]], ids=['all_different', 'chain', 'ring', 'or', 'free'])
+def test_large_bodies_need_few_refinements(body, few_refinements):
+    want = v23_order.canonical_body('h', body)
+    assert len(few_refinements) <= 60
+    rng = random.Random(1)
+    names = V20[:]
+    rng.shuffle(names)
+    other = [tuple(dict(zip(V20, names)).get(x, x) if isinstance(x, str) else
+                   tuple(dict(zip(V20, names)).get(y, y) for y in x) for x in g) for g in body]
+    rng.shuffle(other)
+    assert v23_order.canonical_body('h', other) == want
+
+
+def test_a_full_deck_needs_few_refinements(few_refinements):
+    deck = ['c%d' % i for i in range(52)]
+    game = [('role', 'p')] + [('card', c) for c in deck] + [('init', ('deck', c)) for c in deck] + [
+        ('<=', ('legal', '?p', ('take', '?c')), ('true', ('deck', '?c')), ('role', '?p')),
+        ('<=', ('next', ('hand', '?c')), ('does', '?p', ('take', '?c')))]
+    want = v23_order.standard_form(v23_order.category_names(game))[0]
+    assert len(few_refinements) <= 20
+    new, _back = rewritten(game, random.Random(3))
+    assert v23_order.standard_form(v23_order.category_names(new))[0] == want
+
+
+def test_look_alikes_that_are_not_interchangeable():
+    """Two rings of three against one of six: refinement alone cannot tell the names apart."""
+    def rings(*sizes):
+        out, k = [], 0
+        for n in sizes:
+            out += [('adj', 's%d' % (k + i), 's%d' % (k + (i + 1) % n)) for i in range(n)]
+            k += n
+        return out
+    forms = {}
+    for key, game in (('33', rings(3, 3)), ('6', rings(6)), ('345', rings(3, 4, 5)), ('12', rings(12))):
+        forms[key] = {repr(v23_order.standard_form(v23_order.category_names(
+            rewritten(game, random.Random(t))[0]))[0]) for t in range(8)}
+        assert len(forms[key]) == 1, key
+    assert forms['33'] != forms['6'] and forms['345'] != forms['12']
+
+
+def test_an_alias_that_fits_two_ways_gets_none():
+    rules = [('<=', ('b', '?x'), ('t', '?x')), ('<=', ('v', '?x', '?y'), ('t', '?x'), ('t', '?y')),
+             ('<=', ('c', '?x'), ('b', '?x')), ('<=', ('u', '?x', '?z'), ('v', '?x', '1'))]
+    swapped = [('<=', ('v', '?y', '?x'), ('t', '?x'), ('t', '?y')) if r[1][0] == 'v' else r for r in rules]
+    swapped[3] = ('<=', ('u', '?x', '?z'), ('v', '1', '?x'))
+    with v23_order.scope():
+        assert clauses.detect_predicate_aliases(rules) == clauses.detect_predicate_aliases(swapped)

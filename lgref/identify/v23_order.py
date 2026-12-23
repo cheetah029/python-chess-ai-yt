@@ -241,75 +241,114 @@ def _variables(term, out):
     return out
 
 
+def _settle(color, nbr, names, swappable, leaf):
+    """`leaf(color)` once every node of `names` has its own color: the smallest (first item) over every
+    choice that matters. A class of nodes that look alike is split by singling one out and refining.
+    - If each of them can be swapped with the first (`swappable`), they are fully interchangeable: they
+      are told apart all at once, in any order.
+    - If singling out another one leads to the same form, the two are mirror images: one is enough.
+    - Otherwise both are followed to the end. That is needed only for nodes that refinement cannot tell
+      apart although they are not interchangeable, which takes a very regular structure."""
+    def tied(color):
+        classes = {}
+        for k in names:
+            classes.setdefault(color[k], []).append(k)
+        open_ = [(len(v), c) for c, v in classes.items() if len(v) > 1]
+        return classes[min(open_)[1]] if open_ else []
+
+    def split(color, first):
+        """`color` with the nodes of `first` told apart from the rest of their class, in that order."""
+        at = {k: i for i, k in enumerate(first)}
+        n = len(first) + 1
+        return _refine({x: c * n + at.get(x, n - 1) for x, c in color.items()}, nbr)
+
+    def step(color):
+        """(the class to split, or none; `color` after telling it apart if it is interchangeable)."""
+        while True:
+            group = tied(color)
+            if not group or not all(swappable(group[0], k) for k in group[1:]):
+                return group, color
+            color = split(color, group)
+
+    def one_way(color):
+        while True:
+            group, color = step(color)
+            if not group:
+                return leaf(color)
+            color = split(color, group[:1])
+
+    def best(color):
+        group, color = step(color)
+        if not group:
+            return leaf(color)
+        first = split(color, group[:1])
+        result, text = best(first), one_way(first)[0]
+        for k in group[1:]:
+            other = split(color, [k])
+            if one_way(other)[0] != text:
+                result = min(result, best(other), key=lambda r: r[0])
+        return result
+    return best(color)
+
+
+def _plain(term):
+    """`term` with unordered parts sorted as spelled: equal spellings of one term become one."""
+    if isinstance(term, str):
+        return term
+    parts = tuple(_plain(t) for t in term)
+    return parts[:1] + tuple(sorted(parts[1:], key=repr)) if parts and parts[0] in UNORDERED else parts
+
+
 def canonical_body(head, body):
     """(head, body literals) in an exact normal form: equal for two rules if and only if one is the
     other with its conditions reordered (also the parts of `and`, `or` and `distinct`) and its
-    variables renamed. The literals are placed one by one, always the one that reads smallest once
-    the variables named so far are filled in. Where several read the same, each is tried and the
-    smallest result kept, except that a literal sharing no unnamed variable with another open one
-    is interchangeable with its equals, so one stands for all."""
-    def show(term, names):
-        """`term` with named variables filled in and the others numbered within it."""
-        local = {}
+    variables renamed. The variables are told apart by where they occur (`_refine`, `_settle`)."""
+    variables = _variables((head,) + tuple(body), set())
 
-        def walk(t):
-            if isinstance(t, str):
-                if t.startswith('?'):
-                    return names[t] if t in names else local.setdefault(t, '?new%d' % len(local))
-                return t
-            return tuple(walk(c) for c in t)
-        return repr(walk(term))
+    def text(names):
+        return _plain(_rename(head, names)), tuple(sorted((_plain(_rename(g, names)) for g in body), key=repr))
+    start, nbr, count = {}, {}, [0]
 
-    def arranged(term, names):
-        """Every order of `term`'s unordered parts that sorting by how they read leaves open."""
-        if isinstance(term, str) or not any(isinstance(c, tuple) or term[0] in UNORDERED for c in term[1:]):
-            return [term]
-        out = []
-        for parts in itertools.product(*(arranged(c, names) for c in term[1:])):
-            if term[0] not in UNORDERED:
-                out.append(term[:1] + parts)
-                continue
-            runs = [list(r) for _k, r in itertools.groupby(sorted(parts, key=lambda c: show(c, names)),
-                                                           key=lambda c: show(c, names))]
-            for combo in itertools.product(*(sorted(set(itertools.permutations(r))) for r in runs)):
-                out.append(term[:1] + tuple(c for r in combo for c in r))
-        return list(dict.fromkeys(out))
+    def link(a, b, e):
+        nbr.setdefault(a, []).append((e, b))
+        nbr.setdefault(b, []).append(('^' + e, a))
 
-    def name(term, names):
-        names = dict(names)
+    def build(t):
+        if isinstance(t, str) and t.startswith('?'):
+            start[('v', t)] = 'variable'
+            return ('v', t)
+        count[0] += 1
+        me = ('t', count[0])
+        start[me] = 'name ' + t if isinstance(t, str) else 'term'
+        nbr.setdefault(me, [])
+        if not isinstance(t, str):
+            for i, c in enumerate(t):
+                link(me, build(c), 'part' if i and t[0] in UNORDERED else str(i))
+        return me
+    root = ('t', 0)
+    start[root] = 'rule'
+    link(root, build(head), 'head')
+    for g in body:
+        link(root, build(g), 'body')
+    rank = {x: i for i, x in enumerate(sorted(set(start.values())))}
+    names = [('v', v) for v in sorted(variables)]
+    same = text({})
 
-        def walk(t):
-            if isinstance(t, str):
-                if t.startswith('?') and t not in names:
-                    names[t] = '?v%d' % len(names)
-            else:
-                for c in t:
-                    walk(c)
-        walk(term)
-        return names
+    def leaf(color):
+        out = text({k[1]: '?v%03d' % i for i, k in enumerate(sorted(names, key=color.__getitem__))})
+        return repr(out), out
+    return _settle(_refine({k: rank[x] for k, x in start.items()}, nbr), nbr, names,
+                   lambda a, b: text({a[1]: b[1], b[1]: a[1]}) == same, leaf)[1]
 
-    def place(names, left):
-        if not left:
-            return ()
-        shown = [[(show(t, names), t) for t in arranged(g, names)] for g in left]
-        low = min(x for options in shown for x, _t in options)
-        tied = {i: [t for x, t in options if x == low] for i, options in enumerate(shown)}
-        tied = {i: ts for i, ts in tied.items() if ts}
-        if sum(map(len, tied.values())) > 1:
-            fresh = [_variables(g, set()) - set(names) for g in left]
-            free = [i for i in tied if not any(fresh[i] & fresh[j] for j in range(len(left)) if j != i)]
-            if free:                              # it can go first: it changes nothing for the others
-                tied = {free[0]: tied[free[0]][:1]}
-        best = None
-        for i, terms in tied.items():
-            for t in terms:
-                named = name(t, names)
-                got = (_rename(t, named),) + place(named, left[:i] + left[i + 1:])
-                if best is None or repr(got) < repr(best):
-                    best = got
-        return best
-    names = name(head, {})
-    return _rename(head, names), place(names, tuple(body))
+
+def _atoms_in(term, out):
+    if isinstance(term, str):
+        if not term.startswith('?'):
+            out.add(term)
+    else:
+        for t in term:
+            _atoms_in(t, out)
+    return out
 
 
 def standard_form(forms):
@@ -317,9 +356,7 @@ def standard_form(forms):
 
     Statements, conditions, names and variables are put in an order read from the content labels
     alone, so two files that differ only in those become the same input, and no later step can see
-    how the file was written. Names whose labels are equal are told apart by singling one out and
-    refining again; every choice is compared by the whole form it leads to, and the smallest form is
-    kept. Interchangeable names (mirror images) lead to the same form, so their choice does not matter."""
+    how the file was written. Names whose labels are equal are told apart by `_settle`."""
     from lgref.identify import clauses
     vocabulary = clauses.Vocabulary.derive(forms)
     nodes = [clauses.ClauseNode(i, form, vocabulary) for i, form in enumerate(forms)]
@@ -342,36 +379,26 @@ def standard_form(forms):
         order = sorted(range(len(forms)), key=lambda i: repr(new[i]))
         return repr([new[i] for i in order]), [new[i] for i in order], order
 
-    def tied(color):
-        """The names of the smallest class of two or more, the first by content; none if all differ."""
-        classes = {}
-        for k in atoms:
-            classes.setdefault(color[k], []).append(k)
-        open_ = [(len(v), c) for c, v in classes.items() if len(v) > 1]
-        return classes[min(open_)[1]] if open_ else []
+    where = {}
+    for i, form in enumerate(forms):
+        for t in _atoms_in(form, set()):
+            where.setdefault(t, set()).add(i)
 
-    def single(color, k):
-        return _refine({x: (2 * c + (x != k)) for x, c in color.items()}, nbr)
+    def swappable(a, b):
+        """Exchanging the two names everywhere gives the same set of statements."""
+        swap, touched = {a[1]: b[1], b[1]: a[1]}, sorted(where[a[1]] | where[b[1]])
+        return sorted(normal(_rename(forms[i], swap)) for i in touched) == sorted(normal(forms[i]) for i in touched)
 
-    def one_way(color):
-        while True:
-            names = tied(color)
-            if not names:
-                return written(color)
-            color = single(color, names[0])
+    memo = {}
 
-    def best(color):
-        names = tied(color)
-        if not names:
-            return written(color)
-        first = single(color, names[0])
-        result, text = best(first), one_way(first)[0]
-        for k in names[1:]:
-            other = single(color, k)
-            if one_way(other)[0] != text:          # not a mirror image of the first: look at all of it
-                result = min(result, best(other), key=lambda r: r[0])
-        return result
-    _text, new, order = best(color)
+    def normal(form):
+        if form not in memo:
+            if isinstance(form, tuple) and form and form[0] == '<=':
+                memo[form] = repr(canonical_body(form[1], form[2:]))
+            else:
+                memo[form] = repr(form)
+        return memo[form]
+    _text, new, order = _settle(color, nbr, atoms, swappable, written)
     return new, order
 
 
