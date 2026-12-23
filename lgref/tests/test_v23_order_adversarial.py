@@ -264,3 +264,45 @@ def test_an_alias_that_fits_two_ways_gets_none():
     swapped[3] = ('<=', ('u', '?x', '?z'), ('v', '1', '?x'))
     with v23_order.scope():
         assert clauses.detect_predicate_aliases(rules) == clauses.detect_predicate_aliases(swapped)
+
+
+def test_a_statement_read_differently_by_its_callers_stays_as_written():
+    """No caller's reading comes first: the text and the vocabulary do not depend on the callers' order,
+    and the features of every reading are kept."""
+    from lgref.identify import v23
+    forms = v23_order.category_names(TWO_BRIDGES)
+    seen = {}
+    for order in (range(len(forms)), reversed(range(len(forms)))):
+        order = list(order)
+        nodes = v23_order.ranked_nodes([forms[i] for i in order])
+        with v23_order.scope():
+            view, _views, _aside = v23.analyse(nodes, v23.RULES_C3F12L, with_twins=True)
+        for n in view:
+            seen.setdefault(order[n.index], set()).add((repr(n.raw), tuple(sorted(n.actions_read))))
+    assert all(len(v) == 1 for v in seen.values()), seen
+    text, actions = next(iter(seen[7]))
+    assert text == repr(forms[7]) and len(actions) == 2
+
+
+def test_twins_with_conditions_in_another_order_are_found():
+    from lgref.identify import v23
+    a = ('<=', ('a', '?x', '?z'), ('adj', '?x', '?y'), ('adj', '?y', '?z'))
+    b = ('<=', ('b', '?p', '?r'), ('adj', '?q', '?r'), ('adj', '?p', '?q'))
+    with v23_order.scope():
+        assert v23.same_up_to_name([a, b])['a'] == frozenset('ab')
+    assert v23.same_up_to_name([a, b])['a'] == frozenset('a')
+
+
+def test_readings_with_two_action_types_have_none():
+    from types import SimpleNamespace as NS
+    from lgref.identify import v23
+
+    def node(t):
+        sets = {a: set() for a in ('body_predicates', 'fluents_read', 'fluents_written', 'actions_read',
+                                   'knowledge_read', 'piece_types', 'action_subjects', 'negated_goals')}
+        return NS(action_type=t, generic_effect=False, terminal_dependency=False, **sets)
+    for types, want in ((('x', 'y'), None), (('y', 'x'), None), ((None, 'x', 'y'), None), ((None, 'x'), 'x'), (('x', 'x'), 'x')):
+        nodes = [node(t) for t in types]
+        with v23_order.scope():
+            v23._union_features(nodes[0], nodes[1:])
+        assert nodes[0].action_type == want, types
