@@ -720,3 +720,12 @@ def test_one_rule_of_two_actions_is_a_shared_rule():
     with v23_order.scope():
         got = v2.action_families(clauses.normalize(two))
     assert len(got) == 2 and len(set(got.values())) == 1
+
+
+def test_a_helper_with_only_the_action_as_its_condition_stays_a_family():
+    """vacated(from) and vacated(to) of one move, with no other condition, as in 12k (and Royal Chess's boulder)."""
+    pair = [('<=', ('vacated', '?a'), ('does', '?p', ('move', '?a', '?b'))),
+            ('<=', ('vacated', '?b'), ('does', '?p', ('move', '?a', '?b')))]
+    with v23_order.scope():
+        assert len(v2.action_families(clauses.normalize(pair))) == 2
+        assert v2.action_families(clauses.normalize([r + (('true', ('at', '?a')),) for r in pair])) == {}

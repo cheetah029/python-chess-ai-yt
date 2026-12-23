@@ -483,8 +483,10 @@ def action_families(nodes):
     class of two or more statements that read an action through `does`
     and are the same after `_canonical_rule`. A family's key is
     (FAMILY + a digest of its canonical form, None). In V2.3's final
-    amendment (#653) a family needs two different actions: it is one rule
-    that several actions share, not several cases of one action."""
+    amendment (#653), statements of ONE action are a family only if they
+    have no other condition: once the action is blanked, a condition such
+    as distinct(F, FF) no longer says which argument FF was, so different
+    cases of one action would read alike."""
     import hashlib
     from lgref.identify import v23_order
     classes = collections.defaultdict(list)
@@ -500,9 +502,12 @@ def action_families(nodes):
             classes[form].append(n.node_id)
     out = {}
     actions = {n.node_id: n.actions_read for n in nodes} if v23_order.active() else {}
+    conditions = {n.node_id: [g for g in n.raw[2:] if g[0] != 'does'] for n in nodes
+                  if n.kind == 'rule'} if v23_order.active() else {}
     for form, members in classes.items():
-        if v23_order.active() and len(set().union(*(actions[m] for m in members))) < 2:
-            continue        # V2.3 final amendment: cases of one action are that action's own rule
+        if v23_order.active() and len(set().union(*(actions[m] for m in members))) < 2 \
+                and any(conditions[m] for m in members):
+            continue        # V2.3 final amendment: cases of one action, see the docstring
         if len(members) > 1:
             key = (FAMILY + hashlib.sha256(form.encode('utf-8'))
                    .hexdigest()[:12], None)
