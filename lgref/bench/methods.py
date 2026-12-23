@@ -1214,6 +1214,20 @@ def lgref_v23_c3f12j(nodes, seed=0, together=None, **_kw):
                            'lgref_v23_c3f12j')
 
 
+def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
+    """V2.3 final amendment (#653): 12k with every order-, name- and position-dependent decision
+    replaced by an order-free one (lgref.identify.v23_order). The statements are read again inside
+    the amendment's scope, each with its content id; the whole 12k chain runs inside the scope;
+    the result is mapped back to the caller's ids. `together` is ignored: a co-assignment made
+    outside the scope is over other ids and another start order."""
+    from lgref.identify import v23, v23_order
+    forms = [n.raw for n in nodes]
+    ranked = v23_order.ranked_nodes(forms)
+    with v23_order.scope():
+        grouping = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
+    return v23_order.map_back(grouping, ranked, nodes)
+
+
 def lgref_v23_c3f12k(nodes, seed=0, together=None, **_kw):
     """Amendment 12k (#634): 12j, then each statement left alone in a group
     joins the group of the statements that use it, or else the one group
@@ -1359,6 +1373,7 @@ V2_METHODS = collections.OrderedDict([
     ('lgref_v23_c3f12i', lgref_v23_c3f12i),
     ('lgref_v23_c3f12j', lgref_v23_c3f12j),
     ('lgref_v23_c3f12k', lgref_v23_c3f12k),
+    ('lgref_v23_c3f12l', lgref_v23_c3f12l),
     ('lgref_v22_maj_all', lgref_v22_maj_all),
     ('lgref_v22_maj_alone', lgref_v22_maj_alone),
     ('lgref_v22', lgref_v22),

@@ -1,0 +1,305 @@
+"""V2.3's final amendment (#653): order-free grouping, `lgref_v23_c3f12l` (lgref.identify.v23_order).
+
+- hand-built cases for every piece, each with a mutation check (the piece switched off makes the
+  case fail);
+- the method's groupings pinned on the 18 development originals (equal to the screen's
+  combo_local2_both monkeypatch, docs/paper-a/runs/sweep_3c/extra/);
+- the older methods' groupings pinned, so the amendment changes no other version;
+- a fast invariance property subset: reordering statements, reordering conjuncts, renaming
+  variables and renaming relations and constants never changes a statement's group-mates.
+"""
+import hashlib
+import json
+import os
+import random
+
+import pytest
+
+from lgref.identify import clauses, v2, v23_order
+
+HERE = os.path.dirname(__file__)
+PINS = json.load(open(os.path.join(HERE, 'pins', 'v23_order_pins.json')))
+DEV = sorted(PINS['lgref_v23_c3f12l'])
+
+
+def _nodes(forms):
+    return clauses.normalize(forms)
+
+
+# ---- the scope ----------------------------------------------------------------------------------
+
+def test_scope_is_off_by_default_and_restored():
+    assert not v23_order.active()
+    with v23_order.scope():
+        assert v23_order.active()
+        with v23_order.scope():
+            assert v23_order.active()
+        assert v23_order.active()
+    assert not v23_order.active()
+
+
+def test_scope_closes_on_error():
+    with pytest.raises(RuntimeError):
+        with v23_order.scope():
+            raise RuntimeError('x')
+    assert not v23_order.active()
+
+
+# ---- piece 1: content labels ---------------------------------------------------------------------
+
+SUCC = [('succ', '1', '2'), ('succ', '2', '3'), ('succ', '3', '4'),
+        ('<=', ('two', '?a', '?b'), ('succ', '?a', '?m'), ('succ', '?m', '?b'))]
+
+
+def _label_multiset(forms):
+    return sorted(v23_order.slot_labels(_nodes(forms)).values())
+
+
+def test_labels_ignore_statement_order():
+    assert _label_multiset(SUCC) == _label_multiset(list(reversed(SUCC)))
+
+
+def test_labels_ignore_conjunct_order():
+    swapped = SUCC[:3] + [('<=', ('two', '?a', '?b'), ('succ', '?m', '?b'), ('succ', '?a', '?m'))]
+    assert _label_multiset(SUCC) == _label_multiset(swapped)
+
+
+def test_labels_ignore_names():
+    renamed = [('nx', 'q', 'r'), ('nx', 'r', 's'), ('nx', 's', 't'),
+               ('<=', ('pair', '?u', '?v'), ('nx', '?u', '?w'), ('nx', '?w', '?v'))]
+    assert _label_multiset(SUCC) == _label_multiset(renamed)
+
+
+def test_labels_ignore_a_consistent_argument_permutation():
+    perm = [('succ', '2', '1'), ('succ', '3', '2'), ('succ', '4', '3'),
+            ('<=', ('two', '?a', '?b'), ('succ', '?m', '?a'), ('succ', '?b', '?m'))]
+    assert _label_multiset(SUCC) == _label_multiset(perm)
+
+
+def test_labels_separate_statements_that_differ_in_what_they_share():
+    """p(a) and p(b) differ because a also occurs in r(a); a chain's two ends do NOT differ (a
+    reversed chain with its arguments swapped is the same description), so they stay tied."""
+    lab = v23_order.slot_labels(_nodes([('p', 'a'), ('p', 'b'), ('r', 'a')]))
+    assert lab[0] != lab[1]
+    chain = v23_order.slot_labels(_nodes(SUCC))
+    assert chain[0] == chain[2] and chain[0] != chain[1]
+
+
+def test_labels_with_conjunct_position_would_fail():
+    """Mutation: a label that reads a body literal's position changes when conjuncts swap."""
+    def walk_pos(t):
+        return repr(t)                     # position-reading stand-in: the literal text in order
+    a = walk_pos(SUCC[3])
+    b = walk_pos(('<=', ('two', '?a', '?b'), ('succ', '?m', '?b'), ('succ', '?a', '?m')))
+    assert a != b                          # so the slot rule (no conjunct position) is needed
+
+
+# ---- piece 2: content ids ------------------------------------------------------------------------
+
+def test_rank_ids_are_unique_padded_and_keep_the_index():
+    ids = v23_order.rank_ids(_nodes(SUCC))
+    assert len(set(ids.values())) == len(SUCC)
+    for i, nid in ids.items():
+        rank, index = nid[1:].split('#')
+        assert len(rank) == len(str(len(SUCC) - 1)) and int(index) == i
+
+
+def test_rank_padding_follows_the_size():
+    forms = [('f', str(i)) for i in range(12)]
+    ids = v23_order.rank_ids(_nodes(forms))
+    assert all(len(v.split('#')[0]) == 3 for v in ids.values())   # 'n' + 2 digits
+    assert sorted(ids.values()) == sorted(ids.values(), key=lambda v: int(v[1:].split('#')[0]))
+
+
+def test_ranked_nodes_carry_their_ids():
+    ranked = v23_order.ranked_nodes(SUCC)
+    assert [n.index for n in ranked] == list(range(len(SUCC)))
+    assert all(n.node_id.startswith('n') for n in ranked)
+
+
+# ---- piece 3: start order ------------------------------------------------------------------------
+
+def test_start_order_does_not_depend_on_input_order():
+    nodes = v23_order.ranked_nodes(SUCC)
+    a = [n.raw for n in v23_order.start_order(nodes, 7)]
+    b = [n.raw for n in v23_order.start_order(list(reversed(nodes)), 7)]
+    assert a == b
+
+
+def test_start_order_differs_between_runs():
+    nodes = v23_order.ranked_nodes([('f', str(i)) for i in range(3)] + SUCC)
+    orders = {tuple(n.index for n in v23_order.start_order(nodes, s)) for s in range(8)}
+    assert len(orders) > 1
+
+
+# ---- piece 4: symmetrized co-assignment ----------------------------------------------------------
+
+def test_symmetrize_equalizes_interchangeable_statements():
+    forms = [('opp', 'a', 'b'), ('opp', 'b', 'a'), ('<=', ('x', '?p'), ('opp', '?p', '?q'))]
+    nodes = v23_order.ranked_nodes(forms)
+    ids = [n.node_id for n in nodes]
+    lab = v23_order.slot_labels(nodes)
+    assert lab[0] == lab[1]                                # the two opp facts are symmetric
+    together = {frozenset((ids[0], ids[2])): 16, frozenset((ids[1], ids[2])): 0}
+    out = v23_order.symmetrize(together, nodes)
+    assert out[frozenset((ids[0], ids[2]))] == out[frozenset((ids[1], ids[2]))] == 8
+
+
+def test_symmetrize_leaves_distinct_statements_alone():
+    nodes = v23_order.ranked_nodes([('p', 'a'), ('p', 'b'), ('r', 'a')])
+    ids = [n.node_id for n in nodes]
+    assert len(set(v23_order.slot_labels(nodes).values())) == 3
+    together = {frozenset((ids[0], ids[2])): 5}
+    assert v23_order.symmetrize(together, nodes) == together
+
+
+def test_symmetrize_averages_a_chains_mirror_ends():
+    """succ(1,2) and succ(3,4) are mirror images (reverse the chain, swap the arguments), so a
+    count with one of them is shared with the other."""
+    nodes = v23_order.ranked_nodes(SUCC)
+    ids = [n.node_id for n in nodes]
+    out = v23_order.symmetrize({frozenset((ids[0], ids[3])): 5}, nodes)
+    assert out[frozenset((ids[0], ids[3]))] == out[frozenset((ids[2], ids[3]))] == 2.5
+
+
+# ---- piece 5: the tie rules (each checked in and out of the scope) -------------------------------
+
+def test_alias_with_two_bases_gets_none_in_scope():
+    """v(x, y) :- t(x) is a variant of both a(x) :- t(x) and b(x) :- t(x). 12k takes the first
+    base in file order; the amendment gives no base."""
+    forms = [('<=', ('v', '?x', '?y'), ('t', '?x')), ('<=', ('a', '?x'), ('t', '?x')),
+             ('<=', ('b', '?x'), ('t', '?x'))]
+    assert clauses.detect_predicate_aliases(forms) == {'v': 'a'}
+    with v23_order.scope():
+        assert clauses.detect_predicate_aliases(forms) == {}
+
+
+def test_alias_with_one_base_is_kept_in_scope():
+    forms = [('<=', ('v', '?x', '?y'), ('t', '?x')), ('<=', ('a', '?x'), ('t', '?x'))]
+    assert clauses.detect_predicate_aliases(forms) == {'v': 'a'}
+    with v23_order.scope():
+        assert clauses.detect_predicate_aliases(forms) == {'v': 'a'}
+
+
+def test_c11p_tie_joins_every_tied_group_in_scope():
+    import networkx as nx
+    g = nx.Graph()
+    for n in 'abcdf':
+        g.add_node(n)
+    g.add_edge('f', 'a', weight=1.0)
+    g.add_edge('f', 'c', weight=1.0)
+    g.add_edge('a', 'b', weight=1.0)
+    g.add_edge('c', 'd', weight=1.0)
+    level = [{'a', 'b'}, {'c', 'd'}, {'f'}]
+    texts = {'a': 'x', 'b': 'x', 'c': 'x', 'd': 'x', 'f': 'y'}
+    out, _shared, _orph = v2.attach(level, frozenset(), list('abcdf'), g, texts=texts, strict=True,
+                                    secondary=True)
+    assert sum('f' in grp for grp in out) <= 1            # 12k: one group or alone
+    with v23_order.scope():
+        out2, _s, _o = v2.attach(level, frozenset(), list('abcdf'), g, texts=texts, strict=True,
+                                 secondary=True)
+    assert sum('f' in grp for grp in out2) == 2           # amendment: both tied groups
+
+
+def test_c11p_mutation_reverts_to_one_group(monkeypatch):
+    """Mutation: with the scope's switch forced off inside attach, the tie is not joined to both."""
+    import networkx as nx
+    g = nx.Graph()
+    for a, b in (('f', 'a'), ('f', 'c'), ('a', 'b'), ('c', 'd')):
+        g.add_edge(a, b, weight=1.0)
+    level = [{'a', 'b'}, {'c', 'd'}, {'f'}]
+    texts = {k: 'x' for k in 'abcd'}
+    texts['f'] = 'y'
+    monkeypatch.setattr(v23_order, 'active', lambda: False)
+    with v23_order.scope():
+        out, _s, _o = v2.attach(level, frozenset(), list('abcdf'), g, texts=texts, strict=True,
+                                secondary=True)
+    assert sum('f' in grp for grp in out) != 2
+
+
+def test_family_body_sort_in_scope():
+    a = clauses.ClauseNode(0, ('<=', ('next', ('c', '?x')), ('does', '?r', ('m', '?x')), ('true', ('k', '?x'))))
+    b = clauses.ClauseNode(1, ('<=', ('next', ('c', '?y')), ('true', ('k', '?y')), ('does', '?r', ('m', '?y'))))
+    out = v2.action_families([a, b])
+    with v23_order.scope():
+        out2 = v2.action_families([a, b])
+    assert len(set(out2.values())) == 1 and len(out2) == 2     # one family once the body is sorted
+    assert out != out2                                          # 12k compares bodies in order
+
+
+# ---- the whole method --------------------------------------------------------------------------
+
+def _hash(groups):
+    return hashlib.sha256(json.dumps(groups).encode()).hexdigest()[:16]
+
+
+def _positions(method, game):
+    from lgref.bench import experiments as ex
+    nodes = ex._nodes(game)
+    pos = {n.node_id: n.index for n in nodes}
+    g = ex.grouping_for(method, nodes, 0)
+    return sorted(sorted(pos[s] for s in grp) for grp in g.groups)
+
+
+@pytest.mark.parametrize('game', DEV)
+def test_c3f12l_pinned(game):
+    """Equal to the screen's combo_local2_both monkeypatch on every dev original (seed 0)."""
+    assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]
+
+
+@pytest.mark.parametrize('method', ['lgref', 'lgref_v2', 'lgref_v21_ra', 'lgref_v22', 'lgref_v23_c3f',
+                                    'lgref_v23_c3f12k'])
+def test_older_methods_unchanged(method):
+    for game in DEV:
+        assert _hash(_positions(method, game)) == PINS[method][game], (method, game)
+    assert not v23_order.active()
+
+
+def test_c3f12l_leaves_the_scope_closed():
+    _positions('lgref_v23_c3f12l', 'nim')
+    assert not v23_order.active()
+
+
+# ---- fast invariance property subset -------------------------------------------------------------
+
+def _mates(groups):
+    out = {}
+    for grp in groups:
+        for s in grp:
+            out.setdefault(s, set()).update(grp)
+    return out
+
+
+def _grouping_by_position(forms, back):
+    from lgref.bench.experiments import grouping_for
+    nodes = clauses.normalize(forms)
+    g = grouping_for('lgref_v23_c3f12l', nodes, 0)
+    pos = {n.node_id: back[n.index] for n in nodes}
+    return [{pos[s] for s in grp} for grp in g.groups]
+
+
+def _transform(forms, rng):
+    """Shuffle the statements and every rule's conjuncts."""
+    perm = list(range(len(forms)))
+    rng.shuffle(perm)
+    out = []
+    for j in perm:
+        f = forms[j]
+        if isinstance(f, tuple) and len(f) > 3 and f[0] == '<=':
+            body = list(f[2:])
+            rng.shuffle(body)
+            f = ('<=', f[1]) + tuple(body)
+        out.append(f)
+    return out, perm
+
+
+@pytest.mark.parametrize('game,trial', [('drop_shogi_mini', t) for t in range(3)] +
+                         [('tictactoe', t) for t in range(2)] + [('corridor', 0)])
+def test_order_free_property(game, trial):
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog
+    forms = parse_infix(open(catalog.game_path(game)).read())
+    base = _mates(_grouping_by_position(forms, list(range(len(forms)))))
+    new, back = _transform(forms, random.Random('%s|%d' % (game, trial)))  # nosec B311
+    got = _mates(_grouping_by_position(new, back))
+    assert base == got

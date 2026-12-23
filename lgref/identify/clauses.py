@@ -173,6 +173,9 @@ def detect_predicate_aliases(forms):
     canon_base = {p: {_canonical_clause(a, b) for a, b in cs}
                   for p, cs in clauses.items()}
 
+    from lgref.identify import v23_order
+    if v23_order.active():            # V2.3 final amendment (#653)
+        return _aliases_unambiguous(clauses, arity, canon_base)
     found = {}        # variant -> (base, extra positions)
     changed = True
     while changed:
@@ -198,6 +201,41 @@ def detect_predicate_aliases(forms):
                         break
                 if variant in found:
                     break
+    return {v: b for v, (b, _e) in found.items()}
+
+
+def _aliases_unambiguous(clauses, arity, canon_base):
+    """V2.3 final amendment (#653): `detect_predicate_aliases` where a variant that matches two
+    or more bases in one pass gets NO base (instead of the first in file order), and keeps none
+    for the rest of the search. The mutual-variant guard is unchanged."""
+    import itertools
+    found, dead = {}, set()
+    changed = True
+    while changed:
+        changed = False
+        for variant in clauses:
+            if variant in found or variant in dead:
+                continue
+            cands = []
+            for base in clauses:
+                if base == variant or base in found and found[base][0] == variant:
+                    continue
+                extra_n = arity[variant] - arity[base]
+                if extra_n <= 0:
+                    continue
+                for extra in itertools.combinations(range(arity[variant]), extra_n):
+                    trial = dict(found)
+                    trial[variant] = (base, extra)
+                    if _is_variant(clauses[variant], extra, canon_base[base], trial):
+                        cands.append((base, extra))
+                        break
+            if not cands:
+                continue
+            if len(cands) > 1:
+                dead.add(variant)
+                continue
+            found[variant] = cands[0]
+            changed = True
     return {v: b for v, (b, _e) in found.items()}
 
 

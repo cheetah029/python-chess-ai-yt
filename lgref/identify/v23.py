@@ -97,6 +97,8 @@ RULES_C3F12J = RULES_C3F12I + ('pool_tie_guard',)
 # Amendment 12k (#634): 12j with statements left alone in a group placed where
 # their users, or the fluent they read, say they belong (lgref.identify.v23_lone).
 RULES_C3F12K = RULES_C3F12J + ('lone_placement',)
+#: V2.3 final amendment (#653): 12k read order-free (lgref.identify.v23_order).
+RULES_C3F12L = RULES_C3F12K + ('order_free',)
 RULES_C3F12G = RULES_C3F + ('k_own_state', 'k_change', 'k_pos',
                             'pool_unkeyed', 'pool_owns')
 #: amendment 7 on top of each alias candidate
@@ -398,6 +400,7 @@ def _rule_fluent_flow(work, views, plumbing=None):
     whatever other conditions the bridge has and whoever else calls the
     relation. Each of its rules is read as the bridge's head and `does`
     composed with it (guards not copied); the bridge is plumbing."""
+    from lgref.identify import v23_order
     defined = _defined(work)
     bridges = {}
     for b, form in enumerate(work):
@@ -446,6 +449,23 @@ def _rule_fluent_flow(work, views, plumbing=None):
         if plumbing is not None:
             for b, _p, _d in bridges[name]:
                 plumbing.setdefault(b, name)
+    if plumbing is not None and v23_order.active():
+        # V2.3 final amendment (#653): a bridge feeding several relations goes to the one with
+        # the most rules; on a tie it stays in the grouping (no alphabetical pick)
+        feeds = collections.defaultdict(set)
+        for name in bridges:
+            for b, _p, _d in bridges[name]:
+                feeds[b].add(name)
+        after = _defined(work)       # the rules each relation has once the views are made
+        for b, names in feeds.items():
+            if len(names) < 2 or b not in plumbing:
+                continue
+            top = max(len(after.get(n, ())) for n in names)
+            best = [n for n in names if len(after.get(n, ())) == top]
+            if len(best) == 1:
+                plumbing[b] = best[0]
+            else:
+                del plumbing[b]
     return changed
 
 
@@ -983,8 +1003,15 @@ def attacher(view, plumbing):
         if head:
             defined.setdefault(head, []).append(n.index)
 
+    from lgref.identify import v23_order
+    order_free = v23_order.active()      # V2.3 final amendment (#653)
+
     def attach(groups):
         groups = [set(g) for g in groups]
+        if order_free:
+            from lgref.identify import cluster as _c, v2 as _v2
+            from lgref.identify.graph import ClauseGraph as _CG
+            wg = _c.weighted_graph(_CG(list(view)), _v2.WEIGHTS)
         for stub_index in sorted(plumbing):
             callee = plumbing[stub_index]
             if isinstance(callee, int):          # amendment 3: a twin
@@ -996,6 +1023,24 @@ def attacher(view, plumbing):
                 members = [by_index[i].node_id
                            for i in sorted(defined.get(callee, []))
                            if i not in plumbing]
+            node_id = by_index[stub_index].node_id
+            if order_free:
+                # the most callee rules, then the strongest total link weight to them; on an
+                # exact tie the stub stays apart (no pick by position)
+                counts = {k: sum(1 for m in members if m in gr) for k, gr in enumerate(groups)}
+                top = max(counts.values()) if counts else 0
+                tied = [k for k, c in counts.items() if c == top and c > 0]
+                if len(tied) > 1:
+                    def w(k):
+                        return round(sum(wg[node_id][m]['weight'] for m in members
+                                         if m in groups[k] and wg.has_edge(node_id, m)), 12)
+                    best_w = max(w(k) for k in tied)
+                    tied = [k for k in tied if w(k) == best_w]
+                if len(tied) == 1:
+                    groups[tied[0]].add(node_id)
+                else:
+                    groups.append({node_id})
+                continue
             best = None
             for k, group in enumerate(groups):
                 count = sum(1 for m in members if m in group)
@@ -1005,7 +1050,6 @@ def attacher(view, plumbing):
                 rank = (-count, first)
                 if best is None or rank < best[0]:
                     best = (rank, k)
-            node_id = by_index[stub_index].node_id
             if best is None:
                 groups.append({node_id})
             else:
