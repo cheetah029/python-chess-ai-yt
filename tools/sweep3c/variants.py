@@ -1290,6 +1290,9 @@ def build():
             + [('patch', 'bridge_most_rules_keep', '')])
     out['combo_a'] = out['pa_slots'] + ties
     out['combo_ab'] = out['pab_slots_sym'] + ties
+    ties_b = (out['att_weight_alone'] + out['c11p_tie_both'] + out['gg_total'] + out['alias_none']
+              + [('patch', 'bridge_most_rules_keep', '')])
+    out['combo_ab_c11both'] = out['pab_slots_sym'] + ties_b
     out['split_largest'] = [('const', 'v2.SPLIT_RULE', 'largest')]
     for name in _PATCHES:
         out['a9_' + name] = [('patch', name, '')]
