@@ -1784,44 +1784,73 @@ subject to the proof above. Its scores go in `runs/final_12k/`.
 **User decision, 2026-12-22:** decisions that depend on the order of the statements are an unresolved
 V2.3 defect; the best alternative is adopted as part of V2.3, not as V2.4. V2.3 had been frozen as
 12k at e3e9d35 the same day. **This departs from the freeze rule** ("if a bug is found, it is fixed as
-V2.4"). No test-set or held-out result had been read by anyone, only step names, times and row
-counts. 12k's runs at e3e9d35 are kept, and 12k is reported beside the final V2.3.
+V2.4"). No test-set or held-out result of the runs at e3e9d35 had been read by anyone, only step names,
+times and row counts. 12k's runs are kept, and 12k is reported beside the final V2.3.
 
-**What changes.** 12l is 12k run inside `lgref.identify.v23_order.scope()`. Older methods never enter
-the scope and are unchanged (1,620 development inputs each, hash-equal to e3e9d35 at 1e1d07c).
+**What changes.** 12l is 12k run inside `lgref.identify.v23_order.scope()`. Older methods never enter the scope.
+The method code is b44e2e7.
 
 | decision | 12k | 12l |
 |---|---|---|
-| statement ids and comparisons | file position | rank of a content label |
+| how the file is written | read as it stands | first put in one standard form: statements, conditions, names and variables ordered by content |
+| statement ids and comparisons | file position | rank of a content label, refined until stable |
 | start order of each Louvain run | seeded shuffle of the file order | seeded hash of each statement's local content |
 | interchangeable statements | whichever comes first | co-assignment averaged over the class |
 | consensus | 16 runs, share 0.9 | 32 runs, share 0.95 |
+| comparing rules (families, variants, twins) | conditions in the order written or sorted by shape | exact, up to the order of conditions and variable names |
+| cases of one action that read alike | a family | no family if a condition uses a variable of the move |
 | exact tie at completion (C11') | fixed pick by a hash of the text | the group whose rules conclude something of the most similar form; every group still tied |
+| a definition tied between groups | fixed pick by a hash | its own group |
+| a statement its callers read differently | the first caller's reading | as written, with the features of all |
 | other ties (callee, base, bridge, generic) | first found or alphabetical | most rules or strongest link; on a tie, none |
-| names | a fluent and a relation sharing a name could be confused | read in their GDL category |
+| a move's argument names a subject | from 2 constants | from 4 |
+| a helper is split by subject | from 2 subjects | from 3 |
+| a helper split between groups | to the group whose rules name the most actions through it | to the group holding most of it |
+| names | a fluent and a relation sharing a name could be confused; a variable could count as a name | read in their GDL category; a variable is never a name |
 | old bugs #11, #76 | present | corrected |
 
-**Evidence** (development games; `runs/sweep_3c/`):
-- Property test, 18 games x 5 changes (order, conjuncts, variables, names, all) x 10 trials: 0 of 900 differ.
-- Removal check against 12k on the 5 games where the 32-run version differs: 1 win / 70 ties / 0 losses,
-  measured before the similar-conclusion tie rule. That rule changes only breakthrough, back to 12k's groups.
-- Rewording against 12k, 5 seeds: PENDING-REWORDING.
-- Eight new games written after both versions were fixed (`new_games/`): the same groups at seed 0 in all
-  eight; F1 against the authors' keys 0 better / 8 same / 0 worse, mean +0.0011.
-- Royal Chess (776 statements, inspection only), seeds 0-2: right pairs 6778-7047 to 7271-7567, wrong
-  pairs 1875-2154 to 1711-1763.
+**How the alternatives were judged.** The rule was fixed on 2026-12-23 before the scores of the subject value:
+no removal loss, more rewording cells better than worse at 5 seeds with a mean of at least 0, no new one-statement
+group, no order effect. It was applied both ways. It accepted two changes with very thin evidence (helpers from 3
+subjects: one input, +0.0017; split helpers: two inputs), and refused two that looked good: role facts in the
+setup group (5 removal rules won, 2 lost) and a family needing two actions (mean -0.00005). The rule for cases of
+one action is a third version, chosen after the second missed the mean by 0.000003; its reason did not change.
+Records: `runs/sweep_3c/extra/`.
+
+**Evidence on the development games:**
+- Property test, 18 games x 5 changes (order, conditions, variables, names, all) x 10 trials: 0 of 900 differ. An
+  earlier "0 of 900" used one and the same renaming in all ten trials and is withdrawn.
+- Removal check against 12k (working first), on the 4 games whose groups differ: 3 rules won, 64 tied, 0 lost.
+- Rewording, 5 seeds, 306 cells, better / no difference / worse:
+
+| against | cells | mean |
+|---|---|---|
+| 12k | 17 / 284 / 5 | +0.0030 |
+| C3F | 19 / 282 / 5 | +0.0032 |
+| V2.2 | 148 / 154 / 4 | +0.0534 |
+
+- One-statement groups: none on the 18 originals.
+- Eight new games written after both versions existed (`new_games/`): 0 better / 8 same / 0 worse against the
+  authors' keys, mean +0.0011, at 39a8778.
+- Royal Chess (776 statements, inspection only), seeds 0-2, 12k then 12l: right pairs 7047, 6812, 6778 then 7409, 7473,
+  7414; wrong pairs 2154, 1875, 2094 then 2066, 1650, 2241.
 
 **What speaks against it, disclosed:**
-- **Blind reviewers preferred 12k.** The first amendment lost 3 to 16 (2 ties) over 7 games; the 32-run version
-  lost 2 to 13 over 5. The tie rule then restored breakthrough; on the 4 games that still differ the votes are 2 to 10.
-- A time-boxed attempt to recover those placements (2026-12-23) found:
-  - corridor: an exact tie, which 12k settles by its fixed hash pick;
-  - homestead: 12k's grouping of the price reset comes from confusing the fluent `price` with an unrelated
-    relation `price`; with only the relation renamed, 12k gives 12l's placement;
-  - drop_shogi_mini: 12k itself keeps the preferred group in 15 of 20 shuffles.
-- The consensus setting and the tie rule were chosen on development games, after reading the reviews.
-- Grouping takes about twice as long.
-- The new games are small and written by AI; their authors' sessions loaded the project's general notes.
+- **12l is better on average, not strictly better.** By the strict verdict, where one worse cell loses the game, it
+  wins 6 games, ties 8 and loses 4 against 12k (nim, corridor, homestead, light_cycles_3p), and wins 12 and loses 6
+  against V2.2. The one large loss is light_cycles_3p under `duplicate`, 0.849 to 0.750 at every seed; it came with the
+  order-free core on 2026-12-22 and was not traced.
+- **Blind reviewers are divided.** Against 12k: Royal Chess 3 to 0 and nim 3 to 0 for 12l; homestead 3 to 0,
+  drop_shogi_mini 3 to 0 and corridor 2 to 1 for 12k. An earlier review of the first order-free version went 13 to 2 to 12k.
+  The reviewers are AI models of the author's family, and parts of the discussion were in their context.
+- **The reviewers found what the development games could not:** an exact comparison added on 12-23 scattered Royal
+  Chess's jump-capture cases over three groups. It was repaired before the freeze.
+- homestead's price reset is better placed by 12k, but only because it confuses the fluent `price` with an unrelated
+  relation `price`; with that relation renamed, 12k gives 12l's placement.
+- The settings were chosen on development games, partly after reading the reviews and Royal Chess.
+- Most older decisions were varied on 12k and at one seed. Two choices inside the ownership split and seven measurement
+  settings were never varied.
+- Grouping takes about twice as long. The new games are small and written by AI.
 
 ## Adoption record (2026-12-23, #653): 12l is V2.3, replacing 12k
 
