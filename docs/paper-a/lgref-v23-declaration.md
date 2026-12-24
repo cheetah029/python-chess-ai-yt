@@ -1809,7 +1809,8 @@ The method code is b44e2e7.
 | names | a fluent and a relation sharing a name could be confused; a variable could count as a name | read in their GDL category; a variable is never a name |
 | old bugs #11, #76 | present | corrected |
 
-**How the alternatives were judged.** The rule was fixed on 2026-12-23 before the scores of the subject value:
+**How the alternatives were judged.** The rule was fixed on 2026-12-23, after the first scores of subject value 3
+and before those of 4 and 5 and of every later alternative:
 no removal loss, more rewording cells better than worse at 5 seeds with a mean of at least 0, no new one-statement
 group, no order effect. It was applied both ways. It accepted two changes with very thin evidence (helpers from 3
 subjects: one input, +0.0017; split helpers: two inputs), and refused two that looked good: role facts in the
