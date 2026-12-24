@@ -24,11 +24,14 @@ TABLE = {
     B + 'behaviour.py:454': (M, 'the 200-ply validity stop is used only by the old sampler stage; current runs '
                                 'raise without an own-play stop (#630)', '', ''),
     B + 'equal_count.py:47': (S, ZERO, '', ''),
-    B + 'equal_count.py:65': (S, 'at least one group remains', '', ''),
-    B + 'equal_count.py:71': (N, 'weights are compared after rounding to 9 digits (a float tolerance)', '',
+    B + 'equal_count.py:69': (S, 'at least one group remains', '', ''),
+    B + 'equal_count.py:75': (N, 'weights are compared after rounding to 9 digits (a float tolerance)', '',
                               'ARBITRARY-MILD: a hand-set precision; alternative: exact rational weights'),
-    B + 'equal_count.py:73': (N, 'as line 71', '', 'ARBITRARY-MILD: as line 71'),
-    B + 'equal_count.py:119': (S, 'seed 0, as every measured grouping', '', ''),
+    B + 'equal_count.py:77': (N, 'as line 75', '', 'ARBITRARY-MILD: as line 75'),
+    B + 'equal_count.py:102': (S, 'at least one group remains', '', ''),
+    B + 'equal_count.py:104': (S, 'a group in no tied merge stays as it is', '', ''),
+    B + 'equal_count.py:105': (S, 'a tied merge joins more than one group', '', ''),
+    B + 'equal_count.py:147': (S, 'seed 0, as every measured grouping', '', ''),
     B + 'experiments.py:121': (S, OVR, '', ''), B + 'experiments.py:243': (S, OVR, '', ''),
     B + 'experiments.py:600': (S, OVR, '', ''), B + 'experiments.py:748': (S, OVR, '', ''),
     B + 'experiments.py:749': (S, OVR, '', ''), B + 'experiments.py:750': (S, OVR, '', ''),
@@ -104,7 +107,7 @@ NODE_LINES = {
     B + 'behaviour.py:388': _LOOP, B + 'experiments.py:225': _LOOP, B + 'experiments.py:653': _LOOP,
     B + 'metrics.py:92': _LOOP, B + 'ablation_metrics.py:59': _LOOP, B + 'ablation_metrics.py:62': _LOOP,
     B + 'ablation_metrics.py:65': _LOOP, B + 'ablation_metrics.py:69': _LOOP, B + 'ablation_metrics.py:72': _LOOP,
-    B + 'equal_count.py:188': _LOOP, B + 'final_verdict.py:265': _LOOP, B + 'final_verdict.py:274': _LOOP,
+    B + 'equal_count.py:216': _LOOP, B + 'final_verdict.py:265': _LOOP, B + 'final_verdict.py:274': _LOOP,
     B + 'final_verdict.py:152': _LOOP, B + 'removal_touching.py:61': _LOOP, B + 'v23_alias_variants.py:210': _LOOP,
     B + 'v22_display.py:234': ('structural', 'flush a streaming buffer when full (memory only)'),
     B + 'behaviour.py:443': ('structural', 'every role needs a legal move at the start (all-or-nothing check)'),
@@ -116,8 +119,8 @@ NODE_LINES = {
     B + 'wellformed.py:278': _LOOP, B + 'catalog.py:397': ('structural', 'finds the frozen copy of a game by stage'),
     B + 'metrics.py:74': ('structural', 'BCubed: the shared count of a pair'),
     B + 'metrics.py:77': ('structural', 'BCubed: the shared count of a pair'),
-    B + 'equal_count.py:104': ('structural', 'K1: the coarser count'),
-    B + 'equal_count.py:113': ('structural', 'K2: the smallest count'),
+    B + 'equal_count.py:132': ('structural', 'K1: the coarser count'),
+    B + 'equal_count.py:141': ('structural', 'K2: the smallest count'),
     B + 'final_verdict.py:134': ('part of', 'measure:invariance_cell_rule'),
     B + 'final_verdict.py:136': ('part of', 'measure:invariance_cell_rule'),
     B + 'final_verdict.py:184': ('structural', 'keeps the smallest key per change (a value, order-free)'),
@@ -129,10 +132,10 @@ NODE_LINES = {
 }
 _DEC = {'cls': N, 'record': ''}
 MEASURES = {
-    'measure:equal_count_full_tie': dict(cls=V, record=PA + 'v23-measure-variations.md', note='equal count merge_down: a FULL tie goes to the '
-                                         'first pair in group-list order', where=B + 'equal_count.py:65-80',
-                                         arbitrary='ARBITRARY (position): fix prepared on claude/egc-full-tie (#650); '
-                                         'alternatives: stop at a full tie, or merge every tied pair at once'),
+    'measure:equal_count_full_tie': dict(
+        cls=V, record=PA + 'v23-measure-variations.md', where=B + 'equal_count.py:69-107',
+        note='equal count merge_down: at a FULL tie every tied pair is merged at once, unless that leaves fewer than k '
+             'groups, when merging stops (#650; before, the first pair in group-list order was merged)'),
     'measure:sampler_move_order': dict(cls=V, record=PA + 'v23-measure-variations.md', note='random play draws from legal moves sorted by name, '
                                        'roles sorted by name', where=B + 'wellformed.py:237-240',
                                        arbitrary='ARBITRARY (names): order-free; measured: 0 verdict changes on '

@@ -20,3 +20,7 @@ strict verdict (one worse cell loses the game) it is better than 12k on 6 games,
 They hold for b44e2e7: the action families of every original are the same in all three commits; the one input
 whose families differ from 0bb4d66's, homestead case_split, was run again at b44e2e7; and the older methods never
 enter the amendment's scope. The reversed order ran at b1c8e1a for 234 inputs and on the later code for the rest.
+
+**Tests on this tree:** the V2.3 test files (value registry, order, adversarial, order-free games, measures
+registry): 305 passed and 3 failed in the first run. The 3 were the measures registry, which still described
+`equal_count.py` before #650; it was updated, and both registries and the equal-count tests then passed (53).

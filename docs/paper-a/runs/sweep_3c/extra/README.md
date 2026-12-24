@@ -38,6 +38,10 @@ which wraps `.agents/v23audit/tools/plan/v23audit/invariance_property.py`): 18 d
 5 transforms (order, conjuncts, variables, names, all) × 10 trials, with 0 changed group-mates
 required.
 
+**Correction, 2026-12-23:** every "/900" below overstates what was tried. The renaming ignored its seed, so each
+game's 10 renaming trials were one renaming, also inside "all". The test was repaired and rerun on the final
+method: `runs/final_12l/README.md`.
+
 | candidate | property differences | notes |
 |---|---|---|
 | 12k | many (drop_shogi order 6 of 10 trials, …) | file-order start, order-dependent ties |

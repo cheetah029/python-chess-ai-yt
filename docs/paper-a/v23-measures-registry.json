@@ -2057,13 +2057,9 @@
    51,
    52,
    55,
-   60,
-   62,
-   63,
-   65,
+   64,
    66,
    67,
-   68,
    69,
    70,
    71,
@@ -2076,11 +2072,8 @@
    78,
    79,
    80,
-   83,
-   86,
-   87,
+   81,
    88,
-   89,
    90,
    91,
    92,
@@ -2088,7 +2081,12 @@
    94,
    95,
    96,
+   97,
+   98,
    99,
+   100,
+   101,
+   102,
    103,
    104,
    105,
@@ -2096,41 +2094,42 @@
    107,
    108,
    111,
-   113,
    114,
    115,
    116,
+   117,
+   118,
    119,
+   120,
+   121,
    122,
    123,
    124,
-   125,
-   126,
    127,
-   128,
-   129,
-   130,
    131,
    132,
    133,
    134,
    135,
    136,
-   137,
-   138,
    139,
-   140,
    141,
    142,
    143,
    144,
-   145,
-   146,
    147,
    150,
+   151,
+   152,
+   153,
+   154,
+   155,
    156,
    157,
+   158,
+   159,
    160,
+   161,
    162,
    163,
    164,
@@ -2144,23 +2143,41 @@
    172,
    173,
    174,
-   177,
+   175,
    178,
-   179,
-   180,
-   181,
-   182,
-   183,
    184,
    185,
-   186,
-   187,
    188,
-   189,
    190,
    191,
+   192,
+   193,
    194,
-   195
+   195,
+   196,
+   197,
+   198,
+   199,
+   200,
+   201,
+   202,
+   205,
+   206,
+   207,
+   208,
+   209,
+   210,
+   211,
+   212,
+   213,
+   214,
+   215,
+   216,
+   217,
+   218,
+   219,
+   222,
+   223
   ],
   "lgref/bench/rewrites.py": [
    1,
@@ -13028,7 +13045,7 @@
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 65,
+   "line": 69,
    "kind": "literal",
    "value": "1",
    "role": "call:max",
@@ -13036,29 +13053,29 @@
    "source": "while len(groups) > max(k, 1):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:65:literal:1",
+   "key": "lgref/bench/equal_count.py:69:literal:1",
    "cls": "structural",
    "note": "at least one group remains",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 66,
+   "line": 70,
    "kind": "literal",
    "value": "None",
    "role": "assign",
    "function": "merge_down",
-   "source": "best = None",
+   "source": "best, tied = None, []",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:66:literal:None",
+   "key": "lgref/bench/equal_count.py:70:literal:None",
    "cls": "structural",
    "note": "None is an absence marker, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 68,
+   "line": 72,
    "kind": "literal",
    "value": "1",
    "role": "binop:Add",
@@ -13066,14 +13083,14 @@
    "source": "for j in range(i + 1, len(groups)):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:68:literal:1",
+   "key": "lgref/bench/equal_count.py:72:literal:1",
    "cls": "structural",
    "note": "counting or stepping by one",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 71,
+   "line": 75,
    "kind": "literal",
    "value": "9",
    "role": "call:round",
@@ -13081,7 +13098,7 @@
    "source": "mean = round(total / float(len(a) * len(b)), 9)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:71:literal:9",
+   "key": "lgref/bench/equal_count.py:75:literal:9",
    "cls": "NOT VARIED",
    "note": "weights are compared after rounding to 9 digits (a float tolerance)",
    "record": "",
@@ -13089,7 +13106,7 @@
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 73,
+   "line": 77,
    "kind": "literal",
    "value": "9",
    "role": "call:round",
@@ -13097,205 +13114,100 @@
    "source": "rank = (-mean, -round(total, 9), len(a | b), pair)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:73:literal:9",
+   "key": "lgref/bench/equal_count.py:77:literal:9",
    "cls": "NOT VARIED",
-   "note": "as line 71",
+   "note": "as line 75",
    "record": "",
-   "arbitrary": "ARBITRARY-MILD: as line 71"
+   "arbitrary": "ARBITRARY-MILD: as line 75"
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 74,
+   "line": 78,
+   "kind": "literal",
+   "value": "None",
+   "role": "compare",
+   "function": "merge_down",
+   "source": "if best is None or rank < best:",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:78:literal:None",
+   "cls": "structural",
+   "note": "None is an absence marker, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 102,
+   "kind": "literal",
+   "value": "1",
+   "role": "call:max",
+   "function": "merge_down",
+   "source": "if len(comps) < max(k, 1):",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:102:literal:1",
+   "cls": "structural",
+   "note": "at least one group remains",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 104,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
    "function": "merge_down",
-   "source": "if best is None or rank < best[0]:",
+   "source": "kept = [groups[c[0]] for c in comps.values() if len(c) == 1]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:74:literal:0",
+   "key": "lgref/bench/equal_count.py:104:literal:0",
    "cls": "structural",
-   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "note": "a group in no tied merge stays as it is",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 74,
+   "line": 104,
    "kind": "literal",
-   "value": "None",
+   "value": "1",
    "role": "compare",
    "function": "merge_down",
-   "source": "if best is None or rank < best[0]:",
+   "source": "kept = [groups[c[0]] for c in comps.values() if len(c) == 1]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:74:literal:None",
+   "key": "lgref/bench/equal_count.py:104:literal:1",
    "cls": "structural",
-   "note": "None is an absence marker, not a setting",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/equal_count.py",
-   "line": 83,
-   "kind": "default",
-   "value": "None",
-   "role": "default",
-   "function": "merged_grouping",
-   "source": "def merged_grouping(grouping, nodes, k, label=None, g=None, keys=None):",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/equal_count.py:83:default:None",
-   "cls": "structural",
-   "note": "None is an absence marker, not a setting",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/equal_count.py",
-   "line": 87,
-   "kind": "literal",
-   "value": "None",
-   "role": "compare",
-   "function": "merged_grouping",
-   "source": "g = g if g is not None else _graph(nodes)",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/equal_count.py:87:literal:None",
-   "cls": "structural",
-   "note": "None is an absence marker, not a setting",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/equal_count.py",
-   "line": 88,
-   "kind": "literal",
-   "value": "None",
-   "role": "compare",
-   "function": "merged_grouping",
-   "source": "keys = keys if keys is not None else v2.structural_keys(nodes)",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/equal_count.py:88:literal:None",
-   "cls": "structural",
-   "note": "None is an absence marker, not a setting",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/equal_count.py",
-   "line": 93,
-   "kind": "literal",
-   "value": "'merged_from'",
-   "role": "dictkey",
-   "function": "merged_grouping",
-   "source": "info = {'setup': sorted(setup), 'merged_from': len(shown),",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/equal_count.py:93:literal:'merged_from'",
-   "cls": "structural",
-   "note": "a record field name used as a key",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/equal_count.py",
-   "line": 93,
-   "kind": "literal",
-   "value": "'setup'",
-   "role": "dictkey",
-   "function": "merged_grouping",
-   "source": "info = {'setup': sorted(setup), 'merged_from': len(shown),",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/equal_count.py:93:literal:'setup'",
-   "cls": "structural",
-   "note": "a record field name used as a key",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/equal_count.py",
-   "line": 94,
-   "kind": "literal",
-   "value": "'merged_to'",
-   "role": "dictkey",
-   "function": "merged_grouping",
-   "source": "'merged_to': len(merged)}",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/equal_count.py:94:literal:'merged_to'",
-   "cls": "structural",
-   "note": "a record field name used as a key",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/equal_count.py",
-   "line": 99,
-   "kind": "default",
-   "value": "None",
-   "role": "default",
-   "function": "pairwise",
-   "source": "def pairwise(groupings, a, b, nodes, g=None, keys=None):",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/equal_count.py:99:default:None",
-   "cls": "structural",
-   "note": "None is an absence marker, not a setting",
+   "note": "a group in no tied merge stays as it is",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
    "line": 105,
    "kind": "literal",
-   "value": "'{}|{}'",
-   "role": "call:format",
-   "function": "pairwise",
-   "source": "return k, {'{}|{}'.format(a, b): merged_grouping(",
+   "value": "1",
+   "role": "compare",
+   "function": "merge_down",
+   "source": "merged = sorted((frozenset().union(*(groups[n] for n in c)) for c in comps.values() if len(c) > 1),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:105:literal:'{}|{}'",
+   "key": "lgref/bench/equal_count.py:105:literal:1",
    "cls": "structural",
-   "note": "a name, label, key or format",
+   "note": "a tied merge joins more than one group",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 106,
-   "kind": "literal",
-   "value": "'{}|{}'",
-   "role": "call:format",
-   "function": "pairwise",
-   "source": "groupings[a], nodes, k, '{}|{}'.format(a, b), g, keys),",
+   "line": 105,
+   "kind": "order",
+   "value": "sorted(key=...)",
+   "role": "order",
+   "function": "merge_down",
+   "source": "merged = sorted((frozenset().union(*(groups[n] for n in c)) for c in comps.values() if len(c) > 1),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:106:literal:'{}|{}'",
+   "key": "lgref/bench/equal_count.py:105:order:sorted(key=...)",
    "cls": "structural",
-   "note": "a name, label, key or format",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/equal_count.py",
-   "line": 107,
-   "kind": "literal",
-   "value": "'{}|{}'",
-   "role": "call:format",
-   "function": "pairwise",
-   "source": "'{}|{}'.format(b, a): merged_grouping(",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/equal_count.py:107:literal:'{}|{}'",
-   "cls": "structural",
-   "note": "a name, label, key or format",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/equal_count.py",
-   "line": 108,
-   "kind": "literal",
-   "value": "'{}|{}'",
-   "role": "call:format",
-   "function": "pairwise",
-   "source": "groupings[b], nodes, k, '{}|{}'.format(b, a), g, keys)}",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/equal_count.py:108:literal:'{}|{}'",
-   "cls": "structural",
-   "note": "a name, label, key or format",
+   "note": "a tied merge joins more than one group",
    "record": ""
   },
   {
@@ -13304,8 +13216,8 @@
    "kind": "default",
    "value": "None",
    "role": "default",
-   "function": "smallest",
-   "source": "def smallest(groupings, nodes, g=None, keys=None):",
+   "function": "merged_grouping",
+   "source": "def merged_grouping(grouping, nodes, k, label=None, g=None, keys=None):",
    "ran": true,
    "function_ran": true,
    "key": "lgref/bench/equal_count.py:111:default:None",
@@ -13315,7 +13227,172 @@
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 114,
+   "line": 115,
+   "kind": "literal",
+   "value": "None",
+   "role": "compare",
+   "function": "merged_grouping",
+   "source": "g = g if g is not None else _graph(nodes)",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:115:literal:None",
+   "cls": "structural",
+   "note": "None is an absence marker, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 116,
+   "kind": "literal",
+   "value": "None",
+   "role": "compare",
+   "function": "merged_grouping",
+   "source": "keys = keys if keys is not None else v2.structural_keys(nodes)",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:116:literal:None",
+   "cls": "structural",
+   "note": "None is an absence marker, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 121,
+   "kind": "literal",
+   "value": "'merged_from'",
+   "role": "dictkey",
+   "function": "merged_grouping",
+   "source": "info = {'setup': sorted(setup), 'merged_from': len(shown),",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:121:literal:'merged_from'",
+   "cls": "structural",
+   "note": "a record field name used as a key",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 121,
+   "kind": "literal",
+   "value": "'setup'",
+   "role": "dictkey",
+   "function": "merged_grouping",
+   "source": "info = {'setup': sorted(setup), 'merged_from': len(shown),",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:121:literal:'setup'",
+   "cls": "structural",
+   "note": "a record field name used as a key",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 122,
+   "kind": "literal",
+   "value": "'merged_to'",
+   "role": "dictkey",
+   "function": "merged_grouping",
+   "source": "'merged_to': len(merged)}",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:122:literal:'merged_to'",
+   "cls": "structural",
+   "note": "a record field name used as a key",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 127,
+   "kind": "default",
+   "value": "None",
+   "role": "default",
+   "function": "pairwise",
+   "source": "def pairwise(groupings, a, b, nodes, g=None, keys=None):",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:127:default:None",
+   "cls": "structural",
+   "note": "None is an absence marker, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 133,
+   "kind": "literal",
+   "value": "'{}|{}'",
+   "role": "call:format",
+   "function": "pairwise",
+   "source": "return k, {'{}|{}'.format(a, b): merged_grouping(",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:133:literal:'{}|{}'",
+   "cls": "structural",
+   "note": "a name, label, key or format",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 134,
+   "kind": "literal",
+   "value": "'{}|{}'",
+   "role": "call:format",
+   "function": "pairwise",
+   "source": "groupings[a], nodes, k, '{}|{}'.format(a, b), g, keys),",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:134:literal:'{}|{}'",
+   "cls": "structural",
+   "note": "a name, label, key or format",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 135,
+   "kind": "literal",
+   "value": "'{}|{}'",
+   "role": "call:format",
+   "function": "pairwise",
+   "source": "'{}|{}'.format(b, a): merged_grouping(",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:135:literal:'{}|{}'",
+   "cls": "structural",
+   "note": "a name, label, key or format",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 136,
+   "kind": "literal",
+   "value": "'{}|{}'",
+   "role": "call:format",
+   "function": "pairwise",
+   "source": "groupings[b], nodes, k, '{}|{}'.format(b, a), g, keys)}",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:136:literal:'{}|{}'",
+   "cls": "structural",
+   "note": "a name, label, key or format",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 139,
+   "kind": "default",
+   "value": "None",
+   "role": "default",
+   "function": "smallest",
+   "source": "def smallest(groupings, nodes, g=None, keys=None):",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/equal_count.py:139:default:None",
+   "cls": "structural",
+   "note": "None is an absence marker, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "line": 142,
    "kind": "literal",
    "value": "'{}@min'",
    "role": "call:format",
@@ -13323,14 +13400,14 @@
    "source": "return k, {'{}@min'.format(m): merged_grouping(x, nodes, k,",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:114:literal:'{}@min'",
+   "key": "lgref/bench/equal_count.py:142:literal:'{}@min'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 115,
+   "line": 143,
    "kind": "literal",
    "value": "'{}@min'",
    "role": "call:format",
@@ -13338,14 +13415,14 @@
    "source": "'{}@min'.format(m), g, keys)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:115:literal:'{}@min'",
+   "key": "lgref/bench/equal_count.py:143:literal:'{}@min'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 119,
+   "line": 147,
    "kind": "default",
    "value": "0",
    "role": "default",
@@ -13353,14 +13430,14 @@
    "source": "def run(game, methods, focus, out, cache=None, seed=0):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:119:default:0",
+   "key": "lgref/bench/equal_count.py:147:default:0",
    "cls": "structural",
    "note": "seed 0, as every measured grouping",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 119,
+   "line": 147,
    "kind": "default",
    "value": "None",
    "role": "default",
@@ -13368,14 +13445,14 @@
    "source": "def run(game, methods, focus, out, cache=None, seed=0):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:119:default:None",
+   "key": "lgref/bench/equal_count.py:147:default:None",
    "cls": "structural",
    "note": "seed 0, as every measured grouping",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 128,
+   "line": 156,
    "kind": "literal",
    "value": "'pairwise'",
    "role": "dictkey",
@@ -13383,14 +13460,14 @@
    "source": "groupings, ks = {}, {'pairwise': {}}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:128:literal:'pairwise'",
+   "key": "lgref/bench/equal_count.py:156:literal:'pairwise'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 134,
+   "line": 162,
    "kind": "literal",
    "value": "'pairwise'",
    "role": "subscript",
@@ -13398,14 +13475,14 @@
    "source": "ks['pairwise'][other] = k",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:134:literal:'pairwise'",
+   "key": "lgref/bench/equal_count.py:162:literal:'pairwise'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 137,
+   "line": 165,
    "kind": "literal",
    "value": "'smallest'",
    "role": "subscript",
@@ -13413,14 +13490,14 @@
    "source": "ks['smallest'] = k2",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:137:literal:'smallest'",
+   "key": "lgref/bench/equal_count.py:165:literal:'smallest'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 139,
+   "line": 167,
    "kind": "literal",
    "value": "'k'",
    "role": "subscript",
@@ -13428,14 +13505,14 @@
    "source": "setup['k'] = ks",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:139:literal:'k'",
+   "key": "lgref/bench/equal_count.py:167:literal:'k'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 140,
+   "line": 168,
    "kind": "literal",
    "value": "'counts'",
    "role": "subscript",
@@ -13443,14 +13520,14 @@
    "source": "setup['counts'] = {m: len(displayed(x)) for m, x in base.items()}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:140:literal:'counts'",
+   "key": "lgref/bench/equal_count.py:168:literal:'counts'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 141,
+   "line": 169,
    "kind": "literal",
    "value": "'commit'",
    "role": "dictkey",
@@ -13458,14 +13535,14 @@
    "source": "record = {'commit': ex.commit(), 'games': [game], 'methods':",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:141:literal:'commit'",
+   "key": "lgref/bench/equal_count.py:169:literal:'commit'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 141,
+   "line": 169,
    "kind": "literal",
    "value": "'games'",
    "role": "dictkey",
@@ -13473,14 +13550,14 @@
    "source": "record = {'commit': ex.commit(), 'games': [game], 'methods':",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:141:literal:'games'",
+   "key": "lgref/bench/equal_count.py:169:literal:'games'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 141,
+   "line": 169,
    "kind": "literal",
    "value": "'methods'",
    "role": "dictkey",
@@ -13488,14 +13565,14 @@
    "source": "record = {'commit': ex.commit(), 'games': [game], 'methods':",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:141:literal:'methods'",
+   "key": "lgref/bench/equal_count.py:169:literal:'methods'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 142,
+   "line": 170,
    "kind": "literal",
    "value": "'focus'",
    "role": "dictkey",
@@ -13503,14 +13580,14 @@
    "source": "sorted(groupings), 'focus': focus, 'seed': seed,",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:142:literal:'focus'",
+   "key": "lgref/bench/equal_count.py:170:literal:'focus'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 142,
+   "line": 170,
    "kind": "literal",
    "value": "'seed'",
    "role": "dictkey",
@@ -13518,14 +13595,14 @@
    "source": "sorted(groupings), 'focus': focus, 'seed': seed,",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:142:literal:'seed'",
+   "key": "lgref/bench/equal_count.py:170:literal:'seed'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 143,
+   "line": 171,
    "kind": "literal",
    "value": "'rows'",
    "role": "dictkey",
@@ -13533,14 +13610,14 @@
    "source": "'rows': rows, 'setup': {game: setup}}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:143:literal:'rows'",
+   "key": "lgref/bench/equal_count.py:171:literal:'rows'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 143,
+   "line": 171,
    "kind": "literal",
    "value": "'setup'",
    "role": "dictkey",
@@ -13548,14 +13625,14 @@
    "source": "'rows': rows, 'setup': {game: setup}}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:143:literal:'setup'",
+   "key": "lgref/bench/equal_count.py:171:literal:'setup'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 145,
+   "line": 173,
    "kind": "literal",
    "value": "'w'",
    "role": "call:open",
@@ -13563,14 +13640,14 @@
    "source": "with open(out, 'w') as handle:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:145:literal:'w'",
+   "key": "lgref/bench/equal_count.py:173:literal:'w'",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 146,
+   "line": 174,
    "kind": "literal",
    "value": "1",
    "role": "keyword:indent",
@@ -13578,14 +13655,14 @@
    "source": "json.dump(record, handle, indent=1, sort_keys=True, default=list)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:146:literal:1",
+   "key": "lgref/bench/equal_count.py:174:literal:1",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 146,
+   "line": 174,
    "kind": "literal",
    "value": "True",
    "role": "keyword:sort_keys",
@@ -13593,14 +13670,14 @@
    "source": "json.dump(record, handle, indent=1, sort_keys=True, default=list)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:146:literal:True",
+   "key": "lgref/bench/equal_count.py:174:literal:True",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 165,
+   "line": 193,
    "kind": "literal",
    "value": "'{}|{}'",
    "role": "call:format",
@@ -13608,14 +13685,14 @@
    "source": "a, b = '{}|{}'.format(focus, other), '{}|{}'.format(other, focus)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:165:literal:'{}|{}'",
+   "key": "lgref/bench/equal_count.py:193:literal:'{}|{}'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 166,
+   "line": 194,
    "kind": "literal",
    "value": "'ownership'",
    "role": "call:d_b",
@@ -13623,14 +13700,14 @@
    "source": "d = vd.d_b(record, a, b, 'ownership', games=[game])",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:166:literal:'ownership'",
+   "key": "lgref/bench/equal_count.py:194:literal:'ownership'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 167,
+   "line": 195,
    "kind": "literal",
    "value": "'{}@min'",
    "role": "call:format",
@@ -13638,14 +13715,14 @@
    "source": "a2, b2 = '{}@min'.format(focus), '{}@min'.format(other)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:167:literal:'{}@min'",
+   "key": "lgref/bench/equal_count.py:195:literal:'{}@min'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 168,
+   "line": 196,
    "kind": "literal",
    "value": "'ownership'",
    "role": "call:d_b",
@@ -13653,14 +13730,14 @@
    "source": "d2 = vd.d_b(record, a2, b2, 'ownership', games=[game])",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:168:literal:'ownership'",
+   "key": "lgref/bench/equal_count.py:196:literal:'ownership'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 170,
+   "line": 198,
    "kind": "literal",
    "value": "'losses'",
    "role": "subscript",
@@ -13668,14 +13745,14 @@
    "source": "'pairwise': ((d['wins'], d['ties'], d['losses']),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:170:literal:'losses'",
+   "key": "lgref/bench/equal_count.py:198:literal:'losses'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 170,
+   "line": 198,
    "kind": "literal",
    "value": "'pairwise'",
    "role": "dictkey",
@@ -13683,14 +13760,14 @@
    "source": "'pairwise': ((d['wins'], d['ties'], d['losses']),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:170:literal:'pairwise'",
+   "key": "lgref/bench/equal_count.py:198:literal:'pairwise'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 170,
+   "line": 198,
    "kind": "literal",
    "value": "'ties'",
    "role": "subscript",
@@ -13698,14 +13775,14 @@
    "source": "'pairwise': ((d['wins'], d['ties'], d['losses']),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:170:literal:'ties'",
+   "key": "lgref/bench/equal_count.py:198:literal:'ties'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 170,
+   "line": 198,
    "kind": "literal",
    "value": "'wins'",
    "role": "subscript",
@@ -13713,14 +13790,14 @@
    "source": "'pairwise': ((d['wins'], d['ties'], d['losses']),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:170:literal:'wins'",
+   "key": "lgref/bench/equal_count.py:198:literal:'wins'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 172,
+   "line": 200,
    "kind": "literal",
    "value": "'losses'",
    "role": "subscript",
@@ -13728,14 +13805,14 @@
    "source": "'smallest': ((d2['wins'], d2['ties'], d2['losses']),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:172:literal:'losses'",
+   "key": "lgref/bench/equal_count.py:200:literal:'losses'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 172,
+   "line": 200,
    "kind": "literal",
    "value": "'smallest'",
    "role": "dictkey",
@@ -13743,14 +13820,14 @@
    "source": "'smallest': ((d2['wins'], d2['ties'], d2['losses']),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:172:literal:'smallest'",
+   "key": "lgref/bench/equal_count.py:200:literal:'smallest'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 172,
+   "line": 200,
    "kind": "literal",
    "value": "'ties'",
    "role": "subscript",
@@ -13758,14 +13835,14 @@
    "source": "'smallest': ((d2['wins'], d2['ties'], d2['losses']),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:172:literal:'ties'",
+   "key": "lgref/bench/equal_count.py:200:literal:'ties'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 172,
+   "line": 200,
    "kind": "literal",
    "value": "'wins'",
    "role": "subscript",
@@ -13773,14 +13850,14 @@
    "source": "'smallest': ((d2['wins'], d2['ties'], d2['losses']),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:172:literal:'wins'",
+   "key": "lgref/bench/equal_count.py:200:literal:'wins'",
    "cls": "structural",
    "note": "a record field name used as a key",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 177,
+   "line": 205,
    "kind": "default",
    "value": "None",
    "role": "default",
@@ -13788,14 +13865,14 @@
    "source": "def main(argv=None):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:177:default:None",
+   "key": "lgref/bench/equal_count.py:205:default:None",
    "cls": "structural",
    "note": "None is an absence marker, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 178,
+   "line": 206,
    "kind": "literal",
    "value": "'\\n'",
    "role": "call:split",
@@ -13803,14 +13880,14 @@
    "source": "parser = argparse.ArgumentParser(description=__doc__.split('\\n')[0])",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:178:literal:'\\n'",
+   "key": "lgref/bench/equal_count.py:206:literal:'\\n'",
    "cls": "structural",
    "note": "punctuation used in building or reading text",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 178,
+   "line": 206,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -13818,14 +13895,14 @@
    "source": "parser = argparse.ArgumentParser(description=__doc__.split('\\n')[0])",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:178:literal:0",
+   "key": "lgref/bench/equal_count.py:206:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 179,
+   "line": 207,
    "kind": "literal",
    "value": "'--game'",
    "role": "call:add_argument",
@@ -13833,14 +13910,14 @@
    "source": "parser.add_argument('--game', required=True)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:179:literal:'--game'",
+   "key": "lgref/bench/equal_count.py:207:literal:'--game'",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 179,
+   "line": 207,
    "kind": "literal",
    "value": "True",
    "role": "keyword:required",
@@ -13848,14 +13925,14 @@
    "source": "parser.add_argument('--game', required=True)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:179:literal:True",
+   "key": "lgref/bench/equal_count.py:207:literal:True",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 180,
+   "line": 208,
    "kind": "literal",
    "value": "'--methods'",
    "role": "call:add_argument",
@@ -13863,14 +13940,14 @@
    "source": "parser.add_argument('--methods', required=True)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:180:literal:'--methods'",
+   "key": "lgref/bench/equal_count.py:208:literal:'--methods'",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 180,
+   "line": 208,
    "kind": "literal",
    "value": "True",
    "role": "keyword:required",
@@ -13878,14 +13955,14 @@
    "source": "parser.add_argument('--methods', required=True)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:180:literal:True",
+   "key": "lgref/bench/equal_count.py:208:literal:True",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 181,
+   "line": 209,
    "kind": "literal",
    "value": "'--focus'",
    "role": "call:add_argument",
@@ -13893,14 +13970,14 @@
    "source": "parser.add_argument('--focus', required=True)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:181:literal:'--focus'",
+   "key": "lgref/bench/equal_count.py:209:literal:'--focus'",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 181,
+   "line": 209,
    "kind": "literal",
    "value": "True",
    "role": "keyword:required",
@@ -13908,14 +13985,14 @@
    "source": "parser.add_argument('--focus', required=True)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:181:literal:True",
+   "key": "lgref/bench/equal_count.py:209:literal:True",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 182,
+   "line": 210,
    "kind": "literal",
    "value": "'--cache'",
    "role": "call:add_argument",
@@ -13923,14 +14000,14 @@
    "source": "parser.add_argument('--cache')",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:182:literal:'--cache'",
+   "key": "lgref/bench/equal_count.py:210:literal:'--cache'",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 183,
+   "line": 211,
    "kind": "literal",
    "value": "'--out'",
    "role": "call:add_argument",
@@ -13938,14 +14015,14 @@
    "source": "parser.add_argument('--out', required=True)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:183:literal:'--out'",
+   "key": "lgref/bench/equal_count.py:211:literal:'--out'",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 183,
+   "line": 211,
    "kind": "literal",
    "value": "True",
    "role": "keyword:required",
@@ -13953,14 +14030,14 @@
    "source": "parser.add_argument('--out', required=True)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:183:literal:True",
+   "key": "lgref/bench/equal_count.py:211:literal:True",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 185,
+   "line": 213,
    "kind": "literal",
    "value": "','",
    "role": "call:split",
@@ -13968,14 +14045,14 @@
    "source": "methods = args.methods.split(',')",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:185:literal:','",
+   "key": "lgref/bench/equal_count.py:213:literal:','",
    "cls": "structural",
    "note": "punctuation used in building or reading text",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 189,
+   "line": 217,
    "kind": "literal",
    "value": "'{} vs {}: {}\\n'",
    "role": "call:format",
@@ -13983,14 +14060,14 @@
    "source": "sys.stdout.write('{} vs {}: {}\\n'.format(args.focus, other, s))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:189:literal:'{} vs {}: {}\\n'",
+   "key": "lgref/bench/equal_count.py:217:literal:'{} vs {}: {}\\n'",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 190,
+   "line": 218,
    "kind": "literal",
    "value": "'k'",
    "role": "subscript",
@@ -13998,14 +14075,14 @@
    "source": "sys.stdout.write('k: {}\\n'.format(record['setup'][args.game]['k']))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:190:literal:'k'",
+   "key": "lgref/bench/equal_count.py:218:literal:'k'",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 190,
+   "line": 218,
    "kind": "literal",
    "value": "'k: {}\\n'",
    "role": "call:format",
@@ -14013,14 +14090,14 @@
    "source": "sys.stdout.write('k: {}\\n'.format(record['setup'][args.game]['k']))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:190:literal:'k: {}\\n'",
+   "key": "lgref/bench/equal_count.py:218:literal:'k: {}\\n'",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 190,
+   "line": 218,
    "kind": "literal",
    "value": "'setup'",
    "role": "subscript",
@@ -14028,14 +14105,14 @@
    "source": "sys.stdout.write('k: {}\\n'.format(record['setup'][args.game]['k']))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:190:literal:'setup'",
+   "key": "lgref/bench/equal_count.py:218:literal:'setup'",
    "cls": "structural",
    "note": "input, output, logging or a cache file: decides no measured value",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 191,
+   "line": 219,
    "kind": "literal",
    "value": "0",
    "role": "return",
@@ -14043,14 +14120,14 @@
    "source": "return 0",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:191:literal:0",
+   "key": "lgref/bench/equal_count.py:219:literal:0",
    "cls": "structural",
    "note": "a counter or total starting at zero",
    "record": ""
   },
   {
    "file": "lgref/bench/equal_count.py",
-   "line": 194,
+   "line": 222,
    "kind": "literal",
    "value": "'__main__'",
    "role": "compare",
@@ -14058,7 +14135,7 @@
    "source": "if __name__ == '__main__':",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/equal_count.py:194:literal:'__main__'",
+   "key": "lgref/bench/equal_count.py:222:literal:'__main__'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -42538,9 +42615,8 @@
   {
    "cls": "varied",
    "record": "docs/paper-a/v23-measure-variations.md",
-   "note": "equal count merge_down: a FULL tie goes to the first pair in group-list order",
-   "where": "lgref/bench/equal_count.py:65-80",
-   "arbitrary": "ARBITRARY (position): fix prepared on claude/egc-full-tie (#650); alternatives: stop at a full tie, or merge every tied pair at once",
+   "where": "lgref/bench/equal_count.py:69-107",
+   "note": "equal count merge_down: at a FULL tie every tied pair is merged at once, unless that leaves fewer than k groups, when merging stops (#650; before, the first pair in group-list order was merged)",
    "key": "measure:equal_count_full_tie",
    "kind": "measure"
   },
@@ -49652,115 +49728,115 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:83:default",
+   "key": "lgref/bench/equal_count.py:111:default",
    "col": 46,
    "detail": "merged_grouping",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:83:default:None"
+    "lgref/bench/equal_count.py:111:default:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:83:default",
+   "key": "lgref/bench/equal_count.py:111:default",
    "col": 54,
    "detail": "merged_grouping",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:83:default:None"
+    "lgref/bench/equal_count.py:111:default:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:83:default",
+   "key": "lgref/bench/equal_count.py:111:default",
    "col": 65,
    "detail": "merged_grouping",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:83:default:None"
+    "lgref/bench/equal_count.py:111:default:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:99:default",
+   "key": "lgref/bench/equal_count.py:127:default",
    "col": 39,
    "detail": "pairwise",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:99:default:None"
+    "lgref/bench/equal_count.py:127:default:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:99:default",
+   "key": "lgref/bench/equal_count.py:127:default",
    "col": 50,
    "detail": "pairwise",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:99:default:None"
+    "lgref/bench/equal_count.py:127:default:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:111:default",
+   "key": "lgref/bench/equal_count.py:139:default",
    "col": 33,
    "detail": "smallest",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:111:default:None"
+    "lgref/bench/equal_count.py:139:default:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:111:default",
+   "key": "lgref/bench/equal_count.py:139:default",
    "col": 44,
    "detail": "smallest",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:111:default:None"
+    "lgref/bench/equal_count.py:139:default:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:119:default",
+   "key": "lgref/bench/equal_count.py:147:default",
    "col": 41,
    "detail": "run",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:119:default:0"
+    "lgref/bench/equal_count.py:147:default:0"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:119:default",
+   "key": "lgref/bench/equal_count.py:147:default",
    "col": 52,
    "detail": "run",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:119:default:0"
+    "lgref/bench/equal_count.py:147:default:0"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:177:default",
+   "key": "lgref/bench/equal_count.py:205:default",
    "col": 14,
    "detail": "main",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:177:default:None"
+    "lgref/bench/equal_count.py:205:default:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:194:test",
+   "key": "lgref/bench/equal_count.py:222:test",
    "col": 3,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:194:literal:'__main__'"
+    "lgref/bench/equal_count.py:222:literal:'__main__'"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:65:test",
+   "key": "lgref/bench/equal_count.py:69:test",
    "col": 10,
    "detail": "While",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:65:literal:1"
+    "lgref/bench/equal_count.py:69:literal:1"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:144:test",
+   "key": "lgref/bench/equal_count.py:172:test",
    "col": 7,
    "detail": "If",
    "how": [
@@ -49769,7 +49845,7 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:188:setiter",
+   "key": "lgref/bench/equal_count.py:216:setiter",
    "col": 20,
    "detail": "loop over a dict view",
    "how": [
@@ -49778,12 +49854,12 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:194:compare",
+   "key": "lgref/bench/equal_count.py:222:compare",
    "col": 3,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:194:literal:'__main__'"
+    "lgref/bench/equal_count.py:222:literal:'__main__'"
    ]
   },
   {
@@ -49796,34 +49872,43 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:65:compare",
+   "key": "lgref/bench/equal_count.py:69:compare",
    "col": 10,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:65:literal:1"
+    "lgref/bench/equal_count.py:69:literal:1"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:87:test",
+   "key": "lgref/bench/equal_count.py:102:test",
+   "col": 11,
+   "detail": "If",
+   "how": [
+    "part of",
+    "lgref/bench/equal_count.py:102:literal:1"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:115:test",
    "col": 13,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:87:literal:None"
+    "lgref/bench/equal_count.py:115:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:88:test",
+   "key": "lgref/bench/equal_count.py:116:test",
    "col": 19,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:88:literal:None"
+    "lgref/bench/equal_count.py:116:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:96:keyword",
+   "key": "lgref/bench/equal_count.py:124:keyword",
    "col": 62,
    "detail": "info",
    "how": [
@@ -49832,7 +49917,7 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:104:call",
+   "key": "lgref/bench/equal_count.py:132:call",
    "col": 8,
    "detail": "min",
    "how": [
@@ -49841,7 +49926,7 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:113:call",
+   "key": "lgref/bench/equal_count.py:141:call",
    "col": 8,
    "detail": "min",
    "how": [
@@ -49850,57 +49935,57 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:130:test",
+   "key": "lgref/bench/equal_count.py:158:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "its comparisons on line 130"
+    "its comparisons on line 158"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:178:keyword",
+   "key": "lgref/bench/equal_count.py:206:keyword",
    "col": 49,
    "detail": "description",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:178:literal:'\\n'"
+    "lgref/bench/equal_count.py:206:literal:'\\n'"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:179:keyword",
+   "key": "lgref/bench/equal_count.py:207:keyword",
    "col": 43,
    "detail": "required",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:179:literal:'--game'"
+    "lgref/bench/equal_count.py:207:literal:'--game'"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:180:keyword",
+   "key": "lgref/bench/equal_count.py:208:keyword",
    "col": 46,
    "detail": "required",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:180:literal:'--methods'"
+    "lgref/bench/equal_count.py:208:literal:'--methods'"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:181:keyword",
+   "key": "lgref/bench/equal_count.py:209:keyword",
    "col": 44,
    "detail": "required",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:181:literal:'--focus'"
+    "lgref/bench/equal_count.py:209:literal:'--focus'"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:183:keyword",
+   "key": "lgref/bench/equal_count.py:211:keyword",
    "col": 42,
    "detail": "required",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:183:literal:'--out'"
+    "lgref/bench/equal_count.py:211:literal:'--out'"
    ]
   },
   {
@@ -49931,34 +50016,79 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:65:call",
+   "key": "lgref/bench/equal_count.py:69:call",
    "col": 24,
    "detail": "max",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:65:literal:1"
+    "lgref/bench/equal_count.py:69:literal:1"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:87:compare",
+   "key": "lgref/bench/equal_count.py:91:test",
+   "col": 18,
+   "detail": "While",
+   "how": [
+    "part of",
+    "measure:equal_count_full_tie"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:97:test",
+   "col": 15,
+   "detail": "If",
+   "how": [
+    "part of",
+    "measure:equal_count_full_tie"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:102:compare",
+   "col": 11,
+   "detail": "Lt",
+   "how": [
+    "part of",
+    "lgref/bench/equal_count.py:102:literal:1"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:105:call",
+   "col": 17,
+   "detail": "sorted(key=)",
+   "how": [
+    "part of",
+    "lgref/bench/equal_count.py:105:literal:1"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:106:keyword",
+   "col": 28,
+   "detail": "key",
+   "how": [
+    "part of",
+    "measure:equal_count_full_tie"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:115:compare",
    "col": 13,
    "detail": "IsNot",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:87:literal:None"
+    "lgref/bench/equal_count.py:115:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:88:compare",
+   "key": "lgref/bench/equal_count.py:116:compare",
    "col": 19,
    "detail": "IsNot",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:88:literal:None"
+    "lgref/bench/equal_count.py:116:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:92:test",
+   "key": "lgref/bench/equal_count.py:120:test",
    "col": 34,
    "detail": "IfExp",
    "how": [
@@ -49967,16 +50097,16 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:93:call",
+   "key": "lgref/bench/equal_count.py:121:call",
    "col": 21,
    "detail": "sorted",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:93:literal:'merged_from'"
+    "lgref/bench/equal_count.py:121:literal:'merged_from'"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:95:boolop",
+   "key": "lgref/bench/equal_count.py:123:boolop",
    "col": 29,
    "detail": "Or",
    "how": [
@@ -49985,7 +50115,7 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:130:compare",
+   "key": "lgref/bench/equal_count.py:158:compare",
    "col": 11,
    "detail": "Eq",
    "how": [
@@ -49994,43 +50124,43 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:142:call",
+   "key": "lgref/bench/equal_count.py:170:call",
    "col": 14,
    "detail": "sorted",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:142:literal:'focus'"
+    "lgref/bench/equal_count.py:170:literal:'focus'"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:166:keyword",
+   "key": "lgref/bench/equal_count.py:194:keyword",
    "col": 52,
    "detail": "games",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:166:literal:'ownership'"
+    "lgref/bench/equal_count.py:194:literal:'ownership'"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:168:keyword",
+   "key": "lgref/bench/equal_count.py:196:keyword",
    "col": 55,
    "detail": "games",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:168:literal:'ownership'"
+    "lgref/bench/equal_count.py:196:literal:'ownership'"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:187:test",
+   "key": "lgref/bench/equal_count.py:215:test",
    "col": 36,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "its comparisons on line 187"
+    "its comparisons on line 215"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:63:call",
+   "key": "lgref/bench/equal_count.py:67:call",
    "col": 21,
    "detail": "sorted",
    "how": [
@@ -50039,52 +50169,79 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:74:test",
+   "key": "lgref/bench/equal_count.py:78:test",
    "col": 19,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:74:literal:0"
+    "lgref/bench/equal_count.py:78:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:78:test",
-   "col": 53,
-   "detail": "comprehension-if",
+   "key": "lgref/bench/equal_count.py:91:compare",
+   "col": 18,
+   "detail": "NotEq",
    "how": [
     "part of",
     "measure:equal_count_full_tie"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:146:keyword",
+   "key": "lgref/bench/equal_count.py:97:compare",
+   "col": 15,
+   "detail": "NotEq",
+   "how": [
+    "part of",
+    "measure:equal_count_full_tie"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:102:call",
+   "col": 24,
+   "detail": "max",
+   "how": [
+    "part of",
+    "lgref/bench/equal_count.py:102:literal:1"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:104:test",
+   "col": 56,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "lgref/bench/equal_count.py:104:literal:0"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:174:keyword",
    "col": 45,
    "detail": "indent",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:146:literal:1"
+    "lgref/bench/equal_count.py:174:literal:1"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:146:keyword",
+   "key": "lgref/bench/equal_count.py:174:keyword",
    "col": 58,
    "detail": "sort_keys",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:146:literal:1"
+    "lgref/bench/equal_count.py:174:literal:1"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:146:keyword",
+   "key": "lgref/bench/equal_count.py:174:keyword",
    "col": 72,
    "detail": "default",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:146:literal:1"
+    "lgref/bench/equal_count.py:174:literal:1"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:187:compare",
+   "key": "lgref/bench/equal_count.py:215:compare",
    "col": 36,
    "detail": "NotEq",
    "how": [
@@ -50102,21 +50259,39 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:74:boolop",
+   "key": "lgref/bench/equal_count.py:78:boolop",
    "col": 19,
    "detail": "Or",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:74:literal:0"
+    "lgref/bench/equal_count.py:78:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:78:compare",
-   "col": 53,
-   "detail": "NotIn",
+   "key": "lgref/bench/equal_count.py:80:test",
+   "col": 21,
+   "detail": "If",
    "how": [
     "part of",
     "measure:equal_count_full_tie"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:104:compare",
+   "col": 56,
+   "detail": "Eq",
+   "how": [
+    "part of",
+    "lgref/bench/equal_count.py:104:literal:0"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:105:test",
+   "col": 95,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "lgref/bench/equal_count.py:105:literal:1"
    ]
   },
   {
@@ -50129,7 +50304,7 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:72:call",
+   "key": "lgref/bench/equal_count.py:76:call",
    "col": 29,
    "detail": "sorted",
    "how": [
@@ -50138,21 +50313,48 @@
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:74:compare",
+   "key": "lgref/bench/equal_count.py:78:compare",
    "col": 19,
    "detail": "Is",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:74:literal:0"
+    "lgref/bench/equal_count.py:78:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/equal_count.py:74:compare",
+   "key": "lgref/bench/equal_count.py:78:compare",
    "col": 35,
    "detail": "Lt",
    "how": [
     "part of",
-    "lgref/bench/equal_count.py:74:literal:0"
+    "lgref/bench/equal_count.py:78:literal:None"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:80:compare",
+   "col": 21,
+   "detail": "Eq",
+   "how": [
+    "part of",
+    "measure:equal_count_full_tie"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:105:compare",
+   "col": 95,
+   "detail": "Gt",
+   "how": [
+    "part of",
+    "lgref/bench/equal_count.py:105:literal:1"
+   ]
+  },
+  {
+   "key": "lgref/bench/equal_count.py:106:call",
+   "col": 48,
+   "detail": "sorted",
+   "how": [
+    "part of",
+    "measure:equal_count_full_tie"
    ]
   },
   {
@@ -55068,64 +55270,71 @@
    "file": "lgref/bench/equal_count.py",
    "function": "merge_down",
    "line": 55,
-   "end": 80,
-   "sha256_16": "683d11c5578f8160"
+   "end": 108,
+   "sha256_16": "9464630eeb927119"
   },
   {
    "file": "lgref/bench/equal_count.py",
    "function": "merged_grouping",
-   "line": 83,
-   "end": 96,
+   "line": 111,
+   "end": 124,
    "sha256_16": "5983c2307af5993f"
   },
   {
    "file": "lgref/bench/equal_count.py",
    "function": "pairwise",
-   "line": 99,
-   "end": 108,
+   "line": 127,
+   "end": 136,
    "sha256_16": "ea5a33eb3be56338"
   },
   {
    "file": "lgref/bench/equal_count.py",
    "function": "smallest",
-   "line": 111,
-   "end": 116,
+   "line": 139,
+   "end": 144,
    "sha256_16": "4c2b2c620856e485"
   },
   {
    "file": "lgref/bench/equal_count.py",
    "function": "run",
-   "line": 119,
-   "end": 147,
+   "line": 147,
+   "end": 175,
    "sha256_16": "b099c4cd094917be"
   },
   {
    "file": "lgref/bench/equal_count.py",
    "function": "coverage_d",
-   "line": 150,
-   "end": 157,
+   "line": 178,
+   "end": 185,
    "sha256_16": "d591ba48837a3d71"
   },
   {
    "file": "lgref/bench/equal_count.py",
    "function": "score",
-   "line": 160,
-   "end": 174,
+   "line": 188,
+   "end": 202,
    "sha256_16": "42c5ad7177108044"
   },
   {
    "file": "lgref/bench/equal_count.py",
    "function": "main",
-   "line": 177,
-   "end": 191,
+   "line": 205,
+   "end": 219,
    "sha256_16": "e15f05d9c2cbc2ad"
   },
   {
    "file": "lgref/bench/equal_count.py",
    "function": "gkey",
-   "line": 62,
-   "end": 63,
+   "line": 66,
+   "end": 67,
    "sha256_16": "af71f48c12601d58"
+  },
+  {
+   "file": "lgref/bench/equal_count.py",
+   "function": "find",
+   "line": 90,
+   "end": 94,
+   "sha256_16": "87207b21e62626b8"
   },
   {
    "file": "lgref/bench/experiments.py",
