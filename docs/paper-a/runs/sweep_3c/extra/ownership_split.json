@@ -1,0 +1,91 @@
+{
+ "games": [
+  "tictactoe",
+  "nim",
+  "corridor",
+  "breakthrough5",
+  "othello4",
+  "dropthree",
+  "montyhall",
+  "homestead",
+  "breakthrough",
+  "kriegtictactoe",
+  "kriegmnk_5_5_4",
+  "connect_four",
+  "dobutsu_shogi",
+  "drop_shogi_mini",
+  "light_cycles_3p",
+  "peg_solitaire",
+  "race_dice",
+  "tricks_mini"
+ ],
+ "method": "lgref_v23_c3f12k",
+ "procedures": {
+  "delete_group": {
+   "against": {
+    "V0": [
+     72,
+     70,
+     11
+    ],
+    "V1": [
+     54,
+     86,
+     13
+    ],
+    "V2.0": [
+     42,
+     56,
+     55
+    ],
+    "V2.1": [
+     37,
+     107,
+     9
+    ],
+    "V2.2": [
+     3,
+     149,
+     1
+    ]
+   },
+   "working": [
+    108,
+    222
+   ]
+  },
+  "ownership": {
+   "against": {
+    "V0": [
+     64,
+     69,
+     20
+    ],
+    "V1": [
+     58,
+     83,
+     12
+    ],
+    "V2.0": [
+     48,
+     80,
+     25
+    ],
+    "V2.1": [
+     41,
+     105,
+     7
+    ],
+    "V2.2": [
+     3,
+     148,
+     2
+    ]
+   },
+   "working": [
+    86,
+    222
+   ]
+  }
+ }
+}

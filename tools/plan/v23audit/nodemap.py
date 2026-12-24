@@ -11,7 +11,6 @@ Rules, in order (each mapping records the rule that made it):
 6. otherwise -> the item-by-item table NODE_TABLE in decisions.py (keyed file:line:kind), which must
    hold every remaining node.
 """
-import ast
 import os
 import re
 import sys
@@ -25,10 +24,8 @@ import nodes as nd  # noqa: E402
 def _ranges(items):
     out = []
     for e in items:
-        for m in re.finditer(r'(lgref/[\w/]+\.py):(\d+)(?:-(\d+))?', e.get('where', '') or ''):
+        for m in re.finditer(r'(lgref/[\w/]+\.py):(\d+)(?:-(\d+))?', e.get('node_where', e.get('where', '')) or ''):
             out.append((m.group(1), int(m.group(2)), int(m.group(3) or m.group(2)), e['key']))
-        for m in re.finditer(r'(?:^|[ (,])(\d+)(?:-(\d+))?', ''):
-            pass
     return out
 
 
@@ -65,7 +62,6 @@ def map_nodes(registry, root=nd.REPO):
             if how is None and n['kind'] == 'keyword':
                 how = ('structural', 'a keyword argument passing a computed value')
             if how is None and n['kind'] == 'default':
-                names = [c for (f, c) in dec.CONSTANTS if f.endswith('.py')]
                 hit = [e['key'] for e in items if e.get('kind') == 'constant'
                        and e.get('role', '').split(':', 1)[-1] in n['source']]
                 if hit:

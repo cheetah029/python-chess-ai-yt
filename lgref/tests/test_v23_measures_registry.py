@@ -67,5 +67,6 @@ def test_measure_functions_are_pinned(registry):
 
 def test_arbitrary_decisions_are_listed(registry):
     arb = {e['key'] for e in registry['items'] if e.get('arbitrary')}
-    for key in ('measure:equal_count_full_tie', 'measure:sampler_move_order', 'measure:resolver_move_order'):
+    for key in ('measure:sampler_move_order', 'measure:resolver_move_order'):
         assert key in arb
+    assert 'measure:equal_count_full_tie' not in arb           # resolved by #650

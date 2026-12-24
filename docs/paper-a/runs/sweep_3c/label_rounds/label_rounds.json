@@ -1,0 +1,991 @@
+{
+ "commit": "2c6aa35",
+ "method": "lgref_v23_c3f12l",
+ "seed": 0,
+ "variants": {
+  "12": {
+   "breakthrough": {
+    "classes": 51,
+    "groups_hash": "24cbb0b563b6ac02",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 54
+   },
+   "breakthrough5": {
+    "classes": 70,
+    "groups_hash": "ce6f017e94d8369c",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 75
+   },
+   "connect_four": {
+    "classes": 90,
+    "groups_hash": "b50ae06ad7cd9813",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 90
+   },
+   "corridor": {
+    "classes": 45,
+    "groups_hash": "52a342f5b7572b08",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 45
+   },
+   "dobutsu_shogi": {
+    "classes": 107,
+    "groups_hash": "454738cb0d693ec2",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 109
+   },
+   "drop_shogi_mini": {
+    "classes": 110,
+    "groups_hash": "c33811193dcba48f",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 119
+   },
+   "dropthree": {
+    "classes": 47,
+    "groups_hash": "871515f8c5dcb99d",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 48
+   },
+   "homestead": {
+    "classes": 302,
+    "groups_hash": "773acbc948ff93e4",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 303
+   },
+   "kriegmnk_5_5_4": {
+    "classes": 34,
+    "groups_hash": "0a5549e468be45c7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 81
+   },
+   "kriegtictactoe": {
+    "classes": 33,
+    "groups_hash": "cc78da7e013e815a",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 44
+   },
+   "light_cycles_3p": {
+    "classes": 39,
+    "groups_hash": "8f7aef62aedcdb5b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 45
+   },
+   "montyhall": {
+    "classes": 30,
+    "groups_hash": "f54b9ae3dbc3fb9b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 30
+   },
+   "nim": {
+    "classes": 23,
+    "groups_hash": "a6abf3f3884820bb",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 23
+   },
+   "othello4": {
+    "classes": 65,
+    "groups_hash": "1bbe71f2091554ff",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 75
+   },
+   "peg_solitaire": {
+    "classes": 80,
+    "groups_hash": "ca0d9cf33311aed0",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 107
+   },
+   "race_dice": {
+    "classes": 143,
+    "groups_hash": "5d6f75a9bf117de7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 153
+   },
+   "tictactoe": {
+    "classes": 26,
+    "groups_hash": "0442c22e261230f7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 38
+   },
+   "tricks_mini": {
+    "classes": 86,
+    "groups_hash": "53ac233d9543f7f9",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     12
+    ],
+    "statements": 87
+   }
+  },
+  "3": {
+   "breakthrough": {
+    "classes": 48,
+    "groups_hash": "24cbb0b563b6ac02",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 54
+   },
+   "breakthrough5": {
+    "classes": 51,
+    "groups_hash": "ce6f017e94d8369c",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 75
+   },
+   "connect_four": {
+    "classes": 38,
+    "groups_hash": "b50ae06ad7cd9813",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 90
+   },
+   "corridor": {
+    "classes": 38,
+    "groups_hash": "52a342f5b7572b08",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 45
+   },
+   "dobutsu_shogi": {
+    "classes": 93,
+    "groups_hash": "454738cb0d693ec2",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 109
+   },
+   "drop_shogi_mini": {
+    "classes": 97,
+    "groups_hash": "c33811193dcba48f",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 119
+   },
+   "dropthree": {
+    "classes": 37,
+    "groups_hash": "871515f8c5dcb99d",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 48
+   },
+   "homestead": {
+    "classes": 285,
+    "groups_hash": "773acbc948ff93e4",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 303
+   },
+   "kriegmnk_5_5_4": {
+    "classes": 31,
+    "groups_hash": "0a5549e468be45c7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 81
+   },
+   "kriegtictactoe": {
+    "classes": 30,
+    "groups_hash": "cc78da7e013e815a",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 44
+   },
+   "light_cycles_3p": {
+    "classes": 35,
+    "groups_hash": "8f7aef62aedcdb5b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 45
+   },
+   "montyhall": {
+    "classes": 28,
+    "groups_hash": "f54b9ae3dbc3fb9b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 30
+   },
+   "nim": {
+    "classes": 22,
+    "groups_hash": "a6abf3f3884820bb",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 23
+   },
+   "othello4": {
+    "classes": 59,
+    "groups_hash": "1bbe71f2091554ff",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 75
+   },
+   "peg_solitaire": {
+    "classes": 45,
+    "groups_hash": "ca0d9cf33311aed0",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 107
+   },
+   "race_dice": {
+    "classes": 116,
+    "groups_hash": "5d6f75a9bf117de7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 153
+   },
+   "tictactoe": {
+    "classes": 23,
+    "groups_hash": "0442c22e261230f7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 38
+   },
+   "tricks_mini": {
+    "classes": 73,
+    "groups_hash": "53ac233d9543f7f9",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     3
+    ],
+    "statements": 87
+   }
+  },
+  "4": {
+   "breakthrough": {
+    "classes": 48,
+    "groups_hash": "24cbb0b563b6ac02",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 54
+   },
+   "breakthrough5": {
+    "classes": 51,
+    "groups_hash": "ce6f017e94d8369c",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 75
+   },
+   "connect_four": {
+    "classes": 38,
+    "groups_hash": "b50ae06ad7cd9813",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 90
+   },
+   "corridor": {
+    "classes": 42,
+    "groups_hash": "52a342f5b7572b08",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 45
+   },
+   "dobutsu_shogi": {
+    "classes": 97,
+    "groups_hash": "454738cb0d693ec2",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 109
+   },
+   "drop_shogi_mini": {
+    "classes": 102,
+    "groups_hash": "c33811193dcba48f",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 119
+   },
+   "dropthree": {
+    "classes": 41,
+    "groups_hash": "871515f8c5dcb99d",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 48
+   },
+   "homestead": {
+    "classes": 296,
+    "groups_hash": "773acbc948ff93e4",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 303
+   },
+   "kriegmnk_5_5_4": {
+    "classes": 31,
+    "groups_hash": "0a5549e468be45c7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 81
+   },
+   "kriegtictactoe": {
+    "classes": 30,
+    "groups_hash": "cc78da7e013e815a",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 44
+   },
+   "light_cycles_3p": {
+    "classes": 35,
+    "groups_hash": "8f7aef62aedcdb5b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 45
+   },
+   "montyhall": {
+    "classes": 30,
+    "groups_hash": "f54b9ae3dbc3fb9b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 30
+   },
+   "nim": {
+    "classes": 23,
+    "groups_hash": "a6abf3f3884820bb",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 23
+   },
+   "othello4": {
+    "classes": 59,
+    "groups_hash": "1bbe71f2091554ff",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 75
+   },
+   "peg_solitaire": {
+    "classes": 46,
+    "groups_hash": "ca0d9cf33311aed0",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 107
+   },
+   "race_dice": {
+    "classes": 119,
+    "groups_hash": "5d6f75a9bf117de7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 153
+   },
+   "tictactoe": {
+    "classes": 23,
+    "groups_hash": "0442c22e261230f7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 38
+   },
+   "tricks_mini": {
+    "classes": 76,
+    "groups_hash": "53ac233d9543f7f9",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     4
+    ],
+    "statements": 87
+   }
+  },
+  "6": {
+   "breakthrough": {
+    "classes": 51,
+    "groups_hash": "24cbb0b563b6ac02",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 54
+   },
+   "breakthrough5": {
+    "classes": 54,
+    "groups_hash": "ce6f017e94d8369c",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 75
+   },
+   "connect_four": {
+    "classes": 39,
+    "groups_hash": "b50ae06ad7cd9813",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 90
+   },
+   "corridor": {
+    "classes": 42,
+    "groups_hash": "52a342f5b7572b08",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 45
+   },
+   "dobutsu_shogi": {
+    "classes": 106,
+    "groups_hash": "454738cb0d693ec2",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 109
+   },
+   "drop_shogi_mini": {
+    "classes": 110,
+    "groups_hash": "c33811193dcba48f",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 119
+   },
+   "dropthree": {
+    "classes": 44,
+    "groups_hash": "871515f8c5dcb99d",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 48
+   },
+   "homestead": {
+    "classes": 300,
+    "groups_hash": "773acbc948ff93e4",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 303
+   },
+   "kriegmnk_5_5_4": {
+    "classes": 31,
+    "groups_hash": "0a5549e468be45c7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 81
+   },
+   "kriegtictactoe": {
+    "classes": 30,
+    "groups_hash": "cc78da7e013e815a",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 44
+   },
+   "light_cycles_3p": {
+    "classes": 36,
+    "groups_hash": "8f7aef62aedcdb5b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 45
+   },
+   "montyhall": {
+    "classes": 30,
+    "groups_hash": "f54b9ae3dbc3fb9b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 30
+   },
+   "nim": {
+    "classes": 23,
+    "groups_hash": "a6abf3f3884820bb",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 23
+   },
+   "othello4": {
+    "classes": 59,
+    "groups_hash": "1bbe71f2091554ff",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 75
+   },
+   "peg_solitaire": {
+    "classes": 49,
+    "groups_hash": "ca0d9cf33311aed0",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 107
+   },
+   "race_dice": {
+    "classes": 121,
+    "groups_hash": "5d6f75a9bf117de7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 153
+   },
+   "tictactoe": {
+    "classes": 23,
+    "groups_hash": "0442c22e261230f7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 38
+   },
+   "tricks_mini": {
+    "classes": 76,
+    "groups_hash": "53ac233d9543f7f9",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     6
+    ],
+    "statements": 87
+   }
+  },
+  "8": {
+   "breakthrough": {
+    "classes": 51,
+    "groups_hash": "24cbb0b563b6ac02",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 54
+   },
+   "breakthrough5": {
+    "classes": 70,
+    "groups_hash": "ce6f017e94d8369c",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 75
+   },
+   "connect_four": {
+    "classes": 62,
+    "groups_hash": "b50ae06ad7cd9813",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 90
+   },
+   "corridor": {
+    "classes": 45,
+    "groups_hash": "52a342f5b7572b08",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 45
+   },
+   "dobutsu_shogi": {
+    "classes": 107,
+    "groups_hash": "454738cb0d693ec2",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 109
+   },
+   "drop_shogi_mini": {
+    "classes": 110,
+    "groups_hash": "c33811193dcba48f",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 119
+   },
+   "dropthree": {
+    "classes": 47,
+    "groups_hash": "871515f8c5dcb99d",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 48
+   },
+   "homestead": {
+    "classes": 302,
+    "groups_hash": "773acbc948ff93e4",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 303
+   },
+   "kriegmnk_5_5_4": {
+    "classes": 34,
+    "groups_hash": "0a5549e468be45c7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 81
+   },
+   "kriegtictactoe": {
+    "classes": 33,
+    "groups_hash": "cc78da7e013e815a",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 44
+   },
+   "light_cycles_3p": {
+    "classes": 39,
+    "groups_hash": "8f7aef62aedcdb5b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 45
+   },
+   "montyhall": {
+    "classes": 30,
+    "groups_hash": "f54b9ae3dbc3fb9b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 30
+   },
+   "nim": {
+    "classes": 23,
+    "groups_hash": "a6abf3f3884820bb",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 23
+   },
+   "othello4": {
+    "classes": 63,
+    "groups_hash": "1bbe71f2091554ff",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 75
+   },
+   "peg_solitaire": {
+    "classes": 76,
+    "groups_hash": "ca0d9cf33311aed0",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 107
+   },
+   "race_dice": {
+    "classes": 134,
+    "groups_hash": "5d6f75a9bf117de7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 153
+   },
+   "tictactoe": {
+    "classes": 26,
+    "groups_hash": "0442c22e261230f7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 38
+   },
+   "tricks_mini": {
+    "classes": 86,
+    "groups_hash": "53ac233d9543f7f9",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 87
+   }
+  },
+  "stable": {
+   "breakthrough": {
+    "classes": 51,
+    "groups_hash": "24cbb0b563b6ac02",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 54
+   },
+   "breakthrough5": {
+    "classes": 70,
+    "groups_hash": "ce6f017e94d8369c",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 75
+   },
+   "connect_four": {
+    "classes": 90,
+    "groups_hash": "b50ae06ad7cd9813",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     16
+    ],
+    "statements": 90
+   },
+   "corridor": {
+    "classes": 45,
+    "groups_hash": "52a342f5b7572b08",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 45
+   },
+   "dobutsu_shogi": {
+    "classes": 107,
+    "groups_hash": "454738cb0d693ec2",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 109
+   },
+   "drop_shogi_mini": {
+    "classes": 110,
+    "groups_hash": "c33811193dcba48f",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 119
+   },
+   "dropthree": {
+    "classes": 47,
+    "groups_hash": "871515f8c5dcb99d",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 48
+   },
+   "homestead": {
+    "classes": 302,
+    "groups_hash": "773acbc948ff93e4",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 303
+   },
+   "kriegmnk_5_5_4": {
+    "classes": 34,
+    "groups_hash": "0a5549e468be45c7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 81
+   },
+   "kriegtictactoe": {
+    "classes": 33,
+    "groups_hash": "cc78da7e013e815a",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 44
+   },
+   "light_cycles_3p": {
+    "classes": 39,
+    "groups_hash": "8f7aef62aedcdb5b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 45
+   },
+   "montyhall": {
+    "classes": 30,
+    "groups_hash": "f54b9ae3dbc3fb9b",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 30
+   },
+   "nim": {
+    "classes": 23,
+    "groups_hash": "a6abf3f3884820bb",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 23
+   },
+   "othello4": {
+    "classes": 70,
+    "groups_hash": "1bbe71f2091554ff",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     32
+    ],
+    "statements": 75
+   },
+   "peg_solitaire": {
+    "classes": 89,
+    "groups_hash": "ca0d9cf33311aed0",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     32
+    ],
+    "statements": 107
+   },
+   "race_dice": {
+    "classes": 146,
+    "groups_hash": "5d6f75a9bf117de7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     16
+    ],
+    "statements": 153
+   },
+   "tictactoe": {
+    "classes": 26,
+    "groups_hash": "0442c22e261230f7",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 38
+   },
+   "tricks_mini": {
+    "classes": 86,
+    "groups_hash": "53ac233d9543f7f9",
+    "one_statement_groups": 0,
+    "rounds_used": [
+     8
+    ],
+    "statements": 87
+   }
+  }
+ }
+}

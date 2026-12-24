@@ -1,0 +1,272 @@
+{
+ "definitions_count_only": {
+  "games": 18,
+  "inputs": [
+   "homestead|case_split",
+   "homestead|duplicate",
+   "homestead|extract"
+  ],
+  "inputs_differ": [
+   3,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 1,
+   "cells": 306,
+   "mean": 7e-05,
+   "worse": 0
+  },
+  "originals_differ": []
+ },
+ "definitions_tie_hash": {
+  "games": 18,
+  "inputs": [],
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "originals_differ": []
+ },
+ "heads_max": {
+  "games": 18,
+  "inputs": [],
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "originals_differ": []
+ },
+ "heads_min": {
+  "games": 18,
+  "inputs": [
+   "homestead|share_condition",
+   "race_dice|guarded_successor"
+  ],
+  "inputs_differ": [
+   2,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": -1e-05,
+   "worse": 0
+  },
+  "originals_differ": []
+ },
+ "heads_name_only": {
+  "games": 18,
+  "inputs": [
+   "breakthrough|case_split",
+   "breakthrough|duplicate",
+   "breakthrough|extract",
+   "breakthrough|guarded_successor",
+   "breakthrough|implied_legal",
+   "breakthrough|inline",
+   "breakthrough|keyword_reads",
+   "breakthrough|legal_helper",
+   "breakthrough|next_helper",
+   "breakthrough|original",
+   "breakthrough|permute",
+   "breakthrough|permute_does",
+   "breakthrough|reorder",
+   "breakthrough|scramble",
+   "breakthrough|share_condition",
+   "breakthrough|successor_block",
+   "breakthrough|successor_relation",
+   "breakthrough|unfold_cases",
+   "race_dice|guarded_successor"
+  ],
+  "inputs_differ": [
+   19,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": -1e-05,
+   "worse": 0
+  },
+  "originals_differ": [
+   "breakthrough"
+  ]
+ },
+ "heads_no_variables": {
+  "games": 18,
+  "inputs": [
+   "breakthrough|case_split",
+   "breakthrough|duplicate",
+   "breakthrough|extract",
+   "breakthrough|guarded_successor",
+   "breakthrough|implied_legal",
+   "breakthrough|inline",
+   "breakthrough|keyword_reads",
+   "breakthrough|legal_helper",
+   "breakthrough|next_helper",
+   "breakthrough|original",
+   "breakthrough|permute",
+   "breakthrough|permute_does",
+   "breakthrough|reorder",
+   "breakthrough|scramble",
+   "breakthrough|share_condition",
+   "breakthrough|successor_block",
+   "breakthrough|successor_relation",
+   "breakthrough|unfold_cases",
+   "race_dice|guarded_successor"
+  ],
+  "inputs_differ": [
+   19,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": -1e-05,
+   "worse": 0
+  },
+  "originals_differ": [
+   "breakthrough"
+  ]
+ },
+ "heads_sum": {
+  "games": 18,
+  "inputs": [],
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "originals_differ": []
+ },
+ "pool_tie_to_group": {
+  "games": 18,
+  "inputs": [
+   "dropthree|unfold_cases",
+   "homestead|case_split",
+   "homestead|extract",
+   "homestead|guarded_successor",
+   "homestead|implied_legal",
+   "homestead|inline",
+   "homestead|keyword_reads",
+   "homestead|legal_helper",
+   "homestead|next_helper",
+   "homestead|original",
+   "homestead|permute",
+   "homestead|permute_does",
+   "homestead|reorder",
+   "homestead|scramble",
+   "homestead|share_condition",
+   "homestead|successor_block",
+   "homestead|successor_relation",
+   "homestead|unfold_cases"
+  ],
+  "inputs_differ": [
+   18,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": -8e-05,
+   "worse": 1
+  },
+  "originals_differ": [
+   "homestead"
+  ]
+ },
+ "representative_first": {
+  "games": 18,
+  "inputs": [],
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "originals_differ": []
+ },
+ "round6_no_exclusions": {
+  "games": 18,
+  "inputs": [],
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "originals_differ": []
+ },
+ "round6_no_parts": {
+  "games": 18,
+  "inputs": [],
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "originals_differ": []
+ },
+ "strays_tie_stay": {
+  "games": 18,
+  "inputs": [],
+  "inputs_differ": [
+   0,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": 0.0,
+   "worse": 0
+  },
+  "originals_differ": []
+ },
+ "subject_all_mentioned": {
+  "games": 18,
+  "inputs": [
+   "breakthrough|case_split",
+   "montyhall|case_split"
+  ],
+  "inputs_differ": [
+   2,
+   324
+  ],
+  "invariance_seed0": {
+   "better": 0,
+   "cells": 306,
+   "mean": -0.00034,
+   "worse": 1
+  },
+  "originals_differ": []
+ }
+}

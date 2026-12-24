@@ -23,8 +23,7 @@ OVER = {
             exposed=ORDER + '; ' + NAMES + ' (only where a sort on ids feeds a step that is not order-free)',
             alternatives=['sort by structural signature, then content hash', 'sort by position explicitly']),
     2: dict(status='matched', key='choice:alias_first_base'),
-    3: dict(priority=1, order='yes: which of a mutual pair becomes the base follows file order', exposed=ORDER,
-            alternatives=['neither (no alias for a mutual pair)', 'the one with the smaller structural hash']),
+    3: dict(cls='structural', priority=3, order='no', exposed='none', alternatives=['none: a variant has more arguments than its base, so no two can be variants of each other']),
     11: dict(bug=True, bug_why='`_collect_body_predicates` is documented as "Predicate names a body calls" but adds '
                                'fluent names from true/next/init, so a fluent and a same-named predicate merge in the '
                                'terminal closure (V1 code). It reaches V2.3 through F1, whose connectivity reads '
@@ -32,7 +31,7 @@ OVER = {
              priority=2, order='names: a fluent sharing a name with a predicate', exposed=NAMES),
     12: dict(priority=2, order='possibly: each step reads the previous one', exposed='none expected',
              alternatives=['rule 3 inside the fixed-point loop', 'fluent flow after rules 1/2']),
-    13: dict(status='matched', key='lgref/identify/v23.py:749:default:False', cls='varied',
+    13: dict(status='matched', key='lgref/identify/v23.py:812:default:False', cls='varied',
              record=D23 + '## Amendment 6'),
     14: dict(cls='varied', record=D23 + '## Amendment 8'),
     16: dict(cls='varied', record=D23 + '## Amendment 4'),
@@ -72,6 +71,8 @@ OVER = {
     61: dict(status='matched', key='choice:a9_connectivity',
              note_declared='as declared (amendment 9: "any edge, of any type")'),
     62: dict(status='matched', key='choice:consumer_keyed_wins'),
+    63: dict(cls='varied', record=D23 + '## Amendment 12 ',
+             alternatives=['fragments join fragments first: this is 12b pooling, which V2.3 does']),
     64: dict(status='matched', key='choice:linkage'),
     65: dict(status='matched', key='choice:secondary_tie_total_then_size'),
     66: dict(status='matched', key='choice:tie_structural_hash'),
@@ -83,7 +84,7 @@ OVER = {
                                'place_alone runs on EVERY one-statement group outside setup (v2.py:807-810), e.g. a '
                                'key with a single statement. Inherited from V2.2',
              earlier=D22 + '## Amendment 4', alternatives=['only strict-tie leftovers (as declared)', 'plurality']),
-    77: dict(status='matched', key='lgref/identify/v2.py:734:literal:2'),
+    77: dict(status='matched', key='lgref/identify/v2.py:796:literal:2'),
     78: dict(status='matched', key='choice:first_group_found'),
     79: dict(note_declared='as declared (V2.2 amendment 6 change 2 excepts only legal, next, init, goal and '
                            'terminal; role and sees definitions are included)', earlier=D22 + '## Amendment 6'),
@@ -114,7 +115,10 @@ OVER = {
               alternatives=['read the V2.3 view forms, as every other step does']),
     103: dict(status='disputed', why='a consistency check that raises; it decides nothing'),
     104: dict(status='matched', key='choice:linkage'),
-    105: dict(status='matched', key='lgref/identify/v2.py:243:literal:2'),
+    105: dict(status='matched', key='lgref/identify/v2.py:257:literal:2'),
+    108: dict(cls='varied', record='docs/paper-a/runs/sweep_3c/extra/ownership_split.json# "procedures"',
+              alternatives=['delete the whole group (procedure delete_group, run on every game)'],
+              note_declared='decides what a removal deletes, not any group; varied on 12k, not on the final method'),
     106: dict(status='disputed', why='candidate listing order only (the ablation pool), no membership'),
     107: dict(status='disputed', why='bookkeeping of display candidates; decides no group'),
 }

@@ -24,11 +24,39 @@ def main(path):
         by = collections.OrderedDict()
         for e in items:
             if e['cls'] == cls:
-                where = e['key'] if e['kind'] == 'choice' else '%s:%d' % (e['file'].split('/')[-1], e['line'])
+                where = e['key'] if 'file' not in e else '%s:%d' % (e['file'].split('/')[-1], e['line'])
                 by.setdefault((e['note'], e.get('earlier', '')), []).append(where)
         for (note, earlier), where in by.items():
             print('- %s. At %s.%s' % (note, ', '.join(sorted(set(where))),
                                       (' Varied for an older version: `%s`.' % earlier) if earlier else ''))
+
+
+def results(path):
+    """Every varied method decision with what its alternatives did, the amendment's own first."""
+    reg = json.load(open(path, encoding='utf-8'))
+    rows = [e for e in reg['items'] if e.get('results')]
+    rows.sort(key=lambda e: (not e['key'].startswith('choice:o_'), e['key']))
+    print('\n### What each alternative changed (one seed unless said; nothing here is adopted)\n')
+    print('| decision | varied on | alternatives and results | decision taken |')
+    print('|---|---|---|---|')
+    for e in rows:
+        name = e['key'] if e['kind'] == 'choice' else '%s:%d' % (e['file'].split('/')[-1], e['line'])
+        taken = '; '.join(e.get('decisions', [])
+                          + ['%s: decision pending' % n for n in e.get('decision_pending', [])]) or 'kept'
+        note = e['note'] + (' Limit: %s.' % e['limits'] if e.get('limits') else '')
+        print('| %s: %s | %s | %s | %s |' % (name, note.replace('|', '/'), ', '.join(e.get('varied_on', [])) or '-',
+                                             '; '.join(e['results']).replace('|', '/'), taken))
+
+
+def replaced(path):
+    reg = json.load(open(path, encoding='utf-8'))
+    by = {e['key']: e for e in reg['items']}
+    print('\n### Steps of 12k that read the writing order, a name or an arbitrary pick, and what V2.3 does now\n')
+    print('| step of 12k | V2.3 now |')
+    print('|---|---|')
+    for e in reg['items']:
+        if e.get('resolved_by'):
+            print('| %s: %s | %s |' % (e['key'], e['note'].replace('|', '/'), by[e['resolved_by']]['note']))
 
 
 def nonnumeric(path):
@@ -52,7 +80,9 @@ def reconciliation(path):
         if r['status'] == 'matched' and e.get('priority'):
             r = dict(r, priority=e['priority'])
         ind.append(r)
-    rank = lambda r: (0 if r['bug'] else 1, r['priority'] if r['status'] != 'disputed' else 9, r['n'])
+
+    def rank(r):
+        return (0 if r['bug'] else 1, r['priority'] if r['status'] != 'disputed' else 9, r['n'])
     print('\n### The independent reader\'s 108 decisions, reconciled (bugs, then order-dependent first)\n')
     print('| # | status | registry entry | bug? | priority | order or names | varied? | first alternative |')
     print('|---|---|---|---|---|---|---|---|')
@@ -66,5 +96,7 @@ def reconciliation(path):
 
 if __name__ == '__main__':
     main(sys.argv[1])
+    replaced(sys.argv[1])
+    results(sys.argv[1])
     nonnumeric(sys.argv[1])
     reconciliation(sys.argv[1])
