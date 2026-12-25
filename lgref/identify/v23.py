@@ -1079,7 +1079,7 @@ def attacher(view, plumbing):
                                          if m in groups[k] and wg.has_edge(node_id, m)), 12)
                     best_w = max(w(k) for k in tied)
                     tied = [k for k in tied if w(k) == best_w]
-                if len(tied) == 1:
+                if len(tied) == 1 and 2 * top > len(members):       # most of them, not only the most
                     groups[tied[0]].add(node_id)
                 else:
                     groups.append({node_id})

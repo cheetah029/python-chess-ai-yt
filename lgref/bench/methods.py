@@ -893,7 +893,7 @@ def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
                        _family_shape=shape, _no_cross=cross,
                        _checked_k=checked, _pool_unkeyed=pool,
                        _family_positive=positive),
-            nodes, rules, nodes)
+            nodes, rules, nodes, seed)
     keep = [n for n in view if n.index not in aside]
     grouping = _lgref_v22(keep, seed=seed, together=None, _label=label,
                           _majority='alone', _round5=True, _pure_only=True,
@@ -905,10 +905,10 @@ def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
                           _family_positive=positive)
     grouping.info['views'] = sorted(views)
     grouping.info['set_aside'] = sorted(aside)
-    return _v23_after(grouping, view, rules, nodes)
+    return _v23_after(grouping, view, rules, nodes, seed)
 
 
-def _v23_after(grouping, view, rules, nodes=None):
+def _v23_after(grouping, view, rules, nodes=None, seed=0):
     """Amendment 10b/10c's after-completion steps: K4 ('lone_apart')
     moves a lone action-keyed statement out of a group holding another
     action's keyed statements; K3t ('toggle_pair') merges a toggle
@@ -945,13 +945,15 @@ def _v23_after(grouping, view, rules, nodes=None):
                 groups[i], core[i] = set(), set()
         grouping.info['toggle_pairs'] = pairs
     if placing:                                         # amendment 12k
-        from lgref.identify import v23_lone
+        from lgref.identify import v23_lone, v23_order
         setup = frozenset(grouping.info.get('setup') or ())
         shown = [frozenset(g) for g in groups if g and not (setup and frozenset(g) == setup)]
         if any(g != c for g, c in zip(groups, core)):
             raise ValueError('12k expects core == groups (as 12j gives)')
         placed, new_setup, moves = v23_lone.place_lone(nodes if nodes is not None else view,
                                                        shown, setup)
+        if v23_order.active():                          # V2.3 final amendment (#653)
+            placed = v23_order.divide(placed, nodes if nodes is not None else view, seed)
         groups = [set(g) for g in placed] + ([set(new_setup)] if new_setup else [])
         core = [set(g) for g in groups]
         grouping.info = dict(grouping.info)

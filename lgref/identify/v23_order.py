@@ -68,6 +68,19 @@ The pieces:
    for at least FAMILY_MOVES moves and more than half of the game's moves, holding everything those moves do
    to that fluent, such as royal status following the queen in Royal Chess. No development game has such a
    family, so that exception rests on Royal Chess alone. Evidence: docs/paper-a/runs/final_screen/.
+   Such a rule also takes in the group of that fluent's other `next` rules (`join_frames`), if that group
+   is about no single move: how royal status follows the queen, and that it otherwise stays.
+12. Reading Royal Chess's groups gave these (2026-12-25; docs/paper-a/runs/final_screen/):
+   - a statement's subject is the one its own move names (`named_by_move`): `move(queen, ...)` is about the
+     queen, also when its conditions mention the rook whose steps she borrows;
+   - a permission left over never joins a group about another move that has an effect (`v2.attach`);
+   - a helper is split by piece only if some piece has two or more of its statements (`v2.subject_parts`);
+   - a statement that only passes on a helper joins the group with most of that helper's rules only if that
+     group holds more than half of them (`v23.attacher`);
+   - a finished group of LARGE or more statements about no move is divided by the same consensus, run on
+     it alone (`divide`), unless a piece would be a single statement;
+   - a permission is linked to the `next` rules that read its move and the helpers those use, not to
+     statements that only tell a player something (`carriers`, `graph._legality_edges`).
 """
 import collections
 import contextlib
@@ -81,6 +94,7 @@ START_ROUNDS = 2
 SUBJECT_FLOOR = 4
 PARTS_FLOOR = 3
 FAMILY_MOVES = 3
+LARGE = 30
 #: Forms whose parts have no order.
 UNORDERED = ('and', 'or', 'distinct')
 
@@ -581,17 +595,20 @@ def _ranked_class():
 RankedNode = _ranked_class()
 
 
+def fluent(node):
+    """The fluent a `next` rule sets, else None."""
+    head = node.raw[1] if isinstance(node.raw, tuple) and node.raw[0] == '<=' else node.raw
+    if not (isinstance(head, tuple) and head[0] == 'next'):
+        return None
+    return head[1][0] if isinstance(head[1], tuple) else head[1]
+
+
 def shared_rules(families, nodes):
     """Piece 11's exception: the statements whose family comes before their own move. `families` maps
     statement ids to their family (`v2.action_families`). A family is a rule of the game when
     - all its statements are `next` rules for one fluent;
     - at least FAMILY_MOVES moves, and more than half of the moves the game has `legal` rules for, share it;
     - no other `next` rule for that fluent reads one of those moves."""
-    def fluent(n):
-        head = n.raw[1] if isinstance(n.raw, tuple) and n.raw[0] == '<=' else n.raw
-        if not (isinstance(head, tuple) and head[0] == 'next'):
-            return None
-        return head[1][0] if isinstance(head[1], tuple) else head[1]
     moves = {n.action_type for n in nodes if n.head_kind == 'legal' and n.action_type}
     members = collections.defaultdict(list)
     for n in nodes:
@@ -606,4 +623,74 @@ def shared_rules(families, nodes):
         ids = {n.node_id for n in family}
         if all(n.node_id in ids for n in nodes if fluent(n) in about and read & set(n.actions_read)):
             out |= ids
+    return out
+
+
+def join_frames(groups, nodes, setup):
+    """Piece 11: each shared rule's group takes in the groups that hold no other fluent's `next` rules, at
+    least one of that fluent's, and no statement about a single move."""
+    from lgref.identify import v2
+    by, setup = {n.node_id: n for n in nodes}, set(setup)
+    shared = shared_rules(v2.action_families(nodes), nodes)
+    keys = v2.rule_keys(nodes, exclusions=True, parts=True)
+    groups = [set(g) for g in groups]
+    for f in sorted({fluent(by[s]) for s in shared}):
+        home = [g for g in groups if any(s in shared and fluent(by[s]) == f for s in g)]
+        if len(home) != 1:
+            continue
+        for g in groups:
+            if g is not home[0] and g != setup and not any(s in keys for s in g) \
+                    and {fluent(by[s]) for s in g} - {None} == {f}:
+                home[0] |= g
+                g.clear()
+    return [g for g in groups if g]
+
+
+def named_by_move(node):
+    """The constants inside the move a statement permits or reads."""
+    out = set()
+
+    def constants(term):
+        if isinstance(term, str):
+            if not term.startswith('?'):
+                out.add(term)
+        else:
+            for part in term[1:]:
+                constants(part)
+    raw = node.raw
+    if isinstance(raw, tuple):
+        for term in raw[1:] if raw[0] == '<=' else (raw,):
+            if isinstance(term, tuple) and term[0] in ('legal', 'does') and len(term) > 2:
+                constants(term[2])
+    return out
+
+
+def carriers(nodes):
+    """Ids of the `next` rules and of every helper one of them uses, directly or through other helpers."""
+    defines = collections.defaultdict(list)
+    for n in nodes:
+        if n.head_kind == 'derived' and n.head_predicate:
+            defines[n.head_predicate].append(n)
+    todo = [n for n in nodes if n.head_kind == 'fluent_write']
+    seen = {n.node_id for n in todo}
+    while todo:
+        for name in todo.pop().body_predicates:
+            for n in defines.get(name, ()):
+                if n.node_id not in seen:
+                    seen.add(n.node_id)
+                    todo.append(n)
+    return seen
+
+
+def divide(groups, nodes, seed):
+    """Piece 12: every group of LARGE or more statements, none of them about a single move, in the pieces the
+    consensus finds in it alone; whole if there is one piece or a piece would be a single statement."""
+    from lgref.identify import v2
+    keys, out = v2.rule_keys(nodes, exclusions=True, parts=True), []
+    for g in groups:
+        pieces = []
+        if len(g) >= LARGE and not any(s in keys for s in g):
+            part = [n for n in nodes if n.node_id in g]
+            pieces = [frozenset(p) for p in v2.consensus_partition(part, v2.co_assignment(part, seed=seed))]
+        out += pieces if len(pieces) > 1 and min(map(len, pieces)) > 1 else [g]
     return out

@@ -242,14 +242,17 @@ class ClauseGraph(object):
         supplies, so no predicate edge ever links them — yet permitting an
         action and carrying it out are one provision. The clause is usually a
         `next`, but a helper, a `sees` or a `goal` that reads the action is linked
-        too. Linking `next` only was tested for V2.3 and not adopted (#648).
+        too. V2.3 leaves out the statements no `next` rule
+        uses, such as `sees` (`v23_order.carriers`, #653).
         """
+        from lgref.identify import v23_order
+        carried = v23_order.carriers(self.nodes) if v23_order.active() else None
         legal_by_action = collections.defaultdict(list)
         next_by_action = collections.defaultdict(list)
         for node in self.nodes:
             if node.head_kind == 'legal' and node.action_type:
                 legal_by_action[node.action_type].append(node)
-            for action in node.actions_read:
+            for action in node.actions_read if carried is None or node.node_id in carried else ():
                 next_by_action[action].append(node)
         for action, legals in legal_by_action.items():
             for legal_node in legals:

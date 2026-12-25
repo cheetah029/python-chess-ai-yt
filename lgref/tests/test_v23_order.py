@@ -946,3 +946,119 @@ def test_no_development_game_has_a_rule_that_most_moves_share():
     from lgref.bench import catalog
     for game in ('breakthrough', 'corridor', 'homestead', 'dobutsu_shogi', 'race_dice', 'peg_solitaire'):
         assert _shared(open(catalog.game_path(game)).read()) == set(), game
+
+
+def _nodes_of(text):
+    from ggp.infix import parse_infix
+    from lgref.identify.clauses import normalize
+    nodes = normalize(parse_infix(text))
+    return nodes, {n.node_id: n.index for n in nodes}
+
+
+def test_the_move_itself_names_its_subject():
+    from lgref.identify import v2, v23_order
+    nodes, at = _nodes_of("""
+        legal(p, move(queen, X)) :- true(cell(X, queen)) & true(form(X, rook))
+        legal(p, move(rook, X)) :- true(cell(X, rook))
+        legal(p, move(K, X)) :- true(cell(X, K)) & true(cell(X, rook))
+    """)
+    old = {at[s]: k for s, k in v2.rule_keys(nodes, exclusions=True).items()}
+    with v23_order.scope():
+        new = {at[s]: k for s, k in v2.rule_keys(nodes, exclusions=True).items()}
+    assert old[0] == ('move', None)                 # it mentions two pieces
+    assert new == {0: ('move', 'queen'), 1: ('move', 'rook'), 2: old[2]}
+
+
+def test_a_table_with_one_line_per_piece_stays_whole():
+    from lgref.identify import v2, v23_order
+    pieces = ('queen', 'rook', 'king')
+    legal = '\n'.join('legal(p, move(%s, X)) :- true(cell(X, %s))' % (k, k) for k in pieces)
+    table = '\n'.join('worth(%s, %d)' % (k, i) for i, k in enumerate(pieces))
+    one, _ = _nodes_of(legal + '\n' + table)
+    two, _ = _nodes_of(legal + '\n' + table + '\nworth(king, 9)')
+    with v23_order.scope():
+        assert v2.subject_parts(one) == {} and len(v2.subject_parts(two)) == 4
+    assert len(v2.subject_parts(one)) == 3          # older versions split it
+
+
+def test_a_permission_is_linked_to_what_carries_the_move_out():
+    from lgref.identify import v23_order
+    from lgref.identify.graph import ClauseGraph
+    nodes, at = _nodes_of("""
+        legal(p, take(X)) :- true(lies(X))
+        gone(X) :- does(p, take(X))
+        moved(X) :- gone(X)
+        next(lies(X)) :- true(lies(X)) & ~moved(X)
+        sees(p, X) :- does(p, take(X))
+    """)
+
+    def links():
+        return {tuple(sorted(at[x] for x in e)) for e in ClauseGraph(nodes).edges['legality']}
+    assert links() == {(0, 1), (0, 4)}
+    with v23_order.scope():
+        assert links() == {(0, 1)}
+
+
+def test_a_waiting_move_does_not_join_another_moves_group():
+    """noop is legal for the player who is not to move; nothing reads it."""
+    text = """
+        role(a)
+        role(b)
+        other(a, b)
+        other(b, a)
+        init(control(a))
+        init(at(1))
+        legal(P, noop) :- true(control(Q)) & other(Q, P)
+        legal(P, walk(X, Y)) :- true(control(P)) & true(at(X)) & step(X, Y)
+        next(at(Y)) :- does(P, walk(X, Y))
+        next(track(X)) :- does(P, walk(X, Y)) & true(control(P))
+        next(control(Q)) :- true(control(P)) & other(P, Q)
+        step(1, 2)
+        step(2, 1)
+        terminal :- true(track(2))
+        goal(P, 50) :- true(at(P))
+    """
+    groups = _indexed(text, 'lgref_v23_c3f12l')
+    assert not any(6 in g and g & {7, 8, 9} for g in groups)
+
+
+def test_a_shared_rule_takes_in_how_its_fluent_stays():
+    from lgref.identify import v23_order
+    text = _shared_game(3, 'next(last(Y)) :- true(last(Y)) & ~true(at(2))')
+    nodes, at = _nodes_of(text)
+    ids = {i: s for s, i in at.items()}
+    groups = [{ids[12], ids[13], ids[14]}, {ids[15]}, {ids[i] for i in range(12)}]
+    with v23_order.scope():
+        joined = v23_order.join_frames(groups, nodes, set())
+    assert sorted(sorted(at[s] for s in g) for g in joined) == [list(range(12)), [12, 13, 14, 15]]
+
+
+def test_only_large_groups_about_no_move_are_divided(monkeypatch):
+    from lgref.identify import v23_order
+    tables = ['%s(%d, %d)' % (t, i, i + 1) for t in ('left', 'right') for i in range(5)]
+    nodes, at = _nodes_of('\n'.join(tables))
+    whole = [frozenset(n.node_id for n in nodes)]
+    with v23_order.scope():
+        assert v23_order.divide(whole, nodes, 0) == whole                          # 10 statements: left alone
+        monkeypatch.setattr(v23_order, 'LARGE', 10)
+        got = v23_order.divide(whole, nodes, 0)
+    assert len(got) > 1 and min(map(len, got)) > 1 and frozenset().union(*got) == whole[0]
+    assert not any({at[s] < 5 for s in g} == {True, False} for g in got)
+
+
+def test_a_statement_that_passes_on_a_helper_needs_most_of_its_rules():
+    from lgref.identify import v23, v23_order
+    nodes, at = _nodes_of("""
+        next(F) :- after(F)
+        after(x) :- true(p)
+        after(y) :- true(q)
+        after(z) :- true(r)
+        after(w) :- true(s)
+    """)
+    ids = {i: s for s, i in at.items()}
+    with v23_order.scope():
+        attach = v23.attacher(nodes, {0: 'after'})
+        half = attach([{ids[1], ids[2]}, {ids[3]}, {ids[4]}])
+        most = attach([{ids[1], ids[2], ids[3]}, {ids[4]}])
+    assert {ids[0]} in half and {ids[i] for i in range(4)} in most
+
