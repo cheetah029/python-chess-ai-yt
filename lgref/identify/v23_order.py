@@ -685,10 +685,26 @@ def carriers(nodes):
     return seen
 
 
+def whole_definitions(pieces, nodes):
+    """The pieces, those that share a definition joined: all cases of one relation stay in one group, as
+    `v2.definitions_whole` requires of the whole game."""
+    from lgref.identify import v2
+    name = {n.node_id: n.head_predicate for n in nodes if n.head_kind not in v2._NOT_DEFINITIONS}
+    out = []
+    for piece in pieces:
+        names, joined = {name.get(s) for s in piece} - {None}, set(piece)
+        for other in [o for o in out if names & {name.get(s) for s in o}]:
+            out.remove(other)
+            joined |= other
+        out.append(joined)
+    return [frozenset(p) for p in out]
+
+
 def divide(groups, nodes, seed):
     """Piece 12: every group of LARGE or more statements, none of them about a single move, in the pieces the
     consensus finds in it alone. The consensus leaves some statements in no piece; they are placed by the step
-    that places such statements in the whole game (`v2.attach`). A group stays whole if there is one piece or a
+    that places such statements in the whole game (`v2.attach`); then pieces that share a definition are joined
+    (`whole_definitions`). A group stays whole if there is one piece or a
     piece would be a single statement. Every statement stays in a group."""
     from lgref.identify import cluster, v2
     from lgref.identify.graph import ClauseGraph
@@ -706,6 +722,7 @@ def divide(groups, nodes, seed):
                     texts=v2.structural_keys(nodes), strict=True, secondary=True, pool_unkeyed=set(),
                     pool_nodes=nodes)
                 pieces = [frozenset(p) for p in placed]
+            pieces = whole_definitions(pieces, part)
         divided = len(pieces) > 1 and min(map(len, pieces)) > 1
         if divided and frozenset().union(*pieces) != frozenset(g):
             raise ValueError('dividing a group lost a statement')

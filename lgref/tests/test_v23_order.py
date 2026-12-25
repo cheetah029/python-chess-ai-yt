@@ -1093,3 +1093,18 @@ def test_every_statement_is_in_a_group(game):
     nodes, _ = _nodes_of(text)
     assert set().union(*_indexed(text, 'lgref_v23_c3f12l')) == set(range(len(nodes)))
 
+
+def test_dividing_a_group_keeps_each_definition_whole(monkeypatch):
+    """kriegmnk_5_5_4's `line` has 28 cases; a rewording that gives each a helper of its own had cut it into pairs."""
+    from lgref.identify import v2, v23_order
+    text = '\n'.join('line(W) :- true(cell(%d, W)) & aux%d(W)\naux%d(W) :- true(cell(%d, W))' % (i, i, i, i + 9)
+                     for i in range(4)) + '\nleft(1)\nleft(2)\nleft(3)'
+    nodes, at = _nodes_of(text)
+    ids = {i: s for s, i in at.items()}
+    monkeypatch.setattr(v23_order, 'LARGE', 11)
+    monkeypatch.setattr(v2, 'consensus_partition', lambda part, together: [
+        [ids[2 * i], ids[2 * i + 1]] for i in range(4)] + [[ids[8], ids[9], ids[10]]])
+    with v23_order.scope():
+        got = {frozenset(at[s] for s in g) for g in v23_order.divide([frozenset(at)], nodes, 0)}
+    assert got == {frozenset(range(8)), frozenset({8, 9, 10})}
+
