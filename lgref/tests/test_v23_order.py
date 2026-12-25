@@ -244,7 +244,8 @@ def _positions(method, game):
 
 @pytest.mark.parametrize('game', DEV)
 def test_c3f12l_pinned(game):
-    """Equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
+    """The groups the checks and the blind reviewers saw (2026-12-25: seven games changed when a statement's own
+    move came first). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
     conclusion ties; tools/sweep3c/variants.py): order-free start, symmetrized counts, tie rules,
     old bugs #11 and #76 corrected, and fluent writers in their own namespace."""
     assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]
@@ -619,7 +620,7 @@ def test_agreement(a, b, want):
 
 def test_breakthrough_keeps_unchanged_cells_with_the_moving_rules():
     groups = _positions('lgref_v23_c3f12l', 'breakthrough')
-    assert [g for g in groups if 24 in g] == [[11, 20, 24]]
+    assert [g for g in groups if 24 in g] == [[10, 11, 12, 13, 14, 24], [19, 20, 21, 22, 23, 24]]     # both moves
 
 
 def test_a_definition_tied_between_groups_becomes_its_own_group_in_scope():
