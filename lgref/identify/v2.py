@@ -685,7 +685,8 @@ def subject_parts(nodes):
                 break
             found.append(next(iter(ps)))
         else:
-            if len(set(found)) >= floor and not (v23_order.active() and len(set(found)) == len(found)):
+            if len(set(found)) >= floor and not (
+                    v23_order.active() and v23_order.whole_table(pred, found, owner, nodes)):
                 for c, p in zip(clauses, found):
                     out[c.node_id] = (pred, p, frozenset(owner[p]))
     return out

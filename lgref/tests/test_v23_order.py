@@ -973,12 +973,16 @@ def test_a_table_with_one_line_per_piece_stays_whole():
     from lgref.identify import v2, v23_order
     pieces = ('queen', 'rook', 'king')
     legal = '\n'.join('legal(p, move(%s, X)) :- true(cell(X, %s))' % (k, k) for k in pieces)
-    table = '\n'.join('worth(%s, %d)' % (k, i) for i, k in enumerate(pieces))
-    one, _ = _nodes_of(legal + '\n' + table)
-    two, _ = _nodes_of(legal + '\n' + table + '\nworth(king, 9)')
+    table = legal + '\n' + '\n'.join('worth(%s, %d)' % (k, i) for i, k in enumerate(pieces))
+
+    def split(extra):
+        nodes, _ = _nodes_of(table + '\n' + extra)
+        return {n.index for n in nodes if n.node_id in v2.subject_parts(nodes)}
     with v23_order.scope():
-        assert v2.subject_parts(one) == {} and len(v2.subject_parts(two)) == 4
-    assert len(v2.subject_parts(one)) == 3          # older versions split it
+        assert split('next(sum(N)) :- true(cell(X, K)) & worth(K, N)') == set()
+        assert split('worth(king, 9)') == {3, 4, 5, 6}                                   # two lines for the king
+        assert split('next(sum(N)) :- does(p, move(K, X)) & worth(K, N)') == {3, 4, 5}   # the move uses it
+    assert split('') == {3, 4, 5}                                                        # older versions split it
 
 
 def test_a_permission_is_linked_to_what_carries_the_move_out():

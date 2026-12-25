@@ -75,7 +75,8 @@ The pieces:
      queen, also when its conditions mention the rook whose steps she borrows;
    - the permission of a move that nothing reads leaves a group about another move for the one group that
      changes what the permission reads (`place_waiting`): `noop` goes with whose turn it is;
-   - a helper is split by piece only if some piece has two or more of its statements (`v2.subject_parts`);
+   - a helper with one statement per piece stays whole if none of its users is about a move those pieces
+     belong to (`whole_table`): the forms a promotion may take are one table, not a line for each piece;
    - a statement that only passes on a helper joins the group with most of that helper's rules only if that
      group holds more than half of them (`v23.attacher`);
    - a finished group of LARGE or more statements about no move is divided by the same consensus, run on
@@ -722,3 +723,13 @@ def place_waiting(nodes, view, groups):
         groups[old].discard(s)
         groups[new].add(s)
     return [frozenset(g) for g in groups if g]
+
+
+def whole_table(name, subjects, owner, nodes):
+    """Piece 12: helper `name` has one statement for each of `subjects`, and no statement that uses it
+    permits or reads a move those subjects belong to (`owner`: subject -> its moves)."""
+    if len(set(subjects)) < len(subjects):
+        return False
+    moves = set().union(*(owner[p] for p in subjects))
+    return not any(name in n.body_predicates and moves & (
+        set(n.actions_read) | ({n.action_type} if n.head_kind == 'legal' else set())) for n in nodes)
