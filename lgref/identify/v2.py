@@ -180,6 +180,9 @@ def consensus_partition(nodes, together, runs=None,
         groups[find(n.node_id)].append(n.node_id)
     parts = [sorted(g, key=position.__getitem__)
              for g in groups.values() if len(g) >= 2]
+    if order_free:
+        parts = [sorted(g, key=position.__getitem__)
+                 for g in v23_order.join_mirrors(parts, nodes)]
     return sorted(parts, key=lambda g: (-len(g), [position[n] for n in g]))
 
 

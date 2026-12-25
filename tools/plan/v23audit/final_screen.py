@@ -31,13 +31,52 @@ REPLACED = re.compile(r'^(runs_|share_|co_|combo_|pc_|pa_|pb_|pab_|cl2b|abl_|cg_
                       r'fam_|compose_canon|c11p_|fluent_ns|i1_|i1b_|i33_|i86_|i88_|a2_|slotclass_3|subjparts_3|'
                       r'opt_tie_keys_text)')
 #: These act after the consensus, so its counts can be shared.
-AFTER = re.compile(r'^(base$|opt_|tie_eps|link_|lone_|a9_|split_|i5[4568]_|i60_|i67_|i68_|i7[1259]_|i92_|i9[689]|i102|'
+AFTER = re.compile(r'^(base$|heads_|definitions_|pool_tie_to|family_|opt_|tie_eps|link_|lone_|a9_|split_|i5[4568]_|i60_|i67_|i68_|i7[1259]_|i92_|i9[689]|i102|'
                    r'majority_ge|token_)')
+
+
+#: The amendment's own settings, chosen before the pair averaging was corrected: name -> (constant, value) list.
+OWN = {'o_r%d_t%s' % (r, t): [('RUNS', r), ('SHARE', t)] for r in (16, 32, 64) for t in (0.8, 0.85, 0.9, 0.95, 1.0)
+       if (r, t) != (32, 0.95)}
+OWN.update({'o_start%d' % n: [('START_ROUNDS', n)] for n in (1, 3, 6)})
+OWN.update({'o_subject%d' % n: [('SUBJECT_FLOOR', n)] for n in (2, 3, 5)})
+OWN.update({'o_parts%d' % n: [('PARTS_FLOOR', n)] for n in (2, 4)})
+#: How the counts of like pairs are combined: the mean (V2.3), none, the smallest, the largest.
+SYM = ('o_sym_none', 'o_sym_min', 'o_sym_max')
+#: new_choices.py's one-function replacements.
+CHOICES = ('heads_max', 'heads_min', 'heads_sum', 'heads_no_variables', 'heads_name_only', 'definitions_actions_first',
+           'pool_tie_to_group', 'family_any', 'family_two_actions', 'family_narrow')
 
 
 def names():
     from tools.sweep3c import variants
-    return ['base'] + [k for k in variants.build() if not REPLACED.match(k)]
+    return ['base'] + list(OWN) + list(SYM) + list(CHOICES) + [k for k in variants.build() if not REPLACED.match(k)]
+
+
+def own(name):
+    """Apply one of the amendment's alternatives; a short note."""
+    from lgref.identify import v23_order as o
+    if name in OWN:
+        for const, value in OWN[name]:
+            setattr(o, const, value)
+        return str(OWN[name])
+    if name in CHOICES:
+        import new_choices
+        new_choices.patch(name)
+        return name
+    if name == 'o_sym_none':
+        o.symmetrize = lambda together, nodes: together
+        return name
+    pick = {'o_sym_min': min, 'o_sym_max': max}[name]
+
+    def symmetrize(together, nodes):
+        of, best = o.pair_classes(nodes), {}
+        for pair, c in of.items():
+            got = together.get(pair, 0)
+            best[c] = pick(best[c], got) if c in best else got
+        return type(together)({p: best[c] for p, c in of.items() if best[c]})
+    o.symmetrize = symmetrize
+    return name
 
 
 def relocate(spec):
@@ -65,7 +104,9 @@ def run(folder, cache, name):
     from lgref.identify import v2
     from tools.sweep3c import variants
     rec, path = {'variant': name, 'cells': {}}, os.path.join(folder, name + '.json')
-    if name != 'base':
+    if name in OWN or name in SYM or name in CHOICES:
+        rec['applied'] = own(name)
+    elif name != 'base':
         spec = relocate(variants.get(name))
         if spec is None:
             json.dump(dict(rec, replaced=True), open(path, 'w'))

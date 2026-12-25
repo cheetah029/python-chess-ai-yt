@@ -791,6 +791,43 @@ def test_averaging_still_treats_like_pairs_alike():
     assert len(alike) == 6 and set(out) == set(alike) and set(out.values()) == {2.0}
 
 
+def test_mirror_groups_become_one_and_others_stay_apart():
+    from lgref.identify import v23_order
+    nodes, at, _cls = _pairs(COPIED)
+
+    def ids(*places):
+        return [at[i] for i in places]
+    with v23_order.scope():
+        joined = v23_order.join_mirrors([ids(1, 2, 3), ids(0, 7), ids(4, 5, 6)], nodes)
+        apart = v23_order.join_mirrors([ids(1, 2, 3), ids(4, 5), ids(7, 8)], nodes)
+    assert {frozenset(g) for g in joined} == {frozenset(ids(1, 2, 3, 4, 5, 6)), frozenset(ids(0, 7))}
+    assert {frozenset(g) for g in apart} == {frozenset(ids(1, 2, 3)), frozenset(ids(4, 5)), frozenset(ids(7, 8))}
+
+
+def test_mirror_groups_are_joined_only_in_scope():
+    import itertools
+    from lgref.identify import v2, v23_order
+    nodes, at, _cls = _pairs(COPIED)
+    together = {frozenset((at[i], at[j])): 1 for k in (1, 4) for i, j in itertools.combinations(range(k, k + 3), 2)}
+    assert len(v2.consensus_partition(nodes, together, runs=1, threshold=1.0)) == 2
+    with v23_order.scope():
+        assert len(v2.consensus_partition(nodes, together, runs=1, threshold=1.0)) == 1
+
+
+def test_rows_and_columns_written_out_are_one_group():
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog, rewrites
+    from lgref.bench.experiments import grouping_for
+    from lgref.identify.clauses import normalize
+    forms, _ = rewrites.rewrite('unfold_cases', parse_infix(open(catalog.game_path('tictactoe')).read()), seed=0)
+    nodes = normalize(forms)
+    at = {n.node_id: n.index for n in nodes}
+    groups = [{at[s] for s in g} for g in grouping_for('lgref_v23_c3f12l', nodes, 0).groups]
+    row, column = ({i for i, f in enumerate(forms) if f[0] == '<=' and any(
+        isinstance(g, tuple) and g[0] == name for g in f[2:]) and f[1][0] == 'goal'} for name in ('row', 'column'))
+    assert len(row) == len(column) == 4 and any(row | column <= g for g in groups)
+
+
 def test_a_copied_helper_keeps_the_fact_groups_of_light_cycles():
     from ggp.infix import parse_infix
     from lgref.bench import catalog, rewrites
@@ -800,5 +837,7 @@ def test_a_copied_helper_keeps_the_fact_groups_of_light_cycles():
     nodes = normalize(forms)
     at = {n.node_id: n.index for n in nodes}
     groups = {frozenset(at[s] for s in g) for g in grouping_for('lgref_v23_c3f12l', nodes, 0).groups}
+    # The copies are no exact mirror images: `index` serves the steps north and east, its copy south and west,
+    # and the riders' starting cells tell those apart. So each stays its own group.
     assert {frozenset(range(3, 8)), frozenset(range(8, 12)), frozenset(range(45, 50)),
             frozenset(range(50, 54))} <= groups

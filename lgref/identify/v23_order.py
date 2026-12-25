@@ -32,6 +32,7 @@ The pieces:
    statements that are alike, so nothing depends on which of them came first. Until 2026-12-25 they were
    averaged over single statements that are alike, which mixed pairs that are not: `index(1)` with
    `index(2)` counted half when the description also held a renamed copy of `index`.
+   Consensus groups that are mirror images of each other then become one group (`join_mirrors`).
 5. Names in their GDL category (`category_names`): the method reads the description with relation
    constants, function constants and object constants prefixed apart, which is the same game, so
    no step can match a fluent, an action or a constant with a relation of the same name.
@@ -232,6 +233,20 @@ def symmetrize(together, nodes):
         sums[c] += together.get(pair, 0)
         cnts[c] += 1
     return collections.Counter({pair: sums[c] / float(cnts[c]) for pair, c in of.items() if sums[c]})
+
+
+def join_mirrors(parts, nodes):
+    """The consensus groups, with groups that are mirror images of each other made one (piece 4).
+
+    Two groups are mirror images when their statements have the same content labels, so nothing in the
+    description tells one from the other: the rows' rules and the columns' rules of tic-tac-toe, or a
+    relation's facts and those of its renamed copy. They are one rule stated twice."""
+    lab = slot_labels(nodes)
+    of = {n.node_id: lab[n.index] for n in nodes}
+    images = collections.OrderedDict()
+    for part in parts:
+        images.setdefault(tuple(sorted(of[s] for s in part)), []).extend(part)
+    return list(images.values())
 
 
 def _agreement(a, b):
