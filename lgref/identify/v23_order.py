@@ -28,9 +28,10 @@ The pieces:
    START_ROUNDS rounds), replaces the seeded shuffle of the file order. It is the run's seeded
    randomness, not an arbitrary pick. START_ROUNDS = 2 was chosen from 1, 2, 3 and 6: 1 fails
    the property test, and 2 is best on the local-edit rewrites.
-4. Symmetrized co-assignment (`symmetrize`): statements whose labels are equal are
-   interchangeable. The co-assignment counts are averaged over their classes, so nothing depends
-   on which of them came first.
+4. Symmetrized co-assignment (`symmetrize`): the co-assignment counts are averaged over the PAIRS of
+   statements that are alike, so nothing depends on which of them came first. Until 2026-12-25 they were
+   averaged over single statements that are alike, which mixed pairs that are not: `index(1)` with
+   `index(2)` counted half when the description also held a renamed copy of `index`.
 5. Names in their GDL category (`category_names`): the method reads the description with relation
    constants, function constants and object constants prefixed apart, which is the same game, so
    no step can match a fluent, an action or a constant with a relation of the same name.
@@ -186,24 +187,51 @@ def start_order(nodes, seed):
     return sorted(nodes, key=lambda n: (_sha('%d|%s' % (seed, lab[n.index])), n.node_id))
 
 
-def symmetrize(together, nodes):
-    """Co-assignment counts averaged over the classes of equal labels (piece 4)."""
-    lab = slot_labels(nodes)
-    of = {n.node_id: lab[n.index] for n in nodes}
-    if len(set(of.values())) == len(of):
-        return together
-    sums, cnts = collections.Counter(), collections.Counter()
-    ids = sorted(of)
-    for x, y in itertools.combinations(ids, 2):
-        key = tuple(sorted((of[x], of[y])))
-        sums[key] += together.get(frozenset((x, y)), 0)
-        cnts[key] += 1
-    out = collections.Counter()
-    for x, y in itertools.combinations(ids, 2):
-        key = tuple(sorted((of[x], of[y])))
-        if sums[key]:
-            out[frozenset((x, y))] = sums[key] / float(cnts[key])
+def pair_classes(nodes):
+    """{frozenset({a, b}): class}: two pairs of statements share a class only if the content labels cannot
+    tell them apart as PAIRS. Labels of single statements are not enough: with `index(1)`, `index(2)` and a
+    renamed copy `index2(1)`, `index2(2)`, the statements `index(1)` and `index2(1)` look alike, but
+    `index(1)` with `index(2)` is a pair inside one relation and `index(1)` with `index2(2)` is not.
+    So one statement is singled out, the labels are refined again, and the other's new label is read.
+    `trace` records every refinement step, so numbers from two refinements compare only if they mean the same."""
+    color, nbr = _stable(nodes)
+    size = collections.Counter(color[('s', n.index)] for n in nodes)
+    seen, view = {}, {}
+    for n in nodes:
+        a = ('s', n.index)
+        if size[color[a]] == 1:             # already singled out: nothing would change
+            view[n.node_id] = ((color[a],), color)
+            continue
+        steps, now = [color[a]], {k: 2 * c + (k == a) for k, c in color.items()}
+        count = len(set(now.values()))
+        while True:
+            key = {k: (c, tuple(sorted((e, now[o]) for e, o in nbr.get(k, ())))) for k, c in now.items()}
+            known = sorted(set(key.values()))
+            rank = {x: i for i, x in enumerate(known)}
+            steps.append(_sha(repr(known)))
+            now = {k: rank[x] for k, x in key.items()}
+            if len(rank) == count:
+                break
+            count = len(rank)
+        view[n.node_id] = (tuple(steps), now)
+    out = {}
+    for x, y in itertools.combinations(sorted(nodes, key=lambda n: n.node_id), 2):
+        key = tuple(sorted((view[a.node_id][0], view[a.node_id][1][('s', b.index)]) for a, b in ((x, y), (y, x))))
+        out[frozenset((x.node_id, y.node_id))] = seen.setdefault(key, len(seen))
     return out
+
+
+def symmetrize(together, nodes):
+    """Co-assignment counts averaged over the pairs that are alike (piece 4, `pair_classes`)."""
+    lab = slot_labels(nodes)
+    if len(set(lab.values())) == len(nodes):
+        return together
+    of = pair_classes(nodes)
+    sums, cnts = collections.Counter(), collections.Counter()
+    for pair, c in of.items():
+        sums[c] += together.get(pair, 0)
+        cnts[c] += 1
+    return collections.Counter({pair: sums[c] / float(cnts[c]) for pair, c in of.items() if sums[c]})
 
 
 def _agreement(a, b):

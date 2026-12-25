@@ -8,6 +8,7 @@
 - a fast invariance property subset: reordering statements, reordering conjuncts, renaming
   variables and renaming relations and constants never changes a statement's group-mates.
 """
+import collections
 import hashlib
 import json
 import os
@@ -734,3 +735,70 @@ def test_when_cases_of_one_action_are_a_family(extra, family):
         pair = [('<=', ('next', ('fame', '?p', '?m')), ('does', '?p', ('build', x))) + extra for x in ('farm', 'well')]
     with v23_order.scope():
         assert len(v2.action_families(clauses.normalize(pair))) == (2 if family else 0)
+
+
+# ---- co-assignment is averaged over pairs that are alike, not over single statements (2026-12-25) -----
+
+COPIED = '''role(a)
+index(1)
+index(2)
+index(3)
+index_copy(1)
+index_copy(2)
+index_copy(3)
+near(X,Y) :- index(X) & index_copy(Y)
+far(X,Y) :- index_copy(X) & index(Y)
+'''
+
+
+def _pairs(text):
+    from ggp.infix import parse_infix
+    from lgref.identify import v23_order
+    from lgref.identify.clauses import normalize
+    with v23_order.scope():
+        nodes = v23_order.ranked_nodes(parse_infix(text))
+        return nodes, {n.index: n.node_id for n in nodes}, v23_order.pair_classes(nodes)
+
+
+def test_a_pair_inside_one_relation_is_not_a_pair_across_its_copy():
+    _nodes, at, cls = _pairs(COPIED)
+
+    def c(i, j):
+        return cls[frozenset((at[i], at[j]))]
+    inside = {c(i, j) for i in (1, 2, 3) for j in (1, 2, 3) if i < j}
+    copies = {c(i, j) for i in (4, 5, 6) for j in (4, 5, 6) if i < j}
+    across = {c(i, j) for i in (1, 2, 3) for j in (4, 5, 6) if i + 3 != j}
+    same_value = {c(1, 4), c(2, 5), c(3, 6)}
+    assert inside == copies and len(inside) == len(across) == len(same_value) == 1
+    assert len(inside | across | same_value) == 3
+
+
+def test_averaging_keeps_what_every_run_agrees_on():
+    from lgref.identify import v23_order
+    nodes, at, _cls = _pairs(COPIED)
+    always = {frozenset((at[i], at[j])): 32 for k in (1, 4) for i in range(k, k + 3) for j in range(i + 1, k + 3)}
+    with v23_order.scope():
+        out = v23_order.symmetrize(collections.Counter(always), nodes)
+    assert dict(out) == always
+
+
+def test_averaging_still_treats_like_pairs_alike():
+    from lgref.identify import v23_order
+    nodes, at, cls = _pairs(COPIED)
+    with v23_order.scope():
+        out = v23_order.symmetrize(collections.Counter({frozenset((at[1], at[2])): 12}), nodes)
+    alike = [p for p in cls if cls[p] == cls[frozenset((at[1], at[2]))]]
+    assert len(alike) == 6 and set(out) == set(alike) and set(out.values()) == {2.0}
+
+
+def test_a_copied_helper_keeps_the_fact_groups_of_light_cycles():
+    from ggp.infix import parse_infix
+    from lgref.bench import catalog, rewrites
+    from lgref.bench.experiments import grouping_for
+    from lgref.identify.clauses import normalize
+    forms, _ = rewrites.rewrite('duplicate', parse_infix(open(catalog.game_path('light_cycles_3p')).read()), seed=0)
+    nodes = normalize(forms)
+    at = {n.node_id: n.index for n in nodes}
+    groups = {frozenset(at[s] for s in g) for g in grouping_for('lgref_v23_c3f12l', nodes, 0).groups}
+    assert {frozenset(range(3, 8)), frozenset(range(8, 12)), frozenset(range(45, 50)),
+            frozenset(range(50, 54))} <= groups
