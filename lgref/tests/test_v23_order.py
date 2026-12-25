@@ -893,3 +893,56 @@ def test_advance_and_capture_are_whole_in_breakthrough():
     groups = _indexed(open(catalog.game_path('breakthrough')).read(), 'lgref_v23_c3f12l')
     assert any({10, 11, 12, 13, 14} <= g for g in groups) and any({19, 20, 21, 22, 23} <= g for g in groups)
     assert not any({10, 19} <= g for g in groups)
+
+
+def _shared_game(moves, extra='', mark=None, head='next(last(Y))'):
+    """A game with `moves` moves; the first `mark` of them (all by default) leave the same mark."""
+    lines = ['role(p)', 'init(at(1))', 'succ(1, 2)', 'succ(2, 3)', 'terminal :- true(at(3))',
+             'goal(p, 100) :- true(at(3))']
+    for i in range(moves):
+        lines += ['legal(p, go%d(X, Y)) :- true(at(X)) & succ(X, Y)' % i,
+                  'next(at(Y)) :- does(p, go%d(X, Y)) & distinct(Y, %d)' % (i, i)]
+    lines += ['%s :- does(p, go%d(X, Y))' % (head, i) for i in range(moves if mark is None else mark)]
+    return '\n'.join(lines + ([extra] if extra else []))
+
+
+def _shared(text):
+    from ggp.infix import parse_infix
+    from lgref.identify import v2, v23_order
+    from lgref.identify.clauses import normalize
+    nodes = normalize(parse_infix(text))
+    at = {n.node_id: n.index for n in nodes}
+    with v23_order.scope():
+        return {at[s] for s in v23_order.shared_rules(v2.action_families(nodes), nodes)}
+
+
+def test_a_rule_that_most_moves_share_is_a_rule_of_the_game():
+    assert _shared(_shared_game(3)) == {12, 13, 14}
+    groups = _indexed(_shared_game(3), 'lgref_v23_c3f12l')
+    assert any({12, 13, 14} <= g for g in groups)
+    assert not any(7 in g and {12, 13, 14} & g for g in groups)
+
+
+@pytest.mark.parametrize('why, text', [
+    ('two moves only', _shared_game(2)),
+    ('three of six moves are not more than half', _shared_game(6, mark=3)),
+    ('a helper, not the state', _shared_game(3, head='touched(Y)')),
+    ('go0 does something else to the same fluent',
+     _shared_game(3, 'next(last(X)) :- does(p, go0(X, Y)) & true(last(Y))')),
+])
+def test_other_rules_that_read_alike_stay_with_their_moves(why, text):
+    assert _shared(text) == set(), why
+
+
+def test_four_of_six_moves_are_enough_and_order_does_not_matter():
+    text = _shared_game(6, mark=4)
+    assert _shared(text) == {18, 19, 20, 21}
+    lines = text.split('\n')
+    back = _shared('\n'.join(reversed(lines)))
+    assert {len(lines) - 1 - i for i in back} == {18, 19, 20, 21}
+
+
+def test_no_development_game_has_a_rule_that_most_moves_share():
+    from lgref.bench import catalog
+    for game in ('breakthrough', 'corridor', 'homestead', 'dobutsu_shogi', 'race_dice', 'peg_solitaire'):
+        assert _shared(open(catalog.game_path(game)).read()) == set(), game

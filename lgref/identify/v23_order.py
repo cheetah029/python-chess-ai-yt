@@ -64,9 +64,10 @@ The pieces:
 11. A statement's own move comes first (2026-12-25). V2.2 took statements that read alike under different
    moves (`v2.action_families`) out of their moves' groups: "the old square empties" for a step and for a
    capture were one group, and neither move was whole. A family now forms only among statements about no
-   single move. All three blind reviewers preferred it on all 7 development games it changes and on Royal
-   Chess; what is lost is one group for a rule that several moves share, such as royal status following
-   the queen (docs/paper-a/runs/final_screen/).
+   single move, unless it is a rule of the game rather than of one move (`shared_rules`): `next` statements
+   for at least FAMILY_MOVES moves and more than half of the game's moves, holding everything those moves do
+   to that fluent, such as royal status following the queen in Royal Chess. No development game has such a
+   family, so that exception rests on Royal Chess alone. Evidence: docs/paper-a/runs/final_screen/.
 """
 import collections
 import contextlib
@@ -79,6 +80,7 @@ SHARE = 0.95
 START_ROUNDS = 2
 SUBJECT_FLOOR = 4
 PARTS_FLOOR = 3
+FAMILY_MOVES = 3
 #: Forms whose parts have no order.
 UNORDERED = ('and', 'or', 'distinct')
 
@@ -577,3 +579,31 @@ def _ranked_class():
 
 
 RankedNode = _ranked_class()
+
+
+def shared_rules(families, nodes):
+    """Piece 11's exception: the statements whose family comes before their own move. `families` maps
+    statement ids to their family (`v2.action_families`). A family is a rule of the game when
+    - all its statements are `next` rules for one fluent;
+    - at least FAMILY_MOVES moves, and more than half of the moves the game has `legal` rules for, share it;
+    - no other `next` rule for that fluent reads one of those moves."""
+    def fluent(n):
+        head = n.raw[1] if isinstance(n.raw, tuple) and n.raw[0] == '<=' else n.raw
+        if not (isinstance(head, tuple) and head[0] == 'next'):
+            return None
+        return head[1][0] if isinstance(head[1], tuple) else head[1]
+    moves = {n.action_type for n in nodes if n.head_kind == 'legal' and n.action_type}
+    members = collections.defaultdict(list)
+    for n in nodes:
+        if n.node_id in families:
+            members[families[n.node_id]].append(n)
+    out = set()
+    for family in members.values():
+        read = set().union(*(n.actions_read for n in family))
+        about = {fluent(n) for n in family}
+        if None in about or len(about) > 1 or len(read) < FAMILY_MOVES or 2 * len(read) <= len(moves):
+            continue
+        ids = {n.node_id for n in family}
+        if all(n.node_id in ids for n in nodes if fluent(n) in about and read & set(n.actions_read)):
+            out |= ids
+    return out
