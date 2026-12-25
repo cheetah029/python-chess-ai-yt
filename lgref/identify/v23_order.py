@@ -687,15 +687,29 @@ def carriers(nodes):
 
 def divide(groups, nodes, seed):
     """Piece 12: every group of LARGE or more statements, none of them about a single move, in the pieces the
-    consensus finds in it alone; whole if there is one piece or a piece would be a single statement."""
-    from lgref.identify import v2
-    keys, out = v2.rule_keys(nodes, exclusions=True, parts=True), []
+    consensus finds in it alone. The consensus leaves some statements in no piece; they are placed by the step
+    that places such statements in the whole game (`v2.attach`). A group stays whole if there is one piece or a
+    piece would be a single statement. Every statement stays in a group."""
+    from lgref.identify import cluster, v2
+    from lgref.identify.graph import ClauseGraph
+    keys, out, links = v2.rule_keys(nodes, exclusions=True, parts=True), [], None
     for g in groups:
         pieces = []
         if len(g) >= LARGE and not any(s in keys for s in g):
             part = [n for n in nodes if n.node_id in g]
             pieces = [frozenset(p) for p in v2.consensus_partition(part, v2.co_assignment(part, seed=seed))]
-        out += pieces if len(pieces) > 1 and min(map(len, pieces)) > 1 else [g]
+            left = sorted(set(g) - set().union(*pieces)) if pieces else []
+            if left:
+                links = links or cluster.weighted_graph(ClauseGraph(list(nodes)), v2.WEIGHTS)
+                placed, _tied, _alone = v2.attach(
+                    pieces + [frozenset([s]) for s in left], frozenset(), [n.node_id for n in part], links,
+                    texts=v2.structural_keys(nodes), strict=True, secondary=True, pool_unkeyed=set(),
+                    pool_nodes=nodes)
+                pieces = [frozenset(p) for p in placed]
+        divided = len(pieces) > 1 and min(map(len, pieces)) > 1
+        if divided and frozenset().union(*pieces) != frozenset(g):
+            raise ValueError('dividing a group lost a statement')
+        out += pieces if divided else [g]
     return out
 
 

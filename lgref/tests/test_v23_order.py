@@ -1070,3 +1070,26 @@ def test_a_statement_that_passes_on_a_helper_needs_most_of_its_rules():
         half = attach([{ids[1], ids[2]}, {ids[3]}, {ids[4]}])
         most = attach([{ids[1], ids[2], ids[3]}, {ids[4]}])
     assert {ids[0]} in half and {ids[i] for i in range(4)} in most
+
+
+def test_dividing_a_group_loses_no_statement(monkeypatch):
+    """The consensus returns only pieces of two or more: the statements it leaves out must be placed."""
+    from lgref.identify import v2, v23_order
+    tables = ['%s(%d, %d)' % (t, i, i + 1) for t, size in (('left', 5), ('right', 7)) for i in range(size)]
+    nodes, at = _nodes_of('\n'.join(tables))
+    ids = {i: s for s, i in at.items()}
+    monkeypatch.setattr(v23_order, 'LARGE', 12)
+    monkeypatch.setattr(v2, 'consensus_partition', lambda part, together: [
+        [ids[i] for i in range(4)], [ids[i] for i in range(5, 11)]])           # 4 and 11 are left out
+    with v23_order.scope():
+        got = {frozenset(at[s] for s in g) for g in v23_order.divide([frozenset(at)], nodes, 0)}
+    assert got == {frozenset(range(5)), frozenset(range(5, 12))}
+
+
+@pytest.mark.parametrize('game', ['connect_four', 'peg_solitaire', 'othello4', 'drop_shogi_mini', 'race_dice'])
+def test_every_statement_is_in_a_group(game):
+    from lgref.bench import catalog
+    text = open(catalog.game_path(game)).read()
+    nodes, _ = _nodes_of(text)
+    assert set().union(*_indexed(text, 'lgref_v23_c3f12l')) == set(range(len(nodes)))
+
