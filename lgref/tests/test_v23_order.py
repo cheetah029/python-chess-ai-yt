@@ -982,6 +982,9 @@ def test_a_table_with_one_line_per_piece_stays_whole():
         assert split('next(sum(N)) :- true(cell(X, K)) & worth(K, N)') == set()
         assert split('worth(king, 9)') == {4, 5, 6, 7, 8}                                   # two lines for the king
         assert split('next(sum(N)) :- does(p, move(K, X)) & worth(K, N)') == {4, 5, 6, 7}   # the move uses it
+        through = 'pays(K, N) :- worth(K, N)\nnext(sum(N)) :- does(p, move(K, X)) & pays(K, N)'
+        assert split(through) == {4, 5, 6, 7}                                               # through a helper
+        assert split('') == {4, 5, 6, 7}                                                    # nothing uses it
     assert split('') == {4, 5, 6, 7}                                                        # older versions split it
 
 
