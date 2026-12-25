@@ -722,7 +722,8 @@ def rule_keys(nodes, exclusions=False, parts=False):
                      else set(n.piece_types)) & subjects.get(action, set())
         if order_free:                          # V2.3 final amendment (#653): the move's own subject first
             named = v23_order.named_by_move(n) & subjects.get(action, set())
-            mentioned = named if len(named) == 1 else mentioned
+            # a statement that reads a move naming no subject is about any piece, whatever it mentions
+            mentioned = named if len(named) == 1 or n.head_kind != 'legal' else mentioned
         keys[n.node_id] = (action, next(iter(mentioned))
                            if len(mentioned) == 1 else None)
     if parts:                                   # amendment 9 (b)
@@ -991,6 +992,11 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
     for _name, members in sorted(defs.items(),
                                  key=lambda kv: sorted(kv[1])):
         homes = collections.Counter(where[s] for s in members if s in where)
+        if order_free:                          # a tied statement is in several groups: count each
+            homes = collections.Counter(k for k, x in enumerate(groups) for s in members & x)
+            if max(homes.values(), default=0) == len(members) and \
+                    sum(c == len(members) for c in homes.values()) > 1:
+                continue                        # whole in each of the tied groups
         tied = None
         if round6:                              # amendment 9 (a)
             users = set().union(*(callers.get(m, set())

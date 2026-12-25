@@ -952,10 +952,11 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
             raise ValueError('12k expects core == groups (as 12j gives)')
         if v23_order.active():                          # V2.3 final amendment (#653)
             shown = v23_order.place_waiting(nodes if nodes is not None else view, view, shown)
+            shown = v23_order.place_endings(nodes if nodes is not None else view, shown)
         placed, new_setup, moves = v23_lone.place_lone(nodes if nodes is not None else view,
                                                        shown, setup)
         if v23_order.active():                          # V2.3 final amendment (#653)
-            placed = v23_order.divide(placed, nodes if nodes is not None else view, seed)
+            placed = v23_order.divide(placed, nodes if nodes is not None else view, seed, view)
         groups = [set(g) for g in placed] + ([set(new_setup)] if new_setup else [])
         core = [set(g) for g in groups]
         grouping.info = dict(grouping.info)
@@ -1232,6 +1233,10 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     grouping = v23_order.map_back(grouping, ranked, [nodes[i] for i in order])
     place = {n.node_id: k for k, n in enumerate(nodes)}
     grouping.node_ids = sorted(grouping.node_ids, key=place.__getitem__)       # the caller's order
+    # the display notes name groups by number: made again from the final groups, in the caller's names
+    from lgref.identify import v2
+    grouping.info['also_used_by'] = v2.also_used_by(nodes, grouping.groups)
+    grouping.info['fact_headings'] = v2.fact_headings(nodes, grouping.groups)
     return grouping
 
 

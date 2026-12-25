@@ -82,6 +82,9 @@ The pieces:
      group holds more than half of them (`v23.attacher`);
    - a finished group of LARGE or more statements about no move is divided by the same consensus, run on
      it alone (`divide`), unless a piece would be a single statement;
+   - a lone ending statement joins the other ending statements if they read a fluent it reads (`place_endings`);
+   - a statement that reads a move naming no piece is about no piece, whatever else it mentions
+     (`v2.rule_keys`): what arms every bishop after any piece's move is a rule about moving;
    - a permission is linked to the `next` rules that read its move and the helpers those use, not to
      statements that only tell a player something (`carriers`, `graph._legality_edges`).
 """
@@ -520,6 +523,8 @@ def category_names(forms):
         h = t[0]
         if h in ('not', 'or', 'and'):
             return (h,) + tuple(lit(c) for c in t[1:])
+        if h == 'knows' and len(t) in (2, 3):       # GDL-III: its last argument is a condition, not a term
+            return (h,) + tuple(term(c) for c in t[1:-1]) + (lit(t[-1]),)
         if h in _KEY_REL:
             return (h,) + tuple(term(c) for c in t[1:])
         return ('r:' + h,) + tuple(term(c) for c in t[1:])
@@ -573,6 +578,10 @@ def map_back(grouping, ranked, nodes):
     grouping.core = [frozenset(_remap(g, m)) for g in grouping.core]
     grouping.node_ids = [m.get(i, i) for i in grouping.node_ids]
     grouping.info = _remap(grouping.info, m)
+    by_position = {r.index: o.index for r, o in zip(ranked, nodes)}
+    for name in ('views', 'set_aside'):                 # positions, not ids
+        if grouping.info.get(name):
+            grouping.info[name] = sorted(by_position[i] for i in grouping.info[name])
     if hasattr(grouping, 'candidates'):
         grouping.candidates = [_remap(c, m) for c in grouping.candidates]
         grouping.contexts = [_remap(c, m) for c in grouping.contexts]
@@ -599,11 +608,12 @@ RankedNode = _ranked_class()
 
 
 def fluent(node):
-    """The fluent a `next` rule sets, else None."""
+    """The fluent a `next` rule sets, else None; None too for `next(F)`, which sets any."""
     head = node.raw[1] if isinstance(node.raw, tuple) and node.raw[0] == '<=' else node.raw
     if not (isinstance(head, tuple) and head[0] == 'next'):
         return None
-    return head[1][0] if isinstance(head[1], tuple) else head[1]
+    name = head[1][0] if isinstance(head[1], tuple) else head[1]
+    return None if name.startswith('?') else name
 
 
 def shared_rules(families, nodes):
@@ -669,12 +679,13 @@ def named_by_move(node):
 
 
 def carriers(nodes):
-    """Ids of the `next` rules and of every helper one of them uses, directly or through other helpers."""
+    """Ids of the statements that set the state (`next` rules, and helpers read as such) and of every helper
+    one of them uses, directly or through other helpers."""
     defines = collections.defaultdict(list)
     for n in nodes:
         if n.head_kind == 'derived' and n.head_predicate:
             defines[n.head_predicate].append(n)
-    todo = [n for n in nodes if n.head_kind == 'fluent_write']
+    todo = [n for n in nodes if n.fluents_written and n.head_kind != 'fluent_init' or n.head_kind == 'fluent_write']
     seen = {n.node_id for n in todo}
     while todo:
         for name in todo.pop().body_predicates:
@@ -700,34 +711,106 @@ def whole_definitions(pieces, nodes):
     return [frozenset(p) for p in out]
 
 
-def divide(groups, nodes, seed):
-    """Piece 12: every group of LARGE or more statements, none of them about a single move, in the pieces the
-    consensus finds in it alone. The consensus leaves some statements in no piece; they are placed by the step
-    that places such statements in the whole game (`v2.attach`); then pieces that share a definition are joined
-    (`whole_definitions`). A group stays whole if there is one piece or a
-    piece would be a single statement. Every statement stays in a group."""
+def users_in(nodes):
+    """{statement: the statements that use the relation it defines}. Unlike `v2.callers_of`, facts count."""
+    from lgref.identify import v2
+    by_name = collections.defaultdict(set)
+    for n in nodes:
+        for name in n.body_predicates:
+            by_name[name].add(n.node_id)
+    return {n.node_id: by_name[n.head_predicate] if n.head_kind not in v2._NOT_DEFINITIONS else set()
+            for n in nodes}
+
+
+def gather(pieces, nodes, users):
+    """The pieces, each one all of whose users among them are in ONE other piece joined to it, until nothing
+    changes: what a board state records is one rule, not a piece for each mark. A piece that is mostly facts (a
+    table) stays apart, unless it is a single statement. Each round joins all such pieces at once: no order."""
+    facts = {n.node_id for n in nodes if n.head_kind == 'fact'}
+    pieces = [set(p) for p in pieces]
+    while True:
+        to = {}
+        for k, piece in enumerate(pieces):
+            use = set().union(*(users[s] for s in piece)) - piece
+            where = [j for j, other in enumerate(pieces) if j != k and use & other]
+            if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)):
+                to[k] = where[0]
+        if not to:
+            return [frozenset(p) for p in pieces]
+        root = list(range(len(pieces)))
+
+        def find(k):
+            while root[k] != k:
+                k = root[k]
+            return k
+        for a, b in to.items():
+            low, high = sorted((find(a), find(b)))
+            root[high] = low
+        joined = collections.defaultdict(set)
+        for k, piece in enumerate(pieces):
+            joined[find(k)] |= piece
+        pieces = list(joined.values())
+
+
+def divide(groups, nodes, seed, view=None):
+    """Piece 12: every group of LARGE or more statements, none of them about a single move (read in `view`, the
+    reading the grouping used), in the pieces the consensus finds in it alone.
+    1. The consensus leaves some statements in no piece; they are placed by the step that places such statements
+       in the whole game (`v2.attach`).
+    2. Pieces that share a definition are joined (`whole_definitions`), then a piece used by one other piece only
+       joins it (`gather`).
+    3. A piece of one statement goes to the one group or piece that holds all its users.
+    The group stays whole if there is one piece, or a piece of one statement has nowhere to go. Every
+    statement stays in a group. All decided on the groups as given."""
     from lgref.identify import cluster, v2
     from lgref.identify.graph import ClauseGraph
-    keys, out, links = v2.rule_keys(nodes, exclusions=True, parts=True), [], None
-    for g in groups:
-        pieces = []
-        if len(g) >= LARGE and not any(s in keys for s in g):
-            part = [n for n in nodes if n.node_id in g]
-            pieces = [frozenset(p) for p in v2.consensus_partition(part, v2.co_assignment(part, seed=seed))]
-            left = sorted(set(g) - set().union(*pieces)) if pieces else []
-            if left:
-                links = links or cluster.weighted_graph(ClauseGraph(list(nodes)), v2.WEIGHTS)
-                placed, _tied, _alone = v2.attach(
-                    pieces + [frozenset([s]) for s in left], frozenset(), [n.node_id for n in part], links,
-                    texts=v2.structural_keys(nodes), strict=True, secondary=True, pool_unkeyed=set(),
-                    pool_nodes=nodes)
-                pieces = [frozenset(p) for p in placed]
-            pieces = whole_definitions(pieces, part)
-        divided = len(pieces) > 1 and min(map(len, pieces)) > 1
-        if divided and frozenset().union(*pieces) != frozenset(g):
-            raise ValueError('dividing a group lost a statement')
-        out += pieces if divided else [g]
+    keys = v2.rule_keys(view if view is not None else nodes, exclusions=True, parts=True)
+    groups = [frozenset(g) for g in groups]
+    large = {g for g in groups if len(g) >= LARGE and not any(s in keys for s in g)}
+    users, links, parts = users_in(nodes), None, {}
+    for g in large:
+        part = [n for n in nodes if n.node_id in g]
+        pieces = [frozenset(p) for p in v2.consensus_partition(part, v2.co_assignment(part, seed=seed))]
+        left = sorted(g.difference(*pieces)) if pieces else []
+        if left:
+            links = links or cluster.weighted_graph(ClauseGraph(list(nodes)), v2.WEIGHTS)
+            pieces = [frozenset(p) for p in v2.attach(
+                pieces + [frozenset([s]) for s in left], frozenset(), [n.node_id for n in part], links,
+                texts=v2.structural_keys(nodes), strict=True, secondary=True, pool_unkeyed=set(),
+                pool_nodes=nodes)[0]]
+        pieces = gather(whole_definitions(pieces, part), part, users)
+        if sum(len(p) > 1 for p in pieces) > 1:
+            parts[g] = pieces
+
+    def home(s, among):
+        """The one group of `among` (without s) that holds all users of s, or None."""
+        found = [h for h in among if s not in h and users[s] <= h] if users[s] else []
+        return found[0] if len(found) == 1 else None
+    level = [p for g in groups for p in parts.get(g, [g]) if len(p) > 1 or g not in parts]
+    for g in [g for g in parts if any(len(p) == 1 and home(*p, level) is None for p in parts[g])]:
+        del parts[g]                                        # a lone statement with nowhere to go: left whole
+    level = [p for g in groups for p in parts.get(g, [g]) if len(p) > 1 or g not in parts]
+    lone, out = [s for pieces in parts.values() for p in pieces if len(p) == 1 for s in p], list(level)
+    for s in lone:
+        out[level.index(home(s, level))] |= {s}
+    if set().union(*out) != set().union(*groups):
+        raise ValueError('dividing a group lost a statement')
     return out
+
+
+def place_endings(nodes, groups):
+    """Piece 12: a lone `terminal` or `goal` statement joins the one group of two or more that holds such
+    statements, if one of them reads a fluent it reads: the pile is empty, so the game is over and the player who
+    emptied it wins. Otherwise it is left to `v23_lone.place_lone`. All decided on the groups as given."""
+    from lgref.identify import v23_lone
+    ends = {n.node_id for n in nodes if n.head_kind in ('terminal', 'goal')}
+    groups, reads = [frozenset(g) for g in groups], v23_lone.Flow(nodes).reads
+    homes = [g for g in groups if len(g) > 1 and g & ends]
+    if len(homes) != 1:
+        return groups
+    lone = {s for g in groups if len(g) == 1 for s in g & ends
+            if any(reads.get(s, set()) & reads.get(e, set()) for e in homes[0] & ends)}
+    return [g | lone if g == homes[0] else g for g in groups if not (len(g) == 1 and g <= lone)]
 
 
 def place_waiting(nodes, view, groups):

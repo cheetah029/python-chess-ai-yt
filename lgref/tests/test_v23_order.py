@@ -245,7 +245,7 @@ def _positions(method, game):
 @pytest.mark.parametrize('game', DEV)
 def test_c3f12l_pinned(game):
     """The groups the checks and the blind reviewers saw (2026-12-25: seven games changed when a statement's own
-    move came first). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
+    move came first, and race_dice when a permission lost its link to `sees`). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
     conclusion ties; tools/sweep3c/variants.py): order-free start, symmetrized counts, tie rules,
     old bugs #11 and #76 corrected, and fluent writers in their own namespace."""
     assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]
@@ -555,6 +555,7 @@ def test_category_names_mutation(monkeypatch):
     from ggp.infix import parse_infix
     from lgref.bench import catalog
     monkeypatch.setattr(v23_order, 'category_names', lambda forms: list(forms))
+    monkeypatch.setattr(v23_order, 'place_endings', lambda nodes, groups: groups)      # it would repair the split
     forms = parse_infix(open(catalog.game_path('nim')).read())
     clashed = _clash(forms, 'empty_pile', 'take', '4')
     ident = list(range(len(forms)))
@@ -1108,3 +1109,191 @@ def test_dividing_a_group_keeps_each_definition_whole(monkeypatch):
         got = {frozenset(at[s] for s in g) for g in v23_order.divide([frozenset(at)], nodes, 0)}
     assert got == {frozenset(range(8)), frozenset({8, 9, 10})}
 
+
+def test_a_move_without_a_subject_gives_its_rules_none():
+    from lgref.identify import v2, v23_order
+    nodes, at = _nodes_of("""
+        legal(p, move(queen, X)) :- true(cell(X, queen))
+        legal(p, move(bishop, X)) :- true(cell(X, bishop))
+        next(armed(Y)) :- does(p, move(K, X)) & true(cell(Y, bishop))
+        next(moved(K)) :- does(p, move(K, X))
+    """)
+    old = {at[s]: k for s, k in v2.rule_keys(nodes, exclusions=True).items()}
+    with v23_order.scope():
+        new = {at[s]: k for s, k in v2.rule_keys(nodes, exclusions=True).items()}
+    assert old[2] == ('move', 'bishop') and old[3] == ('move', None)
+    assert new == {0: ('move', 'queen'), 1: ('move', 'bishop'), 2: ('move', None), 3: ('move', None)}
+
+
+GATHER = """
+    state(X) :- mark(X) & frozen(X)
+    state(X) :- step(X, X)
+    mark(X) :- true(at(X))
+    mark(X) :- true(on(X))
+    frozen(X) :- true(ice(X))
+    frozen(X) :- step(X, X)
+    step(1, 2)
+    step(2, 3)
+    far(X) :- step(X, X)
+    first(1)
+"""
+
+
+def test_pieces_one_piece_uses_join_it_but_tables_stay_apart():
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of(GATHER)
+    ids = {i: s for s, i in at.items()}
+    users = v23_order.users_in(nodes)
+    assert {at[s] for s in users[ids[6]]} == {1, 5, 8} and users[ids[9]] == set()
+
+    def gathered(*pieces):
+        got = v23_order.gather([{ids[i] for i in p} for p in pieces], nodes, users)
+        return {frozenset(at[s] for s in p) for p in got}
+    state, mark, frozen, step = {0, 1}, {2, 3}, {4, 5}, {6, 7}
+    assert gathered(state, mark, frozen, step) == {frozenset(range(6)), frozenset(step)}        # a table
+    assert gathered(step, frozen, mark, state) == {frozenset(range(6)), frozenset(step)}        # in any order
+    assert gathered(state, mark, frozen, step, {8}) == {frozenset(range(6)), frozenset(step), frozenset({8})}
+
+
+def test_a_lone_piece_goes_to_the_group_that_uses_it(monkeypatch):
+    from lgref.identify import v2, v23_order
+    nodes, at = _nodes_of("""
+        a(1)
+        a(2)
+        a(3)
+        b(1)
+        b(2)
+        b(3)
+        first(1)
+        start(X) :- first(X)
+        begin :- first(1)
+    """)
+    ids = {i: s for s, i in at.items()}
+    monkeypatch.setattr(v23_order, 'LARGE', 7)
+    monkeypatch.setattr(v2, 'consensus_partition', lambda part, together: [
+        [ids[0], ids[1], ids[2]], [ids[3], ids[4], ids[5]]])
+    monkeypatch.setattr(v2, 'attach', lambda level, *a, **k: ([set(x) for x in level], [], 0))
+    large, user = frozenset(ids[i] for i in range(7)), frozenset({ids[7], ids[8]})
+
+    def divided(groups):
+        with v23_order.scope():
+            return {frozenset(at[s] for s in g) for g in v23_order.divide(groups, nodes, 0)}
+    assert divided([large, user]) == {frozenset({0, 1, 2}), frozenset({3, 4, 5}), frozenset({6, 7, 8})}
+    monkeypatch.setattr(v23_order, 'LARGE', 2)                                      # its users' group is divided too
+    monkeypatch.setattr(v2, 'consensus_partition', lambda part, together: [
+        [n.node_id for n in part if at[n.node_id] in p] for p in ({0, 1, 2}, {3, 4, 5}, {7, 8})
+        if any(at[n.node_id] in p for n in part)])
+    assert divided([large, user]) == {frozenset({0, 1, 2}), frozenset({3, 4, 5}), frozenset({6, 7, 8})}
+    monkeypatch.setattr(v23_order, 'LARGE', 7)
+    split = [large, frozenset({ids[7]}), frozenset({ids[8]})]                       # two groups use it: left whole
+    assert divided(split) == {frozenset(range(7)), frozenset({7}), frozenset({8})}
+
+
+# ---- the independent review of 2026-12-25 (#653): one test per finding that was repaired
+
+def test_knows_reads_the_relation_it_contains():
+    from lgref.identify import v23_order
+    from lgref.identify.clauses import normalize
+    forms = [n.raw for n in _nodes_of("""
+        muddy(X) :- true(dirt(X))
+        legal(R, yes) :- role(R) & knows(R, muddy(R))
+        legal(R, no) :- role(R) & ~knows(R, muddy(R))
+        next(told(X)) :- knows(muddy(X))
+    """)[0]]
+    plain, named = normalize(forms), None
+    with v23_order.scope():
+        named = v23_order.category_names(forms)
+        nodes = normalize(named)
+    assert named[1][3] == ('knows', '?r', ('r:muddy', '?r')) and named[3][2] == ('knows', ('r:muddy', '?x'))
+    for old, new in zip(plain, nodes):
+        assert {'r:' + b for b in old.body_predicates if b not in ('role',)} == {
+            b for b in new.body_predicates if b != 'role'}, old.raw
+        assert len(old.knowledge_read) == len(new.knowledge_read)
+
+
+def test_next_of_a_variable_sets_no_one_fluent():
+    from lgref.identify import v23_order
+    nodes, _ = _nodes_of('next(F) :- does(p, go(X)) & keep(F)\nnext(at(X)) :- does(p, go(X))\nnext(on) :- true(on)')
+    assert [v23_order.fluent(n) for n in nodes] == [None, 'at', 'on']
+    lines = ['role(p)', 'next(F) :- stay(F) & keep(F)']
+    for i in range(4):
+        lines += ['legal(p, go%d(X)) :- true(at(X))' % i, 'next(F) :- does(p, go%d(X)) & keep(F)' % i]
+    assert _shared('\n'.join(lines)) == set()
+
+
+def test_a_helper_two_next_rules_pass_on_still_carries_the_move():
+    from lgref.identify import v23, v23_order
+    nodes, at = _nodes_of("""
+        legal(r, a(X)) :- c(X)
+        c(1)
+        upd(X) :- does(r, a(X)) & c(X)
+        next(p(X)) :- upd(X)
+        next(q(X)) :- upd(X)
+        sees(r, X) :- does(r, a(X))
+    """)
+    with v23_order.scope():
+        view, _views, aside = v23.analyse(nodes, v23.RULES_C3F12L, with_twins=True)
+        keep = [n for n in view if n.index not in aside]
+        assert 2 in {at[s] for s in v23_order.carriers(keep)} and 5 not in {at[s] for s in v23_order.carriers(keep)}
+
+
+def test_a_definition_with_a_statement_in_two_groups_does_not_depend_on_their_order():
+    from lgref.identify import cluster, v2, v23_order
+    from lgref.identify.graph import ClauseGraph
+    nodes, at = _nodes_of("""
+        h(X) :- a(X)
+        h(X) :- b(X)
+        h(X) :- c(X)
+        a(X) :- true(k(X))
+        a(X) :- true(l(X))
+        b(X) :- true(m(X))
+        b(X) :- true(n(X))
+    """)
+    ids = {i: s for s, i in at.items()}
+    one, two = {ids[i] for i in (0, 1, 3, 4)}, {ids[i] for i in (0, 2, 5, 6)}
+
+    def whole(groups):
+        g = cluster.weighted_graph(ClauseGraph(nodes), v2.WEIGHTS)
+        out = v2.definitions_whole([set(x) for x in groups], nodes, set(), g, v2.structural_keys(nodes),
+                                   pure_only=True, round6=True)
+        return {frozenset(at[s] for s in x) for x in out}
+    with v23_order.scope():
+        assert whole([one, two]) == whole([two, one])
+        assert any({0, 1, 2} <= x for x in whole([one, two]))
+
+
+def test_the_display_notes_name_the_final_groups():
+    from lgref.bench import catalog
+    from lgref.bench.experiments import grouping_for
+    from lgref.identify import v2
+    nodes, _ = _nodes_of(open(catalog.game_path('breakthrough')).read())
+    g = grouping_for('lgref_v23_c3f12l', nodes, 0)
+    assert g.info['also_used_by'] == v2.also_used_by(nodes, g.groups)
+    assert g.info['fact_headings'] == v2.fact_headings(nodes, g.groups)
+    assert not any(name.startswith(('f:', 'r:')) for name in g.info['fact_headings'])
+    for s, others in g.info['also_used_by'].items():
+        assert all(k < len(g.groups) for k in others)
+
+
+ENDINGS = """
+    terminal :- true(pile(0))
+    goal(p, 100) :- true(pile(0)) & true(control(p))
+    goal(p, 0) :- true(pile(0)) & ~true(control(p))
+    legal(p, take) :- true(control(p))
+    next(pile(M)) :- does(p, take) & true(pile(N)) & succ(M, N)
+"""
+
+
+@pytest.mark.parametrize('text, groups, want', [
+    (ENDINGS, [[0], [1, 2], [3, 4]], [[0, 1, 2], [3, 4]]),
+    (ENDINGS.replace('terminal :- true(pile(0))', 'terminal :- true(step(4))'), [[0], [1, 2], [3, 4]],
+     [[0], [1, 2], [3, 4]]),                                        # the clock ends the game: another rule
+    (ENDINGS, [[0], [1], [2], [3, 4]], [[0], [1], [2], [3, 4]]),     # no group of ending statements
+])
+def test_a_lone_ending_joins_the_others_if_they_read_the_same(text, groups, want):
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of(text)
+    ids = {i: s for s, i in at.items()}
+    with v23_order.scope():
+        got = v23_order.place_endings(nodes, [{ids[i] for i in g} for g in groups])
+    assert sorted(sorted(at[s] for s in g) for g in got) == want
