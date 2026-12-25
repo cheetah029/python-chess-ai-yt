@@ -236,11 +236,13 @@ class ClauseGraph(object):
                 self._add('shared_state', a, b, directed=False)
 
     def _legality_edges(self):
-        """Undirected: `legal` clause <-> `next` clause for one action.
+        """Undirected: `legal` clause <-> every clause that reads its action.
 
         These communicate only through `does`, which the game manager
         supplies, so no predicate edge ever links them — yet permitting an
-        action and carrying it out are one provision.
+        action and carrying it out are one provision. The clause is usually a
+        `next`, but a helper, a `sees` or a `goal` that reads the action is linked
+        too. Linking `next` only was tested for V2.3 and not adopted (#648).
         """
         legal_by_action = collections.defaultdict(list)
         next_by_action = collections.defaultdict(list)

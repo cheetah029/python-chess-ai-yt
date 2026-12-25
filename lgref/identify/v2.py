@@ -1698,6 +1698,9 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
                                              shape=family_shape, nodes=nodes,
                                              only=_only,
                                              positive=family_positive)
+            from lgref.identify import v23_order
+            if v23_order.active():              # V2.3 final amendment (#653): a statement's own move comes first
+                families = {s: f for s, f in families.items() if s not in keys}
             keys.update(families)
         adjacency = None
         if connected:                       # V2.3 amendment 9 (F1)

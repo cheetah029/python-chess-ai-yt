@@ -841,3 +841,54 @@ def test_a_copied_helper_keeps_the_fact_groups_of_light_cycles():
     # and the riders' starting cells tell those apart. So each stays its own group.
     assert {frozenset(range(3, 8)), frozenset(range(8, 12)), frozenset(range(45, 50)),
             frozenset(range(50, 54))} <= groups
+
+
+TWO_MOVES = """
+    role(p)
+    init(at(1))
+    legal(p, walk(X, Y)) :- true(at(X)) & succ(X, Y)
+    legal(p, leap(X, Y)) :- true(at(X)) & succ(X, Z) & succ(Z, Y)
+    left(X) :- does(p, walk(X, Y))
+    left(X) :- does(p, leap(X, Y))
+    next(at(Y)) :- does(p, walk(X, Y))
+    next(at(Y)) :- does(p, leap(X, Y))
+    succ(1, 2)
+    succ(2, 3)
+    succ(3, 4)
+    next(moved) :- does(p, walk(X, Y))
+    terminal :- true(at(4))
+    goal(p, 100) :- true(at(4))
+"""
+
+
+def _indexed(text, method):
+    from ggp.infix import parse_infix
+    from lgref.bench.experiments import grouping_for
+    from lgref.identify.clauses import normalize
+    nodes = normalize(parse_infix(text))
+    at = {n.node_id: n.index for n in nodes}
+    return [{at[s] for s in g} for g in grouping_for(method, nodes, 0).groups]
+
+
+def test_rules_that_read_alike_stay_with_their_own_move():
+    from ggp.infix import parse_infix
+    from lgref.identify import v2
+    from lgref.identify.clauses import normalize
+    nodes = normalize(parse_infix(TWO_MOVES))
+    at = {n.node_id: n.index for n in nodes}
+    assert {at[s] for s in v2.action_families(nodes)} == {4, 5, 6, 7}     # they do read alike
+    groups = _indexed(TWO_MOVES, 'lgref_v23_c3f12l')
+    assert any({2, 4, 6} <= g for g in groups) and any({3, 5, 7} <= g for g in groups)
+    assert not any({4, 5} <= g or {6, 7} <= g for g in groups)
+
+
+def test_older_versions_still_group_rules_that_read_alike():
+    groups = _indexed(TWO_MOVES, 'lgref_v22')
+    assert any({4, 5} <= g for g in groups) or any({6, 7} <= g for g in groups)
+
+
+def test_advance_and_capture_are_whole_in_breakthrough():
+    from lgref.bench import catalog
+    groups = _indexed(open(catalog.game_path('breakthrough')).read(), 'lgref_v23_c3f12l')
+    assert any({10, 11, 12, 13, 14} <= g for g in groups) and any({19, 20, 21, 22, 23} <= g for g in groups)
+    assert not any({10, 19} <= g for g in groups)

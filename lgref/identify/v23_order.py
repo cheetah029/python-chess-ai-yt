@@ -59,6 +59,14 @@ The pieces:
 10. The consensus runs (`RUNS`) and share (`SHARE`): 32 and 0.95 instead of 12k's 16 and 0.9, which
    were tuned under the file-order start. Chosen from runs 16/32/64 x share 0.85/0.9/0.95: the
    fewest runs at which the most development games keep 12k's groups (64 gives the same groups).
+   They were chosen before the averaging was corrected (piece 4) and before piece 11; every other pair was
+   tried again on the final method (docs/paper-a/runs/final_screen/).
+11. A statement's own move comes first (2026-12-25). V2.2 took statements that read alike under different
+   moves (`v2.action_families`) out of their moves' groups: "the old square empties" for a step and for a
+   capture were one group, and neither move was whole. A family now forms only among statements about no
+   single move. All three blind reviewers preferred it on all 7 development games it changes and on Royal
+   Chess; what is lost is one group for a rule that several moves share, such as royal status following
+   the queen (docs/paper-a/runs/final_screen/).
 """
 import collections
 import contextlib
