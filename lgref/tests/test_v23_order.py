@@ -1035,12 +1035,13 @@ def test_a_shared_rule_takes_in_how_its_fluent_stays():
 
 def test_only_large_groups_about_no_move_are_divided(monkeypatch):
     from lgref.identify import v23_order
-    tables = ['%s(%d, %d)' % (t, i, i + 1) for t in ('left', 'right') for i in range(5)]
+    # of different sizes: two tables that mirror each other would be one group (`join_mirrors`)
+    tables = ['%s(%d, %d)' % (t, i, i + 1) for t, size in (('left', 5), ('right', 7)) for i in range(size)]
     nodes, at = _nodes_of('\n'.join(tables))
     whole = [frozenset(n.node_id for n in nodes)]
     with v23_order.scope():
-        assert v23_order.divide(whole, nodes, 0) == whole                          # 10 statements: left alone
-        monkeypatch.setattr(v23_order, 'LARGE', 10)
+        assert v23_order.divide(whole, nodes, 0) == whole                          # 12 statements: left alone
+        monkeypatch.setattr(v23_order, 'LARGE', 12)
         got = v23_order.divide(whole, nodes, 0)
     assert len(got) > 1 and min(map(len, got)) > 1 and frozenset().union(*got) == whole[0]
     assert not any({at[s] < 5 for s in g} == {True, False} for g in got)
