@@ -73,7 +73,8 @@ The pieces:
 12. Reading Royal Chess's groups gave these (2026-12-25; docs/paper-a/runs/final_screen/):
    - a statement's subject is the one its own move names (`named_by_move`): `move(queen, ...)` is about the
      queen, also when its conditions mention the rook whose steps she borrows;
-   - a permission left over never joins a group about another move that has an effect (`v2.attach`);
+   - the permission of a move that nothing reads leaves a group about another move for the one group that
+     changes what the permission reads (`place_waiting`): `noop` goes with whose turn it is;
    - a helper is split by piece only if some piece has two or more of its statements (`v2.subject_parts`);
    - a statement that only passes on a helper joins the group with most of that helper's rules only if that
      group holds more than half of them (`v23.attacher`);
@@ -694,3 +695,30 @@ def divide(groups, nodes, seed):
             pieces = [frozenset(p) for p in v2.consensus_partition(part, v2.co_assignment(part, seed=seed))]
         out += pieces if len(pieces) > 1 and min(map(len, pieces)) > 1 else [g]
     return out
+
+
+def place_waiting(nodes, view, groups):
+    """Piece 12: a `legal` rule whose move no statement reads, in a group about one other move that some
+    statement reads, goes to the one group that changes a fluent it reads; it stays if there are none or
+    several. The moves are read in `view` (the reading the grouping used), the fluents in `nodes`. All
+    decided on the groups as given."""
+    from lgref.identify import v2, v23_lone
+    keys, flow = v2.rule_keys(view, exclusions=True, parts=True), v23_lone.Flow(nodes)
+    effects = set().union(*(n.actions_read for n in view))
+    groups, moves = [set(g) for g in groups], []
+    for n in view:
+        s = n.node_id
+        if n.head_kind != 'legal' or not n.action_type or n.action_type in effects:
+            continue
+        home = [k for k, g in enumerate(groups) if s in g]
+        if len(home) != 1:
+            continue
+        others = {keys[x][0] for x in groups[home[0]] if x != s and x in keys}
+        writers = [k for k, g in enumerate(groups) if k != home[0]
+                   and any(flow.writes.get(x, set()) & flow.reads.get(s, set()) for x in g)]
+        if len(others) == 1 and others & effects and len(writers) == 1:
+            moves.append((s, home[0], writers[0]))
+    for s, old, new in moves:
+        groups[old].discard(s)
+        groups[new].add(s)
+    return [frozenset(g) for g in groups if g]

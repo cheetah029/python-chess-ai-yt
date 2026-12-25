@@ -999,27 +999,28 @@ def test_a_permission_is_linked_to_what_carries_the_move_out():
         assert links() == {(0, 1)}
 
 
-def test_a_waiting_move_does_not_join_another_moves_group():
-    """noop is legal for the player who is not to move; nothing reads it."""
-    text = """
-        role(a)
-        role(b)
-        other(a, b)
-        other(b, a)
-        init(control(a))
-        init(at(1))
-        legal(P, noop) :- true(control(Q)) & other(Q, P)
-        legal(P, walk(X, Y)) :- true(control(P)) & true(at(X)) & step(X, Y)
-        next(at(Y)) :- does(P, walk(X, Y))
-        next(track(X)) :- does(P, walk(X, Y)) & true(control(P))
-        next(control(Q)) :- true(control(P)) & other(P, Q)
-        step(1, 2)
-        step(2, 1)
-        terminal :- true(track(2))
-        goal(P, 50) :- true(at(P))
-    """
-    groups = _indexed(text, 'lgref_v23_c3f12l')
-    assert not any(6 in g and g & {7, 8, 9} for g in groups)
+WAITING = """
+    legal(P, noop) :- role(P) & ~true(control(P))
+    legal(P, walk(X, Y)) :- true(control(P)) & step(X, Y)
+    next(at(Y)) :- does(P, walk(X, Y))
+    next(control(Q)) :- true(control(P)) & other(P, Q)
+    turn(P) :- true(control(P))
+"""
+
+
+@pytest.mark.parametrize('extra, moved', [
+    ('', True),
+    ('next(rested(P)) :- does(P, noop)', False),                     # noop has an effect of its own
+    ('next(control(P)) :- true(control(P)) & true(paused)', False),  # two groups change `control`
+])
+def test_a_waiting_move_goes_with_what_it_reads(extra, moved):
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of(WAITING + extra)
+    ids = {i: s for s, i in at.items()}
+    groups = [frozenset(ids[i] for i in g) for g in ([0, 1, 2], [3, 4], [5]) if set(g) <= set(ids)]
+    with v23_order.scope():
+        got = {frozenset(at[s] for s in g) for g in v23_order.place_waiting(nodes, nodes, groups)}
+    assert ({0, 3, 4} in got) == moved and ({0, 1, 2} in got) == (not moved)
 
 
 def test_a_shared_rule_takes_in_how_its_fluent_stays():
@@ -1062,4 +1063,3 @@ def test_a_statement_that_passes_on_a_helper_needs_most_of_its_rules():
         half = attach([{ids[1], ids[2]}, {ids[3]}, {ids[4]}])
         most = attach([{ids[1], ids[2], ids[3]}, {ids[4]}])
     assert {ids[0]} in half and {ids[i] for i in range(4)} in most
-

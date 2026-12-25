@@ -950,6 +950,8 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
         shown = [frozenset(g) for g in groups if g and not (setup and frozenset(g) == setup)]
         if any(g != c for g, c in zip(groups, core)):
             raise ValueError('12k expects core == groups (as 12j gives)')
+        if v23_order.active():                          # V2.3 final amendment (#653)
+            shown = v23_order.place_waiting(nodes if nodes is not None else view, view, shown)
         placed, new_setup, moves = v23_lone.place_lone(nodes if nodes is not None else view,
                                                        shown, setup)
         if v23_order.active():                          # V2.3 final amendment (#653)

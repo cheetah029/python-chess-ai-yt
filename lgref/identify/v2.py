@@ -1187,7 +1187,7 @@ def _secondary(fragment, tied, big, g):
 
 def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
            secondary=False, action_keys=None, pool_unkeyed=None,
-           pool_mode=None, pool_nodes=None, move_keys=None):
+           pool_mode=None, pool_nodes=None):
     """C11' (V2.2, SUBJECTIVE SUPPORT ONLY; lgref-v22-declaration.md),
     the completion that never fuses groups.
 
@@ -1245,26 +1245,12 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
         found = {action_keys[o] for o in other if action_keys.get(o)}
         return mine is not None and len(found) == 1 and mine not in found
 
-    permits, effects = set(), set()
-    if order_free and move_keys is not None:    # V2.3 final amendment (#653)
-        permits = {n.node_id for n in pool_nodes if n.head_kind == 'legal'}
-        effects = set().union(*(n.actions_read for n in pool_nodes))
-
-    def elsewhere(f, other):
-        """V2.3 final amendment: a permission, and `other` is about one other move, which has an effect."""
-        if f not in permits or f not in move_keys:
-            return False
-        found = {move_keys[o] for o in other if move_keys.get(o)}
-        return len(found) == 1 and move_keys[f] not in found and next(iter(found))[0] in effects
-
     def best_of(f, targets):
         best, tied = None, []
         for j, other in enumerate(targets):
             if f in other:
                 continue
             if action_keys is not None and foreign(f, other):
-                continue
-            if elsewhere(f, other):
                 continue
             a = affinity_weight(frozenset([f]), other, None, g)
             if a <= (0.0,):
@@ -1744,8 +1730,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             pool_mode=(pool_unkeyed if pool_unkeyed in ('owns', 'static',
                                                         'owns_frame',
                                                         'owns_frame_tie')
-                       else None), pool_nodes=nodes,          # 12a′
-            move_keys=rule_keys(nodes, exclusions=round5, parts=round6))
+                       else None), pool_nodes=nodes)          # 12a′
         if majority == 'alone':                     # amendment 4 (iii)
             attached = place_alone(attached, setup, keys, nodes)
         if round5:                                  # amendment 6 (2)
