@@ -257,13 +257,24 @@ def test_look_alikes_that_are_not_interchangeable():
     assert forms['33'] != forms['6'] and forms['345'] != forms['12']
 
 
-def test_an_alias_that_fits_two_ways_gets_none():
+def test_an_alias_that_fits_one_base_in_two_ways_keeps_that_base():
+    """`v` fits only `b`, by dropping either argument: which base it varies is not in doubt. `u`, built on
+    `v`, is tried with both fits, so the order of `v`'s arguments changes nothing."""
     rules = [('<=', ('b', '?x'), ('t', '?x')), ('<=', ('v', '?x', '?y'), ('t', '?x'), ('t', '?y')),
              ('<=', ('c', '?x'), ('b', '?x')), ('<=', ('u', '?x', '?z'), ('v', '?x', '1'))]
     swapped = [('<=', ('v', '?y', '?x'), ('t', '?x'), ('t', '?y')) if r[1][0] == 'v' else r for r in rules]
     swapped[3] = ('<=', ('u', '?x', '?z'), ('v', '1', '?x'))
     with v23_order.scope():
-        assert clauses.detect_predicate_aliases(rules) == clauses.detect_predicate_aliases(swapped)
+        got = clauses.detect_predicate_aliases(rules)
+        assert got == clauses.detect_predicate_aliases(swapped) == clauses.detect_predicate_aliases(rules[::-1])
+    assert got['v'] == 'b' and got['u'] == 'c'
+
+
+def test_an_alias_that_fits_two_bases_gets_none():
+    rules = [('<=', ('a', '?x'), ('t', '?x')), ('<=', ('b', '?x'), ('t', '?x')),
+             ('<=', ('v', '?x', '?y'), ('t', '?x'), ('distinct', '?x', '?y'))]
+    with v23_order.scope():
+        assert clauses.detect_predicate_aliases(rules) == {} == clauses.detect_predicate_aliases(rules[::-1])
 
 
 def test_a_statement_read_differently_by_its_callers_stays_as_written():

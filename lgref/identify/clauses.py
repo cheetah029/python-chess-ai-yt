@@ -205,19 +205,27 @@ def detect_predicate_aliases(forms):
 
 
 def _aliases_unambiguous(clauses, arity, canon_base):
-    """V2.3 final amendment (#653): `detect_predicate_aliases` where a variant that fits in two or
-    more ways in one pass (two bases, or one base with other argument positions) gets NO base (instead of the first in file order), and keeps none
-    for the rest of the search. Every relation of a pass is judged by the variants found in the
-    passes before it, so the relations' order plays no part. The mutual-variant guard is unchanged."""
+    """V2.3 final amendment (#653): `detect_predicate_aliases` without a pick. A variant that fits two or
+    more BASES in one pass gets no base (instead of the first in file order), and keeps none for the rest
+    of the search. One that fits a single base with several sets of argument positions keeps that base:
+    which base it varies is not in doubt. Later relations built on it are tried with each of its fits.
+    Every relation of a pass is judged by the variants found in the passes before it, so the relations'
+    order plays no part. The mutual-variant guard is unchanged."""
     import itertools
-    found, dead = {}, set()
+    found, dead = {}, set()               # variant -> (base, [positions of the extra arguments, ...])
     changed = True
     while changed:
         changed, new = False, {}
         for variant in clauses:
             if variant in found or variant in dead:
                 continue
-            cands = []
+            called = set()
+            for _args, body in clauses[variant]:
+                _names_in(body, called)
+            open_ = sorted(n for n in called if n in found)
+            known = [dict(zip(open_, ((found[n][0], e) for n, e in zip(open_, pick))))
+                     for pick in itertools.product(*(found[n][1] for n in open_))]
+            fits = {}
             for base in clauses:
                 if base == variant or base in found and found[base][0] == variant:
                     continue
@@ -225,19 +233,24 @@ def _aliases_unambiguous(clauses, arity, canon_base):
                 if extra_n <= 0:
                     continue
                 for extra in itertools.combinations(range(arity[variant]), extra_n):
-                    trial = dict(found)
-                    trial[variant] = (base, extra)
-                    if _is_variant(clauses[variant], extra, canon_base[base], trial):
-                        cands.append((base, extra))     # every fit counts, also several of one base
-            if not cands:
-                continue
-            if len(cands) > 1:
+                    if any(_is_variant(clauses[variant], extra, canon_base[base],
+                                       dict(mapping, **{variant: (base, extra)})) for mapping in known):
+                        fits.setdefault(base, []).append(extra)
+            if len(fits) > 1:
                 dead.add(variant)
-                continue
-            new[variant] = cands[0]
-            changed = True
+            elif fits:
+                new[variant] = next(iter(fits.items()))
+                changed = True
         found.update(new)
     return {v: b for v, (b, _e) in found.items()}
+
+
+def _names_in(term, out):
+    if isinstance(term, tuple):
+        for t in term:
+            _names_in(t, out)
+    elif isinstance(term, str):
+        out.add(term)
 
 
 def _strip_variants(term, mapping):
