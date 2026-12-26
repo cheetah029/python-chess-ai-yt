@@ -1,6 +1,6 @@
 # Every known weakness of V2.3's groups, and what was tried (2026-12-25)
 
-For the final method code, 257967e. "Costs" are on the development games, the eight new games and Royal Chess.
+For the final method code, 4706df0. "Costs" are on the development games, the eight new games and Royal Chess.
 
 From four sources: the author's reading of all 59 Royal Chess groups against the whole rulebook, blind reviewers, the
 scores, and the audit. Royal Chess is not a development game; it was used here to find weak spots, so it is no evidence
@@ -76,7 +76,7 @@ Division sizes 20, 25, 30 and 40 were tried: 20 would divide the last ones but l
 - race_dice: everything about using the dice is one group of 43 statements.
 - othello4: the opponent facts sit with the scoring, though placing uses them too.
 - corridor: the two-square step is not apart from the ordinary step (8b).
-- race_dice: the place of one line (`stray`) is a toss-up between three groups and changes with the seed (7c).
+- race_dice: the place of one line (`stray`) is a toss-up between three groups (7c); in the final version it is the same at seeds 0 to 4.
 - The user decided that when the game ends and who wins are one rule. All three blind reviewers preferred two (7e). race_dice and light_cycles_3p keep two groups.
 
 ## Weaknesses in the scores and the evidence

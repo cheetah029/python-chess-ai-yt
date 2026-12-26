@@ -106,7 +106,7 @@ TABLE = {
                                               'every community they serve (hold_out_generic)', '', ''),
     'lgref/identify/cluster.py:483:2': (S, ARITY + ' (not(X))', '', ''),
     'lgref/identify/cluster.py:486:1': (S, 'a test site needs a body with something besides the test: ' + UNIQUE, '', ''),
-    'lgref/identify/cluster.py:629:1': (S, UNIQUE + ' (a guard used by exactly one unit)', '', ''),
+    'lgref/identify/cluster.py:632:1': (S, UNIQUE + ' (a guard used by exactly one unit)', '', ''),
     "lgref/identify/cluster.py:264:'weight'": (S, 'the networkx edge attribute name', '', ''),
     # ---- lgref/identify/graph.py
     'lgref/identify/graph.py:118:True': (S, OVERRIDDEN + ' where it matters: each edge type passes directed', '', ''),
@@ -573,7 +573,7 @@ _ALL = ('structural', 'an all-or-nothing check that stops at the first failure; 
                       'the order it checks in')
 _MAX = ('structural', 'a maximum search; ties are collected, not broken by order')
 NODE_LINES = {
-    'lgref/identify/cluster.py:512': ('structural', 'fills a set from every statement: no order'),
+    'lgref/identify/cluster.py:514': ('structural', 'fills a set from every statement: no order'),
     'lgref/identify/v2.py:688': ('part of', 'choice:o_parts_floor'),
     'lgref/identify/v23.py:490': _IDX,
     'lgref/identify/v23.py:1058': ('structural', 'each set-aside statement is placed on its own: only statements that '
@@ -588,7 +588,7 @@ NODE_LINES = {
     'lgref/identify/cluster.py:299': ('part of', 'lgref/identify/cluster.py:125:constant:0.25'),
     'lgref/identify/cluster.py:356': ('part of', 'lgref/identify/cluster.py:322:constant:0.03'),
     'lgref/identify/cluster.py:407': ('part of', 'choice:min_group_size'),
-    'lgref/identify/cluster.py:493': _SUB, 'lgref/identify/cluster.py:614': _SUB, 'lgref/identify/cluster.py:627': _IDX,
+    'lgref/identify/cluster.py:493': _SUB, 'lgref/identify/cluster.py:617': _SUB, 'lgref/identify/cluster.py:630': _IDX,
     'lgref/identify/graph.py:148': _IDX, 'lgref/identify/graph.py:189': _IDX, 'lgref/identify/graph.py:231': _IDX,
     'lgref/identify/graph.py:257': _IDX,
     'lgref/identify/graph.py:205': ('part of', 'lgref/identify/graph.py:65:constant:20'),

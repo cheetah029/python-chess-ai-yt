@@ -1779,7 +1779,7 @@ fix is adopted into V2.3 before the freeze. 12k (`lgref_v23_c3f12k`, `v23.RULES_
 version to freeze for the held-out and test runs. It replaces 12j's adoption record of 2026-12-19,
 subject to the proof above. Its scores go in `runs/final_12k/`.
 
-## Amendment 12l (2026-12-22 to 12-25, #653): no decision by order, name or arbitrary pick
+## Amendment 12l (2026-12-22 to 12-26, #653): no decision by order, name or arbitrary pick
 
 **User decision, 2026-12-22:** decisions that depend on the order of the statements are an unresolved
 V2.3 defect; the best alternative is adopted as part of V2.3, not as V2.4. V2.3 had been frozen as
@@ -1788,7 +1788,7 @@ V2.4"). No test-set or held-out result of the runs at e3e9d35 had been read by a
 times and row counts. 12k's runs are kept, and 12k is reported beside the final V2.3.
 
 **What changes.** 12l is 12k run inside `lgref.identify.v23_order.scope()`. Older methods never enter the scope.
-The method code is 257967e (2026-12-26). "Three repairs", "A statement's own move comes first" and "The last day" below
+The method code is 4706df0 (2026-12-26). "Three repairs", "A statement's own move comes first" and "The last day" below
 say what changed since 12l was first put forward at b44e2e7.
 
 | decision | 12k | 12l |
@@ -1869,7 +1869,7 @@ setup group (5 removal rules won, 2 lost) and a family needing two actions (mean
 one action is a third version, chosen after the second missed the mean by 0.000003; its reason did not change.
 Records: `runs/sweep_3c/extra/`.
 
-**Evidence on the development games (method code 257967e):**
+**Evidence on the development games (method code 4706df0):**
 
 | rewordings, 18 games x 17, five seeds, against | better | no difference | worse | mean |
 |---|---|---|---|---|
@@ -1898,7 +1898,9 @@ Records: `runs/sweep_3c/extra/`.
 
 **What speaks against it, disclosed:**
 - **It is better on average, not strictly better.** Four rewordings are worse than under 12k: race_dice `extract` -0.051, homestead `extract` -0.013 and
-  `unfold_cases` -0.002, breakthrough `successor_block` -0.0003. The first is worse than under C3F and V2.2 too. A fix of the two `extract` losses was found and refused, since
+  `unfold_cases` -0.002, breakthrough `successor_block` -0.0003. The first is worse than under C3F and V2.2 too, the last than under C3F.
+  Seven more have a lower mean than under 12k, though not at every seed, and count as "no difference": race_dice `successor_block` -0.026 and `guarded_successor` -0.008, corridor
+  `share_condition` -0.024, light_cycles_3p `case_split` -0.011, homestead `inline` -0.005, tricks_mini `share_condition` -0.004, drop_shogi_mini `successor_relation` -0.003. A fix of the two `extract` losses was found and refused, since
   blind reviewers preferred Royal Chess and both shogis without it (`runs/final_screen/within_their_user`).
 - **The agreement score matters little.** At seed 0 on 17 games, better to worse against 12k: pair F1 62 to 17, adjusted Rand 61 to 19, NMI 62 to 18, overlapping NMI 61 to 20
   (measured on 66e8539, before the last repairs).
@@ -1921,7 +1923,7 @@ Records: `runs/sweep_3c/extra/`.
 - **race_dice has a group of 43 statements**, everything about using the dice.
 - **Two of its late steps were developed on the games that show their gain**, over about 25 trial forms in one day.
 - **Large tables were divided on purpose.** On Royal Chess, pairs of two categories in one group fell from 2,584 (6a4ee6d) to
-  1,040 (257967e), and pairs of one category fell too, from 7,448 to 6,254.
+  1,040 (4706df0), and pairs of one category fell too, from 7,448 to 6,254.
 - **Royal Chess shaped the last changes.** The case-study game was read group by group on 2026-12-25; two rules (shared rules and how their
   fluent stays) act on no development game. It is in no result of the paper.
 - **Homestead, nim, the shogis and the new games shaped them too**, so they are not independent evidence of them.
@@ -1935,7 +1937,7 @@ Records: `runs/sweep_3c/extra/`.
 - homestead's price reset is better placed by 12k, but only because it confuses the fluent `price` with an unrelated
   relation `price`; with that relation renamed, 12k gives 12l's placement.
 - The settings were chosen on development games, partly after reading the reviews and Royal Chess.
-- Seven measurement settings were never varied. The two choices inside the ownership split were varied on 17 of the 18
+- Six measurement settings were first varied on 2026-12-25, on development games only (`runs/measurement_variations`); one item was never varied, the reference sheets. The two choices inside the ownership split were varied on 17 of the 18
   games (`runs/final_screen/split/`): V2.3 stays ahead of V2.2, V2.1 and random groups under each, but its lead over
   V2.2 is small, 8 rules to 2, and 7 to 3 under one of them.
 - The older decisions were first varied on 12k at one seed. All were screened again on the final version, at one seed,
@@ -1952,6 +1954,6 @@ Records: `runs/sweep_3c/extra/`.
 the new-games check before the freeze; its pass rule was written before any game existed, and it passed. The
 test games were not used to choose. On the morning of 2026-12-25 the user approved the merge and the freeze of the
 then current version, on condition that every check and the full test run pass. The same day the user asked to go through every remaining loss and
-weakness first, decided that when the game ends and who wins are one rule, and asked to be asked again. The final method code is 257967e.
+weakness first, decided that when the game ends and who wins are one rule, and asked to be asked again. The final method code is 4706df0.
 **The freeze of this version rests on the user's message of 2026-12-26**: freeze once all final checks have been run, unless there is a good reason not to, after the open questions (what is left to improve, the weaknesses, the
 trade-offs, what was varied, the time left) are answered; its date and words are recorded in the pull request that merges it.

@@ -6635,6 +6635,15 @@
    ]
   },
   {
+   "key": "lgref/identify/cluster.py:499:default",
+   "col": 52,
+   "detail": "sound_guards",
+   "how": [
+    "part of",
+    "lgref/identify/cluster.py:499:default:None"
+   ]
+  },
+  {
    "key": "lgref/identify/cluster.py:327:test",
    "col": 7,
    "detail": "If",
@@ -6680,7 +6689,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:587:default",
+   "key": "lgref/identify/cluster.py:590:default",
    "col": 28,
    "detail": "calls",
    "how": [
@@ -6689,7 +6698,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:595:default",
+   "key": "lgref/identify/cluster.py:598:default",
    "col": 36,
    "detail": "closure",
    "how": [
@@ -6698,7 +6707,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:595:default",
+   "key": "lgref/identify/cluster.py:598:default",
    "col": 56,
    "detail": "closure",
    "how": [
@@ -6914,7 +6923,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:512:setiter",
+   "key": "lgref/identify/cluster.py:514:setiter",
    "col": 30,
    "detail": "loop over a dict view",
    "how": [
@@ -6923,7 +6932,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:526:test",
+   "key": "lgref/identify/cluster.py:528:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -6932,7 +6941,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:578:test",
+   "key": "lgref/identify/cluster.py:581:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -6941,7 +6950,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:602:test",
+   "key": "lgref/identify/cluster.py:605:test",
    "col": 14,
    "detail": "While",
    "how": [
@@ -6950,7 +6959,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:627:setiter",
+   "key": "lgref/identify/cluster.py:630:setiter",
    "col": 27,
    "detail": "loop over a dict view",
    "how": [
@@ -6959,7 +6968,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:663:call",
+   "key": "lgref/identify/cluster.py:666:call",
    "col": 16,
    "detail": "sorted",
    "how": [
@@ -6968,12 +6977,12 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:664:test",
+   "key": "lgref/identify/cluster.py:667:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "its comparisons on line 664"
+    "its comparisons on line 667"
    ]
   },
   {
@@ -7193,7 +7202,16 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:522:test",
+   "key": "lgref/identify/cluster.py:507:boolop",
+   "col": 34,
+   "detail": "Or",
+   "how": [
+    "structural",
+    "a truth or emptiness test of a computed value"
+   ]
+  },
+  {
+   "key": "lgref/identify/cluster.py:524:test",
    "col": 15,
    "detail": "If",
    "how": [
@@ -7202,7 +7220,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:578:compare",
+   "key": "lgref/identify/cluster.py:581:compare",
    "col": 11,
    "detail": "In",
    "how": [
@@ -7211,7 +7229,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:580:test",
+   "key": "lgref/identify/cluster.py:583:test",
    "col": 15,
    "detail": "If",
    "how": [
@@ -7220,16 +7238,16 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:629:test",
+   "key": "lgref/identify/cluster.py:632:test",
    "col": 15,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/cluster.py:629:literal:1"
+    "lgref/identify/cluster.py:632:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:638:keyword",
+   "key": "lgref/identify/cluster.py:641:keyword",
    "col": 60,
    "detail": "skip_outside",
    "how": [
@@ -7238,7 +7256,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:664:compare",
+   "key": "lgref/identify/cluster.py:667:compare",
    "col": 11,
    "detail": "NotIn",
    "how": [
@@ -7247,7 +7265,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:668:call",
+   "key": "lgref/identify/cluster.py:671:call",
    "col": 19,
    "detail": "sorted",
    "how": [
@@ -7364,16 +7382,16 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:516:test",
+   "key": "lgref/identify/cluster.py:518:test",
    "col": 19,
    "detail": "If",
    "how": [
     "part of",
-    "its comparisons on line 516"
+    "its comparisons on line 518"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:518:test",
+   "key": "lgref/identify/cluster.py:520:test",
    "col": 20,
    "detail": "If",
    "how": [
@@ -7382,7 +7400,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:522:boolop",
+   "key": "lgref/identify/cluster.py:524:boolop",
    "col": 15,
    "detail": "Or",
    "how": [
@@ -7391,52 +7409,61 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:525:test",
+   "key": "lgref/identify/cluster.py:527:test",
    "col": 18,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "its comparisons on line 525"
+    "its comparisons on line 527"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:591:test",
+   "key": "lgref/identify/cluster.py:531:test",
+   "col": 45,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "its comparisons on line 531"
+   ]
+  },
+  {
+   "key": "lgref/identify/cluster.py:594:test",
    "col": 19,
    "detail": "If",
    "how": [
     "part of",
-    "its comparisons on line 591"
+    "its comparisons on line 594"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:599:test",
+   "key": "lgref/identify/cluster.py:602:test",
    "col": 19,
    "detail": "If",
    "how": [
     "part of",
-    "its comparisons on line 599"
+    "its comparisons on line 602"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:604:test",
+   "key": "lgref/identify/cluster.py:607:test",
    "col": 19,
    "detail": "If",
    "how": [
     "part of",
-    "its comparisons on line 604"
+    "its comparisons on line 607"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:612:test",
+   "key": "lgref/identify/cluster.py:615:test",
    "col": 44,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "its comparisons on line 612"
+    "its comparisons on line 615"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:614:test",
+   "key": "lgref/identify/cluster.py:617:test",
    "col": 27,
    "detail": "comprehension-if",
    "how": [
@@ -7445,16 +7472,16 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:629:boolop",
+   "key": "lgref/identify/cluster.py:632:boolop",
    "col": 15,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/cluster.py:629:literal:1"
+    "lgref/identify/cluster.py:632:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:641:call",
+   "key": "lgref/identify/cluster.py:644:call",
    "col": 38,
    "detail": "sorted",
    "how": [
@@ -7463,12 +7490,12 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:667:test",
+   "key": "lgref/identify/cluster.py:670:test",
    "col": 22,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "its comparisons on line 667"
+    "its comparisons on line 670"
    ]
   },
   {
@@ -7508,7 +7535,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:516:compare",
+   "key": "lgref/identify/cluster.py:518:compare",
    "col": 19,
    "detail": "NotIn",
    "how": [
@@ -7517,7 +7544,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:518:boolop",
+   "key": "lgref/identify/cluster.py:520:boolop",
    "col": 20,
    "detail": "And",
    "how": [
@@ -7526,7 +7553,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:525:call",
+   "key": "lgref/identify/cluster.py:527:call",
    "col": 18,
    "detail": "any",
    "how": [
@@ -7535,7 +7562,16 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:591:compare",
+   "key": "lgref/identify/cluster.py:531:compare",
+   "col": 45,
+   "detail": "NotIn",
+   "how": [
+    "structural",
+    "an equality or membership test of computed values (identity, not a threshold)"
+   ]
+  },
+  {
+   "key": "lgref/identify/cluster.py:594:compare",
    "col": 19,
    "detail": "NotIn",
    "how": [
@@ -7544,7 +7580,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:599:compare",
+   "key": "lgref/identify/cluster.py:602:compare",
    "col": 19,
    "detail": "NotIn",
    "how": [
@@ -7553,7 +7589,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:604:compare",
+   "key": "lgref/identify/cluster.py:607:compare",
    "col": 19,
    "detail": "NotIn",
    "how": [
@@ -7562,7 +7598,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:612:compare",
+   "key": "lgref/identify/cluster.py:615:compare",
    "col": 44,
    "detail": "NotIn",
    "how": [
@@ -7571,7 +7607,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:614:boolop",
+   "key": "lgref/identify/cluster.py:617:boolop",
    "col": 27,
    "detail": "And",
    "how": [
@@ -7580,34 +7616,34 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:622:test",
+   "key": "lgref/identify/cluster.py:625:test",
    "col": 23,
    "detail": "If",
    "how": [
     "part of",
-    "its comparisons on line 622"
+    "its comparisons on line 625"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:629:compare",
+   "key": "lgref/identify/cluster.py:632:compare",
    "col": 15,
    "detail": "NotIn",
    "how": [
     "part of",
-    "lgref/identify/cluster.py:629:literal:1"
+    "lgref/identify/cluster.py:632:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:629:compare",
+   "key": "lgref/identify/cluster.py:632:compare",
    "col": 46,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/cluster.py:629:literal:1"
+    "lgref/identify/cluster.py:632:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:643:call",
+   "key": "lgref/identify/cluster.py:646:call",
    "col": 40,
    "detail": "sorted",
    "how": [
@@ -7616,7 +7652,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:667:compare",
+   "key": "lgref/identify/cluster.py:670:compare",
    "col": 22,
    "detail": "In",
    "how": [
@@ -7634,16 +7670,16 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:519:compare",
+   "key": "lgref/identify/cluster.py:521:compare",
    "col": 28,
    "detail": "NotIn",
    "how": [
     "part of",
-    "lgref/identify/cluster.py:519:literal:0"
+    "lgref/identify/cluster.py:521:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:614:compare",
+   "key": "lgref/identify/cluster.py:617:compare",
    "col": 35,
    "detail": "LtE",
    "how": [
@@ -7652,12 +7688,12 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:622:boolop",
+   "key": "lgref/identify/cluster.py:625:boolop",
    "col": 23,
    "detail": "And",
    "how": [
     "part of",
-    "its comparisons on line 622"
+    "its comparisons on line 625"
    ]
   },
   {
@@ -7679,16 +7715,16 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:520:test",
+   "key": "lgref/identify/cluster.py:522:test",
    "col": 45,
    "detail": "IfExp",
    "how": [
     "part of",
-    "its comparisons on line 520"
+    "its comparisons on line 522"
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:525:compare",
+   "key": "lgref/identify/cluster.py:527:compare",
    "col": 22,
    "detail": "In",
    "how": [
@@ -7697,7 +7733,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:622:compare",
+   "key": "lgref/identify/cluster.py:625:compare",
    "col": 23,
    "detail": "Eq",
    "how": [
@@ -7706,7 +7742,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:622:compare",
+   "key": "lgref/identify/cluster.py:625:compare",
    "col": 42,
    "detail": "Eq",
    "how": [
@@ -7724,7 +7760,7 @@
    ]
   },
   {
-   "key": "lgref/identify/cluster.py:520:compare",
+   "key": "lgref/identify/cluster.py:522:compare",
    "col": 45,
    "detail": "In",
    "how": [
@@ -19802,12 +19838,12 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:947:default",
+   "key": "lgref/identify/v23_order.py:949:default",
    "col": 37,
    "detail": "divide",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:947:default:None"
+    "lgref/identify/v23_order.py:949:default:None"
    ]
   },
   {
@@ -20036,7 +20072,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:991:test",
+   "key": "lgref/identify/v23_order.py:993:test",
    "col": 7,
    "detail": "If",
    "how": [
@@ -20045,7 +20081,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1032:setiter",
+   "key": "lgref/identify/v23_order.py:1034:setiter",
    "col": 31,
    "detail": "loop over a dict view",
    "how": [
@@ -20054,7 +20090,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1055:test",
+   "key": "lgref/identify/v23_order.py:1057:test",
    "col": 7,
    "detail": "If",
    "how": [
@@ -20063,7 +20099,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1158:firstmatch",
+   "key": "lgref/identify/v23_order.py:1160:firstmatch",
    "col": 4,
    "detail": "for-loop with break/return",
    "how": [
@@ -20072,7 +20108,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1244:test",
+   "key": "lgref/identify/v23_order.py:1246:test",
    "col": 10,
    "detail": "While",
    "how": [
@@ -20081,16 +20117,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1258:test",
+   "key": "lgref/identify/v23_order.py:1260:test",
    "col": 7,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1258:literal:1"
+    "lgref/identify/v23_order.py:1260:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1357:test",
+   "key": "lgref/identify/v23_order.py:1359:test",
    "col": 7,
    "detail": "If",
    "how": [
@@ -20693,7 +20729,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:942:test",
+   "key": "lgref/identify/v23_order.py:944:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -20702,25 +20738,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:959:keyword",
+   "key": "lgref/identify/v23_order.py:961:keyword",
    "col": 72,
    "detail": "exclusions",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:959:literal:None"
+    "lgref/identify/v23_order.py:961:literal:None"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:959:keyword",
+   "key": "lgref/identify/v23_order.py:961:keyword",
    "col": 84,
    "detail": "parts",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:959:literal:None"
+    "lgref/identify/v23_order.py:961:literal:None"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:967:test",
+   "key": "lgref/identify/v23_order.py:969:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -20729,16 +20765,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:974:test",
+   "key": "lgref/identify/v23_order.py:976:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:974:literal:1"
+    "lgref/identify/v23_order.py:976:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:984:test",
+   "key": "lgref/identify/v23_order.py:986:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -20747,7 +20783,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:991:compare",
+   "key": "lgref/identify/v23_order.py:993:compare",
    "col": 7,
    "detail": "NotEq",
    "how": [
@@ -20756,43 +20792,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1007:test",
+   "key": "lgref/identify/v23_order.py:1009:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1007:literal:'derived'"
+    "lgref/identify/v23_order.py:1009:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1041:test",
+   "key": "lgref/identify/v23_order.py:1043:test",
    "col": 22,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1041:literal:'<='"
+    "lgref/identify/v23_order.py:1043:literal:'<='"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1045:boolop",
+   "key": "lgref/identify/v23_order.py:1047:boolop",
    "col": 11,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1045:literal:'does'"
+    "lgref/identify/v23_order.py:1047:literal:'does'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1049:call",
+   "key": "lgref/identify/v23_order.py:1051:call",
    "col": 11,
    "detail": "any",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1049:literal:'not'"
+    "lgref/identify/v23_order.py:1051:literal:'not'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1055:boolop",
+   "key": "lgref/identify/v23_order.py:1057:boolop",
    "col": 7,
    "detail": "Or",
    "how": [
@@ -20801,34 +20837,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1098:test",
+   "key": "lgref/identify/v23_order.py:1100:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1098:literal:1"
+    "lgref/identify/v23_order.py:1100:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1121:test",
-   "col": 11,
-   "detail": "If",
-   "how": [
-    "part of",
-    "choice:o_with_their_users"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:1143:test",
-   "col": 11,
-   "detail": "If",
-   "how": [
-    "part of",
-    "lgref/identify/v23_order.py:1143:literal:'derived'"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:1154:test",
+   "key": "lgref/identify/v23_order.py:1123:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -20837,7 +20855,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1184:setiter",
+   "key": "lgref/identify/v23_order.py:1145:test",
+   "col": 11,
+   "detail": "If",
+   "how": [
+    "part of",
+    "lgref/identify/v23_order.py:1145:literal:'derived'"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1156:test",
+   "col": 11,
+   "detail": "If",
+   "how": [
+    "part of",
+    "choice:o_with_their_users"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1186:setiter",
    "col": 20,
    "detail": "loop over a dict view",
    "how": [
@@ -20846,7 +20882,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1203:test",
+   "key": "lgref/identify/v23_order.py:1205:test",
    "col": 14,
    "detail": "While",
    "how": [
@@ -20855,7 +20891,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1215:test",
+   "key": "lgref/identify/v23_order.py:1217:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -20864,7 +20900,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1226:test",
+   "key": "lgref/identify/v23_order.py:1228:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -20873,7 +20909,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1244:compare",
+   "key": "lgref/identify/v23_order.py:1246:compare",
    "col": 10,
    "detail": "NotIn",
    "how": [
@@ -20882,25 +20918,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1258:compare",
+   "key": "lgref/identify/v23_order.py:1260:compare",
    "col": 7,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1258:literal:1"
+    "lgref/identify/v23_order.py:1260:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1267:test",
+   "key": "lgref/identify/v23_order.py:1269:test",
    "col": 26,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1267:literal:'<='"
+    "lgref/identify/v23_order.py:1269:literal:'<='"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1268:test",
+   "key": "lgref/identify/v23_order.py:1270:test",
    "col": 19,
    "detail": "IfExp",
    "how": [
@@ -20909,16 +20945,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1294:test",
+   "key": "lgref/identify/v23_order.py:1296:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1294:literal:'derived'"
+    "lgref/identify/v23_order.py:1296:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1298:call",
+   "key": "lgref/identify/v23_order.py:1300:call",
    "col": 13,
    "detail": "sorted",
    "how": [
@@ -20927,25 +20963,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1301:test",
+   "key": "lgref/identify/v23_order.py:1303:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1301:literal:1"
+    "lgref/identify/v23_order.py:1303:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1305:test",
-   "col": 11,
-   "detail": "If",
-   "how": [
-    "part of",
-    "choice:o_place_state_helpers"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:1319:test",
+   "key": "lgref/identify/v23_order.py:1307:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -20954,34 +20981,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1337:test",
+   "key": "lgref/identify/v23_order.py:1321:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1337:literal:'legal'"
+    "choice:o_place_state_helpers"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1340:test",
+   "key": "lgref/identify/v23_order.py:1339:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1340:literal:1"
+    "lgref/identify/v23_order.py:1339:literal:'legal'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1345:test",
+   "key": "lgref/identify/v23_order.py:1342:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1345:literal:1"
+    "lgref/identify/v23_order.py:1342:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1357:compare",
+   "key": "lgref/identify/v23_order.py:1347:test",
+   "col": 11,
+   "detail": "If",
+   "how": [
+    "part of",
+    "lgref/identify/v23_order.py:1347:literal:1"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1359:compare",
    "col": 7,
    "detail": "Lt",
    "how": [
@@ -20990,16 +21026,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1364:test",
+   "key": "lgref/identify/v23_order.py:1366:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1364:literal:'legal'"
+    "lgref/identify/v23_order.py:1366:literal:'legal'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1367:test",
+   "key": "lgref/identify/v23_order.py:1369:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -21629,25 +21665,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:906:test",
+   "key": "lgref/identify/v23_order.py:907:test",
    "col": 41,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:906:literal:'fact'"
+    "lgref/identify/v23_order.py:907:literal:'fact'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:913:test",
+   "key": "lgref/identify/v23_order.py:914:test",
    "col": 15,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:913:literal:1"
+    "lgref/identify/v23_order.py:914:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:922:setiter",
+   "key": "lgref/identify/v23_order.py:923:setiter",
    "col": 24,
    "detail": "loop over a dict view",
    "how": [
@@ -21656,7 +21692,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:929:test",
+   "key": "lgref/identify/v23_order.py:930:test",
    "col": 15,
    "detail": "If",
    "how": [
@@ -21665,16 +21701,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:959:test",
+   "key": "lgref/identify/v23_order.py:961:test",
    "col": 32,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:959:literal:None"
+    "lgref/identify/v23_order.py:961:literal:None"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:961:test",
+   "key": "lgref/identify/v23_order.py:963:test",
    "col": 34,
    "detail": "comprehension-if",
    "how": [
@@ -21683,7 +21719,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:966:test",
+   "key": "lgref/identify/v23_order.py:968:test",
    "col": 48,
    "detail": "IfExp",
    "how": [
@@ -21692,43 +21728,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:974:compare",
+   "key": "lgref/identify/v23_order.py:976:compare",
    "col": 11,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:974:literal:1"
+    "lgref/identify/v23_order.py:976:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1004:keyword",
+   "key": "lgref/identify/v23_order.py:1006:keyword",
    "col": 49,
    "detail": "exclusions",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1004:literal:True"
+    "lgref/identify/v23_order.py:1006:literal:True"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1004:keyword",
+   "key": "lgref/identify/v23_order.py:1006:keyword",
    "col": 61,
    "detail": "parts",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1004:literal:True"
+    "lgref/identify/v23_order.py:1006:literal:True"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1007:compare",
+   "key": "lgref/identify/v23_order.py:1009:compare",
    "col": 11,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1007:literal:'derived'"
+    "lgref/identify/v23_order.py:1009:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1013:call",
+   "key": "lgref/identify/v23_order.py:1015:call",
    "col": 15,
    "detail": "any",
    "how": [
@@ -21737,7 +21773,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1016:call",
+   "key": "lgref/identify/v23_order.py:1018:call",
    "col": 17,
    "detail": "sorted",
    "how": [
@@ -21746,7 +21782,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1018:test",
+   "key": "lgref/identify/v23_order.py:1020:test",
    "col": 15,
    "detail": "If",
    "how": [
@@ -21755,79 +21791,79 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1023:test",
+   "key": "lgref/identify/v23_order.py:1025:test",
    "col": 15,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1023:literal:1"
+    "lgref/identify/v23_order.py:1025:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1041:boolop",
+   "key": "lgref/identify/v23_order.py:1043:boolop",
    "col": 22,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1041:literal:'<='"
+    "lgref/identify/v23_order.py:1043:literal:'<='"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1045:boolop",
+   "key": "lgref/identify/v23_order.py:1047:boolop",
    "col": 40,
    "detail": "Or",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1045:literal:'does'"
+    "lgref/identify/v23_order.py:1047:literal:'does'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1054:test",
+   "key": "lgref/identify/v23_order.py:1056:test",
    "col": 39,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1054:literal:'not'"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:1068:test",
-   "col": 42,
-   "detail": "comprehension-if",
-   "how": [
-    "part of",
-    "lgref/identify/v23_order.py:1068:literal:'goal'"
+    "lgref/identify/v23_order.py:1056:literal:'not'"
    ]
   },
   {
    "key": "lgref/identify/v23_order.py:1070:test",
+   "col": 42,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "lgref/identify/v23_order.py:1070:literal:'goal'"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1072:test",
    "col": 49,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1070:literal:'derived'"
+    "lgref/identify/v23_order.py:1072:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1080:test",
+   "key": "lgref/identify/v23_order.py:1082:test",
    "col": 15,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1080:literal:1"
+    "lgref/identify/v23_order.py:1082:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1096:test",
+   "key": "lgref/identify/v23_order.py:1098:test",
    "col": 56,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1096:literal:1"
+    "lgref/identify/v23_order.py:1098:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1097:test",
+   "key": "lgref/identify/v23_order.py:1099:test",
    "col": 26,
    "detail": "IfExp",
    "how": [
@@ -21836,43 +21872,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1098:boolop",
+   "key": "lgref/identify/v23_order.py:1100:boolop",
    "col": 11,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1098:literal:1"
+    "lgref/identify/v23_order.py:1100:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1113:call",
+   "key": "lgref/identify/v23_order.py:1115:call",
    "col": 20,
    "detail": "sorted",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1113:literal:True"
+    "lgref/identify/v23_order.py:1115:literal:True"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1113:keyword",
+   "key": "lgref/identify/v23_order.py:1115:keyword",
    "col": 64,
    "detail": "reverse",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1113:literal:True"
+    "lgref/identify/v23_order.py:1115:literal:True"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1118:test",
+   "key": "lgref/identify/v23_order.py:1120:test",
    "col": 15,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1118:literal:1"
+    "lgref/identify/v23_order.py:1120:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1134:test",
+   "key": "lgref/identify/v23_order.py:1136:test",
    "col": 73,
    "detail": "comprehension-if",
    "how": [
@@ -21881,43 +21917,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1140:keyword",
+   "key": "lgref/identify/v23_order.py:1142:keyword",
    "col": 49,
    "detail": "exclusions",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1140:literal:True"
+    "lgref/identify/v23_order.py:1142:literal:True"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1140:keyword",
+   "key": "lgref/identify/v23_order.py:1142:keyword",
    "col": 61,
    "detail": "parts",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1140:literal:True"
+    "lgref/identify/v23_order.py:1142:literal:True"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1143:boolop",
+   "key": "lgref/identify/v23_order.py:1145:boolop",
    "col": 11,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1143:literal:'derived'"
+    "lgref/identify/v23_order.py:1145:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1150:test",
+   "key": "lgref/identify/v23_order.py:1152:test",
    "col": 36,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1150:literal:'derived'"
+    "lgref/identify/v23_order.py:1152:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1154:compare",
+   "key": "lgref/identify/v23_order.py:1156:compare",
    "col": 11,
    "detail": "Eq",
    "how": [
@@ -21926,7 +21962,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1163:test",
+   "key": "lgref/identify/v23_order.py:1165:test",
    "col": 18,
    "detail": "While",
    "how": [
@@ -21935,25 +21971,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1174:test",
-   "col": 15,
-   "detail": "If",
-   "how": [
-    "part of",
-    "lgref/identify/v23_order.py:1174:literal:1"
-   ]
-  },
-  {
    "key": "lgref/identify/v23_order.py:1176:test",
    "col": 15,
    "detail": "If",
    "how": [
     "part of",
-    "choice:o_with_their_users"
+    "lgref/identify/v23_order.py:1176:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1185:test",
+   "key": "lgref/identify/v23_order.py:1178:test",
    "col": 15,
    "detail": "If",
    "how": [
@@ -21962,16 +21989,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1190:test",
+   "key": "lgref/identify/v23_order.py:1187:test",
    "col": 15,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1190:literal:0"
+    "choice:o_with_their_users"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1203:compare",
+   "key": "lgref/identify/v23_order.py:1192:test",
+   "col": 15,
+   "detail": "If",
+   "how": [
+    "part of",
+    "lgref/identify/v23_order.py:1192:literal:0"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1205:compare",
    "col": 14,
    "detail": "NotIn",
    "how": [
@@ -21980,7 +22016,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1229:test",
+   "key": "lgref/identify/v23_order.py:1231:test",
    "col": 15,
    "detail": "If",
    "how": [
@@ -21989,133 +22025,133 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1255:test",
+   "key": "lgref/identify/v23_order.py:1257:test",
    "col": 40,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1255:literal:'goal'"
+    "lgref/identify/v23_order.py:1257:literal:'goal'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1257:test",
+   "key": "lgref/identify/v23_order.py:1259:test",
    "col": 34,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1257:literal:1"
+    "lgref/identify/v23_order.py:1259:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1260:test",
+   "key": "lgref/identify/v23_order.py:1262:test",
    "col": 33,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1260:literal:1"
+    "lgref/identify/v23_order.py:1262:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1261:test",
+   "key": "lgref/identify/v23_order.py:1263:test",
    "col": 15,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1261:literal:0"
+    "lgref/identify/v23_order.py:1263:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1262:test",
+   "key": "lgref/identify/v23_order.py:1264:test",
    "col": 24,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1262:literal:0"
+    "lgref/identify/v23_order.py:1264:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1262:test",
+   "key": "lgref/identify/v23_order.py:1264:test",
    "col": 64,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1262:literal:0"
+    "lgref/identify/v23_order.py:1264:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1267:boolop",
+   "key": "lgref/identify/v23_order.py:1269:boolop",
    "col": 26,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1267:literal:'<='"
+    "lgref/identify/v23_order.py:1269:literal:'<='"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1280:keyword",
+   "key": "lgref/identify/v23_order.py:1282:keyword",
    "col": 49,
    "detail": "exclusions",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1280:literal:True"
+    "lgref/identify/v23_order.py:1282:literal:True"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1280:keyword",
+   "key": "lgref/identify/v23_order.py:1282:keyword",
    "col": 61,
    "detail": "parts",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1280:literal:True"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:1289:test",
-   "col": 26,
-   "detail": "IfExp",
-   "how": [
-    "part of",
-    "lgref/identify/v23_order.py:1289:literal:1"
+    "lgref/identify/v23_order.py:1282:literal:True"
    ]
   },
   {
    "key": "lgref/identify/v23_order.py:1291:test",
-   "col": 36,
-   "detail": "IfExp",
-   "how": [
-    "part of",
-    "lgref/identify/v23_order.py:1291:literal:'fluent_init'"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:1292:test",
    "col": 26,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1292:literal:0"
+    "lgref/identify/v23_order.py:1291:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1294:boolop",
+   "key": "lgref/identify/v23_order.py:1293:test",
+   "col": 36,
+   "detail": "IfExp",
+   "how": [
+    "part of",
+    "lgref/identify/v23_order.py:1293:literal:'fluent_init'"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1294:test",
+   "col": 26,
+   "detail": "IfExp",
+   "how": [
+    "part of",
+    "lgref/identify/v23_order.py:1294:literal:0"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1296:boolop",
    "col": 11,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1294:literal:'derived'"
+    "lgref/identify/v23_order.py:1296:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1301:boolop",
+   "key": "lgref/identify/v23_order.py:1303:boolop",
    "col": 11,
    "detail": "Or",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1301:literal:1"
+    "lgref/identify/v23_order.py:1303:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1305:boolop",
+   "key": "lgref/identify/v23_order.py:1307:boolop",
    "col": 11,
    "detail": "Or",
    "how": [
@@ -22124,7 +22160,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1319:compare",
+   "key": "lgref/identify/v23_order.py:1321:compare",
    "col": 11,
    "detail": "Eq",
    "how": [
@@ -22133,7 +22169,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1323:test",
+   "key": "lgref/identify/v23_order.py:1325:test",
    "col": 44,
    "detail": "comprehension-if",
    "how": [
@@ -22142,52 +22178,52 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1332:keyword",
+   "key": "lgref/identify/v23_order.py:1334:keyword",
    "col": 47,
    "detail": "exclusions",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1332:literal:True"
+    "lgref/identify/v23_order.py:1334:literal:True"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1332:keyword",
+   "key": "lgref/identify/v23_order.py:1334:keyword",
    "col": 59,
    "detail": "parts",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1332:literal:True"
+    "lgref/identify/v23_order.py:1334:literal:True"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1337:boolop",
+   "key": "lgref/identify/v23_order.py:1339:boolop",
    "col": 11,
    "detail": "Or",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1337:literal:'legal'"
+    "lgref/identify/v23_order.py:1339:literal:'legal'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1340:compare",
+   "key": "lgref/identify/v23_order.py:1342:compare",
    "col": 11,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1340:literal:1"
+    "lgref/identify/v23_order.py:1342:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1345:boolop",
+   "key": "lgref/identify/v23_order.py:1347:boolop",
    "col": 11,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1345:literal:1"
+    "lgref/identify/v23_order.py:1347:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1350:test",
+   "key": "lgref/identify/v23_order.py:1352:test",
    "col": 44,
    "detail": "comprehension-if",
    "how": [
@@ -22196,7 +22232,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1363:boolop",
+   "key": "lgref/identify/v23_order.py:1365:boolop",
    "col": 15,
    "detail": "Or",
    "how": [
@@ -22205,12 +22241,12 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1364:call",
+   "key": "lgref/identify/v23_order.py:1366:call",
    "col": 11,
    "detail": "any",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1364:literal:'legal'"
+    "lgref/identify/v23_order.py:1366:literal:'legal'"
    ]
   },
   {
@@ -22754,25 +22790,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:906:compare",
+   "key": "lgref/identify/v23_order.py:907:compare",
    "col": 41,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:906:literal:'fact'"
+    "lgref/identify/v23_order.py:907:literal:'fact'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:913:boolop",
+   "key": "lgref/identify/v23_order.py:914:boolop",
    "col": 15,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:913:literal:1"
+    "lgref/identify/v23_order.py:914:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:919:test",
+   "key": "lgref/identify/v23_order.py:920:test",
    "col": 22,
    "detail": "While",
    "how": [
@@ -22781,16 +22817,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:959:compare",
+   "key": "lgref/identify/v23_order.py:961:compare",
    "col": 32,
    "detail": "IsNot",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:959:literal:None"
+    "lgref/identify/v23_order.py:961:literal:None"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:961:boolop",
+   "key": "lgref/identify/v23_order.py:963:boolop",
    "col": 34,
    "detail": "And",
    "how": [
@@ -22799,7 +22835,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:964:test",
+   "key": "lgref/identify/v23_order.py:966:test",
    "col": 36,
    "detail": "comprehension-if",
    "how": [
@@ -22808,7 +22844,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:966:call",
+   "key": "lgref/identify/v23_order.py:968:call",
    "col": 15,
    "detail": "sorted",
    "how": [
@@ -22817,43 +22853,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:974:call",
+   "key": "lgref/identify/v23_order.py:976:call",
    "col": 11,
    "detail": "sum",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:974:literal:1"
+    "lgref/identify/v23_order.py:976:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:982:test",
+   "key": "lgref/identify/v23_order.py:984:test",
    "col": 65,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:982:literal:1"
+    "lgref/identify/v23_order.py:984:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:983:test",
+   "key": "lgref/identify/v23_order.py:985:test",
    "col": 37,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:983:literal:1"
+    "lgref/identify/v23_order.py:985:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:988:test",
+   "key": "lgref/identify/v23_order.py:990:test",
    "col": 67,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:988:literal:1"
+    "lgref/identify/v23_order.py:990:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1018:boolop",
+   "key": "lgref/identify/v23_order.py:1020:boolop",
    "col": 15,
    "detail": "Or",
    "how": [
@@ -22862,25 +22898,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1022:test",
+   "key": "lgref/identify/v23_order.py:1024:test",
    "col": 23,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1022:literal:1"
+    "lgref/identify/v23_order.py:1024:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1023:compare",
+   "key": "lgref/identify/v23_order.py:1025:compare",
    "col": 15,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1023:literal:1"
+    "lgref/identify/v23_order.py:1025:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1036:test",
+   "key": "lgref/identify/v23_order.py:1038:test",
    "col": 56,
    "detail": "comprehension-if",
    "how": [
@@ -22889,52 +22925,52 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1041:compare",
+   "key": "lgref/identify/v23_order.py:1043:compare",
    "col": 49,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1041:literal:'<='"
+    "lgref/identify/v23_order.py:1043:literal:'<='"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1045:compare",
+   "key": "lgref/identify/v23_order.py:1047:compare",
    "col": 40,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1045:literal:'does'"
+    "lgref/identify/v23_order.py:1047:literal:'does'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1045:call",
+   "key": "lgref/identify/v23_order.py:1047:call",
    "col": 61,
    "detail": "any",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1045:literal:'does'"
+    "lgref/identify/v23_order.py:1047:literal:'does'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1049:boolop",
+   "key": "lgref/identify/v23_order.py:1051:boolop",
    "col": 15,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1049:literal:'not'"
+    "lgref/identify/v23_order.py:1051:literal:'not'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1054:boolop",
+   "key": "lgref/identify/v23_order.py:1056:boolop",
    "col": 39,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1054:literal:'not'"
+    "lgref/identify/v23_order.py:1056:literal:'not'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1055:call",
+   "key": "lgref/identify/v23_order.py:1057:call",
    "col": 40,
    "detail": "any",
    "how": [
@@ -22943,115 +22979,115 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1057:test",
+   "key": "lgref/identify/v23_order.py:1059:test",
    "col": 20,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1057:literal:0"
+    "lgref/identify/v23_order.py:1059:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1057:test",
+   "key": "lgref/identify/v23_order.py:1059:test",
    "col": 63,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1057:literal:0"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:1068:compare",
-   "col": 42,
-   "detail": "In",
-   "how": [
-    "part of",
-    "lgref/identify/v23_order.py:1068:literal:'goal'"
+    "lgref/identify/v23_order.py:1059:literal:0"
    ]
   },
   {
    "key": "lgref/identify/v23_order.py:1070:compare",
+   "col": 42,
+   "detail": "In",
+   "how": [
+    "part of",
+    "lgref/identify/v23_order.py:1070:literal:'goal'"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1072:compare",
    "col": 49,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1070:literal:'derived'"
+    "lgref/identify/v23_order.py:1072:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1080:boolop",
+   "key": "lgref/identify/v23_order.py:1082:boolop",
    "col": 15,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1080:literal:1"
+    "lgref/identify/v23_order.py:1082:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1090:test",
+   "key": "lgref/identify/v23_order.py:1092:test",
    "col": 37,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1090:literal:1"
+    "lgref/identify/v23_order.py:1092:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1098:compare",
+   "key": "lgref/identify/v23_order.py:1100:compare",
    "col": 11,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1098:literal:1"
+    "lgref/identify/v23_order.py:1100:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1098:compare",
+   "key": "lgref/identify/v23_order.py:1100:compare",
    "col": 30,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1098:literal:1"
+    "lgref/identify/v23_order.py:1100:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1118:boolop",
+   "key": "lgref/identify/v23_order.py:1120:boolop",
    "col": 15,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1118:literal:1"
+    "lgref/identify/v23_order.py:1120:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1143:compare",
+   "key": "lgref/identify/v23_order.py:1145:compare",
    "col": 11,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1143:literal:'derived'"
+    "lgref/identify/v23_order.py:1145:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1143:compare",
+   "key": "lgref/identify/v23_order.py:1145:compare",
    "col": 71,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1143:literal:'derived'"
+    "lgref/identify/v23_order.py:1145:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1150:compare",
+   "key": "lgref/identify/v23_order.py:1152:compare",
    "col": 36,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1150:literal:'derived'"
+    "lgref/identify/v23_order.py:1152:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1153:test",
+   "key": "lgref/identify/v23_order.py:1155:test",
    "col": 37,
    "detail": "comprehension-if",
    "how": [
@@ -23060,16 +23096,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1159:test",
+   "key": "lgref/identify/v23_order.py:1161:test",
    "col": 40,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1159:literal:'fact'"
+    "lgref/identify/v23_order.py:1161:literal:'fact'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1163:compare",
+   "key": "lgref/identify/v23_order.py:1165:compare",
    "col": 18,
    "detail": "NotEq",
    "how": [
@@ -23078,25 +23114,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1170:test",
+   "key": "lgref/identify/v23_order.py:1172:test",
    "col": 39,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1170:literal:0"
+    "lgref/identify/v23_order.py:1172:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1174:boolop",
+   "key": "lgref/identify/v23_order.py:1176:boolop",
    "col": 15,
    "detail": "Or",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1174:literal:1"
+    "lgref/identify/v23_order.py:1176:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1176:compare",
+   "key": "lgref/identify/v23_order.py:1178:compare",
    "col": 15,
    "detail": "In",
    "how": [
@@ -23105,7 +23141,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1185:boolop",
+   "key": "lgref/identify/v23_order.py:1187:boolop",
    "col": 15,
    "detail": "Or",
    "how": [
@@ -23114,97 +23150,97 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1190:boolop",
+   "key": "lgref/identify/v23_order.py:1192:boolop",
    "col": 15,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1190:literal:0"
+    "lgref/identify/v23_order.py:1192:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1214:test",
+   "key": "lgref/identify/v23_order.py:1216:test",
    "col": 35,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1214:literal:1"
+    "lgref/identify/v23_order.py:1216:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1255:compare",
+   "key": "lgref/identify/v23_order.py:1257:compare",
    "col": 40,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1255:literal:'goal'"
+    "lgref/identify/v23_order.py:1257:literal:'goal'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1257:boolop",
+   "key": "lgref/identify/v23_order.py:1259:boolop",
    "col": 34,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1257:literal:1"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:1260:compare",
-   "col": 33,
-   "detail": "Eq",
-   "how": [
-    "part of",
-    "lgref/identify/v23_order.py:1260:literal:1"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:1261:call",
-   "col": 15,
-   "detail": "any",
-   "how": [
-    "part of",
-    "lgref/identify/v23_order.py:1261:literal:0"
+    "lgref/identify/v23_order.py:1259:literal:1"
    ]
   },
   {
    "key": "lgref/identify/v23_order.py:1262:compare",
+   "col": 33,
+   "detail": "Eq",
+   "how": [
+    "part of",
+    "lgref/identify/v23_order.py:1262:literal:1"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1263:call",
+   "col": 15,
+   "detail": "any",
+   "how": [
+    "part of",
+    "lgref/identify/v23_order.py:1263:literal:0"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1264:compare",
    "col": 24,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1262:literal:0"
+    "lgref/identify/v23_order.py:1264:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1267:compare",
+   "key": "lgref/identify/v23_order.py:1269:compare",
    "col": 58,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1267:literal:'<='"
+    "lgref/identify/v23_order.py:1269:literal:'<='"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1291:compare",
+   "key": "lgref/identify/v23_order.py:1293:compare",
    "col": 36,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1291:literal:'fluent_init'"
+    "lgref/identify/v23_order.py:1293:literal:'fluent_init'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1294:compare",
+   "key": "lgref/identify/v23_order.py:1296:compare",
    "col": 11,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1294:literal:'derived'"
+    "lgref/identify/v23_order.py:1296:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1300:test",
+   "key": "lgref/identify/v23_order.py:1302:test",
    "col": 42,
    "detail": "comprehension-if",
    "how": [
@@ -23213,16 +23249,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1301:compare",
+   "key": "lgref/identify/v23_order.py:1303:compare",
    "col": 11,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1301:literal:1"
+    "lgref/identify/v23_order.py:1303:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1305:call",
+   "key": "lgref/identify/v23_order.py:1307:call",
    "col": 11,
    "detail": "any",
    "how": [
@@ -23231,7 +23267,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1305:call",
+   "key": "lgref/identify/v23_order.py:1307:call",
    "col": 61,
    "detail": "any",
    "how": [
@@ -23240,43 +23276,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1317:test",
+   "key": "lgref/identify/v23_order.py:1319:test",
    "col": 51,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1317:literal:1"
+    "lgref/identify/v23_order.py:1319:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1318:test",
+   "key": "lgref/identify/v23_order.py:1320:test",
    "col": 36,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1318:literal:0"
+    "lgref/identify/v23_order.py:1320:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1337:compare",
+   "key": "lgref/identify/v23_order.py:1339:compare",
    "col": 11,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1337:literal:'legal'"
+    "lgref/identify/v23_order.py:1339:literal:'legal'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1337:compare",
+   "key": "lgref/identify/v23_order.py:1339:compare",
    "col": 58,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1337:literal:'legal'"
+    "lgref/identify/v23_order.py:1339:literal:'legal'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1339:test",
+   "key": "lgref/identify/v23_order.py:1341:test",
    "col": 51,
    "detail": "comprehension-if",
    "how": [
@@ -23285,43 +23321,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1342:test",
+   "key": "lgref/identify/v23_order.py:1344:test",
    "col": 57,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1342:literal:0"
+    "lgref/identify/v23_order.py:1344:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1343:test",
+   "key": "lgref/identify/v23_order.py:1345:test",
    "col": 54,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1343:literal:0"
+    "lgref/identify/v23_order.py:1345:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1345:compare",
+   "key": "lgref/identify/v23_order.py:1347:compare",
    "col": 11,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1345:literal:1"
+    "lgref/identify/v23_order.py:1347:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1345:compare",
+   "key": "lgref/identify/v23_order.py:1347:compare",
    "col": 53,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1345:literal:1"
+    "lgref/identify/v23_order.py:1347:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1362:test",
+   "key": "lgref/identify/v23_order.py:1364:test",
    "col": 37,
    "detail": "comprehension-if",
    "how": [
@@ -23654,7 +23690,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:912:test",
+   "key": "lgref/identify/v23_order.py:913:test",
    "col": 60,
    "detail": "comprehension-if",
    "how": [
@@ -23663,25 +23699,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:913:compare",
+   "key": "lgref/identify/v23_order.py:914:compare",
    "col": 15,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:913:literal:1"
+    "lgref/identify/v23_order.py:914:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:913:boolop",
+   "key": "lgref/identify/v23_order.py:914:boolop",
    "col": 36,
    "detail": "Or",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:913:literal:1"
+    "lgref/identify/v23_order.py:914:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:919:compare",
+   "key": "lgref/identify/v23_order.py:920:compare",
    "col": 22,
    "detail": "NotEq",
    "how": [
@@ -23690,7 +23726,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:923:call",
+   "key": "lgref/identify/v23_order.py:924:call",
    "col": 28,
    "detail": "sorted",
    "how": [
@@ -23699,25 +23735,34 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:928:test",
+   "key": "lgref/identify/v23_order.py:929:test",
    "col": 53,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:928:literal:1"
+    "lgref/identify/v23_order.py:929:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:935:test",
+   "key": "lgref/identify/v23_order.py:936:test",
    "col": 26,
    "detail": "While",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:935:literal:None"
+    "choice:o_divide"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:961:compare",
+   "key": "lgref/identify/v23_order.py:940:boolop",
+   "col": 25,
+   "detail": "Or",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:963:compare",
    "col": 34,
    "detail": "GtE",
    "how": [
@@ -23726,7 +23771,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:964:compare",
+   "key": "lgref/identify/v23_order.py:966:compare",
    "col": 36,
    "detail": "In",
    "how": [
@@ -23735,34 +23780,34 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:982:boolop",
+   "key": "lgref/identify/v23_order.py:984:boolop",
    "col": 65,
    "detail": "Or",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:982:literal:1"
+    "lgref/identify/v23_order.py:984:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:983:call",
+   "key": "lgref/identify/v23_order.py:985:call",
    "col": 37,
    "detail": "any",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:983:literal:1"
+    "lgref/identify/v23_order.py:985:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:988:compare",
+   "key": "lgref/identify/v23_order.py:990:compare",
    "col": 67,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:988:literal:1"
+    "lgref/identify/v23_order.py:990:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1013:boolop",
+   "key": "lgref/identify/v23_order.py:1015:boolop",
    "col": 19,
    "detail": "And",
    "how": [
@@ -23771,7 +23816,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1018:boolop",
+   "key": "lgref/identify/v23_order.py:1020:boolop",
    "col": 28,
    "detail": "And",
    "how": [
@@ -23780,61 +23825,61 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1022:boolop",
+   "key": "lgref/identify/v23_order.py:1024:boolop",
    "col": 23,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1022:literal:1"
+    "lgref/identify/v23_order.py:1024:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1049:compare",
+   "key": "lgref/identify/v23_order.py:1051:compare",
    "col": 32,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1049:literal:'not'"
+    "lgref/identify/v23_order.py:1051:literal:'not'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1054:compare",
+   "key": "lgref/identify/v23_order.py:1056:compare",
    "col": 64,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1054:literal:'not'"
+    "lgref/identify/v23_order.py:1056:literal:'not'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1079:test",
+   "key": "lgref/identify/v23_order.py:1081:test",
    "col": 45,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1079:literal:'derived'"
+    "lgref/identify/v23_order.py:1081:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1080:compare",
+   "key": "lgref/identify/v23_order.py:1082:compare",
    "col": 15,
    "detail": "LtE",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1080:literal:1"
+    "lgref/identify/v23_order.py:1082:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1080:call",
+   "key": "lgref/identify/v23_order.py:1082:call",
    "col": 27,
    "detail": "all",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1080:literal:1"
+    "lgref/identify/v23_order.py:1082:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1081:compare",
+   "key": "lgref/identify/v23_order.py:1083:compare",
    "col": 24,
    "detail": "LtE",
    "how": [
@@ -23843,16 +23888,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1087:test",
+   "key": "lgref/identify/v23_order.py:1089:test",
    "col": 18,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1087:literal:1"
+    "lgref/identify/v23_order.py:1089:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1091:test",
+   "key": "lgref/identify/v23_order.py:1093:test",
    "col": 39,
    "detail": "comprehension-if",
    "how": [
@@ -23861,16 +23906,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1096:test",
+   "key": "lgref/identify/v23_order.py:1098:test",
    "col": 37,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1096:literal:1"
+    "lgref/identify/v23_order.py:1098:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1114:test",
+   "key": "lgref/identify/v23_order.py:1116:test",
    "col": 48,
    "detail": "comprehension-if",
    "how": [
@@ -23879,7 +23924,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1115:test",
+   "key": "lgref/identify/v23_order.py:1117:test",
    "col": 47,
    "detail": "comprehension-if",
    "how": [
@@ -23888,43 +23933,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1118:compare",
+   "key": "lgref/identify/v23_order.py:1120:compare",
    "col": 15,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1118:literal:1"
+    "lgref/identify/v23_order.py:1120:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1118:compare",
+   "key": "lgref/identify/v23_order.py:1120:compare",
    "col": 33,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1118:literal:1"
+    "lgref/identify/v23_order.py:1120:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1159:call",
+   "key": "lgref/identify/v23_order.py:1161:call",
    "col": 27,
    "detail": "sorted",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1159:literal:'fact'"
+    "lgref/identify/v23_order.py:1161:literal:'fact'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1159:boolop",
+   "key": "lgref/identify/v23_order.py:1161:boolop",
    "col": 40,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1159:literal:'fact'"
+    "lgref/identify/v23_order.py:1161:literal:'fact'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1179:call",
+   "key": "lgref/identify/v23_order.py:1181:call",
    "col": 23,
    "detail": "sorted",
    "how": [
@@ -23933,7 +23978,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1185:compare",
+   "key": "lgref/identify/v23_order.py:1187:compare",
    "col": 15,
    "detail": "LtE",
    "how": [
@@ -23942,7 +23987,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1185:call",
+   "key": "lgref/identify/v23_order.py:1187:call",
    "col": 57,
    "detail": "any",
    "how": [
@@ -23951,7 +23996,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1189:test",
+   "key": "lgref/identify/v23_order.py:1191:test",
    "col": 53,
    "detail": "comprehension-if",
    "how": [
@@ -23960,70 +24005,70 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1190:compare",
+   "key": "lgref/identify/v23_order.py:1192:compare",
    "col": 15,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1190:literal:0"
+    "lgref/identify/v23_order.py:1192:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1190:compare",
+   "key": "lgref/identify/v23_order.py:1192:compare",
    "col": 32,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1190:literal:0"
+    "lgref/identify/v23_order.py:1192:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1212:test",
+   "key": "lgref/identify/v23_order.py:1214:test",
    "col": 34,
    "detail": "IfExp",
-   "how": [
-    "part of",
-    "lgref/identify/v23_order.py:1212:literal:1"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:1214:compare",
-   "col": 35,
-   "detail": "Gt",
    "how": [
     "part of",
     "lgref/identify/v23_order.py:1214:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1228:test",
+   "key": "lgref/identify/v23_order.py:1216:compare",
+   "col": 35,
+   "detail": "Gt",
+   "how": [
+    "part of",
+    "lgref/identify/v23_order.py:1216:literal:1"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1230:test",
    "col": 40,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1228:literal:0"
+    "lgref/identify/v23_order.py:1230:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1257:compare",
+   "key": "lgref/identify/v23_order.py:1259:compare",
    "col": 34,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1257:literal:1"
+    "lgref/identify/v23_order.py:1259:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1262:boolop",
+   "key": "lgref/identify/v23_order.py:1264:boolop",
    "col": 69,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1262:literal:0"
+    "lgref/identify/v23_order.py:1264:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1300:compare",
+   "key": "lgref/identify/v23_order.py:1302:compare",
    "col": 42,
    "detail": "NotEq",
    "how": [
@@ -24032,25 +24077,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1301:compare",
+   "key": "lgref/identify/v23_order.py:1303:compare",
    "col": 46,
    "detail": "LtE",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1301:literal:1"
+    "lgref/identify/v23_order.py:1303:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1317:boolop",
+   "key": "lgref/identify/v23_order.py:1319:boolop",
    "col": 51,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1317:literal:1"
+    "lgref/identify/v23_order.py:1319:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1339:compare",
+   "key": "lgref/identify/v23_order.py:1341:compare",
    "col": 51,
    "detail": "In",
    "how": [
@@ -24059,25 +24104,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1342:boolop",
+   "key": "lgref/identify/v23_order.py:1344:boolop",
    "col": 57,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1342:literal:0"
+    "lgref/identify/v23_order.py:1344:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1343:boolop",
+   "key": "lgref/identify/v23_order.py:1345:boolop",
    "col": 54,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1343:literal:0"
+    "lgref/identify/v23_order.py:1345:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1362:boolop",
+   "key": "lgref/identify/v23_order.py:1364:boolop",
    "col": 37,
    "detail": "And",
    "how": [
@@ -24086,12 +24131,12 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1366:test",
+   "key": "lgref/identify/v23_order.py:1368:test",
    "col": 51,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1366:literal:'derived'"
+    "lgref/identify/v23_order.py:1368:literal:'derived'"
    ]
   },
   {
@@ -24293,7 +24338,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:912:boolop",
+   "key": "lgref/identify/v23_order.py:913:boolop",
    "col": 60,
    "detail": "And",
    "how": [
@@ -24302,52 +24347,52 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:913:compare",
+   "key": "lgref/identify/v23_order.py:914:compare",
    "col": 36,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:913:literal:1"
+    "lgref/identify/v23_order.py:914:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:913:compare",
+   "key": "lgref/identify/v23_order.py:914:compare",
    "col": 55,
    "detail": "LtE",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:913:literal:1"
+    "lgref/identify/v23_order.py:914:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:928:boolop",
+   "key": "lgref/identify/v23_order.py:929:boolop",
    "col": 53,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:928:literal:1"
+    "lgref/identify/v23_order.py:929:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:932:test",
-   "col": 46,
-   "detail": "comprehension-if",
-   "how": [
-    "part of",
-    "lgref/identify/v23_order.py:932:literal:0"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:935:boolop",
+   "key": "lgref/identify/v23_order.py:936:boolop",
    "col": 26,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:935:literal:None"
+    "choice:o_divide"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:940:test",
+   "key": "lgref/identify/v23_order.py:939:test",
+   "col": 43,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:942:test",
    "col": 47,
    "detail": "comprehension-if",
    "how": [
@@ -24356,7 +24401,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:961:call",
+   "key": "lgref/identify/v23_order.py:963:call",
    "col": 58,
    "detail": "any",
    "how": [
@@ -24365,7 +24410,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:965:keyword",
+   "key": "lgref/identify/v23_order.py:967:keyword",
    "col": 97,
    "detail": "seed",
    "how": [
@@ -24374,34 +24419,34 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:974:compare",
+   "key": "lgref/identify/v23_order.py:976:compare",
    "col": 15,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:974:literal:1"
+    "lgref/identify/v23_order.py:976:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:982:compare",
+   "key": "lgref/identify/v23_order.py:984:compare",
    "col": 65,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:982:literal:1"
+    "lgref/identify/v23_order.py:984:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:982:compare",
+   "key": "lgref/identify/v23_order.py:984:compare",
    "col": 79,
    "detail": "NotIn",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:982:literal:1"
+    "lgref/identify/v23_order.py:984:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1013:compare",
+   "key": "lgref/identify/v23_order.py:1015:compare",
    "col": 19,
    "detail": "In",
    "how": [
@@ -24410,7 +24455,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1018:compare",
+   "key": "lgref/identify/v23_order.py:1020:compare",
    "col": 38,
    "detail": "NotIn",
    "how": [
@@ -24419,25 +24464,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1022:compare",
+   "key": "lgref/identify/v23_order.py:1024:compare",
    "col": 41,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1022:literal:1"
+    "lgref/identify/v23_order.py:1024:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1022:compare",
+   "key": "lgref/identify/v23_order.py:1024:compare",
    "col": 57,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1022:literal:1"
+    "lgref/identify/v23_order.py:1024:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1020:test",
+   "key": "lgref/identify/v23_order.py:1022:test",
    "col": 53,
    "detail": "comprehension-if",
    "how": [
@@ -24446,7 +24491,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1033:test",
+   "key": "lgref/identify/v23_order.py:1035:test",
    "col": 74,
    "detail": "comprehension-if",
    "how": [
@@ -24455,34 +24500,34 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1079:boolop",
+   "key": "lgref/identify/v23_order.py:1081:boolop",
    "col": 45,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1079:literal:'derived'"
+    "lgref/identify/v23_order.py:1081:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1087:compare",
+   "key": "lgref/identify/v23_order.py:1089:compare",
    "col": 18,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1087:literal:1"
+    "lgref/identify/v23_order.py:1089:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1087:compare",
+   "key": "lgref/identify/v23_order.py:1089:compare",
    "col": 18,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1087:literal:1"
+    "lgref/identify/v23_order.py:1089:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1091:compare",
+   "key": "lgref/identify/v23_order.py:1093:compare",
    "col": 39,
    "detail": "NotIn",
    "how": [
@@ -24491,7 +24536,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1114:boolop",
+   "key": "lgref/identify/v23_order.py:1116:boolop",
    "col": 48,
    "detail": "And",
    "how": [
@@ -24500,7 +24545,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1128:test",
+   "key": "lgref/identify/v23_order.py:1130:test",
    "col": 97,
    "detail": "comprehension-if",
    "how": [
@@ -24509,25 +24554,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1159:compare",
+   "key": "lgref/identify/v23_order.py:1161:compare",
    "col": 40,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1159:literal:'fact'"
+    "lgref/identify/v23_order.py:1161:literal:'fact'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1159:compare",
+   "key": "lgref/identify/v23_order.py:1161:compare",
    "col": 52,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1159:literal:'fact'"
+    "lgref/identify/v23_order.py:1161:literal:'fact'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1185:compare",
+   "key": "lgref/identify/v23_order.py:1187:compare",
    "col": 39,
    "detail": "LtE",
    "how": [
@@ -24536,7 +24581,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1189:boolop",
+   "key": "lgref/identify/v23_order.py:1191:boolop",
    "col": 53,
    "detail": "And",
    "how": [
@@ -24545,16 +24590,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1190:call",
+   "key": "lgref/identify/v23_order.py:1192:call",
    "col": 51,
    "detail": "any",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1190:literal:0"
+    "lgref/identify/v23_order.py:1192:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1191:call",
+   "key": "lgref/identify/v23_order.py:1193:call",
    "col": 28,
    "detail": "any",
    "how": [
@@ -24563,52 +24608,52 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1212:compare",
+   "key": "lgref/identify/v23_order.py:1214:compare",
    "col": 34,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1212:literal:1"
+    "lgref/identify/v23_order.py:1214:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1212:call",
+   "key": "lgref/identify/v23_order.py:1214:call",
    "col": 23,
    "detail": "min",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1212:literal:1"
+    "lgref/identify/v23_order.py:1214:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1228:compare",
+   "key": "lgref/identify/v23_order.py:1230:compare",
    "col": 40,
    "detail": "NotIn",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1228:literal:0"
+    "lgref/identify/v23_order.py:1230:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1262:compare",
+   "key": "lgref/identify/v23_order.py:1264:compare",
    "col": 69,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1262:literal:0"
+    "lgref/identify/v23_order.py:1264:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1262:compare",
+   "key": "lgref/identify/v23_order.py:1264:compare",
    "col": 85,
    "detail": "LtE",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1262:literal:0"
+    "lgref/identify/v23_order.py:1264:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1305:compare",
+   "key": "lgref/identify/v23_order.py:1307:compare",
    "col": 15,
    "detail": "In",
    "how": [
@@ -24617,70 +24662,70 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1306:boolop",
+   "key": "lgref/identify/v23_order.py:1308:boolop",
    "col": 16,
    "detail": "Or",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1306:literal:1"
+    "lgref/identify/v23_order.py:1308:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1317:compare",
+   "key": "lgref/identify/v23_order.py:1319:compare",
    "col": 51,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1317:literal:1"
+    "lgref/identify/v23_order.py:1319:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1317:compare",
+   "key": "lgref/identify/v23_order.py:1319:compare",
    "col": 67,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1317:literal:1"
+    "lgref/identify/v23_order.py:1319:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1318:call",
+   "key": "lgref/identify/v23_order.py:1320:call",
    "col": 40,
    "detail": "any",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1318:literal:0"
+    "lgref/identify/v23_order.py:1320:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1342:compare",
+   "key": "lgref/identify/v23_order.py:1344:compare",
    "col": 57,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1342:literal:0"
+    "lgref/identify/v23_order.py:1344:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1342:compare",
+   "key": "lgref/identify/v23_order.py:1344:compare",
    "col": 68,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1342:literal:0"
+    "lgref/identify/v23_order.py:1344:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1343:compare",
+   "key": "lgref/identify/v23_order.py:1345:compare",
    "col": 54,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1343:literal:0"
+    "lgref/identify/v23_order.py:1345:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1344:call",
+   "key": "lgref/identify/v23_order.py:1346:call",
    "col": 23,
    "detail": "any",
    "how": [
@@ -24689,7 +24734,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1362:compare",
+   "key": "lgref/identify/v23_order.py:1364:compare",
    "col": 67,
    "detail": "NotEq",
    "how": [
@@ -24698,12 +24743,12 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1366:boolop",
+   "key": "lgref/identify/v23_order.py:1368:boolop",
    "col": 51,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1366:literal:'derived'"
+    "lgref/identify/v23_order.py:1368:literal:'derived'"
    ]
   },
   {
@@ -24824,7 +24869,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:912:compare",
+   "key": "lgref/identify/v23_order.py:913:compare",
    "col": 60,
    "detail": "NotEq",
    "how": [
@@ -24833,52 +24878,70 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:928:compare",
+   "key": "lgref/identify/v23_order.py:929:compare",
    "col": 53,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:928:literal:1"
+    "lgref/identify/v23_order.py:929:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:928:compare",
+   "key": "lgref/identify/v23_order.py:929:compare",
    "col": 69,
    "detail": "GtE",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:928:literal:1"
+    "lgref/identify/v23_order.py:929:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:932:compare",
-   "col": 46,
+   "key": "lgref/identify/v23_order.py:936:compare",
+   "col": 26,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:932:literal:0"
+    "choice:o_divide"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:935:compare",
-   "col": 26,
-   "detail": "IsNot",
-   "how": [
-    "part of",
-    "lgref/identify/v23_order.py:935:literal:None"
-   ]
-  },
-  {
-   "key": "lgref/identify/v23_order.py:935:compare",
-   "col": 45,
+   "key": "lgref/identify/v23_order.py:936:compare",
+   "col": 39,
    "detail": "NotIn",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:935:literal:None"
+    "choice:o_divide"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:940:compare",
+   "key": "lgref/identify/v23_order.py:939:boolop",
+   "col": 43,
+   "detail": "And",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:940:call",
+   "col": 29,
+   "detail": "sum",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:941:test",
+   "col": 41,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:942:compare",
    "col": 47,
    "detail": "Eq",
    "how": [
@@ -24887,16 +24950,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:983:boolop",
+   "key": "lgref/identify/v23_order.py:985:boolop",
    "col": 41,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:983:literal:1"
+    "lgref/identify/v23_order.py:985:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1020:boolop",
+   "key": "lgref/identify/v23_order.py:1022:boolop",
    "col": 53,
    "detail": "And",
    "how": [
@@ -24905,7 +24968,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1033:boolop",
+   "key": "lgref/identify/v23_order.py:1035:boolop",
    "col": 74,
    "detail": "And",
    "how": [
@@ -24914,43 +24977,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1079:compare",
+   "key": "lgref/identify/v23_order.py:1081:compare",
    "col": 45,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1079:literal:'derived'"
+    "lgref/identify/v23_order.py:1081:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1079:compare",
+   "key": "lgref/identify/v23_order.py:1081:compare",
    "col": 74,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1079:literal:'derived'"
+    "lgref/identify/v23_order.py:1081:literal:'derived'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1080:compare",
+   "key": "lgref/identify/v23_order.py:1082:compare",
    "col": 31,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1080:literal:1"
+    "lgref/identify/v23_order.py:1082:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1080:test",
+   "key": "lgref/identify/v23_order.py:1082:test",
    "col": 67,
    "detail": "comprehension-if",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1080:literal:1"
+    "lgref/identify/v23_order.py:1082:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1081:test",
+   "key": "lgref/identify/v23_order.py:1083:test",
    "col": 52,
    "detail": "comprehension-if",
    "how": [
@@ -24959,7 +25022,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1114:compare",
+   "key": "lgref/identify/v23_order.py:1116:compare",
    "col": 48,
    "detail": "Eq",
    "how": [
@@ -24968,7 +25031,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1115:call",
+   "key": "lgref/identify/v23_order.py:1117:call",
    "col": 51,
    "detail": "any",
    "how": [
@@ -24977,7 +25040,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1128:compare",
+   "key": "lgref/identify/v23_order.py:1130:compare",
    "col": 97,
    "detail": "Eq",
    "how": [
@@ -24986,16 +25049,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1175:test",
+   "key": "lgref/identify/v23_order.py:1177:test",
    "col": 63,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1175:literal:1"
+    "lgref/identify/v23_order.py:1177:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1185:compare",
+   "key": "lgref/identify/v23_order.py:1187:compare",
    "col": 61,
    "detail": "In",
    "how": [
@@ -25004,7 +25067,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1189:compare",
+   "key": "lgref/identify/v23_order.py:1191:compare",
    "col": 61,
    "detail": "LtE",
    "how": [
@@ -25013,39 +25076,39 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1306:compare",
+   "key": "lgref/identify/v23_order.py:1308:compare",
    "col": 16,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1306:literal:1"
+    "lgref/identify/v23_order.py:1308:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1307:compare",
+   "key": "lgref/identify/v23_order.py:1309:compare",
    "col": 19,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1307:literal:1"
+    "lgref/identify/v23_order.py:1309:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1364:test",
+   "key": "lgref/identify/v23_order.py:1366:test",
    "col": 66,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1364:literal:'legal'"
+    "lgref/identify/v23_order.py:1366:literal:'legal'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1366:compare",
+   "key": "lgref/identify/v23_order.py:1368:compare",
    "col": 51,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1366:literal:'derived'"
+    "lgref/identify/v23_order.py:1368:literal:'derived'"
    ]
   },
   {
@@ -25058,16 +25121,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:928:call",
+   "key": "lgref/identify/v23_order.py:929:call",
    "col": 69,
    "detail": "sum",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:928:literal:1"
+    "lgref/identify/v23_order.py:929:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:940:call",
+   "key": "lgref/identify/v23_order.py:939:compare",
+   "col": 43,
+   "detail": "In",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:939:compare",
+   "col": 55,
+   "detail": "In",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:941:boolop",
+   "col": 41,
+   "detail": "And",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:942:call",
    "col": 60,
    "detail": "max",
    "how": [
@@ -25076,7 +25166,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:961:compare",
+   "key": "lgref/identify/v23_order.py:963:compare",
    "col": 62,
    "detail": "In",
    "how": [
@@ -25085,25 +25175,25 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:983:compare",
+   "key": "lgref/identify/v23_order.py:985:compare",
    "col": 41,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:983:literal:1"
+    "lgref/identify/v23_order.py:985:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:983:compare",
+   "key": "lgref/identify/v23_order.py:985:compare",
    "col": 57,
    "detail": "Is",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:983:literal:1"
+    "lgref/identify/v23_order.py:985:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1020:compare",
+   "key": "lgref/identify/v23_order.py:1022:compare",
    "col": 53,
    "detail": "NotEq",
    "how": [
@@ -25112,7 +25202,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1020:call",
+   "key": "lgref/identify/v23_order.py:1022:call",
    "col": 86,
    "detail": "any",
    "how": [
@@ -25121,7 +25211,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1033:compare",
+   "key": "lgref/identify/v23_order.py:1035:compare",
    "col": 74,
    "detail": "Eq",
    "how": [
@@ -25130,7 +25220,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1033:compare",
+   "key": "lgref/identify/v23_order.py:1035:compare",
    "col": 85,
    "detail": "NotEq",
    "how": [
@@ -25139,7 +25229,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1035:test",
+   "key": "lgref/identify/v23_order.py:1037:test",
    "col": 36,
    "detail": "comprehension-if",
    "how": [
@@ -25148,16 +25238,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1080:compare",
+   "key": "lgref/identify/v23_order.py:1082:compare",
    "col": 67,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1080:literal:1"
+    "lgref/identify/v23_order.py:1082:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1081:compare",
+   "key": "lgref/identify/v23_order.py:1083:compare",
    "col": 52,
    "detail": "In",
    "how": [
@@ -25166,7 +25256,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1114:call",
+   "key": "lgref/identify/v23_order.py:1116:call",
    "col": 71,
    "detail": "any",
    "how": [
@@ -25175,7 +25265,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1128:test",
+   "key": "lgref/identify/v23_order.py:1130:test",
    "col": 56,
    "detail": "comprehension-if",
    "how": [
@@ -25184,7 +25274,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1172:test",
+   "key": "lgref/identify/v23_order.py:1174:test",
    "col": 75,
    "detail": "comprehension-if",
    "how": [
@@ -25193,16 +25283,16 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1190:compare",
+   "key": "lgref/identify/v23_order.py:1192:compare",
    "col": 55,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1190:literal:0"
+    "lgref/identify/v23_order.py:1192:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1191:boolop",
+   "key": "lgref/identify/v23_order.py:1193:boolop",
    "col": 32,
    "detail": "And",
    "how": [
@@ -25211,34 +25301,61 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1306:compare",
+   "key": "lgref/identify/v23_order.py:1308:compare",
    "col": 84,
    "detail": "LtE",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1306:literal:1"
+    "lgref/identify/v23_order.py:1308:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1318:compare",
+   "key": "lgref/identify/v23_order.py:1320:compare",
    "col": 44,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1318:literal:0"
+    "lgref/identify/v23_order.py:1320:literal:0"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1364:compare",
+   "key": "lgref/identify/v23_order.py:1366:compare",
    "col": 66,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1364:literal:'legal'"
+    "lgref/identify/v23_order.py:1366:literal:'legal'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1035:compare",
+   "key": "lgref/identify/v23_order.py:940:test",
+   "col": 63,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:941:compare",
+   "col": 41,
+   "detail": "In",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:941:compare",
+   "col": 53,
+   "detail": "NotIn",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1037:compare",
    "col": 36,
    "detail": "LtE",
    "how": [
@@ -25247,7 +25364,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1115:boolop",
+   "key": "lgref/identify/v23_order.py:1117:boolop",
    "col": 55,
    "detail": "And",
    "how": [
@@ -25256,7 +25373,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1128:compare",
+   "key": "lgref/identify/v23_order.py:1130:compare",
    "col": 56,
    "detail": "NotEq",
    "how": [
@@ -25265,7 +25382,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1172:compare",
+   "key": "lgref/identify/v23_order.py:1174:compare",
    "col": 75,
    "detail": "In",
    "how": [
@@ -25274,7 +25391,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1191:compare",
+   "key": "lgref/identify/v23_order.py:1193:compare",
    "col": 45,
    "detail": "LtE",
    "how": [
@@ -25283,25 +25400,34 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1021:boolop",
+   "key": "lgref/identify/v23_order.py:940:compare",
+   "col": 63,
+   "detail": "In",
+   "how": [
+    "part of",
+    "choice:o_divide"
+   ]
+  },
+  {
+   "key": "lgref/identify/v23_order.py:1023:boolop",
    "col": 16,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1021:literal:'fluent_init'"
+    "lgref/identify/v23_order.py:1023:literal:'fluent_init'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1087:test",
+   "key": "lgref/identify/v23_order.py:1089:test",
    "col": 45,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1087:literal:1"
+    "lgref/identify/v23_order.py:1089:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1114:boolop",
+   "key": "lgref/identify/v23_order.py:1116:boolop",
    "col": 75,
    "detail": "And",
    "how": [
@@ -25310,7 +25436,7 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1115:compare",
+   "key": "lgref/identify/v23_order.py:1117:compare",
    "col": 65,
    "detail": "NotEq",
    "how": [
@@ -25319,43 +25445,43 @@
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1021:compare",
+   "key": "lgref/identify/v23_order.py:1023:compare",
    "col": 16,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1021:literal:'fluent_init'"
+    "lgref/identify/v23_order.py:1023:literal:'fluent_init'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1021:compare",
+   "key": "lgref/identify/v23_order.py:1023:compare",
    "col": 27,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1021:literal:'fluent_init'"
+    "lgref/identify/v23_order.py:1023:literal:'fluent_init'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1021:compare",
+   "key": "lgref/identify/v23_order.py:1023:compare",
    "col": 58,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1021:literal:'fluent_init'"
+    "lgref/identify/v23_order.py:1023:literal:'fluent_init'"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1087:compare",
+   "key": "lgref/identify/v23_order.py:1089:compare",
    "col": 45,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/identify/v23_order.py:1087:literal:1"
+    "lgref/identify/v23_order.py:1089:literal:1"
    ]
   },
   {
-   "key": "lgref/identify/v23_order.py:1114:compare",
+   "key": "lgref/identify/v23_order.py:1116:compare",
    "col": 85,
    "detail": "NotEq",
    "how": [
@@ -25801,23 +25927,23 @@
    "file": "lgref/identify/cluster.py",
    "function": "sound_guards",
    "line": 499,
-   "end": 528,
-   "sha256_16": "1dd19ca1623894f5",
-   "nodes": 14
+   "end": 531,
+   "sha256_16": "e1e0b04f43134fa7",
+   "nodes": 18
   },
   {
    "file": "lgref/identify/cluster.py",
    "function": "assign_ownership",
-   "line": 531,
-   "end": 647,
+   "line": 534,
+   "end": 650,
    "sha256_16": "71b2bc7f056d750c",
    "nodes": 30
   },
   {
    "file": "lgref/identify/cluster.py",
    "function": "_generic_service",
-   "line": 650,
-   "end": 670,
+   "line": 653,
+   "end": 673,
    "sha256_16": "67dbf9613e39ebcc",
    "nodes": 6
   },
@@ -25832,16 +25958,16 @@
   {
    "file": "lgref/identify/cluster.py",
    "function": "calls",
-   "line": 587,
-   "end": 593,
+   "line": 590,
+   "end": 596,
    "sha256_16": "7fd7b414898bc7e1",
    "nodes": 3
   },
   {
    "file": "lgref/identify/cluster.py",
    "function": "closure",
-   "line": 595,
-   "end": 607,
+   "line": 598,
+   "end": 610,
    "sha256_16": "e2eb80cd70ce4102",
    "nodes": 7
   },
@@ -27233,151 +27359,151 @@
    "file": "lgref/identify/v23_order.py",
    "function": "gather",
    "line": 900,
-   "end": 944,
-   "sha256_16": "f7defb816a34b6dd",
-   "nodes": 31
+   "end": 946,
+   "sha256_16": "a4b1cf8eddbed862",
+   "nodes": 41
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "divide",
-   "line": 947,
-   "end": 993,
+   "line": 949,
+   "end": 995,
    "sha256_16": "32300ea5ee863d8c",
    "nodes": 34
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "place_stays",
-   "line": 996,
-   "end": 1036,
+   "line": 998,
+   "end": 1038,
    "sha256_16": "908c174c65d4fc3d",
    "nodes": 34
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "_body",
-   "line": 1039,
-   "end": 1041,
+   "line": 1041,
+   "end": 1043,
    "sha256_16": "82d0d22a79fac3a5",
    "nodes": 3
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "_has_move",
-   "line": 1044,
-   "end": 1045,
+   "line": 1046,
+   "end": 1047,
    "sha256_16": "7587340dcb9a8c1d",
    "nodes": 4
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "_reads_move_plainly",
-   "line": 1048,
-   "end": 1049,
+   "line": 1050,
+   "end": 1051,
    "sha256_16": "4b56df4b8bde1d35",
    "nodes": 3
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "_denied_helpers",
-   "line": 1052,
-   "end": 1057,
+   "line": 1054,
+   "end": 1059,
    "sha256_16": "001f9d49a46fc273",
    "nodes": 8
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "join_endings",
-   "line": 1060,
-   "end": 1102,
+   "line": 1062,
+   "end": 1104,
    "sha256_16": "9449177ce928e5a2",
    "nodes": 33
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "made",
-   "line": 1105,
-   "end": 1123,
+   "line": 1107,
+   "end": 1125,
    "sha256_16": "dbacae19c707fc27",
    "nodes": 17
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "_after",
-   "line": 1126,
-   "end": 1129,
+   "line": 1128,
+   "end": 1131,
    "sha256_16": "90a4b1f550df02b0",
    "nodes": 4
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "moved",
-   "line": 1132,
-   "end": 1134,
+   "line": 1134,
+   "end": 1136,
    "sha256_16": "114ec795e5900bbf",
    "nodes": 1
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "_to_their_users",
-   "line": 1137,
-   "end": 1193,
+   "line": 1139,
+   "end": 1195,
    "sha256_16": "91d55be4673fd693",
    "nodes": 47
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "_following",
-   "line": 1196,
-   "end": 1231,
+   "line": 1198,
+   "end": 1233,
    "sha256_16": "a9e293494e80f20d",
    "nodes": 12
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "with_their_users",
-   "line": 1234,
-   "end": 1247,
+   "line": 1236,
+   "end": 1249,
    "sha256_16": "515ce12ec922b07c",
    "nodes": 2
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "place_endings",
-   "line": 1250,
-   "end": 1262,
+   "line": 1252,
+   "end": 1264,
    "sha256_16": "a8aa60c424a14bd4",
    "nodes": 17
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "_head",
-   "line": 1265,
-   "end": 1268,
+   "line": 1267,
+   "end": 1270,
    "sha256_16": "41ff706786234f1d",
    "nodes": 4
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "place_state_helpers",
-   "line": 1271,
-   "end": 1323,
+   "line": 1273,
+   "end": 1325,
    "sha256_16": "5fe85ddb4799eb17",
    "nodes": 35
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "place_waiting",
-   "line": 1326,
-   "end": 1350,
+   "line": 1328,
+   "end": 1352,
    "sha256_16": "36a60dd76663943b",
    "nodes": 23
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "whole_table",
-   "line": 1353,
-   "end": 1369,
+   "line": 1355,
+   "end": 1371,
    "sha256_16": "090e5c0def8806d2",
    "nodes": 14
   },
@@ -27600,24 +27726,24 @@
   {
    "file": "lgref/identify/v23_order.py",
    "function": "about_move",
-   "line": 1012,
-   "end": 1013,
+   "line": 1014,
+   "end": 1015,
    "sha256_16": "09c3b7379b811f22",
    "nodes": 3
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "uses",
-   "line": 1072,
-   "end": 1073,
+   "line": 1074,
+   "end": 1075,
    "sha256_16": "187fc0aa9d629a76",
    "nodes": 0
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "facts",
-   "line": 1075,
-   "end": 1083,
+   "line": 1077,
+   "end": 1085,
    "sha256_16": "901c531078724643",
    "nodes": 14
   },
@@ -27640,21 +27766,21 @@
   {
    "file": "lgref/identify/v23_order.py",
    "function": "find",
-   "line": 1162,
-   "end": 1165,
+   "line": 1164,
+   "end": 1167,
    "sha256_16": "8131730709265c1e",
    "nodes": 2
   },
   {
    "file": "lgref/identify/v23_order.py",
    "function": "find",
-   "line": 918,
-   "end": 921,
+   "line": 919,
+   "end": 922,
    "sha256_16": "68f06c7b557138dc",
    "nodes": 2
   }
  ],
- "code": "257967e7768d94330fd320006555db151df5b3b6",
+ "code": "4706df0e05a6187ebe55a2aec2f47d6105cc99f1",
  "traced": [
   [
    "breakthrough",
@@ -29715,9 +29841,7 @@
    495,
    496,
    499,
-   505,
    507,
-   508,
    509,
    510,
    511,
@@ -29738,10 +29862,10 @@
    526,
    527,
    528,
+   529,
+   530,
    531,
-   574,
-   575,
-   576,
+   534,
    577,
    578,
    579,
@@ -29751,16 +29875,16 @@
    583,
    584,
    585,
+   586,
    587,
    588,
-   589,
    590,
    591,
    592,
    593,
+   594,
    595,
    596,
-   597,
    598,
    599,
    600,
@@ -29771,22 +29895,22 @@
    605,
    606,
    607,
+   608,
    609,
    610,
-   611,
    612,
    613,
    614,
+   615,
+   616,
    617,
-   618,
-   619,
    620,
    621,
    622,
    623,
+   624,
    625,
    626,
-   627,
    628,
    629,
    630,
@@ -29796,9 +29920,9 @@
    634,
    635,
    636,
+   637,
    638,
    639,
-   640,
    641,
    642,
    643,
@@ -29806,19 +29930,22 @@
    645,
    646,
    647,
+   648,
+   649,
    650,
-   657,
-   658,
-   659,
+   653,
    660,
+   661,
    662,
    663,
-   664,
+   665,
    666,
    667,
-   668,
    669,
-   670
+   670,
+   671,
+   672,
+   673
   ],
   "lgref/identify/graph.py": [
    87,
@@ -32249,16 +32376,15 @@
    896,
    897,
    900,
-   906,
    907,
-   909,
+   908,
    910,
    911,
    912,
    913,
    914,
-   916,
-   918,
+   915,
+   917,
    919,
    920,
    921,
@@ -32284,9 +32410,9 @@
    941,
    942,
    943,
-   947,
-   957,
-   958,
+   944,
+   945,
+   949,
    959,
    960,
    961,
@@ -32296,68 +32422,68 @@
    965,
    966,
    967,
-   973,
-   974,
+   968,
+   969,
    975,
+   976,
    977,
-   982,
-   983,
+   979,
    984,
    985,
-   988,
-   989,
+   986,
+   987,
+   990,
    991,
    993,
-   996,
-   1003,
-   1004,
+   995,
+   998,
    1005,
    1006,
    1007,
    1008,
    1009,
    1010,
+   1011,
    1012,
-   1013,
    1014,
    1015,
    1016,
    1017,
    1018,
+   1019,
    1020,
-   1021,
    1022,
    1023,
    1024,
    1025,
    1026,
-   1031,
-   1032,
+   1027,
+   1028,
    1033,
    1034,
    1035,
    1036,
-   1039,
-   1040,
+   1037,
+   1038,
    1041,
-   1044,
-   1045,
-   1048,
-   1049,
-   1052,
+   1042,
+   1043,
+   1046,
+   1047,
+   1050,
+   1051,
    1054,
-   1055,
    1056,
    1057,
-   1060,
-   1068,
-   1069,
+   1058,
+   1059,
+   1062,
    1070,
+   1071,
    1072,
-   1073,
+   1074,
    1075,
    1077,
-   1078,
    1079,
    1080,
    1081,
@@ -32382,25 +32508,25 @@
    1100,
    1101,
    1102,
-   1105,
-   1110,
+   1103,
+   1104,
+   1107,
    1112,
-   1113,
    1114,
    1115,
    1116,
    1117,
    1118,
-   1121,
-   1122,
-   1126,
+   1119,
+   1120,
+   1123,
+   1124,
    1128,
-   1129,
-   1132,
+   1130,
+   1131,
    1134,
-   1137,
+   1136,
    1139,
-   1140,
    1141,
    1142,
    1143,
@@ -32412,16 +32538,16 @@
    1149,
    1150,
    1151,
+   1152,
    1153,
-   1154,
    1155,
    1156,
    1157,
    1158,
    1159,
    1160,
+   1161,
    1162,
-   1163,
    1164,
    1165,
    1166,
@@ -32452,9 +32578,9 @@
    1191,
    1192,
    1193,
-   1196,
-   1201,
-   1202,
+   1194,
+   1195,
+   1198,
    1203,
    1204,
    1205,
@@ -32468,20 +32594,20 @@
    1213,
    1214,
    1215,
-   1226,
-   1227,
+   1216,
+   1217,
    1228,
    1229,
    1230,
-   1234,
-   1243,
-   1244,
+   1231,
+   1232,
+   1236,
    1245,
    1246,
    1247,
-   1250,
-   1254,
-   1255,
+   1248,
+   1249,
+   1252,
    1256,
    1257,
    1258,
@@ -32489,12 +32615,12 @@
    1260,
    1261,
    1262,
-   1265,
+   1263,
+   1264,
    1267,
-   1268,
-   1271,
-   1279,
-   1280,
+   1269,
+   1270,
+   1273,
    1281,
    1282,
    1283,
@@ -32524,8 +32650,8 @@
    1307,
    1308,
    1309,
+   1310,
    1311,
-   1312,
    1313,
    1314,
    1315,
@@ -32534,11 +32660,11 @@
    1318,
    1319,
    1320,
+   1321,
    1322,
-   1323,
-   1326,
-   1331,
-   1332,
+   1324,
+   1325,
+   1328,
    1333,
    1334,
    1335,
@@ -32547,8 +32673,8 @@
    1338,
    1339,
    1340,
+   1341,
    1342,
-   1343,
    1344,
    1345,
    1346,
@@ -32556,18 +32682,20 @@
    1348,
    1349,
    1350,
-   1353,
-   1357,
-   1358,
+   1351,
+   1352,
+   1355,
    1359,
    1360,
+   1361,
    1362,
-   1363,
    1364,
    1365,
    1366,
    1367,
-   1368
+   1368,
+   1369,
+   1370
   ]
  },
  "items": [
@@ -40184,7 +40312,22 @@
   },
   {
    "file": "lgref/identify/cluster.py",
-   "line": 506,
+   "line": 499,
+   "kind": "default",
+   "value": "None",
+   "role": "default",
+   "function": "sound_guards",
+   "source": "def sound_guards(guards, tested_at, form_of, copies=None):",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/cluster.py:499:default:None",
+   "cls": "structural",
+   "note": "None is an absence marker, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/cluster.py",
+   "line": 508,
    "kind": "literal",
    "value": "True",
    "role": "other",
@@ -40192,14 +40335,14 @@
    "source": "while True:",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/cluster.py:506:literal:True",
+   "key": "lgref/identify/cluster.py:508:literal:True",
    "cls": "structural",
    "note": "a truth value computed by the code, not a switch",
    "record": ""
   },
   {
    "file": "lgref/identify/cluster.py",
-   "line": 519,
+   "line": 521,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -40207,14 +40350,14 @@
    "source": "and goal[0] not in _NON_BINDING):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/cluster.py:519:literal:0",
+   "key": "lgref/identify/cluster.py:521:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/cluster.py",
-   "line": 521,
+   "line": 523,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -40222,14 +40365,14 @@
    "source": "needed = _variables((form[1],) + tuple(kept), set())",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/cluster.py:521:literal:1",
+   "key": "lgref/identify/cluster.py:523:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/cluster.py",
-   "line": 628,
+   "line": 631,
    "kind": "literal",
    "value": "'clause:'",
    "role": "binop:Add",
@@ -40237,14 +40380,14 @@
    "source": "units = {unit.get(c, 'clause:' + c) for c, _i in where}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/cluster.py:628:literal:'clause:'",
+   "key": "lgref/identify/cluster.py:631:literal:'clause:'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/cluster.py",
-   "line": 629,
+   "line": 632,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -40252,7 +40395,7 @@
    "source": "if name not in used_otherwise and len(units) == 1:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/cluster.py:629:literal:1",
+   "key": "lgref/identify/cluster.py:632:literal:1",
    "cls": "structural",
    "note": "a uniqueness or tie test: exactly one candidate (or more than one), not a size threshold (a guard used by exactly one unit)",
    "record": ""
@@ -48388,21 +48531,6 @@
    "ran": false,
    "function_ran": false,
    "key": "lgref/identify/v2.py:1855:literal:1",
-   "cls": "moot",
-   "note": "in a function V2.3 never enters on the 324 traced runs (18 dev games, original and 17 rewrites): an option V2.3 leaves off, or code of another method",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v2.py",
-   "line": 1857,
-   "kind": "literal",
-   "value": "True",
-   "role": "other",
-   "function": "split",
-   "source": "while True:",
-   "ran": false,
-   "function_ran": false,
-   "key": "lgref/identify/v2.py:1857:literal:True",
    "cls": "moot",
    "note": "in a function V2.3 never enters on the 324 traced runs (18 dev games, original and 17 rewrites): an option V2.3 leaves off, or code of another method",
    "record": ""
@@ -60049,7 +60177,7 @@
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 906,
+   "line": 907,
    "kind": "literal",
    "value": "'fact'",
    "role": "compare",
@@ -60057,14 +60185,14 @@
    "source": "facts = {n.node_id for n in nodes if n.head_kind == 'fact'}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:906:literal:'fact'",
+   "key": "lgref/identify/v23_order.py:907:literal:'fact'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 908,
+   "line": 909,
    "kind": "literal",
    "value": "True",
    "role": "other",
@@ -60072,14 +60200,14 @@
    "source": "while True:",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:908:literal:True",
+   "key": "lgref/identify/v23_order.py:909:literal:True",
    "cls": "structural",
    "note": "a truth value computed by the code, not a switch",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 913,
+   "line": 914,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -60087,14 +60215,14 @@
    "source": "if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:913:literal:1",
+   "key": "lgref/identify/v23_order.py:914:literal:1",
    "cls": "structural",
    "note": "exactly one: with none or several there is no single place, and nothing is picked",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 913,
+   "line": 914,
    "kind": "literal",
    "value": "2",
    "role": "binop:Mult",
@@ -60102,14 +60230,14 @@
    "source": "if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:913:literal:2",
+   "key": "lgref/identify/v23_order.py:914:literal:2",
    "cls": "varied",
    "note": "part of choice:o_divide",
    "record": "docs/paper-a/runs/final_screen/README.md"
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 914,
+   "line": 915,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60117,14 +60245,14 @@
    "source": "to[k] = where[0]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:914:literal:0",
+   "key": "lgref/identify/v23_order.py:915:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 915,
+   "line": 916,
    "kind": "literal",
    "value": "True",
    "role": "other",
@@ -60132,14 +60260,14 @@
    "source": "while True:",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:915:literal:True",
+   "key": "lgref/identify/v23_order.py:916:literal:True",
    "cls": "structural",
    "note": "a truth value computed by the code, not a switch",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 928,
+   "line": 929,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -60147,44 +60275,14 @@
    "source": "large = [ks for ks in joined.values() if len(ks) > 1 and sum(len(pieces[k]) for k in ks) >= LARGE]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:928:literal:1",
+   "key": "lgref/identify/v23_order.py:929:literal:1",
    "cls": "structural",
    "note": "a piece that nothing joins stays, whatever its size",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 932,
-   "kind": "literal",
-   "value": "0",
-   "role": "assign",
-   "function": "gather",
-   "source": "brings = {k: 0 for k in ks if k in to}",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:932:literal:0",
-   "cls": "structural",
-   "note": "a counter or total starting at zero",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 935,
-   "kind": "literal",
-   "value": "None",
-   "role": "compare",
-   "function": "gather",
-   "source": "while at is not None and at not in way:",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:935:literal:None",
-   "cls": "structural",
-   "note": "None is an absence marker, not a setting",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 947,
+   "line": 949,
    "kind": "default",
    "value": "None",
    "role": "default",
@@ -60192,14 +60290,14 @@
    "source": "def divide(groups, nodes, seed, view=None):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:947:default:None",
+   "key": "lgref/identify/v23_order.py:949:default:None",
    "cls": "structural",
    "note": "None is an absence marker, not a setting",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 959,
+   "line": 961,
    "kind": "literal",
    "value": "None",
    "role": "compare",
@@ -60207,14 +60305,14 @@
    "source": "keys = v2.rule_keys(view if view is not None else nodes, exclusions=True, parts=True)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:959:literal:None",
+   "key": "lgref/identify/v23_order.py:961:literal:None",
    "cls": "structural",
    "note": "None is an absence marker, not a setting",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 959,
+   "line": 961,
    "kind": "literal",
    "value": "True",
    "role": "keyword:parts",
@@ -60222,14 +60320,14 @@
    "source": "keys = v2.rule_keys(view if view is not None else nodes, exclusions=True, parts=True)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:959:literal:True",
+   "key": "lgref/identify/v23_order.py:961:literal:True",
    "cls": "structural",
    "note": "an option of an existing function, set as the method itself sets it",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 962,
+   "line": 964,
    "kind": "literal",
    "value": "None",
    "role": "assign",
@@ -60237,14 +60335,14 @@
    "source": "users, links, parts = users_in(nodes), None, {}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:962:literal:None",
+   "key": "lgref/identify/v23_order.py:964:literal:None",
    "cls": "structural",
    "note": "None is an absence marker, not a setting",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 971,
+   "line": 973,
    "kind": "literal",
    "value": "True",
    "role": "keyword:secondary",
@@ -60252,14 +60350,14 @@
    "source": "texts=v2.structural_keys(nodes), strict=True, secondary=True, pool_unkeyed=set(),",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:971:literal:True",
+   "key": "lgref/identify/v23_order.py:973:literal:True",
    "cls": "structural",
    "note": "an option of an existing function, set as the method itself sets it",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 972,
+   "line": 974,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60267,14 +60365,14 @@
    "source": "pool_nodes=nodes)[0]]",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:972:literal:0",
+   "key": "lgref/identify/v23_order.py:974:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 974,
+   "line": 976,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -60282,14 +60380,14 @@
    "source": "if sum(len(p) > 1 for p in pieces) > 1:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:974:literal:1",
+   "key": "lgref/identify/v23_order.py:976:literal:1",
    "cls": "structural",
    "note": "more than one: a single one is not a choice, or not a group",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 980,
+   "line": 982,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60297,54 +60395,9 @@
    "source": "return found[0] if len(found) == 1 else None",
    "ran": false,
    "function_ran": false,
-   "key": "lgref/identify/v23_order.py:980:literal:0",
+   "key": "lgref/identify/v23_order.py:982:literal:0",
    "cls": "moot",
    "note": "in a function V2.3 never enters on the 324 traced runs (18 dev games, original and 17 rewrites): an option V2.3 leaves off, or code of another method",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 980,
-   "kind": "literal",
-   "value": "1",
-   "role": "compare",
-   "function": "home",
-   "source": "return found[0] if len(found) == 1 else None",
-   "ran": false,
-   "function_ran": false,
-   "key": "lgref/identify/v23_order.py:980:literal:1",
-   "cls": "moot",
-   "note": "in a function V2.3 never enters on the 324 traced runs (18 dev games, original and 17 rewrites): an option V2.3 leaves off, or code of another method",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 980,
-   "kind": "literal",
-   "value": "None",
-   "role": "return",
-   "function": "home",
-   "source": "return found[0] if len(found) == 1 else None",
-   "ran": false,
-   "function_ran": false,
-   "key": "lgref/identify/v23_order.py:980:literal:None",
-   "cls": "moot",
-   "note": "in a function V2.3 never enters on the 324 traced runs (18 dev games, original and 17 rewrites): an option V2.3 leaves off, or code of another method",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 981,
-   "kind": "literal",
-   "value": "True",
-   "role": "other",
-   "function": "divide",
-   "source": "while True:",
-   "ran": false,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:981:literal:True",
-   "cls": "structural",
-   "note": "a truth value computed by the code, not a switch",
    "record": ""
   },
   {
@@ -60353,18 +60406,63 @@
    "kind": "literal",
    "value": "1",
    "role": "compare",
+   "function": "home",
+   "source": "return found[0] if len(found) == 1 else None",
+   "ran": false,
+   "function_ran": false,
+   "key": "lgref/identify/v23_order.py:982:literal:1",
+   "cls": "moot",
+   "note": "in a function V2.3 never enters on the 324 traced runs (18 dev games, original and 17 rewrites): an option V2.3 leaves off, or code of another method",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 982,
+   "kind": "literal",
+   "value": "None",
+   "role": "return",
+   "function": "home",
+   "source": "return found[0] if len(found) == 1 else None",
+   "ran": false,
+   "function_ran": false,
+   "key": "lgref/identify/v23_order.py:982:literal:None",
+   "cls": "moot",
+   "note": "in a function V2.3 never enters on the 324 traced runs (18 dev games, original and 17 rewrites): an option V2.3 leaves off, or code of another method",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 983,
+   "kind": "literal",
+   "value": "True",
+   "role": "other",
+   "function": "divide",
+   "source": "while True:",
+   "ran": false,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:983:literal:True",
+   "cls": "structural",
+   "note": "a truth value computed by the code, not a switch",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 984,
+   "kind": "literal",
+   "value": "1",
+   "role": "compare",
    "function": "divide",
    "source": "level = [p for g in groups for p in parts.get(g, [g]) if len(p) > 1 or g not in parts]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:982:literal:1",
+   "key": "lgref/identify/v23_order.py:984:literal:1",
    "cls": "structural",
    "note": "more than one: a single one is not a choice, or not a group",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 983,
+   "line": 985,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -60372,14 +60470,14 @@
    "source": "stuck = [g for g in parts if any(len(p) == 1 and home(*p, level) is None for p in parts[g])]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:983:literal:1",
+   "key": "lgref/identify/v23_order.py:985:literal:1",
    "cls": "structural",
    "note": "a piece of a single statement",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 983,
+   "line": 985,
    "kind": "literal",
    "value": "None",
    "role": "compare",
@@ -60387,14 +60485,14 @@
    "source": "stuck = [g for g in parts if any(len(p) == 1 and home(*p, level) is None for p in parts[g])]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:983:literal:None",
+   "key": "lgref/identify/v23_order.py:985:literal:None",
    "cls": "structural",
    "note": "None is an absence marker, not a setting",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 988,
+   "line": 990,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -60402,14 +60500,14 @@
    "source": "lone, out = [s for pieces in parts.values() for p in pieces if len(p) == 1 for s in p], list(level)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:988:literal:1",
+   "key": "lgref/identify/v23_order.py:990:literal:1",
    "cls": "structural",
    "note": "a piece of a single statement",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 992,
+   "line": 994,
    "kind": "literal",
    "value": "'dividing a group lost a statement'",
    "role": "message",
@@ -60417,14 +60515,14 @@
    "source": "raise ValueError('dividing a group lost a statement')",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:992:literal:'dividing a group lost a statement'",
+   "key": "lgref/identify/v23_order.py:994:literal:'dividing a group lost a statement'",
    "cls": "structural",
    "note": "text of an error or check message",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1004,
+   "line": 1006,
    "kind": "literal",
    "value": "True",
    "role": "keyword:parts",
@@ -60432,14 +60530,14 @@
    "source": "keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [frozenset(g) for g in groups]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1004:literal:True",
+   "key": "lgref/identify/v23_order.py:1006:literal:True",
    "cls": "structural",
    "note": "an option of an existing function, set as the method itself sets it",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1007,
+   "line": 1009,
    "kind": "literal",
    "value": "'derived'",
    "role": "compare",
@@ -60447,14 +60545,14 @@
    "source": "if n.head_kind == 'derived':",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1007:literal:'derived'",
+   "key": "lgref/identify/v23_order.py:1009:literal:'derived'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1021,
+   "line": 1023,
    "kind": "literal",
    "value": "'fluent_init'",
    "role": "compare",
@@ -60462,14 +60560,14 @@
    "source": "x != s and by[x].fluents_written == f and by[x].head_kind != 'fluent_init' for x in q)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1021:literal:'fluent_init'",
+   "key": "lgref/identify/v23_order.py:1023:literal:'fluent_init'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1022,
+   "line": 1024,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -60477,14 +60575,14 @@
    "source": "] if about_move(g) and len(f) == 1 and s in keys else []",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1022:literal:1",
+   "key": "lgref/identify/v23_order.py:1024:literal:1",
    "cls": "structural",
    "note": "a rule sets exactly one fluent",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1023,
+   "line": 1025,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -60492,14 +60590,14 @@
    "source": "if len(to) == 1:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1023:literal:1",
+   "key": "lgref/identify/v23_order.py:1025:literal:1",
    "cls": "structural",
    "note": "exactly one: with none or several there is no single place, and nothing is picked",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1024,
+   "line": 1026,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60507,14 +60605,14 @@
    "source": "left = stays.setdefault((k, to[0]), (set(), set()))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1024:literal:0",
+   "key": "lgref/identify/v23_order.py:1026:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1025,
+   "line": 1027,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60522,14 +60620,14 @@
    "source": "left[0].add(s)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1025:literal:0",
+   "key": "lgref/identify/v23_order.py:1027:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1026,
+   "line": 1028,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -60537,14 +60635,14 @@
    "source": "left[1].update(other)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1026:literal:1",
+   "key": "lgref/identify/v23_order.py:1028:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1030,
+   "line": 1032,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -60552,14 +60650,14 @@
    "source": "stays.setdefault((h, k), (set(), set()))[1].update(other)",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1030:literal:1",
+   "key": "lgref/identify/v23_order.py:1032:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1041,
+   "line": 1043,
    "kind": "literal",
    "value": "'<='",
    "role": "compare",
@@ -60567,14 +60665,14 @@
    "source": "return raw[2:] if isinstance(raw, tuple) and raw[0] == '<=' else ()",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1041:literal:'<='",
+   "key": "lgref/identify/v23_order.py:1043:literal:'<='",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1041,
+   "line": 1043,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60582,14 +60680,14 @@
    "source": "return raw[2:] if isinstance(raw, tuple) and raw[0] == '<=' else ()",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1041:literal:0",
+   "key": "lgref/identify/v23_order.py:1043:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1041,
+   "line": 1043,
    "kind": "literal",
    "value": "2",
    "role": "subscript",
@@ -60597,14 +60695,14 @@
    "source": "return raw[2:] if isinstance(raw, tuple) and raw[0] == '<=' else ()",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1041:literal:2",
+   "key": "lgref/identify/v23_order.py:1043:literal:2",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1045,
+   "line": 1047,
    "kind": "literal",
    "value": "'does'",
    "role": "compare",
@@ -60612,14 +60710,14 @@
    "source": "return isinstance(term, tuple) and (term[0] == 'does' or any(_has_move(x) for x in term[1:]))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1045:literal:'does'",
+   "key": "lgref/identify/v23_order.py:1047:literal:'does'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1045,
+   "line": 1047,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60627,14 +60725,14 @@
    "source": "return isinstance(term, tuple) and (term[0] == 'does' or any(_has_move(x) for x in term[1:]))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1045:literal:0",
+   "key": "lgref/identify/v23_order.py:1047:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1045,
+   "line": 1047,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -60642,14 +60740,14 @@
    "source": "return isinstance(term, tuple) and (term[0] == 'does' or any(_has_move(x) for x in term[1:]))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1045:literal:1",
+   "key": "lgref/identify/v23_order.py:1047:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1049,
+   "line": 1051,
    "kind": "literal",
    "value": "'not'",
    "role": "compare",
@@ -60657,14 +60755,14 @@
    "source": "return any(_has_move(t) and t[0] != 'not' for t in _body(node))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1049:literal:'not'",
+   "key": "lgref/identify/v23_order.py:1051:literal:'not'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1049,
+   "line": 1051,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60672,14 +60770,14 @@
    "source": "return any(_has_move(t) and t[0] != 'not' for t in _body(node))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1049:literal:0",
+   "key": "lgref/identify/v23_order.py:1051:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1054,
+   "line": 1056,
    "kind": "literal",
    "value": "'not'",
    "role": "compare",
@@ -60687,14 +60785,14 @@
    "source": "no = [t[1] for t in _body(node) if isinstance(t, tuple) and t[0] == 'not']",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1054:literal:'not'",
+   "key": "lgref/identify/v23_order.py:1056:literal:'not'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1054,
+   "line": 1056,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60702,14 +60800,14 @@
    "source": "no = [t[1] for t in _body(node) if isinstance(t, tuple) and t[0] == 'not']",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1054:literal:0",
+   "key": "lgref/identify/v23_order.py:1056:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1054,
+   "line": 1056,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -60717,14 +60815,14 @@
    "source": "no = [t[1] for t in _body(node) if isinstance(t, tuple) and t[0] == 'not']",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1054:literal:1",
+   "key": "lgref/identify/v23_order.py:1056:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1057,
+   "line": 1059,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60732,14 +60830,14 @@
    "source": "return {t[0] if isinstance(t, tuple) else t for t in no if not _has_move(t)} & set(node.body_predicates)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1057:literal:0",
+   "key": "lgref/identify/v23_order.py:1059:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1068,
+   "line": 1070,
    "kind": "literal",
    "value": "'goal'",
    "role": "compare",
@@ -60747,22 +60845,7 @@
    "source": "ends = {n.node_id: n for n in view if n.head_kind in ('terminal', 'goal')}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1068:literal:'goal'",
-   "cls": "structural",
-   "note": "a GDL keyword: part of the language, not a setting",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1068,
-   "kind": "literal",
-   "value": "'terminal'",
-   "role": "compare",
-   "function": "join_endings",
-   "source": "ends = {n.node_id: n for n in view if n.head_kind in ('terminal', 'goal')}",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1068:literal:'terminal'",
+   "key": "lgref/identify/v23_order.py:1070:literal:'goal'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
@@ -60771,20 +60854,35 @@
    "file": "lgref/identify/v23_order.py",
    "line": 1070,
    "kind": "literal",
+   "value": "'terminal'",
+   "role": "compare",
+   "function": "join_endings",
+   "source": "ends = {n.node_id: n for n in view if n.head_kind in ('terminal', 'goal')}",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1070:literal:'terminal'",
+   "cls": "structural",
+   "note": "a GDL keyword: part of the language, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1072,
+   "kind": "literal",
    "value": "'derived'",
    "role": "compare",
    "function": "join_endings",
    "source": "helpers = {n.head_predicate for n in view if n.head_kind == 'derived'}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1070:literal:'derived'",
+   "key": "lgref/identify/v23_order.py:1072:literal:'derived'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1079,
+   "line": 1081,
    "kind": "literal",
    "value": "'derived'",
    "role": "compare",
@@ -60792,14 +60890,14 @@
    "source": "of = {n.node_id for n in view if n.head_kind == 'derived' and n.head_predicate == name}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1079:literal:'derived'",
+   "key": "lgref/identify/v23_order.py:1081:literal:'derived'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1080,
+   "line": 1082,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -60807,14 +60905,14 @@
    "source": "if of <= g and all(len(_head(n)) == 1 for n in view if n.node_id in of) \\",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1080:literal:1",
+   "key": "lgref/identify/v23_order.py:1082:literal:1",
    "cls": "structural",
    "note": "a helper without arguments",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1087,
+   "line": 1089,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -60822,14 +60920,14 @@
    "source": "(homes if 2 * len(own | (facts(g) if len(own) > 1 else set())) > len(g) > 1 else rest).append(g)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1087:literal:1",
+   "key": "lgref/identify/v23_order.py:1089:literal:1",
    "cls": "varied",
    "note": "part of choice:o_join_endings",
    "record": "docs/paper-a/runs/final_screen/README.md"
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1087,
+   "line": 1089,
    "kind": "literal",
    "value": "2",
    "role": "binop:Mult",
@@ -60837,49 +60935,19 @@
    "source": "(homes if 2 * len(own | (facts(g) if len(own) > 1 else set())) > len(g) > 1 else rest).append(g)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1087:literal:2",
+   "key": "lgref/identify/v23_order.py:1089:literal:2",
    "cls": "varied",
    "note": "part of choice:o_join_endings",
    "record": "docs/paper-a/runs/final_screen/README.md"
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1090,
+   "line": 1092,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
    "function": "join_endings",
    "source": "near = [h for h in joined if h[1] & uses(g)]",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1090:literal:1",
-   "cls": "structural",
-   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1092,
-   "kind": "literal",
-   "value": "0",
-   "role": "subscript",
-   "function": "join_endings",
-   "source": "[g.union(*(h[0] for h in near)), uses(g).union(*(h[1] for h in near))]]",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1092:literal:0",
-   "cls": "structural",
-   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1092,
-   "kind": "literal",
-   "value": "1",
-   "role": "subscript",
-   "function": "join_endings",
-   "source": "[g.union(*(h[0] for h in near)), uses(g).union(*(h[1] for h in near))]]",
    "ran": true,
    "function_ran": true,
    "key": "lgref/identify/v23_order.py:1092:literal:1",
@@ -60889,15 +60957,30 @@
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1096,
+   "line": 1094,
+   "kind": "literal",
+   "value": "0",
+   "role": "subscript",
+   "function": "join_endings",
+   "source": "[g.union(*(h[0] for h in near)), uses(g).union(*(h[1] for h in near))]]",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1094:literal:0",
+   "cls": "structural",
+   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1094,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
    "function": "join_endings",
-   "source": "near = [h for h in joined if h[1] & uses(g)] if go else []",
+   "source": "[g.union(*(h[0] for h in near)), uses(g).union(*(h[1] for h in near))]]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1096:literal:1",
+   "key": "lgref/identify/v23_order.py:1094:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
@@ -60907,19 +60990,34 @@
    "line": 1098,
    "kind": "literal",
    "value": "1",
+   "role": "subscript",
+   "function": "join_endings",
+   "source": "near = [h for h in joined if h[1] & uses(g)] if go else []",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1098:literal:1",
+   "cls": "structural",
+   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1100,
+   "kind": "literal",
+   "value": "1",
    "role": "compare",
    "function": "join_endings",
    "source": "if len(near) == 1 and len(g - go) > 1:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1098:literal:1",
+   "key": "lgref/identify/v23_order.py:1100:literal:1",
    "cls": "structural",
    "note": "exactly one: with none or several there is no single place, and nothing is picked",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1099,
+   "line": 1101,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60927,14 +61025,14 @@
    "source": "near[0].append(go)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1099:literal:0",
+   "key": "lgref/identify/v23_order.py:1101:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1102,
+   "line": 1104,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -60942,14 +61040,14 @@
    "source": "return out + [h[0].union(*h[2:]) for h in joined]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1102:literal:0",
+   "key": "lgref/identify/v23_order.py:1104:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1102,
+   "line": 1104,
    "kind": "literal",
    "value": "2",
    "role": "subscript",
@@ -60957,24 +61055,9 @@
    "source": "return out + [h[0].union(*h[2:]) for h in joined]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1102:literal:2",
+   "key": "lgref/identify/v23_order.py:1104:literal:2",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1111,
-   "kind": "literal",
-   "value": "True",
-   "role": "other",
-   "function": "made",
-   "source": "while True:",
-   "ran": false,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1111:literal:True",
-   "cls": "structural",
-   "note": "a truth value computed by the code, not a switch",
    "record": ""
   },
   {
@@ -60982,19 +61065,34 @@
    "line": 1113,
    "kind": "literal",
    "value": "True",
+   "role": "other",
+   "function": "made",
+   "source": "while True:",
+   "ran": false,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1113:literal:True",
+   "cls": "structural",
+   "note": "a truth value computed by the code, not a switch",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1115,
+   "kind": "literal",
+   "value": "True",
    "role": "keyword:reverse",
    "function": "made",
    "source": "for size in sorted({len(d) for d, _h in moves}, reverse=True):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1113:literal:True",
+   "key": "lgref/identify/v23_order.py:1115:literal:True",
    "cls": "structural",
    "note": "the larger set goes first",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1118,
+   "line": 1120,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -61002,14 +61100,14 @@
    "source": "if len(new) == 1 and len(g) > 1:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1118:literal:1",
+   "key": "lgref/identify/v23_order.py:1120:literal:1",
    "cls": "structural",
    "note": "no group is left with a single statement",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1120,
+   "line": 1122,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -61017,14 +61115,14 @@
    "source": "stay += [m for m in leave if len(m[0]) == min(len(d) for d, _h in leave)]",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1120:literal:0",
+   "key": "lgref/identify/v23_order.py:1122:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1140,
+   "line": 1142,
    "kind": "literal",
    "value": "True",
    "role": "keyword:parts",
@@ -61032,14 +61130,14 @@
    "source": "keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [frozenset(g) for g in groups]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1140:literal:True",
+   "key": "lgref/identify/v23_order.py:1142:literal:True",
    "cls": "structural",
    "note": "an option of an existing function, set as the method itself sets it",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1143,
+   "line": 1145,
    "kind": "literal",
    "value": "'derived'",
    "role": "compare",
@@ -61047,14 +61145,14 @@
    "source": "if n.head_kind in ('derived', 'fact') and n.head_predicate and n.head_predicate != 'sees':",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1143:literal:'derived'",
+   "key": "lgref/identify/v23_order.py:1145:literal:'derived'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1143,
+   "line": 1145,
    "kind": "literal",
    "value": "'fact'",
    "role": "compare",
@@ -61062,14 +61160,14 @@
    "source": "if n.head_kind in ('derived', 'fact') and n.head_predicate and n.head_predicate != 'sees':",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1143:literal:'fact'",
+   "key": "lgref/identify/v23_order.py:1145:literal:'fact'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1143,
+   "line": 1145,
    "kind": "literal",
    "value": "'sees'",
    "role": "compare",
@@ -61077,14 +61175,14 @@
    "source": "if n.head_kind in ('derived', 'fact') and n.head_predicate and n.head_predicate != 'sees':",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1143:literal:'sees'",
+   "key": "lgref/identify/v23_order.py:1145:literal:'sees'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1150,
+   "line": 1152,
    "kind": "literal",
    "value": "'derived'",
    "role": "compare",
@@ -61092,14 +61190,14 @@
    "source": "helper = {s for s in name_of if by[s].head_kind == 'derived'}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1150:literal:'derived'",
+   "key": "lgref/identify/v23_order.py:1152:literal:'derived'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1152,
+   "line": 1154,
    "kind": "literal",
    "value": "True",
    "role": "other",
@@ -61107,14 +61205,14 @@
    "source": "while True:",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1152:literal:True",
+   "key": "lgref/identify/v23_order.py:1154:literal:True",
    "cls": "structural",
    "note": "a truth value computed by the code, not a switch",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1159,
+   "line": 1161,
    "kind": "literal",
    "value": "'fact'",
    "role": "compare",
@@ -61122,14 +61220,14 @@
    "source": "live = [s for s in sorted(g) if s in by and by[s].head_kind != 'fact']",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1159:literal:'fact'",
+   "key": "lgref/identify/v23_order.py:1161:literal:'fact'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1170,
+   "line": 1172,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -61137,14 +61235,14 @@
    "source": "sets_any = {s for s in live if free[s][0]}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1170:literal:0",
+   "key": "lgref/identify/v23_order.py:1172:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1174,
+   "line": 1176,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -61152,14 +61250,14 @@
    "source": "if by[s].fluents_read or free[s][1]:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1174:literal:1",
+   "key": "lgref/identify/v23_order.py:1176:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1175,
+   "line": 1177,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -61167,39 +61265,9 @@
    "source": "near = near.union(sets_any, *(sets.values() if free[s][1] else ()))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1175:literal:1",
+   "key": "lgref/identify/v23_order.py:1177:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1190,
-   "kind": "literal",
-   "value": "0",
-   "role": "subscript",
-   "function": "_to_their_users",
-   "source": "if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \\",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1190:literal:0",
-   "cls": "structural",
-   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1190,
-   "kind": "literal",
-   "value": "1",
-   "role": "compare",
-   "function": "_to_their_users",
-   "source": "if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \\",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1190:literal:1",
-   "cls": "structural",
-   "note": "exactly one: with none or several there is no single place, and nothing is picked",
    "record": ""
   },
   {
@@ -61209,7 +61277,7 @@
    "value": "0",
    "role": "subscript",
    "function": "_to_their_users",
-   "source": "moves.append((defined, to[0], use))",
+   "source": "if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \\",
    "ran": true,
    "function_ran": true,
    "key": "lgref/identify/v23_order.py:1192:literal:0",
@@ -61219,7 +61287,37 @@
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1200,
+   "line": 1192,
+   "kind": "literal",
+   "value": "1",
+   "role": "compare",
+   "function": "_to_their_users",
+   "source": "if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \\",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1192:literal:1",
+   "cls": "structural",
+   "note": "exactly one: with none or several there is no single place, and nothing is picked",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1194,
+   "kind": "literal",
+   "value": "0",
+   "role": "subscript",
+   "function": "_to_their_users",
+   "source": "moves.append((defined, to[0], use))",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1194:literal:0",
+   "cls": "structural",
+   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1202,
    "kind": "literal",
    "value": "True",
    "role": "other",
@@ -61227,14 +61325,14 @@
    "source": "while True:",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1200:literal:True",
+   "key": "lgref/identify/v23_order.py:1202:literal:True",
    "cls": "structural",
    "note": "a truth value computed by the code, not a switch",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1207,
+   "line": 1209,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -61242,22 +61340,7 @@
    "source": "for s in m[0]:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1207:literal:0",
-   "cls": "structural",
-   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1212,
-   "kind": "literal",
-   "value": "1",
-   "role": "subscript",
-   "function": "_following",
-   "source": "ends = {m: min(to) if len(to) == 1 else m[1] for m, to in at.items()}",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1212:literal:1",
+   "key": "lgref/identify/v23_order.py:1209:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
@@ -61267,19 +61350,34 @@
    "line": 1214,
    "kind": "literal",
    "value": "1",
+   "role": "subscript",
+   "function": "_following",
+   "source": "ends = {m: min(to) if len(to) == 1 else m[1] for m, to in at.items()}",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1214:literal:1",
+   "cls": "structural",
+   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1216,
+   "kind": "literal",
+   "value": "1",
    "role": "compare",
    "function": "_following",
    "source": "lost = [m for m in ends if len({e[m] for e in circle}) > 1]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1214:literal:1",
+   "key": "lgref/identify/v23_order.py:1216:literal:1",
    "cls": "structural",
    "note": "a move in a circle has more than one end",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1216,
+   "line": 1218,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -61287,14 +61385,14 @@
    "source": "after = {(frozenset(d), h): {m for m in first if m[0] & use} for d, h, use in moves}",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1216:literal:0",
+   "key": "lgref/identify/v23_order.py:1218:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1228,
+   "line": 1230,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -61302,14 +61400,14 @@
    "source": "lost = [m for m in first if (m[0], ends[m]) not in last]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1228:literal:0",
+   "key": "lgref/identify/v23_order.py:1230:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1255,
+   "line": 1257,
    "kind": "literal",
    "value": "'goal'",
    "role": "compare",
@@ -61317,22 +61415,7 @@
    "source": "ends = {n.node_id for n in nodes if n.head_kind in ('terminal', 'goal')}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1255:literal:'goal'",
-   "cls": "structural",
-   "note": "a GDL keyword: part of the language, not a setting",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1255,
-   "kind": "literal",
-   "value": "'terminal'",
-   "role": "compare",
-   "function": "place_endings",
-   "source": "ends = {n.node_id for n in nodes if n.head_kind in ('terminal', 'goal')}",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1255:literal:'terminal'",
+   "key": "lgref/identify/v23_order.py:1257:literal:'goal'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
@@ -61341,30 +61424,30 @@
    "file": "lgref/identify/v23_order.py",
    "line": 1257,
    "kind": "literal",
+   "value": "'terminal'",
+   "role": "compare",
+   "function": "place_endings",
+   "source": "ends = {n.node_id for n in nodes if n.head_kind in ('terminal', 'goal')}",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1257:literal:'terminal'",
+   "cls": "structural",
+   "note": "a GDL keyword: part of the language, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1259,
+   "kind": "literal",
    "value": "1",
    "role": "compare",
    "function": "place_endings",
    "source": "homes = [g for g in groups if len(g) > 1 and g & ends]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1257:literal:1",
+   "key": "lgref/identify/v23_order.py:1259:literal:1",
    "cls": "structural",
    "note": "more than one: a single one is not a choice, or not a group",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1258,
-   "kind": "literal",
-   "value": "1",
-   "role": "compare",
-   "function": "place_endings",
-   "source": "if len(homes) != 1:",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1258:literal:1",
-   "cls": "structural",
-   "note": "exactly one: with none or several there is no single place, and nothing is picked",
    "record": ""
   },
   {
@@ -61374,42 +61457,12 @@
    "value": "1",
    "role": "compare",
    "function": "place_endings",
-   "source": "lone = {s for g in groups if len(g) == 1 for s in g & ends",
+   "source": "if len(homes) != 1:",
    "ran": true,
    "function_ran": true,
    "key": "lgref/identify/v23_order.py:1260:literal:1",
    "cls": "structural",
-   "note": "a statement alone in its group",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1261,
-   "kind": "literal",
-   "value": "0",
-   "role": "subscript",
-   "function": "place_endings",
-   "source": "if any(reads.get(s, set()) & reads.get(e, set()) for e in homes[0] & ends)}",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1261:literal:0",
-   "cls": "structural",
-   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1262,
-   "kind": "literal",
-   "value": "0",
-   "role": "subscript",
-   "function": "place_endings",
-   "source": "return [g | lone if g == homes[0] else g for g in groups if not (len(g) == 1 and g <= lone)]",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1262:literal:0",
-   "cls": "structural",
-   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "note": "exactly one: with none or several there is no single place, and nothing is picked",
    "record": ""
   },
   {
@@ -61419,7 +61472,7 @@
    "value": "1",
    "role": "compare",
    "function": "place_endings",
-   "source": "return [g | lone if g == homes[0] else g for g in groups if not (len(g) == 1 and g <= lone)]",
+   "source": "lone = {s for g in groups if len(g) == 1 for s in g & ends",
    "ran": true,
    "function_ran": true,
    "key": "lgref/identify/v23_order.py:1262:literal:1",
@@ -61429,7 +61482,52 @@
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1267,
+   "line": 1263,
+   "kind": "literal",
+   "value": "0",
+   "role": "subscript",
+   "function": "place_endings",
+   "source": "if any(reads.get(s, set()) & reads.get(e, set()) for e in homes[0] & ends)}",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1263:literal:0",
+   "cls": "structural",
+   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1264,
+   "kind": "literal",
+   "value": "0",
+   "role": "subscript",
+   "function": "place_endings",
+   "source": "return [g | lone if g == homes[0] else g for g in groups if not (len(g) == 1 and g <= lone)]",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1264:literal:0",
+   "cls": "structural",
+   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1264,
+   "kind": "literal",
+   "value": "1",
+   "role": "compare",
+   "function": "place_endings",
+   "source": "return [g | lone if g == homes[0] else g for g in groups if not (len(g) == 1 and g <= lone)]",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1264:literal:1",
+   "cls": "structural",
+   "note": "a statement alone in its group",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1269,
    "kind": "literal",
    "value": "'<='",
    "role": "compare",
@@ -61437,14 +61535,14 @@
    "source": "head = node.raw[1] if isinstance(node.raw, tuple) and node.raw[0] == '<=' else node.raw",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1267:literal:'<='",
+   "key": "lgref/identify/v23_order.py:1269:literal:'<='",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1267,
+   "line": 1269,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -61452,14 +61550,14 @@
    "source": "head = node.raw[1] if isinstance(node.raw, tuple) and node.raw[0] == '<=' else node.raw",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1267:literal:0",
+   "key": "lgref/identify/v23_order.py:1269:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1267,
+   "line": 1269,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -61467,14 +61565,14 @@
    "source": "head = node.raw[1] if isinstance(node.raw, tuple) and node.raw[0] == '<=' else node.raw",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1267:literal:1",
+   "key": "lgref/identify/v23_order.py:1269:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1280,
+   "line": 1282,
    "kind": "literal",
    "value": "True",
    "role": "keyword:parts",
@@ -61482,14 +61580,14 @@
    "source": "keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [set(g) for g in groups]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1280:literal:True",
+   "key": "lgref/identify/v23_order.py:1282:literal:True",
    "cls": "structural",
    "note": "an option of an existing function, set as the method itself sets it",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1289,
+   "line": 1291,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -61497,14 +61595,14 @@
    "source": "for f in named if free[n.node_id][1] else n.fluents_read:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1289:literal:1",
+   "key": "lgref/identify/v23_order.py:1291:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1291,
+   "line": 1293,
    "kind": "literal",
    "value": "'fluent_init'",
    "role": "compare",
@@ -61512,14 +61610,14 @@
    "source": "sets = n.fluents_written if n.head_kind != 'fluent_init' else ()",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1291:literal:'fluent_init'",
+   "key": "lgref/identify/v23_order.py:1293:literal:'fluent_init'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1292,
+   "line": 1294,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -61527,14 +61625,14 @@
    "source": "for f in named if free[n.node_id][0] else sets:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1292:literal:0",
+   "key": "lgref/identify/v23_order.py:1294:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1294,
+   "line": 1296,
    "kind": "literal",
    "value": "'derived'",
    "role": "compare",
@@ -61542,14 +61640,14 @@
    "source": "if n.head_kind == 'derived' and n.head_predicate:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1294:literal:'derived'",
+   "key": "lgref/identify/v23_order.py:1296:literal:'derived'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1301,
+   "line": 1303,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -61557,14 +61655,14 @@
    "source": "if len(at) != 1 or not outside or not outside <= set(of):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1301:literal:1",
+   "key": "lgref/identify/v23_order.py:1303:literal:1",
    "cls": "structural",
    "note": "exactly one: with none or several there is no single place, and nothing is picked",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1306,
+   "line": 1308,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -61572,14 +61670,14 @@
    "source": "len(_head(by[s])) > 1 or by[s].fluents_written or free[s][1] or not by[s].fluents_read <= {f}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1306:literal:1",
+   "key": "lgref/identify/v23_order.py:1308:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1307,
+   "line": 1309,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -61587,14 +61685,14 @@
    "source": "or len(where[s]) != 1 for s in members):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1307:literal:1",
+   "key": "lgref/identify/v23_order.py:1309:literal:1",
    "cls": "structural",
    "note": "a statement in several groups (an exact tie) stays",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1310,
+   "line": 1312,
    "kind": "literal",
    "value": "True",
    "role": "other",
@@ -61602,14 +61700,14 @@
    "source": "while True:",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1310:literal:True",
+   "key": "lgref/identify/v23_order.py:1312:literal:True",
    "cls": "structural",
    "note": "a truth value computed by the code, not a switch",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1317,
+   "line": 1319,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -61617,14 +61715,14 @@
    "source": "alone = {k for k, g in enumerate(after) if len(g) == 1 and len(groups[k]) > 1}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1317:literal:1",
+   "key": "lgref/identify/v23_order.py:1319:literal:1",
    "cls": "structural",
    "note": "no group is left with a single statement",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1318,
+   "line": 1320,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -61632,14 +61730,14 @@
    "source": "kept = [m for m in moves if not any(k in alone for s in m[0] for k in where[s])]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1318:literal:0",
+   "key": "lgref/identify/v23_order.py:1320:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1332,
+   "line": 1334,
    "kind": "literal",
    "value": "True",
    "role": "keyword:parts",
@@ -61647,14 +61745,14 @@
    "source": "keys, flow = v2.rule_keys(view, exclusions=True, parts=True), v23_lone.Flow(nodes)",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1332:literal:True",
+   "key": "lgref/identify/v23_order.py:1334:literal:True",
    "cls": "structural",
    "note": "an option of an existing function, set as the method itself sets it",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1337,
+   "line": 1339,
    "kind": "literal",
    "value": "'legal'",
    "role": "compare",
@@ -61662,14 +61760,14 @@
    "source": "if n.head_kind != 'legal' or not n.action_type or n.action_type in effects:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1337:literal:'legal'",
+   "key": "lgref/identify/v23_order.py:1339:literal:'legal'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1340,
+   "line": 1342,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -61677,14 +61775,14 @@
    "source": "if len(home) != 1:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1340:literal:1",
+   "key": "lgref/identify/v23_order.py:1342:literal:1",
    "cls": "structural",
    "note": "exactly one: with none or several there is no single place, and nothing is picked",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1342,
+   "line": 1344,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -61692,22 +61790,7 @@
    "source": "others = {keys[x][0] for x in groups[home[0]] if x != s and x in keys}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1342:literal:0",
-   "cls": "structural",
-   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1343,
-   "kind": "literal",
-   "value": "0",
-   "role": "subscript",
-   "function": "place_waiting",
-   "source": "writers = [k for k, g in enumerate(groups) if k != home[0]",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1343:literal:0",
+   "key": "lgref/identify/v23_order.py:1344:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
@@ -61716,20 +61799,35 @@
    "file": "lgref/identify/v23_order.py",
    "line": 1345,
    "kind": "literal",
+   "value": "0",
+   "role": "subscript",
+   "function": "place_waiting",
+   "source": "writers = [k for k, g in enumerate(groups) if k != home[0]",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1345:literal:0",
+   "cls": "structural",
+   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1347,
+   "kind": "literal",
    "value": "1",
    "role": "compare",
    "function": "place_waiting",
    "source": "if len(others) == 1 and others & effects and len(writers) == 1:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1345:literal:1",
+   "key": "lgref/identify/v23_order.py:1347:literal:1",
    "cls": "structural",
    "note": "exactly one: with none or several there is no single place, and nothing is picked",
    "record": ""
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1346,
+   "line": 1348,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -61737,24 +61835,9 @@
    "source": "moves.append((s, home[0], writers[0]))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1346:literal:0",
+   "key": "lgref/identify/v23_order.py:1348:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1358,
-   "kind": "literal",
-   "value": "False",
-   "role": "return",
-   "function": "whole_table",
-   "source": "return False",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1358:literal:False",
-   "cls": "structural",
-   "note": "a truth value computed by the code, not a switch",
    "record": ""
   },
   {
@@ -61762,9 +61845,9 @@
    "line": 1360,
    "kind": "literal",
    "value": "False",
-   "role": "assign",
+   "role": "return",
    "function": "whole_table",
-   "source": "reach, used = {name}, False",
+   "source": "return False",
    "ran": true,
    "function_ran": true,
    "key": "lgref/identify/v23_order.py:1360:literal:False",
@@ -61774,7 +61857,22 @@
   },
   {
    "file": "lgref/identify/v23_order.py",
-   "line": 1361,
+   "line": 1362,
+   "kind": "literal",
+   "value": "False",
+   "role": "assign",
+   "function": "whole_table",
+   "source": "reach, used = {name}, False",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1362:literal:False",
+   "cls": "structural",
+   "note": "a truth value computed by the code, not a switch",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1363,
    "kind": "literal",
    "value": "True",
    "role": "other",
@@ -61782,37 +61880,7 @@
    "source": "while True:",
    "ran": false,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1361:literal:True",
-   "cls": "structural",
-   "note": "a truth value computed by the code, not a switch",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1364,
-   "kind": "literal",
-   "value": "'legal'",
-   "role": "compare",
-   "function": "whole_table",
-   "source": "if any(moves & (set(n.actions_read) | ({n.action_type} if n.head_kind == 'legal' else set())) for n in users):",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1364:literal:'legal'",
-   "cls": "structural",
-   "note": "a GDL keyword: part of the language, not a setting",
-   "record": ""
-  },
-  {
-   "file": "lgref/identify/v23_order.py",
-   "line": 1365,
-   "kind": "literal",
-   "value": "False",
-   "role": "return",
-   "function": "whole_table",
-   "source": "return False",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1365:literal:False",
+   "key": "lgref/identify/v23_order.py:1363:literal:True",
    "cls": "structural",
    "note": "a truth value computed by the code, not a switch",
    "record": ""
@@ -61821,13 +61889,43 @@
    "file": "lgref/identify/v23_order.py",
    "line": 1366,
    "kind": "literal",
+   "value": "'legal'",
+   "role": "compare",
+   "function": "whole_table",
+   "source": "if any(moves & (set(n.actions_read) | ({n.action_type} if n.head_kind == 'legal' else set())) for n in users):",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1366:literal:'legal'",
+   "cls": "structural",
+   "note": "a GDL keyword: part of the language, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1367,
+   "kind": "literal",
+   "value": "False",
+   "role": "return",
+   "function": "whole_table",
+   "source": "return False",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/identify/v23_order.py:1367:literal:False",
+   "cls": "structural",
+   "note": "a truth value computed by the code, not a switch",
+   "record": ""
+  },
+  {
+   "file": "lgref/identify/v23_order.py",
+   "line": 1368,
+   "kind": "literal",
    "value": "'derived'",
    "role": "compare",
    "function": "whole_table",
    "source": "more = {n.head_predicate for n in users if n.head_kind == 'derived' and n.head_predicate} - reach",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/identify/v23_order.py:1366:literal:'derived'",
+   "key": "lgref/identify/v23_order.py:1368:literal:'derived'",
    "cls": "structural",
    "note": "a name, label or format (option names are registered where the option is set)",
    "record": ""
@@ -64608,8 +64706,8 @@
    "cls": "varied",
    "note": "a helper with one statement per subject stays whole if it has users and none of them, also through helpers, is about the subjects' own move",
    "record": "docs/paper-a/runs/final_screen/README.md",
-   "where": "lgref/identify/v23_order.py:1353-1369 (whole_table)",
-   "node_where": "lgref/identify/v23_order.py:1353-1369 (whole_table)",
+   "where": "lgref/identify/v23_order.py:1355-1371 (whole_table)",
+   "node_where": "lgref/identify/v23_order.py:1355-1371 (whole_table)",
    "order": "no: decided by content only",
    "exposed": "none",
    "priority": 3,
@@ -64649,8 +64747,8 @@
    "cls": "varied",
    "note": "the permission of a move nothing reads leaves a group about another move for the one group that changes what it reads",
    "record": "docs/paper-a/runs/final_screen/README.md",
-   "where": "lgref/identify/v23_order.py:1326-1350 (place_waiting)",
-   "node_where": "lgref/identify/v23_order.py:1326-1350 (place_waiting)",
+   "where": "lgref/identify/v23_order.py:1328-1352 (place_waiting)",
+   "node_where": "lgref/identify/v23_order.py:1328-1352 (place_waiting)",
    "order": "no: decided by content only",
    "exposed": "none",
    "priority": 3,
@@ -64669,8 +64767,8 @@
    "cls": "varied",
    "note": "a lone ending statement joins the one group of ending statements if one of them reads a fluent it reads",
    "record": "docs/paper-a/runs/final_screen/README.md",
-   "where": "lgref/identify/v23_order.py:1250-1262 (place_endings)",
-   "node_where": "lgref/identify/v23_order.py:1250-1262 (place_endings)",
+   "where": "lgref/identify/v23_order.py:1252-1264 (place_endings)",
+   "node_where": "lgref/identify/v23_order.py:1252-1264 (place_endings)",
    "order": "no: decided by content only",
    "exposed": "none",
    "priority": 3,
@@ -64689,8 +64787,8 @@
    "cls": "varied",
    "note": "helpers without arguments that read one fluent only, and are its only readers outside the group about no move that keeps it, join that group",
    "record": "docs/paper-a/runs/final_screen/README.md",
-   "where": "lgref/identify/v23_order.py:1271-1323 (place_state_helpers); lgref/identify/v23_order.py:1265-1268 (_head)",
-   "node_where": "lgref/identify/v23_order.py:1271-1323 (place_state_helpers); lgref/identify/v23_order.py:1265-1268 (_head)",
+   "where": "lgref/identify/v23_order.py:1273-1325 (place_state_helpers); lgref/identify/v23_order.py:1267-1270 (_head)",
+   "node_where": "lgref/identify/v23_order.py:1273-1325 (place_state_helpers); lgref/identify/v23_order.py:1267-1270 (_head)",
    "order": "no: decided by content only",
    "exposed": "none",
    "priority": 3,
@@ -64710,8 +64808,8 @@
    "cls": "varied",
    "note": "a rule by which a fluent stays unless a move or something else happens leaves that move's group for the one group about no move that sets the same fluent",
    "record": "docs/paper-a/runs/final_screen/README.md",
-   "where": "lgref/identify/v23_order.py:996-1036 (place_stays); lgref/identify/v23_order.py:1052-1057 (_denied_helpers); lgref/identify/v23_order.py:1048-1049 (_reads_move_plainly); lgref/identify/v23_order.py:1044-1045 (_has_move); lgref/identify/v23_order.py:1039-1041 (_body)",
-   "node_where": "lgref/identify/v23_order.py:996-1036 (place_stays); lgref/identify/v23_order.py:1052-1057 (_denied_helpers); lgref/identify/v23_order.py:1048-1049 (_reads_move_plainly); lgref/identify/v23_order.py:1044-1045 (_has_move); lgref/identify/v23_order.py:1039-1041 (_body)",
+   "where": "lgref/identify/v23_order.py:998-1038 (place_stays); lgref/identify/v23_order.py:1054-1059 (_denied_helpers); lgref/identify/v23_order.py:1050-1051 (_reads_move_plainly); lgref/identify/v23_order.py:1046-1047 (_has_move); lgref/identify/v23_order.py:1041-1043 (_body)",
+   "node_where": "lgref/identify/v23_order.py:998-1038 (place_stays); lgref/identify/v23_order.py:1054-1059 (_denied_helpers); lgref/identify/v23_order.py:1050-1051 (_reads_move_plainly); lgref/identify/v23_order.py:1046-1047 (_has_move); lgref/identify/v23_order.py:1041-1043 (_body)",
    "order": "no: decided by content only",
    "exposed": "none",
    "priority": 3,
@@ -64763,8 +64861,8 @@
    "cls": "varied",
    "note": "when the game ends and who wins are one group if they use the same helper; a yes-or-no fact only endings use counts as part of the ending in a group with two or more endings",
    "record": "docs/paper-a/runs/final_screen/README.md",
-   "where": "lgref/identify/v23_order.py:1060-1102 (join_endings)",
-   "node_where": "lgref/identify/v23_order.py:1060-1102 (join_endings)",
+   "where": "lgref/identify/v23_order.py:1062-1104 (join_endings)",
+   "node_where": "lgref/identify/v23_order.py:1062-1104 (join_endings)",
    "order": "no: decided by content only",
    "exposed": "none",
    "priority": 3,
@@ -64799,8 +64897,8 @@
    "cls": "varied",
    "note": "a connected set of helper definitions that the rest of its group neither uses nor serves goes to the one group that holds all its users, until nothing changes; tables and idle helpers are no company; where two moves clash the larger set goes and equal ones stay; helpers follow users that move in the same round, but not in a circle",
    "record": "docs/paper-a/runs/final_screen/README.md",
-   "where": "lgref/identify/v23_order.py:1234-1247 (with_their_users); lgref/identify/v23_order.py:1137-1193 (_to_their_users); lgref/identify/v23_order.py:1196-1231 (_following); lgref/identify/v23_order.py:1105-1123 (made); lgref/identify/v23_order.py:1126-1129 (_after); lgref/identify/v23_order.py:1132-1134 (moved)",
-   "node_where": "lgref/identify/v23_order.py:1234-1247 (with_their_users); lgref/identify/v23_order.py:1137-1193 (_to_their_users); lgref/identify/v23_order.py:1196-1231 (_following); lgref/identify/v23_order.py:1105-1123 (made); lgref/identify/v23_order.py:1126-1129 (_after); lgref/identify/v23_order.py:1132-1134 (moved)",
+   "where": "lgref/identify/v23_order.py:1236-1249 (with_their_users); lgref/identify/v23_order.py:1139-1195 (_to_their_users); lgref/identify/v23_order.py:1198-1233 (_following); lgref/identify/v23_order.py:1107-1125 (made); lgref/identify/v23_order.py:1128-1131 (_after); lgref/identify/v23_order.py:1134-1136 (moved)",
+   "node_where": "lgref/identify/v23_order.py:1236-1249 (with_their_users); lgref/identify/v23_order.py:1139-1195 (_to_their_users); lgref/identify/v23_order.py:1198-1233 (_following); lgref/identify/v23_order.py:1107-1125 (made); lgref/identify/v23_order.py:1128-1131 (_after); lgref/identify/v23_order.py:1134-1136 (moved)",
    "order": "no: decided by content only",
    "exposed": "none",
    "priority": 3,
@@ -64863,8 +64961,8 @@
    "cls": "varied",
    "note": "a finished group of LARGE (30) or more statements about no move is divided by the same consensus run on it alone; left-over statements are attached as in the whole game, definitions stay whole, a piece only one other piece uses joins it unless it is mostly facts or the joined piece would have LARGE statements, and a lone piece goes to the group that uses it",
    "record": "docs/paper-a/runs/final_screen/README.md",
-   "where": "lgref/identify/v23_order.py:947-993 (divide); lgref/identify/v23_order.py:874-886 (whole_definitions); lgref/identify/v23_order.py:900-944 (gather); lgref/identify/v23_order.py:889-897 (users_in)",
-   "node_where": "lgref/identify/v23_order.py:947-993 (divide); lgref/identify/v23_order.py:874-886 (whole_definitions); lgref/identify/v23_order.py:900-944 (gather); lgref/identify/v23_order.py:889-897 (users_in)",
+   "where": "lgref/identify/v23_order.py:949-995 (divide); lgref/identify/v23_order.py:874-886 (whole_definitions); lgref/identify/v23_order.py:900-946 (gather); lgref/identify/v23_order.py:889-897 (users_in)",
+   "node_where": "lgref/identify/v23_order.py:949-995 (divide); lgref/identify/v23_order.py:874-886 (whole_definitions); lgref/identify/v23_order.py:900-946 (gather); lgref/identify/v23_order.py:889-897 (users_in)",
    "order": "no: decided by content only",
    "exposed": "none",
    "priority": 3,
