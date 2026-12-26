@@ -1574,6 +1574,9 @@ BOARD = """
     ('', [(0, 1), (2, 3), (4, 5), (6, 7)], None),
     # a copy that nothing uses goes along
     ('void(X) :- index(X) & ~occupied(X)', [(0, 1, 2, 3, 8), (4, 5), (6, 7)], [(0, 1), (2, 3, 4, 5, 8), (6, 7)]),
+    # a copy with a user of its own goes to that user, not with the original
+    ('void(X) :- index(X) & ~occupied(X)\n goal(p, 7) :- void(1)', [(0, 1, 3, 8), (2, 4, 5), (6, 7, 9)],
+     [(0, 1), (2, 3, 4, 5), (6, 7, 8, 9)]),
     # no single statement is left behind
     ('', [(0,), (1, 2, 3), (4, 5), (6, 7)], None),
     # an alias nothing uses is neither company nor a user: the definition is still a whole group, and still stays
@@ -1607,3 +1610,93 @@ def test_copies_are_found_through_copies():
         defs.setdefault(n.head_predicate, set()).add(n.node_id)
     rep = v23_order.copies(defs, {n.node_id: n for n in nodes})
     assert rep['one'] == rep['uno'] and rep['two'] == rep['dos'] != rep['six']
+
+
+def _step(step, text, groups):
+    """`step` on the statements of `text` and on `groups` in both orders, as sorted tuples of positions."""
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of(text)
+    ids = {i: s for s, i in at.items()}
+    groups = [frozenset(ids[i] for i in g) for g in groups]
+    with v23_order.scope():
+        got = [getattr(v23_order, step)(nodes, list(gs)) for gs in (groups, groups[::-1])]
+    a, b = (sorted(tuple(sorted(at[s] for s in g)) for g in x) for x in got)
+    assert a == b
+    return a
+
+
+def test_moves_are_made_at_once_not_one_after_another():
+    """Found by review: two helpers leave one group for different groups; whichever went first used to win."""
+    text = """
+        next(z(X)) :- true(z(X))
+        h1(X) :- true(a1(X))
+        h2(X) :- true(a2(X))
+        next(b1(X)) :- h1(X)
+        next(b1(X)) :- true(b1(X))
+        next(b2(X)) :- h2(X)
+        next(b2(X)) :- true(b2(X))
+    """
+    assert _step('with_their_users', text, [(0, 1, 2), (3, 4), (5, 6)]) == [(0, 1, 2), (3, 4), (5, 6)]
+    more = text + 'next(z(1)) :- true(z(2))'                        # now two statements stay, so both may go
+    assert _step('with_their_users', more, [(0, 1, 2, 7), (3, 4), (5, 6)]) == [(0, 7), (1, 3, 4), (2, 5, 6)]
+
+
+@pytest.mark.parametrize('moves, want', [
+    ([({1}, 1), ({1, 2}, 2)], [(0, 3), (4, 5), (1, 2, 6, 7)]),              # the larger set wins
+    ([({1, 2}, 1), ({2, 3}, 2)], [(0, 1, 2, 3), (4, 5), (6, 7)]),           # neither holds the other: both stay
+    ([({1, 2}, 1), ({2, 3}, 1)], [(0, 1, 2, 3), (4, 5), (6, 7)]),           # together they would leave one behind
+    ([({1, 2}, 1), ({3}, 2)], [(0, 3), (1, 2, 4, 5), (6, 7)]),              # ... and the larger one may go
+    ([({1}, 1), ({2}, 2)], [(0, 3), (1, 4, 5), (2, 6, 7)]),
+    ([({0, 1, 2, 3}, 1)], [(0, 1, 2, 3, 4, 5), (6, 7)]),                    # a whole group may go
+])
+def test_moved(moves, want):
+    from lgref.identify import v23_order
+    groups = [frozenset(g) for g in ((0, 1, 2, 3), (4, 5), (6, 7))]
+    for ms in (moves, moves[::-1]):
+        assert sorted(tuple(sorted(g)) for g in v23_order.moved(groups, ms)) == sorted(want)
+
+
+STAYS = """
+    legal(P, buy(G)) :- true(coin(P))
+    next(coin(P)) :- does(P, buy(G)) & true(rich(P))
+    wolves(P) :- true(winter(P))
+    next(flock(P, S)) :- true(flock(P, S)) & ~does(P, buy(sheep)) & ~wolves(P)
+    next(flock(P, S)) :- true(lamb(P, S))
+    next(fence(P, S)) :- true(fence(P, S)) & ~does(P, buy(fence)) & ~wolves(P)
+    next(fence(P, S)) :- true(tree(P, S))
+    next(winter(P)) :- true(cold(P))
+"""
+
+
+def test_a_helper_two_rules_deny_is_not_put_in_two_groups():
+    assert _step('place_stays', STAYS, [(0, 1, 2), (3, 4), (5, 6, 7)]) == [(0, 1, 2), (3, 4), (5, 6, 7)]
+
+
+def test_two_rules_that_leave_for_different_groups_do_not_strand_a_third():
+    groups = [(1, 3, 5), (4,), (6,), (0,), (2, 7)]
+    assert _step('place_stays', STAYS, groups) == sorted(groups)
+
+
+def test_copies_do_not_depend_on_how_names_sort():
+    from lgref.identify import v23_order
+    for a, e, b in (('p', 'e', 'q'), ('a', 'm', 'z'), ('z', 'm', 'a'), ('b', 'a', 'c')):
+        nodes, _at = _nodes_of("""
+            {0}(X, Y) :- {1}(X, Y)
+            {0}(X, Y) :- {1}(X, Z) & {0}(Z, Y)
+            {2}(X, Y) :- {1}(X, Y)
+            {2}(X, Y) :- {1}(X, Z) & {2}(Z, Y)
+            {1}(1, 2)
+        """.format(a, e, b))
+        defs = {}
+        for n in nodes:
+            defs.setdefault(n.head_predicate, set()).add(n.node_id)
+        rep = v23_order.copies(defs, {n.node_id: n for n in nodes})
+        assert rep[a] == rep[b] != rep[e]
+
+
+def test_an_explicit_and_is_no_different():
+    from lgref.identify import v23_order
+    a, b, c = ('true', ('x', '1')), ('p', '?x'), ('not', ('q', '?x'))
+    plain = [('<=', ('r', '?x'), a, b, c)]
+    for body in ([('and', a, b, c)], [a, ('and', b, c)], [('and', a, ('and', b, c))]):
+        assert v23_order.category_names([('<=', ('r', '?x')) + tuple(body)]) == v23_order.category_names(plain)

@@ -511,6 +511,15 @@ _KEY_REL = frozenset({'true', 'next', 'init', 'does', 'legal', 'goal', 'terminal
                       'not', 'or', 'and', 'sees', 'base', 'input', '<='})
 
 
+def _conditions(body):
+    """The conditions of a rule, with an explicit `and` taken apart: GDL joins conditions by itself."""
+    for t in body:
+        if isinstance(t, tuple) and t[0] == 'and':
+            yield from _conditions(t[1:])
+        else:
+            yield t
+
+
 def category_names(forms):
     """`forms` with every name put in its GDL category: relation constants get 'r:', function
     constants 'f:', object constants 'o:' (numbers and the GDL keywords stay as they are). GDL keeps
@@ -541,7 +550,7 @@ def category_names(forms):
     out = []
     for f in forms:
         if isinstance(f, tuple) and f and f[0] == '<=':
-            out.append(('<=', lit(f[1])) + tuple(lit(g) for g in f[2:]))
+            out.append(('<=', lit(f[1])) + tuple(lit(g) for g in _conditions(f[2:])))
         else:
             out.append(lit(f))
     return out
@@ -841,10 +850,11 @@ def divide(groups, nodes, seed, view=None):
 
 def place_stays(view, groups):
     """Piece 12: a `next` rule by which a fluent stays unless a move or something else happens (homestead's flock stays
-    unless sheep are bought, wolves come or lambs are born) leaves a group about that move for the one group about
-    no move that sets the same fluent, with the definitions of what else it denies that nothing else in its group
-    uses. Those definitions also leave a group about a move if it is there already. Not if a single statement
-    would be left. All decided on the groups as given."""
+    unless sheep are bought, wolves come or lambs are born) leaves a group about a move (one with a `next` rule that
+    reads a move) for the one other group that sets the same fluent, with the definitions of what else it denies that
+    nothing else in its group uses, unless two such rules that part want them. Those definitions also leave a group
+    about a move if the rule is with its fluent already. Not if a single statement would be left. All decided on
+    the groups as given."""
     from lgref.identify import v2
     keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [frozenset(g) for g in groups]
     by, defs, users = {n.node_id: n for n in view}, collections.defaultdict(set), collections.defaultdict(set)
@@ -873,14 +883,12 @@ def place_stays(view, groups):
                 for h, q in enumerate(groups):
                     if h != k and about_move(q) and any(defs[name] & q for name in other):
                         stays.setdefault((h, k), (set(), set()))[1].update(other)
-    out = [set(g) for g in groups]
-    for (k, h), (go, other) in sorted(stays.items(), key=lambda x: x[0]):
-        go = go.union(*(defs[name] & groups[k] for name in other
-                        if defs[name] & groups[k] and users[name] & groups[k] <= go | defs[name]))
-        if go and len(groups[k] - go) > 1:
-            out[k] -= go
-            out[h] |= go
-    return [frozenset(g) for g in out if g]
+    moves = []
+    for (k, h), (go, other) in stays.items():
+        rivals = set().union(*(o for (a, b), (_go, o) in stays.items() if a == k and b != h))
+        moves.append((go.union(*(defs[name] & groups[k] for name in other - rivals
+                                 if users[name] & groups[k] <= go | defs[name])), h))
+    return moved(groups, [(go, h) for go, h in moves if go])
 
 
 def _body(node):
@@ -905,13 +913,13 @@ def _denied_helpers(node):
 
 
 def join_endings(view, groups):
-    """Piece 12: groups that are mostly `terminal` and `goal` statements and share a helper are one group, and it
-    takes in the endings of a group that is mostly other statements, if one of them uses a helper that it uses:
-    "a line ends the game" and "a line wins" are one ending, and the definition of a line stays apart. A helper
-    without arguments that only endings use (`open`: the board is not full) goes with them, and counts as part
-    of the ending in a group with two or more endings. Not if a single statement would be left, or if two such
-    groups that share nothing could take them. All decided on the groups as given; read in `view`, where a
-    helper that only repeats `true` is none."""
+    """Piece 12: groups of two or more that are mostly `terminal` and `goal` statements and share a helper are one
+    group, and it takes in the endings of a group that is mostly other statements, if one of them uses a helper
+    that it uses: "a line ends the game" and "a line wins" are one ending, and the definition of a line stays
+    apart. A helper without arguments that only endings use (`open`: the board is not full) goes with them, and
+    counts as part of the ending in a group with two or more endings. Not if a single statement would be left, or
+    if two such groups that share nothing could take them. All decided on the groups as given; read in `view`,
+    where a helper that only repeats `true` is none."""
     ends = {n.node_id: n for n in view if n.head_kind in ('terminal', 'goal')}
     groups = [frozenset(g) for g in groups]
     helpers = {n.head_predicate for n in view if n.head_kind == 'derived'}
@@ -950,20 +958,50 @@ def join_endings(view, groups):
 
 
 def copies(defs, by):
-    """{helper: the one name for it and its copies}: helpers whose definitions say the same, names of copies aside."""
-    rep = {name: name for name in defs}
+    """{helper: the one name for it and its copies}: helpers whose definitions say the same, names of copies aside. The
+    renamed rules are compared in their normal form. Copies that are defined through each other are not found."""
+    rep, memo = {name: name for name in defs}, {}
+
+    def text(form):
+        if form not in memo:
+            rule = isinstance(form, tuple) and form[0] == '<='
+            memo[form] = repr(canonical_body(form[1], form[2:]) if rule else form)
+        return memo[form]
     while True:
-        def said(t):
-            return rep.get(t, t) if isinstance(t, str) else tuple(said(x) for x in t)
-        text = {name: tuple(sorted(repr(said(by[s].raw)).replace(repr(rep[name]), '?self') for s in d))
-                for name, d in defs.items()}
+        def said(t, me):
+            if isinstance(t, str):
+                return '#self' if rep.get(t, t) == me else rep.get(t, t)
+            return tuple(said(x, me) for x in t)
+        says = {name: tuple(sorted(text(said(by[s].raw, rep[name])) for s in d)) for name, d in defs.items()}
         first = {}
         for name in sorted(defs):
-            first.setdefault(text[name], name)
-        now = {name: first[text[name]] for name in defs}
+            first.setdefault(says[name], name)
+        now = {name: first[says[name]] for name in defs}
         if now == rep:
             return rep
         rep = now
+
+
+def moved(groups, moves):
+    """`groups` after `moves`, a list of (statements, index of the group they go to), all at once, so that no order
+    decides. Where moves cannot all be made, the larger set goes and equal ones stay: when two want a statement in
+    different groups, and when together they would leave a group with a single statement (then the smallest
+    of them stay, and again until it is left with none or with more than one)."""
+    moves = [(set(d), h) for d, h in moves]
+    moves = [(d, h) for d, h in moves if not any(d & e and k != h and len(d) <= len(e) for e, k in moves)]
+    while True:
+        after = []
+        for k, g in enumerate(groups):
+            gone = set().union(*(d for d, h in moves if h != k))
+            after.append((set(g) - gone).union(*(d for d, h in moves if h == k)))
+        stay = []
+        for k, g in enumerate(groups):
+            if len(after[k]) == 1 and len(g) > 1:
+                size = [len(d) for d, h in moves if h != k and d & g]
+                stay += [d for d, h in moves if h != k and d & g and len(d) == min(size)]
+        if not stay:
+            return [frozenset(g) for g in after if g]
+        moves = [(d, h) for d, h in moves if d not in stay]
 
 
 def _to_their_users(view, groups):
@@ -975,6 +1013,12 @@ def _to_their_users(view, groups):
         if n.head_kind in ('derived', 'fact') and n.head_predicate and n.head_predicate != 'sees':
             defs[n.head_predicate].add(n.node_id)
     rep = copies(defs, by)
+    used = {name for n in view for name in n.body_predicates if name in defs and n.node_id not in defs[name]}
+    same = collections.defaultdict(set)
+    for name in defs:
+        same[rep[name]].add(name)
+    rep = {name: name if name in used or len(same[rep[name]] & used) != 1 else min(same[rep[name]] & used)
+           for name in defs}                # only a copy that nothing uses goes with the one that is used
     whole, users = collections.defaultdict(set), collections.defaultdict(set)
     for name, d in defs.items():
         whole[rep[name]] |= d
@@ -999,13 +1043,16 @@ def _to_their_users(view, groups):
             while up[s] != s:
                 s = up[s]
             return s
-        sets = collections.defaultdict(set)
+        sets, free = collections.defaultdict(set), {s: any_fluent(by[s]) for s in live}
         for s in live:
             for f in by[s].fluents_written:
                 sets[f].add(s)
+        sets_any = {s for s in live if free[s][0]}
         for s in live:
             near = set().union(*(whole[rep[c]] for c in by[s].body_predicates if c in rep)) & set(live)
             near = near.union(*(sets[f] for f in by[s].fluents_read))
+            if by[s].fluents_read or free[s][1]:
+                near = near.union(sets_any, *(sets.values() if free[s][1] else ()))
             if s in name_of:
                 near |= whole[name_of[s]] & set(live)
             for t in near:
@@ -1023,25 +1070,19 @@ def _to_their_users(view, groups):
             if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \
                     and not any(q - idle and q - idle <= defined for q in groups):
                 moves.append((defined, to[0]))
-    out = [set(g) for g in groups]
-    for d, h in sorted(moves, key=lambda m: (sorted(m[0]), m[1])):
-        if all(len(g - d) != 1 for k, g in enumerate(out) if k != h and d & g):
-            for k, g in enumerate(out):
-                if k != h:
-                    g -= d
-            out[h] |= d
-    return [frozenset(g) for g in out if g]
+    return moved(groups, moves)
 
 
 def with_their_users(view, groups):
-    """Piece 13: helpers go where they are used. A connected set of helper definitions (they call each other, or one
-    sets a state fact another reads) that the rest of its group neither uses nor serves goes, with copies of those
-    helpers, to the one group that holds all its users: what "one step in a direction" means belongs with the
-    moves, not with the score it was grouped with. The facts of a table are no company, nor is a helper that nothing
-    uses, such as an alias the reading sees through: a calculation beside the
-    numbers it uses goes to its users, the numbers stay. A definition that is a whole group stays, and so does
-    a set about a move; no single statement is left. Each round is decided on the groups as given, and rounds
-    follow until nothing changes, or until a grouping comes back."""
+    """Piece 13: helpers go where they are used. A connected set of helper definitions (they call each other, or
+    one sets a state fact another reads) that the rest of its group neither uses nor serves goes to the one group
+    that holds all its users, with copies of those helpers that nothing uses (a copy with users of its own is a
+    helper of its own): what "one step in a direction" means belongs with the moves, not with the score it was
+    grouped with. The facts of a table are no company, nor is a helper that nothing uses, such as an alias the
+    reading sees through: a calculation beside the numbers it uses goes to its users, the numbers stay. A
+    definition that is a whole group stays, and so does a set with a statement about a single move; no single
+    statement is left. Each round is decided on the groups as given, and rounds follow until nothing changes, or
+    until a grouping comes back."""
     seen = []
     while set(map(frozenset, groups)) not in seen:
         seen.append(set(map(frozenset, groups)))
