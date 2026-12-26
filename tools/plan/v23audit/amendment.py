@@ -280,9 +280,11 @@ AMENDMENT = {
         V, ((O, 'divide'), (O, 'whole_definitions'), (O, 'gather'), (O, 'users_in')),
         'a finished group of LARGE (30) or more statements about no move is divided by the same consensus run on it '
         'alone; left-over statements are attached as in the whole game, definitions stay whole, a piece only one other '
-        'piece uses joins it unless it is mostly facts, and a lone piece goes to the group that uses it',
+        'piece uses joins it unless it is mostly facts or the joined piece would have LARGE statements, and a lone piece goes '
+        'to the group that uses it',
         ['no division', '20, 25 or 40 statements', 'without joining used pieces', 'joining tables too',
-         'only pieces of at most 10', 'a table tied between groups as its own group'],
+         'only pieces of at most 10', 'a table tied between groups as its own group',
+         'join whatever the size (until 1ac7fa0)', 'drop every join that reaches LARGE'],
         record=SCREEN, limits='30 was chosen on these games; a third and two thirds for "mostly" change nothing'),
     'choice:o_passed_on_half': _d(
         V, ((V23, 'attacher'),),

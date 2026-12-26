@@ -1,0 +1,24 @@
+{
+ "model": "opus",
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B separates which positions qualify as a tiny endgame from what the rule then does; A is one 43-statement block mixing both.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts mildly: keeps the whole tiny endgame rule together, but buries the distance limit under piece-counting arithmetic."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: one clear question, whether a position has no pawns, few pieces and balanced material, with its counting helpers."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: activation, royal distance counts and the forbidden fourth repeat read together, though activation could be separate from distance counting."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

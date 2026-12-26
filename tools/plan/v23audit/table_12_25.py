@@ -66,13 +66,16 @@ ITEMS = [
     (O, "if isinstance(t, tuple) and (t[0] == word or t[0] in ('and', 'or') and len(t) == 2):", {
         '2': s('a connective with a single part is that part')}),
     (O, 'return parts[0] if len(parts) == 1 else (h,) + parts', {'1': s('a connective with a single part is that part')}),
-    (O, 'rule = forms[min(callers[name])] if len(callers[name]) == 1 else ()', {'1': s('stated for one rule alone')}),
     (O, 'for size in sorted({len(d) for d, _h in moves}, reverse=True):', {'True': s('the larger set goes first')}),
-    (O, "return len(rule) == 3 and rule[2][0] == name and any(forms[i][0] == '<=' for i in defs[name])", {
+    (O, 'rule = forms[min(callers[name])] if len(rules) == 1 else ()', {'1': s('stated for one rule alone')}),
+    (O, 'return rules.pop() if len(rule) == 3 and rule[2][0] == name and any(', {
         '3': s('a rule with one condition: the sign, the head and that condition')}),
-    (O, 'if len(names) > 1 and all(map(stated_for_one, names)):', {'1': s('a helper without copies has nothing to keep apart')}),
-    (O, 'if len(set(rules.values())) > 1:', {'1': s('stated for different rules')}),
+    (O, 'rules = {name: stated_for(name) for name in names} if len(names) > 1 else {}', {
+        '1': s('a helper without copies has nothing to keep apart')}),
+    (O, 'if None not in rules.values() and len(set(rules.values())) > 1:', {'1': s('stated for different rules')}),
     (O, 'lost = [m for m in ends if len({e[m] for e in circle}) > 1]', {'1': s('a move in a circle has more than one end')}),
+    (O, 'large = [ks for ks in joined.values() if len(ks) > 1 and sum(len(pieces[k]) for k in ks) >= LARGE]', {
+        '1': s('a piece that nothing joins stays, whatever its size')}),
     (O, 'if len(new) == 1 and len(g) > 1:', {'1': s('no group is left with a single statement')}),
     (O, 'homes = [g for g in groups if len(g) > 1 and g & ends]', {'1': s(MANY)}),
     (O, 'if len(homes) != 1:', {'1': s(ONE)}),

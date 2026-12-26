@@ -612,7 +612,7 @@ NODE_LINES = {
     'lgref/identify/v2.py:1478': ('structural', 'only positive weights count'),
     'lgref/identify/v2.py:1481': _MAX,
     'lgref/identify/v2.py:1498': ('part of', 'lgref/identify/v2.py:1421:constant:0.03'),
-    'lgref/identify/v2.py:1533': _IDX, 'lgref/identify/v2.py:1823': _SUB, 'lgref/identify/v2.py:1834': _IDX,
+    'lgref/identify/v2.py:1533': _IDX, 'lgref/identify/v2.py:1836': _SUB,
     'lgref/identify/v23.py:165': _ALL, 'lgref/identify/v23.py:243': _ALL, 'lgref/identify/v23.py:269': _IDX,
     'lgref/identify/v23.py:313': ('part of', 'choice:ind_025'),
     'lgref/identify/v23.py:332': _SUB, 'lgref/identify/v23.py:339': ('part of', 'choice:ind_016'),

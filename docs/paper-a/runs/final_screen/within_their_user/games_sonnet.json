@@ -1,0 +1,116 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "A",
+   "reason": "A keeps the captured-piece-to-hand rule whole and leaves movement free of hand bookkeeping.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: movement, capture and promotion without the captured-type conversion that belongs to the hand."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: conversion of captured piece, hand increment and persistence read as one rule."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: statement 67, the hand gain conversion, is buried inside the large movement group."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: hand update lacks gains definition, so what is gained is unexplained."
+    }
+   ],
+   "skipped": 0
+  },
+  "P2": {
+   "verdict": "A",
+   "reason": "A keeps harvest and chopping each complete; B scatters harvest modifiers into the round clock and an unrelated orchard group.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: round progression, seasons lookup and game end form a coherent clock group."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: the whole chop action, including woodcutter bonus and forest clearing, in one place."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps: harvest with well, autumn and drought modifiers is exactly one nameable rule."
+    },
+    {
+     "group": "A4",
+     "reason": "Slightly helps: woodcutter staying or quitting is a small, clear rule."
+    },
+    {
+     "group": "A5",
+     "reason": "Slightly hurts: general building persistence sits with orchard fruit, though the fruit statements cohere."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: harvest bonuses for autumn and drought are mixed into round advance and game end."
+    },
+    {
+     "group": "B2",
+     "reason": "Slightly hurts: chop action uses handbonus but its definition is elsewhere."
+    },
+    {
+     "group": "B3",
+     "reason": "Slightly helps: woodcutter bonus, staying and quitting form a recognisable hired-worker group."
+    },
+    {
+     "group": "B4",
+     "reason": "Hurts: mixes harvest well bonus, building persistence and orchard fruit."
+    },
+    {
+     "group": "B5",
+     "reason": "Hurts: harvest is missing its well, autumn and drought modifiers."
+    }
+   ],
+   "skipped": 0
+  },
+  "P3": {
+   "verdict": "A",
+   "reason": "The only difference is the deck's composition; keeping suits and ranks together reads as one setup rule.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: suits and ranks together describe the deck, one thing a player would name."
+    },
+    {
+     "group": "B1",
+     "reason": "Slightly hurts: suits alone are a fragment of the deck description."
+    },
+    {
+     "group": "B2",
+     "reason": "Slightly hurts: ranks alone are a fragment of the deck description."
+    }
+   ],
+   "skipped": 0
+  },
+  "P4": {
+   "verdict": "B",
+   "reason": "B puts the captured-type conversion with the hand update, giving a complete capture-to-hand rule and a cleaner movement group.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: statement 78, converting captures into hand pieces, is buried among movement statements."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts: hand gain update is separated from the definition of what is gained."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: movement, capture and promotion without hand-gain bookkeeping."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: captured piece conversion, hand increment and persistence form one rule."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

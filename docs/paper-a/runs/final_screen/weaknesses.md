@@ -91,5 +91,3 @@ Division sizes 20, 25, 30 and 40 were tried: 20 would divide the last ones but l
 22. The new games are few, small and written by AI.
 23. Some measurement settings were varied only on the last day, and no one can prove that the audit found every decision.
 24. Grouping takes about twice as long as 12k.
-- **Royal Chess, tiny endgame rule with its arithmetic in one group of 43** (seed 0). It came with reading copied helpers as one (`helpers_written_twice/`): all three blind
-  reviewers named it as a fault, two of three still preferred the new grouping. Not repaired: the group is divided, and its pieces rejoin because the arithmetic serves this rule alone, which the rulebook also states as one rule.

@@ -199,6 +199,16 @@ The user asked again for a fix of every loss, without a trade-off first. In 57ee
 - A statement in an exact tie is in every tied group (breakthrough has one). That is decision M102, kept.
 - After it, at seed 0: `duplicate` 1.0 in all 11 small games, drop_shogi_mini `duplicate` +0.119, nothing else changes. 96 random whole games, shuffled and renamed: no difference.
 
+## 7m. Fourth round on the losses, and a review of 1ac7fa0
+
+- **Rejoined pieces stay smaller than the group that was divided** (`rejoined_pieces/`): adopted. `gather` had rebuilt a Royal Chess group of 43 statements from ten pieces; all three reviewers of 7l had named
+  it as a fault. Now the endgame rule and the test for its positions are two groups; 3 of 3 blind reviewers for it. No original, new game or small-game rewording changes; drop_shogi_mini `extract` +0.015.
+- **Review of 1ac7fa0** (a separate AI reviewer): an experiment could delete a helper and leave its copy, because guards and protection were judged name by name (`v2.OwnershipIndex`); a rule written twice
+  counted as two callers; two smaller ones. Repaired. `tools/plan/v23audit/copies_check.py` writes every shared helper twice, and the whole file twice, in all 18 games: the same groups and the same
+  experiments in 36 of 36 cases (`copies/`). The older versions' experiments (V2.0, V2.1, V2.2, C3F, 12k and V2.3 on 18 games, 11,843 in all) are unchanged.
+- **A helper with one rule and one use read inside its user before grouping** (`within_their_user/`): refused, in two forms. race_dice `extract` +0.058 and homestead better, but the first form made both shogis worse (2 of 2
+  reviewers) and the second Royal Chess (3 of 3). Moving such helpers after the grouping was tried again too: no gain, shogis -0.016.
+
 ## 8. The morning's version against the version of 13:30 (`morning_against_current/`)
 
 Three blind reviewers compared 6a4ee6d with b25cbb4 on Royal Chess directly: 3 of 3 for b25cbb4. One reader who did not know the versions
