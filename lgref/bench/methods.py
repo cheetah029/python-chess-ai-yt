@@ -956,6 +956,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
         placed, new_setup, moves = v23_lone.place_lone(nodes if nodes is not None else view,
                                                        shown, setup)
         if v23_order.active():                          # V2.3 final amendment (#653)
+            placed = v23_order.join_endings(view, placed)
             placed = v23_order.place_state_helpers(view, placed)
             placed = v23_order.divide(placed, nodes if nodes is not None else view, seed, view)
         groups = [set(g) for g in placed] + ([set(new_setup)] if new_setup else [])

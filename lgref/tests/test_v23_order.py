@@ -1344,3 +1344,139 @@ def test_a_moves_state_does_not_take_its_readers_in():
     with v23_order.scope():
         assert set(v23_order.place_state_helpers(nodes, groups)) == set(groups)
 
+
+PIECES = ''.join('legal(P, move(%s, X)) :- true(at(P, %s, X))\n' % (s, s) for s in ('rook', 'queen', 'king', 'pawn'))
+
+
+@pytest.mark.parametrize('rule, subject', [
+    ('next(tired(P)) :- does(P, move(queen, X))', 'queen'),
+    ('next(at(P, queen, X)) :- true(at(P, queen, X)) & ~does(P, move(queen, X))', 'queen'),   # stays unless she moves
+    ('next(tired(P)) :- true(tired(P)) & ~does(P, move(queen, X))', None),                    # "unless" alone names nothing
+    (('queen', 'queen'), 'queen'),                          # (or (does P (move queen 1)) (does P (move queen 2)))
+    (('queen', 'king'), None),
+    ('next(at(P, queen, X)) :- true(at(P, queen, X)) & does(P, move(K, Y))', None),
+])
+def test_a_move_inside_not_or_or_names_its_subject(rule, subject):
+    from ggp.infix import parse_infix
+    from lgref.identify import v2, v23_order
+    from lgref.identify.clauses import normalize
+    forms = parse_infix(PIECES + (rule if isinstance(rule, str) else ''))
+    if not isinstance(rule, str):
+        either = tuple(('does', '?p', ('move', piece, str(i))) for i, piece in enumerate(rule, 1))
+        forms = list(forms) + [('<=', ('next', ('tired', '?p')), ('or',) + either)]
+    nodes = normalize(forms)
+    with v23_order.scope():
+        assert v2.rule_keys(nodes, exclusions=True, parts=True)[nodes[-1].node_id] == ('move', subject)
+
+
+def test_a_variable_under_knows_stays_a_variable():
+    from ggp.infix import parse_infix
+    from lgref.identify import v23_order
+    assert v23_order.category_names(parse_infix('a :- knows(P, X)')) == [('<=', ('r:a',), ('knows', '?p', '?x'))]
+    one, two = ('ka(X) :- knows(ann, X)\nkb(%s) :- knows(bob, %s)' % (v, v) for v in 'XY')
+    a, b = (v23_order.category_names(parse_infix(t)) for t in (one, two))
+    assert repr(a).replace('?x', '?v') == repr(b).replace('?x', '?v').replace('?y', '?v')
+
+
+def test_two_facts_that_leave_together_do_not_strand_the_ending():
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of("""
+        next(a(X)) :- true(a(X))
+        next(a(1)) :- true(step(2))
+        next(b(X)) :- true(b(X))
+        next(b(1)) :- true(step(2))
+        ra :- true(a(3))
+        rb :- true(b(3))
+        terminal :- ra & rb & true(step(9))
+    """)
+    ids = {i: s for s, i in at.items()}
+    groups = [frozenset(ids[i] for i in g) for g in ((0, 1), (2, 3), (4, 5, 6))]
+    with v23_order.scope():
+        assert set(v23_order.place_state_helpers(nodes, groups)) == set(groups)
+
+
+def test_a_reader_of_any_fluent_keeps_the_fact_where_it_is():
+    from lgref.identify import v23_order
+    text = """
+        next(a(X)) :- true(a(X))
+        next(a(1)) :- true(a(2))
+        ra :- true(a(3))
+        terminal :- ra
+        goal(p, 1) :- ra
+    """
+    for extra, moves in (('', True), ('sees(p, F) :- true(F)', False), ('next(F) :- true(F) & ra', False)):
+        nodes, at = _nodes_of(text + extra)
+        ids = {i: s for s, i in at.items()}
+        groups = [frozenset(ids[i] for i in g) for g in ((0, 1), range(2, len(nodes)))]
+        with v23_order.scope():
+            got = {frozenset(at[s] for s in g) for g in v23_order.place_state_helpers(nodes, groups)}
+        assert (frozenset({0, 1, 2}) in got) == moves, extra
+
+
+def test_dividing_never_strands_a_statement_tied_between_two_large_groups(monkeypatch):
+    """z is a lone piece of the first group whose user is in the second; the second is left whole because of w."""
+    from lgref.identify import v2, v23_order
+    nodes, at = _nodes_of("""
+        a1 :- true(f(1))
+        a2 :- a1
+        a3 :- a2
+        a4 :- a3
+        z :- true(f(2))
+        b1 :- true(g(1))
+        b2 :- b1 & z
+        b3 :- b2
+        b4 :- b3
+        w :- true(g(9))
+        c1 :- a1
+    """)
+    ids = {i: s for s, i in at.items()}
+    cut = {(0, 1, 2, 3, 4): [(0, 1), (2, 3), (4,)], (4, 5, 6, 7, 8, 9): [(5, 6), (7, 8, 4), (9,)]}
+    monkeypatch.setattr(v23_order, 'LARGE', 4)
+    monkeypatch.setattr(v23_order, 'gather', lambda pieces, part, users: pieces)
+    monkeypatch.setattr(v2, 'co_assignment', lambda part, seed=0: None)
+    monkeypatch.setattr(v2, 'consensus_partition', lambda part, _: [
+        {ids[i] for i in p} for p in cut[tuple(sorted(at[n.node_id] for n in part))]])
+    groups = [frozenset(ids[i] for i in g) for g in ((0, 1, 2, 3, 4), (4, 5, 6, 7, 8, 9), (10,))]
+    with v23_order.scope():
+        assert set(v23_order.divide(groups, nodes, 0)) == set(groups)
+
+
+LINES = """
+    line(W) :- true(cell(1, W)) & true(cell(2, W))
+    line(W) :- true(cell(2, W)) & true(cell(3, W))
+    goal(red, 100) :- line(r)
+    goal(blue, 100) :- line(b)
+    open :- true(cell(X, e))
+    terminal :- line(r)
+    terminal :- line(b)
+    terminal :- ~open
+"""
+
+
+@pytest.mark.parametrize('extra, groups, want', [
+    # "a line wins" joins "a line ends the game"; what a line is stays apart
+    ('', [(0, 1, 2, 3), (4, 5, 6, 7)], [(0, 1), (2, 3, 4, 5, 6, 7)]),
+    # one definition would be left alone: nothing moves
+    ('', [(0, 2, 3), (1,), (4, 5, 6, 7)], None),
+    # mostly endings already, so no group is mostly something else
+    ('', [(0, 1), (2, 3), (4, 5, 6, 7)], None),
+    # two groups of mostly endings: no single home
+    ('goal(red, 5) :- true(cell(9, z))', [(0, 1, 2, 3, 8), (4, 5, 6, 7)], None),
+    # all endings of the group go together, also one that uses nothing in common
+    ('goal(red, 5) :- true(cell(9, z))\n low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))',
+     [(0, 1, 2, 8, 9, 10), (3, 4, 5, 6, 7)], [(0, 1, 9, 10), (2, 3, 4, 5, 6, 7, 8)]),
+    # "the board is not full" is used by endings only, and goes with them; `line` has an argument and stays
+    ('', [(0, 1, 4, 5, 6, 7), (2, 3)], [(0, 1), (2, 3, 4, 5, 6, 7)]),
+    ('other :- open', [(0, 1, 4, 5, 6, 7), (2, 3), (8,)], [(0, 1, 4), (2, 3, 5, 6, 7), (8,)]),
+    # no helper in common
+    ('low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))\n goal(red, 5) :- low(1)',
+     [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9, 10)], None),
+])
+def test_endings_among_definitions_join_the_other_endings(extra, groups, want):
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of(LINES + extra)
+    ids = {i: s for s, i in at.items()}
+    with v23_order.scope():
+        got = v23_order.join_endings(nodes, [frozenset(ids[i] for i in g) for g in groups])
+    assert sorted(tuple(sorted(at[s] for s in g)) for g in got) == sorted(want or groups)
+

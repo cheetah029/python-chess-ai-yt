@@ -81,7 +81,7 @@ The pieces:
    - a statement that only passes on a helper joins the group with most of that helper's rules only if that
      group holds more than half of them (`v23.attacher`);
    - a finished group of LARGE or more statements about no move is divided by the same consensus, run on
-     it alone (`divide`), unless a piece would be a single statement;
+     it alone (`divide`); a piece of one statement goes to the piece or group that uses it, or nothing is divided;
    - a lone ending statement joins the other ending statements if they read a fluent it reads (`place_endings`);
    - helpers that are the only outside readers of a fluent join the group that keeps it (`place_state_helpers`);
    - a statement that reads a move naming no piece is about no piece, whatever else it mentions
@@ -520,7 +520,7 @@ def category_names(forms):
 
     def lit(t):
         if isinstance(t, str):
-            return t if t in _KEY_REL else 'r:' + t
+            return t if t in _KEY_REL or t.startswith('?') else 'r:' + t      # `knows(P, X)`: X is any condition
         h = t[0]
         if h in ('not', 'or', 'and'):
             return (h,) + tuple(lit(c) for c in t[1:])
@@ -617,6 +617,18 @@ def fluent(node):
     return None if name.startswith('?') else name
 
 
+def any_fluent(node):
+    """(sets, reads): does a statement set, or read, a fluent it names by a variable (`next(F)`, `true(F)`)?"""
+    def reads(t):
+        return isinstance(t, tuple) and (t[0] == 'true' and _variable(t[1]) or any(reads(x) for x in t[1:]))
+
+    def _variable(t):
+        return isinstance(t, str) and t.startswith('?')
+    raw = node.raw
+    head, body = (raw[1], raw[2:]) if isinstance(raw, tuple) and raw[0] == '<=' else (raw, ())
+    return isinstance(head, tuple) and head[0] == 'next' and _variable(head[1]), any(reads(t) for t in body)
+
+
 def shared_rules(families, nodes):
     """Piece 11's exception: the statements whose family comes before their own move. `families` maps
     statement ids to their family (`v2.action_families`). A family is a rule of the game when
@@ -653,30 +665,38 @@ def join_frames(groups, nodes, setup):
         if len(home) != 1:
             continue
         for g in groups:
-            if g is not home[0] and g != setup and not any(s in keys for s in g) \
+            if g is not home[0] and g != setup and not any(s in keys or any_fluent(by[s])[0] for s in g) \
                     and {fluent(by[s]) for s in g} - {None} == {f}:
                 home[0] |= g
                 g.clear()
     return [g for g in groups if g]
 
 
-def named_by_move(node):
-    """The constants inside the move a statement permits or reads."""
-    out = set()
+def named_by_move(node, mentioned=()):
+    """The constants inside the move a statement permits or reads, also inside `or` and `and`. A move under `not`
+    counts only for what the statement also mentions elsewhere (`mentioned`): the queen's square stays hers
+    unless she moves; but "the number of farms stays unless one is built" is about no single thing, as in
+    every earlier version (counting it lost four homestead rules in the removal check)."""
+    out, denied = set(), set()
 
-    def constants(term):
+    def constants(term, into):
         if isinstance(term, str):
             if not term.startswith('?'):
-                out.add(term)
+                into.add(term)
         else:
             for part in term[1:]:
-                constants(part)
+                constants(part, into)
+
+    def moves(term, into):
+        if isinstance(term, tuple) and term[0] in ('not', 'or', 'and'):
+            for part in term[1:]:
+                moves(part, denied if term[0] == 'not' else into)
+        elif isinstance(term, tuple) and term[0] in ('legal', 'does') and len(term) > 2:
+            constants(term[2], into)
     raw = node.raw
-    if isinstance(raw, tuple):
-        for term in raw[1:] if raw[0] == '<=' else (raw,):
-            if isinstance(term, tuple) and term[0] in ('legal', 'does') and len(term) > 2:
-                constants(term[2])
-    return out
+    for term in raw[1:] if isinstance(raw, tuple) and raw[0] == '<=' else (raw,):
+        moves(term, out)
+    return out | denied & set(mentioned)
 
 
 def carriers(nodes):
@@ -761,8 +781,8 @@ def divide(groups, nodes, seed, view=None):
     2. Pieces that share a definition are joined (`whole_definitions`), then a piece used by one other piece only
        joins it (`gather`).
     3. A piece of one statement goes to the one group or piece that holds all its users.
-    The group stays whole if there is one piece, or a piece of one statement has nowhere to go. Every
-    statement stays in a group. All decided on the groups as given."""
+    The group stays whole if it has fewer than two pieces of two or more statements, or if a piece of one
+    statement has nowhere to go. Every statement stays in a group. All decided on the groups as given."""
     from lgref.identify import cluster, v2
     from lgref.identify.graph import ClauseGraph
     keys = v2.rule_keys(view if view is not None else nodes, exclusions=True, parts=True)
@@ -787,16 +807,57 @@ def divide(groups, nodes, seed, view=None):
         """The one group of `among` (without s) that holds all users of s, or None."""
         found = [h for h in among if s not in h and users[s] <= h] if users[s] else []
         return found[0] if len(found) == 1 else None
-    level = [p for g in groups for p in parts.get(g, [g]) if len(p) > 1 or g not in parts]
-    for g in [g for g in parts if any(len(p) == 1 and home(*p, level) is None for p in parts[g])]:
-        del parts[g]                                        # a lone statement with nowhere to go: left whole
-    level = [p for g in groups for p in parts.get(g, [g]) if len(p) > 1 or g not in parts]
+    while True:
+        level = [p for g in groups for p in parts.get(g, [g]) if len(p) > 1 or g not in parts]
+        stuck = [g for g in parts if any(len(p) == 1 and home(*p, level) is None for p in parts[g])]
+        if not stuck:
+            break
+        for g in stuck:                                     # a lone statement with nowhere to go: left whole,
+            del parts[g]                                    # which can take away another one's home
     lone, out = [s for pieces in parts.values() for p in pieces if len(p) == 1 for s in p], list(level)
     for s in lone:
         out[level.index(home(s, level))] |= {s}
     if set().union(*out) != set().union(*groups):
         raise ValueError('dividing a group lost a statement')
     return out
+
+
+def join_endings(view, groups):
+    """Piece 12: the one group that is mostly `terminal` and `goal` statements takes in all those of a group that
+    is mostly other statements, if one of them uses a helper that one of its own uses: "a line ends the game"
+    and "a line wins" are one ending, and the definition of a line stays apart. A helper without arguments that
+    only these endings use (`open`: the board is not full) goes with them. Not if a single statement would be
+    left. All decided on the groups as given; read in `view`, where a helper that only repeats `true` is none."""
+    ends = {n.node_id: n for n in view if n.head_kind in ('terminal', 'goal')}
+    groups = [frozenset(g) for g in groups]
+    homes = [g for g in groups if 2 * len(g & set(ends)) > len(g) > 1]
+    if len(homes) != 1:
+        return groups
+    helpers = {n.head_predicate for n in view if n.head_kind == 'derived'}
+
+    def uses(g):
+        return set().union(*(ends[s].body_predicates for s in g & set(ends))) & helpers
+
+    def facts(g):
+        """The definitions in `g` of helpers without arguments, used by its endings and by no other than those and
+        the home's."""
+        out, near = set(), (g | homes[0]) & set(ends)
+        for name in uses(g):
+            of = {n.node_id for n in view if n.head_kind == 'derived' and n.head_predicate == name}
+            if of <= g and all(len(_head(n)) == 1 for n in view if n.node_id in of) \
+                    and {n.node_id for n in view if name in n.body_predicates} <= near:
+                out |= of
+        return out
+    out, gain = [], set()
+    for g in groups:
+        go = g & set(ends)
+        go |= facts(g) if go and 2 * len(go) <= len(g) else set()
+        if g == homes[0] or not uses(g) & uses(homes[0]) or 2 * len(g & set(ends)) > len(g) or len(g - go) < 2:
+            out.append(g)
+        else:
+            gain |= go
+            out.append(g - go)
+    return [g | gain if g == homes[0] else g for g in out]
 
 
 def place_endings(nodes, groups):
@@ -822,11 +883,12 @@ def _head(node):
 
 def place_state_helpers(view, groups):
     """Piece 12: a fluent all of whose `next` rules are in one group about no move, and whose readers outside it
-    are all helpers without arguments that read no other fluent, takes those helper definitions in: `repeated`
-    is one fact about the record of seen positions, so it belongs with the rules that keep the record, not with
-    the ending that uses it. A helper with an argument says something about a player or a thing (`ahead(P)`
-    compares scores, and belongs to winning) and stays. So does one whose group would keep a single statement,
-    or that is in several groups. Copies move together. Decided on the groups as given; read in `view`."""
+    are all helpers without arguments whose own conditions read no other fluent, takes those
+    helper definitions in: `repeated` is one fact about the record of seen positions, so it belongs with the
+    rules that keep the record, not with the ending that uses it. A helper with an argument says something about
+    a player or a thing (`ahead(P)` compares scores, and belongs to winning) and stays. So does one whose group
+    would keep a single statement, or that is in several groups. Copies move together. Decided on the groups as
+    given; read in `view`."""
     from lgref.identify import v2
     keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [set(g) for g in groups]
     where, defs = collections.defaultdict(set), collections.defaultdict(set)
@@ -834,10 +896,13 @@ def place_state_helpers(view, groups):
     for k, g in enumerate(groups):
         for s in g:
             where[s].add(k)
+    named = {f for n in view for f in n.fluents_written}
+    free = {n.node_id: any_fluent(n) for n in view}
     for n in view:
-        for f in n.fluents_read:
+        for f in named if free[n.node_id][1] else n.fluents_read:
             reads[f].add(n.node_id)
-        for f in n.fluents_written if n.head_kind != 'fluent_init' else ():
+        sets = n.fluents_written if n.head_kind != 'fluent_init' else ()
+        for f in named if free[n.node_id][0] else sets:
             writes[f].add(n.node_id)
         if n.head_kind == 'derived' and n.head_predicate:
             defs[n.head_predicate].add(n.node_id)
@@ -851,17 +916,23 @@ def place_state_helpers(view, groups):
         (home,) = at
         members = set().union(*(defs[of[s]] for s in outside))
         if any(s in keys for s in groups[home] | members) or any(
-                len(_head(by[s])) > 1 or by[s].fluents_written or not by[s].fluents_read <= {f}
-                or len(where[s]) != 1
-                for s in members):
-            continue
-        if any(len(groups[k] - members) == 1 for s in members for k in where[s]):
+                len(_head(by[s])) > 1 or by[s].fluents_written or free[s][1] or not by[s].fluents_read <= {f}
+                or len(where[s]) != 1 for s in members):
             continue
         moves.append((members, home))
-    for members, home in moves:
-        for g in groups:
-            g -= members
-        groups[home] |= members
+    while True:
+        after = [set(g) for g in groups]
+        for members, _home in moves:
+            for g in after:
+                g -= members
+        for members, home in moves:
+            after[home] |= members
+        alone = {k for k, g in enumerate(after) if len(g) == 1 and len(groups[k]) > 1}
+        kept = [m for m in moves if not any(k in alone for s in m[0] for k in where[s])]
+        if len(kept) == len(moves):
+            break
+        moves = kept                            # all that together would leave one statement behind stay
+    groups = after
     return [frozenset(g) for g in groups if g]
 
 

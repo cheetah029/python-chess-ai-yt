@@ -721,7 +721,7 @@ def rule_keys(nodes, exclusions=False, parts=False):
         mentioned = (positive_constants(n) if exclusions
                      else set(n.piece_types)) & subjects.get(action, set())
         if order_free:                          # V2.3 final amendment (#653): the move's own subject first
-            named = v23_order.named_by_move(n) & subjects.get(action, set())
+            named = v23_order.named_by_move(n, mentioned) & subjects.get(action, set())
             # a statement that reads a move naming no subject is about any piece, whatever it mentions
             mentioned = named if len(named) == 1 or n.head_kind != 'legal' else mentioned
         keys[n.node_id] = (action, next(iter(mentioned))
@@ -957,8 +957,9 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
     the largest total C7 weight from its statements, then the largest
     group, then the smallest structural hash of (definition, group); if
     all tie, it becomes its own group (in V2.3's final amendment, at once
-    when the first three tie: no hash decides). All decided on the groups
-    as given. With `pure_only` (amendment 7), action-linked predicates
+    when the first three tie: no hash decides; and a definition that is whole
+    in two or more groups, which only an exact tie gives, stays as it is).
+    All decided on the groups as given. With `pure_only` (amendment 7), action-linked predicates
     (`action_linked`) are left to the action and fact rules. With
     `round6` (amendment 9): definitions split by `subject_parts` are
     units per subject; (a) a unit already in a group holding one of its
