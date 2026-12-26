@@ -1378,6 +1378,25 @@ def test_a_variable_under_knows_stays_a_variable():
     assert repr(a).replace('?x', '?v') == repr(b).replace('?x', '?v').replace('?y', '?v')
 
 
+def test_a_condition_without_arguments_is_read_alike_in_both_spellings():
+    from lgref.identify import v23_order
+    from lgref.identify.clauses import normalize
+    plain = [('<=', 'full', ('true', ('n', '0'))), ('<=', ('terminal',), 'full'), ('<=', ('goal', 'p', '1'), ('not', 'full'))]
+    dressed = [('<=', ('full',), ('true', ('n', '0'))), ('<=', ('terminal',), ('full',)),
+               ('<=', ('goal', 'p', '1'), ('not', ('full',)))]
+    assert v23_order.category_names(plain) == v23_order.category_names(dressed)
+    with v23_order.scope():
+        assert all(n.body_predicates == {'r:full'} for n in normalize(v23_order.category_names(plain))[1:])
+
+
+def test_any_fluent_reads_conclusions_and_conditions_written_as_bare_names():
+    from lgref.identify import v23_order
+    from lgref.identify.clauses import normalize
+    forms = [('<=', 'full', ('true', ('n', '0'))), ('<=', 'full', ('true', '?f')), ('<=', ('q', '?f'), 'full'), ('role', 'p')]
+    got = [v23_order.any_fluent(n) for n in normalize(forms)]
+    assert got == [(False, False), (False, True), (False, False), (False, False)]
+
+
 def test_two_facts_that_leave_together_do_not_strand_the_ending():
     from lgref.identify import v23_order
     nodes, at = _nodes_of("""
@@ -1404,7 +1423,9 @@ def test_a_reader_of_any_fluent_keeps_the_fact_where_it_is():
         terminal :- ra
         goal(p, 1) :- ra
     """
-    for extra, moves in (('', True), ('sees(p, F) :- true(F)', False), ('next(F) :- true(F) & ra', False)):
+    for extra, moves in (('', True), ('sees(p, F) :- true(F)', False), ('next(F) :- true(F) & ra', False),
+                         ('next(F) :- does(p, M) & after(F, p, M)\nafter(b(1), p, go) :- role(p)', True),   # passes it on
+                         ('holds(F) :- true(F)', True), ('odd(F) :- true(F) & true(b(1))', False)):
         nodes, at = _nodes_of(text + extra)
         ids = {i: s for s, i in at.items()}
         groups = [frozenset(ids[i] for i in g) for g in ((0, 1), range(2, len(nodes)))]

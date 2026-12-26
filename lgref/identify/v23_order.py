@@ -520,7 +520,8 @@ def category_names(forms):
 
     def lit(t):
         if isinstance(t, str):
-            return t if t in _KEY_REL or t.startswith('?') else 'r:' + t      # `knows(P, X)`: X is any condition
+            # `knows(P, X)`: X is any condition; `p` and `(p)` are the same condition, so both are read as `(p)`
+            return t if t in _KEY_REL or t.startswith('?') else ('r:' + t,)
         h = t[0]
         if h in ('not', 'or', 'and'):
             return (h,) + tuple(lit(c) for c in t[1:])
@@ -618,15 +619,23 @@ def fluent(node):
 
 
 def any_fluent(node):
-    """(sets, reads): does a statement set, or read, a fluent it names by a variable (`next(F)`, `true(F)`)?"""
-    def reads(t):
-        return isinstance(t, tuple) and (t[0] == 'true' and _variable(t[1]) or any(reads(x) for x in t[1:]))
-
-    def _variable(t):
-        return isinstance(t, str) and t.startswith('?')
+    """(sets, reads): does a statement set, or read, any fluent whatever (`next(F)`, `true(F)`)?
+    A statement that only passes something on does not count, because the reading the grouping uses already sees
+    through it: `next(F) :- does(R, M) & after(F, R, M)`, whose fluents the rules for `after` name, and
+    `holds(F) :- true(F)`, which is `true` by another name."""
     raw = node.raw
     head, body = (raw[1], raw[2:]) if isinstance(raw, tuple) and raw[0] == '<=' else (raw, ())
-    return isinstance(head, tuple) and head[0] == 'next' and _variable(head[1]), any(reads(t) for t in body)
+
+    def variable(t):
+        return isinstance(t, str) and t.startswith('?')
+
+    def reads(t):
+        return isinstance(t, tuple) and (t[0] == 'true' and variable(t[1]) or any(reads(x) for x in t[1:]))
+    sets = isinstance(head, tuple) and head[0] == 'next' and variable(head[1]) and not any(
+        isinstance(t, tuple) and t[0] in node.body_predicates and head[1] in t[1:] for t in body)
+    alias = isinstance(head, tuple) and node.head_kind == 'derived' and head[0] != 'sees' and len(body) == 1 \
+        and isinstance(body[0], tuple) and body[0][0] == 'true' and body[0][1] in head[1:]
+    return sets, not alias and any(reads(t) for t in body)
 
 
 def shared_rules(families, nodes):
