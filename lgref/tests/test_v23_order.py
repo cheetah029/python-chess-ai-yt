@@ -1503,3 +1503,48 @@ def test_what_stays_unless_a_move_happens_stays_with_the_move():
     groups = [frozenset(ids[i] for i in g) for g in ((0, 1, 2), (3, 4))]
     with v23_order.scope():
         assert set(v23_order.place_stays(nodes, groups)) == set(groups)
+
+
+LINES = """
+    line(W) :- true(cell(1, W)) & true(cell(2, W))
+    line(W) :- true(cell(2, W)) & true(cell(3, W))
+    goal(red, 100) :- line(r)
+    goal(blue, 100) :- line(b)
+    open :- true(cell(X, e))
+    terminal :- line(r)
+    terminal :- line(b)
+    terminal :- ~open
+"""
+
+
+@pytest.mark.parametrize('extra, groups, want', [
+    # "a line wins" joins "a line ends the game"; what a line is stays apart
+    ('', [(0, 1, 2, 3), (4, 5, 6, 7)], [(0, 1), (2, 3, 4, 5, 6, 7)]),
+    # one definition would be left alone: nothing moves
+    ('', [(0, 2), (1,), (3, 4, 5, 6, 7)], None),
+    ('', [(0, 2, 3), (1,), (4, 5, 6, 7)], [(0, 2, 3, 4, 5, 6, 7), (1,)]),      # mostly endings: joined whole
+    ('', [(0, 1), (2, 3), (4, 5, 6, 7)], [(0, 1), (2, 3, 4, 5, 6, 7)]),
+    # half endings, half facts that only endings use: an ending with two endings, not with one (light_cycles_3p)
+    ('won :- line(r)\n lost :- line(b)\n goal(red, 7) :- won\n goal(blue, 7) :- lost\n terminal :- won',
+     [(0, 1), (2, 3), (4, 5, 6, 7), (8, 9, 10, 11), (12,)], [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9, 10, 11), (12,)]),
+    ('won :- line(r)\n goal(red, 7) :- won\n goal(blue, 7) :- won\n terminal :- won',
+     [(0, 1, 2, 3, 4, 5, 6, 7), (8, 9), (10, 11)], None),
+    # two groups of mostly endings that share `line` are one ending
+    ('goal(red, 5) :- true(cell(9, z))', [(0, 1), (2, 3, 8), (4, 5, 6, 7)], [(0, 1), (2, 3, 4, 5, 6, 7, 8)]),
+    # all endings of the group go together, also one that uses nothing in common
+    ('goal(red, 5) :- true(cell(9, z))\n low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))',
+     [(0, 1, 2, 8, 9, 10), (3, 4, 5, 6, 7)], [(0, 1, 9, 10), (2, 3, 4, 5, 6, 7, 8)]),
+    # "the board is not full" is used by endings only, and goes with them; `line` has an argument and stays
+    ('', [(0, 1, 4, 5, 6, 7), (2, 3)], [(0, 1, 2, 3, 4, 5, 6, 7)]),            # `open` counts as part of the ending
+    ('other :- open', [(0, 1, 4, 5, 6, 7), (2, 3), (8,)], [(0, 1, 4), (2, 3, 5, 6, 7), (8,)]),
+    # no helper in common
+    ('low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))\n goal(red, 5) :- low(1)',
+     [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9, 10)], None),
+])
+def test_endings_among_definitions_join_the_other_endings(extra, groups, want):
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of(LINES + extra)
+    ids = {i: s for s, i in at.items()}
+    with v23_order.scope():
+        got = v23_order.join_endings(nodes, [frozenset(ids[i] for i in g) for g in groups])
+    assert sorted(tuple(sorted(at[s] for s in g)) for g in got) == sorted(want or groups)

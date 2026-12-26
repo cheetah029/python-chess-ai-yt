@@ -84,6 +84,8 @@ The pieces:
      it alone (`divide`); a piece of one statement goes to the piece or group that uses it, or nothing is divided;
    - a lone ending statement joins the other ending statements if they read a fluent it reads (`place_endings`);
    - helpers that are the only outside readers of a fluent join the group that keeps it (`place_state_helpers`);
+   - when the game ends and who wins are one rule if they use the same helper (`join_endings`): the user's decision,
+     as in the Royal Chess rulebook; blind reviewers preferred two groups;
    - a rule by which a fluent stays unless a move or something else happens leaves that move's group for the group
      that sets the fluent (`place_stays`): homestead's flock, with its wolves and lambs, is not a purchase;
    - a statement that reads a move naming no piece is about no piece, whatever else it mentions
@@ -896,6 +898,51 @@ def _denied_helpers(node):
     if _reads_move_plainly(node) or not any(_has_move(t) for t in no):
         return set()
     return {t[0] if isinstance(t, tuple) else t for t in no if not _has_move(t)} & set(node.body_predicates)
+
+
+def join_endings(view, groups):
+    """Piece 12: groups that are mostly `terminal` and `goal` statements and share a helper are one group, and it
+    takes in the endings of a group that is mostly other statements, if one of them uses a helper that it uses:
+    "a line ends the game" and "a line wins" are one ending, and the definition of a line stays apart. A helper
+    without arguments that only endings use (`open`: the board is not full) goes with them, and counts as part
+    of the ending in a group with two or more endings. Not if a single statement would be left, or if two such
+    groups that share nothing could take them. All decided on the groups as given; read in `view`, where a
+    helper that only repeats `true` is none."""
+    ends = {n.node_id: n for n in view if n.head_kind in ('terminal', 'goal')}
+    groups = [frozenset(g) for g in groups]
+    helpers = {n.head_predicate for n in view if n.head_kind == 'derived'}
+
+    def uses(g):
+        return set().union(*(ends[s].body_predicates for s in g & set(ends))) & helpers
+
+    def facts(g):
+        """The definitions in `g` of helpers without arguments that only endings use."""
+        out = set()
+        for name in uses(g):
+            of = {n.node_id for n in view if n.head_kind == 'derived' and n.head_predicate == name}
+            if of <= g and all(len(_head(n)) == 1 for n in view if n.node_id in of) \
+                    and {n.node_id for n in view if name in n.body_predicates} <= set(ends):
+                out |= of
+        return out
+    homes, rest = [], []
+    for g in groups:
+        own = g & set(ends)
+        (homes if 2 * len(own | (facts(g) if len(own) > 1 else set())) > len(g) > 1 else rest).append(g)
+    joined = []                                 # [statements, helpers its endings use]
+    for g in homes:
+        near = [h for h in joined if h[1] & uses(g)]
+        joined = [h for h in joined if h not in near] + [
+            [g.union(*(h[0] for h in near)), uses(g).union(*(h[1] for h in near))]]
+    out = []
+    for g in rest:
+        go = g & set(ends)
+        near = [h for h in joined if h[1] & uses(g)] if go else []
+        go |= facts(g) if go else set()
+        if len(near) == 1 and len(g - go) > 1:
+            near[0].append(go)
+            g = g - go
+        out.append(g)
+    return out + [h[0].union(*h[2:]) for h in joined]
 
 
 def place_endings(nodes, groups):
