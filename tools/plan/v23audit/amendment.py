@@ -258,16 +258,18 @@ AMENDMENT = {
         V, ((O, 'with_their_users'), (O, '_to_their_users'), (O, '_following'), (O, 'made'), (O, '_after'), (O, 'moved')),
         'a connected set of helper definitions that the rest of its group neither uses nor serves goes to the '
         'one group that holds all its users, until nothing changes; tables and idle helpers are no company; where two moves clash '
-        'the larger set goes and equal ones stay; helpers follow users that move in the same round',
+        'the larger set goes and equal ones stay; helpers follow users that move in the same round, but not in a circle',
         ['leave them (until b4eb317)', 'one helper at a time', 'only helpers with one definition and one user (five forms)',
          'tables count as company', 'one round only', 'most of its users', 'both stay when moves clash', 'a move held back still blocks its rival',
          'whole definitions too', 'no group over 30, or over 40, statements'],
         record=SCREEN, limits='race_dice gets a group of 43; othello4 loses one removal rule'),
     'choice:o_without_copies': _d(
         V, ((O, 'without_copies'), (O, 'copies'), (O, '_normal_text'), (O, 'with_twins')),
-        'helpers and tables whose definitions say the same are read as one before grouping, and copies are put beside their originals; '
+        'helpers and tables whose definitions say the same, and statements written twice, are read as one before grouping, and copies are put '
+        'beside their originals; '
         'conditions that one rule alone states through a name stay that rule\'s own',
-        ['copies are helpers of their own (until 3d447f5)', 'rules only, no tables', 'all copies, one rule\'s own conditions too'],
+        ['copies are helpers of their own (until 3d447f5)', 'rules only, no tables', 'all copies, one rule\'s own conditions too',
+         'only copies that do not call the original'],
         record=SCREEN, limits='two tables that happen to hold the same are read as one; no development original has any'),
     'choice:o_only_a_name': _d(
         V, (('lgref/identify/clauses.py', '_only_a_name'),),

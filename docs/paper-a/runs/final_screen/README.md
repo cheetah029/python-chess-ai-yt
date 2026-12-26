@@ -180,7 +180,7 @@ A first repair that kept both sets whenever two clashed, and one that treated a 
 
 ## 7l. Third round on the losses, and a review of 3d447f5 (`helpers_written_twice/`)
 
-The user asked again for a fix of every loss, without a trade-off first. All in 57ee862.
+The user asked again for a fix of every loss, without a trade-off first. In 57ee862, repaired in 1ac7fa0.
 - **A helper written twice is read once.** Seed 0, 11 small games against 3d447f5: every `duplicate` cell better, 1.0 in ten games, 0.976 in othello4. Three forms were run: rules only
   (6 better, 3 worse, mean +0.0018); rules and tables (11/3, +0.0052); rules and tables, but not conditions that one rule alone states through a name (11/1, +0.0062, adopted; the
   one worse is breakthrough `extract`, -0.010). No development original and no new game has copies.
@@ -189,6 +189,15 @@ The user asked again for a fix of every loss, without a trade-off first. All in 
 - **Refused:** reading through mere names before grouping (3 better, 7 worse, both shogis worse).
 - **Review of 3d447f5** (a separate AI reviewer): a move held back still blocked its rival; a helper could end up away from its only user; nested `and`/`or` were not taken apart. Repaired.
   None acted on the development games the reviewer ran. 39,710 random programs on the new code: no statement lost or left alone, no dependence on order or names.
+
+**Review of 57ee862** (another separate AI reviewer), all repaired in 1ac7fa0 with tests:
+- The copies were in the groups but in no candidate, so an experiment that deletes a rule left its copy alive. The record of the setup group missed them as well.
+  No development game and no new game has copies, so no result was affected.
+- A copied chain of names became one name with two rules. Copies that call the original, or each other, were not found (now the coarsest classes with the same rules).
+- Statements written twice were read once only if the file also had a copied helper. `p(X, X)` counted as a mere name for `p`.
+- Helpers whose only users are each other followed each other or not depending on the number of other moves; now they stay.
+- A statement in an exact tie is in every tied group (breakthrough has one). That is decision M102, kept.
+- After it, at seed 0: `duplicate` 1.0 in all 11 small games, drop_shogi_mini `duplicate` +0.119, nothing else changes. 96 random whole games, shuffled and renamed: no difference.
 
 ## 8. The morning's version against the version of 13:30 (`morning_against_current/`)
 

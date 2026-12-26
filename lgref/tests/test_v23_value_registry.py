@@ -84,7 +84,7 @@ def test_the_amendments_decisions_are_registered(registry):
     helpers = {'active', 'scope', '_sha', '_remap', '_ranked_class', 'node_id'}
     inner = {'add', 'leaf', 'walk', 'tied', 'split', 'step', 'one_way', 'best', 'text', 'link', 'build', 'head',
              'written', 'rule', 'swappable', 'normal', 'obj', 'term', 'lit'}
-    inner |= set('about_move constants facts find moves named reads said stated_for_one uses variable'.split())
+    inner |= set('about_move constants facts find moves beside named reads said stated_for_one uses variable'.split())
     assert listed - named - helpers - inner == set()
 
 
