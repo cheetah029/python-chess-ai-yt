@@ -1,0 +1,1060 @@
+{
+ "a9_f1_final": {
+  "base_lost_v22": 1,
+  "base_won_v22": 4,
+  "lost": [
+   [
+    "homestead",
+    "boat"
+   ],
+   [
+    "homestead",
+    "building"
+   ],
+   [
+    "homestead",
+    "buying"
+   ],
+   [
+    "homestead",
+    "chapel"
+   ],
+   [
+    "homestead",
+    "farm"
+   ],
+   [
+    "homestead",
+    "house"
+   ],
+   [
+    "homestead",
+    "mill"
+   ],
+   [
+    "homestead",
+    "orchard"
+   ],
+   [
+    "homestead",
+    "wall"
+   ],
+   [
+    "homestead",
+    "well"
+   ]
+  ],
+  "lost_v22": 10,
+  "one_statement_groups": 0,
+  "pending": [],
+  "won": [
+   [
+    "drop_shogi_mini",
+    "alternation"
+   ]
+  ],
+  "won_v22": 5
+ },
+ "algo_label_propagation": {
+  "base_lost_v22": 1,
+  "base_won_v22": 4,
+  "lost": [
+   [
+    "dobutsu_shogi",
+    "lion_capture"
+   ],
+   [
+    "drop_shogi_mini",
+    "chief_capture"
+   ],
+   [
+    "peg_solitaire",
+    "scoring"
+   ],
+   [
+    "race_dice",
+    "winning"
+   ]
+  ],
+  "lost_v22": 5,
+  "one_statement_groups": 1,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "nim",
+    "ending"
+   ],
+   [
+    "corridor",
+    "ending"
+   ],
+   [
+    "breakthrough",
+    "far_row_win"
+   ],
+   [
+    "tricks_mini",
+    "scoring"
+   ],
+   [
+    "breakthrough5",
+    "far_row_win"
+   ],
+   [
+    "kriegmnk_5_5_4",
+    "ending"
+   ],
+   [
+    "kriegmnk_5_5_4",
+    "lines"
+   ],
+   [
+    "connect_four",
+    "ending"
+   ],
+   [
+    "dobutsu_shogi",
+    "repetition"
+   ],
+   [
+    "drop_shogi_mini",
+    "repetition"
+   ],
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "won_v22": 15
+ },
+ "algo_leiden": {
+  "base_lost_v22": 1,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 1,
+  "one_statement_groups": 0,
+  "pending": [],
+  "won": [],
+  "won_v22": 0
+ },
+ "bisect_arith": {
+  "base_lost_v22": 1,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 1,
+  "one_statement_groups": 0,
+  "pending": [],
+  "won": [],
+  "won_v22": 0
+ },
+ "hub_0.04": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [
+   [
+    "tricks_mini",
+    "leading"
+   ],
+   [
+    "race_dice",
+    "both_dice"
+   ],
+   [
+    "race_dice",
+    "rolling"
+   ],
+   [
+    "race_dice",
+    "winning"
+   ]
+  ],
+  "lost_v22": 4,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "dobutsu_shogi",
+    "alternation"
+   ],
+   [
+    "drop_shogi_mini",
+    "alternation"
+   ]
+  ],
+  "won_v22": 2
+ },
+ "hub_0.06": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [
+   [
+    "tricks_mini",
+    "leading"
+   ],
+   [
+    "race_dice",
+    "both_dice"
+   ],
+   [
+    "race_dice",
+    "rolling"
+   ]
+  ],
+  "lost_v22": 3,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "dobutsu_shogi",
+    "alternation"
+   ]
+  ],
+  "won_v22": 1
+ },
+ "i36_same_head_always": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [],
+  "won_v22": 0
+ },
+ "i40_legality_next_only": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "won_v22": 1
+ },
+ "i48_coassign_shared": {
+  "base_lost_v22": 1,
+  "base_won_v22": 1,
+  "lost": [
+   [
+    "tictactoe",
+    "ending"
+   ],
+   [
+    "light_cycles_3p",
+    "crashing"
+   ],
+   [
+    "light_cycles_3p",
+    "moving"
+   ],
+   [
+    "light_cycles_3p",
+    "shared_end"
+   ],
+   [
+    "light_cycles_3p",
+    "winning"
+   ],
+   [
+    "dropthree",
+    "ending"
+   ],
+   [
+    "tricks_mini",
+    "ending"
+   ],
+   [
+    "tricks_mini",
+    "leading"
+   ],
+   [
+    "othello4",
+    "scoring"
+   ],
+   [
+    "dobutsu_shogi",
+    "dropping"
+   ],
+   [
+    "dobutsu_shogi",
+    "lion_capture"
+   ],
+   [
+    "dobutsu_shogi",
+    "repetition"
+   ],
+   [
+    "drop_shogi_mini",
+    "chief_capture"
+   ],
+   [
+    "drop_shogi_mini",
+    "dropping"
+   ],
+   [
+    "drop_shogi_mini",
+    "repetition"
+   ],
+   [
+    "race_dice",
+    "winning"
+   ]
+  ],
+  "lost_v22": 17,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "kriegtictactoe",
+    "ending"
+   ],
+   [
+    "kriegtictactoe",
+    "lines"
+   ],
+   [
+    "light_cycles_3p",
+    "elimination"
+   ],
+   [
+    "light_cycles_3p",
+    "trails"
+   ],
+   [
+    "tricks_mini",
+    "scoring"
+   ],
+   [
+    "kriegmnk_5_5_4",
+    "ending"
+   ],
+   [
+    "kriegmnk_5_5_4",
+    "lines"
+   ],
+   [
+    "dobutsu_shogi",
+    "alternation"
+   ],
+   [
+    "drop_shogi_mini",
+    "alternation"
+   ]
+  ],
+  "won_v22": 10
+ },
+ "i52_setup_role": {
+  "base_lost_v22": 1,
+  "base_won_v22": 4,
+  "lost": [
+   [
+    "light_cycles_3p",
+    "crashing"
+   ],
+   [
+    "light_cycles_3p",
+    "moving"
+   ]
+  ],
+  "lost_v22": 3,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "nim",
+    "ending"
+   ],
+   [
+    "corridor",
+    "ending"
+   ],
+   [
+    "light_cycles_3p",
+    "elimination"
+   ],
+   [
+    "connect_four",
+    "ending"
+   ],
+   [
+    "connect_four",
+    "lines"
+   ]
+  ],
+  "won_v22": 9
+ },
+ "i60_merge_action_keys": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [],
+  "won_v22": 0
+ },
+ "i6_slot_positions": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [],
+  "won_v22": 0
+ },
+ "min3_detect": {
+  "base_lost_v22": 1,
+  "base_won_v22": 0,
+  "lost": [
+   [
+    "light_cycles_3p",
+    "crashing"
+   ],
+   [
+    "light_cycles_3p",
+    "winning"
+   ],
+   [
+    "dobutsu_shogi",
+    "dropping"
+   ]
+  ],
+  "lost_v22": 4,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "tictactoe",
+    "ending"
+   ],
+   [
+    "dropthree",
+    "ending"
+   ],
+   [
+    "tricks_mini",
+    "scoring"
+   ]
+  ],
+  "won_v22": 3
+ },
+ "o_r16_t0.8": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "lost_v22": 1,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "dropthree",
+    "ending"
+   ],
+   [
+    "dropthree",
+    "lines"
+   ],
+   [
+    "race_dice",
+    "bearing_off"
+   ]
+  ],
+  "won_v22": 3
+ },
+ "o_r16_t0.95": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "race_dice",
+    "bearing_off"
+   ]
+  ],
+  "won_v22": 1
+ },
+ "o_r16_t1.0": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "race_dice",
+    "bearing_off"
+   ]
+  ],
+  "won_v22": 1
+ },
+ "o_r32_t0.8": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "lost_v22": 1,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "dropthree",
+    "ending"
+   ],
+   [
+    "dropthree",
+    "lines"
+   ],
+   [
+    "race_dice",
+    "bearing_off"
+   ]
+  ],
+  "won_v22": 3
+ },
+ "o_r32_t0.85": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "lost_v22": 1,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "race_dice",
+    "bearing_off"
+   ]
+  ],
+  "won_v22": 1
+ },
+ "o_r32_t0.9": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [],
+  "won_v22": 0
+ },
+ "o_r32_t1.0": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [],
+  "won": [
+   [
+    "race_dice",
+    "bearing_off"
+   ]
+  ],
+  "won_v22": 1
+ },
+ "o_r64_t1.0": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "race_dice",
+    "bearing_off"
+   ]
+  ],
+  "won_v22": 1
+ },
+ "o_start3": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [],
+  "won": [
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "won_v22": 1
+ },
+ "o_subject5": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [],
+  "won_v22": 0
+ },
+ "opt_majority_all": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [],
+  "won_v22": 0
+ },
+ "opt_round6_False": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [],
+  "won_v22": 0
+ },
+ "res_steps_14": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [],
+  "won": [],
+  "won_v22": 0
+ },
+ "res_wide": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [],
+  "won": [],
+  "won_v22": 0
+ },
+ "termdepth_2": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [],
+  "lost_v22": 0,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [],
+  "won_v22": 0
+ },
+ "w_predicate_x0.0": {
+  "base_lost_v22": 1,
+  "base_won_v22": 4,
+  "lost": [
+   [
+    "nim",
+    "taking"
+   ],
+   [
+    "light_cycles_3p",
+    "crashing"
+   ],
+   [
+    "light_cycles_3p",
+    "moving"
+   ],
+   [
+    "light_cycles_3p",
+    "winning"
+   ],
+   [
+    "othello4",
+    "alternation"
+   ],
+   [
+    "dobutsu_shogi",
+    "lion_capture"
+   ],
+   [
+    "drop_shogi_mini",
+    "chief_capture"
+   ]
+  ],
+  "lost_v22": 7,
+  "one_statement_groups": 5,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "nim",
+    "ending"
+   ],
+   [
+    "corridor",
+    "ending"
+   ],
+   [
+    "light_cycles_3p",
+    "elimination"
+   ],
+   [
+    "breakthrough",
+    "far_row_win"
+   ],
+   [
+    "tricks_mini",
+    "scoring"
+   ],
+   [
+    "breakthrough5",
+    "far_row_win"
+   ],
+   [
+    "connect_four",
+    "ending"
+   ],
+   [
+    "dobutsu_shogi",
+    "alternation"
+   ],
+   [
+    "dobutsu_shogi",
+    "repetition"
+   ],
+   [
+    "drop_shogi_mini",
+    "repetition"
+   ],
+   [
+    "peg_solitaire",
+    "ending"
+   ],
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "won_v22": 16
+ },
+ "w_predicate_x0.5": {
+  "base_lost_v22": 0,
+  "base_won_v22": 1,
+  "lost": [
+   [
+    "light_cycles_3p",
+    "crashing"
+   ],
+   [
+    "light_cycles_3p",
+    "trails"
+   ],
+   [
+    "dobutsu_shogi",
+    "lion_capture"
+   ],
+   [
+    "race_dice",
+    "winning"
+   ]
+  ],
+  "lost_v22": 4,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "breakthrough",
+    "far_row_win"
+   ],
+   [
+    "tricks_mini",
+    "scoring"
+   ],
+   [
+    "dobutsu_shogi",
+    "repetition"
+   ],
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "won_v22": 5
+ },
+ "w_same_head_x2.0": {
+  "base_lost_v22": 0,
+  "base_won_v22": 1,
+  "lost": [
+   [
+    "light_cycles_3p",
+    "crashing"
+   ],
+   [
+    "light_cycles_3p",
+    "shared_end"
+   ],
+   [
+    "dobutsu_shogi",
+    "dropping"
+   ],
+   [
+    "dobutsu_shogi",
+    "lion_capture"
+   ],
+   [
+    "drop_shogi_mini",
+    "dropping"
+   ],
+   [
+    "race_dice",
+    "winning"
+   ]
+  ],
+  "lost_v22": 6,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "breakthrough",
+    "far_row_win"
+   ],
+   [
+    "tricks_mini",
+    "scoring"
+   ],
+   [
+    "dobutsu_shogi",
+    "alternation"
+   ],
+   [
+    "dobutsu_shogi",
+    "repetition"
+   ],
+   [
+    "drop_shogi_mini",
+    "alternation"
+   ],
+   [
+    "peg_solitaire",
+    "ending"
+   ],
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "won_v22": 8
+ },
+ "w_shared_state_x0.0": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [
+   [
+    "dobutsu_shogi",
+    "dropping"
+   ],
+   [
+    "dobutsu_shogi",
+    "lion_capture"
+   ],
+   [
+    "dobutsu_shogi",
+    "repetition"
+   ]
+  ],
+  "lost_v22": 3,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "dobutsu_shogi",
+    "alternation"
+   ],
+   [
+    "peg_solitaire",
+    "ending"
+   ],
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "won_v22": 3
+ },
+ "w_shared_state_x0.5": {
+  "base_lost_v22": 0,
+  "base_won_v22": 0,
+  "lost": [
+   [
+    "dobutsu_shogi",
+    "lion_capture"
+   ],
+   [
+    "dobutsu_shogi",
+    "repetition"
+   ],
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "lost_v22": 3,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "peg_solitaire",
+    "ending"
+   ]
+  ],
+  "won_v22": 1
+ },
+ "w_terminal_0.25": {
+  "base_lost_v22": 1,
+  "base_won_v22": 0,
+  "lost": [
+   [
+    "montyhall",
+    "payoff"
+   ],
+   [
+    "dropthree",
+    "ending"
+   ],
+   [
+    "othello4",
+    "scoring"
+   ],
+   [
+    "dobutsu_shogi",
+    "lion_capture"
+   ],
+   [
+    "peg_solitaire",
+    "scoring"
+   ],
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "lost_v22": 7,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "light_cycles_3p",
+    "shared_end"
+   ],
+   [
+    "race_dice",
+    "bearing_off"
+   ]
+  ],
+  "won_v22": 2
+ },
+ "w_terminal_0.5": {
+  "base_lost_v22": 1,
+  "base_won_v22": 1,
+  "lost": [
+   [
+    "montyhall",
+    "payoff"
+   ],
+   [
+    "othello4",
+    "scoring"
+   ],
+   [
+    "peg_solitaire",
+    "scoring"
+   ],
+   [
+    "race_dice",
+    "both_dice"
+   ]
+  ],
+  "lost_v22": 5,
+  "one_statement_groups": 0,
+  "pending": [
+   "homestead"
+  ],
+  "won": [
+   [
+    "race_dice",
+    "bearing_off"
+   ]
+  ],
+  "won_v22": 2
+ }
+}

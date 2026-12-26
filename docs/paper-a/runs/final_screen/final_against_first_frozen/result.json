@@ -1,0 +1,47 @@
+{
+ "corridor": [
+  "new",
+  "12k",
+  "12k"
+ ],
+ "drop_shogi_mini": [
+  "new",
+  "new",
+  "12k"
+ ],
+ "breakthrough5": [
+  "new",
+  "new",
+  "12k"
+ ],
+ "peg_solitaire": [
+  "new",
+  "new",
+  "new"
+ ],
+ "race_dice": [
+  "tie",
+  "12k",
+  "new"
+ ],
+ "homestead": [
+  "new",
+  "new",
+  "new"
+ ],
+ "breakthrough": [
+  "new",
+  "new",
+  "new"
+ ],
+ "dobutsu_shogi": [
+  "new",
+  "new",
+  "new"
+ ],
+ "nim": [
+  "new",
+  "new",
+  "new"
+ ]
+}

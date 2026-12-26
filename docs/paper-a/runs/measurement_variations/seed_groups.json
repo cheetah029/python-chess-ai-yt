@@ -1,0 +1,1026 @@
+{
+ "lgref_v23_c3f12l": {
+  "breakthrough": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "breakthrough5": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "connect_four": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "corridor": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "dobutsu_shogi": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "drop_shogi_mini": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "dropthree": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "homestead": [
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "kriegmnk_5_5_4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "kriegtictactoe": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "light_cycles_3p": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "montyhall": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "nim": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "othello4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "peg_solitaire": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "race_dice": [
+   0,
+   1,
+   1,
+   3,
+   4
+  ],
+  "tictactoe": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "tricks_mini": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "lgref_v23_c3f12k": {
+  "breakthrough": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "breakthrough5": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "connect_four": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "corridor": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "dobutsu_shogi": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "drop_shogi_mini": [
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "dropthree": [
+   0,
+   1,
+   1,
+   1,
+   1
+  ],
+  "homestead": [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "kriegmnk_5_5_4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "kriegtictactoe": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "light_cycles_3p": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "montyhall": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "nim": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "othello4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "peg_solitaire": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "race_dice": [
+   0,
+   1,
+   0,
+   1,
+   1
+  ],
+  "tictactoe": [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "tricks_mini": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "lgref_v22": {
+  "breakthrough": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "breakthrough5": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "connect_four": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "corridor": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "dobutsu_shogi": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "drop_shogi_mini": [
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "dropthree": [
+   0,
+   1,
+   1,
+   1,
+   1
+  ],
+  "homestead": [
+   0,
+   1,
+   1,
+   3,
+   4
+  ],
+  "kriegmnk_5_5_4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "kriegtictactoe": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "light_cycles_3p": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "montyhall": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "nim": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "othello4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "peg_solitaire": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "race_dice": [
+   0,
+   1,
+   0,
+   1,
+   1
+  ],
+  "tictactoe": [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "tricks_mini": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "lgref_v23_c3f": {
+  "breakthrough": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "breakthrough5": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "connect_four": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "corridor": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "dobutsu_shogi": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "drop_shogi_mini": [
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "dropthree": [
+   0,
+   1,
+   1,
+   1,
+   1
+  ],
+  "homestead": [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "kriegmnk_5_5_4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "kriegtictactoe": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "light_cycles_3p": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "montyhall": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "nim": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "othello4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "peg_solitaire": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "race_dice": [
+   0,
+   1,
+   0,
+   1,
+   1
+  ],
+  "tictactoe": [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "tricks_mini": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "lgref_v21_ra": {
+  "breakthrough": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "breakthrough5": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "connect_four": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "corridor": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "dobutsu_shogi": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "drop_shogi_mini": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "dropthree": [
+   0,
+   1,
+   1,
+   1,
+   1
+  ],
+  "homestead": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "kriegmnk_5_5_4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "kriegtictactoe": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "light_cycles_3p": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "montyhall": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "nim": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "othello4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "peg_solitaire": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "race_dice": [
+   0,
+   1,
+   0,
+   3,
+   1
+  ],
+  "tictactoe": [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "tricks_mini": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "lgref_v2": {
+  "breakthrough": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "breakthrough5": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "connect_four": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "corridor": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "dobutsu_shogi": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "drop_shogi_mini": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "dropthree": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "homestead": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "kriegmnk_5_5_4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "kriegtictactoe": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "light_cycles_3p": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "montyhall": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "nim": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "othello4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "peg_solitaire": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "race_dice": [
+   0,
+   1,
+   0,
+   3,
+   1
+  ],
+  "tictactoe": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "tricks_mini": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "lgref": {
+  "breakthrough": [
+   0,
+   1,
+   0,
+   0,
+   1
+  ],
+  "breakthrough5": [
+   0,
+   0,
+   2,
+   2,
+   0
+  ],
+  "connect_four": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "corridor": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "dobutsu_shogi": [
+   0,
+   1,
+   0,
+   3,
+   4
+  ],
+  "drop_shogi_mini": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "dropthree": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "homestead": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "kriegmnk_5_5_4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "kriegtictactoe": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "light_cycles_3p": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "montyhall": [
+   0,
+   0,
+   2,
+   0,
+   2
+  ],
+  "nim": [
+   0,
+   0,
+   2,
+   0,
+   0
+  ],
+  "othello4": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "peg_solitaire": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "race_dice": [
+   0,
+   0,
+   0,
+   3,
+   0
+  ],
+  "tictactoe": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "tricks_mini": [
+   0,
+   1,
+   0,
+   3,
+   0
+  ]
+ },
+ "random_matched": {
+  "breakthrough": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "breakthrough5": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "connect_four": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "corridor": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "dobutsu_shogi": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "drop_shogi_mini": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "dropthree": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "homestead": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "kriegmnk_5_5_4": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "kriegtictactoe": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "light_cycles_3p": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "montyhall": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "nim": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "othello4": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "peg_solitaire": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "race_dice": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "tictactoe": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "tricks_mini": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ]
+ }
+}

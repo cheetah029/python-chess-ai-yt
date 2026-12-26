@@ -1,0 +1,19 @@
+{"comparisons": {
+"P1": {"verdict": "A", "reason": "A separates when the game ends from who wins; B merges two rules a player would name separately.",
+ "differences": [
+ {"group": "A1", "reason": "Helps: exactly the ending rule, a line or a full grid, with its open helper."},
+ {"group": "A2", "reason": "Helps: exactly the scoring rule, covering win, loss and draw for both players."},
+ {"group": "B1", "reason": "Hurts: mixes ending conditions with payoffs, though they are related and share the line conditions."}],
+ "skipped": 0},
+"P2": {"verdict": "B", "reason": "B separates when the game ends from who wins; A puts both in one larger group.",
+ "differences": [
+ {"group": "A1", "reason": "Hurts mildly: joins ending conditions and payoffs, two separately named rules, into one group."},
+ {"group": "B1", "reason": "Helps: a clean ending rule, a line or a full grid, with its open helper."},
+ {"group": "B2", "reason": "Helps: complete scoring rule with all win, loss and draw payoffs together."}],
+ "skipped": 0},
+"P3": {"verdict": "B", "reason": "B separates move limit and ending from scoring; A lumps countdown, ending and scoring. B's thirsty helper placement is only a small flaw.",
+ "differences": [
+ {"group": "A1", "reason": "Hurts: mixes move countdown, ending and scoring, though it keeps thirsty beside all its uses."},
+ {"group": "B1", "reason": "Helps: move countdown sits with the ending it causes; lacks the thirsty helper that 44 needs."},
+ {"group": "B2", "reason": "Helps: complete scoring by beds left dry, together with both counting helpers."}],
+ "skipped": 0}}}

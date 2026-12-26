@@ -1,13 +1,16 @@
 # LGREF V2.3: the frozen method
 
-**Amended freeze (2026-12-23, #653). This paragraph replaces the status below where they differ.** V2.3 was
+**Amended freeze (2026-12-25, #653). This paragraph replaces the status below where they differ.** V2.3 was
 frozen as 12k at e3e9d35 on 2026-12-22. Its decisions that depended on statement order, on names or on an
-arbitrary pick were then corrected as part of V2.3 (user decision, 2026-12-22), before any test-set or held-out
-result was read. **V2.3 is now 12l, `lgref_v23_c3f12l`:** 12k inside `lgref.identify.v23_order.scope()`, which puts
-every game in one standard form first, with 32 consensus runs at share 0.95 and the changed settings listed there. See the declaration's "Amendment 12l" for the changes, the evidence and what
-speaks against it. The frozen commit is the one `heldout-final-run.md` names. The records of V0 to V2.2 and C3F
-made at e3e9d35 are kept, because their groupings are proved identical; 12k's are kept and reported beside V2.3.
-The sections below describe 12k, which 12l contains.
+arbitrary pick were then corrected as part of V2.3 (user decision, 2026-12-22). On 2026-12-24 and 12-25 faults of that
+correction were repaired and the remaining weaknesses were tried once more, all before any test-set or held-out result was read. **V2.3 is now 12l,
+`lgref_v23_c3f12l`:** 12k inside `lgref.identify.v23_order.scope()`, which puts every game in one standard form first,
+with 32 consensus runs at share 0.95 and the changed settings listed there. See the declaration's "Amendment 12l" for
+the changes, the evidence and what speaks against it, and `runs/final_screen/README.md` for what was tried and refused. The frozen commit is the one `heldout-final-run.md` names. The
+records of V0 to V2.2 and C3F made at e3e9d35 are kept where the older methods' groups are shown to be the same at the
+frozen commit; 12k's are kept and reported beside V2.3.
+The sections below describe 12k and its results, as they stood on 2026-12-22. 12l keeps 12k's reading of the statements and
+replaces the settings and steps named in the amendment, so "the exact configuration" and the tables below are 12k's, not V2.3's.
 
 **Status (2026-12-21).** **Not yet frozen.** On 2026-12-20 the user approved freezing V2.3 once
 their decisions are built in. The freeze is the merge commit of this PR, made only after the

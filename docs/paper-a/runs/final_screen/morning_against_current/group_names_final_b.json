@@ -1,0 +1,62 @@
+{
+ "H001": {
+  "name": "Which bishops may capture reactively next turn",
+  "says": "After each kind of turn, records which bishops and bishop-form queens saw the moved piece leave their diagonal and so may capture it.",
+  "kind": "mixed",
+  "strays": "turn passing, who opposes whom, captures by manipulated pieces, knight's jumped-enemy check, bishop's own landing"
+ },
+ "H002": {
+  "name": "Winning and losing the game",
+  "says": "A player loses when both royal pieces are gone or no legal turn exists; the opponent then wins and the game ends.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H003": {
+  "name": "Ranks two apart and the rank between them",
+  "says": "A lookup table of ranks two apart and the rank between, used for knight moves and the squares they jump.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H004": {
+  "name": "Royal distance (part): finding the closest opposing royals",
+  "says": "Gives the distance between each pair of opposing royals after a turn and checks for a closer pair, with the number arithmetic needed.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H005": {
+  "name": "Counting repeated board states",
+  "says": "Counts how often each board state has occurred, dropping old counts after irreversible turns, and flags states already seen twice.",
+  "kind": "mixed",
+  "strays": "the game's turn counter; the check for White's first turn, which concerns the boulder"
+ },
+ "H006": {
+  "name": "How the boulder moves and captures pawns",
+  "says": "The boulder first moves to a central square, then one square at a time, capturing only pawns and remembering the square it left.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H007": {
+  "name": "How many ranks apart two ranks are",
+  "says": "Lists the ranks in order and counts the steps from a lower to a higher one, for measuring royal distance.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H008": {
+  "name": "Number arithmetic for distances up to 14",
+  "says": "Counts, compares and adds the numbers 0 to 14, so that royal distances can be measured and compared.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H009": {
+  "name": "Knight movement: the 16 radius-2 squares",
+  "says": "A knight moves two squares orthogonally, two diagonally, or in an L-shape; includes the table of files two apart.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H010": {
+  "name": "How transformed queens move, with the move's effects",
+  "says": "A queen in rook, knight or bishop form moves like that piece; the board, captures, invulnerability and move records update accordingly.",
+  "kind": "mixed",
+  "strays": "the boulder capturing a pawn on its first move"
+ }
+}

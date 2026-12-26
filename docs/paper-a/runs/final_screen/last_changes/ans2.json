@@ -1,0 +1,79 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "A",
+   "reason": "A keeps position identity and tiny-endgame counting as whole nameable rules; B fragments both and separates twin reactive-arming statements. B's boulder group is slightly better.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: exactly the bishop's teleport move, clean and nameable."
+    },
+    {
+     "group": "A2",
+     "reason": "Neutral to slightly hurts: complete boulder movement, but lacks the boulder staying put when other pieces move."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps: what any ordinary move does, with both arming twins together; boulder-stays statements fit less well."
+    },
+    {
+     "group": "A4",
+     "reason": "Helps: one rule, what makes two positions the same for repetition; long but coherent."
+    },
+    {
+     "group": "A5",
+     "reason": "Helps: the whole tiny-endgame piece count, from which pieces count to the running total."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: adds bishop arming to teleporting, but leaves its queen-as-bishop twin in another group."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: boulder movement plus the boulder staying put, so its whole placement is together."
+    },
+    {
+     "group": "B3",
+     "reason": "Mixed: cleaner without boulder statements, but keeps only the queen-as-bishop half of reactive arming."
+    },
+    {
+     "group": "B4",
+     "reason": "Hurts: boulder memory joined with a general occupied-square helper; an odd fragment."
+    },
+    {
+     "group": "B5",
+     "reason": "Hurts: two line-of-sight helpers alone, not a rule a player would name."
+    },
+    {
+     "group": "B6",
+     "reason": "Slightly hurts: queen form in the position is readable, but only one field of position identity."
+    },
+    {
+     "group": "B7",
+     "reason": "Hurts: royal, frozen and invulnerable flags are an arbitrary subset of the position's piece status."
+    },
+    {
+     "group": "B9",
+     "reason": "Slightly helps: when a recent move matters to the position is a coherent, nameable sub-rule."
+    },
+    {
+     "group": "B10",
+     "reason": "Hurts: assembles squares and ranks for position identity, but separated from every field it assembles."
+    },
+    {
+     "group": "B11",
+     "reason": "Hurts: the running total over squares is cut off from what each square contributes."
+    },
+    {
+     "group": "B12",
+     "reason": "Mixed: what each square contributes is nameable, but its empty case depends on statements elsewhere."
+    },
+    {
+     "group": "B13",
+     "reason": "Hurts: a two-statement helper split from the only statement that uses it."
+    }
+   ],
+   "skipped": 1
+  }
+ }
+}

@@ -1,0 +1,1216 @@
+{
+ "a9_f1_final": {
+  "better": 11,
+  "cells": 187,
+  "mean": 0.00108,
+  "removal": {
+   "lost": [
+    [
+     "homestead",
+     "boat"
+    ],
+    [
+     "homestead",
+     "building"
+    ],
+    [
+     "homestead",
+     "chapel"
+    ],
+    [
+     "homestead",
+     "farm"
+    ],
+    [
+     "homestead",
+     "house"
+    ],
+    [
+     "homestead",
+     "mill"
+    ],
+    [
+     "homestead",
+     "orchard"
+    ],
+    [
+     "homestead",
+     "wall"
+    ],
+    [
+     "homestead",
+     "well"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [],
+   "won": [
+    [
+     "drop_shogi_mini",
+     "alternation"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 2
+ },
+ "algo_label_propagation": {
+  "removal": {
+   "lost": [
+    [
+     "dobutsu_shogi",
+     "lion_capture"
+    ],
+    [
+     "drop_shogi_mini",
+     "chief_capture"
+    ],
+    [
+     "peg_solitaire",
+     "scoring"
+    ],
+    [
+     "race_dice",
+     "winning"
+    ]
+   ],
+   "one_statement_groups": 1,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "nim",
+     "ending"
+    ],
+    [
+     "corridor",
+     "ending"
+    ],
+    [
+     "breakthrough",
+     "far_row_win"
+    ],
+    [
+     "tricks_mini",
+     "scoring"
+    ],
+    [
+     "breakthrough5",
+     "far_row_win"
+    ],
+    [
+     "kriegmnk_5_5_4",
+     "ending"
+    ],
+    [
+     "kriegmnk_5_5_4",
+     "lines"
+    ],
+    [
+     "connect_four",
+     "ending"
+    ],
+    [
+     "dobutsu_shogi",
+     "repetition"
+    ],
+    [
+     "drop_shogi_mini",
+     "repetition"
+    ],
+    [
+     "race_dice",
+     "both_dice"
+    ]
+   ]
+  }
+ },
+ "algo_leiden": {
+  "better": 3,
+  "cells": 187,
+  "mean": 0.00114,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 3
+ },
+ "bisect_arith": {
+  "better": 5,
+  "cells": 187,
+  "mean": 0.00159,
+  "removal": {
+   "lost": [],
+   "one_statement_groups": 0,
+   "pending": [],
+   "won": []
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 2
+ },
+ "hub_0.04": {
+  "better": 6,
+  "cells": 187,
+  "mean": 0.00117,
+  "removal": {
+   "lost": [
+    [
+     "tricks_mini",
+     "leading"
+    ],
+    [
+     "race_dice",
+     "both_dice"
+    ],
+    [
+     "race_dice",
+     "rolling"
+    ],
+    [
+     "race_dice",
+     "winning"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "dobutsu_shogi",
+     "alternation"
+    ],
+    [
+     "drop_shogi_mini",
+     "alternation"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 2
+ },
+ "hub_0.06": {
+  "better": 6,
+  "cells": 187,
+  "mean": 0.00153,
+  "removal": {
+   "lost": [
+    [
+     "tricks_mini",
+     "leading"
+    ],
+    [
+     "race_dice",
+     "both_dice"
+    ],
+    [
+     "race_dice",
+     "rolling"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "dobutsu_shogi",
+     "alternation"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 2
+ },
+ "i36_same_head_always": {
+  "better": 1,
+  "cells": 187,
+  "mean": 0.00021,
+  "removal": {
+   "lost": [
+    [
+     "homestead",
+     "buying"
+    ],
+    [
+     "homestead",
+     "dog"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [],
+   "won": []
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "i40_legality_next_only": {
+  "better": 1,
+  "cells": 187,
+  "mean": 0.00026,
+  "removal": {
+   "lost": [],
+   "one_statement_groups": 0,
+   "pending": [],
+   "won": [
+    [
+     "race_dice",
+     "both_dice"
+    ],
+    [
+     "homestead",
+     "loan"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "i48_coassign_shared": {
+  "better": 23,
+  "cells": 187,
+  "mean": 0.00547,
+  "removal": {
+   "lost": [
+    [
+     "tictactoe",
+     "ending"
+    ],
+    [
+     "light_cycles_3p",
+     "crashing"
+    ],
+    [
+     "light_cycles_3p",
+     "moving"
+    ],
+    [
+     "light_cycles_3p",
+     "shared_end"
+    ],
+    [
+     "light_cycles_3p",
+     "winning"
+    ],
+    [
+     "dropthree",
+     "ending"
+    ],
+    [
+     "tricks_mini",
+     "ending"
+    ],
+    [
+     "tricks_mini",
+     "leading"
+    ],
+    [
+     "othello4",
+     "scoring"
+    ],
+    [
+     "dobutsu_shogi",
+     "dropping"
+    ],
+    [
+     "dobutsu_shogi",
+     "lion_capture"
+    ],
+    [
+     "dobutsu_shogi",
+     "repetition"
+    ],
+    [
+     "drop_shogi_mini",
+     "chief_capture"
+    ],
+    [
+     "drop_shogi_mini",
+     "dropping"
+    ],
+    [
+     "drop_shogi_mini",
+     "repetition"
+    ],
+    [
+     "race_dice",
+     "winning"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "kriegtictactoe",
+     "ending"
+    ],
+    [
+     "kriegtictactoe",
+     "lines"
+    ],
+    [
+     "light_cycles_3p",
+     "elimination"
+    ],
+    [
+     "light_cycles_3p",
+     "trails"
+    ],
+    [
+     "tricks_mini",
+     "scoring"
+    ],
+    [
+     "kriegmnk_5_5_4",
+     "ending"
+    ],
+    [
+     "kriegmnk_5_5_4",
+     "lines"
+    ],
+    [
+     "dobutsu_shogi",
+     "alternation"
+    ],
+    [
+     "drop_shogi_mini",
+     "alternation"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 21
+ },
+ "i52_setup_role": {
+  "better": 9,
+  "cells": 187,
+  "mean": 0.00091,
+  "removal": {
+   "lost": [
+    [
+     "light_cycles_3p",
+     "crashing"
+    ],
+    [
+     "light_cycles_3p",
+     "moving"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "nim",
+     "ending"
+    ],
+    [
+     "corridor",
+     "ending"
+    ],
+    [
+     "light_cycles_3p",
+     "elimination"
+    ],
+    [
+     "connect_four",
+     "ending"
+    ],
+    [
+     "connect_four",
+     "lines"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 5
+ },
+ "i58_family_no_override": {
+  "better": 9,
+  "cells": 306,
+  "mean": 0.00021,
+  "removal": {
+   "lost": [],
+   "one_statement_groups": 0,
+   "pending": [],
+   "won": [
+    [
+     "breakthrough",
+     "alternation"
+    ],
+    [
+     "homestead",
+     "sheep"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds",
+   "seeds_large"
+  ],
+  "worse": 6
+ },
+ "i60_merge_action_keys": {
+  "better": 0,
+  "cells": 187,
+  "mean": 0.00037,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "i6_slot_positions": {
+  "better": 2,
+  "cells": 187,
+  "mean": 0.00083,
+  "removal": {
+   "lost": [
+    [
+     "homestead",
+     "boat"
+    ],
+    [
+     "homestead",
+     "building"
+    ],
+    [
+     "homestead",
+     "buying"
+    ],
+    [
+     "homestead",
+     "chapel"
+    ],
+    [
+     "homestead",
+     "dog"
+    ],
+    [
+     "homestead",
+     "farm"
+    ],
+    [
+     "homestead",
+     "house"
+    ],
+    [
+     "homestead",
+     "hunt"
+    ],
+    [
+     "homestead",
+     "mill"
+    ],
+    [
+     "homestead",
+     "orchard"
+    ],
+    [
+     "homestead",
+     "wall"
+    ],
+    [
+     "homestead",
+     "well"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [],
+   "won": []
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "min3_detect": {
+  "better": 11,
+  "cells": 187,
+  "mean": 0.00078,
+  "removal": {
+   "lost": [
+    [
+     "light_cycles_3p",
+     "crashing"
+    ],
+    [
+     "light_cycles_3p",
+     "winning"
+    ],
+    [
+     "dobutsu_shogi",
+     "dropping"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "tictactoe",
+     "ending"
+    ],
+    [
+     "dropthree",
+     "ending"
+    ],
+    [
+     "tricks_mini",
+     "scoring"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 10
+ },
+ "o_r16_t0.8": {
+  "better": 1,
+  "cells": 187,
+  "mean": -0.00023,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 2
+ },
+ "o_r16_t0.95": {
+  "better": 0,
+  "cells": 187,
+  "mean": -0.00039,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "o_r16_t1.0": {
+  "better": 0,
+  "cells": 187,
+  "mean": -0.00039,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "o_r32_t0.8": {
+  "better": 5,
+  "cells": 187,
+  "mean": -0.00016,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 4
+ },
+ "o_r32_t0.85": {
+  "better": 0,
+  "cells": 187,
+  "mean": -0.00038,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 1
+ },
+ "o_r32_t0.9": {
+  "better": 0,
+  "cells": 187,
+  "mean": -0.0002,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "o_r32_t1.0": {
+  "better": 0,
+  "cells": 187,
+  "mean": -0.00025,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "o_r64_t1.0": {
+  "better": 0,
+  "cells": 187,
+  "mean": -0.00019,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 1
+ },
+ "o_start3": {
+  "better": 0,
+  "cells": 187,
+  "mean": 0.00027,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "o_subject5": {
+  "better": 2,
+  "cells": 187,
+  "mean": 0.00083,
+  "removal": {
+   "lost": [
+    [
+     "homestead",
+     "buying"
+    ],
+    [
+     "homestead",
+     "dog"
+    ],
+    [
+     "homestead",
+     "hunt"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [],
+   "won": []
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "opt_majority_all": {
+  "better": 5,
+  "cells": 306,
+  "mean": 0.00017,
+  "removal": {
+   "lost": [],
+   "one_statement_groups": 0,
+   "pending": [],
+   "won": []
+  },
+  "runs": [
+   "seeds",
+   "seeds_large stopped after homestead"
+  ],
+  "worse": 5
+ },
+ "opt_round5_False": {
+  "better": 6,
+  "cells": 255,
+  "mean": -0.00104,
+  "removal": {
+   "lost": [
+    [
+     "homestead",
+     "building"
+    ],
+    [
+     "homestead",
+     "farm"
+    ],
+    [
+     "homestead",
+     "house"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [],
+   "won": [
+    [
+     "breakthrough",
+     "alternation"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds",
+   "seeds_large stopped after drop_shogi_mini"
+  ],
+  "worse": 13
+ },
+ "opt_round6_False": {
+  "better": 1,
+  "cells": 306,
+  "mean": 0.00024,
+  "removal": {
+   "lost": [],
+   "one_statement_groups": 0,
+   "pending": [],
+   "won": []
+  },
+  "runs": [
+   "seeds",
+   "seeds_large"
+  ],
+  "worse": 3
+ },
+ "res_steps_14": {
+  "better": 0,
+  "cells": 187,
+  "mean": -0.00025,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "res_wide": {
+  "better": 0,
+  "cells": 187,
+  "mean": 0.00065,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "termdepth_2": {
+  "better": 0,
+  "cells": 187,
+  "mean": -5e-05,
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "w_legality_x0.0": {
+  "better": 1,
+  "cells": 187,
+  "mean": 0.0001,
+  "removal": {
+   "lost": [
+    [
+     "corridor",
+     "tempo"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": []
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "w_legality_x0.5": {
+  "better": 1,
+  "cells": 187,
+  "mean": 9e-05,
+  "removal": {
+   "lost": [
+    [
+     "corridor",
+     "tempo"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": []
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 0
+ },
+ "w_predicate_x0.0": {
+  "removal": {
+   "lost": [
+    [
+     "nim",
+     "taking"
+    ],
+    [
+     "light_cycles_3p",
+     "crashing"
+    ],
+    [
+     "light_cycles_3p",
+     "moving"
+    ],
+    [
+     "light_cycles_3p",
+     "winning"
+    ],
+    [
+     "othello4",
+     "alternation"
+    ],
+    [
+     "dobutsu_shogi",
+     "lion_capture"
+    ],
+    [
+     "drop_shogi_mini",
+     "chief_capture"
+    ]
+   ],
+   "one_statement_groups": 5,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "nim",
+     "ending"
+    ],
+    [
+     "corridor",
+     "ending"
+    ],
+    [
+     "light_cycles_3p",
+     "elimination"
+    ],
+    [
+     "breakthrough",
+     "far_row_win"
+    ],
+    [
+     "tricks_mini",
+     "scoring"
+    ],
+    [
+     "breakthrough5",
+     "far_row_win"
+    ],
+    [
+     "connect_four",
+     "ending"
+    ],
+    [
+     "dobutsu_shogi",
+     "alternation"
+    ],
+    [
+     "dobutsu_shogi",
+     "repetition"
+    ],
+    [
+     "drop_shogi_mini",
+     "repetition"
+    ],
+    [
+     "peg_solitaire",
+     "ending"
+    ],
+    [
+     "race_dice",
+     "both_dice"
+    ]
+   ]
+  }
+ },
+ "w_predicate_x0.5": {
+  "better": 17,
+  "cells": 187,
+  "mean": 0.00119,
+  "removal": {
+   "lost": [
+    [
+     "light_cycles_3p",
+     "crashing"
+    ],
+    [
+     "light_cycles_3p",
+     "trails"
+    ],
+    [
+     "dobutsu_shogi",
+     "lion_capture"
+    ],
+    [
+     "race_dice",
+     "winning"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "breakthrough",
+     "far_row_win"
+    ],
+    [
+     "tricks_mini",
+     "scoring"
+    ],
+    [
+     "dobutsu_shogi",
+     "repetition"
+    ],
+    [
+     "race_dice",
+     "both_dice"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 13
+ },
+ "w_same_head_x2.0": {
+  "better": 20,
+  "cells": 187,
+  "mean": 0.00192,
+  "removal": {
+   "lost": [
+    [
+     "corridor",
+     "tempo"
+    ],
+    [
+     "light_cycles_3p",
+     "crashing"
+    ],
+    [
+     "light_cycles_3p",
+     "shared_end"
+    ],
+    [
+     "dobutsu_shogi",
+     "dropping"
+    ],
+    [
+     "dobutsu_shogi",
+     "lion_capture"
+    ],
+    [
+     "drop_shogi_mini",
+     "dropping"
+    ],
+    [
+     "race_dice",
+     "winning"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "breakthrough",
+     "far_row_win"
+    ],
+    [
+     "tricks_mini",
+     "scoring"
+    ],
+    [
+     "dobutsu_shogi",
+     "alternation"
+    ],
+    [
+     "dobutsu_shogi",
+     "repetition"
+    ],
+    [
+     "drop_shogi_mini",
+     "alternation"
+    ],
+    [
+     "peg_solitaire",
+     "ending"
+    ],
+    [
+     "race_dice",
+     "both_dice"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 12
+ },
+ "w_shared_state_x0.0": {
+  "better": 5,
+  "cells": 187,
+  "mean": 0.00022,
+  "removal": {
+   "lost": [
+    [
+     "dobutsu_shogi",
+     "dropping"
+    ],
+    [
+     "dobutsu_shogi",
+     "lion_capture"
+    ],
+    [
+     "dobutsu_shogi",
+     "repetition"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "dobutsu_shogi",
+     "alternation"
+    ],
+    [
+     "peg_solitaire",
+     "ending"
+    ],
+    [
+     "race_dice",
+     "both_dice"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 2
+ },
+ "w_shared_state_x0.5": {
+  "better": 4,
+  "cells": 187,
+  "mean": 0.00065,
+  "removal": {
+   "lost": [
+    [
+     "dobutsu_shogi",
+     "lion_capture"
+    ],
+    [
+     "dobutsu_shogi",
+     "repetition"
+    ],
+    [
+     "race_dice",
+     "both_dice"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "peg_solitaire",
+     "ending"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 1
+ },
+ "w_terminal_0.25": {
+  "better": 20,
+  "cells": 187,
+  "mean": 0.00316,
+  "removal": {
+   "lost": [
+    [
+     "montyhall",
+     "payoff"
+    ],
+    [
+     "dropthree",
+     "ending"
+    ],
+    [
+     "othello4",
+     "scoring"
+    ],
+    [
+     "dobutsu_shogi",
+     "lion_capture"
+    ],
+    [
+     "peg_solitaire",
+     "scoring"
+    ],
+    [
+     "race_dice",
+     "both_dice"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "light_cycles_3p",
+     "shared_end"
+    ],
+    [
+     "race_dice",
+     "bearing_off"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 6
+ },
+ "w_terminal_0.5": {
+  "better": 21,
+  "cells": 187,
+  "mean": 0.00396,
+  "removal": {
+   "lost": [
+    [
+     "montyhall",
+     "payoff"
+    ],
+    [
+     "othello4",
+     "scoring"
+    ],
+    [
+     "peg_solitaire",
+     "scoring"
+    ],
+    [
+     "race_dice",
+     "both_dice"
+    ]
+   ],
+   "one_statement_groups": 0,
+   "pending": [
+    "homestead"
+   ],
+   "won": [
+    [
+     "race_dice",
+     "bearing_off"
+    ]
+   ]
+  },
+  "runs": [
+   "seeds"
+  ],
+  "worse": 13
+ }
+}

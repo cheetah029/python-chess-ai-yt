@@ -1,0 +1,81 @@
+{
+ "command": "/Users/ag/Code/python-chess-ai-yt/.agents/pairfix/LAST/code/lgref/bench/experiments.py invariance --split dev --games homestead --methods lgref_v23_c3f12l --seeds 5 --rewrites permute --out ../inv_homestead_permute.json",
+ "commit": "66e853996f4c6aff3f61bcdd97529b8b2bdb16d1+uncommitted",
+ "games": [
+  "homestead"
+ ],
+ "rewrites": [
+  "permute"
+ ],
+ "rows": [
+  {
+   "f1": 1.0,
+   "game": "homestead",
+   "identical": true,
+   "method": "lgref_v23_c3f12l",
+   "n_after": 303,
+   "n_before": 303,
+   "precision": 1.0,
+   "recall": 1.0,
+   "rewrite": "permute",
+   "seed": 0
+  },
+  {
+   "f1": 1.0,
+   "game": "homestead",
+   "identical": true,
+   "method": "lgref_v23_c3f12l",
+   "n_after": 303,
+   "n_before": 303,
+   "precision": 1.0,
+   "recall": 1.0,
+   "rewrite": "permute",
+   "seed": 1
+  },
+  {
+   "f1": 1.0,
+   "game": "homestead",
+   "identical": true,
+   "method": "lgref_v23_c3f12l",
+   "n_after": 303,
+   "n_before": 303,
+   "precision": 1.0,
+   "recall": 1.0,
+   "rewrite": "permute",
+   "seed": 2
+  },
+  {
+   "f1": 1.0,
+   "game": "homestead",
+   "identical": true,
+   "method": "lgref_v23_c3f12l",
+   "n_after": 303,
+   "n_before": 303,
+   "precision": 1.0,
+   "recall": 1.0,
+   "rewrite": "permute",
+   "seed": 3
+  },
+  {
+   "f1": 1.0,
+   "game": "homestead",
+   "identical": true,
+   "method": "lgref_v23_c3f12l",
+   "n_after": 303,
+   "n_before": 303,
+   "precision": 1.0,
+   "recall": 1.0,
+   "rewrite": "permute",
+   "seed": 4
+  }
+ ],
+ "seconds": 213.2,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "split": "dev"
+}

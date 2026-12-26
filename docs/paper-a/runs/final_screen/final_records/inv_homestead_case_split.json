@@ -1,0 +1,81 @@
+{
+ "command": "/Users/ag/Code/python-chess-ai-yt/.agents/pairfix/LAST/code/lgref/bench/experiments.py invariance --split dev --games homestead --methods lgref_v23_c3f12l --seeds 5 --rewrites case_split --out ../inv_homestead_case_split.json",
+ "commit": "66e853996f4c6aff3f61bcdd97529b8b2bdb16d1+uncommitted",
+ "games": [
+  "homestead"
+ ],
+ "rewrites": [
+  "case_split"
+ ],
+ "rows": [
+  {
+   "f1": 0.9490266631456956,
+   "game": "homestead",
+   "identical": false,
+   "method": "lgref_v23_c3f12l",
+   "n_after": 335,
+   "n_before": 303,
+   "precision": 0.9400010768272592,
+   "recall": 0.9582272512965583,
+   "rewrite": "case_split",
+   "seed": 0
+  },
+  {
+   "f1": 0.9488540037318044,
+   "game": "homestead",
+   "identical": false,
+   "method": "lgref_v23_c3f12l",
+   "n_after": 335,
+   "n_before": 303,
+   "precision": 0.9334004167612524,
+   "recall": 0.9648279113625648,
+   "rewrite": "case_split",
+   "seed": 1
+  },
+  {
+   "f1": 0.9741948151804689,
+   "game": "homestead",
+   "identical": false,
+   "method": "lgref_v23_c3f12l",
+   "n_after": 335,
+   "n_before": 303,
+   "precision": 0.964612109359084,
+   "recall": 0.983969825553984,
+   "rewrite": "case_split",
+   "seed": 2
+  },
+  {
+   "f1": 0.9578077673678604,
+   "game": "homestead",
+   "identical": false,
+   "method": "lgref_v23_c3f12l",
+   "n_after": 335,
+   "n_before": 303,
+   "precision": 0.9455016268822646,
+   "recall": 0.9704384724186707,
+   "rewrite": "case_split",
+   "seed": 3
+  },
+  {
+   "f1": 0.9545816745871528,
+   "game": "homestead",
+   "identical": false,
+   "method": "lgref_v23_c3f12l",
+   "n_after": 335,
+   "n_before": 303,
+   "precision": 0.9455016268822646,
+   "recall": 0.9638378123526641,
+   "rewrite": "case_split",
+   "seed": 4
+  }
+ ],
+ "seconds": 231.3,
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "split": "dev"
+}

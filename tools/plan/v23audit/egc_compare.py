@@ -7,7 +7,7 @@ import os
 import sys
 
 sys.path[:0] = ['.', 'src']
-from lgref.bench import final_verdict as fv, removal_touching as rt  # noqa: E402
+from lgref.bench import removal_touching as rt  # noqa: E402
 
 REC = '/Users/ag/Code/python-chess-ai-yt/.agents/final12k/out'
 A = 'lgref_v23_c3f12k'

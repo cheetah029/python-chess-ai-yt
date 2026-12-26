@@ -1,0 +1,23 @@
+{"comparisons": {"P1": {"verdict": "A", "reason": "A keeps form carrying, royalty, capture records and moved-last-turn as whole nameable rules; B scatters them across actions and misplaces the general next-state statement in jump capture.",
+"differences": [
+{"group": "A1", "reason": "Helps slightly: queen movement and attacks by form stay focused, though form and royalty carrying sit elsewhere."},
+{"group": "A2", "reason": "Mixed: focused manipulation rule, but keeps one captured-piece record (336) that belongs with A10."},
+{"group": "A4", "reason": "Helps: clean transformation rule, with allowed forms, legality and effect; capture memory is separate."},
+{"group": "A5", "reason": "Mixed: clear manipulated promotion, but its capture record and moved-last-turn effect are elsewhere."},
+{"group": "A6", "reason": "Helps: only knight jump capture, without the unrelated general next-state statement."},
+{"group": "A7", "reason": "Helps slightly: bishop reactive capture stays focused, though some side effects are elsewhere."},
+{"group": "A8", "reason": "Neutral to helpful: focused manipulated jump capture, with shared bookkeeping left out."},
+{"group": "A9", "reason": "Helps: one nameable rule, a queen keeps its form when it moves or is moved."},
+{"group": "A10", "reason": "Helps: gathers recording and remembering of lost pieces, which unlocks queen forms; only 336 is missing."},
+{"group": "A11", "reason": "Helps: royal status following the queen is one clear rule, though small."},
+{"group": "A12", "reason": "Helps: gathers which piece moved last turn, the condition jump capture depends on."},
+{"group": "A13", "reason": "Helps slightly: general next-state plumbing stands alone instead of polluting a gameplay rule."},
+{"group": "B1", "reason": "Helps slightly: ordinary queen moves include carrying form and royalty, but only for that one action."},
+{"group": "B2", "reason": "Mixed: complete manipulation effects in one place, but long and holding fragments of four state rules."},
+{"group": "B3", "reason": "Helps slightly: promotion includes its capture record and moved-last-turn effect."},
+{"group": "B4", "reason": "Mixed: capture memory fits allowed forms, but the statements that record captures are scattered elsewhere."},
+{"group": "B5", "reason": "Helps slightly: manipulated promotion has all its effects together."},
+{"group": "B6", "reason": "Hurts: complete jump-capture effects, but wrongly includes the general next-state statement 772."},
+{"group": "B7", "reason": "Mixed: complete reactive capture, but splits form, royalty and capture tracking from their siblings."},
+{"group": "B8", "reason": "Mixed: complete manipulated jump capture, but adds more fragments of shared state rules."}
+], "skipped": 1}}}

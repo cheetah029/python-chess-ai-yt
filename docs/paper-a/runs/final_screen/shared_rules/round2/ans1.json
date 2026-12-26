@@ -1,0 +1,91 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B collects shared trackers (queen form, captures, royal queen, last move) into nameable groups; A scatters them across actions and misfiles generic rule 772.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Queen movement gains two stray update lines (form, royal marker); muddies and splits those trackers. Hurts."
+    },
+    {
+     "group": "A2",
+     "reason": "Manipulation absorbs form, royal, capture and freeze bookkeeping; larger, mixes separate concepts. Slightly hurts."
+    },
+    {
+     "group": "A3",
+     "reason": "Promotion keeps its capture and last-move updates, but fragments those shared trackers. Slightly hurts."
+    },
+    {
+     "group": "A4",
+     "reason": "Transformation holds unlocked forms and persistence, yet capture recording is scattered elsewhere. Mixed."
+    },
+    {
+     "group": "A5",
+     "reason": "Manipulated promotion is self-contained with its effects, but trackers are repeated across groups. Mixed."
+    },
+    {
+     "group": "A6",
+     "reason": "Knight jump includes the generic state-update rule 772, which belongs to no piece. Hurts."
+    },
+    {
+     "group": "A7",
+     "reason": "Bishop reactive capture keeps its own effects, though shared trackers get split. Slightly hurts."
+    },
+    {
+     "group": "A8",
+     "reason": "Manipulated jump capture with effects is coherent but bundles unrelated bookkeeping. Mixed."
+    },
+    {
+     "group": "B1",
+     "reason": "Pure queen form movement and attack geometry, without bookkeeping. Helps."
+    },
+    {
+     "group": "B2",
+     "reason": "Manipulation focuses on legality and board effects; shared trackers live elsewhere. Helps."
+    },
+    {
+     "group": "B3",
+     "reason": "Promotion is clean: legality, board and resulting form. Helps."
+    },
+    {
+     "group": "B4",
+     "reason": "Transformation and unlocked forms form a compact rule. Helps."
+    },
+    {
+     "group": "B5",
+     "reason": "Manipulated promotion stays focused, without capture-record lines. Helps."
+    },
+    {
+     "group": "B6",
+     "reason": "Jump capture is clean, free of the generic update rule. Helps."
+    },
+    {
+     "group": "B7",
+     "reason": "Bishop reactive capture is focused on legality, board and arming. Helps."
+    },
+    {
+     "group": "B8",
+     "reason": "Manipulated jump capture is focused. Helps slightly."
+    },
+    {
+     "group": "B9",
+     "reason": "Gathers how a queen's form follows her; coherent state rule. Helps."
+    },
+    {
+     "group": "B10",
+     "reason": "Gathers captured-piece recording and persistence, though apart from form unlocking. Helps."
+    },
+    {
+     "group": "B11",
+     "reason": "Royal queen marker tracking is a distinct, nameable rule. Helps."
+    },
+    {
+     "group": "B12",
+     "reason": "Last-turn movement tracking, which jump capture depends on, is one readable group. Helps."
+    }
+   ],
+   "skipped": 1
+  }
+ }
+}

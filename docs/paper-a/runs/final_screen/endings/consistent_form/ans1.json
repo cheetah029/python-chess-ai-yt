@@ -1,0 +1,20 @@
+{"comparisons": {
+ "P1": {"verdict": "A", "reason": "A separates when the game ends from who scores what; B fuses two rules a player would explain separately.",
+  "differences": [
+   {"group": "A1", "reason": "Helps: open test and three terminal conditions form a clear game-end rule."},
+   {"group": "A2", "reason": "Helps: all win, loss and draw scores sit together as one readable scoring rule."},
+   {"group": "B1", "reason": "Hurts: mixes ending conditions with scoring, making a larger, less focused group."}],
+  "skipped": 0},
+ "P2": {"verdict": "B", "reason": "B separates game end from scoring, which a player would explain as distinct rules; A merges them.",
+  "differences": [
+   {"group": "A1", "reason": "Hurts: blends end conditions and all goal values into one broad group."},
+   {"group": "B1", "reason": "Helps: compact game-end rule covering a line or a full grid."},
+   {"group": "B2", "reason": "Helps: win, loss and draw scores for both players form a clean scoring rule."}],
+  "skipped": 0},
+ "P3": {"verdict": "A", "reason": "A separates the move limit and ending from scoring by dry beds, though the thirsty definition lands only with scoring.",
+  "differences": [
+   {"group": "A1", "reason": "Helps: move countdown and both terminal conditions read as the game-end rule."},
+   {"group": "A2", "reason": "Helps: dry-bed tests and three scores form a clear scoring rule."},
+   {"group": "B1", "reason": "Hurts: lumps move countdown, ending and scoring into one less readable group."}],
+  "skipped": 0}
+}}

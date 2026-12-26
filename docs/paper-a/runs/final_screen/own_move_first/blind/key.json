@@ -1,0 +1,41 @@
+{
+ "P1": {
+  "game": "peg_solitaire",
+  "A": "V2.3",
+  "B": "i58"
+ },
+ "P2": {
+  "game": "breakthrough5",
+  "A": "V2.3",
+  "B": "i58"
+ },
+ "P3": {
+  "game": "drop_shogi_mini",
+  "A": "i58",
+  "B": "V2.3"
+ },
+ "P4": {
+  "game": "corridor",
+  "A": "i58",
+  "B": "V2.3"
+ },
+ "P5": {
+  "game": "breakthrough",
+  "A": "i58",
+  "B": "V2.3"
+ },
+ "P6": {
+  "game": "homestead",
+  "A": "V2.3",
+  "B": "i58"
+ },
+ "P7": {
+  "game": "dobutsu_shogi",
+  "A": "i58",
+  "B": "V2.3"
+ },
+ "royal": {
+  "A": "V2.3",
+  "B": "i58"
+ }
+}

@@ -1,0 +1,394 @@
+{
+ "breakthrough5__100|lgref:0": {
+  "game": "breakthrough5",
+  "wtl": [
+   1,
+   3,
+   1
+  ],
+  "recorded": [
+   1,
+   3,
+   1
+  ],
+  "flips": []
+ },
+ "breakthrough5__100|lgref_v21_ra:0": {
+  "game": "breakthrough5",
+  "wtl": [
+   1,
+   4,
+   0
+  ],
+  "recorded": [
+   1,
+   4,
+   0
+  ],
+  "flips": []
+ },
+ "breakthrough5__100|lgref_v22:0": {
+  "game": "breakthrough5",
+  "wtl": [
+   0,
+   5,
+   0
+  ],
+  "recorded": [
+   0,
+   5,
+   0
+  ],
+  "flips": []
+ },
+ "breakthrough5__100|lgref_v23_c3f12k:0": {
+  "game": "breakthrough5",
+  "wtl": [
+   0,
+   5,
+   0
+  ],
+  "recorded": [
+   0,
+   5,
+   0
+  ],
+  "flips": []
+ },
+ "breakthrough5__100|lgref_v23_c3f:0": {
+  "game": "breakthrough5",
+  "wtl": [
+   0,
+   5,
+   0
+  ],
+  "recorded": [
+   0,
+   5,
+   0
+  ],
+  "flips": []
+ },
+ "breakthrough5__100|lgref_v2:0": {
+  "game": "breakthrough5",
+  "wtl": [
+   1,
+   3,
+   1
+  ],
+  "recorded": [
+   1,
+   3,
+   1
+  ],
+  "flips": []
+ },
+ "breakthrough5__100|random_matched:0": {
+  "game": "breakthrough5",
+  "wtl": [
+   1,
+   1,
+   3
+  ],
+  "recorded": [
+   1,
+   1,
+   3
+  ],
+  "flips": []
+ },
+ "kriegtictactoe__100|lgref:0": {
+  "game": "kriegtictactoe",
+  "wtl": [
+   1,
+   4,
+   0
+  ],
+  "recorded": [
+   1,
+   4,
+   0
+  ],
+  "flips": []
+ },
+ "kriegtictactoe__100|lgref_v21_ra:0": {
+  "game": "kriegtictactoe",
+  "wtl": [
+   2,
+   3,
+   0
+  ],
+  "recorded": [
+   2,
+   3,
+   0
+  ],
+  "flips": []
+ },
+ "kriegtictactoe__100|lgref_v22:0": {
+  "game": "kriegtictactoe",
+  "wtl": [
+   1,
+   3,
+   1
+  ],
+  "recorded": [
+   1,
+   3,
+   1
+  ],
+  "flips": []
+ },
+ "kriegtictactoe__100|lgref_v23_c3f12k:0": {
+  "game": "kriegtictactoe",
+  "wtl": [
+   1,
+   4,
+   0
+  ],
+  "recorded": [
+   1,
+   4,
+   0
+  ],
+  "flips": []
+ },
+ "kriegtictactoe__100|lgref_v23_c3f:0": {
+  "game": "kriegtictactoe",
+  "wtl": [
+   1,
+   4,
+   0
+  ],
+  "recorded": [
+   1,
+   4,
+   0
+  ],
+  "flips": []
+ },
+ "kriegtictactoe__100|lgref_v2:0": {
+  "game": "kriegtictactoe",
+  "wtl": [
+   2,
+   2,
+   1
+  ],
+  "recorded": [
+   2,
+   2,
+   1
+  ],
+  "flips": []
+ },
+ "kriegtictactoe__100|random_matched:0": {
+  "game": "kriegtictactoe",
+  "wtl": [
+   2,
+   3,
+   0
+  ],
+  "recorded": [
+   2,
+   3,
+   0
+  ],
+  "flips": []
+ },
+ "othello4__100|lgref:0": {
+  "game": "othello4",
+  "wtl": [
+   2,
+   4,
+   0
+  ],
+  "recorded": [
+   2,
+   4,
+   0
+  ],
+  "flips": []
+ },
+ "othello4__100|lgref_v21_ra:0": {
+  "game": "othello4",
+  "wtl": [
+   1,
+   5,
+   0
+  ],
+  "recorded": [
+   1,
+   5,
+   0
+  ],
+  "flips": []
+ },
+ "othello4__100|lgref_v22:0": {
+  "game": "othello4",
+  "wtl": [
+   0,
+   6,
+   0
+  ],
+  "recorded": [
+   0,
+   6,
+   0
+  ],
+  "flips": []
+ },
+ "othello4__100|lgref_v23_c3f12k:0": {
+  "game": "othello4",
+  "wtl": [
+   0,
+   6,
+   0
+  ],
+  "recorded": [
+   0,
+   6,
+   0
+  ],
+  "flips": []
+ },
+ "othello4__100|lgref_v23_c3f:0": {
+  "game": "othello4",
+  "wtl": [
+   0,
+   6,
+   0
+  ],
+  "recorded": [
+   0,
+   6,
+   0
+  ],
+  "flips": []
+ },
+ "othello4__100|lgref_v2:0": {
+  "game": "othello4",
+  "wtl": [
+   1,
+   4,
+   1
+  ],
+  "recorded": [
+   1,
+   4,
+   1
+  ],
+  "flips": []
+ },
+ "othello4__100|random_matched:0": {
+  "game": "othello4",
+  "wtl": [
+   2,
+   3,
+   1
+  ],
+  "recorded": [
+   2,
+   3,
+   1
+  ],
+  "flips": []
+ },
+ "tricks_mini__100|lgref:0": {
+  "game": "tricks_mini",
+  "wtl": [
+   1,
+   6,
+   1
+  ],
+  "recorded": [
+   1,
+   6,
+   1
+  ],
+  "flips": []
+ },
+ "tricks_mini__100|lgref_v21_ra:0": {
+  "game": "tricks_mini",
+  "wtl": [
+   0,
+   8,
+   0
+  ],
+  "recorded": [
+   0,
+   8,
+   0
+  ],
+  "flips": []
+ },
+ "tricks_mini__100|lgref_v22:0": {
+  "game": "tricks_mini",
+  "wtl": [
+   0,
+   8,
+   0
+  ],
+  "recorded": [
+   0,
+   8,
+   0
+  ],
+  "flips": []
+ },
+ "tricks_mini__100|lgref_v23_c3f12k:0": {
+  "game": "tricks_mini",
+  "wtl": [
+   0,
+   8,
+   0
+  ],
+  "recorded": [
+   0,
+   8,
+   0
+  ],
+  "flips": []
+ },
+ "tricks_mini__100|lgref_v23_c3f:0": {
+  "game": "tricks_mini",
+  "wtl": [
+   0,
+   8,
+   0
+  ],
+  "recorded": [
+   0,
+   8,
+   0
+  ],
+  "flips": []
+ },
+ "tricks_mini__100|lgref_v2:0": {
+  "game": "tricks_mini",
+  "wtl": [
+   0,
+   7,
+   1
+  ],
+  "recorded": [
+   0,
+   7,
+   1
+  ],
+  "flips": []
+ },
+ "tricks_mini__100|random_matched:0": {
+  "game": "tricks_mini",
+  "wtl": [
+   3,
+   3,
+   2
+  ],
+  "recorded": [
+   3,
+   3,
+   2
+  ],
+  "flips": []
+ }
+}

@@ -1,0 +1,544 @@
+{
+ "F1:z_absorb": {
+  "better": 0,
+  "mean": -0.00044,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 2
+ },
+ "F1:z_absorb10": {
+  "better": 2,
+  "mean": 0.00025,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "F1:z_absorbR": {
+  "better": 2,
+  "mean": 0.00025,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "F1:z_generic": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "F1:z_generic+z_absorbR": {
+  "better": 2,
+  "mean": 0.00025,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "F1:z_generic+z_stray+z_absorbR": {
+  "better": 14,
+  "mean": -0.00225,
+  "originals_changed": [
+   "nim",
+   "corridor",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "dropthree",
+   "tricks_mini",
+   "breakthrough5",
+   "othello4",
+   "kriegmnk_5_5_4",
+   "connect_four",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "peg_solitaire",
+   "race_dice",
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 16
+ },
+ "F1:z_generic+z_stray2+z_absorbR": {
+  "better": 3,
+  "mean": -0.00121,
+  "originals_changed": [
+   "tricks_mini",
+   "breakthrough5",
+   "othello4"
+  ],
+  "stopped_after": "othello4",
+  "worse": 9
+ },
+ "F1:z_home": {
+  "better": 14,
+  "mean": -0.00361,
+  "originals_changed": [
+   "nim",
+   "corridor",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "dropthree",
+   "tricks_mini",
+   "breakthrough5",
+   "othello4"
+  ],
+  "stopped_after": "othello4",
+  "worse": 19
+ },
+ "F1:z_homeA": {
+  "better": 13,
+  "mean": -0.00279,
+  "originals_changed": [
+   "nim",
+   "corridor",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "dropthree",
+   "tricks_mini",
+   "breakthrough5",
+   "othello4"
+  ],
+  "stopped_after": "othello4",
+  "worse": 18
+ },
+ "F1:z_homeT": {
+  "better": 14,
+  "mean": -0.00244,
+  "originals_changed": [
+   "nim",
+   "corridor",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "dropthree",
+   "tricks_mini",
+   "breakthrough5",
+   "othello4",
+   "kriegmnk_5_5_4",
+   "connect_four",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "peg_solitaire",
+   "race_dice",
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 17
+ },
+ "F1:z_stray": {
+  "better": 14,
+  "mean": -0.00255,
+  "originals_changed": [
+   "nim",
+   "corridor",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "dropthree",
+   "tricks_mini",
+   "breakthrough5",
+   "othello4",
+   "kriegmnk_5_5_4",
+   "connect_four",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "peg_solitaire",
+   "race_dice",
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 17
+ },
+ "F1:z_stray2": {
+  "better": 3,
+  "mean": -0.00169,
+  "originals_changed": [
+   "tricks_mini",
+   "breakthrough5",
+   "othello4"
+  ],
+  "stopped_after": "othello4",
+  "worse": 10
+ },
+ "F3:z_end": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "F3:z_end2": {
+  "better": 2,
+  "mean": 0.00084,
+  "originals_changed": [
+   "montyhall"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "F3:z_end3": {
+  "better": 2,
+  "mean": 0.00057,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 1
+ },
+ "F5:tied_table": {
+  "better": 1,
+  "mean": 0.00045,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "F6:z_state": {
+  "better": 1,
+  "mean": -0.00163,
+  "originals_changed": [
+   "nim",
+   "tricks_mini"
+  ],
+  "stopped_after": "tricks_mini",
+  "worse": 6
+ },
+ "F6:z_state1": {
+  "better": 1,
+  "mean": -0.001,
+  "originals_changed": [
+   "nim",
+   "tricks_mini",
+   "dobutsu_shogi",
+   "drop_shogi_mini"
+  ],
+  "stopped_after": null,
+  "worse": 3
+ },
+ "F6:z_state2": {
+  "better": 0,
+  "mean": -0.00032,
+  "originals_changed": [
+   "tricks_mini",
+   "dobutsu_shogi",
+   "drop_shogi_mini"
+  ],
+  "stopped_after": null,
+  "worse": 3
+ },
+ "F6:z_state3": {
+  "better": 0,
+  "mean": -0.0,
+  "originals_changed": [
+   "dobutsu_shogi",
+   "drop_shogi_mini"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "F6:z_state4": {
+  "better": 0,
+  "mean": -0.0,
+  "originals_changed": [
+   "dobutsu_shogi",
+   "drop_shogi_mini"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "F7:z_ways": {
+  "better": 1,
+  "mean": -0.00153,
+  "originals_changed": [
+   "breakthrough",
+   "breakthrough5"
+  ],
+  "stopped_after": "breakthrough5",
+  "worse": 8
+ },
+ "R3:x_frame": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_legal": {
+  "better": 0,
+  "mean": -0.00022,
+  "originals_changed": [
+   "othello4"
+  ],
+  "stopped_after": null,
+  "worse": 2
+ },
+ "R3:x_legal2": {
+  "better": 0,
+  "mean": -0.00022,
+  "originals_changed": [
+   "othello4"
+  ],
+  "stopped_after": null,
+  "worse": 2
+ },
+ "R3:x_legal3": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_legal4": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_legal5": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_move": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_move+x_frame+x_legal2+x_single": {
+  "better": 1,
+  "mean": 0.00021,
+  "originals_changed": [
+   "othello4",
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 2
+ },
+ "R3:x_move+x_frame+x_legal2+x_single+x_split30": {
+  "better": 3,
+  "mean": 0.00065,
+  "originals_changed": [
+   "othello4",
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_move+x_frame+x_legal2+x_split30": {
+  "better": 2,
+  "mean": 0.00023,
+  "originals_changed": [
+   "othello4"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_move+x_frame+x_legal3": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_move+x_frame+x_legal3+x_single+x_split30": {
+  "better": 3,
+  "mean": 0.00087,
+  "originals_changed": [
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_move+x_frame+x_legal3+x_split30": {
+  "better": 2,
+  "mean": 0.00044,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_move+x_frame+x_legal4+x_single+x_split30": {
+  "better": 3,
+  "mean": 0.00087,
+  "originals_changed": [
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_move+x_frame+x_legal4+x_single+x_split30+x_stub": {
+  "better": 3,
+  "mean": 0.00087,
+  "originals_changed": [
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_single": {
+  "better": 1,
+  "mean": 0.00042,
+  "originals_changed": [
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_single2": {
+  "better": 1,
+  "mean": 0.00042,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_single3": {
+  "better": 1,
+  "mean": 0.00042,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_single4": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_split20": {
+  "better": 2,
+  "mean": 0.00019,
+  "originals_changed": [
+   "drop_shogi_mini",
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 1
+ },
+ "R3:x_split25": {
+  "better": 2,
+  "mean": 0.00044,
+  "originals_changed": [
+   "drop_shogi_mini"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_split30": {
+  "better": 2,
+  "mean": 0.00044,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_split40": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "R3:x_stub": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "TO:t_acts3": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "TO:t_acts4": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "TO:t_carry": {
+  "better": 0,
+  "mean": -9e-05,
+  "originals_changed": [
+   "race_dice"
+  ],
+  "stopped_after": null,
+  "worse": 1
+ },
+ "TO:t_carry_pos": {
+  "better": 0,
+  "mean": -9e-05,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 1
+ },
+ "TO:t_half": {
+  "better": 0,
+  "mean": -0.00042,
+  "originals_changed": [
+   "corridor",
+   "breakthrough",
+   "peg_solitaire"
+  ],
+  "stopped_after": null,
+  "worse": 3
+ },
+ "TO:t_most3": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "TO:t_no_sees": {
+  "better": 0,
+  "mean": -9e-05,
+  "originals_changed": [
+   "race_dice"
+  ],
+  "stopped_after": null,
+  "worse": 1
+ },
+ "TO:t_shared": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "TO:t_state3": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "TO:t_third": {
+  "better": 0,
+  "mean": 0.0,
+  "originals_changed": [
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 0
+ },
+ "TO:t_whole": {
+  "better": 0,
+  "mean": -0.00021,
+  "originals_changed": [
+   "breakthrough",
+   "homestead"
+  ],
+  "stopped_after": null,
+  "worse": 1
+ }
+}

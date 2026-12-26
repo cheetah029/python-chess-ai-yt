@@ -84,7 +84,7 @@ OVER = {
                                'place_alone runs on EVERY one-statement group outside setup (v2.py:807-810), e.g. a '
                                'key with a single statement. Inherited from V2.2',
              earlier=D22 + '## Amendment 4', alternatives=['only strict-tie leftovers (as declared)', 'plurality']),
-    77: dict(status='matched', key='lgref/identify/v2.py:796:literal:2'),
+    77: dict(status='matched', key='lgref/identify/v2.py:806:literal:2'),
     78: dict(status='matched', key='choice:first_group_found'),
     79: dict(note_declared='as declared (V2.2 amendment 6 change 2 excepts only legal, next, init, goal and '
                            'terminal; role and sees definitions are included)', earlier=D22 + '## Amendment 6'),
@@ -115,7 +115,7 @@ OVER = {
               alternatives=['read the V2.3 view forms, as every other step does']),
     103: dict(status='disputed', why='a consistency check that raises; it decides nothing'),
     104: dict(status='matched', key='choice:linkage'),
-    105: dict(status='matched', key='lgref/identify/v2.py:257:literal:2'),
+    105: dict(status='matched', key='lgref/identify/v2.py:260:literal:2'),
     108: dict(cls='varied', record='docs/paper-a/runs/sweep_3c/extra/ownership_split.json# "procedures"',
               alternatives=['delete the whole group (procedure delete_group, run on every game)'],
               note_declared='decides what a removal deletes, not any group; varied on 12k, not on the final method'),

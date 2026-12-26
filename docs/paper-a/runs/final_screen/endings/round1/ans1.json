@@ -1,0 +1,23 @@
+{"comparisons": {
+"P1": {"verdict": "B", "reason": "B isolates what counts as three in a row and keeps game end with results; A buries line shapes inside a large scoring group.",
+ "differences": [
+  {"group": "A1", "reason": "Hurts: mixes line-shape definitions with win, loss and draw scores in one long group."},
+  {"group": "A2", "reason": "Helps: a short, clean rule for when the game ends."},
+  {"group": "B1", "reason": "Helps: exactly the definition of three in a row, easy to name and read."},
+  {"group": "B2", "reason": "Mostly helps: ending and results read together, though two ideas share the group."}],
+ "skipped": 0},
+"P2": {"verdict": "B", "reason": "B keeps the full-grid test with the ending conditions and separates scoring; A strands that test among line definitions.",
+ "differences": [
+  {"group": "A1", "reason": "Hurts: the blank-cell test for a full grid sits with line shapes, away from termination."},
+  {"group": "A2", "reason": "Mixed: ending and scores are related, but termination lacks the open definition it uses."},
+  {"group": "B1", "reason": "Helps: lines, open cells and termination together explain how the game ends."},
+  {"group": "B2", "reason": "Helps: a clean, self-contained scoring rule for both players."}],
+ "skipped": 0},
+"P3": {"verdict": "B", "reason": "B separates the ways to win from ending and scoring; A lumps scores into victory conditions and leaves a two-line ending fragment.",
+ "differences": [
+  {"group": "A1", "reason": "Hurts: victory conditions, mobility tests and all scores make one overloaded group."},
+  {"group": "A2", "reason": "Hurts slightly: two terminal lines form a fragment detached from the results they trigger."},
+  {"group": "B1", "reason": "Helps: focused on the ways a player wins, including the no-move test."},
+  {"group": "B2", "reason": "Helps: game end and resulting scores form one readable outcome rule."}],
+ "skipped": 0}
+}}

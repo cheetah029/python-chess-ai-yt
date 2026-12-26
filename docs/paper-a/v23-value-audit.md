@@ -10,6 +10,13 @@ method code b44e2e7. The first audit was of 12k (e3e9d35). What changed:
   alternatives were run on 12k, not on the final method.** Each entry says which.
 - Decisions nothing had varied were run on the final method (`new_choices.py`).
 
+**Update, 2026-12-25.** Audited again at the final method code, 3d447f5: 2,019 items, 259 varied, 1,475 structural, 284 on paths V2.3 never uses, 1 never varied (the reference sheets).
+- The steps added on 12-24 and 12-25 are in `amendment.py`; their items are keyed by the line's own text in `table_12_25.py`.
+- Six measurement settings listed as never varied were varied on 12-25 (`runs/measurement_variations/`).
+- Counts and lines quoted further down are those of the audit at b44e2e7.
+- What this audit could not see and independent code reviews found: a misread `knows`, an order-dependent pick in a step written the same day, copies missed, `p` and `(p)` read
+  differently. A complete list of decisions is no proof that the code makes them as described.
+
 **What the first audit's tests missed, found by hand-built games** (`lgref/tests/order_free_games/`,
 `order_free_check.py`, `hidden_picks.py`):
 - The 18 development games never reach some order-dependent steps, so the property test passed while

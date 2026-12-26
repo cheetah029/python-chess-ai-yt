@@ -1,0 +1,99 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B gathers each action (manipulation, promotion, jump capture, reactive capture, transformation) with its effects; A scatters them into coordinate-pattern and bookkeeping fragments.",
+   "differences": [
+    {
+     "group": "A3",
+     "reason": "Mixes queen and piece moves, board persistence, invulnerability and generic update; hurts."
+    },
+    {
+     "group": "A4",
+     "reason": "Manipulation legality without its effects, plus noop and reactive arming; hurts."
+    },
+    {
+     "group": "A6",
+     "reason": "Unrelated frame statements from promotion, manipulation and reactive capture; hurts."
+    },
+    {
+     "group": "A7",
+     "reason": "Coordinate-pattern persistence lumped across different actions; hurts badly."
+    },
+    {
+     "group": "A8",
+     "reason": "Another arbitrary mix of persistence and effect statements; hurts."
+    },
+    {
+     "group": "A9",
+     "reason": "Boulder placement effects split from the boulder rule; hurts."
+    },
+    {
+     "group": "A11",
+     "reason": "Pairs a manipulation effect with a manipulated jump effect; meaningless, hurts."
+    },
+    {
+     "group": "A13",
+     "reason": "Jump capture legality and most persistence together, though effects 114, 180 are missing; partly coherent."
+    },
+    {
+     "group": "A18",
+     "reason": "Queen form carried across actions is a recognisable idea but detaches it from actions; hurts."
+    },
+    {
+     "group": "A19",
+     "reason": "Captured-piece records across actions are coherent bookkeeping; mildly helps."
+    },
+    {
+     "group": "A20",
+     "reason": "Royal marker alone across actions; players would not name it; hurts."
+    },
+    {
+     "group": "A21",
+     "reason": "Last-move tracking split from the actions; hurts readability."
+    },
+    {
+     "group": "B1",
+     "reason": "Adds queen form and royalty carrying to queen movement; slightly stretches but stays about the queen."
+    },
+    {
+     "group": "B2",
+     "reason": "Keeps boulder legality, placement and persistence together; helps."
+    },
+    {
+     "group": "B3",
+     "reason": "Same movement group without generic next statement; slightly helps, still broad."
+    },
+    {
+     "group": "B4",
+     "reason": "Manipulation with all effects in one group; strongly helps."
+    },
+    {
+     "group": "B5",
+     "reason": "Promotion legality, placement and persistence together; helps."
+    },
+    {
+     "group": "B6",
+     "reason": "Transformation and allowed forms, with captured-record persistence that supports them; helps."
+    },
+    {
+     "group": "B7",
+     "reason": "Manipulated promotion is one coherent group; helps."
+    },
+    {
+     "group": "B8",
+     "reason": "Jump capture with all its effects; helps, though stray generic 772."
+    },
+    {
+     "group": "B9",
+     "reason": "Reactive capture with effects in one group; strongly helps."
+    },
+    {
+     "group": "B10",
+     "reason": "Manipulated jump capture with effects in one group; helps."
+    }
+   ],
+   "skipped": 11
+  }
+ }
+}

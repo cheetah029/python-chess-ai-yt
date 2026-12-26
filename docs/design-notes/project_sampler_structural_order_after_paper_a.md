@@ -23,8 +23,7 @@ is exact renaming tests on sampled games.
 
 Related: [[feedback-plan-and-validate-everything]]
 
-Possible later upgrade (noted 2026-12-23): individualization-refinement (as in nauty/bliss) would
-remove refinement's rare blind spot, so that only true symmetries tie. Adopt it only if a time bound
-holds: worst-case time is exponential, so it needs a measured cap on its overhead (a few minutes per
-game at most) and a fallback to the plain converged order if the cap is hit. Not needed for any
-verdict.
+Upgrade DONE (9400ba1, 2026-12-23): individualization-refinement after convergence, with a 60 s
+cap per game and a fallback to the plain refined order. Names now decide only between constants a
+symmetry of the game swaps. 25 tests, including a hexagon-plus-two-triangles case that plain
+refinement cannot split. No effect on the 6 test games (0 ties already).

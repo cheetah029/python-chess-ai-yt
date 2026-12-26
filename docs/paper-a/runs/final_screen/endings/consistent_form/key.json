@@ -1,0 +1,44 @@
+{
+ "1": {
+  "P1": [
+   "tictactoe",
+   "B"
+  ],
+  "P2": [
+   "kriegmnk_5_5_4",
+   "A"
+  ],
+  "P3": [
+   "glasshouse",
+   "B"
+  ]
+ },
+ "2": {
+  "P1": [
+   "kriegmnk_5_5_4",
+   "B"
+  ],
+  "P2": [
+   "tictactoe",
+   "A"
+  ],
+  "P3": [
+   "glasshouse",
+   "A"
+  ]
+ },
+ "3": {
+  "P1": [
+   "tictactoe",
+   "B"
+  ],
+  "P2": [
+   "glasshouse",
+   "B"
+  ],
+  "P3": [
+   "kriegmnk_5_5_4",
+   "A"
+  ]
+ }
+}

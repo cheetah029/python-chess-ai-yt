@@ -1,0 +1,347 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B presents stepping, holding and waiting as three coherent rules; A scatters them into effect fragments.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: isolates the two-step move and its restriction, though it omits shared blocking."
+    },
+    {
+     "group": "A2",
+     "reason": "Mixed: one-step move with blocking, but blocking also governs two-step moves."
+    },
+    {
+     "group": "A3",
+     "reason": "Hurts: merges holding with waiting persistence, omitting hold's legality effects on freshness."
+    },
+    {
+     "group": "A4",
+     "reason": "Mixed: waiting bookkeeping, but its position persistence is missing."
+    },
+    {
+     "group": "A5",
+     "reason": "Hurts: freshness updates detached from the step and hold rules causing them."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: one complete stepping rule with blocking, landing and two-step restriction."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: holding is complete: legality, freshness, position."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: everything about the passive player's waiting sits together."
+    }
+   ],
+   "skipped": 0
+  },
+  "P2": {
+   "verdict": "B",
+   "reason": "B completes the movement and repetition rules; its large geometry group is coarse but less damaging than A's scattered pieces.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: roles mixed with leap, forward and king-step geometry."
+    },
+    {
+     "group": "A2",
+     "reason": "Mixed: ending and results together, but the repetition test is separated from repetition tracking."
+    },
+    {
+     "group": "A3",
+     "reason": "Mixed: board squares and runner sliding, an incomplete slice of movement geometry."
+    },
+    {
+     "group": "A4",
+     "reason": "Helps: core movement and capture, though vacating is missing."
+    },
+    {
+     "group": "A5",
+     "reason": "Hurts: tiny vacating fragment split from movement."
+    },
+    {
+     "group": "A6",
+     "reason": "Hurts: repetition bookkeeping without the repeated condition itself."
+    },
+    {
+     "group": "B1",
+     "reason": "Mixed: all geometry gathered, but very large and includes roles."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: losing, winning and terminal results form a clean ending rule."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: movement, capture, promotion and vacating are complete."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: the whole repetition-draw rule is in one place."
+    }
+   ],
+   "skipped": 0
+  },
+  "P3": {
+   "verdict": "A",
+   "reason": "A keeps pawn movement and its board effects as one complete rule; B separates vacating the origin from the move.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: legality, arrival, vacating and persistence make one complete moving rule."
+    },
+    {
+     "group": "B1",
+     "reason": "Mixed: move legality and arrival, but the origin never empties within it."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: vacating and persistence bookkeeping is not a rule players would name."
+    }
+   ],
+   "skipped": 0
+  },
+  "P4": {
+   "verdict": "A",
+   "reason": "A states the jump as one complete rule; B arbitrarily splits off two of its three vacating statements.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: line geometry, legality, movement and peg removal together."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: jump missing how origin and destination are marked changed."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: two-statement bookkeeping fragment with no meaning alone."
+    }
+   ],
+   "skipped": 0
+  },
+  "P5": {
+   "verdict": "tie",
+   "reason": "Only one helper, stray, moves; it fits either the home-status rule or the two-dice bear-off lookahead.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Slightly hurts: all-home status lacks its parallel stray-checker test."
+    },
+    {
+     "group": "A2",
+     "reason": "Slightly helps: stray stays beside the lookahead bear-off condition that uses it."
+    },
+    {
+     "group": "B1",
+     "reason": "Slightly helps: stray joins the related outside-home tests."
+    },
+    {
+     "group": "B2",
+     "reason": "Slightly hurts: lookahead bear-off condition loses its stray helper."
+    }
+   ],
+   "skipped": 0
+  },
+  "P6": {
+   "verdict": "A",
+   "reason": "A keeps each action complete (cost, effect, changed marks); B pulls bookkeeping into cross-action groups by resource, badly hurting readability.",
+   "differences": [
+    {
+     "group": "A3",
+     "reason": "Helps: resting is complete."
+    },
+    {
+     "group": "A4",
+     "reason": "Helps: quarrying is complete."
+    },
+    {
+     "group": "A5",
+     "reason": "Helps: harvesting is complete."
+    },
+    {
+     "group": "A6",
+     "reason": "Helps: voyage is complete with both rewards."
+    },
+    {
+     "group": "A9",
+     "reason": "Helps: prices and selling form one complete market rule."
+    },
+    {
+     "group": "A14",
+     "reason": "Hurts: buying payment mixed with wolves, lambs and flock persistence."
+    },
+    {
+     "group": "A16",
+     "reason": "Helps: trading is complete."
+    },
+    {
+     "group": "A17",
+     "reason": "Helps: building, including its cost and fame, is together."
+    },
+    {
+     "group": "A18",
+     "reason": "Helps: raiding is complete."
+    },
+    {
+     "group": "A19",
+     "reason": "Helps: festival is complete."
+    },
+    {
+     "group": "A20",
+     "reason": "Helps: gifting is complete."
+    },
+    {
+     "group": "A2",
+     "reason": "Slightly hurts: grain price reset mixed into turn order."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: price reset joins the grain price rules, though roles intrude."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: pure turn order."
+    },
+    {
+     "group": "B4",
+     "reason": "Hurts: coin bookkeeping from eight unrelated actions."
+    },
+    {
+     "group": "B6",
+     "reason": "Hurts: stone bookkeeping across unrelated actions."
+    },
+    {
+     "group": "B8",
+     "reason": "Hurts: grain bookkeeping across six unrelated actions."
+    },
+    {
+     "group": "B10",
+     "reason": "Hurts: voyage and borrowing coin gains merged."
+    },
+    {
+     "group": "B14",
+     "reason": "Hurts: generic resource-change marks from selling, trading and gifting."
+    },
+    {
+     "group": "B15",
+     "reason": "Hurts: selling and gifting deductions merged."
+    },
+    {
+     "group": "B20",
+     "reason": "Hurts: purchase and festival payments merged."
+    },
+    {
+     "group": "B21",
+     "reason": "Helps: wolves, lambs and wool form a coherent sheep rule."
+    },
+    {
+     "group": "B30",
+     "reason": "Hurts: fame-change flags split from their actions."
+    },
+    {
+     "group": "B24",
+     "reason": "Hurts: raid loses its coin and grain change marks."
+    }
+   ],
+   "skipped": 29
+  },
+  "P7": {
+   "verdict": "A",
+   "reason": "A gives clear advance and capture rules; B shatters them into legality, destination, origin and marking fragments.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: advancing is one complete rule."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: capturing is one complete rule."
+    },
+    {
+     "group": "A3",
+     "reason": "Fine: waiting player's noop is a small separate turn rule."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: advance, capture and noop legality without their effects."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: arrival effects and persistence detached from moves."
+    },
+    {
+     "group": "B3",
+     "reason": "Hurts: origin-emptying fragment."
+    },
+    {
+     "group": "B4",
+     "reason": "Hurts: change-marking bookkeeping alone."
+    }
+   ],
+   "skipped": 0
+  },
+  "P8": {
+   "verdict": "B",
+   "reason": "B keeps the whole repetition rule together and includes vacating in movement; A splits both.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Mixed: endings together, but takes the repeated test from its tracking."
+    },
+    {
+     "group": "A2",
+     "reason": "Mostly helps: movement and capture, lacking vacating."
+    },
+    {
+     "group": "A3",
+     "reason": "Hurts: two-statement vacating fragment."
+    },
+    {
+     "group": "A4",
+     "reason": "Hurts: repetition tracking without its repetition condition."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: winning, losing and draw results form a clean ending rule."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: movement, capture, promotion and vacating are complete."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: repetition detection is complete."
+    }
+   ],
+   "skipped": 0
+  },
+  "P9": {
+   "verdict": "A",
+   "reason": "A keeps removing one or two as one rule with number facts apart; B splits the single taking rule.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: the complete taking rule."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: successor facts stand as number background."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: take-one mixed with all the number facts."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: take-two separated as though a different rule."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

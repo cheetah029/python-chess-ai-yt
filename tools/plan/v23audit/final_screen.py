@@ -5,12 +5,13 @@
     python tools/plan/v23audit/final_screen.py summary OUT_DIR OUT.json
     python tools/plan/v23audit/final_screen.py seeds OUT_DIR CACHE_DIR VARIANT BASE_ROWS_DIR [small|large]
     python tools/plan/v23audit/final_screen.py verdicts OUT_DIR BASE_ROWS_DIR OUT.json
+    python tools/plan/v23audit/final_screen.py under CACHE_DIR VARIANT SCRIPT [ARGS]
 
 The sweep (tools/sweep3c) ran most alternatives on 12k. Here each is applied to lgref_v23_c3f12l and run at
 seed 0 on 205 inputs: the 11 development games of at most 90 statements that group in under 3 s, with their
 17 rewrites, and the 7 larger originals. Source edits were recorded with 12k's line numbers, so each is moved by an
 exact diff from that commit (SWEPT); an edit whose line was rewritten since is reported as 'replaced'. (Until
-2026-12-25 04:30 the nearest line with the same text was taken instead: 8 alternatives were wrongly reported as
+2026-12-25 03:55 the nearest line with the same text was taken instead: 8 alternatives were wrongly reported as
 replaced and 3 were applied to a wrong line. Those 11 were rerun.)
 
 'seeds' is the full rewording test for an alternative the screen leaves ahead: five seeds, the small games first
@@ -77,6 +78,25 @@ def own(name):
     if name in CHOICES:
         import new_choices
         new_choices.patch(name)
+        return name
+    if name.startswith('rw_'):          # all five link weights at once, each times 2 to a power drawn from [-1, 1]
+        import random
+        from lgref.identify import v2
+        rng = random.Random(int(name[3:]))
+        new = {k: round(w * 2 ** rng.uniform(-1, 1), 3) if w else w for k, w in v2.WEIGHTS.items()}
+        v2.WEIGHTS.update(new)
+        return str(new)
+    if name.startswith('z_'):
+        import last_fixes
+        last_fixes.patch(name)
+        return name
+    if name.startswith('x_'):
+        import fixes
+        fixes.patch(name)
+        return name
+    if name.startswith('t_'):
+        import smaller_tradeoffs
+        smaller_tradeoffs.patch(name)
         return name
     if name == 'o_next_head':
         text = "self.head_predicate = ('fluent:' + name) if _order_free() else name"
@@ -150,7 +170,7 @@ def prepare(rec, cache):
     from lgref.identify import v2
     from tools.sweep3c import variants
     name = rec['variant']
-    if name in OWN or name in SYM or name in CHOICES:
+    if name in OWN or name in SYM or name in CHOICES or name.startswith(('t_', 'x_', 'rw_', 'z_')):
         rec['applied'] = own(name)
     elif name != 'base':
         spec = relocate(variants.get(name))
@@ -162,7 +182,7 @@ def prepare(rec, cache):
         except (AssertionError, ValueError, KeyError, AttributeError) as e:
             rec['failed'] = repr(e)
             return False
-    if AFTER.match(name):
+    if AFTER.match(name) or name.startswith(('x_', 'z_')) or (name.startswith('t_') and 't_carry' not in name and 't_no_sees' not in name):
         import older_methods
         os.makedirs(cache, exist_ok=True)
         v2.co_assignment = older_methods.cached(v2.co_assignment, cache, {'hit': 0, 'miss': 0})
@@ -257,6 +277,16 @@ def seeds(folder, cache, name, base_dir, which='all'):
     print(name, 'done', rec.get('stopped_after', which + ' games'))
 
 
+def under(cache, name, script, *args):
+    """Run another script of this repo (the order test, a Royal Chess dump) with the alternative switched on."""
+    import runpy
+    rec = {'variant': name}
+    if not prepare(rec, cache):
+        raise SystemExit('%s cannot be applied: %s' % (name, rec))
+    sys.argv = [script] + list(args)
+    runpy.run_path(script, run_name='__main__')
+
+
 def verdicts(folder, base_dir, out):
     base, res = base_scores(base_dir), {}
     for path in sorted(glob.glob(os.path.join(folder, '*.json'))):
@@ -300,4 +330,4 @@ if __name__ == '__main__':
     if sys.argv[1] == 'list':
         print('\n'.join(names()))
     else:
-        dict(run=run, summary=summary, seeds=seeds, verdicts=verdicts)[sys.argv[1]](*sys.argv[2:])
+        dict(run=run, summary=summary, seeds=seeds, verdicts=verdicts, under=under)[sys.argv[1]](*sys.argv[2:])

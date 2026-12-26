@@ -1,0 +1,253 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B keeps the whole jump rule in one group; A splits off two of the three touched statements arbitrarily.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Jump rule missing two touched statements it depends on; hurts."
+    },
+    {
+     "group": "A2",
+     "reason": "Fragment of two touched clauses with no standalone meaning; hurts."
+    },
+    {
+     "group": "B1",
+     "reason": "Complete jump: lines, legality and all effects; helps."
+    }
+   ],
+   "skipped": 0
+  },
+  "P2": {
+   "verdict": "B",
+   "reason": "B holds the pawn move and its board update together; A separates vacating and persistence from the move, splitting one effect.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Move legality and arrival, but leaving the origin is missing; hurts."
+    },
+    {
+     "group": "A2",
+     "reason": "Touched and persistence form bookkeeping detached from the move; hurts."
+    },
+    {
+     "group": "B1",
+     "reason": "Complete pawn move with all effects; helps."
+    }
+   ],
+   "skipped": 0
+  },
+  "P3": {
+   "verdict": "A",
+   "reason": "A keeps vacating with the move it belongs to; B strands the two vacated statements in a tiny fragment.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Complete movement rule including vacating, capture and promotion trigger; helps."
+    },
+    {
+     "group": "B1",
+     "reason": "Movement rule lacking the vacated definition; hurts."
+    },
+    {
+     "group": "B2",
+     "reason": "Two vacated clauses alone are not a rule; hurts."
+    }
+   ],
+   "skipped": 0
+  },
+  "P4": {
+   "verdict": "A",
+   "reason": "A cleanly separates stepping, holding and waiting; B duplicates hold across groups and mixes position persistence between hold and wait.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Stepping with its effects including freshness; helps."
+    },
+    {
+     "group": "A2",
+     "reason": "Holding, its freshness and position, is one clean rule; helps."
+    },
+    {
+     "group": "A3",
+     "reason": "Waiting turn with all its persistence; helps."
+    },
+    {
+     "group": "B1",
+     "reason": "Stepping rule without step one restoring freshness; slightly hurts."
+    },
+    {
+     "group": "B2",
+     "reason": "Mixes step-one freshness into hold; hurts."
+    },
+    {
+     "group": "B3",
+     "reason": "Hold and wait position persistence jumbled; hurts."
+    },
+    {
+     "group": "B4",
+     "reason": "Waiting rule missing position persistence; hurts."
+    }
+   ],
+   "skipped": 0
+  },
+  "P5": {
+   "verdict": "A",
+   "reason": "A presents advancing, capturing and passing as separate complete rules; B slices them by statement type, which no player would name.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Complete advance rule; helps."
+    },
+    {
+     "group": "A2",
+     "reason": "Complete capture rule; helps."
+    },
+    {
+     "group": "A3",
+     "reason": "Waiting turn alone; helps."
+    },
+    {
+     "group": "B1",
+     "reason": "Lumps all legality clauses, including noop; hurts."
+    },
+    {
+     "group": "B2",
+     "reason": "Arrival effects and persistence across different moves; hurts."
+    },
+    {
+     "group": "B3",
+     "reason": "Vacating clauses alone; hurts."
+    },
+    {
+     "group": "B4",
+     "reason": "Changed markers alone as bookkeeping; hurts."
+    }
+   ],
+   "skipped": 0
+  },
+  "P6": {
+   "verdict": "B",
+   "reason": "B groups each action (rest, quarry, sell, trade, raid, festival, gift, borrow, repay) completely; A splits them and lumps unrelated alters-resource statements together.",
+   "differences": [
+    {
+     "group": "A2",
+     "reason": "All coin-altering flags across unrelated actions; hurts badly."
+    },
+    {
+     "group": "A4",
+     "reason": "Stone-altering flags from unrelated actions; hurts."
+    },
+    {
+     "group": "A6",
+     "reason": "Grain-altering flags from unrelated actions; hurts."
+    },
+    {
+     "group": "A11",
+     "reason": "Selling prices and effects, missing alters and price resets; partial."
+    },
+    {
+     "group": "A12",
+     "reason": "Mixes alters statements of selling, trading and gifting; hurts."
+    },
+    {
+     "group": "A13",
+     "reason": "Selling and gift decrements paired arbitrarily; hurts."
+    },
+    {
+     "group": "A15",
+     "reason": "Sheep buying with flock persistence, coherent; mildly helps."
+    },
+    {
+     "group": "A16",
+     "reason": "Coin payments of buying and festival merged; hurts."
+    },
+    {
+     "group": "A17",
+     "reason": "Flock lifecycle of wolves, lambs and wool is coherent; helps."
+    },
+    {
+     "group": "A19",
+     "reason": "Building effects, but omits the build fame marker 245; slightly incomplete."
+    },
+    {
+     "group": "A20",
+     "reason": "Raid without its alters statements; slightly hurts."
+    },
+    {
+     "group": "A21",
+     "reason": "Festival without its alters statements; slightly hurts."
+    },
+    {
+     "group": "B1",
+     "reason": "Complete resting action; helps."
+    },
+    {
+     "group": "B2",
+     "reason": "Complete quarrying; helps."
+    },
+    {
+     "group": "B4",
+     "reason": "Complete voyage; helps."
+    },
+    {
+     "group": "B7",
+     "reason": "Selling, prices and price changes together; helps."
+    },
+    {
+     "group": "B10",
+     "reason": "Buying payment mixed with wolves and lambs; hurts."
+    },
+    {
+     "group": "B12",
+     "reason": "Complete trading; helps."
+    },
+    {
+     "group": "B14",
+     "reason": "Complete raid; helps."
+    },
+    {
+     "group": "B15",
+     "reason": "Complete festival; helps."
+    },
+    {
+     "group": "B16",
+     "reason": "Complete gift; helps."
+    },
+    {
+     "group": "B17",
+     "reason": "Complete borrowing; helps."
+    },
+    {
+     "group": "B18",
+     "reason": "Complete repayment; helps."
+    },
+    {
+     "group": "B19",
+     "reason": "Complete feeding with food; helps."
+    }
+   ],
+   "skipped": 21
+  },
+  "P7": {
+   "verdict": "A",
+   "reason": "A keeps vacating inside the movement rule; B isolates the two vacated statements as a meaningless fragment.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Complete movement rule including vacating and capture; helps."
+    },
+    {
+     "group": "B1",
+     "reason": "Movement rule missing the vacated definition; hurts."
+    },
+    {
+     "group": "B2",
+     "reason": "Two vacated clauses alone; hurts."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

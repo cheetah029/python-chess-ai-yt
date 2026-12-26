@@ -1839,3 +1839,14 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     is still an error.
   - *Effect on recorded numbers.* None. No development game is listed, and the dev tables are
     remade byte for byte (`test_dev_tables_are_unchanged`).
+- **2026-12-22 to 12-25 (#653), the user's decision: V2.3 was reopened after its first freeze.** V2.3 was frozen as 12k at
+  e3e9d35 on 2026-12-22. The rule was that any later change would be V2.4. The user judged that decisions depending on
+  statement order were an unresolved defect of V2.3 and had to be corrected inside it.
+  - *What changed.* First the decisions that depended on order, names or an arbitrary pick; then, on 12-24 and 12-25, how
+    statements about one move, shared rules, endings, records and large tables are grouped. The later changes go beyond the
+    defect that justified the reopening. See `lgref-v23-declaration.md`, "Amendment 12l", and `runs/final_screen/README.md`.
+  - *What had been seen.* No test-set or held-out result of the runs at e3e9d35, only step names, times and row counts.
+  - *What is reported.* Both versions, 12k and the final V2.3, on the development, test and held-out games. Records of
+    V0 to V2.2, C3F and 12k are kept only where their groups are shown to be the same at the new commit.
+  - *Seeds.* The deletion test keeps its declared seed 0. It was also run at seeds 1 to 4 on the development games, and both
+    are reported, because older versions' groups change with the seed on some games (`runs/final_screen/README.md`).

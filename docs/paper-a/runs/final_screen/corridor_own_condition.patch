@@ -1,0 +1,88 @@
+diff --git a/lgref/identify/clauses.py b/lgref/identify/clauses.py
+index d5129ac..09d7b09 100644
+--- a/lgref/identify/clauses.py
++++ b/lgref/identify/clauses.py
+@@ -634,7 +634,61 @@ class ClauseNode(object):
+             self.node_id, self.head_kind, sorted(self.piece_types) or '-')
+ 
+ 
+-def discover_subject_slots(actions):
++def _own_conditions(forms):
++    """own(action name, places): do the permissions of each constant at `places` depend on a set of state facts of
++    their own (directly or through helpers), no two constants on the same set?"""
++    rules, direct, uses = [], collections.defaultdict(set), collections.defaultdict(set)
++
++    def walk(t, facts, calls):
++        if isinstance(t, tuple):
++            if t[0] == 'true' and len(t) == 2:
++                f = t[1]
++                facts.add(f[0] if isinstance(f, tuple) else f)
++                return
++            if t[0] not in ('not', 'or', 'and', 'distinct'):
++                calls.add((t[0], len(t) - 1))
++            for x in t[1:]:
++                walk(x, facts, calls)
++        elif isinstance(t, str):
++            calls.add((t, 0))
++
++    for form in forms:
++        if not (isinstance(form, tuple) and form[0] == '<='):
++            if isinstance(form, tuple) and form[0] == 'legal' and len(form) == 3:
++                rules.append((form[2], set(), set()))
++            continue
++        head, facts, calls = form[1], set(), set()
++        for x in form[2:]:
++            walk(x, facts, calls)
++        if isinstance(head, tuple) and head[0] == 'legal' and len(head) == 3:
++            rules.append((head[2], facts, calls))
++        else:
++            k = (head[0], len(head) - 1) if isinstance(head, tuple) else (head, 0)
++            direct[k] |= facts
++            uses[k] |= calls
++
++    def closure(facts, calls):
++        out, todo, seen = set(facts), list(calls), set()
++        while todo:
++            k = todo.pop()
++            if k not in seen:
++                seen.add(k)
++                out |= direct.get(k, set())
++                todo += uses.get(k, ())
++        return frozenset(out)
++
++    def own(name, places):
++        sets = collections.defaultdict(set)
++        for m, facts, calls in rules:
++            if isinstance(m, tuple) and m[0] == name:
++                for arity, i in places:
++                    if len(m) - 1 == arity and isinstance(m[i], str) and not is_variable(m[i]):
++                        sets[m[i]] |= closure(facts, calls)
++        return len(sets) > 1 and len({frozenset(v) for v in sets.values()}) == len(sets)
++    return own
++
++
++def discover_subject_slots(actions, own=None):
+     """Which argument of each action names its SUBJECT (#314).
+ 
+     `actions` are the action terms of the description's `legal` heads.
+@@ -702,8 +756,8 @@ def discover_subject_slots(actions):
+              tuple(sorted(members)))
+             for members in classes.values())
+         best_size, best = sized[-1]
+-        if best_size < floor or (len(sized) > 1
+-                             and sized[-2][0] == best_size):
++        if (len(sized) > 1 and sized[-2][0] == best_size) or best_size < floor and not (
++                own and best_size > 1 and own(name, best)):
+             continue
+         by_arity = collections.defaultdict(set)
+         for arity, position in best:
+@@ -782,7 +836,8 @@ class Vocabulary(object):
+             if name:
+                 action_names.add(name)
+                 actions.append(action)
+-        slots, action_subjects = discover_subject_slots(actions)
++        from lgref.identify import v23_order
++        slots, action_subjects = discover_subject_slots(actions, _own_conditions(forms) if v23_order.active() else None)
+ 
+         terminal = cls._terminal_closure(forms, aliases)
+         return cls(aliases, frozenset(action_names),
