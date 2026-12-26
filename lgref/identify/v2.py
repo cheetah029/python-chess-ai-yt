@@ -717,8 +717,6 @@ def rule_keys(nodes, exclusions=False, parts=False):
             about.add(n.action_type)
         if len(about) != 1:
             continue
-        if order_free and v23_order.one_cause_of_several(n):
-            continue
         action = next(iter(about))
         mentioned = (positive_constants(n) if exclusions
                      else set(n.piece_types)) & subjects.get(action, set())

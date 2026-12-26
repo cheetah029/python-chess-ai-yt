@@ -1439,22 +1439,3 @@ def test_dividing_never_strands_a_statement_tied_between_two_large_groups(monkey
     groups = [frozenset(ids[i] for i in g) for g in ((0, 1, 2, 3, 4), (4, 5, 6, 7, 8, 9), (10,))]
     with v23_order.scope():
         assert set(v23_order.divide(groups, nodes, 0)) == set(groups)
-
-
-@pytest.mark.parametrize('rule, has_key', [
-    ('next(flock(P, S)) :- true(flock(P, S)) & ~does(P, buy(sheep))', True),                         # its only cause
-    ('next(flock(P, S)) :- true(flock(P, S)) & ~does(P, buy(sheep)) & ~wolves(P) & ~lambs(P)', False),
-    ('next(flock(P, S)) :- true(flock(P, S)) & ~does(P, buy(sheep)) & ~does(P, buy(dog))', True),    # both are moves
-    ('next(flock(P, S)) :- true(flock(P, S)) & does(P, buy(sheep)) & ~wolves(P)', True),             # reads it plainly
-])
-def test_a_move_that_is_one_cause_of_several_is_not_the_statements_move(rule, has_key):
-    from lgref.identify import v2, v23_order
-    nodes, _at = _nodes_of("""
-        legal(P, buy(sheep)) :- true(coin(P))
-        legal(P, buy(dog)) :- true(coin(P))
-        wolves(P) :- true(winter(P))
-        lambs(P) :- true(spring(P))
-    """ + rule)
-    with v23_order.scope():
-        assert (nodes[-1].node_id in v2.rule_keys(nodes, exclusions=True, parts=True)) == has_key
-    assert nodes[-1].node_id in v2.rule_keys(nodes, exclusions=True, parts=True)            # older versions

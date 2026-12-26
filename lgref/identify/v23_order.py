@@ -86,7 +86,6 @@ The pieces:
    - helpers that are the only outside readers of a fluent join the group that keeps it (`place_state_helpers`);
    - a statement that reads a move naming no piece is about no piece, whatever else it mentions
      (`v2.rule_keys`): what arms every bishop after any piece's move is a rule about moving;
-   - a statement whose move is one of several things under `not` is about no single move (`one_cause_of_several`);
    - a permission is linked to the `next` rules that read its move and the helpers those use, not to
      statements that only tell a player something (`carriers`, `graph._legality_edges`).
 """
@@ -698,20 +697,6 @@ def named_by_move(node, mentioned=()):
     for term in raw[1:] if isinstance(raw, tuple) and raw[0] == '<=' else (raw,):
         moves(term, out)
     return out | denied & set(mentioned)
-
-
-def one_cause_of_several(node):
-    """Does a statement read its move only under `not`, beside another condition under `not`? "The flock stays
-    unless sheep are bought, wolves come or lambs are born" is about the flock, not about buying; but "the farms
-    stay unless one is built" is the other half of building."""
-    raw = node.raw
-    body = raw[2:] if isinstance(raw, tuple) and raw[0] == '<=' else ()
-
-    def reads_move(term):
-        return isinstance(term, tuple) and (term[0] == 'does' or any(reads_move(x) for x in term[1:]))
-    denied = [t for t in body if isinstance(t, tuple) and t[0] == 'not']
-    return any(reads_move(t) for t in denied) and not all(reads_move(t) for t in denied) \
-        and not any(reads_move(t) for t in body if t not in denied)
 
 
 def carriers(nodes):
