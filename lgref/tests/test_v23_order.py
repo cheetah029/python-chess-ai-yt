@@ -1760,6 +1760,92 @@ def test_a_condition_stated_through_a_name_is_shared_once_anything_else_uses_it(
     assert twin == {2: 1, 4: 3, 8: 7}
 
 
+def test_copies_that_call_the_original_or_each_other_are_found():
+    base = """
+        less(X, Y) :- succ(X, Y)
+        less(X, Y) :- succ(X, Z) & less(Z, Y)
+        succ(1, 2)
+        even(X) :- half(X, Y) & odd(Y)
+        odd(X) :- half(X, Y) & even(Y)
+        terminal :- less(1, 2) & even(1) & true(on)
+        goal(p, 100) :- weniger(1, 2) & gerade(1) & true(off)
+    """
+    for call in ('less(Z, Y)', 'weniger(Z, Y)'):
+        _new, twin = _without(base + """
+            weniger(X, Y) :- succ(X, Y)
+            weniger(X, Y) :- succ(X, Z) & {}
+            gerade(X) :- half(X, Y) & ungerade(Y)
+            ungerade(X) :- half(X, Y) & gerade(Y)
+        """.format(call))
+        assert twin[7] == 0 and twin[8] == 1 and {9, 10, 4} <= set(twin)
+
+
+def test_a_copied_chain_of_names_is_one_chain():
+    """Found by review: `free` and `free2` had one caller each, so they stayed two and `option` got two rules."""
+    _new, twin = _without("""
+        free(X) :- true(open(X)) & true(lit(X))
+        free2(X) :- true(open(X)) & true(lit(X))
+        option(X) :- free(X)
+        option2(X) :- free2(X)
+        legal(p, go(X)) :- option(X) & true(control(p))
+        terminal :- option2(x) & true(done)
+    """)
+    assert twin == {1: 0, 3: 2}
+    # two chains, each stated for one rule alone, stay two chains
+    _new, twin = _without("""
+        free(X) :- true(open(X)) & true(lit(X))
+        free2(X) :- true(open(X)) & true(lit(X))
+        option(X) :- free(X)
+        option2(X) :- free2(X)
+        legal(p, go(X)) :- option(X)
+        legal(p, stay(X)) :- option2(X)
+    """)
+    assert twin == {}
+
+
+def test_repeated_statements_are_read_once():
+    _new, twin = _without("""
+        a(X) :- true(on(X)) & true(up(X))
+        a(X) :- true(up(X)) & true(on(X))
+        b(X) :- true(on(X)) & true(up(X))
+        init(on(1))
+        init(on(1))
+        terminal :- a(1) & true(done)
+        goal(p, 100) :- b(1) & true(won)
+    """)
+    assert twin == {1: 0, 2: 0, 4: 3}
+
+
+def test_an_experiment_deletes_a_rule_with_its_copies():
+    """Found by review: the copies were in the groups but in no candidate, so a deleted rule lived on in its copy."""
+    from lgref.bench import catalog, methods, rewrites
+    from lgref.identify.clauses import normalize
+    from ggp.infix import parse_infix
+    with open(catalog.game_path('tictactoe')) as handle:
+        forms = parse_infix(handle.read())
+    plain = methods.lgref_v23_c3f12l(normalize(forms))
+    new, _origin = rewrites.duplicate(forms)
+    new.append(next(f for f in new if f[0] == 'init'))
+    got = methods.lgref_v23_c3f12l(normalize(new))
+    groups, setup = set(got.groups), frozenset(got.info['setup'])
+    shown = {c.core for c in got.candidates if c.level == 'display'}
+    assert setup in groups and len(setup) == len(plain.info['setup']) + 1
+    assert shown == groups - {setup}
+    assert set().union(*(c.core for c in got.candidates)) | setup == set(got.node_ids)
+    assert len(got.candidates) == len(plain.candidates) and len(got.contexts) == len(plain.contexts)
+    assert {g for g, _shared in got.contexts[-1]} == groups
+
+
+def test_helpers_that_follow_each_other_stay():
+    """A move more or less elsewhere decides nothing (found by review: the number of moves did)."""
+    groups = [frozenset(g) for g in ('ax', 'by', 'cde', 'fgh')]
+    circle = [({'a'}, 1, {'b'}), ({'b'}, 0, {'a'})]
+    for more in ([], [({'c'}, 3, {'f'})]):
+        for ms in (circle + more, more + circle[::-1]):
+            got = {m[0] for m in v23_order._following(groups, ms)}
+            assert got == {frozenset(d) for d, _h, _use in more}
+
+
 def test_nothing_is_renamed_without_copies():
     from lgref.identify import v23_order
     nodes, _at = _nodes_of('role(p)\n line(X) :- true(cell(1, X))\n terminal :- line(x)')
@@ -1848,6 +1934,7 @@ def test_a_mere_name_is_no_base_and_no_variant():
     (('?p', '?x'), ('does', '?p', ('go', '?x')), True),
     ((), ('true', ('f',)), True),
     (('?x',), ('p', '?x', '1'), False),                 # a case of p
+    (('?x',), ('p', '?x', '?x'), False),                # another case of p
     (('?x',), ('p', '?x', '?y'), False),                # some p
     (('?x', '?x'), ('p', '?x'), False),
     (('?x',), ('not', ('p', '?x')), False),

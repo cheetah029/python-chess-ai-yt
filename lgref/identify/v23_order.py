@@ -559,27 +559,30 @@ def category_names(forms):
     return out
 
 
-def copies(defs, forms):
-    """{helper: the one name for it and its copies}: helpers whose definitions say the same, names of copies aside. The
-    renamed rules are compared in their normal form. Copies that are defined through each other are not found."""
-    rep, memo = {name: name for name in defs}, {}
+def copies(defs, forms, apart=None):
+    """{helper: the one name for it and its copies}: the coarsest classes in which helpers have the same rules once
+    every helper is written as its class, so a copy may call the original, itself, or another copy. The renamed rules
+    are compared in their normal form, a repeated one once. `apart` ({helper: label}) keeps helpers whose labels
+    differ apart."""
+    label, memo = {name: (apart or {}).get(name, '') for name in defs}, {}
+    first = {}
+    for name in sorted(defs):
+        first.setdefault(label[name], name)
+    rep = {name: first[label[name]] for name in defs}
 
     def text(form):
         if form not in memo:
             memo[form] = _normal_text(form)
         return memo[form]
     while True:
-        def said(t, me):
-            if isinstance(t, str):
-                return '#self' if rep.get(t, t) == me else rep.get(t, t)
-            return tuple(said(x, me) for x in t)
-        says = {name: tuple(sorted(text(said(forms[i], rep[name])) for i in d)) for name, d in defs.items()}
+        says = {name: (rep[name], tuple(sorted({text(_rename(forms[i], rep)) for i in d})))
+                for name, d in defs.items()}
         first = {}
         for name in sorted(defs):
             first.setdefault(says[name], name)
         now = {name: first[says[name]] for name in defs}
-        if now == rep:
-            return rep
+        if len(set(now.values())) == len(set(rep.values())):
+            return now
         rep = now
 
 
@@ -591,20 +594,15 @@ def _normal_text(form):
 def without_copies(forms):
     """(`forms` with one name for each helper and its copies, {position: position of the statement that then says the
     same}). A helper written twice under two names is one definition, so it is read once: the callers of either then
-    share it, as they do where it is written once. A table (facts only) counts too. Conditions that one rule alone
-    states through a name, and nothing else in its body, are that rule's own: two such names stay two, or two rules
-    that happen to ask the same would be tied together. `forms` have their names in categories (`category_names`)."""
-    defs, rules = collections.defaultdict(set), set()
+    share it, as they do where it is written once. A table (facts only) counts too, and so does any statement written
+    twice. Conditions that one rule alone states through a name, and nothing else in its body, are that rule's own: such
+    names stay apart for different rules, or two rules that happen to ask the same would be tied together. `forms` have
+    their names in categories (`category_names`)."""
+    defs, callers = collections.defaultdict(set), collections.defaultdict(set)
     for i, f in enumerate(forms):
         name = (f[1] if f[0] == '<=' else f)[0]
         if name.startswith('r:'):
             defs[name].add(i)
-            if f[0] == '<=':
-                rules.add(name)
-    rep = copies(defs, forms)
-    if all(name == one for name, one in rep.items()):
-        return forms, {}
-    callers = collections.defaultdict(set)
     for i, f in enumerate(forms):
         if f[0] == '<=':
             for name in _atoms_in(f[2:], set()) & set(defs):
@@ -612,15 +610,22 @@ def without_copies(forms):
 
     def stated_for_one(name):
         rule = forms[min(callers[name])] if len(callers[name]) == 1 else ()
-        return name in rules and len(rule) == 3 and rule[2][0] == name
-    same = collections.defaultdict(set)
-    for name, one in rep.items():
-        same[one].add(name)
-    rep = {name: name if all(map(stated_for_one, same[one])) else one for name, one in rep.items()}
-
-    def named(t):
-        return rep.get(t, t) if isinstance(t, str) else tuple(named(x) for x in t)
-    new, first, twin = [named(f) for f in forms], {}, {}
+        return len(rule) == 3 and rule[2][0] == name and any(forms[i][0] == '<=' for i in defs[name])
+    apart = {name: '' for name in defs}
+    while True:
+        rep, same = copies(defs, forms, apart), collections.defaultdict(set)
+        for name, one in rep.items():
+            same[one].add(name)
+        split = {}
+        for names in same.values():
+            if len(names) > 1 and all(map(stated_for_one, names)):
+                rules = {name: _normal_text(_rename(forms[min(callers[name])], rep)) for name in names}
+                if len(set(rules.values())) > 1:
+                    split.update(rules)
+        if not split:
+            break
+        apart = {name: apart[name] + repr(split.get(name, '')) for name in defs}
+    new, first, twin = [_rename(f, rep) for f in forms], {}, {}
     for i, f in enumerate(new):
         if first.setdefault(_normal_text(f), i) != i:
             twin[i] = first[_normal_text(f)]
@@ -628,12 +633,31 @@ def without_copies(forms):
 
 
 def with_twins(grouping, twin, nodes):
-    """`grouping` with each statement left out by `without_copies` put beside the one that says the same."""
-    ids = [n.node_id for n in nodes]
-    for part in ('groups', 'core'):
-        setattr(grouping, part, [frozenset(g).union(ids[i] for i, k in twin.items() if ids[k] in g)
-                                 for g in getattr(grouping, part)])
-    grouping.node_ids = list(grouping.node_ids) + [ids[i] for i in twin]
+    """`grouping` with each statement left out by `without_copies` put beside the one that says the same: in the groups,
+    in the candidates an experiment deletes, and in the notes that list statements."""
+    if not twin:
+        return grouping
+    more = collections.defaultdict(list)
+    for i, k in twin.items():
+        more[nodes[k].node_id].append(nodes[i].node_id)
+
+    def beside(x):
+        if isinstance(x, (set, frozenset)) and all(isinstance(s, str) for s in x):
+            return type(x)(x).union(*(more.get(s, ()) for s in x))
+        if isinstance(x, list) and any(isinstance(s, str) and s in more for s in x):
+            return sorted([*x, *(t for s in x for t in more.get(s, ()))])
+        if isinstance(x, (list, tuple)):
+            return type(x)(beside(y) for y in x)
+        return x
+    from lgref.identify.v2 import Candidate
+    for part in ('groups', 'core', 'contexts'):
+        if hasattr(grouping, part):
+            setattr(grouping, part, beside(list(getattr(grouping, part))))
+    if hasattr(grouping, 'candidates'):
+        grouping.candidates = [Candidate(beside(c.core), beside(c.shared), c.level, c.context)
+                               for c in grouping.candidates]
+    grouping.info = {k: beside(v) for k, v in grouping.info.items()}
+    grouping.node_ids = list(grouping.node_ids) + [nodes[i].node_id for i in twin]
     return grouping
 
 
@@ -1131,23 +1155,28 @@ def _to_their_users(view, groups):
 
 def _following(groups, moves):
     """`moves`, a list of (helpers, index of the group of their users, those users), as (helpers, group): helpers whose
-    users all move in the same round go where these go. A move that cannot be made once others follow it is given up."""
+    users all move in the same round go where these go. Given up are a move that cannot be made once others follow it,
+    and moves that follow each other in a circle."""
     while True:
         first = made(groups, [(d, h) for d, h, _use in moves])
-        ends = {m: m[1] for m in ((frozenset(d), h) for d, h, _use in moves)}
-        for _again in moves:
-            goes = {s: ends[m] for m in first for s in m[0]}
-            new = dict(ends)
+        ends, seen = {(frozenset(d), h): h for d, h, _use in moves}, []
+        while ends not in seen:
+            seen.append(ends)
+            goes = collections.defaultdict(set)
+            for m in first:
+                for s in m[0]:
+                    goes[s].add(ends[m])
+            at = collections.defaultdict(set)
             for d, h, use in moves:
-                at = {goes.get(s, h) for s in use}
-                new[(frozenset(d), h)] = min(at) if len(at) == 1 else h
-            if new == ends:
-                break
-            ends = new
-        last = made(groups, [(d, h) for (d, _h), h in ends.items()])
-        lost = [m for m in first if (m[0], ends[m]) not in last]
+                at[(frozenset(d), h)].update(*(goes.get(s, {h}) for s in use))
+            ends = {m: min(to) if len(to) == 1 else m[1] for m, to in at.items()}
+        circle = seen[seen.index(ends):]
+        lost = [m for m in ends if len({e[m] for e in circle}) > 1]
         if not lost:
-            return last
+            last = made(groups, [(d, h) for (d, _h), h in ends.items()])
+            lost = [m for m in first if (m[0], ends[m]) not in last]
+            if not lost:
+                return last
         moves = [(d, h, use) for d, h, use in moves if (frozenset(d), h) not in lost]
 
 

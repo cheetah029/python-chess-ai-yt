@@ -259,7 +259,7 @@ def _only_a_name(rules):
     if goal[0] in ('true', 'does') and isinstance(goal[-1], tuple):
         said = goal[1:-1] + goal[-1][1:]
     names = [a for a in args if isinstance(a, str) and is_variable(a)]
-    return len(names) == len(args) == len(set(args)) and set(said) == set(args)
+    return len(names) == len(args) == len(set(args)) == len(said) and set(said) == set(args)
 
 
 def _names_in(term, out):
