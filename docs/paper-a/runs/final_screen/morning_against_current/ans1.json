@@ -1,0 +1,107 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B keeps queen forms, state markers and geometry separate and nameable; A's per-action groups help, but its mixed blobs outweigh that despite B's fragmentation.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: adjacency, directions, diagonal lines, crossing block and distance counting merged into one geometry blob."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts: base-queen moves mixed with other forms' capture threats and queen marker carry-over."
+    },
+    {
+     "group": "A3",
+     "reason": "Hurts: rook moves polluted by a promotion availability fact and a tiny-endgame piece fact."
+    },
+    {
+     "group": "A7",
+     "reason": "Hurts badly: transformed-queen moves, board updates, captured tracking and invulnerability form one incoherent group."
+    },
+    {
+     "group": "A8",
+     "reason": "Helps: manipulation's legal moves and nearly all its consequences read as one rule."
+    },
+    {
+     "group": "A9",
+     "reason": "Helps: promotion legality and its resulting state updates sit together."
+    },
+    {
+     "group": "A11",
+     "reason": "Helps: manipulated promotion is gathered with its board, marker and capture effects."
+    },
+    {
+     "group": "A12",
+     "reason": "Mostly helps: knight jump capture with effects, though the generic next-state statement is stray."
+    },
+    {
+     "group": "A13",
+     "reason": "Helps: reactive capture's legality and effects form one self-contained group."
+    },
+    {
+     "group": "A14",
+     "reason": "Helps: manipulated jump capture keeps legality and effects together."
+    },
+    {
+     "group": "A17",
+     "reason": "Mixed: unites orthogonal movement geometry, but buries line-of-sight and capture-threat paths in it."
+    },
+    {
+     "group": "A20",
+     "reason": "Hurts: huge position-encoding blob mixing state flags, square encoding, rows and tiny-endgame counting."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: all queen-form movement and capture reach in one clear queen rule."
+    },
+    {
+     "group": "B16",
+     "reason": "Helps: captured-piece tracking and which promotion forms it unlocks form a clear rule."
+    },
+    {
+     "group": "B17",
+     "reason": "Helps: how a queen's form persists and follows movement is one nameable rule."
+    },
+    {
+     "group": "B27",
+     "reason": "Helps: the royal queen marker and its loss condition are gathered together."
+    },
+    {
+     "group": "B28",
+     "reason": "Helps: last-move tracking, needed for jump capture, is isolated cleanly."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: plain board adjacency separated from diagonal and line-of-sight geometry."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: knight movement with invulnerability, without unrelated facts."
+    },
+    {
+     "group": "B7",
+     "reason": "Hurts: turn passing lumped with tiny-position testing and turn bookkeeping."
+    },
+    {
+     "group": "B8",
+     "reason": "Helps: ordinary board updates after a move are separated from queen movement."
+    },
+    {
+     "group": "B11",
+     "reason": "Helps: manipulation legality and board updates form a focused rule."
+    },
+    {
+     "group": "B37",
+     "reason": "Helps: moved-flag relevance for position memory is its own readable piece."
+    },
+    {
+     "group": "B43",
+     "reason": "Neutral to helpful: square traversal order facts isolated from counting arithmetic."
+    }
+   ],
+   "skipped": 44
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "A": "sweep_w_shared_state_x0.5",
+ "B": "lgref_v23_c3f12k",
+ "folder": "docs/paper-a/review-v2/sweep_w_shared_state_x0.5/dobutsu_shogi/pair-a443597447",
+ "game": "dobutsu_shogi",
+ "identical": false,
+ "methods": [
+  "sweep_w_shared_state_x0.5",
+  "lgref_v23_c3f12k"
+ ],
+ "study": "sweep_w_shared_state_x0.5"
+}

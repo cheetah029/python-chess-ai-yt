@@ -1,0 +1,44 @@
+{
+ "1": {
+  "P1": [
+   "dropthree",
+   "B"
+  ],
+  "P2": [
+   "kriegtictactoe",
+   "A"
+  ],
+  "P3": [
+   "heralds_and_lancers",
+   "B"
+  ]
+ },
+ "2": {
+  "P1": [
+   "kriegtictactoe",
+   "B"
+  ],
+  "P2": [
+   "heralds_and_lancers",
+   "A"
+  ],
+  "P3": [
+   "dropthree",
+   "A"
+  ]
+ },
+ "3": {
+  "P1": [
+   "heralds_and_lancers",
+   "B"
+  ],
+  "P2": [
+   "kriegtictactoe",
+   "A"
+  ],
+  "P3": [
+   "dropthree",
+   "B"
+  ]
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B keeps piece, queen-form, royalty and board-update rules clean, avoiding A's mixed grab-bags; this outweighs B's fragmented geometry and repetition helpers.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Lumps adjacency, diagonal sight, state-copy rays and distance tables into one mixed geometry group; hurts."
+    },
+    {
+     "group": "A2",
+     "reason": "Base queen move separated from its rook, knight and bishop form moves; hurts."
+    },
+    {
+     "group": "A8",
+     "reason": "Grab-bag of queen-form moves, board updates, captures, invulnerability and bishop arming; badly hurts."
+    },
+    {
+     "group": "A4",
+     "reason": "Rook movement polluted with a promotion availability fact and a tiny-endgame fact; hurts."
+    },
+    {
+     "group": "A5",
+     "reason": "Knight rule carries stray promotion and tiny-endgame facts; hurts."
+    },
+    {
+     "group": "A11",
+     "reason": "Splits queen form tracking away from how forms travel with moves; hurts."
+    },
+    {
+     "group": "A13",
+     "reason": "Keeps straight-line stepping, sweeping and sight together as one readable geometry rule; helps."
+    },
+    {
+     "group": "A14",
+     "reason": "Keeps knight offsets, knight steps and jumped squares together; helps."
+    },
+    {
+     "group": "A17",
+     "reason": "Royal status movement split from its persistence and win-relevant definition; hurts slightly."
+    },
+    {
+     "group": "A18",
+     "reason": "Keeps the repetition position snapshot mostly whole, but mixes in tiny-endgame counting; mixed."
+    },
+    {
+     "group": "A19",
+     "reason": "Square ordering chain is coherent, though two addition helpers are stray; slightly hurts."
+    },
+    {
+     "group": "A20",
+     "reason": "The single state-update statement stays apart from knight capture; helps."
+    },
+    {
+     "group": "B2",
+     "reason": "All queen form moves, capture reach and invulnerability form one clear queen rule; helps."
+    },
+    {
+     "group": "B8",
+     "reason": "Clean after-move board update rule, free of movement statements; helps."
+    },
+    {
+     "group": "B11",
+     "reason": "Promotion availability sits with captured-piece tracking, one recognisable promotion rule; helps."
+    },
+    {
+     "group": "B12",
+     "reason": "Queen transformation and form persistence gathered in one place; helps."
+    },
+    {
+     "group": "B21",
+     "reason": "Royal queen tracking and survival form one complete rule; helps."
+    },
+    {
+     "group": "B3",
+     "reason": "Pawn movement includes an unrelated noop statement; hurts slightly."
+    },
+    {
+     "group": "B4",
+     "reason": "Pure rook movement and capture reach; helps."
+    },
+    {
+     "group": "B5",
+     "reason": "Knight movement, capture reach and invulnerability without stray facts; helps."
+    },
+    {
+     "group": "B10",
+     "reason": "Jump capture includes the unrelated global state-update statement; hurts slightly."
+    },
+    {
+     "group": "B15",
+     "reason": "Knight offset tables separated from the knight step definitions in B16; hurts."
+    },
+    {
+     "group": "B13",
+     "reason": "Bare rook step table split from sweeping and sight rules; hurts."
+    },
+    {
+     "group": "B29",
+     "reason": "Repetition snapshot is shattered into many tiny helper groups, this one among them; hurts."
+    }
+   ],
+   "skipped": 34
+  }
+ }
+}

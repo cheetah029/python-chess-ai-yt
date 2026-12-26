@@ -1,0 +1,170 @@
+{
+ "H001": {
+  "name": "The knight's jumped square",
+  "says": "For every knight move, this says which single square the knight passes over.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H002": {
+  "name": "Boulder: first-move squares and cooldown countdown",
+  "says": "The boulder starts on the intersection, first moves to a central square, and must wait out its cooldown before moving again.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H003": {
+  "name": "Counting how many ranks apart two squares are",
+  "says": "A table of ranks in order, used to count steps up the board when measuring royal distance.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H004": {
+  "name": "Queen's line of sight, manipulation targets, and repetition ban",
+  "says": "It says what a queen sees and which enemies she may manipulate, but also bans turns that repeat a position a third time.",
+  "kind": "mixed",
+  "strays": "Third-repetition ban; the test for friendly pieces (boulder included) on a square"
+ },
+ "H005": {
+  "name": "Where the royal pieces stand after a turn",
+  "says": "It works out which squares each kind of turn affects and where kings and royal queens then stand, for measuring royal distance.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H006": {
+  "name": "Queen's manipulation of enemy pieces, and waiting your turn",
+  "says": "A base-form queen may move a visible enemy piece as its owner could; captures are remembered and watching bishops become ready.",
+  "kind": "mixed",
+  "strays": "The player not on turn simply waits"
+ },
+ "H007": {
+  "name": "Bishop teleport to a safe empty square",
+  "says": "A bishop may teleport to any empty square that no enemy piece, apart from the excluded ones, can reach.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H008": {
+  "name": "Rook movement, rook-form promotion, and an endgame piece list",
+  "says": "The rook steps one square, then may turn and sweep; two unrelated facts about rooks are attached.",
+  "kind": "mixed",
+  "strays": "Promotion to rook form needing a captured rook; rooks counting in the Tiny Endgame Rule"
+ },
+ "H009": {
+  "name": "Tiny endgame activation and distance counts, plus occupied squares",
+  "says": "It switches the Tiny Endgame Rule on, keeps its distance counts and enforces the limit, with an unrelated occupied-square test attached.",
+  "kind": "mixed",
+  "strays": "Occupied-square test that ignores one square, used for bishop teleport safety"
+ },
+ "H010": {
+  "name": "List of the board's files and ranks",
+  "says": "It lists files a to h and ranks 1 to 8, so every square can be visited when describing a position.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H011": {
+  "name": "One-square steps along ranks and files",
+  "says": "A table of every single step up, down, left or right, used for rook moves and straight lines.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H012": {
+  "name": "Counting how many files apart two squares are",
+  "says": "A table of files in order, used to count steps across the board when measuring royal distance.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H013": {
+  "name": "Royal queen keeps her royal status",
+  "says": "The royal mark stays with the queen wherever she goes, and shows whether a player's royal queen is still alive.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H014": {
+  "name": "How the boulder moves and captures pawns",
+  "says": "Either player may move the boulder to an allowed square, capturing only pawns; other pieces stay put and its last square is remembered.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H015": {
+  "name": "Tiny endgame distance counts, plus occupied squares and sight",
+  "says": "It runs the Tiny Endgame Rule's activation, counts and limit, mixed with general tests about empty squares and diagonal sight.",
+  "kind": "mixed",
+  "strays": "Diagonal line of sight; empty-square tests ignoring one square; captures making positions unrepeatable"
+ },
+ "H016": {
+  "name": "Queen forms unlocked by captured friendly pieces",
+  "says": "A queen may take rook, bishop or knight form only if a friendly piece of that type was captured earlier.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H017": {
+  "name": "Tiny endgame: counting queens and other pieces",
+  "says": "It goes through the board counting each side's queens and its rooks, bishops and knights for the Tiny Endgame Rule.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H018": {
+  "name": "Table of neighbouring ranks",
+  "says": "It lists which ranks are exactly one apart, used for the short side of a knight's L-shaped move.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H019": {
+  "name": "Turns after which no earlier position can recur",
+  "says": "It lists captures, pawn advances, promotions and the boulder's first move, which let the repetition count start afresh.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H020": {
+  "name": "Knight's radius-2 moves and their jumped squares",
+  "says": "It gives the knight's sixteen possible landing squares and the square each move jumps over.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H021": {
+  "name": "Straight lines along ranks and files until blocked",
+  "says": "It works out how far a straight line runs before meeting a piece, for rook sweeps and the queen's sight.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H022": {
+  "name": "What an ordinary move changes",
+  "says": "The mover changes square, others stay put, any captured piece is remembered, and enemy bishops watching the starting square become ready to capture.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H023": {
+  "name": "Turn counter for White's first-turn boulder ban",
+  "says": "It numbers the turns so the game can tell when it is White's first turn, when White may not move the boulder.",
+  "kind": "helper",
+  "strays": ""
+ },
+ "H024": {
+  "name": "Bishop teleport, reactive capture readiness, and other bishop facts",
+  "says": "It gives the bishop's safe teleport and when a bishop becomes ready to capture, with unrelated facts about bishops attached.",
+  "kind": "mixed",
+  "strays": "Promotion to bishop form needing a captured bishop; bishops counting in the Tiny Endgame Rule"
+ },
+ "H025": {
+  "name": "Part of knight reach: moves two files sideways",
+  "says": "It covers knight moves crossing two files, the squares they jump, and the squares a knight threatens to capture on.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H026": {
+  "name": "Repetition: what is recorded about each square",
+  "says": "For comparing positions, each square records its piece, queen form, royal mark, freeze, invulnerability, readiness and recent movement, or the boulder's state.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H027": {
+  "name": "Remembering captured pieces: promotions and special captures",
+  "says": "A piece captured by promotion, knight jump or bishop reaction is remembered permanently, which later unlocks queen forms.",
+  "kind": "rule",
+  "strays": ""
+ },
+ "H028": {
+  "name": "Bishop teleport, reactive capture readiness, and other bishop facts",
+  "says": "It gives the bishop's safe teleport and when a bishop becomes ready to capture, with unrelated facts about bishops attached.",
+  "kind": "mixed",
+  "strays": "Promotion to bishop form needing a captured bishop; bishops counting in the Tiny Endgame Rule"
+ }
+}

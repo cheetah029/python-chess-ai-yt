@@ -1,0 +1,11 @@
+% One name used as a relation, a fluent, an action and a constant.
+role(mark)
+init(line(1))
+legal(mark,mark(X)) :- true(line(X)) & mark(X)
+next(line(Y)) :- does(mark,mark(X)) & line(X,Y)
+line(1,2)
+line(2,3)
+mark(1)
+mark(2)
+terminal :- true(line(3))
+goal(mark,100) :- true(line(3))

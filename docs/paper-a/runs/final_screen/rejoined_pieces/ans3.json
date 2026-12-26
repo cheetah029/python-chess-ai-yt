@@ -1,0 +1,24 @@
+{
+ "model": "haiku",
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B separates the tiny-endgame position test from its activation, counting and forbidding mechanics. A lumps arithmetic helpers, position tests and game mechanics into one 43-statement rule, which is harder to read.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: one 43-statement group mixes arithmetic helpers, position tests, activation, distance counting and move forbidding, so it does not read as separate rules."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: isolates the tiny-endgame position definition (piece counts, balance, pawn exclusion) as its own rule, a clear concept a player would name."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: keeps activation, distance counting, the move ban and the royal-distance mechanics together as the endgame's operating rule, separate from its definition."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

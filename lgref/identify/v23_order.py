@@ -1,0 +1,1371 @@
+"""V2.3's final amendment (#653): order-free grouping. Used ONLY by `lgref_v23_c3f12l`.
+
+The user's decision of 2026-12-22: no decision may depend on the order of the statements, on
+their names, or on any other arbitrary choice. The amendment is a set of order-free replacements,
+each chosen on the development games (docs/paper-a/runs/sweep_3c/extra/). It is accepted only
+if the invariance property test shows zero differences (18 games x 5 transforms x 10 trials).
+
+Every replacement is switched on only inside `scope()`, which only `lgref_v23_c3f12l` enters.
+With the scope closed, every shared function behaves exactly as before, so V0-V2.2, C3F and 12k
+are unchanged.
+
+The pieces:
+
+1. Content labels (`slot_labels`): Weisfeiler-Lehman over five kinds of node, refined until stable.
+   - statements, starting from V2.2's structural signature;
+   - atoms (constants and relation names), starting as 'atom';
+   - argument slots, a path of (functor, index) steps, starting as 'slot'. A body literal's
+     place in its conjunction or disjunction is NOT a slot;
+   - per-statement variables, starting as 'var';
+   - occurrences, starting as 'occ'. Each links its statement, its slot and its atom or variable.
+   The typed statement graph's edges are kept. A consistent permutation of a relation's
+   arguments maps slots onto slots, and no name enters a label.
+2. Content ids (`ranked_nodes`): each statement's id is its rank in the label order,
+   zero-padded to the width of the description's size, then '#index'. The rank is unique and
+   decides every comparison of ids. The index is kept only because measurement code reads a
+   position from the id.
+3. The consensus start order (`start_order`): a per-statement key, sha256(run seed | label after
+   START_ROUNDS rounds), replaces the seeded shuffle of the file order. It is the run's seeded
+   randomness, not an arbitrary pick. START_ROUNDS = 2 was chosen from 1, 2, 3 and 6: 1 fails
+   the property test, and 2 is best on the local-edit rewrites.
+4. Symmetrized co-assignment (`symmetrize`): the co-assignment counts are averaged over the PAIRS of
+   statements that are alike, so nothing depends on which of them came first. Until 2026-12-25 they were
+   averaged over single statements that are alike, which mixed pairs that are not: `index(1)` with
+   `index(2)` counted half when the description also held a renamed copy of `index`.
+   Consensus groups that are mirror images of each other then become one group (`join_mirrors`).
+5. Names in their GDL category (`category_names`): the method reads the description with relation
+   constants, function constants and object constants prefixed apart, which is the same game, so
+   no step can match a fluent, an action or a constant with a relation of the same name.
+6. The remaining tie rules switched by `active()`:
+   - action families and predicate variants compare rules by `canonical_body`;
+   - C11' keeps the tied groups whose rules conclude something of the most similar form
+     (`closest_heads`), and joins every group still tied after that (no hash pick);
+   - the plumbing attacher takes the strongest total link weight, and on an exact tie the stub
+     stays apart;
+   - generic_group takes the group of strongest total weight, and on a tie none;
+   - a predicate variant matching several bases gets no base;
+   - a fluent-flow bridge feeding several relations goes to the one with the most rules, and on a
+     tie stays in the grouping.
+7. One standard form (`standard_form`): before anything else, the statements, the conditions of each
+   rule, the names and the variables are put in an order read from the content labels alone. Whatever
+   a later step decides, it cannot depend on how the file was written. Rules are compared by an exact
+   normal form (`canonical_body`), not by the order their conditions were written in.
+8. `SUBJECT_FLOOR`: an action's argument names its subject (which piece, which good) only if it takes at
+   least 4 different constants, instead of 2. At 2, "take 1" and "take 2" were two subjects. Chosen from
+   2, 3, 4 and 5 (docs/paper-a/runs/sweep_3c/extra/): 5 loses three homestead rules in the removal check.
+9. Helpers: one is split by subject only if its rules name at least `PARTS_FLOOR` = 3 subjects, instead of 2
+   (one development input, +0.0017; 4 gives the same); and a helper split between groups goes to the group
+   holding most of its rules, without first counting the actions its users name (two inputs, +0.0001 mean).
+10. The consensus runs (`RUNS`) and share (`SHARE`): 32 and 0.95 instead of 12k's 16 and 0.9, which
+   were tuned under the file-order start. Chosen from runs 16/32/64 x share 0.85/0.9/0.95: the
+   fewest runs at which the most development games keep 12k's groups (64 gives the same groups).
+   They were chosen before the averaging was corrected (piece 4) and before piece 11; every other pair was
+   tried again on the final method (docs/paper-a/runs/final_screen/).
+11. A statement's own move comes first (2026-12-25). V2.2 took statements that read alike under different
+   moves (`v2.action_families`) out of their moves' groups: "the old square empties" for a step and for a
+   capture were one group, and neither move was whole. A family now forms only among statements about no
+   single move, unless it is a rule of the game rather than of one move (`shared_rules`): `next` statements
+   for at least FAMILY_MOVES moves and more than half of the game's moves, holding everything those moves do
+   to that fluent, such as royal status following the queen in Royal Chess. No development game has such a
+   family, so that exception rests on Royal Chess alone. Evidence: docs/paper-a/runs/final_screen/.
+   Such a rule also takes in the group of that fluent's other `next` rules (`join_frames`), if that group
+   is about no single move: how royal status follows the queen, and that it otherwise stays.
+12. Reading Royal Chess's groups gave these (2026-12-25; docs/paper-a/runs/final_screen/):
+   - a statement's subject is the one its own move names (`named_by_move`): `move(queen, ...)` is about the
+     queen, also when its conditions mention the rook whose steps she borrows;
+   - the permission of a move that nothing reads leaves a group about another move for the one group that
+     changes what the permission reads (`place_waiting`): `noop` goes with whose turn it is;
+   - a helper with one statement per piece stays whole if it has users and none of them, directly or through
+     other helpers, is about a move those pieces belong to (`whole_table`): the forms a promotion may take are
+     one table, not a line for each piece;
+   - a statement that only passes on a helper joins the group with most of that helper's rules only if that
+     group holds more than half of them (`v23.attacher`);
+   - a finished group of LARGE or more statements about no move is divided by the same consensus, run on
+     it alone (`divide`); a piece of one statement goes to the piece or group that uses it, or nothing is divided;
+   - a lone ending statement joins the other ending statements if they read a fluent it reads (`place_endings`);
+   - helpers that are the only outside readers of a fluent join the group that keeps it (`place_state_helpers`);
+   - when the game ends and who wins are one rule if they use the same helper (`join_endings`): the user's decision,
+     as in the Royal Chess rulebook; blind reviewers preferred two groups;
+   - a rule by which a fluent stays unless a move or something else happens leaves that move's group for the group
+     that sets the fluent (`place_stays`): homestead's flock, with its wolves and lambs, is not a purchase;
+   - a statement that reads a move naming no piece is about no piece, whatever else it mentions
+     (`v2.rule_keys`): what arms every bishop after any piece's move is a rule about moving;
+   - a permission is linked to the `next` rules that read its move and the helpers those use, not to
+     statements that only tell a player something (`carriers`, `graph._legality_edges`).
+13. Helpers go where they are used (`with_their_users`, 2026-12-25): a connected set of helper definitions
+   that the rest of its group neither uses nor serves goes to the one group that holds all its users. Found by
+   working on the losses that were left; three blind reviewers were 16 to 1 for it, with 1 tie. Evidence:
+   docs/paper-a/runs/final_screen/.
+"""
+import collections
+import contextlib
+import hashlib
+import itertools
+from fractions import Fraction
+
+RUNS = 32
+SHARE = 0.95
+START_ROUNDS = 2
+SUBJECT_FLOOR = 4
+PARTS_FLOOR = 3
+FAMILY_MOVES = 3
+LARGE = 30
+#: Forms whose parts have no order.
+UNORDERED = ('and', 'or', 'distinct')
+
+_STATE = {'on': False}
+
+
+def active():
+    return _STATE['on']
+
+
+@contextlib.contextmanager
+def scope():
+    old = _STATE['on']
+    _STATE['on'] = True
+    try:
+        yield
+    finally:
+        _STATE['on'] = old
+
+
+def _sha(text):
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def _content_graph(nodes):
+    """({node: its starting label}, {node: [(kind of link, node)]}) of piece 1."""
+    from lgref.identify import v2
+    from lgref.identify.graph import ClauseGraph
+    cg = ClauseGraph(list(nodes))
+    by_id = {n.node_id: n.index for n in nodes}
+    nbr, label = {}, {}
+
+    def add(a, b, e):
+        nbr.setdefault(a, []).append((e, b))
+        nbr.setdefault(b, []).append((e, a))
+    for n in nodes:
+        nbr.setdefault(('s', n.index), [])
+        label[('s', n.index)] = v2.structural_signature(n)
+    for kind in sorted(cg.edges):
+        for a, b in cg.edges[kind]:
+            add(('s', by_id[a]), ('s', by_id[b]), kind)
+    count = [0]
+
+    def leaf(t, slot, si):
+        count[0] += 1
+        o = ('o', count[0])
+        label[o] = 'occ'
+        add(o, ('s', si), 'in')
+        label.setdefault(('slot', slot), 'slot')
+        add(o, ('slot', slot), 'at')
+        key = ('v', si, t) if t.startswith('?') else ('a', t)
+        label.setdefault(key, 'var' if t.startswith('?') else 'atom')
+        add(o, key, 'is')
+
+    def walk(t, slot, si):
+        if isinstance(t, str):
+            leaf(t, slot, si)
+            return
+        if not t:
+            return
+        f = t[0] if isinstance(t[0], str) else '?'
+        if isinstance(t[0], str):
+            leaf(t[0], slot + ((f, 0),), si)
+        for i, c in enumerate(t[1:], 1):
+            step = (f, 'b') if (f == '<=' and i > 1) or f in UNORDERED else (f, i)
+            walk(c, slot + (step,), si)
+    for n in nodes:
+        walk(n.raw, (), n.index)
+    return label, nbr
+
+
+def _refine(color, nbr):
+    """`color` ({node: number}) refined by the colors of the linked nodes until no class splits."""
+    classes = len(set(color.values()))
+    while True:
+        key = {k: (c, tuple(sorted((e, color[o]) for e, o in nbr.get(k, ())))) for k, c in color.items()}
+        rank = {x: i for i, x in enumerate(sorted(set(key.values())))}
+        color = {k: rank[x] for k, x in key.items()}
+        if len(rank) == classes:
+            return color
+        classes = len(rank)
+
+
+def _stable(nodes):
+    """({node: number}, links): the content labels refined until stable. Numbers follow content only."""
+    label, nbr = _content_graph(nodes)
+    rank = {x: i for i, x in enumerate(sorted(set(label.values())))}
+    return _refine({k: rank[x] for k, x in label.items()}, nbr), nbr
+
+
+def slot_labels(nodes, rounds=None):
+    """{statement index: content label} (see the module doc, piece 1), refined until stable, or for
+    `rounds` rounds. Keyed by index, so it can be computed before ids are assigned."""
+    if rounds is None:
+        color, _nbr = _stable(nodes)
+        return {n.index: '%08d' % color[('s', n.index)] for n in nodes}
+    label, nbr = _content_graph(nodes)
+    for _ in range(rounds):
+        label = {k: _sha(label[k] + '|' + '|'.join(sorted(e + ':' + label[o] for e, o in nbr.get(k, ()))))
+                 for k in label}
+    return {n.index: label[('s', n.index)] for n in nodes}
+
+
+def rank_ids(nodes):
+    """{statement index: content id} (piece 2)."""
+    lab = slot_labels(nodes)
+    width = len(str(max(len(nodes) - 1, 0)))
+    ordered = sorted(nodes, key=lambda n: lab[n.index])     # stable: equal labels keep file order
+    return {n.index: 'n%0*d#%d' % (width, rank, n.index) for rank, n in enumerate(ordered)}
+
+
+def start_order(nodes, seed):
+    """The run's start order (piece 3)."""
+    lab = slot_labels(nodes, rounds=START_ROUNDS)
+    return sorted(nodes, key=lambda n: (_sha('%d|%s' % (seed, lab[n.index])), n.node_id))
+
+
+def pair_classes(nodes):
+    """{frozenset({a, b}): class}: two pairs of statements share a class only if the content labels cannot
+    tell them apart as PAIRS. Labels of single statements are not enough: with `index(1)`, `index(2)` and a
+    renamed copy `index2(1)`, `index2(2)`, the statements `index(1)` and `index2(1)` look alike, but
+    `index(1)` with `index(2)` is a pair inside one relation and `index(1)` with `index2(2)` is not.
+    So one statement is singled out, the labels are refined again, and the other's new label is read.
+    `trace` records every refinement step, so numbers from two refinements compare only if they mean the same."""
+    color, nbr = _stable(nodes)
+    size = collections.Counter(color[('s', n.index)] for n in nodes)
+    seen, view = {}, {}
+    for n in nodes:
+        a = ('s', n.index)
+        if size[color[a]] == 1:             # already singled out: nothing would change
+            view[n.node_id] = ((color[a],), color)
+            continue
+        steps, now = [color[a]], {k: 2 * c + (k == a) for k, c in color.items()}
+        count = len(set(now.values()))
+        while True:
+            key = {k: (c, tuple(sorted((e, now[o]) for e, o in nbr.get(k, ())))) for k, c in now.items()}
+            known = sorted(set(key.values()))
+            rank = {x: i for i, x in enumerate(known)}
+            steps.append(_sha(repr(known)))
+            now = {k: rank[x] for k, x in key.items()}
+            if len(rank) == count:
+                break
+            count = len(rank)
+        view[n.node_id] = (tuple(steps), now)
+    out = {}
+    for x, y in itertools.combinations(sorted(nodes, key=lambda n: n.node_id), 2):
+        key = tuple(sorted((view[a.node_id][0], view[a.node_id][1][('s', b.index)]) for a, b in ((x, y), (y, x))))
+        out[frozenset((x.node_id, y.node_id))] = seen.setdefault(key, len(seen))
+    return out
+
+
+def symmetrize(together, nodes):
+    """Co-assignment counts averaged over the pairs that are alike (piece 4, `pair_classes`)."""
+    lab = slot_labels(nodes)
+    if len(set(lab.values())) == len(nodes):
+        return together
+    of = pair_classes(nodes)
+    sums, cnts = collections.Counter(), collections.Counter()
+    for pair, c in of.items():
+        sums[c] += together.get(pair, 0)
+        cnts[c] += 1
+    return collections.Counter({pair: sums[c] / float(cnts[c]) for pair, c in of.items() if sums[c]})
+
+
+def join_mirrors(parts, nodes):
+    """The consensus groups, with groups that are mirror images of each other made one (piece 4).
+
+    Two groups are mirror images when their statements have the same content labels, so nothing in the
+    description tells one from the other: the rows' rules and the columns' rules of tic-tac-toe, or a
+    relation's facts and those of its renamed copy. They are one rule stated twice."""
+    lab = slot_labels(nodes)
+    of = {n.node_id: lab[n.index] for n in nodes}
+    images = collections.OrderedDict()
+    for part in parts:
+        images.setdefault(tuple(sorted(of[s] for s in part)), []).extend(part)
+    return list(images.values())
+
+
+def _agreement(a, b):
+    """(agreeing leaves, all leaves) of two terms: the same name, or a variable in both."""
+    if isinstance(a, tuple) and isinstance(b, tuple) and len(a) == len(b):
+        pairs = [_agreement(x, y) for x, y in zip(a, b)]
+        return sum(p for p, _ in pairs), sum(q for _, q in pairs)
+    if isinstance(a, str) and isinstance(b, str):
+        return int(a == b or (a.startswith('?') and b.startswith('?'))), 1
+    return 0, 1
+
+
+def closest_heads(fragment, tied, groups, nodes):
+    """The groups of `tied` (indices into `groups`) whose statements conclude something of the most
+    similar form to `fragment`: the mean, over the group's statements, of the share of head leaves
+    that agree. Exact fractions, so no rounding makes or breaks a tie; an exact tie stays a tie.
+    For example, "an unchanged cell keeps its content" joins the rules that put a piece on a cell,
+    not the rules that empty one."""
+    by_id = {n.node_id: n for n in nodes}
+
+    def head(node_id):
+        raw = by_id[node_id].raw
+        return raw[1] if isinstance(raw, tuple) and raw[0] == '<=' else raw
+    mine = head(fragment)
+    score = {j: sum(Fraction(*_agreement(mine, head(o))) for o in groups[j]) / len(groups[j]) for j in tied}
+    best = max(score.values())
+    return [j for j in tied if score[j] == best]
+
+
+def _rename(term, names):
+    if isinstance(term, str):
+        return names.get(term, term)
+    return tuple(_rename(t, names) for t in term)
+
+
+def _variables(term, out):
+    if isinstance(term, str):
+        if term.startswith('?'):
+            out.add(term)
+    else:
+        for t in term:
+            _variables(t, out)
+    return out
+
+
+def _settle(color, nbr, names, swappable, leaf):
+    """`leaf(color)` once every node of `names` has its own color: the smallest (first item) over every
+    choice that matters. A class of nodes that look alike is split by singling one out and refining.
+    - If each of them can be swapped with the first (`swappable`), they are fully interchangeable: they
+      are told apart all at once, in any order.
+    - If singling out another one leads to the same form, the two are mirror images: one is enough.
+    - Otherwise both are followed to the end. That is needed only for nodes that refinement cannot tell
+      apart although they are not interchangeable, which takes a very regular structure."""
+    def tied(color):
+        classes = {}
+        for k in names:
+            classes.setdefault(color[k], []).append(k)
+        open_ = [(len(v), c) for c, v in classes.items() if len(v) > 1]
+        return classes[min(open_)[1]] if open_ else []
+
+    def split(color, first):
+        """`color` with the nodes of `first` told apart from the rest of their class, in that order."""
+        at = {k: i for i, k in enumerate(first)}
+        n = len(first) + 1
+        return _refine({x: c * n + at.get(x, n - 1) for x, c in color.items()}, nbr)
+
+    def step(color):
+        """(the class to split, or none; `color` after telling it apart if it is interchangeable)."""
+        while True:
+            group = tied(color)
+            if not group or not all(swappable(group[0], k) for k in group[1:]):
+                return group, color
+            color = split(color, group)
+
+    def one_way(color):
+        while True:
+            group, color = step(color)
+            if not group:
+                return leaf(color)
+            color = split(color, group[:1])
+
+    def best(color):
+        group, color = step(color)
+        if not group:
+            return leaf(color)
+        first = split(color, group[:1])
+        result, text = best(first), one_way(first)[0]
+        for k in group[1:]:
+            other = split(color, [k])
+            if one_way(other)[0] != text:
+                result = min(result, best(other), key=lambda r: r[0])
+        return result
+    return best(color)
+
+
+def _plain(term):
+    """`term` with unordered parts sorted as spelled: equal spellings of one term become one."""
+    if isinstance(term, str):
+        return term
+    parts = tuple(_plain(t) for t in term)
+    return parts[:1] + tuple(sorted(parts[1:], key=repr)) if parts and parts[0] in UNORDERED else parts
+
+
+def canonical_body(head, body):
+    """(head, body literals) in an exact normal form: equal for two rules if and only if one is the
+    other with its conditions reordered (also the parts of `and`, `or` and `distinct`) and its
+    variables renamed. The variables are told apart by where they occur (`_refine`, `_settle`)."""
+    variables = _variables((head,) + tuple(body), set())
+
+    def text(names):
+        return _plain(_rename(head, names)), tuple(sorted((_plain(_rename(g, names)) for g in body), key=repr))
+    start, nbr, count = {}, {}, [0]
+
+    def link(a, b, e):
+        nbr.setdefault(a, []).append((e, b))
+        nbr.setdefault(b, []).append(('^' + e, a))
+
+    def build(t):
+        if isinstance(t, str) and t.startswith('?'):
+            start[('v', t)] = 'variable'
+            return ('v', t)
+        count[0] += 1
+        me = ('t', count[0])
+        start[me] = 'name ' + t if isinstance(t, str) else 'term'
+        nbr.setdefault(me, [])
+        if not isinstance(t, str):
+            for i, c in enumerate(t):
+                link(me, build(c), 'part' if i and t[0] in UNORDERED else str(i))
+        return me
+    root = ('t', 0)
+    start[root] = 'rule'
+    link(root, build(head), 'head')
+    for g in body:
+        link(root, build(g), 'body')
+    rank = {x: i for i, x in enumerate(sorted(set(start.values())))}
+    names = [('v', v) for v in sorted(variables)]
+    same = text({})
+
+    def leaf(color):
+        out = text({k[1]: '?v%03d' % i for i, k in enumerate(sorted(names, key=color.__getitem__))})
+        return repr(out), out
+    return _settle(_refine({k: rank[x] for k, x in start.items()}, nbr), nbr, names,
+                   lambda a, b: text({a[1]: b[1], b[1]: a[1]}) == same, leaf)[1]
+
+
+def _atoms_in(term, out):
+    if isinstance(term, str):
+        if not term.startswith('?'):
+            out.add(term)
+    else:
+        for t in term:
+            _atoms_in(t, out)
+    return out
+
+
+def standard_form(forms):
+    """(`forms` in one standard form, order): order[k] is the original position of statement k.
+
+    Statements, conditions, names and variables are put in an order read from the content labels
+    alone, so two files that differ only in those become the same input, and no later step can see
+    how the file was written. Names whose labels are equal are told apart by `_settle`."""
+    from lgref.identify import clauses
+    with scope():                 # the labels, too, must read the game order-free
+        vocabulary = clauses.Vocabulary.derive(forms)
+        nodes = [clauses.ClauseNode(i, form, vocabulary) for i, form in enumerate(forms)]
+        color, nbr = _stable(nodes)
+    atoms = [k for k in color if k[0] == 'a' and k[1][:2] in ('r:', 'f:', 'o:')]
+    width = len(str(len(atoms)))
+
+    def written(color):
+        """(text, forms, order) once every name has its own number."""
+        names = {k[1]: '%s%0*d' % (k[1][:2], width, r)
+                 for r, k in enumerate(sorted(atoms, key=color.__getitem__))}
+
+        def rule(form):
+            form = _rename(form, names)
+            if isinstance(form, tuple) and form and form[0] == '<=':
+                head, body = canonical_body(form[1], form[2:])
+                return ('<=', head) + body
+            return form
+        new = [rule(f) for f in forms]
+        order = sorted(range(len(forms)), key=lambda i: repr(new[i]))
+        return repr([new[i] for i in order]), [new[i] for i in order], order
+
+    where = {}
+    for i, form in enumerate(forms):
+        for t in _atoms_in(form, set()):
+            where.setdefault(t, set()).add(i)
+
+    def swappable(a, b):
+        """Exchanging the two names everywhere gives the same set of statements."""
+        swap, touched = {a[1]: b[1], b[1]: a[1]}, sorted(where[a[1]] | where[b[1]])
+        return sorted(normal(_rename(forms[i], swap)) for i in touched) == sorted(normal(forms[i]) for i in touched)
+
+    memo = {}
+
+    def normal(form):
+        if form not in memo:
+            if isinstance(form, tuple) and form and form[0] == '<=':
+                memo[form] = repr(canonical_body(form[1], form[2:]))
+            else:
+                memo[form] = repr(form)
+        return memo[form]
+    _text, new, order = _settle(color, nbr, atoms, swappable, written)
+    return new, order
+
+
+def body_shape(term):
+    """A literal's shape with variables blanked (the family body sort key)."""
+    if isinstance(term, str):
+        return '?' if term.startswith('?') else term
+    return '(' + ','.join(body_shape(c) for c in term) + ')'
+
+
+def shape_key(form):
+    """A form's shape with every variable blanked to '?' and every name to '_'."""
+    if isinstance(form, str):
+        return '?' if form.startswith('?') else '_'
+    return '(' + ','.join(shape_key(c) for c in form) + ')'
+
+
+_KEY_REL = frozenset({'true', 'next', 'init', 'does', 'legal', 'goal', 'terminal', 'role', 'distinct',
+                      'not', 'or', 'and', 'sees', 'base', 'input', '<='})
+
+
+def _conditions(body, word='and'):
+    """The parts of a list joined by `word` (a rule's conditions by `and`), with the same word inside it taken apart."""
+    for t in body:
+        if isinstance(t, tuple) and (t[0] == word or t[0] in ('and', 'or') and len(t) == 2):
+            yield from _conditions(t[1:], word)
+        else:
+            yield t
+
+
+def category_names(forms):
+    """`forms` with every name put in its GDL category: relation constants get 'r:', function
+    constants 'f:', object constants 'o:' (numbers and the GDL keywords stay as they are). GDL keeps
+    the three categories apart, so this is the same game. It stops any step from matching names
+    across categories: a fluent, an action or a constant that shares a relation's name."""
+    def obj(t):
+        if t.startswith('?') or t.lstrip('-').isdigit():
+            return t
+        return 'o:' + t
+
+    def term(t):
+        if isinstance(t, str):
+            return obj(t)
+        return ('f:' + t[0],) + tuple(term(c) for c in t[1:])
+
+    def lit(t):
+        if isinstance(t, str):
+            # `knows(P, X)`: X is any condition; `p` and `(p)` are the same condition, so both are read as `(p)`
+            return t if t in _KEY_REL or t.startswith('?') else ('r:' + t,)
+        h = t[0]
+        if h in ('and', 'or'):                      # taken apart where nested; with one part, that part
+            parts = tuple(lit(c) for c in _conditions(t[1:], h))
+            return parts[0] if len(parts) == 1 else (h,) + parts
+        if h == 'not':
+            return (h,) + tuple(lit(c) for c in t[1:])
+        if h == 'knows' and len(t) in (2, 3):       # GDL-III: its last argument is a condition, not a term
+            return (h,) + tuple(term(c) for c in t[1:-1]) + (lit(t[-1]),)
+        if h in _KEY_REL:
+            return (h,) + tuple(term(c) for c in t[1:])
+        return ('r:' + h,) + tuple(term(c) for c in t[1:])
+    out = []
+    for f in forms:
+        if isinstance(f, tuple) and f and f[0] == '<=':
+            out.append(('<=', lit(f[1])) + tuple(lit(g) for g in _conditions(f[2:])))
+        else:
+            out.append(lit(f))
+    return out
+
+
+def copies(defs, forms, apart=None):
+    """{helper: the one name for it and its copies}: the coarsest classes in which helpers have the same rules once
+    every helper is written as its class, so a copy may call the original, itself, or another copy. The renamed rules
+    are compared in their normal form, a repeated one once. `apart` ({helper: label}) keeps helpers whose labels
+    differ apart."""
+    label, memo = {name: (apart or {}).get(name, '') for name in defs}, {}
+    first = {}
+    for name in sorted(defs):
+        first.setdefault(label[name], name)
+    rep = {name: first[label[name]] for name in defs}
+
+    def text(form):
+        if form not in memo:
+            memo[form] = _normal_text(form)
+        return memo[form]
+    while True:
+        says = {name: (rep[name], tuple(sorted({text(_rename(forms[i], rep)) for i in d})))
+                for name, d in defs.items()}
+        first = {}
+        for name in sorted(defs):
+            first.setdefault(says[name], name)
+        now = {name: first[says[name]] for name in defs}
+        if len(set(now.values())) == len(set(rep.values())):
+            return now
+        rep = now
+
+
+def _normal_text(form):
+    """A statement's normal form as text."""
+    return repr(canonical_body(form[1], form[2:]) if form[0] == '<=' else form)
+
+
+def without_copies(forms):
+    """(`forms` with one name for each helper and its copies, {position: position of the statement that then says the
+    same}). A helper written twice under two names is one definition, so it is read once: the callers of either then
+    share it, as they do where it is written once. A table (facts only) counts too, and so does any statement written
+    twice. Conditions that one rule alone states through a name, and nothing else in its body, are that rule's own: such
+    names stay apart for different rules, or two rules that happen to ask the same would be tied together. `forms` have
+    their names in categories (`category_names`)."""
+    defs, callers = collections.defaultdict(set), collections.defaultdict(set)
+    for i, f in enumerate(forms):
+        name = (f[1] if f[0] == '<=' else f)[0]
+        if name.startswith('r:'):
+            defs[name].add(i)
+    for i, f in enumerate(forms):
+        if f[0] == '<=':
+            for name in _atoms_in(f[2:], set()) & set(defs):
+                callers[name].add(i)
+
+    def stated_for(name):
+        """The one rule that states conditions through `name` alone, once copies share a name, or None."""
+        rules = {_normal_text(_rename(forms[i], rep)) for i in callers[name]}
+        rule = forms[min(callers[name])] if len(rules) == 1 else ()
+        return rules.pop() if len(rule) == 3 and rule[2][0] == name and any(
+            forms[i][0] == '<=' for i in defs[name]) else None
+    apart = {name: '' for name in defs}
+    while True:
+        rep, same = copies(defs, forms, apart), collections.defaultdict(set)
+        for name, one in rep.items():
+            same[one].add(name)
+        split = {}
+        for names in same.values():
+            rules = {name: stated_for(name) for name in names if callers[name]}         # an unused name decides nothing
+            if None not in rules.values() and len(set(rules.values())) > 1:
+                split.update({name: rules.get(name, 'unused') for name in names})
+        if not split:
+            break
+        apart = {name: apart[name] + repr(split.get(name, '')) for name in defs}
+    new, first, twin = [_rename(f, rep) for f in forms], {}, {}
+    for i, f in enumerate(new):
+        if first.setdefault(_normal_text(f), i) != i:
+            twin[i] = first[_normal_text(f)]
+    return new, twin
+
+
+def _head_name(form):
+    head = form[1] if form[0] == '<=' else form
+    return head if isinstance(head, str) else head[0]
+
+
+def with_twins(grouping, twin, nodes):
+    """`grouping` with each statement left out by `without_copies` put beside the one that says the same: in the groups,
+    in the candidates an experiment deletes, and in the notes that list statements. info['copies'] = {helper: one
+    name for it and its copies}, in the caller's names, and info['twins'] = {statement: the one that says the same}: an
+    experiment treats them as one (`v2.OwnershipIndex`)."""
+    if not twin:
+        return grouping
+    more = collections.defaultdict(list)
+    for i, k in twin.items():
+        more[nodes[k].node_id].append(nodes[i].node_id)
+
+    def beside(x):
+        if isinstance(x, (set, frozenset)) and all(isinstance(s, str) for s in x):
+            return type(x)(x).union(*(more.get(s, ()) for s in x))
+        if isinstance(x, list) and any(isinstance(s, str) and s in more for s in x):
+            return sorted([*x, *(t for s in x for t in more.get(s, ()))])
+        if isinstance(x, (list, tuple)):
+            return type(x)(beside(y) for y in x)
+        if isinstance(x, dict):
+            return dict({k: beside(v) for k, v in x.items()}, **{t: beside(v) for k, v in x.items()
+                                                                 for t in more.get(k, ())})
+        return x
+    from lgref.identify.v2 import Candidate
+    for part in ('groups', 'core', 'contexts'):
+        if hasattr(grouping, part):
+            setattr(grouping, part, beside(list(getattr(grouping, part))))
+    if hasattr(grouping, 'candidates'):
+        grouping.candidates = [Candidate(beside(c.core), beside(c.shared), c.level, c.context)
+                               for c in grouping.candidates]
+    grouping.info, one = {k: beside(v) for k, v in grouping.info.items()}, {}
+
+    def find(name):
+        while one.get(name, name) != name:
+            name = one[name]
+        return name
+    for i, k in twin.items():
+        if nodes[i].head_kind in ('derived', 'fact'):
+            a, b = sorted(find(_head_name(nodes[j].raw)) for j in (i, k))
+            one[b] = a
+    grouping.info['copies'] = {name: find(name) for name in sorted(one)}
+    grouping.info['twins'] = {nodes[i].node_id: nodes[k].node_id for i, k in sorted(twin.items())}
+    grouping.node_ids = list(grouping.node_ids) + [nodes[i].node_id for i in twin]
+    return grouping
+
+
+def ranked_nodes(forms):
+    """The statements of `forms` (see `standard_form`), normalized inside the scope, with content ids."""
+    from lgref.identify import clauses
+    with scope():
+        vocabulary = clauses.Vocabulary.derive(forms)
+        plain = [clauses.ClauseNode(i, form, vocabulary) for i, form in enumerate(forms)]
+        ids = rank_ids(plain)
+        out = []
+        for i, form in enumerate(forms):
+            n = RankedNode(i, form, vocabulary)
+            n._rid = ids[i]
+            out.append(n)
+    return out
+
+
+def _remap(x, m):
+    from lgref.identify.v2 import Candidate
+    if isinstance(x, str):
+        return m.get(x, x)
+    if isinstance(x, frozenset):
+        return frozenset(_remap(y, m) for y in x)
+    if isinstance(x, set):
+        return {_remap(y, m) for y in x}
+    if isinstance(x, list):
+        return [_remap(y, m) for y in x]
+    if isinstance(x, tuple):
+        return tuple(_remap(y, m) for y in x)
+    if isinstance(x, dict):
+        return {_remap(k, m): _remap(v, m) for k, v in x.items()}
+    if isinstance(x, Candidate):
+        return Candidate(_remap(x.core, m), _remap(x.shared, m), x.level, x.context)
+    return x
+
+
+def map_back(grouping, ranked, nodes):
+    """`grouping` (over content ids) with every id replaced by the caller's original id."""
+    m = {r.node_id: o.node_id for r, o in zip(ranked, nodes)}
+    grouping.groups = [frozenset(_remap(g, m)) for g in grouping.groups]
+    grouping.core = [frozenset(_remap(g, m)) for g in grouping.core]
+    grouping.node_ids = [m.get(i, i) for i in grouping.node_ids]
+    grouping.info = _remap(grouping.info, m)
+    by_position = {r.index: o.index for r, o in zip(ranked, nodes)}
+    for name in ('views', 'set_aside'):                 # positions, not ids
+        if grouping.info.get(name):
+            grouping.info[name] = sorted(by_position[i] for i in grouping.info[name])
+    if hasattr(grouping, 'candidates'):
+        grouping.candidates = [_remap(c, m) for c in grouping.candidates]
+        grouping.contexts = [_remap(c, m) for c in grouping.contexts]
+    return grouping
+
+
+def _ranked_class():
+    from lgref.identify.clauses import ClauseNode
+
+    class RankedNode(ClauseNode):
+        """A ClauseNode whose id is its content id (piece 2)."""
+        __slots__ = ('_rid',)
+
+        @property
+        def node_id(self):
+            try:
+                return self._rid
+            except AttributeError:
+                return ClauseNode.node_id.fget(self)
+    return RankedNode
+
+
+RankedNode = _ranked_class()
+
+
+def fluent(node):
+    """The fluent a `next` rule sets, else None; None too for `next(F)`, which sets any."""
+    head = node.raw[1] if isinstance(node.raw, tuple) and node.raw[0] == '<=' else node.raw
+    if not (isinstance(head, tuple) and head[0] == 'next'):
+        return None
+    name = head[1][0] if isinstance(head[1], tuple) else head[1]
+    return None if name.startswith('?') else name
+
+
+def any_fluent(node):
+    """(sets, reads): does a statement set, or read, any fluent whatever (`next(F)`, `true(F)`)?
+    A statement that only passes something on does not count, because the reading the grouping uses already sees
+    through it: `next(F) :- does(R, M) & after(F, R, M)`, whose fluents the rules for `after` name, and
+    `holds(F) :- true(F)`, which is `true` by another name."""
+    raw = node.raw
+    head, body = (raw[1], raw[2:]) if isinstance(raw, tuple) and raw[0] == '<=' else (raw, ())
+
+    def variable(t):
+        return isinstance(t, str) and t.startswith('?')
+
+    def reads(t):
+        return isinstance(t, tuple) and (t[0] == 'true' and variable(t[1]) or any(reads(x) for x in t[1:]))
+    sets = isinstance(head, tuple) and head[0] == 'next' and variable(head[1]) and not any(
+        isinstance(t, tuple) and t[0] in node.body_predicates and head[1] in t[1:] for t in body)
+    alias = isinstance(head, tuple) and node.head_kind == 'derived' and head[0] != 'sees' and len(body) == 1 \
+        and isinstance(body[0], tuple) and body[0][0] == 'true' and body[0][1] in head[1:]
+    return sets, not alias and any(reads(t) for t in body)
+
+
+def shared_rules(families, nodes):
+    """Piece 11's exception: the statements whose family comes before their own move. `families` maps
+    statement ids to their family (`v2.action_families`). A family is a rule of the game when
+    - all its statements are `next` rules for one fluent;
+    - at least FAMILY_MOVES moves, and more than half of the moves the game has `legal` rules for, share it;
+    - no other `next` rule for that fluent reads one of those moves."""
+    moves = {n.action_type for n in nodes if n.head_kind == 'legal' and n.action_type}
+    members = collections.defaultdict(list)
+    for n in nodes:
+        if n.node_id in families:
+            members[families[n.node_id]].append(n)
+    out = set()
+    for family in members.values():
+        read = set().union(*(n.actions_read for n in family))
+        about = {fluent(n) for n in family}
+        if None in about or len(about) > 1 or len(read) < FAMILY_MOVES or 2 * len(read) <= len(moves):
+            continue
+        ids = {n.node_id for n in family}
+        if all(n.node_id in ids for n in nodes if fluent(n) in about and read & set(n.actions_read)):
+            out |= ids
+    return out
+
+
+def join_frames(groups, nodes, setup):
+    """Piece 11: each shared rule's group takes in the groups that hold no other fluent's `next` rules, at
+    least one of that fluent's, and no statement about a single move."""
+    from lgref.identify import v2
+    by, setup = {n.node_id: n for n in nodes}, set(setup)
+    shared = shared_rules(v2.action_families(nodes), nodes)
+    keys = v2.rule_keys(nodes, exclusions=True, parts=True)
+    groups = [set(g) for g in groups]
+    for f in sorted({fluent(by[s]) for s in shared}):
+        home = [g for g in groups if any(s in shared and fluent(by[s]) == f for s in g)]
+        if len(home) != 1:
+            continue
+        for g in groups:
+            if g is not home[0] and g != setup and not any(s in keys or any_fluent(by[s])[0] for s in g) \
+                    and {fluent(by[s]) for s in g} - {None} == {f}:
+                home[0] |= g
+                g.clear()
+    return [g for g in groups if g]
+
+
+def named_by_move(node, mentioned=()):
+    """The constants inside the move a statement permits or reads, also inside `or` and `and`. A move under `not`
+    counts only for what the statement also mentions elsewhere (`mentioned`): the queen's square stays hers
+    unless she moves; but "the number of farms stays unless one is built" is about no single thing, as in
+    every earlier version (counting it lost four homestead rules in the removal check)."""
+    out, denied = set(), set()
+
+    def constants(term, into):
+        if isinstance(term, str):
+            if not term.startswith('?'):
+                into.add(term)
+        else:
+            for part in term[1:]:
+                constants(part, into)
+
+    def moves(term, into):
+        if isinstance(term, tuple) and term[0] in ('not', 'or', 'and'):
+            for part in term[1:]:
+                moves(part, denied if term[0] == 'not' else into)
+        elif isinstance(term, tuple) and term[0] in ('legal', 'does') and len(term) > 2:
+            constants(term[2], into)
+    raw = node.raw
+    for term in raw[1:] if isinstance(raw, tuple) and raw[0] == '<=' else (raw,):
+        moves(term, out)
+    return out | denied & set(mentioned)
+
+
+def carriers(nodes):
+    """Ids of the statements that set the state (`next` rules, and helpers read as such) and of every helper
+    one of them uses, directly or through other helpers."""
+    defines = collections.defaultdict(list)
+    for n in nodes:
+        if n.head_kind == 'derived' and n.head_predicate:
+            defines[n.head_predicate].append(n)
+    todo = [n for n in nodes if n.fluents_written and n.head_kind != 'fluent_init' or n.head_kind == 'fluent_write']
+    seen = {n.node_id for n in todo}
+    while todo:
+        for name in todo.pop().body_predicates:
+            for n in defines.get(name, ()):
+                if n.node_id not in seen:
+                    seen.add(n.node_id)
+                    todo.append(n)
+    return seen
+
+
+def whole_definitions(pieces, nodes):
+    """The pieces, those that share a definition joined: all cases of one relation stay in one group, as
+    `v2.definitions_whole` requires of the whole game."""
+    from lgref.identify import v2
+    name = {n.node_id: n.head_predicate for n in nodes if n.head_kind not in v2._NOT_DEFINITIONS}
+    out = []
+    for piece in pieces:
+        names, joined = {name.get(s) for s in piece} - {None}, set(piece)
+        for other in [o for o in out if names & {name.get(s) for s in o}]:
+            out.remove(other)
+            joined |= other
+        out.append(joined)
+    return [frozenset(p) for p in out]
+
+
+def users_in(nodes):
+    """{statement: the statements that use the relation it defines}. Unlike `v2.callers_of`, facts count."""
+    from lgref.identify import v2
+    by_name = collections.defaultdict(set)
+    for n in nodes:
+        for name in n.body_predicates:
+            by_name[name].add(n.node_id)
+    return {n.node_id: by_name[n.head_predicate] if n.head_kind not in v2._NOT_DEFINITIONS else set()
+            for n in nodes}
+
+
+def gather(pieces, nodes, users):
+    """The pieces, each one all of whose users among them are in ONE other piece joined to it, until nothing
+    changes: what a board state records is one rule, not a piece for each mark. A piece that is mostly facts (a
+    table) stays apart, unless it is a single statement. No joined piece has LARGE statements or more, which would
+    undo the division: of the joins that would make one, those that bring the most statements (a piece with all
+    that joins it) are left out, until it is smaller; pieces that use only each other come apart last. Each round
+    joins all such pieces at once: no order."""
+    facts = {n.node_id for n in nodes if n.head_kind == 'fact'}
+    pieces = [set(p) for p in pieces]
+    while True:
+        to = {}
+        for k, piece in enumerate(pieces):
+            use = set().union(*(users[s] for s in piece)) - piece
+            where = [j for j, other in enumerate(pieces) if j != k and use & other]
+            if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)):
+                to[k] = where[0]
+        while True:
+            root = list(range(len(pieces)))
+
+            def find(k):
+                while root[k] != k:
+                    k = root[k]
+                return k
+            for a, b in to.items():
+                low, high = sorted((find(a), find(b)))
+                root[high] = low
+            joined = collections.defaultdict(list)
+            for k in range(len(pieces)):
+                joined[find(k)].append(k)
+            large = [ks for ks in joined.values() if len(ks) > 1 and sum(len(pieces[k]) for k in ks) >= LARGE]
+            if not large:
+                break
+            for ks in large:
+                way = {}
+                for k in ks:                            # the joins that k comes along with
+                    way[k], at = [], k
+                    while at in to and at not in way[k]:
+                        way[k].append(at)
+                        at = to[at]
+                circle = {k for k in ks if k in to and k in way[to[k]]}     # pieces that use only each other
+                brings = {j: sum(len(pieces[k]) for k in ks if j in way[k])
+                          for j in ks if j in to and j not in circle} or {j: len(pieces[j]) for j in circle}
+                for j in [j for j in brings if brings[j] == max(brings.values())]:
+                    del to[j]
+        if not to:
+            return [frozenset(p) for p in pieces]
+        pieces = [set().union(*(pieces[k] for k in ks)) for ks in joined.values()]
+
+
+def divide(groups, nodes, seed, view=None):
+    """Piece 12: every group of LARGE or more statements, none of them about a single move (read in `view`, the
+    reading the grouping used), in the pieces the consensus finds in it alone.
+    1. The consensus leaves some statements in no piece; they are placed by the step that places such statements
+       in the whole game (`v2.attach`).
+    2. Pieces that share a definition are joined (`whole_definitions`), then a piece used by one other piece only
+       joins it (`gather`).
+    3. A piece of one statement goes to the one group or piece that holds all its users.
+    The group stays whole if it has fewer than two pieces of two or more statements, or if a piece of one
+    statement has nowhere to go. Every statement stays in a group. All decided on the groups as given."""
+    from lgref.identify import cluster, v2
+    from lgref.identify.graph import ClauseGraph
+    keys = v2.rule_keys(view if view is not None else nodes, exclusions=True, parts=True)
+    groups = [frozenset(g) for g in groups]
+    large = {g for g in groups if len(g) >= LARGE and not any(s in keys for s in g)}
+    users, links, parts = users_in(nodes), None, {}
+    for g in large:
+        part = [n for n in nodes if n.node_id in g]
+        pieces = [frozenset(p) for p in v2.consensus_partition(part, v2.co_assignment(part, seed=seed))]
+        left = sorted(g.difference(*pieces)) if pieces else []
+        if left:
+            links = links or cluster.weighted_graph(ClauseGraph(list(nodes)), v2.WEIGHTS)
+            pieces = [frozenset(p) for p in v2.attach(
+                pieces + [frozenset([s]) for s in left], frozenset(), [n.node_id for n in part], links,
+                texts=v2.structural_keys(nodes), strict=True, secondary=True, pool_unkeyed=set(),
+                pool_nodes=nodes)[0]]
+        pieces = gather(whole_definitions(pieces, part), part, users)
+        if sum(len(p) > 1 for p in pieces) > 1:
+            parts[g] = pieces
+
+    def home(s, among):
+        """The one group of `among` (without s) that holds all users of s, or None."""
+        found = [h for h in among if s not in h and users[s] <= h] if users[s] else []
+        return found[0] if len(found) == 1 else None
+    while True:
+        level = [p for g in groups for p in parts.get(g, [g]) if len(p) > 1 or g not in parts]
+        stuck = [g for g in parts if any(len(p) == 1 and home(*p, level) is None for p in parts[g])]
+        if not stuck:
+            break
+        for g in stuck:                                     # a lone statement with nowhere to go: left whole,
+            del parts[g]                                    # which can take away another one's home
+    lone, out = [s for pieces in parts.values() for p in pieces if len(p) == 1 for s in p], list(level)
+    for s in lone:
+        out[level.index(home(s, level))] |= {s}
+    if set().union(*out) != set().union(*groups):
+        raise ValueError('dividing a group lost a statement')
+    return out
+
+
+def place_stays(view, groups):
+    """Piece 12: a `next` rule by which a fluent stays unless a move or something else happens (homestead's flock stays
+    unless sheep are bought, wolves come or lambs are born) leaves a group about a move (one with a `next` rule that
+    reads a move) for the one other group that sets the same fluent, with the definitions of what else it denies that
+    nothing else in its group uses, unless two such rules that part want them. Those definitions also leave a group
+    about a move if the rule is with its fluent already. Not if a single statement would be left. All decided on
+    the groups as given."""
+    from lgref.identify import v2
+    keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [frozenset(g) for g in groups]
+    by, defs, users = {n.node_id: n for n in view}, collections.defaultdict(set), collections.defaultdict(set)
+    for n in view:
+        if n.head_kind == 'derived':
+            defs[n.head_predicate].add(n.node_id)
+        for name in n.body_predicates:
+            users[name].add(n.node_id)
+
+    def about_move(g):
+        return any(s in keys and by[s].fluents_written and _reads_move_plainly(by[s]) for s in g)
+    stays = {}                                  # (from, to) -> the statements that move, and what they deny
+    for k, g in enumerate(groups):
+        for s in sorted(g):
+            other, f = _denied_helpers(by[s]), by[s].fluents_written
+            if not other or not f and s not in keys:
+                continue
+            to = [h for h, q in enumerate(groups) if h != k and not about_move(q) and any(
+                x != s and by[x].fluents_written == f and by[x].head_kind != 'fluent_init' for x in q)
+                  ] if about_move(g) and len(f) == 1 and s in keys else []
+            if len(to) == 1:
+                left = stays.setdefault((k, to[0]), (set(), set()))
+                left[0].add(s)
+                left[1].update(other)
+            elif not about_move(g):             # it is with its fluent already: only what it denies may be elsewhere
+                for h, q in enumerate(groups):
+                    if h != k and about_move(q) and any(defs[name] & q for name in other):
+                        stays.setdefault((h, k), (set(), set()))[1].update(other)
+    moves = []
+    for (k, h), (go, other) in stays.items():
+        rivals = set().union(*(o for (a, b), (_go, o) in stays.items() if a == k and b != h))
+        moves.append((go.union(*(defs[name] & groups[k] for name in other - rivals
+                                 if users[name] & groups[k] <= go | defs[name])), h))
+    return moved(groups, [(go, h) for go, h in moves if go])
+
+
+def _body(node):
+    raw = node.raw
+    return raw[2:] if isinstance(raw, tuple) and raw[0] == '<=' else ()
+
+
+def _has_move(term):
+    return isinstance(term, tuple) and (term[0] == 'does' or any(_has_move(x) for x in term[1:]))
+
+
+def _reads_move_plainly(node):
+    return any(_has_move(t) and t[0] != 'not' for t in _body(node))
+
+
+def _denied_helpers(node):
+    """The helpers a statement denies beside a denied move; empty if it reads a move plainly or denies none."""
+    no = [t[1] for t in _body(node) if isinstance(t, tuple) and t[0] == 'not']
+    if _reads_move_plainly(node) or not any(_has_move(t) for t in no):
+        return set()
+    return {t[0] if isinstance(t, tuple) else t for t in no if not _has_move(t)} & set(node.body_predicates)
+
+
+def join_endings(view, groups):
+    """Piece 12: groups of two or more that are mostly `terminal` and `goal` statements and share a helper are one
+    group, and it takes in the endings of a group that is mostly other statements, if one of them uses a helper
+    that it uses: "a line ends the game" and "a line wins" are one ending, and the definition of a line stays
+    apart. A helper without arguments that only endings use (`open`: the board is not full) goes with them, and
+    counts as part of the ending in a group with two or more endings. Not if a single statement would be left, or
+    if two such groups that share nothing could take them. All decided on the groups as given; read in `view`,
+    where a helper that only repeats `true` is none."""
+    ends = {n.node_id: n for n in view if n.head_kind in ('terminal', 'goal')}
+    groups = [frozenset(g) for g in groups]
+    helpers = {n.head_predicate for n in view if n.head_kind == 'derived'}
+
+    def uses(g):
+        return set().union(*(ends[s].body_predicates for s in g & set(ends))) & helpers
+
+    def facts(g):
+        """The definitions in `g` of helpers without arguments that only endings use."""
+        out = set()
+        for name in uses(g):
+            of = {n.node_id for n in view if n.head_kind == 'derived' and n.head_predicate == name}
+            if of <= g and all(len(_head(n)) == 1 for n in view if n.node_id in of) \
+                    and {n.node_id for n in view if name in n.body_predicates} <= set(ends):
+                out |= of
+        return out
+    homes, rest = [], []
+    for g in groups:
+        own = g & set(ends)
+        (homes if 2 * len(own | (facts(g) if len(own) > 1 else set())) > len(g) > 1 else rest).append(g)
+    joined = []                                 # [statements, helpers its endings use]
+    for g in homes:
+        near = [h for h in joined if h[1] & uses(g)]
+        joined = [h for h in joined if h not in near] + [
+            [g.union(*(h[0] for h in near)), uses(g).union(*(h[1] for h in near))]]
+    out = []
+    for g in rest:
+        go = g & set(ends)
+        near = [h for h in joined if h[1] & uses(g)] if go else []
+        go |= facts(g) if go else set()
+        if len(near) == 1 and len(g - go) > 1:
+            near[0].append(go)
+            g = g - go
+        out.append(g)
+    return out + [h[0].union(*h[2:]) for h in joined]
+
+
+def made(groups, moves):
+    """The ones of `moves`, a list of (statements, index of the group they go to), that are made, all at once, so
+    that no order decides. Where moves cannot all be made, the larger set goes and equal ones stay: when two want a
+    statement in different groups, and when together they would leave a group with a single statement (then the
+    smallest of them stay, until it is left with none or with more than one). A move that stays blocks no other."""
+    moves = list({(frozenset(d), h) for d, h in moves})
+    while True:
+        now = []
+        for size in sorted({len(d) for d, _h in moves}, reverse=True):
+            free = [(d, h) for d, h in moves if len(d) == size and not any(d & e and k != h for e, k in now)]
+            now += [(d, h) for d, h in free if not any(d & e and k != h for e, k in free)]
+        stay = []
+        for g, new in zip(groups, _after(groups, now)):
+            if len(new) == 1 and len(g) > 1:
+                leave = [(d, h) for d, h in now if d & g and not d & new]
+                stay += [m for m in leave if len(m[0]) == min(len(d) for d, _h in leave)]
+        if not stay:
+            return now
+        moves = [m for m in moves if m not in stay]
+
+
+def _after(groups, moves):
+    """`groups`, each at its place, once `moves` are made."""
+    return [(set(g).difference(*(d for d, h in moves if h != k))).union(*(d for d, h in moves if h == k))
+            for k, g in enumerate(groups)]
+
+
+def moved(groups, moves):
+    """`groups` after those of `moves` that can be made together (`made`)."""
+    return [frozenset(g) for g in _after(groups, made(groups, moves)) if g]
+
+
+def _to_their_users(view, groups):
+    """One round of `with_their_users`, decided on the groups as given."""
+    from lgref.identify import v2
+    keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [frozenset(g) for g in groups]
+    by, defs = {n.node_id: n for n in view}, collections.defaultdict(set)
+    for n in view:
+        if n.head_kind in ('derived', 'fact') and n.head_predicate and n.head_predicate != 'sees':
+            defs[n.head_predicate].add(n.node_id)
+    users = collections.defaultdict(set)
+    for n in view:
+        for name in n.body_predicates:
+            users[name].add(n.node_id)
+    name_of = {s: name for name, d in defs.items() for s in d}
+    helper = {s for s in name_of if by[s].head_kind == 'derived'}
+    idle = set()                                # helpers used by nothing, such as aliases the reading sees through
+    while True:
+        more = {s for s in helper if not users[name_of[s]] - defs[name_of[s]] - idle}
+        if more == idle:
+            break
+        idle = more
+    moves = []
+    for k, g in enumerate(groups):           # the parts of g that calls and state facts connect, tables aside
+        live = [s for s in sorted(g) if s in by and by[s].head_kind != 'fact']
+        up = {s: s for s in live}
+
+        def find(s):
+            while up[s] != s:
+                s = up[s]
+            return s
+        sets, free = collections.defaultdict(set), {s: any_fluent(by[s]) for s in live}
+        for s in live:
+            for f in by[s].fluents_written:
+                sets[f].add(s)
+        sets_any = {s for s in live if free[s][0]}
+        for s in live:
+            near = set().union(*(defs[c] for c in by[s].body_predicates if c in defs)) & set(live)
+            near = near.union(*(sets[f] for f in by[s].fluents_read))
+            if by[s].fluents_read or free[s][1]:
+                near = near.union(sets_any, *(sets.values() if free[s][1] else ()))
+            if s in name_of:
+                near |= defs[name_of[s]] & set(live)
+            for t in near:
+                a, b = sorted((find(s), find(t)))
+                up[b] = a
+        parts = collections.defaultdict(set)
+        for s in live:
+            parts[find(s)].add(s)
+        for part in parts.values():
+            if g - idle <= part or not part <= helper or any(s in keys for s in part):
+                continue
+            defined = set().union(*(defs[name_of[s]] for s in part))        # wherever they are
+            use = set().union(*(users[name_of[s]] for s in part)) - defined - idle
+            to = [h for h, q in enumerate(groups) if use and use <= q]
+            if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \
+                    and not any(q - idle and q - idle <= defined for q in groups):
+                moves.append((defined, to[0], use))
+    return moved(groups, _following(groups, moves))
+
+
+def _following(groups, moves):
+    """`moves`, a list of (helpers, index of the group of their users, those users), as (helpers, group): helpers whose
+    users all move in the same round go where these go. Given up are a move that cannot be made once others follow it,
+    and moves that follow each other in a circle (not the ones that only follow a move of the circle)."""
+    while True:
+        first = made(groups, [(d, h) for d, h, _use in moves])
+        ends, seen = {(frozenset(d), h): h for d, h, _use in moves}, []
+        while ends not in seen:
+            seen.append(ends)
+            goes = collections.defaultdict(set)
+            for m in first:
+                for s in m[0]:
+                    goes[s].add(ends[m])
+            at = collections.defaultdict(set)
+            for d, h, use in moves:
+                at[(frozenset(d), h)].update(*(goes.get(s, {h}) for s in use))
+            ends = {m: min(to) if len(to) == 1 else m[1] for m, to in at.items()}
+        circle = seen[seen.index(ends):]
+        lost = [m for m in ends if len({e[m] for e in circle}) > 1]
+        if lost:
+            after = {(frozenset(d), h): {m for m in first if m[0] & use} for d, h, use in moves}
+
+            def reached(m):
+                out, stack = set(), [m]
+                while stack:
+                    for x in after[stack.pop()] - out:
+                        out.add(x)
+                        stack.append(x)
+                return out
+            lost = [m for m in lost if m in reached(m)] or lost
+        if not lost:
+            last = made(groups, [(d, h) for (d, _h), h in ends.items()])
+            lost = [m for m in first if (m[0], ends[m]) not in last]
+            if not lost:
+                return last
+        moves = [(d, h, use) for d, h, use in moves if (frozenset(d), h) not in lost]
+
+
+def with_their_users(view, groups):
+    """Piece 13: helpers go where they are used. A connected set of helper definitions (they call each other, or
+    one sets a state fact another reads) that the rest of its group neither uses nor serves goes to the one group
+    that holds all its users: what "one step in a direction" means belongs with the moves, not with the score it
+    was grouped with. The facts of a table are no company, nor is a helper that nothing uses, such as an alias the
+    reading sees through: a calculation beside the numbers it uses goes to its users, the numbers stay. A
+    definition that is a whole group stays, and so does a set with a statement about a single move; no single
+    statement is left. Each round is decided on the groups as given, and rounds follow until nothing changes, or
+    until a grouping comes back."""
+    seen = []
+    while set(map(frozenset, groups)) not in seen:
+        seen.append(set(map(frozenset, groups)))
+        groups = _to_their_users(view, groups)
+    return groups
+
+
+def place_endings(nodes, groups):
+    """Piece 12: a lone `terminal` or `goal` statement joins the one group of two or more that holds such
+    statements, if one of them reads a fluent it reads: the pile is empty, so the game is over and the player who
+    emptied it wins. Otherwise it is left to `v23_lone.place_lone`. All decided on the groups as given."""
+    from lgref.identify import v23_lone
+    ends = {n.node_id for n in nodes if n.head_kind in ('terminal', 'goal')}
+    groups, reads = [frozenset(g) for g in groups], v23_lone.Flow(nodes).reads
+    homes = [g for g in groups if len(g) > 1 and g & ends]
+    if len(homes) != 1:
+        return groups
+    lone = {s for g in groups if len(g) == 1 for s in g & ends
+            if any(reads.get(s, set()) & reads.get(e, set()) for e in homes[0] & ends)}
+    return [g | lone if g == homes[0] else g for g in groups if not (len(g) == 1 and g <= lone)]
+
+
+def _head(node):
+    """A statement's conclusion as a tuple: its name, then its arguments."""
+    head = node.raw[1] if isinstance(node.raw, tuple) and node.raw[0] == '<=' else node.raw
+    return head if isinstance(head, tuple) else (head,)
+
+
+def place_state_helpers(view, groups):
+    """Piece 12: a fluent all of whose `next` rules are in one group about no move, and whose readers outside it
+    are all helpers without arguments whose own conditions read no other fluent, takes those
+    helper definitions in: `repeated` is one fact about the record of seen positions, so it belongs with the
+    rules that keep the record, not with the ending that uses it. A helper with an argument says something about
+    a player or a thing (`ahead(P)` compares scores, and belongs to winning) and stays. So does one whose group
+    would keep a single statement, or that is in several groups. Copies move together. Decided on the groups as
+    given; read in `view`."""
+    from lgref.identify import v2
+    keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [set(g) for g in groups]
+    where, defs = collections.defaultdict(set), collections.defaultdict(set)
+    reads, writes = collections.defaultdict(set), collections.defaultdict(set)
+    for k, g in enumerate(groups):
+        for s in g:
+            where[s].add(k)
+    named = {f for n in view for f in n.fluents_written}
+    free = {n.node_id: any_fluent(n) for n in view}
+    for n in view:
+        for f in named if free[n.node_id][1] else n.fluents_read:
+            reads[f].add(n.node_id)
+        sets = n.fluents_written if n.head_kind != 'fluent_init' else ()
+        for f in named if free[n.node_id][0] else sets:
+            writes[f].add(n.node_id)
+        if n.head_kind == 'derived' and n.head_predicate:
+            defs[n.head_predicate].add(n.node_id)
+    by, moves = {n.node_id: n for n in view}, []
+    of = {s: name for name, d in defs.items() for s in d}
+    for f in sorted(writes):
+        at = set().union(*(where[s] for s in writes[f]))
+        outside = {s for s in reads[f] if where[s] != at}
+        if len(at) != 1 or not outside or not outside <= set(of):
+            continue
+        (home,) = at
+        members = set().union(*(defs[of[s]] for s in outside))
+        if any(s in keys for s in groups[home] | members) or any(
+                len(_head(by[s])) > 1 or by[s].fluents_written or free[s][1] or not by[s].fluents_read <= {f}
+                or len(where[s]) != 1 for s in members):
+            continue
+        moves.append((members, home))
+    while True:
+        after = [set(g) for g in groups]
+        for members, _home in moves:
+            for g in after:
+                g -= members
+        for members, home in moves:
+            after[home] |= members
+        alone = {k for k, g in enumerate(after) if len(g) == 1 and len(groups[k]) > 1}
+        kept = [m for m in moves if not any(k in alone for s in m[0] for k in where[s])]
+        if len(kept) == len(moves):
+            break
+        moves = kept                            # all that together would leave one statement behind stay
+    groups = after
+    return [frozenset(g) for g in groups if g]
+
+
+def place_waiting(nodes, view, groups):
+    """Piece 12: a `legal` rule whose move no statement reads, in a group about one other move that some
+    statement reads, goes to the one group that changes a fluent it reads; it stays if there are none or
+    several. The moves are read in `view` (the reading the grouping used), the fluents in `nodes`. All
+    decided on the groups as given."""
+    from lgref.identify import v2, v23_lone
+    keys, flow = v2.rule_keys(view, exclusions=True, parts=True), v23_lone.Flow(nodes)
+    effects = set().union(*(n.actions_read for n in view))
+    groups, moves = [set(g) for g in groups], []
+    for n in view:
+        s = n.node_id
+        if n.head_kind != 'legal' or not n.action_type or n.action_type in effects:
+            continue
+        home = [k for k, g in enumerate(groups) if s in g]
+        if len(home) != 1:
+            continue
+        others = {keys[x][0] for x in groups[home[0]] if x != s and x in keys}
+        writers = [k for k, g in enumerate(groups) if k != home[0]
+                   and any(flow.writes.get(x, set()) & flow.reads.get(s, set()) for x in g)]
+        if len(others) == 1 and others & effects and len(writers) == 1:
+            moves.append((s, home[0], writers[0]))
+    for s, old, new in moves:
+        groups[old].discard(s)
+        groups[new].add(s)
+    return [frozenset(g) for g in groups if g]
+
+
+def whole_table(name, subjects, owner, nodes):
+    """Piece 12: helper `name` has one statement for each of `subjects`; some statement uses it; and no
+    statement that uses it, directly or through other helpers, permits or reads a move those subjects belong
+    to (`owner`: subject -> its moves). A table nothing uses gives no sign of whose it is: split as before."""
+    if len(set(subjects)) < len(subjects):
+        return False
+    moves = set().union(*(owner[p] for p in subjects))
+    reach, used = {name}, False
+    while True:
+        users = [n for n in nodes if n.body_predicates & reach and n.head_predicate != name]
+        used = used or bool(users)
+        if any(moves & (set(n.actions_read) | ({n.action_type} if n.head_kind == 'legal' else set())) for n in users):
+            return False
+        more = {n.head_predicate for n in users if n.head_kind == 'derived' and n.head_predicate} - reach
+        if not more:
+            return used
+        reach |= more

@@ -1,0 +1,326 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B keeps coordinates and directions as clean fact tables and puts occupied/empty with the pawn moves that use them; A scatters those helpers.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: 'occupied' is attached to the coordinate list, away from the moves."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts: 'empty square' has nothing to do with the forward-direction table."
+    },
+    {
+     "group": "A3",
+     "reason": "Mostly good: the pawn move rule, but missing its empty-square helper."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: pure list of coordinates."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: pure table of forward directions."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: complete pawn move and capture rule with its occupancy tests."
+    }
+   ],
+   "skipped": 0
+  },
+  "P2": {
+   "verdict": "B",
+   "reason": "Both have an oversized move group, but B's tables are clean; A cuts dice-play helpers at arbitrary points and mixes them into fact tables.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Mixed: all-home test is a real idea, but it is joined to the player list."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts slightly: exact bear-off sits in the number table, away from bearing off."
+    },
+    {
+     "group": "A3",
+     "reason": "Hurts: the blocked-point rule is hidden in the list of points."
+    },
+    {
+     "group": "A4",
+     "reason": "Hurts: dice faces mixed with bear-off and two-dice lookahead helpers."
+    },
+    {
+     "group": "A5",
+     "reason": "Mixed: smaller move group, but lacks blocking, exact, over and lookahead conditions."
+    },
+    {
+     "group": "A6",
+     "reason": "Hurts: second-die lookahead joined to dice-slot persistence, split from its helpers."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: clean list of players."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: clean number table."
+    },
+    {
+     "group": "B3",
+     "reason": "Mixed: far too large, yet keeps moving, blocking, bearing off and both-dice logic complete."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: clean list of points."
+    },
+    {
+     "group": "B5",
+     "reason": "Helps: clean dice faces and comparison."
+    },
+    {
+     "group": "B6",
+     "reason": "Helps: small coherent group about dice remaining."
+    }
+   ],
+   "skipped": 0
+  },
+  "P3": {
+   "verdict": "B",
+   "reason": "B gives complete movement, no-legal-move loss, repetition and turn groups; A splits movement and mixes turn order with position codes and canmove.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: roles and squares mixed with step and sliding geometry, cut from piece moves."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts slightly: ending rule lacks the canmove definition it depends on."
+    },
+    {
+     "group": "A3",
+     "reason": "Mixed: piece moves together, but their step and slide definitions are elsewhere."
+    },
+    {
+     "group": "A4",
+     "reason": "Neutral: capture-to-hand mapping with gains is sensible."
+    },
+    {
+     "group": "A5",
+     "reason": "Hurts slightly: repetition rule lacks the square encoding it uses."
+    },
+    {
+     "group": "A6",
+     "reason": "Hurts slightly: hand updates lack the gains definition."
+    },
+    {
+     "group": "A7",
+     "reason": "Hurts: turn alternation, square encoding and canmove are three unrelated things."
+    },
+    {
+     "group": "B1",
+     "reason": "Mostly helps: basic board and player facts, though two kinds are joined."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: complete win, loss and draw rule including canmove."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: large but complete account of how pieces move and capture."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: clean table of what captured pieces become."
+    },
+    {
+     "group": "B5",
+     "reason": "Helps: complete fourfold repetition rule with position encoding."
+    },
+    {
+     "group": "B6",
+     "reason": "Helps: captured pieces entering the hand, complete."
+    },
+    {
+     "group": "B7",
+     "reason": "Helps: exactly the turn alternation rule."
+    }
+   ],
+   "skipped": 0
+  },
+  "P4": {
+   "verdict": "A",
+   "reason": "A has one whole placing-and-flipping rule and one whole scoring rule; B joins outflanking to winning and splits both rules.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: clean list of players."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: clean list of coordinates."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps: clean number table."
+    },
+    {
+     "group": "A4",
+     "reason": "Helps: clean table of directions."
+    },
+    {
+     "group": "A5",
+     "reason": "Helps: complete placement, outflanking and flipping rule, long but coherent."
+    },
+    {
+     "group": "A6",
+     "reason": "Helps: counting discs and deciding the winner stay together."
+    },
+    {
+     "group": "A7",
+     "reason": "Helps: game ends when neither player can place."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: disc counting joined to the player list and cut from scoring."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts slightly: 'occupied' tacked onto the coordinate list."
+    },
+    {
+     "group": "B3",
+     "reason": "Neutral: number table plus its less-than comparison is reasonable."
+    },
+    {
+     "group": "B4",
+     "reason": "Neutral: directions with shift helper is reasonable."
+    },
+    {
+     "group": "B5",
+     "reason": "Hurts badly: outflanking lines and winner scoring are unrelated rules."
+    },
+    {
+     "group": "B6",
+     "reason": "Mixed: placement-possible tests with game end, but 'flanks' is cut from 'closes'."
+    },
+    {
+     "group": "B7",
+     "reason": "Hurts slightly: placing and flipping without the outflanking definitions."
+    }
+   ],
+   "skipped": 0
+  },
+  "P5": {
+   "verdict": "A",
+   "reason": "A keeps selling with the mill bonus and final standing with the cloth bonus; B moves each bonus to a less related group.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Slightly hurts: roles joined to grain-price updates, though less mixed than B1."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: complete selling rule, including the mill bonus to grain price."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps: purely fame losses and fame persistence."
+    },
+    {
+     "group": "A4",
+     "reason": "Helps: complete final standing and winner rule with cloth bonus."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: mill bonus and roles mixed into grain-price updates."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts slightly: selling prices without the mill bonus definition."
+    },
+    {
+     "group": "B3",
+     "reason": "Hurts: end-of-game cloth bonus is not part of fame changes."
+    },
+    {
+     "group": "B4",
+     "reason": "Hurts slightly: standing lacks the cloth bonus it adds."
+    }
+   ],
+   "skipped": 0
+  },
+  "P6": {
+   "verdict": "A",
+   "reason": "A keeps movement, the no-move loss and repetition whole; B scatters step geometry, canmove and square encoding into unrelated groups.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: clean list of players."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: complete win, loss and draw rule including canmove."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps: clean list of squares."
+    },
+    {
+     "group": "A4",
+     "reason": "Helps: complete piece movement with its step definitions."
+    },
+    {
+     "group": "A5",
+     "reason": "Neutral: clean table of what captured pieces become."
+    },
+    {
+     "group": "A6",
+     "reason": "Helps: captured pieces entering the hand, complete with gains."
+    },
+    {
+     "group": "A7",
+     "reason": "Mostly good: turn alternation, with the lion-arrival test misplaced."
+    },
+    {
+     "group": "A8",
+     "reason": "Helps: complete repetition rule with position encoding."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: players joined to step geometry, cut from the piece moves."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts slightly: ending rule lacks canmove."
+    },
+    {
+     "group": "B3",
+     "reason": "Hurts slightly: position encoding attached to the square list."
+    },
+    {
+     "group": "B4",
+     "reason": "Mixed: piece moves without their orthogonal and diagonal step definitions."
+    },
+    {
+     "group": "B5",
+     "reason": "Neutral: capture mapping with gains is sensible."
+    },
+    {
+     "group": "B6",
+     "reason": "Slightly hurts: hand updates without the gains definition."
+    },
+    {
+     "group": "B7",
+     "reason": "Hurts: turn alternation mixed with canmove and lion arrival."
+    },
+    {
+     "group": "B8",
+     "reason": "Slightly hurts: repetition rule lacks its square encoding."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

@@ -173,6 +173,9 @@ def detect_predicate_aliases(forms):
     canon_base = {p: {_canonical_clause(a, b) for a, b in cs}
                   for p, cs in clauses.items()}
 
+    from lgref.identify import v23_order
+    if v23_order.active():            # V2.3 final amendment (#653)
+        return _aliases_unambiguous(clauses, arity, canon_base)
     found = {}        # variant -> (base, extra positions)
     changed = True
     while changed:
@@ -199,6 +202,72 @@ def detect_predicate_aliases(forms):
                 if variant in found:
                     break
     return {v: b for v, (b, _e) in found.items()}
+
+
+def _aliases_unambiguous(clauses, arity, canon_base):
+    """V2.3 final amendment (#653): `detect_predicate_aliases` without a pick. A variant that fits two or
+    more BASES in one pass gets no base (instead of the first in file order), and keeps none for the rest
+    of the search. One that fits a single base with several sets of argument positions keeps that base:
+    which base it varies is not in doubt. Later relations built on it are tried with each of its fits.
+    Every relation of a pass is judged by the variants found in the passes before it, so the relations'
+    order plays no part. The mutual-variant guard is unchanged. A relation that is only another name for one
+    condition (`_only_a_name`) is no base and no variant: nothing varies a name."""
+    import itertools
+    clauses = {name: rules for name, rules in clauses.items() if not _only_a_name(rules)}
+    found, dead = {}, set()               # variant -> (base, [positions of the extra arguments, ...])
+    changed = True
+    while changed:
+        changed, new = False, {}
+        for variant in clauses:
+            if variant in found or variant in dead:
+                continue
+            called = set()
+            for _args, body in clauses[variant]:
+                _names_in(body, called)
+            open_ = sorted(n for n in called if n in found)
+            known = [dict(zip(open_, ((found[n][0], e) for n, e in zip(open_, pick))))
+                     for pick in itertools.product(*(found[n][1] for n in open_))]
+            fits = {}
+            for base in clauses:
+                if base == variant or base in found and found[base][0] == variant:
+                    continue
+                extra_n = arity[variant] - arity[base]
+                if extra_n <= 0:
+                    continue
+                for extra in itertools.combinations(range(arity[variant]), extra_n):
+                    if any(_is_variant(clauses[variant], extra, canon_base[base],
+                                       dict(mapping, **{variant: (base, extra)})) for mapping in known):
+                        fits.setdefault(base, []).append(extra)
+            if len(fits) > 1:
+                dead.add(variant)
+            elif fits:
+                new[variant] = next(iter(fits.items()))
+                changed = True
+        found.update(new)
+    return {v: b for v, (b, _e) in found.items()}
+
+
+def _only_a_name(rules):
+    """A relation with one rule, whose body is one condition over the same variables, without constants, such as
+    `free(X, Y) :- open(X, Y)`."""
+    if len(rules) != 1 or len(rules[0][1]) != 1:
+        return False
+    (args, (goal,)) = rules[0]
+    if not isinstance(goal, tuple) or goal[0] in ('not', 'or', 'and', 'distinct', 'knows'):
+        return False
+    said = goal[1:]
+    if goal[0] in ('true', 'does', 'legal') and isinstance(goal[-1], tuple):
+        said = goal[1:-1] + goal[-1][1:]
+    names = [a for a in args if isinstance(a, str) and is_variable(a)]
+    return len(names) == len(args) == len(set(args)) == len(said) and set(said) == set(args)
+
+
+def _names_in(term, out):
+    if isinstance(term, tuple):
+        for t in term:
+            _names_in(t, out)
+    elif isinstance(term, str):
+        out.add(term)
 
 
 def _strip_variants(term, mapping):
@@ -268,6 +337,9 @@ def _canonical_clause(args, body):
     """A statement up to variable renaming: variables numbered by first
     appearance in the head, then in the body taken in a fixed order that
     does not depend on the variables' own names."""
+    from lgref.identify import v23_order
+    if v23_order.active():            # V2.3 final amendment (#653): exact, also for literals of one shape
+        return v23_order.canonical_body(tuple(args), tuple(body))
     def shape(term):
         if isinstance(term, tuple):
             return tuple(shape(t) for t in term)
@@ -289,6 +361,11 @@ def _canonical_clause(args, body):
     return head, tuple(sorted(repr(number(g)) for g in ordered))
 
 
+def _order_free():
+    from lgref.identify import v23_order
+    return v23_order.active()
+
+
 def _collect_body_predicates(goals, out):
     """Predicate names a body calls, ignoring GDL control forms."""
     for goal in goals:
@@ -298,8 +375,8 @@ def _collect_body_predicates(goals, out):
         if name in ('not', 'or', 'and'):
             _collect_body_predicates(list(goal[1:]), out)
         elif name in ('true', 'next', 'init'):
-            if len(goal) > 1 and isinstance(goal[1], tuple):
-                out.add(goal[1][0])
+            if len(goal) > 1 and isinstance(goal[1], tuple) and not _order_free():
+                out.add(goal[1][0])     # a fluent name (old bug #11: kept out in the amendment)
         elif name in ('does',):
             continue
         elif name == 'distinct':
@@ -323,6 +400,16 @@ def head_predicate(term):
     if isinstance(term, str):
         return term
     return None
+
+
+def _unnamed(term):
+    """V2.3 final amendment (#653), an old bug: a term that is only a variable, as F in `next(F)` or M
+    in `does(R, M)`, has no name of its own; its spelling was read as one."""
+    return _order_free() and isinstance(term, str) and is_variable(term)
+
+
+def _named(term):
+    return None if _unnamed(term) else head_predicate(term)
 
 
 class ClauseNode(object):
@@ -389,24 +476,28 @@ class ClauseNode(object):
 
         if pred == 'next' and isinstance(head, tuple) and len(head) > 1:
             inner = head[1]
-            name = canonical_predicate(head_predicate(inner) or 'next',
+            name = canonical_predicate(_named(inner) or 'next',
                                        self._context.aliases)
-            self.head_predicate = name
+            # V2.3 final amendment: a fluent's writers are named in their own namespace, so a
+            # relation that shares the fluent's name is not merged with them (a name dependence)
+            self.head_predicate = ('fluent:' + name) if _order_free() else name
             self.head_kind = 'fluent_write'
-            self.fluents_written.add(name)
+            if not _unnamed(inner):
+                self.fluents_written.add(name)
             return
         if pred == 'init' and isinstance(head, tuple) and len(head) > 1:
-            name = canonical_predicate(head_predicate(head[1]) or 'init',
+            name = canonical_predicate(_named(head[1]) or 'init',
                                        self._context.aliases)
-            self.head_predicate = name
+            self.head_predicate = ('fluent:' + name) if _order_free() else name
             self.head_kind = 'fluent_init'
-            self.fluents_written.add(name)
+            if not _unnamed(head[1]):
+                self.fluents_written.add(name)
             return
         if pred == 'legal' and isinstance(head, tuple) and len(head) > 2:
             self.head_predicate = 'legal'
             self.head_kind = 'legal'
             action = head[2]
-            action_name = head_predicate(action)
+            action_name = _named(action)
             # Any action name the description uses. Royal Chess happens
             # to use move/transform/manipulate; another game will use
             # something else entirely, and that is not this module's
@@ -450,7 +541,7 @@ class ClauseNode(object):
             return
         if name == 'true' and len(goal) > 1:
             fluent = canonical_predicate(
-                head_predicate(goal[1]) or '', self._context.aliases)
+                _named(goal[1]) or '', self._context.aliases)
             if fluent:
                 self.fluents_read.add(fluent)
                 if negated:
@@ -458,7 +549,7 @@ class ClauseNode(object):
             return
         if name == 'does' and len(goal) > 2:
             action = goal[2]
-            action_name = head_predicate(action)
+            action_name = _named(action)
             if action_name:
                 self.actions_read.add(action_name)
             # A `does` term whose discriminator slot holds a VARIABLE
@@ -587,7 +678,12 @@ def discover_subject_slots(actions):
     first-argument rule gave it, so nothing measured before changes; what
     changes is that the answer no longer depends on where the subject
     happens to be written.
+
+    V2.3's final amendment (#653) asks for `v23_order.SUBJECT_FLOOR` distinct
+    constants instead of two.
     """
+    from lgref.identify import v23_order
+    floor = v23_order.SUBJECT_FLOOR if v23_order.active() else 2
     seen = collections.defaultdict(
         lambda: collections.defaultdict(set))
     for action in actions:
@@ -623,7 +719,7 @@ def discover_subject_slots(actions):
              tuple(sorted(members)))
             for members in classes.values())
         best_size, best = sized[-1]
-        if best_size < 2 or (len(sized) > 1
+        if best_size < floor or (len(sized) > 1
                              and sized[-2][0] == best_size):
             continue
         by_arity = collections.defaultdict(set)

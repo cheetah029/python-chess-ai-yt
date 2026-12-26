@@ -1,0 +1,62 @@
+{"comparisons": {
+"P1": {"verdict": "A", "reason": "A keeps turn order, repetition tracking and the end conditions as clean rules; B mixes turn passing with the lion-reach win and board squares with display codes.",
+ "differences": [
+  {"group": "A1", "reason": "Helps: opponents, noop and control passing form the turn-order rule."},
+  {"group": "A2", "reason": "Helps: the board squares stand alone as the board definition."},
+  {"group": "A3", "reason": "Mixed: far-row lion win joined with the no-legal-move check; two rules together."},
+  {"group": "A4", "reason": "Helps: position encoding and seen-counting form the repetition record."},
+  {"group": "A5", "reason": "Helps: all loss, draw, terminal and goal statements form the game-end rule."},
+  {"group": "B1", "reason": "Fine: game-end rule, with opponent facts attached; acceptable."},
+  {"group": "B2", "reason": "Hurts: board squares mixed with square display codes for positions."},
+  {"group": "B3", "reason": "Hurts slightly: far-row facts isolated from the lion-reach win that uses them."},
+  {"group": "B4", "reason": "Hurts: turn passing mixed with lion-reach win and move availability."},
+  {"group": "B5", "reason": "Fine: repetition record, though the square-code helpers sit elsewhere."}
+ ], "skipped": 0},
+"P2": {"verdict": "A", "reason": "A isolates orchard fruit and winter heating as rules; B scatters them into mixed groups, though B handles the loan and chapel slightly more cleanly.",
+ "differences": [
+  {"group": "A1", "reason": "Hurts: roles, well bonus, mill bonus and grain price reset lumped together."},
+  {"group": "A2", "reason": "Hurts: gain helper, frame, voyage coins and borrow coins are unrelated."},
+  {"group": "A3", "reason": "Neutral: feeding-phase change markers grouped as bookkeeping."},
+  {"group": "A4", "reason": "Helps mostly: chapel rule, though general built persistence is included."},
+  {"group": "A5", "reason": "Helps: borrowing action and its record."},
+  {"group": "A6", "reason": "Hurts: borrowed and repaid persistence pulled apart from their actions."},
+  {"group": "A7", "reason": "Helps: debt and repayment rule."},
+  {"group": "A8", "reason": "Helps: orchard fruit growth and eating form one clear rule."},
+  {"group": "A9", "reason": "Helps: winter wood burning is a clear rule."},
+  {"group": "B1", "reason": "Slightly better than A1: mill bonus and grain price, plus roles."},
+  {"group": "B2", "reason": "Hurts: gain helper, frame, fruit update and wood burning mixed."},
+  {"group": "B3", "reason": "Hurts: well bonus, built persistence and orchard ripening mixed."},
+  {"group": "B4", "reason": "Hurts: voyage coins with borrow coins, unrelated."},
+  {"group": "B5", "reason": "Mixed: feeding markers plus heating condition, heating split from its effect."},
+  {"group": "B6", "reason": "Helps: clean chapel rule."},
+  {"group": "B7", "reason": "Helps: borrowing with its persistence."},
+  {"group": "B8", "reason": "Helps: debt, repayment and repaid record together."}
+ ], "skipped": 0},
+"P3": {"verdict": "B", "reason": "A lumps bear-off, home points, dice faces and two-dice lookahead into one huge group; B splits hitting, bear-off readiness and dice rolling more readably.",
+ "differences": [
+  {"group": "A1", "reason": "Neutral: player facts alone."},
+  {"group": "A2", "reason": "Helps: opponents with the win and goal rule."},
+  {"group": "A3", "reason": "Slightly hurts: number chain mixed with hit re-entry count."},
+  {"group": "A4", "reason": "Hurts: one giant group mixing home points, dice, bear-off and lookahead."},
+  {"group": "A5", "reason": "Neutral: dice-present check with noop rules."},
+  {"group": "A6", "reason": "Helps: rolling, recording and seeing dice, plus slot persistence."},
+  {"group": "A7", "reason": "Helps: hit reset and position-change frame together."},
+  {"group": "B1", "reason": "Helps: all-checkers-home readiness for bearing off."},
+  {"group": "B2", "reason": "Helps: goal scoring."},
+  {"group": "B3", "reason": "Slightly hurts: number chain mixed with exact bear-off."},
+  {"group": "B4", "reason": "Neutral: home point facts alone."},
+  {"group": "B5", "reason": "Mixed: dice faces with first-move lookahead; still smaller than A4."},
+  {"group": "B6", "reason": "Hurts: second-move validity mixed with dice-present and slot persistence."},
+  {"group": "B7", "reason": "Helps: the dice roll rule."},
+  {"group": "B8", "reason": "Helps: noop rules for waiting players."},
+  {"group": "B9", "reason": "Helps: hitting a lone checker and sending it back, with blots."},
+  {"group": "B10", "reason": "Helps: all borne off ends the game."}
+ ], "skipped": 0},
+"P4": {"verdict": "A", "reason": "Only the led-suit persistence statement moves; it belongs with the follow-suit play rule (A) rather than with leader tracking (B).",
+ "differences": [
+  {"group": "A1", "reason": "Helps: clean leader tracking."},
+  {"group": "A2", "reason": "Helps: led suit and its persistence with follow-suit play."},
+  {"group": "B1", "reason": "Hurts slightly: led-suit persistence mixed into leader tracking."},
+  {"group": "B2", "reason": "Hurts slightly: play rule missing the led suit's persistence."}
+ ], "skipped": 0}
+}}

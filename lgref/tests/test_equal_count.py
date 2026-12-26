@@ -124,3 +124,39 @@ def test_k2_smallest_brings_everyone_to_the_minimum():
     k, out = ec.smallest({'a': a, 'b': b}, nodes)
     assert k == 3
     assert all(len(ec.displayed(x)) == 3 for x in out.values())
+
+
+def test_a_full_tie_merges_every_tied_pair():
+    # #650: a-b and c-d tie on every key, so both merge at once, in any group order (before: the
+    # first pair in list order merged alone)
+    g = _graph([('a', 'b', 2.0), ('c', 'd', 2.0)])
+    same = {s: 'k' for s in 'abcd'}
+    groups = [{'a'}, {'b'}, {'c'}, {'d'}]
+    got = _sets(ec.merge_down(groups, 2, g, same))
+    assert got == [['a', 'b'], ['c', 'd']]
+    assert _sets(ec.merge_down(list(reversed(groups)), 2, g, same)) == got
+
+
+def test_tied_pairs_sharing_a_group_merge_together():
+    g = _graph([('a', 'b', 2.0), ('b', 'c', 2.0)])
+    same = {s: 'k' for s in 'abcd'}
+    assert _sets(ec.merge_down([{'a'}, {'b'}, {'c'}, {'d'}], 2, g, same)) == [['a', 'b', 'c'], ['d']]
+
+
+def test_a_tie_broken_by_keys_still_merges_one_pair():
+    g = _graph([('a', 'b', 2.0), ('c', 'd', 2.0)])
+    keys = {'a': 'k1', 'b': 'k1', 'c': 'k2', 'd': 'k2'}
+    groups = [{'a'}, {'b'}, {'c'}, {'d'}]
+    assert _sets(ec.merge_down(groups, 3, g, keys)) == [['a', 'b'], ['c'], ['d']]
+
+
+def test_a_full_tie_that_would_pass_k_stops():
+    # #650: merging both tied pairs would leave 2 groups for k = 3, so nothing merges
+    g = _graph([('a', 'b', 2.0), ('c', 'd', 2.0)])
+    same = {s: 'k' for s in 'abcde'}
+    groups = [{'a'}, {'b'}, {'c'}, {'d'}, {'e'}]
+    got = _sets(ec.merge_down(groups, 4, g, same))
+    assert got == [['a'], ['b'], ['c'], ['d'], ['e']]
+    assert _sets(ec.merge_down(list(reversed(groups)), 4, g, same)) == got
+    # with k = 3 the same tie fits exactly
+    assert _sets(ec.merge_down(groups, 3, g, same)) == [['a', 'b'], ['c', 'd'], ['e']]

@@ -56,14 +56,18 @@ def merge_down(groups, k, g, keys):
     """`groups` (displayed, frozensets) merged by M1 until k remain.
     `keys`: {statement id: structural key}. Returns a list of frozensets
     (the merged ones last, in merge order); fewer than k+1 groups: as
-    given."""
+    given. A FULL tie between best candidate merges merges every one of
+    them at once unless that leaves fewer than k groups, when merging stops
+    (#650): the result never goes below k but may stay above it. Weights are
+    compared after rounding to 9 digits, a disclosed tolerance for float
+    noise."""
     groups = [frozenset(x) for x in groups]
 
     def gkey(x):
         return tuple(sorted(repr(keys[s]) for s in x))
 
     while len(groups) > max(k, 1):
-        best = None
+        best, tied = None, []
         for i in range(len(groups)):
             for j in range(i + 1, len(groups)):
                 a, b = groups[i], groups[j]
@@ -71,12 +75,36 @@ def merge_down(groups, k, g, keys):
                 mean = round(total / float(len(a) * len(b)), 9)
                 pair = tuple(sorted((gkey(a), gkey(b))))
                 rank = (-mean, -round(total, 9), len(a | b), pair)
-                if best is None or rank < best[0]:
-                    best = (rank, i, j)
-        _rank, i, j = best
-        merged = groups[i] | groups[j]
-        groups = [x for n, x in enumerate(groups) if n not in (i, j)]
-        groups.append(merged)
+                if best is None or rank < best:
+                    best, tied = rank, [(i, j)]
+                elif rank == best:
+                    tied.append((i, j))
+        # #650: a FULL tie (mean, total, size and structural keys all equal) gives no reason to
+        # prefer one pair, and picking one would be decided by list order. Every tied best pair is
+        # merged at once (pairs sharing a group merge together, as connected components), unless
+        # that would leave fewer than k groups: then merging stops. Equal count means equal group
+        # counts, and of the order-free rules this one never goes below k and misses k least often
+        # (docs/paper-a/v23-measure-variations.md).
+        parent = list(range(len(groups)))
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+        for i, j in tied:
+            ri, rj = find(i), find(j)
+            if ri != rj:
+                parent[rj] = ri
+        comps = {}
+        for n in range(len(groups)):
+            comps.setdefault(find(n), []).append(n)
+        if len(comps) < max(k, 1):
+            break
+        kept = [groups[c[0]] for c in comps.values() if len(c) == 1]
+        merged = sorted((frozenset().union(*(groups[n] for n in c)) for c in comps.values() if len(c) > 1),
+                        key=lambda x: (gkey(x), sorted(x)))
+        groups = kept + merged
     return groups
 
 
@@ -92,6 +120,9 @@ def merged_grouping(grouping, nodes, k, label=None, g=None, keys=None):
     groups = merged + ([setup] if setup else [])
     info = {'setup': sorted(setup), 'merged_from': len(shown),
             'merged_to': len(merged)}
+    for note in ('copies', 'twins'):       # what a description says twice (V2.3): one helper for an experiment
+        if (getattr(grouping, 'info', None) or {}).get(note):
+            info[note] = grouping.info[note]
     return _methods.Grouping(label or grouping.method, groups,
                              [n.node_id for n in nodes], info=info)
 

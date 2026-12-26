@@ -1,0 +1,99 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B gives each action (promotion, manipulation, jump capture, reactive capture) one complete group; A scatters their effects over fragments sorted by coordinate test or state fact.",
+   "differences": [
+    {
+     "group": "A3",
+     "reason": "Hurts slightly: ordinary queen-form moves and their effects, but also the generic next rule 772."
+    },
+    {
+     "group": "A4",
+     "reason": "Hurts: manipulation's legality without the moved piece, freeze or other board effects."
+    },
+    {
+     "group": "A5",
+     "reason": "Hurts: promotion lacks its board updates, new queen form and capture record."
+    },
+    {
+     "group": "A6",
+     "reason": "Hurts: unchanged-square rules of four different actions, joined only by the same coordinate test."
+    },
+    {
+     "group": "A7",
+     "reason": "Hurts: another mix of unchanged-square rules from promotion, manipulation and captures; not a rule."
+    },
+    {
+     "group": "A8",
+     "reason": "Hurts: leftover unchanged-square rules of several actions; no player would name this."
+    },
+    {
+     "group": "A9",
+     "reason": "Hurts: only the boulder's arrival, cut off from the boulder moves in A2."
+    },
+    {
+     "group": "A13",
+     "reason": "Mixed: jump capture's legality and board effects together, but capture record, form and royalty are elsewhere."
+    },
+    {
+     "group": "A15",
+     "reason": "Hurts: reactive capture without its unchanged-square rules, capture record or queen form."
+    },
+    {
+     "group": "A19",
+     "reason": "Mixed: remembering captured pieces is a nameable idea, but it separates each capture from its consequence."
+    },
+    {
+     "group": "A20",
+     "reason": "Mixed: royal status following the queen is coherent, but is bookkeeping split from the actions."
+    },
+    {
+     "group": "A22",
+     "reason": "Helps slightly: the freeze after manipulation is a nameable rule, though cut from manipulation itself."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps slightly: base queen move with its form and royalty carried along; generic carry-over fits loosely."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: the whole boulder rule, including where the boulder lands."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps slightly: ordinary moves and effects without the stray generic next rule; still broad."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: manipulation complete, with legality, board effects, freeze and carried queen status; the pass is stray."
+    },
+    {
+     "group": "B5",
+     "reason": "Helps: promotion complete, from legality to new queen, form, capture record and armed bishops."
+    },
+    {
+     "group": "B6",
+     "reason": "Helps: transformation with the captured-piece memory that unlocks forms."
+    },
+    {
+     "group": "B7",
+     "reason": "Helps: promoting a manipulated pawn is one complete action, including its freeze."
+    },
+    {
+     "group": "B8",
+     "reason": "Helps: jump capture complete with all its effects; generic rule 772 is a small stray."
+    },
+    {
+     "group": "B9",
+     "reason": "Helps: reactive capture complete with movement, capture record and carried queen status."
+    },
+    {
+     "group": "B10",
+     "reason": "Helps: manipulated jump capture whole, including board effects, freeze and capture record."
+    }
+   ],
+   "skipped": 11
+  }
+ }
+}

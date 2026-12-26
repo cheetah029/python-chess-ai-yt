@@ -1,0 +1,24 @@
+{
+ "model": "sonnet",
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B separates deciding whether a position qualifies from what the tiny endgame then does; A is one long 43-statement block.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Keeps the whole tiny endgame rule together, but mixes counting arithmetic with distance limits; hurts readability."
+    },
+    {
+     "group": "B1",
+     "reason": "Coherent test for qualifying positions: no pawns, few pieces, balanced sides, with counting helpers; helps."
+    },
+    {
+     "group": "B2",
+     "reason": "Gathers activation, royal-distance tracking and forbidden moves as the rule's effect; helps, though still broad."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

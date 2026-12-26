@@ -1,0 +1,107 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "A",
+   "reason": "A keeps repetition, turn counter, royal-queen tracking, touched squares and knight threats cleaner; B's better endgame-counting and capture-turn groups do not offset its mixtures.",
+   "differences": [
+    {
+     "group": "A3",
+     "reason": "Hurts slightly: mixes occupancy, landing captures and the endgame's capture-turn definition in one large group."
+    },
+    {
+     "group": "A6",
+     "reason": "Hurts slightly: game-ending rules omit the royal-queen-alive definition they depend on."
+    },
+    {
+     "group": "A8",
+     "reason": "Helps: keeps knight two-step offsets, jumped squares and between-file facts together as jump geometry."
+    },
+    {
+     "group": "A9",
+     "reason": "Helps: rank offsets with knight_step give one readable knight movement rule."
+    },
+    {
+     "group": "A10",
+     "reason": "Helps: enemy reach and knight jump threats form one coherent threat-detection rule."
+    },
+    {
+     "group": "A11",
+     "reason": "Helps: turn counter and successor facts stand apart from repetition."
+    },
+    {
+     "group": "A12",
+     "reason": "Helps: manipulation target restrictions sit with the last-turn spatial-move tracking they use."
+    },
+    {
+     "group": "A13",
+     "reason": "Helps: royal queen identity tracking and survival form one clear rule."
+    },
+    {
+     "group": "A14",
+     "reason": "Helps: touched-square bookkeeping is separate from royal status."
+    },
+    {
+     "group": "A17",
+     "reason": "Helps: the repetition rule is complete and uncluttered."
+    },
+    {
+     "group": "A18",
+     "reason": "Hurts: tiny-endgame counting is separated from the square classification it folds over."
+    },
+    {
+     "group": "A21",
+     "reason": "Neutral to slightly helpful: the tiny-endgame activation and distance limit stay together."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: lumps opponent facts, turn passing, noop and manipulation targeting together."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts slightly: a pawn sideways-move rule is buried among file adjacency facts."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps somewhat: bishop teleport sits with its reach safety test, though knight threats are split off."
+    },
+    {
+     "group": "B5",
+     "reason": "Helps: royal-queen-alive belongs with the loss conditions."
+    },
+    {
+     "group": "B11",
+     "reason": "Hurts: turn numbering and successor facts are fused with the repetition rule."
+    },
+    {
+     "group": "B12",
+     "reason": "Hurts: merges royal queen tracking with generic touched-square bookkeeping."
+    },
+    {
+     "group": "B14",
+     "reason": "Neutral to slightly hurtful: jumped squares are split from the offsets that define them."
+    },
+    {
+     "group": "B16",
+     "reason": "Hurts: coordinate identifiers are mixed with tiny-endgame piece categories."
+    },
+    {
+     "group": "B17",
+     "reason": "Helps: the whole tiny-endgame position test, counting through balance, reads as one rule."
+    },
+    {
+     "group": "B18",
+     "reason": "Neutral: nearly the same activation and distance-limit group, adding the turn_made helper."
+    },
+    {
+     "group": "B19",
+     "reason": "Helps: defining which turns count as captures is cleanly separated."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: occupancy and capture-at-square detection stay focused."
+    }
+   ],
+   "skipped": 16
+  }
+ }
+}

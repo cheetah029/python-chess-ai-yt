@@ -1,0 +1,12 @@
+{
+ "A": "lgref_v23_c3f12k",
+ "B": "sweep_cg_r32_t0.95",
+ "folder": "docs/paper-a/review-v2/sweep_cg_r32_t0.95/breakthrough/pair-62e37ce6c4",
+ "game": "breakthrough",
+ "identical": false,
+ "methods": [
+  "sweep_cg_r32_t0.95",
+  "lgref_v23_c3f12k"
+ ],
+ "study": "sweep_cg_r32_t0.95"
+}

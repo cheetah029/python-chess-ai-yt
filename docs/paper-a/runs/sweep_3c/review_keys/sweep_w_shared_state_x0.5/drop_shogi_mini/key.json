@@ -1,0 +1,12 @@
+{
+ "A": "sweep_w_shared_state_x0.5",
+ "B": "lgref_v23_c3f12k",
+ "folder": "docs/paper-a/review-v2/sweep_w_shared_state_x0.5/drop_shogi_mini/pair-8c4350e18b",
+ "game": "drop_shogi_mini",
+ "identical": false,
+ "methods": [
+  "sweep_w_shared_state_x0.5",
+  "lgref_v23_c3f12k"
+ ],
+ "study": "sweep_w_shared_state_x0.5"
+}

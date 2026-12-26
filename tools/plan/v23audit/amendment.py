@@ -1,0 +1,318 @@
+"""The order-free amendment's decisions (12l, #653) for V2.3's registry (#648).
+
+AMENDMENT: key -> where (functions, resolved to lines when the registry is built), what it decides,
+the alternatives, the class and the evidence. RESOLVED: older entries that described an
+order-dependent or name-dependent step which V2.3 no longer takes, and what replaced it.
+`evidence` names variants of audit_variants.json, or of new_choices.json (tools/plan/v23audit/new_choices.py).
+"""
+import ast
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+O, V2, V23, CL, ME = ('lgref/identify/v23_order.py', 'lgref/identify/v2.py', 'lgref/identify/v23.py',
+                      'lgref/identify/clauses.py', 'lgref/bench/methods.py')
+V, S, N = 'varied', 'structural', 'NOT VARIED'
+EXTRA = 'docs/paper-a/runs/sweep_3c/extra/README.md#'
+SCREEN = 'docs/paper-a/runs/final_screen/README.md'
+ROUNDS = 'docs/paper-a/runs/sweep_3c/label_rounds/README.md'
+
+
+#: functions that older versions also run: an entry about them must not cover their other decisions
+SHARED = {(V2, 'action_families'), (V2, 'subject_parts'), (CL, 'discover_subject_slots'), (V2, 'definitions_whole'),
+          (V23, '_read'), (V23, '_union_features'),
+          (V2, 'attach'), (V2, 'place_alone'), (V2, 'identify'), (V23, 'attacher'), (V23, '_rule_fluent_flow'),
+          (ME, 'lgref_v23_c3f12l'), (V2, 'rule_keys'), (CL, '_collect_body_predicates')}
+
+
+def where(*places):
+    """'path:first-last (function); ...' for (path, function) pairs, read from the code as it is now."""
+    out = []
+    for path, name in places:
+        tree = ast.parse(open(os.path.join(REPO, path), encoding='utf-8').read())
+        hit = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name]
+        if len(hit) != 1:
+            raise ValueError('%s: %d functions named %s' % (path, len(hit), name))
+        out.append('%s:%d-%d (%s)' % (path, hit[0].lineno, hit[0].end_lineno, name))
+    return '; '.join(out)
+
+
+def _d(cls, places, decides, alternatives, record='', evidence=(), limits=''):
+    return dict(cls=cls, places=places, decides=decides, alternatives=alternatives, record=record,
+                evidence=evidence, limits=limits)
+
+
+AMENDMENT = {
+    'choice:o_start_key': _d(
+        V, ((O, 'start_order'),),
+        "each consensus run starts from the statements sorted by sha256(run seed | the statement's label after "
+        "2 rounds): the run's seeded randomness, the same for any writing order",
+        ["12k's shuffle of the file order", 'one content order, then a seeded shuffle', 'no shuffle'],
+        evidence=('r32h_no_local', 'co_content_order')),
+    'choice:o_labels': _d(
+        V, ((O, '_content_graph'), (O, '_refine'), (O, '_stable'), (O, 'slot_labels')),
+        'a statement is described by refining, until nothing more splits, over statements, names, argument '
+        "slots, variables and occurrences, starting from V2.2's structural signature and the graph's edges",
+        ['a fixed number of rounds (3, 4, 6, 8, 12: the same groups)', 'no argument slots (combo_qual2)'],
+        record=ROUNDS, limits='the rounds were varied at 2c6aa35, on the originals at seed 0'),
+    'choice:o_content_ids': _d(
+        V, ((O, 'rank_ids'), (O, 'ranked_nodes'), (O, 'map_back')),
+        "a statement's id is its rank by label, so every comparison of ids reads content",
+        ['name#file index (12k)', 'ranks counting down'], evidence=('pa_slots', 'i1_id_padded')),
+    'choice:o_symmetrize': _d(
+        V, ((O, 'symmetrize'), (O, 'pair_classes')),
+        'co-assignment counts are averaged (the mean) over the pairs of statements that are alike as pairs: one '
+        'statement is singled out and the labels are refined again before the other is compared',
+        ['no averaging', 'the smallest', 'the largest', 'averaged over single statements that are alike (until '
+         '2026-12-25: it mixed pairs that are not alike, and lost light_cycles_3p duplicate, 0.849 to 0.750)'],
+        record=SCREEN, limits='the alternatives ran on the final method, 205 inputs at one seed; the earlier '
+        'averaging at 5 seeds on all 306 cells'),
+    'choice:o_join_mirrors': _d(
+        V, ((O, 'join_mirrors'),),
+        'consensus groups whose statements have the same content labels are mirror images and become one group',
+        ['kept apart', 'joined only at the end, after every other step'],
+        record=SCREEN, limits='added on 2026-12-25 because the corrected averaging alone lost two unfold_cases cells'),
+    'choice:o_standard_form': _d(
+        V, ((O, 'standard_form'), (O, '_settle'), (O, '_atoms_in'), (ME, 'lgref_v23_c3f12l')),
+        'the game is first put in one standard form (statements, conditions, names and variables ordered by '
+        'content), so no later step can see how it was written; ties are followed until one form is smallest',
+        ['no standard form (2c6aa35: 3 of 9 hand-built games depended on the writing order)',
+         'the statements in the opposite order (not finished)'],
+        record='docs/paper-a/runs/sweep_3c/extra/order_free_checks.md', limits='varied by its absence only'),
+    'choice:o_exact_rules': _d(
+        S, ((O, 'canonical_body'), (O, '_plain'), (O, '_rename'), (O, '_variables'),
+            (V23, '_exact'), (V23, '_replaced')),
+        'two rules are the same if one is the other with its conditions reordered and variables renamed (exact)',
+        ['none: this is the definition of the same rule']),
+    'choice:o_representative': _d(
+        V, ((V23, '_representative'), (V23, '_read'), (V23, '_union_features')),
+        'a statement that several callers read differently stays as written, with the features of every reading '
+        'and, if they name different actions, no single action',
+        ['the reading of the caller written first (12k)', 'the smallest reading'],
+        evidence=('compose_canon', 'representative_first')),
+    'choice:o_closest_heads': _d(
+        V, ((O, 'closest_heads'), (V2, 'attach')),
+        "a statement tied between groups in C11' goes to those whose rules conclude the most similar thing",
+        ['stay alone', 'join every tied group', 'the smallest hash (12k)', 'join the writers of its fluent'],
+        evidence=('r32a', 'cg_r32_t0.95', 'combo_ab_c11fluent')),
+    'choice:o_closest_heads_mean': _d(
+        V, ((O, 'closest_heads'),),
+        "a group's similarity is the mean over its statements, as exact fractions",
+        ['the most similar statement', 'the least similar statement', 'the sum'],
+        evidence=('heads_max', 'heads_min', 'heads_sum')),
+    'choice:o_agreement': _d(
+        V, ((O, '_agreement'),),
+        'two conclusions agree by the share of places with the same name, or a variable in both; every place '
+        'counts the same',
+        ['variables do not agree', 'only the name concluded about counts'],
+        evidence=('heads_no_variables', 'heads_name_only')),
+    'choice:o_still_tied_joins_all': _d(
+        V, ((V2, 'attach'),),
+        'a statement still tied after that joins every tied group',
+        ['stay alone', 'the smallest hash (12k)'], evidence=('c11p_tie_both', 'r32a')),
+    'choice:o_plumbing_weight': _d(
+        V, ((V23, 'attacher'),),
+        'a set-aside statement tied on count goes to the group with the strongest total link; on an exact tie it '
+        'stays apart',
+        ['the first in the file (12k)', 'the larger group', 'the smallest hash', 'join both'],
+        evidence=('att_weight_alone', 'att_weight_both', 'att_larger', 'att_hash', 'r32h_no_att')),
+    'choice:o_generic_strongest': _d(
+        V, ((V2, '_strongest_generic'), (V2, 'place_alone')),
+        'of several groups holding an action, the one with the strongest total link; on a tie none',
+        ['the first in list order (12k)', 'only when it is unique'], evidence=('gg_unique', 'r32h_no_ggab')),
+    'choice:o_place_alone_off': _d(
+        V, ((V2, 'place_alone'), (V2, 'attach')),
+        "V2.2's majority placement acts only on statements the strict tie left alone, as it was declared (old bug "
+        '#76). Since tied statements now join their groups, none is left alone, so the step never moves anything',
+        ['every one-statement group (12k)', 'the step switched off'],
+        evidence=('r32h_no_bug76', 'bug76_alone_only', 'opt_majority_None')),
+    'choice:o_alias_ambiguous': _d(
+        V, ((CL, '_aliases_unambiguous'),),
+        'a relation that fits several base relations gets none; one that fits a single base in several ways keeps '
+        'it, and later relations are tried with each fit; each pass is judged by the passes before it',
+        ['the first base in the file (12k)', 'no aliases at all',
+         'none also for a single base with several fits (until 2026-12-25)'], evidence=('alias_none',),
+        limits='no dev original has any alias; the last alternative differs on 2 of 324 inputs, with equal scores, and '
+        'was corrected because one of the eight new games lost by it'),
+    'choice:o_bridge_most_rules': _d(
+        V, ((V23, '_rule_fluent_flow'),),
+        'a rule that passes into several relations goes to the one with the most rules; on a tie it stays grouped',
+        ['the alphabetically first (12k)', 'always stays grouped'],
+        evidence=('bridge_most_rules', 'bridge_keep', 'bridge_most_rules_keep')),
+    'choice:o_categories': _d(
+        V, ((O, 'category_names'),),
+        'relation, function and object names are kept apart, as GDL does', ['names read as spelled (12k)'],
+        evidence=('r32h_no_cat', 'r32h_no_names')),
+    'choice:o_fluent_names': _d(
+        V, ((CL, '_order_free'), (CL, '_collect_body_predicates')),
+        'a fluent and a relation of the same name are not merged (old bug #11, and the writers of a fluent have '
+        'their own namespace)', ['merged by name (12k)'], evidence=('r32h_no_bug11ns', 'bug11_no_fluent_names')),
+    'choice:o_definition_tie': _d(
+        V, ((V2, 'definitions_whole'),),
+        'a definition tied between groups on count, total link and size becomes its own group',
+        ['the smallest hash (12k; up to 4a7499b)'], evidence=('definitions_tie_hash',),
+        limits='the tie is not reached on the originals; see the property test\'s count'),
+    'choice:o_subject_floor': _d(
+        V, ((CL, 'discover_subject_slots'),),
+        'an action argument names its subject only if the legal rules give it at least 4 different constants',
+        ['2 (up to 5e2a425)', '3', '5'], record='docs/paper-a/runs/sweep_3c/extra/slot_floor/README.md',
+        limits='adopted at 5 seeds on the final method; two originals change'),
+    'choice:o_parts_floor': _d(
+        V, ((V2, 'subject_parts'),),
+        'a helper whose every rule names one subject is split by subject only if it names at least 3 different ones',
+        ['2 (up to b1c8e1a)', '4 (the same groups on every input)'],
+        record='docs/paper-a/runs/sweep_3c/extra/parts_floor/README.md',
+        limits='adopted on one input, +0.0017 at 5 seeds; no original reaches it, so no removal evidence'),
+    'choice:o_definitions_by_count': _d(
+        V, ((V2, 'definitions_whole'),),
+        'a helper split between groups goes to the group holding most of it, whatever actions its users name',
+        ["first the group whose users name the most different actions (V2.2's round 6, up to b1c8e1a)"],
+        record='docs/paper-a/runs/sweep_3c/extra/definitions_count/README.md',
+        limits='adopted on two rewrites of homestead at 5 seeds; no original changes, so no removal evidence'),
+    'choice:o_family_one_action': _d(
+        V, ((V2, 'action_families'), (V2, '_condition_reads_the_move'), (V2, '_any_action')),
+        'statements of one action are no family if a condition other than does uses a variable of the move: with the '
+        'action blanked, that condition no longer says which argument it is about',
+        ['every class is a family (8cf9d2d; splits jump_capture on Royal Chess)', 'a family needs two actions',
+         'one action only without any other condition'],
+        record='docs/paper-a/runs/sweep_3c/extra/families/README.md',
+        limits='adopted on one input at 5 seeds, chosen after the scores of the second version; no original changes'),
+    'choice:o_own_move_first': _d(
+        V, ((V2, 'identify'),),
+        "a statement about one move stays with that move; a family of rules that read alike forms only among "
+        'statements about no single move',
+        ["the family comes first (V2.2's amendment 6, 12k, and 12l until 2026-12-25)", 'no families at all'],
+        record='docs/paper-a/runs/final_screen/own_move_first/RULE.md',
+        limits='found by a screen of 186 alternatives; adopted by a rule written before the new-games scores and the '
+        'blind review. Royal Chess was looked at. For rules most moves share see o_shared_rules'),
+    'choice:o_shared_rules': _d(
+        V, ((O, 'shared_rules'), (O, 'fluent')),
+        'the exception to the rule above: a family of `next` rules for one fluent keeps its statements when at least '
+        'FAMILY_MOVES (3) moves and more than half of all moves share it and it holds all those moves do to that fluent',
+        ['2 or 4 moves', 'a third of the moves, all of them, or no share', 'any family most moves share',
+         'also families of helpers', 'all families of a fluent judged together'],
+        record=SCREEN, limits='no development game has such a family: it rests on Royal Chess'),
+    'choice:o_join_frames': _d(
+        V, ((O, 'join_frames'),),
+        "a shared rule's group takes in the group of that fluent's other `next` rules, if it is about no move",
+        ['leave them apart'], record=SCREEN, limits='rests on Royal Chess'),
+    'choice:o_named_by_move': _d(
+        V, ((O, 'named_by_move'),),
+        "a statement's subject is the one its own move names; a rule that reads a move naming none has none",
+        ['any one subject the statement mentions (V2.2 to 12k)', 'the move first, then any mention'], record=SCREEN, limits='rests on Royal Chess'),
+    'choice:o_whole_table': _d(
+        V, ((O, 'whole_table'),),
+        "a helper with one statement per subject stays whole if it has users and none of them, also through helpers, "
+        "is about the subjects' own move",
+        ['always split', 'never split', 'whatever its users', 'only its direct users', 'also with no users'],
+        record=SCREEN, limits='the third version; each was written after a rewording got worse'),
+    'choice:o_carriers': _d(
+        V, ((O, 'carriers'),),
+        'a permission is linked to what carries its move out: the statements that set the state and the helpers they use',
+        ['every statement that reads the move (V1 to 12k)', '`next` rules only', 'helpers used positively only',
+         'all but `sees`'], record=SCREEN, limits='one removal rule on race_dice'),
+    'choice:o_place_waiting': _d(
+        V, ((O, 'place_waiting'),),
+        'the permission of a move nothing reads leaves a group about another move for the one group that changes what '
+        'it reads',
+        ['leave it', 'never let a left-over permission join another move', 'only finished groups',
+         'only moves with an effect'], record=SCREEN, limits='two of the new games shaped it'),
+    'choice:o_place_endings': _d(
+        V, ((O, 'place_endings'),),
+        'a lone ending statement joins the one group of ending statements if one of them reads a fluent it reads',
+        ['the group that changes what it reads (12k)', 'the group of endings always', 'if they use the same relation',
+         'a preference when it is first placed'], record=SCREEN, limits='two rewordings of nim decide it'),
+    'choice:o_place_state_helpers': _d(
+        V, ((O, 'place_state_helpers'), (O, '_head')),
+        'helpers without arguments that read one fluent only, and are its only readers outside the group about '
+        'no move that keeps it, '
+        'join that group',
+        ['leave them with their users', 'into any group', 'a single reader only', 'helpers that read other fluents too',
+         'helpers with arguments too (245fb3d)'],
+        record=SCREEN, limits='two of the new games shaped it'),
+    'choice:o_one_cause': _d(
+        V, ((O, 'place_stays'), (O, '_denied_helpers'), (O, '_reads_move_plainly'), (O, '_has_move'), (O, '_body')),
+        "a rule by which a fluent stays unless a move or something else happens leaves that move's group for the one "
+        'group about no move that sets the same fluent',
+        ['it stays with the move', 'it has no move of its own from the start (f415368)', 'only a group that uses what it denies'],
+        record=SCREEN, limits='one development game and one new game have such a rule'),
+    'choice:o_denied_subject': _d(
+        V, ((O, 'named_by_move'),),
+        'a move under `not` names the subject only if the statement also mentions it elsewhere',
+        ['never', 'always (four homestead removal rules lost)'], record=SCREEN, limits='homestead decides it'),
+    'choice:o_any_fluent': _d(
+        S, ((O, 'any_fluent'),),
+        'a statement that sets or reads any fluent whatever counts for every fluent, unless it only passes something on',
+        ['none: that is what such a statement means']),
+    'choice:o_join_endings': _d(
+        V, ((O, 'join_endings'),),
+        'when the game ends and who wins are one group if they use the same helper; a yes-or-no fact only endings use counts as '
+        'part of the ending in a group with two or more endings',
+        ['two groups (nine of nine blind verdicts)', 'one group takes in the others', 'such facts never count', 'they always count'],
+        record=SCREEN, limits='a user decision against the blind reviewers'),
+    'choice:o_bare_names': _d(
+        S, ((O, 'category_names'), (O, '_conditions')),
+        'a condition without arguments is read alike as `p` and `(p)`, and explicit or nested `and` and `or` are taken apart',
+        ['none: GDL gives both the same meaning']),
+    'choice:o_with_their_users': _d(
+        V, ((O, 'with_their_users'), (O, '_to_their_users'), (O, '_following'), (O, 'made'), (O, '_after'), (O, 'moved')),
+        'a connected set of helper definitions that the rest of its group neither uses nor serves goes to the '
+        'one group that holds all its users, until nothing changes; tables and idle helpers are no company; where two moves clash '
+        'the larger set goes and equal ones stay; helpers follow users that move in the same round, but not in a circle',
+        ['leave them (until b4eb317)', 'one helper at a time', 'only helpers with one definition and one user (five forms)',
+         'tables count as company', 'one round only', 'most of its users', 'both stay when moves clash', 'a move held back still blocks its rival',
+         'whole definitions too', 'no group over 30, or over 40, statements'],
+        record=SCREEN, limits='race_dice gets a group of 43; othello4 loses one removal rule'),
+    'choice:o_without_copies': _d(
+        V, ((O, 'without_copies'), (O, 'copies'), (O, '_normal_text'), (O, 'with_twins')),
+        'helpers and tables whose definitions say the same, and statements written twice, are read as one before grouping, and copies are put '
+        'beside their originals; '
+        'conditions that one rule alone states through a name stay that rule\'s own',
+        ['copies are helpers of their own (until 3d447f5)', 'rules only, no tables', 'all copies, one rule\'s own conditions too',
+         'only copies that do not call the original'],
+        record=SCREEN, limits='two tables that happen to hold the same are read as one; no development original has any'),
+    'choice:o_only_a_name': _d(
+        V, (('lgref/identify/clauses.py', '_only_a_name'),),
+        'a helper that only names one condition is no base and no variant of another helper',
+        ['it can be a base (until 3d447f5)', 'read through such names before grouping (3 better, 7 worse)'],
+        record=SCREEN, limits='changes one of 187 rewordings at seed 0 (othello4, shared conditions) and no original'),
+    'choice:o_divide': _d(
+        V, ((O, 'divide'), (O, 'whole_definitions'), (O, 'gather'), (O, 'users_in')),
+        'a finished group of LARGE (30) or more statements about no move is divided by the same consensus run on it '
+        'alone; left-over statements are attached as in the whole game, definitions stay whole, a piece only one other '
+        'piece uses joins it unless it is mostly facts or the joined piece would have LARGE statements, and a lone piece goes '
+        'to the group that uses it',
+        ['no division', '20, 25 or 40 statements', 'without joining used pieces', 'joining tables too',
+         'only pieces of at most 10', 'a table tied between groups as its own group',
+         'join whatever the size (until 1ac7fa0)', 'drop every join that reaches LARGE'],
+        record=SCREEN, limits='30 was chosen on these games; a third and two thirds for "mostly" change nothing'),
+    'choice:o_passed_on_half': _d(
+        V, ((V23, 'attacher'),),
+        'a statement that only passes on a helper joins the group with more than half of that helper\'s rules, else none',
+        ['the group with most of them (V2.2 to 12k)', 'more than a third, or two thirds'], record=SCREEN,
+        limits='rests on Royal Chess'),
+    'choice:o_unnamed_terms': _d(
+        S, ((CL, '_unnamed'), (CL, '_named')),
+        'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',
+        ['none: a variable\'s spelling carries no meaning in GDL']),
+}
+
+# older entry -> what V2.3 does now
+RESOLVED = {
+    'choice:definitions_whole_order': 'choice:o_definitions_by_count',
+    'choice:tie_plumbing_lowest_callee': 'choice:o_plumbing_weight',
+    'choice:alias_first_base': 'choice:o_alias_ambiguous',
+    'choice:first_group_found': 'choice:o_generic_strongest',
+    'choice:consensus_shuffle_from_input_order': 'choice:o_start_key',
+    'choice:tie_structural_hash': 'choice:o_closest_heads',
+    'choice:name_sorted_rewriting': 'choice:o_standard_form',
+    'choice:ind_001': 'choice:o_content_ids',
+    'choice:ind_003': 'choice:o_alias_ambiguous',
+    'choice:ind_011': 'choice:o_fluent_names',
+    'choice:ind_021': 'choice:o_bridge_most_rules',
+    'choice:ind_022': 'choice:o_representative',
+    'choice:ind_033': 'choice:o_representative',
+    'choice:ind_057': 'choice:o_exact_rules',
+    'choice:ind_058': 'choice:o_own_move_first',
+    'choice:ind_076': 'choice:o_place_alone_off',
+}

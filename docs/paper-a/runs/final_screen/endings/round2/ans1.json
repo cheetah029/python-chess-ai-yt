@@ -1,0 +1,23 @@
+{"comparisons": {
+"P1": {"verdict": "B", "reason": "B isolates what counts as three in a row, then gathers game end and results; a slightly clearer split than A's.",
+  "differences": [
+    {"group": "A1", "reason": "Hurts: mixes line-detection geometry with every player's scores, making a long, two-topic group."},
+    {"group": "A2", "reason": "Helps: a compact, clean statement of when the game ends."},
+    {"group": "B1", "reason": "Helps: exactly the three-in-a-row rule, covering rows, columns and diagonals."},
+    {"group": "B2", "reason": "Helps: ending and results read together, though it merges two nameable rules."}],
+  "skipped": 0},
+"P2": {"verdict": "A", "reason": "A keeps the line pattern as its own rule; B buries it together with the ending conditions. B's separate scoring group is a smaller gain.",
+  "differences": [
+    {"group": "A1", "reason": "Helps: a pure, recognisable three-in-a-row rule."},
+    {"group": "A2", "reason": "Helps somewhat: ending and results form one outcome rule, though scoring is not separated."},
+    {"group": "B1", "reason": "Hurts: line geometry and game termination are blended into one group."},
+    {"group": "B2", "reason": "Helps: a clean who-wins-and-scores group."}],
+  "skipped": 0},
+"P3": {"verdict": "B", "reason": "B separates the winning conditions from game end and scoring; A lumps nearly everything together and leaves a tiny terminal fragment.",
+  "differences": [
+    {"group": "A1", "reason": "Hurts: large group mixing win conditions, mobility tests and score assignments."},
+    {"group": "A2", "reason": "Hurts: two terminal lines stranded from the won flag and scoring they belong with."},
+    {"group": "B1", "reason": "Helps: coherent ways to win (crossing, no herald, immobilised) with their mobility helpers."},
+    {"group": "B2", "reason": "Helps: game end and payoffs together, readable as one outcome section."}],
+  "skipped": 0}
+}}

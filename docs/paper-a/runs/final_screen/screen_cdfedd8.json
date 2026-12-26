@@ -1,0 +1,247 @@
+{
+ "algo_fastgreedy": {
+  "better": 7,
+  "cells": 153,
+  "mean": -0.00377,
+  "originals_changed": [
+   "tictactoe",
+   "light_cycles_3p",
+   "dropthree",
+   "breakthrough",
+   "tricks_mini"
+  ],
+  "worse": 13
+ },
+ "algo_infomap": {
+  "better": 5,
+  "cells": 153,
+  "mean": -0.00209,
+  "originals_changed": [
+   "light_cycles_3p",
+   "dropthree",
+   "breakthrough",
+   "tricks_mini"
+  ],
+  "worse": 12
+ },
+ "algo_label_propagation": {
+  "better": 14,
+  "cells": 187,
+  "mean": 0.00144,
+  "originals_changed": [
+   "nim",
+   "corridor",
+   "breakthrough",
+   "tricks_mini",
+   "breakthrough5",
+   "othello4",
+   "kriegmnk_5_5_4",
+   "connect_four",
+   "dobutsu_shogi",
+   "drop_shogi_mini",
+   "peg_solitaire",
+   "race_dice",
+   "homestead"
+  ],
+  "worse": 7
+ },
+ "algo_leading_eigenvector": {
+  "better": 11,
+  "cells": 187,
+  "mean": -0.00222,
+  "originals_changed": [
+   "tictactoe",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "dropthree",
+   "breakthrough",
+   "tricks_mini",
+   "othello4"
+  ],
+  "worse": 17
+ },
+ "algo_walktrap": {
+  "better": 7,
+  "cells": 153,
+  "mean": -0.00426,
+  "originals_changed": [
+   "nim",
+   "tictactoe",
+   "corridor",
+   "kriegtictactoe",
+   "light_cycles_3p",
+   "dropthree",
+   "breakthrough",
+   "tricks_mini"
+  ],
+  "worse": 15
+ },
+ "bisect_arith": {
+  "better": 2,
+  "cells": 187,
+  "mean": 0.00032,
+  "originals_changed": [
+   "drop_shogi_mini"
+  ],
+  "worse": 0
+ },
+ "i36_same_head_always": {
+  "better": 1,
+  "cells": 187,
+  "mean": 0.00035,
+  "originals_changed": [
+   "homestead"
+  ],
+  "worse": 0
+ },
+ "i60_merge_action_keys": {
+  "better": 1,
+  "cells": 187,
+  "mean": 0.00038,
+  "originals_changed": [
+   "homestead"
+  ],
+  "worse": 0
+ },
+ "i6_slot_positions": {
+  "better": 1,
+  "cells": 187,
+  "mean": 0.001,
+  "originals_changed": [
+   "homestead"
+  ],
+  "worse": 0
+ },
+ "o_r16_t0.95": {
+  "better": 1,
+  "cells": 187,
+  "mean": -0.00011,
+  "originals_changed": [
+   "homestead"
+  ],
+  "worse": 2
+ },
+ "o_r16_t1.0": {
+  "better": 1,
+  "cells": 187,
+  "mean": -0.00011,
+  "originals_changed": [
+   "homestead"
+  ],
+  "worse": 2
+ },
+ "o_r32_t0.9": {
+  "better": 1,
+  "cells": 187,
+  "mean": 0.00012,
+  "originals_changed": [
+   "drop_shogi_mini",
+   "homestead"
+  ],
+  "worse": 1
+ },
+ "o_r32_t1.0": {
+  "better": 0,
+  "cells": 187,
+  "mean": -0.00022,
+  "originals_changed": [],
+  "worse": 2
+ },
+ "o_r64_t1.0": {
+  "better": 1,
+  "cells": 187,
+  "mean": -0.00019,
+  "originals_changed": [
+   "race_dice",
+   "homestead"
+  ],
+  "worse": 3
+ },
+ "o_start3": {
+  "better": 3,
+  "cells": 187,
+  "mean": 0.00047,
+  "originals_changed": [
+   "drop_shogi_mini"
+  ],
+  "worse": 2
+ },
+ "o_subject5": {
+  "better": 1,
+  "cells": 187,
+  "mean": 0.001,
+  "originals_changed": [
+   "homestead"
+  ],
+  "worse": 0
+ },
+ "opt_majority_all": {
+  "better": 6,
+  "cells": 187,
+  "mean": 0.00056,
+  "originals_changed": [
+   "tricks_mini",
+   "homestead"
+  ],
+  "worse": 0
+ },
+ "opt_round6_False": {
+  "better": 1,
+  "cells": 187,
+  "mean": 0.00071,
+  "originals_changed": [
+   "homestead"
+  ],
+  "worse": 0
+ },
+ "res_steps_14": {
+  "better": 1,
+  "cells": 187,
+  "mean": 0.00013,
+  "originals_changed": [],
+  "worse": 0
+ },
+ "res_wide": {
+  "better": 1,
+  "cells": 187,
+  "mean": 0.00021,
+  "originals_changed": [],
+  "worse": 0
+ },
+ "rw_10": {
+  "better": 2,
+  "cells": 102,
+  "mean": -0.00529,
+  "originals_changed": [
+   "tictactoe",
+   "kriegtictactoe",
+   "light_cycles_3p"
+  ],
+  "worse": 11
+ },
+ "rw_11": {
+  "better": 1,
+  "cells": 170,
+  "mean": -0.00057,
+  "originals_changed": [],
+  "worse": 6
+ },
+ "termdepth_2": {
+  "better": 0,
+  "cells": 187,
+  "mean": -9e-05,
+  "originals_changed": [
+   "homestead"
+  ],
+  "worse": 1
+ },
+ "w_all_equal": {
+  "better": 0,
+  "cells": 34,
+  "mean": -0.0116,
+  "originals_changed": [
+   "tictactoe"
+  ],
+  "worse": 5
+ }
+}

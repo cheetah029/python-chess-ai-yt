@@ -1,0 +1,347 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "A",
+   "reason": "A separates move generation (straight, diagonal, capture, legal) from board-update bookkeeping (touched, next cell); B merges them, blurring what a move does with how the board changes.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Move generation as one rule group: straight, diagonal, capture and legal moves. Helps."
+    },
+    {
+     "group": "A2",
+     "reason": "Board-update bookkeeping (touched, next cell) as its own concept. Helps."
+    },
+    {
+     "group": "B1",
+     "reason": "Merges move generation with board-update bookkeeping into one oversized group. Hurts."
+    }
+   ],
+   "skipped": 0
+  },
+  "P2": {
+   "verdict": "B",
+   "reason": "B places the stray-checker rule with the all-home and away rules it depends on, which reads more coherently. Otherwise the groupings are identical.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Leaves out the stray-checker rule, which belongs with the bear-off conditions. Hurts."
+    },
+    {
+     "group": "A2",
+     "reason": "Puts stray with move-analysis rules, though it concerns bear-off. Hurts."
+    },
+    {
+     "group": "B1",
+     "reason": "Groups stray with away and allhome, the bear-off conditions it depends on. Helps."
+    },
+    {
+     "group": "B2",
+     "reason": "Move-analysis group without stray, which is cleaner. Helps."
+    }
+   ],
+   "skipped": 0
+  },
+  "P3": {
+   "verdict": "B",
+   "reason": "B separates chief-step geometry from runner slides and keeps vacated bookkeeping apart, so each piece's rule has its own group. B splits the repetition rule, which A keeps together.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Large grab-bag mixing board geometry, chief steps and runner slides. Hurts."
+    },
+    {
+     "group": "A2",
+     "reason": "Win and loss conditions with chiefless and terminal. Neutral."
+    },
+    {
+     "group": "A3",
+     "reason": "Piece reach, moves, promotion and capture in one group. Neutral."
+    },
+    {
+     "group": "A4",
+     "reason": "Repetition counting kept together with position and seen. Helps."
+    },
+    {
+     "group": "B1",
+     "reason": "Chief-step geometry separated from runner slides. Helps."
+    },
+    {
+     "group": "B2",
+     "reason": "Win and loss group, but repeated is split from its counting group. Hurts."
+    },
+    {
+     "group": "B3",
+     "reason": "Board squares and runner slides together. Helps."
+    },
+    {
+     "group": "B4",
+     "reason": "Piece reach and moves, with vacated bookkeeping split out. Neutral."
+    },
+    {
+     "group": "B5",
+     "reason": "Vacated bookkeeping alone, a separate concept. Helps."
+    },
+    {
+     "group": "B6",
+     "reason": "Counting and position groups without repeated. Hurts."
+    }
+   ],
+   "skipped": 0
+  },
+  "P4": {
+   "verdict": "A",
+   "reason": "A isolates the distinctive two-square step rule with its freshness bookkeeping. B merges one-square and two-square steps, and A's wait and freshness split is still untidy.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Two-square step rule with its stale tracking. Helps."
+    },
+    {
+     "group": "A2",
+     "reason": "One-square step rule with clearing. Helps."
+    },
+    {
+     "group": "A3",
+     "reason": "Hold and its update, alone. Neutral."
+    },
+    {
+     "group": "A4",
+     "reason": "Wait together with freshness updates. Neutral."
+    },
+    {
+     "group": "A5",
+     "reason": "Freshness updates alone, split from wait. Hurts."
+    },
+    {
+     "group": "B1",
+     "reason": "Merges one-square and two-square steps with state bookkeeping. Hurts."
+    },
+    {
+     "group": "B2",
+     "reason": "Hold and its update, alone. Neutral."
+    },
+    {
+     "group": "B3",
+     "reason": "Wait with freshness updates. Neutral."
+    }
+   ],
+   "skipped": 0
+  },
+  "P5": {
+   "verdict": "B",
+   "reason": "A splits the touched statements, putting two in one group and one with the line rules. B keeps all touched statements together with the jump rule.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Line and jump rules, with one touched statement. Neutral."
+    },
+    {
+     "group": "A2",
+     "reason": "Two touched statements split off alone. Hurts."
+    },
+    {
+     "group": "B1",
+     "reason": "Line and jump rules with all touched statements together. Helps."
+    }
+   ],
+   "skipped": 0
+  },
+  "P6": {
+   "verdict": "A",
+   "reason": "A keeps each move type (advance, capture) with its legal and next-state rules. B fragments these into several bookkeeping groups, though its legal-moves group with noop is sensible.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Advance rules kept whole, from legality to changed cells. Helps."
+    },
+    {
+     "group": "A2",
+     "reason": "Capture rules kept whole, from legality to changed cells. Helps."
+    },
+    {
+     "group": "A3",
+     "reason": "Noop turn-passing as its own group. Neutral."
+    },
+    {
+     "group": "B1",
+     "reason": "Legal moves of both kinds with noop. Helps."
+    },
+    {
+     "group": "B2",
+     "reason": "Placement after advance and capture, fragmented. Hurts."
+    },
+    {
+     "group": "B3",
+     "reason": "Vacating the origin square, fragmented. Hurts."
+    },
+    {
+     "group": "B4",
+     "reason": "Changed-cell bookkeeping, fragmented. Hurts."
+    }
+   ],
+   "skipped": 0
+  },
+  "P7": {
+   "verdict": "A",
+   "reason": "A keeps repetition counting and repeated together and keeps vacated bookkeeping with the move rules. B splits repeated from its counting group.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Win, draw and lionless conditions, repetition-free. Neutral."
+    },
+    {
+     "group": "A2",
+     "reason": "Move and promotion rules with vacated bookkeeping kept whole. Helps."
+    },
+    {
+     "group": "A3",
+     "reason": "Repetition counting with position and seen. Helps."
+    },
+    {
+     "group": "B1",
+     "reason": "Repeated split into the win conditions, away from counting. Hurts."
+    },
+    {
+     "group": "B2",
+     "reason": "Moves without vacated bookkeeping, which is split out. Hurts."
+    },
+    {
+     "group": "B3",
+     "reason": "Vacated bookkeeping alone. Neutral."
+    },
+    {
+     "group": "B4",
+     "reason": "Position counting without repeated. Hurts."
+    }
+   ],
+   "skipped": 0
+  },
+  "P8": {
+   "verdict": "A",
+   "reason": "A keeps each action with its own effects, so rules read as player actions. B splits effects into cross-cutting groups such as all coin changes, and puts the feeding-phase price reset with the sell group.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Roles, mill and price-reset statements, without the feeding-phase reset. Hurts slightly."
+    },
+    {
+     "group": "A2",
+     "reason": "Turn-cycle statements, with the feeding-phase price reset left out. Hurts slightly."
+    },
+    {
+     "group": "A3",
+     "reason": "Rest action with its coin effect. Helps."
+    },
+    {
+     "group": "A4",
+     "reason": "Quarry action with its stone effect and digging amount. Helps."
+    },
+    {
+     "group": "A5",
+     "reason": "Harvest action with its crop yields. Helps."
+    },
+    {
+     "group": "A6",
+     "reason": "Voyage action with its coin and stone effects. Helps."
+    },
+    {
+     "group": "A7",
+     "reason": "Fish action with its grain effect. Helps."
+    },
+    {
+     "group": "A8",
+     "reason": "Hunt action with its grain effect. Helps."
+    },
+    {
+     "group": "A9",
+     "reason": "Sell action with its price and coin statements. Helps."
+    },
+    {
+     "group": "A17",
+     "reason": "Build actions with their costs and fame. Helps."
+    },
+    {
+     "group": "A18",
+     "reason": "Raid action and its effects on the other settler. Helps."
+    },
+    {
+     "group": "A22",
+     "reason": "Loan repayment statements together. Helps."
+    },
+    {
+     "group": "B1",
+     "reason": "Price-reset statements kept together, including the feeding-phase reset. Helps."
+    },
+    {
+     "group": "B2",
+     "reason": "Turn-cycle statements without the feeding-phase price reset. Hurts slightly."
+    },
+    {
+     "group": "B3",
+     "reason": "Rest action split from its coin effect. Hurts."
+    },
+    {
+     "group": "B4",
+     "reason": "All coin-change statements across actions, grouped by effect not action. Hurts."
+    },
+    {
+     "group": "B5",
+     "reason": "Quarry statements split by effect. Hurts."
+    },
+    {
+     "group": "B6",
+     "reason": "Stone-change statements across actions. Hurts."
+    },
+    {
+     "group": "B7",
+     "reason": "Harvest yield split from the harvest action. Hurts."
+    },
+    {
+     "group": "B13",
+     "reason": "Sell statements with the sell price and coin effects. Neutral."
+    },
+    {
+     "group": "B14",
+     "reason": "Goods trade and gift statements as one exchange concept. Neutral."
+    },
+    {
+     "group": "B16",
+     "reason": "Sheep purchase and wolves split by purchase. Hurts."
+    },
+    {
+     "group": "B17",
+     "reason": "Stone purchase split from its purse check. Hurts."
+    },
+    {
+     "group": "B18",
+     "reason": "Woodcutter purchase split from its clauses. Hurts."
+    }
+   ],
+   "skipped": 29
+  },
+  "P9": {
+   "verdict": "A",
+   "reason": "A keeps the take-one and take-two moves with their number facts. B splits take-one from take-two and mixes take-one with the counting statements.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Take moves with next-pile and positive statements. Helps."
+    },
+    {
+     "group": "A2",
+     "reason": "Counting statements alone. Helps."
+    },
+    {
+     "group": "B1",
+     "reason": "Take-one mixed with counting facts. Hurts."
+    },
+    {
+     "group": "B2",
+     "reason": "Take-two alone, split from the other take move. Hurts."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

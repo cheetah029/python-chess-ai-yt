@@ -1,0 +1,498 @@
+{
+ "games": [
+  "breakthrough",
+  "breakthrough5",
+  "connect_four",
+  "corridor",
+  "dobutsu_shogi",
+  "drop_shogi_mini",
+  "dropthree",
+  "homestead",
+  "kriegmnk_5_5_4",
+  "kriegtictactoe",
+  "light_cycles_3p",
+  "montyhall",
+  "nim",
+  "peg_solitaire",
+  "race_dice",
+  "tictactoe",
+  "tricks_mini"
+ ],
+ "rules_that_change": {
+  "any_call": [
+   [
+    "dobutsu_shogi",
+    "lgref_v21_ra",
+    "lion_capture",
+    0,
+    1
+   ],
+   [
+    "drop_shogi_mini",
+    "lgref_v22",
+    "runner",
+    0,
+    -1
+   ],
+   [
+    "drop_shogi_mini",
+    "lgref_v21_ra",
+    "chief",
+    0,
+    -1
+   ],
+   [
+    "drop_shogi_mini",
+    "lgref_v21_ra",
+    "chief_capture",
+    0,
+    1
+   ],
+   [
+    "drop_shogi_mini",
+    "lgref_v21_ra",
+    "repetition",
+    -1,
+    1
+   ],
+   [
+    "drop_shogi_mini",
+    "lgref_v21_ra",
+    "runner",
+    0,
+    -1
+   ],
+   [
+    "homestead",
+    "lgref_v21_ra",
+    "trade",
+    1,
+    0
+   ],
+   [
+    "kriegtictactoe",
+    "lgref_v22",
+    "no_retry",
+    -1,
+    0
+   ],
+   [
+    "light_cycles_3p",
+    "lgref_v21_ra",
+    "moving",
+    0,
+    -1
+   ],
+   [
+    "light_cycles_3p",
+    "random_matched",
+    "moving",
+    1,
+    -1
+   ],
+   [
+    "race_dice",
+    "lgref_v21_ra",
+    "rolling",
+    1,
+    -1
+   ]
+  ],
+  "only_not": [
+   [
+    "breakthrough",
+    "lgref_v21_ra",
+    "far_row_win",
+    -1,
+    0
+   ],
+   [
+    "breakthrough5",
+    "random_matched",
+    "far_row_win",
+    -1,
+    1
+   ],
+   [
+    "dobutsu_shogi",
+    "lgref_v21_ra",
+    "repetition",
+    -1,
+    0
+   ],
+   [
+    "drop_shogi_mini",
+    "lgref_v21_ra",
+    "repetition",
+    -1,
+    0
+   ],
+   [
+    "peg_solitaire",
+    "lgref_v21_ra",
+    "jumping",
+    0,
+    1
+   ],
+   [
+    "race_dice",
+    "lgref_v21_ra",
+    "blocking",
+    0,
+    -1
+   ],
+   [
+    "race_dice",
+    "random_matched",
+    "both_dice",
+    1,
+    0
+   ]
+  ],
+  "units_2": [
+   [
+    "breakthrough",
+    "lgref_v21_ra",
+    "far_row_win",
+    -1,
+    0
+   ],
+   [
+    "dobutsu_shogi",
+    "lgref_v21_ra",
+    "dropping",
+    1,
+    0
+   ],
+   [
+    "dobutsu_shogi",
+    "random_matched",
+    "dropping",
+    1,
+    -1
+   ],
+   [
+    "drop_shogi_mini",
+    "lgref_v21_ra",
+    "dropping",
+    1,
+    0
+   ],
+   [
+    "drop_shogi_mini",
+    "random_matched",
+    "dropping",
+    1,
+    -1
+   ],
+   [
+    "race_dice",
+    "lgref_v21_ra",
+    "blocking",
+    0,
+    1
+   ],
+   [
+    "race_dice",
+    "random_matched",
+    "blocking",
+    0,
+    1
+   ],
+   [
+    "tricks_mini",
+    "random_matched",
+    "following_suit",
+    -1,
+    0
+   ]
+  ],
+  "units_any": [
+   [
+    "breakthrough",
+    "lgref_v21_ra",
+    "far_row_win",
+    -1,
+    0
+   ],
+   [
+    "dobutsu_shogi",
+    "lgref_v21_ra",
+    "dropping",
+    1,
+    0
+   ],
+   [
+    "dobutsu_shogi",
+    "random_matched",
+    "dropping",
+    1,
+    -1
+   ],
+   [
+    "drop_shogi_mini",
+    "lgref_v21_ra",
+    "dropping",
+    1,
+    0
+   ],
+   [
+    "drop_shogi_mini",
+    "random_matched",
+    "dropping",
+    1,
+    -1
+   ],
+   [
+    "homestead",
+    "lgref_v22",
+    "dog",
+    0,
+    -1
+   ],
+   [
+    "homestead",
+    "lgref_v22",
+    "sheep",
+    1,
+    0
+   ],
+   [
+    "homestead",
+    "lgref_v21_ra",
+    "dog",
+    0,
+    -1
+   ],
+   [
+    "homestead",
+    "lgref_v21_ra",
+    "house",
+    1,
+    0
+   ],
+   [
+    "homestead",
+    "lgref_v21_ra",
+    "sheep",
+    1,
+    0
+   ],
+   [
+    "homestead",
+    "random_matched",
+    "house",
+    1,
+    0
+   ],
+   [
+    "homestead",
+    "random_matched",
+    "sheep",
+    1,
+    0
+   ],
+   [
+    "tricks_mini",
+    "lgref_v21_ra",
+    "leading",
+    0,
+    1
+   ],
+   [
+    "tricks_mini",
+    "random_matched",
+    "following_suit",
+    -1,
+    0
+   ]
+  ]
+ },
+ "total": {
+  "any_call": {
+   "against": {
+    "lgref_v21_ra": [
+     43,
+     96,
+     8
+    ],
+    "lgref_v22": [
+     8,
+     137,
+     2
+    ],
+    "random_matched": [
+     65,
+     65,
+     17
+    ]
+   },
+   "working": {
+    "lgref_v21_ra": [
+     87,
+     179
+    ],
+    "lgref_v22": [
+     95,
+     212
+    ],
+    "lgref_v23_c3f12l": [
+     86,
+     198
+    ],
+    "random_matched": [
+     43,
+     170
+    ]
+   }
+  },
+  "base": {
+   "against": {
+    "lgref_v21_ra": [
+     42,
+     100,
+     5
+    ],
+    "lgref_v22": [
+     8,
+     137,
+     2
+    ],
+    "random_matched": [
+     66,
+     65,
+     16
+    ]
+   },
+   "working": {
+    "lgref_v21_ra": [
+     72,
+     179
+    ],
+    "lgref_v22": [
+     82,
+     212
+    ],
+    "lgref_v23_c3f12l": [
+     73,
+     198
+    ],
+    "random_matched": [
+     43,
+     170
+    ]
+   }
+  },
+  "only_not": {
+   "against": {
+    "lgref_v21_ra": [
+     43,
+     101,
+     3
+    ],
+    "lgref_v22": [
+     8,
+     137,
+     2
+    ],
+    "random_matched": [
+     66,
+     66,
+     15
+    ]
+   },
+   "working": {
+    "lgref_v21_ra": [
+     62,
+     179
+    ],
+    "lgref_v22": [
+     77,
+     212
+    ],
+    "lgref_v23_c3f12l": [
+     68,
+     198
+    ],
+    "random_matched": [
+     42,
+     170
+    ]
+   }
+  },
+  "units_2": {
+   "against": {
+    "lgref_v21_ra": [
+     41,
+     102,
+     4
+    ],
+    "lgref_v22": [
+     8,
+     137,
+     2
+    ],
+    "random_matched": [
+     65,
+     65,
+     17
+    ]
+   },
+   "working": {
+    "lgref_v21_ra": [
+     74,
+     179
+    ],
+    "lgref_v22": [
+     87,
+     212
+    ],
+    "lgref_v23_c3f12l": [
+     77,
+     198
+    ],
+    "random_matched": [
+     42,
+     170
+    ]
+   }
+  },
+  "units_any": {
+   "against": {
+    "lgref_v21_ra": [
+     39,
+     103,
+     5
+    ],
+    "lgref_v22": [
+     7,
+     137,
+     3
+    ],
+    "random_matched": [
+     62,
+     68,
+     17
+    ]
+   },
+   "working": {
+    "lgref_v21_ra": [
+     73,
+     179
+    ],
+    "lgref_v22": [
+     87,
+     212
+    ],
+    "lgref_v23_c3f12l": [
+     78,
+     198
+    ],
+    "random_matched": [
+     41,
+     170
+    ]
+   }
+  }
+ }
+}

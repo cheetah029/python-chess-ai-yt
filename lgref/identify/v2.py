@@ -118,16 +118,23 @@ def run_seeds(seed, runs=CONSENSUS_RUNS):
     return [runs * seed + i for i in range(runs)]
 
 
-def co_assignment(nodes, seed=0, runs=CONSENSUS_RUNS, weights=None):
+def co_assignment(nodes, seed=0, runs=None, weights=None):
     """{frozenset({a, b}): runs that put a and b in one community}, over
     `runs` runs of V1's pipeline (coverage-calibrated Louvain, generic
     board updates held out, communities of 2+), each on its own random
     statement order and Louvain seed."""
+    from lgref.identify import v23_order
     weights = weights or WEIGHTS
     together = collections.Counter()
+    order_free = v23_order.active()                 # V2.3 final amendment (#653)
+    if runs is None:
+        runs = v23_order.RUNS if order_free else CONSENSUS_RUNS
     for s in run_seeds(seed, runs):
-        order = list(nodes)
-        random.Random(s).shuffle(order)  # nosec B311: a seeded order
+        if order_free:
+            order = v23_order.start_order(nodes, s)
+        else:
+            order = list(nodes)
+            random.Random(s).shuffle(order)  # nosec B311: a seeded order
         graph = ClauseGraph(order)
         resolution = _cluster.calibrate_resolution(graph, seed=s,
                                                    weights=weights)
@@ -138,14 +145,21 @@ def co_assignment(nodes, seed=0, runs=CONSENSUS_RUNS, weights=None):
             for i in range(len(members)):
                 for j in range(i + 1, len(members)):
                     together[frozenset((members[i], members[j]))] += 1
+    if order_free:
+        together = v23_order.symmetrize(together, nodes)
     return together
 
 
-def consensus_partition(nodes, together, runs=CONSENSUS_RUNS,
+def consensus_partition(nodes, together, runs=None,
                         threshold=None):
     """Connected components (2+ statements) of the pairs together in at
     least `threshold` of the runs, ordered by size, then position."""
-    threshold = CONSENSUS_THRESHOLD if threshold is None else threshold
+    from lgref.identify import v23_order
+    order_free = v23_order.active()                 # V2.3 final amendment (#653)
+    if runs is None:
+        runs = v23_order.RUNS if order_free else CONSENSUS_RUNS
+    if threshold is None:
+        threshold = v23_order.SHARE if order_free else CONSENSUS_THRESHOLD
     position = {n.node_id: i for i, n in enumerate(nodes)}
     parent = {n.node_id: n.node_id for n in nodes}
 
@@ -166,6 +180,9 @@ def consensus_partition(nodes, together, runs=CONSENSUS_RUNS,
         groups[find(n.node_id)].append(n.node_id)
     parts = [sorted(g, key=position.__getitem__)
              for g in groups.values() if len(g) >= 2]
+    if order_free:
+        parts = [sorted(g, key=position.__getitem__)
+                 for g in v23_order.join_mirrors(parts, nodes)]
     return sorted(parts, key=lambda g: (-len(g), [position[n] for n in g]))
 
 
@@ -443,6 +460,35 @@ def _canonical_rule(raw):
     return repr(walk(raw))
 
 
+def _condition_reads_the_move(raw):
+    """True if a condition of the rule, other than `does`, uses a variable of the move in its `does`."""
+    from lgref.identify.v23_order import _variables
+    move, rest = set(), set()
+
+    def walk(term):
+        if isinstance(term, str):
+            return
+        if term and term[0] == 'does' and len(term) == 3:
+            _variables(term[2], move)
+        elif term and term[0] in ('not', 'or', 'and'):
+            for t in term[1:]:
+                walk(t)
+        else:
+            _variables(term, rest)
+    for goal in raw[2:]:
+        walk(goal)
+    return bool(move & rest)
+
+
+def _any_action(term):
+    """`term` with the move of every does(R, M) replaced by one placeholder, as `_canonical_rule` does."""
+    if isinstance(term, str):
+        return term
+    if term and term[0] == 'does' and len(term) == 3:
+        return ('does', term[1], '<ACTION>')
+    return tuple(_any_action(t) for t in term)
+
+
 def _reads_does(term):
     if isinstance(term, str):
         return False
@@ -459,14 +505,31 @@ def action_families(nodes):
     """Amendment 6, change 1 (C14): {statement id: family key} for every
     class of two or more statements that read an action through `does`
     and are the same after `_canonical_rule`. A family's key is
-    (FAMILY + a digest of its canonical form, None)."""
+    (FAMILY + a digest of its canonical form, None). In V2.3's final
+    amendment (#653), statements of ONE action are no family if another
+    condition uses a variable of the move: once the action is blanked,
+    distinct(F, FF) no longer says which argument FF was, so different
+    cases of one action would read alike."""
     import hashlib
+    from lgref.identify import v23_order
     classes = collections.defaultdict(list)
     for n in nodes:
         if _reads_does(n.raw):
-            classes[_canonical_rule(n.raw)].append(n.node_id)
+            raw = n.raw
+            if v23_order.active() and isinstance(raw, tuple) and len(raw) > 2 \
+                    and raw[0] == '<=':            # V2.3 final amendment: the conditions' order is not read
+                raw = _any_action(raw)
+                form = repr(v23_order.canonical_body(raw[1], raw[2:]))
+            else:
+                form = _canonical_rule(raw)
+            classes[form].append(n.node_id)
     out = {}
+    actions = {n.node_id: n.actions_read for n in nodes} if v23_order.active() else {}
+    raws = {n.node_id: n.raw for n in nodes}
     for form, members in classes.items():
+        if v23_order.active() and len(set().union(*(actions[m] for m in members))) < 2 \
+                and any(_condition_reads_the_move(raws[m]) for m in members):
+            continue        # V2.3 final amendment: cases of one action, see the docstring
         if len(members) > 1:
             key = (FAMILY + hashlib.sha256(form.encode('utf-8'))
                    .hexdigest()[:12], None)
@@ -595,8 +658,10 @@ def subject_parts(nodes):
     the plain helper definitions (not action-linked, not legal / next /
     init / goal / terminal) whose every clause names exactly one
     discovered action subject among its head's constants, with at least
-    two different subjects; `actions` are the actions that subject
-    belongs to."""
+    two different subjects (three in V2.3's final amendment, #653);
+    `actions` are the actions that subject belongs to."""
+    from lgref.identify import v23_order
+    floor = v23_order.PARTS_FLOOR if v23_order.active() else 2
     subjects = collections.defaultdict(set)
     for n in nodes:
         if n.head_kind == 'legal' and n.action_type:
@@ -620,7 +685,8 @@ def subject_parts(nodes):
                 break
             found.append(next(iter(ps)))
         else:
-            if len(set(found)) >= 2:
+            if len(set(found)) >= floor and not (
+                    v23_order.active() and v23_order.whole_table(pred, found, owner, nodes)):
                 for c, p in zip(clauses, found):
                     out[c.node_id] = (pred, p, frozenset(owner[p]))
     return out
@@ -638,6 +704,8 @@ def rule_keys(nodes, exclusions=False, parts=False):
     or more, have no key. Reads no name and no order. With `exclusions`
     (amendment 6, change 3), the subject is read from
     `positive_constants` only."""
+    from lgref.identify import v23_order
+    order_free = v23_order.active()
     subjects = collections.defaultdict(set)
     for n in nodes:
         if n.head_kind == 'legal' and n.action_type:
@@ -652,6 +720,10 @@ def rule_keys(nodes, exclusions=False, parts=False):
         action = next(iter(about))
         mentioned = (positive_constants(n) if exclusions
                      else set(n.piece_types)) & subjects.get(action, set())
+        if order_free:                          # V2.3 final amendment (#653): the move's own subject first
+            named = v23_order.named_by_move(n, mentioned) & subjects.get(action, set())
+            # a statement that reads a move naming no subject is about any piece, whatever it mentions
+            mentioned = named if len(named) == 1 or n.head_kind != 'legal' else mentioned
         keys[n.node_id] = (action, next(iter(mentioned))
                            if len(mentioned) == 1 else None)
     if parts:                                   # amendment 9 (b)
@@ -796,11 +868,35 @@ def consumer_place(level, setup, keys, nodes, majority=False):
     return [u for u in level if u], moves
 
 
+def _strongest_generic(groups, keys, action, s, nodes):
+    """V2.3 final amendment (#653): `generic_group` when several groups of 2+ hold the action's
+    subject-free keyed statements: the one with the largest total C7 weight to `s`; on a tie,
+    none."""
+    cands = [k for k, u in enumerate(groups)
+             if len(u) > 1 and any(keys.get(x) == (action, None) for x in u)]
+    if len(cands) <= 1:
+        return cands[0] if cands else None
+    g = _cluster.weighted_graph(ClauseGraph(list(nodes)), WEIGHTS)
+
+    def total(k):
+        return round(sum(g[s][y]['weight'] for y in groups[k] if g.has_edge(s, y)), _DIGITS)
+    best = max(total(k) for k in cands)
+    top = [k for k in cands if total(k) == best]
+    return top[0] if len(top) == 1 else None
+
+
+#: The fragments C11' (`attach`) last left alone because the strict tie keys could not break
+#: their tie. V2.2 amendment 4 (iii) declares that `place_alone` acts on these only; 12k applies
+#: it to every one-statement group (old bug #76, corrected only for the V2.3 final amendment).
+STRICT_ALONE = set()
+
+
 def place_alone(groups, setup, keys, nodes):
     """Amendment 4, alternative (iii): a one-statement group (outside the
     setup group) whose statement has a `majority_action` with a
     subject-free key group of 2+ joins that group. All decided on the
     groups as given."""
+    from lgref.identify import v23_order
     callers = callers_of(nodes)
     groups = [set(g) for g in groups]
     setup = set(setup)
@@ -809,8 +905,13 @@ def place_alone(groups, setup, keys, nodes):
         if len(g) != 1 or g == setup:
             continue
         s = next(iter(g))
+        if v23_order.active() and s not in STRICT_ALONE:
+            continue        # V2.3 final amendment, old bug #76: only what the strict tie left alone
         action = majority_action(s, callers, keys)
-        t = generic_group(groups, keys, action) if action else None
+        if action and v23_order.active():     # V2.3 final amendment: strongest group, else none
+            t = _strongest_generic(groups, keys, action, s, nodes)
+        else:
+            t = generic_group(groups, keys, action) if action else None
         if t is not None and t != k:
             moves.append((k, s, t))
     for k, s, t in moves:
@@ -855,15 +956,21 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
     moves whole to the group holding most of its statements; on a tie,
     the largest total C7 weight from its statements, then the largest
     group, then the smallest structural hash of (definition, group); if
-    all tie, it becomes its own group. All decided on the groups as
-    given. With `pure_only` (amendment 7), action-linked predicates
+    all tie, it becomes its own group (in V2.3's final amendment, at once
+    when the first three tie: no hash decides; and a definition that is whole
+    in two or more groups, which only an exact tie gives, stays as it is).
+    All decided on the groups as given. With `pure_only` (amendment 7), action-linked predicates
     (`action_linked`) are left to the action and fact rules. With
     `round6` (amendment 9): definitions split by `subject_parts` are
     units per subject; (a) a unit already in a group holding one of its
     keyed direct callers moves whole to the group holding the most
     distinct keys among its keyed callers; (a') a plain helper left
-    alone joins the group holding most of its direct callers."""
+    alone joins the group holding most of its direct callers. V2.3's
+    final amendment (#653) leaves out (a): a definition goes to the group
+    holding most of it, whatever actions its users name."""
     import hashlib
+    from lgref.identify import v23_order
+    order_free = v23_order.active()
     groups = [set(x) for x in groups]
     setup = set(setup)
     where = {}
@@ -886,6 +993,11 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
     for _name, members in sorted(defs.items(),
                                  key=lambda kv: sorted(kv[1])):
         homes = collections.Counter(where[s] for s in members if s in where)
+        if order_free:                          # a tied statement is in several groups: count each
+            homes = collections.Counter(k for k, x in enumerate(groups) for s in members & x)
+            if max(homes.values(), default=0) == len(members) and \
+                    sum(c == len(members) for c in homes.values()) > 1:
+                continue                        # whole in each of the tied groups
         tied = None
         if round6:                              # amendment 9 (a)
             users = set().union(*(callers.get(m, set())
@@ -894,7 +1006,7 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
             for c in users:
                 if c in keys and c in where:
                     by_group[where[c]].add(keys[c])
-            if set(homes) & set(by_group):
+            if set(homes) & set(by_group) and not order_free:
                 top = max(len(v) for v in by_group.values())
                 tied = [k for k, v in by_group.items() if len(v) == top]
                 if len(tied) > 1:
@@ -924,7 +1036,10 @@ def definitions_whole(groups, nodes, setup, g, texts, pure_only=False,
                     h.update(t.encode('utf-8') + b'\n')
                 return h.hexdigest()
             ranked = sorted((digest(k), k) for k in tied)
-            tied = [ranked[0][1]] if ranked[0][0] != ranked[1][0] else []
+            if order_free:      # V2.3 final amendment (#653): no pick by hash; its own group
+                tied = []
+            else:
+                tied = [ranked[0][1]] if ranked[0][0] != ranked[1][0] else []
         target = tied[0] if tied else None
         if target is not None and set(homes) == {target}:
             continue
@@ -1121,6 +1236,8 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
     least one group (I1); groups of 2+ never merge with each other; and
     the result does not depend on the order of anything.
     """
+    from lgref.identify import v23_order
+    order_free = v23_order.active()
     setup = frozenset(setup)
     units = [frozenset(u) for u in rule_level if frozenset(u) != setup]
     placed = set().union(*units) if units else set()
@@ -1160,6 +1277,7 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
         fragments = [f for f in fragments if f not in joined]
     added = collections.defaultdict(set)
     shared, orphans, alone = [], [], []
+    STRICT_ALONE.clear()                # the fragments the strict tie leaves alone (#76)
     for f in fragments:                    # all decided before any join
         tied = best_of(f, big)
         if not tied:
@@ -1170,13 +1288,19 @@ def attach(rule_level, setup, node_ids, g, texts=None, strict=False,
             if texts is not None:               # no overlap (corrected)
                 if secondary:                   # round 3 (amendment 3)
                     tied = _secondary(f, tied, big, g)
+                if order_free and len(tied) > 1 and pool_nodes is not None:
+                    tied = v23_order.closest_heads(f, tied, big, pool_nodes)
                 if len(tied) > 1:
                     ranked = sorted((tie_hash(texts, f, big[j]), j)
                                     for j in tied)
-                    if strict and ranked[0][0] == ranked[1][0]:
+                    if order_free:      # V2.3 final amendment: every group still tied, no pick
+                        pass
+                    elif strict and ranked[0][0] == ranked[1][0]:
                         alone.append(f)         # iteration 2: no pick
+                        STRICT_ALONE.add(f)
                         continue
-                    tied = [ranked[0][1]]
+                    else:
+                        tied = [ranked[0][1]]
         for j in tied:
             added[j].add(f)
     groups = [set(u) | added[j] for j, u in enumerate(big)]
@@ -1587,6 +1711,10 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
                                              shape=family_shape, nodes=nodes,
                                              only=_only,
                                              positive=family_positive)
+            from lgref.identify import v23_order
+            if v23_order.active():              # V2.3 final amendment (#653): a statement's own move comes first
+                shared = v23_order.shared_rules(families, nodes)    # unless most moves share the whole rule
+                families = {s: f for s, f in families.items() if s not in keys or s in shared}
             keys.update(families)
         adjacency = None
         if connected:                       # V2.3 amendment 9 (F1)
@@ -1619,6 +1747,8 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
                                          pure_only=pure_only,
                                          round6=round6 or round7,
                                          round7=round7)
+            if v23_order.active():              # V2.3 final amendment (#653)
+                attached = v23_order.join_frames(attached, nodes, setup)
         return Result(communities, candidates, contexts, ordered(attached),
                       dict(shared_apart), setup, together, rule_level_v20,
                       keyed=keys, attach_shared=shared, orphans=orphans)
@@ -1638,11 +1768,21 @@ class OwnershipIndex(object):
     """Per-description data the ownership split needs, built once, so a
     candidate can be split against its own context without splitting
     every other group of that context too (`assign_ownership` does all
-    of them; the tests check this gives the same answer)."""
+    of them; the tests check this gives the same answer).
 
-    def __init__(self, nodes):
+    `info`: the grouping's notes. V2.3 lists what a description says
+    twice there: `copies` ({helper: one name for it and its copies})
+    and `twins` ({statement: the statement that says the same}). A
+    helper written twice is one helper, so its copies are guards, and
+    are protected, together or not at all; a rule written twice is one
+    test of a guard."""
+
+    def __init__(self, nodes, info=None):
+        self.copies = (info or {}).get('copies') or {}
+        self.twins = (info or {}).get('twins') or {}
         self.graph = ClauseGraph(nodes)
         self.nodes = list(self.graph.nodes)
+        self.raw = {n.node_id: n.raw for n in self.nodes}
         self.sites = {n.node_id: _cluster._test_sites(n.raw)
                       for n in self.nodes}
         self.helpers_named = collections.defaultdict(set)
@@ -1651,6 +1791,9 @@ class OwnershipIndex(object):
                 name = _cluster._head_name(node.raw)
                 if name:
                     self.helpers_named[name].add(node.node_id)
+        self.written_as = collections.defaultdict(set)
+        for name, ids in self.helpers_named.items():
+            self.written_as[self.copies.get(name, name)] |= ids
         self.everything = [n.node_id for n in self.nodes]
 
     def split(self, core, shared, context):
@@ -1670,7 +1813,8 @@ class OwnershipIndex(object):
             for _index, _tested, called in sites[node_id]:
                 for name in called:
                     if name not in skip:
-                        out |= helpers_named.get(name, set())
+                        out |= self.written_as.get(
+                            self.copies.get(name, name), set())
             return out
 
         def closure(start, skip_outside=frozenset()):
@@ -1701,10 +1845,17 @@ class OwnershipIndex(object):
                     else:
                         used_otherwise.add(name)
         guards = set()
-        for name, where in tested_at.items():
-            units = {unit.get(c, 'clause:' + c) for c, _i in where}
-            if name not in used_otherwise and len(units) == 1:
-                guards.add(name)
+        together = collections.defaultdict(set)     # a helper and its copies
+        for name in helpers_named:
+            together[self.copies.get(name, name)].add(name)
+        for names in together.values():
+            units = {unit.get(c, 'clause:' + self.twins.get(c, c))
+                     for name in names for c, _i in tested_at.get(name, ())}
+            if names <= defined_here and not names & used_otherwise \
+                    and len(units) == 1:
+                guards |= {name for name in names if name in tested_at}
+        guards = _cluster.sound_guards(guards, tested_at, self.raw.get,
+                                       self.copies)
         relaxations = collections.defaultdict(set)
         for name in guards:
             for clause_id, index in tested_at[name]:

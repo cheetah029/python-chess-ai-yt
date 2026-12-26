@@ -1,0 +1,107 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "A",
+   "reason": "A keeps turn passing, manipulation limits, royal queen, repetition and turn counter as separate nameable rules; B's better bishop and tiny-endgame groups do not outweigh its mixed groups.",
+   "differences": [
+    {
+     "group": "A3",
+     "reason": "Mildly helps: gathers all capture tests in one place, though the bishop's occupied_except helpers do not belong."
+    },
+    {
+     "group": "A4",
+     "reason": "Hurts: bishop teleport is separated from the enemy-reach condition that defines where it may land."
+    },
+    {
+     "group": "A5",
+     "reason": "Helps: passing the turn and the waiting player's noop form a clear alternation rule, despite stray turn_made."
+    },
+    {
+     "group": "A7",
+     "reason": "Helps: queen form tracking and form tests together, including the base-form test; one coherent queen-form rule."
+    },
+    {
+     "group": "A8",
+     "reason": "Helps: jumped squares sit with their between-file facts, though between_rank facts are missing and file deltas are mixed in."
+    },
+    {
+     "group": "A9",
+     "reason": "Mixed: knight's radius-2 step is with its rank distances, but file distances are elsewhere, an uneven split."
+    },
+    {
+     "group": "A10",
+     "reason": "Mixed: collects enemy threat tests coherently, but separates them from the bishop move that uses them."
+    },
+    {
+     "group": "A12",
+     "reason": "Helps: which pieces a queen may manipulate, with the moved-last-turn record that restricts it; a real rule."
+    },
+    {
+     "group": "A13",
+     "reason": "Helps: tracking the royal queen as it moves is a clean, nameable rule on its own."
+    },
+    {
+     "group": "A17",
+     "reason": "Helps: exactly the repetition rule, with irreversible moves and counts, and no unrelated turn counter."
+    },
+    {
+     "group": "A18",
+     "reason": "Hurts slightly: tiny-endgame counting and balance test lacks its per-square piece counts, which are split into A20."
+    },
+    {
+     "group": "A21",
+     "reason": "Helps: tiny-endgame activation, distance counting and prohibition together, including the position trigger."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: mixes opponent facts, turn passing, noop and manipulation targets, which are unrelated rules."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: bishop teleport with the enemy-reach condition reads as one complete movement rule."
+    },
+    {
+     "group": "B5",
+     "reason": "Helps slightly: win and loss rule includes both royal-queen alive and dead tests."
+    },
+    {
+     "group": "B7",
+     "reason": "Hurts slightly: a bare table of file distances, detached from the knight movement that uses it."
+    },
+    {
+     "group": "B9",
+     "reason": "Mixed: knight step is compact and readable, but both of its distance tables are elsewhere."
+    },
+    {
+     "group": "B11",
+     "reason": "Hurts: joins the turn-number counter to the repetition rule; only the number succession is shared."
+    },
+    {
+     "group": "B12",
+     "reason": "Hurts: buries royal-queen tracking among generic square-touched bookkeeping, blurring two different ideas."
+    },
+    {
+     "group": "B13",
+     "reason": "Hurts slightly: moved-last-turn record is clean but cut off from the manipulation restriction it serves."
+    },
+    {
+     "group": "B14",
+     "reason": "Mixed: knight jumped squares are cleanly stated, but separated from the between-square facts they need."
+    },
+    {
+     "group": "B16",
+     "reason": "Hurts: tiny-endgame piece types and first square are mixed into file and rank identifier lists."
+    },
+    {
+     "group": "B17",
+     "reason": "Helps: the whole tiny-endgame position test, from square counts through balance, is in one group."
+    },
+    {
+     "group": "B19",
+     "reason": "Helps: a precise, readable definition of a capture turn, though the parallel square-capture test is elsewhere."
+    }
+   ],
+   "skipped": 16
+  }
+ }
+}

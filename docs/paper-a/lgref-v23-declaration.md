@@ -1778,3 +1778,182 @@ Mutation: putting the writers step before the users step fails 2 tests.
 fix is adopted into V2.3 before the freeze. 12k (`lgref_v23_c3f12k`, `v23.RULES_C3F12K`) is V2.3, the
 version to freeze for the held-out and test runs. It replaces 12j's adoption record of 2026-12-19,
 subject to the proof above. Its scores go in `runs/final_12k/`.
+
+## Amendment 12l (2026-12-22 to 12-26, #653): no decision by order, name or arbitrary pick
+
+**User decision, 2026-12-22:** decisions that depend on the order of the statements are an unresolved
+V2.3 defect; the best alternative is adopted as part of V2.3, not as V2.4. V2.3 had been frozen as
+12k at e3e9d35 the same day. **This departs from the freeze rule** ("if a bug is found, it is fixed as
+V2.4"). No test-set or held-out result of the runs at e3e9d35 had been read by anyone, only step names,
+times and row counts. 12k's runs are kept, and 12k is reported beside the final V2.3.
+
+**What changes.** 12l is 12k run inside `lgref.identify.v23_order.scope()`. Older methods never enter the scope.
+The method code is 4706df0 (2026-12-26). "Three repairs", "A statement's own move comes first" and "The last day" below
+say what changed since 12l was first put forward at b44e2e7.
+
+| decision | 12k | 12l |
+|---|---|---|
+| how the file is written | read as it stands | first put in one standard form: statements, conditions, names and variables ordered by content |
+| statement ids and comparisons | file position | rank of a content label, refined until stable |
+| start order of each Louvain run | seeded shuffle of the file order | seeded hash of each statement's local content |
+| interchangeable statements | whichever comes first | co-assignment averaged over the pairs that are alike as pairs |
+| groups that are mirror images (rows and columns) | may come out separate or joined | one group |
+| consensus | 16 runs, share 0.9 | 32 runs, share 0.95 |
+| comparing rules (families, variants, twins) | conditions in the order written or sorted by shape | exact, up to the order of conditions and variable names |
+| cases of one action that read alike | a family | no family if a condition uses a variable of the move |
+| rules of different moves that read alike | taken out of their moves into one group (V2.2's amendment 6) | each stays with its own move, unless at least 3 moves and more than half of all share a whole `next` rule for one fluent |
+| what a statement about a move is about | the one subject it mentions anywhere | the subject its move names; a rule that reads a move naming none has none |
+| a permission is linked to | every statement that reads its move | the statements that carry the move out |
+| a helper with one line per subject | split by subject | whole, if it is used and the subjects' own move does not use it |
+| a left-over permission nobody's effect answers (`noop`) | the closest group | the group that changes what it reads |
+| a lone ending statement | the group that changes what it reads | the other endings, if they read the same fluent |
+| a yes-or-no fact about the whole game that alone reads a record (`repeated`) | with the rules that use it | with the rules that keep the record |
+| when the game ends and who wins | where the consensus puts them | one group if they use the same helper (user decision, against the blind reviewers) |
+| what stays unless a move or something else happens | with that move | with the rules that set the same state fact |
+| helpers their own group has nothing to do with | left there | with the one group that uses them |
+| a condition written `p` instead of `(p)` | not seen as a use of the helper | read alike |
+| a group of 30 or more statements about no move | kept | divided by the same consensus, run on it alone |
+| a statement that passes on a helper | the group with most of its rules | the same, if it has more than half; else alone |
+| exact tie at completion (C11') | fixed pick by a hash of the text | the group whose rules conclude something of the most similar form; every group still tied |
+| a definition tied between groups | fixed pick by a hash | its own group |
+| a statement its callers read differently | the first caller's reading | as written, with the features of all |
+| other ties (callee, base, bridge, generic) | first found or alphabetical | most rules or strongest link; on a tie, none |
+| a move's argument names a subject | from 2 constants | from 4 |
+| a helper is split by subject | from 2 subjects | from 3 |
+| a helper split between groups | to the group whose rules name the most actions through it | to the group holding most of it |
+| names | a fluent and a relation sharing a name could be confused; a variable could count as a name | read in their GDL category; a variable is never a name |
+| old bugs #11, #76 | present | corrected |
+
+**Three repairs (2026-12-24 and 12-25), before the freeze and with no test or held-out result read:**
+- *Averaging.* Co-assignment was averaged over single statements that are alike, which mixed pairs that are not: with a
+  renamed copy of `index` in the file, `index(1)` with `index(2)` counted half. It is now averaged over pairs that are
+  alike as pairs. This was the cause of the light_cycles_3p `duplicate` loss.
+- *Mirror images.* The correction alone separated the rows' rules from the columns' under `unfold_cases` in tictactoe and
+  kriegtictactoe. Consensus groups whose statements have the same content labels now become one group.
+- *Aliases.* A renamed helper that fits its base in two ways (two arguments could be the added one) was left without a
+  base. It now keeps it; only a fit to two different bases gives none. **This was found by repeating the new-games
+  check**, where heralds_and_lancers had lost 0.0107, so that game no longer counts as untouched evidence.
+All 18 development originals and Royal Chess (seeds 0-2) keep the groups they had at b44e2e7.
+
+**A statement's own move comes first (2026-12-25).** V2.2's amendment 6 took rules that read alike under different moves
+out of their moves' groups: "the old square empties" for an advance and for a capture were one group, and neither move
+was whole. Now a family forms only among statements about no single move. It was found when 186 older alternatives were
+screened on the final version. Its rule of adoption was written before its new-games scores and its blind review
+(`runs/final_screen/own_move_first/RULE.md`), but after its rewording and removal scores and after the author had read
+its groups. It passed:
+- against the version just before it: rewording 9 better / 291 no difference / 6 worse, mean +0.0002; removal 2 rules won,
+  0 lost; property test 0 of 900; no one-statement group on any original or on Royal Chess;
+- eight new games against the authors' keys: 2 better / 5 same / 1 worse;
+- three blind reviewers preferred it in 24 of 24 comparisons: the 7 development games it changes, and Royal Chess.
+
+Seven development games and Royal Chess got new groups.
+
+**The last day (2026-12-25).** After that change the user asked for every remaining weakness and loss to be tried once more
+before the freeze. What was tried, adopted and refused is in `runs/final_screen/README.md`, with the rules written before
+the results and the reviewers' answers. In short:
+- *Rules most moves share* are whole again (3 of 3 blind reviewers, no development game has one).
+- *Fixes from reading Royal Chess*: the rows above from "what a statement about a move is about" on. 3 of 3 reviewers for them.
+- *Going through every loss*: nim's two rewording losses against 12k became gains, and the repetition rule of both shogis is
+  now removed more exactly than by V2.1, V2.0 and V1 (played on the final groups).
+- *Two faults of the new dividing step* were found after it was committed: it dropped statements (8 of 776 in Royal Chess) and cut a
+  definition into pairs (kriegmnk_5_5_4 `extract` -0.200). Both are repaired and tested.
+- *An independent review of all code since e3e9d35* found that `knows(...)` was misread. No development game uses it; three test
+  games do. It was found by reading code, not from any result.
+
+**How the alternatives were judged.** The rule was fixed on 2026-12-23, after the first scores of subject value 3
+and before those of 4 and 5 and of every later alternative:
+no removal loss, more rewording cells better than worse at 5 seeds with a mean of at least 0, no new one-statement
+group, no order effect. It was applied both ways. It accepted two changes with very thin evidence (helpers from 3
+subjects: one input, +0.0017; split helpers: two inputs), and refused two that looked good: role facts in the
+setup group (5 removal rules won, 2 lost) and a family needing two actions (mean -0.00005). The rule for cases of
+one action is a third version, chosen after the second missed the mean by 0.000003; its reason did not change.
+Records: `runs/sweep_3c/extra/`.
+
+**Evidence on the development games (method code 4706df0):**
+
+| rewordings, 18 games x 17, five seeds, against | better | no difference | worse | mean |
+|---|---|---|---|---|
+| V2.2 | 182 | 123 | 1 | +0.0677 |
+| C3F | 63 | 241 | 2 | +0.0174 |
+| 12k, the first frozen version | 62 | 240 | 4 | +0.0173 |
+
+| deletion test, 153 rules, seed 0, against | won | tied | lost |
+|---|---|---|---|
+| V2.2 | 16 | 134 | 3 |
+| C3F | 16 | 136 | 1 |
+| 12k | 13 | 139 | 1 |
+| V2.1 | 48 | 101 | 4 |
+| V2.0 | 55 | 76 | 22 |
+| V1 | 61 | 84 | 8 |
+| V0, random groups | 68 | 69 | 16 |
+
+- Order and renaming: 0 of 900 cases change. No one-statement group on any development original.
+- Eight new games against 12k, five seeds: 6 better, 2 worse (glasshouse and kilnyard, -0.006 each), mean +0.032. Several of them led to repairs, so they
+  are not fully independent evidence.
+- Blind reviewers, three AI models: final candidate of 16:05 against 12k, nine games, 21 for it, 1 tie, 5 against; helpers with their users, six games, 16, 1, 1;
+  all endings in one group, three games, 0 for it and 9 against. The user decided for the last one all the same (`runs/final_screen/README.md`, 7e).
+- Older versions' groups are unchanged: V2.3's steps act only inside its own scope.
+- **The same game written with every shared helper twice, or with the whole file twice, gives the same groups and the same experiments** in all 18 games
+  (`tools/plan/v23audit/copies_check.py`).
+
+**What speaks against it, disclosed:**
+- **It is better on average, not strictly better.** Four rewordings are worse than under 12k: race_dice `extract` -0.051, homestead `extract` -0.013 and
+  `unfold_cases` -0.002, breakthrough `successor_block` -0.0003. The first is worse than under C3F and V2.2 too, the last than under C3F.
+  Seven more have a lower mean than under 12k, though not at every seed, and count as "no difference": race_dice `successor_block` -0.026 and `guarded_successor` -0.008, corridor
+  `share_condition` -0.024, light_cycles_3p `case_split` -0.011, homestead `inline` -0.005, tricks_mini `share_condition` -0.004, drop_shogi_mini `successor_relation` -0.003. A fix of the two `extract` losses was found and refused, since
+  blind reviewers preferred Royal Chess and both shogis without it (`runs/final_screen/within_their_user`).
+- **The agreement score matters little.** At seed 0 on 17 games, better to worse against 12k: pair F1 62 to 17, adjusted Rand 61 to 19, NMI 62 to 18, overlapping NMI 61 to 20
+  (measured on 66e8539, before the last repairs).
+- **The deletion test loses a rule to 12k and C3F** (othello4 `scoring`) and three to V2.2 (also homestead `loan` and kriegtictactoe `no_retry`).
+- **The deletion test uses one grouping seed, 0.** V2.3's own groups are the same at seeds 0 to 4 on 17 of the 18 games (homestead differs at seed 1; its seed-0 removals are used
+  there). The older versions' groups change with the seed on 3 to 9 games. Rules won and lost by V2.3:
+
+  | seed | V2.2 | C3F | 12k |
+  |---|---|---|---|
+  | 0 | 16, 3 | 16, 1 | 13, 1 |
+  | 1 | 16, 5 | 15, 3 | 12, 3 |
+  | 2 | 16, 4 | 16, 2 | 13, 2 |
+  | 3 | 16, 4 | 15, 3 | 12, 3 |
+  | 4 | 15, 4 | 15, 3 | 12, 3 |
+
+  The rules lost at other seeds only are dropthree `lines`, where V2.3's group is exactly the sheet's rule, and race_dice `both_dice`.
+- **The recorded verdict is harsh: one lost rule or rewording loses the game.** Under it V2.3 has 14 games better, 0 equal, 4 lost against V2.2; 15, 0, 3 against C3F; 14, 0, 4
+  against 12k. Counting wins minus losses, it is ahead on all 18 games against each of the three.
+- **A unanimous blind review was overruled** by the user on whether when the game ends and who wins are one rule. The reason is in `runs/final_screen/README.md`, 7e.
+- **race_dice has a group of 43 statements**, everything about using the dice.
+- **Two of its late steps were developed on the games that show their gain**, over about 25 trial forms in one day.
+- **Large tables were divided on purpose.** On Royal Chess, pairs of two categories in one group fell from 2,584 (6a4ee6d) to
+  1,040 (4706df0), and pairs of one category fell too, from 7,448 to 6,254.
+- **Royal Chess shaped the last changes.** The case-study game was read group by group on 2026-12-25; two rules (shared rules and how their
+  fluent stays) act on no development game. It is in no result of the paper.
+- **Homestead, nim, the shogis and the new games shaped them too**, so they are not independent evidence of them.
+- The own-move change is one of 186 alternatives tried on the same games, so part of its score may be chance. The blind
+  review and the new games are the evidence that is not.
+- **Blind reviewers were divided on the version before the own-move change.** Against 12k: Royal Chess 3 to 0 and nim 3 to 0 for 12l; homestead 3 to 0,
+  drop_shogi_mini 3 to 0 and corridor 2 to 1 for 12k. An earlier review of the first order-free version went 13 to 2 to 12k.
+  The reviewers are AI models of the author's family, and parts of the discussion were in their context.
+- **The reviewers found what the development games could not:** an exact comparison added on 12-23 scattered Royal
+  Chess's jump-capture cases over three groups. It was repaired before the freeze.
+- homestead's price reset is better placed by 12k, but only because it confuses the fluent `price` with an unrelated
+  relation `price`; with that relation renamed, 12k gives 12l's placement.
+- The settings were chosen on development games, partly after reading the reviews and Royal Chess.
+- Six measurement settings were first varied on 2026-12-25, on development games only (`runs/measurement_variations`); one item was never varied, the reference sheets. The two choices inside the ownership split were varied on 17 of the 18
+  games (`runs/final_screen/split/`): V2.3 stays ahead of V2.2, V2.1 and random groups under each, but its lead over
+  V2.2 is small, 8 rules to 2, and 7 to 3 under one of them.
+- The older decisions were first varied on 12k at one seed. All were screened again on the final version, at one seed,
+  and those still ahead at five (`runs/final_screen/README.md`). With this many alternatives on the same games, some
+  come out ahead by chance. About 60 prototypes were tried on the last day alone.
+- **One rule of the deletion test was corrected for every version on 2026-12-26**, before any test result was read. Lifting two tests that only bind each other's variable left a
+  statement without conditions (`cluster.sound_guards`). On the development games it changes five scored experiments, all of older versions (breakthrough5: V2.2, C3F, 12k; othello4: V1, V2.1),
+  and no rule won or lost. On test and held-out games, stored experiments that it changes are played again after the freeze.
+- Grouping takes about twice as long. The new games are small and written by AI.
+
+## Adoption record (2026-12-23 and 12-25, #653): 12l is V2.3, replacing 12k
+
+12l (`lgref_v23_c3f12l`, `v23.RULES_C3F12L`) is V2.3. The user approved the plan on 2026-12-23 and asked for
+the new-games check before the freeze; its pass rule was written before any game existed, and it passed. The
+test games were not used to choose. On the morning of 2026-12-25 the user approved the merge and the freeze of the
+then current version, on condition that every check and the full test run pass. The same day the user asked to go through every remaining loss and
+weakness first, decided that when the game ends and who wins are one rule, and asked to be asked again. The final method code is 4706df0.
+**The freeze of this version rests on the user's message of 2026-12-26**: freeze once all final checks have been run, unless there is a good reason not to, after the open questions (what is left to improve, the weaknesses, the
+trade-offs, what was varied, the time left) are answered; its date and words are recorded in the pull request that merges it.

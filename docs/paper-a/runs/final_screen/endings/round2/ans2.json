@@ -1,0 +1,22 @@
+{"comparisons": {
+"P1": {"verdict": "A", "reason": "A separates when the game ends from who wins; B mixes ending and scoring, though its line group is clean.",
+ "differences": [
+ {"group": "A1", "reason": "Helps: complete ending rule, a line or a full grid, though the line definition is folded in."},
+ {"group": "A2", "reason": "Helps: exactly the results for win, loss and draw, one clean rule."},
+ {"group": "B1", "reason": "Helps: three in a row stands alone as a clear, nameable concept."},
+ {"group": "B2", "reason": "Hurts: merges when the game ends with what each player scores, two separate rules."}],
+ "skipped": 0},
+"P2": {"verdict": "B", "reason": "B separates who wins from when play stops; A splits winning from its payoffs and mixes those with termination. The margin is small.",
+ "differences": [
+ {"group": "A1", "reason": "Helps: gathers all three ways to win, but omits the resulting scores."},
+ {"group": "A2", "reason": "Hurts mildly: mixes the ending conditions with the payoffs for winning, losing and drawing."},
+ {"group": "B1", "reason": "Helps: full account of who wins, from conditions to scores, though somewhat long."},
+ {"group": "B2", "reason": "Helps: states exactly when the game ends, though it is thin with only two statements."}],
+ "skipped": 0},
+"P3": {"verdict": "B", "reason": "B gives a complete winning rule and a separate ending rule; A blends ending with scoring.",
+ "differences": [
+ {"group": "A1", "reason": "Helps: three in a row is a clean concept, but is cut off from winning."},
+ {"group": "A2", "reason": "Hurts: merges when the game ends with who wins, two separate rules."},
+ {"group": "B1", "reason": "Helps: three in a row and its results together form the whole winning rule."},
+ {"group": "B2", "reason": "Helps: exactly the ending rule, a line or a full grid."}],
+ "skipped": 0}}}

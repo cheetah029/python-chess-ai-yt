@@ -1,0 +1,22 @@
+{"comparisons": {"P1": {"verdict": "B",
+ "reason": "B keeps the repetition position snapshot and the tiny-endgame count each whole; A fragments them into many mechanical slivers and splits the bishop-arming pair.",
+ "differences": [
+  {"group": "A1", "reason": "Hurts: mixes bishop movement with bishop arming (500), separated from its queen-as-bishop twin 504."},
+  {"group": "A2", "reason": "Helps: keeps boulder persistence (94, 95) with the other boulder movement and aftermath statements."},
+  {"group": "A3", "reason": "Hurts: piece-move aftermath holds queen-bishop arming (504) but not ordinary bishop arming (500)."},
+  {"group": "A4", "reason": "Hurts: boulder memory for repetition is an isolated fragment of the position snapshot."},
+  {"group": "A5", "reason": "Hurts: two sight-line helpers stand alone, detached from the moved-flag test that uses them."},
+  {"group": "A6", "reason": "Hurts: queen-form encoding is a tiny sliver of one position-snapshot rule."},
+  {"group": "A7", "reason": "Hurts: royal, frozen and invulnerable flags grouped by syntax, apart from the other snapshot fields."},
+  {"group": "A9", "reason": "Helps slightly: the moved-flag relevance logic reads as a coherent sub-part, though still a fragment."},
+  {"group": "A10", "reason": "Hurts: square and row assembly is separated from the fields it assembles."},
+  {"group": "A11", "reason": "Hurts: tiny-endgame board fold is separated from the square values it sums."},
+  {"group": "A12", "reason": "Hurts: tiny-endgame square values are cut off from their counting and folding."},
+  {"group": "A13", "reason": "Hurts: two-statement counted helper is meaningless apart from the tiny-endgame count."},
+  {"group": "B1", "reason": "Helps: bishop teleport movement alone is a clean, nameable rule."},
+  {"group": "B2", "reason": "Hurts slightly: boulder rule lacks 94 and 95, which keep the boulder in place."},
+  {"group": "B3", "reason": "Helps: all piece-move aftermath, including both bishop-arming statements, sits together."},
+  {"group": "B4", "reason": "Helps: one readable rule for how a position is recorded for repetition, though large."},
+  {"group": "B5", "reason": "Helps: the whole tiny-endgame piece counting is one nameable rule."}
+ ],
+ "skipped": 1}}}

@@ -74,6 +74,13 @@ Then `git log --oneline -20` for recent design context (commit bodies contain ra
 ### How to work (feedback)
 
 - [PLAN AND VALIDATE EVERYTHING](feedback_plan_and_validate_everything.md) — **READ FIRST (user, 2026-12-08).** Comprehensive plan before any decision/implementation; vary+test every hand-chosen value and alternative algorithm; grouping must be invariant to equivalent GDL; check >20-min jobs; explain methodology proactively.
+- [Pre-freeze checklist + Dec 23 deadline](feedback_prefreeze_checklist_deadline.md) — **user 2026-12-22: address all 5 questions (improvements, weaknesses w/o trade-free fix, trade-offs best, every parameter varied, ETA); finish by 12-23; breadth over depth, no redundancy.**
+- [Adopt if considerably better](feedback_adopt_considerably_better.md) — **user 2026-12-22: may adopt a not-strictly-better sweep variant if considerably better, without asking; back with my + blind reviewers' judgement (v2_review packets).**
+- [Before asking to freeze](feedback_before_asking_to_freeze.md) — **checklist: all issues and every loss addressed, final review pass, five answers right before the ask (user, 2026-12-25).**
+- [Own evaluation with blind reviews](feedback_own_evaluation_with_blind_reviews.md) — **give my own verdict per item beside every blind review, marked as not blind (user, 2026-12-25).**
+- [Loss ledger](feedback_loss_ledger.md) — **every loss is logged in `.agents/LOSS-LEDGER.md` the moment it is seen, gets a fix attempt, and is rescanned in every review (user, 2026-12-25).**
+- [Always minimize trade-offs](feedback_always_minimize_tradeoffs.md) — **every trade-off: try a trade-off-free fix first, then the smallest possible one, without being asked (user, 2026-12-25).**
+- [Work while waiting](feedback_work_while_waiting.md) — **while a question to the user is pending, keep doing everything that does not depend on the answer (user, 2026-12-19).**
 - [Agents are me](feedback_agents_are_me.md) — **agents' decisions are mine (user, 2026-12-14):** brief them with every decision, review their output as my own, resolve inconsistencies before reporting; never treat them as separate.
 - [NEVER cap games](feedback_never_cap_games.md) — **no move/turn caps anywhere (training too) unless the user says so; only memory overload may stop work without asking.**
 - [Measurement discipline](feedback_measurement_discipline.md) — **READ before any multi-minute run or guard test.** Never extrapolate a stopping decision from one timing sample; always run unbuffered with progress; mutate the fix back to prove a regression test actually fails.
@@ -124,3 +131,4 @@ Then `git log --oneline -20` for recent design context (commit bodies contain ra
 - `main_v0.py` — v1 manipulation + LEGACY knight.
 
 Snapshots receive only cross-cutting UI/mechanical bug fixes, never rule changes.
+- [Sampler structural order after Paper A](project_sampler_structural_order_after_paper_a.md) — merge #654 (branch claude/sampler-name-free) after Paper A; Paper A stays alphabetical

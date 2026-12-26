@@ -1,0 +1,347 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B keeps the whole jump rule together; A strands two of its three touched-square statements in a meaningless pair.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: the jump rule is nearly complete but marks only the jumped square as touched."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts: start and landing squares being touched is a fragment of the jump, not a rule."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: board lines, legal jump, effects and all three touched squares form one complete jump rule."
+    }
+   ],
+   "skipped": 0
+  },
+  "P2": {
+   "verdict": "A",
+   "reason": "A gives one taking rule and one number table; B buries the shared number table in taking one object.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: taking one or two objects, with conditions and effects, is one rule as players state it."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: the shared number sequence is a clean table, separate from play."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: number facts used by both takes are placed only with taking one."
+    },
+    {
+     "group": "B2",
+     "reason": "Mixed: taking two is a readable action, but it lacks the number facts and is split from taking one."
+    }
+   ],
+   "skipped": 0
+  },
+  "P3": {
+   "verdict": "A",
+   "reason": "A keeps each action whole with its costs and effects; B strips out bookkeeping into cross-action groups no player would name.",
+   "differences": [
+    {
+     "group": "A3",
+     "reason": "Helps: resting for one coin is complete in one group."
+    },
+    {
+     "group": "A4",
+     "reason": "Helps: quarrying is complete, including the summer amount and stone change."
+    },
+    {
+     "group": "A5",
+     "reason": "Helps: harvest has its yield, legality and grain change together."
+    },
+    {
+     "group": "A6",
+     "reason": "Helps: the voyage is whole: conditions, coin and stone gains, and once-only limit."
+    },
+    {
+     "group": "A7",
+     "reason": "Helps: fishing is a complete small action."
+    },
+    {
+     "group": "A9",
+     "reason": "Helps: selling holds prices, legality, goods removed and coins gained together."
+    },
+    {
+     "group": "A14",
+     "reason": "Hurts: mixes paying for purchases with wolves, lambs and flock persistence."
+    },
+    {
+     "group": "A15",
+     "reason": "Hurts: splits wolf and lamb effects from their conditions and mixes them with wool."
+    },
+    {
+     "group": "A16",
+     "reason": "Helps: trading two goods for one is complete."
+    },
+    {
+     "group": "A18",
+     "reason": "Helps: the raid is complete, including all coin and grain changes."
+    },
+    {
+     "group": "A19",
+     "reason": "Helps: the festival has costs, once-only limit and fame together."
+    },
+    {
+     "group": "A20",
+     "reason": "Helps: the gift is complete, with both settlers' goods and the fame gained."
+    },
+    {
+     "group": "B4",
+     "reason": "Hurts: lists coin-changing markers across eight unrelated actions; bookkeeping, not a rule."
+    },
+    {
+     "group": "B6",
+     "reason": "Hurts: gathers stone-change markers from quarry, voyage and buying; not a rule."
+    },
+    {
+     "group": "B8",
+     "reason": "Hurts: gathers grain-change markers from six unrelated actions."
+    },
+    {
+     "group": "B9",
+     "reason": "Hurts: the voyage loses its coin gain and change markers."
+    },
+    {
+     "group": "B10",
+     "reason": "Hurts: joins voyage and loan only because both give three coins."
+    },
+    {
+     "group": "B14",
+     "reason": "Hurts: collects goods-change markers from selling, trading and giving."
+    },
+    {
+     "group": "B15",
+     "reason": "Hurts: joins losing a sold good with losing a gifted good, leaving both actions incomplete."
+    },
+    {
+     "group": "B20",
+     "reason": "Hurts: joins purchase and festival payments only because both cost two coins."
+    },
+    {
+     "group": "B21",
+     "reason": "Helps: keeps wolves, lambs, their flock changes and wool together as one sheep rule."
+    },
+    {
+     "group": "B24",
+     "reason": "Hurts: the raid loses two of its change markers, so it is incomplete."
+    },
+    {
+     "group": "B25",
+     "reason": "Hurts: the festival loses its coin payment, markers and fame flag."
+    },
+    {
+     "group": "B30",
+     "reason": "Hurts: collects fame-change flags from building, festival and gift; a technical fragment."
+    }
+   ],
+   "skipped": 29
+  },
+  "P4": {
+   "verdict": "A",
+   "reason": "A gives advance and capture as two complete rules; B slices both by statement type into fragments.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: the straight advance is complete: legality, effects and squares changed."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: the diagonal capture is complete and clearly distinct from the advance."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps: waiting on the opponent's turn stands alone."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: mixes legal advance, capture and waiting without any effects."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: collects arrival effects of two different moves with unchanged squares."
+    },
+    {
+     "group": "B3",
+     "reason": "Hurts: only the emptied origin squares of both moves; a fragment."
+    },
+    {
+     "group": "B4",
+     "reason": "Hurts: only changed-square markers of both moves; bookkeeping, not a rule."
+    }
+   ],
+   "skipped": 0
+  },
+  "P5": {
+   "verdict": "A",
+   "reason": "A keeps the pawn move whole, including emptying its squares; B splits off touched-square bookkeeping, though its two groups remain readable.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: pawn steps, captures, legality and all board effects form one complete movement rule."
+    },
+    {
+     "group": "B1",
+     "reason": "Slightly hurts: movement is readable but omits which squares the move clears."
+    },
+    {
+     "group": "B2",
+     "reason": "Slightly hurts: unchanged squares are coherent bookkeeping, but separated from the move that defines them."
+    }
+   ],
+   "skipped": 0
+  },
+  "P6": {
+   "verdict": "A",
+   "reason": "A separates the one-square step from the restricted two-square step; B lumps both, though its hold and wait groups are cleaner.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: the two-square step has its distance, freshness condition, movement and staleness together."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: the one-square step is complete with its landing check, though the check is shared."
+    },
+    {
+     "group": "A3",
+     "reason": "Slightly hurts: hold is mixed with the waiting player's token staying put."
+    },
+    {
+     "group": "A4",
+     "reason": "Mixed: waiting keeps its step status but lacks its unchanged position."
+    },
+    {
+     "group": "A5",
+     "reason": "Mixed: regaining the two-step right is meaningful, but separated from the actions causing it."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: lumps both step sizes together, hiding the special two-square restriction."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: holding is complete, with position kept and freshness restored."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: waiting is complete, with position and step status carried over."
+    }
+   ],
+   "skipped": 0
+  },
+  "P7": {
+   "verdict": "B",
+   "reason": "The only difference is the stray-checker test, which serves solely the look-ahead about being home after the first die.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Slightly hurts: adds the look-ahead stray test to the plain all-home rule, despite similar wording."
+    },
+    {
+     "group": "A2",
+     "reason": "Slightly hurts: the after-first-die home test lacks the stray condition it uses."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: a clean rule for when all of a player's checkers are home."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: keeps the stray test beside the look-ahead home test that alone uses it."
+    }
+   ],
+   "skipped": 0
+  },
+  "P8": {
+   "verdict": "B",
+   "reason": "B completes piece movement and the repetition rule; this outweighs its overly large board-geometry group.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Mixed: short steps and directions are readable, but roles are mixed in and squares are elsewhere."
+    },
+    {
+     "group": "A2",
+     "reason": "Slightly hurts: endings are together, but the fourth-repetition test is cut from position counting."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps: board squares with sliding lines make the runner's path easier to find."
+    },
+    {
+     "group": "A4",
+     "reason": "Slightly hurts: piece moves and captures are together, but the squares a move clears are missing."
+    },
+    {
+     "group": "A5",
+     "reason": "Hurts: two clearing statements alone are a fragment of moving."
+    },
+    {
+     "group": "A6",
+     "reason": "Slightly hurts: position counting lacks the test for the fourth occurrence."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: combines squares, steps, jumps and slides in one large geometry group."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: winning, losing and game end remain clear without the repetition test."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: piece moves, captures and cleared squares form a complete movement rule."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: recording positions and detecting the fourth occurrence form the whole repetition rule."
+    }
+   ],
+   "skipped": 0
+  },
+  "P9": {
+   "verdict": "B",
+   "reason": "B keeps cleared squares with moving and the third-occurrence test with position counting; A leaves both rules incomplete.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Slightly hurts: endings are coherent, but the repetition test is separated from its counting."
+    },
+    {
+     "group": "A2",
+     "reason": "Slightly hurts: piece movement omits the squares a move clears."
+    },
+    {
+     "group": "A3",
+     "reason": "Hurts: a two-statement clearing fragment no player would name."
+    },
+    {
+     "group": "A4",
+     "reason": "Slightly hurts: records positions but omits the third-occurrence test that gives it purpose."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: win, loss and game end stay clear without repetition detection."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: piece moves, captures, promotion test and cleared squares are together."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: the whole repetition rule, from recording to third occurrence, is in one group."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "1": {
+  "P1": [
+   "corridor",
+   "B"
+  ],
+  "P2": [
+   "drop_shogi_mini",
+   "B"
+  ],
+  "P3": [
+   "breakthrough5",
+   "A"
+  ],
+  "P4": [
+   "peg_solitaire",
+   "A"
+  ],
+  "P5": [
+   "race_dice",
+   "B"
+  ],
+  "P6": [
+   "homestead",
+   "A"
+  ],
+  "P7": [
+   "breakthrough",
+   "A"
+  ],
+  "P8": [
+   "dobutsu_shogi",
+   "B"
+  ],
+  "P9": [
+   "nim",
+   "A"
+  ]
+ },
+ "2": {
+  "P1": [
+   "peg_solitaire",
+   "B"
+  ],
+  "P2": [
+   "nim",
+   "A"
+  ],
+  "P3": [
+   "homestead",
+   "A"
+  ],
+  "P4": [
+   "breakthrough",
+   "A"
+  ],
+  "P5": [
+   "breakthrough5",
+   "A"
+  ],
+  "P6": [
+   "corridor",
+   "B"
+  ],
+  "P7": [
+   "race_dice",
+   "A"
+  ],
+  "P8": [
+   "drop_shogi_mini",
+   "B"
+  ],
+  "P9": [
+   "dobutsu_shogi",
+   "B"
+  ]
+ },
+ "3": {
+  "P1": [
+   "breakthrough5",
+   "B"
+  ],
+  "P2": [
+   "race_dice",
+   "B"
+  ],
+  "P3": [
+   "drop_shogi_mini",
+   "A"
+  ],
+  "P4": [
+   "corridor",
+   "B"
+  ],
+  "P5": [
+   "peg_solitaire",
+   "B"
+  ],
+  "P6": [
+   "breakthrough",
+   "A"
+  ],
+  "P7": [
+   "dobutsu_shogi",
+   "A"
+  ],
+  "P8": [
+   "homestead",
+   "A"
+  ],
+  "P9": [
+   "nim",
+   "A"
+  ]
+ }
+}

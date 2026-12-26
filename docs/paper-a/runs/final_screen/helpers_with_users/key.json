@@ -1,0 +1,80 @@
+{
+ "1": {
+  "P1": [
+   "homestead",
+   "B"
+  ],
+  "P2": [
+   "breakthrough5",
+   "A"
+  ],
+  "P3": [
+   "othello4",
+   "B"
+  ],
+  "P4": [
+   "drop_shogi_mini",
+   "A"
+  ],
+  "P5": [
+   "dobutsu_shogi",
+   "B"
+  ],
+  "P6": [
+   "race_dice",
+   "A"
+  ]
+ },
+ "2": {
+  "P1": [
+   "breakthrough5",
+   "B"
+  ],
+  "P2": [
+   "race_dice",
+   "B"
+  ],
+  "P3": [
+   "drop_shogi_mini",
+   "B"
+  ],
+  "P4": [
+   "othello4",
+   "A"
+  ],
+  "P5": [
+   "homestead",
+   "A"
+  ],
+  "P6": [
+   "dobutsu_shogi",
+   "A"
+  ]
+ },
+ "3": {
+  "P1": [
+   "breakthrough5",
+   "A"
+  ],
+  "P2": [
+   "drop_shogi_mini",
+   "A"
+  ],
+  "P3": [
+   "race_dice",
+   "A"
+  ],
+  "P4": [
+   "dobutsu_shogi",
+   "B"
+  ],
+  "P5": [
+   "homestead",
+   "B"
+  ],
+  "P6": [
+   "othello4",
+   "B"
+  ]
+ }
+}

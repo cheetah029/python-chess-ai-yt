@@ -1,0 +1,18 @@
+% Two actions pass into the same transition relation upd; its rules were read as the action written
+% first (#648). The two actions differ in what else they touch.
+role(a)
+init(s(1))
+init(q(1))
+legal(R,m1(X)) :- role(R) & true(s(X))
+legal(R,m2(X,W)) :- role(R) & true(q(X)) & fuel(W)
+next(F) :- does(R,m1(X)) & upd(F,X)
+next(F) :- does(R,m2(X,W)) & upd(F,X)
+upd(s(Y),X) :- succ(X,Y)
+upd(q(Y),X) :- succ(X,Y) & true(s(X))
+next(tank(W)) :- does(R,m2(X,W))
+fuel(1)
+fuel(2)
+succ(1,2)
+succ(2,3)
+terminal :- true(s(3))
+goal(a,100) :- true(q(3)) & true(tank(2))

@@ -82,7 +82,13 @@ def build(nodes, grouping, procedure='ownership'):
                                               grouping.core)):
         rules.append(CandidateRule('G{:03d}'.format(index), core,
                                    set(group) - set(core), graph))
-    assign_ownership(rules, graph)
+    if (grouping.info or {}).get('copies') or (grouping.info or {}).get('twins'):
+        from lgref.identify.v2 import OwnershipIndex   # the same split, a helper written twice read as one
+        split = OwnershipIndex(nodes, grouping.info).split
+        context = [(rule.clause_ids, rule.shared_clause_ids) for rule in rules]
+        rules = [split(core, shared, context) for core, shared in context]
+    else:
+        assign_ownership(rules, graph)
     for index, rule in enumerate(rules):
         removed, relaxed = removed_by_ablation(rule)
         forms = ablate_forms(nodes, removed, relaxed)
@@ -148,7 +154,7 @@ def build_candidates(nodes, grouping, procedure='ownership'):
             removed, relaxed = set(statements), {}
         else:
             if index is None:
-                index = OwnershipIndex(nodes)
+                index = OwnershipIndex(nodes, grouping.info)
             rule = index.split(candidate.core, candidate.shared,
                                grouping.contexts[candidate.context])
             removed, relaxed = removed_by_ablation(rule)
@@ -173,7 +179,7 @@ def _one(nodes, grouping, candidate, number, procedure, index):
         removed, relaxed = set(candidate.statements), {}
     else:
         if index is None:
-            index = OwnershipIndex(nodes)
+            index = OwnershipIndex(nodes, grouping.info)
         rule = index.split(candidate.core, candidate.shared,
                            grouping.contexts[candidate.context])
         removed, relaxed = removed_by_ablation(rule)

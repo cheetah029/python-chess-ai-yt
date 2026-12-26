@@ -1,0 +1,23 @@
+{"comparisons": {"P1": {"verdict": "A", "reason": "A keeps each action whole, with its legality and effects; B scatters unchanged-square statements into three arbitrary mixed groups, despite some tidy state-tracking groups.",
+"differences": [
+{"group": "A1", "reason": "Helps: queen movement and capture reach, plus form and royalty carried along when she moves."},
+{"group": "A2", "reason": "Helps: complete manipulation rule with board effects, freeze and captures; the stray noop statement is a small flaw."},
+{"group": "A3", "reason": "Helps: complete promotion rule, including legality, board update, resulting form and capture record."},
+{"group": "A4", "reason": "Helps: transformation together with persistent captured-piece memory that determines which forms are allowed."},
+{"group": "A5", "reason": "Helps: complete manipulated-promotion rule, with all its board changes and side effects."},
+{"group": "A6", "reason": "Helps: complete knight jump-capture rule; the generic next-state statement 772 does not belong."},
+{"group": "A7", "reason": "Helps: complete bishop reactive-capture rule, including board update and every consequence."},
+{"group": "A8", "reason": "Helps: complete manipulated jump-capture rule, with legality and all effects together."},
+{"group": "B2", "reason": "Hurts slightly: manipulation legality is coherent, but unchanged squares and several effects are missing; noop is also stray."},
+{"group": "B3", "reason": "Hurts: promotion loses its unchanged-square, capture-record and last-move effects."},
+{"group": "B4", "reason": "Hurts: mixes unchanged-square fragments of four actions by matching file conditions, not by any rule."},
+{"group": "B5", "reason": "Hurts: another arbitrary mix of unchanged-square fragments from four different actions."},
+{"group": "B6", "reason": "Hurts: a third arbitrary fragment group, split from B4 and B5 only by coordinate comparisons."},
+{"group": "B8", "reason": "Hurts: manipulated promotion lacks its unchanged-square statements and some consequences."},
+{"group": "B10", "reason": "Hurts: reactive capture lacks its unchanged-square, form, royalty and capture-record effects."},
+{"group": "B11", "reason": "Hurts: manipulated jump capture is separated from most of its board effects."},
+{"group": "B12", "reason": "Helps: one clear idea, a queen keeps her form when relocated, though it separates effects from actions."},
+{"group": "B13", "reason": "Helps: gathers captured-piece memory across all these actions into one nameable rule."},
+{"group": "B14", "reason": "Helps: gathers how royal status follows a queen into one clear rule."},
+{"group": "B15", "reason": "Helps: gathers which piece moved last turn into one clear tracking rule."}
+], "skipped": 4}}}

@@ -1,0 +1,326 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B keeps mill bonus with selling and cloth bonus with final standing; A scatters both into unrelated groups.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: mill bonus sits with roles and grain price upkeep."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts: selling and prices lack the mill bonus that sets grain price."
+    },
+    {
+     "group": "A3",
+     "reason": "Hurts: cloth scoring bonus is mixed into fame loss penalties."
+    },
+    {
+     "group": "A4",
+     "reason": "Hurts slightly: standing and winner lack the cloth bonus they use."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps slightly: only roles and grain price upkeep, though still an odd pair."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: one complete selling rule, including prices and mill bonus."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: clean group for losing fame."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: complete final scoring and winner rule."
+    }
+   ],
+   "skipped": 0
+  },
+  "P2": {
+   "verdict": "A",
+   "reason": "A keeps board indices, directions and movement cleanly separate; B slips occupied and empty into unrelated groups.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: clean board coordinates."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: clean forward direction facts."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps: complete movement and capture rule including occupancy and emptiness."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: occupancy definition is mixed with coordinate facts."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: emptiness definition is mixed with forward directions."
+    },
+    {
+     "group": "B3",
+     "reason": "Hurts: movement rule lacks its occupancy and emptiness definitions."
+    }
+   ],
+   "skipped": 0
+  },
+  "P3": {
+   "verdict": "B",
+   "reason": "B gathers placing with flipping, and counting with winner; A mixes roles into counting and closing lines into scoring.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: roles are lumped with disc counting."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts slightly: occupancy sits with coordinate facts."
+    },
+    {
+     "group": "A3",
+     "reason": "Hurts slightly: mixes number facts with count comparison."
+    },
+    {
+     "group": "A4",
+     "reason": "Helps: directions and shifting form a tidy geometry group."
+    },
+    {
+     "group": "A5",
+     "reason": "Hurts badly: mixes line closing, stepping, scoring and goals."
+    },
+    {
+     "group": "A6",
+     "reason": "Hurts: emptiness, flanking, passing test and game end are a loose mix."
+    },
+    {
+     "group": "A7",
+     "reason": "Helps: placing and flipping read as one rule."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: roles stand alone."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: clean coordinate facts."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: clean number facts."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: clean direction facts."
+    },
+    {
+     "group": "B5",
+     "reason": "Helps: whole placement and flipping rule, though large with geometry helpers."
+    },
+    {
+     "group": "B6",
+     "reason": "Helps: counting discs and deciding the winner together."
+    },
+    {
+     "group": "B7",
+     "reason": "Helps: passing test and game end form a small, related group."
+    }
+   ],
+   "skipped": 0
+  },
+  "P4": {
+   "verdict": "A",
+   "reason": "A has coherent movement, winning, repetition and turn groups; B builds a geometry blob and an unrelated grab-bag.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: roles and board squares are simple setup."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: complete loss and winning rule including ability to move."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps: movement with its geometry is one readable, if large, rule."
+    },
+    {
+     "group": "A4",
+     "reason": "Helps slightly: clean captured-piece conversion table."
+    },
+    {
+     "group": "A5",
+     "reason": "Helps: whole repetition rule including square encoding."
+    },
+    {
+     "group": "A6",
+     "reason": "Helps: capturing into hand updates."
+    },
+    {
+     "group": "A7",
+     "reason": "Helps: clean turn order."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: roles, squares and sliding geometry are lumped together."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts slightly: stuck is separated from the canmove it depends on."
+    },
+    {
+     "group": "B3",
+     "reason": "Mixed: piece movement is focused but lacks its geometry."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: capture gain sits with the conversion table."
+    },
+    {
+     "group": "B5",
+     "reason": "Hurts slightly: repetition lacks the square encoding."
+    },
+    {
+     "group": "B6",
+     "reason": "Neutral: hand updates, missing the gain rule."
+    },
+    {
+     "group": "B7",
+     "reason": "Hurts: mixes turn order, square encoding and mobility."
+    }
+   ],
+   "skipped": 0
+  },
+  "P5": {
+   "verdict": "B",
+   "reason": "B keeps movement with geometry, repetition with encoding, and mobility with losing; A scatters these more.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: roles mixed with directions and step geometry."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts slightly: losing rule lacks canmove."
+    },
+    {
+     "group": "A3",
+     "reason": "Hurts: square facts mixed with position encoding."
+    },
+    {
+     "group": "A4",
+     "reason": "Mostly helps: movement rule, but without step geometry."
+    },
+    {
+     "group": "A5",
+     "reason": "Helps: capture conversion with gain."
+    },
+    {
+     "group": "A6",
+     "reason": "Neutral: hand updates without gains."
+    },
+    {
+     "group": "A7",
+     "reason": "Hurts: turn order mixed with mobility and lion arrival."
+    },
+    {
+     "group": "A8",
+     "reason": "Hurts slightly: repetition lacks square encoding."
+    },
+    {
+     "group": "B1",
+     "reason": "Neutral: roles alone."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: winning and losing including mobility."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: clean board squares."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: complete movement with its geometry."
+    },
+    {
+     "group": "B5",
+     "reason": "Neutral: clean conversion table, split from gains."
+    },
+    {
+     "group": "B6",
+     "reason": "Helps: capturing into hand in one group."
+    },
+    {
+     "group": "B7",
+     "reason": "Hurts slightly: turn order mixed with lion arrival, but smaller."
+    },
+    {
+     "group": "B8",
+     "reason": "Helps: complete repetition rule."
+    }
+   ],
+   "skipped": 0
+  },
+  "P6": {
+   "verdict": "B",
+   "reason": "A dumps nearly all play into one huge group; B separates numbers, board blocking, home status, bear-off helpers and moving.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Neutral: player facts alone."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps slightly: clean number facts."
+    },
+    {
+     "group": "A3",
+     "reason": "Hurts badly: one enormous group covering moving, bearing off, hitting and dice."
+    },
+    {
+     "group": "A4",
+     "reason": "Neutral: clean board points."
+    },
+    {
+     "group": "A5",
+     "reason": "Helps slightly: clean die faces and ordering."
+    },
+    {
+     "group": "A6",
+     "reason": "Helps slightly: dice presence and persistence."
+    },
+    {
+     "group": "B1",
+     "reason": "Mostly helps: all-home status, with stray player facts."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: number ordering with exact bear-off distance."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: board points with blocking, a small coherent addition."
+    },
+    {
+     "group": "B4",
+     "reason": "Mixed: die facts and two-die bear-off helpers, loosely related."
+    },
+    {
+     "group": "B5",
+     "reason": "Helps: core moving, legality and checker updates, still large."
+    },
+    {
+     "group": "B6",
+     "reason": "Mixed: second-die validity joins dice slot state."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

@@ -1,0 +1,53 @@
+{"comparisons": {
+"P1": {"verdict": "A", "reason": "A makes the third-repetition draw one complete rule, from position record to draw detection; B lumps every ending together. The difference is small.",
+ "differences": [
+  {"group": "A1", "reason": "Helps: lion capture, stalemate and far-row losses with their scores form the win/loss rule."},
+  {"group": "A2", "reason": "Helps: the position record, repetition detection and draw ending form one repetition rule."},
+  {"group": "B1", "reason": "Acceptable: all endings and goals together, but repetition detection is split from its record."},
+  {"group": "B2", "reason": "Slightly hurts: the repetition record is separated from the repetition test it feeds."}
+ ], "skipped": 0},
+"P2": {"verdict": "B", "reason": "B keeps capture-to-hand as a clean rule. Both mix turn passing with move availability, but A also mixes the hand frame with display codes.",
+ "differences": [
+  {"group": "A1", "reason": "Mixed: turn passing joined with the move-availability check."},
+  {"group": "A2", "reason": "Hurts: hand updates mixed with square display codes."},
+  {"group": "A3", "reason": "Helps: the game-end and goal rule, including the fourth-repetition draw."},
+  {"group": "B1", "reason": "Helps: the same end rule with opponent facts; equivalent to A3."},
+  {"group": "B2", "reason": "Helps: captured pieces going to hand is one clean rule."},
+  {"group": "B3", "reason": "Hurts: turn passing, square codes and move availability mixed."}
+ ], "skipped": 0},
+"P3": {"verdict": "A", "reason": "A keeps borrowing with its record and repaying with its record; B separates both persistence statements into their own group.",
+ "differences": [
+  {"group": "A1", "reason": "Helps: the borrow action with its persistent borrowed flag."},
+  {"group": "A2", "reason": "Helps: debt, repayment and the repaid record together."},
+  {"group": "B1", "reason": "Slightly hurts: the borrow action lacks its persistence."},
+  {"group": "B2", "reason": "Hurts: borrowed and repaid persistence put together, apart from their actions."},
+  {"group": "B3", "reason": "Slightly hurts: repayment without its persistence."}
+ ], "skipped": 0},
+"P4": {"verdict": "B", "reason": "B keeps the board-unchanged frame with the jump rule and gives the end condition alone; A attaches the frame to the end test.",
+ "differences": [
+  {"group": "A1", "reason": "Helps mostly: the jump rule, but it is missing the frame."},
+  {"group": "A2", "reason": "Hurts: the cell persistence frame is mixed into the no-jumps ending."},
+  {"group": "B1", "reason": "Helps: the jump rule with its board update and persistence complete."},
+  {"group": "B2", "reason": "Helps: a clean game-ends-when-no-jump rule."}
+ ], "skipped": 0},
+"P5": {"verdict": "tie", "reason": "A keeps the win rule whole and hitting clean; B separates home points from the lookahead lump. The gains offset.",
+ "differences": [
+  {"group": "A1", "reason": "Helps: bearing off all checkers ends the game with its scoring."},
+  {"group": "A2", "reason": "Hurts slightly: the number chain mixed with backer and exact bear-off."},
+  {"group": "A3", "reason": "Hurts: home points, dice faces and two-die lookahead lumped."},
+  {"group": "A4", "reason": "Helps: hitting a lone checker and sending it back."},
+  {"group": "A5", "reason": "Neutral: the checker-count frame on its own."},
+  {"group": "B1", "reason": "Fine: the goal scoring alone."},
+  {"group": "B2", "reason": "Slightly hurts: the number chain with exact bear-off."},
+  {"group": "B3", "reason": "Helps: the home points stand alone."},
+  {"group": "B4", "reason": "Mixed: dice faces, backer and lookahead, still a lump."},
+  {"group": "B5", "reason": "Acceptable: hitting with the count frame."},
+  {"group": "B6", "reason": "Fine: all borne off ends the game, split from scoring."}
+ ], "skipped": 0},
+"P6": {"verdict": "A", "reason": "A keeps the score table and the goal together as the scoring rule; B splits the table from the goal that uses it.",
+ "differences": [
+  {"group": "A1", "reason": "Helps: the trick-count score table and goals form one scoring rule."},
+  {"group": "B1", "reason": "Hurts slightly: the score table is separated from its use."},
+  {"group": "B2", "reason": "Hurts slightly: the goals are separated from the score table."}
+ ], "skipped": 0}
+}}

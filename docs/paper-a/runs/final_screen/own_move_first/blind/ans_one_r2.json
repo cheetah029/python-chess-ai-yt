@@ -1,0 +1,253 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B keeps the jump whole; A cuts out two of the three parallel 'touched' statements as a meaningless pair.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: the jump holds the middle hole's touched statement but lacks those for start and landing."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts: two touched fragments that mean nothing apart from the jump."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: complete jump, with lines, legality, effects and all three changed holes."
+    }
+   ],
+   "skipped": 0
+  },
+  "P2": {
+   "verdict": "B",
+   "reason": "B states the whole pawn move including the emptied square; A's separate board-persistence group is coherent but technical, so the advantage is small.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts slightly: pawn moves and captures without the clearing of the square left."
+    },
+    {
+     "group": "A2",
+     "reason": "Mixed: changed squares with the persistence rule is coherent, but is bookkeeping of the move."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: directions, legality, arrival, departure and unchanged squares form one complete move rule."
+    }
+   ],
+   "skipped": 0
+  },
+  "P3": {
+   "verdict": "A",
+   "reason": "The groupings differ only in the two vacated statements; A keeps them with the move, B leaves them as a tiny meaningless group.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: piece movement includes the squares a move clears, alongside its other effects."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts slightly: same movement group, but missing which squares the move clears."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: two helper statements, separate from both the move and the persistence rule using them."
+    }
+   ],
+   "skipped": 0
+  },
+  "P4": {
+   "verdict": "A",
+   "reason": "A gives stepping, holding and waiting each a complete group; B mixes step, hold and wait effects across groups.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: one- and two-square steps with all effects, including becoming fresh after a single step."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: hold is complete: legal, stay in place, become fresh."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps: waiting is complete: legal, and position, stale and fresh status all carry over."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts slightly: steps lack the freshness gained by a one-square step."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: hold's legality mixed with a single step's effect, while its staying put is elsewhere."
+    },
+    {
+     "group": "B3",
+     "reason": "Hurts: joins hold and wait only because both keep the token still."
+    },
+    {
+     "group": "B4",
+     "reason": "Hurts slightly: waiting without its rule that the token stays put."
+    }
+   ],
+   "skipped": 0
+  },
+  "P5": {
+   "verdict": "A",
+   "reason": "A separates the two rules a player would name, advancing and capturing, each complete; B slices both by statement type.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: the straight advance complete, with legality, effects and unchanged squares."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: the diagonal capture complete, with legality, effects and unchanged squares."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps: passing on the opponent's turn stands cleanly alone."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: all legality lumped together, mixing advance, capture and passing."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: arrivals of both moves with persistence, separated from legality and departures."
+    },
+    {
+     "group": "B3",
+     "reason": "Hurts: only the emptied starting squares of two different moves."
+    },
+    {
+     "group": "B4",
+     "reason": "Hurts: changed-square helpers for both moves; not a rule a player would name."
+    }
+   ],
+   "skipped": 0
+  },
+  "P6": {
+   "verdict": "B",
+   "reason": "B makes most actions complete, with their costs and gains; A pools changed-good markers by resource. B's muddled sheep groups are a smaller flaw.",
+   "differences": [
+    {
+     "group": "A2",
+     "reason": "Hurts: coin-change markers from eight unrelated actions; no nameable rule."
+    },
+    {
+     "group": "A4",
+     "reason": "Hurts: stone-change markers of quarry, voyage and buying lumped together."
+    },
+    {
+     "group": "A6",
+     "reason": "Hurts: grain-change markers from six unrelated actions."
+    },
+    {
+     "group": "A7",
+     "reason": "Hurts: voyage without its coin and stone rewards."
+    },
+    {
+     "group": "A8",
+     "reason": "Hurts: joins voyage and borrowing only because both gain three coins."
+    },
+    {
+     "group": "A11",
+     "reason": "Hurts: selling has prices and income but lacks the good given up."
+    },
+    {
+     "group": "A12",
+     "reason": "Hurts: generic changed-good markers from selling, trading and gifts."
+    },
+    {
+     "group": "A13",
+     "reason": "Hurts: losing one good through sale or gift, separated from both actions."
+    },
+    {
+     "group": "A15",
+     "reason": "Helps: buying a sheep with its requirement and flock count reads well."
+    },
+    {
+     "group": "A16",
+     "reason": "Hurts: joins buying and festival only because both cost two coins."
+    },
+    {
+     "group": "A17",
+     "reason": "Helps: wolves, lambs and wool together form a clear flock-upkeep rule."
+    },
+    {
+     "group": "A20",
+     "reason": "Hurts slightly: raid nearly whole, but two of its change markers are elsewhere."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: quarrying complete, including the stone-change marker."
+    },
+    {
+     "group": "B4",
+     "reason": "Helps: voyage complete, with condition, rewards and once-only flag."
+    },
+    {
+     "group": "B7",
+     "reason": "Helps: selling complete, with prices, good lost, coins gained and grain price drop."
+    },
+    {
+     "group": "B10",
+     "reason": "Hurts: payment for purchases mixed with wolves, lambs and flock persistence."
+    },
+    {
+     "group": "B11",
+     "reason": "Hurts: wolf and lamb results separated from the conditions that trigger them."
+    },
+    {
+     "group": "B12",
+     "reason": "Helps: trading complete, with both goods' changes."
+    },
+    {
+     "group": "B13",
+     "reason": "Helps slightly: shared building effects include the fame marker with the fame gain."
+    },
+    {
+     "group": "B14",
+     "reason": "Helps: raid complete, with cost, theft and all changed goods."
+    },
+    {
+     "group": "B15",
+     "reason": "Helps: festival complete, with its costs, fame and once-only flag."
+    },
+    {
+     "group": "B16",
+     "reason": "Helps: gift complete, with giver, receiver, fame and once-only flag."
+    },
+    {
+     "group": "B17",
+     "reason": "Helps: borrowing complete, including the three coins received."
+    },
+    {
+     "group": "B18",
+     "reason": "Helps: repayment complete, including the coin-change marker."
+    }
+   ],
+   "skipped": 21
+  },
+  "P7": {
+   "verdict": "A",
+   "reason": "The only difference is the two vacated statements; A keeps them with movement, B isolates them as a tiny helper group.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: piece movement complete with the squares a move clears."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts slightly: same movement group, but missing which squares the move clears."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: two helper statements that are not a rule and lack the persistence rule using them."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}

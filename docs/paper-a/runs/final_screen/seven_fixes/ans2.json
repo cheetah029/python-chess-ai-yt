@@ -1,0 +1,107 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "A",
+   "reason": "A keeps queen, promotion, royalty and boulder rules whole; B mixes queen moves with general relocation and merges repetition with tiny-endgame counting, though A over-fragments helpers.",
+   "differences": [
+    {
+     "group": "A2",
+     "reason": "Helps: all queen moves, captures and invulnerability across every form sit together as one queen rule."
+    },
+    {
+     "group": "A3",
+     "reason": "Mostly helps: complete pawn movement and capture; the stray noop turn statement slightly hurts."
+    },
+    {
+     "group": "A7",
+     "reason": "Helps: complete boulder rule, including its pawn captures being recorded."
+    },
+    {
+     "group": "A8",
+     "reason": "Helps: general piece relocation without the queen-form move rules mixed in; one stray queen-as-bishop statement."
+    },
+    {
+     "group": "A9",
+     "reason": "Helps: manipulation is complete and free of the noop statement."
+    },
+    {
+     "group": "A10",
+     "reason": "Slightly hurts: jump capture is coherent but the general state-update statement 772 does not belong."
+    },
+    {
+     "group": "A11",
+     "reason": "Helps: captured pieces and the promotion forms they unlock are one nameable rule."
+    },
+    {
+     "group": "A12",
+     "reason": "Helps: queen form tracking and transformation kept together as one rule."
+    },
+    {
+     "group": "A21",
+     "reason": "Helps: royal-queen status, its movement and survival check form one complete rule."
+    },
+    {
+     "group": "A29",
+     "reason": "Helps: isolates when a recent move matters for comparing positions, a readable part of the repetition rule."
+    },
+    {
+     "group": "A32",
+     "reason": "Hurts: board-snapshot helper is split from the piece attributes it uses, fragmenting the repetition rule."
+    },
+    {
+     "group": "A36",
+     "reason": "Helps: tiny-endgame piece counting is kept apart from repetition, though its folding step is elsewhere."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: merges rank and file tables, diagonal sight and snapshot rays into a large geometry bundle."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: base-form queen move lacks its other-form moves, yet includes their capture reach."
+    },
+    {
+     "group": "B4",
+     "reason": "Slightly hurts: rook rule is good, but promotion availability and tiny-endgame piece type are strays."
+    },
+    {
+     "group": "B8",
+     "reason": "Hurts: mixes transformed queen moves and invulnerability with general piece relocation and capture recording."
+    },
+    {
+     "group": "B9",
+     "reason": "Slightly hurts: manipulation is complete but wrongly includes the noop turn statement."
+    },
+    {
+     "group": "B11",
+     "reason": "Hurts: leaves queen-form persistence split from the form carrying in B12."
+    },
+    {
+     "group": "B13",
+     "reason": "Slightly helps: straight-line steps and sliding paths read as one geometry rule, though large."
+    },
+    {
+     "group": "B14",
+     "reason": "Helps: knight steps, distances and jumped squares form one coherent knight geometry rule."
+    },
+    {
+     "group": "B15",
+     "reason": "Slightly hurts: captured-piece record is clean but separated from the promotion choices it controls."
+    },
+    {
+     "group": "B16",
+     "reason": "Hurts: splits royal status persistence and survival from royal status moving in B17."
+    },
+    {
+     "group": "B18",
+     "reason": "Hurts badly: over sixty statements merge repetition position identity with tiny-endgame piece counting, two different rules."
+    },
+    {
+     "group": "B19",
+     "reason": "Hurts: mixes square-scanning order with counting addition, not a nameable rule."
+    }
+   ],
+   "skipped": 34
+  }
+ }
+}

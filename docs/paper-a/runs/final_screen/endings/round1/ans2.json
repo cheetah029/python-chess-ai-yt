@@ -1,0 +1,23 @@
+{"comparisons": {
+"P1": {"verdict": "A", "reason": "Close. A keeps when the game ends apart from who wins; B merges those two rules, though it isolates three-in-a-row cleanly.",
+ "differences": [
+ {"group": "A1", "reason": "Helps: complete ending rule, lines and full board with their definitions; slightly large, mixing line shapes with ending."},
+ {"group": "A2", "reason": "Helps: purely the result for each player, win, loss or draw."},
+ {"group": "B1", "reason": "Mostly helps: three-in-a-row is a nameable rule, but the blank-cell test (34) does not belong."},
+ {"group": "B2", "reason": "Hurts: mixes when the game ends with who wins, and separates the full-board ending from its test."}],
+ "skipped": 0},
+"P2": {"verdict": "B", "reason": "B puts winning conditions with the results they give and leaves ending separate; A splits winning and mixes results with ending.",
+ "differences": [
+ {"group": "A1", "reason": "Mixed: coherent ways to win, but lacks the results that those wins produce."},
+ {"group": "A2", "reason": "Hurts: joins when the game ends with who gets what, two different rules."},
+ {"group": "B1", "reason": "Helps: whole who-wins rule together, from crossing, no heralds or being stuck to the scores; somewhat large."},
+ {"group": "B2", "reason": "Helps: clear ending rule, won or clock ran out, though tiny and apart from the clock limit."}],
+ "skipped": 0},
+"P3": {"verdict": "B", "reason": "B gives one complete who-wins rule and one complete when-it-ends rule; A mixes ending with results, though its line group is clean.",
+ "differences": [
+ {"group": "A1", "reason": "Helps: purely the three-in-a-row definition, easy to name and read."},
+ {"group": "A2", "reason": "Hurts: mixes when the game ends with who wins, two separately named rules."},
+ {"group": "B1", "reason": "Helps: three in a row and the results it brings form the whole winning rule; a bit large."},
+ {"group": "B2", "reason": "Helps: exactly the ending rule, a line or full grid, with the full-grid test included."}],
+ "skipped": 0}
+}}

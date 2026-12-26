@@ -496,6 +496,41 @@ def _test_sites(form):
     return out
 
 
+def sound_guards(guards, tested_at, form_of, copies=None):
+    """`guards` without those that cannot be lifted together: in
+    `r(X) :- a(X) & b(X)` each of a and b is a test, since the other binds
+    X, but dropping both leaves the fact `r(X)`. A statement must keep a
+    condition, and what binds a variable of its head or of its other
+    conditions; if not, none of the guards tested in it is one, nor is a
+    copy of such a guard (`copies`: {helper: one name for it and its
+    copies})."""
+    guards, copies = set(guards), copies or {}
+    while True:
+        dropped = collections.defaultdict(set)
+        for name in guards:
+            for clause_id, index in tested_at[name]:
+                dropped[clause_id].add(index)
+        unsound = set()
+        for clause_id, out in dropped.items():
+            form = form_of(clause_id)
+            kept, bound, lost = [], set(), set()
+            for index, goal in enumerate(_body(form)):
+                if index not in out:
+                    kept.append(goal)
+                if (isinstance(goal, tuple) and goal
+                        and goal[0] not in _NON_BINDING):
+                    _variables(goal, lost if index in out else bound)
+            needed = _variables((form[1],) + tuple(kept), set())
+            if not kept or needed & (lost - bound):
+                unsound.add(clause_id)
+        bad = {name for name in guards
+               if any(c in unsound for c, _i in tested_at[name])}
+        if not bad:
+            return guards
+        bad = {copies.get(name, name) for name in bad}
+        guards = {name for name in guards if copies.get(name, name) not in bad}
+
+
 def assign_ownership(rules, clause_graph):
     """Split each rule into what it OWNS, what it GUARDS, and what it
     DEPENDS ON (#313).
@@ -596,6 +631,8 @@ def assign_ownership(rules, clause_graph):
             units = {unit.get(c, 'clause:' + c) for c, _i in where}
             if name not in used_otherwise and len(units) == 1:
                 guards.add(name)
+        guards = sound_guards(guards, tested_at,
+                              lambda c: clause_graph.by_id[c].raw)
         relaxations = collections.defaultdict(set)
         for name in guards:
             for clause_id, index in tested_at[name]:

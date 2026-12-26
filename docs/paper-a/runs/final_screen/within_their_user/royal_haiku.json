@@ -1,0 +1,111 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "A",
+   "reason": "A keeps repetition, knight jump geometry, turn counting, id tables and square-touch facts in coherent groups. B merges unrelated concepts into several groups, such as turn counting with repetition state and id tables with tiny-endgame constants.",
+   "differences": [
+    {
+     "group": "A2",
+     "reason": "Isolated file-adjacency facts form a clean group; the pawn sideways-move fact sits elsewhere in A, which is defensible."
+    },
+    {
+     "group": "A3",
+     "reason": "Occupancy and capture-turn facts grouped together, so one capture concept reads as one rule; helps."
+    },
+    {
+     "group": "A4",
+     "reason": "Bishop move rules alone, separated from the enemy-reach check they depend on; slightly hurts readability."
+    },
+    {
+     "group": "A8",
+     "reason": "All knight jump geometry, including between-square facts, sits in one group; helps."
+    },
+    {
+     "group": "A9",
+     "reason": "Knight step shapes grouped with rank and file deltas; helps."
+    },
+    {
+     "group": "A10",
+     "reason": "Knight jump threats grouped with enemy-reach checks as one threat concept; helps."
+    },
+    {
+     "group": "A11",
+     "reason": "Turn counter alone, separate from repetition state; clean; helps."
+    },
+    {
+     "group": "A13",
+     "reason": "Royal queen lifecycle alone, kept apart from square-touch facts; helps."
+    },
+    {
+     "group": "A14",
+     "reason": "Square-touched facts form their own coherent group; helps."
+    },
+    {
+     "group": "A15",
+     "reason": "File identifier facts alone; helps state-id readability."
+    },
+    {
+     "group": "A17",
+     "reason": "Repetition rule and its state ids form one coherent rule; helps."
+    },
+    {
+     "group": "A19",
+     "reason": "Tiny-endgame piece-type constants alone; helps."
+    }
+   ],
+   "skipped": 9
+  },
+  "P1-B": "see P1 differences for B side below",
+  "P1_B_differences": [
+   {
+    "group": "B1",
+    "reason": "Mixes opponent facts, noop and base-queen facts in one manipulation group; unrelated concepts; hurts."
+   },
+   {
+    "group": "B2",
+    "reason": "Pawn sideways-move fact joined to file adjacency; defensible but splits pawn threat from enemy checks; mixed."
+   },
+   {
+    "group": "B4",
+    "reason": "Bishop move with enemy-reach checks keeps legality conditions together; helps."
+   },
+   {
+    "group": "B5",
+    "reason": "Royal queen alive fact placed with life and death rules; helps."
+   },
+   {
+    "group": "B6",
+    "reason": "Queen form rule without the base-queen fact; roughly equivalent to A; neutral."
+   },
+   {
+    "group": "B11",
+    "reason": "Turn counter merged with repetition state; conflates unrelated rules; hurts."
+   },
+   {
+    "group": "B12",
+    "reason": "Royal-queen persistence merged with square-touched facts; mixes concepts; hurts."
+   },
+   {
+    "group": "B14",
+    "reason": "Knight jump-square facts split from their between-square facts; hurts."
+   },
+   {
+    "group": "B15",
+    "reason": "Between-file facts separated from the jump geometry they belong to; hurts."
+   },
+   {
+    "group": "B16",
+    "reason": "Id tables merged with tiny-endgame piece constants; unrelated concepts; hurts."
+   },
+   {
+    "group": "B17",
+    "reason": "Tiny-square counting merged with the position test; mixes counting and rule; hurts."
+   },
+   {
+    "group": "B19",
+    "reason": "Capture-turn facts split from the occupancy capture group that A keeps together; hurts slightly."
+   }
+  ],
+  "skipped": 7
+ }
+}

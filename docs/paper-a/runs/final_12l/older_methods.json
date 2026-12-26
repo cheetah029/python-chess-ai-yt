@@ -1,0 +1,15 @@
+{
+ "methods": [
+  "lgref",
+  "lgref_v2",
+  "lgref_v21_ra",
+  "lgref_v22",
+  "lgref_v23_c3f",
+  "lgref_v23_c3f12k"
+ ],
+ "cases": 9720,
+ "differ": [],
+ "final_tree": "0bb4d66",
+ "against": "e3e9d35",
+ "hash_of_all_cells": "d7eb196f39d1e3f922904e218590f49788034192738b9333039ccfceda3abf80"
+}

@@ -1,0 +1,116 @@
+{
+ "comparisons": {
+  "P1": {
+   "verdict": "A",
+   "reason": "Only statement 67 (gains) moves; it says which piece enters the captor's hand, so it belongs with the hand-count updates.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps slightly: movement and capture end at 'taken', without hand bookkeeping, though the group is still very large."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: complete rule for captured pieces entering the hand; gains is defined beside the statements using it."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts slightly: adds the hand-gain conversion to an already overloaded movement group."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts: hand updates use gains, but its definition is in another group, so the rule is incomplete."
+    }
+   ],
+   "skipped": 0
+  },
+  "P2": {
+   "verdict": "A",
+   "reason": "A keeps chopping and harvesting whole with their bonuses; B scatters harvest modifiers into the round/end group and the orchard group.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: round progression and game end only, a clean and nameable rule."
+    },
+    {
+     "group": "A2",
+     "reason": "Helps: complete chop action, including the woodcutter's extra wood and the clear-cut condition."
+    },
+    {
+     "group": "A3",
+     "reason": "Helps strongly: complete harvest rule with well, autumn and drought modifiers together."
+    },
+    {
+     "group": "A4",
+     "reason": "Mostly fine: woodcutter staying or quitting is coherent, but small and separate from hiring and wages."
+    },
+    {
+     "group": "A5",
+     "reason": "Helps: orchard fruit yield is nearly pure; only the general built-persistence statement is a stray."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts: autumn bonus and drought are harvest modifiers, unrelated to round counting or game end."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts slightly: chop action lacks the definition of the woodcutter bonus that its yield uses."
+    },
+    {
+     "group": "B3",
+     "reason": "Mixed: gathers the woodcutter's bonus and quitting sensibly, but takes the bonus away from chopping."
+    },
+    {
+     "group": "B4",
+     "reason": "Hurts: mixes the well's harvest bonus with orchard fruit, two unrelated building effects."
+    },
+    {
+     "group": "B5",
+     "reason": "Hurts: harvest is left without its well, autumn and drought definitions, so the yield is unexplained."
+    }
+   ],
+   "skipped": 0
+  },
+  "P3": {
+   "verdict": "A",
+   "reason": "Suits and ranks together describe one thing a player would name, the deck; B splits it into two small fact lists.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Helps: suits and ranks together state the nine-card deck as one rule."
+    },
+    {
+     "group": "B1",
+     "reason": "Hurts slightly: a clean list of suits, but only half of the deck description."
+    },
+    {
+     "group": "B2",
+     "reason": "Hurts slightly: a clean list of ranks, but a fragment separated from the suits."
+    }
+   ],
+   "skipped": 0
+  },
+  "P4": {
+   "verdict": "B",
+   "reason": "Only statement 78 (gains) moves; B puts it with the hand updates that use it, completing the captured-piece-to-hand rule.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts slightly: adds the hand-gain conversion to an already very large movement group."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts: hand updates depend on gains, but its definition sits in the movement group."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps slightly: movement and capture stop at 'taken', without hand bookkeeping, though still very large."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: complete rule for captured pieces entering the hand, with gains beside its uses."
+    }
+   ],
+   "skipped": 0
+  }
+ }
+}
