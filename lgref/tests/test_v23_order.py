@@ -1480,3 +1480,22 @@ def test_endings_among_definitions_join_the_other_endings(extra, groups, want):
         got = v23_order.join_endings(nodes, [frozenset(ids[i] for i in g) for g in groups])
     assert sorted(tuple(sorted(at[s] for s in g)) for g in got) == sorted(want or groups)
 
+
+@pytest.mark.parametrize('rule, has_key', [
+    ('next(flock(P, S)) :- true(flock(P, S)) & ~does(P, buy(sheep))', True),                         # its only cause
+    ('next(flock(P, S)) :- true(flock(P, S)) & ~does(P, buy(sheep)) & ~wolves(P) & ~lambs(P)', False),
+    ('next(flock(P, S)) :- true(flock(P, S)) & ~does(P, buy(sheep)) & ~does(P, buy(dog))', True),    # both are moves
+    ('next(flock(P, S)) :- true(flock(P, S)) & does(P, buy(sheep)) & ~wolves(P)', True),             # reads it plainly
+])
+def test_a_move_that_is_one_cause_of_several_is_not_the_statements_move(rule, has_key):
+    from lgref.identify import v2, v23_order
+    nodes, _at = _nodes_of("""
+        legal(P, buy(sheep)) :- true(coin(P))
+        legal(P, buy(dog)) :- true(coin(P))
+        wolves(P) :- true(winter(P))
+        lambs(P) :- true(spring(P))
+    """ + rule)
+    with v23_order.scope():
+        assert (nodes[-1].node_id in v2.rule_keys(nodes, exclusions=True, parts=True)) == has_key
+    assert nodes[-1].node_id in v2.rule_keys(nodes, exclusions=True, parts=True)            # older versions
+
