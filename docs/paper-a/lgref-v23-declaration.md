@@ -1948,4 +1948,4 @@ test games were not used to choose. On the morning of 2026-12-25 the user approv
 then current version, on condition that every check and the full test run pass. The same day the user asked to go through every remaining loss and
 weakness first, decided that when the game ends and who wins are one rule, and asked to be asked again. The final method code is 3d447f5.
 **The freeze of this version takes effect only with the user's own go-ahead**, given after the open questions (what is left to improve, the weaknesses, the
-trade-offs, what was varied, the time left) are answered: `[FILL: date and words of the go-ahead]`.
+trade-offs, what was varied, the time left) are answered; its date and words are recorded in the pull request that merges it.
