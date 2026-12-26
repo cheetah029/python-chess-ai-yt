@@ -83,6 +83,7 @@ The pieces:
    - a finished group of LARGE or more statements about no move is divided by the same consensus, run on
      it alone (`divide`), unless a piece would be a single statement;
    - a lone ending statement joins the other ending statements if they read a fluent it reads (`place_endings`);
+   - helpers that are the only outside readers of a fluent join the group that keeps it (`place_state_helpers`);
    - a statement that reads a move naming no piece is about no piece, whatever else it mentions
      (`v2.rule_keys`): what arms every bishop after any piece's move is a rule about moving;
    - a permission is linked to the `next` rules that read its move and the helpers those use, not to
@@ -811,6 +812,48 @@ def place_endings(nodes, groups):
     lone = {s for g in groups if len(g) == 1 for s in g & ends
             if any(reads.get(s, set()) & reads.get(e, set()) for e in homes[0] & ends)}
     return [g | lone if g == homes[0] else g for g in groups if not (len(g) == 1 and g <= lone)]
+
+
+def place_state_helpers(view, groups):
+    """Piece 12: a fluent all of whose `next` rules are in one group about no move, and whose readers outside it
+    are all helpers that read no other fluent, takes those helper definitions in: `repeated` reads only the
+    record of seen positions, so it belongs with the rules that keep the record, not with the ending that uses
+    it. It stays if a helper's group would keep a single statement, or a helper is in several groups. Copies of
+    such a helper move together. All decided on the groups as given; read in `view`."""
+    from lgref.identify import v2
+    keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [set(g) for g in groups]
+    where, defs = collections.defaultdict(set), collections.defaultdict(set)
+    reads, writes = collections.defaultdict(set), collections.defaultdict(set)
+    for k, g in enumerate(groups):
+        for s in g:
+            where[s].add(k)
+    for n in view:
+        for f in n.fluents_read:
+            reads[f].add(n.node_id)
+        for f in n.fluents_written if n.head_kind != 'fluent_init' else ():
+            writes[f].add(n.node_id)
+        if n.head_kind == 'derived' and n.head_predicate:
+            defs[n.head_predicate].add(n.node_id)
+    by, moves = {n.node_id: n for n in view}, []
+    of = {s: name for name, d in defs.items() for s in d}
+    for f in sorted(writes):
+        at = set().union(*(where[s] for s in writes[f]))
+        outside = {s for s in reads[f] if where[s] != at}
+        if len(at) != 1 or not outside or not outside <= set(of):
+            continue
+        (home,) = at
+        members = set().union(*(defs[of[s]] for s in outside))
+        if any(s in keys for s in groups[home] | members) or any(
+                by[s].fluents_written or not by[s].fluents_read <= {f} or len(where[s]) != 1 for s in members):
+            continue
+        if any(len(groups[k] - members) == 1 for s in members for k in where[s]):
+            continue
+        moves.append((members, home))
+    for members, home in moves:
+        for g in groups:
+            g -= members
+        groups[home] |= members
+    return [frozenset(g) for g in groups if g]
 
 
 def place_waiting(nodes, view, groups):

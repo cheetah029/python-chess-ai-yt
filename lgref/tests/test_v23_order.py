@@ -1297,3 +1297,49 @@ def test_a_lone_ending_joins_the_others_if_they_read_the_same(text, groups, want
     with v23_order.scope():
         got = v23_order.place_endings(nodes, [{ids[i] for i in g} for g in groups])
     assert sorted(sorted(at[s] for s in g) for g in got) == want
+
+
+SEEN = """
+    next(seen(S)) :- position(S)
+    next(seen(S)) :- true(seen(S))
+    position(S) :- true(board(S))
+    repeated :- position(S) & true(seen(S))
+    lost(P) :- stuck(P)
+    stuck(P) :- true(control(P))
+    terminal :- repeated
+    terminal :- lost(P)
+"""
+
+
+@pytest.mark.parametrize('extra, moved', [
+    ('', {3}),
+    ('again :- position(S) & true(seen(S))', {3, 8}),                       # a copy: both are the readers
+    ('goal(P, 0) :- lost(P) & true(seen(P))', None),                         # an ending reads it too
+    ('late :- true(seen(S)) & true(board(S))', None),                        # a reader that reads something else
+])
+def test_the_only_readers_of_a_record_join_the_rules_that_keep_it(extra, moved):
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of(SEEN + extra)
+    ids = {i: s for s, i in at.items()}
+    keep, end = {0, 1, 2}, {i for i in ids if i > 2}
+    with v23_order.scope():
+        got = {frozenset(at[s] for s in g) for g in v23_order.place_state_helpers(
+            nodes, [{ids[i] for i in keep}, {ids[i] for i in end}])}
+    assert got == ({frozenset(keep | moved), frozenset(end - moved)} if moved else {frozenset(keep), frozenset(end)})
+
+
+def test_a_moves_state_does_not_take_its_readers_in():
+    """nim: what reads the pile stays with the ending; only the take move changes the pile."""
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of("""
+        legal(p, take) :- true(pile(N))
+        next(pile(M)) :- does(p, take) & true(pile(N)) & succ(M, N)
+        empty :- true(pile(0))
+        terminal :- empty
+        goal(p, 100) :- empty
+    """)
+    ids = {i: s for s, i in at.items()}
+    groups = [frozenset({ids[0], ids[1]}), frozenset({ids[2], ids[3], ids[4]})]
+    with v23_order.scope():
+        assert set(v23_order.place_state_helpers(nodes, groups)) == set(groups)
+
