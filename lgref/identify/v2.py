@@ -1782,6 +1782,7 @@ class OwnershipIndex(object):
         self.twins = (info or {}).get('twins') or {}
         self.graph = ClauseGraph(nodes)
         self.nodes = list(self.graph.nodes)
+        self.raw = {n.node_id: n.raw for n in self.nodes}
         self.sites = {n.node_id: _cluster._test_sites(n.raw)
                       for n in self.nodes}
         self.helpers_named = collections.defaultdict(set)
@@ -1853,6 +1854,13 @@ class OwnershipIndex(object):
             if names <= defined_here and not names & used_otherwise \
                     and len(units) == 1:
                 guards |= {name for name in names if name in tested_at}
+        while True:
+            sound = _cluster.sound_guards(guards, tested_at, self.raw.get)
+            broken = {self.copies.get(name, name) for name in guards - sound}
+            if not broken:
+                break
+            guards = {name for name in sound
+                      if self.copies.get(name, name) not in broken}
         relaxations = collections.defaultdict(set)
         for name in guards:
             for clause_id, index in tested_at[name]:

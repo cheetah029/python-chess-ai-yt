@@ -2036,3 +2036,75 @@ def test_joined_pieces_stay_smaller_than_what_was_divided(monkeypatch):
     for order in (1, -1):               # the join of the largest piece, `few` with the rules, is left out
         assert joined(7, order) == [(0, 1, 2), (3, 4, 5, 6)]
         assert joined(2, order) == [(0, 1, 2), (3, 4), (5,), (6,)]
+
+
+def test_only_joins_into_the_large_part_are_left_out(monkeypatch):
+    """Found by review: x joins y and y a large table of rules; x and y stayed apart though they fit together."""
+    monkeypatch.setattr(v23_order, 'LARGE', 6)
+    nodes, at = _nodes_of("""
+        x(X) :- true(a(X)) & true(b(X))
+        y(X) :- x(X) & true(c(X))
+        next(a(X)) :- y(X) & true(a(X))
+        next(b(X)) :- y(X) & true(b(X))
+        next(c(X)) :- true(c(X)) & true(a(X))
+        next(d(X)) :- true(d(X)) & true(a(X))
+    """)
+    ids, users = {i: s for s, i in at.items()}, v23_order.users_in(nodes)
+    pieces = [frozenset(ids[i] for i in p) for p in ((0,), (1,), (2, 3, 4, 5))]
+    for order in itertools.permutations(pieces):
+        got = sorted(tuple(sorted(at[s] for s in p)) for p in v23_order.gather(list(order), nodes, users))
+        assert got == [(0, 1), (2, 3, 4, 5)]
+
+
+def test_an_unused_copy_decides_nothing():
+    """Found by review: a third copy that nothing uses made two names one."""
+    text = """
+        won(X) :- true(a(X)) & true(b(X))
+        won2(X) :- true(a(X)) & true(b(X))
+        terminal :- won(x)
+        goal(p, 50) :- won2(x)
+    """
+    assert _without(text)[1] == {}
+    assert _without(text + 'won3(X) :- true(a(X)) & true(b(X))')[1] == {}
+
+
+def test_merged_groups_keep_the_notes_on_copies():
+    """Found by review: at an equal group count, one copy could be deleted without the other."""
+    from lgref.bench import catalog, equal_count, interventions, methods, rewrites
+    from lgref.identify.clauses import normalize
+    from ggp.infix import parse_infix
+    with open(catalog.game_path('light_cycles_3p')) as handle:
+        forms = parse_infix(handle.read())
+    new, origin = rewrites.duplicate(forms)
+
+    def made(forms, source):
+        nodes = normalize(forms)
+        at = {n.node_id: source(i) for i, n in enumerate(nodes)}
+        g = methods.lgref_v23_c3f12l(nodes)
+        got = equal_count.merged_grouping(g, nodes, len(equal_count.displayed(g)))
+        return sorted((sorted({at[s] for s in x.removed}), sorted({at[s] for s in x.relaxed}))
+                      for x in interventions.build(nodes, got))
+    assert made(new, lambda i: min(origin[i])) == made(forms, lambda i: i)
+
+
+def test_two_tests_that_only_bind_each_other_are_not_both_lifted():
+    """Old bug, found by review: `r(X) :- a(X) & b(X)` became the fact `r(X)`."""
+    from lgref.identify import cluster
+    from lgref.identify.graph import ClauseGraph
+    text = """
+        a(X) :- true(p(X)) & true(on)
+        b(X) :- true(q(X)) & true(on)
+        next(p(X)) :- true(p(X))
+        r(X) :- {}
+        legal(w, go(X)) :- r(X)
+        s(1)
+    """
+    for body, guards in (('a(X) & b(X)', ()), ('a(X) & b(X) & s(X)', ('a', 'b')), ('s(X) & a(X)', ('a',)),
+                         ('a(X) & ~b(X)', ('b',)), ('s(X) & ~b(X)', ('b',))):
+        nodes, at = _nodes_of(text.format(body))
+        ids = {i: s for s, i in at.items()}
+        core, rest = frozenset(ids[i] for i in (0, 1, 2)), frozenset(ids[i] for i in (3, 4, 5))
+        rule = v2.OwnershipIndex(nodes).split(core, frozenset(), [(core, frozenset()), (rest, frozenset())])
+        old = cluster.assign_ownership([cluster.CandidateRule('R1', core, frozenset(), ClauseGraph(nodes))],
+                                       ClauseGraph(nodes))[0]
+        assert rule.guard_predicates == old.guard_predicates == guards, body

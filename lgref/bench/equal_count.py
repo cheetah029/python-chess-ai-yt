@@ -120,6 +120,9 @@ def merged_grouping(grouping, nodes, k, label=None, g=None, keys=None):
     groups = merged + ([setup] if setup else [])
     info = {'setup': sorted(setup), 'merged_from': len(shown),
             'merged_to': len(merged)}
+    for note in ('copies', 'twins'):       # what a description says twice (V2.3): one helper for an experiment
+        if (getattr(grouping, 'info', None) or {}).get(note):
+            info[note] = grouping.info[note]
     return _methods.Grouping(label or grouping.method, groups,
                              [n.node_id for n in nodes], info=info)
 

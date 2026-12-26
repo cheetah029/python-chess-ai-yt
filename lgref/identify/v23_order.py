@@ -621,9 +621,9 @@ def without_copies(forms):
             same[one].add(name)
         split = {}
         for names in same.values():
-            rules = {name: stated_for(name) for name in names} if len(names) > 1 else {}
+            rules = {name: stated_for(name) for name in names if callers[name]}         # an unused name decides nothing
             if None not in rules.values() and len(set(rules.values())) > 1:
-                split.update(rules)
+                split.update({name: rules.get(name, 'unused') for name in names})
         if not split:
             break
         apart = {name: apart[name] + repr(split.get(name, '')) for name in defs}
@@ -901,8 +901,8 @@ def gather(pieces, nodes, users):
     """The pieces, each one all of whose users among them are in ONE other piece joined to it, until nothing
     changes: what a board state records is one rule, not a piece for each mark. A piece that is mostly facts (a
     table) stays apart, unless it is a single statement. No joined piece has LARGE statements or more, which would
-    undo the division: of the joins that would make one, those of the largest pieces are left out, until it is
-    smaller. Each round joins all such pieces at once: no order."""
+    undo the division: of the joins that would make one, those that bring the most statements (a piece with all that
+    joins it) are left out, until it is smaller. Each round joins all such pieces at once: no order."""
     facts = {n.node_id for n in nodes if n.head_kind == 'fact'}
     pieces = [set(p) for p in pieces]
     while True:
@@ -929,10 +929,16 @@ def gather(pieces, nodes, users):
             if not large:
                 break
             for ks in large:
-                size = max(len(pieces[k]) for k in ks if k in to)
-                for k in ks:
-                    if k in to and len(pieces[k]) == size:
-                        del to[k]
+                brings = {k: 0 for k in ks if k in to}
+                for k in ks:                            # k comes along with every join on its way
+                    way, at = {k}, to.get(k)
+                    while at is not None and at not in way:
+                        way.add(at)
+                        at = to.get(at)
+                    for j in way & set(brings):
+                        brings[j] += len(pieces[k])
+                for k in [k for k in brings if brings[k] == max(brings.values())]:
+                    del to[k]
         if not to:
             return [frozenset(p) for p in pieces]
         pieces = [set().union(*(pieces[k] for k in ks)) for ks in joined.values()]
