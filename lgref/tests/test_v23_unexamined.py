@@ -1,0 +1,287 @@
+"""Pieces 14 to 18 of V2.3 (lgref.identify.v23_order), added after the first freeze was lifted (#660): hand-built cases,
+the faults an independent review found, and invariance under order and names."""
+import random
+
+import pytest
+
+from ggp.infix import parse_infix
+from lgref.bench import methods
+from lgref.identify import clauses, v23_order
+
+
+def _groups(step, text, groups):
+    """`step` on the statements of `text`, with `groups` given in both orders, as sorted tuples of positions."""
+    nodes = clauses.normalize(parse_infix(text))
+    at = {n.node_id: i for i, n in enumerate(nodes)}
+    ids = {i: s for s, i in at.items()}
+    given = [frozenset(ids[i] for i in g) for g in groups]
+    with v23_order.scope():
+        got = [getattr(v23_order, step)(nodes, list(gs)) for gs in (given, given[::-1])]
+    a, b = (sorted(tuple(sorted(at[s] for s in g)) for g in x) for x in got)
+    assert a == b
+    return a
+
+
+def _run(text):
+    nodes = clauses.normalize(parse_infix(text))
+    got = methods.run('lgref_v23', nodes, seed=0)
+    at = {n.node_id: i for i, n in enumerate(nodes)}
+    return got, {frozenset(at[s] for s in g) for g in got.groups}
+
+
+# ---- piece 16: a helper nothing in its group uses ----------------------------------------------
+
+STRANGER = """
+    next(moved(X)) :- does(P, go(X))
+    next(moved(X)) :- does(P, swap(X))
+    target(X) :- true(at(X)) & ~true(moved(X))
+    legal(P, push(X)) :- true(control(P)) & target(X)
+    legal(P, pull(X)) :- true(control(P)) & target(X)
+"""
+
+
+def test_a_helper_nothing_in_its_group_uses_goes_to_most_of_its_users():
+    assert _groups('strangers_home', STRANGER, [(0, 1, 2), (3, 4)]) == [(0, 1), (2, 3, 4)]
+
+
+def test_it_stays_if_something_there_uses_it_or_if_its_users_are_evenly_spread():
+    used = STRANGER + "    next(seen(X)) :- target(X)\n"
+    assert _groups('strangers_home', used, [(0, 1, 2, 5), (3, 4)]) == [(0, 1, 2, 5), (3, 4)]
+    more = STRANGER + "    next(at(X)) :- true(at(X))\n    next(control(P)) :- true(control(P))\n"
+    assert _groups('strangers_home', more, [(0, 1, 2), (3, 5), (4, 6)]) == [(0, 1, 2), (3, 5), (4, 6)]
+
+
+def test_with_users_everywhere_it_goes_to_its_own_table():
+    text = """
+        next(rock(X)) :- true(rock(X))
+        next(rock(X)) :- does(P, roll(X))
+        blocked(X, Y) :- true(rock(c)) & pair(X, Y)
+        pair(1, 2)
+        pair(2, 1)
+        legal(P, a(X, Y)) :- true(control(P)) & ~blocked(X, Y)
+        next(q(X)) :- true(q(X))
+        legal(P, b(X, Y)) :- true(control(P)) & ~blocked(X, Y)
+        next(r(X)) :- true(r(X))
+    """
+    assert _groups('strangers_home', text, [(0, 1, 2), (3, 4), (5, 6), (7, 8)]) == [(0, 1), (2, 3, 4), (5, 6), (7, 8)]
+
+
+def test_mere_names_are_no_users_and_no_company():
+    """The rewording that names shared conditions made 8 cells worse before names were seen through."""
+    text = """
+        next(moved(X)) :- cond(P, X)
+        next(moved(X)) :- does(P, swap(X))
+        target(X) :- cond(P, X) & ~true(moved(X))
+        legal(P, push(X)) :- true(control(P)) & other(X)
+        legal(P, pull(X)) :- true(control(P)) & other(X)
+        cond(P, X) :- does(P, go(X))
+        other(X) :- target(X)
+    """
+    assert _groups('strangers_home', text, [(0, 1, 2, 5), (3, 4), (6,)]) == [(0, 1, 5), (2, 3, 4), (6,)]
+
+
+# ---- piece 17: near-copies and denied helpers ---------------------------------------------------
+
+COPY = """
+    full(X) :- true(cell(X, P)) & on(P)
+    fullbut(X, Y) :- true(cell(X, P)) & on(P) & distinct(X, Y)
+    next(taken(X)) :- does(P, go(X)) & full(X)
+    reach(X, Y) :- step(X, Z) & ~fullbut(Z, Y) & step(Z, Y)
+    legal(P, fly(X)) :- true(control(P)) & ~reach(X, X)
+    on(w)
+"""
+
+
+def test_a_near_copy_goes_to_the_rule_it_serves():
+    assert _groups('serve', COPY, [(0, 1, 2), (3, 4), (5,)]) == [(0, 2), (1, 3, 4), (5,)]
+
+
+def test_a_near_copy_stays_if_its_original_has_no_users_of_its_own():
+    text = COPY.replace(' & full(X)', '')
+    assert _groups('serve', text, [(0, 1, 2), (3, 4), (5,)]) == [(0, 1, 2), (3, 4), (5,)]
+
+
+DENIED = """
+    glides(X) :- true(at(X, bishop))
+    glides(X) :- true(form(X, bishop))
+    next(form(X, F)) :- true(form(X, F))
+    reach(X) :- true(at(X, K)) & ~glides(X)
+    reach(X) :- true(jump(X)) & ~glides(X)
+"""
+
+
+def test_a_helper_only_denied_goes_to_its_one_user():
+    more = DENIED + "    next(form(X, F)) :- does(P, turn(X, F))\n"
+    assert _groups('serve', more, [(0, 1, 2, 5), (3, 4)]) == [(0, 1, 3, 4), (2, 5)]
+    assert _groups('serve', DENIED, [(0, 1, 2), (3, 4)]) == [(0, 1, 2), (3, 4)]           # one would be left alone
+
+
+def test_it_stays_if_it_is_also_asked_for_plainly_or_known():
+    end = "    next(form(X, F)) :- does(P, turn(X, F))\n"
+    for more in ('true(jump(X)) & glides(X)', 'true(jump(X)) & knows(P, glides(X))'):
+        text = DENIED.replace('true(jump(X)) & ~glides(X)', more) + end
+        assert _groups('serve', text, [(0, 1, 2, 5), (3, 4)]) == [(0, 1, 2, 5), (3, 4)], more
+
+
+def test_its_facts_go_along_and_it_follows_a_user_that_moves_too():
+    text = """
+        h(X) :- true(a(X))
+        h(X) :- true(b(X))
+        h(k)
+        next(z(X)) :- true(z(X))
+        next(z(X)) :- does(P, z(X))
+        u(X) :- true(c(X)) & ~h(X)
+        u(X) :- true(d(X)) & ~h(X)
+        next(y(X)) :- true(y(X))
+        next(y(X)) :- does(P, y(X))
+        next(q(X)) :- true(q(X)) & ~u(X)
+        next(q(X)) :- does(P, q(X)) & ~u(X)
+    """
+    got = _groups('serve', text, [(0, 1, 2, 3, 4), (5, 6, 7, 8), (9, 10)])
+    assert got == [(0, 1, 2, 5, 6, 9, 10), (3, 4), (7, 8)]
+
+
+# ---- piece 14: one choice written out -----------------------------------------------------------
+
+def _alike(text):
+    forms = parse_infix(text)
+    acts = [f[1][2] if f[0] == '<=' else f[2] for f in forms
+            if f[0] == 'legal' or f[0] == '<=' and isinstance(f[1], tuple) and f[1][0] == 'legal']
+    with v23_order.scope():
+        slots, _values = clauses.discover_subject_slots(acts)
+        return set(slots), v23_order.alike_values(forms, slots)
+
+
+WAYS = ''.join('legal(P, move(%s)) :- true(alive(P)) & open(%s)\nopen(%s)\n' % (d, d, d) for d in 'nsew')
+
+
+def test_directions_written_out_are_one_choice():
+    assert _alike(WAYS) == ({'move'}, {'move'})
+
+
+def test_a_piece_with_a_rule_of_its_own_is_a_subject():
+    assert _alike(WAYS + 'legal(P, move(n)) :- true(tired(P))\n')[1] == set()
+
+
+def test_a_compound_value_does_not_crash():
+    """Found by review: `pair(A, B)` in the place of a value raised AttributeError."""
+    text = WAYS + 'legal(P, move(pair(A, B))) :- true(both(P, A, B))\n'
+    assert _alike(text)[0] == {'move'}
+    _run('role(w)\ninit(alive(w))\nterminal :- ~true(alive(w))\ngoal(w, 100) :- true(alive(w))\n' + text)
+
+
+def test_a_legal_fact_is_a_rule_without_conditions():
+    fact, rule = ('legal(w, move(up))\n', 'legal(w, move(up)) :- role(w)\n')
+    assert _alike(WAYS + fact)[1] == _alike(WAYS + rule)[1] == set()
+
+
+# ---- piece 15: the players -----------------------------------------------------------------------
+
+PLAYERS = """
+    role(w)
+    role(b)
+    init(control(w))
+    goal(P, 100) :- won(P)
+    goal(P, 0) :- role(P) & ~won(P)
+    terminal :- won(P)
+"""
+
+
+def _setup(text, groups, setup):
+    nodes = clauses.normalize(parse_infix(text))
+    at = {n.node_id: i for i, n in enumerate(nodes)}
+    ids = {i: s for s, i in at.items()}
+    got, start = v23_order.players_with_setup(nodes, [frozenset(ids[i] for i in g) for g in groups],
+                                              frozenset(ids[i] for i in setup))
+    return sorted(tuple(sorted(at[s] for s in g)) for g in got), tuple(sorted(at[s] for s in start))
+
+
+def test_the_players_go_with_the_starting_position():
+    assert _setup(PLAYERS, [(0, 1, 3, 4, 5)], (2,)) == ([(3, 4, 5)], (0, 1, 2))
+    assert _setup(PLAYERS, [(0, 1), (3, 4, 5)], (2,)) == ([(3, 4, 5)], (0, 1, 2))
+    assert _setup(PLAYERS, [(0, 1, 3, 4, 5)], ()) == ([(0, 1, 3, 4, 5)], ())
+
+
+def test_no_single_rule_is_left_alone_with_or_without_its_helper():
+    idle = PLAYERS + "    legal(P, noop) :- role(P) & out(P)\n    out(P) :- ~true(alive(P))\n"
+    assert _setup(idle, [(0, 1, 6), (3, 4, 5), (7,)], (2,))[1] == (2,)
+    assert _setup(idle, [(0, 1, 6, 7), (3, 4, 5)], (2,))[1] == (2,)
+
+
+def test_a_mere_name_beside_the_players_does_not_hold_them():
+    named = PLAYERS + "    player(P) :- role(P)\n    champion(P) :- won(P)\n"
+    assert _setup(named, [(0, 1, 6, 7), (3, 4, 5)], (2,)) == ([(3, 4, 5), (7,)], (0, 1, 2, 6))
+
+
+# ---- piece 18: conditions pulled out under a name -------------------------------------------------
+
+def _inside(text):
+    nodes = clauses.normalize(parse_infix(text))
+    with v23_order.scope():
+        return v23_order.within_their_user(v23_order.category_names([n.raw for n in nodes]))[1]
+
+
+def test_a_plain_condition_used_once_is_read_inside():
+    assert _inside("next(q(X)) :- true(q(X)) & h(X)\nh(X) :- true(a(X)) & true(b(X))\n") == {1: 0}
+
+
+@pytest.mark.parametrize('text', [
+    "next(q(X)) :- true(q(X)) & ~h(X)\nh(X) :- true(a(X)) & true(b(X))\n",                           # denied
+    "next(q(X)) :- h(X)\nh(X) :- true(a(X)) & true(b(X))\n",                                         # all it asks for
+    "next(q(X)) :- true(q(X)) & h(X)\nnext(r(X)) :- true(r(X)) & h(X)\nh(X) :- true(a(X)) & true(b(X))\n",  # used twice
+    "next(q(X)) :- true(q(X)) & h(X)\nh(X) :- does(P, go(X)) & true(b(X))\n",                        # about the move
+    "next(q(X)) :- true(q(X)) & h(X)\nh(X) :- acted(X) & true(b(X))\nacted(X) :- does(P, go(X))\n",   # the same by a name
+    "next(q(X)) :- true(q(X)) & h(X)\nh(X) :- num(X) & even(X)\nnum(1)\neven(1)\n",                  # a table
+    "next(q(X)) :- true(q(X)) & h(X)\nh(A, B) :- true(a(A)) & true(b(B))\n",                         # another arity
+])
+def test_other_helpers_stay(text):
+    assert 1 not in _inside(text) and 2 not in _inside(text)
+
+
+def test_no_statement_is_left_alone_by_the_second_reading():
+    """Found by review (F4), shrunk from a random program."""
+    text = """
+        t(k3)
+        h3(X, Y) :- h4(X, k1) & h5(X, k1)
+        h4(X, Y) :- true(f0(X, k2)) & true(f1(Y, k1)) & h5(X, Y)
+        h4c(X, Y) :- true(f0(X, k2)) & true(f1(Y, k1)) & h5(X, Y)
+        next(f3(X, Y)) :- t(X) & true(f2(X, Y)) & h4c(X, Y)
+        next(f1(X, Y)) :- t(X) & true(f0(X, Y)) & h4c(X, Y)
+        h4x(X, Y, W) :- true(f0(X, k2)) & true(f1(Y, k1)) & h5(X, Y) & distinct(X, W)
+        next(f1(X, Y)) :- t(X) & true(f2(X, Y)) & h4x(X, Y, k1)
+        h5(X, Y) :- t(Y)
+        h5(X, Y) :- true(f1(Y, k1)) & true(f3(Y, Z)) & t(Y)
+        h5(X, Y) :- true(f1(Y, Y)) & true(f1(Y, X))
+    """
+    assert min(map(len, _run(text)[1])) > 1
+
+
+# ---- all together -------------------------------------------------------------------------------
+
+def _game(rng):
+    """A small random game with near-copies, denied and pulled-out helpers, players and written-out values."""
+    lines = ['role(w)', 'role(b)', 'init(control(w))', 'init(p(1))', 'on(1)', 'on(2)']
+    for k in range(rng.randint(2, 4)):
+        lines += ['h%d(X) :- true(p(X)) & %strue(q%d(X))' % (k, rng.choice(['', '~']), k),
+                  'next(q%d(X)) :- true(q%d(X)) & %sh%d(X)' % (k, k, rng.choice(['', '~']), rng.randint(0, k)),
+                  'next(q%d(X)) :- does(P, a%d(X)) & on(X)' % (k, k),
+                  'legal(P, a%d(X)) :- true(control(P)) & on(X) & %sh%d(X)' % (k, rng.choice(['', '~']), k)]
+    lines += ['full(X) :- true(p(X)) & on(X)', 'fullbut(X, Y) :- true(p(X)) & on(X) & distinct(X, Y)',
+              'legal(P, fly(X)) :- true(control(P)) & on(X) & ~fullbut(X, 1)', 'next(p(X)) :- true(p(X)) & full(X)']
+    lines += ['legal(P, go(%s)) :- true(control(P)) & true(p(%d))' % (d, rng.randint(1, 2)) for d in 'nsew']
+    return lines + ['terminal :- full(2)', 'goal(P, 100) :- role(P) & full(2)', 'goal(P, 0) :- role(P) & ~full(2)']
+
+
+@pytest.mark.parametrize('seed', range(12))
+def test_order_and_names_do_not_matter_and_nothing_is_lost(seed):
+    rng = random.Random(seed)
+    lines = _game(rng)
+    got, groups = _run('\n'.join(lines))
+    assert frozenset().union(*groups) == set(range(len(lines)))
+    shown = {frozenset(g) for g in got.groups}
+    assert {frozenset(c.core) for c in got.candidates[got.info['n_pool']:]} | {frozenset(got.info['setup'])} >= shown
+    order = list(range(len(lines)))
+    rng.shuffle(order)
+    renamed = [lines[i].replace('h0', 'zeta').replace('fullbut', 'aaa').replace('full', 'mmm') for i in order]
+    again = _run('\n'.join(renamed))[1]
+    assert {frozenset(order[i] for i in g) for g in again} == groups

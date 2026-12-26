@@ -800,6 +800,11 @@ class Vocabulary(object):
                 action_names.add(name)
                 actions.append(action)
         slots, action_subjects = discover_subject_slots(actions)
+        from lgref.identify import v23_order
+        if v23_order.active():
+            alike = v23_order.alike_values(forms, slots)
+            if alike:
+                slots, action_subjects = discover_subject_slots([a for a in actions if head_predicate(a) not in alike])
 
         terminal = cls._terminal_closure(forms, aliases)
         return cls(aliases, frozenset(action_names),

@@ -960,10 +960,16 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
             placed = v23_order.place_stays(view, placed)
             placed = v23_order.place_state_helpers(view, placed)
             placed = v23_order.with_their_users(view, placed)
+            undivided = [sorted(g) for g in placed]
             placed = v23_order.divide(placed, nodes if nodes is not None else view, seed, view)
+            placed = v23_order.strangers_home(nodes if nodes is not None else view, placed)
+            placed = v23_order.serve(nodes if nodes is not None else view, placed)
+            placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
         groups = [set(g) for g in placed] + ([set(new_setup)] if new_setup else [])
         core = [set(g) for g in groups]
         grouping.info = dict(grouping.info)
+        if v23_order.active():
+            grouping.info['undivided'] = undivided
         grouping.info['setup'] = sorted(new_setup)
         grouping.info['lone_moves'] = [(s_, t if t == 'setup' else list(t)) for s_, t in moves]
     keep = [k for k, g in enumerate(groups) if g]
@@ -1232,11 +1238,29 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     from lgref.identify import v23, v23_order
     with v23_order.scope():
         named, twin = v23_order.without_copies(v23_order.category_names([n.raw for n in nodes]))
-        kept = [i for i in range(len(nodes)) if i not in twin]
-        forms, order = v23_order.standard_form([named[i] for i in kept])
-        ranked = v23_order.ranked_nodes(forms)
-        grouping = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
-    grouping = v23_order.map_back(grouping, ranked, [nodes[kept[i]] for i in order])
+        once = [i for i in range(len(nodes)) if i not in twin]              # positions in the caller's order
+        every = v23_order.within_their_user([named[i] for i in once])[1]        # helper -> its one rule
+
+        def read_with(only):
+            """The grouping with the helpers `only` read inside their rule, and each put beside it."""
+            read, inside = v23_order.within_their_user([named[i] for i in once], only)
+            inside = {once[i]: once[k] for i, k in inside.items()}
+            forms, order = v23_order.standard_form([f for i, f in zip(once, read) if i not in inside])
+            kept, ranked = [i for i in once if i not in inside], v23_order.ranked_nodes(forms)
+            out = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
+            out = v23_order.map_back(out, ranked, [nodes[kept[i]] for i in order])
+            return v23_order.with_twins(out, inside, nodes, copies=False)
+        grouping, ids = read_with(frozenset()), [nodes[i].node_id for i in once]
+        many = every and len(every) >= v23_order.PULLED_OUT * sum(named[i][0] == '<=' for i in once)
+        near = grouping.info['undivided']
+        if many or any(not any(ids[i] in g and ids[k] in g for g in near) for i, k in every.items()):
+            # many such helpers, or one that the grouping took from its rule: conditions pulled out of the rules under
+            # names of their own have changed what looks alike, so they are all read inside; not if that leaves a
+            # statement alone
+            whole = read_with(frozenset(every))
+            lone = lambda g: sum(len(x) == 1 for x in g.groups)
+            if lone(whole) <= lone(grouping):
+                grouping = whole
     grouping = v23_order.with_twins(grouping, twin, nodes)
     place = {n.node_id: k for k, n in enumerate(nodes)}
     grouping.node_ids = sorted(grouping.node_ids, key=place.__getitem__)       # the caller's order
