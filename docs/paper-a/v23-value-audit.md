@@ -17,6 +17,9 @@ method code b44e2e7. The first audit was of 12k (e3e9d35). What changed:
 - What this audit could not see and independent code reviews found: a misread `knows`, an order-dependent pick in a step written the same day, copies missed, `p` and `(p)` read
   differently. A complete list of decisions is no proof that the code makes them as described.
 
+**Update, 2026-12-26.** Audited again at the final method code, 257967e: 2,096 items, 261 varied, 1,546 structural, 288 on paths V2.3 never uses, 1 never varied (the reference sheets). The measuring
+functions' registry is at the same code; its lines were moved from the trace of 657a21e and checked by a new trace.
+
 **What the first audit's tests missed, found by hand-built games** (`lgref/tests/order_free_games/`,
 `order_free_check.py`, `hidden_picks.py`):
 - The 18 development games never reach some order-dependent steps, so the property test passed while

@@ -1,6 +1,6 @@
 # Every known weakness of V2.3's groups, and what was tried (2026-12-25)
 
-For the final method code, 3d447f5. "Costs" are on the development games, the eight new games and Royal Chess.
+For the final method code, 257967e. "Costs" are on the development games, the eight new games and Royal Chess.
 
 From four sources: the author's reading of all 59 Royal Chess groups against the whole rulebook, blind reviewers, the
 scores, and the audit. Royal Chess is not a development game; it was used here to find weak spots, so it is no evidence
@@ -22,7 +22,7 @@ of how V2.3 does on unseen games. Every fix was kept only if no development resu
 | the repetition test with the ending instead of the record, both shogis | losses | a yes-or-no fact about the game joins the record it alone reads | none found (a wider version lost 0.023 on a new game) |
 | homestead: wolves and lambs in the group that pays for purchases | reading | what stays unless a move or something else happens goes with the rules that set it | none found |
 | the endings split over two groups in four games | losses | one group if they use the same helper | glasshouse -0.006, three rewordings under 0.007; blind reviewers against |
-| helpers filed with something that does not use them (othello4's steps with scoring, drop_shogi_mini's geometry, homestead's bonuses) | losses, reading | they go to the one group that uses them | six rewordings, one removal rule (`README.md`, 7j) |
+| helpers filed with something that does not use them (othello4's steps with scoring, drop_shogi_mini's geometry, homestead's bonuses) | losses, reading | they go to the one group that uses them | two rewordings, one removal rule (`README.md`, 7j) |
 | `knows(...)` misread | code review | read as the GDL keyword it is | none; no development game uses it |
 | dividing dropped 8 statements, and cut a definition | page, checks | both faults repaired | none |
 | a permission linked to what players are told | audit | linked to what carries the move out | none found |
@@ -43,13 +43,13 @@ Bad, still there:
 8. Knight invulnerability: the effect sits with knight moves and queen moves, its conditions in helper groups.
 9. The manipulation freeze is one line in each of the three manipulation groups.
 10. Transforming is in one group; how the queen keeps her form is in another, with the test for a queen in bishop form.
-11. (Fixed: the test whether a position qualifies for the tiny endgame is with the rest of that rule.)
-12. Enemy squares, manipulation targets and the knight's jumped enemy share a group with who opposes whom.
-13. The boulder is two groups (moving it; cooldown, memory and blocking), and its memory in the board state sits with the king's step.
+11. The tiny endgame is two groups: which positions qualify, and what the rule then does. Good; three blind reviewers preferred it to one group of 43.
+12. (Fixed: who opposes whom and what counts as an enemy piece are one group; which pieces a queen may manipulate is with the last-move marks that limit it.)
+13. The boulder is two groups (moving it; cooldown, memory and blocking), and its memory in the board state is with the rest of the board state.
 14. "Occupied, ignoring one square" (for the bishop's safety) sits with which turns capture.
-15. The knight's step tables are apart from the step rules.
+15. The knight's table of ranks two apart is with its step, the table of files two apart with the squares it jumps over.
 
-Items 10, 12, 13 and 14 are the four mixed groups. They hold 37 of the 776 statements (5%). Six rules that would send a helper to
+Items 10 and 14 are the two mixed groups. They hold 28 of the 776 statements (4%). Six rules that would send a helper to
 the group of its users were tried for them: each was worse on more development rewordings than it was better on (3/10 to 14/19).
 
 Tried for 7 and 8 without success: judging all families of one fluent together (arming stays split and queen form breaks);
@@ -62,12 +62,11 @@ arming lines differ in whose bishop is meant, so no single wording is shared by 
 |---|---|---|
 | 63 | the order in which the squares are visited for counting | yes, one table |
 | 41 | the starting position | yes |
+| 29 | what the repetition rule records about each square | yes |
+| 29 | which square a knight jumps over, with the tables of files | yes, with its table |
 | 28 | one step along a file or rank | yes, one table |
-| 28 | what the repetition rule records about each square | yes |
-| 26 | the tiny endgame's six-piece limit and balance test | yes, with its arithmetic |
-| 26 | the tiny endgame's activation, distance counts and limit | yes |
 | 25 | the manipulation action | yes: 16 cases of its permission and 9 effects |
-| 24, 24 | files and ranks two apart, and the one between (knight) | yes, one table each |
+| 24 | the tiny endgame's activation, distance counts and limit | yes |
 
 Division sizes 20, 25, 30 and 40 were tried: 20 would divide the last ones but lost 0.063 on breakthrough5 `duplicate`.
 

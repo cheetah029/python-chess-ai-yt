@@ -209,6 +209,14 @@ The user asked again for a fix of every loss, without a trade-off first. In 57ee
 - **A helper with one rule and one use read inside its user before grouping** (`within_their_user/`): refused, in two forms. race_dice `extract` +0.058 and homestead better, but the first form made both shogis worse (2 of 2
   reviewers) and the second Royal Chess (3 of 3). Moving such helpers after the grouping was tried again too: no gain, shogis -0.016.
 
+## 7n. A review of cdfedd8 (`sound_guards/`)
+
+- `gather` could leave small pieces apart, or undo a division, when one join would make too large a piece; it now leaves out the join that brings the most statements. A copy nothing uses could decide
+  whether two names stay apart. Groups merged to an equal count lost the notes on copies. All repaired in 257967e; no group and no experiment of V2.3 on the development games changes.
+- **An old bug in the deletion test, for every version:** lifting two tests that only bind each other's variable left a statement without conditions, such as `level` in othello4. Now none of them is lifted.
+  Scored experiments that change on the development games: one group each of V2.2, C3F and 12k (breakthrough5) and of V1 and V2.1 (othello4). Played again (`sound_guards/`): the three breakthrough5 groups turn
+  from valid to invalid; no rule is won or lost.
+
 ## 8. The morning's version against the version of 13:30 (`morning_against_current/`)
 
 Three blind reviewers compared 6a4ee6d with b25cbb4 on Royal Chess directly: 3 of 3 for b25cbb4. One reader who did not know the versions
@@ -216,8 +224,8 @@ named all 290 different groups of eight versions. Share of statements in groups 
 12k 31%, V2.2 38%, V2.1 46%, V1 62%; V2.0 11%, with 60 statements in no group. Smaller groups are easier to call one thing.
 
 The final version has 13 groups on Royal Chess that b25cbb4 did not. Three more readers named them, shuffled with 42 groups already named (same kind for 38; the other four
-were rule against helper): none of the 13 is mixed. For 3d447f5: 72 groups, 4 mixed, holding 37 statements (5%). Pairs of statements of
-different categories in one group: 1,109 (6a4ee6d: 2,584); of the same category: 6,299 (6a4ee6d: 7,448).
+were rule against helper): none of the 13 is mixed. For 257967e: 71 groups, 2 mixed, holding 28 statements (4%). Pairs of statements of
+different categories in one group: 1,040 (6a4ee6d: 2,584); of the same category: 6,254 (6a4ee6d: 7,448).
 
 ## 8b. The final version against the first frozen version (`final_against_first_frozen/`)
 
@@ -249,7 +257,7 @@ improve the method, so this is a check that the improvement worked, not independ
 
 ## 10. Every loss that is left
 
-V2.3 at 3d447f5 (the same groups as 66e8539) loses 55 comparisons on 36 rules: 1 to 12k, 1 to C3F, 3 to V2.2, 4 to V2.1, 22 to V2.0, 8 to V1, 16 to V0.
+V2.3 at 257967e (the same groups as 66e8539 on every development original) loses 55 comparisons on 36 rules: 1 to 12k, 1 to C3F, 3 to V2.2, 4 to V2.1, 22 to V2.0, 8 to V1, 16 to V0.
 One of them, othello4's scoring, is lost to C3F and 12k too.
 
 - In 29 of the 55, the older version won with a group of one or two statements.

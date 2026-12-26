@@ -70,8 +70,6 @@ ITEMS = [
     (O, 'rule = forms[min(callers[name])] if len(rules) == 1 else ()', {'1': s('stated for one rule alone')}),
     (O, 'return rules.pop() if len(rule) == 3 and rule[2][0] == name and any(', {
         '3': s('a rule with one condition: the sign, the head and that condition')}),
-    (O, 'rules = {name: stated_for(name) for name in names} if len(names) > 1 else {}', {
-        '1': s('a helper without copies has nothing to keep apart')}),
     (O, 'if None not in rules.values() and len(set(rules.values())) > 1:', {'1': s('stated for different rules')}),
     (O, 'lost = [m for m in ends if len({e[m] for e in circle}) > 1]', {'1': s('a move in a circle has more than one end')}),
     (O, 'large = [ks for ks in joined.values() if len(ks) > 1 and sum(len(pieces[k]) for k in ks) >= LARGE]', {

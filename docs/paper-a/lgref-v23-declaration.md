@@ -1788,7 +1788,7 @@ V2.4"). No test-set or held-out result of the runs at e3e9d35 had been read by a
 times and row counts. 12k's runs are kept, and 12k is reported beside the final V2.3.
 
 **What changes.** 12l is 12k run inside `lgref.identify.v23_order.scope()`. Older methods never enter the scope.
-The method code is 3d447f5 (2026-12-25). "Three repairs", "A statement's own move comes first" and "The last day" below
+The method code is 257967e (2026-12-26). "Three repairs", "A statement's own move comes first" and "The last day" below
 say what changed since 12l was first put forward at b44e2e7.
 
 | decision | 12k | 12l |
@@ -1869,13 +1869,13 @@ setup group (5 removal rules won, 2 lost) and a family needing two actions (mean
 one action is a third version, chosen after the second missed the mean by 0.000003; its reason did not change.
 Records: `runs/sweep_3c/extra/`.
 
-**Evidence on the development games (method code 3d447f5):**
+**Evidence on the development games (method code 257967e):**
 
 | rewordings, 18 games x 17, five seeds, against | better | no difference | worse | mean |
 |---|---|---|---|---|
-| V2.2 | 171 | 131 | 4 | +0.0611 |
-| C3F | 53 | 248 | 5 | +0.0109 |
-| 12k, the first frozen version | 51 | 249 | 6 | +0.0108 |
+| V2.2 | 182 | 123 | 1 | +0.0677 |
+| C3F | 63 | 241 | 2 | +0.0174 |
+| 12k, the first frozen version | 62 | 240 | 4 | +0.0173 |
 
 | deletion test, 153 rules, seed 0, against | won | tied | lost |
 |---|---|---|---|
@@ -1893,10 +1893,13 @@ Records: `runs/sweep_3c/extra/`.
 - Blind reviewers, three AI models: final candidate of 16:05 against 12k, nine games, 21 for it, 1 tie, 5 against; helpers with their users, six games, 16, 1, 1;
   all endings in one group, three games, 0 for it and 9 against. The user decided for the last one all the same (`runs/final_screen/README.md`, 7e).
 - Older versions' groups are unchanged: V2.3's steps act only inside its own scope.
+- **The same game written with every shared helper twice, or with the whole file twice, gives the same groups and the same experiments** in all 18 games
+  (`tools/plan/v23audit/copies_check.py`).
 
 **What speaks against it, disclosed:**
-- **It is better on average, not strictly better.** Six rewordings are worse than under 12k: race_dice `duplicate` -0.045 and `extract` -0.041, othello4 `share_condition`
-  -0.037, breakthrough5 `duplicate` -0.019, homestead `unfold_cases` -0.002, breakthrough `successor_block` -0.0003.
+- **It is better on average, not strictly better.** Four rewordings are worse than under 12k: race_dice `extract` -0.051, homestead `extract` -0.013 and
+  `unfold_cases` -0.002, breakthrough `successor_block` -0.0003. The first is worse than under C3F and V2.2 too. A fix of the two `extract` losses was found and refused, since
+  blind reviewers preferred Royal Chess and both shogis without it (`runs/final_screen/within_their_user`).
 - **The agreement score matters little.** At seed 0 on 17 games, better to worse against 12k: pair F1 62 to 17, adjusted Rand 61 to 19, NMI 62 to 18, overlapping NMI 61 to 20
   (measured on 66e8539, before the last repairs).
 - **The deletion test loses a rule to 12k and C3F** (othello4 `scoring`) and three to V2.2 (also homestead `loan` and kriegtictactoe `no_retry`).
@@ -1912,13 +1915,13 @@ Records: `runs/sweep_3c/extra/`.
   | 4 | 15, 4 | 15, 3 | 12, 3 |
 
   The rules lost at other seeds only are dropthree `lines`, where V2.3's group is exactly the sheet's rule, and race_dice `both_dice`.
-- **The recorded verdict is harsh: one lost rule or rewording loses the game.** Under it V2.3 has 12 games better, 0 equal, 6 lost against V2.2; 13, 1, 4 against C3F; 12, 1, 5
-  against 12k. Counting wins minus losses, it is ahead on all 18 games against V2.2 and on 17, with 1 equal, against C3F and against 12k.
+- **The recorded verdict is harsh: one lost rule or rewording loses the game.** Under it V2.3 has 14 games better, 0 equal, 4 lost against V2.2; 15, 0, 3 against C3F; 14, 0, 4
+  against 12k. Counting wins minus losses, it is ahead on all 18 games against each of the three.
 - **A unanimous blind review was overruled** by the user on whether when the game ends and who wins are one rule. The reason is in `runs/final_screen/README.md`, 7e.
 - **race_dice has a group of 43 statements**, everything about using the dice.
 - **Two of its late steps were developed on the games that show their gain**, over about 25 trial forms in one day.
 - **Large tables were divided on purpose.** On Royal Chess, pairs of two categories in one group fell from 2,584 (6a4ee6d) to
-  1,109 (3d447f5), and pairs of one category fell too, from 7,448 to 6,299.
+  1,040 (257967e), and pairs of one category fell too, from 7,448 to 6,254.
 - **Royal Chess shaped the last changes.** The case-study game was read group by group on 2026-12-25; two rules (shared rules and how their
   fluent stays) act on no development game. It is in no result of the paper.
 - **Homestead, nim, the shogis and the new games shaped them too**, so they are not independent evidence of them.
@@ -1938,6 +1941,9 @@ Records: `runs/sweep_3c/extra/`.
 - The older decisions were first varied on 12k at one seed. All were screened again on the final version, at one seed,
   and those still ahead at five (`runs/final_screen/README.md`). With this many alternatives on the same games, some
   come out ahead by chance. About 60 prototypes were tried on the last day alone.
+- **One rule of the deletion test was corrected for every version on 2026-12-26**, before any test result was read. Lifting two tests that only bind each other's variable left a
+  statement without conditions (`cluster.sound_guards`). On the development games it changes five scored experiments, all of older versions (breakthrough5: V2.2, C3F, 12k; othello4: V1, V2.1),
+  and no rule won or lost. On test and held-out games, stored experiments that it changes are played again after the freeze.
 - Grouping takes about twice as long. The new games are small and written by AI.
 
 ## Adoption record (2026-12-23 and 12-25, #653): 12l is V2.3, replacing 12k
@@ -1946,6 +1952,6 @@ Records: `runs/sweep_3c/extra/`.
 the new-games check before the freeze; its pass rule was written before any game existed, and it passed. The
 test games were not used to choose. On the morning of 2026-12-25 the user approved the merge and the freeze of the
 then current version, on condition that every check and the full test run pass. The same day the user asked to go through every remaining loss and
-weakness first, decided that when the game ends and who wins are one rule, and asked to be asked again. The final method code is 3d447f5.
-**The freeze of this version takes effect only with the user's own go-ahead**, given after the open questions (what is left to improve, the weaknesses, the
+weakness first, decided that when the game ends and who wins are one rule, and asked to be asked again. The final method code is 257967e.
+**The freeze of this version rests on the user's message of 2026-12-26**: freeze once all final checks have been run, unless there is a good reason not to, after the open questions (what is left to improve, the weaknesses, the
 trade-offs, what was varied, the time left) are answered; its date and words are recorded in the pull request that merges it.
