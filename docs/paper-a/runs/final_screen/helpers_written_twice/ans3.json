@@ -1,0 +1,108 @@
+{
+ "model": "haiku",
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "B groups knight movement, rook sweeps and friend-or-boulder as single rules, which A splits. A better separates the tiny-endgame rule from its counting helpers.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Opponent and enemy-cell helpers split from the piece rules; neutral to slightly harder to read."
+    },
+    {
+     "group": "A3",
+     "reason": "friend_at split from jumped_is_friend_or_boulder, the same friend-or-boulder idea; hurts, since B joins them."
+    },
+    {
+     "group": "A4",
+     "reason": "Queen-transform rules kept free of bishop_like helpers; helps, queen form changes stand apart."
+    },
+    {
+     "group": "A5",
+     "reason": "Rook sweep paths split from their except-variants; hurts, since B keeps the sweep rule in one group."
+    },
+    {
+     "group": "A6",
+     "reason": "File-delta knight tables kept apart from knight geometry; hurts readability."
+    },
+    {
+     "group": "A7",
+     "reason": "Rank-delta knight tables kept apart from knight geometry; hurts, since B groups all knight movement together."
+    },
+    {
+     "group": "A8",
+     "reason": "knight_step kept alone, away from the knight tables; hurts, as the knight rule splits in two."
+    },
+    {
+     "group": "A9",
+     "reason": "Jump-capture and enemy-reach rules with bishop helpers; keeping bishop_like here is clearer than B's placement."
+    },
+    {
+     "group": "A14",
+     "reason": "Board-state predicates and square views in one group; helps, state helpers stay apart from rules."
+    },
+    {
+     "group": "A15",
+     "reason": "Tiny-endgame rule kept apart from counting and arithmetic helpers; helps readability, A's main strength."
+    },
+    {
+     "group": "A16",
+     "reason": "Tiny square and count-folding helpers in one group; helps separate counting from the endgame rule."
+    },
+    {
+     "group": "A17",
+     "reason": "Numeral and arithmetic helpers in one group; helps, the cleanest split of the arithmetic code."
+    },
+    {
+     "group": "B1",
+     "reason": "Opponent and enemy-at helpers grouped with jumped_is_enemy; helps, one place defines who is an enemy."
+    },
+    {
+     "group": "B2",
+     "reason": "king_step direction helpers without knight-step rules; helps, the one-square step rule stands alone."
+    },
+    {
+     "group": "B3",
+     "reason": "friend_at joined with jumped_is_friend_or_boulder; helps, friend-or-boulder is one concept."
+    },
+    {
+     "group": "B4",
+     "reason": "bishop_like helpers joined with queen-transform rules; hurts, bishop geometry mixed into queen rules."
+    },
+    {
+     "group": "B5",
+     "reason": "Rook sweep paths joined with sweep_path_except; helps, the rook sweep rule is one group."
+    },
+    {
+     "group": "B6",
+     "reason": "Knight jump geometry joined with file and between tables; helps, knight jumps sit with their geometry."
+    },
+    {
+     "group": "B7",
+     "reason": "All knight movement in one group; helps, a player would name this as one rule."
+    },
+    {
+     "group": "B8",
+     "reason": "Jump-capture and enemy-reach rules without bishop helpers; helps, bishop helpers sit elsewhere."
+    },
+    {
+     "group": "B9",
+     "reason": "manipulable_target joined with spatial-move rules; hurts, targeting is not about the move record."
+    },
+    {
+     "group": "B11",
+     "reason": "State predicates and square views, including memory counts; helps, one group for position state."
+    },
+    {
+     "group": "B12",
+     "reason": "Tiny-endgame rule merged with counting and arithmetic helpers; hurts, one 49-statement group mixes rule and helpers."
+    },
+    {
+     "group": "B15",
+     "reason": "Small tiny-square counting group; neutral, a clear counting unit."
+    }
+   ],
+   "skipped": 4
+  }
+ }
+}

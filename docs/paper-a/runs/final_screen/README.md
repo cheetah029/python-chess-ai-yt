@@ -178,6 +178,18 @@ cases the order of internal ids decided (now all at once; the larger set goes, e
 explicit `and` changed the grouping. No development original, no removal and no Royal Chess group changes. Rewordings against 66e8539, five seeds: 5 better, 2 worse, mean +0.0003.
 A first repair that kept both sets whenever two clashed, and one that treated a copy with users of its own as the original, each cost copied-helper rewordings and were replaced.
 
+## 7l. Third round on the losses, and a review of 3d447f5 (`helpers_written_twice/`)
+
+The user asked again for a fix of every loss, without a trade-off first. All in 57ee862.
+- **A helper written twice is read once.** Seed 0, 11 small games against 3d447f5: every `duplicate` cell better, 1.0 in ten games, 0.976 in othello4. Three forms were run: rules only
+  (6 better, 3 worse, mean +0.0018); rules and tables (11/3, +0.0052); rules and tables, but not conditions that one rule alone states through a name (11/1, +0.0062, adopted; the
+  one worse is breakthrough `extract`, -0.010). No development original and no new game has copies.
+- **Royal Chess has some**, so its groups change. Rulebook agreement F at seeds 0 to 2: 0.371, 0.359, 0.357 (before 0.352, 0.367, 0.357). Blind: 2 to 1 for the new grouping.
+- **A mere name for one condition is no version of another helper.** A bug: othello4 `share_condition` 0.963 to 1.0. It had been closed as a trade-off.
+- **Refused:** reading through mere names before grouping (3 better, 7 worse, both shogis worse).
+- **Review of 3d447f5** (a separate AI reviewer): a move held back still blocked its rival; a helper could end up away from its only user; nested `and`/`or` were not taken apart. Repaired.
+  None acted on the development games the reviewer ran. 39,710 random programs on the new code: no statement lost or left alone, no dependence on order or names.
+
 ## 8. The morning's version against the version of 13:30 (`morning_against_current/`)
 
 Three blind reviewers compared 6a4ee6d with b25cbb4 on Royal Chess directly: 3 of 3 for b25cbb4. One reader who did not know the versions

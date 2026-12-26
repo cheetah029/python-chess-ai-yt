@@ -61,9 +61,17 @@ ITEMS = [
         '1': part('o_join_endings'), '2': part('o_join_endings')}),
     (O, 'if len(near) == 1 and len(g - go) > 1:', {'1': s(ONE)}),
     (O, 'if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \\', {'1': s(ONE)}),
-    (O, 'if len(after[k]) == 1 and len(g) > 1:', {'1': s('no group is left with a single statement')}),
-    (O, 'rep = {name: name if name in used or len(same[rep[name]] & used) != 1 else min(same[rep[name]] & used)', {
-        '1': s('an unused copy goes with the one used helper it copies; with several there is no single one')}),
+    ('lgref/identify/clauses.py', 'if len(rules) != 1 or len(rules[0][1]) != 1:', {
+        '1': s('another name has one rule with one condition')}),
+    (O, "if isinstance(t, tuple) and (t[0] == word or t[0] in ('and', 'or') and len(t) == 2):", {
+        '2': s('a connective with a single part is that part')}),
+    (O, 'return parts[0] if len(parts) == 1 else (h,) + parts', {'1': s('a connective with a single part is that part')}),
+    (O, 'rule = forms[min(callers[name])] if len(callers[name]) == 1 else ()', {'1': s('stated for one rule alone')}),
+    (O, 'return name in rules and len(rule) == 3 and rule[2][0] == name', {
+        '3': s('a rule with one condition: the sign, the head and that condition')}),
+    (O, 'for size in sorted({len(d) for d, _h in moves}, reverse=True):', {'True': s('the larger set goes first')}),
+    (O, 'if len(new) == 1 and len(g) > 1:', {'1': s('no group is left with a single statement')}),
+    (O, 'new[(frozenset(d), h)] = min(at) if len(at) == 1 else h', {'1': s('all users go to one group')}),
     (O, 'homes = [g for g in groups if len(g) > 1 and g & ends]', {'1': s(MANY)}),
     (O, 'if len(homes) != 1:', {'1': s(ONE)}),
     (O, 'lone = {s for g in groups if len(g) == 1 for s in g & ends', {'1': s('a statement alone in its group')}),

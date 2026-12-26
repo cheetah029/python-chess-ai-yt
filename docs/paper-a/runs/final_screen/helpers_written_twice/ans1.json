@@ -1,0 +1,108 @@
+{
+ "model": "sonnet",
+ "comparisons": {
+  "P1": {
+   "verdict": "A",
+   "reason": "A separates tiny-endgame activation, piece counting and arithmetic, and keeps knight geometry tidier. B is better on sweeps and stepping, but lumps the endgame together.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: mixes general enemy definitions with queen manipulation eligibility."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts: a boulder-memory state helper is mixed into king-step adjacency."
+    },
+    {
+     "group": "A4",
+     "reason": "Helps: queen form persistence and transformation tracking form a focused rule."
+    },
+    {
+     "group": "A5",
+     "reason": "Hurts: separates line sweeping from its near-identical exception variant."
+    },
+    {
+     "group": "A6",
+     "reason": "Helps slightly: file offsets and intermediate files are consistent supporting geometry."
+    },
+    {
+     "group": "A8",
+     "reason": "Helps: knight movement shape stands alone, apart from raw lookup tables."
+    },
+    {
+     "group": "A9",
+     "reason": "Mixed: threat detection is coherent, but the bishop-like definition partly belongs with queen forms."
+    },
+    {
+     "group": "A12",
+     "reason": "Helps: the knight's jumped-square definition is readable as its own rule."
+    },
+    {
+     "group": "A14",
+     "reason": "Helps: state snapshot for repetition is coherent, though one memory clause is missing."
+    },
+    {
+     "group": "A15",
+     "reason": "Helps: tiny-endgame activation, distance counting and restriction read as one rule."
+    },
+    {
+     "group": "A16",
+     "reason": "Helps: square-by-square piece counting is gathered in one place."
+    },
+    {
+     "group": "A17",
+     "reason": "Helps: small arithmetic and the balance test are grouped as supporting calculation."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: a clean king-step adjacency definition with no unrelated clauses."
+    },
+    {
+     "group": "B4",
+     "reason": "Mixed: adds base-queen and bishop-form tests, related to forms but beyond persistence."
+    },
+    {
+     "group": "B5",
+     "reason": "Helps: all straight-line sweep and sight path definitions sit together."
+    },
+    {
+     "group": "B6",
+     "reason": "Hurts: mixes jumped-square logic with file tables while rank betweenness sits elsewhere."
+    },
+    {
+     "group": "B7",
+     "reason": "Mixed: knight step with rank offsets, but file offsets are inconsistently placed elsewhere."
+    },
+    {
+     "group": "B8",
+     "reason": "Helps: threat and reach detection without the unrelated bishop-like definitions."
+    },
+    {
+     "group": "B9",
+     "reason": "Helps: manipulation eligibility sits with the moved-last-turn tracking it depends on."
+    },
+    {
+     "group": "B11",
+     "reason": "Helps: the repetition snapshot is complete, including the boulder-memory clause."
+    },
+    {
+     "group": "B12",
+     "reason": "Hurts: one huge block mixes arithmetic, counting, balance, activation and distance restriction."
+    },
+    {
+     "group": "B13",
+     "reason": "Mixed: number facts alone are tidy but separated from the arithmetic using them."
+    },
+    {
+     "group": "B15",
+     "reason": "Mixed: square tallying is coherent, but its folding and piece list are split off."
+    },
+    {
+     "group": "B16",
+     "reason": "Helps slightly: royal positions and move squares are cohesive, though one clause is moved away."
+    }
+   ],
+   "skipped": 10
+  }
+ }
+}

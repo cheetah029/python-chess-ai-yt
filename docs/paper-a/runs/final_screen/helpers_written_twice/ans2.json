@@ -1,0 +1,108 @@
+{
+ "model": "opus",
+ "comparisons": {
+  "P1": {
+   "verdict": "B",
+   "reason": "Narrowly B: manipulation limits, position snapshot, sliding paths and friend checks are more coherent; A has cleaner knight geometry and a more readable tiny-endgame split.",
+   "differences": [
+    {
+     "group": "A1",
+     "reason": "Hurts: buries which pieces a queen may manipulate among generic opponent and enemy-square helpers."
+    },
+    {
+     "group": "A2",
+     "reason": "Hurts: king-step adjacency picks up a stray boulder-memory statement belonging to the position snapshot."
+    },
+    {
+     "group": "A3",
+     "reason": "Slightly hurts: friend check is separated from the nearly identical jumped-friend-or-boulder check."
+    },
+    {
+     "group": "A4",
+     "reason": "Helps: purely about how a queen's form persists, moves with it and is recognised."
+    },
+    {
+     "group": "A6",
+     "reason": "Helps: clean lookup table of two-file distances and the file between, parallel to the rank table."
+    },
+    {
+     "group": "A7",
+     "reason": "Helps: matching rank table, keeping distances and between-ranks together."
+    },
+    {
+     "group": "A8",
+     "reason": "Helps: the knight's radius-2 movement stands alone as a short, nameable rule."
+    },
+    {
+     "group": "A12",
+     "reason": "Helps: which square a knight jumps over is one clear, compact rule."
+    },
+    {
+     "group": "A14",
+     "reason": "Slightly hurts: position snapshot is nearly complete but loses its boulder-memory counting statement."
+    },
+    {
+     "group": "A15",
+     "reason": "Helps: activation and distance-repetition limit are readable without arithmetic, though few and balanced tests sit elsewhere."
+    },
+    {
+     "group": "A16",
+     "reason": "Helps: counting queens and other pieces across the board is one complete step."
+    },
+    {
+     "group": "A17",
+     "reason": "Mixed: arithmetic is gathered together, but the few-pieces and balance conditions are hidden among number tables."
+    },
+    {
+     "group": "B1",
+     "reason": "Helps: only opponent and enemy-square helpers, with no manipulation rule mixed in."
+    },
+    {
+     "group": "B2",
+     "reason": "Helps: exactly the one-square king step and its same-line helpers."
+    },
+    {
+     "group": "B3",
+     "reason": "Helps: joins equivalent friend-or-boulder checks for landing and jumped squares."
+    },
+    {
+     "group": "B4",
+     "reason": "Slightly hurts: queen-form tracking gains base-queen test sensibly, but bishop-like also covers real bishops."
+    },
+    {
+     "group": "B5",
+     "reason": "Helps: unites the three parallel straight-line path definitions that A splits in two."
+    },
+    {
+     "group": "B6",
+     "reason": "Hurts: jumped-square rule is mixed with file tables while its rank table sits elsewhere."
+    },
+    {
+     "group": "B7",
+     "reason": "Slightly hurts: knight steps are joined to rank distances only, with file distances left in another group."
+    },
+    {
+     "group": "B9",
+     "reason": "Helps: ties manipulable targets to the last-turn movement marker that restricts them."
+    },
+    {
+     "group": "B10",
+     "reason": "Hurts: an isolated between-ranks table, separated from the jumped-square rule and matching file table."
+    },
+    {
+     "group": "B11",
+     "reason": "Helps: complete position snapshot for repetition, including all boulder-memory statements."
+    },
+    {
+     "group": "B12",
+     "reason": "Mixed: holds nearly the whole tiny-endgame rule, including its conditions, but is long and cluttered with arithmetic."
+    },
+    {
+     "group": "B15",
+     "reason": "Slightly helps: classifies each square's piece for counting, though the totalling and piece list are elsewhere."
+    }
+   ],
+   "skipped": 10
+  }
+ }
+}
