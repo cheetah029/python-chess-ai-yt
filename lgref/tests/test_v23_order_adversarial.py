@@ -260,10 +260,11 @@ def test_look_alikes_that_are_not_interchangeable():
 def test_an_alias_that_fits_one_base_in_two_ways_keeps_that_base():
     """`v` fits only `b`, by dropping either argument: which base it varies is not in doubt. `u`, built on
     `v`, is tried with both fits, so the order of `v`'s arguments changes nothing."""
-    rules = [('<=', ('b', '?x'), ('t', '?x')), ('<=', ('v', '?x', '?y'), ('t', '?x'), ('t', '?y')),
-             ('<=', ('c', '?x'), ('b', '?x')), ('<=', ('u', '?x', '?z'), ('v', '?x', '1'))]
-    swapped = [('<=', ('v', '?y', '?x'), ('t', '?x'), ('t', '?y')) if r[1][0] == 'v' else r for r in rules]
-    swapped[3] = ('<=', ('u', '?x', '?z'), ('v', '1', '?x'))
+    x, y = (('t', '?x'), ('s', '?x')), (('t', '?y'), ('s', '?y'))
+    rules = [('<=', ('b', '?x')) + x, ('<=', ('v', '?x', '?y')) + x + y,
+             ('<=', ('c', '?x'), ('b', '?x'), ('s', '?x')), ('<=', ('u', '?x', '?z'), ('v', '?x', '1'), ('s', '?x'))]
+    swapped = [('<=', ('v', '?y', '?x')) + x + y if r[1][0] == 'v' else r for r in rules]
+    swapped[3] = ('<=', ('u', '?x', '?z'), ('v', '1', '?x'), ('s', '?x'))
     with v23_order.scope():
         got = clauses.detect_predicate_aliases(rules)
         assert got == clauses.detect_predicate_aliases(swapped) == clauses.detect_predicate_aliases(rules[::-1])
@@ -271,8 +272,9 @@ def test_an_alias_that_fits_one_base_in_two_ways_keeps_that_base():
 
 
 def test_an_alias_that_fits_two_bases_gets_none():
-    rules = [('<=', ('a', '?x'), ('t', '?x')), ('<=', ('b', '?x'), ('t', '?x')),
-             ('<=', ('v', '?x', '?y'), ('t', '?x'), ('distinct', '?x', '?y'))]
+    both = ('t', '?x'), ('s', '?x')                 # real rules: a mere name of `t` would be no base anyway
+    rules = [('<=', ('a', '?x')) + both, ('<=', ('b', '?x')) + both,
+             ('<=', ('v', '?x', '?y')) + both + (('distinct', '?x', '?y'),)]
     with v23_order.scope():
         assert clauses.detect_predicate_aliases(rules) == {} == clauses.detect_predicate_aliases(rules[::-1])
 

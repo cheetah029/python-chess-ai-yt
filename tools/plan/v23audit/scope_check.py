@@ -13,11 +13,13 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path[:0] = [REPO, os.path.join(REPO, 'src'), HERE]
-#: outside by design: the entry point, opening the scope, and handing the groups back with the caller's ids
+#: outside by design: the entry point, opening the scope, handing the groups back with the caller's ids, putting copies
+#: beside their originals, and the display notes, which are made from the final groups and have no order-free variant
 EXPECTED = {('lgref/bench/methods.py', 'lgref_v23'), ('lgref/bench/methods.py', 'lgref_v23_c3f12l'),
             ('lgref/identify/v23_order.py', 'scope'), ('lgref/identify/v23_order.py', 'map_back'),
             ('lgref/identify/v23_order.py', '_remap'), ('lgref/identify/v23_order.py', 'node_id'),
-            ('lgref/identify/clauses.py', 'node_id'),
+            ('lgref/identify/v23_order.py', 'with_twins'), ('lgref/identify/v2.py', 'also_used_by'),
+            ('lgref/identify/v2.py', 'fact_headings'), ('lgref/identify/clauses.py', 'node_id'),
             ('lgref/identify/v2.py', '__init__')}          # Candidate, rebuilt by _remap
 
 

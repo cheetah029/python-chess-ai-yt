@@ -10,9 +10,11 @@
 """
 import collections
 import hashlib
+import itertools
 import json
 import os
 import random
+
 
 import pytest
 
@@ -166,20 +168,29 @@ def test_symmetrize_averages_a_chains_mirror_ends():
 # ---- piece 5: the tie rules (each checked in and out of the scope) -------------------------------
 
 def test_alias_with_two_bases_gets_none_in_scope():
-    """v(x, y) :- t(x) is a variant of both a(x) :- t(x) and b(x) :- t(x). 12k takes the first
-    base in file order; the amendment gives no base."""
-    forms = [('<=', ('v', '?x', '?y'), ('t', '?x')), ('<=', ('a', '?x'), ('t', '?x')),
-             ('<=', ('b', '?x'), ('t', '?x'))]
+    """v(x, y) :- t(x) & s(x) is a variant of both a(x) and b(x), which say the same without y. 12k takes the
+    first base in file order; the amendment gives no base."""
+    both = ('t', '?x'), ('s', '?x')
+    forms = [('<=', ('v', '?x', '?y')) + both, ('<=', ('a', '?x')) + both, ('<=', ('b', '?x')) + both]
     assert clauses.detect_predicate_aliases(forms) == {'v': 'a'}
     with v23_order.scope():
         assert clauses.detect_predicate_aliases(forms) == {}
 
 
 def test_alias_with_one_base_is_kept_in_scope():
-    forms = [('<=', ('v', '?x', '?y'), ('t', '?x')), ('<=', ('a', '?x'), ('t', '?x'))]
+    both = ('t', '?x'), ('s', '?x')
+    forms = [('<=', ('v', '?x', '?y')) + both, ('<=', ('a', '?x')) + both]
     assert clauses.detect_predicate_aliases(forms) == {'v': 'a'}
     with v23_order.scope():
         assert clauses.detect_predicate_aliases(forms) == {'v': 'a'}
+
+
+def test_a_second_name_is_no_base_in_scope_only():
+    """a(x) :- t(x) only names t(x): the amendment varies no name; 12k did."""
+    forms = [('<=', ('v', '?x', '?y'), ('t', '?x')), ('<=', ('a', '?x'), ('t', '?x'))]
+    assert clauses.detect_predicate_aliases(forms) == {'v': 'a'}
+    with v23_order.scope():
+        assert clauses.detect_predicate_aliases(forms) == {}
 
 
 def test_c11p_tie_joins_every_tied_group_in_scope():
@@ -839,10 +850,8 @@ def test_a_copied_helper_keeps_the_fact_groups_of_light_cycles():
     nodes = normalize(forms)
     at = {n.node_id: n.index for n in nodes}
     groups = {frozenset(at[s] for s in g) for g in grouping_for('lgref_v23_c3f12l', nodes, 0).groups}
-    # The copies are no exact mirror images: `index` serves the steps north and east, its copy south and west,
-    # and the riders' starting cells tell those apart. So each stays its own group.
-    assert {frozenset(range(3, 8)), frozenset(range(8, 12)), frozenset(range(45, 50)),
-            frozenset(range(50, 54))} <= groups
+    # A table written twice is one table: each copy is with its original, and the two tables stay apart.
+    assert {frozenset((*range(3, 8), *range(45, 50))), frozenset((*range(8, 12), *range(50, 54)))} <= groups
 
 
 TWO_MOVES = """
@@ -1606,9 +1615,9 @@ def test_copies_are_found_through_copies():
         six(X) :- one(X) & one(X)
     """)
     defs = {}
-    for n in nodes:
-        defs.setdefault(n.head_predicate, set()).add(n.node_id)
-    rep = v23_order.copies(defs, {n.node_id: n for n in nodes})
+    for i, n in enumerate(nodes):
+        defs.setdefault(n.head_predicate, set()).add(i)
+    rep = v23_order.copies(defs, [n.raw for n in nodes])
     assert rep['one'] == rep['uno'] and rep['two'] == rep['dos'] != rep['six']
 
 
@@ -1648,6 +1657,8 @@ def test_moves_are_made_at_once_not_one_after_another():
     ([({1, 2}, 1), ({3}, 2)], [(0, 3), (1, 2, 4, 5), (6, 7)]),              # ... and the larger one may go
     ([({1}, 1), ({2}, 2)], [(0, 3), (1, 4, 5), (2, 6, 7)]),
     ([({0, 1, 2, 3}, 1)], [(0, 1, 2, 3, 4, 5), (6, 7)]),                    # a whole group may go
+    ([({1}, 1), ({1, 2, 3}, 2)], [(0, 2, 3), (1, 4, 5), (6, 7)]),           # a move that stays blocks no other
+    ([({1}, 1), ({1}, 1)], [(0, 2, 3), (1, 4, 5), (6, 7)]),                 # the same move twice
 ])
 def test_moved(moves, want):
     from lgref.identify import v23_order
@@ -1677,6 +1688,105 @@ def test_two_rules_that_leave_for_different_groups_do_not_strand_a_third():
     assert _step('place_stays', STAYS, groups) == sorted(groups)
 
 
+def test_a_beaten_move_does_not_beat_another():
+    """Found by review: {0} loses to {0, 1} only while {0, 1} is made; {1, 2, 3} beats that one."""
+    from lgref.identify import v23_order
+    groups = [frozenset(g) for g in ((0, 1, 2, 3, 8, 9), (4, 5), (6, 7), (10, 11))]
+    moves = [({0}, 1), ({0, 1}, 2), ({1, 2, 3}, 3)]
+    for ms in itertools.permutations(moves):
+        got = sorted(tuple(sorted(g)) for g in v23_order.moved(groups, list(ms)))
+        assert got == [(0, 4, 5), (1, 2, 3, 10, 11), (6, 7), (8, 9)]
+
+
+def test_a_move_held_back_does_not_hold_back_its_rival():
+    text = """
+        a(X) :- true(p(X))
+        b(X) :- a(X) & true(p2(X))
+        next(z(X)) :- true(z(X))
+        a(X) :- true(q(X))
+        next(y(X)) :- true(y(X))
+        next(w(X)) :- true(w(X))
+        next(u(X)) :- b(X)
+        next(u(X)) :- true(u(X))
+    """
+    assert _step('with_their_users', text, [(0, 1, 2), (3, 4, 5), (6, 7)]) == [(0, 1, 2, 3), (4, 5), (6, 7)]
+
+
+def test_a_helper_follows_a_user_that_moves_in_the_same_round():
+    text = """
+        d(X) :- true(p(X))
+        u(X) :- d(X) & true(q(X))
+        next(v(X)) :- u(X)
+        next(v(X)) :- true(v(X))
+        next(w(X)) :- true(w(X))
+    """
+    # u cannot leave (w would be alone), so its helper d comes to it
+    assert _step('with_their_users', text, [(0, 2, 3), (1, 4)]) == [(0, 1, 4), (2, 3)]
+    # with two statements to stay behind, both end with the statement that uses u
+    more = text + 'next(w(1)) :- true(w(2))'
+    assert _step('with_their_users', more, [(0, 2, 3), (1, 4, 5)]) == [(0, 1, 2, 3), (4, 5)]
+
+
+TWICE = """
+    role(p)
+    line(X) :- true(cell(1, X)) & true(cell(2, X))
+    zeile(X) :- true(cell(2, X)) & true(cell(1, X))
+    size(3)
+    groesse(3)
+    terminal :- line(x) & size(N)
+    goal(p, 100) :- zeile(x) & groesse(N)
+    ok(X) :- true(turn(X))
+    gut(X) :- true(turn(X))
+    legal(p, go(X)) :- ok(X)
+    legal(p, stay(X)) :- gut(X)
+"""
+
+
+def _without(text):
+    from lgref.identify import v23_order
+    nodes, _at = _nodes_of(text)
+    return v23_order.without_copies(v23_order.category_names([n.raw for n in nodes]))
+
+
+def test_a_helper_written_twice_is_read_once():
+    new, twin = _without(TWICE)
+    assert twin == {2: 1, 4: 3}                 # not 8: each of the two moves states its own condition through a name
+    assert new[1] == new[2] or sorted(new[1][2:]) == sorted(new[2][2:])
+    assert new[5][2][0] == new[6][2][0] and new[9][2][0] != new[10][2][0]
+
+
+def test_a_condition_stated_through_a_name_is_shared_once_anything_else_uses_it():
+    _new, twin = _without(TWICE + 'goal(p, 50) :- gut(x) & true(done)')
+    assert twin == {2: 1, 4: 3, 8: 7}
+
+
+def test_nothing_is_renamed_without_copies():
+    from lgref.identify import v23_order
+    nodes, _at = _nodes_of('role(p)\n line(X) :- true(cell(1, X))\n terminal :- line(x)')
+    forms = v23_order.category_names([n.raw for n in nodes])
+    assert v23_order.without_copies(forms) == (forms, {})
+
+
+@pytest.mark.parametrize('game', ['tictactoe', 'nim', 'corridor'])
+def test_writing_a_helper_twice_changes_no_group(game):
+    """Each copy is with its original, and everything else is where it was."""
+    from lgref.bench import catalog, methods, rewrites
+    from lgref.identify.clauses import normalize
+    from ggp.infix import parse_infix
+    with open(catalog.game_path(game)) as handle:
+        forms = parse_infix(handle.read())
+    a = normalize(forms)
+    new, origin = rewrites.duplicate(forms)
+    b = normalize(new)
+    assert len(b) > len(a)
+    where = {n.node_id: i for i, n in enumerate(a)}
+    source = {n.node_id: min(origin[i]) for i, n in enumerate(b)}
+    want = {frozenset(where[s] for s in g) for g in methods.lgref_v23_c3f12l(a).groups}
+    got = methods.lgref_v23_c3f12l(b)
+    assert {frozenset(source[s] for s in g) for g in got.groups} == want
+    assert sorted(s for g in got.groups for s in g) == sorted(got.node_ids) == sorted(n.node_id for n in b)
+
+
 def test_copies_do_not_depend_on_how_names_sort():
     from lgref.identify import v23_order
     for a, e, b in (('p', 'e', 'q'), ('a', 'm', 'z'), ('z', 'm', 'a'), ('b', 'a', 'c')):
@@ -1688,9 +1798,9 @@ def test_copies_do_not_depend_on_how_names_sort():
             {1}(1, 2)
         """.format(a, e, b))
         defs = {}
-        for n in nodes:
-            defs.setdefault(n.head_predicate, set()).add(n.node_id)
-        rep = v23_order.copies(defs, {n.node_id: n for n in nodes})
+        for i, n in enumerate(nodes):
+            defs.setdefault(n.head_predicate, set()).add(i)
+        rep = v23_order.copies(defs, [n.raw for n in nodes])
         assert rep[a] == rep[b] != rep[e]
 
 
@@ -1700,3 +1810,50 @@ def test_an_explicit_and_is_no_different():
     plain = [('<=', ('r', '?x'), a, b, c)]
     for body in ([('and', a, b, c)], [a, ('and', b, c)], [('and', a, ('and', b, c))]):
         assert v23_order.category_names([('<=', ('r', '?x')) + tuple(body)]) == v23_order.category_names(plain)
+
+
+def test_nested_connectives_are_no_different():
+    from lgref.identify import v23_order
+    a, b, c = ('true', ('x', '1')), ('p', '?x'), ('q', '?x')
+
+    def read(*body):
+        return v23_order.category_names([('<=', ('r', '?x')) + body])
+    assert read(('or', ('and', a, ('and', b, c)), a)) == read(('or', ('and', a, b, c), a))
+    assert read(('or', a, ('or', b, c))) == read(('or', a, b, c))
+    assert read(('or', ('and', b), c)) == read(('or', b, c))
+    assert read(('or', a), b) == read(a, b)
+    assert read(('not', ('or', b)), a) == read(('not', b), a)
+    assert read(('or', a, b)) != read(a, b)
+
+
+def test_a_mere_name_is_no_base_and_no_variant():
+    """`empty` is no version of `line`, which only names the table `index` (found in othello4, share_condition)."""
+    from lgref.identify import clauses as c, v23_order
+    text = """
+        line(X) :- index(X)
+        empty(X, Y) :- ~full(X, Y) & index(X) & index(Y)
+        full(X, Y) :- true(cell(X, Y, C))
+        full_but(X, Y, Z) :- true(cell(X, Y, C)) & distinct(X, Z)
+        index(1)
+    """
+    nodes, _at = _nodes_of(text)
+    forms = v23_order.category_names([n.raw for n in nodes])
+    with v23_order.scope():
+        assert c.detect_predicate_aliases(forms) == {'r:full_but': 'r:full'}
+
+
+@pytest.mark.parametrize('args, body, want', [
+    (('?x', '?y'), ('p', '?y', '?x'), True),
+    (('?x',), ('true', ('f', '?x')), True),
+    (('?p', '?x'), ('does', '?p', ('go', '?x')), True),
+    ((), ('true', ('f',)), True),
+    (('?x',), ('p', '?x', '1'), False),                 # a case of p
+    (('?x',), ('p', '?x', '?y'), False),                # some p
+    (('?x', '?x'), ('p', '?x'), False),
+    (('?x',), ('not', ('p', '?x')), False),
+])
+def test_only_a_name(args, body, want):
+    from lgref.identify import clauses as c
+    assert c._only_a_name([(args, (body,))]) is want
+    assert not c._only_a_name([(args, (body,)), (args, (body,))])
+    assert not c._only_a_name([(args, (body, ('q', '?x')))])

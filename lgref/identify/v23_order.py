@@ -511,11 +511,11 @@ _KEY_REL = frozenset({'true', 'next', 'init', 'does', 'legal', 'goal', 'terminal
                       'not', 'or', 'and', 'sees', 'base', 'input', '<='})
 
 
-def _conditions(body):
-    """The conditions of a rule, with an explicit `and` taken apart: GDL joins conditions by itself."""
+def _conditions(body, word='and'):
+    """The parts of a list joined by `word` (a rule's conditions by `and`), with the same word inside it taken apart."""
     for t in body:
-        if isinstance(t, tuple) and t[0] == 'and':
-            yield from _conditions(t[1:])
+        if isinstance(t, tuple) and (t[0] == word or t[0] in ('and', 'or') and len(t) == 2):
+            yield from _conditions(t[1:], word)
         else:
             yield t
 
@@ -540,7 +540,10 @@ def category_names(forms):
             # `knows(P, X)`: X is any condition; `p` and `(p)` are the same condition, so both are read as `(p)`
             return t if t in _KEY_REL or t.startswith('?') else ('r:' + t,)
         h = t[0]
-        if h in ('not', 'or', 'and'):
+        if h in ('and', 'or'):                      # taken apart where nested; with one part, that part
+            parts = tuple(lit(c) for c in _conditions(t[1:], h))
+            return parts[0] if len(parts) == 1 else (h,) + parts
+        if h == 'not':
             return (h,) + tuple(lit(c) for c in t[1:])
         if h == 'knows' and len(t) in (2, 3):       # GDL-III: its last argument is a condition, not a term
             return (h,) + tuple(term(c) for c in t[1:-1]) + (lit(t[-1]),)
@@ -554,6 +557,84 @@ def category_names(forms):
         else:
             out.append(lit(f))
     return out
+
+
+def copies(defs, forms):
+    """{helper: the one name for it and its copies}: helpers whose definitions say the same, names of copies aside. The
+    renamed rules are compared in their normal form. Copies that are defined through each other are not found."""
+    rep, memo = {name: name for name in defs}, {}
+
+    def text(form):
+        if form not in memo:
+            memo[form] = _normal_text(form)
+        return memo[form]
+    while True:
+        def said(t, me):
+            if isinstance(t, str):
+                return '#self' if rep.get(t, t) == me else rep.get(t, t)
+            return tuple(said(x, me) for x in t)
+        says = {name: tuple(sorted(text(said(forms[i], rep[name])) for i in d)) for name, d in defs.items()}
+        first = {}
+        for name in sorted(defs):
+            first.setdefault(says[name], name)
+        now = {name: first[says[name]] for name in defs}
+        if now == rep:
+            return rep
+        rep = now
+
+
+def _normal_text(form):
+    """A statement's normal form as text."""
+    return repr(canonical_body(form[1], form[2:]) if form[0] == '<=' else form)
+
+
+def without_copies(forms):
+    """(`forms` with one name for each helper and its copies, {position: position of the statement that then says the
+    same}). A helper written twice under two names is one definition, so it is read once: the callers of either then
+    share it, as they do where it is written once. A table (facts only) counts too. Conditions that one rule alone
+    states through a name, and nothing else in its body, are that rule's own: two such names stay two, or two rules
+    that happen to ask the same would be tied together. `forms` have their names in categories (`category_names`)."""
+    defs, rules = collections.defaultdict(set), set()
+    for i, f in enumerate(forms):
+        name = (f[1] if f[0] == '<=' else f)[0]
+        if name.startswith('r:'):
+            defs[name].add(i)
+            if f[0] == '<=':
+                rules.add(name)
+    rep = copies(defs, forms)
+    if all(name == one for name, one in rep.items()):
+        return forms, {}
+    callers = collections.defaultdict(set)
+    for i, f in enumerate(forms):
+        if f[0] == '<=':
+            for name in _atoms_in(f[2:], set()) & set(defs):
+                callers[name].add(i)
+
+    def stated_for_one(name):
+        rule = forms[min(callers[name])] if len(callers[name]) == 1 else ()
+        return name in rules and len(rule) == 3 and rule[2][0] == name
+    same = collections.defaultdict(set)
+    for name, one in rep.items():
+        same[one].add(name)
+    rep = {name: name if all(map(stated_for_one, same[one])) else one for name, one in rep.items()}
+
+    def named(t):
+        return rep.get(t, t) if isinstance(t, str) else tuple(named(x) for x in t)
+    new, first, twin = [named(f) for f in forms], {}, {}
+    for i, f in enumerate(new):
+        if first.setdefault(_normal_text(f), i) != i:
+            twin[i] = first[_normal_text(f)]
+    return new, twin
+
+
+def with_twins(grouping, twin, nodes):
+    """`grouping` with each statement left out by `without_copies` put beside the one that says the same."""
+    ids = [n.node_id for n in nodes]
+    for part in ('groups', 'core'):
+        setattr(grouping, part, [frozenset(g).union(ids[i] for i, k in twin.items() if ids[k] in g)
+                                 for g in getattr(grouping, part)])
+    grouping.node_ids = list(grouping.node_ids) + [ids[i] for i in twin]
+    return grouping
 
 
 def ranked_nodes(forms):
@@ -957,51 +1038,36 @@ def join_endings(view, groups):
     return out + [h[0].union(*h[2:]) for h in joined]
 
 
-def copies(defs, by):
-    """{helper: the one name for it and its copies}: helpers whose definitions say the same, names of copies aside. The
-    renamed rules are compared in their normal form. Copies that are defined through each other are not found."""
-    rep, memo = {name: name for name in defs}, {}
-
-    def text(form):
-        if form not in memo:
-            rule = isinstance(form, tuple) and form[0] == '<='
-            memo[form] = repr(canonical_body(form[1], form[2:]) if rule else form)
-        return memo[form]
+def made(groups, moves):
+    """The ones of `moves`, a list of (statements, index of the group they go to), that are made, all at once, so
+    that no order decides. Where moves cannot all be made, the larger set goes and equal ones stay: when two want a
+    statement in different groups, and when together they would leave a group with a single statement (then the
+    smallest of them stay, until it is left with none or with more than one). A move that stays blocks no other."""
+    moves = list({(frozenset(d), h) for d, h in moves})
     while True:
-        def said(t, me):
-            if isinstance(t, str):
-                return '#self' if rep.get(t, t) == me else rep.get(t, t)
-            return tuple(said(x, me) for x in t)
-        says = {name: tuple(sorted(text(said(by[s].raw, rep[name])) for s in d)) for name, d in defs.items()}
-        first = {}
-        for name in sorted(defs):
-            first.setdefault(says[name], name)
-        now = {name: first[says[name]] for name in defs}
-        if now == rep:
-            return rep
-        rep = now
+        now = []
+        for size in sorted({len(d) for d, _h in moves}, reverse=True):
+            free = [(d, h) for d, h in moves if len(d) == size and not any(d & e and k != h for e, k in now)]
+            now += [(d, h) for d, h in free if not any(d & e and k != h for e, k in free)]
+        stay = []
+        for g, new in zip(groups, _after(groups, now)):
+            if len(new) == 1 and len(g) > 1:
+                leave = [(d, h) for d, h in now if d & g and not d & new]
+                stay += [m for m in leave if len(m[0]) == min(len(d) for d, _h in leave)]
+        if not stay:
+            return now
+        moves = [m for m in moves if m not in stay]
+
+
+def _after(groups, moves):
+    """`groups`, each at its place, once `moves` are made."""
+    return [(set(g).difference(*(d for d, h in moves if h != k))).union(*(d for d, h in moves if h == k))
+            for k, g in enumerate(groups)]
 
 
 def moved(groups, moves):
-    """`groups` after `moves`, a list of (statements, index of the group they go to), all at once, so that no order
-    decides. Where moves cannot all be made, the larger set goes and equal ones stay: when two want a statement in
-    different groups, and when together they would leave a group with a single statement (then the smallest
-    of them stay, and again until it is left with none or with more than one)."""
-    moves = [(set(d), h) for d, h in moves]
-    moves = [(d, h) for d, h in moves if not any(d & e and k != h and len(d) <= len(e) for e, k in moves)]
-    while True:
-        after = []
-        for k, g in enumerate(groups):
-            gone = set().union(*(d for d, h in moves if h != k))
-            after.append((set(g) - gone).union(*(d for d, h in moves if h == k)))
-        stay = []
-        for k, g in enumerate(groups):
-            if len(after[k]) == 1 and len(g) > 1:
-                size = [len(d) for d, h in moves if h != k and d & g]
-                stay += [d for d, h in moves if h != k and d & g and len(d) == min(size)]
-        if not stay:
-            return [frozenset(g) for g in after if g]
-        moves = [(d, h) for d, h in moves if d not in stay]
+    """`groups` after those of `moves` that can be made together (`made`)."""
+    return [frozenset(g) for g in _after(groups, made(groups, moves)) if g]
 
 
 def _to_their_users(view, groups):
@@ -1012,25 +1078,15 @@ def _to_their_users(view, groups):
     for n in view:
         if n.head_kind in ('derived', 'fact') and n.head_predicate and n.head_predicate != 'sees':
             defs[n.head_predicate].add(n.node_id)
-    rep = copies(defs, by)
-    used = {name for n in view for name in n.body_predicates if name in defs and n.node_id not in defs[name]}
-    same = collections.defaultdict(set)
-    for name in defs:
-        same[rep[name]].add(name)
-    rep = {name: name if name in used or len(same[rep[name]] & used) != 1 else min(same[rep[name]] & used)
-           for name in defs}                # only a copy that nothing uses goes with the one that is used
-    whole, users = collections.defaultdict(set), collections.defaultdict(set)
-    for name, d in defs.items():
-        whole[rep[name]] |= d
+    users = collections.defaultdict(set)
     for n in view:
         for name in n.body_predicates:
-            if name in rep:
-                users[rep[name]].add(n.node_id)
-    name_of = {s: rep[name] for name, d in defs.items() for s in d}
+            users[name].add(n.node_id)
+    name_of = {s: name for name, d in defs.items() for s in d}
     helper = {s for s in name_of if by[s].head_kind == 'derived'}
     idle = set()                                # helpers used by nothing, such as aliases the reading sees through
     while True:
-        more = {s for s in helper if not users[name_of[s]] - whole[name_of[s]] - idle}
+        more = {s for s in helper if not users[name_of[s]] - defs[name_of[s]] - idle}
         if more == idle:
             break
         idle = more
@@ -1049,12 +1105,12 @@ def _to_their_users(view, groups):
                 sets[f].add(s)
         sets_any = {s for s in live if free[s][0]}
         for s in live:
-            near = set().union(*(whole[rep[c]] for c in by[s].body_predicates if c in rep)) & set(live)
+            near = set().union(*(defs[c] for c in by[s].body_predicates if c in defs)) & set(live)
             near = near.union(*(sets[f] for f in by[s].fluents_read))
             if by[s].fluents_read or free[s][1]:
                 near = near.union(sets_any, *(sets.values() if free[s][1] else ()))
             if s in name_of:
-                near |= whole[name_of[s]] & set(live)
+                near |= defs[name_of[s]] & set(live)
             for t in near:
                 a, b = sorted((find(s), find(t)))
                 up[b] = a
@@ -1064,21 +1120,42 @@ def _to_their_users(view, groups):
         for part in parts.values():
             if g - idle <= part or not part <= helper or any(s in keys for s in part):
                 continue
-            defined = set().union(*(whole[name_of[s]] for s in part))       # with copies, wherever they are
+            defined = set().union(*(defs[name_of[s]] for s in part))        # wherever they are
             use = set().union(*(users[name_of[s]] for s in part)) - defined - idle
             to = [h for h, q in enumerate(groups) if use and use <= q]
             if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \
                     and not any(q - idle and q - idle <= defined for q in groups):
-                moves.append((defined, to[0]))
-    return moved(groups, moves)
+                moves.append((defined, to[0], use))
+    return moved(groups, _following(groups, moves))
+
+
+def _following(groups, moves):
+    """`moves`, a list of (helpers, index of the group of their users, those users), as (helpers, group): helpers whose
+    users all move in the same round go where these go. A move that cannot be made once others follow it is given up."""
+    while True:
+        first = made(groups, [(d, h) for d, h, _use in moves])
+        ends = {m: m[1] for m in ((frozenset(d), h) for d, h, _use in moves)}
+        for _again in moves:
+            goes = {s: ends[m] for m in first for s in m[0]}
+            new = dict(ends)
+            for d, h, use in moves:
+                at = {goes.get(s, h) for s in use}
+                new[(frozenset(d), h)] = min(at) if len(at) == 1 else h
+            if new == ends:
+                break
+            ends = new
+        last = made(groups, [(d, h) for (d, _h), h in ends.items()])
+        lost = [m for m in first if (m[0], ends[m]) not in last]
+        if not lost:
+            return last
+        moves = [(d, h, use) for d, h, use in moves if (frozenset(d), h) not in lost]
 
 
 def with_their_users(view, groups):
     """Piece 13: helpers go where they are used. A connected set of helper definitions (they call each other, or
     one sets a state fact another reads) that the rest of its group neither uses nor serves goes to the one group
-    that holds all its users, with copies of those helpers that nothing uses (a copy with users of its own is a
-    helper of its own): what "one step in a direction" means belongs with the moves, not with the score it was
-    grouped with. The facts of a table are no company, nor is a helper that nothing uses, such as an alias the
+    that holds all its users: what "one step in a direction" means belongs with the moves, not with the score it
+    was grouped with. The facts of a table are no company, nor is a helper that nothing uses, such as an alias the
     reading sees through: a calculation beside the numbers it uses goes to its users, the numbers stay. A
     definition that is a whole group stays, and so does a set with a statement about a single move; no single
     statement is left. Each round is decided on the groups as given, and rounds follow until nothing changes, or

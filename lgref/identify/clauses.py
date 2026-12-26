@@ -210,8 +210,10 @@ def _aliases_unambiguous(clauses, arity, canon_base):
     of the search. One that fits a single base with several sets of argument positions keeps that base:
     which base it varies is not in doubt. Later relations built on it are tried with each of its fits.
     Every relation of a pass is judged by the variants found in the passes before it, so the relations'
-    order plays no part. The mutual-variant guard is unchanged."""
+    order plays no part. The mutual-variant guard is unchanged. A relation that is only another name for one
+    condition (`_only_a_name`) is no base and no variant: nothing varies a name."""
     import itertools
+    clauses = {name: rules for name, rules in clauses.items() if not _only_a_name(rules)}
     found, dead = {}, set()               # variant -> (base, [positions of the extra arguments, ...])
     changed = True
     while changed:
@@ -243,6 +245,21 @@ def _aliases_unambiguous(clauses, arity, canon_base):
                 changed = True
         found.update(new)
     return {v: b for v, (b, _e) in found.items()}
+
+
+def _only_a_name(rules):
+    """A relation with one rule, whose body is one condition over the same variables, without constants, such as
+    `free(X, Y) :- open(X, Y)`."""
+    if len(rules) != 1 or len(rules[0][1]) != 1:
+        return False
+    (args, (goal,)) = rules[0]
+    if not isinstance(goal, tuple) or goal[0] in ('not', 'or', 'and', 'distinct', 'knows'):
+        return False
+    said = goal[1:]
+    if goal[0] in ('true', 'does') and isinstance(goal[-1], tuple):
+        said = goal[1:-1] + goal[-1][1:]
+    names = [a for a in args if isinstance(a, str) and is_variable(a)]
+    return len(names) == len(args) == len(set(args)) and set(said) == set(args)
 
 
 def _names_in(term, out):

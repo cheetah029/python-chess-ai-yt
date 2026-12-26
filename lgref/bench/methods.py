@@ -1231,10 +1231,13 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     outside the scope is over other ids and another start order."""
     from lgref.identify import v23, v23_order
     with v23_order.scope():
-        forms, order = v23_order.standard_form(v23_order.category_names([n.raw for n in nodes]))
+        named, twin = v23_order.without_copies(v23_order.category_names([n.raw for n in nodes]))
+        kept = [i for i in range(len(nodes)) if i not in twin]
+        forms, order = v23_order.standard_form([named[i] for i in kept])
         ranked = v23_order.ranked_nodes(forms)
         grouping = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
-    grouping = v23_order.map_back(grouping, ranked, [nodes[i] for i in order])
+    grouping = v23_order.map_back(grouping, ranked, [nodes[kept[i]] for i in order])
+    grouping = v23_order.with_twins(grouping, twin, nodes)
     place = {n.node_id: k for k, n in enumerate(nodes)}
     grouping.node_ids = sorted(grouping.node_ids, key=place.__getitem__)       # the caller's order
     # the display notes name groups by number: made again from the final groups, in the caller's names
