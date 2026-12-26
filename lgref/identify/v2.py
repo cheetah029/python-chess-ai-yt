@@ -1854,13 +1854,8 @@ class OwnershipIndex(object):
             if names <= defined_here and not names & used_otherwise \
                     and len(units) == 1:
                 guards |= {name for name in names if name in tested_at}
-        while True:
-            sound = _cluster.sound_guards(guards, tested_at, self.raw.get)
-            broken = {self.copies.get(name, name) for name in guards - sound}
-            if not broken:
-                break
-            guards = {name for name in sound
-                      if self.copies.get(name, name) not in broken}
+        guards = _cluster.sound_guards(guards, tested_at, self.raw.get,
+                                       self.copies)
         relaxations = collections.defaultdict(set)
         for name in guards:
             for clause_id, index in tested_at[name]:

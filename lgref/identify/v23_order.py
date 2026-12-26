@@ -901,8 +901,9 @@ def gather(pieces, nodes, users):
     """The pieces, each one all of whose users among them are in ONE other piece joined to it, until nothing
     changes: what a board state records is one rule, not a piece for each mark. A piece that is mostly facts (a
     table) stays apart, unless it is a single statement. No joined piece has LARGE statements or more, which would
-    undo the division: of the joins that would make one, those that bring the most statements (a piece with all that
-    joins it) are left out, until it is smaller. Each round joins all such pieces at once: no order."""
+    undo the division: of the joins that would make one, those that bring the most statements (a piece with all
+    that joins it) are left out, until it is smaller; pieces that use only each other come apart last. Each round
+    joins all such pieces at once: no order."""
     facts = {n.node_id for n in nodes if n.head_kind == 'fact'}
     pieces = [set(p) for p in pieces]
     while True:
@@ -929,16 +930,17 @@ def gather(pieces, nodes, users):
             if not large:
                 break
             for ks in large:
-                brings = {k: 0 for k in ks if k in to}
-                for k in ks:                            # k comes along with every join on its way
-                    way, at = {k}, to.get(k)
-                    while at is not None and at not in way:
-                        way.add(at)
-                        at = to.get(at)
-                    for j in way & set(brings):
-                        brings[j] += len(pieces[k])
-                for k in [k for k in brings if brings[k] == max(brings.values())]:
-                    del to[k]
+                way = {}
+                for k in ks:                            # the joins that k comes along with
+                    way[k], at = [], k
+                    while at in to and at not in way[k]:
+                        way[k].append(at)
+                        at = to[at]
+                circle = {k for k in ks if k in to and k in way[to[k]]}     # pieces that use only each other
+                brings = {j: sum(len(pieces[k]) for k in ks if j in way[k])
+                          for j in ks if j in to and j not in circle} or {j: len(pieces[j]) for j in circle}
+                for j in [j for j in brings if brings[j] == max(brings.values())]:
+                    del to[j]
         if not to:
             return [frozenset(p) for p in pieces]
         pieces = [set().union(*(pieces[k] for k in ks)) for ks in joined.values()]

@@ -2108,3 +2108,41 @@ def test_two_tests_that_only_bind_each_other_are_not_both_lifted():
         old = cluster.assign_ownership([cluster.CandidateRule('R1', core, frozenset(), ClauseGraph(nodes))],
                                        ClauseGraph(nodes))[0]
         assert rule.guard_predicates == old.guard_predicates == guards, body
+
+
+def test_pieces_that_use_only_each_other_join_beside_a_large_one(monkeypatch):
+    """Found by review: a large piece that joins one of the two kept them apart."""
+    monkeypatch.setattr(v23_order, 'LARGE', 6)
+    nodes, at = _nodes_of("""
+        x(X) :- y(X) & true(b(X))
+        y(X) :- x(X) & true(c(X))
+        z(X) :- true(a(X)) & true(b(X))
+        z(X) :- true(c(X)) & true(b(X))
+        z(X) :- true(a(X)) & true(c(X))
+        z(X) :- true(d(X)) & true(c(X))
+        x(X) :- z(X) & true(e(X))
+    """)
+    ids, users = {i: s for s, i in at.items()}, v23_order.users_in(nodes)
+    pieces = [frozenset(ids[i] for i in p) for p in ((0, 6), (1,), (2, 3, 4, 5))]
+    for order in itertools.permutations(pieces):
+        got = sorted(tuple(sorted(at[s] for s in p)) for p in v23_order.gather(list(order), nodes, users))
+        assert got == [(0, 1, 6), (2, 3, 4, 5)]
+
+
+def test_a_copy_of_a_refused_guard_refuses_no_other():
+    """Found by review: with b written once `e` is lifted, with a copy of `a` it was not."""
+    text = """
+        a(X) :- true(p(X)) & true(on)
+        b(X) :- true(q(X)) & true(on)
+        e(X) :- true(r(X)) & true(on)
+        s(X) :- a(X) & b(X)
+        next(z) :- {}(X) & e(X) & ~b(X) & true(z)
+    """
+    for call, more, copies in (('a', '', {}), ('a2', 'a2(X) :- true(p(X)) & true(on)', {'a2': 'a'})):
+        nodes, at = _nodes_of(text.format(call) + more)
+        ids = {i: s for s, i in at.items()}
+        core = frozenset(ids[i] for i in (0, 1, 2, 5) if i in ids)
+        rest = frozenset(ids[i] for i in (3, 4))
+        rule = v2.OwnershipIndex(nodes, {'copies': copies}).split(core, frozenset(),
+                                                                  [(core, frozenset()), (rest, frozenset())])
+        assert rule.guard_predicates == ('e',), call

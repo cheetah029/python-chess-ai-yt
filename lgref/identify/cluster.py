@@ -496,13 +496,15 @@ def _test_sites(form):
     return out
 
 
-def sound_guards(guards, tested_at, form_of):
+def sound_guards(guards, tested_at, form_of, copies=None):
     """`guards` without those that cannot be lifted together: in
     `r(X) :- a(X) & b(X)` each of a and b is a test, since the other binds
     X, but dropping both leaves the fact `r(X)`. A statement must keep a
     condition, and what binds a variable of its head or of its other
-    conditions; if not, none of the guards tested in it is one."""
-    guards = set(guards)
+    conditions; if not, none of the guards tested in it is one, nor is a
+    copy of such a guard (`copies`: {helper: one name for it and its
+    copies})."""
+    guards, copies = set(guards), copies or {}
     while True:
         dropped = collections.defaultdict(set)
         for name in guards:
@@ -525,7 +527,8 @@ def sound_guards(guards, tested_at, form_of):
                if any(c in unsound for c, _i in tested_at[name])}
         if not bad:
             return guards
-        guards -= bad
+        bad = {copies.get(name, name) for name in bad}
+        guards = {name for name in guards if copies.get(name, name) not in bad}
 
 
 def assign_ownership(rules, clause_graph):
