@@ -5,7 +5,7 @@ import random
 import pytest
 
 from ggp.infix import parse_infix
-from lgref.bench import methods
+from lgref.bench import catalog, methods
 from lgref.identify import clauses, v23_order
 
 
@@ -78,6 +78,18 @@ def test_mere_names_are_no_users_and_no_company():
         other(X) :- target(X)
     """
     assert _groups('strangers_home', text, [(0, 1, 2, 5), (3, 4), (6,)]) == [(0, 1, 5), (2, 3, 4), (6,)]
+
+
+def test_a_repeated_position_stays_with_the_record_of_positions():
+    """Found by review: piece 16 undid `place_state_helpers`."""
+    text = """
+        next(count(X)) :- true(count(X))
+        next(count(X)) :- does(P, up(X))
+        repeated :- true(count(3))
+        terminal :- repeated
+        goal(P, 50) :- role(P) & repeated
+    """
+    assert _groups('strangers_home', text, [(0, 1, 2), (3, 4)]) == [(0, 1, 2), (3, 4)]
 
 
 # ---- piece 17: near-copies and denied helpers ---------------------------------------------------
@@ -163,6 +175,12 @@ def test_a_piece_with_a_rule_of_its_own_is_a_subject():
     assert _alike(WAYS + 'legal(P, move(n)) :- true(tired(P))\n')[1] == set()
 
 
+def test_a_rule_that_only_knows_about_a_value_counts():
+    for body in ('does(w, move(n))', 'knows(P, does(w, move(n)))'):
+        text = WAYS + 'next(q(P)) :- true(q(P)) & z(P)\nz(P) :- %s\n' % body
+        assert _alike(text)[1] == set(), body
+
+
 def test_a_compound_value_does_not_crash():
     """Found by review: `pair(A, B)` in the place of a value raised AttributeError."""
     text = WAYS + 'legal(P, move(pair(A, B))) :- true(both(P, A, B))\n'
@@ -211,6 +229,42 @@ def test_no_single_rule_is_left_alone_with_or_without_its_helper():
 def test_a_mere_name_beside_the_players_does_not_hold_them():
     named = PLAYERS + "    player(P) :- role(P)\n    champion(P) :- won(P)\n"
     assert _setup(named, [(0, 1, 6, 7), (3, 4, 5)], (2,)) == ([(3, 4, 5), (7,)], (0, 1, 2, 6))
+
+
+def test_all_the_players_go_or_none():
+    text = PLAYERS + "    legal(w, noop) :- true(c(b))\n"
+    assert _setup(text, [(0, 6), (1, 3, 4, 5)], (2,)) == ([(0, 6), (1, 3, 4, 5)], (2,))
+
+
+def test_a_case_or_a_helper_that_calls_itself_is_not_left_alone_by_the_players():
+    case = PLAYERS + "    xwins :- line(w, three)\n    line(w, X) :- true(at(X))\n"
+    assert _setup(case, [(0, 1, 6), (3, 4, 5, 7)], (2,))[1] == (2,)
+    loop = PLAYERS + "    k(X) :- k(X) & role(X)\n"
+    assert _setup(loop, [(0, 1, 6), (3, 4, 5)], (2,))[1] == (2,)
+
+
+def test_no_candidate_of_the_pool_takes_the_players_away():
+    with open(catalog.game_path('tictactoe')) as handle:
+        got, _g = _run(handle.read())
+    players = {s for s in got.info['setup'] if s.startswith('role')}
+    assert len(players) == 2
+    assert not any(players & set(c.core) for c in got.candidates[:got.info['n_pool']] if not set(c.core) <= players)
+
+
+# ---- the endings see through mere names only ------------------------------------------------------
+
+def test_endings_are_not_joined_through_different_cases_of_one_relation():
+    text = """
+        full :- owns(w, 3)
+        terminal :- full
+        terminal :- owns(b, 3)
+        rich(P) :- owns(P, 1)
+        goal(P, 100) :- rich(P)
+        goal(P, 0) :- role(P) & ~rich(P)
+        owns(P, N) :- true(has(P, N))
+    """
+    apart = [(0, 1, 2), (3, 4, 5), (6,)]
+    assert _groups('join_endings', text.replace('terminal :- owns(b, 3)', 'terminal :- true(late)'), apart) == apart
 
 
 # ---- piece 18: conditions pulled out under a name -------------------------------------------------

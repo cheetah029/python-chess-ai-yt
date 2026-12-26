@@ -106,7 +106,7 @@ docs/paper-a/runs/unexamined/):
 16. A helper nothing in its group uses, and that uses nothing there, goes where it is used (`strangers_home`).
 17. A near-copy of a relation, and a helper that is only ever denied, go to the one rule they serve (`serve`).
 18. Conditions pulled out of a rule under a name of their own are read inside it (`within_their_user`), if they are
-   PULLED_OUT of the rules or more, or if one of them ended up away from its rule.
+   PULLED_OUT of the rules or more, or if one of them ended up away from its rule before large groups are divided.
 Pieces 16 and 17, and `join_endings`, see through mere names (`_uses`).
 """
 import collections
@@ -1170,13 +1170,8 @@ def join_endings(view, groups):
     groups = [frozenset(g) for g in groups]
     helpers = {n.head_predicate for n in view if n.head_kind == 'derived'}
 
-    tables = {n.head_predicate for n in view if n.head_kind == 'fact'}
-    rules = collections.defaultdict(list)
-    for n in view:
-        if n.head_kind == 'derived':
-            rules[n.head_predicate].append(n)
-    names = {h: r[0].body_predicates for h, r in rules.items() if len(r) == 1 and h not in tables
-             and len(_body(r[0])) == 1 and _body(r[0])[0][0] not in ('not', 'or', 'and', 'knows', 'distinct')}
+    by_name = {_head_name(n.raw): n.head_predicate for n in view}
+    names = {by_name[a]: {by_name.get(b, b)} for a, b in _mere_names(view)[0].items()}
 
     def uses(g):
         out, more = set(), set().union(*(ends[s].body_predicates for s in g & set(ends))) & helpers
@@ -1487,9 +1482,9 @@ def serve(nodes, groups):
     (a) A near-copy, which is another relation with an argument more, whose original has users of its own goes to
     the one group its chain of users ends in ("occupied, but for one square" belongs with the only check that takes a
     piece off the board, not with "occupied").
-    (b) A whole helper that one other relation uses, and only under `not`, no larger than that
-    user, whose users all lie in one other group, joins them: the description needs a name to say `not` of several
-    cases.
+    (b) A whole helper that one other relation uses (all `next` rules count as one, and all `legal` rules), and only
+    under `not`, with no more rules than deny it, whose users all lie in one other group, joins them: the
+    description needs a name to say `not` of several cases.
     Each round is decided on the groups as given; rounds follow until nothing changes or a grouping comes back."""
     from lgref.identify import clauses
     head, (defs, use, denied) = {}, (collections.defaultdict(set) for _ in range(3))
@@ -1537,10 +1532,12 @@ def strangers_home(nodes, groups):
     """Piece 16: a whole helper that nothing in its group uses and that uses nothing defined there only happens to read
     a state fact its group writes. It goes to the group with more than half of its users ("which pieces a queen may
     manipulate" belongs with manipulating, not with the marks of what moved); with its users spread over the groups, to
-    a table it uses that is a group of its own, if there is one such table. Decided on the groups as given, in rounds,
-    until nothing changes or a grouping comes back."""
+    a table it uses that is a group of its own, if there is one such table. A helper about a move goes too: what a
+    capture takes belongs with what is gained by it. Not so a helper without arguments that reads only facts its group
+    writes: "this position came before" stays with the record of positions (`place_state_helpers`). Decided on the
+    groups as given, in rounds, until nothing changes or a grouping comes back."""
     defs, use, call = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
-    facts = {n.node_id for n in nodes if n.head_kind == 'fact'}
+    facts, by = {n.node_id for n in nodes if n.head_kind == 'fact'}, {n.node_id: n for n in nodes}
     for n in nodes:
         if n.head_kind in ('derived', 'fact') and n.head_predicate != 'sees':
             defs[_head_name(n.raw)].add(n.node_id)
@@ -1558,6 +1555,10 @@ def strangers_home(nodes, groups):
             if not users or d <= facts or len(home) != 1 or d == home[0] or users & home[0] \
                     or any(defs[c] & home[0] - d for c in called):
                 continue
+            read = set().union(*(by[s].fluents_read for s in d))
+            if read and all(len(_head(by[s])) == 1 for s in d) \
+                    and read <= set().union(*(by[s].fluents_written for s in home[0] if s in by)):
+                continue
             to = [k for k, g in enumerate(groups) if 2 * len(users & g) > len(users)] \
                 or [k for k, g in enumerate(groups) if any(defs[c] == g and g <= facts for c in called)]
             if len(to) == 1:
@@ -1566,19 +1567,25 @@ def strangers_home(nodes, groups):
     return groups
 
 
-def _uses(nodes):
-    """{statement: {(relation it calls, whether under `not`)}}, read through mere names (`clauses._only_a_name`: one
-    condition over the same variables, such as `cond(P, M) :- does(P, M)`), which are themselves no users."""
+def _mere_names(nodes):
+    """({helper that is a mere name: the relation it names}, the statements that say so). A mere name has one rule with
+    one condition over the same variables (`clauses._only_a_name`), such as `cond(P, M) :- does(P, M)`."""
     from lgref.identify.clauses import _only_a_name
-    calls, rules = {}, collections.defaultdict(list)
+    rules, names = collections.defaultdict(list), {}
     for n in nodes:
-        calls[n.node_id] = {c for t in (n.raw[2:] if n.raw[0] == '<=' else ()) for c in _calls(t)}
         rules[_head_name(n.raw)].append(n)
-    names = {}
     for name, (n, *more) in rules.items():
         if n.head_kind == 'derived' and not more and n.raw[0] == '<=' \
                 and _only_a_name([(n.raw[1][1:] if isinstance(n.raw[1], tuple) else (), n.raw[2:])]):
             names[name] = n.raw[2][0]
+    return names, {rules[name][0].node_id for name in names}
+
+
+def _uses(nodes):
+    """{statement: {(relation it calls, whether under `not`)}}, read through mere names (`_mere_names`), which are
+    themselves no users."""
+    calls = {n.node_id: {c for t in (n.raw[2:] if n.raw[0] == '<=' else ()) for c in _calls(t)} for n in nodes}
+    names, mere = _mere_names(nodes)
 
     def real(name):
         seen = set()
@@ -1586,7 +1593,6 @@ def _uses(nodes):
             seen.add(name)
             name = names[name]
         return name
-    mere = {rules[name][0].node_id for name in names}
     return {s: set() if s in mere else {(real(c), no) for c, no in called} for s, called in calls.items()}
 
 
@@ -1610,9 +1616,7 @@ def alike_values(forms, slots):
     top = lambda x: x if isinstance(x, str) else x[0]
     live, more = set(), True
 
-    def calls(x):
-        return set().union(*map(calls, x[1:])) if not isinstance(x, str) and x[0] in ('not', 'or', 'and') else {top(x)}
-    reads = [(top(f[1]), set().union(*map(calls, f[2:]))) for f in every]
+    reads = [(top(f[1]), {name for c in f[2:] for name, _no in _calls(c)}) for f in every]
     while more:
         more = {h for h, r in reads if h not in live and (r & (live | {'true', 'does'}))}
         live |= more
@@ -1641,27 +1645,24 @@ def players_with_setup(nodes, groups, setup):
     """Piece 15: the list of the players (`role` facts) says who plays, as the starting position says where the pieces
     stand: it goes with it, not with a rule that happens to name every player, so that taking such a rule away does
     not take the players away. A helper that only names `role` goes along. Not without a starting position, nor if it
-    would leave a single rule, with or without the helpers that only this rule uses."""
+    would leave a single rule, with or without the helpers that only this rule uses (a mere name may be left alone:
+    it is no rule). All the players go or none."""
     roles = {n.node_id for n in nodes if n.head_kind == 'role' or n.head_kind == 'derived' and len(n.raw) == 3
              and n.raw[0] == '<=' and not isinstance(n.raw[2], str) and n.raw[2][0] == 'role'
              and sum(m.head_predicate == n.head_predicate for m in nodes) == 1}
     if not setup or not roles:
         return groups, setup
-    users = users_in(nodes)
+    users, mere = users_in(nodes), _mere_names(nodes)[1]
     kind = {n.node_id: n.head_kind for n in nodes}
-    rules = collections.Counter(n.head_predicate for n in nodes)
-    names = {n.node_id for n in nodes if n.head_kind == 'derived' and rules[n.head_predicate] == 1 and len(n.raw) == 3
-             and n.raw[0] == '<=' and not isinstance(n.raw[2], str)
-             and n.raw[2][0] not in ('true', 'does', 'not', 'or', 'and', 'knows', 'distinct')}
 
     def one_rule(rest):
-        if rest <= names:                       # only another name for a helper: no rule
+        if rest <= mere:                        # only other names, which are no rule
             return False
         own = set()                             # helpers whose every user is in `rest`
         while True:
             more = {s for s in rest - own if kind.get(s) == 'derived' and users[s] and users[s] <= rest}
             if not more:
-                return len(rest - own) == 1
+                return len(rest) == 1 or len(rest - own) == 1
             own |= more
-    go = {s for s in roles if not any(one_rule(set(g) - roles) for g in groups if s in g)}
+    go = set() if any(one_rule(set(g) - roles) for g in groups if set(g) & roles) else roles
     return [frozenset(set(g) - go) for g in groups if set(g) - go], type(setup)(set(setup) | go)

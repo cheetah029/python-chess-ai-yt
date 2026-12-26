@@ -944,6 +944,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
                 core[j] |= core[i]
                 groups[i], core[i] = set(), set()
         grouping.info['toggle_pairs'] = pairs
+    players = frozenset()
     if placing:                                         # amendment 12k
         from lgref.identify import v23_lone, v23_order
         setup = frozenset(grouping.info.get('setup') or ())
@@ -964,7 +965,9 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
             placed = v23_order.divide(placed, nodes if nodes is not None else view, seed, view)
             placed = v23_order.strangers_home(nodes if nodes is not None else view, placed)
             placed = v23_order.serve(nodes if nodes is not None else view, placed)
+            start = set(new_setup)
             placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
+            players = frozenset(set(new_setup) - start)
         groups = [set(g) for g in placed] + ([set(new_setup)] if new_setup else [])
         core = [set(g) for g in groups]
         grouping.info = dict(grouping.info)
@@ -983,6 +986,8 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
     from lgref.identify.v2 import Candidate
     info = dict(grouping.info)
     pool = grouping.candidates[:info['n_pool']]
+    if players:                     # no candidate of the pool takes the players away either (piece 15)
+        pool = [Candidate(c.core - players or c.core, c.shared, c.level, c.context) for c in pool]
     contexts = grouping.contexts[:info['n_pool_contexts']]
     setup = frozenset(info['setup'])
     level_context = [(frozenset(g), frozenset()) for g in groups]
@@ -1258,7 +1263,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             # names of their own have changed what looks alike, so they are all read inside; not if that leaves a
             # statement alone
             whole = read_with(frozenset(every))
-            lone = lambda g: sum(len(x) == 1 for x in g.groups)
+            lone = lambda g: {s for x in g.groups if len(x) == 1 for s in x}
             if lone(whole) <= lone(grouping):
                 grouping = whole
     grouping = v23_order.with_twins(grouping, twin, nodes)
