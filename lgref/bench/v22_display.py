@@ -278,7 +278,7 @@ def display_interventions(nodes, grouping, procedure):
                 removed, relaxed = set(group), {}
             else:
                 if index is None:
-                    index = OwnershipIndex(nodes)
+                    index = OwnershipIndex(nodes, grouping.info)
                 rule = index.split(frozenset(group), frozenset(), context)
                 removed, relaxed = removed_by_ablation(rule)
                 protected = rule.protected_clause_ids

@@ -148,7 +148,7 @@ def build_candidates(nodes, grouping, procedure='ownership'):
             removed, relaxed = set(statements), {}
         else:
             if index is None:
-                index = OwnershipIndex(nodes)
+                index = OwnershipIndex(nodes, grouping.info)
             rule = index.split(candidate.core, candidate.shared,
                                grouping.contexts[candidate.context])
             removed, relaxed = removed_by_ablation(rule)
@@ -173,7 +173,7 @@ def _one(nodes, grouping, candidate, number, procedure, index):
         removed, relaxed = set(candidate.statements), {}
     else:
         if index is None:
-            index = OwnershipIndex(nodes)
+            index = OwnershipIndex(nodes, grouping.info)
         rule = index.split(candidate.core, candidate.shared,
                            grouping.contexts[candidate.context])
         removed, relaxed = removed_by_ablation(rule)

@@ -1803,6 +1803,25 @@ def test_a_copied_chain_of_names_is_one_chain():
     assert twin == {}
 
 
+def test_one_rule_written_twice_is_one_caller():
+    """Found by review: `free` had two callers then, so two unrelated names became one."""
+    base = """
+        free(X) :- true(open(X)) & true(lit(X))
+        free2(X) :- true(open(X)) & true(lit(X))
+        legal(p, go(X)) :- {}(X)
+        legal(p, stay(X)) :- free2(X)
+    """
+    assert _without(base.format('free'))[1] == {}
+    assert _without(base.format('free') + 'legal(p, go(Y)) :- free(Y)')[1] == {4: 2}
+    chain = base.format('opt') + """
+        legal(p, run(X)) :- {}(X)
+        opt(X) :- free(X)
+    """
+    assert _without(chain.format('opt'))[1] == {}
+    # `opt` and `opt3` now each state one rule's own condition, so they stay two, and `free` and `free2` too
+    assert _without(chain.format('opt3') + 'opt3(X) :- free(X)')[1] == {}
+
+
 def test_repeated_statements_are_read_once():
     _new, twin = _without("""
         a(X) :- true(on(X)) & true(up(X))
@@ -1834,6 +1853,54 @@ def test_an_experiment_deletes_a_rule_with_its_copies():
     assert set().union(*(c.core for c in got.candidates)) | setup == set(got.node_ids)
     assert len(got.candidates) == len(plain.candidates) and len(got.contexts) == len(plain.contexts)
     assert {g for g, _shared in got.contexts[-1]} == groups
+
+
+@pytest.mark.parametrize('game', ['tictactoe', 'corridor', 'kriegtictactoe', 'light_cycles_3p'])
+def test_experiments_on_a_game_with_copies_are_those_on_the_game(game):
+    """Found by review: one copy could be deleted while the other lived on (tictactoe had 52 experiments, not 51).
+    Also with the whole file written twice. All 18 games: tools/plan/v23audit/copies_check.py."""
+    from lgref.bench import catalog, interventions, methods, rewrites
+    from lgref.identify.clauses import normalize
+    from ggp.infix import parse_infix
+    with open(catalog.game_path(game)) as handle:
+        forms = parse_infix(handle.read())
+    new, origin = rewrites.duplicate(forms)
+
+    def made(forms, source):
+        nodes = normalize(forms)
+        at = {n.node_id: source(i) for i, n in enumerate(nodes)}
+        got = interventions.build(nodes, methods.lgref_v23_c3f12l(nodes))
+        return sorted((sorted({at[s] for s in x.removed}), sorted({at[s] for s in x.relaxed})) for x in got)
+    want = made(forms, lambda i: i)
+    assert made(new, lambda i: min(origin[i])) == want
+    assert made(forms + forms, lambda i: i % len(forms)) == want
+
+
+def test_notes_of_a_game_with_copies():
+    from lgref.bench import catalog, methods, rewrites
+    from lgref.identify.clauses import normalize
+    from ggp.infix import parse_infix
+    with open(catalog.game_path('tictactoe')) as handle:
+        forms = parse_infix(handle.read())
+    plain = methods.lgref_v23_c3f12l(normalize(forms))
+    new, origin = rewrites.duplicate(forms)
+    nodes = normalize(new)
+    got = methods.lgref_v23_c3f12l(nodes)
+    assert not plain.info.get('copies')
+    names = {n for n in got.info['copies'] if n.endswith('_dup')}
+    assert names and all(got.info['copies'][n] == got.info['copies'].get(n[:-4], n[:-4]) for n in names)
+    old = {n.node_id: i for i, n in enumerate(normalize(forms))}
+    source = {n.node_id: min(origin[i]) for i, n in enumerate(nodes)}
+    want = {old[s] for s in plain.info['shared_apart']}
+    assert {source[s] for s in got.info['shared_apart']} == want
+    assert set(got.info['shared_apart']) == {s for s, i in source.items() if i in want}
+
+
+def test_a_move_that_only_follows_a_circle_is_made():
+    groups = [frozenset(g) for g in ('axyz', 'bpqr', 'cde')]
+    moves = [({'a'}, 1, {'b'}), ({'b'}, 0, {'a'}), ({'c'}, 0, {'a'})]
+    for ms in itertools.permutations(moves):
+        assert v23_order._following(groups, list(ms)) == [(frozenset('c'), 0)]
 
 
 def test_helpers_that_follow_each_other_stay():
@@ -1932,6 +1999,7 @@ def test_a_mere_name_is_no_base_and_no_variant():
     (('?x', '?y'), ('p', '?y', '?x'), True),
     (('?x',), ('true', ('f', '?x')), True),
     (('?p', '?x'), ('does', '?p', ('go', '?x')), True),
+    (('?p', '?x'), ('legal', '?p', ('go', '?x')), True),
     ((), ('true', ('f',)), True),
     (('?x',), ('p', '?x', '1'), False),                 # a case of p
     (('?x',), ('p', '?x', '?x'), False),                # another case of p
@@ -1944,3 +2012,27 @@ def test_only_a_name(args, body, want):
     assert c._only_a_name([(args, (body,))]) is want
     assert not c._only_a_name([(args, (body,)), (args, (body,))])
     assert not c._only_a_name([(args, (body, ('q', '?x')))])
+
+
+def test_joined_pieces_stay_smaller_than_what_was_divided(monkeypatch):
+    """The Royal Chess endgame rule (seed 0) came back whole from ten pieces: a group of 43."""
+    nodes, at = _nodes_of("""
+        next(a(X)) :- true(a(X)) & few(X)
+        next(b(X)) :- true(b(X)) & few(X)
+        next(c(X)) :- true(c(X)) & few(X)
+        few(X) :- sum(X) & true(a(X))
+        few(X) :- true(b(X)) & sum(X)
+        sum(X) :- plus(X) & true(c(X))
+        plus(X) :- true(a(X)) & true(c(X))
+    """)
+    ids = {i: s for s, i in at.items()}
+    pieces = [frozenset(ids[i] for i in p) for p in ((0, 1, 2), (3, 4), (5,), (6,))]
+    users = v23_order.users_in(nodes)
+
+    def joined(large, order=1):
+        monkeypatch.setattr(v23_order, 'LARGE', large)
+        return sorted(tuple(sorted(at[s] for s in p)) for p in v23_order.gather(pieces[::order], nodes, users))
+    assert joined(30) == [(0, 1, 2, 3, 4, 5, 6)]
+    for order in (1, -1):               # the join of the largest piece, `few` with the rules, is left out
+        assert joined(7, order) == [(0, 1, 2), (3, 4, 5, 6)]
+        assert joined(2, order) == [(0, 1, 2), (3, 4), (5,), (6,)]

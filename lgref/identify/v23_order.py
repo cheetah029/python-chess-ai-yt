@@ -608,9 +608,12 @@ def without_copies(forms):
             for name in _atoms_in(f[2:], set()) & set(defs):
                 callers[name].add(i)
 
-    def stated_for_one(name):
-        rule = forms[min(callers[name])] if len(callers[name]) == 1 else ()
-        return len(rule) == 3 and rule[2][0] == name and any(forms[i][0] == '<=' for i in defs[name])
+    def stated_for(name):
+        """The one rule that states conditions through `name` alone, once copies share a name, or None."""
+        rules = {_normal_text(_rename(forms[i], rep)) for i in callers[name]}
+        rule = forms[min(callers[name])] if len(rules) == 1 else ()
+        return rules.pop() if len(rule) == 3 and rule[2][0] == name and any(
+            forms[i][0] == '<=' for i in defs[name]) else None
     apart = {name: '' for name in defs}
     while True:
         rep, same = copies(defs, forms, apart), collections.defaultdict(set)
@@ -618,10 +621,9 @@ def without_copies(forms):
             same[one].add(name)
         split = {}
         for names in same.values():
-            if len(names) > 1 and all(map(stated_for_one, names)):
-                rules = {name: _normal_text(_rename(forms[min(callers[name])], rep)) for name in names}
-                if len(set(rules.values())) > 1:
-                    split.update(rules)
+            rules = {name: stated_for(name) for name in names} if len(names) > 1 else {}
+            if None not in rules.values() and len(set(rules.values())) > 1:
+                split.update(rules)
         if not split:
             break
         apart = {name: apart[name] + repr(split.get(name, '')) for name in defs}
@@ -632,9 +634,16 @@ def without_copies(forms):
     return new, twin
 
 
+def _head_name(form):
+    head = form[1] if form[0] == '<=' else form
+    return head if isinstance(head, str) else head[0]
+
+
 def with_twins(grouping, twin, nodes):
     """`grouping` with each statement left out by `without_copies` put beside the one that says the same: in the groups,
-    in the candidates an experiment deletes, and in the notes that list statements."""
+    in the candidates an experiment deletes, and in the notes that list statements. info['copies'] = {helper: one
+    name for it and its copies}, in the caller's names, and info['twins'] = {statement: the one that says the same}: an
+    experiment treats them as one (`v2.OwnershipIndex`)."""
     if not twin:
         return grouping
     more = collections.defaultdict(list)
@@ -648,6 +657,9 @@ def with_twins(grouping, twin, nodes):
             return sorted([*x, *(t for s in x for t in more.get(s, ()))])
         if isinstance(x, (list, tuple)):
             return type(x)(beside(y) for y in x)
+        if isinstance(x, dict):
+            return dict({k: beside(v) for k, v in x.items()}, **{t: beside(v) for k, v in x.items()
+                                                                 for t in more.get(k, ())})
         return x
     from lgref.identify.v2 import Candidate
     for part in ('groups', 'core', 'contexts'):
@@ -656,7 +668,18 @@ def with_twins(grouping, twin, nodes):
     if hasattr(grouping, 'candidates'):
         grouping.candidates = [Candidate(beside(c.core), beside(c.shared), c.level, c.context)
                                for c in grouping.candidates]
-    grouping.info = {k: beside(v) for k, v in grouping.info.items()}
+    grouping.info, one = {k: beside(v) for k, v in grouping.info.items()}, {}
+
+    def find(name):
+        while one.get(name, name) != name:
+            name = one[name]
+        return name
+    for i, k in twin.items():
+        if nodes[i].head_kind in ('derived', 'fact'):
+            a, b = sorted(find(_head_name(nodes[j].raw)) for j in (i, k))
+            one[b] = a
+    grouping.info['copies'] = {name: find(name) for name in sorted(one)}
+    grouping.info['twins'] = {nodes[i].node_id: nodes[k].node_id for i, k in sorted(twin.items())}
     grouping.node_ids = list(grouping.node_ids) + [nodes[i].node_id for i in twin]
     return grouping
 
@@ -877,7 +900,9 @@ def users_in(nodes):
 def gather(pieces, nodes, users):
     """The pieces, each one all of whose users among them are in ONE other piece joined to it, until nothing
     changes: what a board state records is one rule, not a piece for each mark. A piece that is mostly facts (a
-    table) stays apart, unless it is a single statement. Each round joins all such pieces at once: no order."""
+    table) stays apart, unless it is a single statement. No joined piece has LARGE statements or more, which would
+    undo the division: of the joins that would make one, those of the largest pieces are left out, until it is
+    smaller. Each round joins all such pieces at once: no order."""
     facts = {n.node_id for n in nodes if n.head_kind == 'fact'}
     pieces = [set(p) for p in pieces]
     while True:
@@ -887,21 +912,30 @@ def gather(pieces, nodes, users):
             where = [j for j, other in enumerate(pieces) if j != k and use & other]
             if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)):
                 to[k] = where[0]
+        while True:
+            root = list(range(len(pieces)))
+
+            def find(k):
+                while root[k] != k:
+                    k = root[k]
+                return k
+            for a, b in to.items():
+                low, high = sorted((find(a), find(b)))
+                root[high] = low
+            joined = collections.defaultdict(list)
+            for k in range(len(pieces)):
+                joined[find(k)].append(k)
+            large = [ks for ks in joined.values() if len(ks) > 1 and sum(len(pieces[k]) for k in ks) >= LARGE]
+            if not large:
+                break
+            for ks in large:
+                size = max(len(pieces[k]) for k in ks if k in to)
+                for k in ks:
+                    if k in to and len(pieces[k]) == size:
+                        del to[k]
         if not to:
             return [frozenset(p) for p in pieces]
-        root = list(range(len(pieces)))
-
-        def find(k):
-            while root[k] != k:
-                k = root[k]
-            return k
-        for a, b in to.items():
-            low, high = sorted((find(a), find(b)))
-            root[high] = low
-        joined = collections.defaultdict(set)
-        for k, piece in enumerate(pieces):
-            joined[find(k)] |= piece
-        pieces = list(joined.values())
+        pieces = [set().union(*(pieces[k] for k in ks)) for ks in joined.values()]
 
 
 def divide(groups, nodes, seed, view=None):
@@ -1156,7 +1190,7 @@ def _to_their_users(view, groups):
 def _following(groups, moves):
     """`moves`, a list of (helpers, index of the group of their users, those users), as (helpers, group): helpers whose
     users all move in the same round go where these go. Given up are a move that cannot be made once others follow it,
-    and moves that follow each other in a circle."""
+    and moves that follow each other in a circle (not the ones that only follow a move of the circle)."""
     while True:
         first = made(groups, [(d, h) for d, h, _use in moves])
         ends, seen = {(frozenset(d), h): h for d, h, _use in moves}, []
@@ -1172,6 +1206,17 @@ def _following(groups, moves):
             ends = {m: min(to) if len(to) == 1 else m[1] for m, to in at.items()}
         circle = seen[seen.index(ends):]
         lost = [m for m in ends if len({e[m] for e in circle}) > 1]
+        if lost:
+            after = {(frozenset(d), h): {m for m in first if m[0] & use} for d, h, use in moves}
+
+            def reached(m):
+                out, stack = set(), [m]
+                while stack:
+                    for x in after[stack.pop()] - out:
+                        out.add(x)
+                        stack.append(x)
+                return out
+            lost = [m for m in lost if m in reached(m)] or lost
         if not lost:
             last = made(groups, [(d, h) for (d, _h), h in ends.items()])
             lost = [m for m in first if (m[0], ends[m]) not in last]

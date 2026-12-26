@@ -1768,9 +1768,18 @@ class OwnershipIndex(object):
     """Per-description data the ownership split needs, built once, so a
     candidate can be split against its own context without splitting
     every other group of that context too (`assign_ownership` does all
-    of them; the tests check this gives the same answer)."""
+    of them; the tests check this gives the same answer).
 
-    def __init__(self, nodes):
+    `info`: the grouping's notes. V2.3 lists what a description says
+    twice there: `copies` ({helper: one name for it and its copies})
+    and `twins` ({statement: the statement that says the same}). A
+    helper written twice is one helper, so its copies are guards, and
+    are protected, together or not at all; a rule written twice is one
+    test of a guard."""
+
+    def __init__(self, nodes, info=None):
+        self.copies = (info or {}).get('copies') or {}
+        self.twins = (info or {}).get('twins') or {}
         self.graph = ClauseGraph(nodes)
         self.nodes = list(self.graph.nodes)
         self.sites = {n.node_id: _cluster._test_sites(n.raw)
@@ -1781,6 +1790,9 @@ class OwnershipIndex(object):
                 name = _cluster._head_name(node.raw)
                 if name:
                     self.helpers_named[name].add(node.node_id)
+        self.written_as = collections.defaultdict(set)
+        for name, ids in self.helpers_named.items():
+            self.written_as[self.copies.get(name, name)] |= ids
         self.everything = [n.node_id for n in self.nodes]
 
     def split(self, core, shared, context):
@@ -1800,7 +1812,8 @@ class OwnershipIndex(object):
             for _index, _tested, called in sites[node_id]:
                 for name in called:
                     if name not in skip:
-                        out |= helpers_named.get(name, set())
+                        out |= self.written_as.get(
+                            self.copies.get(name, name), set())
             return out
 
         def closure(start, skip_outside=frozenset()):
@@ -1831,10 +1844,15 @@ class OwnershipIndex(object):
                     else:
                         used_otherwise.add(name)
         guards = set()
-        for name, where in tested_at.items():
-            units = {unit.get(c, 'clause:' + c) for c, _i in where}
-            if name not in used_otherwise and len(units) == 1:
-                guards.add(name)
+        together = collections.defaultdict(set)     # a helper and its copies
+        for name in helpers_named:
+            together[self.copies.get(name, name)].add(name)
+        for names in together.values():
+            units = {unit.get(c, 'clause:' + self.twins.get(c, c))
+                     for name in names for c, _i in tested_at.get(name, ())}
+            if names <= defined_here and not names & used_otherwise \
+                    and len(units) == 1:
+                guards |= {name for name in names if name in tested_at}
         relaxations = collections.defaultdict(set)
         for name in guards:
             for clause_id, index in tested_at[name]:
