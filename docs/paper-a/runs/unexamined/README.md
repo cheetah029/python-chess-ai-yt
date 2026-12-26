@@ -6,7 +6,7 @@ cause and a small general fix were found within an hour. Everything seen but not
 worked through. The rule since: a flaw is closed only with a checked cause and the fixes tried.
 
 **Test and held-out games.** Between 12:07 and 12:17, while the freeze still stood, a trial step was asked on these games
-for one thing only: do the groups change, yes or no (yes on skirmish and, for a wider form that was refused, on eight others). No
+for one thing only: do the groups change, yes or no (yes on skirmish; for a wider form that was refused, on 14 games). No
 answer sheet and no result was opened, and nothing was chosen by it. After 12:23 no V2.3 was run on them.
 
 ## The steps that came out of it (pieces 14 to 18 of `lgref/identify/v23_order.py`)
