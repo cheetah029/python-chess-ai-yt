@@ -51,6 +51,21 @@ def test_it_stays_if_something_there_uses_it_or_if_its_users_are_evenly_spread()
     assert _groups('strangers_home', more, [(0, 1, 2), (3, 5), (4, 6)]) == [(0, 1, 2), (3, 5), (4, 6)]
 
 
+def test_what_is_left_is_one_rule_however_it_is_written():
+    """homestead under `next_helper`: the bonus left its group only when "a building stays" was two statements."""
+    text = '''
+        bonus(P) :- true(built(P, well))
+        next(built(P, B)) :- true(built(P, B))
+        crop(P) :- true(farm(P)) & bonus(P)
+        next(farm(P)) :- true(farm(P))
+        crop(P) :- true(field(P)) & bonus(P)
+    '''
+    assert _groups('strangers_home', text, [(0, 1), (2, 3, 4)]) == [(0, 1), (2, 3, 4)]
+    split = text.replace('next(built(P, B)) :- true(built(P, B))', 'next(built(P, B)) :- via(B, P)') \
+        + '        via(B, P) :- true(built(P, B))\n'
+    assert _groups('strangers_home', split, [(0, 1, 5), (2, 3, 4)]) == [(0, 1, 5), (2, 3, 4)]
+
+
 def test_with_users_everywhere_it_goes_to_its_own_table():
     text = """
         next(rock(X)) :- true(rock(X))
@@ -284,7 +299,7 @@ def test_a_plain_condition_used_once_is_read_inside():
     "next(q(X)) :- h(X)\nh(X) :- true(a(X)) & true(b(X))\n",                                         # all it asks for
     "next(q(X)) :- true(q(X)) & h(X)\nnext(r(X)) :- true(r(X)) & h(X)\nh(X) :- true(a(X)) & true(b(X))\n",  # used twice
     "next(q(X)) :- true(q(X)) & h(X)\nh(X) :- does(P, go(X)) & true(b(X))\n",                        # about the move
-    "next(q(X)) :- true(q(X)) & h(X)\nh(X) :- acted(X) & true(b(X))\nacted(X) :- does(P, go(X))\n",   # the same by a name
+    "next(q(X)) :- true(q(X)) & h(X)\nh(X) :- acted(X) & true(b(X))\nacted(X) :- does(P, go(X))\n",  # by a name
     "next(q(X)) :- true(q(X)) & h(X)\nh(X) :- num(X) & even(X)\nnum(1)\neven(1)\n",                  # a table
     "next(q(X)) :- true(q(X)) & h(X)\nh(A, B) :- true(a(A)) & true(b(B))\n",                         # another arity
 ])

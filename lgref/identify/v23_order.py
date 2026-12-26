@@ -1210,11 +1210,12 @@ def join_endings(view, groups):
     return out + [h[0].union(*h[2:]) for h in joined]
 
 
-def made(groups, moves):
+def made(groups, moves, alone=lambda left: len(left) == 1):
     """The ones of `moves`, a list of (statements, index of the group they go to), that are made, all at once, so
     that no order decides. Where moves cannot all be made, the larger set goes and equal ones stay: when two want a
     statement in different groups, and when together they would leave a group with a single statement (then the
-    smallest of them stay, until it is left with none or with more than one). A move that stays blocks no other."""
+    smallest of them stay, until it is left with none or with more than one). A move that stays blocks no other.
+    `alone` says what counts as a single statement (`_one_rule`: a rule written in several statements)."""
     moves = list({(frozenset(d), h) for d, h in moves})
     while True:
         now = []
@@ -1223,7 +1224,7 @@ def made(groups, moves):
             now += [(d, h) for d, h in free if not any(d & e and k != h for e, k in free)]
         stay = []
         for g, new in zip(groups, _after(groups, now)):
-            if len(new) == 1 and len(g) > 1:
+            if new and len(new) < len(g) and alone(new):
                 leave = [(d, h) for d, h in now if d & g and not d & new]
                 stay += [m for m in leave if len(m[0]) == min(len(d) for d, _h in leave)]
         if not stay:
@@ -1237,9 +1238,9 @@ def _after(groups, moves):
             for k, g in enumerate(groups)]
 
 
-def moved(groups, moves):
+def moved(groups, moves, alone=lambda left: len(left) == 1):
     """`groups` after those of `moves` that can be made together (`made`)."""
-    return [frozenset(g) for g in _after(groups, made(groups, moves)) if g]
+    return [frozenset(g) for g in _after(groups, made(groups, moves, alone)) if g]
 
 
 def _to_their_users(view, groups):
@@ -1515,7 +1516,7 @@ def serve(nodes, groups):
                         todo.append(head[s])
     cases = {h: denied[h] - defs[h] for h in helper - set(alias) if size[h] and denied[h] and not use[h] - defs[h]
              and len({head[s] for s in denied[h] - defs[h]}) == 1 and size[h] <= len(denied[h] - defs[h])}
-    groups, seen = [frozenset(g) for g in groups], []
+    groups, seen, one_rule = [frozenset(g) for g in groups], [], _one_rule(nodes)
     while set(groups) not in seen:
         seen.append(set(groups))
         moves = []
@@ -1524,7 +1525,7 @@ def serve(nodes, groups):
             whole = name in ends or any(defs[name] <= g for g in groups)
             if len(to) == 1 and users <= groups[to[0]] and whole and not defs[name] <= groups[to[0]]:
                 moves.append((defs[name], to[0]))
-        groups = moved(groups, moves)
+        groups = moved(groups, moves, one_rule)
     return groups
 
 
@@ -1545,7 +1546,7 @@ def strangers_home(nodes, groups):
         for name, _no in called:
             use[name].add(s)
             call[s].add(name)
-    groups, seen = [frozenset(g) for g in groups], []
+    groups, seen, one_rule = [frozenset(g) for g in groups], [], _one_rule(nodes)
     while set(groups) not in seen:
         seen.append(set(groups))
         moves = []
@@ -1563,7 +1564,7 @@ def strangers_home(nodes, groups):
                 or [k for k, g in enumerate(groups) if any(defs[c] == g and g <= facts for c in called)]
             if len(to) == 1:
                 moves.append((d, to[0]))
-        groups = moved(groups, moves)
+        groups = moved(groups, moves, one_rule)
     return groups
 
 
@@ -1641,6 +1642,24 @@ def alike_values(forms, slots):
     return out
 
 
+def _one_rule(nodes):
+    """A function that says whether a set of statements is a single rule: one statement, with or without helpers that
+    only this rule uses and helpers that nothing uses. Mere names (`_mere_names`) alone are no rule."""
+    users, mere = users_in(nodes), _mere_names(nodes)[1]
+    helper = {n.node_id for n in nodes if n.head_kind == 'derived'}
+
+    def one_rule(rest):
+        if rest <= mere:
+            return False
+        own = set()
+        while True:
+            more = {s for s in rest - own if s in helper and users[s] <= rest}
+            if not more:
+                return len(rest) == 1 or len(rest - own) == 1
+            own |= more
+    return one_rule
+
+
 def players_with_setup(nodes, groups, setup):
     """Piece 15: the list of the players (`role` facts) says who plays, as the starting position says where the pieces
     stand: it goes with it, not with a rule that happens to name every player, so that taking such a rule away does
@@ -1652,17 +1671,6 @@ def players_with_setup(nodes, groups, setup):
              and sum(m.head_predicate == n.head_predicate for m in nodes) == 1}
     if not setup or not roles:
         return groups, setup
-    users, mere = users_in(nodes), _mere_names(nodes)[1]
-    kind = {n.node_id: n.head_kind for n in nodes}
-
-    def one_rule(rest):
-        if rest <= mere:                        # only other names, which are no rule
-            return False
-        own = set()                             # helpers whose every user is in `rest`
-        while True:
-            more = {s for s in rest - own if kind.get(s) == 'derived' and users[s] and users[s] <= rest}
-            if not more:
-                return len(rest) == 1 or len(rest - own) == 1
-            own |= more
+    one_rule = _one_rule(nodes)
     go = set() if any(one_rule(set(g) - roles) for g in groups if set(g) & roles) else roles
     return [frozenset(set(g) - go) for g in groups if set(g) - go], type(setup)(set(setup) | go)

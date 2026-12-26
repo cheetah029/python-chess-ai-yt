@@ -982,7 +982,8 @@ def test_the_move_itself_names_its_subject():
 def test_a_table_with_one_line_per_piece_stays_whole():
     from lgref.identify import v2, v23_order
     pieces = ('queen', 'rook', 'king', 'pawn')         # SUBJECT_FLOOR is 4
-    legal = '\n'.join('legal(p, move(%s, X)) :- true(cell(X, %s))' % (k, k) for k in pieces)
+    legal = '\n'.join('legal(p, move(%s, X)) :- true(cell(X, %s)) & true(way%d(X))' % (k, k, i)      # not alike
+                      for i, k in enumerate(pieces))
     table = legal + '\n' + '\n'.join('worth(%s, %d)' % (k, i) for i, k in enumerate(pieces))
 
     def split(extra):
