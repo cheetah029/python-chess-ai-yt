@@ -1548,3 +1548,62 @@ def test_endings_among_definitions_join_the_other_endings(extra, groups, want):
     with v23_order.scope():
         got = v23_order.join_endings(nodes, [frozenset(ids[i] for i in g) for g in groups])
     assert sorted(tuple(sorted(at[s] for s in g)) for g in got) == sorted(want or groups)
+
+
+BOARD = """
+    index(1)
+    index(2)
+    occupied(X) :- true(cell(X, C))
+    empty(X) :- index(X) & ~occupied(X)
+    legal(p, go(X)) :- empty(X)
+    next(cell(X, p)) :- does(p, go(X))
+    count(N) :- true(cell(N, p))
+    goal(p, 100) :- count(2)
+"""
+
+
+@pytest.mark.parametrize('extra, groups, want', [
+    # "empty" is a calculation beside the table it uses; "occupied" follows it, in the second round or with it
+    ('', [(0, 1, 3), (2, 6, 7), (4, 5)], [(0, 1), (2, 3, 4, 5), (6, 7)]),
+    ('', [(0, 1, 2, 3), (4, 5), (6, 7)], [(0, 1), (2, 3, 4, 5), (6, 7)]),
+    # something else in the group uses it: it has company
+    ('goal(p, 50) :- empty(1)', [(0, 1), (2, 3, 6, 7, 8), (4, 5)], None),
+    # users in two groups: no single place
+    ('goal(p, 50) :- empty(1)', [(0, 1, 2, 3), (4, 5), (6, 7, 8)], None),
+    # a definition that is a whole group is a rule of its own
+    ('', [(0, 1), (2, 3), (4, 5), (6, 7)], None),
+    # a copy that nothing uses goes along
+    ('void(X) :- index(X) & ~occupied(X)', [(0, 1, 2, 3, 8), (4, 5), (6, 7)], [(0, 1), (2, 3, 4, 5, 8), (6, 7)]),
+    # no single statement is left behind
+    ('', [(0,), (1, 2, 3), (4, 5), (6, 7)], None),
+    # an alias nothing uses is neither company nor a user: the definition is still a whole group, and still stays
+    ('void(X) :- empty(X)', [(0, 1), (2, 3, 8), (4, 5), (6, 7)], None),
+    ('void(X) :- empty(X)', [(0, 1, 2, 3), (4, 5), (6, 7, 8)], [(0, 1), (2, 3, 4, 5), (6, 7, 8)]),
+])
+def test_helpers_go_where_they_are_used(extra, groups, want):
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of(BOARD + extra)
+    ids = {i: s for s, i in at.items()}
+    groups = [frozenset(ids[i] for i in g) for g in groups]
+    with v23_order.scope():
+        got = v23_order.with_their_users(nodes, groups)
+        again = v23_order.with_their_users(nodes, list(reversed(groups)))
+    show = [tuple(sorted(at[s] for s in g)) for g in got]
+    assert sorted(show) == sorted(want or [tuple(sorted(at[s] for s in g)) for g in groups])
+    assert set(map(frozenset, again)) == set(map(frozenset, got))
+
+
+def test_copies_are_found_through_copies():
+    from lgref.identify import v23_order
+    nodes, _at = _nodes_of("""
+        one(1)
+        uno(1)
+        two(X) :- one(X)
+        dos(X) :- uno(X)
+        six(X) :- one(X) & one(X)
+    """)
+    defs = {}
+    for n in nodes:
+        defs.setdefault(n.head_predicate, set()).add(n.node_id)
+    rep = v23_order.copies(defs, {n.node_id: n for n in nodes})
+    assert rep['one'] == rep['uno'] and rep['two'] == rep['dos'] != rep['six']

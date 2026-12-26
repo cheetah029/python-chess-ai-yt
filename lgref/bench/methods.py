@@ -959,6 +959,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
             placed = v23_order.join_endings(view, placed)
             placed = v23_order.place_stays(view, placed)
             placed = v23_order.place_state_helpers(view, placed)
+            placed = v23_order.with_their_users(view, placed)
             placed = v23_order.divide(placed, nodes if nodes is not None else view, seed, view)
         groups = [set(g) for g in placed] + ([set(new_setup)] if new_setup else [])
         core = [set(g) for g in groups]

@@ -92,6 +92,10 @@ The pieces:
      (`v2.rule_keys`): what arms every bishop after any piece's move is a rule about moving;
    - a permission is linked to the `next` rules that read its move and the helpers those use, not to
      statements that only tell a player something (`carriers`, `graph._legality_edges`).
+13. Helpers go where they are used (`with_their_users`, 2026-12-25): a connected set of helper definitions
+   that the rest of its group neither uses nor serves goes to the one group that holds all its users. Found by
+   working on the losses that were left; three blind reviewers were 16 to 1 for it, with 1 tie. Evidence:
+   docs/paper-a/runs/final_screen/.
 """
 import collections
 import contextlib
@@ -943,6 +947,106 @@ def join_endings(view, groups):
             g = g - go
         out.append(g)
     return out + [h[0].union(*h[2:]) for h in joined]
+
+
+def copies(defs, by):
+    """{helper: the one name for it and its copies}: helpers whose definitions say the same, names of copies aside."""
+    rep = {name: name for name in defs}
+    while True:
+        def said(t):
+            return rep.get(t, t) if isinstance(t, str) else tuple(said(x) for x in t)
+        text = {name: tuple(sorted(repr(said(by[s].raw)).replace(repr(rep[name]), '?self') for s in d))
+                for name, d in defs.items()}
+        first = {}
+        for name in sorted(defs):
+            first.setdefault(text[name], name)
+        now = {name: first[text[name]] for name in defs}
+        if now == rep:
+            return rep
+        rep = now
+
+
+def _to_their_users(view, groups):
+    """One round of `with_their_users`, decided on the groups as given."""
+    from lgref.identify import v2
+    keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [frozenset(g) for g in groups]
+    by, defs = {n.node_id: n for n in view}, collections.defaultdict(set)
+    for n in view:
+        if n.head_kind in ('derived', 'fact') and n.head_predicate and n.head_predicate != 'sees':
+            defs[n.head_predicate].add(n.node_id)
+    rep = copies(defs, by)
+    whole, users = collections.defaultdict(set), collections.defaultdict(set)
+    for name, d in defs.items():
+        whole[rep[name]] |= d
+    for n in view:
+        for name in n.body_predicates:
+            if name in rep:
+                users[rep[name]].add(n.node_id)
+    name_of = {s: rep[name] for name, d in defs.items() for s in d}
+    helper = {s for s in name_of if by[s].head_kind == 'derived'}
+    idle = set()                                # helpers used by nothing, such as aliases the reading sees through
+    while True:
+        more = {s for s in helper if not users[name_of[s]] - whole[name_of[s]] - idle}
+        if more == idle:
+            break
+        idle = more
+    moves = []
+    for k, g in enumerate(groups):           # the parts of g that calls and state facts connect, tables aside
+        live = [s for s in sorted(g) if s in by and by[s].head_kind != 'fact']
+        up = {s: s for s in live}
+
+        def find(s):
+            while up[s] != s:
+                s = up[s]
+            return s
+        sets = collections.defaultdict(set)
+        for s in live:
+            for f in by[s].fluents_written:
+                sets[f].add(s)
+        for s in live:
+            near = set().union(*(whole[rep[c]] for c in by[s].body_predicates if c in rep)) & set(live)
+            near = near.union(*(sets[f] for f in by[s].fluents_read))
+            if s in name_of:
+                near |= whole[name_of[s]] & set(live)
+            for t in near:
+                a, b = sorted((find(s), find(t)))
+                up[b] = a
+        parts = collections.defaultdict(set)
+        for s in live:
+            parts[find(s)].add(s)
+        for part in parts.values():
+            if g - idle <= part or not part <= helper or any(s in keys for s in part):
+                continue
+            defined = set().union(*(whole[name_of[s]] for s in part))       # with copies, wherever they are
+            use = set().union(*(users[name_of[s]] for s in part)) - defined - idle
+            to = [h for h, q in enumerate(groups) if use and use <= q]
+            if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \
+                    and not any(q - idle and q - idle <= defined for q in groups):
+                moves.append((defined, to[0]))
+    out = [set(g) for g in groups]
+    for d, h in sorted(moves, key=lambda m: (sorted(m[0]), m[1])):
+        if all(len(g - d) != 1 for k, g in enumerate(out) if k != h and d & g):
+            for k, g in enumerate(out):
+                if k != h:
+                    g -= d
+            out[h] |= d
+    return [frozenset(g) for g in out if g]
+
+
+def with_their_users(view, groups):
+    """Piece 13: helpers go where they are used. A connected set of helper definitions (they call each other, or one
+    sets a state fact another reads) that the rest of its group neither uses nor serves goes, with copies of those
+    helpers, to the one group that holds all its users: what "one step in a direction" means belongs with the
+    moves, not with the score it was grouped with. The facts of a table are no company, nor is a helper that nothing
+    uses, such as an alias the reading sees through: a calculation beside the
+    numbers it uses goes to its users, the numbers stay. A definition that is a whole group stays, and so does
+    a set about a move; no single statement is left. Each round is decided on the groups as given, and rounds
+    follow until nothing changes, or until a grouping comes back."""
+    seen = []
+    while set(map(frozenset, groups)) not in seen:
+        seen.append(set(map(frozenset, groups)))
+        groups = _to_their_users(view, groups)
+    return groups
 
 
 def place_endings(nodes, groups):
