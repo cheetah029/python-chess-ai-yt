@@ -814,12 +814,19 @@ def place_endings(nodes, groups):
     return [g | lone if g == homes[0] else g for g in groups if not (len(g) == 1 and g <= lone)]
 
 
+def _head(node):
+    """A statement's conclusion as a tuple: its name, then its arguments."""
+    head = node.raw[1] if isinstance(node.raw, tuple) and node.raw[0] == '<=' else node.raw
+    return head if isinstance(head, tuple) else (head,)
+
+
 def place_state_helpers(view, groups):
     """Piece 12: a fluent all of whose `next` rules are in one group about no move, and whose readers outside it
-    are all helpers that read no other fluent, takes those helper definitions in: `repeated` reads only the
-    record of seen positions, so it belongs with the rules that keep the record, not with the ending that uses
-    it. It stays if a helper's group would keep a single statement, or a helper is in several groups. Copies of
-    such a helper move together. All decided on the groups as given; read in `view`."""
+    are all helpers without arguments that read no other fluent, takes those helper definitions in: `repeated`
+    is one fact about the record of seen positions, so it belongs with the rules that keep the record, not with
+    the ending that uses it. A helper with an argument says something about a player or a thing (`ahead(P)`
+    compares scores, and belongs to winning) and stays. So does one whose group would keep a single statement,
+    or that is in several groups. Copies move together. Decided on the groups as given; read in `view`."""
     from lgref.identify import v2
     keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [set(g) for g in groups]
     where, defs = collections.defaultdict(set), collections.defaultdict(set)
@@ -844,7 +851,9 @@ def place_state_helpers(view, groups):
         (home,) = at
         members = set().union(*(defs[of[s]] for s in outside))
         if any(s in keys for s in groups[home] | members) or any(
-                by[s].fluents_written or not by[s].fluents_read <= {f} or len(where[s]) != 1 for s in members):
+                len(_head(by[s])) > 1 or by[s].fluents_written or not by[s].fluents_read <= {f}
+                or len(where[s]) != 1
+                for s in members):
             continue
         if any(len(groups[k] - members) == 1 for s in members for k in where[s]):
             continue

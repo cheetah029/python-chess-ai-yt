@@ -1315,6 +1315,7 @@ SEEN = """
     ('', {3}),
     ('again :- position(S) & true(seen(S))', {3, 8}),                       # a copy: both are the readers
     ('goal(P, 0) :- lost(P) & true(seen(P))', None),                         # an ending reads it too
+    ('found(S) :- true(seen(S)) & position(S)', None),                       # a reader about a thing, not the game
     ('late :- true(seen(S)) & true(board(S))', None),                        # a reader that reads something else
 ])
 def test_the_only_readers_of_a_record_join_the_rules_that_keep_it(extra, moved):
