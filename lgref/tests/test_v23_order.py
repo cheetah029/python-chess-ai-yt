@@ -1460,3 +1460,46 @@ def test_dividing_never_strands_a_statement_tied_between_two_large_groups(monkey
     groups = [frozenset(ids[i] for i in g) for g in ((0, 1, 2, 3, 4), (4, 5, 6, 7, 8, 9), (10,))]
     with v23_order.scope():
         assert set(v23_order.divide(groups, nodes, 0)) == set(groups)
+
+
+FLOCK = """
+    legal(P, buy(G)) :- true(coin(P))
+    next(coin(P)) :- does(P, buy(G)) & true(rich(P))
+    next(flock(P, S)) :- true(flock(P, S)) & ~does(P, buy(sheep)) & ~wolves(P)
+    wolves(P) :- true(winter(P))
+    next(flock(P, M)) :- wolves(P) & true(flock(P, S)) & less(M, S)
+    next(wool(P)) :- true(flock(P, S))
+"""
+
+
+@pytest.mark.parametrize('extra, groups, want', [
+    ('', [(0, 1, 2, 3), (4, 5)], [(0, 1), (2, 3, 4, 5)]),                     # the flock and its wolves leave
+    ('', [(0, 1, 3), (2, 4, 5)], [(0, 1), (2, 3, 4, 5)]),                     # only the wolves were left behind
+    ('goal(P, 1) :- wolves(P)', [(0, 1, 2, 3, 6), (4, 5)], [(0, 1, 3, 6), (2, 4, 5)]),   # something else uses them
+    ('', [(0, 1, 2, 3), (4,), (5,)], [(0, 1), (2, 3, 4), (5,)]),
+    ('next(flock(P, z)) :- true(spring(P))', [(0, 1, 2, 3), (4, 5), (6,)], None),       # two groups set the flock
+    ('', [(0, 2, 3), (1,), (4, 5)], None),                                    # one statement would be left
+])
+def test_what_stays_unless_a_move_or_something_else_happens(extra, groups, want):
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of(FLOCK + extra)
+    ids = {i: s for s, i in at.items()}
+    with v23_order.scope():
+        got = v23_order.place_stays(nodes, [frozenset(ids[i] for i in g) for g in groups])
+    assert sorted(tuple(sorted(at[s] for s in g)) for g in got) == sorted(want or groups)
+
+
+def test_what_stays_unless_a_move_happens_stays_with_the_move():
+    """"The farms stay unless one is built" is the other half of building: nothing else is denied."""
+    from lgref.identify import v23_order
+    nodes, at = _nodes_of("""
+        legal(P, build(B)) :- true(coin(P))
+        next(coin(P)) :- does(P, build(B)) & true(rich(P))
+        next(farms(P, N)) :- true(farms(P, N)) & ~does(P, build(farm))
+        next(farms(P, M)) :- storm(P) & true(farms(P, N)) & less(M, N)
+        storm(P) :- true(winter(P))
+    """)
+    ids = {i: s for s, i in at.items()}
+    groups = [frozenset(ids[i] for i in g) for g in ((0, 1, 2), (3, 4))]
+    with v23_order.scope():
+        assert set(v23_order.place_stays(nodes, groups)) == set(groups)

@@ -84,6 +84,8 @@ The pieces:
      it alone (`divide`); a piece of one statement goes to the piece or group that uses it, or nothing is divided;
    - a lone ending statement joins the other ending statements if they read a fluent it reads (`place_endings`);
    - helpers that are the only outside readers of a fluent join the group that keeps it (`place_state_helpers`);
+   - a rule by which a fluent stays unless a move or something else happens leaves that move's group for the group
+     that sets the fluent (`place_stays`): homestead's flock, with its wolves and lambs, is not a purchase;
    - a statement that reads a move naming no piece is about no piece, whatever else it mentions
      (`v2.rule_keys`): what arms every bishop after any piece's move is a rule about moving;
    - a permission is linked to the `next` rules that read its move and the helpers those use, not to
@@ -829,6 +831,71 @@ def divide(groups, nodes, seed, view=None):
     if set().union(*out) != set().union(*groups):
         raise ValueError('dividing a group lost a statement')
     return out
+
+
+def place_stays(view, groups):
+    """Piece 12: a `next` rule by which a fluent stays unless a move or something else happens (homestead's flock stays
+    unless sheep are bought, wolves come or lambs are born) leaves a group about that move for the one group about
+    no move that sets the same fluent, with the definitions of what else it denies that nothing else in its group
+    uses. Those definitions also leave a group about a move if it is there already. Not if a single statement
+    would be left. All decided on the groups as given."""
+    from lgref.identify import v2
+    keys, groups = v2.rule_keys(view, exclusions=True, parts=True), [frozenset(g) for g in groups]
+    by, defs, users = {n.node_id: n for n in view}, collections.defaultdict(set), collections.defaultdict(set)
+    for n in view:
+        if n.head_kind == 'derived':
+            defs[n.head_predicate].add(n.node_id)
+        for name in n.body_predicates:
+            users[name].add(n.node_id)
+
+    def about_move(g):
+        return any(s in keys and by[s].fluents_written and _reads_move_plainly(by[s]) for s in g)
+    stays = {}                                  # (from, to) -> the statements that move, and what they deny
+    for k, g in enumerate(groups):
+        for s in sorted(g):
+            other, f = _denied_helpers(by[s]), by[s].fluents_written
+            if not other or not f and s not in keys:
+                continue
+            to = [h for h, q in enumerate(groups) if h != k and not about_move(q) and any(
+                x != s and by[x].fluents_written == f and by[x].head_kind != 'fluent_init' for x in q)
+                  ] if about_move(g) and len(f) == 1 and s in keys else []
+            if len(to) == 1:
+                left = stays.setdefault((k, to[0]), (set(), set()))
+                left[0].add(s)
+                left[1].update(other)
+            elif not about_move(g):             # it is with its fluent already: only what it denies may be elsewhere
+                for h, q in enumerate(groups):
+                    if h != k and about_move(q) and any(defs[name] & q for name in other):
+                        stays.setdefault((h, k), (set(), set()))[1].update(other)
+    out = [set(g) for g in groups]
+    for (k, h), (go, other) in sorted(stays.items(), key=lambda x: x[0]):
+        go = go.union(*(defs[name] & groups[k] for name in other
+                        if defs[name] & groups[k] and users[name] & groups[k] <= go | defs[name]))
+        if go and len(groups[k] - go) > 1:
+            out[k] -= go
+            out[h] |= go
+    return [frozenset(g) for g in out if g]
+
+
+def _body(node):
+    raw = node.raw
+    return raw[2:] if isinstance(raw, tuple) and raw[0] == '<=' else ()
+
+
+def _has_move(term):
+    return isinstance(term, tuple) and (term[0] == 'does' or any(_has_move(x) for x in term[1:]))
+
+
+def _reads_move_plainly(node):
+    return any(_has_move(t) and t[0] != 'not' for t in _body(node))
+
+
+def _denied_helpers(node):
+    """The helpers a statement denies beside a denied move; empty if it reads a move plainly or denies none."""
+    no = [t[1] for t in _body(node) if isinstance(t, tuple) and t[0] == 'not']
+    if _reads_move_plainly(node) or not any(_has_move(t) for t in no):
+        return set()
+    return {t[0] if isinstance(t, tuple) else t for t in no if not _has_move(t)} & set(node.body_predicates)
 
 
 def place_endings(nodes, groups):
