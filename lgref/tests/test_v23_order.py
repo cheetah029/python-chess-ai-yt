@@ -1441,46 +1441,6 @@ def test_dividing_never_strands_a_statement_tied_between_two_large_groups(monkey
         assert set(v23_order.divide(groups, nodes, 0)) == set(groups)
 
 
-LINES = """
-    line(W) :- true(cell(1, W)) & true(cell(2, W))
-    line(W) :- true(cell(2, W)) & true(cell(3, W))
-    goal(red, 100) :- line(r)
-    goal(blue, 100) :- line(b)
-    open :- true(cell(X, e))
-    terminal :- line(r)
-    terminal :- line(b)
-    terminal :- ~open
-"""
-
-
-@pytest.mark.parametrize('extra, groups, want', [
-    # "a line wins" joins "a line ends the game"; what a line is stays apart
-    ('', [(0, 1, 2, 3), (4, 5, 6, 7)], [(0, 1), (2, 3, 4, 5, 6, 7)]),
-    # one definition would be left alone: nothing moves
-    ('', [(0, 2, 3), (1,), (4, 5, 6, 7)], None),
-    # mostly endings already, so no group is mostly something else
-    ('', [(0, 1), (2, 3), (4, 5, 6, 7)], None),
-    # two groups of mostly endings: no single home
-    ('goal(red, 5) :- true(cell(9, z))', [(0, 1, 2, 3, 8), (4, 5, 6, 7)], None),
-    # all endings of the group go together, also one that uses nothing in common
-    ('goal(red, 5) :- true(cell(9, z))\n low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))',
-     [(0, 1, 2, 8, 9, 10), (3, 4, 5, 6, 7)], [(0, 1, 9, 10), (2, 3, 4, 5, 6, 7, 8)]),
-    # "the board is not full" is used by endings only, and goes with them; `line` has an argument and stays
-    ('', [(0, 1, 4, 5, 6, 7), (2, 3)], [(0, 1), (2, 3, 4, 5, 6, 7)]),
-    ('other :- open', [(0, 1, 4, 5, 6, 7), (2, 3), (8,)], [(0, 1, 4), (2, 3, 5, 6, 7), (8,)]),
-    # no helper in common
-    ('low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))\n goal(red, 5) :- low(1)',
-     [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9, 10)], None),
-])
-def test_endings_among_definitions_join_the_other_endings(extra, groups, want):
-    from lgref.identify import v23_order
-    nodes, at = _nodes_of(LINES + extra)
-    ids = {i: s for s, i in at.items()}
-    with v23_order.scope():
-        got = v23_order.join_endings(nodes, [frozenset(ids[i] for i in g) for g in groups])
-    assert sorted(tuple(sorted(at[s] for s in g)) for g in got) == sorted(want or groups)
-
-
 @pytest.mark.parametrize('rule, has_key', [
     ('next(flock(P, S)) :- true(flock(P, S)) & ~does(P, buy(sheep))', True),                         # its only cause
     ('next(flock(P, S)) :- true(flock(P, S)) & ~does(P, buy(sheep)) & ~wolves(P) & ~lambs(P)', False),
@@ -1498,4 +1458,3 @@ def test_a_move_that_is_one_cause_of_several_is_not_the_statements_move(rule, ha
     with v23_order.scope():
         assert (nodes[-1].node_id in v2.rule_keys(nodes, exclusions=True, parts=True)) == has_key
     assert nodes[-1].node_id in v2.rule_keys(nodes, exclusions=True, parts=True)            # older versions
-

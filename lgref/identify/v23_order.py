@@ -837,44 +837,6 @@ def divide(groups, nodes, seed, view=None):
     return out
 
 
-def join_endings(view, groups):
-    """Piece 12: the one group that is mostly `terminal` and `goal` statements takes in all those of a group that
-    is mostly other statements, if one of them uses a helper that one of its own uses: "a line ends the game"
-    and "a line wins" are one ending, and the definition of a line stays apart. A helper without arguments that
-    only these endings use (`open`: the board is not full) goes with them. Not if a single statement would be
-    left. All decided on the groups as given; read in `view`, where a helper that only repeats `true` is none."""
-    ends = {n.node_id: n for n in view if n.head_kind in ('terminal', 'goal')}
-    groups = [frozenset(g) for g in groups]
-    homes = [g for g in groups if 2 * len(g & set(ends)) > len(g) > 1]
-    if len(homes) != 1:
-        return groups
-    helpers = {n.head_predicate for n in view if n.head_kind == 'derived'}
-
-    def uses(g):
-        return set().union(*(ends[s].body_predicates for s in g & set(ends))) & helpers
-
-    def facts(g):
-        """The definitions in `g` of helpers without arguments, used by its endings and by no other than those and
-        the home's."""
-        out, near = set(), (g | homes[0]) & set(ends)
-        for name in uses(g):
-            of = {n.node_id for n in view if n.head_kind == 'derived' and n.head_predicate == name}
-            if of <= g and all(len(_head(n)) == 1 for n in view if n.node_id in of) \
-                    and {n.node_id for n in view if name in n.body_predicates} <= near:
-                out |= of
-        return out
-    out, gain = [], set()
-    for g in groups:
-        go = g & set(ends)
-        go |= facts(g) if go and 2 * len(go) <= len(g) else set()
-        if g == homes[0] or not uses(g) & uses(homes[0]) or 2 * len(g & set(ends)) > len(g) or len(g - go) < 2:
-            out.append(g)
-        else:
-            gain |= go
-            out.append(g - go)
-    return [g | gain if g == homes[0] else g for g in out]
-
-
 def place_endings(nodes, groups):
     """Piece 12: a lone `terminal` or `goal` statement joins the one group of two or more that holds such
     statements, if one of them reads a fluent it reads: the pile is empty, so the game is over and the player who
