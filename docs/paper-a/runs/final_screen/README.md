@@ -12,7 +12,9 @@ Everything here is on development games, Royal Chess and the eight new games. No
 - 188 alternatives were run at 6a4ee6d. 35 were ahead of the method, all by small margins.
 - 17 of the 35 lost a removal rule and were refused, among them label propagation (11 won, 4 lost), direct-use links off
   (12 won, 7 lost) and doubled same-definition links (7 won, 6 lost).
-- The other 18 were run again on the final code: `[FILL: again]`.
+- The other 18 were to be run again on the final groups (cdfedd8, the same groups as the final code; `screen_cdfedd8.json`): 16 were, one has been replaced since, and Leiden did not finish.
+  None is clearly ahead. The best means are +0.0010, `o_subject5` and `i6_slot_positions`, both 1 better, 0 worse, in light_cycles_3p `case_split`. `opt_majority_all` is 6 better, 0 worse, mean +0.0006, five of
+  the six in tricks_mini; refused, since on homestead it moves the number comparison and the test for enough coins away from other rules that use them.
 - An earlier screen (0d94a12) with five-seed runs is in `before_screen.json`. A tool fault had applied 11 alternatives to the wrong
   line; they were rerun.
 
@@ -256,7 +258,20 @@ improve the method, so this is a check that the improvement worked, not independ
 
 ## 9. Random link weights and other algorithms on the final code
 
-`[FILL: weights]`
+Rewordings better/worse than the final version at seed 0, quick screen, mean difference (`screen_cdfedd8.json`; three algorithms were stopped after 153 of 187 cells):
+
+| instead of Louvain | |
+|---|---|
+| Leiden | not finished on the final groups; at 6a4ee6d 10 better, 6 worse (+0.0014) |
+| label propagation | 14/7 (+0.0014) ; 13 of 18 originals change, and it had lost removal rules before (section 1), so refused |
+| Infomap | 5/12 (-0.0021) |
+| leading eigenvector | 11/17 (-0.0022) |
+| fast greedy | 7/13 (-0.0038) |
+| walktrap | 7/15 (-0.0043) |
+| consensus of 16, 32 or 64 runs, share 0.9 to 1.0 | r16_t0.95 1/2 (-0.0001), r16_t1.0 1/2 (-0.0001), r32_t0.9 1/1 (+0.0001), r32_t1.0 0/2 (-0.0002), r64_t1.0 1/3 (-0.0002) |
+
+All link weights equal: 0/5 (-0.0116), stopped after 34 cells. Each weight off, halved and doubled was screened at 6a4ee6d (section 1). As an extra, 20 random draws of all weights were planned; two were partly
+run before other checks went first (102 and 170 of 187 cells): 2/11 (-0.0053) and 1/6 (-0.0006), both worse than the chosen weights.
 
 ## 10. Every loss that is left
 

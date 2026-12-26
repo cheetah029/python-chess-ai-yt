@@ -1,6 +1,6 @@
 {
- "command": "/Users/ag/Code/python-chess-ai-yt/.agents/pairfix/LAST/code/lgref/bench/experiments.py invariance --split dev --games nim --methods lgref_v23_c3f12l --seeds 5 --rewrites scramble,reorder,extract,inline,duplicate,permute,successor_relation,successor_block,next_helper,legal_helper,permute_does,case_split,unfold_cases,implied_legal,keyword_reads,share_condition,guarded_successor --out ../inv_nim.json",
- "commit": "66e853996f4c6aff3f61bcdd97529b8b2bdb16d1+uncommitted",
+ "command": "/Users/ag/Code/python-chess-ai-yt/.agents/pairfix/JA/code/lgref/bench/experiments.py invariance --split dev --games nim --methods lgref_v23_c3f12l --seeds 5 --rewrites scramble,reorder,extract,inline,duplicate,permute,successor_relation,successor_block,next_helper,legal_helper,permute_does,case_split,unfold_cases,implied_legal,keyword_reads,share_condition,guarded_successor --out ../inv_nim.json",
+ "commit": "9f6455189c54aede9e01a78c134e83b21a7743db+uncommitted",
  "games": [
   "nim"
  ],
@@ -265,61 +265,61 @@
    "seed": 4
   },
   {
-   "f1": 0.9425287356321839,
+   "f1": 1.0,
    "game": "nim",
    "identical": true,
    "method": "lgref_v23_c3f12l",
    "n_after": 30,
    "n_before": 23,
-   "precision": 0.8913043478260869,
+   "precision": 1.0,
    "recall": 1.0,
    "rewrite": "duplicate",
    "seed": 0
   },
   {
-   "f1": 0.9425287356321839,
+   "f1": 1.0,
    "game": "nim",
    "identical": true,
    "method": "lgref_v23_c3f12l",
    "n_after": 30,
    "n_before": 23,
-   "precision": 0.8913043478260869,
+   "precision": 1.0,
    "recall": 1.0,
    "rewrite": "duplicate",
    "seed": 1
   },
   {
-   "f1": 0.9425287356321839,
+   "f1": 1.0,
    "game": "nim",
    "identical": true,
    "method": "lgref_v23_c3f12l",
    "n_after": 30,
    "n_before": 23,
-   "precision": 0.8913043478260869,
+   "precision": 1.0,
    "recall": 1.0,
    "rewrite": "duplicate",
    "seed": 2
   },
   {
-   "f1": 0.9425287356321839,
+   "f1": 1.0,
    "game": "nim",
    "identical": true,
    "method": "lgref_v23_c3f12l",
    "n_after": 30,
    "n_before": 23,
-   "precision": 0.8913043478260869,
+   "precision": 1.0,
    "recall": 1.0,
    "rewrite": "duplicate",
    "seed": 3
   },
   {
-   "f1": 0.9425287356321839,
+   "f1": 1.0,
    "game": "nim",
    "identical": true,
    "method": "lgref_v23_c3f12l",
    "n_after": 30,
    "n_before": 23,
-   "precision": 0.8913043478260869,
+   "precision": 1.0,
    "recall": 1.0,
    "rewrite": "duplicate",
    "seed": 4
@@ -1045,7 +1045,7 @@
    "seed": 4
   }
  ],
- "seconds": 44.2,
+ "seconds": 86.2,
  "seeds": [
   0,
   1,
