@@ -309,11 +309,13 @@ AMENDMENT = {
          'loses two deletion rules)', 'not if they are a group of their own'],
         record=NEW, limits='some authors of answer sheets make "the two players" a rule of its own'),
     'choice:o_strangers_home': _d(
-        V, ((O, 'strangers_home'), (O, '_uses'), (O, '_mere_names'), (O, '_calls')),
+        V, ((O, 'strangers_home'), (O, '_uses'), (O, '_mere_names'), (O, '_calls'), (O, '_defines')),
         'a helper its group neither uses nor serves goes to the group with more than half of its users, or to a table of '
-        'its own; mere names are seen through',
+        'its own; mere names are seen through. A table goes by definitions: each that uses it has one vote',
         ['it stays (until 4706df0)', 'names count as users (shared conditions worse)', 'names with constants seen through '
-         'too (no gain)', 'no move to a table (Royal Chess mixed)'],
+         'too (no gain)', 'no move to a table (Royal Chess mixed)', 'each statement has a vote for a table (until '
+         '2026-12-27: connect_four unfold_cases -.042, race_dice guarded_successor -.004)', 'all next rules, and all '
+         'moves, as one definition (the same scores)', 'definitions for helpers too (Royal Chess changes, race_dice -.006)'],
         record=NEW, limits='found on Royal Chess; the answer sheets of the shogis and the krieg games support its moves'),
     'choice:o_serve': _d(
         V, ((O, 'serve'),),

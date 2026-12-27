@@ -1965,6 +1965,8 @@ Evidence, refused forms, corrections and reviews: `runs/unexamined/README.md`.
 - 16 also makes a table that another group needs more than its own a group of its own;
 - 20: cases written out for every row of a table of three rows or more are read as one rule (`fold_cases`), if they are 3% or more of the
   rules with a condition;
+- 16 counts each definition that uses a table once, however many cases it is written in (2026-12-27);
+- 12 (`join_endings`) keeps the definition of the helper that joined endings share apart, however many endings it stood with (2026-12-27);
 - 21: helpers that only name one condition are read as that condition (`read_names`), if they are 20% or more of the rules with a
   condition.
 
@@ -1974,7 +1976,7 @@ and renaming 0 of 900. Deletion test, 17 games: 16 won and 1 lost against V2.2, 
 of the first freeze, race_dice `extract`, is gone (1.0). Royal Chess: no group is mixed for two of three blind readers at any of seeds 0, 1, 2.
 
 **Corrections of the text above.** The deletion numbers above were played on the positions of the old 200-move sampler on 11 games, for every version alike;
-`runs/unexamined/README.md` has them under the declared sampler. race_dice's group of 43 is unchanged.
+`runs/unexamined/README.md` has them under the declared sampler. race_dice still has one large group (44 statements): all conditions on making a move.
 
 **What speaks against it:** the 6% is fitted to the development games and has a narrow window (5.3% to 6.3%); it was 8% until the way of counting changed; piece 17's near-copies occur in Royal Chess
 only, and pieces 16 and 17 were found there; about 40 trial forms were tried in one day on the same games. The rewordings that pieces 20 and 21 undo are among those they are scored on.

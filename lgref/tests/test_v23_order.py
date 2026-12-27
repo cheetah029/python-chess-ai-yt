@@ -1556,6 +1556,11 @@ LINES = """
      [(0, 1, 2, 3, 6), (4, 5, 7, 8, 9)], [(0, 1, 8), (2, 3, 4, 5, 6, 7, 9)]),
     ('goal(red, 0) :- line(b)\n terminal :- line(c)', [(0, 2, 3, 8), (1, 4, 5, 6, 7, 9)],
      [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9)]),
+    # "the board is not full" goes with the endings, also from a group with other endings (found by review)
+    ('goal(red, 0) :- line(b)', [(0, 1, 2, 4), (3, 5, 6, 7, 8)], [(0, 1), (2, 3, 4, 5, 6, 7, 8)]),
+    # but not if the ending that uses it is not joined
+    ('goal(red, 0) :- line(b)\n goal(blue, 0) :- line(r)', [(0, 1, 2, 4), (3, 5, 6, 8, 9), (7,)],
+     [(0, 1, 4), (2, 3, 5, 6, 8, 9), (7,)]),
     # one statement that has nothing to do with the endings does not keep the definition with them (found by review)
     ('next(over) :- line(r)\n goal(red, 0) :- line(b)\n goal(blue, 0) :- line(r)', [(0, 1, 2, 3, 8, 9, 10), (4, 5, 6, 7)],
      [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9, 10)]),

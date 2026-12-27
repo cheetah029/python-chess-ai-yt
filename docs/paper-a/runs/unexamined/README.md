@@ -59,6 +59,12 @@ other; **a wrong merge** (helpers that look alike but differ were written alike 
 generator made for the shape does); two limits; eight faults in pieces 20 and 21, one of them a denial that was read as another
 condition; two small ones. All repaired with tests, some of which compute everything that follows from random programs.
 
+The last two changes (12-27: what counts as a user of a table, and the definition of a line apart from the endings) had a review and three
+confirmations: a variable's name could decide a vote; a definition spread over two groups could be cut; a fact only endings use could leave
+them; one unrelated statement kept a definition with the endings. Random programs found one more: a near-copy was taken for the helper itself. The last look found an old gap: a
+fact only endings use stayed in a group that was mostly definitions.
+All repaired; none changes an original game.
+
 **A grouping that never ends.** Five of twenty random draws of the link weights hung: networkx's Louvain step can move a node between two
 equal communities for ever, by rounding. `lgref/identify/louvain.py` takes the same steps and stops when a state comes back (issue 662).
 
@@ -135,8 +141,8 @@ not work. V2.3 has no useful removal for 19 rules, nearly always because without
 [section 10 of the final screen](../final_screen/README.md); 5 rules of that table are no longer lost (nim and corridor `ending`, connect_four `ending`, dobutsu_shogi `alternation`,
 othello4 `scoring`); homestead's 5 follow when its older versions are measured. Two causes there are out of date:
 
-- race_dice: the dice are no longer one group of 43. `using_dice` is a group of four with the statement that keeps the other die, so removing it takes
-  both dice away; `both_dice` and `larger_die` are among the conditions of a move, which are one group.
+- race_dice: all conditions on making a move are one group (44 statements), with `both_dice`, `larger_die` and half of `using_dice`. The three statements
+  that use up a die, and one more, are a group of four, and removing it takes both dice away.
 - light_cycles_3p `elimination`: the wait of a player who is out stands with the list of players, and removing that leaves no players. Moving
   the players to the setup first was tried and lost two rules on the same game (above).
 

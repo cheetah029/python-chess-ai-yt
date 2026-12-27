@@ -58,10 +58,18 @@ ITEMS = [
         'True': s(KEYWORD)}),
     (O, '] if about_move(g) and len(f) == 1 and s in keys else []', {'1': s('a rule sets exactly one fluent')}),
     (O, 'if len(to) == 1:', {'1': s(ONE)}),
-    (O, 'if of <= g and all(len(_head(n)) == 1 for n in view if n.node_id in of) \\', {'1': s('a helper without arguments')}),
+    (O, "if of <= g and all(n.head_kind == 'derived' and len(_head(n)) == 1 for n in defs[name]) \\", {
+        '1': s('a helper without arguments')}),
     (O, '(homes if 2 * len(own | (facts(g) if len(own) > 1 else set())) > len(g) > 1 else rest).append(g)', {
         '1': part('o_join_endings'), '2': part('o_join_endings')}),
     (O, 'if len(near) == 1 and len(g - go) > 1:', {'1': s(ONE)}),
+    (O, 'go = more if len(g - more) > 1 else go', {'1': s('no group is left with a single statement')}),
+    (O, 'for left in (g - keep for g in parts) if len(parts) + len(h[2:]) > 1 else ():', {
+        '1': s('at least two groups are joined, or an ending came in from another')}),
+    (O, 'apart = [d for d in apart if len(d) > 1 and not d <= mere and not one_rule(d)]', {
+        '1': s('no group is left with a single statement')}),
+    (O, "if name not in ('next', 'init', 'legal') or len(_head(node)) == 1:", {
+        '1': s('a head without arguments')}),
     (O, 'if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \\', {'1': s(ONE)}),
     ('lgref/identify/clauses.py', 'if len(rules) != 1 or len(rules[0][1]) != 1:', {
         '1': s('another name has one rule with one condition')}),
@@ -130,7 +138,8 @@ ITEMS = [
     (O, 'def within_their_user(forms, only=None, tables=False):', {'False': s(KEYWORD)}),
     (O, 'if len(d) > 1 and d <= facts and len(home) == 1 and users & home[0]:', {
         '1': s('a table has more than one fact, so it is a group and not a statement alone; ' + ONE)}),
-    (O, 'if g != home[0] and 2 * len(users & g) > len(users):', {
+    (O, 'if g != home[0] and 2 * sum(Fraction(1, cases[defined[s]]) for s in users & g) > len(cases):', {
+        '1': s('each definition has one vote, shared among its cases'),
         '2': ('varied', 'part of choice:o_strangers_home', 'docs/paper-a/runs/unexamined/README.md', '')}),
     # networkx's Louvain step with a certain end
     (LO, 'moves, improvement, seen, places = 1, False, set(), collections.Counter()', {'1': s('so that a first sweep runs')}),

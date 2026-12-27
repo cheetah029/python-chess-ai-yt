@@ -1688,15 +1688,21 @@ def join_endings(view, groups):
         near = [h for h in joined if h[1] & uses(g)]
         joined = [h for h in joined if h not in near] + [
             [g.union(*(h[0] for h in near)), uses(g).union(*(h[1] for h in near))]]
-    out = []
+    out, come = [], []                          # come: (group, what of it joins, its place in `joined`)
     for g in rest:
         go = g & set(ends)
-        near = [h for h in joined if h[1] & uses(g)] if go else []
+        near = [k for k, h in enumerate(joined) if h[1] & uses(g)] if go else []
         go |= facts(g) if go else set()
         if len(near) == 1 and len(g - go) > 1:
-            near[0].append(go)
-            g = g - go
-        out.append(g)
+            come.append((g, go, near[0]))
+        else:
+            out.append(g)
+    whole = [h[0].union(*(go for _g, go, k in come if k == i)) for i, h in enumerate(joined)]
+    for g, go, k in come:                       # a fact that only the joined endings use, whichever group they were in
+        more = go | g & facts(g | whole[k])
+        go = more if len(g - more) > 1 else go
+        joined[k].append(go)
+        out.append(g - go)
     one_rule, mere, name = _one_rule(view), _mere_names(view)[1], {n.node_id: _head_name(n.raw) for n in view}
     tables = {n.node_id for of in defs.values() if all(n.head_kind == 'fact' for n in of) for n in of}
 
