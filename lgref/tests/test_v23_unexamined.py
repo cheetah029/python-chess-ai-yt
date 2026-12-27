@@ -1,5 +1,6 @@
 """Pieces 14 to 18 of V2.3 (lgref.identify.v23_order), added after the first freeze was lifted (#660): hand-built cases,
 the faults an independent review found, and invariance under order and names."""
+import itertools
 import random
 import time
 
@@ -578,7 +579,8 @@ def test_callers_of_a_symmetric_helper_are_found_whatever_its_copy_lists_first(o
         next(a) :- free(1, 2) & true(u)
         next(b) :- freec(1, 2) & true(v)
     """.replace('ORDER', order)
-    assert _copies(parse_infix(text))[1] == {1: 0, 2: 0, 3: 0, 5: 4}
+    twin = _copies(parse_infix(text))[1]
+    assert len(twin) == 3 and {twin[2], twin[3]} == {0, 1} and twin[5] == 4        # `adj`'s two rules stay two
 
 
 @pytest.mark.parametrize('seed', range(5))
@@ -593,6 +595,46 @@ def test_arguments_in_a_row_are_told_apart(kind, seed):
     text = '\n'.join(['p(%s) :- %s' % (', '.join(names), r) for r in rules]
                      + ['q(%s) :- %s' % (', '.join(other), r) for r in rng.sample(rules, 6)])
     assert len(_copies(parse_infix(text))[1]) == 6
+
+
+@pytest.mark.parametrize('order', list(itertools.permutations('XYUV'))[::5])
+def test_blocks_of_arguments_can_be_interchangeable(order):
+    """"Next to" for two squares: only a whole square can change places with the other."""
+    text = '''
+        nb(X, Y, U, V) :- succ(X, U) & same(Y, V)
+        nb(X, Y, U, V) :- succ(U, X) & same(Y, V)
+        nb(X, Y, U, V) :- succ(Y, V) & same(X, U)
+        nb(X, Y, U, V) :- succ(V, Y) & same(X, U)
+        nbc(ORDER) :- succ(X, U) & same(Y, V)
+        nbc(ORDER) :- succ(U, X) & same(Y, V)
+        nbc(ORDER) :- succ(Y, V) & same(X, U)
+        nbc(ORDER) :- succ(V, Y) & same(X, U)
+        free(X, Y, U, V) :- nb(X, Y, U, V) & true(cell(U, V, b))
+        freec(X, Y, U, V) :- nbc(ORDER) & true(cell(U, V, b))
+    '''.replace('ORDER', ', '.join(order))
+    assert sorted(_copies(parse_infix(text))[1]) == [4, 5, 6, 7, 9]
+    crossed = text.replace('nbc(%s) & true' % ', '.join(order), 'nbc(%s) & true' % ', '.join(
+        {'Y': 'V', 'V': 'Y'}.get(x, x) for x in order))         # (X, V) next to (U, Y) is another condition
+    assert sorted(_copies(parse_infix(crossed))[1]) == [4, 5, 6, 7]
+
+
+@pytest.mark.parametrize('seed', range(4))
+def test_a_copy_that_calls_an_original_with_exchanged_arguments_is_found(seed):
+    text = '''
+        turn(A, B, C) :- turn(B, C, A) & true(z)
+        turn(A, B, C) :- true(on(A)) & true(up(B))
+        turnc(A, B, C) :- turn(B, C, A) & true(z)
+        turnc(A, B, C) :- true(on(A)) & true(up(B))
+        swap(A, B) :- swap(B, A)
+        swapc(A, B) :- swap(B, A)
+        next(a) :- turn(1, 2, 3) & swap(1, 2)
+        next(b) :- turnc(1, 2, 3) & swapc(1, 2)
+    '''
+    assert len(_copies(_own_orders(text, seed))[1]) == 3
+
+
+def test_the_two_halves_of_a_symmetric_table_are_two_facts():
+    assert _copies(parse_infix('other(w, b)\nother(b, w)\nterminal :- other(P, Q) & true(won(P, Q))'))[1] == {}
 
 
 @pytest.mark.parametrize('names', ['abc', 'acb', 'bca'])
