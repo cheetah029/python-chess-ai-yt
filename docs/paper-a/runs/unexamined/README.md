@@ -185,7 +185,7 @@ rewording could move the table. Found by asking which statements change groups i
 **The definition of a line stays apart from the endings** (`join_endings`, piece 12, 2026-12-27). It did if the group they shared had fewer endings than line
 rules, but a group of six endings and five line rules counted as endings and was joined whole. That made kriegtictactoe `inline` .897; with the
 definitions kept apart in both cases it is 1.0. No original changes. Only what the endings rest on is set apart: with whose turn it is set apart too,
-dobutsu_shogi `unfold_cases` lost .008. It came to light because 12 of 17 random draws of the link weights scored a
+dobutsu_shogi `unfold_cases` lost .008. One statement that has nothing to do with the endings no longer keeps a definition with them; that changed no input tried. It came to light because 12 of 17 random draws of the link weights scored a
 little above the chosen weights, nearly all of it on this one rewording.
 
 **Where the rest is lost.** The score was taken after every step of the method for the 20 weakest rewordings: nearly all of the loss is there after the

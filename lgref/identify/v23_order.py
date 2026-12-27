@@ -1643,13 +1643,13 @@ def join_endings(view, groups):
     """Piece 12: groups of two or more that are mostly `terminal` and `goal` statements and share a helper are one
     group, and it takes in the endings of a group that is mostly other statements, if one of them uses a helper
     that it uses: "a line ends the game" and "a line wins" are one ending, and the definition of a line stays
-    apart, whether it stood with a few endings or with most of them. In the second case what stood with the endings is
-    set apart only if the endings rest on all of it (no move, no state fact), in one piece if a definition was spread
-    over groups that are joined, and not if it is a single rule or mere names; and a group that nothing joins is left
-    as it is. A helper without arguments that only
-    endings use (`open`: the board is not full) goes with them, and counts as part of the ending in a group with two or
-    more endings. Not if a single statement would be left, or if two such groups that share nothing could take them.
-    All decided on the groups as given; read in `view`, where a helper that only repeats `true` is none."""
+    apart, whether it stood with a few endings or with most of them. In the second case only what the endings rest on is
+    set apart (no move, no state fact; a table only if everything beside it is set apart too), in one piece if a
+    definition was spread over groups that are joined, and not if it is a single rule or mere names; and a group that
+    nothing joins is left as it is. A helper without arguments that only endings use (`open`: the board is not full)
+    goes with them, and counts as part of the ending in a group with two or more endings. Not if a single statement
+    would be left, or if two such groups that share nothing could take them. All decided on the groups as given; read in
+    `view`, where a helper that only repeats `true` is none."""
     ends = {n.node_id: n for n in view if n.head_kind in ('terminal', 'goal')}
     groups = [frozenset(g) for g in groups]
     helpers = {n.head_predicate for n in view if n.head_kind == 'derived'}
@@ -1664,13 +1664,19 @@ def join_endings(view, groups):
             more = set().union(*(names.get(h, ()) for h in more)) & helpers - out
         return out
 
+    defs, calls = collections.defaultdict(set), {}       # by its own name: a near-copy is another definition here
+    for n in view:
+        if n.head_kind in ('derived', 'fact'):
+            defs[_head_name(n.raw)].add(n)
+        calls[n.node_id] = {c for t in (n.raw[2:] if n.raw[0] == '<=' else ()) for c, _no in _calls(t)}
+
     def facts(g):
         """The definitions in `g` of helpers without arguments that only endings use."""
         out = set()
-        for name in uses(g):
-            of = {n.node_id for n in view if n.head_kind == 'derived' and n.head_predicate == name}
-            if of <= g and all(len(_head(n)) == 1 for n in view if n.node_id in of) \
-                    and {n.node_id for n in view if name in n.body_predicates} <= set(ends):
+        for name in set().union(*(calls[s] for s in g & set(ends))) & set(defs):
+            of = {n.node_id for n in defs[name]}
+            if of <= g and all(n.head_kind == 'derived' and len(_head(n)) == 1 for n in defs[name]) \
+                    and {s for s, called in calls.items() if name in called} <= set(ends):
                 out |= of
         return out
     homes, rest = [], []
@@ -1692,18 +1698,15 @@ def join_endings(view, groups):
             g = g - go
         out.append(g)
     one_rule, mere, name = _one_rule(view), _mere_names(view)[1], {n.node_id: _head_name(n.raw) for n in view}
-    defs = collections.defaultdict(set)
-    for n in view:
-        if n.head_kind in ('derived', 'fact'):
-            defs[n.head_predicate].add(n)
+    tables = {n.node_id for of in defs.values() if all(n.head_kind == 'fact' for n in of) for n in of}
 
     def behind(g):
         """The definitions that the endings in `g` rest on, those behind other definitions among them."""
-        todo, seen = [ends[s] for s in g & set(ends)], set()
+        todo, seen = list(g & set(ends)), set()
         while todo:
-            new = set(todo.pop().body_predicates) & set(defs) - seen
+            new = calls[todo.pop()] & set(defs) - seen
             seen |= new
-            todo += [n for p in new for n in defs[p]]
+            todo += [n.node_id for p in new for n in defs[p]]
         return {n.node_id for p in seen for n in defs[p]}
     for h in joined:
         ending, parts = h[0].union(*h[2:]), [g for g in homes if g <= h[0]]
@@ -1711,7 +1714,9 @@ def join_endings(view, groups):
         for left in (g - keep for g in parts) if len(parts) + len(h[2:]) > 1 else ():
             same = [d for d in apart if {name[s] for s in d} & {name[s] for s in left}]
             apart = [d for d in apart if d not in same] + [left.union(*same)]     # a definition is not cut
-        apart = [d for d in apart if len(d) > 1 and d <= behind(ending) and not d <= mere and not one_rule(d)]
+        rests = behind(ending)
+        apart = [d if d <= rests else d & rests - tables for d in apart]
+        apart = [d for d in apart if len(d) > 1 and not d <= mere and not one_rule(d)]
         out += [*apart, ending.difference(*apart)]
     return out
 

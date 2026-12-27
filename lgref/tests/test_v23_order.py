@@ -1556,6 +1556,12 @@ LINES = """
      [(0, 1, 2, 3, 6), (4, 5, 7, 8, 9)], [(0, 1, 8), (2, 3, 4, 5, 6, 7, 9)]),
     ('goal(red, 0) :- line(b)\n terminal :- line(c)', [(0, 2, 3, 8), (1, 4, 5, 6, 7, 9)],
      [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9)]),
+    # one statement that has nothing to do with the endings does not keep the definition with them (found by review)
+    ('next(over) :- line(r)\n goal(red, 0) :- line(b)\n goal(blue, 0) :- line(r)', [(0, 1, 2, 3, 8, 9, 10), (4, 5, 6, 7)],
+     [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9, 10)]),
+    # a definition of rules and facts is not cut
+    ('line(z)\n next(over) :- line(r)\n goal(red, 0) :- line(b)\n goal(blue, 0) :- line(r)\n goal(blue, 1) :- line(r)',
+     [(0, 1, 2, 3, 8, 9, 10, 11, 12), (4, 5, 6, 7)], [(0, 1, 8), (2, 3, 4, 5, 6, 7, 9, 10, 11, 12)]),
     # whose turn it is stood with the endings: it is no definition they rest on (dobutsu_shogi `unfold_cases`)
     ('legal(P, noop) :- other(P, Q) & true(turn(Q))\n next(turn(Q)) :- other(P, Q) & true(turn(P))\n'
      'other(red, blue)\n other(blue, red)\n goal(P, 0) :- other(P, Q) & line(Q)\n goal(P, 1) :- line(P)\n'
@@ -1620,6 +1626,27 @@ def test_helpers_go_where_they_are_used(extra, groups, want):
     show = [tuple(sorted(at[s] for s in g)) for g in got]
     assert sorted(show) == sorted(want or [tuple(sorted(at[s] for s in g)) for g in groups])
     assert set(map(frozenset, again)) == set(map(frozenset, got))
+
+
+def test_what_the_endings_rest_on_is_followed_by_name_not_through_near_copies():
+    """Found by random programs: `far` is a near-copy of `one`, and only `far` uses the table."""
+    text = """
+        one(X) :- line(a, X)
+        far(X, Y) :- true(cell(5, X, Y)) & line(a, Y) & tab(X, Y)
+        line(X, Y) :- true(cell(1, X, Y))
+        tab(a, b)
+        tab(b, a)
+        terminal :- line(a, b)
+        terminal :- one(b)
+        goal(a, 100) :- one(Y)
+        goal(b, 50) :- line(a, b)
+        goal(b, 0) :- line(b, b)
+        terminal :- ~line(b, a)
+        terminal :- line(X, X)
+        goal(a, 0) :- line(X, b)
+    """
+    assert _step('join_endings', text, [(1, 6), (0, 3, 5, 7, 10, 12), (2, 4, 8, 9, 11)]) == \
+        [(0, 2), (1, 6), (3, 4, 5, 7, 8, 9, 10, 11, 12)]
 
 
 def test_copies_are_found_through_copies():
