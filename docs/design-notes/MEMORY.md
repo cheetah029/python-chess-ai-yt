@@ -74,10 +74,13 @@ Then `git log --oneline -20` for recent design context (commit bodies contain ra
 ### How to work (feedback)
 
 - [PLAN AND VALIDATE EVERYTHING](feedback_plan_and_validate_everything.md) — **READ FIRST (user, 2026-12-08).** Comprehensive plan before any decision/implementation; vary+test every hand-chosen value and alternative algorithm; grouping must be invariant to equivalent GDL; check >20-min jobs; explain methodology proactively.
+- [Correct at writing time](feedback_correct_at_writing_time.md) — **READ (user, 2026-12-27): check every line against the external standard WHILE writing; builders refuse invalid output; 245 unsafe GDL rules were missed.**
 - [Pre-freeze checklist + Dec 23 deadline](feedback_prefreeze_checklist_deadline.md) — **user 2026-12-22: address all 5 questions (improvements, weaknesses w/o trade-free fix, trade-offs best, every parameter varied, ETA); finish by 12-23; breadth over depth, no redundancy.**
 - [Adopt if considerably better](feedback_adopt_considerably_better.md) — **user 2026-12-22: may adopt a not-strictly-better sweep variant if considerably better, without asking; back with my + blind reviewers' judgement (v2_review packets).**
 - [Before asking to freeze](feedback_before_asking_to_freeze.md) — **checklist: all issues and every loss addressed, final review pass, five answers right before the ask (user, 2026-12-25).**
 - [Own evaluation with blind reviews](feedback_own_evaluation_with_blind_reviews.md) — **give my own verdict per item beside every blind review, marked as not blind (user, 2026-12-25).**
+- [Nothing left unexamined](feedback_nothing_left_unexamined.md) — **READ: no flaw is closed without a checked cause and tried fixes; frozen/done means nothing unexamined; three readers per item (user, 2026-12-26).**
+- [Handoff in real time, read after compaction](feedback_handoff_realtime_and_read_after_compaction.md) — **`.agents/handoff_live.md` always current with the OPEN LIST; read its end FIRST after every compaction (user, 2026-12-26).**
 - [Loss ledger](feedback_loss_ledger.md) — **every loss is logged in `.agents/LOSS-LEDGER.md` the moment it is seen, gets a fix attempt, and is rescanned in every review (user, 2026-12-25).**
 - [Always minimize trade-offs](feedback_always_minimize_tradeoffs.md) — **every trade-off: try a trade-off-free fix first, then the smallest possible one, without being asked (user, 2026-12-25).**
 - [Work while waiting](feedback_work_while_waiting.md) — **while a question to the user is pending, keep doing everything that does not depend on the answer (user, 2026-12-19).**
@@ -101,6 +104,7 @@ Then `git log --oneline -20` for recent design context (commit bodies contain ra
 - [Job priority: efficiency](feedback_job_priority_efficiency.md) — no taskpolicy -b; speed first; >3 heavy jobs OK while memory is safe (memguard --max-jobs 6, keep the 6 GB free gate).
 - [Generality before features](feedback_generality_before_features.md) — rule-derived features only add visibility; any payoff/sign must be learned, never hand-set (#461 pins).
 - [Never a blind evaluation](feedback_never_blind_evaluation.md) — never fix learning by dropping features (ranks/files); the eval must see everything and learn when material matters; blindness test enforces it.
+- [Kill by PID only](feedback_kill_by_pid_only.md) — never pkill by pattern; a stray -x on 2026-12-26 matched every command line.
 - [Never touch the user's clipboard/speakers/screen](feedback_never_touch_user_clipboard.md) — verify isolation read-only; run everything through isolated.sh.
 - [Priority and held tasks](project_priority_and_holds.md) — REMAINING-TASKS.md at checkout root lists everything (keep current); V2 > V2 tables > GDL race > player tables; held tasks must be resumed.
 - [General evaluation](feedback_general_evaluation.md) — evaluation/tie-break changes must come from the GDL's rule shapes, never Royal-Chess-specific; check on a second game and a modified rule.

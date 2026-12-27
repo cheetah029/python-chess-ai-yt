@@ -1,5 +1,10 @@
 # GDL faithfulness audit: `integrated.gdl` against RULEBOOK.md
 
+> **Correction, 2026-12-27 (#663).** `integrated.gdl` is **not valid GDL yet**: 245 of its 776 statements are unsafe (a variable of the head
+> that no positive condition gives a value). A standard GDL reasoner refuses it, so the goal below is not reached. This audit compared the
+> meaning of the rules with the rulebook in our own reasoner, which accepts such rules; it never compared the text with the GDL
+> specification. `python -m lgref.bench.gdl_valid docs/gdl/integrated.gdl` lists every one.
+
 **Goal (user, 2026-11-28).** `docs/gdl/integrated.gdl` must be a COMPLETE
 and EXACT statement of the rules. Someone given only that file, an outside
 GGP player for instance, must play exactly the rulebook's game.
