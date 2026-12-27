@@ -51,9 +51,22 @@ def test_a_valid_description_has_no_fault():
     ('goal(red, 0) :- does(red, go(1))', 'keyword'),
     ('wall(X) :- near(X, Y) & ~wall(Y)', 'negation'),
     ('count(s(X)) :- count(X)\n count(0)\n open(Y) :- wall(Y) & count(Y)', 'recursion'),
+    ('open(X) :- wall(X) & sees(red, X)', 'keyword'),
+    ('init(at(X)) :- wall(X) & legal(red, go(X))', 'keyword'),
+    ('open(X) :- wall(X) & ~or(near(X, 1), near(1, X))', 'keyword'),
+    ('goal(red, 120) :- wall(1)', 'payoff'),
+    ('legal(red) :- wall(1)', 'arity'),
+    ('sure :- wall(X) & knows(red, sure)', 'knowledge'),               # knowing it because it is known
+    ('sure :- wall(X) & knows(red, open(X))\n open(X) :- wall(X) & knows(red, sure)', 'knowledge'),
+    ('legal(red, say) :- knows(red, moved)\n moved :- does(red, go(1))', 'keyword'),
     ('grow(X) :- wall(X)\n grow(X) :- wall(X) & grow(s(X))', 'recursion')])
 def test_each_condition(rule, kind):
     assert set(_kinds(GOOD + rule)) == ({kind} if kind else set())
+
+
+def test_knowledge_may_be_nested_and_gives_its_variables():
+    assert _kinds(GOOD + 'open(X) :- wall(X) & true(at(X))\n sure :- knows(red, open(X))\n legal(red, say(X)) :- knows(red, open(X))\n'
+                  'second :- knows(red, sure)\n common :- knows(sure)') == {}
 
 
 def test_an_or_that_gives_the_variable_in_every_branch_is_safe():
