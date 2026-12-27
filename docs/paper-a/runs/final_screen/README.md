@@ -149,7 +149,7 @@ drop_shogi_mini's geometry is one group of 29. Dividing from 25, 27, 28 or 29 sp
 
 The rewording `extract` moves part of a rule into a helper that only this rule uses, and the helper then drifts away: the largest losses to 12k that were left. Sending such a helper
 to its only user was tried in five forms. `extract` improved, but other rewordings fell as much (6 better, 5 or 6 worse), the new game kilnyard lost 0.014, and race_dice's `stray`
-moved. A stronger link between the two inside the grouping was started and not finished.
+moved. A stronger link between the two inside the grouping was finished on 12-26 and refused (`../unexamined/README.md`).
 
 ## 7j. Helpers go where they are used: adopted (66e8539, `helpers_with_users/`)
 

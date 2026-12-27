@@ -845,7 +845,7 @@ def test_what_is_called_the_same_holds_for_the_same_things(part):
         size = rng.choice([2, 3, 4, 4])
         names, rules = _regular(rng, size)
         orders = v23_order.ArgumentOrders([('<=', head) + body for head, body in rules])
-        exchanged += sum(map(bool, orders.free.values())) + sum(map(bool, orders.blocks.values()))
+        exchanged += sum(map(bool, orders.free.values())) + sum(map(any, orders.blocks.values()))
         domain = '012' if size < 4 else '01'
         for _ in range(2):
             facts = {('f:e', x, y) for x in domain for y in domain if rng.random() < .4}
@@ -862,6 +862,55 @@ def test_what_is_called_the_same_holds_for_the_same_things(part):
                     assert {tuple(t[1 + i] for i in one) for t in holds if t[0] == a} == {
                         tuple(t[1 + i] for i in other) for t in holds if t[0] == b}, seed
     assert exchanged > 10 and alike > 10                    # there was something to check
+
+
+@pytest.mark.parametrize('part', range(4))
+def test_helpers_that_look_alike_but_call_different_ones_stay_apart(part):
+    """Helpers with the same basic rule, each calling one before it with its arguments crossed. Such helpers were
+    written alike while they were ordered, and one was taken for symmetric because another is: a wrong merge."""
+    near = [(('near', a, b), ()) for a, b in ('12', '21', '34', '43')]
+    places, names = ('?a', '?b', '?c', '?d'), ['h0', 'h1', 'h2']
+    turns = [(0, 1, 2, 3), (1, 0, 3, 2), (2, 3, 0, 1), (0, 2, 1, 3), (0, 3, 2, 1), (1, 0, 2, 3)]
+    exchanged = 0
+    for seed in range(100 * part, 100 * part + 12):
+        rng, rules = random.Random(seed), list(near)
+        base = rng.choice([(('near', '?a', '?b'), ('near', '?c', '?d')), (('near', '?a', '?b'),),
+                           (('distinct', '?a', '?b'), ('distinct', '?c', '?d'))])
+        for n, name in enumerate(names):
+            turn = rng.choice(turns)
+            rules += [((name,) + places, base),
+                      ((name,) + places, ((names[max(0, n - 1)],) + tuple(places[i] for i in turn),))]
+        orders = v23_order.ArgumentOrders(
+            [('<=', head) + body if body else head for head, body in rules], lambda name: True)
+        exchanged += sum(map(bool, orders.free.values())) + sum(map(any, orders.blocks.values()))
+        holds = _extension(rules, '1234', set())
+        for name in names:
+            seen = {}
+            for values in itertools.product('1234', repeat=4):
+                said, true = v23_order._render(orders.compare((name,) + values), {}), (name,) + values in holds
+                assert seen.setdefault(said, true) == true, (seed, said)
+    assert exchanged > 10
+
+
+@pytest.mark.parametrize('order', list(itertools.permutations('ABCD'))[::3])
+def test_arguments_with_several_exchanges_that_are_no_blocks(order):
+    """Two steps the same way: exchanging A with B and C with D, or A with C and B with D, or A with D and B with C."""
+    text = """
+        sameway(A, B, C, D) :- succ(A, B) & succ(C, D)
+        sameway(A, B, C, D) :- succ(B, A) & succ(D, C)
+        samewayc(ORDER) :- succ(A, B) & succ(C, D)
+        samewayc(ORDER) :- succ(B, A) & succ(D, C)
+        on(A, B, C, D) :- sameway(A, B, C, D) & true(cell(A, B))
+        onc(A, B, C, D) :- samewayc(ORDER) & true(cell(A, B))
+        next(a) :- on(1, 2, 3, 4) & true(u)
+        next(b) :- onc(1, 2, 3, 4) & true(v)
+    """.replace('ORDER', ', '.join(order))
+    assert sorted(_copies(parse_infix(text))[1]) == [2, 3, 5]
+
+
+def test_a_variable_that_stands_twice_in_a_head_is_used():
+    rules = parse_infix('p(X, g(X), Y) :- true(t)')
+    assert v23_order.ArgumentOrders(rules, lambda name: name == 'p').unused == {(('p', 3), 2)}
 
 
 def test_a_caller_is_ordered_after_the_relation_it_calls():
