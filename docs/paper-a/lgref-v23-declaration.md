@@ -1979,7 +1979,8 @@ of the first freeze, race_dice `extract`, is gone (1.0). Royal Chess: no group i
 `runs/unexamined/README.md` has them under the declared sampler. race_dice still has one large group (44 statements): all conditions on making a move.
 
 **What speaks against it:** the 6% is fitted to the development games and has a narrow window (5.3% to 6.3%); it was 8% until the way of counting changed; piece 17's near-copies occur in Royal Chess
-only, and pieces 16 and 17 were found there; about 40 trial forms were tried in one day on the same games. The rewordings that pieces 20 and 21 undo are among those they are scored on.
+only, and pieces 16 and 17 were found there; about 40 trial forms were tried in one day on the same games. The rewordings that pieces 20 and 21 undo are among those they are scored on. The two
+changes of 12-27 were found on connect_four `unfold_cases` and kriegtictactoe `inline`, which are scored too, and gain almost only there.
 
 ## Adoption record (2026-12-23 and 12-25, #653): 12l is V2.3, replacing 12k
 
