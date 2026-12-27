@@ -88,7 +88,7 @@ In the final reading Opus and Sonnet called no group mixed; Haiku three (tiny-en
 the turn counter with the table of successors). Readers vary: the two groups that were mixed for two of three in one reading had one
 vote each in the reading before.
 
-## Results of the final method (6a28f4b)
+## Results of the final method (64b306a)
 
 **Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_final.json`; the first
 form of pieces 14 to 18 is in `rewording_3ec444d.json`):

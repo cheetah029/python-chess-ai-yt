@@ -44,7 +44,7 @@ ITEMS = [
     (O, 'keys = v2.rule_keys(nodes, exclusions=True, parts=True)', {'True': s(KEYWORD)}),
     (O, 'if len(home) != 1:', {'1': s(ONE)}),
     (O, "elif isinstance(term, tuple) and term[0] in ('legal', 'does') and len(term) > 2:", {'2': s(FORM)}),
-    (O, 'if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)):', {
+    (O, 'if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)) \\', {
         '1': s(ONE), '2': part('o_divide')}),
     (O, 'keys = v2.rule_keys(view if view is not None else nodes, exclusions=True, parts=True)', {'True': s(KEYWORD)}),
     (O, 'texts=v2.structural_keys(nodes), strict=True, secondary=True, pool_unkeyed=set(),', {'True': s(KEYWORD)}),
