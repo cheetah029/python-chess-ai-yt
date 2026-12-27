@@ -32,6 +32,8 @@ def where(*places):
     for path, name in places:
         tree = ast.parse(open(os.path.join(REPO, path), encoding='utf-8').read())
         hit = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name]
+        if len(hit) != 1:                       # a function and a method of one name; or a class
+            hit = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name == name]
         if len(hit) != 1:
             raise ValueError('%s: %d functions named %s' % (path, len(hit), name))
         out.append('%s:%d-%d (%s)' % (path, hit[0].lineno, hit[0].end_lineno, name))
@@ -320,12 +322,25 @@ AMENDMENT = {
          '(drop_shogi_mini worse)'],
         record=NEW, limits='near-copies occur only in Royal Chess'),
     'choice:o_within_their_user': _d(
-        V, ((O, 'within_their_user'), (O, '_names_of'), (O, '_arity'), (ME, 'lgref_v23_c3f12l')),
-        'plain conditions pulled out under a name are read inside their rule if they are PULLED_OUT (0.08) of the rules or '
-        'more, or one of them ended up away from its rule',
+        V, ((O, 'within_their_user'), (O, '_names_of'), (O, '_arity'), (O, '_linked'),
+            (ME, 'lgref_v23_c3f12l')),
+        'plain conditions pulled out under a name are read inside their rule if they are PULLED_OUT (0.06) of the rules or '
+        'more, counted before equal ones are merged, or one of them ended up away from its rule; where there are that '
+        'many, equal ones are no copies and linked conditions on tables are read inside too',
         ['never (until 4706df0)', 'always (Royal Chess worse)', 'only the ones that drifted', 'a stronger link, x2 to x12',
-         'PULLED_OUT .04, .06, .10, .12, .15, none'],
-        record=NEW, limits='0.08 is the best value on the development games; the window, about .071 to .093, is narrow'),
+         'PULLED_OUT .04, .08, .10, .12, .15, none', 'counted after merging (until ef0d91d)'],
+        record=NEW, limits='0.06 is the best value on the development games; the window, about .053 to .063, is narrow'),
+    'choice:o_argument_orders': _d(
+        V, ((O, 'ArgumentOrders'), (O, '_render'), (CL, '_fit'), (CL, '_written'), (CL, '_look'), (CL, '_calls_in'),
+            (CL, '_calls_left')),
+        'copies and near-copies are found whatever order each lists its arguments in; arguments, blocks of them and '
+        'turns that leave the rules as they are have no order in the calls; helpers that call each other are ordered '
+        'together, an original and one copy of each kind at most; at most TRIALS (1,000) trials for each helper and '
+        'TURNS (200) turns',
+        ['the same order only (until 302c501)', 'helper by helper (othello4 `duplicate` -.024)', 'every order tried '
+         '(factorial time)', 'one kind of a circle at a time (copies missed in half of the orders)'],
+        record=NEW, limits='no development original changes; copies among three or more like helpers that call each '
+        'other, or written differently, can be missed'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',

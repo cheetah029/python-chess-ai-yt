@@ -1959,8 +1959,10 @@ Evidence, refused forms, corrections and reviews: `runs/unexamined/README.md`.
 - 15: the list of the players goes with the starting position, as this paper's definition of setup already said;
 - 16: a helper that its group neither uses nor serves goes to the group with more than half of its users, or to its own table;
 - 17: a near-copy, and a helper that one other relation only denies, go to the rule they serve;
-- 18: conditions pulled out of the rules under names of their own are read inside them, if they are 8% of the rules or more or one
-  of them was taken from its rule.
+- 18: conditions pulled out of the rules under names of their own are read inside them, if they are 6% of the rules or more (counted
+  before equal ones are merged) or one of them was taken from its rule. Where there are that many, equal ones are not taken for copies;
+- 19: helpers that are copies or near-copies are found whatever order each lists its arguments in (`ArgumentOrders`);
+- 16 also makes a table that another group needs more than its own a group of its own.
 
 **Results at 3ec444d** against the version frozen first (4706df0): rewordings, five seeds, 20 better, 282 the same, 4 worse
 (homestead `inline`, `share_condition` and `unfold_cases`, dobutsu_shogi `successor_block`, at most .0073), mean +.0024; order and renaming 0 of
@@ -1970,7 +1972,7 @@ and C3F instead of .051. Royal Chess: no group is mixed for two of three blind r
 **Corrections of the text above.** The deletion numbers above were played on the positions of the old 200-move sampler on 11 games, for every version alike;
 `runs/unexamined/README.md` has them under the declared sampler. race_dice's group of 43 is unchanged.
 
-**What speaks against it:** the 8% is fitted to the development games and has a narrow window; piece 17's near-copies occur in Royal Chess
+**What speaks against it:** the 6% is fitted to the development games and has a narrow window (5.3% to 6.3%); it was 8% until the way of counting changed; piece 17's near-copies occur in Royal Chess
 only, and pieces 16 and 17 were found there; about 25 trial forms were tried in one day on the same games.
 
 ## Adoption record (2026-12-23 and 12-25, #653): 12l is V2.3, replacing 12k

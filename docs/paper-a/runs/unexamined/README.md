@@ -30,7 +30,9 @@ Seeing through mere names (`_mere_names`), and counting a rule written in severa
 | a stronger link between a helper and its one user, x2, x3, x6, x12 (noted on 12-25 as "started and not finished") | race_dice `extract` +.06 at x6, but 13 small rewordings worse; at x2 5 worse, 1 better |
 | pulled-out conditions always read inside | Royal Chess regrouped: the turn counter with the repetition rule, turn order with what may be manipulated |
 | only the ones that drifted read inside | most of the gain lost |
-| two equal pulled-out conditions kept apart | `duplicate` -.09 on drop_shogi_mini |
+| two equal pulled-out conditions kept apart everywhere | `duplicate` -.09 on drop_shogi_mini; kept apart only where many are pulled out, it costs nothing |
+| copies in any argument order, compared helper by helper | othello4 `duplicate` -.024: copies that call themselves were missed |
+| near-copies in any argument order, by trying every order | factorial time: 9 alike arguments took over 40 s |
 | the players moved before lone statements are placed | light_cycles_3p lost two deletion rules |
 | players who are a group of their own left there | the gain on `share_condition` lost, and the paper's definition says setup |
 
@@ -44,9 +46,10 @@ Seeing through mere names (`_mere_names`), and counting a rule written in severa
 
 ## Reviews of the code
 
-Two independent AI reviews: 13 faults in the first draft (a crash on a compound action value; an order-dependent pick; stale
-candidates), 9 in the second. All repaired with tests (`lgref/tests/test_v23_unexamined.py`), except that near-copies are
-recognised only when both list their arguments in the same order (older than these steps; open).
+Independent AI reviews, one after another, each of what was new: 13 faults in the first draft (a crash on a compound action value; an
+order-dependent pick; stale candidates), 9 in the second, 10 in the third (variable names or the order of equal helpers could decide;
+factorial time; a crash on a rule without conditions). All are repaired with tests (`lgref/tests/test_v23_unexamined.py`). The search for copies
+and near-copies was rewritten after the third.
 
 ## Royal Chess: is any group mixed?
 
@@ -102,18 +105,21 @@ players" a rule of its own; the keys of the two that gain most file them under t
 
 ## The hand-chosen values of the new pieces
 
-**PULLED_OUT = 0.08** (piece 18), `extract` at seeds 0 and 1, the 13 games of at most 150 statements that have such helpers. In 27 hand-written
-games such helpers are at most .053 of the rules (Royal Chess .015); no development original changes at any value.
+**PULLED_OUT = 0.06** (piece 18; .08 until pulled-out conditions were counted before equal ones are merged), `extract` at seed 0, the 13 games
+of at most 150 statements that have such helpers. In 27 hand-written games such helpers are at most .053 of the rules (Royal Chess .015).
 
-| value | .04 | .06 | .08 | .10 | .12 | .15 | off |
-|---|---|---|---|---|---|---|---|
-| breakthrough | .913 | .913 | .957 | .957 | .957 | .957 | .957 |
-| othello4 | 1 | 1 | 1 | .976 | .976 | .976 | .976 |
-| tricks_mini | 1 | 1 | 1 | 1 | .949 | .949 | .949 |
-| race_dice | .826 | .826 | .826 | .826 | .826 | .796 | .796 |
-| the nine others | same | same | same | same | same | same | same |
+| value | .04 | .06 | .08 | .10 | .12 | .15 |
+|---|---|---|---|---|---|---|
+| breakthrough | 1 | 1 | 1 | 1 | 1 | .957 |
+| dobutsu_shogi | 1 | 1 | .983 | .983 | .983 | .983 |
+| drop_shogi_mini | 1 | 1 | .954 | .954 | .954 | .954 |
+| tricks_mini | 1 | 1 | 1 | 1 | .949 | .949 |
+| race_dice, othello4 | 1 | 1 | 1 | 1 | 1 | 1 |
+| peg_solitaire; connect_four | .992; .948 | same | same | same | same | same |
+| the five others | 1 | 1 | 1 | 1 | 1 | 1 |
 
-0.08 is the best, but the window is narrow (above .071, at most .093), so the value is fitted to these games.
+`duplicate` is 1 at every value. At .04 an original (othello4) would be regrouped. The window is narrow (above .053, at most .063), so the
+value is fitted to these games.
 
 **More than half of the users** (piece 16). On 17 development games and Royal Chess, every helper that moves has at least 76% of its users in one
 group, so one half, two thirds and three quarters give the same moves. At one third two more would move (`friend_at` in Royal

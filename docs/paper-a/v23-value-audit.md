@@ -22,6 +22,9 @@ functions' registry is at the same code; its lines were moved from the trace of 
 
 **Second update, 2026-12-26.** Audited again at 3ec444d, after pieces 14 to 18: 2,259 items, 268 varied, 1,703 structural, 287 on paths V2.3 never uses, 1 never varied (the reference sheets).
 
+**Third update, 2026-12-26.** Audited again at 905219e, after copies are found in any argument order: 2,449 items, 273 varied, 1,878 structural,
+297 on paths V2.3 never uses, 1 never varied (the reference sheets).
+
 **What the first audit's tests missed, found by hand-built games** (`lgref/tests/order_free_games/`,
 `order_free_check.py`, `hidden_picks.py`):
 - The 18 development games never reach some order-dependent steps, so the property test passed while

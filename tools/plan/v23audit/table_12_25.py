@@ -87,7 +87,7 @@ ITEMS = [
     (O, 'keys, flow = v2.rule_keys(view, exclusions=True, parts=True), v23_lone.Flow(nodes)', {'True': s(KEYWORD)}),
     (O, 'if len(others) == 1 and others & effects and len(writers) == 1:', {'1': s(ONE)}),
     # pieces 14 to 18 (2026-12-26, #660)
-    (O, 'PULLED_OUT = 0.08', {'0.08': ('varied', 'part of choice:o_within_their_user',
+    (O, 'PULLED_OUT = 0.06', {'0.06': ('varied', 'part of choice:o_within_their_user',
                                        'docs/paper-a/runs/unexamined/README.md', '')}),
     (O, 'uses[name].append((k, t[0] == name and len(f) > 3 and len(t) == _arity(forms, defs, name)))', {
         '3': s(FORM + ': a rule with a condition beside this one')}),
@@ -118,8 +118,47 @@ ITEMS = [
     (O, "roles = {n.node_id for n in nodes if n.head_kind == 'role' or n.head_kind == 'derived' and len(n.raw) == 3", {
         '3': s(FORM + ': a rule with one condition')}),
     (O, 'and sum(m.head_predicate == n.head_predicate for m in nodes) == 1}', {'1': s(ONE)}),
-    (ME, 'return v23_order.with_twins(out, inside, nodes, copies=False)', {'False': s(KEYWORD)}),
+    (ME, 'out = v23_order.with_twins(out, inside, nodes, copies=False)', {'False': s(KEYWORD)}),
     (ME, 'lone = lambda g: {s for x in g.groups if len(x) == 1 for s in x}', {'1': s('a statement alone')}),
+    (ME, 'def reading(own=frozenset(), tables=False):', {'False': s(KEYWORD)}),
+    (ME, 'many = len(own) >= v23_order.PULLED_OUT * rules and (every or any(len(c) > 2 and c & set(own) for c in alike))', {
+        '2': ('varied', 'part of choice:o_within_their_user', 'docs/paper-a/runs/unexamined/README.md', '')}),
+    (ME, 'own = v23_order.within_their_user(plain, tables=True)[1]', {'True': s(KEYWORD)}),
+    (ME, 'every, group, _copies = reading(frozenset(plain[i][1][0] for i in own), tables=True)', {'True': s(KEYWORD)}),
+    (O, 'def within_their_user(forms, only=None, tables=False):', {'False': s(KEYWORD)}),
+    (O, 'if len(d) > 1 and d <= facts and len(home) == 1 and users & home[0]:', {
+        '1': s('a table has more than one fact, so it is a group and not a statement alone; ' + ONE)}),
+    (O, 'if g != home[0] and 2 * len(users & g) > len(users):', {
+        '2': ('varied', 'part of choice:o_strangers_home', 'docs/paper-a/runs/unexamined/README.md', '')}),
+    # the order of a helper's arguments (`ArgumentOrders`)
+    (O, 'TURNS = 200', {'200': ('varied', 'part of choice:o_argument_orders', 'docs/paper-a/runs/unexamined/README.md', '')}),
+    (O, 'TRIALS = 1000', {'1000': ('varied', 'part of choice:o_argument_orders',
+                                   'docs/paper-a/runs/unexamined/README.md', '')}),
+    (O, "def __init__(self, forms, named=lambda name: name.startswith('r:')):", {
+        "'r:'": s('the mark of a defined relation in `category_names`')}),
+    (O, 'self.free[k] = {frozenset(p) for p in self.parts[k] if len(p) > 1}', {'1': s(MANY)}),
+    (O, 'return any(len(p) > 1 and frozenset(p) not in self.free[k] for p in self.parts[k])', {'1': s(MANY)}),
+    (O, 'if all(len(s) == 1 for s in slots):', {'1': s('every argument is told apart already')}),
+    (O, "by[repr(sorted(seen[x])) if len(slot) > 1 else ''].append(x)", {'1': s(MANY)}),
+    (O, 'if len(split[self.kind[k]]) == 1:', {'1': s('still one kind: nothing was told apart')}),
+    (O, 'return go(orders, 0)', {'0': s('from the first step')}),
+    (O, 'upto = [{x: max([n for y, n in level[:i + 1] if y == x] or [0]) for x in kinds} for i in range(len(level))]', {
+        '0': s('no place is fixed yet')}),
+    (O, 'if all(len(m) <= 2 for m in members.values()):', {
+        '2': s('an original and its copy; more of one kind that call each other take too long and are not compared')}),
+    (O, 'if any(len(m) == 2 for m in members.values()) and all(len(m) <= 2 for m in members.values()):', {
+        '2': s('an original and its copy, as above')}),
+    (O, 'm = todo.pop(0)', {'0': s('first in, first out: a called relation comes after its caller')}),
+    (O, 'for x, y in itertools.combinations(range(begin, begin + len(part)), 2):', {'2': s('every pair')}),
+    (O, 'alone = exchange(k, x, y, True) if len(orders) > 1 else None', {
+        '1': s('with one relation the joint search is the same search'), 'True': s(KEYWORD)}),
+    (O, 'own = [p for p in sorted(maps[0]) if p < maps[0][p]] if len(maps) == 1 else sorted(', {
+        '1': s('two blocks change places: one exchange')}),
+    (O, 'said = 1', {'1': s('the empty product')}),
+    (O, 'return sets, (blocks, () if len(every) in (1, said) or len(every) > self.TURNS else tuple(sorted(every)))', {
+        '1': s('only the order as it is')}),
+    (O, "('and',) + tuple(args[i] for i in part) if len(part) > 1 else args[part[0]] for part in self.parts[k]]))", {
+        '1': s(MANY)}),
 ]
 
 

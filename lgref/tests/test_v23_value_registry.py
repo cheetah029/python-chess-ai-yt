@@ -5,6 +5,7 @@ rewrites is registered with exactly one class, and each 'varied' entry names a r
 The traced line set is stored in the registry (tools/plan/v23audit/trace.py measured it). These
 tests re-read the source, so a new constant, a moved line or a missing record fails here.
 """
+import ast
 import json
 import os
 import sys
@@ -80,6 +81,10 @@ def test_the_amendments_decisions_are_registered(registry):
     # every function of the amendment's module is some entry's place, or only plumbing of the scope
     import nodes as nd
     named = {f for d in amendment.AMENDMENT.values() for _p, f in d['places']}
+    with open(os.path.join(REPO, amendment.O), encoding='utf-8') as handle:         # a class stands for all in it
+        classes = [c for c in ast.parse(handle.read()).body if isinstance(c, ast.ClassDef) and c.name in named]
+    assert [c.name for c in classes] == ['ArgumentOrders']
+    named |= {f.name for c in classes for f in ast.walk(c) if isinstance(f, ast.FunctionDef)}
     listed = {f for f, _a, _b, _h, ran in nd.functions(amendment.O, set(registry['lines'][amendment.O])) if ran}
     helpers = {'active', 'scope', '_sha', '_head_name', '_remap', '_ranked_class', 'node_id'}
     inner = {'add', 'leaf', 'walk', 'tied', 'split', 'step', 'one_way', 'best', 'text', 'link', 'build', 'head',
