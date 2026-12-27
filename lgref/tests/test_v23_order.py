@@ -1550,7 +1550,17 @@ LINES = """
     # the definition stays apart from most endings as from a few (kriegtictactoe `inline`), also when a few come in
     ('', [(0, 1, 2, 3, 6), (4, 5, 7)], [(0, 1), (2, 3, 4, 5, 6, 7)]),
     ('low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))',
-     [(0, 1, 2, 3, 6), (4, 5, 7, 8, 9)], [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9)]),
+     [(0, 1, 2, 3, 6), (4, 5, 7, 8, 9)], [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9)]),   # no ending uses `low`: not set apart
+    # a definition spread over the groups that are joined is not cut
+    ('line(W) :- true(cell(3, W)) & true(cell(4, W))\n terminal :- line(c)',
+     [(0, 1, 2, 3, 6), (4, 5, 7, 8, 9)], [(0, 1, 8), (2, 3, 4, 5, 6, 7, 9)]),
+    ('goal(red, 0) :- line(b)\n terminal :- line(c)', [(0, 2, 3, 8), (1, 4, 5, 6, 7, 9)],
+     [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9)]),
+    # whose turn it is stood with the endings: it is no definition they rest on (dobutsu_shogi `unfold_cases`)
+    ('legal(P, noop) :- other(P, Q) & true(turn(Q))\n next(turn(Q)) :- other(P, Q) & true(turn(P))\n'
+     'other(red, blue)\n other(blue, red)\n goal(P, 0) :- other(P, Q) & line(Q)\n goal(P, 1) :- line(P)\n'
+     'goal(P, 2) :- line(P)', [(0, 1), (2, 3, 8, 9, 10, 11, 12, 13, 14), (4, 5, 6, 7)],
+     [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)]),
     ('', [(0, 1, 2, 3, 4, 5, 6, 7)], None),                                    # nothing is joined: left as it is
     ('other :- open', [(0, 1, 4, 5, 6, 7), (2, 3), (8,)], [(0, 1, 4), (2, 3, 5, 6, 7), (8,)]),
     # no helper in common

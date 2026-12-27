@@ -1643,11 +1643,13 @@ def join_endings(view, groups):
     """Piece 12: groups of two or more that are mostly `terminal` and `goal` statements and share a helper are one
     group, and it takes in the endings of a group that is mostly other statements, if one of them uses a helper
     that it uses: "a line ends the game" and "a line wins" are one ending, and the definition of a line stays
-    apart, whether it stood with a few endings or with most of them (then only if anything is joined, and if it is
-    more than one rule: a group no other ending joins is left as it is). A helper without arguments that only endings use (`open`: the board is not full) goes with them, and
-    counts as part of the ending in a group with two or more endings. Not if a single statement would be left, or
-    if two such groups that share nothing could take them. All decided on the groups as given; read in `view`,
-    where a helper that only repeats `true` is none."""
+    apart, whether it stood with a few endings or with most of them. In the second case what stood with the endings is
+    set apart only if the endings rest on all of it (no move, no state fact), in one piece if a definition was spread
+    over groups that are joined, and not if it is a single rule or mere names; and a group that nothing joins is left
+    as it is. A helper without arguments that only
+    endings use (`open`: the board is not full) goes with them, and counts as part of the ending in a group with two or
+    more endings. Not if a single statement would be left, or if two such groups that share nothing could take them.
+    All decided on the groups as given; read in `view`, where a helper that only repeats `true` is none."""
     ends = {n.node_id: n for n in view if n.head_kind in ('terminal', 'goal')}
     groups = [frozenset(g) for g in groups]
     helpers = {n.head_predicate for n in view if n.head_kind == 'derived'}
@@ -1689,15 +1691,28 @@ def join_endings(view, groups):
             near[0].append(go)
             g = g - go
         out.append(g)
-    one_rule = _one_rule(view)
+    one_rule, mere, name = _one_rule(view), _mere_names(view)[1], {n.node_id: _head_name(n.raw) for n in view}
+    defs = collections.defaultdict(set)
+    for n in view:
+        if n.head_kind in ('derived', 'fact'):
+            defs[n.head_predicate].add(n)
+
+    def behind(g):
+        """The definitions that the endings in `g` rest on, those behind other definitions among them."""
+        todo, seen = [ends[s] for s in g & set(ends)], set()
+        while todo:
+            new = set(todo.pop().body_predicates) & set(defs) - seen
+            seen |= new
+            todo += [n for p in new for n in defs[p]]
+        return {n.node_id for p in seen for n in defs[p]}
     for h in joined:
         ending, parts = h[0].union(*h[2:]), [g for g in homes if g <= h[0]]
-        for g in parts if len(parts) + len(h[2:]) > 1 else ():
-            left = g - set(ends) - facts(g)
-            if len(left) > 1 and not one_rule(left):
-                ending -= left
-                out.append(left)
-        out.append(ending)
+        apart, keep = [], set(ends) | facts(ending)
+        for left in (g - keep for g in parts) if len(parts) + len(h[2:]) > 1 else ():
+            same = [d for d in apart if {name[s] for s in d} & {name[s] for s in left}]
+            apart = [d for d in apart if d not in same] + [left.union(*same)]     # a definition is not cut
+        apart = [d for d in apart if len(d) > 1 and d <= behind(ending) and not d <= mere and not one_rule(d)]
+        out += [*apart, ending.difference(*apart)]
     return out
 
 
@@ -2021,11 +2036,14 @@ def serve(nodes, groups):
 
 
 def _defines(node):
-    """What a statement is a case of: one state fact's `next` or `init` rules, one kind of move, or one relation."""
+    """What a statement is a case of: one state fact's `next` or `init` rules, one kind of move, or one relation. Rules
+    about any fact, or any move, whatever (`next(F) :- ...`) are cases of one definition: a variable's name says
+    nothing."""
     name, last = _head_name(node.raw), _head(node)[-1]
     if name not in ('next', 'init', 'legal') or len(_head(node)) == 1:
         return name, None
-    return name, last[0] if isinstance(last, tuple) else last
+    last = last[0] if isinstance(last, tuple) else last
+    return name, '?' if last.startswith('?') else last
 
 
 def strangers_home(nodes, groups):

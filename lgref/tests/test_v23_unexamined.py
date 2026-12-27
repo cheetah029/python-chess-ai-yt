@@ -529,6 +529,24 @@ def test_a_definition_written_in_more_cases_has_no_more_votes_for_a_table():
     assert _groups('strangers_home', text, split) == [(0, 1), (2, 3, 6, 7, 8), (4, 5, 9, 10)]
 
 
+@pytest.mark.parametrize('one, two', [('next(F) :- does(P, F)', 'next(G) :- true(G)'),
+                                      ('legal(P, M) :- free(M)', 'legal(P, N) :- late(N)')])
+def test_the_name_of_a_variable_makes_no_definition(one, two):
+    """Found by review: rules about any fact or any move counted as one definition or two by the variable's name."""
+    text = """
+        other(w, b)
+        other(b, w)
+        legal(P, go(X)) :- other(P, Q) & true(at(X, Q))
+        goal(P, 1) :- other(P, Q) & true(at(1, Q))
+        %s & other(P, Q)
+        %s & other(P, Q)
+        terminal :- other(P, Q)
+    """
+    groups = [(0, 1, 2, 3), (4, 5, 6)]
+    for again in (two, two.replace('G', 'F').replace('N', 'M')):
+        assert _groups('strangers_home', text % (one, again), groups) == groups     # two definitions against two
+
+
 def test_what_a_statement_is_a_case_of():
     text = """
         next(cell(X, P)) :- does(P, mark(X))
