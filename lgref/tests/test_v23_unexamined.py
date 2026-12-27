@@ -1149,7 +1149,21 @@ def test_a_symmetric_table_gives_one_form_in_any_order(seed):
     (rule,) = {new[k] for k in case.values()}
     here, there = rule[1][2][1:]
     assert len(case) == 3 and {g for g in rule[2:] if g[0].startswith('r:')} == {
-        ('r:adj', here, there), ('r:link', here, there)}
+        ('r:adj', here, there), ('r:link', here, there), ('r:adj', there, here), ('r:link', there, here)}
+
+
+@pytest.mark.parametrize('name', ['at', 'zat'])
+def test_names_do_not_decide_how_a_symmetric_table_is_read(name):
+    new, case = _fold('\n'.join(['adj(%s, %s)' % (a, b) for a, b in ('ab', 'ba', 'bc', 'cb')] + [
+        'next(hot) :- true(%s(%s)) & true(gold(%s))' % (name, a, b) for a, b in ('ab', 'ba', 'bc', 'cb')]))
+    (rule,) = {new[k] for k in case.values()}
+    assert len(case) == 3 and sum(g[0] == 'r:adj' for g in rule[2:]) == 2
+
+
+def test_a_table_with_many_columns_takes_no_long_time():
+    rows, start = [', '.join('c%d%d' % (i, k) for k in range(8)) for i in range(6)], time.process_time()
+    assert len(_fold('\n'.join(['wide(%s)' % x for x in rows] + ['next(p(%s)) :- true(on)' % x for x in rows]))[1]) == 5
+    assert time.process_time() - start < 5
 
 
 def test_many_lines_of_three_take_no_long_time():

@@ -2207,17 +2207,26 @@ def _cases(size):
 def _in_own_order(rule, size):
     """(`rule` with its case variables numbered as the rule itself tells them apart, all ways to give the columns of the
     table these numbers that leave this rule). Names decide only between orders that are the same without them."""
+    cases = _cases(size)
+
     def nameless(term):
         if not isinstance(term, tuple):
             return term if term.startswith(('?', 'case ')) else '#'
-        return (term[0][:2] if isinstance(term[0], str) and term[0][1:2] == ':' else nameless(term[0]) if isinstance(
-            term[0], tuple) else term[0],) + tuple(map(nameless, term[1:]))
+        name = nameless(term[0]) if isinstance(term[0], tuple) else term[0][:2] if term[0][1:2] == ':' else term[0]
+        return (name,) + tuple(map(nameless, term[1:]))
 
     def told(turn):
-        fixed = _put(rule, dict(zip(_cases(size), ('case %d' % n for n in turn))))
+        fixed = _put(rule, dict(zip(cases, ('case %d' % n for n in turn))))
         return _normal_text(nameless(fixed)), _normal_text(fixed)
-    ways = sorted((told(turn), turn) for turn in itertools.permutations(range(size)))
-    return _put(rule, dict(zip(_cases(size), (_cases(size)[n] for n in ways[0][1])))), [
+    alike = collections.defaultdict(list)                   # what the rule says of one column -> the columns
+    for n, x in enumerate(cases):
+        alike[_normal_text(nameless(_put(rule, {x: 'case x'})))].append(n)
+    turns = []
+    for order in itertools.product(*(itertools.permutations(alike[key]) for key in sorted(alike))):
+        order = [n for part in order for n in part]         # the columns by their numbers
+        turns.append(tuple(map(order.index, range(size))))
+    ways = sorted((told(turn), turn) for turn in turns)
+    return _put(rule, dict(zip(cases, (cases[n] for n in ways[0][1])))), [
         turn for said, turn in ways if said == ways[0][0]]
 
 
@@ -2230,7 +2239,8 @@ def fold_cases(forms):
     variables for the constants of one row of a table; then every row of the table must give one of the rules there are,
     and another one each time. Tables have three rows or more: two rules for two players are also how one writes them at
     first. A fact of a relation that is no keyword can be a case too. A set of cases that fits in two ways, or shares a
-    rule with a set that is as large, stays as it is. Every table that fits is a condition."""
+    rule with a set that is as large, stays as it is. Every table that fits is a condition, a symmetric one in both
+    directions, so that nothing has to be picked."""
     heads = [(f[1] if f[0] == '<=' else f)[0] if isinstance(f[1] if f[0] == '<=' else f, tuple) else '' for f in forms]
     ruled = {name for name, f in zip(heads, forms) if f[0] == '<='}
     tables = collections.defaultdict(set)
@@ -2271,22 +2281,23 @@ def fold_cases(forms):
                         continue                            # a table with the same rows is no case of it
                     key = rows, _normal_text(_put(rule, {x: x[1:] for x in _cases(size)}))
                     if key not in tried:
-                        tried[key] = instances(rule, rows)
+                        made = instances(rule, rows)
+                        tried[key] = made and (made,) + _in_own_order(rule, size)
                     if tried[key]:
-                        rule, turns = _in_own_order(rule, size)
-                        _rule, ways = found[tried[key]].setdefault(_normal_text(rule), (rule, {}))
+                        made, rule, turns = tried[key]
+                        _rule, ways = found[made].setdefault(_normal_text(rule), (rule, {}))
                         for turn in turns:                  # the rows, each by the numbers in the rule
                             by_number = frozenset(tuple(x[turn.index(n)] for n in range(size)) for x in rows)
                             for name in names:
-                                listed = ways.setdefault(by_number, {})
-                                listed[name] = min(listed.get(name, turn), turn)
+                                ways.setdefault(by_number, {}).setdefault(name, set()).add(turn)
     new, case = list(forms), {}
     for made, ways in found.items():
         if len(ways) > 1 or any(made & other and len(other) >= len(made) for other in found if other != made):
             continue
         ((rule, ways),) = ways.values()
         every = {name for listed in ways.values() for name in listed}
-        whole_ways = [sorted(listed.items()) for listed in ways.values() if set(listed) == every]
+        whole_ways = [sorted((name, turn) for name, turns in listed.items() for turn in turns)
+                      for listed in ways.values() if set(listed) == every]
         if not whole_ways:
             continue                                        # the tables fit only with their rows matched differently
         first = min(made, key=text.__getitem__)
@@ -2309,8 +2320,8 @@ def read_names(forms):
     "The cell is empty" said by name in several rules is the same as said in full there. Such a helper has one rule with
     one condition, its arguments are different variables, and two rules or more use it as a condition of their own. It
     stays if it names something about the state or the action and only endings use it: "a player is home" is then what
-    the ending is about. It also stays if it is denied somewhere, for itself or through another such name, and its
-    condition says more than its arguments, or is itself a denial or a choice."""
+    the ending is about. It also stays if it is denied somewhere, for itself or through another helper that only names
+    it, and its condition says more than its arguments, or is itself a denial or a choice."""
     defs, use = collections.defaultdict(list), collections.defaultdict(set)
     inside, denied = set(), set()                           # names used inside other conditions; names denied
     for i, f in enumerate(forms):
