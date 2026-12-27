@@ -106,7 +106,8 @@ docs/paper-a/runs/unexamined/):
 16. A helper nothing in its group uses, and that uses nothing there, goes where it is used (`strangers_home`).
 17. A near-copy of a relation, and a helper that is only ever denied, go to the one rule they serve (`serve`).
 18. Conditions pulled out of a rule under a name of their own are read inside it (`within_their_user`), if they are
-   PULLED_OUT of the rules or more, or if one of them ended up away from its rule before large groups are divided.
+   PULLED_OUT of the rules or more, or if one of them ended up away from its rule before large groups are divided. In
+   the first case equal ones are not taken for copies of one helper, and conditions on tables count too.
 Pieces 16 and 17, and `join_endings`, see through mere names (`_uses`).
 """
 import collections
@@ -121,9 +122,9 @@ START_ROUNDS = 2
 SUBJECT_FLOOR = 4
 PARTS_FLOOR = 3
 FAMILY_MOVES = 3
-#: Share of the rules that are plain one-use helpers (`within_their_user`) from which they are read inside their
-#: rules. In 27 hand-written games it is 0.053 at most, in most of them 0.
-PULLED_OUT = 0.08
+#: Share of the rules that are plain one-use helpers (`within_their_user`, equal ones counted each) from which they are
+#: read inside their rules. In 27 hand-written games it is 0.053 at most, in most of them 0.
+PULLED_OUT = 0.06
 LARGE = 30
 #: Forms whose parts have no order.
 UNORDERED = ('and', 'or', 'distinct')
@@ -716,14 +717,15 @@ def _normal_text(form):
     return repr(canonical_body(form[1], form[2:]) if form[0] == '<=' else form)
 
 
-def without_copies(forms):
+def without_copies(forms, own=frozenset()):
     """(`forms` with one name for each helper and its copies, {position: position of the statement that then says the
     same}). A helper written twice under two names is one definition, so it is read once: the callers of either then
     share it, as they do where it is written once. A table (facts only) counts too, and so does any statement written
     twice. Conditions that one rule alone states through a name, and nothing else in its body, are that rule's own: such
     names stay apart for different rules, or two rules that happen to ask the same would be tied together. `forms` have
     their names in categories (`category_names`). The order in which a helper lists its arguments does not matter
-    (`argument_orders`): a copy that lists them differently is found, and its callers then use the first one's order."""
+    (`argument_orders`): a copy that lists them differently is found, and its callers then use the first one's order.
+    The helpers in `own` are conditions of one rule each, however many say the same."""
     order, written = argument_orders(forms), forms
     forms = [_reorder(f, order) for f in forms]
     defs, callers = collections.defaultdict(set), collections.defaultdict(set)
@@ -739,6 +741,8 @@ def without_copies(forms):
     def stated_for(name):
         """The one rule that states conditions through `name` alone, once copies share a name, or None."""
         rules = {_normal_text(_rename(forms[i], rep)) for i in callers[name]}
+        if name in own:
+            return min(rules)
         rule = forms[min(callers[name])] if len(rules) == 1 else ()
         return rules.pop() if len(rule) == 3 and rule[2][0] == name and any(
             forms[i][0] == '<=' for i in defs[name]) else None
@@ -763,14 +767,14 @@ def without_copies(forms):
     return ([_reorder(f, back) for f in new] if twin else written), twin
 
 
-def within_their_user(forms, only=None):
+def within_their_user(forms, only=None, tables=False):
     """(`forms` with each helper that has one rule and one use read inside the rule that uses it, {position of the
     helper's rule: position of that rule}): conditions pulled out of a rule under a name are still that rule's. The use
     is one condition beside others, not under `not` or `or`; a helper that is all its user asks for is a case of it,
-    such as a row for a line, and stays. So do a helper with a condition on the move itself, also through a
-    name for a move, which is about that move, and one that
-    depends on neither the position nor the turn, which is a table ("a card is a rank and a suit"). The arguments of the
-    helper's head are different variables."""
+    such as a row for a line, and stays. So do a helper with a condition on the move itself, also through a name for a
+    move, which is about that move, and one that depends on neither the position nor the turn, which is a table ("a card
+    is a rank and a suit"). The arguments of the helper's head are different variables. With `tables`, conditions on
+    tables are read inside too, if shared variables link them (`_linked`)."""
     defs, uses = collections.defaultdict(list), collections.defaultdict(list)
     for i, f in enumerate(forms):
         defs[(f[1] if f[0] == '<=' else f)[0]].append(i)
@@ -797,8 +801,8 @@ def within_their_user(forms, only=None):
         f = forms[i]
         if name.startswith('r:') and not more and f[0] == '<=' and len(uses[name]) == 1:
             (k, beside), args = uses[name][0], f[1][1:]
-            if beside and len(set(args)) == len(args) and name in changing and not any(map(_has_move, f[2:])) \
-                    and not moving & set(_names_of(f[2:])) \
+            if beside and len(set(args)) == len(args) and (tables and _linked(f[2:]) or name in changing) \
+                    and not any(map(_has_move, f[2:])) and not moving & set(_names_of(f[2:])) \
                     and all(isinstance(t, str) and t.startswith('?') for t in args):
                 inside[i] = k
 
@@ -829,6 +833,17 @@ def within_their_user(forms, only=None):
         return out
     return ([f[:2] + tuple(read(f[2:], '')) if f[0] == '<=' else f for f in forms],
             {i: after(i)[-1] for i in inside})
+
+
+def _linked(body):
+    """Whether shared variables link all of `body`: "a card is a suit and a rank" is a thing made of two parts, not a
+    condition."""
+    sets = [_variables(g, set()) for g in body]
+    seen, left = set(sets[0]), sets[1:]
+    while any(s & seen for s in left):
+        seen |= set().union(*(s for s in left if s & seen))
+        left = [s for s in left if not s & seen]
+    return not left
 
 
 def _arity(forms, defs, name):
@@ -1647,7 +1662,9 @@ def strangers_home(nodes, groups):
     """Piece 16: a whole helper that nothing in its group uses and that uses nothing defined there only happens to read
     a state fact its group writes. It goes to the group with more than half of its users ("which pieces a queen may
     manipulate" belongs with manipulating, not with the marks of what moved); with its users spread over the groups, to
-    a table it uses that is a group of its own, if there is one such table. A helper about a move goes too: what a
+    a table it uses that is a group of its own, if there is one such table. First, a table of two facts or more that a
+    rule in its group uses, but that has more than half of its users in one other group, becomes a group of its own: two
+    rules need it, and taking one of them away must not take it from the other. A helper about a move goes too: what a
     capture takes belongs with what is gained by it. Not so a helper without arguments that reads only facts its group
     writes: "this position came before" stays with the record of positions (`place_state_helpers`). Decided on the
     groups as given, in rounds, until nothing changes or a grouping comes back."""
@@ -1661,6 +1678,11 @@ def strangers_home(nodes, groups):
             use[name].add(s)
             call[s].add(name)
     groups, seen, one_rule = [frozenset(g) for g in groups], [], _one_rule(nodes)
+    for name, d in defs.items():                # a table two rules need, and another one more: a group of its own
+        users, home = use[name] - d, [g for g in groups if d <= g]
+        if len(d) > 1 and d <= facts and len(home) == 1 and users & home[0] and not one_rule(home[0] - d) \
+                and any(g != home[0] and 2 * len(users & g) > len(users) for g in groups):
+            groups = [g - d if g == home[0] else g for g in groups] + [frozenset(d)]
     mere = _mere_names(nodes)[1]                # no company: a definition with only such beside it is a whole group
     while set(groups) not in seen:
         seen.append(set(groups))

@@ -1242,31 +1242,44 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     outside the scope is over other ids and another start order."""
     from lgref.identify import v23, v23_order
     with v23_order.scope():
-        named, twin = v23_order.without_copies(v23_order.category_names([n.raw for n in nodes]))
-        once = [i for i in range(len(nodes)) if i not in twin]              # positions in the caller's order
-        every = v23_order.within_their_user([named[i] for i in once])[1]        # helper -> its one rule
+        plain = v23_order.category_names([n.raw for n in nodes])
 
-        def read_with(only):
-            """The grouping with the helpers `only` read inside their rule, and each put beside it."""
-            read, inside = v23_order.within_their_user([named[i] for i in once], only)
-            inside = {once[i]: once[k] for i, k in inside.items()}
-            forms, order = v23_order.standard_form([f for i, f in zip(once, read) if i not in inside])
-            kept, ranked = [i for i in once if i not in inside], v23_order.ranked_nodes(forms)
-            out = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
-            out = v23_order.map_back(out, ranked, [nodes[kept[i]] for i in order])
-            return v23_order.with_twins(out, inside, nodes, copies=False)
-        grouping, ids = read_with(frozenset()), [nodes[i].node_id for i in once]
-        many = every and len(every) >= v23_order.PULLED_OUT * sum(named[i][0] == '<=' for i in once)
-        near = grouping.info['undivided']
+        def reading(own=frozenset(), tables=False):
+            """({helper that is a condition of one rule: that rule}, how to group with some of them read inside it), as
+            the caller's positions. `own`: helpers not to be taken for copies."""
+            named, twin = v23_order.without_copies(plain, own)
+            once = [i for i in range(len(nodes)) if i not in twin]
+
+            def within(only=None):
+                read, inside = v23_order.within_their_user(
+                    [named[i] for i in once], only and {k for k, i in enumerate(once) if i in only}, tables)
+                return read, {once[i]: once[k] for i, k in inside.items()}
+
+            def group(only):
+                """The grouping with the helpers `only` read inside their rule, and each put beside it."""
+                read, inside = within(only) if only else ([named[i] for i in once], {})
+                forms, order = v23_order.standard_form([f for i, f in zip(once, read) if i not in inside])
+                kept, ranked = [i for i in once if i not in inside], v23_order.ranked_nodes(forms)
+                out = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
+                out = v23_order.map_back(out, ranked, [nodes[kept[i]] for i in order])
+                out = v23_order.with_twins(out, inside, nodes, copies=False)
+                return v23_order.with_twins(out, twin, nodes)
+            return within()[1], group
+        every, group = reading()
+        grouping, ids = group(frozenset()), [n.node_id for n in nodes]
+        near, rules = grouping.info['undivided'], sum(f[0] == '<=' for f in plain)
+        many = every and len(v23_order.within_their_user(plain)[1]) >= v23_order.PULLED_OUT * rules
         if many or any(not any(ids[i] in g and ids[k] in g for g in near) for i, k in every.items()):
             # many such helpers, or one that the grouping took from its rule: conditions pulled out of the rules under
-            # names of their own have changed what looks alike, so they are all read inside; not if that leaves a
+            # names of their own have changed what looks alike, so they are all read inside; not if that leaves another
             # statement alone
-            whole = read_with(frozenset(every))
+            if many:
+                own = v23_order.within_their_user(plain, tables=True)[1]
+                every, group = reading(frozenset(plain[i][1][0] for i in own), tables=True)
+            whole = group(frozenset(every))
             lone = lambda g: {s for x in g.groups if len(x) == 1 for s in x}
             if lone(whole) <= lone(grouping):
                 grouping = whole
-    grouping = v23_order.with_twins(grouping, twin, nodes)
     place = {n.node_id: k for k, n in enumerate(nodes)}
     grouping.node_ids = sorted(grouping.node_ids, key=place.__getitem__)       # the caller's order
     # the display notes name groups by number: made again from the final groups, in the caller's names

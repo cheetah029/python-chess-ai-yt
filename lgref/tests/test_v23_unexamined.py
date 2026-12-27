@@ -484,3 +484,42 @@ def test_groups_do_not_depend_on_the_order_of_a_helpers_arguments(seed):
     at = {n.node_id: i for i, n in enumerate(nodes)}
     got = {frozenset(at[s] for s in g) for g in methods.run('lgref_v23', nodes, seed=0).groups}
     assert got == _run(text)[1]
+
+
+# ---- a table that two rules need, and many pulled-out conditions ----------------------------------
+
+def test_a_table_two_rules_need_is_a_group_of_its_own():
+    """othello4: the opponent table sat with the scoring, so deleting the scoring lifted it from the flipping rules."""
+    text = """
+        other(w, b)
+        other(b, w)
+        goal(P, 100) :- other(P, Q) & beaten(Q)
+        goal(P, 0) :- beaten(P)
+        next(cell(X, P)) :- does(P, flip(X)) & other(P, Q) & true(cell(X, Q))
+        legal(P, flip(X)) :- true(cell(X, Q)) & other(P, Q)
+        beaten(P) :- ~true(cell(1, P))
+    """
+    assert _groups('strangers_home', text, [(0, 1, 2, 3, 6), (4, 5)]) == [(0, 1), (2, 3, 6), (4, 5)]
+    here = text + "        goal(P, 50) :- other(P, Q) & ~beaten(P) & ~beaten(Q)\n"      # as many users here
+    assert _groups('strangers_home', here, [(0, 1, 2, 3, 6, 7), (4, 5)]) == [(0, 1, 2, 3, 6, 7), (4, 5)]
+
+
+def test_conditions_on_tables_are_read_inside_only_if_asked_and_linked():
+    forms = clauses.normalize(parse_infix("""
+        legal(P, go(X, Y)) :- true(control(P)) & lands(X, Y) & card(X, Y)
+        lands(X, Y) :- to(X, Z) & board(Z, Y)
+        card(X, Y) :- suit(X) & rank(Y)
+        to(1, 2)
+        board(2, 3)
+    """))
+    with v23_order.scope():
+        named = v23_order.category_names([n.raw for n in forms])
+        assert v23_order.within_their_user(named)[1] == {}
+        assert v23_order.within_their_user(named, tables=True)[1] == {1: 0}
+
+
+@pytest.mark.parametrize('game', ['tricks_mini', 'breakthrough', 'nim'])
+def test_pulling_conditions_out_or_copying_helpers_changes_no_group(game):
+    from lgref.bench import experiments
+    rows = experiments.invariance_rows([game], ['lgref_v23'], seeds=(0,), rewrite_names=['extract', 'duplicate'])
+    assert [r['f1'] for r in rows] == [1.0, 1.0]
