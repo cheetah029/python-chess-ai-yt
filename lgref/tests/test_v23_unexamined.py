@@ -669,6 +669,18 @@ def test_near_copies_under_knows_are_found_in_any_order(order):
     assert _aliases(text) == {'fullbut': 'full', 'surebut': 'sure'}
 
 
+def test_a_move_with_the_name_of_a_near_copy_is_no_call_of_it():
+    """Royal Chess's own names: reading the move as a call with too few arguments crashed."""
+    text = """
+        full(X) :- true(cell(X, P)) & on(P)
+        fullbut(E, X) :- true(cell(X, P)) & on(P) & distinct(X, E)
+        go(X) :- full(X) & does(P, fullbut(X))
+        gobut(E, X) :- fullbut(E, X) & does(P, fullbut(X))
+        gone(E, X) :- fullbut(E, X) & does(P, full(X))
+    """
+    assert _aliases(text) == {'fullbut': 'full', 'gobut': 'go'}
+
+
 def test_a_base_written_twice_still_has_its_near_copy():
     """Royal Chess has five near-copies; two were lost because their base stands there twice."""
     text = """
