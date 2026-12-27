@@ -148,6 +148,15 @@ exactly: a case is generalized over a row of a table, and every row must then gi
 Shares of rules with a condition that are folded: Royal Chess .010; the 18 originals and their 16 other rewordings 0; `case_split` .057 and
 more wherever a table of three rows is written out. Every cutoff from .011 to .057 therefore gives the same groups.
 
+**Names of single conditions** (piece 21, `read_names`), found the same way. Shares of rules with a condition: `share_condition` .231 to .405;
+nim `keyword_reads` .250; every original and every other rewording at most .160.
+
+| form | `share_condition`, seed 0 |
+|---|---|
+| all such names read | breakthrough, breakthrough5, light_cycles_3p, tricks_mini, homestead 1; corridor -.027, race_dice -.028 |
+| names that only endings use stay | corridor 1, race_dice .981; the breakthroughs back to .967 |
+| **the same, but only names of a state or an action stay** | **1 on all 18 games** |
+
 **More than half of the users** (piece 16). On 17 development games and Royal Chess, every helper that moves has at least 76% of its users in one
 group, so one half, two thirds and three quarters give the same moves. At one third two more would move (`friend_at` in Royal
 Chess, 46%; `dicein` in race_dice, 40%), each a helper that several rules share.

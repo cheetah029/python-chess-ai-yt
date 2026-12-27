@@ -987,7 +987,7 @@ def test_the_cases_of_a_table_are_read_as_one_rule():
     drops, lows = {i for i in range(6, 9)}, {i for i in range(9, 12)}
     assert set(case) | set(case.values()) == drops | lows
     (drop,), (low,) = ({case[i] for i in case if i in s} for s in (drops, lows))
-    assert [g for g in new[drop] if g[0].startswith('r:')] == [('r:col', '?case0')]
+    assert [g for g in new[drop] if g[0].startswith('r:')] == [('r:col', '?#case0')]
     cells = [g[1] for g in new[low][2:] if g[0] == 'true']
     (table,) = [g for g in new[low][2:] if g[0] == 'r:up']
     assert {c[2] for c in cells} == set(table[1:])
@@ -1085,8 +1085,80 @@ def test_names_of_single_conditions_are_read_as_the_conditions():
             .replace('turn(P) & mine(P, X)', 'true(control(P)) & true(cell(X, P))')
             .replace('turn(P) & ~some', 'true(control(P)) & ~some')
             .replace('mine(P, X) & ~blank(X)', 'true(cell(X, P)) & ~true(cell(X, e))')
-            .replace('also(Q) & some', 'true(control(Q)) & some')))])
+            .replace('also(Q) & some & some', 'true(control(Q)) & some')))])
         assert [new[i] for i in range(6, 13)] == full[6:13]
+
+
+def _read(text):
+    nodes = clauses.normalize(parse_infix(text))
+    with v23_order.scope():
+        return v23_order.read_names(v23_order.category_names([n.raw for n in nodes]))
+
+
+def test_a_denied_name_for_a_name_that_says_more_stays():
+    """`~anyone(X)` through `a`: read as `~true(cell(X, Y))`, the rule asked for one Y that is not there."""
+    new, users = _read("""
+        b(X) :- true(cell(X, Y))
+        a(X) :- b(X)
+        next(p(X)) :- true(q(X)) & ~a(X)
+        next(r(X)) :- true(q(X)) & ~a(X)
+        next(s(X)) :- true(q(X)) & b(X)
+    """)
+    assert users == {1: {2, 3}}                             # `a` is read as `b`, `b` stays
+    assert new[2][-1][0] == 'not' and new[2][-1][1][0] == 'r:b'
+
+
+def test_names_in_a_circle_and_variables_with_odd_names():
+    assert _read("""
+        up(P, Q) :- pair(Q, P, P)
+        pair(P, Q, R) :- up(P, Q)
+        terminal :- up(P, Q) & true(on(P, Q))
+        next(on(P, Q)) :- pair(P, Q, P) & true(off)
+    """)[1] == {}
+    new, _users = _read("""
+        b(X) :- true(cell(X, Y))
+        next(p(Name0_Y)) :- true(q(Name0_Y)) & b(X)
+        next(r(X)) :- true(q(X)) & b(X)
+    """)
+    assert len({new[1][1][1][1], new[1][3][1][1], new[1][3][1][2]}) == 3
+
+
+def test_rules_that_differ_only_by_a_name_are_one():
+    from lgref.bench import rewrites
+    with open(catalog.game_path('breakthrough')) as handle:
+        forms = rewrites.rewrite('share_condition', parse_infix(handle.read()), seed=0)[0]
+    twice = next(f for f in forms if f[0] == '<=' and any(g[0] == 'cond_1' for g in f[2:]))
+    call = next(g for g in twice[2:] if g[0] == 'cond_1')
+    full = tuple(('true', ('cell',) + call[1:]) if g is call else g for g in twice)
+    nodes = clauses.normalize(list(forms) + [full])
+    found = methods.run('lgref_v23', nodes, seed=0)
+    first, last = nodes[forms.index(twice)].node_id, nodes[-1].node_id
+    assert set().union(*found.groups) == {n.node_id for n in nodes}
+    assert all((first in g) == (last in g) for g in found.groups)
+    lists = [x for x in found.info['undivided'] if isinstance(x, list)]
+    assert all(len(x) == len(set(x)) for x in lists)
+
+
+@pytest.mark.parametrize('seed', range(4))
+def test_a_symmetric_table_gives_one_form_in_any_order(seed):
+    steps = ('ab', 'ba', 'bc', 'cb')
+    lines = ['%s(%s, %s)' % (t, a, b) for t in ('adj', 'link') for a, b in steps] + [
+        'legal(P, go(%s, %s)) :- true(at(%s)) & ~true(at(%s)) & role(P)' % (a, b, a, b) for a, b in steps]
+    random.Random(seed).shuffle(lines)
+    new, case = _fold('\n'.join(lines))
+    (rule,) = {new[k] for k in case.values()}
+    here, there = rule[1][2][1:]
+    assert len(case) == 3 and {g for g in rule[2:] if g[0].startswith('r:')} == {
+        ('r:adj', here, there), ('r:link', here, there)}
+
+
+def test_many_lines_of_three_take_no_long_time():
+    size, start = 8, time.process_time()
+    text = ['cell(%d, %d)' % (i, j) for i in range(size) for j in range(size)]
+    text += ['line(P) :- ' + ' & '.join('true(c(%d, %d, P))' % (i + a * k, j + b * k) for k in range(3))
+             for i in range(size - 2) for j in range(size - 2) for a, b in ((1, 0), (0, 1), (1, 1))]
+    assert _fold('\n'.join(text))[1] == {}
+    assert time.process_time() - start < 5
 
 
 def test_few_names_stay():

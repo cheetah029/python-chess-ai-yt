@@ -1964,7 +1964,9 @@ Evidence, refused forms, corrections and reviews: `runs/unexamined/README.md`.
 - 19: helpers that are copies or near-copies are found whatever order each lists its arguments in (`ArgumentOrders`);
 - 16 also makes a table that another group needs more than its own a group of its own;
 - 20: cases written out for every row of a table of three rows or more are read as one rule (`fold_cases`), if they are 3% or more of the
-  rules with a condition.
+  rules with a condition;
+- 21: helpers that only name one condition are read as that condition (`read_names`), if they are 20% or more of the rules with a
+  condition.
 
 **Results at 3ec444d** against the version frozen first (4706df0): rewordings, five seeds, 20 better, 282 the same, 4 worse
 (homestead `inline`, `share_condition` and `unfold_cases`, dobutsu_shogi `successor_block`, at most .0073), mean +.0024; order and renaming 0 of

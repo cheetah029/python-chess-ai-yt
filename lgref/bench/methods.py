@@ -1252,6 +1252,8 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             read, names = v23_order.read_names([named[i] for i in once])
             named, names = dict(zip(once, read)), {once[i]: {once[k] for k in ks} for i, ks in names.items()}
             once = [i for i in once if i not in names]
+            again = {once[i]: once[k] for i, k in v23_order.equal_rules([named[i] for i in once]).items()}
+            once = [i for i in once if i not in again]      # they differed only by such a name
             read, cases = v23_order.fold_cases([named[i] for i in once])
             named, cases = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in cases.items()}
             once = [i for i in once if i not in cases]
@@ -1268,7 +1270,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 kept, ranked = [i for i in once if i not in inside], v23_order.ranked_nodes(forms)
                 out = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
                 out = v23_order.map_back(out, ranked, [nodes[kept[i]] for i in order])
-                for other in (inside, cases):               # a case is where the rule it is a case of is
+                for other in (inside, cases, again):        # a case is where the rule it is a case of is
                     out = v23_order.with_twins(out, other, nodes, copies=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False)
                 return v23_order.with_twins(out, twin, nodes)

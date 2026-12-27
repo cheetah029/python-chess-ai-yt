@@ -1232,12 +1232,12 @@ def with_twins(grouping, twin, nodes, copies=True):
         if isinstance(x, (set, frozenset)) and all(isinstance(s, str) for s in x):
             return type(x)(x).union(*(more.get(s, ()) for s in x))
         if isinstance(x, list) and any(isinstance(s, str) and s in more for s in x):
-            return sorted([*x, *(t for s in x for t in more.get(s, ()))])
+            return sorted([*x, *{t for s in x for t in more.get(s, ())}])
         if isinstance(x, (list, tuple)):
             return type(x)(beside(y) for y in x)
         if isinstance(x, dict):
-            return dict({k: beside(v) for k, v in x.items()}, **{t: beside(v) for k, v in x.items()
-                                                                 for t in more.get(k, ())})
+            told = sorted(((k, beside(v)) for k, v in x.items() if more.get(k)), key=lambda kv: repr(kv[1]))
+            return dict({k: beside(v) for k, v in x.items()}, **{t: v for k, v in told for t in more[k]})
         return x
     from lgref.identify.v2 import Candidate
     for part in ('groups', 'core', 'contexts'):
@@ -2199,6 +2199,28 @@ def _put(term, put):
     return (term[0] if isinstance(term[0], str) else _put(term[0], put),) + tuple(_put(x, put) for x in term[1:])
 
 
+def _cases(size):
+    """Variables for the columns of a table. No variable of a game has a `#`."""
+    return tuple('?#case%d' % n for n in range(size))
+
+
+def _in_own_order(rule, size):
+    """(`rule` with its case variables numbered as the rule itself tells them apart, all ways to give the columns of the
+    table these numbers that leave this rule). Names decide only between orders that are the same without them."""
+    def nameless(term):
+        if not isinstance(term, tuple):
+            return term if term.startswith(('?', 'case ')) else '#'
+        return (term[0][:2] if isinstance(term[0], str) and term[0][1:2] == ':' else nameless(term[0]) if isinstance(
+            term[0], tuple) else term[0],) + tuple(map(nameless, term[1:]))
+
+    def told(turn):
+        fixed = _put(rule, dict(zip(_cases(size), ('case %d' % n for n in turn))))
+        return _normal_text(nameless(fixed)), _normal_text(fixed)
+    ways = sorted((told(turn), turn) for turn in itertools.permutations(range(size)))
+    return _put(rule, dict(zip(_cases(size), (_cases(size)[n] for n in ways[0][1])))), [
+        turn for said, turn in ways if said == ways[0][0]]
+
+
 def fold_cases(forms):
     """(`forms` with every set of rules that are the cases of one rule read as that rule, {position of a case: position
     of the rule}), or `forms` as they are if there are few such cases (WRITTEN_OUT).
@@ -2207,8 +2229,8 @@ def fold_cases(forms):
     ..." with the table as a condition: both descriptions allow the same games. A case is made general by putting
     variables for the constants of one row of a table; then every row of the table must give one of the rules there are,
     and another one each time. Tables have three rows or more: two rules for two players are also how one writes them at
-    first. A fact can be a case too. A set of cases that fits in two ways, or shares a rule with a set that is as large,
-    stays as it is. Every table that fits is a condition."""
+    first. A fact of a relation that is no keyword can be a case too. A set of cases that fits in two ways, or shares a
+    rule with a set that is as large, stays as it is. Every table that fits is a condition."""
     heads = [(f[1] if f[0] == '<=' else f)[0] if isinstance(f[1] if f[0] == '<=' else f, tuple) else '' for f in forms]
     ruled = {name for name, f in zip(heads, forms) if f[0] == '<='}
     tables = collections.defaultdict(set)
@@ -2218,36 +2240,57 @@ def fold_cases(forms):
     tables = {k: rows for k, rows in tables.items() if len(rows) > 2}
     whole = [f if f[0] == '<=' else ('<=', f) for f in forms]
     text = [_normal_text(f) for f in whole]
-    at, alike, found = {}, collections.defaultdict(list), collections.defaultdict(dict)
+    same_rows = collections.defaultdict(list)               # rows -> the tables that have them, as listed or turned
+    for k, rows in sorted(tables.items()):
+        same_rows[frozenset(rows)].append(k)
+    at, alike, found, tried = {}, collections.defaultdict(list), collections.defaultdict(dict), {}
     for i, f in enumerate(whole):
         if heads[i] in ruled or heads[i].startswith('r:'):
             at[text[i]] = i
             alike[_masked(f[1]) + ' '.join(sorted(map(_masked, f[2:])))].append(i)
+
+    def instances(rule, rows):
+        """The rules that `rule` gives for the rows, or None if one is missing or stands for two rows."""
+        made = set()
+        for row in rows:
+            made.add(at.get(_normal_text(_put(rule, dict(zip(_cases(len(row)), row))))))
+            if None in made:
+                return None
+        return frozenset(made) if len(made) == len(rows) else None
     for members in alike.values():
         for i in members if len(members) > 2 else ():
             has = _constants(('',) + whole[i][1:], set())
-            for (name, size), rows in tables.items():
-                for row in rows if len(rows) <= len(members) and name != heads[i] else ():
+            for rows, names in same_rows.items():
+                size = names[0][1]
+                names = [name for name, _size in names if name != heads[i]]
+                for row in rows if names and len(rows) <= len(members) else ():
                     if len(set(row)) < size or not has.issuperset(row):
                         continue
-                    rule = _put(whole[i], {c: '?case%d' % n for n, c in enumerate(row)})
-                    if len(rule) == 2 and set(rule[1][1:]) == {'?case%d' % n for n in range(size)}:
-                        continue                                # a table with the same rows is no case of it
-                    made = [at.get(_normal_text(_put(rule, {'?case%d' % n: c for n, c in enumerate(other)})))
-                            for other in rows]
-                    if None not in made and len(set(made)) == len(rows):
-                        found[frozenset(made)].setdefault(_normal_text(rule), {})[name] = rule, size
+                    rule = _put(whole[i], dict(zip(row, _cases(size))))
+                    if len(rule) == 2 and set(rule[1][1:]) == set(_cases(size)):
+                        continue                            # a table with the same rows is no case of it
+                    key = rows, _normal_text(_put(rule, {x: x[1:] for x in _cases(size)}))
+                    if key not in tried:
+                        tried[key] = instances(rule, rows)
+                    if tried[key]:
+                        rule, turns = _in_own_order(rule, size)
+                        _rule, ways = found[tried[key]].setdefault(_normal_text(rule), (rule, {}))
+                        for turn in turns:                  # the rows, each by the numbers in the rule
+                            by_number = frozenset(tuple(x[turn.index(n)] for n in range(size)) for x in rows)
+                            for name in names:
+                                listed = ways.setdefault(by_number, {})
+                                listed[name] = min(listed.get(name, turn), turn)
     new, case = list(forms), {}
     for made, ways in found.items():
         if len(ways) > 1 or any(made & other and len(other) >= len(made) for other in found if other != made):
             continue
+        ((rule, ways),) = ways.values()
+        every = {name for listed in ways.values() for name in listed}
+        whole_ways = [sorted(listed.items()) for listed in ways.values() if set(listed) == every]
+        if not whole_ways:
+            continue                                        # the tables fit only with their rows matched differently
         first = min(made, key=text.__getitem__)
-        (by_table,) = ways.values()
-        rule, size = by_table[min(by_table)]
-        cases = ['?case%d' % n for n in range(size)]
-        for name, (other, _size) in sorted(by_table.items()):       # its columns may be listed in another order
-            told = next(p for p in itertools.permutations(cases) if _put(other, dict(zip(cases, p))) == rule)
-            new[first] = (rule if new[first] is forms[first] else new[first]) + ((name,) + told,)
+        new[first] = rule + tuple((name,) + tuple(_cases(len(turn))[n] for n in turn) for name, turn in min(whole_ways))
         case.update({i: first for i in made if i != first})
     condition = [f[0] == '<=' and len(f) > 2 for f in forms]
     if not case or sum(condition[i] for i in case) < WRITTEN_OUT * sum(condition):
@@ -2266,8 +2309,8 @@ def read_names(forms):
     "The cell is empty" said by name in several rules is the same as said in full there. Such a helper has one rule with
     one condition, its arguments are different variables, and two rules or more use it as a condition of their own. It
     stays if it names something about the state or the action and only endings use it: "a player is home" is then what
-    the ending is about. It also stays where it is denied and its condition says more than its arguments, or is itself a
-    denial or a choice."""
+    the ending is about. It also stays if it is denied somewhere, for itself or through another such name, and its
+    condition says more than its arguments, or is itself a denial or a choice."""
     defs, use = collections.defaultdict(list), collections.defaultdict(set)
     inside, denied = set(), set()                           # names used inside other conditions; names denied
     for i, f in enumerate(forms):
@@ -2281,6 +2324,12 @@ def read_names(forms):
             inside |= _atoms_in(goal[1:], set())
             if goal is not g:
                 denied.add(goal[0])
+    while True:                                             # what a denied name stands for is denied too
+        more = {forms[defs[name][0]][2][0] for name in denied if len(defs.get(name, ())) == 1 and len(
+            forms[defs[name][0]]) == 3 and forms[defs[name][0]][0] == '<='} & set(defs) - denied
+        if not more:
+            break
+        denied |= more
     names = {}
     for name, (i, *more) in defs.items():
         f = forms[i]
@@ -2300,6 +2349,14 @@ def read_names(forms):
         return name in ('goal', 'terminal') or name in names and i not in seen and all(
             ends(k, seen + (i,)) for k in use[name])
     names = {name: i for name, i in names.items() if forms[i][2][0] not in ('true', 'does') or not ends(i)}
+
+    def circular(name):
+        seen = set()
+        while name in names and name not in seen:
+            seen.add(name)
+            name = forms[names[name]][2][0]
+        return name in seen
+    names = {name: i for name, i in names.items() if not circular(name)}
     fresh = itertools.count()
 
     def read(g):
@@ -2308,17 +2365,24 @@ def read_names(forms):
             return g
         _if, head, said = forms[names[goal[0]]]
         n, put = next(fresh), dict(zip(head[1:], goal[1:]))
-        put.update({x: '?name%d_%s' % (n, x[1:]) for x in _variables(said, set()) - set(put)})
+        put.update({x: '?#name%d %s' % (n, x[1:]) for x in _variables(said, set()) - set(put)})
         said = read(_put(said, put))
         return said if goal is g else ('not', said)
     users = {i: use[name] for name, i in names.items()}
     for _ in names:                                         # a name used in a name: its users instead
         users = {i: {u for k in ks for u in (users[k] if k in users else (k,))} for i, ks in users.items()}
-    return [f[:2] + tuple(map(read, f[2:])) if f[0] == '<=' else f for f in forms], users
+    return [f[:2] + tuple(dict.fromkeys(map(read, f[2:]))) if f[0] == '<=' else f for f in forms], users
+
+
+def equal_rules(forms):
+    """{position of a statement: position of the first that says the same}."""
+    first = {}
+    return {i: k for i, k in ((i, first.setdefault(_normal_text(f), i)) for i, f in enumerate(forms)) if k != i}
 
 
 def with_most_users(grouping, users, nodes):
-    """{name: its users in the group that has most of them; if several have, in all these}, for `with_twins`."""
+    """{name: its users in the group that has most of them; if several have, in all these}, for `with_twins`, which puts
+    it in every group of these users."""
     ids, out = [n.node_id for n in nodes], {}
     for i, ks in users.items():
         there = [{k for k in ks if ids[k] in g} for g in grouping.groups]
