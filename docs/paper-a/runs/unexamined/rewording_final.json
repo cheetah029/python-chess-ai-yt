@@ -1,123 +1,4 @@
 {
-"breakthrough|case_split": [
-0.938202,
-0.938202,
-0.938202,
-0.938202,
-0.938202
-],
-"breakthrough|duplicate": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|extract": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|guarded_successor": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|implied_legal": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|inline": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|keyword_reads": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|legal_helper": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|next_helper": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|permute": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|permute_does": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|reorder": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|scramble": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|share_condition": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|successor_block": [
-0.999719,
-0.999719,
-0.999719,
-0.999719,
-0.999719
-],
-"breakthrough|successor_relation": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
-"breakthrough|unfold_cases": [
-1.0,
-1.0,
-1.0,
-1.0,
-1.0
-],
 "breakthrough5|case_split": [
 0.955432,
 0.955432,
@@ -237,6 +118,125 @@
 1.0,
 1.0
 ],
+"breakthrough|case_split": [
+0.938202,
+0.938202,
+0.938202,
+0.938202,
+0.938202
+],
+"breakthrough|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|inline": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|successor_block": [
+0.999719,
+0.999719,
+0.999719,
+0.999719,
+0.999719
+],
+"breakthrough|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|unfold_cases": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
 "connect_four|case_split": [
 1.0,
 1.0,
@@ -350,11 +350,11 @@
 1.0
 ],
 "connect_four|unfold_cases": [
-0.882532,
-0.882532,
-0.882532,
-0.882532,
-0.882532
+0.924528,
+0.924528,
+0.924528,
+0.924528,
+0.924528
 ],
 "corridor|case_split": [
 1.0,
@@ -1106,11 +1106,11 @@
 1.0
 ],
 "kriegtictactoe|inline": [
-0.896755,
-0.896755,
-0.896755,
-0.896755,
-0.896755
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
 ],
 "kriegtictactoe|keyword_reads": [
 1.0,
@@ -1806,7 +1806,7 @@
 1.0
 ],
 "race_dice|guarded_successor": [
-0.92472,
+0.928928,
 1.0,
 1.0,
 1.0,

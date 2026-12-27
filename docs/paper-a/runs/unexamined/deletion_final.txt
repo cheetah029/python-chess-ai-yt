@@ -44,6 +44,13 @@
    dropthree V2.0 won ['alternation', 'dropping', 'ending', 'gravity'] lost []
    dropthree V1 won ['alternation', 'dropping', 'ending', 'gravity'] lost []
    dropthree V0 won ['alternation', 'dropping', 'ending', 'gravity'] lost []
+   homestead V2.2 won ['buying', 'fish', 'hunt', 'sheep'] lost ['loan']
+   homestead C3F won ['buying', 'fish', 'hunt', 'sheep'] lost []
+   homestead 12k won ['sheep'] lost []
+   homestead V2.1 won ['boat', 'building', 'buying', 'chapel', 'chop', 'farm', 'fish', 'harvest', 'house', 'hunt', 'market', 'mill', 'orchard', 'quarry', 'raid', 'rest', 'sheep', 'trade', 'wall', 'weave', 'well'] lost []
+   homestead V2.0 won ['boat', 'building', 'buying', 'chapel', 'dog', 'farm', 'fish', 'harvest', 'house', 'hunt', 'market', 'mill', 'orchard', 'quarry', 'raid', 'rest', 'trade', 'wall', 'weave', 'well'] lost ['ending', 'festival', 'wages']
+   homestead V1 won ['boat', 'building', 'buying', 'chapel', 'chop', 'dog', 'farm', 'feeding', 'fish', 'harvest', 'house', 'hunt', 'market', 'mill', 'orchard', 'quarry', 'raid', 'rest', 'scoring', 'sheep', 'trade', 'wall', 'weave', 'well', 'woodcutter'] lost []
+   homestead V0 won ['boat', 'building', 'buying', 'chapel', 'chop', 'dog', 'farm', 'feeding', 'fish', 'harvest', 'house', 'hunt', 'market', 'mill', 'orchard', 'quarry', 'raid', 'rest', 'scoring', 'sheep', 'trade', 'wall', 'weave', 'well', 'woodcutter'] lost []
    kriegmnk_5_5_4 V2.2 won ['ending'] lost []
    kriegmnk_5_5_4 C3F won ['ending'] lost []
    kriegmnk_5_5_4 12k won ['ending'] lost []
@@ -93,4 +100,4 @@
    tricks_mini V2.0 won [] lost ['following_suit']
    tricks_mini V1 won ['leading'] lost ['scoring']
    tricks_mini V0 won ['ending', 'leading', 'scoring'] lost ['following_suit', 'playing']
-{'V2.2': '16/1', 'C3F': '16/0', '12k': '16/0', 'V2.1': '30/3', 'V2.0': '37/14', 'V1': '40/8', 'V0': '48/14'}
+{'V2.2': '20/2', 'C3F': '20/0', '12k': '17/0', 'V2.1': '51/3', 'V2.0': '57/17', 'V1': '65/8', 'V0': '73/14'}

@@ -14,6 +14,14 @@ corridor        tempo              rule  7 st | ours: BROKEN, touches 5, exactne
 corridor        alternation        rule  3 st | ours: no useful removal | theirs: V0 broken t2 x612 | our broken removals of it: {'own play: non-terminal state, black has no legal': 1}
    sheet [43, 63, 64, 67, 69] | ours takes {67, 108, 63} | theirs [('V0', [40, 63])]
 drop_shogi_mini moving             rule  5 st | ours: BROKEN, touches 3, exactness 35420 of 335383 (no legal move for south at the start) | theirs: V0 broken t2 x35417 | our broken removals of it: {'no legal move for south at the start': 1, 'own play: terminal state, north has goal values ': 1}
+   sheet [195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 268, 269, 270] | ours takes None | theirs [('V2.2', [195, 198])]
+homestead       loan               rule 14 st | ours: no useful removal | theirs: V2.2 ok t2 x5045 | our broken removals of it: {'state 26: blue has two goal values': 1}
+   sheet [262, 263, 264] | ours takes None | theirs [('V2.0', [263, 264])]
+homestead       ending             rule  3 st | ours: no useful removal | theirs: V2.0 broken t2 x606 | our broken removals of it: {'own play: non-terminal state, blue has no legal ': 1}
+   sheet [106, 181, 182, 183, 184, 185, 186, 187, 246, 251] | ours takes None | theirs [('V2.0', [181])]
+homestead       festival           rule 10 st | ours: no useful removal | theirs: V2.0 ok t1 x0 | our broken removals of it: {}
+   sheet [116, 227, 228, 229, 230, 231, 234, 235, 236] | ours takes None | theirs [('V2.0', [116, 228])]
+homestead       wages              rule  9 st | ours: no useful removal | theirs: V2.0 ok t2 x990 | our broken removals of it: {}
    sheet [30, 39, 40] | ours takes None | theirs [('V2.0', [40]), ('V0', [20, 22, 39, 40])]
 kriegmnk_5_5_4  no_retry           rule  3 st | ours: no useful removal | theirs: V2.0 ok t1 x100809; V0 ok t4 x38507 | our broken removals of it: {'no legal move for xplayer at the start': 1}
    sheet [53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80] | ours takes None | theirs [('V1', [43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80])]
@@ -50,4 +58,4 @@ tricks_mini     following_suit     rule  7 st | ours: no useful removal | theirs
 tricks_mini     scoring            rule 10 st | ours: works, touches 2, exactness 183 of 20571 | theirs: V1 ok t6 x0 | our broken removals of it: {}
    sheet [49, 50, 51, 57] | ours takes None | theirs [('V0', [44, 57])]
 tricks_mini     playing            rule  4 st | ours: no useful removal | theirs: V0 broken t2 x20247 | our broken removals of it: {'state 0: east has no legal move': 1}
-comparisons 40
+comparisons 44

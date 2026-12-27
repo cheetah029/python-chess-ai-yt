@@ -1970,9 +1970,9 @@ Evidence, refused forms, corrections and reviews: `runs/unexamined/README.md`.
 - 21: helpers that only name one condition are read as that condition (`read_names`), if they are 20% or more of the rules with a
   condition.
 
-**Results at b5e5cbc** against the version frozen first (4706df0): rewordings, five seeds, 32 better, 271 the same, 3 worse
-(homestead `inline` and `unfold_cases`, dobutsu_shogi `successor_block`, at most .0073), mean +.0065; against V2.2 192 better, none worse; order
-and renaming 0 of 900. Deletion test, 17 games: 16 won and 1 lost against V2.2, 16 and 0 against C3F and 12k. The largest loss
+**Results at 6a28f4b** against the version frozen first (4706df0): rewordings, five seeds, 33 better, 270 the same, 3 worse
+(homestead `inline` and `unfold_cases`, dobutsu_shogi `successor_block`, at most .0073), mean +.0070; against V2.2 192 better, none worse; order
+and renaming 0 of 900. Deletion test, all 18 games: 20 won and 2 lost against V2.2, 20 and 0 against C3F, 17 and 0 against 12k. The largest loss
 of the first freeze, race_dice `extract`, is gone (1.0). Royal Chess: no group is mixed for two of three blind readers at any of seeds 0, 1, 2.
 
 **Corrections of the text above.** The deletion numbers above were played on the positions of the old 200-move sampler on 11 games, for every version alike;

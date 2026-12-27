@@ -82,22 +82,22 @@ In the final reading Opus and Sonnet called no group mixed; Haiku three (tiny-en
 the turn counter with the table of successors). Readers vary: the two groups that were mixed for two of three in one reading had one
 vote each in the reading before.
 
-## Results of the final method (b5e5cbc)
+## Results of the final method (6a28f4b)
 
 **Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_final.json`; the first
 form of pieces 14 to 18 is in `rewording_3ec444d.json`):
 
 | against | better / same / worse | mean |
 |---|---|---|
-| V2.3 as first frozen (4706df0) | 32 / 271 / 3 | +0.0065 |
-| V2.2 | 192 / 114 / 0 | +0.0742 |
-| C3F | 79 / 224 / 3 | +0.0239 |
-| 12k | 78 / 224 / 4 | +0.0238 |
+| V2.3 as first frozen (4706df0) | 33 / 270 / 3 | +0.0070 |
+| V2.2 | 192 / 114 / 0 | +0.0746 |
+| C3F | 79 / 224 / 3 | +0.0244 |
+| 12k | 78 / 224 / 4 | +0.0243 |
 
-263 of 306 are 1 (252 before pieces 20 and 21); the mean is .9918. Worse than the first frozen version: homestead `inline` -.0073 and
+264 of 306 are 1 (252 before pieces 20 and 21); the mean is .9923. Worse than the first frozen version: homestead `inline` -.0073 and
 `unfold_cases` -.0048, dobutsu_shogi `successor_block` -.0016; lower but not clearly: peg_solitaire `extract` -.0123, race_dice
-`guarded_successor` -.0009 and `inline` -.0001. Worse than 12k: homestead `inline` -.0121 and `unfold_cases` -.0072, dobutsu_shogi
-`successor_block` -.0011, breakthrough `successor_block` -.0003; lower: race_dice `guarded_successor` -.0085. The cause on homestead: a
+`inline` -.0001. Worse than 12k: homestead `inline` -.0121 and `unfold_cases` -.0072, dobutsu_shogi
+`successor_block` -.0011, breakthrough `successor_block` -.0003; lower: race_dice `guarded_successor` -.0076. The cause on homestead: a
 helper about the seasons goes to the season table only in the reworded game, which is where the answer sheet has it; without that
 part of piece 16 Royal Chess has mixed groups.
 
@@ -106,7 +106,7 @@ part of piece 16 Royal Chess has mixed groups.
 | rewording | games below 1 | lowest | best possible there | why |
 |---|---|---|---|---|
 | `unfold_cases` | 12 | kriegtictactoe .842 | .896 | a helper's definitions are written into the rules that use it, and the helper may be gone; tictactoe and dropthree are at what is possible |
-| `inline` | 10 | homestead .893 | .950 | the same with a helper of one definition |
+| `inline` | 9 | homestead .893 | .950 | the same with a helper of one definition |
 | `case_split` | 7 | breakthrough .938 | 1 | tables of two rows and tables used only in part are not folded (piece 20) |
 | `successor_block` | 6 | race_dice .922 | 1 | rules about one fact are written as blocks; shared conditions change |
 | `guarded_successor` | 4 | tricks_mini .935 | 1 | the same |
@@ -116,30 +116,29 @@ part of piece 16 Royal Chess has mixed groups.
 **Order and renaming:** 0 of 900 cases change; 0 of 144 on descriptions where pieces 20 and 21 act. All 18 originals have the same groups at
 seeds 0 to 4.
 
-**Deletion test under today's positions** (won / lost; 17 development games; homestead's older versions are still being measured;
-`deletion_final.txt`):
+**Deletion test under today's positions** (won / lost; all 18 development games; `deletion_final.txt`):
 
-| against | first frozen, 16 games | now, 17 games |
-|---|---|---|
-| V2.2 | 12 / 2 | 16 / 1 |
-| C3F | 12 / 1 | 16 / 0 |
-| 12k | 12 / 1 | 16 / 0 |
-| V2.1 | 24 / 3 | 30 / 3 |
-| V2.0 | 32 / 16 | 37 / 14 |
-| V1 | 31 / 8 | 40 / 8 |
-| V0 | 38 / 16 | 48 / 14 |
+| against | first frozen, 16 games | now, without homestead | now, all 18 games |
+|---|---|---|---|
+| V2.2 | 12 / 2 | 16 / 1 | 20 / 2 |
+| C3F | 12 / 1 | 16 / 0 | 20 / 0 |
+| 12k | 12 / 1 | 16 / 0 | 17 / 0 |
+| V2.1 | 24 / 3 | 30 / 3 | 51 / 3 |
+| V2.0 | 32 / 16 | 37 / 14 | 57 / 17 |
+| V1 | 31 / 8 | 40 / 8 | 65 / 8 |
+| V0 | 38 / 16 | 48 / 14 | 73 / 14 |
 
-The one rule lost to V2.2 is kriegtictactoe's `no_retry`: the ban on a repeated try is a condition of the marking rule, so V2.3 cannot delete it
+The two rules lost to V2.2 are homestead's `loan` (borrowing and repaying are two whole groups here and one rule on the sheet) and kriegtictactoe's `no_retry`: the ban on a repeated try is a condition of the marking rule, so V2.3 cannot delete it
 without the move; V2.2 has the statement that remembers a try alone. othello4's `placement`, once won, was won by an accident (piece 16)
 and is a tie now. On race_dice, not yet among the 16 games, `using_dice` is lost
 to V2.1, `both_dice` and `larger_die` to V2.0, as at the first freeze: they win with a part of the
 move's conditions or with the statement that keeps the dice in another group.
 
-**Every rule still lost, looked at again on these data** (2026-12-27; `delcause_final.txt` has both removals for each). The 40 lost comparisons are
-on 26 rules; 8 of the rules are lost only to V0, one random draw. In 21 of the 40 the older version won with one or two statements, and in 17 its removal leaves a game that does
-not work. V2.3 has no useful removal for 19 rules, nearly always because without the whole group nobody can move. All 26 rules and their causes are in the table of
-[section 10 of the final screen](../final_screen/README.md); 5 rules of that table are no longer lost (nim and corridor `ending`, connect_four `ending`, dobutsu_shogi `alternation`,
-othello4 `scoring`); homestead's 5 follow when its older versions are measured. Two causes there are out of date:
+**Every rule still lost, looked at again on these data** (2026-12-27; `delcause_final.txt` has both removals for each). The 44 lost comparisons are
+on 30 rules; 8 of the rules are lost only to V0, one random draw. In 25 of the 44 the older version won with one or two statements, and in 18 its removal leaves a game that does
+not work. V2.3 has no useful removal for 23 rules, nearly always because without the whole group nobody can move. All 30 rules and their causes are in the table of
+[section 10 of the final screen](../final_screen/README.md); 6 rules of that table are no longer lost (nim and corridor `ending`, connect_four `ending`, dobutsu_shogi `alternation`,
+othello4 `scoring`, homestead `feeding`). Two causes there are out of date:
 
 - race_dice: all conditions on making a move are one group (44 statements), with `both_dice`, `larger_die` and half of `using_dice`. The three statements
   that use up a die, and one more, are a group of four, and removing it takes both dice away.
