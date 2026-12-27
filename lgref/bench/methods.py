@@ -1245,8 +1245,8 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
         plain = v23_order.category_names([n.raw for n in nodes])
 
         def reading(own=frozenset(), tables=False):
-            """({helper that is a condition of one rule: that rule}, how to group with some of them read inside it), as
-            the caller's positions. `own`: helpers not to be taken for copies."""
+            """({helper that is a condition of one rule: that rule}, how to group with some of them read inside it,
+            {statement: number of its copies}), as the caller's positions. `own`: helpers not to be taken for copies."""
             named, twin = v23_order.without_copies(plain, own)
             once = [i for i in range(len(nodes)) if i not in twin]
 
@@ -1264,18 +1264,20 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 out = v23_order.map_back(out, ranked, [nodes[kept[i]] for i in order])
                 out = v23_order.with_twins(out, inside, nodes, copies=False)
                 return v23_order.with_twins(out, twin, nodes)
-            return within()[1], group
-        every, group = reading()
+            return within()[1], group, collections.Counter(twin.values())
+        every, group, same = reading()
         grouping, ids = group(frozenset()), [n.node_id for n in nodes]
         near, rules = grouping.info['undivided'], sum(f[0] == '<=' for f in plain)
-        many = every and len(v23_order.within_their_user(plain)[1]) >= v23_order.PULLED_OUT * rules
+        own = v23_order.within_their_user(plain)[1]
+        # helpers used once that are all copies of others are copied helpers, unless one is there three times or more
+        many = len(own) >= v23_order.PULLED_OUT * rules and (every or any(i in own and n > 1 for i, n in same.items()))
         if many or any(not any(ids[i] in g and ids[k] in g for g in near) for i, k in every.items()):
             # many such helpers, or one that the grouping took from its rule: conditions pulled out of the rules under
             # names of their own have changed what looks alike, so they are all read inside; not if that leaves another
             # statement alone
             if many:
                 own = v23_order.within_their_user(plain, tables=True)[1]
-                every, group = reading(frozenset(plain[i][1][0] for i in own), tables=True)
+                every, group, _same = reading(frozenset(plain[i][1][0] for i in own), tables=True)
             whole = group(frozenset(every))
             lone = lambda g: {s for x in g.groups if len(x) == 1 for s in x}
             if lone(whole) <= lone(grouping):

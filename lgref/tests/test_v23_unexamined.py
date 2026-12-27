@@ -504,6 +504,21 @@ def test_a_table_two_rules_need_is_a_group_of_its_own():
     assert _groups('strangers_home', here, [(0, 1, 2, 3, 6, 7), (4, 5)]) == [(0, 1, 2, 3, 6, 7), (4, 5)]
 
 
+def test_tables_that_leave_a_group_for_the_same_reason_stay_together():
+    """peg_solitaire under `unfold_cases`: the numbers and their successors became two groups (-.021)."""
+    text = """
+        num(1)
+        num(2)
+        succ(1, 2)
+        succ(2, 3)
+        stuck :- true(cell(X)) & succ(X, Y) & num(Y)
+        terminal :- stuck
+        legal(P, a(X)) :- succ(X, Y) & num(Y)
+        legal(P, b(X)) :- succ(Y, X) & num(Y)
+    """
+    assert _groups('strangers_home', text, [(0, 1, 2, 3, 4, 5), (6, 7)]) == [(0, 1, 2, 3), (4, 5), (6, 7)]
+
+
 def test_conditions_on_tables_are_read_inside_only_if_asked_and_linked():
     forms = clauses.normalize(parse_infix("""
         legal(P, go(X, Y)) :- true(control(P)) & lands(X, Y) & card(X, Y)

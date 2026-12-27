@@ -1678,11 +1678,16 @@ def strangers_home(nodes, groups):
             use[name].add(s)
             call[s].add(name)
     groups, seen, one_rule = [frozenset(g) for g in groups], [], _one_rule(nodes)
-    for name, d in defs.items():                # a table two rules need, and another one more: a group of its own
+    leave = collections.defaultdict(set)        # tables two rules need, one more: groups of their own, those that
+    for name, d in defs.items():                # leave one group for the same reason together
         users, home = use[name] - d, [g for g in groups if d <= g]
-        if len(d) > 1 and d <= facts and len(home) == 1 and users & home[0] and not one_rule(home[0] - d) \
-                and any(g != home[0] and 2 * len(users & g) > len(users) for g in groups):
-            groups = [g - d if g == home[0] else g for g in groups] + [frozenset(d)]
+        if len(d) > 1 and d <= facts and len(home) == 1 and users & home[0]:
+            for g in groups:
+                if g != home[0] and 2 * len(users & g) > len(users):
+                    leave[home[0], g] |= d
+    gone = {home: set().union(*(d for (h, _to), d in leave.items() if h == home)) for home, _to in leave}
+    leave = [frozenset(d) for (home, _to), d in leave.items() if not one_rule(home - gone[home])]
+    groups = [g - set().union(*(d for d in leave if d <= g)) if g in gone else g for g in groups] + leave
     mere = _mere_names(nodes)[1]                # no company: a definition with only such beside it is a whole group
     while set(groups) not in seen:
         seen.append(set(groups))
