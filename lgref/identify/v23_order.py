@@ -1643,7 +1643,8 @@ def join_endings(view, groups):
     """Piece 12: groups of two or more that are mostly `terminal` and `goal` statements and share a helper are one
     group, and it takes in the endings of a group that is mostly other statements, if one of them uses a helper
     that it uses: "a line ends the game" and "a line wins" are one ending, and the definition of a line stays
-    apart. A helper without arguments that only endings use (`open`: the board is not full) goes with them, and
+    apart, whether it stood with a few endings or with most of them (then only if anything is joined, and if it is
+    more than one rule: a group no other ending joins is left as it is). A helper without arguments that only endings use (`open`: the board is not full) goes with them, and
     counts as part of the ending in a group with two or more endings. Not if a single statement would be left, or
     if two such groups that share nothing could take them. All decided on the groups as given; read in `view`,
     where a helper that only repeats `true` is none."""
@@ -1688,7 +1689,16 @@ def join_endings(view, groups):
             near[0].append(go)
             g = g - go
         out.append(g)
-    return out + [h[0].union(*h[2:]) for h in joined]
+    one_rule = _one_rule(view)
+    for h in joined:
+        ending, parts = h[0].union(*h[2:]), [g for g in homes if g <= h[0]]
+        for g in parts if len(parts) + len(h[2:]) > 1 else ():
+            left = g - set(ends) - facts(g)
+            if len(left) > 1 and not one_rule(left):
+                ending -= left
+                out.append(left)
+        out.append(ending)
+    return out
 
 
 def made(groups, moves, alone=lambda left: len(left) == 1):

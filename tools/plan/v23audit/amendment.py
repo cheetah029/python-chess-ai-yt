@@ -251,7 +251,8 @@ AMENDMENT = {
         V, ((O, 'join_endings'),),
         'when the game ends and who wins are one group if they use the same helper; a yes-or-no fact only endings use counts as '
         'part of the ending in a group with two or more endings',
-        ['two groups (nine of nine blind verdicts)', 'one group takes in the others', 'such facts never count', 'they always count'],
+        ['two groups (nine of nine blind verdicts)', 'one group takes in the others', 'such facts never count', 'they always count',
+         'a definition that stood with more endings than it has rules is joined too (until 2026-12-27; kriegtictactoe inline -.10)'],
         record=SCREEN, limits='a user decision against the blind reviewers'),
     'choice:o_bare_names': _d(
         S, ((O, 'category_names'), (O, '_conditions')),

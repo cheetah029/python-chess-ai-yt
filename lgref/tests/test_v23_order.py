@@ -1546,7 +1546,12 @@ LINES = """
     ('goal(red, 5) :- true(cell(9, z))\n low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))',
      [(0, 1, 2, 8, 9, 10), (3, 4, 5, 6, 7)], [(0, 1, 9, 10), (2, 3, 4, 5, 6, 7, 8)]),
     # "the board is not full" is used by endings only, and goes with them; `line` has an argument and stays
-    ('', [(0, 1, 4, 5, 6, 7), (2, 3)], [(0, 1, 2, 3, 4, 5, 6, 7)]),            # `open` counts as part of the ending
+    ('', [(0, 1, 4, 5, 6, 7), (2, 3)], [(0, 1), (2, 3, 4, 5, 6, 7)]),          # `open` counts as part of the ending
+    # the definition stays apart from most endings as from a few (kriegtictactoe `inline`), also when a few come in
+    ('', [(0, 1, 2, 3, 6), (4, 5, 7)], [(0, 1), (2, 3, 4, 5, 6, 7)]),
+    ('low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))',
+     [(0, 1, 2, 3, 6), (4, 5, 7, 8, 9)], [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9)]),
+    ('', [(0, 1, 2, 3, 4, 5, 6, 7)], None),                                    # nothing is joined: left as it is
     ('other :- open', [(0, 1, 4, 5, 6, 7), (2, 3), (8,)], [(0, 1, 4), (2, 3, 5, 6, 7), (8,)]),
     # no helper in common
     ('low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))\n goal(red, 5) :- low(1)',

@@ -171,6 +171,35 @@ more. `extract`, `duplicate` and `unfold_cases` on 8 games: two instead of three
 (at most +.042) and 2 worse (-.012, -.011), about +.0004 over all 306 rewordings; it takes the table of opponents, or of seats, from its group in
 four games and changes no win or loss of the deletion test there. Kept at one half: the gain is small, and it makes groups that are only a table.
 
+**What counts as a user of a table** (piece 16, 2026-12-27). Statements were counted, so a rule written out in four cases had four votes, and a
+rewording could move the table. Found by asking which statements change groups in the weakest rewordings: mostly tables. Seven weakest rewordings,
+18 games, seed 0:
+
+| what is counted | rewordings | originals, Royal Chess |
+|---|---|---|
+| statements (until then) | - | - |
+| **definitions: one state fact, one kind of move, one relation** | **connect_four `unfold_cases` +.042, race_dice `guarded_successor` +.004, none lower** | **all the same** |
+| the same, all `next` rules as one and all moves as one | the same | the same; but two different moves are two users |
+| definitions for helpers too, not only tables | connect_four the same, race_dice -.006 | Royal Chess changes |
+
+**The definition of a line stays apart from the endings** (`join_endings`, piece 12, 2026-12-27). It did if the group they shared had fewer endings than line
+rules, but a group of six endings and five line rules counted as endings and was joined whole. That made kriegtictactoe `inline` .897; with the
+definitions kept apart in both cases it is 1.0. No original changes. It came to light because 12 of 17 random draws of the link weights scored a
+little above the chosen weights, nearly all of it on this one rewording.
+
+**Where the rest is lost.** The score was taken after every step of the method for the 20 weakest rewordings: nearly all of the loss is there after the
+first clustering of the reworded text, and the later steps raise the score (dobutsu_shogi `unfold_cases` from .794 to .925) or cost at most .005.
+
+**All five link weights at once**, each times 2 to a random power between -1 and 1: 20 draws, 187 rewordings of the 11 small games, seed 0, before the two
+repairs above. Three draws were stopped as clearly worse. The other 17: mean difference -.0005 to +.0010, 0 to 8 better, 1 to 5 worse, 2 to 9 originals regrouped.
+None is considerably better, so the weights stay.
+
+**Label propagation instead of Louvain** (it had been ahead on an early version): 6 better, 10 worse (-.0014), 11 originals regrouped, one group of a single
+statement. **Leiden**: no original changes, none better, 4 worse (-.0004).
+
+**Reading written-out helpers back** (the opposite of `unfold_cases` and `inline`), as pieces 20 and 21 do for cases and names: refused. Rules that look
+like one rule with a helper written out are 0 to .55 of the rules of the original games and 0 to .59 after the rewording: no cutoff parts them.
+
 **TRIALS = 1,000 and TURNS = 200** (piece 19) only bound the time. The development games, their rewordings and Royal Chess use at most 39 trials
 for each helper and no turns; TRIALS from 50 to 10,000 and TURNS from 0 to 1,000 change nothing on 17 games and Royal Chess.
 

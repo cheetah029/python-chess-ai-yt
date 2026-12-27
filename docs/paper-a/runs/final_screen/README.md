@@ -12,7 +12,7 @@ Everything here is on development games, Royal Chess and the eight new games. No
 - 188 alternatives were run at 6a4ee6d. 35 were ahead of the method, all by small margins.
 - 17 of the 35 lost a removal rule and were refused, among them label propagation (11 won, 4 lost), direct-use links off
   (12 won, 7 lost) and doubled same-definition links (7 won, 6 lost).
-- The other 18 were to be run again on the final groups (cdfedd8, the same groups as the final code; `screen_cdfedd8.json`): 16 were, one has been replaced since, and Leiden did not finish.
+- The other 18 were to be run again on the final groups (cdfedd8, the same groups as the final code; `screen_cdfedd8.json`): 16 were, one has been replaced since, and Leiden, which did not finish then, was run on b5e5cbc on 2026-12-27.
   None is clearly ahead. The best means are +0.0010, `o_subject5` and `i6_slot_positions`, both 1 better, 0 worse, in light_cycles_3p `case_split`. `opt_majority_all` is 6 better, 0 worse, mean +0.0006, five of
   the six in tricks_mini; refused, since on homestead it moves the number comparison and the test for enough coins away from other rules that use them.
 - An earlier screen (0d94a12) with five-seed runs is in `before_screen.json`. A tool fault had applied 11 alternatives to the wrong
@@ -262,7 +262,7 @@ Rewordings better/worse than the final version at seed 0, quick screen, mean dif
 
 | instead of Louvain | |
 |---|---|
-| Leiden | not finished on the final groups; at 6a4ee6d 10 better, 6 worse (+0.0014) |
+| Leiden | 0/4 (-0.0004), no original changes (b5e5cbc, 2026-12-27); at 6a4ee6d 10/6 (+0.0014). igraph's Leiden, asked to repeat until nothing changes, never ends on peg_solitaire: 200 repeats there. With 200 repeats everywhere: 3/5, four originals change |
 | label propagation | 14/7 (+0.0014) ; 13 of 18 originals change, and it had lost removal rules before (section 1), so refused |
 | Infomap | 5/12 (-0.0021) |
 | leading eigenvector | 11/17 (-0.0022) |
