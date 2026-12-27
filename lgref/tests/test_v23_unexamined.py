@@ -541,3 +541,138 @@ def test_pulling_conditions_out_or_copying_helpers_changes_no_group(game):
     from lgref.bench import experiments
     rows = experiments.invariance_rows([game], ['lgref_v23'], seeds=(0,), rewrite_names=['extract', 'duplicate'])
     assert [r['f1'] for r in rows] == [1.0, 1.0]
+
+
+# ---- third review: names, positions and time in the search for copies and near-copies ------------
+
+def _aliases(text):
+    with v23_order.scope():
+        return clauses.detect_predicate_aliases(parse_infix(text))
+
+
+@pytest.mark.parametrize('names', ['ABCD', 'WXYZ', 'ZYXW', 'CDAB'])
+def test_variable_names_inside_a_term_of_the_head_play_no_part(names):
+    text = """
+        near(sq(A,B), sq(C,D)) :- step(A,C) & true(open(B)) & step(D,B)
+        nearc(sq({0},{1}), sq({2},{3})) :- step({0},{2}) & true(open({1})) & step({3},{1})
+        next(open(X)) :- true(open(X)) & near(sq(X,1), sq(2,2))
+        next(shut(X)) :- true(shut(X)) & nearc(sq(X,1), sq(2,2))
+    """.format(*names)
+    assert set(map(frozenset, _copies(parse_infix(text))[1].items())) == {frozenset({0, 1})}
+    text = """
+        full(sq(X,Y)) :- true(cell(X,Y,P)) & on(P)
+        fullbut(sq({0},{1}), {2}) :- true(cell({0},{1},P)) & on(P) & distinct({0},{2})
+    """.format(*names)
+    assert _aliases(text) == {'fullbut': 'full'}
+
+
+@pytest.mark.parametrize('order', ['X, Y', 'Y, X'])
+def test_callers_of_a_symmetric_helper_are_found_whatever_its_copy_lists_first(order):
+    text = """
+        adj(X, Y) :- succ(X, Y)
+        adj(X, Y) :- succ(Y, X)
+        adjc(ORDER) :- succ(X, Y)
+        adjc(ORDER) :- succ(Y, X)
+        free(X, Y) :- adj(X, Y) & true(cell(Y, b))
+        freec(X, Y) :- adjc(ORDER) & true(cell(Y, b))
+        next(a) :- free(1, 2) & true(u)
+        next(b) :- freec(1, 2) & true(v)
+    """.replace('ORDER', order)
+    assert _copies(parse_infix(text))[1] == {1: 0, 2: 0, 3: 0, 5: 4}
+
+
+@pytest.mark.parametrize('seed', range(5))
+@pytest.mark.parametrize('kind', ['less', 'same'])
+def test_arguments_in_a_row_are_told_apart(kind, seed):
+    """Arguments that look alike one by one but cannot be swapped: their raw order decided."""
+    rng, names = random.Random(seed), list('ABCDEFG')
+    rules = ['true(%s(%s, %s))' % (kind, a, b) for a, b in zip(names, names[1:])]
+    if kind == 'same':
+        rules = ['true(on(%s)) & true(on(%s))' % (a, b) for a, b in zip(names, names[1:])]
+    other = rng.sample(names, 7)
+    text = '\n'.join(['p(%s) :- %s' % (', '.join(names), r) for r in rules]
+                     + ['q(%s) :- %s' % (', '.join(other), r) for r in rng.sample(rules, 6)])
+    assert len(_copies(parse_infix(text))[1]) == 6
+
+
+@pytest.mark.parametrize('names', ['abc', 'acb', 'bca'])
+def test_helpers_of_one_name_and_two_arities_are_two_helpers(names):
+    text = """
+        {0}(X) :- true(cell(X, X, w))
+        {0}(X, E) :- true(cell(X, E, w))
+        {1}(X) :- true(cell(X, X, w))
+        {1}(X, E) :- true(cell(X, E, w))
+        {2}(X) :- true(cell(X, X, b)) & succ(X, Z)
+        {2}(X, E) :- true(cell(1, X, b)) & succ(X, E)
+        r(X, Y) :- {0}(X) & {2}(Y)
+        rc(X, Y) :- {1}(X) & {2}(Y)
+    """.format(*names)
+    assert _copies(parse_infix(text))[1] == {2: 0, 3: 1, 7: 6}
+
+
+def test_a_rule_without_a_condition_does_not_stop_the_reading_of_tables():
+    with v23_order.scope():
+        assert not v23_order._linked(())
+        assert v23_order.within_their_user([('<=', ('r:any', '?x')), ('<=', ('terminal',), ('r:any', '?x'))], True)
+
+
+@pytest.mark.parametrize('order', ['X, Y, E', 'E, X, Y', 'Y, X, E'])
+def test_near_copies_under_knows_are_found_in_any_order(order):
+    text = """
+        full(X, Y) :- true(cell(X, Y, P)) & on(P)
+        fullbut(ORDER) :- true(cell(X, Y, P)) & on(P) & distinct(X, E)
+        sure(R, X, Y) :- knows(R, full(X, Y)) & true(control(R))
+        surebut(R, X, Y, E) :- knows(R, fullbut(ORDER)) & true(control(R))
+    """.replace('ORDER', order)
+    assert _aliases(text) == {'fullbut': 'full', 'surebut': 'sure'}
+
+
+def test_a_base_written_twice_still_has_its_near_copy():
+    """Royal Chess has five near-copies; two were lost because their base stands there twice."""
+    text = """
+        full(X) :- true(cell(X, P)) & on(P)
+        full(Z) :- on(Q) & true(cell(Z, Q))
+        fullbut(E, X) :- true(cell(X, P)) & on(P) & distinct(X, E)
+    """
+    assert _aliases(text) == {'fullbut': 'full'}
+
+
+def test_many_alike_arguments_take_no_factorial_time():
+    names = ['A%d' % i for i in range(10)]
+    on, start = ' & '.join('true(on(%s))' % a for a in names), time.process_time()
+    assert _aliases('all(%s) :- %s\nmost(E, %s) :- %s & distinct(A0, E)' % (
+        ', '.join(names), on, ', '.join(names), on)) == {'most': 'all'}
+    assert time.process_time() - start < 20
+
+
+def test_the_first_of_equal_helpers_does_not_decide_whether_conditions_are_read_inside():
+    game = """
+        role(w)
+        role(b)
+        init(cell(1, 1, w))
+        init(cell(2, 2, b))
+        init(control(w))
+        other(w, b)
+        other(b, w)
+        succ(1, 2)
+        succ(2, 3)
+        legal(P, go(X, Y)) :- true(control(P)) & true(cell(X, Y, P))
+        legal(P, push(X, Y)) :- true(control(P)) & true(cell(X, Y, P)) & h1(X) & lands(X, Y)
+        legal(P, noop) :- role(P) & ~true(control(P))
+        next(control(P)) :- true(control(Q)) & other(Q, P)
+        next(cell(X, Y, P)) :- does(P, go(Z, Y)) & succ(Z, X)
+        next(cell(X, Y, P)) :- does(P, push(X, Z)) & succ(Z, Y)
+        next(cell(X, Y, P)) :- true(cell(X, Y, P)) & h3(X)
+        terminal :- true(cell(3, Y, P))
+        terminal :- true(cell(X, Y, P)) & h3(Y)
+        goal(P, 100) :- true(cell(3, Y, P))
+        goal(P, 0) :- true(cell(3, Y, Q)) & other(P, Q)
+        lands(X, Y) :- succ(X, Z) & succ(Z, Y)
+    """
+    n, seen = 21, set()
+    for order in ((1, 2, 3), (3, 2, 1), (2, 3, 1)):
+        nodes = clauses.normalize(parse_infix(game + '\n'.join(
+            'h%d(X) :- true(cell(X, X, w)) & true(cell(1, X, b)) & succ(X, Y)' % k for k in order)))
+        at = {x.node_id: i if i < n else n + order[i - n] for i, x in enumerate(nodes)}
+        seen.add(frozenset(frozenset(at[s] for s in g) for g in methods.run('lgref_v23', nodes, seed=0).groups))
+    assert len(seen) == 1

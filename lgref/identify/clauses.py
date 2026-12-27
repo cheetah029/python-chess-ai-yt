@@ -175,7 +175,7 @@ def detect_predicate_aliases(forms):
 
     from lgref.identify import v23_order
     if v23_order.active():            # V2.3 final amendment (#653)
-        return _aliases_unambiguous(clauses, arity, canon_base)
+        return _aliases_unambiguous(clauses, arity)
     found = {}        # variant -> (base, extra positions)
     changed = True
     while changed:
@@ -204,7 +204,7 @@ def detect_predicate_aliases(forms):
     return {v: b for v, (b, _e) in found.items()}
 
 
-def _aliases_unambiguous(clauses, arity, canon_base):
+def _aliases_unambiguous(clauses, arity):
     """V2.3 final amendment (#653): `detect_predicate_aliases` without a pick. A variant that fits two or
     more BASES in one pass gets no base (instead of the first in file order), and keeps none for the rest
     of the search. One that fits a single base with several sets of argument positions keeps that base:
@@ -212,9 +212,16 @@ def _aliases_unambiguous(clauses, arity, canon_base):
     Every relation of a pass is judged by the variants found in the passes before it, so the relations'
     order plays no part. The mutual-variant guard is unchanged. A relation that is only another name for one
     condition (`_only_a_name`) is no base and no variant: nothing varies a name. The order in which a relation lists
-    its arguments plays no part either (`_orders`)."""
+    its arguments plays no part either: only the extra ones are chosen, and what is left is compared through
+    `v23_order.ArgumentOrders`."""
     import itertools
+
+    from lgref.identify import v23_order
     clauses = {name: rules for name, rules in clauses.items() if not _only_a_name(rules)}
+    write = v23_order.ArgumentOrders([('<=', (name,) + args) + body for name, rules in clauses.items()
+                                      for args, body in rules], clauses.__contains__)
+    bases = {name: _written(rules, {}, write, name) for name, rules in clauses.items()}
+    looks = {name: _look(rules, name) for name, rules in bases.items()}
     found, dead = {}, set()               # variant -> (base, [_Kept, ...]): its arguments, as the base orders them
     changed = True
     while changed:
@@ -226,19 +233,20 @@ def _aliases_unambiguous(clauses, arity, canon_base):
             for _args, body in clauses[variant]:
                 _names_in(body, called)
             open_ = sorted(n for n in called if n in found)
-            known = [dict(zip(open_, ((found[n][0], e) for n, e in zip(open_, pick))))
-                     for pick in itertools.product(*(found[n][1] for n in open_))]
             fits = {}
             for base in clauses:
                 if base == variant or base in found and found[base][0] == variant:
                     continue
-                if arity[variant] <= arity[base] or len(clauses[variant]) < len(canon_base[base]):
+                if arity[variant] <= arity[base] or len(clauses[variant]) < len(bases[base]):
                     continue
-                same = {n: found[n][0] for n in open_}
-                for kept in _orders(clauses[variant], clauses[base], dict(same, **{variant: base})):
-                    if any(_is_variant(clauses[variant], kept, canon_base[base],
-                                       dict(mapping, **{variant: (base, kept)})) for mapping in known):
-                        fits.setdefault(base, []).append(kept)
+                for places in itertools.combinations(range(arity[variant]), arity[base]):
+                    for pick in itertools.product(*(found[n][1] for n in open_)):
+                        known = {n: (found[n][0], kept) for n, kept in zip(open_, pick)}
+                        kept = _fit(clauses[variant], variant, _Kept(places), known, bases[base], base, looks[base],
+                                    write)
+                        if kept is not None:
+                            fits.setdefault(base, []).append(kept)
+                            break
             if len(fits) > 1:
                 dead.add(variant)
             elif fits:
@@ -249,54 +257,73 @@ def _aliases_unambiguous(clauses, arity, canon_base):
 
 
 class _Kept(tuple):
-    """The positions of a variant's arguments that its base has too, in the base's order. The others are extra."""
+    """The positions of a variant's arguments that its base has too. The others are extra."""
 
 
-def _keep(args, extra):
-    """`args` without the extra ones: `extra` is a `_Kept`, or (the older versions) the positions of the extra ones."""
-    if isinstance(extra, _Kept):
-        return [args[i] for i in extra]
-    return [a for i, a in enumerate(args) if i not in extra]
+#: What a relation under comparison is called in its own rules, so that calls of itself can be told from others.
+_BASE, _VARIANT = 'r:base', 'r:variant'
 
 
-def _orders(variant, base, same):
-    """Every `_Kept` under which `variant` (its rules) could be `base` (its rules): an argument of the base can only be
-    one that stands in the same places of the bodies, and more. `same` gives the names that count as another. Places in
-    calls of defined relations are not told apart, since their arguments may be listed in another order too."""
-    import collections
+def _written(rules, mapping, write, base, name=_BASE):
+    """`rules` with the calls in `mapping` stripped, those of `base` called `name`, all others with their arguments
+    in the order of `write`; each rule once."""
+    from lgref.identify import v23_order
+    out = {}
+    for args, body in rules:
+        body = tuple(write.compare(_strip_variants(g, dict(mapping, **{base: (name, None)})), (_BASE, _VARIANT))
+                     for g in body)
+        out.setdefault(v23_order.canonical_body(args, body), (args, body))
+    return list(out.values())
 
-    def places(rules, i):
-        out = collections.Counter()
 
-        def look(term, at, var):
-            if isinstance(term, tuple) and term:
-                name = same.get(term[0], term[0]) if isinstance(term[0], str) else ''
-                loose = at == () and name not in ('true', 'does', 'legal', 'not', 'or', 'and', 'distinct', 'knows')
-                inner = () if name in ('not', 'or', 'and') else None
-                for k, x in enumerate(term[1:]):
-                    here = at + ((name, 0 if loose or name == 'distinct' else k),)
-                    look(x, here if inner is None else inner, var)
-            elif term == var:
-                out[at] += 1
-        for args, body in rules:
-            if is_variable(args[i]):
-                for goal in body:
-                    look(goal, (), args[i])
-            else:
-                out[('constant', args[i])] += 1
-        return out
-    of_base = [places(base, i) for i in range(len(base[0][0]))]
-    of_variant = [places(variant, i) for i in range(len(variant[0][0]))]
-    could = [[p for p, has in enumerate(of_variant) if not need - has] for need in of_base]
+def _look(rules, base):
+    """What the rules look like whatever the order of arguments: the names their conditions use, rule by rule."""
+    def names(term):
+        if not isinstance(term, tuple) or not term:
+            return []
+        name = _BASE if term[0] == _VARIANT else term[0]
+        name = name if isinstance(name, str) and not is_variable(name) else '?'
+        return [name] + [n for x in term[1:] for n in names(x)]
+    return {tuple(sorted(n for g in body for n in names(g))) for _args, body in rules}
 
-    def walk(k, used):
-        if k == len(could):
-            yield _Kept(used)
-            return
-        for p in could[k]:
-            if p not in used:
-                yield from walk(k + 1, used + (p,))
-    return walk(0, ())
+
+def _fit(rules, variant, places, known, base_rules, base, look, write):
+    """The `_Kept` under which `variant` without the arguments that are not in `places` says what `base` says, or
+    None: the same positions, in the base's order."""
+    from lgref.identify import v23_order
+    kept_rules = []
+    for args, body in rules:
+        extra = {args[i] for i in set(range(len(args))) - set(places)}
+        kept_args = tuple(args[i] for i in places)
+        if not all(isinstance(v, str) and is_variable(v) for v in extra) or _mentions(kept_args, extra):
+            return None
+        head_vars = set()
+        _variables_in(args, head_vars)
+        stripped = []
+        for goal in (_strip_variants(g, dict(known, **{variant: (_VARIANT, places)})) for g in body):
+            if not _mentions(goal, extra):
+                stripped.append(goal)
+                continue
+            # as in `_is_variant`: a condition that reaches into the body changes what the statement means
+            mentioned = set()
+            _variables_in(goal, mentioned)
+            if not mentioned <= head_vars:
+                return None
+        if not stripped:
+            return None
+        kept_rules.append((kept_args, tuple(stripped)))
+    kept_rules = _written(kept_rules, {}, write, base)
+    if len(kept_rules) != len(base_rules) or _look(kept_rules, base) != look:
+        return None
+    both = v23_order.ArgumentOrders([('<=', (name,) + args) + body for name, group in (
+        (_BASE, base_rules), (_VARIANT, kept_rules)) for args, body in group])
+    of_base, of_variant = (_BASE, len(places)), (_VARIANT, len(places))
+    if not both.same(of_base, of_variant):
+        return None
+    out = [None] * len(places)
+    for i, k in zip(both.order(of_base), both.order(of_variant)):
+        out[i] = places[k]
+    return _Kept(out)
 
 
 def _only_a_name(rules):
@@ -324,13 +351,15 @@ def _names_in(term, out):
 
 def _strip_variants(term, mapping):
     """`term` with every call to a known variant replaced by its base and
-    the variant's extra arguments removed."""
+    the variant's extra arguments removed: `mapping` gives the base and the extra positions, a `_Kept`,
+    or None for a call that keeps all its arguments."""
     if not isinstance(term, tuple) or not term:
         return term
     name = term[0]
     if isinstance(name, str) and name in mapping:
         base, extra = mapping[name]
-        kept = _keep(term[1:], extra)
+        kept = (term[1:] if extra is None else [term[1:][i] for i in extra] if isinstance(extra, _Kept)
+                else [a for i, a in enumerate(term[1:]) if i not in extra])
         return (base,) + tuple(_strip_variants(a, mapping) for a in kept)
     return tuple(_strip_variants(a, mapping) for a in term)
 
@@ -352,10 +381,10 @@ def _mentions(term, names):
 def _is_variant(variant_clauses, extra, base_canon, mapping):
     matched = set()
     for args, body in variant_clauses:
-        extra_vars = {args[i] for i in (set(range(len(args))) - set(extra) if isinstance(extra, _Kept) else extra)}
+        extra_vars = {args[i] for i in extra}
         if not all(is_variable(v) for v in extra_vars):
             return False
-        kept_args = tuple(_keep(args, extra))
+        kept_args = tuple(a for i, a in enumerate(args) if i not in extra)
         if _mentions(kept_args, extra_vars):
             return False
         head_vars = set()
