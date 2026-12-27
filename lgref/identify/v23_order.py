@@ -97,7 +97,7 @@ The pieces:
    working on the losses that were left; three blind reviewers were 16 to 1 for it, with 1 tie. Evidence:
    docs/paper-a/runs/final_screen/.
 
-Added after the first freeze of 2026-12-26 was lifted, before any test or held-out result was read (evidence:
+Added after the second freeze (2026-12-26) was lifted, before any test or held-out result was read (evidence:
 docs/paper-a/runs/unexamined/):
 14. Values that are one choice written out are no subjects (`alike_values`): "move in any direction" as four rules,
    one for each direction, is still one move.
