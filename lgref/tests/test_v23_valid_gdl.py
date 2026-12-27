@@ -1,0 +1,73 @@
+"""What valid GDL asks of a description must not change the groups (2026-12-27, #663): moves listed before some are ruled out
+(piece 24), conditions that only name a variable's range (piece 16), and a count that one statement reads off (piece 13)."""
+import pytest
+
+from ggp.infix import parse_infix
+from lgref.bench import catalog, methods
+from lgref.identify import clauses, v23_order
+from lgref.identify.clauses import load
+
+MOVES = """
+    may(P, step(X)) :- true(control(P)) & true(at(P, Y)) & near(Y, X)
+    may(P, rest) :- true(control(P)) & true(tired(P))
+    legal(P, M) :- may(P, M) & ~again(P, M)
+    legal(P, noop) :- true(control(Q)) & other(Q, P)
+    lands(M, X) :- may(P, M) & aims(M, X) & ~true(mud(X))
+"""
+
+
+def _read(text):
+    with v23_order.scope():
+        forms = v23_order.category_names([n.raw for n in clauses.normalize(parse_infix(text))])
+        return forms, v23_order.permissions(forms)
+
+
+def test_possible_moves_are_read_as_permissions_with_what_rules_them_out():
+    forms, (read, handed) = _read(MOVES + 'again(P, M) :- true(last(P, M))')
+    assert read[0][1][0] == read[1][1][0] == 'legal'
+    assert read[0][-1] == ('not', ('r:again', '?p', ('f:step', '?x')))
+    assert read[1][-1] == ('not', ('r:again', '?p', 'o:rest'))
+    assert read[3] == forms[3]                              # another permission
+    assert not any(g[0] == 'r:may' for f in read for g in f[2:])       # elsewhere it only says that M is a move
+    assert len(read[4]) == len(forms[4]) - 1
+    assert handed == {2: {5}}                               # the statement goes to what rules the moves out
+
+
+@pytest.mark.parametrize('old, new', [
+    ('legal(P, M) :- may(P, M) & ~again(P, M)', 'legal(P, M) :- may(P, M)'),                    # seen through already
+    ('may(P, rest) :- true(control(P)) & true(tired(P))', 'may(P, M) :- does(P, M) & true(tired(P))'),   # not one kind of move
+    ('legal(P, noop) :- true(control(Q)) & other(Q, P)', 'legal(P, M) :- may(P, M) & true(free(P))'),    # two such rules
+    ('legal(P, M) :- may(P, M) & ~again(P, M)', 'legal(P, step(X)) :- may(P, step(X)) & ~again(P, X)')])
+def test_anything_else_is_read_as_it_stands(old, new):
+    assert old in MOVES
+    forms, (read, handed) = _read(MOVES.replace(old, new))
+    assert (read[0], read[1], handed) == (forms[0], forms[1], {})
+
+
+@pytest.mark.parametrize('game', [g for split in ('dev', 'test') for g in catalog.in_split(split)])
+def test_no_experiment_game_lists_its_moves_so(game):
+    with v23_order.scope():
+        forms = v23_order.category_names([n.raw for n in load(catalog.game_path(game))])
+        assert v23_order.permissions(forms) == (forms, {})
+
+
+def test_range_tables():
+    nodes = clauses.normalize(parse_infix("""
+        file(a)
+        file(b)
+        near(a, b)
+        empty(F) :- file(F) & ~occupied(F)
+        edge(F) :- file(F) & near(F, G)
+        only(F) :- file(F)
+        occupied(F) :- true(at(F))"""))
+    found = v23_order.range_tables(nodes)
+    assert found == {nodes[3].node_id: {'file'}}            # `edge` has F elsewhere too; `only` says nothing else
+
+
+def test_othello_counts_with_the_score_whether_or_not_the_goal_names_its_player():
+    """role(P) in `goal(P, 50) :- level` moved the list of players, and the counting left the score with it."""
+    def shape(path):
+        nodes = load(path)
+        text = {n.node_id: repr(n.raw).replace("('role', '?p'), ('level',)", "('level',)") for n in nodes}
+        return {frozenset(text[s] for s in g) for g in methods.run('lgref_v23', nodes, seed=0).groups}
+    assert shape(catalog.game_path('othello4')) == shape(catalog.frozen_game_path('othello4', 'before663'))

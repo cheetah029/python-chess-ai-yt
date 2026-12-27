@@ -604,7 +604,8 @@ def category_names(forms):
 
 
 def permissions(forms):
-    """Piece 24: `forms` with the rules that say which moves the pieces allow read as `legal` rules (2026-12-27, #663).
+    """Piece 24: (`forms` with the rules that say which moves the pieces allow read as `legal` rules, {position of the
+    `legal` rule that hands them on: the positions of the definitions of its other conditions}) (2026-12-27, #663).
 
     A description may list the possible moves first and then rule some out: `legal(P, M) :- possible(P, M) &
     ~repeats(P, M)`. Each rule of `possible` for one kind of move is then a permission under the other conditions of the
@@ -612,7 +613,8 @@ def permissions(forms):
     `possible(P, M)` only says that M is a move somebody may consider, as valid GDL must when a rule speaks of a move that
     is not made; that says nothing about the rule, and is not read. Read so only if one `legal` rule hands its player and
     its move, two variables, to the relation, has another condition too, and every rule of the relation is about one kind
-    of move. Without another condition the relation is seen through already (`v23`, rule 1)."""
+    of move. Without another condition the relation is seen through already (`v23`, rule 1). That
+    `legal` rule itself takes no part: it goes to what rules the moves out (`with_most_users`)."""
     def name(g):
         return g[0] if isinstance(g, tuple) and g else g
     found = {}
@@ -625,12 +627,12 @@ def permissions(forms):
         for g in f[2:]:
             if g[1:] == (who, move) and g[0].startswith('r:'):
                 found.setdefault(g[0], []).append((i, tuple(x for x in f[2:] if x != g)))
-    out, used = list(forms), collections.Counter(
+    out, home, used = list(forms), {}, collections.Counter(
         x for f in forms if f[0] == '<=' and name(f[1]) == 'legal' for g in f[2:] for x in _atoms_in((g,), set()))
     for q, rules in found.items():
         mine = [i for i, f in enumerate(forms) if name(f[1] if f[0] == '<=' else f) == q]
         if len(rules) != 1 or used[q] != 1 or not mine or any(
-                forms[i][0] != '<=' or not isinstance(forms[i][1][2], tuple) for i in mine):
+                forms[i][0] != '<=' or isinstance(forms[i][1][2], str) and forms[i][1][2].startswith('?') for i in mine):
             continue
         ((bridge, more),) = rules
         who, move = forms[bridge][1][1:]
@@ -643,7 +645,9 @@ def permissions(forms):
                 stands.update({x: '?#' + x[1:] for x in _variables(more, set()) - {who, move} if x in own})
                 head, body = ('legal',) + head[1:], body + tuple(_put(g, stands) for g in more)
             out[i] = ('<=', head) + body
-    return out
+        asked = _atoms_in(more, set())
+        home[bridge] = {i for i, f in enumerate(forms) if name(f[1] if f[0] == '<=' else f) in asked}
+    return out, {i: ks for i, ks in home.items() if ks}
 
 
 def copies(defs, forms, apart=None):
@@ -2158,6 +2162,28 @@ def _defines(node):
     return name, '?' if last.startswith('?') else last
 
 
+def range_tables(nodes):
+    """{statement: the tables it uses only to name the range of a variable}: a table of single things (`file(a)`, `file(b)`,
+    ...) about a variable that no other positive condition has. `empty(F, R) :- file(F) & rank(R) & ~occupied(F, R)`
+    says nothing about files: valid GDL must say what F can be (#663)."""
+    single, forms = collections.defaultdict(set), {n.node_id: n.raw for n in nodes}
+    for f in forms.values():
+        head, body = (f[1], f[2:]) if f[0] == '<=' else (f, ())
+        if isinstance(head, tuple):
+            single[head[0]].add(not body and len(head) == 2 and not _variables(head, set()))
+    tables = {name for name, kinds in single.items() if kinds == {True}} - {'role', 'init', 'r:role'}
+    out = {}
+    for s, f in forms.items():
+        body = f[2:] if f[0] == '<=' else ()
+        only = [g for g in body if isinstance(g, tuple) and g[0] in tables and g[1].startswith('?') and not any(
+            g[1] in _variables(x, set()) for x in body if x is not g and x[0] not in ('not', 'distinct'))]
+        if only and len(only) < len(body):
+            named = {g[0] for g in only} - _atoms_in([x for x in body if not any(x is g for g in only)], set())
+            if named:
+                out[s] = named
+    return out
+
+
 def strangers_home(nodes, groups):
     """Piece 16: a whole helper that nothing in its group uses and that uses nothing defined there only happens to read
     a state fact its group writes. It goes to the group with more than half of its users ("which pieces a queen may
@@ -2169,17 +2195,21 @@ def strangers_home(nodes, groups):
     (`_defines`) counts once, however many cases it is written in, and is shared out among the groups its cases are in.
     A helper about a move goes too: what a capture takes belongs with what is gained by it. Not so a helper without
     arguments that reads only facts its group writes: "this position came before" stays with the record of positions
-    (`place_state_helpers`). Decided on the groups as given, in rounds, until nothing changes or a grouping comes
-    back."""
+    (`place_state_helpers`). A helper that only the range of its variables holds there (`range_tables`) leaves also if no
+    group has more than half of its users: with two statements or more it is a group of its own, and one that only says
+    that something is not so goes to the definition of that. Decided on the groups as given, in rounds, until nothing
+    changes or a grouping comes back."""
     defs, use, call = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
     facts, by = {n.node_id for n in nodes if n.head_kind == 'fact'}, {n.node_id: n for n in nodes}
     for n in nodes:
         if n.head_kind in ('derived', 'fact') and n.head_predicate != 'sees':
             defs[_head_name(n.raw)].add(n.node_id)
+    ranges = range_tables(nodes)
     for s, called in _uses(nodes).items():
         for name, _no in called:
-            use[name].add(s)
-            call[s].add(name)
+            if name not in ranges.get(s, ()):
+                use[name].add(s)
+                call[s].add(name)
     defined = {n.node_id: _defines(n) for n in nodes}
     groups, seen, one_rule = [frozenset(g) for g in groups], [], _one_rule(nodes)
     leave = collections.defaultdict(set)        # tables two rules need, one more: groups of their own, those that
@@ -2202,7 +2232,7 @@ def strangers_home(nodes, groups):
         return not others or bool(others & home)
     while set(groups) not in seen:
         seen.append(set(groups))
-        moves = []
+        moves, alone = [], []
         for name, d in defs.items():
             users, called = use[name] - d, set().union(*(call[s] for s in d)) & set(defs)
             home = [g for g in groups if d <= g]
@@ -2215,9 +2245,19 @@ def strangers_home(nodes, groups):
                 continue
             to = [k for k, g in enumerate(groups) if 2 * len(users & g) > len(users)] \
                 or [k for k, g in enumerate(groups) if any(defs[c] == g and g <= facts for c in called)]
+            if not to and any(defs[c] <= home[0] for s in d for c in ranges.get(s, ())):
+                if len(d) > 1:
+                    alone.append(frozenset(d))
+                    continue
+                said = [x for x in by[next(iter(d))].raw[2:] if x[0] not in ranges[next(iter(d))]]
+                if len(said) == 1 and said[0][0] == 'not' and defs.get(said[0][1][0]):
+                    to = [k for k, g in enumerate(groups) if defs[said[0][1][0]] <= g and g != home[0]]
             if len(to) == 1:
                 moves.append((d, to[0]))
         groups = moved(groups, moves, one_rule)
+        for d in alone:
+            if any(d < g and not one_rule(g - d) for g in groups):
+                groups = [g - d if d < g else g for g in groups] + [d]
     return groups
 
 
