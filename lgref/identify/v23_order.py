@@ -601,6 +601,79 @@ def copies(defs, forms, apart=None):
         rep = now
 
 
+def _reorder(term, order):
+    """`term` with the arguments of each helper in `order` ({helper: positions}) listed in that order."""
+    if not isinstance(term, tuple):
+        return term
+    parts = tuple(_reorder(x, order) for x in term)
+    if isinstance(term[0], str) and term[0] in order and len(term) == len(order[term[0]]) + 1:
+        return (parts[0],) + tuple(parts[i + 1] for i in order[term[0]])
+    return parts
+
+
+def argument_orders(forms):
+    """{helper: the positions of its arguments, in an order that its own rules give}: two helpers with the same rules
+    but their arguments listed differently get the same text once each is written in its order. Arguments are told apart by
+    where they stand in the rules (helpers in calls first); of the orders of those that are not, the one with the
+    smallest text is taken, and orders with the same text say the same. No name is read: a helper calls itself `r:`,
+    and another one is known by what its own rules say. Helpers that call each other in a circle are ordered with the
+    others of the circle as they are written."""
+    rules, calls = collections.defaultdict(list), {}
+    for f in forms:
+        head = f[1] if f[0] == '<=' else f
+        if isinstance(head, tuple) and isinstance(head[0], str) and head[0].startswith('r:'):
+            rules[head[0]].append(f)
+    wide = {name: {len((f[1] if f[0] == '<=' else f)) for f in fs} for name, fs in rules.items()}
+    rules = {name: fs for name, fs in rules.items() if len(wide[name]) == 1}
+    for name, fs in rules.items():
+        calls[name] = {c for f in fs if f[0] == '<=' for g in f[2:] for c, _no in _calls(g)} & set(rules) - {name}
+    order, left, said = {}, set(rules), {}
+
+    def known(name):
+        """What the helpers in the rules of `name` are called while they are compared."""
+        return {c: 'r:' if c == name else said.get(c, 'r:circle' if c in rules else c) for c in calls[name] | {name}}
+
+    def places(name, i):
+        out = collections.Counter()
+
+        def look(term, at, var):
+            if isinstance(term, tuple) and term:
+                for k, x in enumerate(term[1:]):
+                    any_place = term[0] in UNORDERED or term[0] == 'r:'
+                    look(x, at + ((str(term[0]), 0 if any_place else k),), var)
+            elif term == var:
+                out[at] += 1
+        for f in rules[name]:
+            f = _rename(_reorder(f, order), known(name))
+            head, body = (f[1], f[2:]) if f[0] == '<=' else (f, ())
+            if isinstance(head[i + 1], str) and head[i + 1].startswith('?'):
+                look(('and',) + body, (), head[i + 1])
+            else:
+                out[('constant', repr(head[i + 1]))] += 1
+        return repr(sorted(out.items(), key=repr))
+    while left:
+        ready = {n for n in left if not calls[n] & left} or left
+        now, told = {}, {}
+        for name in ready:
+            n = next(iter(wide[name])) - 1
+            blocks = collections.defaultdict(list)
+            for i in range(n):
+                blocks[places(name, i)].append(i)
+            best = None
+            for pick in itertools.product(*(itertools.permutations(blocks[k]) for k in sorted(blocks))):
+                at = tuple(i for b in pick for i in b)
+                text = sorted(_normal_text(_rename(_reorder(f, dict(order, **{name: at})), known(name)))
+                              for f in rules[name])
+                if best is None or text < best[0]:
+                    best = (text, at)
+            now[name] = best[1]
+            told[name] = 'r:' + hashlib.sha256(repr(best[0]).encode()).hexdigest()
+        order.update(now)
+        said.update(told)
+        left -= ready
+    return order
+
+
 def _normal_text(form):
     """A statement's normal form as text."""
     return repr(canonical_body(form[1], form[2:]) if form[0] == '<=' else form)
@@ -612,7 +685,10 @@ def without_copies(forms):
     share it, as they do where it is written once. A table (facts only) counts too, and so does any statement written
     twice. Conditions that one rule alone states through a name, and nothing else in its body, are that rule's own: such
     names stay apart for different rules, or two rules that happen to ask the same would be tied together. `forms` have
-    their names in categories (`category_names`)."""
+    their names in categories (`category_names`). The order in which a helper lists its arguments does not matter
+    (`argument_orders`): a copy that lists them differently is found, and its callers then use the first one's order."""
+    order, written = argument_orders(forms), forms
+    forms = [_reorder(f, order) for f in forms]
     defs, callers = collections.defaultdict(set), collections.defaultdict(set)
     for i, f in enumerate(forms):
         name = (f[1] if f[0] == '<=' else f)[0]
@@ -646,7 +722,8 @@ def without_copies(forms):
     for i, f in enumerate(new):
         if first.setdefault(_normal_text(f), i) != i:
             twin[i] = first[_normal_text(f)]
-    return new, twin
+    back = {name: tuple(sorted(range(len(at)), key=at.__getitem__)) for name, at in order.items()}
+    return ([_reorder(f, back) for f in new] if twin else written), twin
 
 
 def within_their_user(forms, only=None):

@@ -367,3 +367,94 @@ def test_order_and_names_do_not_matter_and_nothing_is_lost(seed):
     renamed = [lines[i].replace('h0', 'zeta').replace('fullbut', 'aaa').replace('full', 'mmm') for i in order]
     again = _run('\n'.join(renamed))[1]
     assert {frozenset(order[i] for i in g) for g in again} == groups
+
+
+# ---- the order in which a helper lists its arguments --------------------------------------------
+
+def _own_orders(text, seed):
+    """`text` with the arguments of every helper listed in an order of its own."""
+    rng, forms = random.Random(seed), parse_infix(text)
+    names = {(f[1] if f[0] == '<=' else f)[0] for f in forms if isinstance(f[1] if f[0] == '<=' else f, tuple)}
+    names -= {'legal', 'next', 'init', 'role', 'goal', 'terminal', 'sees'}
+    order = {}
+
+    def told(t):
+        if not isinstance(t, tuple):
+            return t
+        if t[0] in ('not', 'or', 'and'):
+            return (t[0],) + tuple(map(told, t[1:]))
+        if t[0] == 'knows':
+            return t[:-1] + (told(t[-1]),)
+        if t[0] in names and len(t) > 2:
+            at = order.setdefault((t[0], len(t)), rng.sample(range(1, len(t)), len(t) - 1))
+            return (t[0],) + tuple(t[i] for i in at)
+        return t
+    return [('<=', told(f[1])) + tuple(map(told, f[2:])) if f[0] == '<=' else told(f) for f in forms]
+
+
+NEAR = """
+    clear(X, Y, D) :- step(X, Y, D)
+    clear(X, Y, D) :- step(X, Z, D) & ~full(Z) & clear(Z, Y, D)
+    clearbut(B, X, D, Y) :- step(X, Y, D)
+    clearbut(B, X, D, Y) :- step(X, Z, D) & ~fullbut(B, Z) & clearbut(B, Z, D, Y)
+    full(X) :- true(cell(X, P)) & on(P)
+    fullbut(Y, X) :- true(cell(X, P)) & on(P) & distinct(X, Y)
+    on(w)
+    step(1, 2, n)
+    step(2, 1, s)
+"""
+
+
+@pytest.mark.parametrize('seed', range(6))
+def test_near_copies_are_found_in_any_order_of_their_arguments(seed):
+    with v23_order.scope():
+        assert clauses.detect_predicate_aliases(_own_orders(NEAR, seed)) == {'fullbut': 'full', 'clearbut': 'clear'}
+
+
+def test_a_near_copy_that_crosses_its_arguments_is_none():
+    text = NEAR.replace('clearbut(B, X, D, Y) :- step(X, Y, D)', 'clearbut(B, X, D, Y) :- step(Y, X, D)')
+    with v23_order.scope():
+        assert 'clearbut' not in clauses.detect_predicate_aliases(parse_infix(text))
+
+
+def _copies(forms):
+    nodes = clauses.normalize(forms)
+    with v23_order.scope():
+        return v23_order.without_copies(v23_order.category_names([n.raw for n in nodes]))
+
+
+COPIED = """
+    near(X, Y) :- step(X, Y, D) & true(open(X))
+    near(X, Y) :- side(X, Y) & true(open(Y))
+    nearc(Y, X) :- step(X, Y, D) & true(open(X))
+    nearc(Y, X) :- side(X, Y) & true(open(Y))
+    far(X, Y) :- step(X, Z, D) & ~near(Z, Y)
+    farc(Y, X) :- step(X, Z, D) & ~nearc(Y, Z)
+    next(open(X)) :- true(open(X)) & far(X, X)
+    next(shut(X)) :- true(shut(X)) & farc(X, 2)
+"""
+
+
+@pytest.mark.parametrize('seed', range(6))
+def test_copies_are_found_in_any_order_and_their_callers_use_one(seed):
+    new, twin = _copies(_own_orders(COPIED, seed))
+    assert {frozenset(p) for p in twin.items()} == {frozenset(p) for p in ((0, 2), (1, 3), (4, 5))}
+    (far, x, y), = [g for g in new[7][2:] if g[0].startswith('r:')]
+    head, step = new[4][1], next(g for g in new[4][2:] if g[0].startswith('r:') and len(g) == 4)
+    assert far == head[0] and len({x, y}) == 2
+    start = next(i for i in (1, 2) if head[i] in step)                       # where `far` lists the square it starts from
+    assert new[7][2 + [g[0] for g in new[7][2:]].index(far)][start] == '2'          # farc(X, 2) starts from 2
+
+
+def test_helpers_that_differ_only_by_a_crossed_argument_are_no_copies():
+    text = COPIED.replace('nearc(Y, X) :- side(X, Y) & true(open(Y))', 'nearc(Y, X) :- side(X, Y) & true(open(X))')
+    assert _copies(parse_infix(text))[1] == {}
+
+
+@pytest.mark.parametrize('seed', range(8))
+def test_groups_do_not_depend_on_the_order_of_a_helpers_arguments(seed):
+    text = '\n'.join(_game(random.Random(seed)))
+    nodes = clauses.normalize(_own_orders(text, seed + 100))
+    at = {n.node_id: i for i, n in enumerate(nodes)}
+    got = {frozenset(at[s] for s in g) for g in methods.run('lgref_v23', nodes, seed=0).groups}
+    assert got == _run(text)[1]
