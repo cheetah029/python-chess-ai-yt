@@ -260,7 +260,8 @@ def _base_communities(g, resolution, seed):
     blocking and first-turn restriction could be one rule or three,
     depending on the declared analysis granularity.
     """
-    communities = nx.community.louvain_communities(
+    from lgref.identify.louvain import louvain_communities  # networkx's, with an end that is certain
+    communities = louvain_communities(
         g, weight='weight', resolution=resolution, seed=seed)
     # Return sorted members in a TOTAL order. `seed` alone does not make
     # this reproducible: louvain returns a list of sets, and sorting by
