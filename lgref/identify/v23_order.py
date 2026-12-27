@@ -2206,8 +2206,8 @@ def fold_cases(forms):
     ..." with the table as a condition: both descriptions allow the same games. A case is made general by putting
     variables for the constants of one row of a table; then every row of the table must give one of the rules there are,
     and another one each time. Tables have three rows or more: two rules for two players are also how one writes them at
-    first. A fact can be a case too, if its relation has rules as well. A set of cases that fits in two ways, or shares
-    a rule with a set that is as large, stays as it is. Every table that fits is a condition."""
+    first. A fact can be a case too. A set of cases that fits in two ways, or shares a rule with a set that is as large,
+    stays as it is. Every table that fits is a condition."""
     heads = [(f[1] if f[0] == '<=' else f)[0] if isinstance(f[1] if f[0] == '<=' else f, tuple) else '' for f in forms]
     ruled = {name for name, f in zip(heads, forms) if f[0] == '<='}
     tables = collections.defaultdict(set)
@@ -2219,17 +2219,19 @@ def fold_cases(forms):
     text = [_normal_text(f) for f in whole]
     at, alike, found = {}, collections.defaultdict(list), collections.defaultdict(dict)
     for i, f in enumerate(whole):
-        if heads[i] in ruled:
+        if heads[i] in ruled or heads[i].startswith('r:'):
             at[text[i]] = i
             alike[_masked(f[1]) + ' '.join(sorted(map(_masked, f[2:])))].append(i)
     for members in alike.values():
         for i in members if len(members) > 2 else ():
             has = _constants(('',) + whole[i][1:], set())
             for (name, size), rows in tables.items():
-                for row in rows if len(rows) <= len(members) else ():
+                for row in rows if len(rows) <= len(members) and name != heads[i] else ():
                     if len(set(row)) < size or not has.issuperset(row):
                         continue
                     rule = _put(whole[i], {c: '?case%d' % n for n, c in enumerate(row)})
+                    if len(rule) == 2 and set(rule[1][1:]) == {'?case%d' % n for n in range(size)}:
+                        continue                                # a table with the same rows is no case of it
                     made = [at.get(_normal_text(_put(rule, {'?case%d' % n: c for n, c in enumerate(other)})))
                             for other in rows]
                     if None not in made and len(set(made)) == len(rows):
