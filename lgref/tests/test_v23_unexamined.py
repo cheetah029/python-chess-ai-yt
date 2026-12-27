@@ -1032,8 +1032,65 @@ def test_folding_does_not_depend_on_the_order_or_names(seed):
     assert sorted(map(sorted, sets.values())) == [[6, 7, 8], [9, 10, 11]]
 
 
-@pytest.mark.parametrize('game', ['connect_four', 'light_cycles_3p', 'othello4'])
-def test_cases_written_out_change_no_group(game):
+@pytest.mark.parametrize('game, rewrite', [('connect_four', 'case_split'), ('light_cycles_3p', 'case_split'),
+                                           ('light_cycles_3p', 'share_condition'), ('corridor', 'share_condition')])
+def test_cases_or_names_written_out_change_no_group(game, rewrite):
     from lgref.bench import experiments
-    (row,) = experiments.invariance_rows([game], ['lgref_v23'], seeds=(0,), rewrite_names=['case_split'])
+    (row,) = experiments.invariance_rows([game], ['lgref_v23'], seeds=(0,), rewrite_names=[rewrite])
     assert row['f1'] == 1.0
+
+
+@pytest.mark.parametrize('rewrite', ['implied_legal', 'case_split', 'share_condition'])     # the first reads nothing
+def test_what_is_read_as_one_is_still_every_statement(rewrite):
+    """The cases of a rule are no copies: an experiment deletes each of them for itself."""
+    from lgref.bench import rewrites
+    with open(catalog.game_path('breakthrough')) as handle:
+        nodes = clauses.normalize(rewrites.rewrite(rewrite, parse_infix(handle.read()), seed=0)[0])
+    found, ids = methods.run('lgref_v23', nodes, seed=0), {n.node_id for n in nodes}
+    assert set().union(*found.groups) == ids == set(found.node_ids) and len(found.node_ids) == len(ids)
+    assert not found.info.get('twins')
+    shown = found.candidates[found.info['n_pool']:]
+    setup = frozenset(found.info['setup'])                   # the starting position is no candidate, here or elsewhere
+    assert {frozenset(c.core) | frozenset(c.shared) for c in shown} == set(map(frozenset, found.groups)) - {setup}
+
+
+# ---- names for single conditions -----------------------------------------------------------------
+
+NAMES = """
+    blank(X) :- true(cell(X, e))
+    mine(P, X) :- true(cell(X, P))
+    turn(P) :- true(control(P))
+    won(P) :- true(cell(9, P))
+    some :- true(cell(X, e))
+    also(P) :- turn(P)
+    legal(P, put(X)) :- also(P) & blank(X)
+    legal(P, take(X)) :- turn(P) & mine(P, X)
+    next(control(P)) :- turn(P) & ~some
+    next(cell(X, P)) :- mine(P, X) & ~blank(X)
+    next(cell(X, Q)) :- also(Q) & some & some
+    terminal :- won(P)
+    goal(P, 100) :- won(P)
+"""
+
+
+def test_names_of_single_conditions_are_read_as_the_conditions():
+    nodes = clauses.normalize(parse_infix(NAMES))
+    with v23_order.scope():
+        named = v23_order.category_names([n.raw for n in nodes])
+        new, users = v23_order.read_names(named)
+        # `won` is what the ending is about; `some` says more than its arguments and is denied once
+        assert users == {0: {6, 9}, 1: {7, 9}, 2: {6, 7, 8, 10}, 5: {6, 10}}
+        full = v23_order.category_names([n.raw for n in clauses.normalize(parse_infix(
+            NAMES.replace('also(P) & blank(X)', 'true(control(P)) & true(cell(X, e))')
+            .replace('turn(P) & mine(P, X)', 'true(control(P)) & true(cell(X, P))')
+            .replace('turn(P) & ~some', 'true(control(P)) & ~some')
+            .replace('mine(P, X) & ~blank(X)', 'true(cell(X, P)) & ~true(cell(X, e))')
+            .replace('also(Q) & some', 'true(control(Q)) & some')))])
+        assert [new[i] for i in range(6, 13)] == full[6:13]
+
+
+def test_few_names_stay():
+    many = '\n'.join('next(f%d(X)) :- true(f%d(X)) & true(g%d)' % (i, i, i) for i in range(20))
+    nodes = clauses.normalize(parse_infix(NAMES + many))
+    with v23_order.scope():
+        assert v23_order.read_names(v23_order.category_names([n.raw for n in nodes]))[1] == {}

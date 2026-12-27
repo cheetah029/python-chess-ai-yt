@@ -132,6 +132,22 @@ four games and changes no win or loss of the deletion test there. Kept at one ha
 **TRIALS = 1,000 and TURNS = 200** (piece 19) only bound the time. The development games, their rewordings and Royal Chess use at most 39 trials
 for each helper and no turns; TRIALS from 50 to 10,000 and TURNS from 0 to 1,000 change nothing on 17 games and Royal Chess.
 
+**Cases written out** (piece 20, `fold_cases`). How it was found: for each of the 54 rewordings below 1, the best score that any grouping
+could reach was computed. Few were near it; most were .03 to .15 below, above all where cases were written out. The step undoes that
+exactly: a case is generalized over a row of a table, and every row must then give one of the rules there are.
+
+| form | `case_split` | originals |
+|---|---|---|
+| always | 1.0 on 17 games | Royal Chess regrouped (28 groups); breakthrough, breakthrough5 win `far_row_win`; othello4 loses `alternation` and `scoring` |
+| always, tables leave their group at one third | the same | othello4 loses `alternation` only |
+| always, facts only if their relation has rules | the same but the shogis (.977, .984) | Royal Chess regrouped |
+| always, without the table as a condition | .916 to 1 | othello4 worse |
+| 11% of the rules or more, tables of two rows too | 8 better; breakthrough5 -.038, breakthrough -.010, othello4 -.002 | none |
+| **3% of the rules with a condition or more, three rows or more** | **10 better, none worse** | **none** |
+
+Shares of rules with a condition that are folded: Royal Chess .010; the 18 originals and their 16 other rewordings 0; `case_split` .057 and
+more wherever a table of three rows is written out. Every cutoff from .011 to .057 therefore gives the same groups.
+
 **More than half of the users** (piece 16). On 17 development games and Royal Chess, every helper that moves has at least 76% of its users in one
 group, so one half, two thirds and three quarters give the same moves. At one third two more would move (`friend_at` in Royal
 Chess, 46%; `dicein` in race_dice, 40%), each a helper that several rules share.

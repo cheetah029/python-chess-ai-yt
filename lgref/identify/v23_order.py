@@ -1219,13 +1219,14 @@ def with_twins(grouping, twin, nodes, copies=True):
     """`grouping` with each statement left out by `without_copies` put beside the one that says the same: in the groups,
     in the candidates an experiment deletes, and in the notes that list statements. info['copies'] = {helper: one
     name for it and its copies}, in the caller's names, and info['twins'] = {statement: the one that says the same}: an
-    experiment treats them as one (`v2.OwnershipIndex`). With `copies` False, `twin` is what `within_their_user` gives,
-    and each helper is put beside its user in the same way."""
+    experiment treats them as one (`v2.OwnershipIndex`). With `copies` False, `twin` is what `within_their_user` or
+    `with_most_users` gives, and each helper is put beside its user, or its users, in the same way."""
     if not twin:
         return grouping
     more = collections.defaultdict(list)
     for i, k in twin.items():
-        more[nodes[k].node_id].append(nodes[i].node_id)
+        for one in k if isinstance(k, tuple) else (k,):
+            more[nodes[one].node_id].append(nodes[i].node_id)
 
     def beside(x):
         if isinstance(x, (set, frozenset)) and all(isinstance(s, str) for s in x):
@@ -2252,3 +2253,75 @@ def fold_cases(forms):
     if not case or sum(condition[i] for i in case) < WRITTEN_OUT * sum(condition):
         return forms, {}
     return new, case
+
+
+#: Names of single conditions are read as the conditions if they are this share or more of the rules with a condition.
+NAMED = 0.2
+
+
+def read_names(forms):
+    """(`forms` with every helper that only names one condition read as that condition, {its position: the positions of
+    the rules that then have the condition}), or `forms` as they are if there are few such names (NAMED).
+
+    "The cell is empty" said by name in several rules is the same as said in full there. Such a helper has one rule with
+    one condition, its arguments are different variables, and two rules or more use it as a condition of their own. It
+    stays if it names something about the state or the action and only endings use it: "a player is home" is then what
+    the ending is about. It also stays where it is denied and its condition says more than its arguments, or is itself a
+    denial or a choice."""
+    defs, use = collections.defaultdict(list), collections.defaultdict(set)
+    inside, denied = set(), set()                           # names used inside other conditions; names denied
+    for i, f in enumerate(forms):
+        head = f[1] if f[0] == '<=' else f
+        if head[0].startswith('r:'):
+            defs[head[0]].append(i)
+        for g in f[2:] if f[0] == '<=' else ():
+            goal = g[1] if g[0] == 'not' and isinstance(g[1], tuple) else g
+            for name in _atoms_in(goal, set()):
+                use[name].add(i)
+            inside |= _atoms_in(goal[1:], set())
+            if goal is not g:
+                denied.add(goal[0])
+    names = {}
+    for name, (i, *more) in defs.items():
+        f = forms[i]
+        if more or f[0] != '<=' or len(f) != 3 or name in inside or i in use[name] or len(use[name]) < 2:
+            continue
+        args, goal = f[1][1:], f[2]
+        plain = all(isinstance(a, str) and a.startswith('?') for a in args) and len(set(args)) == len(args)
+        if plain and not (name in denied and (goal[0] in ('not', 'or', 'distinct')
+                                              or _variables(goal, set()) - set(args))):
+            names[name] = i
+    if len(names) < NAMED * sum(f[0] == '<=' and len(f) > 2 for f in forms) or not names:
+        return forms, {}
+
+    def ends(i, seen=()):
+        """Whether rule `i` is about the ending, or gives a name that only such rules use."""
+        name = (forms[i][1] if forms[i][0] == '<=' else forms[i])[0]
+        return name in ('goal', 'terminal') or name in names and i not in seen and all(
+            ends(k, seen + (i,)) for k in use[name])
+    names = {name: i for name, i in names.items() if forms[i][2][0] not in ('true', 'does') or not ends(i)}
+    fresh = itertools.count()
+
+    def read(g):
+        goal = g[1] if g[0] == 'not' and isinstance(g[1], tuple) else g
+        if goal[0] not in names:
+            return g
+        _if, head, said = forms[names[goal[0]]]
+        n, put = next(fresh), dict(zip(head[1:], goal[1:]))
+        put.update({x: '?name%d_%s' % (n, x[1:]) for x in _variables(said, set()) - set(put)})
+        said = read(_put(said, put))
+        return said if goal is g else ('not', said)
+    users = {i: use[name] for name, i in names.items()}
+    for _ in names:                                         # a name used in a name: its users instead
+        users = {i: {u for k in ks for u in (users[k] if k in users else (k,))} for i, ks in users.items()}
+    return [f[:2] + tuple(map(read, f[2:])) if f[0] == '<=' else f for f in forms], users
+
+
+def with_most_users(grouping, users, nodes):
+    """{name: its users in the group that has most of them; if several have, in all these}, for `with_twins`."""
+    ids, out = [n.node_id for n in nodes], {}
+    for i, ks in users.items():
+        there = [{k for k in ks if ids[k] in g} for g in grouping.groups]
+        most = max(map(len, there))
+        out[i] = tuple(sorted(set().union(*(t for t in there if len(t) == most))))
+    return out
