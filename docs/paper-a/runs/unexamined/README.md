@@ -95,5 +95,7 @@ drop_shogi_mini are still being measured):
 
 No rule is lost that the first frozen version did not lose. Left against V2.2: othello4 `scoring`, kriegtictactoe `no_retry`.
 
-**Eight new games** (at U23, the same groups on every development original): mean +.0037; three better, one same, four lower by at most .0115. Two of the
-lower ones have keys that make "the two players" a rule of its own; keys of other authors file them under the starting position.
+**Eight new games:** mean +.0044; three better, two the same, three lower by at most .0115. The three lower ones have keys that make "the two
+players" a rule of its own; the keys of the two that gain most file them under the starting position. No choice fits both.
+
+**Royal Chess** has the same groups at 3ec444d as in the final reading above, at seeds 0, 1 and 2.
