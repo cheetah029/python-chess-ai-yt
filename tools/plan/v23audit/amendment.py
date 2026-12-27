@@ -341,6 +341,21 @@ AMENDMENT = {
          '(factorial time)', 'one kind of a circle at a time (copies missed in half of the orders)'],
         record=NEW, limits='no development original changes; copies among three or more like helpers that call each '
         'other, or written differently, can be missed'),
+    'choice:o_fold_cases': _d(
+        V, ((O, 'fold_cases'), (O, '_masked'), (O, '_constants'), (O, '_put'), (O, '_cases'), (O, '_in_own_order'),
+            (ME, 'lgref_v23_c3f12l')),
+        'rules that differ only in constants which are the rows of a table (three rows or more) are read as one rule with '
+        'the table as a condition, if they are WRITTEN_OUT (0.03) of the rules with a condition or more',
+        ['never (until 246e6c2)', 'always (Royal Chess regrouped)', 'tables of two rows too (breakthrough5 worse)',
+         'only relations that have rules', 'without the table as a condition', 'WRITTEN_OUT from .011 to .057 (the same)'],
+        record=NEW, limits='changes no original; found by computing the best possible score of every rewording'),
+    'choice:o_read_names': _d(
+        V, ((O, 'read_names'), (O, 'with_most_users'), (O, 'equal_rules'), (ME, 'lgref_v23_c3f12l')),
+        'helpers that only name one condition, used by two rules or more, are read as that condition, if they are NAMED '
+        '(0.2) of the rules with a condition or more; names of a state condition that only endings use stay',
+        ['never (until c483c67)', 'all such names (corridor and race_dice worse)', 'the exception for every name '
+         '(breakthrough worse)', 'NAMED from .161 to .231 (the same)'],
+        record=NEW, limits='changes no original; found by computing the best possible score of every rewording'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',

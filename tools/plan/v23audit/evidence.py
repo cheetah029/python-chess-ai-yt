@@ -34,7 +34,7 @@ DECIDED = {
         'lgref/identify/graph.py:207:literal:3',
         'tested, not adopted: loses 2 montyhall rules in the removal check (0/3/2)'),
     'bisect_arith': (
-        'lgref/identify/cluster.py:355:literal:0.5',
+        'lgref/identify/cluster.py:356:literal:0.5',
         'tested, not adopted: mixed at 5 seeds (6 better, 3 worse)'),
     'opt_majority_all': (
         "lgref/bench/methods.py:890:literal:'alone'",
@@ -102,9 +102,9 @@ EVIDENCE = {
     'lgref/identify/clauses.py:814:literal:2': ('slotclass_3',),
     'lgref/identify/clauses.py:942:default:1': ('termdepth_0', 'termdepth_2'),
     'lgref/identify/cluster.py:125:constant:0.25': _OV,
-    'lgref/identify/cluster.py:355:literal:0.5': ('bisect_arith',),
-    'lgref/identify/cluster.py:364:default:2': _MIN,
-    'lgref/identify/cluster.py:365:default:True': ('holdout_off',),
+    'lgref/identify/cluster.py:356:literal:0.5': ('bisect_arith',),
+    'lgref/identify/cluster.py:365:default:2': _MIN,
+    'lgref/identify/cluster.py:366:default:True': ('holdout_off',),
     'lgref/identify/graph.py:65:constant:20': ('ubiq_min_10', 'ubiq_min_30', 'ubiq_min_40'),
     'lgref/identify/graph.py:207:literal:3': ('hubfloor_2', 'hubfloor_4', 'hubfloor_5'),
     "lgref/identify/v2.py:74:constant:'components'": ('split_largest',),

@@ -67,8 +67,8 @@ TABLE = {
     'lgref/bench/methods.py:899:True': (N, "V2.2's round 5 and pure-only rules are on (set-aside path)", '',
                                         D22 + '## Amendment 8'),
     'lgref/bench/methods.py:900:True': (N, "V2.2's round 6 is on (set-aside path)", '', D22 + '## Amendment 9'),
-    'lgref/bench/methods.py:1295:0': (S, SEED, '', ''),
-    'lgref/bench/methods.py:1453:0': (S, SEED, '', ''),
+    'lgref/bench/methods.py:1305:0': (S, SEED, '', ''),
+    'lgref/bench/methods.py:1463:0': (S, SEED, '', ''),
     # ---- lgref/identify/clauses.py
     'lgref/identify/clauses.py:83': (S, ARITY + ' (knows/2, knows/3)', '', ''),
     'lgref/identify/clauses.py:156:2': (S, ARITY + ' (a rule has a head and a body)', '', ''),
@@ -91,23 +91,23 @@ TABLE = {
     'lgref/identify/clauses.py:664:True': (S, 'the polarity of a goal under not', '', ''),
     # ---- lgref/identify/cluster.py
     'lgref/identify/cluster.py:235:0.0': (S, 'an edge type with no weight contributes nothing', '', ''),
-    'lgref/identify/cluster.py:289:True': (S, 'a networkx argument (edge data wanted)', '', ''),
-    'lgref/identify/cluster.py:293:True': (S, 'a networkx argument (edge data wanted)', '', ''),
-    'lgref/identify/cluster.py:330:1': (S, 'avoids division by zero on an empty graph', '', ''),
-    'lgref/identify/cluster.py:334:0.5': (V, 'resolution search lower bound', SW + 'res_wide', ''),
-    'lgref/identify/cluster.py:334:64.0': (V, 'resolution search upper bound', SW + 'res_wide', ''),
-    'lgref/identify/cluster.py:334:10': (V, 'resolution search steps', SW + 'res_steps_', ''),
-    'lgref/identify/cluster.py:355:0.5': (N, 'the resolution search bisects in log space (geometric mean); a linear '
+    'lgref/identify/cluster.py:290:True': (S, 'a networkx argument (edge data wanted)', '', ''),
+    'lgref/identify/cluster.py:294:True': (S, 'a networkx argument (edge data wanted)', '', ''),
+    'lgref/identify/cluster.py:331:1': (S, 'avoids division by zero on an empty graph', '', ''),
+    'lgref/identify/cluster.py:335:0.5': (V, 'resolution search lower bound', SW + 'res_wide', ''),
+    'lgref/identify/cluster.py:335:64.0': (V, 'resolution search upper bound', SW + 'res_wide', ''),
+    'lgref/identify/cluster.py:335:10': (V, 'resolution search steps', SW + 'res_steps_', ''),
+    'lgref/identify/cluster.py:356:0.5': (N, 'the resolution search bisects in log space (geometric mean); a linear '
                                              'midpoint was never tried', '', ''),
-    'lgref/identify/cluster.py:363:0': (S, SEED, '', ''),
-    'lgref/identify/cluster.py:363:1.0': (S, OVERRIDDEN + ' (the calibrated resolution is passed)', '', ''),
-    'lgref/identify/cluster.py:364:2': (N, SINGLETON + ' (cluster.cluster: communities below 2 dropped in each run)', '', ''),
-    'lgref/identify/cluster.py:365:True': (N, 'generic board updates held out of the partition and reattached to '
+    'lgref/identify/cluster.py:364:0': (S, SEED, '', ''),
+    'lgref/identify/cluster.py:364:1.0': (S, OVERRIDDEN + ' (the calibrated resolution is passed)', '', ''),
+    'lgref/identify/cluster.py:365:2': (N, SINGLETON + ' (cluster.cluster: communities below 2 dropped in each run)', '', ''),
+    'lgref/identify/cluster.py:366:True': (N, 'generic board updates held out of the partition and reattached to '
                                               'every community they serve (hold_out_generic)', '', ''),
-    'lgref/identify/cluster.py:483:2': (S, ARITY + ' (not(X))', '', ''),
-    'lgref/identify/cluster.py:486:1': (S, 'a test site needs a body with something besides the test: ' + UNIQUE, '', ''),
-    'lgref/identify/cluster.py:632:1': (S, UNIQUE + ' (a guard used by exactly one unit)', '', ''),
-    "lgref/identify/cluster.py:264:'weight'": (S, 'the networkx edge attribute name', '', ''),
+    'lgref/identify/cluster.py:484:2': (S, ARITY + ' (not(X))', '', ''),
+    'lgref/identify/cluster.py:487:1': (S, 'a test site needs a body with something besides the test: ' + UNIQUE, '', ''),
+    'lgref/identify/cluster.py:633:1': (S, UNIQUE + ' (a guard used by exactly one unit)', '', ''),
+    "lgref/identify/cluster.py:265:'weight'": (S, 'the networkx edge attribute name', '', ''),
     # ---- lgref/identify/graph.py
     'lgref/identify/graph.py:118:True': (S, OVERRIDDEN + ' where it matters: each edge type passes directed', '', ''),
     'lgref/identify/graph.py:149:2': (S, 'a pair needs two statements', '', ''),
@@ -231,7 +231,7 @@ TABLE = {
                                             'reads (exactly one writer)', D23 + '## Amendment 12k', ''),
     'lgref/identify/v23_lone.py:173:2': (N, 'part of the minimum group size 2 (choice:min_group_size)', '', ''),
     'lgref/identify/clauses.py:820:1': (S, 'positions in a term are counted from 1 (after the name)', '', ''),
-    'lgref/identify/cluster.py:328:0.0': (S, 'an empty graph has coverage 0', '', ''),
+    'lgref/identify/cluster.py:329:0.0': (S, 'an empty graph has coverage 0', '', ''),
     'lgref/identify/v2.py:1120:1': (S, UNIQUE, '', ''),
     'lgref/identify/v2.py:1123:1': (S, UNIQUE, '', ''),
     'lgref/identify/v23.py:525': (S, 'the argument positions of a call, taken in pairs', '', ''),
@@ -573,10 +573,13 @@ _ALL = ('structural', 'an all-or-nothing check that stops at the first failure; 
                       'the order it checks in')
 _MAX = ('structural', 'a maximum search; ties are collected, not broken by order')
 NODE_LINES = {
-    'lgref/bench/methods.py:1273': ('structural', 'one set of equal statements for each original; only asked whether any of '
+    'lgref/identify/louvain.py:37': ('structural', "networkx's step, unchanged: a node moves only where the gain is larger, neighbours in the graph's order"),
+    'lgref/identify/louvain.py:39': ('structural', "networkx's step, unchanged: a node moves only where the gain is larger, neighbours in the graph's order"),
+    'lgref/identify/louvain.py:78': ('structural', "networkx's stopping rule, unchanged; its threshold is varied"),
+    'lgref/bench/methods.py:1283': ('structural', 'one set of equal statements for each original; only asked whether any of '
                                     'them qualifies, so their order does not matter'),
-    'lgref/bench/methods.py:1284': ('part of', 'choice:o_within_their_user'),
-    'lgref/identify/cluster.py:514': ('structural', 'fills a set from every statement: no order'),
+    'lgref/bench/methods.py:1294': ('part of', 'choice:o_within_their_user'),
+    'lgref/identify/cluster.py:515': ('structural', 'fills a set from every statement: no order'),
     'lgref/identify/v2.py:688': ('part of', 'choice:o_parts_floor'),
     'lgref/identify/v23.py:490': _IDX,
     'lgref/identify/v23.py:1058': ('structural', 'each set-aside statement is placed on its own: only statements that '
@@ -588,10 +591,10 @@ NODE_LINES = {
     'lgref/identify/clauses.py:452': _SUB,
     'lgref/identify/clauses.py:825': ('part of', 'choice:ind_006'),
     'lgref/identify/clauses.py:977': ('part of', 'lgref/identify/clauses.py:942:default:1'),
-    'lgref/identify/cluster.py:299': ('part of', 'lgref/identify/cluster.py:125:constant:0.25'),
-    'lgref/identify/cluster.py:356': ('part of', 'lgref/identify/cluster.py:322:constant:0.03'),
-    'lgref/identify/cluster.py:407': ('part of', 'choice:min_group_size'),
-    'lgref/identify/cluster.py:493': _SUB, 'lgref/identify/cluster.py:617': _SUB, 'lgref/identify/cluster.py:630': _IDX,
+    'lgref/identify/cluster.py:300': ('part of', 'lgref/identify/cluster.py:125:constant:0.25'),
+    'lgref/identify/cluster.py:357': ('part of', 'lgref/identify/cluster.py:323:constant:0.03'),
+    'lgref/identify/cluster.py:408': ('part of', 'choice:min_group_size'),
+    'lgref/identify/cluster.py:494': _SUB, 'lgref/identify/cluster.py:618': _SUB, 'lgref/identify/cluster.py:631': _IDX,
     'lgref/identify/graph.py:148': _IDX, 'lgref/identify/graph.py:189': _IDX, 'lgref/identify/graph.py:231': _IDX,
     'lgref/identify/graph.py:257': _IDX,
     'lgref/identify/graph.py:205': ('part of', 'lgref/identify/graph.py:65:constant:20'),

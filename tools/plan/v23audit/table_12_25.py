@@ -12,6 +12,8 @@ ZERO = 'nothing counted yet, or no such pair'
 FORM = 'the shape of a GDL term: how many parts it has'
 O, V2, V23, CL, ME = ('lgref/identify/v23_order.py', 'lgref/identify/v2.py', 'lgref/identify/v23.py',
                       'lgref/identify/clauses.py', 'lgref/bench/methods.py')
+LO, RUN = 'lgref/identify/louvain.py', 'docs/paper-a/runs/unexamined/README.md'
+LIB = "networkx's formula, step for step"
 
 
 def part(key):
@@ -118,7 +120,7 @@ ITEMS = [
     (O, "roles = {n.node_id for n in nodes if n.head_kind == 'role' or n.head_kind == 'derived' and len(n.raw) == 3", {
         '3': s(FORM + ': a rule with one condition')}),
     (O, 'and sum(m.head_predicate == n.head_predicate for m in nodes) == 1}', {'1': s(ONE)}),
-    (ME, 'out = v23_order.with_twins(out, inside, nodes, copies=False)', {'False': s(KEYWORD)}),
+    (ME, 'out = v23_order.with_twins(out, other, nodes, copies=False)', {'False': s(KEYWORD)}),
     (ME, 'lone = lambda g: {s for x in g.groups if len(x) == 1 for s in x}', {'1': s('a statement alone')}),
     (ME, 'def reading(own=frozenset(), tables=False):', {'False': s(KEYWORD)}),
     (ME, 'many = len(own) >= v23_order.PULLED_OUT * rules and (every or any(len(c) > 2 and c & set(own) for c in alike))', {
@@ -130,6 +132,37 @@ ITEMS = [
         '1': s('a table has more than one fact, so it is a group and not a statement alone; ' + ONE)}),
     (O, 'if g != home[0] and 2 * len(users & g) > len(users):', {
         '2': ('varied', 'part of choice:o_strangers_home', 'docs/paper-a/runs/unexamined/README.md', '')}),
+    # networkx's Louvain step with a certain end
+    (LO, 'moves, improvement, seen, places = 1, False, set(), collections.Counter()', {'1': s('so that a first sweep runs')}),
+    (LO, 'remove_cost = -weights2com[best_com] / m + resolution * (total[best_com] * degree) / (2 * m**2)', {'2': s(LIB)}),
+    (LO, 'gain = remove_cost + wt / m - resolution * (total[nbr_com] * degree) / (2 * m**2)', {'2': s(LIB)}),
+    (LO, 'if state in seen or places[state[0]] == 100:', {
+        '100': s('only for totals that drift by rounding without repeating; never reached in 28,291 random graphs')}),
+    (LO, "def louvain_communities(graph, weight='weight', resolution=1, seed=None, threshold=1e-07):", {
+        "'weight'": s(KEYWORD), '1': s(KEYWORD + '; every caller passes its own'),
+        '1e-07': ('varied', "networkx's default: 0, 1e-10, 1e-5, 1e-3", RUN, '')}),
+    (LO, 'level.add_weighted_edges_from(graph.edges(data=weight, default=1))', {'1': s(LIB)}),
+    # pieces 20 and 21 (2026-12-26, #660)
+    (ME, 'out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False)', {
+        'False': s(KEYWORD)}),
+    (O, 'WRITTEN_OUT = 0.03', {'0.03': ('varied', 'part of choice:o_fold_cases', RUN, '')}),
+    (O, 'tables = {k: rows for k, rows in tables.items() if len(rows) > 2}', {
+        '2': ('varied', 'part of choice:o_fold_cases', RUN, '')}),
+    (O, 'for i in members if len(members) > 2 else ():', {'2': s('fewer rules than a table has rows')}),
+    (O, 'if len(rule) == 2 and set(rule[1][1:]) == set(_cases(size)):', {'2': s(FORM + ': a head without a condition')}),
+    (O, 'if len(ways) > 1 or any(made & other and len(other) >= len(made) for other in found if other != made):', {
+        '1': s(ONE)}),
+    (O, "condition = [f[0] == '<=' and len(f) > 2 for f in forms]", {'2': s(FORM + ': a rule with a condition')}),
+    (O, 'NAMED = 0.2', {'0.2': ('varied', 'part of choice:o_read_names', RUN, '')}),
+    (O, 'more = {forms[defs[name][0]][2][0] for name in denied if len(defs.get(name, ())) == 1 and len(', {
+        '1': s('one rule: a name')}),
+    (O, "forms[defs[name][0]]) == 3 and forms[defs[name][0]][0] == '<='} & set(defs) - denied", {
+        '3': s(FORM + ': a rule with one condition')}),
+    (O, "if more or f[0] != '<=' or len(f) != 3 or name in inside or i in use[name] or len(use[name]) < 2:", {
+        '3': s(FORM + ': a rule with one condition'),
+        '2': s('with one user it is a condition of that rule, which piece 18 reads')}),
+    (O, "if len(names) < NAMED * sum(f[0] == '<=' and len(f) > 2 for f in forms) or not names:", {
+        '2': s(FORM + ': a rule with a condition')}),
     # the order of a helper's arguments (`ArgumentOrders`)
     (O, 'TURNS = 200', {'200': ('varied', 'part of choice:o_argument_orders', 'docs/paper-a/runs/unexamined/README.md', '')}),
     (O, 'TRIALS = 1000', {'1000': ('varied', 'part of choice:o_argument_orders',
