@@ -256,7 +256,8 @@ def _positions(method, game):
 @pytest.mark.parametrize('game', DEV)
 def test_c3f12l_pinned(game):
     """The groups the checks and the blind reviewers saw (2026-12-25: seven games changed when a statement's own
-    move came first, and race_dice when a permission lost its link to `sees`). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
+    move came first, and race_dice when a permission lost its link to `sees`; 2026-12-26: othello4's `opponent` table
+    left the scoring rules, which use it less than the placing rules do). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
     conclusion ties; tools/sweep3c/variants.py): order-free start, symmetrized counts, tie rules,
     old bugs #11 and #76 corrected, and fluent writers in their own namespace."""
     assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]

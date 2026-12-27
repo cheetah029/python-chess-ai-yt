@@ -23,7 +23,7 @@ Every number is from the 18 development games or fewer (named). Nothing here dec
 | Game set (E6), one game left out | 18 | 17 at a time | No total changes sign. For 12k one did: see the text | seconds | `verdict.py` | `verdict.json`, `leave_out` |
 | 17 rewordings (E63), one left out | 17 | 18 | No | seconds | `verdict.py` | same |
 | Rewording of V0 and V1 (E69) | both added | 18 at seed 0 | No: V2.3 is ahead of both | under 30 s a game | `groups.py`, `scores_cmp.py` | `scores_seed0.json` |
-| 10,000-position limit (E54) | 1,000; 5,000; 20,000; 100,000 | lower: tic-tac-toe and Dropthree; 20,000 changes nothing; 100,000 changes only 4x4 Othello (not finished) | **No rule changes its winner** with the lower limits | 0.5 to 1 min a game; Othello about 100 min | `reach_count.py`, `play.py`, `score.py` | `limit/`, `limit.json` |
+| 10,000-position limit (E54) | 1,000; 5,000; 20,000; 100,000 | lower: tic-tac-toe and Dropthree; 20,000 changes nothing; 100,000 changes only 4x4 Othello | **No rule changes its winner** at any limit | 0.5 to 1 min a game; Othello about 2.8 h | `reach_count.py`, `play.py`, `score.py` | `limit/`, `limit.json` |
 | Random games that sample a large game (E55; seeds never varied before) | seeds 100 and 101 instead of 0 and 1 | 4: Kriegspiel tic-tac-toe, small trick game, 4x4 Othello, 5x5 Breakthrough | **No rule changes its winner** in 28 comparisons | 1 to 7 min a game | `play.py`, `score.py` | `sampler/`, `sampler.json` |
 | All atoms weigh the same (E42, E43) | one kind of atom left out in turn; each kind as a share of its own number | 18 | No overall result changes. Single rules do | 24 s, plus 26 s to size the references | `kinds.py`, `ref_kinds.py` | `kinds.json`, `ref_kinds.json` |
 | Targeted changes for V2.0 (E82) | V2.0 added | 5 of 7 (not 5x5 Breakthrough and Homestead) | **No.** 12k and V2.0 tie on all 12 changes | 2 s to 22 min a game | `experiments.py`, `exp1_v20.py` | `exp1/`, `exp1_v20.json` |
@@ -145,7 +145,7 @@ The larger limit changes almost nothing. The smaller one costs V2.3 part of its 
 
 **Rewording of V0 and V1 (E69).** Only V2.2 and C3F were compared on rewording. V0 and V1 were added at seed 0 on all 18 games. V2.3 is better on 216 rewordings and worse on none against V0 (mean +0.40), and 182 to 30 against V1 (mean +0.07). By the recorded one-loss rule V1 would still win rewordings on some games.
 
-**The 10,000-position limit (E54).** A game with at most 10,000 reachable positions is examined in all of them; a larger one is sampled by random games. With a limit of 1,000 or 5,000 two development games change (tic-tac-toe with 5,478 positions and Dropthree with 7,157); both are then sampled, on 1,458 and 1,827 positions, and no rule changes its winner against any of seven versions. A limit of 20,000 changes nothing, because no development game has between 10,000 and 20,000 positions. A limit of 100,000 changes 4x4 Othello (62,789 positions); eight sampled games have more than 100,000, and small drop shogi, dice race and Homestead were counted only up to 20,000.
+**The 10,000-position limit (E54).** A game with at most 10,000 reachable positions is examined in all of them; a larger one is sampled by random games. With a limit of 1,000 or 5,000 two development games change (tic-tac-toe with 5,478 positions and Dropthree with 7,157); both are then sampled, on 1,458 and 1,827 positions, and no rule changes its winner against any of seven versions. A limit of 20,000 changes nothing, because no development game has between 10,000 and 20,000 positions. A limit of 100,000 changes 4x4 Othello (62,789 positions); eight sampled games have more than 100,000, and small drop shogi, dice race and Homestead were counted only up to 20,000. Othello was then measured in all its reachable positions (2026-12-27, V2.3's final groups and six older versions, V0 left out): no rule changes its winner against any of the six (`limit_othello4_100000.json`).
 
 **The random games that sample a large game (E55).** Four sampled games were measured again on other random games. No rule changed its winner in 28 comparisons.
 
@@ -163,7 +163,7 @@ The larger limit changes almost nothing. The smaller one costs V2.3 part of its 
 
 | setting | what is missing | measured cost |
 |---|---|---|
-| Position limit upwards (E54) | 4x4 Othello at 100,000: started, 3 of about 28 removals played, then stopped so that only one heavy job ran. The other sampled games have too many positions | references 24.5 min, then 2.5 to 4 min a removal: about 100 min |
+| Position limit upwards (E54) | V0 on 4x4 Othello at 100,000. The other sampled games have too many positions | the seven other versions together took 2.8 h |
 | Grouping seed (E50) | Homestead at seeds 1 to 4 for V2.1 and V2.0 (about 15 removals) and V1 (about 42) | 21 min for 4 removals: about 80 min and 3.7 h |
 | V0 draws (E51) | light cycles, the two shogis, dice race, Homestead | about 40 removals a game at 1 to 5 min each: 0.7 to 3.5 h a game |
 | Agreement score at 5 seeds (E65) | all 16 games of at most 119 statements, on the final commit | V2.3 about 1.7 h (20.8 min at one seed, times 5), V2.2 and 12k under 1 h together |

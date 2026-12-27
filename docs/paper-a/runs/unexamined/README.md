@@ -125,8 +125,20 @@ seeds 0 to 4.
 
 The one rule lost to V2.2 is kriegtictactoe's `no_retry`: the ban on a repeated try is a condition of the marking rule, so V2.3 cannot delete it
 without the move; V2.2 has the statement that remembers a try alone. othello4's `placement`, once won, was won by an accident (piece 16)
-and is a tie now. New losses on race_dice: `using_dice` to V2.1, `both_dice` and `larger_die` to V2.0, which win with a part of the
+and is a tie now. On race_dice, not yet among the 16 games, `using_dice` is lost
+to V2.1, `both_dice` and `larger_die` to V2.0, as at the first freeze: they win with a part of the
 move's conditions or with the statement that keeps the dice in another group.
+
+**Every rule still lost, looked at again on these data** (2026-12-27; `delcause_final.txt` has both removals for each). The 40 lost comparisons are
+on 26 rules; 8 of the rules are lost only to V0, one random draw. In 21 of the 40 the older version won with one or two statements, and in 17 its removal leaves a game that does
+not work. V2.3 has no useful removal for 19 rules, nearly always because without the whole group nobody can move. All 26 rules and their causes are in the table of
+[section 10 of the final screen](../final_screen/README.md); 5 rules of that table are no longer lost (nim and corridor `ending`, connect_four `ending`, dobutsu_shogi `alternation`,
+othello4 `scoring`); homestead's 5 follow when its older versions are measured. Two causes there are out of date:
+
+- race_dice: the dice are no longer one group of 43. `using_dice` is a group of four with the statement that keeps the other die, so removing it takes
+  both dice away; `both_dice` and `larger_die` are among the conditions of a move, which are one group.
+- light_cycles_3p `elimination`: the wait of a player who is out stands with the list of players, and removing that leaves no players. Moving
+  the players to the setup first was tried and lost two rules on the same game (above).
 
 **Eight new games:** mean +.0044; three better, two the same, three lower by at most .0115. The three lower ones have keys that make "the two
 players" a rule of its own; the keys of the two that gain most file them under the starting position. No choice fits both.
@@ -161,6 +173,9 @@ four games and changes no win or loss of the deletion test there. Kept at one ha
 
 **TRIALS = 1,000 and TURNS = 200** (piece 19) only bound the time. The development games, their rewordings and Royal Chess use at most 39 trials
 for each helper and no turns; TRIALS from 50 to 10,000 and TURNS from 0 to 1,000 change nothing on 17 games and Royal Chess.
+
+**Louvain's stopping gain** (networkx's 1e-07). 0, 1e-10, 1e-05 and 1e-03 give the same groups on all 48 descriptions tried: the original,
+`inline`, `unfold_cases` and `successor_block` of 12 development games (not kriegmnk_5_5_4, the shogis, peg_solitaire, race_dice, homestead), seed 0.
 
 **Cases written out** (piece 20, `fold_cases`). How it was found: for each of the 54 rewordings below 1, the best score that any grouping
 could reach was computed. Few were near it; most were .03 to .15 below, above all where cases were written out. The step undoes that
