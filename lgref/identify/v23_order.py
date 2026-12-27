@@ -108,6 +108,13 @@ docs/paper-a/runs/unexamined/):
 18. Conditions pulled out of a rule under a name of their own are read inside it (`within_their_user`), if they are
    PULLED_OUT of the rules or more, or if one of them ended up away from its rule before large groups are divided. In
    the first case equal ones are not taken for copies of one helper, and conditions on tables count too.
+19. Copies and near-copies of a helper are found in whatever order they list their arguments (`ArgumentOrders`).
+20. A rule written out for every row of a table is read as one rule with the table as a condition (`fold_cases`).
+21. Names for single conditions are read as the conditions, where there are many of them (`read_names`).
+22. Rules that are one rule with a helper written out are read with the helper, if it is still there and this is done more
+   than once (`fold_helpers`).
+23. Statements that nothing uses and that only repeat others (a second copy of what the moves change) do not decide what
+   belongs together: they are put beside what they repeat (`unused_copies`).
 Pieces 16 and 17, and `join_endings`, see through mere names (`_uses`).
 """
 import collections
@@ -351,10 +358,12 @@ def _variables(term, out):
 def _settle(color, nbr, names, swappable, leaf):
     """`leaf(color)` once every node of `names` has its own color: the smallest (first item) over every
     choice that matters. A class of nodes that look alike is split by singling one out and refining.
-    - If each of them can be swapped with the first (`swappable`), they are fully interchangeable: they
-      are told apart all at once, in any order.
-    - If singling out another one leads to the same form, the two are mirror images: one is enough.
-    - Otherwise both are followed to the end. That is needed only for nodes that refinement cannot tell
+    - If each of them can be swapped with the first (`swappable`), alone or together with the names that singling it
+      out tells apart too (a player and the player's side), they are fully interchangeable: they are told apart all at
+      once, in any order.
+    - One that can be swapped with the first in this way, or that leads to the same form, is its mirror image: one of
+      them is enough. Of the others only those that leave the smallest set of colors are followed, whatever the names.
+    - These are followed to the end. That is needed only for nodes that refinement cannot tell
       apart although they are not interchangeable, which takes a very regular structure."""
     def tied(color):
         classes = {}
@@ -369,12 +378,31 @@ def _settle(color, nbr, names, swappable, leaf):
         n = len(first) + 1
         return _refine({x: c * n + at.get(x, n - 1) for x, c in color.items()}, nbr)
 
+    def alone(color, k):
+        """The names that singling out `k` tells apart from all others, in the order of their new colors."""
+        new = split(color, [k])
+        size, was = collections.Counter(new[x] for x in names), collections.Counter(color[x] for x in names)
+        return sorted((x for x in names if size[new[x]] == 1 and was[color[x]] > 1), key=new.__getitem__)
+
+    def exchange(a, b):
+        """Whether exchanging these two lists of names, one by one, changes nothing."""
+        swap = dict(zip(a, b))
+        swap.update(zip(b, a))
+        return len(a) == len(b) and all(swap[swap[x]] == x for x in swap) and all(
+            swap[x] == y for x, y in zip(a, b)) and swappable({x: y for x, y in swap.items() if x != y})
+
     def step(color):
         """(the class to split, or none; `color` after telling it apart if it is interchangeable)."""
         while True:
             group = tied(color)
-            if not group or not all(swappable(group[0], k) for k in group[1:]):
+            if not group:
                 return group, color
+            if not all(swappable({group[0]: k, k: group[0]}) for k in group[1:]):
+                mine = alone(color, group[0])           # each with the names that come along with it
+                for k in group[1:]:
+                    its = alone(color, k)
+                    if set(its) & set(mine) or not exchange(mine, its):
+                        return group, color
             color = split(color, group)
 
     def one_way(color):
@@ -388,10 +416,12 @@ def _settle(color, nbr, names, swappable, leaf):
         group, color = step(color)
         if not group:
             return leaf(color)
-        first = split(color, group[:1])
-        result, text = best(first), one_way(first)[0]
-        for k in group[1:]:
-            other = split(color, [k])
+        mine = alone(color, group[0])
+        ways = [split(color, [k]) for k in group[:1] + [k for k in group[1:] if not exchange(mine, alone(color, k))]]
+        looks = [sorted(collections.Counter(w.values()).items()) for w in ways]     # the same whatever the names
+        ways = [w for w, look in zip(ways, looks) if look == min(looks)]
+        result, text = best(ways[0]), len(ways) > 1 and one_way(ways[0])[0]
+        for other in ways[1:]:
             if one_way(other)[0] != text:
                 result = min(result, best(other), key=lambda r: r[0])
         return result
@@ -445,7 +475,7 @@ def canonical_body(head, body):
         out = text({k[1]: '?v%03d' % i for i, k in enumerate(sorted(names, key=color.__getitem__))})
         return repr(out), out
     return _settle(_refine({k: rank[x] for k, x in start.items()}, nbr), nbr, names,
-                   lambda a, b: text({a[1]: b[1], b[1]: a[1]}) == same, leaf)[1]
+                   lambda swap: text({a[1]: b[1] for a, b in swap.items()}) == same, leaf)[1]
 
 
 def _atoms_in(term, out):
@@ -482,7 +512,7 @@ def standard_form(forms):
             if isinstance(form, tuple) and form and form[0] == '<=':
                 head, body = canonical_body(form[1], form[2:])
                 return ('<=', head) + body
-            return form
+            return canonical_body(form, ())[0] if _variables(form, set()) else form
         new = [rule(f) for f in forms]
         order = sorted(range(len(forms)), key=lambda i: repr(new[i]))
         return repr([new[i] for i in order]), [new[i] for i in order], order
@@ -492,19 +522,16 @@ def standard_form(forms):
         for t in _atoms_in(form, set()):
             where.setdefault(t, set()).add(i)
 
-    def swappable(a, b):
-        """Exchanging the two names everywhere gives the same set of statements."""
-        swap, touched = {a[1]: b[1], b[1]: a[1]}, sorted(where[a[1]] | where[b[1]])
-        return sorted(normal(_rename(forms[i], swap)) for i in touched) == sorted(normal(forms[i]) for i in touched)
+    def swappable(swap):
+        """Exchanging these names ({name: name}) everywhere gives the same set of statements."""
+        put, touched = {a[1]: b[1] for a, b in swap.items()}, sorted(set().union(*(where[a[1]] for a in swap)))
+        return sorted(normal(_rename(forms[i], put)) for i in touched) == sorted(normal(forms[i]) for i in touched)
 
     memo = {}
 
     def normal(form):
         if form not in memo:
-            if isinstance(form, tuple) and form and form[0] == '<=':
-                memo[form] = repr(canonical_body(form[1], form[2:]))
-            else:
-                memo[form] = repr(form)
+            memo[form] = _normal_text(form)
         return memo[form]
     _text, new, order = _settle(color, nbr, atoms, swappable, written)
     return new, order
@@ -1063,7 +1090,9 @@ class ArgumentOrders(object):
 
 def _normal_text(form):
     """A statement's normal form as text."""
-    return repr(canonical_body(form[1], form[2:]) if form[0] == '<=' else form)
+    if form[0] == '<=':
+        return repr(canonical_body(form[1], form[2:]))
+    return repr(canonical_body(form, ())[0] if _variables(form, set()) else form)
 
 
 def without_copies(forms, own=frozenset()):
@@ -1215,12 +1244,14 @@ def _head_name(form):
     return head if isinstance(head, str) else head[0]
 
 
-def with_twins(grouping, twin, nodes, copies=True):
+def with_twins(grouping, twin, nodes, copies=True, leaves=True):
     """`grouping` with each statement left out by `without_copies` put beside the one that says the same: in the groups,
     in the candidates an experiment deletes, and in the notes that list statements. info['copies'] = {helper: one
     name for it and its copies}, in the caller's names, and info['twins'] = {statement: the one that says the same}: an
     experiment treats them as one (`v2.OwnershipIndex`). With `copies` False, `twin` is what `within_their_user` or
-    `with_most_users` gives, and each helper is put beside its user, or its users, in the same way."""
+    `with_most_users` gives, and each helper is put beside its user, or its users, in the same way. With `leaves`
+    False, the candidate that deletes one statement alone does not take a helper that other rules need along: the helper
+    has such a candidate of its own."""
     if not twin:
         return grouping
     more = collections.defaultdict(list)
@@ -1245,7 +1276,12 @@ def with_twins(grouping, twin, nodes, copies=True):
             setattr(grouping, part, beside(list(getattr(grouping, part))))
     if hasattr(grouping, 'candidates'):
         grouping.candidates = [Candidate(beside(c.core), beside(c.shared), c.level, c.context)
-                               for c in grouping.candidates]
+                               if leaves or c.context is not None else c for c in grouping.candidates]
+        if not leaves:
+            own = [Candidate([nodes[i].node_id]) for i in sorted(twin, key=lambda i: _normal_text(nodes[i].raw))]
+            grouping.candidates = own + grouping.candidates     # before the groups that are shown
+            for count in ('n_pool', 'n_candidates'):
+                grouping.info[count] += len(own)
     grouping.info, one = {k: beside(v) for k, v in grouping.info.items()}, {}
     grouping.node_ids = list(grouping.node_ids) + [nodes[i].node_id for i in twin]
     if not copies:
@@ -1650,7 +1686,8 @@ def join_endings(view, groups):
     definition was spread over groups that are joined, and not if it is a single rule or mere names; and a group that
     nothing joins is left as it is. A helper without arguments that only endings use (`open`: the board is not full)
     goes with them, and counts as part of the ending in a group with two or more endings. Not if a single statement
-    would be left, or if two such groups that share nothing could take them. All decided on the groups as given; read in
+    would be left, or if two such groups that share nothing could take them. Of two groups that are both mostly other
+    statements, the one with the definition that the endings of both use gets the endings of the other. All decided on the groups as given; read in
     `view`, where a helper that only repeats `true` is none."""
     ends = {n.node_id: n for n in view if n.head_kind in ('terminal', 'goal')}
     groups = [frozenset(g) for g in groups]
@@ -1705,6 +1742,18 @@ def join_endings(view, groups):
         go = more if len(g - more) > 1 else go
         joined[k].append(go)
         out.append(g - go)
+
+    def told(g):
+        """The helpers that the endings in `g` use, also through the facts that only endings use."""
+        return set().union(*(calls[s] for s in g & set(ends) | facts(g))) & set(defs)
+    moves = []                                  # an ending goes to the group that has what its own endings rest on too
+    for g in out:
+        there = [h for h in out if h != g and h & set(ends) and any({n.node_id for n in defs[p]} <= h for p in told(g) & told(h))]
+        if g & set(ends) and len(there) == 1 and len(g - (go := g & set(ends) | facts(g))) > 1:
+            moves.append((g, go, there[0]))
+    if len(moves) == 1:
+        ((g, go, there),) = moves
+        out = [x for x in out if x not in (g, there)] + [g - go, there | go]
     one_rule, mere, name = _one_rule(view), _mere_names(view)[1], {n.node_id: _head_name(n.raw) for n in view}
     tables = {n.node_id for of in defs.values() if all(n.head_kind == 'fact' for n in of) for n in of}
 
@@ -2063,7 +2112,8 @@ def strangers_home(nodes, groups):
     """Piece 16: a whole helper that nothing in its group uses and that uses nothing defined there only happens to read
     a state fact its group writes. It goes to the group with more than half of its users ("which pieces a queen may
     manipulate" belongs with manipulating, not with the marks of what moved); with its users spread over the groups, to
-    a table it uses that is a group of its own, if there is one such table. First, a table of two facts or more that a
+    a table it uses that is a group of its own, if there is one such table. A helper it uses there keeps it only if it
+    is a part of it alone or something else there needs it (`held`). First, a table of two facts or more that a
     rule in its group uses, but that has more than half of its users in one other group, becomes a group of its own: two
     rules need it, and taking one of them away must not take it from the other. Here each definition that uses the table
     (`_defines`) counts once, however many cases it is written in, and is shared out among the groups its cases are in.
@@ -2094,6 +2144,12 @@ def strangers_home(nodes, groups):
     leave = [frozenset(d) for (home, _to), d in leave.items() if not one_rule(home - gone[home])]
     groups = [g - set().union(*(d for d in leave if d <= g)) if g in gone else g for g in groups] + leave
     mere = _mere_names(nodes)[1]                # no company: a definition with only such beside it is a whole group
+
+    def held(c, d, home):
+        """Whether the helper `c`, which the definition `d` uses, keeps `d` in their group: it is a part of `d` alone, or
+        something else there needs it too. "What season it is" is needed all over the game, so it keeps nothing."""
+        others = use[c] - defs[c] - d
+        return not others or bool(others & home)
     while set(groups) not in seen:
         seen.append(set(groups))
         moves = []
@@ -2101,7 +2157,7 @@ def strangers_home(nodes, groups):
             users, called = use[name] - d, set().union(*(call[s] for s in d)) & set(defs)
             home = [g for g in groups if d <= g]
             if not users or d <= facts or len(home) != 1 or home[0] - mere <= d or users & home[0] \
-                    or any(defs[c] & home[0] - d for c in called):
+                    or any(defs[c] & home[0] - d and held(c, d, home[0]) for c in called):
                 continue
             read = set().union(*(by[s].fluents_read for s in d))
             if read and all(len(_head(by[s])) == 1 for s in d) \
@@ -2259,7 +2315,8 @@ def _cases(size):
 
 def _in_own_order(rule, size):
     """(`rule` with its case variables numbered as the rule itself tells them apart, all ways to give the columns of the
-    table these numbers that leave this rule). Names decide only between orders that are the same without them."""
+    table these numbers that leave this rule), or None if there are more than TRIALS ways to try. Names decide only
+    between orders that are the same without them."""
     cases = _cases(size)
 
     def nameless(term):
@@ -2274,6 +2331,8 @@ def _in_own_order(rule, size):
     alike = collections.defaultdict(list)                   # what the rule says of one column -> the columns
     for n, x in enumerate(cases):
         alike[_normal_text(nameless(_put(rule, {x: 'case x'})))].append(n)
+    if math.prod(math.factorial(len(columns)) for columns in alike.values()) > ArgumentOrders.TRIALS:
+        return None                                         # too many columns that the rule treats alike
     turns = []
     for order in itertools.product(*(itertools.permutations(alike[key]) for key in sorted(alike))):
         order = [n for part in order for n in part]         # the columns by their numbers
@@ -2335,7 +2394,8 @@ def fold_cases(forms):
                     key = rows, _normal_text(_put(rule, {x: x[1:] for x in _cases(size)}))
                     if key not in tried:
                         made = instances(rule, rows)
-                        tried[key] = made and (made,) + _in_own_order(rule, size)
+                        own = made and _in_own_order(rule, size)
+                        tried[key] = own and (made,) + own
                     if tried[key]:
                         made, rule, turns = tried[key]
                         _rule, ways = found[made].setdefault(_normal_text(rule), (rule, {}))
@@ -2436,6 +2496,188 @@ def read_names(forms):
     for _ in names:                                         # a name used in a name: its users instead
         users = {i: {u for k in ks for u in (users[k] if k in users else (k,))} for i, ks in users.items()}
     return [f[:2] + tuple(dict.fromkeys(map(read, f[2:]))) if f[0] == '<=' else f for f in forms], users
+
+
+#: Helpers written out are read back if this many sets of rules are one rule with a helper written out ...
+WRITTEN_SETS = 2
+
+
+def fold_helpers(forms):
+    """(`forms` with every set of rules that is one rule with a helper written out read as that rule, {position of a
+    case: position of the rule}), or `forms` as they are if there are fewer than WRITTEN_SETS such sets, or if they are
+    less than WRITTEN_OUT of the rules with a condition.
+
+    "A player may enter if they move by one square", "... if they jump" says the same as "... if they can reach it" if
+    that is how `reach` is defined. The helper must still be there, with two definitions or more, and not use itself;
+    writing it out in the rule must give rules that are all there and no two of which are the same, and a variable that
+    the helper hides must not be used by the rest of the rule. Sets that can be read in two ways, or that share a rule
+    with a set as large, stay as they are."""
+    whole = [f if f[0] == '<=' else ('<=', f) for f in forms]
+    defs, text = collections.defaultdict(list), [_normal_text(f) for f in whole]
+    at = {t: i for i, t in enumerate(text)}
+    for i, f in enumerate(whole):
+        if isinstance(f[1], tuple) and f[1][0].startswith('r:'):
+            defs[f[1][0]].append(i)
+
+    def fits(goals, body, put):
+        """Every way to find `goals` among the conditions `body`: (what the variables stand for, conditions left)."""
+        if not goals:
+            yield put, body
+            return
+        for k, g in enumerate(body):
+            more = _matched(goals[0], g, put)
+            if more is not None:
+                yield from fits(goals[1:], body[:k] + body[k + 1:], more)
+    found = collections.defaultdict(dict)
+    for name, d in defs.items():
+        said = [whole[i] for i in d]
+        if len(d) < 2 or any(name in _atoms_in(f[2:], set()) for f in said):
+            continue
+        plain = [f for f in said if len(f) > 2 and all(isinstance(a, str) and a.startswith('?') for a in f[1][1:])
+                 and len(set(f[1][1:])) == len(f[1]) - 1 and set(f[1][1:]) <= _variables(f[2:], set())]
+        for one in plain[:1]:                               # any definition finds the rule: all are checked below
+            for r, f in enumerate(whole):
+                if r in d or len(f) <= len(one):
+                    continue
+                for put, rest in fits(one[2:], f[2:], {}):
+                    args = tuple(put[a] for a in one[1][1:])
+                    hidden = [v for x, v in put.items() if x not in one[1][1:]]
+                    if len(set(hidden)) < len(hidden) or not all(isinstance(v, str) and v.startswith('?') for v in hidden) \
+                            or set(hidden) & _variables((f[1], *rest, *args), set()):
+                        continue
+                    rule = ('<=', f[1], *rest, (name, *args))
+                    out = [w for w in (_written_out(rule, g) for g in said) if w is not None]
+                    made = {at.get(_normal_text(w)) for w in out}
+                    if None not in made and len(made) == len(out) > 1:
+                        found[frozenset(made)].setdefault(_normal_text(rule), rule)
+    new, case = list(forms), {}
+    for made, ways in found.items():
+        if len(ways) > 1 or any(made & other and len(other) >= len(made) for other in found if other != made):
+            continue
+        first = min(made, key=text.__getitem__)
+        (new[first],) = ways.values()
+        case.update({i: first for i in made if i != first})
+    condition = [f[0] == '<=' and len(f) > 2 for f in forms]
+    if len(set(case.values())) < WRITTEN_SETS \
+            or sum(condition[i] for i in {*case, *case.values()}) < WRITTEN_OUT * sum(condition):
+        return forms, {}
+    return new, case
+
+
+def _matched(said, term, put):
+    """`put` and what the variables of `said` must stand for besides to make it `term`, or None."""
+    if isinstance(said, str):
+        if not said.startswith('?'):
+            return put if said == term else None
+        return {**put, said: term} if put.get(said, term) == term else None
+    if not isinstance(term, tuple) or len(said) != len(term):
+        return None
+    for x, y in zip(said, term):
+        put = _matched(x, y, put)
+        if put is None:
+            return None
+    return put
+
+
+def _written_out(rule, definition):
+    """`rule` with its last condition replaced by what `definition` of it says, or None if it does not fit."""
+    own = _put(definition, {x: '?=' + x[1:] for x in _variables(definition, set())})
+    stands, todo = {}, list(zip(rule[-1][1:], own[1][1:]))
+
+    def said(t):
+        while isinstance(t, str) and t in stands:
+            t = stands[t]
+        return t if isinstance(t, str) else tuple(map(said, t))
+    while todo:
+        a, b = map(said, todo.pop())
+        if a == b:
+            continue
+        if isinstance(b, str) and b.startswith('?'):
+            stands[b] = a
+        elif isinstance(a, str) and a.startswith('?'):
+            stands[a] = b
+        elif isinstance(a, tuple) and isinstance(b, tuple) and len(a) == len(b):
+            todo += zip(a, b)
+        else:
+            return None
+    return ('<=', said(rule[1])) + tuple(map(said, rule[2:-1] + own[2:]))
+
+
+def unused_copies(forms):
+    """{position of a statement: position of the one it is put beside}, for statements that nothing in the game uses
+    and that only repeat others. What nothing uses changes no game, so it does not decide what belongs together.
+
+    Three kinds: a second copy of what the moves change (a relation about state facts, with the player and the move as
+    arguments) is put rule by rule beside the `next` rules it repeats, and the helpers copied for it beside those they
+    repeat; a helper copied for such a copy but used by nothing; and another name for one relation."""
+    whole = [f if f[0] == '<=' else ('<=', f) for f in forms]
+    name = [_head_name(f) for f in whole]
+    calls = [_atoms_in(f[2:], set()) for f in whole]
+
+    def reached(start):
+        found, new = set(), set(start)
+        while new:
+            found |= new
+            new = {c for n, called in zip(name, calls) if n in found for c in called if c.startswith('r:')} - found
+        return found
+    used = reached(n for n in name if not n.startswith('r:'))
+    unused = sorted(set(name) - used)
+    if not unused:
+        return {}
+
+    def of(names, rules=True):
+        return [i for i, n in enumerate(name) if n in names and (len(whole[i]) > 2 or not rules)]
+
+    def conditions(i):
+        """The conditions of a rule but for the action and that it is legal."""
+        return tuple(g for g in whole[i][2:] if g[0] not in ('does', 'legal'))
+
+    def facts(i):
+        """The state facts a rule's head is about."""
+        return [t for t in whole[i][1][1:] if name[i] == 'next' or _head_name(t).startswith('f:')]
+
+    def as_next(i):
+        """The rule as a `next` rule under one action, whichever of the two forms it has."""
+        (fact, *_more), acts = facts(i), [g[1:] for g in whole[i][2:] if g[0] == 'does']
+        if name[i] != 'next':
+            acts = [tuple(t for t in whole[i][1][1:] if t != fact)]
+        return _normal_text(('<=', ('next', fact), ('does', *(acts[0] if acts else ('?#who', '?#what')))) + conditions(i))
+
+    def words(i):
+        """What a rule says, condition by condition: with the constants, and without them."""
+        parts = [_put(g, {x: '?' for x in _variables(g, set())}) for g in whole[i][1][1:] + conditions(i)]
+        return collections.Counter([*map(repr, parts), *map(_masked, conditions(i))])
+
+    def closest(i, among):
+        """The rule of `among` that says most of what rule `i` says, and little else."""
+        here = words(i)
+        alike = {k: Fraction(2 * sum((here & words(k)).values()), sum(here.values()) + sum(words(k).values())) for k in among}
+        return min(among, key=lambda k: (-alike[k], _normal_text(whole[k])), default=None)
+    out = {}
+    for n in unused:
+        rules = of({n}, rules=False)
+        there = {i: [k for k in of({'next'}, rules=False) if facts(i) and _head_name(facts(k)[0]) == _head_name(facts(i)[0])]
+                 for i in rules}
+        if not all(there.values()):
+            continue
+        put = {i: k for i in rules for k in there[i] if as_next(i) == as_next(k)}
+        rest = {i: [k for k in there[i] if k not in put.values()] or there[i] for i in rules if i not in put}
+        put.update({i: closest(i, among) for i, among in rest.items()})
+        put.update({i: closest(i, of(used - {'next', 'legal', 'goal', 'terminal', 'init'}))
+                    for i in of((reached({n}) - {n}) & set(unused))})
+        out.update({i: k for i, k in put.items() if k is not None})
+    for n in unused:
+        rules = of({n}, rules=False)
+        if set(rules) & set(out):
+            continue
+        same = {i: [k for k in of(used) if name[k].startswith('r:') and 'does' in calls[k] and conditions(i) and _normal_text(
+            ('<=', ('r:',)) + conditions(k)) == _normal_text(('<=', ('r:',)) + conditions(i))] for i in rules}
+        if all(len(k) == 1 for k in same.values()):
+            out.update({i: k for i, (k,) in same.items()})
+        elif len(rules) == 1 and len(whole[rules[0]]) == 3:
+            told = [k for k, m in enumerate(name) if m in used and m == whole[rules[0]][2][0]]
+            out.update({rules[0]: min(told, key=lambda k: _normal_text(whole[k]))} if told else {})
+    return out
 
 
 def equal_rules(forms):

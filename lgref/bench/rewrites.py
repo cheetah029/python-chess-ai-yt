@@ -1126,7 +1126,14 @@ def rewrite(name, forms, seed=0):
     #535, are found by name too)."""
     function = FUNCTIONS[name] if name in FUNCTIONS else \
         BLIND_FUNCTIONS[name]
-    return function(list(forms), seed=seed)
+    from ggp.infix import parse_infix
+    new, provenance = function(list(forms), seed=seed)
+    # Read back from its text, as a file is: a call without arguments was left as the bare name, which every version
+    # before V2.3 overlooks, so their scores were too low where a rewrite makes such helpers (found 2026-12-27).
+    read = parse_infix(to_text(new))
+    if len(read) != len(new):
+        raise ValueError('%s: %d statements became %d when read back' % (name, len(new), len(read)))
+    return read, provenance
 
 
 def state_map(name, forms):
