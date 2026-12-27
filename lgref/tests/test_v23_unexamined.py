@@ -515,8 +515,11 @@ def test_tables_that_leave_a_group_for_the_same_reason_stay_together():
         terminal :- stuck
         legal(P, a(X)) :- succ(X, Y) & num(Y)
         legal(P, b(X)) :- succ(Y, X) & num(Y)
+        goal(P, 0) :- role(P) & stuck
     """
-    assert _groups('strangers_home', text, [(0, 1, 2, 3, 4, 5), (6, 7)]) == [(0, 1, 2, 3), (4, 5), (6, 7)]
+    assert _groups('strangers_home', text, [(0, 1, 2, 3, 4, 5, 8), (6, 7)]) == [(0, 1, 2, 3), (4, 5, 8), (6, 7)]
+    alone = [(0, 1, 2, 3, 4, 5), (6, 7), (8,)]                              # one rule and its helper would be left
+    assert _groups('strangers_home', text, alone) == alone
 
 
 def test_conditions_on_tables_are_read_inside_only_if_asked_and_linked():
