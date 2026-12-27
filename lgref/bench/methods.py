@@ -1249,6 +1249,12 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             {copy: the statement it copies}), as the caller's positions. `own`: helpers not to be taken for copies."""
             named, twin = v23_order.without_copies(plain, own)
             once = [i for i in range(len(nodes)) if i not in twin]
+            read, case = v23_order.fold_cases([named[i] for i in once])
+            if case:                                        # each case goes where the rule it is a case of goes
+                named = dict(zip(once, read))
+                of = {once[a]: once[b] for a, b in case.items()}
+                twin = {**{i: of.get(k, k) for i, k in twin.items()}, **of}
+                once = [i for i in once if i not in twin]
 
             def within(only=None):
                 read, inside = v23_order.within_their_user(

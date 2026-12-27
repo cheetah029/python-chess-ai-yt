@@ -2167,3 +2167,86 @@ def players_with_setup(nodes, groups, setup):
     one_rule = _one_rule(nodes)
     go = set() if any(one_rule(set(g) - roles) for g in groups if set(g) & roles) else roles
     return [frozenset(set(g) - go) for g in groups if set(g) - go], type(setup)(set(setup) | go)
+
+
+#: Written-out cases are read as one rule if they are this share or more of the rules that have a condition.
+WRITTEN_OUT = 0.03
+
+
+def _masked(term):
+    """`term` as text with every variable as `?` and every constant as `#`, parts without an order sorted."""
+    if not isinstance(term, tuple):
+        return '?' if term.startswith('?') else '#'
+    parts = [_masked(x) for x in term[1:]]
+    return '(%s %s)' % (term[0] if isinstance(term[0], str) else _masked(term[0]),
+                        ' '.join(sorted(parts) if term[0] in UNORDERED else parts))
+
+
+def _constants(term, out):
+    for x in term[1:]:
+        if isinstance(x, tuple):
+            _constants(x, out)
+        elif not x.startswith('?'):
+            out.add(x)
+    return out
+
+
+def _put(term, put):
+    """`term` with the constants or variables in `put` replaced, names in front of arguments left alone."""
+    if not isinstance(term, tuple):
+        return put.get(term, term)
+    return (term[0] if isinstance(term[0], str) else _put(term[0], put),) + tuple(_put(x, put) for x in term[1:])
+
+
+def fold_cases(forms):
+    """(`forms` with every set of rules that are the cases of one rule read as that rule, {position of a case: position
+    of the rule}), or `forms` as they are if there are few such cases (WRITTEN_OUT).
+
+    "In column 1 ...", "in column 2 ...", and so on for every row of the table of columns, is the rule "in a column C
+    ..." with the table as a condition: both descriptions allow the same games. A case is made general by putting
+    variables for the constants of one row of a table; then every row of the table must give one of the rules there are,
+    and another one each time. Tables have three rows or more: two rules for two players are also how one writes them at
+    first. A fact can be a case too, if its relation has rules as well. A set of cases that fits in two ways, or shares
+    a rule with a set that is as large, stays as it is. Every table that fits is a condition."""
+    heads = [(f[1] if f[0] == '<=' else f)[0] if isinstance(f[1] if f[0] == '<=' else f, tuple) else '' for f in forms]
+    ruled = {name for name, f in zip(heads, forms) if f[0] == '<='}
+    tables = collections.defaultdict(set)
+    for name, f in zip(heads, forms):
+        if name not in ruled and (name.startswith('r:') or name == 'role') and all(isinstance(x, str) for x in f):
+            tables[name, len(f) - 1].add(f[1:])
+    tables = {k: rows for k, rows in tables.items() if len(rows) > 2}
+    whole = [f if f[0] == '<=' else ('<=', f) for f in forms]
+    text = [_normal_text(f) for f in whole]
+    at, alike, found = {}, collections.defaultdict(list), collections.defaultdict(dict)
+    for i, f in enumerate(whole):
+        if heads[i] in ruled:
+            at[text[i]] = i
+            alike[_masked(f[1]) + ' '.join(sorted(map(_masked, f[2:])))].append(i)
+    for members in alike.values():
+        for i in members if len(members) > 2 else ():
+            has = _constants(('',) + whole[i][1:], set())
+            for (name, size), rows in tables.items():
+                for row in rows if len(rows) <= len(members) else ():
+                    if len(set(row)) < size or not has.issuperset(row):
+                        continue
+                    rule = _put(whole[i], {c: '?case%d' % n for n, c in enumerate(row)})
+                    made = [at.get(_normal_text(_put(rule, {'?case%d' % n: c for n, c in enumerate(other)})))
+                            for other in rows]
+                    if None not in made and len(set(made)) == len(rows):
+                        found[frozenset(made)].setdefault(_normal_text(rule), {})[name] = rule, size
+    new, case = list(forms), {}
+    for made, ways in found.items():
+        if len(ways) > 1 or any(made & other and len(other) >= len(made) for other in found if other != made):
+            continue
+        first = min(made, key=text.__getitem__)
+        (by_table,) = ways.values()
+        rule, size = by_table[min(by_table)]
+        cases = ['?case%d' % n for n in range(size)]
+        for name, (other, _size) in sorted(by_table.items()):       # its columns may be listed in another order
+            told = next(p for p in itertools.permutations(cases) if _put(other, dict(zip(cases, p))) == rule)
+            new[first] = (rule if new[first] is forms[first] else new[first]) + ((name,) + told,)
+        case.update({i: first for i in made if i != first})
+    condition = [f[0] == '<=' and len(f) > 2 for f in forms]
+    if not case or sum(condition[i] for i in case) < WRITTEN_OUT * sum(condition):
+        return forms, {}
+    return new, case

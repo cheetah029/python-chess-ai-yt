@@ -954,3 +954,86 @@ def test_many_near_copies_in_one_rule_take_no_exponential_time():
               'allv(X, Y, Z) :- ' + ' & '.join('f%dv(X, Y, Z)' % i for i in range(9)) + ' & true(q(Y, Y))']
     assert 'allv' not in _aliases('\n'.join(rules))
     assert time.process_time() - start < 20
+
+
+# ---- cases written out ---------------------------------------------------------------------------
+
+def _fold(text):
+    nodes = clauses.normalize(parse_infix(text))
+    with v23_order.scope():
+        return v23_order.fold_cases(v23_order.category_names([n.raw for n in nodes]))
+
+
+CASES = """
+    col(1)
+    col(2)
+    col(3)
+    up(a, b)
+    up(b, c)
+    up(c, d)
+    legal(P, drop(1)) :- true(control(P)) & true(cell(1, blank))
+    legal(P, drop(2)) :- true(control(P)) & true(cell(2, blank))
+    legal(P, drop(3)) :- true(cell(3, blank)) & true(control(P))
+    low(X) :- true(cell(X, a)) & true(cell(X, b))
+    low(X) :- true(cell(X, c)) & true(cell(X, b))
+    low(X) :- true(cell(X, c)) & true(cell(X, d))
+    terminal :- low(X)
+"""
+
+
+def test_the_cases_of_a_table_are_read_as_one_rule():
+    new, case = _fold(CASES)
+    assert {frozenset(p) for p in case.items()} and len(case) == 4
+    drops, lows = {i for i in range(6, 9)}, {i for i in range(9, 12)}
+    assert set(case) | set(case.values()) == drops | lows
+    (drop,), (low,) = ({case[i] for i in case if i in s} for s in (drops, lows))
+    assert [g for g in new[drop] if g[0].startswith('r:')] == [('r:col', '?case0')]
+    cells = [g[1] for g in new[low][2:] if g[0] == 'true']
+    (table,) = [g for g in new[low][2:] if g[0] == 'r:up']
+    assert {c[2] for c in cells} == set(table[1:])
+
+
+@pytest.mark.parametrize('change', [
+    ('drop(3)) :- true(cell(3, blank))', 'drop(3)) :- true(cell(2, blank))'),          # one case says something else
+    ('col(3)', 'col(3)\n    col(4)'),                                                  # a row without a case
+    ('    col(3)\n', '')])                                                             # a table of two rows
+def test_cases_that_are_not_all_there_stay_rules(change):
+    assert change[0] in CASES
+    _new, case = _fold(CASES.replace(*change))
+    assert len(case) == 2                                   # only `low`
+
+
+def test_two_tables_that_list_their_columns_differently():
+    """Both are conditions, each with the columns where they belong."""
+    new, case = _fold(CASES + """
+        past(b, a)
+        past(c, b)
+        past(d, c)
+        high(X) :- past(X, Y) & true(cell(X, Y))
+    """)
+    low = next(k for i, k in case.items() if i in range(9, 12))
+    tables = {g[0]: g[1:] for g in new[low][2:] if g[0] in ('r:up', 'r:past')}
+    assert set(tables) == {'r:up', 'r:past'} and tables['r:past'] == tables['r:up'][::-1]
+
+
+def test_few_cases_in_a_long_description_stay_rules():
+    many = '\n'.join('h%d(X) :- true(p%d(X)) & true(q%d)' % (i, i, i) for i in range(140))
+    assert _fold(CASES + many)[1] == {}
+
+
+@pytest.mark.parametrize('seed', range(5))
+def test_folding_does_not_depend_on_the_order_or_names(seed):
+    rng, lines = random.Random(seed), [x for x in CASES.split('\n') if x.strip()]
+    order = rng.sample(range(len(lines)), len(lines))
+    _new, case = _fold('\n'.join(lines[i] for i in order).replace('col', 'zz').replace('up(', 'aa('))
+    sets = {}
+    for i, k in case.items():
+        sets.setdefault(order[k], {order[k]}).add(order[i])
+    assert sorted(map(sorted, sets.values())) == [[6, 7, 8], [9, 10, 11]]
+
+
+@pytest.mark.parametrize('game', ['connect_four', 'light_cycles_3p', 'othello4'])
+def test_cases_written_out_change_no_group(game):
+    from lgref.bench import experiments
+    (row,) = experiments.invariance_rows([game], ['lgref_v23'], seeds=(0,), rewrite_names=['case_split'])
+    assert row['f1'] == 1.0
