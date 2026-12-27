@@ -2528,9 +2528,13 @@ def fold_helpers(forms):
             yield put, body
             return
         for k, g in enumerate(body):
-            more = _matched(goals[0], g, put)
-            if more is not None:
+            for more in _matched(goals[0], g, put):
                 yield from fits(goals[1:], body[:k] + body[k + 1:], more)
+
+    def ways(goals, body):
+        """How many ways there are at most to find them: conditions of one kind can be taken for each other."""
+        kinds = [collections.Counter((g[0], g[1][0] if len(g) > 1 and isinstance(g[1], tuple) else '') for g in x) for x in (goals, body)]
+        return math.prod(math.perm(kinds[1][kind], n) for kind, n in kinds[0].items())
     found = collections.defaultdict(dict)
     for name, d in defs.items():
         said = [whole[i] for i in d]
@@ -2538,9 +2542,9 @@ def fold_helpers(forms):
             continue
         plain = [f for f in said if len(f) > 2 and all(isinstance(a, str) and a.startswith('?') for a in f[1][1:])
                  and len(set(f[1][1:])) == len(f[1]) - 1 and set(f[1][1:]) <= _variables(f[2:], set())]
-        for one in plain[:1]:                               # any definition finds the rule: all are checked below
+        for one in plain:                                   # each finds the rule by its own case: all are checked below
             for r, f in enumerate(whole):
-                if r in d or len(f) <= len(one):
+                if r in d or len(f) <= len(one) or ways(one[2:], f[2:]) > ArgumentOrders.TRIALS:
                     continue
                 for put, rest in fits(one[2:], f[2:], {}):
                     args = tuple(put[a] for a in one[1][1:])
@@ -2568,18 +2572,29 @@ def fold_helpers(forms):
 
 
 def _matched(said, term, put):
-    """`put` and what the variables of `said` must stand for besides to make it `term`, or None."""
+    """Every way to extend `put` (what variables stand for) that makes `said` the term; the parts of `and`, `or` and
+    `distinct` have no order."""
     if isinstance(said, str):
-        if not said.startswith('?'):
-            return put if said == term else None
-        return {**put, said: term} if put.get(said, term) == term else None
+        if said == term or said.startswith('?') and put.get(said, term) == term:
+            yield {**put, said: term} if said.startswith('?') else put
+        return
     if not isinstance(term, tuple) or len(said) != len(term):
-        return None
-    for x, y in zip(said, term):
-        put = _matched(x, y, put)
-        if put is None:
-            return None
-    return put
+        return
+    if said[0] in UNORDERED and said[0] == term[0]:
+        orders = itertools.permutations(term[1:]) if len(term) < 7 else (term[1:],)
+    else:
+        orders = (term[1:],)
+        if said[0] != term[0]:
+            return
+    done = []
+    for order in orders:
+        found = [put]
+        for x, y in zip(said[1:], order):
+            found = [more for one in found for more in _matched(x, y, one)]
+        for one in found:
+            if one not in done:
+                done.append(one)
+                yield one
 
 
 def _written_out(rule, definition):
@@ -2595,6 +2610,8 @@ def _written_out(rule, definition):
         a, b = map(said, todo.pop())
         if a == b:
             continue
+        if isinstance(a, str) != isinstance(b, str) and _variables(a, set()) & _variables(b, set()):
+            return None                                     # a variable cannot be a part of itself
         if isinstance(b, str) and b.startswith('?'):
             stands[b] = a
         elif isinstance(a, str) and a.startswith('?'):
@@ -2636,6 +2653,12 @@ def unused_copies(forms):
         """The conditions of a rule but for the action and that it is legal."""
         return tuple(g for g in whole[i][2:] if g[0] not in ('does', 'legal'))
 
+    acts = {n for n in set(name) if any('does' in calls[i] for i in of(reached({n})))}
+
+    def fixed(i):
+        """The conditions that a second copy has word for word: the helpers about the action are copied too."""
+        return tuple(g for g in conditions(i) if not _atoms_in(g, set()) & (acts | set(unused)))
+
     kept = {_head_name(whole[i][1][1]) for i in of({'next', 'init'}, rules=False)
             if _head_name(whole[i][1][1]).startswith('f:')}            # what the state holds, no moves
 
@@ -2646,10 +2669,10 @@ def unused_copies(forms):
     def as_next(i):
         """The rule as a `next` rule under one action, whichever of the two forms it has; `distinct` only stands for
         "in any order" here: a relation may list the player and the move either way."""
-        (fact, *_more), acts = facts(i), [g[1:] for g in whole[i][2:] if g[0] == 'does']
+        (fact, *_more), act = facts(i), [g[1:] for g in whole[i][2:] if g[0] == 'does']
         if name[i] != 'next':
-            acts = [tuple(t for t in whole[i][1][1:] if t != fact)]
-        return _normal_text(('<=', ('next', fact), ('distinct', *(acts[0] if acts else ('?#who', '?#what')))) + conditions(i))
+            act = [tuple(t for t in whole[i][1][1:] if t != fact)]
+        return _normal_text(('<=', ('next', fact), ('distinct', *(act[0] if act else ('?#who', '?#what')))) + fixed(i))
 
     def words(i):
         """What a rule says, condition by condition: with the constants, and without them."""
@@ -2661,20 +2684,17 @@ def unused_copies(forms):
         here = words(i)
         alike = {k: Fraction(2 * sum((here & words(k)).values()), sum(here.values()) + sum(words(k).values())) for k in among}
         return {k for k in among if alike[k] == max(alike.values())}
-    out = {}
+    out, changes = {}, of({'next'}, rules=False)
     for n in unused:
-        rules = of({n}, rules=False)
-        there = {i: [k for k in of({'next'}, rules=False) if facts(i) and _head_name(facts(k)[0]) == _head_name(facts(i)[0])]
-                 for i in rules}
-        if not all(there.values()):
+        rules, helpers = of({n}, rules=False), of((reached({n}) - {n}) & set(unused))
+        if not all(map(facts, rules)):
             continue
-        put = {i: {k for k in there[i] if as_next(i) == as_next(k)} for i in rules}
-        taken = set().union(*put.values())
-        rest = {i: [k for k in there[i] if k not in taken] or there[i] for i in rules if not put[i]}
-        put.update({i: closest(i, among) for i, among in rest.items()})
-        put.update({i: closest(i, of(used - {'next', 'legal', 'goal', 'terminal', 'init'}))
-                    for i in of((reached({n}) - {n}) & set(unused))})
-        out.update({i: ks for i, ks in put.items() if ks})
+        said = _normal_text
+        put = {i: closest(i, [k for k in changes if as_next(i) == as_next(k)]) for i in rules}
+        put.update({i: closest(i, [k for k in of(used & acts) if name[k].startswith('r:') and said(
+            ('<=', ('r:',)) + fixed(i)) == said(('<=', ('r:',)) + fixed(k))]) for i in helpers})
+        if all(put.values()):                               # every rule of the copy repeats one of the game
+            out.update(put)
     for n in unused:
         rules = of({n}, rules=False)
         if set(rules) & set(out):

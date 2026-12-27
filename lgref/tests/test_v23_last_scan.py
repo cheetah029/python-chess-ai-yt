@@ -358,3 +358,58 @@ def test_names_and_order_do_not_matter_where_the_new_steps_act(game, rewrite):
         mixed, prov = rewrites.rewrite(name, mixed, seed=3)
         at = [at[min(prov[i])] for i in range(len(mixed))]
     assert groups(mixed, at) == want
+
+
+# ---- faults the review of these steps found ---------------------------------------------------
+
+def test_a_variable_that_would_be_a_part_of_itself_does_not_fit():
+    text = """
+        role(red)
+        h(X, Y) :- p(X) & q(Y)
+        h(s(Y), Y) :- r(Y)
+        legal(P, a) :- role(P) & p(A) & q(A)
+        p(b)
+        q(b)
+        r(b)
+    """
+    _forms_, (_new, case) = _read('fold_helpers', text)
+    assert case == {}
+    assert len(_groups_of(text)[0]) >= 1
+
+
+@pytest.mark.parametrize('flip', [False, True])
+def test_a_helper_is_found_whatever_the_order_of_its_definitions_and_of_distinct(flip):
+    defs = ['reach(X, Y) :- near(X, Y) & distinct(X, Y)', 'reach(X, Y) :- jump(X, Y)']
+    want = None
+    for one in (defs, defs[::-1]):
+        said = 'distinct(Y, X)' if flip else 'distinct(X, Y)'
+        text = '\n'.join(one) + '''
+            legal(P, look(X)) :- true(at(P, Y)) & ~reach(Y, X)
+            legal(P, go(Y)) :- true(at(P, X)) & near(X, Y) & %s
+            legal(P, go(Y)) :- true(at(P, X)) & jump(X, Y)
+            sees(P, Y) :- true(at(P, X)) & near(X, Y) & %s
+            sees(P, Y) :- true(at(P, X)) & jump(X, Y)
+        ''' % (said, said)
+        _forms_, (_new, case) = _read('fold_helpers', text)
+        got = {frozenset(p) for p in case.items()}
+        assert got == {frozenset((3, 4)), frozenset((5, 6))}
+
+
+def test_a_helper_with_many_like_conditions_takes_no_factorial_time():
+    import time
+    body = ' & '.join('true(at(X%d))' % i for i in range(9))
+    text = 'full :- %s\nfull :- true(late)\nterminal :- ~full\n' % body
+    for head in ('goal(P, 1)', 'legal(P, stop)'):
+        text += '%s :- role(P) & %s\n%s :- role(P) & true(late)\n' % (head, body, head)
+    start = time.process_time()
+    _read('fold_helpers', text)
+    assert time.process_time() - start < 10
+
+
+def test_an_unused_relation_that_says_something_of_its_own_is_no_copy():
+    text = """
+        next(at(X)) :- does(P, go(X)) & free(X)
+        value(at(X), 5) :- centre(X) & edge(X) & weather(X)
+        free(X) :- place(X)
+    """
+    assert _read('unused_copies', text)[1] == {}
