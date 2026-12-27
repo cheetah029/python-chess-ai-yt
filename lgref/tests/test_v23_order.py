@@ -257,7 +257,8 @@ def _positions(method, game):
 def test_c3f12l_pinned(game):
     """The groups the checks and the blind reviewers saw (2026-12-25: seven games changed when a statement's own
     move came first, and race_dice when a permission lost its link to `sees`; 2026-12-26: othello4's `opponent` table
-    left the scoring rules, which use it less than the placing rules do). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
+    left the scoring rules, which use it less than the placing rules do; 2026-12-27: homestead's autumn bonus went to the
+    harvest and its season helper to the season table). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
     conclusion ties; tools/sweep3c/variants.py): order-free start, symmetrized counts, tie rules,
     old bugs #11 and #76 corrected, and fluent writers in their own namespace."""
     assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]
@@ -1536,8 +1537,9 @@ LINES = """
     ('', [(0, 2, 3), (1,), (4, 5, 6, 7)], [(0, 2, 3, 4, 5, 6, 7), (1,)]),      # mostly endings: joined whole
     ('', [(0, 1), (2, 3), (4, 5, 6, 7)], [(0, 1), (2, 3, 4, 5, 6, 7)]),
     # half endings, half facts that only endings use: an ending with two endings, not with one (light_cycles_3p)
+    # and what these facts rest on counts (2026-12-27): `won` is a line, so the payoffs by `won` join the ending by a line
     ('won :- line(r)\n lost :- line(b)\n goal(red, 7) :- won\n goal(blue, 7) :- lost\n terminal :- won',
-     [(0, 1), (2, 3), (4, 5, 6, 7), (8, 9, 10, 11), (12,)], [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9, 10, 11), (12,)]),
+     [(0, 1), (2, 3), (4, 5, 6, 7), (8, 9, 10, 11), (12,)], [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9, 10, 11), (12,)]),
     ('won :- line(r)\n goal(red, 7) :- won\n goal(blue, 7) :- won\n terminal :- won',
      [(0, 1, 2, 3, 4, 5, 6, 7), (8, 9), (10, 11)], None),
     # two groups of mostly endings that share `line` are one ending
