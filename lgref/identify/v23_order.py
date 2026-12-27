@@ -612,26 +612,35 @@ def _reorder(term, order):
 
 
 def argument_orders(forms):
-    """{helper: the positions of its arguments, in an order that its own rules give}: two helpers with the same rules
-    but their arguments listed differently get the same text once each is written in its order. Arguments are told apart by
-    where they stand in the rules (helpers in calls first); of the orders of those that are not, the one with the
-    smallest text is taken, and orders with the same text say the same. No name is read: a helper calls itself `r:`,
-    and another one is known by what its own rules say. Helpers that call each other in a circle are ordered with the
-    others of the circle as they are written."""
-    rules, calls = collections.defaultdict(list), {}
+    """{helper: the positions of its arguments, in an order that the rules give}: helpers with the same rules, their
+    arguments listed differently, get the same text once each is written in its order. No name and no position is read:
+    all helpers start alike, their arguments too, and are told apart round by round by what their rules say of them (a
+    copy that calls the original where the original calls itself is still alike). Of arguments that stay alike, one is
+    put first, the one that gives the smallest text of the helper's rules, and all are told apart again; first for
+    helpers whose own calls are settled. Where two give the same text, they say the same, and either is taken."""
+    rules = collections.defaultdict(list)
     for f in forms:
         head = f[1] if f[0] == '<=' else f
         if isinstance(head, tuple) and isinstance(head[0], str) and head[0].startswith('r:'):
-            rules[head[0]].append(f)
-    wide = {name: {len((f[1] if f[0] == '<=' else f)) for f in fs} for name, fs in rules.items()}
-    rules = {name: fs for name, fs in rules.items() if len(wide[name]) == 1}
-    for name, fs in rules.items():
-        calls[name] = {c for f in fs if f[0] == '<=' for g in f[2:] for c, _no in _calls(g)} & set(rules) - {name}
-    order, left, said = {}, set(rules), {}
+            rules[head[0]].append((head, f[2:] if f[0] == '<=' else ()))
+    rules = {name: rs for name, rs in rules.items() if len({len(head) for head, _body in rs}) == 1}
+    calls = {name: {c for _h, body in rs for g in body for c, _no in _calls(g)} & set(rules)
+             for name, rs in rules.items()}
+    kind = {name: 'r:' for name in rules}
+    parts = {name: [list(range(len(rs[0][0]) - 1))] for name, rs in rules.items()}        # alike arguments, in order
 
-    def known(name):
-        """What the helpers in the rules of `name` are called while they are compared."""
-        return {c: 'r:' if c == name else said.get(c, 'r:circle' if c in rules else c) for c in calls[name] | {name}}
+    def told(term, own=None, slots=()):
+        """`term` with each helper called by its kind, its alike arguments without an order; for those of kind `own`,
+        `slots` says which places of the order so far are alike."""
+        if not isinstance(term, tuple):
+            return term
+        if term and isinstance(term[0], str) and term[0] in kind and len(term) == len(rules[term[0]][0][0]):
+            args = [told(x, own, slots) for x in term[1:]]
+            if kind[term[0]] == own:
+                where = [i for part in parts[term[0]] for i in part]
+                return (own,) + tuple(('and',) + tuple(args[where[k]] for k in slot) for slot in slots)
+            return (kind[term[0]],) + tuple(('and',) + tuple(args[i] for i in part) for part in parts[term[0]])
+        return tuple(told(x, own, slots) for x in term)
 
     def places(name, i):
         out = collections.Counter()
@@ -639,39 +648,67 @@ def argument_orders(forms):
         def look(term, at, var):
             if isinstance(term, tuple) and term:
                 for k, x in enumerate(term[1:]):
-                    any_place = term[0] in UNORDERED or term[0] == 'r:'
-                    look(x, at + ((str(term[0]), 0 if any_place else k),), var)
+                    look(x, at + ((str(term[0]), 0 if term[0] in UNORDERED else k),), var)
             elif term == var:
                 out[at] += 1
-        for f in rules[name]:
-            f = _rename(_reorder(f, order), known(name))
-            head, body = (f[1], f[2:]) if f[0] == '<=' else (f, ())
+        for head, body in rules[name]:
             if isinstance(head[i + 1], str) and head[i + 1].startswith('?'):
-                look(('and',) + body, (), head[i + 1])
+                look(('and',) + tuple(told(g) for g in body), (), head[i + 1])
             else:
                 out[('constant', repr(head[i + 1]))] += 1
         return repr(sorted(out.items(), key=repr))
-    while left:
-        ready = {n for n in left if not calls[n] & left} or left
-        now, told = {}, {}
-        for name in ready:
-            n = next(iter(wide[name])) - 1
-            blocks = collections.defaultdict(list)
-            for i in range(n):
-                blocks[places(name, i)].append(i)
-            best = None
-            for pick in itertools.product(*(itertools.permutations(blocks[k]) for k in sorted(blocks))):
-                at = tuple(i for b in pick for i in b)
-                text = sorted(_normal_text(_rename(_reorder(f, dict(order, **{name: at})), known(name)))
-                              for f in rules[name])
+
+    def says(name):
+        where = [i for part in parts[name] for i in part]
+        out = []
+        for head, body in rules[name]:
+            args = [('and',) + tuple(head[i + 1] for i in part) for part in parts[name]]
+            out.append(_normal_text(('<=', ('r:',) + tuple(args)) + tuple(told(g) for g in body)))
+        return repr((kind[name], [len(part) for part in parts[name]], len(where), sorted(out)))
+
+    def refine():
+        """Tell helpers and arguments apart by their rules until nothing more differs."""
+        nonlocal kind, parts
+        while True:
+            size = (len(set(kind.values())), sum(map(len, parts.values())))
+            finer = {}
+            for name in rules:
+                finer[name] = []
+                for part in parts[name]:
+                    by = collections.defaultdict(list)
+                    for i in part:
+                        by[places(name, i) if len(part) > 1 else ''].append(i)
+                    finer[name] += [by[k] for k in sorted(by)]
+            said = {name: says(name) for name in rules}
+            parts, kind = finer, {name: 'r:' + hashlib.sha256(s.encode()).hexdigest() for name, s in said.items()}
+            if (len(set(kind.values())), sum(map(len, parts.values()))) == size:
+                return
+    refine()
+    while True:
+        alike = {kind[name] for name in rules if any(len(p) > 1 for p in parts[name])}
+        if not alike:
+            break
+        ready = {k for k in alike if not any({kind[c] for c in calls[name]} & (alike - {k})
+                                             for name in rules if kind[name] == k)} or {min(alike)}
+        now = {}
+        for name in rules:
+            if kind[name] not in ready:
+                continue
+            where, slots = [i for part in parts[name] for i in part], []
+            for part in parts[name]:
+                slots.append(list(range(sum(map(len, slots)), sum(map(len, slots)) + len(part))))
+            n, best = next(k for k, slot in enumerate(slots) if len(slot) > 1), None
+            for k in slots[n]:
+                split = slots[:n] + [[k], [x for x in slots[n] if x != k]] + slots[n + 1:]
+                text = sorted(_normal_text(
+                    ('<=', ('r:',) + tuple(('and',) + tuple(head[where[x] + 1] for x in slot) for slot in split))
+                    + tuple(told(g, kind[name], split) for g in body)) for head, body in rules[name])
                 if best is None or text < best[0]:
-                    best = (text, at)
-            now[name] = best[1]
-            told[name] = 'r:' + hashlib.sha256(repr(best[0]).encode()).hexdigest()
-        order.update(now)
-        said.update(told)
-        left -= ready
-    return order
+                    best = (text, split)
+            now[name] = [[where[x] for x in slot] for slot in best[1]]
+        parts.update(now)
+        refine()
+    return {name: tuple(i for part in parts[name] for i in part) for name in rules}
 
 
 def _normal_text(form):

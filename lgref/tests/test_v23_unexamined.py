@@ -1,6 +1,7 @@
 """Pieces 14 to 18 of V2.3 (lgref.identify.v23_order), added after the first freeze was lifted (#660): hand-built cases,
 the faults an independent review found, and invariance under order and names."""
 import random
+import time
 
 import pytest
 
@@ -442,13 +443,38 @@ def test_copies_are_found_in_any_order_and_their_callers_use_one(seed):
     (far, x, y), = [g for g in new[7][2:] if g[0].startswith('r:')]
     head, step = new[4][1], next(g for g in new[4][2:] if g[0].startswith('r:') and len(g) == 4)
     assert far == head[0] and len({x, y}) == 2
-    start = next(i for i in (1, 2) if head[i] in step)                       # where `far` lists the square it starts from
+    start = next(i for i in (1, 2) if head[i] in step)      # where `far` lists its first square
     assert new[7][2 + [g[0] for g in new[7][2:]].index(far)][start] == '2'          # farc(X, 2) starts from 2
 
 
 def test_helpers_that_differ_only_by_a_crossed_argument_are_no_copies():
     text = COPIED.replace('nearc(Y, X) :- side(X, Y) & true(open(Y))', 'nearc(Y, X) :- side(X, Y) & true(open(X))')
     assert _copies(parse_infix(text))[1] == {}
+
+
+@pytest.mark.parametrize('seed', range(4))
+def test_a_copy_that_calls_the_original_where_that_calls_itself_is_found(seed):
+    """othello4 under `duplicate`: comparing helper by helper lost 5 of 43 copies (-.024)."""
+    text = """
+        way(X, Y, D) :- step(X, Y, D) & true(open(Y))
+        way(X, Y, D) :- step(X, Z, D) & way(Z, Y, D)
+        wayc(X, Y, D) :- step(X, Y, D) & true(open(Y))
+        wayc(X, Y, D) :- step(X, Z, D) & way(Z, Y, D)
+        next(open(X)) :- true(open(X)) & way(X, 1, n)
+        next(shut(X)) :- true(shut(X)) & wayc(X, 1, n)
+        step(1, 2, n)
+        step(2, 1, s)
+    """
+    assert {frozenset(p) for p in _copies(_own_orders(text, seed))[1].items()} == {frozenset((0, 2)), frozenset((1, 3))}
+
+
+def test_many_alike_arguments_take_no_time():
+    names = ['A%d' % i for i in range(12)]
+    text = 'all(%s) :- %s\nnext(q(X)) :- all(%s)\n' % (
+        ', '.join(names), ' & '.join('true(on(%s))' % n for n in names), ', '.join(['X'] * 12))
+    started = time.time()
+    assert _copies(parse_infix(text))[1] == {}
+    assert time.time() - started < 20
 
 
 @pytest.mark.parametrize('seed', range(8))
