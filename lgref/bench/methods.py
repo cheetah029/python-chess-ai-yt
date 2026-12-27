@@ -944,6 +944,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
                 core[j] |= core[i]
                 groups[i], core[i] = set(), set()
         grouping.info['toggle_pairs'] = pairs
+    players = frozenset()
     if placing:                                         # amendment 12k
         from lgref.identify import v23_lone, v23_order
         setup = frozenset(grouping.info.get('setup') or ())
@@ -960,10 +961,18 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
             placed = v23_order.place_stays(view, placed)
             placed = v23_order.place_state_helpers(view, placed)
             placed = v23_order.with_their_users(view, placed)
+            undivided = [sorted(g) for g in placed]
             placed = v23_order.divide(placed, nodes if nodes is not None else view, seed, view)
+            placed = v23_order.strangers_home(nodes if nodes is not None else view, placed)
+            placed = v23_order.serve(nodes if nodes is not None else view, placed)
+            start = set(new_setup)
+            placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
+            players = frozenset(set(new_setup) - start)
         groups = [set(g) for g in placed] + ([set(new_setup)] if new_setup else [])
         core = [set(g) for g in groups]
         grouping.info = dict(grouping.info)
+        if v23_order.active():
+            grouping.info['undivided'] = undivided
         grouping.info['setup'] = sorted(new_setup)
         grouping.info['lone_moves'] = [(s_, t if t == 'setup' else list(t)) for s_, t in moves]
     keep = [k for k, g in enumerate(groups) if g]
@@ -977,6 +986,8 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
     from lgref.identify.v2 import Candidate
     info = dict(grouping.info)
     pool = grouping.candidates[:info['n_pool']]
+    if players:                     # no candidate of the pool takes the players away either (piece 15)
+        pool = [Candidate(c.core - players or c.core, c.shared, c.level, c.context) for c in pool]
     contexts = grouping.contexts[:info['n_pool_contexts']]
     setup = frozenset(info['setup'])
     level_context = [(frozenset(g), frozenset()) for g in groups]
@@ -1231,13 +1242,68 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     outside the scope is over other ids and another start order."""
     from lgref.identify import v23, v23_order
     with v23_order.scope():
-        named, twin = v23_order.without_copies(v23_order.category_names([n.raw for n in nodes]))
-        kept = [i for i in range(len(nodes)) if i not in twin]
-        forms, order = v23_order.standard_form([named[i] for i in kept])
-        ranked = v23_order.ranked_nodes(forms)
-        grouping = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
-    grouping = v23_order.map_back(grouping, ranked, [nodes[kept[i]] for i in order])
-    grouping = v23_order.with_twins(grouping, twin, nodes)
+        plain = v23_order.category_names([n.raw for n in nodes])
+
+        def reading(own=frozenset(), tables=False):
+            """({helper that is a condition of one rule: that rule}, how to group with some of them read inside it,
+            {copy: the statement it copies}), as the caller's positions. `own`: helpers not to be taken for copies."""
+            named, twin = v23_order.without_copies(plain, own)
+            once = [i for i in range(len(nodes)) if i not in twin]
+            read, names = v23_order.read_names([named[i] for i in once])
+            named, names = dict(zip(once, read)), {once[i]: {once[k] for k in ks} for i, ks in names.items()}
+            once = [i for i in once if i not in names]
+            again = {once[i]: once[k] for i, k in v23_order.equal_rules([named[i] for i in once]).items()}
+            once = [i for i in once if i not in again]      # they differed only by such a name
+            read, cases = v23_order.fold_cases([named[i] for i in once])
+            named, cases = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in cases.items()}
+            once = [i for i in once if i not in cases]
+            read, more = v23_order.fold_helpers([named[i] for i in once])
+            named, more = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in more.items()}
+            cases = {**{i: more.get(k, k) for i, k in cases.items()}, **more}
+            once = [i for i in once if i not in more]
+            spare = {once[i]: {once[k] for k in ks}
+                     for i, ks in v23_order.unused_copies([named[i] for i in once]).items()}
+            once = [i for i in once if i not in spare]      # nothing in the game uses them
+
+            def within(only=None):
+                read, inside = v23_order.within_their_user(
+                    [named[i] for i in once], only and {k for k, i in enumerate(once) if i in only}, tables)
+                return read, {once[i]: once[k] for i, k in inside.items()}
+
+            def group(only):
+                """The grouping with the helpers `only` read inside their rule, and each put beside it."""
+                read, inside = within(only) if only else ([named[i] for i in once], {})
+                forms, order = v23_order.standard_form([f for i, f in zip(once, read) if i not in inside])
+                kept, ranked = [i for i in once if i not in inside], v23_order.ranked_nodes(forms)
+                out = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
+                out = v23_order.map_back(out, ranked, [nodes[kept[i]] for i in order])
+                out = v23_order.with_twins(out, inside, nodes, copies=False)
+                out = v23_order.with_twins(out, v23_order.with_most_users(out, spare, nodes), nodes, copies=False,
+                                           leaves=False)
+                for other in (cases, again):                # a case is where the rule it is a case of is
+                    out = v23_order.with_twins(out, other, nodes, copies=False)
+                out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False,
+                                           leaves=False)
+                return v23_order.with_twins(out, twin, nodes)
+            return within()[1], group, twin
+        every, group, copies = reading()
+        grouping, ids = group(frozenset()), [n.node_id for n in nodes]
+        near, rules = grouping.info['undivided'], sum(f[0] == '<=' for f in plain)
+        own = v23_order.within_their_user(plain)[1]
+        # helpers used once that are all copies of others are copied helpers, unless one is there three times or more
+        alike = [{i for i, k in copies.items() if k == first} | {first} for first in set(copies.values())]
+        many = len(own) >= v23_order.PULLED_OUT * rules and (every or any(len(c) > 2 and c & set(own) for c in alike))
+        if many or any(not any(ids[i] in g and ids[k] in g for g in near) for i, k in every.items()):
+            # many such helpers, or one that the grouping took from its rule: conditions pulled out of the rules under
+            # names of their own have changed what looks alike, so they are all read inside; not if that leaves another
+            # statement alone
+            if many:
+                own = v23_order.within_their_user(plain, tables=True)[1]
+                every, group, _copies = reading(frozenset(plain[i][1][0] for i in own), tables=True)
+            whole = group(frozenset(every))
+            lone = lambda g: {s for x in g.groups if len(x) == 1 for s in x}
+            if lone(whole) <= lone(grouping):
+                grouping = whole
     place = {n.node_id: k for k, n in enumerate(nodes)}
     grouping.node_ids = sorted(grouping.node_ids, key=place.__getitem__)       # the caller's order
     # the display notes name groups by number: made again from the final groups, in the caller's names

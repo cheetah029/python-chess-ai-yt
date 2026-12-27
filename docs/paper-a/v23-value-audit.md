@@ -20,6 +20,17 @@ method code b44e2e7. The first audit was of 12k (e3e9d35). What changed:
 **Update, 2026-12-26.** Audited again at the final method code, 4706df0: 2,094 items, 261 varied, 1,545 structural, 287 on paths V2.3 never uses, 1 never varied (the reference sheets). The measuring
 functions' registry is at the same code; its lines were moved from the trace of 657a21e and checked by a new trace.
 
+**Second update, 2026-12-26.** Audited again at 3ec444d, after pieces 14 to 18: 2,259 items, 268 varied, 1,703 structural, 287 on paths V2.3 never uses, 1 never varied (the reference sheets).
+
+**Third update, 2026-12-26.** Audited again at 905219e, after copies are found in any argument order: 2,449 items, 273 varied, 1,878 structural,
+297 on paths V2.3 never uses, 1 never varied (the reference sheets).
+
+**Fourth update, 2026-12-27.** Audited again at b5e5cbc, after pieces 20 and 21 and the certain end of the Louvain step: 2,599 items, 280
+varied, 2,021 structural, 297 on paths V2.3 never uses, 1 never varied (the reference sheets).
+
+**Fifth update, 2026-12-27.** Audited again at 64b306a, after a table's users are counted by definition and the endings step was repaired: 2,621 items,
+280 varied, 2,043 structural, 297 on paths V2.3 never uses, 1 never varied (the reference sheets).
+
 **What the first audit's tests missed, found by hand-built games** (`lgref/tests/order_free_games/`,
 `order_free_check.py`, `hidden_picks.py`):
 - The 18 development games never reach some order-dependent steps, so the property test passed while

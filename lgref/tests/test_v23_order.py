@@ -256,7 +256,9 @@ def _positions(method, game):
 @pytest.mark.parametrize('game', DEV)
 def test_c3f12l_pinned(game):
     """The groups the checks and the blind reviewers saw (2026-12-25: seven games changed when a statement's own
-    move came first, and race_dice when a permission lost its link to `sees`). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
+    move came first, and race_dice when a permission lost its link to `sees`; 2026-12-26: othello4's `opponent` table
+    left the scoring rules, which use it less than the placing rules do; 2026-12-27: homestead's autumn bonus went to the
+    harvest and its season helper to the season table). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
     conclusion ties; tools/sweep3c/variants.py): order-free start, symmetrized counts, tie rules,
     old bugs #11 and #76 corrected, and fluent writers in their own namespace."""
     assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]
@@ -982,7 +984,8 @@ def test_the_move_itself_names_its_subject():
 def test_a_table_with_one_line_per_piece_stays_whole():
     from lgref.identify import v2, v23_order
     pieces = ('queen', 'rook', 'king', 'pawn')         # SUBJECT_FLOOR is 4
-    legal = '\n'.join('legal(p, move(%s, X)) :- true(cell(X, %s))' % (k, k) for k in pieces)
+    legal = '\n'.join('legal(p, move(%s, X)) :- true(cell(X, %s)) & true(way%d(X))' % (k, k, i)      # not alike
+                      for i, k in enumerate(pieces))
     table = legal + '\n' + '\n'.join('worth(%s, %d)' % (k, i) for i, k in enumerate(pieces))
 
     def split(extra):
@@ -1534,8 +1537,9 @@ LINES = """
     ('', [(0, 2, 3), (1,), (4, 5, 6, 7)], [(0, 2, 3, 4, 5, 6, 7), (1,)]),      # mostly endings: joined whole
     ('', [(0, 1), (2, 3), (4, 5, 6, 7)], [(0, 1), (2, 3, 4, 5, 6, 7)]),
     # half endings, half facts that only endings use: an ending with two endings, not with one (light_cycles_3p)
+    # and what these facts rest on counts (2026-12-27): `won` is a line, so the payoffs by `won` join the ending by a line
     ('won :- line(r)\n lost :- line(b)\n goal(red, 7) :- won\n goal(blue, 7) :- lost\n terminal :- won',
-     [(0, 1), (2, 3), (4, 5, 6, 7), (8, 9, 10, 11), (12,)], [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9, 10, 11), (12,)]),
+     [(0, 1), (2, 3), (4, 5, 6, 7), (8, 9, 10, 11), (12,)], [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9, 10, 11), (12,)]),
     ('won :- line(r)\n goal(red, 7) :- won\n goal(blue, 7) :- won\n terminal :- won',
      [(0, 1, 2, 3, 4, 5, 6, 7), (8, 9), (10, 11)], None),
     # two groups of mostly endings that share `line` are one ending
@@ -1544,7 +1548,33 @@ LINES = """
     ('goal(red, 5) :- true(cell(9, z))\n low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))',
      [(0, 1, 2, 8, 9, 10), (3, 4, 5, 6, 7)], [(0, 1, 9, 10), (2, 3, 4, 5, 6, 7, 8)]),
     # "the board is not full" is used by endings only, and goes with them; `line` has an argument and stays
-    ('', [(0, 1, 4, 5, 6, 7), (2, 3)], [(0, 1, 2, 3, 4, 5, 6, 7)]),            # `open` counts as part of the ending
+    ('', [(0, 1, 4, 5, 6, 7), (2, 3)], [(0, 1), (2, 3, 4, 5, 6, 7)]),          # `open` counts as part of the ending
+    # the definition stays apart from most endings as from a few (kriegtictactoe `inline`), also when a few come in
+    ('', [(0, 1, 2, 3, 6), (4, 5, 7)], [(0, 1), (2, 3, 4, 5, 6, 7)]),
+    ('low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))',
+     [(0, 1, 2, 3, 6), (4, 5, 7, 8, 9)], [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9)]),   # no ending uses `low`: not set apart
+    # a definition spread over the groups that are joined is not cut
+    ('line(W) :- true(cell(3, W)) & true(cell(4, W))\n terminal :- line(c)',
+     [(0, 1, 2, 3, 6), (4, 5, 7, 8, 9)], [(0, 1, 8), (2, 3, 4, 5, 6, 7, 9)]),
+    ('goal(red, 0) :- line(b)\n terminal :- line(c)', [(0, 2, 3, 8), (1, 4, 5, 6, 7, 9)],
+     [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9)]),
+    # "the board is not full" goes with the endings, also from a group with other endings (found by review)
+    ('goal(red, 0) :- line(b)', [(0, 1, 2, 4), (3, 5, 6, 7, 8)], [(0, 1), (2, 3, 4, 5, 6, 7, 8)]),
+    # but not if the ending that uses it is not joined
+    ('goal(red, 0) :- line(b)\n goal(blue, 0) :- line(r)', [(0, 1, 2, 4), (3, 5, 6, 8, 9), (7,)],
+     [(0, 1, 4), (2, 3, 5, 6, 8, 9), (7,)]),
+    # one statement that has nothing to do with the endings does not keep the definition with them (found by review)
+    ('next(over) :- line(r)\n goal(red, 0) :- line(b)\n goal(blue, 0) :- line(r)', [(0, 1, 2, 3, 8, 9, 10), (4, 5, 6, 7)],
+     [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9, 10)]),
+    # a definition of rules and facts is not cut
+    ('line(z)\n next(over) :- line(r)\n goal(red, 0) :- line(b)\n goal(blue, 0) :- line(r)\n goal(blue, 1) :- line(r)',
+     [(0, 1, 2, 3, 8, 9, 10, 11, 12), (4, 5, 6, 7)], [(0, 1, 8), (2, 3, 4, 5, 6, 7, 9, 10, 11, 12)]),
+    # whose turn it is stood with the endings: it is no definition they rest on (dobutsu_shogi `unfold_cases`)
+    ('legal(P, noop) :- other(P, Q) & true(turn(Q))\n next(turn(Q)) :- other(P, Q) & true(turn(P))\n'
+     'other(red, blue)\n other(blue, red)\n goal(P, 0) :- other(P, Q) & line(Q)\n goal(P, 1) :- line(P)\n'
+     'goal(P, 2) :- line(P)', [(0, 1), (2, 3, 8, 9, 10, 11, 12, 13, 14), (4, 5, 6, 7)],
+     [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)]),
+    ('', [(0, 1, 2, 3, 4, 5, 6, 7)], None),                                    # nothing is joined: left as it is
     ('other :- open', [(0, 1, 4, 5, 6, 7), (2, 3), (8,)], [(0, 1, 4), (2, 3, 5, 6, 7), (8,)]),
     # no helper in common
     ('low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))\n goal(red, 5) :- low(1)',
@@ -1603,6 +1633,27 @@ def test_helpers_go_where_they_are_used(extra, groups, want):
     show = [tuple(sorted(at[s] for s in g)) for g in got]
     assert sorted(show) == sorted(want or [tuple(sorted(at[s] for s in g)) for g in groups])
     assert set(map(frozenset, again)) == set(map(frozenset, got))
+
+
+def test_what_the_endings_rest_on_is_followed_by_name_not_through_near_copies():
+    """Found by random programs: `far` is a near-copy of `one`, and only `far` uses the table."""
+    text = """
+        one(X) :- line(a, X)
+        far(X, Y) :- true(cell(5, X, Y)) & line(a, Y) & tab(X, Y)
+        line(X, Y) :- true(cell(1, X, Y))
+        tab(a, b)
+        tab(b, a)
+        terminal :- line(a, b)
+        terminal :- one(b)
+        goal(a, 100) :- one(Y)
+        goal(b, 50) :- line(a, b)
+        goal(b, 0) :- line(b, b)
+        terminal :- ~line(b, a)
+        terminal :- line(X, X)
+        goal(a, 0) :- line(X, b)
+    """
+    assert _step('join_endings', text, [(1, 6), (0, 3, 5, 7, 10, 12), (2, 4, 8, 9, 11)]) == \
+        [(0, 2), (1, 6), (3, 4, 5, 7, 8, 9, 10, 11, 12)]
 
 
 def test_copies_are_found_through_copies():
@@ -2054,6 +2105,31 @@ def test_only_joins_into_the_large_part_are_left_out(monkeypatch):
     for order in itertools.permutations(pieces):
         got = sorted(tuple(sorted(at[s] for s in p)) for p in v23_order.gather(list(order), nodes, users))
         assert got == [(0, 1), (2, 3, 4, 5)]
+
+
+@pytest.mark.parametrize('sizes, used_by, want', [
+    # found by review: x (1) is used by a (1), and a and b (5) use only each other; x and a fit together
+    ([1, 1, 5], {0: 1, 1: 2, 2: 1}, [(0, 1), (2,)]),
+    # the large piece at the start of a chain keeps nothing else apart
+    ([5, 1, 1], {0: 1, 1: 2}, [(0,), (1, 2)]),
+    # what is left out is tried again with the pieces joined so far
+    ([1] * 12, {i: i + 1 for i in range(11)}, [(0, 1, 2, 3, 4), (5, 6, 7, 8, 9), (10, 11)]),
+    # two equal pieces of which only one would fit: a tie, and no arbitrary pick
+    ([2, 2, 2], {0: 2, 1: 2}, [(0,), (1,), (2,)]),
+    ([3], {}, [(0,)]),
+    ([], {}, []),
+])
+def test_a_join_that_can_never_fit_keeps_no_other_join_out(monkeypatch, sizes, used_by, want):
+    monkeypatch.setattr(v23_order, 'LARGE', 6)
+    Node = collections.namedtuple('Node', 'node_id head_kind')
+    pieces = [frozenset('%d_%d' % (k, i) for i in range(n)) for k, n in enumerate(sizes)]
+    users = {s: set() for p in pieces for s in p}
+    for a, b in used_by.items():
+        users['%d_0' % a].add('%d_0' % b)
+    nodes = [Node(s, 'derived') for p in pieces for s in p]
+    for order in (pieces, pieces[::-1]):
+        got = v23_order.gather(order, nodes, users)
+        assert sorted(tuple(sorted({int(s.split('_')[0]) for s in p})) for p in got) == want
 
 
 def test_an_unused_copy_decides_nothing():

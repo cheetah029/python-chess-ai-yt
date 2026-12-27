@@ -12,6 +12,9 @@ ZERO = 'nothing counted yet, or no such pair'
 FORM = 'the shape of a GDL term: how many parts it has'
 O, V2, V23, CL, ME = ('lgref/identify/v23_order.py', 'lgref/identify/v2.py', 'lgref/identify/v23.py',
                       'lgref/identify/clauses.py', 'lgref/bench/methods.py')
+LO, RUN = 'lgref/identify/louvain.py', 'docs/paper-a/runs/unexamined/README.md'
+HEADS = 'docs/paper-a/runs/sweep_3c/extra/new_choices.json# "heads_name_only"'
+LIB = "networkx's formula, step for step"
 
 
 def part(key):
@@ -42,7 +45,7 @@ ITEMS = [
     (O, 'keys = v2.rule_keys(nodes, exclusions=True, parts=True)', {'True': s(KEYWORD)}),
     (O, 'if len(home) != 1:', {'1': s(ONE)}),
     (O, "elif isinstance(term, tuple) and term[0] in ('legal', 'does') and len(term) > 2:", {'2': s(FORM)}),
-    (O, 'if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)):', {
+    (O, 'if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)) \\', {
         '1': s(ONE), '2': part('o_divide')}),
     (O, 'keys = v2.rule_keys(view if view is not None else nodes, exclusions=True, parts=True)', {'True': s(KEYWORD)}),
     (O, 'texts=v2.structural_keys(nodes), strict=True, secondary=True, pool_unkeyed=set(),', {'True': s(KEYWORD)}),
@@ -56,10 +59,18 @@ ITEMS = [
         'True': s(KEYWORD)}),
     (O, '] if about_move(g) and len(f) == 1 and s in keys else []', {'1': s('a rule sets exactly one fluent')}),
     (O, 'if len(to) == 1:', {'1': s(ONE)}),
-    (O, 'if of <= g and all(len(_head(n)) == 1 for n in view if n.node_id in of) \\', {'1': s('a helper without arguments')}),
+    (O, "if of <= g and all(n.head_kind == 'derived' and len(_head(n)) == 1 for n in defs[name]) \\", {
+        '1': s('a helper without arguments')}),
     (O, '(homes if 2 * len(own | (facts(g) if len(own) > 1 else set())) > len(g) > 1 else rest).append(g)', {
         '1': part('o_join_endings'), '2': part('o_join_endings')}),
     (O, 'if len(near) == 1 and len(g - go) > 1:', {'1': s(ONE)}),
+    (O, 'go = more if len(g - more) > 1 else go', {'1': s('no group is left with a single statement')}),
+    (O, 'for left in (g - keep for g in parts) if len(parts) + len(h[2:]) > 1 else ():', {
+        '1': s('at least two groups are joined, or an ending came in from another')}),
+    (O, 'apart = [d for d in apart if len(d) > 1 and not d <= mere and not one_rule(d)]', {
+        '1': s('no group is left with a single statement')}),
+    (O, "if name not in ('next', 'init', 'legal') or len(_head(node)) == 1:", {
+        '1': s('a head without arguments')}),
     (O, 'if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \\', {'1': s(ONE)}),
     ('lgref/identify/clauses.py', 'if len(rules) != 1 or len(rules[0][1]) != 1:', {
         '1': s('another name has one rule with one condition')}),
@@ -74,7 +85,6 @@ ITEMS = [
     (O, 'lost = [m for m in ends if len({e[m] for e in circle}) > 1]', {'1': s('a move in a circle has more than one end')}),
     (O, 'large = [ks for ks in joined.values() if len(ks) > 1 and sum(len(pieces[k]) for k in ks) >= LARGE]', {
         '1': s('a piece that nothing joins stays, whatever its size')}),
-    (O, 'if len(new) == 1 and len(g) > 1:', {'1': s('no group is left with a single statement')}),
     (O, 'homes = [g for g in groups if len(g) > 1 and g & ends]', {'1': s(MANY)}),
     (O, 'if len(homes) != 1:', {'1': s(ONE)}),
     (O, 'lone = {s for g in groups if len(g) == 1 for s in g & ends', {'1': s('a statement alone in its group')}),
@@ -87,6 +97,151 @@ ITEMS = [
         '1': s('no group is left with a single statement')}),
     (O, 'keys, flow = v2.rule_keys(view, exclusions=True, parts=True), v23_lone.Flow(nodes)', {'True': s(KEYWORD)}),
     (O, 'if len(others) == 1 and others & effects and len(writers) == 1:', {'1': s(ONE)}),
+    # pieces 14 to 18 (2026-12-26, #660)
+    (O, 'PULLED_OUT = 0.06', {'0.06': ('varied', 'part of choice:o_within_their_user',
+                                       'docs/paper-a/runs/unexamined/README.md', '')}),
+    (O, 'uses[name].append((k, t[0] == name and len(f) > 3 and len(t) == _arity(forms, defs, name)))', {
+        '3': s(FORM + ': a rule with a condition beside this one')}),
+    (O, "if name.startswith('r:') and not more and f[0] == '<=' and len(uses[name]) == 1:", {
+        '1': s('used once: a condition of one rule')}),
+    (O, 'return len(heads[0]) if len(heads) == 1 else None', {'1': s(ONE)}),
+    (O, 'def made(groups, moves, alone=lambda left: len(left) == 1):', {
+        '1': s('no group is left with a single statement')}),
+    (O, 'def moved(groups, moves, alone=lambda left: len(left) == 1):', {
+        '1': s('no group is left with a single statement')}),
+    (O, 'head, (defs, use, denied) = {}, (collections.defaultdict(set) for _ in range(3))', {
+        '3': s('three empty tables, one for each name')}),
+    (O, 'and len({head[s] for s in denied[h] - defs[h]}) == 1 and size[h] <= len(denied[h] - defs[h])}', {
+        '1': s('one other relation uses it')}),
+    (O, 'if len(to) == 1 and users <= groups[to[0]] and whole and not defs[name] <= groups[to[0]]:', {
+        '1': s(ONE), '0': s('the one group found')}),
+    (O, 'if not users or d <= facts or len(home) != 1 or home[0] - mere <= d or users & home[0] \\', {
+        '1': s(ONE), '0': s('the one group found')}),
+    (O, 'if read and all(len(_head(by[s])) == 1 for s in d) \\', {'1': s('a head without arguments')}),
+    (O, 'to = [k for k, g in enumerate(groups) if 2 * len(users & g) > len(users)] \\', {
+        '2': ('varied', 'part of choice:o_strangers_home', 'docs/paper-a/runs/unexamined/README.md', '')}),
+    (O, 'def _calls(term, no=False):', {'False': s('at the top of a condition nothing is denied yet')}),
+    (O, "if term[0] == 'knows' and len(term) in (2, 3):", {'2': s(FORM), '3': s(FORM)}),
+    (O, 'if len(values) > 1 and min(shared.values(), default=0) > 1:', {
+        '1': s('more than one value; and a rule shared with at least one other value'), '0': s(ZERO)}),
+    (O, 'return len(rest) == 1 or len(rest - own) == 1', {'1': s('a single rule')}),
+    (O, "roles = {n.node_id for n in nodes if n.head_kind == 'role' or n.head_kind == 'derived' and len(n.raw) == 3", {
+        '3': s(FORM + ': a rule with one condition')}),
+    (O, 'and sum(m.head_predicate == n.head_predicate for m in nodes) == 1}', {'1': s(ONE)}),
+    (ME, 'out = v23_order.with_twins(out, other, nodes, copies=False)', {'False': s(KEYWORD)}),
+    (ME, 'lone = lambda g: {s for x in g.groups if len(x) == 1 for s in x}', {'1': s('a statement alone')}),
+    (ME, 'def reading(own=frozenset(), tables=False):', {'False': s(KEYWORD)}),
+    (ME, 'many = len(own) >= v23_order.PULLED_OUT * rules and (every or any(len(c) > 2 and c & set(own) for c in alike))', {
+        '2': ('varied', 'part of choice:o_within_their_user', 'docs/paper-a/runs/unexamined/README.md', '')}),
+    (ME, 'own = v23_order.within_their_user(plain, tables=True)[1]', {'True': s(KEYWORD)}),
+    (ME, 'every, group, _copies = reading(frozenset(plain[i][1][0] for i in own), tables=True)', {'True': s(KEYWORD)}),
+    (O, 'def within_their_user(forms, only=None, tables=False):', {'False': s(KEYWORD)}),
+    (O, 'if len(d) > 1 and d <= facts and len(home) == 1 and users & home[0]:', {
+        '1': s('a table has more than one fact, so it is a group and not a statement alone; ' + ONE)}),
+    (O, 'if g != home[0] and 2 * sum(Fraction(1, cases[defined[s]]) for s in users & g) > len(cases):', {
+        '1': s('each definition has one vote, shared among its cases'),
+        '2': ('varied', 'part of choice:o_strangers_home', 'docs/paper-a/runs/unexamined/README.md', '')}),
+    # networkx's Louvain step with a certain end
+    (LO, 'moves, improvement, seen, places = 1, False, set(), collections.Counter()', {'1': s('so that a first sweep runs')}),
+    (LO, 'remove_cost = -weights2com[best_com] / m + resolution * (total[best_com] * degree) / (2 * m**2)', {'2': s(LIB)}),
+    (LO, 'gain = remove_cost + wt / m - resolution * (total[nbr_com] * degree) / (2 * m**2)', {'2': s(LIB)}),
+    (LO, 'if state in seen or places[state[0]] == 100:', {
+        '100': s('only for totals that drift by rounding without repeating; never reached in 28,291 random graphs')}),
+    (LO, "def louvain_communities(graph, weight='weight', resolution=1, seed=None, threshold=1e-07):", {
+        "'weight'": s(KEYWORD), '1': s(KEYWORD + '; every caller passes its own'),
+        '1e-07': ('varied', "networkx's default: 0, 1e-10, 1e-5, 1e-3", RUN, '')}),
+    (LO, 'level.add_weighted_edges_from(graph.edges(data=weight, default=1))', {'1': s(LIB)}),
+    # pieces 20 and 21 (2026-12-26, #660)
+    (O, 'WRITTEN_OUT = 0.03', {'0.03': ('varied', 'part of choice:o_fold_cases', RUN, '')}),
+    (O, 'tables = {k: rows for k, rows in tables.items() if len(rows) > 2}', {
+        '2': ('varied', 'part of choice:o_fold_cases', RUN, '')}),
+    (O, 'for i in members if len(members) > 2 else ():', {'2': s('fewer rules than a table has rows')}),
+    (O, 'if len(rule) == 2 and set(rule[1][1:]) == set(_cases(size)):', {'2': s(FORM + ': a head without a condition')}),
+    (O, 'if len(ways) > 1 or any(made & other and len(other) >= len(made) for other in found if other != made):', {
+        '1': s(ONE)}),
+    (O, "condition = [f[0] == '<=' and len(f) > 2 for f in forms]", {'2': s(FORM + ': a rule with a condition')}),
+    (O, 'NAMED = 0.2', {'0.2': ('varied', 'part of choice:o_read_names', RUN, '')}),
+    (O, 'more = {forms[defs[name][0]][2][0] for name in denied if len(defs.get(name, ())) == 1 and len(', {
+        '1': s('one rule: a name')}),
+    (O, "forms[defs[name][0]]) == 3 and forms[defs[name][0]][0] == '<='} & set(defs) - denied", {
+        '3': s(FORM + ': a rule with one condition')}),
+    (O, "if more or f[0] != '<=' or len(f) != 3 or name in inside or i in use[name] or len(use[name]) < 2:", {
+        '3': s(FORM + ': a rule with one condition'),
+        '2': s('with one user it is a condition of that rule, which piece 18 reads')}),
+    (O, "if len(names) < NAMED * sum(f[0] == '<=' and len(f) > 2 for f in forms) or not names:", {
+        '2': s(FORM + ': a rule with a condition')}),
+    # the order of a helper's arguments (`ArgumentOrders`)
+    (O, 'TURNS = 200', {'200': ('varied', 'part of choice:o_argument_orders', 'docs/paper-a/runs/unexamined/README.md', '')}),
+    (O, 'TRIALS = 1000', {'1000': ('varied', 'part of choice:o_argument_orders',
+                                   'docs/paper-a/runs/unexamined/README.md', '')}),
+    (O, "def __init__(self, forms, named=lambda name: name.startswith('r:')):", {
+        "'r:'": s('the mark of a defined relation in `category_names`')}),
+    (O, 'self.free[k] = {frozenset(p) for p in self.parts[k] if len(p) > 1}', {'1': s(MANY)}),
+    (O, 'return any(len(p) > 1 and frozenset(p) not in self.free[k] for p in self.parts[k])', {'1': s(MANY)}),
+    (O, 'if all(len(s) == 1 for s in slots):', {'1': s('every argument is told apart already')}),
+    (O, "by[repr(sorted(seen[x])) if len(slot) > 1 else ''].append(x)", {'1': s(MANY)}),
+    (O, 'if len(split[self.kind[k]]) == 1:', {'1': s('still one kind: nothing was told apart')}),
+    (O, 'return go(orders, 0)', {'0': s('from the first step')}),
+    (O, 'upto = [{x: max([n for y, n in level[:i + 1] if y == x] or [0]) for x in kinds} for i in range(len(level))]', {
+        '0': s('no place is fixed yet')}),
+    (O, 'if all(len(m) <= 2 for m in members.values()):', {
+        '2': s('an original and its copy; more of one kind that call each other take too long and are not compared')}),
+    (O, 'if any(len(m) == 2 for m in members.values()) and all(len(m) <= 2 for m in members.values()):', {
+        '2': s('an original and its copy, as above')}),
+    (O, 'm = todo.pop(0)', {'0': s('first in, first out: a called relation comes after its caller')}),
+    (O, 'for x, y in itertools.combinations(range(begin, begin + len(part)), 2):', {'2': s('every pair')}),
+    (O, 'alone = exchange(k, x, y, True) if len(orders) > 1 else None', {
+        '1': s('with one relation the joint search is the same search'), 'True': s(KEYWORD)}),
+    (O, 'own = [p for p in sorted(maps[0]) if p < maps[0][p]] if len(maps) == 1 else sorted(', {
+        '1': s('two blocks change places: one exchange')}),
+    (O, 'said = 1', {'1': s('the empty product')}),
+    (O, 'return sets, (blocks, () if len(every) in (1, said) or len(every) > self.TURNS else tuple(sorted(every)))', {
+        '1': s('only the order as it is')}),
+    (O, "('and',) + tuple(args[i] for i in part) if len(part) > 1 else args[part[0]] for part in self.parts[k]]))", {
+        '1': s(MANY)}),
+    # piece 2 and the comparison of heads; keyed by line number until 2026-12-27
+    (O, 'leaf(t[0], slot + ((f, 0),), si)', {'0': s('the name of a term is its place 0')}),
+    (O, 'for i, c in enumerate(t[1:], 1):', {'1': s('arguments are counted from 1 (after the name)')}),
+    (O, "step = (f, 'b') if (f == '<=' and i > 1) or f in UNORDERED else (f, i)", {
+        '1': s('a rule: head, then its conditions, which have no order')}),
+    (O, 'width = len(str(max(len(nodes) - 1, 0)))', {
+        '0': s('the width of the largest rank; an empty description gives 0')}),
+    (O, "return int(a == b or (a.startswith('?') and b.startswith('?'))), 1", {
+        '1': ('varied', 'every place of a conclusion counts the same', HEADS, '')}),
+    (O, 'return 0, 1', {
+        '1': ('varied', 'a place where a name meets a term counts as one disagreeing place', HEADS, '')}),
+    (O, 'open_ = [(len(v), c) for c, v in classes.items() if len(v) > 1]', {'1': s('more than one name looks alike')}),
+    (O, 'return sorted((x for x in names if size[new[x]] == 1 and was[color[x]] > 1), key=new.__getitem__)', {
+        '1': s('told apart from all others, and was not before')}),
+    (O, 'result, text = best(ways[0]), len(ways) > 1 and one_way(ways[0])[0]', {'1': s('there is another way to compare')}),
+    (ME, 'def run(method, nodes, seed=0, **kw):', {'0': s('the default seed; every caller passes its own')}),
+    # pieces 22 and 23, and the repairs of pieces 12 and 16 (2026-12-27, #660)
+    (ME, 'out = v23_order.with_twins(out, inside, nodes, copies=False)', {'False': s(KEYWORD)}),
+    (ME, 'out = v23_order.with_twins(out, v23_order.with_most_users(out, spare, nodes), nodes, copies=False,', {
+        'False': s(KEYWORD)}),
+    (ME, 'out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False,', {
+        'False': s(KEYWORD)}),
+    (ME, 'leaves=False)', {'False': s(KEYWORD)}),
+    (O, 'def with_twins(grouping, twin, nodes, copies=True, leaves=True):', {'True': s(KEYWORD)}),
+    (O, 'if g & set(ends) and len(there) == 1 and len(g - (go := g & set(ends) | facts(g))) > 1:', {
+        '1': s(ONE + '; and no group is left with a single statement')}),
+    (O, 'if len(moves) == 1:', {'1': s(ONE)}),
+    (O, "plain = [f for f in said if len(f) > 2 and all(isinstance(a, str) and a.startswith('?') for a in f[1][1:])", {
+        '2': s(FORM + ': a rule with a condition')}),
+    (O, 'if None not in made and len(made) == len(out) > 1:', {'1': s('a helper with one definition writes out one rule: '
+                                                                  'nothing shows that there was a helper')}),
+    (O, 'def of(names, rules=True):', {'True': s(KEYWORD)}),
+    (O, 'return [i for i, n in enumerate(name) if n in names and (len(whole[i]) > 2 or not rules)]', {
+        '2': s(FORM + ': a rule with a condition')}),
+    (O, "kept = {_head_name(whole[i][1][1]) for i in of({'next', 'init'}, rules=False)", {'False': s(KEYWORD)}),
+    (O, 'alike = {k: Fraction(2 * sum((here & words(k)).values()), sum(here.values()) + sum(words(k).values())) for k in among}', {
+        '2': s("Dice's formula: twice what both say, over what each says")}),
+    (O, "out, changes = {}, of({'next'}, rules=False)", {'False': s(KEYWORD)}),
+    (O, 'rules, helpers = of({n}, rules=False), of((reached({n}) - {n}) & set(unused))', {'False': s(KEYWORD)}),
+    (O, 'rules = of({n}, rules=False)', {'False': s(KEYWORD)}),
+    (O, 'if all(len(k) == 1 for k in same.values()):', {'1': s(ONE)}),
+    (O, 'elif len(rules) == 1 and len(whole[rules[0]]) == 3:', {
+        '1': s('another name has one rule'), '3': s(FORM + ': a rule with one condition')}),
 ]
 
 

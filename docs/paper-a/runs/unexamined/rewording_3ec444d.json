@@ -1,0 +1,2144 @@
+{
+"breakthrough5|case_split": [
+0.955432,
+0.955432,
+0.955432,
+0.955432,
+0.955432
+],
+"breakthrough5|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|inline": [
+0.98982,
+0.98982,
+0.98982,
+0.98982,
+0.98982
+],
+"breakthrough5|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|share_condition": [
+0.966942,
+0.966942,
+0.966942,
+0.966942,
+0.966942
+],
+"breakthrough5|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough5|unfold_cases": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|case_split": [
+0.913793,
+0.913793,
+0.913793,
+0.913793,
+0.913793
+],
+"breakthrough|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|extract": [
+0.957064,
+0.957064,
+0.957064,
+0.957064,
+0.957064
+],
+"breakthrough|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|inline": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|share_condition": [
+0.967213,
+0.967213,
+0.967213,
+0.967213,
+0.967213
+],
+"breakthrough|successor_block": [
+0.999719,
+0.999719,
+0.999719,
+0.999719,
+0.999719
+],
+"breakthrough|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"breakthrough|unfold_cases": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|case_split": [
+0.886512,
+0.886512,
+0.886512,
+0.886512,
+0.886512
+],
+"connect_four|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|extract": [
+0.948339,
+0.948339,
+0.948339,
+0.948339,
+0.948339
+],
+"connect_four|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|inline": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"connect_four|unfold_cases": [
+0.882532,
+0.882532,
+0.882532,
+0.882532,
+0.882532
+],
+"corridor|case_split": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|inline": [
+0.980828,
+0.980828,
+0.980828,
+0.980828,
+0.980828
+],
+"corridor|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"corridor|unfold_cases": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|case_split": [
+0.931373,
+0.931373,
+0.931373,
+0.931373,
+0.931373
+],
+"dobutsu_shogi|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|extract": [
+0.98342,
+0.98342,
+0.98342,
+0.98342,
+0.98342
+],
+"dobutsu_shogi|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|inline": [
+0.931514,
+0.931514,
+0.931514,
+0.931514,
+0.931514
+],
+"dobutsu_shogi|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|successor_block": [
+0.992015,
+0.992015,
+0.992015,
+0.992015,
+0.992015
+],
+"dobutsu_shogi|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dobutsu_shogi|unfold_cases": [
+0.925064,
+0.925064,
+0.925064,
+0.925064,
+0.958322
+],
+"drop_shogi_mini|case_split": [
+0.902157,
+0.902157,
+0.902157,
+0.902157,
+0.902157
+],
+"drop_shogi_mini|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|extract": [
+0.953561,
+0.953561,
+0.953561,
+0.953561,
+0.953561
+],
+"drop_shogi_mini|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|inline": [
+0.905192,
+0.905192,
+0.905192,
+0.905192,
+0.905192
+],
+"drop_shogi_mini|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|successor_block": [
+0.973404,
+0.973404,
+0.973404,
+0.973404,
+0.973404
+],
+"drop_shogi_mini|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"drop_shogi_mini|unfold_cases": [
+0.874837,
+0.874837,
+0.874837,
+0.874837,
+0.874837
+],
+"dropthree|case_split": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|guarded_successor": [
+1.0,
+0.910638,
+1.0,
+1.0,
+1.0
+],
+"dropthree|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|inline": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"dropthree|unfold_cases": [
+0.910638,
+0.910638,
+0.910638,
+0.910638,
+0.910638
+],
+"homestead|case_split": [
+0.943703,
+0.943703,
+0.977419,
+0.949258,
+0.949258
+],
+"homestead|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"homestead|extract": [
+0.93947,
+0.94469,
+0.94469,
+0.94469,
+0.94469
+],
+"homestead|guarded_successor": [
+0.997163,
+0.997163,
+0.997163,
+0.997163,
+0.997163
+],
+"homestead|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"homestead|inline": [
+0.892376,
+0.89423,
+0.894328,
+0.892279,
+0.892206
+],
+"homestead|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"homestead|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"homestead|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"homestead|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"homestead|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"homestead|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"homestead|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"homestead|share_condition": [
+0.954853,
+0.958915,
+0.958915,
+0.958915,
+0.954853
+],
+"homestead|successor_block": [
+0.992945,
+0.992945,
+0.992945,
+0.992945,
+0.992945
+],
+"homestead|successor_relation": [
+0.997163,
+0.997163,
+0.997163,
+0.997163,
+0.997163
+],
+"homestead|unfold_cases": [
+0.880233,
+0.880233,
+0.880233,
+0.880233,
+0.880233
+],
+"kriegmnk_5_5_4|case_split": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|inline": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegmnk_5_5_4|unfold_cases": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|case_split": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|inline": [
+0.896755,
+0.896755,
+0.896755,
+0.896755,
+0.896755
+],
+"kriegtictactoe|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"kriegtictactoe|unfold_cases": [
+0.841975,
+0.841975,
+0.841975,
+0.841975,
+0.841975
+],
+"light_cycles_3p|case_split": [
+0.845719,
+0.845719,
+0.845719,
+0.845719,
+0.845719
+],
+"light_cycles_3p|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|inline": [
+0.932203,
+0.932203,
+0.932203,
+0.932203,
+0.932203
+],
+"light_cycles_3p|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|share_condition": [
+0.963134,
+0.963134,
+0.963134,
+0.963134,
+0.963134
+],
+"light_cycles_3p|successor_block": [
+0.935331,
+0.935331,
+0.935331,
+0.935331,
+0.935331
+],
+"light_cycles_3p|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"light_cycles_3p|unfold_cases": [
+0.918061,
+0.918061,
+0.918061,
+0.918061,
+0.918061
+],
+"montyhall|case_split": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|inline": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"montyhall|unfold_cases": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|case_split": [
+0.962406,
+0.962406,
+0.962406,
+0.962406,
+0.962406
+],
+"nim|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|inline": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"nim|unfold_cases": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|case_split": [
+0.918804,
+0.918804,
+0.903502,
+0.918804,
+0.918804
+],
+"othello4|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|inline": [
+0.976109,
+0.976109,
+0.955329,
+0.955329,
+0.955329
+],
+"othello4|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"othello4|unfold_cases": [
+0.91456,
+0.91456,
+0.91456,
+0.91456,
+0.890881
+],
+"peg_solitaire|case_split": [
+0.968866,
+0.968866,
+0.968866,
+0.968866,
+0.968866
+],
+"peg_solitaire|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|extract": [
+0.991812,
+0.991812,
+0.991812,
+0.991812,
+0.991812
+],
+"peg_solitaire|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|inline": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"peg_solitaire|unfold_cases": [
+0.944997,
+0.944997,
+0.944997,
+0.944997,
+0.944997
+],
+"race_dice|case_split": [
+0.932779,
+0.932779,
+0.932779,
+0.933404,
+0.932779
+],
+"race_dice|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"race_dice|extract": [
+0.826054,
+0.826054,
+0.826054,
+0.826054,
+0.826054
+],
+"race_dice|guarded_successor": [
+0.928928,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"race_dice|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"race_dice|inline": [
+0.912848,
+0.912848,
+0.912848,
+0.902259,
+0.912848
+],
+"race_dice|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"race_dice|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"race_dice|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"race_dice|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"race_dice|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"race_dice|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"race_dice|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"race_dice|share_condition": [
+0.935853,
+0.94598,
+0.93589,
+0.912009,
+0.981358
+],
+"race_dice|successor_block": [
+0.933587,
+0.858245,
+0.914181,
+0.933587,
+0.914181
+],
+"race_dice|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"race_dice|unfold_cases": [
+0.84089,
+0.840574,
+0.915779,
+0.881845,
+0.840574
+],
+"tictactoe|case_split": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|guarded_successor": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|inline": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|share_condition": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tictactoe|unfold_cases": [
+0.875304,
+0.875304,
+0.875304,
+0.875304,
+0.875304
+],
+"tricks_mini|case_split": [
+0.936979,
+0.936979,
+0.936979,
+0.936979,
+0.936979
+],
+"tricks_mini|duplicate": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|extract": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|guarded_successor": [
+0.935221,
+0.935221,
+0.935221,
+0.935221,
+0.935221
+],
+"tricks_mini|implied_legal": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|inline": [
+0.982456,
+0.982456,
+0.982456,
+0.982456,
+0.982456
+],
+"tricks_mini|keyword_reads": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|legal_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|next_helper": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|permute": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|permute_does": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|reorder": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|scramble": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|share_condition": [
+0.932517,
+0.915147,
+0.915147,
+0.915147,
+0.915147
+],
+"tricks_mini|successor_block": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|successor_relation": [
+1.0,
+1.0,
+1.0,
+1.0,
+1.0
+],
+"tricks_mini|unfold_cases": [
+0.890435,
+0.890435,
+0.890435,
+0.890435,
+0.890435
+]
+}

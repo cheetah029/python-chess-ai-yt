@@ -15,6 +15,7 @@ O, V2, V23, CL, ME = ('lgref/identify/v23_order.py', 'lgref/identify/v2.py', 'lg
 V, S, N = 'varied', 'structural', 'NOT VARIED'
 EXTRA = 'docs/paper-a/runs/sweep_3c/extra/README.md#'
 SCREEN = 'docs/paper-a/runs/final_screen/README.md'
+NEW = 'docs/paper-a/runs/unexamined/README.md'
 ROUNDS = 'docs/paper-a/runs/sweep_3c/label_rounds/README.md'
 
 
@@ -31,6 +32,8 @@ def where(*places):
     for path, name in places:
         tree = ast.parse(open(os.path.join(REPO, path), encoding='utf-8').read())
         hit = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == name]
+        if len(hit) != 1:                       # a function and a method of one name; or a class
+            hit = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name == name]
         if len(hit) != 1:
             raise ValueError('%s: %d functions named %s' % (path, len(hit), name))
         out.append('%s:%d-%d (%s)' % (path, hit[0].lineno, hit[0].end_lineno, name))
@@ -248,7 +251,10 @@ AMENDMENT = {
         V, ((O, 'join_endings'),),
         'when the game ends and who wins are one group if they use the same helper; a yes-or-no fact only endings use counts as '
         'part of the ending in a group with two or more endings',
-        ['two groups (nine of nine blind verdicts)', 'one group takes in the others', 'such facts never count', 'they always count'],
+        ['two groups (nine of nine blind verdicts)', 'one group takes in the others', 'such facts never count', 'they always count',
+         'a definition that stood with more endings than it has rules is joined too (until 2026-12-27; kriegtictactoe inline -.10)',
+         'a helper that only facts of the endings use does not show what the endings rest on (until 884a305; dobutsu_shogi '
+         'inline -.035, drop_shogi_mini inline -.014)'],
         record=SCREEN, limits='a user decision against the blind reviewers'),
     'choice:o_bare_names': _d(
         S, ((O, 'category_names'), (O, '_conditions')),
@@ -291,6 +297,87 @@ AMENDMENT = {
         'a statement that only passes on a helper joins the group with more than half of that helper\'s rules, else none',
         ['the group with most of them (V2.2 to 12k)', 'more than a third, or two thirds'], record=SCREEN,
         limits='rests on Royal Chess'),
+    'choice:o_alike_values': _d(
+        V, ((O, 'alike_values'),),
+        'values of an action are no subjects if every rule that names the action with one of them is, blanked, also a rule '
+        'about another one; tables do not count',
+        ['every value is a subject (until 4706df0)', 'only if the rules of all values are the same',
+         'all rules that name the value, not only those that name the action'],
+        record=NEW, limits='changes no development original; found on light_cycles_3p `case_split`'),
+    'choice:o_players_setup': _d(
+        V, ((O, 'players_with_setup'), (O, '_one_rule')),
+        'the list of the players goes with the starting position, all or none, unless a single rule would be left',
+        ['they stay with the rule that names them (until 4706df0)', 'before lone statements are placed (light_cycles_3p '
+         'loses two deletion rules)', 'not if they are a group of their own'],
+        record=NEW, limits='some authors of answer sheets make "the two players" a rule of its own'),
+    'choice:o_strangers_home': _d(
+        V, ((O, 'strangers_home'), (O, '_uses'), (O, '_mere_names'), (O, '_calls'), (O, '_defines')),
+        'a helper its group neither uses nor serves goes to the group with more than half of its users, or to a table of '
+        'its own; mere names are seen through. A table goes by definitions: each that uses it has one vote',
+        ['it stays (until 4706df0)', 'names count as users (shared conditions worse)', 'names with constants seen through '
+         'too (no gain)', 'no move to a table (Royal Chess mixed)', 'each statement has a vote for a table (until '
+         '2026-12-27: connect_four unfold_cases -.042, race_dice guarded_successor -.004)', 'all next rules, and all '
+         'moves, as one definition (the same scores)', 'definitions for helpers too (Royal Chess changes, race_dice -.006)',
+         'any helper used at home holds what it uses (until 884a305: homestead autumn bonus with the round counter)',
+         'nothing holds a helper (line games -.09)'],
+        record=NEW, limits='found on Royal Chess; the answer sheets of the shogis and the krieg games support its moves'),
+    'choice:o_serve': _d(
+        V, ((O, 'serve'),),
+        'a near-copy goes to the one group its chain of users ends in; a helper only denied by one other relation, with no '
+        'more rules than deny it, joins its users',
+        ['they stay (until 4706df0)', 'any helper of one user (4 rewordings worse)', 'any helper of two rules or more '
+         '(drop_shogi_mini worse)'],
+        record=NEW, limits='near-copies occur only in Royal Chess'),
+    'choice:o_within_their_user': _d(
+        V, ((O, 'within_their_user'), (O, '_names_of'), (O, '_arity'), (O, '_linked'),
+            (ME, 'lgref_v23_c3f12l')),
+        'plain conditions pulled out under a name are read inside their rule if they are PULLED_OUT (0.06) of the rules or '
+        'more, counted before equal ones are merged, or one of them ended up away from its rule; where there are that '
+        'many, equal ones are no copies and linked conditions on tables are read inside too',
+        ['never (until 4706df0)', 'always (Royal Chess worse)', 'only the ones that drifted', 'a stronger link, x2 to x12',
+         'PULLED_OUT .04, .08, .10, .12, .15, none', 'counted after merging (until ef0d91d)'],
+        record=NEW, limits='0.06 is the best value on the development games; the window, about .053 to .063, is narrow'),
+    'choice:o_argument_orders': _d(
+        V, ((O, 'ArgumentOrders'), (O, '_render'), (CL, '_fit'), (CL, '_written'), (CL, '_look'), (CL, '_calls_in'),
+            (CL, '_calls_left')),
+        'copies and near-copies are found whatever order each lists its arguments in; arguments, blocks of them and '
+        'turns that leave the rules as they are have no order in the calls; helpers that call each other are ordered '
+        'together, an original and one copy of each kind at most; at most TRIALS (1,000) trials for each helper and '
+        'TURNS (200) turns',
+        ['the same order only (until 302c501)', 'helper by helper (othello4 `duplicate` -.024)', 'every order tried '
+         '(factorial time)', 'one kind of a circle at a time (copies missed in half of the orders)'],
+        record=NEW, limits='no development original changes; copies among three or more like helpers that call each '
+        'other, or written differently, can be missed'),
+    'choice:o_fold_cases': _d(
+        V, ((O, 'fold_cases'), (O, '_masked'), (O, '_constants'), (O, '_put'), (O, '_cases'), (O, '_in_own_order'),
+            (ME, 'lgref_v23_c3f12l')),
+        'rules that differ only in constants which are the rows of a table (three rows or more) are read as one rule with '
+        'the table as a condition, if they are WRITTEN_OUT (0.03) of the rules with a condition or more',
+        ['never (until 246e6c2)', 'always (Royal Chess regrouped)', 'tables of two rows too (breakthrough5 worse)',
+         'only relations that have rules', 'without the table as a condition', 'WRITTEN_OUT from .011 to .057 (the same)'],
+        record=NEW, limits='changes no original; found by computing the best possible score of every rewording'),
+    'choice:o_read_names': _d(
+        V, ((O, 'read_names'), (O, 'with_most_users'), (O, 'equal_rules'), (ME, 'lgref_v23_c3f12l')),
+        'helpers that only name one condition, used by two rules or more, are read as that condition, if they are NAMED '
+        '(0.2) of the rules with a condition or more; names of a state condition that only endings use stay',
+        ['never (until c483c67)', 'all such names (corridor and race_dice worse)', 'the exception for every name '
+         '(breakthrough worse)', 'NAMED from .161 to .231 (the same)'],
+        record=NEW, limits='changes no original; found by computing the best possible score of every rewording'),
+    'choice:o_fold_helpers': _d(
+        V, ((O, 'fold_helpers'), (O, '_ways'), (O, '_matched'), (O, '_written_out'), (ME, 'lgref_v23_c3f12l')),
+        'sets of rules that are exactly one rule with a helper written out, while the helper is still defined, are read as '
+        'that rule, from WRITTEN_SETS (2) sets and WRITTEN_OUT (0.03) of the rules with a condition on',
+        ['never (until 884a305)', 'from one set on (tricks_mini regrouped, agreement with the sheet .568 to .560)',
+         'from three sets on (tricks_mini `unfold_cases` stays as written)', 'no least share (Royal Chess: 7 groups change)',
+         'a share from .011 to .100 (the same)', 'helpers that are gone, too (no cutoff parts originals from rewordings)'],
+        record=NEW, limits='changes no original; connect_four `unfold_cases` -.042 (a table needed by two groups equally)'),
+    'choice:o_unused_copies': _d(
+        V, ((O, 'unused_copies'), (O, 'with_most_users'), (ME, 'lgref_v23_c3f12l')),
+        'what nothing in the game uses and what only repeats other statements (a second copy of the changes, another name) '
+        'takes no part in the grouping and is put with the group that has most of what it repeats',
+        ['never (until 884a305)', 'copies of the changes only', 'without comparing the copied conditions exactly '
+         '(statements that repeat nothing were taken)'],
+        record=NEW, limits='changes no original'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',

@@ -1948,6 +1948,40 @@ Records: `runs/sweep_3c/extra/`.
   and no rule won or lost. On test and held-out games, stored experiments that it changes are played again after the freeze.
 - Grouping takes about twice as long. The new games are small and written by AI.
 
+## Amendment 12l, second part (2026-12-26, #660): what had been left alone
+
+The freeze of 06:20 (ad43cf8, method 4706df0) was lifted by the user at 12:23, before any test or held-out result was read, because two mixed
+Royal Chess groups and several losses had been noted without looking for their cause. Everything of that kind was listed and examined.
+Evidence, refused forms, corrections and reviews: `runs/unexamined/README.md`.
+
+**What changed** (pieces 14 to 18 of `lgref/identify/v23_order.py`; none acts in an older version):
+- 14: values of an action that are one choice written out are no subjects;
+- 15: the list of the players goes with the starting position, as this paper's definition of setup already said;
+- 16: a helper that its group neither uses nor serves goes to the group with more than half of its users, or to its own table;
+- 17: a near-copy, and a helper that one other relation only denies, go to the rule they serve;
+- 18: conditions pulled out of the rules under names of their own are read inside them, if they are 6% of the rules or more (counted
+  before equal ones are merged) or one of them was taken from its rule. Where there are that many, equal ones are not taken for copies;
+- 19: helpers that are copies or near-copies are found whatever order each lists its arguments in (`ArgumentOrders`);
+- 16 also makes a table that another group needs more than its own a group of its own;
+- 20: cases written out for every row of a table of three rows or more are read as one rule (`fold_cases`), if they are 3% or more of the
+  rules with a condition;
+- 16 counts each definition that uses a table once, however many cases it is written in (2026-12-27);
+- 12 (`join_endings`) keeps the definition of the helper that joined endings share apart, however many endings it stood with (2026-12-27);
+- 21: helpers that only name one condition are read as that condition (`read_names`), if they are 20% or more of the rules with a
+  condition.
+
+**Results at 64b306a** against the version frozen first (4706df0): rewordings, five seeds, 33 better, 270 the same, 3 worse
+(homestead `inline` and `unfold_cases`, dobutsu_shogi `successor_block`, at most .0073), mean +.0070; against V2.2 192 better, none worse; order
+and renaming 0 of 900. Deletion test, all 18 games: 20 won and 2 lost against V2.2, 20 and 0 against C3F, 17 and 0 against 12k. The largest loss
+of the first freeze, race_dice `extract`, is gone (1.0). Royal Chess: no group is mixed for two of three blind readers at any of seeds 0, 1, 2.
+
+**Corrections of the text above.** The deletion numbers above were played on the positions of the old 200-move sampler on 11 games, for every version alike;
+`runs/unexamined/README.md` has them under the declared sampler. race_dice still has one large group (44 statements): all conditions on making a move.
+
+**What speaks against it:** the 6% is fitted to the development games and has a narrow window (5.3% to 6.3%); it was 8% until the way of counting changed; piece 17's near-copies occur in Royal Chess
+only, and pieces 16 and 17 were found there; about 40 trial forms were tried in one day on the same games. The rewordings that pieces 20 and 21 undo are among those they are scored on. The two
+changes of 12-27 were found on connect_four `unfold_cases` and kriegtictactoe `inline`, which are scored too, and gain almost only there.
+
 ## Adoption record (2026-12-23 and 12-25, #653): 12l is V2.3, replacing 12k
 
 12l (`lgref_v23_c3f12l`, `v23.RULES_C3F12L`) is V2.3. The user approved the plan on 2026-12-23 and asked for
@@ -1957,3 +1991,4 @@ then current version, on condition that every check and the full test run pass. 
 weakness first, decided that when the game ends and who wins are one rule, and asked to be asked again. The final method code is 4706df0.
 **The freeze of this version rests on the user's message of 2026-12-26**: freeze once all final checks have been run, unless there is a good reason not to, after the open questions (what is left to improve, the weaknesses, the
 trade-offs, what was varied, the time left) are answered; its date and words are recorded in the pull request that merges it.
+**That freeze was lifted by the user on 2026-12-26 at 12:23.** The next one needs the user's explicit yes.
