@@ -61,3 +61,39 @@ and 2; each reader another order; told that all effects of one kind of move are 
 In the final reading Opus and Sonnet called no group mixed; Haiku three (tiny-endgame arithmetic with its position test, twice;
 the turn counter with the table of successors). Readers vary: the two groups that were mixed for two of three in one reading had one
 vote each in the reading before.
+
+## Results at 3ec444d
+
+**Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_3ec444d.json`):
+
+| against | better / same / worse | mean |
+|---|---|---|
+| V2.3 as first frozen (4706df0) | 20 / 282 / 4 | +0.0024 |
+| V2.2 | 189 / 116 / 1 | +0.0700 |
+| C3F | 73 / 229 / 4 | +0.0198 |
+| 12k | 72 / 229 / 5 | +0.0197 |
+
+Worse than the first frozen version: homestead `inline` -.0073, `share_condition` -.0073, `unfold_cases` -.0048, dobutsu_shogi
+`successor_block` -.0016; lower but not clearly: homestead `case_split` -.0042. For `inline` and `unfold_cases` the cause is known: a
+helper about the seasons goes to the season table only in the reworded game, which is where the answer sheet has it. Without
+that part of piece 16 the two losses are .003 and .0005 (seed 0), but Royal Chess needs it. race_dice `extract` is still .024 below C3F.
+
+**Order and renaming:** 0 of 900 cases change.
+
+**Deletion test under today's positions** (won / lost; 16 development games; race_dice, homestead and three older versions on
+drop_shogi_mini are still being measured):
+
+| against | first frozen | now |
+|---|---|---|
+| V2.2 | 12 / 2 | 17 / 2 |
+| C3F | 12 / 1 | 17 / 1 |
+| 12k | 12 / 1 | 17 / 1 |
+| V2.1 | 21 / 3 | 25 / 3 |
+| V2.0 | 28 / 16 | 31 / 13 |
+| V1 | 26 / 8 | 30 / 8 |
+| V0 | 38 / 16 | 43 / 14 |
+
+No rule is lost that the first frozen version did not lose. Left against V2.2: othello4 `scoring`, kriegtictactoe `no_retry`.
+
+**Eight new games** (at U23, the same groups on every development original): mean +.0037; three better, one same, four lower by at most .0115. Two of the
+lower ones have keys that make "the two players" a rule of its own; keys of other authors file them under the starting position.
