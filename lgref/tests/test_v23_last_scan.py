@@ -307,3 +307,20 @@ def test_a_rewording_is_what_its_text_says(game):
         new, prov = rewrites.rewrite(name, forms, seed=0)
         assert list(new) == parse_infix(rewrites.to_text(new)) and set(prov) <= set(range(len(new)))
         assert not any(isinstance(g, str) for f in new if f[0] == '<=' for g in f[2:])
+
+
+def test_endings_are_joined_through_a_fact_that_only_endings_use():
+    """drop_shogi_mini under `inline`: the payoffs use "lost", the end of the game uses "decided", which is "someone lost"."""
+    text = """
+        goal(P, 0) :- lost(P)
+        goal(P, 100) :- other(P, Q) & lost(Q)
+        position(S) :- true(at(P, S))
+        next(seen(S, 1)) :- position(S) & ~recorded(S)
+        recorded(S) :- true(seen(S, N))
+        decided :- lost(P)
+        terminal :- decided
+        terminal :- position(S) & true(seen(S, 2))
+        lost(P) :- ~true(at(P, lion)) & role(P)
+        next(at(P, S)) :- true(at(P, S))
+    """
+    assert (0, 1, 5, 6, 7) in _groups('join_endings', text, [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9)])

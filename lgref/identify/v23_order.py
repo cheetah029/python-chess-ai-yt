@@ -1696,8 +1696,11 @@ def join_endings(view, groups):
     by_name = {_head_name(n.raw): n.head_predicate for n in view}
     names = {by_name[a]: {by_name.get(b, b)} for a, b in _mere_names(view)[0].items()}
 
+    read = {n.node_id: n.body_predicates for n in view}
+
     def uses(g):
-        out, more = set(), set().union(*(ends[s].body_predicates for s in g & set(ends))) & helpers
+        """The helpers that the endings in `g` use, also through the facts that only endings use."""
+        out, more = set(), set().union(*(read[s] for s in g & set(ends) | facts(g))) & helpers
         while more:                             # a helper that only names another one: that one is used too
             out |= more
             more = set().union(*(names.get(h, ()) for h in more)) & helpers - out
