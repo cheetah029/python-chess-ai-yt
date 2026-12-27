@@ -1481,9 +1481,10 @@ def gather(pieces, nodes, users):
     """The pieces, each one all of whose users among them are in ONE other piece joined to it, until nothing
     changes: what a board state records is one rule, not a piece for each mark. A piece that is mostly facts (a
     table) stays apart, unless it is a single statement. No joined piece has LARGE statements or more, which would
-    undo the division: of the joins that would make one, those that bring the most statements (a piece with all
-    that joins it) are left out, until it is smaller; pieces that use only each other come apart last. Each round
-    joins all such pieces at once: no order."""
+    undo the division: two pieces that would make one by themselves are never joined, and of the joins that would make
+    one together, those that bring the most statements (a piece with all that joins it) are left out, until it is
+    smaller; pieces that use only each other come apart last. What was left out is tried again in the next round, with
+    the pieces joined so far. Each round joins all such pieces at once: no order."""
     facts = {n.node_id for n in nodes if n.head_kind == 'fact'}
     pieces = [set(p) for p in pieces]
     while True:
@@ -1491,7 +1492,8 @@ def gather(pieces, nodes, users):
         for k, piece in enumerate(pieces):
             use = set().union(*(users[s] for s in piece)) - piece
             where = [j for j, other in enumerate(pieces) if j != k and use & other]
-            if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)):
+            if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)) \
+                    and len(piece) + len(pieces[where[0]]) < LARGE:
                 to[k] = where[0]
         while True:
             root = list(range(len(pieces)))

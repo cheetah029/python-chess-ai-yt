@@ -2105,6 +2105,31 @@ def test_only_joins_into_the_large_part_are_left_out(monkeypatch):
         assert got == [(0, 1), (2, 3, 4, 5)]
 
 
+@pytest.mark.parametrize('sizes, used_by, want', [
+    # found by review: x (1) is used by a (1), and a and b (5) use only each other; x and a fit together
+    ([1, 1, 5], {0: 1, 1: 2, 2: 1}, [(0, 1), (2,)]),
+    # the large piece at the start of a chain keeps nothing else apart
+    ([5, 1, 1], {0: 1, 1: 2}, [(0,), (1, 2)]),
+    # what is left out is tried again with the pieces joined so far
+    ([1] * 12, {i: i + 1 for i in range(11)}, [(0, 1, 2, 3, 4), (5, 6, 7, 8, 9), (10, 11)]),
+    # two equal pieces of which only one would fit: a tie, and no arbitrary pick
+    ([2, 2, 2], {0: 2, 1: 2}, [(0,), (1,), (2,)]),
+    ([3], {}, [(0,)]),
+    ([], {}, []),
+])
+def test_a_join_that_can_never_fit_keeps_no_other_join_out(monkeypatch, sizes, used_by, want):
+    monkeypatch.setattr(v23_order, 'LARGE', 6)
+    Node = collections.namedtuple('Node', 'node_id head_kind')
+    pieces = [frozenset('%d_%d' % (k, i) for i in range(n)) for k, n in enumerate(sizes)]
+    users = {s: set() for p in pieces for s in p}
+    for a, b in used_by.items():
+        users['%d_0' % a].add('%d_0' % b)
+    nodes = [Node(s, 'derived') for p in pieces for s in p]
+    for order in (pieces, pieces[::-1]):
+        got = v23_order.gather(order, nodes, users)
+        assert sorted(tuple(sorted({int(s.split('_')[0]) for s in p})) for p in got) == want
+
+
 def test_an_unused_copy_decides_nothing():
     """Found by review: a third copy that nothing uses made two names one."""
     text = """

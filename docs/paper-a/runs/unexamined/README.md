@@ -63,6 +63,12 @@ The last two changes (12-27: what counts as a user of a table, and the definitio
 confirmations: a variable's name could decide a vote; a definition spread over two groups could be cut; a fact only endings use could leave
 them; one unrelated statement kept a definition with the endings. Random programs found one more: a near-copy was taken for the helper itself. The last look found an old gap: a
 fact only endings use stayed in a group that was mostly definitions.
+
+The two small repairs made just before the first freeze (4706df0) had not been reviewed by themselves; they were on 12-27. `gather`, which joins the
+pieces of a divided group, left joins out that fit (one case came with that repair): two pieces that can never be joined are now left out
+first, and what was left out is tried again. What remains apart are exact ties. Known limit: if one rule states the same
+condition twice, or a condition and its copy, the deletion test lifts none of that rule's tests; that is safe, no development game
+does it, and the code is shared with the older versions' finished runs, so it stays.
 All repaired; none changes an original game.
 
 **A grouping that never ends.** Five of twenty random draws of the link weights hung: networkx's Louvain step can move a node between two
