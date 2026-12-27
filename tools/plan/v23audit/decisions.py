@@ -67,8 +67,8 @@ TABLE = {
     'lgref/bench/methods.py:899:True': (N, "V2.2's round 5 and pure-only rules are on (set-aside path)", '',
                                         D22 + '## Amendment 8'),
     'lgref/bench/methods.py:900:True': (N, "V2.2's round 6 is on (set-aside path)", '', D22 + '## Amendment 9'),
-    'lgref/bench/methods.py:1250:0': (S, SEED, '', ''),
-    'lgref/bench/methods.py:1408:0': (S, SEED, '', ''),
+    'lgref/bench/methods.py:1279:0': (S, SEED, '', ''),
+    'lgref/bench/methods.py:1437:0': (S, SEED, '', ''),
     # ---- lgref/identify/clauses.py
     'lgref/identify/clauses.py:83': (S, ARITY + ' (knows/2, knows/3)', '', ''),
     'lgref/identify/clauses.py:156:2': (S, ARITY + ' (a rule has a head and a body)', '', ''),
@@ -84,7 +84,7 @@ TABLE = {
     'lgref/identify/clauses.py:762:1': (S, ARITY, '', ''),
     'lgref/identify/clauses.py:777:1': (S, ARITY, '', ''),
     'lgref/identify/clauses.py:794:2': (S, ARITY, '', ''),
-    'lgref/identify/clauses.py:809:1': (N, "the terminal closure's default depth 1 (how far terminal's helpers are "
+    'lgref/identify/clauses.py:814:1': (N, "the terminal closure's default depth 1 (how far terminal's helpers are "
                                            'followed)', '', ''),
     'lgref/identify/clauses.py:330:1': (S, ARITY, '', ''),
     'lgref/identify/clauses.py:467:False': (S, 'the polarity of a goal as it is walked', '', ''),
@@ -251,7 +251,7 @@ TABLE.update({
     'lgref/identify/v2.py:471:3': (S, ARITY, '', ''),
     'lgref/identify/v2.py:530:2': (S, UNIQUE + ' (one action or several; choice:o_family_one_action)', '', ''),
     'lgref/identify/v2.py:487:3': (S, ARITY, '', ''),
-    'lgref/bench/methods.py:1226:0': (S, SEED, '', ''),
+    'lgref/bench/methods.py:1237:0': (S, SEED, '', ''),
     'lgref/identify/v2.py:457:3': (S, ARITY, '', ''),
     'lgref/identify/v2.py:519:2': (S, ARITY + ' (a rule with a body)', '', ''),
     'lgref/identify/v2.py:1291:1': (S, UNIQUE, '', ''),
@@ -262,13 +262,13 @@ TABLE.update({
     'lgref/identify/v23.py:1076:1': (S, UNIQUE, '', ''),
     'lgref/identify/v23.py:1079:12': (V, 'link weights are rounded to 12 digits before ties are found, as _DIGITS does (6 and 9 change nothing)', AUDIT + 'digits_6"', ''),
     'lgref/identify/v23.py:1082:1': (S, UNIQUE, '', ''),
-    'lgref/identify/v23_order.py:175:0': (S, 'the name of a term is its place 0', '', ''),
-    'lgref/identify/v23_order.py:176:1': (S, 'arguments are counted from 1 (after the name)', '', ''),
-    'lgref/identify/v23_order.py:177:1': (S, ARITY + ' (a rule: head, then its conditions, which have no order)', '', ''),
-    'lgref/identify/v23_order.py:219:0': (S, 'the width of the largest rank; an empty description gives 0', '', ''),
-    'lgref/identify/v23_order.py:297:1': (V, 'every place of a conclusion counts the same', NEW + 'heads_name_only"', ''),
-    'lgref/identify/v23_order.py:298:1': (V, 'a place where a name meets a term counts as one disagreeing place', NEW + 'heads_name_only"', ''),
-    'lgref/identify/v23_order.py:346:1': (S, UNIQUE + ' (more than one name looks alike)', '', ''),
+    'lgref/identify/v23_order.py:190:0': (S, 'the name of a term is its place 0', '', ''),
+    'lgref/identify/v23_order.py:191:1': (S, 'arguments are counted from 1 (after the name)', '', ''),
+    'lgref/identify/v23_order.py:192:1': (S, ARITY + ' (a rule: head, then its conditions, which have no order)', '', ''),
+    'lgref/identify/v23_order.py:234:0': (S, 'the width of the largest rank; an empty description gives 0', '', ''),
+    'lgref/identify/v23_order.py:312:1': (V, 'every place of a conclusion counts the same', NEW + 'heads_name_only"', ''),
+    'lgref/identify/v23_order.py:313:1': (V, 'a place where a name meets a term counts as one disagreeing place', NEW + 'heads_name_only"', ''),
+    'lgref/identify/v23_order.py:361:1': (S, UNIQUE + ' (more than one name looks alike)', '', ''),
 })
 # Module constants, by (file, constant name); 'name:value' narrows to one value
 CONSTANTS = {
@@ -573,6 +573,7 @@ _ALL = ('structural', 'an all-or-nothing check that stops at the first failure; 
                       'the order it checks in')
 _MAX = ('structural', 'a maximum search; ties are collected, not broken by order')
 NODE_LINES = {
+    'lgref/bench/methods.py:1267': ('part of', 'choice:o_within_their_user'),
     'lgref/identify/cluster.py:514': ('structural', 'fills a set from every statement: no order'),
     'lgref/identify/v2.py:688': ('part of', 'choice:o_parts_floor'),
     'lgref/identify/v23.py:490': _IDX,
@@ -584,7 +585,7 @@ NODE_LINES = {
     'lgref/identify/clauses.py:302': _ALL, 'lgref/identify/clauses.py:312': _ALL,
     'lgref/identify/clauses.py:324': _SUB,
     'lgref/identify/clauses.py:697': ('part of', 'choice:ind_006'),
-    'lgref/identify/clauses.py:844': ('part of', 'lgref/identify/clauses.py:809:default:1'),
+    'lgref/identify/clauses.py:849': ('part of', 'lgref/identify/clauses.py:814:default:1'),
     'lgref/identify/cluster.py:299': ('part of', 'lgref/identify/cluster.py:125:constant:0.25'),
     'lgref/identify/cluster.py:356': ('part of', 'lgref/identify/cluster.py:322:constant:0.03'),
     'lgref/identify/cluster.py:407': ('part of', 'choice:min_group_size'),

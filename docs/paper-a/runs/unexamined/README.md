@@ -99,3 +99,22 @@ No rule is lost that the first frozen version did not lose. Left against V2.2: o
 players" a rule of its own; the keys of the two that gain most file them under the starting position. No choice fits both.
 
 **Royal Chess** has the same groups at 3ec444d as in the final reading above, at seeds 0, 1 and 2.
+
+## The hand-chosen values of the new pieces
+
+**PULLED_OUT = 0.08** (piece 18), `extract` at seeds 0 and 1, the 13 games of at most 150 statements that have such helpers. In 27 hand-written
+games such helpers are at most .053 of the rules (Royal Chess .015); no development original changes at any value.
+
+| value | .04 | .06 | .08 | .10 | .12 | .15 | off |
+|---|---|---|---|---|---|---|---|
+| breakthrough | .913 | .913 | .957 | .957 | .957 | .957 | .957 |
+| othello4 | 1 | 1 | 1 | .976 | .976 | .976 | .976 |
+| tricks_mini | 1 | 1 | 1 | 1 | .949 | .949 | .949 |
+| race_dice | .826 | .826 | .826 | .826 | .826 | .796 | .796 |
+| the nine others | same | same | same | same | same | same | same |
+
+0.08 is the best, but the window is narrow (above .071, at most .093), so the value is fitted to these games.
+
+**More than half of the users** (piece 16). On 17 development games and Royal Chess, every helper that moves has at least 76% of its users in one
+group, so one half, two thirds and three quarters give the same moves. At one third two more would move (`friend_at` in Royal
+Chess, 46%; `dicein` in race_dice, 40%), each a helper that several rules share.

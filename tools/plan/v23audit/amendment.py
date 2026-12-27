@@ -15,6 +15,7 @@ O, V2, V23, CL, ME = ('lgref/identify/v23_order.py', 'lgref/identify/v2.py', 'lg
 V, S, N = 'varied', 'structural', 'NOT VARIED'
 EXTRA = 'docs/paper-a/runs/sweep_3c/extra/README.md#'
 SCREEN = 'docs/paper-a/runs/final_screen/README.md'
+NEW = 'docs/paper-a/runs/unexamined/README.md'
 ROUNDS = 'docs/paper-a/runs/sweep_3c/label_rounds/README.md'
 
 
@@ -291,6 +292,40 @@ AMENDMENT = {
         'a statement that only passes on a helper joins the group with more than half of that helper\'s rules, else none',
         ['the group with most of them (V2.2 to 12k)', 'more than a third, or two thirds'], record=SCREEN,
         limits='rests on Royal Chess'),
+    'choice:o_alike_values': _d(
+        V, ((O, 'alike_values'),),
+        'values of an action are no subjects if every rule that names the action with one of them is, blanked, also a rule '
+        'about another one; tables do not count',
+        ['every value is a subject (until 4706df0)', 'only if the rules of all values are the same',
+         'all rules that name the value, not only those that name the action'],
+        record=NEW, limits='changes no development original; found on light_cycles_3p `case_split`'),
+    'choice:o_players_setup': _d(
+        V, ((O, 'players_with_setup'), (O, '_one_rule')),
+        'the list of the players goes with the starting position, all or none, unless a single rule would be left',
+        ['they stay with the rule that names them (until 4706df0)', 'before lone statements are placed (light_cycles_3p '
+         'loses two deletion rules)', 'not if they are a group of their own'],
+        record=NEW, limits='some authors of answer sheets make "the two players" a rule of its own'),
+    'choice:o_strangers_home': _d(
+        V, ((O, 'strangers_home'), (O, '_uses'), (O, '_mere_names'), (O, '_calls')),
+        'a helper its group neither uses nor serves goes to the group with more than half of its users, or to a table of '
+        'its own; mere names are seen through',
+        ['it stays (until 4706df0)', 'names count as users (shared conditions worse)', 'names with constants seen through '
+         'too (no gain)', 'no move to a table (Royal Chess mixed)'],
+        record=NEW, limits='found on Royal Chess; the answer sheets of the shogis and the krieg games support its moves'),
+    'choice:o_serve': _d(
+        V, ((O, 'serve'),),
+        'a near-copy goes to the one group its chain of users ends in; a helper only denied by one other relation, with no '
+        'more rules than deny it, joins its users',
+        ['they stay (until 4706df0)', 'any helper of one user (4 rewordings worse)', 'any helper of two rules or more '
+         '(drop_shogi_mini worse)'],
+        record=NEW, limits='near-copies occur only in Royal Chess'),
+    'choice:o_within_their_user': _d(
+        V, ((O, 'within_their_user'), (O, '_names_of'), (O, '_arity'), (ME, 'lgref_v23_c3f12l')),
+        'plain conditions pulled out under a name are read inside their rule if they are PULLED_OUT (0.08) of the rules or '
+        'more, or one of them ended up away from its rule',
+        ['never (until 4706df0)', 'always (Royal Chess worse)', 'only the ones that drifted', 'a stronger link, x2 to x12',
+         'PULLED_OUT .04, .06, .10, .12, .15, none'],
+        record=NEW, limits='0.08 is the best value on the development games; the window, about .071 to .093, is narrow'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',

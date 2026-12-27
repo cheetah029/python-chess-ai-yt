@@ -74,7 +74,6 @@ ITEMS = [
     (O, 'lost = [m for m in ends if len({e[m] for e in circle}) > 1]', {'1': s('a move in a circle has more than one end')}),
     (O, 'large = [ks for ks in joined.values() if len(ks) > 1 and sum(len(pieces[k]) for k in ks) >= LARGE]', {
         '1': s('a piece that nothing joins stays, whatever its size')}),
-    (O, 'if len(new) == 1 and len(g) > 1:', {'1': s('no group is left with a single statement')}),
     (O, 'homes = [g for g in groups if len(g) > 1 and g & ends]', {'1': s(MANY)}),
     (O, 'if len(homes) != 1:', {'1': s(ONE)}),
     (O, 'lone = {s for g in groups if len(g) == 1 for s in g & ends', {'1': s('a statement alone in its group')}),
@@ -87,6 +86,40 @@ ITEMS = [
         '1': s('no group is left with a single statement')}),
     (O, 'keys, flow = v2.rule_keys(view, exclusions=True, parts=True), v23_lone.Flow(nodes)', {'True': s(KEYWORD)}),
     (O, 'if len(others) == 1 and others & effects and len(writers) == 1:', {'1': s(ONE)}),
+    # pieces 14 to 18 (2026-12-26, #660)
+    (O, 'PULLED_OUT = 0.08', {'0.08': ('varied', 'part of choice:o_within_their_user',
+                                       'docs/paper-a/runs/unexamined/README.md', '')}),
+    (O, 'uses[name].append((k, t[0] == name and len(f) > 3 and len(t) == _arity(forms, defs, name)))', {
+        '3': s(FORM + ': a rule with a condition beside this one')}),
+    (O, "if name.startswith('r:') and not more and f[0] == '<=' and len(uses[name]) == 1:", {
+        '1': s('used once: a condition of one rule')}),
+    (O, 'return len(heads[0]) if len(heads) == 1 else None', {'1': s(ONE)}),
+    (O, 'def with_twins(grouping, twin, nodes, copies=True):', {'True': s(KEYWORD)}),
+    (O, 'def made(groups, moves, alone=lambda left: len(left) == 1):', {
+        '1': s('no group is left with a single statement')}),
+    (O, 'def moved(groups, moves, alone=lambda left: len(left) == 1):', {
+        '1': s('no group is left with a single statement')}),
+    (O, 'head, (defs, use, denied) = {}, (collections.defaultdict(set) for _ in range(3))', {
+        '3': s('three empty tables, one for each name')}),
+    (O, 'and len({head[s] for s in denied[h] - defs[h]}) == 1 and size[h] <= len(denied[h] - defs[h])}', {
+        '1': s('one other relation uses it')}),
+    (O, 'if len(to) == 1 and users <= groups[to[0]] and whole and not defs[name] <= groups[to[0]]:', {
+        '1': s(ONE), '0': s('the one group found')}),
+    (O, 'if not users or d <= facts or len(home) != 1 or home[0] - mere <= d or users & home[0] \\', {
+        '1': s(ONE), '0': s('the one group found')}),
+    (O, 'if read and all(len(_head(by[s])) == 1 for s in d) \\', {'1': s('a head without arguments')}),
+    (O, 'to = [k for k, g in enumerate(groups) if 2 * len(users & g) > len(users)] \\', {
+        '2': ('varied', 'part of choice:o_strangers_home', 'docs/paper-a/runs/unexamined/README.md', '')}),
+    (O, 'def _calls(term, no=False):', {'False': s('at the top of a condition nothing is denied yet')}),
+    (O, "if term[0] == 'knows' and len(term) in (2, 3):", {'2': s(FORM), '3': s(FORM)}),
+    (O, 'if len(values) > 1 and min(shared.values(), default=0) > 1:', {
+        '1': s('more than one value; and a rule shared with at least one other value'), '0': s(ZERO)}),
+    (O, 'return len(rest) == 1 or len(rest - own) == 1', {'1': s('a single rule')}),
+    (O, "roles = {n.node_id for n in nodes if n.head_kind == 'role' or n.head_kind == 'derived' and len(n.raw) == 3", {
+        '3': s(FORM + ': a rule with one condition')}),
+    (O, 'and sum(m.head_predicate == n.head_predicate for m in nodes) == 1}', {'1': s(ONE)}),
+    (ME, 'return v23_order.with_twins(out, inside, nodes, copies=False)', {'False': s(KEYWORD)}),
+    (ME, 'lone = lambda g: {s for x in g.groups if len(x) == 1 for s in x}', {'1': s('a statement alone')}),
 ]
 
 
