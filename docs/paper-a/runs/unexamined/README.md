@@ -121,6 +121,17 @@ of at most 150 statements that have such helpers. In 27 hand-written games such 
 `duplicate` is 1 at every value. At .04 an original (othello4) would be regrouped. The window is narrow (above .053, at most .063), so the
 value is fitted to these games.
 
+**Three equal conditions** (piece 18). Pulled-out conditions that say the same are copies of one helper, unless one stands there three times or
+more. `extract`, `duplicate` and `unfold_cases` on 8 games: two instead of three costs peg_solitaire `extract` .023; four changes nothing.
+
+**A table needed more by another group** (piece 16) leaves if more than half of its users are there. `inline`, `case_split`,
+`share_condition` and `unfold_cases` on 9 games, seed 0: two thirds loses three othello4 rewordings (-.024 to -.027). One third has 9 better
+(at most +.042) and 2 worse (-.012, -.011), about +.0004 over all 306 rewordings; it takes the table of opponents, or of seats, from its group in
+four games and changes no win or loss of the deletion test there. Kept at one half: the gain is small, and it makes groups that are only a table.
+
+**TRIALS = 1,000 and TURNS = 200** (piece 19) only bound the time. The development games, their rewordings and Royal Chess use at most 39 trials
+for each helper and no turns; TRIALS from 50 to 10,000 and TURNS from 0 to 1,000 change nothing on 17 games and Royal Chess.
+
 **More than half of the users** (piece 16). On 17 development games and Royal Chess, every helper that moves has at least 76% of its users in one
 group, so one half, two thirds and three quarters give the same moves. At one third two more would move (`friend_at` in Royal
 Chess, 46%; `dicein` in race_dice, 40%), each a helper that several rules share.
