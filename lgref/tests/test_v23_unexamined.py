@@ -908,6 +908,16 @@ def test_arguments_with_several_exchanges_that_are_no_blocks(order):
     assert sorted(_copies(parse_infix(text))[1]) == [2, 3, 5]
 
 
+def test_the_time_for_one_group_is_bounded():
+    """Two relations with crossed calls and seven alike arguments took minutes: each search had a limit of its own."""
+    names, start = 'ABCDEFG', time.process_time()
+    apart = ' & '.join('distinct(%s, %s)' % pair for pair in itertools.combinations(names, 2))
+    text = 'k(%s) :- m(%s) & %s\nm(%s) :- k(%s) & %s' % tuple(
+        x for turned in ('BCDEFGA', 'BACDEFG') for x in (', '.join(names), ', '.join(turned), apart))
+    v23_order.ArgumentOrders(parse_infix(text), lambda name: name in 'km')
+    assert time.process_time() - start < 60
+
+
 def test_a_variable_that_stands_twice_in_a_head_is_used():
     rules = parse_infix('p(X, g(X), Y) :- true(t)')
     assert v23_order.ArgumentOrders(rules, lambda name: name == 'p').unused == {(('p', 3), 2)}

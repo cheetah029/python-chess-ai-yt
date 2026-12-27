@@ -619,7 +619,8 @@ class ArgumentOrders(object):
     alike, the relations that call each other are ordered together: like relations of the same kind that have an order
     already, if there is a way (`_search`), otherwise in any order. The order itself therefore means nothing; only what
     is the same in it does. Three or more relations of one kind that call each other are not compared, since that takes
-    too long: copies among them can be missed. Arguments have no order in the calls of a relation:
+    too long: copies among them can be missed. So can relations that say the same in rules that are written differently.
+    Arguments have no order in the calls of a relation:
     - if exchanging two of them leaves the rules as they are ("next to"), those of the relations it calls in a circle
       included, if every rule's head gives them the same value, or if nothing uses them (`free`);
     - in blocks, if only exchanging several at once does ("next to" for two squares, each a file and a rank), or in any
@@ -627,8 +628,9 @@ class ArgumentOrders(object):
 
     #: At most so many turns of the arguments of one relation are written out; with more, only the blocks count.
     TURNS = 200
-    #: At most so many trials for one order (`_search`); with more, two relations or arguments count as different.
-    TRIALS = 5000
+    #: At most so many trials of an order (`_search`) for each relation that is ordered; with more, two relations or
+    #: arguments count as different.
+    TRIALS = 1000
 
     def __init__(self, forms, named=lambda name: name.startswith('r:')):
         self.rules = collections.defaultdict(list)
@@ -657,6 +659,7 @@ class ArgumentOrders(object):
             here = {k for k in self.rules if self.kind[k] in kinds}
             order, free, blocks = {}, {}, {}
             for group in self._circles({k: self.calls[k] & here for k in here}):
+                self._left = self.TRIALS * len(group)
                 self._settle(sorted(group), order, free, blocks)
                 self._settled.update({k: ([[order[k][i] for i in s] for s in free[k]], blocks[k]) for k in group})
             for k in order:
@@ -796,10 +799,10 @@ class ArgumentOrders(object):
             size = len(set(self.kind.values())), sum(map(len, self.parts.values()))
             kind, parts = {}, {}
             for k in self.rules:
-                key = (self.kind[k], repr(self.parts[k]), tuple(sorted(
+                key = (self.kind[k], repr((self.parts[k], self.blocks[k])), tuple(sorted(
                     (c, self.kind[c], repr((self.parts[c], self.blocks[c]))) for c in self.calls[k])))
                 if self._memo.get(k, (None,))[0] != key:
-                    said = repr((self.kind[k], [len(s) for s in self.parts[k]], self._text(k)))
+                    said = repr((self.kind[k], [len(s) for s in self.parts[k]], self.blocks[k], self._text(k)))
                     self._memo[k] = key, 'r:' + hashlib.sha256(said.encode()).hexdigest(), self._split(k)
                 _key, kind[k], parts[k] = self._memo[k]
             split = collections.defaultdict(set)
@@ -831,7 +834,7 @@ class ArgumentOrders(object):
         """`orders` ({relation: its arguments in order}), changed in as late places as it takes for `right(orders, i)`
         to hold after every step i, or None. A step is a set of (relation, place) that are fixed at once; an argument
         stays in its part."""
-        slot_of, trials = {}, [0]
+        slot_of = {}
         for k in orders:
             begin = 0
             for part in self.parts[k]:
@@ -851,8 +854,8 @@ class ArgumentOrders(object):
                         more.append({**way, k: order})
                 ways = more
             for way in ways:
-                trials[0] += 1
-                if trials[0] > self.TRIALS:
+                self._left -= 1
+                if self._left < 0:
                     return None
                 if right(way, i):
                     found = go(way, i + 1)
