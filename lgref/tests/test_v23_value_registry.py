@@ -81,17 +81,14 @@ def test_the_amendments_decisions_are_registered(registry):
     # every function of the amendment's module is some entry's place, or only plumbing of the scope
     import nodes as nd
     named = {f for d in amendment.AMENDMENT.values() for _p, f in d['places']}
-    with open(os.path.join(REPO, amendment.O), encoding='utf-8') as handle:         # a class stands for all in it
-        classes = [c for c in ast.parse(handle.read()).body if isinstance(c, ast.ClassDef) and c.name in named]
-    assert [c.name for c in classes] == ['ArgumentOrders']
-    named |= {f.name for c in classes for f in ast.walk(c) if isinstance(f, ast.FunctionDef)}
+    with open(os.path.join(REPO, amendment.O), encoding='utf-8') as handle:         # each stands for all in it
+        outer = [c for c in ast.parse(handle.read()).body
+                 if isinstance(c, (ast.ClassDef, ast.FunctionDef)) and c.name in named]
+    assert 'ArgumentOrders' in {c.name for c in outer}
+    named |= {f.name for c in outer for f in ast.walk(c) if isinstance(f, ast.FunctionDef)}
     listed = {f for f, _a, _b, _h, ran in nd.functions(amendment.O, set(registry['lines'][amendment.O])) if ran}
     helpers = {'active', 'scope', '_sha', '_head_name', '_remap', '_ranked_class', 'node_id'}
-    inner = {'add', 'leaf', 'walk', 'tied', 'split', 'step', 'one_way', 'best', 'text', 'link', 'build', 'head',
-             'written', 'rule', 'swappable', 'normal', 'obj', 'term', 'lit'}
-    inner |= set('about_move constants facts find moves beside after circle named reads said stated_for uses variable '
-                      'one_rule read real'.split())
-    assert listed - named - helpers - inner == set()
+    assert listed - named - helpers == set()
 
 
 def test_order_dependent_steps_are_resolved(registry):

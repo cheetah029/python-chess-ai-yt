@@ -1968,16 +1968,16 @@ Evidence, refused forms, corrections and reviews: `runs/unexamined/README.md`.
 - 21: helpers that only name one condition are read as that condition (`read_names`), if they are 20% or more of the rules with a
   condition.
 
-**Results at 3ec444d** against the version frozen first (4706df0): rewordings, five seeds, 20 better, 282 the same, 4 worse
-(homestead `inline`, `share_condition` and `unfold_cases`, dobutsu_shogi `successor_block`, at most .0073), mean +.0024; order and renaming 0 of
-900; no deletion rule lost that was not lost before. The largest loss of the first freeze, race_dice `extract`, is halved: .024 below 12k
-and C3F instead of .051. Royal Chess: no group is mixed for two of three blind readers at any of seeds 0, 1, 2.
+**Results at b5e5cbc** against the version frozen first (4706df0): rewordings, five seeds, 32 better, 271 the same, 3 worse
+(homestead `inline` and `unfold_cases`, dobutsu_shogi `successor_block`, at most .0073), mean +.0065; against V2.2 192 better, none worse; order
+and renaming 0 of 900. Deletion test, 17 games: 16 won and 1 lost against V2.2, 16 and 0 against C3F and 12k. The largest loss
+of the first freeze, race_dice `extract`, is gone (1.0). Royal Chess: no group is mixed for two of three blind readers at any of seeds 0, 1, 2.
 
 **Corrections of the text above.** The deletion numbers above were played on the positions of the old 200-move sampler on 11 games, for every version alike;
 `runs/unexamined/README.md` has them under the declared sampler. race_dice's group of 43 is unchanged.
 
 **What speaks against it:** the 6% is fitted to the development games and has a narrow window (5.3% to 6.3%); it was 8% until the way of counting changed; piece 17's near-copies occur in Royal Chess
-only, and pieces 16 and 17 were found there; about 25 trial forms were tried in one day on the same games.
+only, and pieces 16 and 17 were found there; about 40 trial forms were tried in one day on the same games. The rewordings that pieces 20 and 21 undo are among those they are scored on.
 
 ## Adoption record (2026-12-23 and 12-25, #653): 12l is V2.3, replacing 12k
 

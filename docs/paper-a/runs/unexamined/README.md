@@ -9,7 +9,7 @@ worked through. The rule since: a flaw is closed only with a checked cause and t
 for one thing only: do the groups change, yes or no (yes on skirmish; for a wider form that was refused, on 14 games). No
 answer sheet and no result was opened, and nothing was chosen by it. After 12:23 no V2.3 was run on them.
 
-## The steps that came out of it (pieces 14 to 18 of `lgref/identify/v23_order.py`)
+## The steps that came out of it (pieces 14 to 21 of `lgref/identify/v23_order.py`)
 
 | piece | what was wrong | found through |
 |---|---|---|
@@ -18,6 +18,9 @@ answer sheet and no result was opened, and nothing was chosen by it. After 12:23
 | 16 `strangers_home` | a helper sat in a group that neither uses it nor is used by it | Royal Chess: "which pieces a queen may manipulate" with the marks of what just moved |
 | 17 `serve` | "occupied, but for one square" sat with captures, though only the bishop's teleport check uses it | the user's question about the mixed groups |
 | 18 `within_their_user` | conditions pulled out of a rule under a name changed what looks alike | race_dice `extract`, V2.3's largest loss to C3F |
+| 19 `ArgumentOrders` | copies of a helper were found only if both list their arguments in the same order | a fault noted by a review and left open |
+| 20 `fold_cases` | a rule written out for every row of a table counted as many rules | the best possible score of every rewording below 1 was computed: most had .03 to .15 of room |
+| 21 `read_names` | a name for a single condition hid what rules have in common | the same |
 
 Seeing through mere names (`_mere_names`), and counting a rule written in several statements as one (`_one_rule`), are part of 15 to 17.
 
@@ -51,6 +54,14 @@ order-dependent pick; stale candidates), 9 in the second, 10 in the third (varia
 factorial time; a crash on a rule without conditions). All are repaired with tests (`lgref/tests/test_v23_unexamined.py`). The search for copies
 and near-copies was rewritten after the third.
 
+Five more reviews followed on 12-26 and 12-27, each of what had just been written: a crash and copies missed among helpers that call each
+other; **a wrong merge** (helpers that look alike but differ were written alike while they were ordered; random programs had not found it, a
+generator made for the shape does); two limits; eight faults in pieces 20 and 21, one of them a denial that was read as another
+condition; two small ones. All repaired with tests, some of which compute everything that follows from random programs.
+
+**A grouping that never ends.** Five of twenty random draws of the link weights hung: networkx's Louvain step can move a node between two
+equal communities for ever, by rounding. `lgref/identify/louvain.py` takes the same steps and stops when a state comes back (issue 662).
+
 ## Royal Chess: is any group mixed?
 
 Rule written before the answers: mixed if two of three blind readers (Opus, Sonnet, Haiku) say so; every different group of seeds 0, 1
@@ -65,43 +76,62 @@ In the final reading Opus and Sonnet called no group mixed; Haiku three (tiny-en
 the turn counter with the table of successors). Readers vary: the two groups that were mixed for two of three in one reading had one
 vote each in the reading before.
 
-## Results at 3ec444d
+## Results of the final method (b5e5cbc)
 
-**Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_3ec444d.json`):
+**Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_final.json`; the first
+form of pieces 14 to 18 is in `rewording_3ec444d.json`):
 
 | against | better / same / worse | mean |
 |---|---|---|
-| V2.3 as first frozen (4706df0) | 20 / 282 / 4 | +0.0024 |
-| V2.2 | 189 / 116 / 1 | +0.0700 |
-| C3F | 73 / 229 / 4 | +0.0198 |
-| 12k | 72 / 229 / 5 | +0.0197 |
+| V2.3 as first frozen (4706df0) | 32 / 271 / 3 | +0.0065 |
+| V2.2 | 192 / 114 / 0 | +0.0742 |
+| C3F | 79 / 224 / 3 | +0.0239 |
+| 12k | 78 / 224 / 4 | +0.0238 |
 
-Worse than the first frozen version: homestead `inline` -.0073, `share_condition` -.0073, `unfold_cases` -.0048, dobutsu_shogi
-`successor_block` -.0016; lower but not clearly: homestead `case_split` -.0042. For `inline` and `unfold_cases` the cause is known: a
-helper about the seasons goes to the season table only in the reworded game, which is where the answer sheet has it. Without
-that part of piece 16 the two losses are .003 and .0005 (seed 0), but Royal Chess needs it. race_dice `extract` is still .024 below C3F.
+263 of 306 are 1 (252 before pieces 20 and 21); the mean is .9918. Worse than the first frozen version: homestead `inline` -.0073 and
+`unfold_cases` -.0048, dobutsu_shogi `successor_block` -.0016; lower but not clearly: peg_solitaire `extract` -.0123, race_dice
+`guarded_successor` -.0009 and `inline` -.0001. Worse than 12k: homestead `inline` -.0121 and `unfold_cases` -.0072, dobutsu_shogi
+`successor_block` -.0011, breakthrough `successor_block` -.0003; lower: race_dice `guarded_successor` -.0085. The cause on homestead: a
+helper about the seasons goes to the season table only in the reworded game, which is where the answer sheet has it; without that
+part of piece 16 Royal Chess has mixed groups.
 
-**Order and renaming:** 0 of 900 cases change.
+**What is left below 1**, with the best score that any grouping could reach (`ceil`; seed 0):
 
-**Deletion test under today's positions** (won / lost; 16 development games; race_dice, homestead and three older versions on
-drop_shogi_mini are still being measured):
+| rewording | games below 1 | lowest | best possible there | why |
+|---|---|---|---|---|
+| `unfold_cases` | 12 | kriegtictactoe .842 | .896 | a helper's definitions are written into the rules that use it, and the helper may be gone; tictactoe and dropthree are at what is possible |
+| `inline` | 10 | homestead .893 | .950 | the same with a helper of one definition |
+| `case_split` | 7 | breakthrough .938 | 1 | tables of two rows and tables used only in part are not folded (piece 20) |
+| `successor_block` | 6 | race_dice .922 | 1 | rules about one fact are written as blocks; shared conditions change |
+| `guarded_successor` | 4 | tricks_mini .935 | 1 | the same |
+| `extract` | 3 | connect_four .948 | 1 | number tables part from each other; no rule differs |
+| `successor_relation` | 1 | homestead .997 | 1 | one statement |
 
-| against | first frozen | now |
+**Order and renaming:** 0 of 900 cases change; 0 of 144 on descriptions where pieces 20 and 21 act. All 18 originals have the same groups at
+seeds 0 to 4.
+
+**Deletion test under today's positions** (won / lost; 17 development games; homestead's older versions are still being measured;
+`deletion_final.txt`):
+
+| against | first frozen, 16 games | now, 17 games |
 |---|---|---|
-| V2.2 | 12 / 2 | 17 / 2 |
-| C3F | 12 / 1 | 17 / 1 |
-| 12k | 12 / 1 | 17 / 1 |
-| V2.1 | 21 / 3 | 25 / 3 |
-| V2.0 | 28 / 16 | 31 / 13 |
-| V1 | 26 / 8 | 30 / 8 |
-| V0 | 38 / 16 | 43 / 14 |
+| V2.2 | 12 / 2 | 16 / 1 |
+| C3F | 12 / 1 | 16 / 0 |
+| 12k | 12 / 1 | 16 / 0 |
+| V2.1 | 24 / 3 | 30 / 3 |
+| V2.0 | 32 / 16 | 37 / 14 |
+| V1 | 31 / 8 | 40 / 8 |
+| V0 | 38 / 16 | 48 / 14 |
 
-No rule is lost that the first frozen version did not lose. Left against V2.2: othello4 `scoring`, kriegtictactoe `no_retry`.
+The one rule lost to V2.2 is kriegtictactoe's `no_retry`: the ban on a repeated try is a condition of the marking rule, so V2.3 cannot delete it
+without the move; V2.2 has the statement that remembers a try alone. othello4's `placement`, once won, was won by an accident (piece 16)
+and is a tie now. New losses on race_dice: `using_dice` to V2.1, `both_dice` and `larger_die` to V2.0, which win with a part of the
+move's conditions or with the statement that keeps the dice in another group.
 
 **Eight new games:** mean +.0044; three better, two the same, three lower by at most .0115. The three lower ones have keys that make "the two
 players" a rule of its own; the keys of the two that gain most file them under the starting position. No choice fits both.
 
-**Royal Chess** has the same groups at 3ec444d as in the final reading above, at seeds 0, 1 and 2.
+**Royal Chess** has the same groups as in the final reading above, at seeds 0, 1 and 2.
 
 ## The hand-chosen values of the new pieces
 
