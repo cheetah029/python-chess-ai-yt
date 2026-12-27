@@ -2636,16 +2636,20 @@ def unused_copies(forms):
         """The conditions of a rule but for the action and that it is legal."""
         return tuple(g for g in whole[i][2:] if g[0] not in ('does', 'legal'))
 
+    kept = {_head_name(whole[i][1][1]) for i in of({'next', 'init'}, rules=False)
+            if _head_name(whole[i][1][1]).startswith('f:')}            # what the state holds, no moves
+
     def facts(i):
         """The state facts a rule's head is about."""
-        return [t for t in whole[i][1][1:] if name[i] == 'next' or _head_name(t).startswith('f:')]
+        return [t for t in whole[i][1][1:] if name[i] == 'next' or _head_name(t) in kept]
 
     def as_next(i):
-        """The rule as a `next` rule under one action, whichever of the two forms it has."""
+        """The rule as a `next` rule under one action, whichever of the two forms it has; `distinct` only stands for
+        "in any order" here: a relation may list the player and the move either way."""
         (fact, *_more), acts = facts(i), [g[1:] for g in whole[i][2:] if g[0] == 'does']
         if name[i] != 'next':
             acts = [tuple(t for t in whole[i][1][1:] if t != fact)]
-        return _normal_text(('<=', ('next', fact), ('does', *(acts[0] if acts else ('?#who', '?#what')))) + conditions(i))
+        return _normal_text(('<=', ('next', fact), ('distinct', *(acts[0] if acts else ('?#who', '?#what')))) + conditions(i))
 
     def words(i):
         """What a rule says, condition by condition: with the constants, and without them."""

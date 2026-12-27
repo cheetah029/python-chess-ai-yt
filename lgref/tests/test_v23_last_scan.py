@@ -113,6 +113,19 @@ def test_a_second_copy_of_the_changes_is_beside_the_changes():
     assert _read('unused_copies', used)[1] == {}
 
 
+def test_the_copy_may_list_the_player_the_move_and_the_fact_in_any_order():
+    text = """
+        next(at(X)) :- does(P, go(X)) & free(X)
+        next(at(X)) :- true(at(X)) & ~hit(X)
+        hit(X) :- does(P, shoot(X)) & free(X)
+        after(go(X), at(X), P) :- legal(P, go(X)) & free(X)
+        after(M, at(X), P) :- legal(P, M) & true(at(X)) & ~hit_after(X, P, M)
+        hit_after(X, P, shoot(X)) :- legal(P, shoot(X)) & free(X)
+        free(X) :- cell(X)
+    """
+    assert _read('unused_copies', text)[1] == {3: {0}, 4: {1}, 5: {2}}
+
+
 def test_two_copies_that_differ_only_in_a_constant_find_their_own_rule():
     text = """
         next(cell(X, white)) :- does(white, go(X)) & free(X)
@@ -329,7 +342,7 @@ def test_endings_are_joined_through_a_fact_that_only_endings_use():
     assert (0, 1, 5, 6, 7) in _groups('join_endings', text, [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9)])
 
 
-@pytest.mark.parametrize('game', ['tictactoe', 'corridor', 'montyhall', 'nim'])
+@pytest.mark.parametrize('game', ['tictactoe', 'corridor', 'montyhall', 'breakthrough'])
 @pytest.mark.parametrize('rewrite', ['guarded_successor', 'successor_block', 'unfold_cases'])
 def test_names_and_order_do_not_matter_where_the_new_steps_act(game, rewrite):
     """guarded_successor: the unused name for all changes of the state was put beside the one whose text came first."""
