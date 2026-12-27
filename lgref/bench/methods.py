@@ -1261,7 +1261,8 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             named, more = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in more.items()}
             cases = {**{i: more.get(k, k) for i, k in cases.items()}, **more}
             once = [i for i in once if i not in more]
-            spare = {once[i]: once[k] for i, k in v23_order.unused_copies([named[i] for i in once]).items()}
+            spare = {once[i]: {once[k] for k in ks}
+                     for i, ks in v23_order.unused_copies([named[i] for i in once]).items()}
             once = [i for i in once if i not in spare]      # nothing in the game uses them
 
             def within(only=None):
@@ -1276,7 +1277,10 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 kept, ranked = [i for i in once if i not in inside], v23_order.ranked_nodes(forms)
                 out = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
                 out = v23_order.map_back(out, ranked, [nodes[kept[i]] for i in order])
-                for other in (inside, spare, cases, again): # a case is where the rule it is a case of is
+                out = v23_order.with_twins(out, inside, nodes, copies=False)
+                out = v23_order.with_twins(out, v23_order.with_most_users(out, spare, nodes), nodes, copies=False,
+                                           leaves=False)
+                for other in (cases, again):                # a case is where the rule it is a case of is
                     out = v23_order.with_twins(out, other, nodes, copies=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False,
                                            leaves=False)

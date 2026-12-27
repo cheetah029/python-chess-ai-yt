@@ -108,7 +108,7 @@ def test_a_second_copy_of_the_changes_is_beside_the_changes():
         hit_after(X, P, shoot(X)) :- legal(P, shoot(X)) & free(X)
         free(X) :- cell(X)
     """
-    assert _read('unused_copies', text)[1] == {3: 0, 4: 1, 5: 2}
+    assert _read('unused_copies', text)[1] == {3: {0}, 4: {1}, 5: {2}}
     used = text + '        legal(P, go(X)) :- after(at(X), P, look) & free(X)\n'
     assert _read('unused_copies', used)[1] == {}
 
@@ -121,7 +121,7 @@ def test_two_copies_that_differ_only_in_a_constant_find_their_own_rule():
         after(cell(X, white), white, go(X)) :- free(X)
         free(X) :- place(X)
     """
-    assert _read('unused_copies', text)[1] == {2: 1, 3: 0}
+    assert _read('unused_copies', text)[1] == {2: {1}, 3: {0}}
 
 
 def test_an_unused_name_is_beside_what_it_names_and_other_unused_rules_stay():
@@ -134,7 +134,7 @@ def test_an_unused_name_is_beside_what_it_names_and_other_unused_rules_stay():
         lost(a, b)
     """
     # `reach` says something of its own, `lost` is a table: only the name is put aside
-    assert _read('unused_copies', text)[1] == {0: 1}
+    assert _read('unused_copies', text)[1] == {0: {1}}
 
 
 @pytest.mark.parametrize('game', DEV)
@@ -144,7 +144,7 @@ def test_no_original_has_such_copies_and_every_copy_of_the_rewording_finds_its_r
         assert v23_order.unused_copies(v23_order.category_names(forms)) == {}
         new, prov = rewrites.rewrite('successor_block', forms, seed=0)
         got = v23_order.unused_copies(v23_order.category_names(new))
-        assert set(got) == set(range(len(forms), len(new))) and all(prov[i] == prov[k] for i, k in got.items())
+        assert set(got) == set(range(len(forms), len(new))) and all(prov[i] == prov[k] for i, ks in got.items() for k in ks)
 
 
 # ---- both: order and names do not matter -----------------------------------------------------
@@ -168,8 +168,11 @@ def test_the_order_of_statements_and_conditions_does_not_matter(step, text):
             rng = random.Random(trial)
             mixed = [f[:2] + tuple(rng.sample(f[2:], len(f) - 2)) if f[0] == '<=' else f for f in rng.sample(forms, len(forms))]
             got = getattr(v23_order, step)(mixed)
-            pairs = got if isinstance(got, dict) else got[1]
-            sets = {frozenset(say(mixed[j]) for j in {k, *(i for i in pairs if pairs[i] == k)}) for k in pairs.values()}
+            pairs = got if isinstance(got, dict) else {i: {k} for i, k in got[1].items()}
+            sets = {(say(mixed[i]), frozenset(say(mixed[k]) for k in ks)) for i, ks in pairs.items()}
+            if step == 'fold_helpers':                      # which of the cases stands for all does not matter
+                sets = {frozenset([say(mixed[k]), *(say(mixed[i]) for i in pairs if pairs[i] == {k})])
+                        for (k,) in pairs.values()}
             want = sets if want is None else want
             assert sets == want and sets
 
@@ -324,3 +327,21 @@ def test_endings_are_joined_through_a_fact_that_only_endings_use():
         next(at(P, S)) :- true(at(P, S))
     """
     assert (0, 1, 5, 6, 7) in _groups('join_endings', text, [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9)])
+
+
+@pytest.mark.parametrize('game', ['tictactoe', 'corridor', 'montyhall', 'nim'])
+@pytest.mark.parametrize('rewrite', ['guarded_successor', 'successor_block', 'unfold_cases'])
+def test_names_and_order_do_not_matter_where_the_new_steps_act(game, rewrite):
+    """guarded_successor: the unused name for all changes of the state was put beside the one whose text came first."""
+    forms, _prov = rewrites.rewrite(rewrite, parse_infix(open(catalog.game_path(game)).read()), seed=0)
+
+    def groups(forms, at):
+        nodes = clauses.normalize(forms)
+        ids = {n.node_id: at[i] for i, n in enumerate(nodes)}
+        return {frozenset(ids[s] for s in g) for g in methods.run('lgref_v23', nodes, seed=0).groups}
+    want = groups(forms, list(range(len(forms))))
+    mixed, at = forms, list(range(len(forms)))
+    for name in ('scramble', 'reorder', 'permute'):
+        mixed, prov = rewrites.rewrite(name, mixed, seed=3)
+        at = [at[min(prov[i])] for i in range(len(mixed))]
+    assert groups(mixed, at) == want

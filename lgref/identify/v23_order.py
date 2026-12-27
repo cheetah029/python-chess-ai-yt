@@ -2607,8 +2607,9 @@ def _written_out(rule, definition):
 
 
 def unused_copies(forms):
-    """{position of a statement: position of the one it is put beside}, for statements that nothing in the game uses
-    and that only repeat others. What nothing uses changes no game, so it does not decide what belongs together.
+    """{position of a statement: the positions of those it repeats}, for statements that nothing in the game uses and
+    that only repeat others. What nothing uses changes no game, so it does not decide what belongs together: it goes to
+    the group with most of what it repeats (`with_most_users`).
 
     Three kinds: a second copy of what the moves change (a relation about state facts, with the player and the move as
     arguments) is put rule by rule beside the `next` rules it repeats, and the helpers copied for it beside those they
@@ -2652,10 +2653,10 @@ def unused_copies(forms):
         return collections.Counter([*map(repr, parts), *map(_masked, conditions(i))])
 
     def closest(i, among):
-        """The rule of `among` that says most of what rule `i` says, and little else."""
+        """The rules of `among` that say most of what rule `i` says, and little else."""
         here = words(i)
         alike = {k: Fraction(2 * sum((here & words(k)).values()), sum(here.values()) + sum(words(k).values())) for k in among}
-        return min(among, key=lambda k: (-alike[k], _normal_text(whole[k])), default=None)
+        return {k for k in among if alike[k] == max(alike.values())}
     out = {}
     for n in unused:
         rules = of({n}, rules=False)
@@ -2663,12 +2664,13 @@ def unused_copies(forms):
                  for i in rules}
         if not all(there.values()):
             continue
-        put = {i: k for i in rules for k in there[i] if as_next(i) == as_next(k)}
-        rest = {i: [k for k in there[i] if k not in put.values()] or there[i] for i in rules if i not in put}
+        put = {i: {k for k in there[i] if as_next(i) == as_next(k)} for i in rules}
+        taken = set().union(*put.values())
+        rest = {i: [k for k in there[i] if k not in taken] or there[i] for i in rules if not put[i]}
         put.update({i: closest(i, among) for i, among in rest.items()})
         put.update({i: closest(i, of(used - {'next', 'legal', 'goal', 'terminal', 'init'}))
                     for i in of((reached({n}) - {n}) & set(unused))})
-        out.update({i: k for i, k in put.items() if k is not None})
+        out.update({i: ks for i, ks in put.items() if ks})
     for n in unused:
         rules = of({n}, rules=False)
         if set(rules) & set(out):
@@ -2676,10 +2678,10 @@ def unused_copies(forms):
         same = {i: [k for k in of(used) if name[k].startswith('r:') and 'does' in calls[k] and conditions(i) and _normal_text(
             ('<=', ('r:',)) + conditions(k)) == _normal_text(('<=', ('r:',)) + conditions(i))] for i in rules}
         if all(len(k) == 1 for k in same.values()):
-            out.update({i: k for i, (k,) in same.items()})
+            out.update({i: set(ks) for i, ks in same.items()})
         elif len(rules) == 1 and len(whole[rules[0]]) == 3:
-            told = [k for k, m in enumerate(name) if m in used and m == whole[rules[0]][2][0]]
-            out.update({rules[0]: min(told, key=lambda k: _normal_text(whole[k]))} if told else {})
+            told = {k for k, m in enumerate(name) if m in used and m == whole[rules[0]][2][0]}
+            out.update({rules[0]: told} if told else {})
     return out
 
 
