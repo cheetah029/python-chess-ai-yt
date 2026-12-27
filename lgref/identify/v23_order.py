@@ -2010,16 +2010,26 @@ def serve(nodes, groups):
     return groups
 
 
+def _defines(node):
+    """What a statement is a case of: one state fact's `next` or `init` rules, one kind of move, or one relation."""
+    name, last = _head_name(node.raw), _head(node)[-1]
+    if name not in ('next', 'init', 'legal') or len(_head(node)) == 1:
+        return name, None
+    return name, last[0] if isinstance(last, tuple) else last
+
+
 def strangers_home(nodes, groups):
     """Piece 16: a whole helper that nothing in its group uses and that uses nothing defined there only happens to read
     a state fact its group writes. It goes to the group with more than half of its users ("which pieces a queen may
     manipulate" belongs with manipulating, not with the marks of what moved); with its users spread over the groups, to
     a table it uses that is a group of its own, if there is one such table. First, a table of two facts or more that a
     rule in its group uses, but that has more than half of its users in one other group, becomes a group of its own: two
-    rules need it, and taking one of them away must not take it from the other. A helper about a move goes too: what a
-    capture takes belongs with what is gained by it. Not so a helper without arguments that reads only facts its group
-    writes: "this position came before" stays with the record of positions (`place_state_helpers`). Decided on the
-    groups as given, in rounds, until nothing changes or a grouping comes back."""
+    rules need it, and taking one of them away must not take it from the other. Here each definition that uses the table
+    (`_defines`) counts once, however many cases it is written in, and is shared out among the groups its cases are in.
+    A helper about a move goes too: what a capture takes belongs with what is gained by it. Not so a helper without
+    arguments that reads only facts its group writes: "this position came before" stays with the record of positions
+    (`place_state_helpers`). Decided on the groups as given, in rounds, until nothing changes or a grouping comes
+    back."""
     defs, use, call = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
     facts, by = {n.node_id for n in nodes if n.head_kind == 'fact'}, {n.node_id: n for n in nodes}
     for n in nodes:
@@ -2029,13 +2039,15 @@ def strangers_home(nodes, groups):
         for name, _no in called:
             use[name].add(s)
             call[s].add(name)
+    defined = {n.node_id: _defines(n) for n in nodes}
     groups, seen, one_rule = [frozenset(g) for g in groups], [], _one_rule(nodes)
     leave = collections.defaultdict(set)        # tables two rules need, one more: groups of their own, those that
     for name, d in defs.items():                # leave one group for the same reason together
         users, home = use[name] - d, [g for g in groups if d <= g]
         if len(d) > 1 and d <= facts and len(home) == 1 and users & home[0]:
+            cases = collections.Counter(defined[s] for s in users)
             for g in groups:
-                if g != home[0] and 2 * len(users & g) > len(users):
+                if g != home[0] and 2 * sum(Fraction(1, cases[defined[s]]) for s in users & g) > len(cases):
                     leave[home[0], g] |= d
     gone = {home: set().union(*(d for (h, _to), d in leave.items() if h == home)) for home, _to in leave}
     leave = [frozenset(d) for (home, _to), d in leave.items() if not one_rule(home - gone[home])]

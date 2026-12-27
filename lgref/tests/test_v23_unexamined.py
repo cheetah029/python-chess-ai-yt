@@ -501,8 +501,52 @@ def test_a_table_two_rules_need_is_a_group_of_its_own():
         beaten(P) :- ~true(cell(1, P))
     """
     assert _groups('strangers_home', text, [(0, 1, 2, 3, 6), (4, 5)]) == [(0, 1), (2, 3, 6), (4, 5)]
-    here = text + "        goal(P, 50) :- other(P, Q) & ~beaten(P) & ~beaten(Q)\n"      # as many users here
+    here = text + "        ahead(P) :- other(P, Q) & ~beaten(P) & ~beaten(Q)\n"         # as many users here
     assert _groups('strangers_home', here, [(0, 1, 2, 3, 6, 7), (4, 5)]) == [(0, 1, 2, 3, 6, 7), (4, 5)]
+
+
+def test_a_definition_written_in_more_cases_has_no_more_votes_for_a_table():
+    """connect_four under `unfold_cases`: the ending written out four times took the numbers from the columns."""
+    text = """
+        other(w, b)
+        other(b, w)
+        goal(P, 100) :- other(P, Q) & beaten(Q)
+        goal(P, 0) :- beaten(P)
+        next(cell(X, P)) :- does(P, flip(X)) & other(P, Q) & true(cell(X, Q))
+        legal(P, flip(X)) :- true(cell(X, Q)) & other(P, Q)
+        beaten(P) :- ~true(cell(1, P))
+    """
+    for case in range(4):
+        text += '        goal(P, %d) :- other(P, Q) & beaten(P) & true(turn(%d))\n' % (case, case)
+    more = (7, 8, 9, 10)
+    # five of seven statements, but one of three definitions, are about the score
+    assert _groups('strangers_home', text, [(0, 1, 2, 3, 6) + more, (4, 5)]) == [(0, 1), (2, 3, 6) + more, (4, 5)]
+    # the same the other way round: written-out cases in the other group do not pull the table out of its own
+    home = [(0, 1, 4, 5), (2, 3, 6) + more]
+    assert _groups('strangers_home', text, home) == home
+    # cases of one definition that lie in two groups share its vote: 2 2/5 of 3 against 3/5
+    split = [(0, 1, 2, 3, 6, 7, 8), (4, 5, 9, 10)]
+    assert _groups('strangers_home', text, split) == [(0, 1), (2, 3, 6, 7, 8), (4, 5, 9, 10)]
+
+
+def test_what_a_statement_is_a_case_of():
+    text = """
+        next(cell(X, P)) :- does(P, mark(X))
+        next(cell(X, P)) :- true(cell(X, P))
+        next(turn(P)) :- true(turn(P))
+        next(over) :- true(over)
+        legal(P, mark(X)) :- true(cell(X, b)) & role(P)
+        legal(P, noop) :- role(P)
+        goal(P, 100) :- won(P)
+        goal(P, 0) :- lost(P)
+        won(P) :- role(P)
+        terminal :- won(P)
+        init(cell(1, b))
+    """
+    got = [v23_order._defines(n) for n in clauses.normalize(parse_infix(text))]
+    assert got == [('next', 'cell'), ('next', 'cell'), ('next', 'turn'), ('next', 'over'), ('legal', 'mark'),
+                   ('legal', 'noop'), ('goal', None), ('goal', None), ('won', None), ('terminal', None),
+                   ('init', 'cell')]
 
 
 def test_tables_that_leave_a_group_for_the_same_reason_stay_together():
