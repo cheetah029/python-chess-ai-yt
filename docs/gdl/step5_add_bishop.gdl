@@ -496,10 +496,10 @@
 
 ; Real bishop teleport rule: enumerate destinations via (file, rank)
 ; pairs. We use file/rank enumeration helpers.
-(<= (file ?f) (file_adj ?f ?other))
-(<= (file h))         ; covers the last file (file_adj is symmetric, so this catches h)
-(<= (rank ?r) (rank_adj ?r ?other))
-(<= (rank 8))         ; covers the last rank
+(<= (file a)) (<= (file b)) (<= (file c)) (<= (file d))
+(<= (file e)) (<= (file f)) (<= (file g)) (<= (file h))
+(<= (rank 1)) (<= (rank 2)) (<= (rank 3)) (<= (rank 4))
+(<= (rank 5)) (<= (rank 6)) (<= (rank 7)) (<= (rank 8))
 
 (<= (legal ?player (move bishop ?ff ?fr ?tf ?tr)) (true (control ?player)) (true (cell ?ff ?fr ?player bishop)) (file ?tf) (rank ?tr) (or (distinct ?ff ?tf) (distinct ?fr ?tr)) (empty ?tf ?tr) (not (enemy_can_reach ?player ?ff ?fr ?tf ?tr)) (not (true (manipulation_freeze ?ff ?fr))) (not (tiny_endgame_forbids (move bishop ?ff ?fr ?tf ?tr))) (not (repetition_forbids ?player (move bishop ?ff ?fr ?tf ?tr))))
 

@@ -63,12 +63,24 @@
 (<= (opponent white black))
 
 ; ---- file ----
+(<= (file a))
+(<= (file b))
+(<= (file c))
+(<= (file d))
+(<= (file e))
+(<= (file f))
+(<= (file g))
 (<= (file h))
-(<= (file ?f) (file_adj ?f ?other))
 
 ; ---- rank ----
+(<= (rank 1))
+(<= (rank 2))
+(<= (rank 3))
+(<= (rank 4))
+(<= (rank 5))
+(<= (rank 6))
+(<= (rank 7))
 (<= (rank 8))
-(<= (rank ?r) (rank_adj ?r ?other))
 
 ; ---- file_adj ----
 (<= (file_adj a b))

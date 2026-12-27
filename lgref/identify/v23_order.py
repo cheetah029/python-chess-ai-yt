@@ -603,6 +603,49 @@ def category_names(forms):
     return out
 
 
+def permissions(forms):
+    """Piece 24: `forms` with the rules that say which moves the pieces allow read as `legal` rules (2026-12-27, #663).
+
+    A description may list the possible moves first and then rule some out: `legal(P, M) :- possible(P, M) &
+    ~repeats(P, M)`. Each rule of `possible` for one kind of move is then a permission under the other conditions of the
+    `legal` rule, and is read so: `legal(P, step(X)) :- ... & ~repeats(P, step(X))`. Everywhere else a positive
+    `possible(P, M)` only says that M is a move somebody may consider, as valid GDL must when a rule speaks of a move that
+    is not made; that says nothing about the rule, and is not read. Read so only if one `legal` rule hands its player and
+    its move, two variables, to the relation, has another condition too, and every rule of the relation is about one kind
+    of move. Without another condition the relation is seen through already (`v23`, rule 1)."""
+    def name(g):
+        return g[0] if isinstance(g, tuple) and g else g
+    found = {}
+    for i, f in enumerate(forms):
+        if f[0] != '<=' or name(f[1]) != 'legal' or len(f) < 4:
+            continue
+        who, move = f[1][1:]
+        if not all(isinstance(x, str) and x.startswith('?') for x in (who, move)) or who == move:
+            continue
+        for g in f[2:]:
+            if g[1:] == (who, move) and g[0].startswith('r:'):
+                found.setdefault(g[0], []).append((i, tuple(x for x in f[2:] if x != g)))
+    out, used = list(forms), collections.Counter(
+        x for f in forms if f[0] == '<=' and name(f[1]) == 'legal' for g in f[2:] for x in _atoms_in((g,), set()))
+    for q, rules in found.items():
+        mine = [i for i, f in enumerate(forms) if name(f[1] if f[0] == '<=' else f) == q]
+        if len(rules) != 1 or used[q] != 1 or not mine or any(
+                forms[i][0] != '<=' or not isinstance(forms[i][1][2], tuple) for i in mine):
+            continue
+        ((bridge, more),) = rules
+        who, move = forms[bridge][1][1:]
+        for i, f in enumerate(forms):
+            if f[0] != '<=':
+                continue
+            head, body = f[1], tuple(g for g in f[2:] if g[0] != q)
+            if i in mine:
+                stands, own = {who: head[1], move: head[2]}, _variables(f, set())
+                stands.update({x: '?#' + x[1:] for x in _variables(more, set()) - {who, move} if x in own})
+                head, body = ('legal',) + head[1:], body + tuple(_put(g, stands) for g in more)
+            out[i] = ('<=', head) + body
+    return out
+
+
 def copies(defs, forms, apart=None):
     """{helper: the one name for it and its copies}: the coarsest classes in which helpers have the same rules once
     every helper is written as its class, so a copy may call the original, itself, or another copy. The renamed rules
@@ -1862,13 +1905,16 @@ def _to_their_users(view, groups):
         for s in live:
             parts[find(s)].add(s)
         for part in parts.values():
-            if g - idle <= part or not part <= helper or any(s in keys for s in part):
+            whole = g - idle <= part
+            if not part <= helper or any(s in keys for s in part):
                 continue
             defined = set().union(*(defs[name_of[s]] for s in part))        # wherever they are
             use = set().union(*(users[name_of[s]] for s in part)) - defined - idle
+            if whole and len(use) != 1:
+                continue
             to = [h for h, q in enumerate(groups) if use and use <= q]
             if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \
-                    and not any(q - idle and q - idle <= defined for q in groups):
+                    and not any(q - idle and q - idle <= defined and not (whole and q == g) for q in groups):
                 moves.append((defined, to[0], use))
     return moved(groups, _following(groups, moves))
 
@@ -1917,7 +1963,8 @@ def with_their_users(view, groups):
     that holds all its users: what "one step in a direction" means belongs with the moves, not with the score it
     was grouped with. The facts of a table are no company, nor is a helper that nothing uses, such as an alias the
     reading sees through: a calculation beside the numbers it uses goes to its users, the numbers stay. A
-    definition that is a whole group stays, and so does a set with a statement about a single move; no single
+    definition that is a whole group stays if two statements or more use it, and so does a set with a statement about
+    a single move; a count that one statement reads off is a part of that statement's rule (2026-12-27). No single
     statement is left. Each round is decided on the groups as given, and rounds follow until nothing changes, or
     until a grouping comes back."""
     seen = []

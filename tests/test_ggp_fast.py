@@ -135,10 +135,24 @@ def test_left_recursion_through_a_cycle_gets_the_whole_closure():
     assert old_moves == [('go', 'n2')]
 
 
-def test_royal_chess_rules_that_cannot_run_forward_are_found():
+def test_rules_that_cannot_run_forward_are_found():
+    """A variable without a range (not valid GDL, #663): only a caller can
+    give it a value. Royal Chess had 37 such relations until #663."""
+    old = os.path.join(ROOT, 'lgref', 'bench', 'frozen', 'before663',
+                       'games', 'corridor.gdl')
+    assert 'clear' in fast.compile_kb(GGPGame.from_file(old)._rules_kb).demand
     program = fast.compile_kb(GGPGame.from_file(ROYAL)._rules_kb)
-    assert {'legal', 'same_rank', 'rook_step', 'empty'} <= program.demand
-    assert 'true' not in program.demand
+    assert program.demand == set()
+
+
+def test_royal_chess_answers_products_on_demand():
+    """Its first position has far more than MANY facts when every rule runs
+    forward, so the products wait for a question (#663)."""
+    game = GGPGame.from_file(ROYAL)
+    assert len(game.legal_moves('white')) == 71
+    assert game._program.products
+    assert {'legal', 'possible', 'royal_after',
+            'empty'} <= game._program.demand
 
 
 def test_legal_moves_are_sorted_so_every_process_agrees():

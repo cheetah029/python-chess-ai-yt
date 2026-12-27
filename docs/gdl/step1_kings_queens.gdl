@@ -63,10 +63,10 @@
 (<= (opponent black white))
 
 ; Every file and every rank: the range of a square's variables.
-(<= (file ?f) (file_adj ?f ?other))
-(<= (file h))
-(<= (rank ?r) (rank_adj ?r ?other))
-(<= (rank 8))
+(<= (file a)) (<= (file b)) (<= (file c)) (<= (file d))
+(<= (file e)) (<= (file f)) (<= (file g)) (<= (file h))
+(<= (rank 1)) (<= (rank 2)) (<= (rank 3)) (<= (rank 4))
+(<= (rank 5)) (<= (rank 6)) (<= (rank 7)) (<= (rank 8))
 
 ; file_adj / rank_adj: adjacency along files (a..h) and ranks (1..8).
 ; Both are unordered pairs of NEIGHBOURING squares (chebyshev-1 along
