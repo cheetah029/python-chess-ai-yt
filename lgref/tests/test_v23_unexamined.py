@@ -51,6 +51,19 @@ def test_it_stays_if_something_there_uses_it_or_if_its_users_are_evenly_spread()
     assert _groups('strangers_home', more, [(0, 1, 2), (3, 5), (4, 6)]) == [(0, 1, 2), (3, 5), (4, 6)]
 
 
+def test_a_definition_that_is_a_whole_group_stays_with_or_without_a_mere_name():
+    """kriegmnk_5_5_4 under `keyword_reads`: a name for `true` beside the 28 lines sent them all to the endings."""
+    text = '''
+        line(W) :- holds(at(1, W)) & holds(at(2, W))
+        line(W) :- holds(at(3, W)) & holds(at(4, W))
+        terminal :- line(x)
+        goal(x, 100) :- line(x)
+        holds(F) :- true(F)
+    '''
+    assert _groups('strangers_home', text, [(0, 1, 4), (2, 3)]) == [(0, 1, 4), (2, 3)]
+    assert _groups('strangers_home', text, [(0, 1), (2, 3), (4,)]) == [(0, 1), (2, 3), (4,)]
+
+
 def test_what_is_left_is_one_rule_however_it_is_written():
     """homestead under `next_helper`: the bonus left its group only when "a building stays" was two statements."""
     text = '''

@@ -1547,13 +1547,14 @@ def strangers_home(nodes, groups):
             use[name].add(s)
             call[s].add(name)
     groups, seen, one_rule = [frozenset(g) for g in groups], [], _one_rule(nodes)
+    mere = _mere_names(nodes)[1]                # no company: a definition with only such beside it is a whole group
     while set(groups) not in seen:
         seen.append(set(groups))
         moves = []
         for name, d in defs.items():
             users, called = use[name] - d, set().union(*(call[s] for s in d)) & set(defs)
             home = [g for g in groups if d <= g]
-            if not users or d <= facts or len(home) != 1 or d == home[0] or users & home[0] \
+            if not users or d <= facts or len(home) != 1 or home[0] - mere <= d or users & home[0] \
                     or any(defs[c] & home[0] - d for c in called):
                 continue
             read = set().union(*(by[s].fluents_read for s in d))
