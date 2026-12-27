@@ -13,6 +13,7 @@ FORM = 'the shape of a GDL term: how many parts it has'
 O, V2, V23, CL, ME = ('lgref/identify/v23_order.py', 'lgref/identify/v2.py', 'lgref/identify/v23.py',
                       'lgref/identify/clauses.py', 'lgref/bench/methods.py')
 LO, RUN = 'lgref/identify/louvain.py', 'docs/paper-a/runs/unexamined/README.md'
+HEADS = 'docs/paper-a/runs/sweep_3c/extra/new_choices.json# "heads_name_only"'
 LIB = "networkx's formula, step for step"
 
 
@@ -104,7 +105,6 @@ ITEMS = [
     (O, "if name.startswith('r:') and not more and f[0] == '<=' and len(uses[name]) == 1:", {
         '1': s('used once: a condition of one rule')}),
     (O, 'return len(heads[0]) if len(heads) == 1 else None', {'1': s(ONE)}),
-    (O, 'def with_twins(grouping, twin, nodes, copies=True):', {'True': s(KEYWORD)}),
     (O, 'def made(groups, moves, alone=lambda left: len(left) == 1):', {
         '1': s('no group is left with a single statement')}),
     (O, 'def moved(groups, moves, alone=lambda left: len(left) == 1):', {
@@ -152,8 +152,6 @@ ITEMS = [
         '1e-07': ('varied', "networkx's default: 0, 1e-10, 1e-5, 1e-3", RUN, '')}),
     (LO, 'level.add_weighted_edges_from(graph.edges(data=weight, default=1))', {'1': s(LIB)}),
     # pieces 20 and 21 (2026-12-26, #660)
-    (ME, 'out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False)', {
-        'False': s(KEYWORD)}),
     (O, 'WRITTEN_OUT = 0.03', {'0.03': ('varied', 'part of choice:o_fold_cases', RUN, '')}),
     (O, 'tables = {k: rows for k, rows in tables.items() if len(rows) > 2}', {
         '2': ('varied', 'part of choice:o_fold_cases', RUN, '')}),
@@ -201,6 +199,49 @@ ITEMS = [
         '1': s('only the order as it is')}),
     (O, "('and',) + tuple(args[i] for i in part) if len(part) > 1 else args[part[0]] for part in self.parts[k]]))", {
         '1': s(MANY)}),
+    # piece 2 and the comparison of heads; keyed by line number until 2026-12-27
+    (O, 'leaf(t[0], slot + ((f, 0),), si)', {'0': s('the name of a term is its place 0')}),
+    (O, 'for i, c in enumerate(t[1:], 1):', {'1': s('arguments are counted from 1 (after the name)')}),
+    (O, "step = (f, 'b') if (f == '<=' and i > 1) or f in UNORDERED else (f, i)", {
+        '1': s('a rule: head, then its conditions, which have no order')}),
+    (O, 'width = len(str(max(len(nodes) - 1, 0)))', {
+        '0': s('the width of the largest rank; an empty description gives 0')}),
+    (O, "return int(a == b or (a.startswith('?') and b.startswith('?'))), 1", {
+        '1': ('varied', 'every place of a conclusion counts the same', HEADS, '')}),
+    (O, 'return 0, 1', {
+        '1': ('varied', 'a place where a name meets a term counts as one disagreeing place', HEADS, '')}),
+    (O, 'open_ = [(len(v), c) for c, v in classes.items() if len(v) > 1]', {'1': s('more than one name looks alike')}),
+    (O, 'return sorted((x for x in names if size[new[x]] == 1 and was[color[x]] > 1), key=new.__getitem__)', {
+        '1': s('told apart from all others, and was not before')}),
+    (O, 'result, text = best(ways[0]), len(ways) > 1 and one_way(ways[0])[0]', {'1': s('there is another way to compare')}),
+    (ME, 'def run(method, nodes, seed=0, **kw):', {'0': s('the default seed; every caller passes its own')}),
+    # pieces 22 and 23, and the repairs of pieces 12 and 16 (2026-12-27, #660)
+    (ME, 'out = v23_order.with_twins(out, inside, nodes, copies=False)', {'False': s(KEYWORD)}),
+    (ME, 'out = v23_order.with_twins(out, v23_order.with_most_users(out, spare, nodes), nodes, copies=False,', {
+        'False': s(KEYWORD)}),
+    (ME, 'out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False,', {
+        'False': s(KEYWORD)}),
+    (ME, 'leaves=False)', {'False': s(KEYWORD)}),
+    (O, 'def with_twins(grouping, twin, nodes, copies=True, leaves=True):', {'True': s(KEYWORD)}),
+    (O, 'if g & set(ends) and len(there) == 1 and len(g - (go := g & set(ends) | facts(g))) > 1:', {
+        '1': s(ONE + '; and no group is left with a single statement')}),
+    (O, 'if len(moves) == 1:', {'1': s(ONE)}),
+    (O, "plain = [f for f in said if len(f) > 2 and all(isinstance(a, str) and a.startswith('?') for a in f[1][1:])", {
+        '2': s(FORM + ': a rule with a condition')}),
+    (O, 'if None not in made and len(made) == len(out) > 1:', {'1': s('a helper with one definition writes out one rule: '
+                                                                  'nothing shows that there was a helper')}),
+    (O, 'def of(names, rules=True):', {'True': s(KEYWORD)}),
+    (O, 'return [i for i, n in enumerate(name) if n in names and (len(whole[i]) > 2 or not rules)]', {
+        '2': s(FORM + ': a rule with a condition')}),
+    (O, "kept = {_head_name(whole[i][1][1]) for i in of({'next', 'init'}, rules=False)", {'False': s(KEYWORD)}),
+    (O, 'alike = {k: Fraction(2 * sum((here & words(k)).values()), sum(here.values()) + sum(words(k).values())) for k in among}', {
+        '2': s("Dice's formula: twice what both say, over what each says")}),
+    (O, "out, changes = {}, of({'next'}, rules=False)", {'False': s(KEYWORD)}),
+    (O, 'rules, helpers = of({n}, rules=False), of((reached({n}) - {n}) & set(unused))', {'False': s(KEYWORD)}),
+    (O, 'rules = of({n}, rules=False)', {'False': s(KEYWORD)}),
+    (O, 'if all(len(k) == 1 for k in same.values()):', {'1': s(ONE)}),
+    (O, 'elif len(rules) == 1 and len(whole[rules[0]]) == 3:', {
+        '1': s('another name has one rule'), '3': s(FORM + ': a rule with one condition')}),
 ]
 
 

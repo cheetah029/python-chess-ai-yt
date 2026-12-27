@@ -1,5 +1,6 @@
 """Pieces 22 and 23 of V2.3 and the two repairs of pieces 12 and 16 (2026-12-27, #660): hand-built cases, the
 development games, and invariance under order and names."""
+import itertools
 import random
 
 import pytest
@@ -380,7 +381,6 @@ def test_a_variable_that_would_be_a_part_of_itself_does_not_fit():
 @pytest.mark.parametrize('flip', [False, True])
 def test_a_helper_is_found_whatever_the_order_of_its_definitions_and_of_distinct(flip):
     defs = ['reach(X, Y) :- near(X, Y) & distinct(X, Y)', 'reach(X, Y) :- jump(X, Y)']
-    want = None
     for one in (defs, defs[::-1]):
         said = 'distinct(Y, X)' if flip else 'distinct(X, Y)'
         text = '\n'.join(one) + '''
@@ -413,3 +413,75 @@ def test_an_unused_relation_that_says_something_of_its_own_is_no_copy():
         free(X) :- place(X)
     """
     assert _read('unused_copies', text)[1] == {}
+
+
+# ---- matching a helper's text: parts without an order, also many of them ------------------------------------------
+
+def _every_order(said, term, put):
+    """What `_matched` must give, by trying every order of the parts."""
+    if isinstance(said, str):
+        ok = said == term or said.startswith('?') and put.get(said, term) == term
+        return [{**put, said: term} if said.startswith('?') else put] if ok else []
+    if not isinstance(term, tuple) or len(said) != len(term) or said[0] != term[0]:
+        return []
+    out = []
+    for order in itertools.permutations(term[1:]) if said[0] in v23_order.UNORDERED else (term[1:],):
+        found = [put]
+        for x, y in zip(said[1:], order):
+            found = [more for one in found for more in _every_order(x, y, one)]
+        out += [one for one in found if one not in out]
+    return out
+
+
+def test_matching_finds_what_trying_every_order_finds():
+    pick, some = random.Random(5), 0
+
+    def term(depth, names):
+        if not depth or pick.random() < .3:
+            return pick.choice(names)
+        return (pick.choice(('and', 'or', 'distinct', 'p', 'q')),) + tuple(
+            term(depth - 1, names) for _ in range(pick.randint(1, 4)))
+    for _ in range(3000):
+        said = term(2, ('?x', '?y', '?z', 'a', 'b'))
+        full = v23_order._put(said, {'?x': pick.choice(('?u', 'a')), '?y': pick.choice(('?v', '?u')), '?z': '?w'})
+
+        def mixed(t):
+            if isinstance(t, str):
+                return t
+            parts = [mixed(x) for x in t[1:]]
+            if t[0] in v23_order.UNORDERED:
+                pick.shuffle(parts)
+            return (t[0], *parts)
+        goal = mixed(full) if pick.random() < .8 else term(2, ('?u', '?v', 'a', 'b'))
+        want, got = _every_order(said, goal, {}), list(v23_order._matched(said, goal, {}))
+        assert len(got) == len(want) and all(one in want for one in got), (said, goal)
+        some += len(got) > 0
+    assert some > 2000
+
+
+@pytest.mark.parametrize('parts', [5, 6, 7, 9])
+def test_a_helper_with_many_alternatives_is_found_in_whatever_order_they_are_written(parts):
+    """Until 2026-12-27 a connective with six parts or more was compared in the written order only. Both definitions
+    have that many: with a short one the rule was found through the short one."""
+    pick = random.Random(parts)
+
+    def either(name):
+        return 'or(%s)' % ', '.join(pick.sample(['%s%d(X, Y)' % (name, k) for k in range(parts)], parts))
+    for _ in range(4):
+        text = """
+            reach(X, Y) :- %s
+            reach(X, Y) :- %s
+            legal(P, look(X)) :- true(at(P, Y)) & ~reach(Y, X)
+            legal(P, go(Y)) :- true(at(P, X)) & %s
+            legal(P, go(Y)) :- true(at(P, X)) & %s
+            sees(P, Y) :- true(at(P, X)) & %s
+            sees(P, Y) :- true(at(P, X)) & %s
+        """ % tuple(either(name) for name in ('near', 'jump') * 3)
+        _forms_, (_new, case) = _read('fold_helpers', text)
+        assert {frozenset(p) for p in case.items()} == {frozenset((3, 4)), frozenset((5, 6))}
+
+
+def test_too_many_like_parts_do_not_match_in_any_order_and_take_no_factorial_time():
+    said = ('distinct', *('?x%d' % k for k in range(12)))
+    assert list(v23_order._matched(said, said, {})) == []
+    assert list(v23_order._matched(said, ('distinct', *reversed(said[1:])), {})) == []

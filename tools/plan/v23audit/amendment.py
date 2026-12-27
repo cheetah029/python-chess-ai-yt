@@ -252,7 +252,9 @@ AMENDMENT = {
         'when the game ends and who wins are one group if they use the same helper; a yes-or-no fact only endings use counts as '
         'part of the ending in a group with two or more endings',
         ['two groups (nine of nine blind verdicts)', 'one group takes in the others', 'such facts never count', 'they always count',
-         'a definition that stood with more endings than it has rules is joined too (until 2026-12-27; kriegtictactoe inline -.10)'],
+         'a definition that stood with more endings than it has rules is joined too (until 2026-12-27; kriegtictactoe inline -.10)',
+         'a helper that only facts of the endings use does not show what the endings rest on (until 884a305; dobutsu_shogi '
+         'inline -.035, drop_shogi_mini inline -.014)'],
         record=SCREEN, limits='a user decision against the blind reviewers'),
     'choice:o_bare_names': _d(
         S, ((O, 'category_names'), (O, '_conditions')),
@@ -315,7 +317,9 @@ AMENDMENT = {
         ['it stays (until 4706df0)', 'names count as users (shared conditions worse)', 'names with constants seen through '
          'too (no gain)', 'no move to a table (Royal Chess mixed)', 'each statement has a vote for a table (until '
          '2026-12-27: connect_four unfold_cases -.042, race_dice guarded_successor -.004)', 'all next rules, and all '
-         'moves, as one definition (the same scores)', 'definitions for helpers too (Royal Chess changes, race_dice -.006)'],
+         'moves, as one definition (the same scores)', 'definitions for helpers too (Royal Chess changes, race_dice -.006)',
+         'any helper used at home holds what it uses (until 884a305: homestead autumn bonus with the round counter)',
+         'nothing holds a helper (line games -.09)'],
         record=NEW, limits='found on Royal Chess; the answer sheets of the shogis and the krieg games support its moves'),
     'choice:o_serve': _d(
         V, ((O, 'serve'),),
@@ -359,6 +363,21 @@ AMENDMENT = {
         ['never (until c483c67)', 'all such names (corridor and race_dice worse)', 'the exception for every name '
          '(breakthrough worse)', 'NAMED from .161 to .231 (the same)'],
         record=NEW, limits='changes no original; found by computing the best possible score of every rewording'),
+    'choice:o_fold_helpers': _d(
+        V, ((O, 'fold_helpers'), (O, '_ways'), (O, '_matched'), (O, '_written_out'), (ME, 'lgref_v23_c3f12l')),
+        'sets of rules that are exactly one rule with a helper written out, while the helper is still defined, are read as '
+        'that rule, from WRITTEN_SETS (2) sets and WRITTEN_OUT (0.03) of the rules with a condition on',
+        ['never (until 884a305)', 'from one set on (tricks_mini regrouped, agreement with the sheet .568 to .560)',
+         'from three sets on (tricks_mini `unfold_cases` stays as written)', 'no least share (Royal Chess: 7 groups change)',
+         'a share from .011 to .100 (the same)', 'helpers that are gone, too (no cutoff parts originals from rewordings)'],
+        record=NEW, limits='changes no original; connect_four `unfold_cases` -.042 (a table needed by two groups equally)'),
+    'choice:o_unused_copies': _d(
+        V, ((O, 'unused_copies'), (O, 'with_most_users'), (ME, 'lgref_v23_c3f12l')),
+        'what nothing in the game uses and what only repeats other statements (a second copy of the changes, another name) '
+        'takes no part in the grouping and is put with the group that has most of what it repeats',
+        ['never (until 884a305)', 'copies of the changes only', 'without comparing the copied conditions exactly '
+         '(statements that repeat nothing were taken)'],
+        record=NEW, limits='changes no original'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',

@@ -67,7 +67,6 @@ TABLE = {
     'lgref/bench/methods.py:899:True': (N, "V2.2's round 5 and pure-only rules are on (set-aside path)", '',
                                         D22 + '## Amendment 8'),
     'lgref/bench/methods.py:900:True': (N, "V2.2's round 6 is on (set-aside path)", '', D22 + '## Amendment 9'),
-    'lgref/bench/methods.py:1305:0': (S, SEED, '', ''),
     'lgref/bench/methods.py:1463:0': (S, SEED, '', ''),
     # ---- lgref/identify/clauses.py
     'lgref/identify/clauses.py:83': (S, ARITY + ' (knows/2, knows/3)', '', ''),
@@ -262,13 +261,6 @@ TABLE.update({
     'lgref/identify/v23.py:1076:1': (S, UNIQUE, '', ''),
     'lgref/identify/v23.py:1079:12': (V, 'link weights are rounded to 12 digits before ties are found, as _DIGITS does (6 and 9 change nothing)', AUDIT + 'digits_6"', ''),
     'lgref/identify/v23.py:1082:1': (S, UNIQUE, '', ''),
-    'lgref/identify/v23_order.py:192:0': (S, 'the name of a term is its place 0', '', ''),
-    'lgref/identify/v23_order.py:193:1': (S, 'arguments are counted from 1 (after the name)', '', ''),
-    'lgref/identify/v23_order.py:194:1': (S, ARITY + ' (a rule: head, then its conditions, which have no order)', '', ''),
-    'lgref/identify/v23_order.py:236:0': (S, 'the width of the largest rank; an empty description gives 0', '', ''),
-    'lgref/identify/v23_order.py:314:1': (V, 'every place of a conclusion counts the same', NEW + 'heads_name_only"', ''),
-    'lgref/identify/v23_order.py:315:1': (V, 'a place where a name meets a term counts as one disagreeing place', NEW + 'heads_name_only"', ''),
-    'lgref/identify/v23_order.py:363:1': (S, UNIQUE + ' (more than one name looks alike)', '', ''),
 })
 # Module constants, by (file, constant name); 'name:value' narrows to one value
 CONSTANTS = {
@@ -291,6 +283,9 @@ CONSTANTS = {
     ('lgref/identify/v23_order.py', 'PARTS_FLOOR'): (
         V, 'a helper is split by subject from 3 different subjects (2, 3 and 4 compared; one input decides)',
         'docs/paper-a/runs/sweep_3c/extra/parts_floor/README.md', ''),
+    ('lgref/identify/v23_order.py', 'WRITTEN_SETS'): (
+        V, 'helpers written out are read back from two sets of rules on; 1, 2 and 3 compared (choice:o_fold_helpers)',
+        'docs/paper-a/runs/unexamined/README.md', ''),
     ('lgref/identify/v23_order.py', 'UNORDERED'): (S, 'the GDL forms whose parts have no order', '', ''),
     ('lgref/identify/v23_order.py', '_STATE'): (S, "the amendment's switch, closed outside V2.3", '', ''),
     ('lgref/identify/v23_order.py', '_KEY_REL'): (S, 'GDL keywords', '', ''),
@@ -576,9 +571,9 @@ NODE_LINES = {
     'lgref/identify/louvain.py:37': ('structural', "networkx's step, unchanged: a node moves only where the gain is larger, neighbours in the graph's order"),
     'lgref/identify/louvain.py:39': ('structural', "networkx's step, unchanged: a node moves only where the gain is larger, neighbours in the graph's order"),
     'lgref/identify/louvain.py:78': ('structural', "networkx's stopping rule, unchanged; its threshold is varied"),
-    'lgref/bench/methods.py:1283': ('structural', 'one set of equal statements for each original; only asked whether any of '
+    'lgref/bench/methods.py:1294': ('structural', 'one set of equal statements for each original; only asked whether any of '
                                     'them qualifies, so their order does not matter'),
-    'lgref/bench/methods.py:1294': ('part of', 'choice:o_within_their_user'),
+    'lgref/bench/methods.py:1305': ('part of', 'choice:o_within_their_user'),
     'lgref/identify/cluster.py:515': ('structural', 'fills a set from every statement: no order'),
     'lgref/identify/v2.py:688': ('part of', 'choice:o_parts_floor'),
     'lgref/identify/v23.py:490': _IDX,

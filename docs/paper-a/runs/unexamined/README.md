@@ -1,6 +1,9 @@
-# What had been left alone, examined (V2.3 after its first freeze was lifted; #648, #660)
+# What had been left alone, examined (V2.3 after its second freeze was lifted; #648, #660)
 
-V2.3 was frozen on 2026-12-26 at 06:20 (ad43cf8) and unfrozen at 12:23 by the user, before any test or held-out result of
+**Names used here.** 12k was frozen first (2026-12-22, e3e9d35). The order-free version was frozen second (2026-12-26, 06:20, method 4706df0) and
+unfrozen the same day; it is "the version of the second freeze" below. The final method is @@F@@.
+
+V2.3 was frozen again on 2026-12-26 at 06:20 (ad43cf8) and unfrozen at 12:23 by the user, before any test or held-out result of
 the runs was read. The reason: two Royal Chess groups were known to be mixed, nobody had asked why, and when asked, the
 cause and a small general fix were found within an hour. Everything seen but not examined to its cause was then listed and
 worked through. The rule since: a flaw is closed only with a checked cause and the fixes tried.
@@ -9,7 +12,7 @@ worked through. The rule since: a flaw is closed only with a checked cause and t
 for one thing only: do the groups change, yes or no (yes on skirmish; for a wider form that was refused, on 14 games). No
 answer sheet and no result was opened, and nothing was chosen by it. After 12:23 no V2.3 was run on them.
 
-## The steps that came out of it (pieces 14 to 21 of `lgref/identify/v23_order.py`)
+## The steps that came out of it (pieces 14 to 23 of `lgref/identify/v23_order.py`)
 
 | piece | what was wrong | found through |
 |---|---|---|
@@ -21,6 +24,8 @@ answer sheet and no result was opened, and nothing was chosen by it. After 12:23
 | 19 `ArgumentOrders` | copies of a helper were found only if both list their arguments in the same order | a fault noted by a review and left open |
 | 20 `fold_cases` | a rule written out for every row of a table counted as many rules | the best possible score of every rewording below 1 was computed: most had .03 to .15 of room |
 | 21 `read_names` | a name for a single condition hid what rules have in common | the same |
+| 22 `fold_helpers` | rules with a helper written out were read as rules of another kind | asking again why `unfold_cases` is below 1 |
+| 23 `unused_copies` | statements that nothing uses, and that only repeat others, pulled the rest of the grouping about | the same for `successor_block` and `guarded_successor` |
 
 Seeing through mere names (`_mere_names`), and counting a rule written in several statements as one (`_one_rule`), are part of 15 to 17.
 
@@ -44,7 +49,7 @@ Seeing through mere names (`_mere_names`), and counting a rule written in severa
 - "Two rules' equal pulled-out conditions: one of the two rewordings must lose" was wrong.
 - "2 mixed groups on Royal Chess, 4% of the statements" rested on one reader for each group; a "0 mixed" of 12:20 on this
   day rested on one seed. The final reading has three readers and all three seeds (below).
-- The deletion test of the first freeze used the old 200-move sampler on 11 of the 18 development games, for every version
+- The deletion test of the second freeze used the old 200-move sampler on 11 of the 18 development games, for every version
   alike. `lgref-v23-freeze.md` had declared a re-measurement. It is done here.
 
 ## Reviews of the code
@@ -64,12 +69,12 @@ confirmations: a variable's name could decide a vote; a definition spread over t
 them; one unrelated statement kept a definition with the endings. Random programs found one more: a near-copy was taken for the helper itself. The last look found an old gap: a
 fact only endings use stayed in a group that was mostly definitions.
 
-The two small repairs made just before the first freeze (4706df0) had not been reviewed by themselves; they were on 12-27. `gather`, which joins the
+The two small repairs made just before the second freeze (4706df0) had not been reviewed by themselves; they were on 12-27. `gather`, which joins the
 pieces of a divided group, left joins out that fit (one case came with that repair): two pieces that can never be joined are now left out
 first, and what was left out is tried again. What remains apart are exact ties. Known limit: if one rule states the same
 condition twice, or a condition and its copy, the deletion test lifts none of that rule's tests; that is safe, no development game
 does it, and the code is shared with the older versions' finished runs, so it stays.
-All repaired; none changes an original game.
+All repaired but the known limits; none changes an original game.
 
 **A grouping that never ends.** Five of twenty random draws of the link weights hung: networkx's Louvain step can move a node between two
 equal communities for ever, by rounding. `lgref/identify/louvain.py` takes the same steps and stops when a state comes back (issue 662).
@@ -82,16 +87,58 @@ and 2; each reader another order; told that all effects of one kind of move are 
 | version | seed 0 | seed 1 | seed 2 |
 |---|---|---|---|
 | before pieces 16 and 17 took their final form | 2 | 2 | 3 |
-| final (78 groups) | 0 | 0 | 0 |
+| final (78 different groups over the three seeds) | 0 | 0 | 0 |
 
 In the final reading Opus and Sonnet called no group mixed; Haiku three (tiny-endgame arithmetic with its position test, twice;
 the turn counter with the table of successors). Readers vary: the two groups that were mixed for two of three in one reading had one
 vote each in the reading before.
 
-## Results of the final method (64b306a)
+## The last scan (2026-12-27, before asking for the freeze a second time)
+
+The user asked for one more look at everything. Two independent AI reviewers read the whole method and all documents; every rewording below 1 was
+examined again. What came out of it:
+
+**A fault in the rewording test that helped V2.3.** Four rewordings (`extract`, `share_condition`, `next_helper`, `legal_helper`) wrote a call without arguments
+as a bare name. V2.3 reads it; every version before it overlooks it. 43 of the 306 rewordings, on 16 games, have such calls. Rewordings are now read back from
+their text, as a file is, and V2.2, C3F and 12k were measured again on the 43 (`rewording_older_reread.json`): 6 scores change for C3F and 12k (mean over the 43: +.006),
+35 for V2.2 (+.014), none for V2.3. At 64b306a this turned 79 better and 3 worse against C3F into 76 and 3, and 192 and 0 against V2.2 into 186 and 0.
+The results below are corrected; the two older rows of this file's history and all tables of earlier versions are not.
+
+**Four steps**, seven weakest rewordings, 18 games, seed 0: 15 better, 1 worse, +.43 in all.
+
+| step | what was wrong | rewordings | originals |
+|---|---|---|---|
+| piece 22 `fold_helpers` | two or more sets of rules that are exactly one rule with a helper written out counted as many rules | tricks_mini `unfold_cases` .890 to .957, race_dice .844 to .864; **connect_four .925 to .883** | none |
+| piece 23 `unused_copies` | a second copy of what the moves change, used by nothing, took part | `successor_block`: race_dice .945, light_cycles_3p .935, drop_shogi_mini .973, dobutsu_shogi .992, homestead .993, breakthrough to 1; `guarded_successor`: race_dice .929, tricks_mini .935 to 1 | none |
+| piece 16, what holds a helper | homestead's autumn bonus stood with the round counter and the ending, because both use "what season is it", as 21 rules do | homestead `inline`, `unfold_cases`, `extract` +.014 each, othello4 `unfold_cases` +.010 | homestead: agreement with the sheet .631 to .643, precision and recall both up |
+| piece 12, endings among other statements | "repeated", written into the endings, kept two of them with the record of positions; and "decided", which only endings use, hid that two groups of endings rest on the same "lost" | `inline`: dobutsu_shogi .932 to .967, drop_shogi_mini .905 to .919 | none |
+
+Royal Chess has the same 70 groups. connect_four `unfold_cases` falls back to where it was before the table votes: after folding, its number table is used by one rule in
+each of two groups. It is still above every older version (.881).
+
+**Tried and refused:**
+
+| form | result |
+|---|---|
+| a table that exactly half of its users need elsewhere leaves | would win connect_four back; breakthrough5 `inline` -.023, two originals regrouped |
+| reading back a helper that is gone, from the same alternatives written out in two rules | natural in peg_solitaire (22% of the rules) and Royal Chess (23%), more than in most rewordings: no cutoff |
+| one set of rules is enough for piece 22 | tricks_mini's own text has one: regrouped, agreement with the sheet .568 to .560 |
+| no least share for piece 22 | Royal Chess has two sets (.9% of its rules): 7 groups change, "which pieces a queen may manipulate" leaves manipulation |
+| cases over a table of two rows, if the rule keeps a variable | 2 better, 2 worse (-.005) |
+| the same, and all other two-row cases if one such rule is found | dobutsu_shogi, race_dice, drop_shogi_mini, homestead `case_split` at 1; othello4 -.057, breakthrough5 -.052, breakthrough -.034: sum -.021 |
+| nothing holds a helper (piece 16) | a line leaves its rows and joins the endings: agreement with the sheet about -.09 on tictactoe, dropthree, kriegtictactoe |
+
+**Why two-row cases cannot all be won.** "White passes while Black is to move, Black passes while White is to move" is what othello4 itself says, and it is also what the rewording
+makes of dobutsu_shogi's "whoever is not to move passes". The words are the same, so a method that reads only the words must treat both alike.
+
+**Repairs from the review of the whole method** (no original and no score changes): pairs that look alike (16 pieces, each with its own owner) took 40 s and more, now
+a few seconds; a table of many like columns was folded in factorial time; deleting one statement of a description with many names for conditions also deleted the name; variables
+in facts. Known limit: a table of seven or more columns that no rule tells apart, whose rows are mirror images of each other, still takes very long.
+
+## Results of the final method (@@F@@)
 
 **Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_final.json`; the first
-form of pieces 14 to 18 is in `rewording_3ec444d.json`):
+form of pieces 14 to 18 is in `rewording_3ec444d.json`; the older versions with the corrected spelling):
 
 | against | better / same / worse | mean |
 |---|---|---|
@@ -107,9 +154,10 @@ form of pieces 14 to 18 is in `rewording_3ec444d.json`):
 helper about the seasons goes to the season table only in the reworded game, which is where the answer sheet has it; without that
 part of piece 16 Royal Chess has mixed groups.
 
-**What is left below 1**, with the best score that any grouping could reach (`ceil`; seed 0):
+**What is left below 1.** "Lowest" is the mean of five seeds. "Best found" is the best score that a search over groupings found at seed 0
+(`ceil`, a script in `.agents/`); it is not proven to be the highest possible, and dropthree `unfold_cases` is above it:
 
-| rewording | games below 1 | lowest | best possible there | why |
+| rewording | games below 1 | lowest | best found there | why |
 |---|---|---|---|---|
 | `unfold_cases` | 12 | kriegtictactoe .842 | .896 | a helper's definitions are written into the rules that use it, and the helper may be gone; tictactoe and dropthree are at what is possible |
 | `inline` | 9 | homestead .893 | .950 | the same with a helper of one definition |
@@ -205,6 +253,20 @@ first clustering of the reworded text, and the later steps raise the score (dobu
 **All five link weights at once**, each times 2 to a random power between -1 and 1: 20 draws, 187 rewordings of the 11 small games, seed 0, before the two
 repairs above. Three draws were stopped as clearly worse. The other 17: mean difference -.0005 to +.0010, 0 to 8 better, 1 to 5 worse, 2 to 9 originals regrouped.
 None is considerably better, so the weights stay.
+
+**Helpers written out: from two sets on, and from 3% of the rules on** (piece 22, `fold_helpers`). Counted on all 324 development descriptions and Royal Chess:
+
+| description | sets of rules | share of the rules with a condition |
+|---|---|---|
+| tricks_mini, original and 14 rewordings | 1 | .037 to .053 |
+| homestead, drop_shogi_mini, dobutsu_shogi `unfold_cases` | 1 | .009 to .030 |
+| Royal Chess | 2 | .010 |
+| tricks_mini, race_dice, dropthree, connect_four `unfold_cases` | 2, 4, 3, 3 | .100 to .214 |
+| all others | 0 | 0 |
+
+So every share from .011 to .100 gives the same groups. One set would regroup tricks_mini's own text (agreement with the sheet .568 to .560); three would leave
+its `unfold_cases` as written (.890 instead of .957). Conditions with `and`, `or` or `distinct` of six parts or more were compared in the written order only until
+2026-12-27, an effect of order that no development description could show (at most two parts); any order is found now, or none if there are more than TRIALS ways.
 
 **Label propagation instead of Louvain** (it had been ahead on an early version): 6 better, 10 worse (-.0014), 11 originals regrouped, one group of a single
 statement. **Leiden**: no original changes, none better, 4 worse (-.0004).

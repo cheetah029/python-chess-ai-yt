@@ -2531,10 +2531,6 @@ def fold_helpers(forms):
             for more in _matched(goals[0], g, put):
                 yield from fits(goals[1:], body[:k] + body[k + 1:], more)
 
-    def ways(goals, body):
-        """How many ways there are at most to find them: conditions of one kind can be taken for each other."""
-        kinds = [collections.Counter((g[0], g[1][0] if len(g) > 1 and isinstance(g[1], tuple) else '') for g in x) for x in (goals, body)]
-        return math.prod(math.perm(kinds[1][kind], n) for kind, n in kinds[0].items())
     found = collections.defaultdict(dict)
     for name, d in defs.items():
         said = [whole[i] for i in d]
@@ -2544,7 +2540,7 @@ def fold_helpers(forms):
                  and len(set(f[1][1:])) == len(f[1]) - 1 and set(f[1][1:]) <= _variables(f[2:], set())]
         for one in plain:                                   # each finds the rule by its own case: all are checked below
             for r, f in enumerate(whole):
-                if r in d or len(f) <= len(one) or ways(one[2:], f[2:]) > ArgumentOrders.TRIALS:
+                if r in d or len(f) <= len(one) or _ways(one[2:], f[2:]) > ArgumentOrders.TRIALS:
                     continue
                 for put, rest in fits(one[2:], f[2:], {}):
                     args = tuple(put[a] for a in one[1][1:])
@@ -2571,30 +2567,40 @@ def fold_helpers(forms):
     return new, case
 
 
+def _ways(goals, body):
+    """How many ways there are at most to find `goals` among the terms `body`: terms of one kind can be taken for each
+    other, and a variable for any term."""
+    if any(isinstance(g, str) and g.startswith('?') for g in goals):
+        return math.perm(len(body), len(goals))
+    kinds = [collections.Counter((g[0], g[1][0] if len(g) > 1 and isinstance(g[1], tuple) else '') for g in x) for x in (goals, body)]
+    return math.prod(math.perm(kinds[1][kind], n) for kind, n in kinds[0].items())
+
+
 def _matched(said, term, put):
-    """Every way to extend `put` (what variables stand for) that makes `said` the term; the parts of `and`, `or` and
-    `distinct` have no order."""
+    """Every way to extend `put` (what variables stand for) that makes `said` the term. The parts of `and`, `or` and
+    `distinct` have no order: each part is looked for among those not yet taken, or, if there are more than
+    `ArgumentOrders.TRIALS` ways, the two do not match, in whatever order they are written."""
     if isinstance(said, str):
         if said == term or said.startswith('?') and put.get(said, term) == term:
             yield {**put, said: term} if said.startswith('?') else put
         return
-    if not isinstance(term, tuple) or len(said) != len(term):
+    if not isinstance(term, tuple) or len(said) != len(term) or said[0] != term[0]:
         return
-    if said[0] in UNORDERED and said[0] == term[0]:
-        orders = itertools.permutations(term[1:]) if len(term) < 7 else (term[1:],)
+    found = [(put, term[1:])]
+    if said[0] not in UNORDERED:
+        for x, y in zip(said[1:], term[1:]):
+            found = [(more, ()) for one, _left in found for more in _matched(x, y, one)]
+    elif _ways(said[1:], term[1:]) > ArgumentOrders.TRIALS:
+        return
     else:
-        orders = (term[1:],)
-        if said[0] != term[0]:
-            return
+        for x in said[1:]:
+            found = [(more, left[:k] + left[k + 1:]) for one, left in found for k, y in enumerate(left)
+                     for more in _matched(x, y, one)]
     done = []
-    for order in orders:
-        found = [put]
-        for x, y in zip(said[1:], order):
-            found = [more for one in found for more in _matched(x, y, one)]
-        for one in found:
-            if one not in done:
-                done.append(one)
-                yield one
+    for one, _left in found:
+        if one not in done:
+            done.append(one)
+            yield one
 
 
 def _written_out(rule, definition):
@@ -2669,7 +2675,7 @@ def unused_copies(forms):
     def as_next(i):
         """The rule as a `next` rule under one action, whichever of the two forms it has; `distinct` only stands for
         "in any order" here: a relation may list the player and the move either way."""
-        (fact, *_more), act = facts(i), [g[1:] for g in whole[i][2:] if g[0] == 'does']
+        fact, act = facts(i)[0], [g[1:] for g in whole[i][2:] if g[0] == 'does']
         if name[i] != 'next':
             act = [tuple(t for t in whole[i][1][1:] if t != fact)]
         return _normal_text(('<=', ('next', fact), ('distinct', *(act[0] if act else ('?#who', '?#what')))) + fixed(i))
