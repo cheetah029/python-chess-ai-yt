@@ -1,0 +1,226 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-14
+# game: property_mini
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, second batch, #560); behaviour checked only by running the engine
+# issue: #560
+index,statement,rules,ambiguous,note
+0,role(red),,,role declaration: no rule
+1,role(blue),,,role declaration: no rule
+2,role(random),,,role declaration: no rule
+3,player(red),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,player(blue),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+5,"opponent(red,blue)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+6,"opponent(blue,red)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+7,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"succ(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"succ(11,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"succ(12,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"succ(13,14)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,"succ(14,15)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,"succ(15,16)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+23,"succ(16,17)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+24,"succ(17,18)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+25,"succ(18,19)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+26,"succ(19,20)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+27,"succ(20,21)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+28,"succ(21,22)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+29,"succ(22,23)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+30,"succ(23,24)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+31,"succ(24,25)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+32,"succ(25,26)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+33,"succ(26,27)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+34,"succ(27,28)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+35,"succ(28,29)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+36,"succ(29,30)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+37,"plus(A,0,A) :- succ(A,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+38,"plus(A,B2,C2) :- succ(B,B2) & plus(A,B,C) & succ(C,C2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+39,"square(0,start)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+40,"square(1,elm)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+41,"square(2,chance)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+42,"square(3,oak)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+43,"square(4,north)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+44,"square(5,tax)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+45,"square(6,jail)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+46,"square(7,pine)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+47,"square(8,south)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+48,"square(9,cedar)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+49,"square(10,gotojail)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+50,"square(11,birch)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+51,"square(12,toll)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+52,"square(13,maple)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+53,"wrap(T,T) :- square(T,X)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+54,"wrap(14,0)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+55,"wrap(15,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+56,"wrap(16,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+57,die(1),rolling,,the die's faces: the rolling rule's content
+58,die(2),rolling,,the die's faces: the rolling rule's content
+59,die(3),rolling,,the die's faces: the rolling rule's content
+60,"street(elm,1)",,,"language (board vocabulary): which square is which property, read by every property rule"
+61,"street(oak,3)",,,"language (board vocabulary): which square is which property, read by every property rule"
+62,"street(pine,7)",,,"language (board vocabulary): which square is which property, read by every property rule"
+63,"street(cedar,9)",,,"language (board vocabulary): which square is which property, read by every property rule"
+64,"street(birch,11)",,,"language (board vocabulary): which square is which property, read by every property rule"
+65,"street(maple,13)",,,"language (board vocabulary): which square is which property, read by every property rule"
+66,"station(north,4)",,,"language (board vocabulary): which square is which property, read by every property rule"
+67,"station(south,8)",,,"language (board vocabulary): which square is which property, read by every property rule"
+68,"site(X,S) :- street(X,S)",,,"language (board vocabulary): which square is which property, read by every property rule"
+69,"site(X,S) :- station(X,S)",,,"language (board vocabulary): which square is which property, read by every property rule"
+70,"price(elm,2)",buying,y,what buying costs
+71,"price(oak,2)",buying,y,what buying costs
+72,"price(pine,3)",buying,y,what buying costs
+73,"price(cedar,3)",buying,y,what buying costs
+74,"price(birch,4)",buying,y,what buying costs
+75,"price(maple,4)",buying,y,what buying costs
+76,"price(north,2)",buying,y,what buying costs
+77,"price(south,2)",buying,y,what buying costs
+78,"colour(elm,brown)",sets,,which streets form a set
+79,"colour(oak,brown)",sets,,which streets form a set
+80,"colour(pine,green)",sets,,which streets form a set
+81,"colour(cedar,green)",sets,,which streets form a set
+82,"colour(birch,blue)",sets,,which streets form a set
+83,"colour(maple,blue)",sets,,which streets form a set
+84,"rent(elm,plain,1)",rent,,"the rent table, by level"
+85,"rent(elm,set,2)",sets,,"the rent table, by level"
+86,"rent(elm,house,4)",houses,,"the rent table, by level"
+87,"rent(oak,plain,1)",rent,,"the rent table, by level"
+88,"rent(oak,set,2)",sets,,"the rent table, by level"
+89,"rent(oak,house,4)",houses,,"the rent table, by level"
+90,"rent(pine,plain,1)",rent,,"the rent table, by level"
+91,"rent(pine,set,3)",sets,,"the rent table, by level"
+92,"rent(pine,house,5)",houses,,"the rent table, by level"
+93,"rent(cedar,plain,1)",rent,,"the rent table, by level"
+94,"rent(cedar,set,3)",sets,,"the rent table, by level"
+95,"rent(cedar,house,5)",houses,,"the rent table, by level"
+96,"rent(birch,plain,2)",rent,,"the rent table, by level"
+97,"rent(birch,set,4)",sets,,"the rent table, by level"
+98,"rent(birch,house,6)",houses,,"the rent table, by level"
+99,"rent(maple,plain,2)",rent,,"the rent table, by level"
+100,"rent(maple,set,4)",sets,,"the rent table, by level"
+101,"rent(maple,house,6)",houses,,"the rent table, by level"
+102,"partner(X,Y) :- colour(X,C) & colour(Y,C) & distinct(X,Y)",sets,,
+103,"fare(one,1)",stations,,station rent: one station or both
+104,"fare(both,3)",stations,,station rent: one station or both
+105,init(control(red)),turns,,red moves first
+106,init(phase(roll)),turns,,
+107,"init(at(red,0))",moving,,both start on Start
+108,"init(at(blue,0))",moving,,both start on Start
+109,"init(cash(red,8))",setup,,the starting coins
+110,"init(cash(blue,8))",setup,,the starting coins
+111,"affords(P,A) :- true(cash(P,N)) & plus(M,A,N)",payments;bankruptcy,y,"whether a player can pay: read by buying, building, redeeming, bail and bankruptcy"
+112,"moneymoves(P) :- gain(P,A)",payments,,
+113,"moneymoves(P) :- lose(P,A)",payments,,
+114,"next(cash(P,N2)) :- true(cash(P,N)) & gain(P,A) & plus(N,A,N2)",payments,,every gain
+115,"next(cash(P,N2)) :- true(cash(P,N)) & lose(P,A) & plus(N2,A,N)",payments,,every payment
+116,"next(cash(P,N)) :- true(cash(P,N)) & ~moneymoves(P)",payments,y,coins persist unless some rule changes them: shared by every rule that moves money
+117,"next(bankrupt(P)) :- lose(P,A) & ~affords(P,A)",bankruptcy,,
+118,terminal :- true(bankrupt(P)),bankruptcy,,
+119,"goal(P,0) :- true(bankrupt(P))",bankruptcy,,
+120,"goal(P,100) :- opponent(P,Q) & true(bankrupt(Q))",bankruptcy,,
+121,"goal(random,0)",,y,the random role's fixed payoff: no rule
+122,"fullset(P,X) :- true(owns(P,X)) & partner(X,Y) & true(owns(P,Y))",sets,,
+123,"legal(P,build(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & fullset(P,X) & ~true(house(X)) & ~true(mortgaged(X)) & affords(P,2)",houses,,
+124,"lose(P,2) :- does(P,build(X))",houses,,
+125,"next(house(X)) :- does(P,build(X))",houses,,
+126,"legal(P,sell(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & true(house(X))",houses,,
+127,"gain(P,1) :- does(P,sell(X))",houses,,
+128,"next(house(X)) :- true(house(X)) & ~does(P,sell(X))",houses,,
+129,"legal(P,mortgage(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & ~true(mortgaged(X)) & ~true(house(X))",mortgages,,
+130,"gain(P,1) :- does(P,mortgage(X))",mortgages,,
+131,"next(mortgaged(X)) :- does(P,mortgage(X))",mortgages,,
+132,"legal(P,redeem(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & true(mortgaged(X)) & affords(P,2)",mortgages,,
+133,"lose(P,2) :- does(P,redeem(X))",mortgages,,
+134,"next(mortgaged(X)) :- true(mortgaged(X)) & ~does(P,redeem(X))",mortgages,,
+135,"legal(P,roll) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P))",rolling,,
+136,"legal(random,throw(N)) :- true(phase(roll)) & die(N)",rolling,,
+137,"rolled(P,T) :- does(P,roll) & does(random,throw(N)) & true(at(P,S)) & plus(S,N,T)",rolling;moving,y,the roll's total: rolling and moving
+138,"next(at(P,S2)) :- rolled(P,T) & wrap(T,S2)",moving,,
+139,"moved(P) :- does(P,roll)",moving,,
+140,"next(at(P,S)) :- true(at(P,S)) & ~moved(P) & ~sent(P)",moving,y,players stay put unless they move or are sent to jail
+141,"landing(P,S) :- true(control(P)) & true(phase(land)) & true(at(P,S))",turns,y,the player to move deals with the square: read by every square's rule
+142,"owned(X) :- true(owns(P,X))",buying,,
+143,"legal(P,buy) :- landing(P,S) & site(X,S) & ~owned(X) & price(X,C) & affords(P,C)",buying,,
+144,"legal(P,decline) :- landing(P,S) & site(X,S) & ~owned(X)",buying,,
+145,"lose(P,C) :- does(P,buy) & true(at(P,S)) & site(X,S) & price(X,C)",buying,,
+146,"next(owns(P,X)) :- does(P,buy) & true(at(P,S)) & site(X,S)",buying,,
+147,"next(owns(P,X)) :- true(owns(P,X))",buying,,
+148,"legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(P,X))",rent,y,one's own property does nothing
+149,"level(X,house) :- true(house(X))",houses,,
+150,"level(X,set) :- true(owns(Q,X)) & fullset(Q,X) & ~true(house(X))",sets,,
+151,"level(X,plain) :- true(owns(Q,X)) & street(X,S) & ~fullset(Q,X)",rent,,
+152,"streetrent(X,R) :- level(X,L) & rent(X,L,R)",rent,y,"a street's rent at its level: plain, set or house"
+153,"legal(P,pay_rent) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & ~true(jailed(Q)) & ~true(mortgaged(X))",rent,,
+154,"legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & true(mortgaged(X))",mortgages;rent,y,a mortgaged property collects no rent
+155,"legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & true(jailed(Q))",jail;rent,y,an owner in jail collects no rent
+156,"dues(P,Q,R) :- true(at(P,S)) & street(X,S) & true(owns(Q,X)) & opponent(P,Q) & streetrent(X,R)",rent,,
+157,"dues(P,Q,R) :- true(at(P,S)) & station(X,S) & true(owns(Q,X)) & opponent(P,Q) & lines(Q,K) & fare(K,R)",stations,,
+158,"lose(P,R) :- does(P,pay_rent) & dues(P,Q,R)",rent,,
+159,"gain(Q,R) :- does(P,pay_rent) & dues(P,Q,R)",rent,,
+160,"lines(Q,both) :- true(owns(Q,north)) & true(owns(Q,south))",stations,,
+161,"lines(Q,one) :- true(owns(Q,X)) & station(X,S) & ~lines(Q,both)",stations,,
+162,"legal(P,pay_tax) :- landing(P,5)",tax,,
+163,"lose(P,2) :- does(P,pay_tax)",tax,,
+164,"legal(P,pay_toll) :- landing(P,12)",tax,,the toll is a second tax square
+165,"lose(P,3) :- does(P,pay_toll)",tax,,the toll is a second tax square
+166,"legal(P,rest) :- landing(P,0)",turns,y,Start does nothing
+167,"legal(P,rest) :- landing(P,6)",turns,y,"Jail, just visiting, does nothing"
+168,card(fine),chance,,the four chance cards
+169,card(jail),chance,,the four chance cards
+170,card(repairs),chance,,the four chance cards
+171,card(birthday),chance,,the four chance cards
+172,"legal(P,draw) :- landing(P,2)",chance,,
+173,"legal(random,draw_card(K)) :- landing(P,2) & card(K)",chance,,
+174,"drew(P,K) :- does(P,draw) & does(random,draw_card(K))",chance,,
+175,"lose(P,2) :- drew(P,fine)",chance,,
+176,"sent(P) :- drew(P,jail)",chance;jail,y,the go-to-jail card
+177,"houses(P,0) :- player(P) & ~builder(P)",chance,,counting houses for the repairs card
+178,"builder(P) :- true(owns(P,X)) & true(house(X))",chance,,counting houses for the repairs card
+179,"houses(P,N) :- builder(P) & housecount(P,N)",chance,,counting houses for the repairs card
+180,"housecount(P,N) :- countfrom(P,elm,A) & countfrom(P,oak,B) & countfrom(P,pine,C) & countfrom(P,cedar,D) & countfrom(P,birch,E) & countfrom(P,maple,F) & plus(A,B,T1) & plus(T1,C,T2) & plus(T2,D,T3) & plus(T3,E,T4) & plus(T4,F,N)",chance,,counting houses for the repairs card
+181,"countfrom(P,X,1) :- true(owns(P,X)) & true(house(X))",chance,,counting houses for the repairs card
+182,"countfrom(P,X,0) :- player(P) & street(X,S) & ~ownshouse(P,X)",chance,,counting houses for the repairs card
+183,"ownshouse(P,X) :- true(owns(P,X)) & true(house(X))",chance,,counting houses for the repairs card
+184,"lose(P,N) :- drew(P,repairs) & houses(P,N) & distinct(N,0)",chance,,
+185,"gain(P,1) :- drew(P,birthday)",chance,,the birthday card
+186,"lose(Q,1) :- drew(P,birthday) & opponent(P,Q)",chance,,the birthday card
+187,"legal(P,go_to_jail) :- landing(P,10)",jail,,
+188,"sent(P) :- does(P,go_to_jail)",jail,,
+189,"next(at(P,6)) :- sent(P)",jail,,
+190,next(jailed(P)) :- sent(P),jail,,
+191,"legal(P,wait) :- true(control(P)) & true(phase(roll)) & true(jailed(P))",jail,,
+192,"legal(P,bail) :- true(control(P)) & true(phase(roll)) & true(jailed(P)) & affords(P,1)",jail,,
+193,"lose(P,1) :- does(P,bail)",jail,,
+194,"freed(P) :- does(P,wait)",jail,,
+195,"freed(P) :- does(P,bail)",jail,,
+196,next(jailed(P)) :- true(jailed(P)) & ~freed(P),jail,,
+197,"onchance :- true(control(P)) & true(phase(land)) & true(at(P,2))",chance,,
+198,"legal(random,noop) :- true(phase(land)) & ~onchance",chance;rolling,y,nature waits unless it throws or draws
+199,"legal(P,noop) :- player(P) & ~true(control(P))",turns,,
+200,"landmove(P) :- does(P,buy)",turns,,
+201,"landmove(P) :- does(P,decline)",turns,,
+202,"landmove(P) :- does(P,pay_rent)",turns,,
+203,"landmove(P) :- does(P,pay_tax)",turns,,
+204,"landmove(P) :- does(P,pay_toll)",turns,,
+205,"landmove(P) :- does(P,rest)",turns,,
+206,"landmove(P) :- does(P,draw)",turns,,
+207,"landmove(P) :- does(P,go_to_jail)",turns,,
+208,endturn(P) :- landmove(P),turns,,
+209,"endturn(P) :- does(P,wait)",jail;turns,y,waiting in jail ends the turn
+210,"next(phase(land)) :- does(P,roll)",turns,,
+211,next(phase(roll)) :- endturn(P),turns,,
+212,"next(phase(roll)) :- does(P,build(X))",houses;turns,y,building does not end the turn
+213,"next(phase(roll)) :- does(P,sell(X))",houses;turns,y,selling does not end the turn
+214,"next(phase(roll)) :- does(P,bail)",jail;turns,y,after bail the turn goes on
+215,"next(phase(roll)) :- does(P,mortgage(X))",mortgages;turns,y,mortgaging does not end the turn
+216,"next(phase(roll)) :- does(P,redeem(X))",mortgages;turns,y,redeeming does not end the turn
+217,"next(control(Q)) :- true(control(P)) & endturn(P) & opponent(P,Q)",turns,,
+218,next(control(P)) :- true(control(P)) & ~endturn(P),turns,,

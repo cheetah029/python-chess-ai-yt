@@ -106,7 +106,7 @@ changes:
       - remove: "afloat(P) :- true(ship(P,X,Y)) & ~true(shot(P,X,Y))\n"
       - remove: "sunk(P) :- role(P) & true(phase(play)) & ~afloat(P)\n"
       - replace: "terminal :- sunk(P)"
-        with: "legal(P,noop) :- true(control(P)) & opponent(P,Q) & ~target(Q)\ntarget(Q) :- cell(X,Y) & ~true(shot(Q,X,Y))"
+        with: "legal(P,noop) :- true(control(P)) & opponent(P,Q) & ~target(Q)\ntarget(Q) :- role(Q) & cell(X,Y) & ~true(shot(Q,X,Y))"
       - remove: "goal(P,100) :- opponent(P,Q) & sunk(Q)\n"
       - remove: "goal(P,0) :- sunk(P)\n"
       - remove: "goal(P,0) :- role(P) & ~sunk(P) & opponent(P,Q) & ~sunk(Q)\n"

@@ -76,7 +76,7 @@ inside(6)
 inside(7)
 
 % ---- blocking: INTERACTS with no_double_double
-clear(P,S) :- true(at(Q,T)) & distinct(P,Q) & distinct(S,T)
+clear(P,S) :- role(P) & succ(R,S) & true(at(Q,T)) & distinct(P,Q) & distinct(S,T)
 
 % ---- no_double_double: INTERACTS with blocking. Staleness must
 %      survive the opponent's turn, or the rule never binds.

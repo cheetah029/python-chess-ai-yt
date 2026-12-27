@@ -104,6 +104,12 @@
 (<= (opponent white black))
 (<= (opponent black white))
 
+; Every file and every rank: the range of a square's variables.
+(<= (file ?f) (file_adj ?f ?other))
+(<= (file h))
+(<= (rank ?r) (rank_adj ?r ?other))
+(<= (rank 8))
+
 (<= (file_adj a b)) (<= (file_adj b c)) (<= (file_adj c d))
 (<= (file_adj d e)) (<= (file_adj e f)) (<= (file_adj f g))
 (<= (file_adj g h))
@@ -114,8 +120,8 @@
 (<= (rank_adj 7 8))
 (<= (rank_adj ?x ?y) (rank_adj ?y ?x))
 
-(<= (same_file ?x ?x))
-(<= (same_rank ?x ?x))
+(<= (same_file ?x ?x) (file ?x))
+(<= (same_rank ?x ?x) (rank ?x))
 
 (<= (king_step ?ff ?fr ?tf ?tr)
     (file_adj ?ff ?tf)
@@ -125,7 +131,7 @@
     (rank_adj ?fr ?tr))
 
 (<= (occupied ?f ?r) (true (cell ?f ?r ?c ?p)))
-(<= (empty ?f ?r) (not (occupied ?f ?r)))
+(<= (empty ?f ?r) (file ?f) (rank ?r) (not (occupied ?f ?r)))
 (<= (enemy_at ?mover ?f ?r)
     (true (cell ?f ?r ?other ?p))
     (opponent ?mover ?other))
@@ -139,7 +145,7 @@
 ; king's move rule carries no such guard, so treating the boulder as
 ; every side's friend blocks non-king captures while leaving the king's
 ; boulder capture legal. (Issue #177 B1.)
-(<= (friend_at ?mover ?f ?r)
+(<= (friend_at ?mover ?f ?r) (role ?mover)
     (true (cell ?f ?r none boulder)))
 
 (<= (pawn_forward white 1 2)) (<= (pawn_forward white 2 3))
@@ -227,7 +233,7 @@
 (<= (allowed_form ?owner knight)
     (true (captured_friendly ?owner knight)))
 ; Return to base is always allowed.
-(<= (allowed_form ?owner base))
+(<= (allowed_form ?owner base) (role ?owner))
 
 ; Transformation legal: queen in base form, picking an allowed
 ; non-base form. Body order matters: allowed_form binds ?new_form
@@ -244,16 +250,16 @@
 ; RULEBOOK_v2 excludes only queens-as-BISHOP from the check (handled by
 ; bishop_like in step 5); rook-form and knight-form queens are ordinary
 ; attackers and must be counted.
-(<= (can_capture_to ?atk queen ?ff ?fr ?mf ?mr)
+(<= (can_capture_to ?atk queen ?ff ?fr ?mf ?mr) (role ?atk)
     (true (queen_form ?ff ?fr rook))
     (rook_step ?ff ?fr ?mf ?mr ?dir1))
-(<= (can_capture_to ?atk queen ?ff ?fr ?tf ?tr)
+(<= (can_capture_to ?atk queen ?ff ?fr ?tf ?tr) (role ?atk)
     (true (queen_form ?ff ?fr rook))
     (rook_step ?ff ?fr ?mf ?mr ?dir1)
     (not (occupied ?mf ?mr))
     (perpendicular ?dir1 ?dir2)
     (sweep_path ?mf ?mr ?tf ?tr ?dir2))
-(<= (can_capture_to ?atk queen ?ff ?fr ?tf ?tr)
+(<= (can_capture_to ?atk queen ?ff ?fr ?tf ?tr) (role ?atk)
     (true (queen_form ?ff ?fr knight))
     (knight_step ?ff ?fr ?tf ?tr))
 
@@ -503,13 +509,13 @@
     (true (cell ?f ?r ?player queen))
     (true (queen_royal ?f ?r)))
 
-(<= (royal_queen_dead ?player)
+(<= (royal_queen_dead ?player) (role ?player)
     (not (royal_queen_alive ?player)))
 
 (<= (alive ?player king)
     (true (cell ?f ?r ?player king)))
 
-(<= (dead ?player king)
+(<= (dead ?player king) (role ?player)
     (not (alive ?player king)))
 
 (<= (lost ?player)

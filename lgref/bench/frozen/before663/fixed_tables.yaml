@@ -1,0 +1,118 @@
+# The entries of references/fixed_tables.yaml for the nine games changed by #663, as they were before it. Read only
+# under catalog.as_of('before663').
+fixed_tables:
+  corridor:
+    inside: {verdict: rule, why: "the corridor limit IS the boundary rule (squares 0-7); not geometry any other rule\
+  \ needs"}
+    plus2: {verdict: language, why: "arithmetic: two steps along the corridor"}
+    succ: {verdict: language, why: "successor table: the corridor's geometry"}
+  othello4:
+    after: {verdict: language, why: "counting order over the squares (scoring arithmetic)"}
+    delta: {verdict: language, why: "board geometry: the eight directions"}
+    fewer: {verdict: language, why: "counting comparison"}
+    index: {verdict: language, why: "board coordinates"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    shift: {verdict: language, why: "board geometry: one step along a direction"}
+    step: {verdict: language, why: "board geometry: the square one step away"}
+    succ: {verdict: language, why: "successor table: geometry and counting"}
+  skirmish:
+    close: {verdict: language, why: "board geometry: adjacent coordinates"}
+    coord: {verdict: language, why: "board coordinates"}
+    kingstep: {verdict: rule, why: "how the guard moves (one square in any direction): the guard's movement rule, not\
+  \ shared geometry"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    succ: {verdict: language, why: "successor table: geometry"}
+  dotsboxes_2x2:
+    bounds: {verdict: language, why: "board geometry: the four lines around a box"}
+    box: {verdict: language, why: "board geometry: the boxes"}
+    line: {verdict: language, why: "board geometry: the lines"}
+    more: {verdict: language, why: "counting comparison"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    plus2: {verdict: language, why: "counting arithmetic"}
+    succ: {verdict: language, why: "successor table: counting"}
+  drop_shogi_mini:
+    barred: {verdict: rule, why: "a soldier may not be dropped on its far row: the dropping rule's content"}
+    base: {verdict: rule, why: "a captured captain returns to the hand as a soldier: the hand rule's content"}
+    code: {verdict: language, why: "vocabulary: a name for each piece, to record positions"}
+    count: {verdict: language, why: "successor table: counting pieces in hand and repetitions"}
+    farrow: {verdict: rule, why: "which row promotes a soldier and bars its drop: the promotion and dropping rules' content"}
+    forward: {verdict: language, why: "board geometry: forward for each side"}
+    kingstep: {verdict: rule, why: "one step in any direction: the chief's and the captain's move"}
+    near: {verdict: language, why: "board geometry: the next row or column either way"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    square: {verdict: language, why: "board coordinates: the twelve squares"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}
+    two: {verdict: language, why: "board geometry: two rows or columns apart"}
+  dobutsu_shogi:
+    base: {verdict: rule, why: "a captured hen returns to the hand as a chick: the hand rule's content"}
+    code: {verdict: language, why: "vocabulary: a name for each piece, to record positions"}
+    count: {verdict: language, why: "successor table: counting pieces in hand"}
+    diagstep: {verdict: language, why: "board geometry: one step diagonally"}
+    farrow: {verdict: rule, why: "which row promotes a chick and wins by the try: the promotion and try rules' content"}
+    forward: {verdict: language, why: "board geometry: forward for each side"}
+    near: {verdict: language, why: "board geometry: the next row or column either way"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    orthstep: {verdict: language, why: "board geometry: one step along a row or a column"}
+    reach: {verdict: rule, why: "how each kind of piece moves: the movement rules themselves"}
+    square: {verdict: language, why: "board coordinates: the twelve squares"}
+    succ: {verdict: language, why: "board geometry: the next row or column"}
+  liarsdice_mini:
+    below: {verdict: language, why: "counting order over the bid ranks"}
+    face: {verdict: rule, why: "the faces a die shows and a bid names: rolling and bidding"}
+    less: {verdict: language, why: "counting order: the next rank"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    order: {verdict: rule, why: "the ranking of bids: the raising rule itself"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    quantity: {verdict: rule, why: "a bid names 1 or 2 dice: the bidding rule's content"}
+  property_mini:
+    card: {verdict: rule, why: "the four chance cards: the chance rule's content"}
+    colour: {verdict: rule, why: "which streets form a set: the set rule's content"}
+    die: {verdict: rule, why: "the die shows 1, 2 or 3: the rolling rule's content"}
+    fare: {verdict: rule, why: "station rent for one station or both: the station rule's content"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    partner: {verdict: rule, why: "the other street of a set: the set rule"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    plus: {verdict: language, why: "addition, defined from the successor table"}
+    price: {verdict: rule, why: "what each property costs: the buying rule's content"}
+    rent: {verdict: rule, why: "the rent by street and level: the rent, set and house rules"}
+    site: {verdict: language, why: "board vocabulary: the squares that are properties"}
+    square: {verdict: language, why: "board coordinates: the fourteen squares of the ring"}
+    station: {verdict: language, why: "board vocabulary: which square is which station"}
+    street: {verdict: language, why: "board vocabulary: which square is which street"}
+    succ: {verdict: language, why: "successor table: coins and squares"}
+    wrap: {verdict: language, why: "board geometry: the ring closes after square 13"}
+  monopoly:
+    advance: {verdict: rule, why: "where each advance card sends the player: the card rule's content"}
+    bit: {verdict: language, why: "a carry: 0 or 1"}
+    building_value: {verdict: rule, why: "houses and hotels at their purchase price: the time limit's count"}
+    card: {verdict: rule, why: "the cards of each deck"}
+    collect: {verdict: rule, why: "what each money card pays"}
+    deck_at: {verdict: rule, why: "which squares draw from which deck"}
+    dice_rent: {verdict: rule, why: "4 or 10 times the dice: the utility rent"}
+    die: {verdict: rule, why: "the faces of a die: the dice rule's content"}
+    digit: {verdict: language, why: "the decimal digits"}
+    dsum: {verdict: language, why: "adding two digits with a carry"}
+    fee: {verdict: rule, why: "what each fee card charges"}
+    follows: {verdict: language, why: "board geometry: the next square clockwise"}
+    house_price: {verdict: rule, why: "the house price of each colour group"}
+    house_refund: {verdict: rule, why: "half the house price: what a building sells back for"}
+    increment: {verdict: rule, why: "the raises allowed in an auction: 1, 10 or 100"}
+    kind: {verdict: rule, why: "the railroads and utilities"}
+    lot: {verdict: rule, why: "the lots and their colour groups"}
+    more: {verdict: language, why: "counting order"}
+    mortgage_value: {verdict: rule, why: "the mortgage value of each property"}
+    nearest: {verdict: rule, why: "what each nearest card looks for"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    plus: {verdict: language, why: "addition, defined from the successor table"}
+    price: {verdict: rule, why: "the printed price of each property"}
+    purchasable: {verdict: rule, why: "the squares that can be bought"}
+    railroad_rent: {verdict: rule, why: "the railroad rent by the number held"}
+    rent: {verdict: rule, why: "the printed rents of each lot"}
+    repair: {verdict: rule, why: "what each repair card charges a house and a hotel"}
+    repairs: {verdict: rule, why: "the repair cards"}
+    step: {verdict: language, why: "board geometry: the next square clockwise, go after Boardwalk"}
+    succ: {verdict: language, why: "successor table: counting"}
+    tax: {verdict: rule, why: "what each tax square charges"}
+    unmortgage_price: {verdict: rule, why: "the mortgage value plus 10%, rounded up"}
+    utility_times: {verdict: rule, why: "the utility multiplier by the number held"}

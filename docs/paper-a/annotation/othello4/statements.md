@@ -77,7 +77,7 @@ A 4x4 board. The four centre squares start filled: white on (2,2) and (3,3), bla
  65  level :- discs(black,N) & discs(white,N)
  66  terminal :- ~canplace(black) & ~canplace(white)
  67  goal(P,100) :- ahead(P)
- 68  goal(P,50) :- level
+ 68  goal(P,50) :- role(P) & level
  69  goal(P,0) :- opponent(P,Q) & ahead(Q)
  70  init(cell(2,2,white))
  71  init(cell(3,3,white))

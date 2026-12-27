@@ -32,7 +32,7 @@ Two tokens on a corridor of squares 0 to 7: white starts on 0, black on 2; white
  20  inside(5)
  21  inside(6)
  22  inside(7)
- 23  clear(P,S) :- true(at(Q,T)) & distinct(P,Q) & distinct(S,T)
+ 23  clear(P,S) :- role(P) & succ(R,S) & true(at(Q,T)) & distinct(P,Q) & distinct(S,T)
  24  next(stale(P)) :- does(P,step(2))
  25  next(stale(P)) :- does(P,wait) & true(stale(P))
  26  next(fresh(P)) :- does(P,step(1))

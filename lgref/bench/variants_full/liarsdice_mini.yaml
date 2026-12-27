@@ -69,8 +69,8 @@ changes:
   kind: coverage
   summary: 'Nobody bids: with no bid on the table the player to move can only pass (PASS), and since a call needs a bid, play is passing for ever. The raising rule is unchanged but never applies.'
   edits:
-  - replace: legal(P,bid(Q,F)) :- true(control(P)) & quantity(Q) & face(F) & ~true(last(Q2,F2,R))
-    with: legal(P,noop) :- true(control(P)) & ~true(last(Q2,F2,R))
+  - replace: legal(P,bid(Q,F)) :- true(control(P)) & quantity(Q) & face(F) & ~bidmade
+    with: legal(P,noop) :- true(control(P)) & ~bidmade
   - remove: 'quantity(1)
 
       '
@@ -213,7 +213,9 @@ changes:
   - remove: 'goal(P,0) :- true(called(C)) & true(last(Q,F,P)) & ~honest
 
       '
-  - remove: 'goal(P,0) :- player(P) & ~true(called(C))
+  - remove: 'doubted :- true(called(C))
+
+      goal(P,0) :- player(P) & ~doubted
 
       '
   probes:

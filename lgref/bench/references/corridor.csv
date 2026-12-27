@@ -3,7 +3,7 @@
 # game: corridor
 # how: converted mechanically from the head-predicate labels in lgref/identify/testgames/ground_truth.py; those labels were written by Claude and have been scored against before
 # issue: #347
-# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction; 2026-12-15 (#579): the missing goal values added at the end of the description, in the ending rule
+# revised: 2026-11-27 (#363): geometry and arithmetic statements unassigned (language, not rules), at the user's instruction; 2026-12-15 (#579): the missing goal values added at the end of the description, in the ending rule; 2026-12-27 (#663): valid GDL: every variable gets a value from a positive condition
 index,statement,rules,ambiguous,note
 0,role(white),,,
 1,role(black),,,
@@ -28,7 +28,7 @@ index,statement,rules,ambiguous,note
 20,inside(5),boundary,,
 21,inside(6),boundary,,
 22,inside(7),boundary,,
-23,"clear(P,S) :- true(at(Q,T)) & distinct(P,Q) & distinct(S,T)",blocking,,
+23,"clear(P,S) :- role(P) & succ(R,S) & true(at(Q,T)) & distinct(P,Q) & distinct(S,T)",blocking,,
 24,"next(stale(P)) :- does(P,step(2))",tempo,,
 25,"next(stale(P)) :- does(P,wait) & true(stale(P))",tempo,,
 26,"next(fresh(P)) :- does(P,step(1))",tempo,,

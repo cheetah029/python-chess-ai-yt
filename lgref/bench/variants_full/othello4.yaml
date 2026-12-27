@@ -244,7 +244,7 @@ changes:
       scored -- no role has a goal value. Play is unchanged.
     edits:
       - remove: "goal(P,100) :- ahead(P)\n"
-      - remove: "goal(P,50) :- level\n"
+      - remove: "goal(P,50) :- role(P) & level\n"
       - remove: "goal(P,0) :- opponent(P,Q) & ahead(Q)\n"
     probes:
       - id: a_no_payoff

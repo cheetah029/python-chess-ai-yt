@@ -1,0 +1,85 @@
+% ============================================================
+% Liar's dice, mini -- Paper A HELD-OUT game (second batch, #560),
+% GDL-II (hidden information and a random role), infix HRF. Written
+% on 2026-12-14 and never grouped by any method before V2.3's freeze
+% (the bench refuses it).
+%
+% Two players, left and right, each have one die with faces 1, 2 and 3.
+% First nature (the random role) rolls both dice; each player sees only
+% their own. Then they take turns, left first, bidding on both dice
+% together: a bid "at least Q dice show F" names a quantity Q (1 or 2)
+% and a face F. Each bid must be higher than the last: a greater
+% quantity, or the same quantity and a greater face. The first move
+% must be a bid; after that the player to move either raises the bid or
+% calls the last bid a lie. When a bid is called, both dice are shown:
+% if at least Q dice show F, the bidder wins (100) and the caller loses
+% (0); otherwise the caller wins and the bidder loses.
+% ============================================================
+
+role(left)
+role(right)
+role(random)
+player(left)
+player(right)
+opponent(left,right)
+opponent(right,left)
+
+face(1)
+face(2)
+face(3)
+quantity(1)
+quantity(2)
+order(1,1,1)
+order(1,2,2)
+order(1,3,3)
+order(2,1,4)
+order(2,2,5)
+order(2,3,6)
+less(1,2)
+less(2,3)
+less(3,4)
+less(4,5)
+less(5,6)
+below(A,B) :- less(A,B)
+below(A,C) :- less(A,B) & below(B,C)
+
+init(rolling)
+
+legal(random,roll(A,B)) :- true(rolling) & face(A) & face(B)
+legal(P,noop) :- player(P) & true(rolling)
+legal(random,noop) :- ~true(rolling)
+next(die(left,A)) :- does(random,roll(A,B))
+next(die(right,B)) :- does(random,roll(A,B))
+next(die(P,F)) :- true(die(P,F))
+sees(left,mine(A)) :- does(random,roll(A,B))
+sees(right,mine(B)) :- does(random,roll(A,B))
+next(control(left)) :- true(rolling)
+
+legal(P,bid(Q,F)) :- true(control(P)) & quantity(Q) & face(F) & ~true(last(Q2,F2,R))
+legal(P,bid(Q,F)) :- true(control(P)) & true(last(Q2,F2,R)) & order(Q2,F2,K2) & order(Q,F,K) & below(K2,K)
+next(last(Q,F,P)) :- does(P,bid(Q,F))
+next(last(Q,F,R)) :- true(last(Q,F,R)) & ~bidding
+bidding :- does(P,bid(Q,F))
+sees(P,heard(Q,F)) :- opponent(P,R) & does(R,bid(Q,F))
+
+legal(P,call) :- true(control(P)) & true(last(Q,F,R))
+next(called(P)) :- does(P,call)
+sees(P,shown(F)) :- opponent(P,R) & does(Q,call) & true(die(R,F))
+sees(P,called) :- opponent(P,R) & does(R,call)
+
+legal(P,noop) :- opponent(P,R) & true(control(R))
+next(control(R)) :- true(control(P)) & opponent(P,R)
+
+count(F,2) :- true(die(left,F)) & true(die(right,F))
+count(F,1) :- true(die(left,F)) & true(die(right,G)) & distinct(F,G)
+count(F,1) :- true(die(left,G)) & true(die(right,F)) & distinct(F,G)
+honest :- true(last(1,F,R)) & count(F,N)
+honest :- true(last(2,F,R)) & count(F,2)
+
+terminal :- true(called(P))
+goal(P,100) :- true(called(C)) & true(last(Q,F,P)) & honest
+goal(P,0) :- true(called(P)) & honest
+goal(P,100) :- true(called(P)) & ~honest
+goal(P,0) :- true(called(C)) & true(last(Q,F,P)) & ~honest
+goal(P,0) :- player(P) & ~true(called(C))
+goal(random,0)

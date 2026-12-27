@@ -1,0 +1,463 @@
+# Full-coverage reference variants for Dobutsu shogi (Paper A development set,
+# batch 3, #578).
+# at(X,Y,P,K): P's piece of kind K (lion, giraffe, elephant, chick, hen) on
+# (X,Y); hand(P,K,N); control(P); seen(pos(...),N): a position seen N
+# times before.
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: dobutsu_shogi
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #578'
+rules:
+- alternation
+- capturing
+- chick
+- dropping
+- elephant
+- giraffe
+- hand
+- lion
+- lion_capture
+- moving
+- no_move_loss
+- promotion
+- repetition
+- try
+targeted: {}
+not_covered: {}
+changes:
+- id: full_no_king
+  rule: lion
+  kind: coverage
+  summary: The lion cannot move. It stays on the board, since catching it is what the game is about (the placement convention), and so it can never make the try.
+  edits:
+  - remove: 'reach(P,lion,X,Y,X2,Y2) :- role(P) & orthstep(X,Y,X2,Y2)
+
+      '
+  - remove: 'reach(P,lion,X,Y,X2,Y2) :- role(P) & diagstep(X,Y,X2,Y2)
+
+      '
+  probes:
+  - id: a_king_stays
+    role: changed
+    says: south's lion may not step to (1,2)
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - legal: south move(2,1,1,2)
+      is: false
+  - id: b_orth_unchanged
+    role: unchanged
+    says: south's giraffe may step forward
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - legal: south move(3,1,3,2)
+- id: full_no_orth
+  rule: giraffe
+  kind: coverage
+  summary: 'There is no giraffe: the giraffes are not on the board at the start, and a giraffe (dropped, or in a probe) cannot move.'
+  edits:
+  - remove: 'init(at(3,1,south,giraffe))
+
+      '
+  - remove: 'init(at(1,4,north,giraffe))
+
+      '
+  - remove: 'reach(P,giraffe,X,Y,X2,Y2) :- role(P) & orthstep(X,Y,X2,Y2)
+
+      '
+  probes:
+  - id: a_orth_cannot_move
+    role: changed
+    says: south's giraffe may not move
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - legal: south move(3,1,3,2)
+      is: false
+  - id: b_king_unchanged
+    role: unchanged
+    says: south's lion may step to (1,2)
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - legal: south move(2,1,1,2)
+- id: full_no_diag
+  rule: elephant
+  kind: coverage
+  summary: 'There is no elephant: the elephants are not on the board at the start, and an elephant cannot move.'
+  edits:
+  - remove: 'init(at(1,1,south,elephant))
+
+      '
+  - remove: 'init(at(3,4,north,elephant))
+
+      '
+  - remove: 'reach(P,elephant,X,Y,X2,Y2) :- role(P) & diagstep(X,Y,X2,Y2)
+
+      '
+  probes:
+  - id: a_diag_cannot_move
+    role: changed
+    says: south's elephant may not step to (2,2)
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - legal: south move(1,1,2,2)
+      is: false
+  - id: b_king_unchanged
+    role: unchanged
+    says: south's lion may step to (2,2)
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - legal: south move(2,1,2,2)
+- id: full_no_pawn
+  rule: chick
+  kind: coverage
+  summary: 'There is no chick: the chicks are not on the board at the start, and a chick cannot move (so none is ever promoted).'
+  edits:
+  - remove: 'init(at(2,2,south,chick))
+
+      '
+  - remove: 'init(at(2,3,north,chick))
+
+      '
+  - remove: 'reach(P,chick,X,Y,X,Y2) :- forward(P,Y,Y2) & square(X,Y2)
+
+      '
+  probes:
+  - id: a_pawn_cannot_move
+    role: changed
+    says: south's chick may not take north's chick
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - legal: south move(2,2,2,3)
+      is: false
+  - id: b_king_unchanged
+    role: unchanged
+    says: south's lion may step to (1,2)
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - legal: south move(2,1,1,2)
+- id: full_no_promotion
+  rule: promotion
+  kind: coverage
+  summary: A chick reaching the far row stays a chick (and can then no longer move); a hen, where there is one, cannot move.
+  edits:
+  - remove: 'promotes(P,X,Y,X2,Y2) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,chick)) & farrow(P,Y2)
+
+      '
+  - replace: next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & ~promotes(P,X,Y,X2,Y2)
+    with: next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K))
+  - remove: 'next(at(X2,Y2,P,hen)) :- promotes(P,X,Y,X2,Y2)
+
+      '
+  - remove: 'reach(P,hen,X,Y,X2,Y2) :- role(P) & orthstep(X,Y,X2,Y2)
+
+      '
+  - remove: 'reach(P,hen,X,Y,X2,Y2) :- forward(P,Y,Y2) & near(X,X2) & square(X2,Y2) & square(X,Y)
+
+      '
+  probes:
+  - id: a_stays_pawn
+    role: changed
+    says: a chick taking on the far row stays a chick
+    state: at(1,1,south,elephant) at(1,3,south,chick) at(1,4,north,giraffe) at(2,1,south,lion) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    play: south=move(1,3,1,4) north=noop
+    expect:
+    - holds: at(1,4,south,chick)
+  - id: b_capture_unchanged
+    role: unchanged
+    says: the giraffe it takes goes to south's hand
+    state: at(1,1,south,elephant) at(1,3,south,chick) at(1,4,north,giraffe) at(2,1,south,lion) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    play: south=move(1,3,1,4) north=noop
+    expect:
+    - holds: hand(south,giraffe,1)
+- id: full_no_moving
+  rule: moving
+  kind: coverage
+  summary: 'No piece is ever moved: a player may only drop from the hand, or pass (PASS). With empty hands both pass, and the starting position occurs a third time, which draws.'
+  edits:
+  - replace: legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)
+    with: legal(P,noop) :- true(control(P))
+  - remove: 'vacated(X,Y) :- does(P,move(X,Y,X2,Y2))
+
+      '
+  - remove: 'next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & ~promotes(P,X,Y,X2,Y2)
+
+      '
+  probes:
+  - id: a_only_pass
+    role: changed
+    says: at the start south can only pass
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - moves: south
+      are: noop
+  - id: b_drop_unchanged
+    role: unchanged
+    says: a giraffe in hand may still be dropped
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,1)
+    expect:
+    - legal: south drop(giraffe,1,2)
+- id: full_no_capturing
+  rule: capturing
+  kind: coverage
+  summary: 'No piece is captured: a piece may not move onto an enemy piece. The lion is never taken, so the game ends only by the try, repetition or a player with no move.'
+  edits:
+  - replace: legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)
+    with: legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~occupied(X2,Y2)
+  - replace: canmove(P) :- true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)
+    with: canmove(P) :- true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~occupied(X2,Y2)
+  - remove: 'vacated(X2,Y2) :- does(P,move(X,Y,X2,Y2))
+
+      '
+  - remove: 'taken(P,K) :- does(P,move(X,Y,X2,Y2)) & opponent(P,Q) & true(at(X2,Y2,Q,K))
+
+      '
+  probes:
+  - id: a_no_capture
+    role: changed
+    says: south's chick may not take north's chick
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - legal: south move(2,2,2,3)
+      is: false
+  - id: b_empty_square_unchanged
+    role: unchanged
+    says: south's lion may step onto an empty square
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - legal: south move(2,1,1,2)
+- id: full_no_hand
+  rule: hand
+  kind: coverage
+  summary: 'Captured pieces do not go into the hand: they leave the game, and the hands stay empty.'
+  edits:
+  - remove: 'base(giraffe,giraffe)
+
+      '
+  - remove: 'base(elephant,elephant)
+
+      '
+  - remove: 'base(chick,chick)
+
+      '
+  - remove: 'base(hen,chick)
+
+      '
+  - remove: 'gains(P,B) :- taken(P,K) & base(K,B)
+
+      '
+  - remove: 'next(hand(P,B,M)) :- gains(P,B) & true(hand(P,B,N)) & count(N,M)
+
+      '
+  - remove: 'handchange(P,B) :- gains(P,B)
+
+      '
+  probes:
+  - id: a_hand_stays_empty
+    role: changed
+    says: after taking north's chick south holds no chick
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    play: south=move(2,2,2,3) north=noop
+    expect:
+    - holds: hand(south,chick,0)
+  - id: b_capture_unchanged
+    role: unchanged
+    says: north's chick is gone and south's chick stands on (2,3)
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    play: south=move(2,2,2,3) north=noop
+    expect:
+    - holds: at(2,3,north,chick)
+      is: false
+    - holds: at(2,3,south,chick)
+- id: full_no_dropping
+  rule: dropping
+  kind: coverage
+  summary: 'Pieces in hand are never dropped: they stay in the hand for good.'
+  edits:
+  - remove: 'legal(P,drop(K,X,Y)) :- true(control(P)) & true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y)
+
+      '
+  - remove: 'next(at(X,Y,P,K)) :- does(P,drop(K,X,Y))
+
+      '
+  - remove: 'next(hand(P,K,M)) :- does(P,drop(K,X,Y)) & true(hand(P,K,N)) & count(M,N)
+
+      '
+  - remove: 'handchange(P,K) :- does(P,drop(K,X,Y))
+
+      '
+  - remove: 'canmove(P) :- true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y)
+
+      '
+  probes:
+  - id: a_no_drop
+    role: changed
+    says: a giraffe in hand may not be dropped
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,1)
+    expect:
+    - legal: south drop(giraffe,1,2)
+      is: false
+  - id: b_capture_to_hand_unchanged
+    role: unchanged
+    says: a captured chick still goes to the hand
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    play: south=move(2,2,2,3) north=noop
+    expect:
+    - holds: hand(south,chick,1)
+- id: full_no_alternation
+  rule: alternation
+  kind: coverage
+  summary: 'The player who has the move keeps it: south moves every turn and north only waits.'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & opponent(P,Q)
+    with: next(control(P)) :- true(control(P))
+  probes:
+  - id: a_south_keeps_move
+    role: changed
+    says: after south moves, south has the move again
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    play: south=move(2,1,1,2) north=noop
+    expect:
+    - holds: control(south)
+  - id: b_move_unchanged
+    role: unchanged
+    says: the lion stands on (1,2)
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    play: south=move(2,1,1,2) north=noop
+    expect:
+    - holds: at(1,2,south,lion)
+- id: full_no_repetition
+  rule: repetition
+  kind: coverage
+  summary: No record of positions is kept and a repeated position never draws.
+  edits:
+  - remove: 'sq(X,Y,C) :- true(at(X,Y,P,K)) & code(P,K,C)
+
+      '
+  - remove: 'sq(X,Y,e) :- square(X,Y) & ~occupied(X,Y)
+
+      '
+  - remove: 'position(pos(A,B,C,D,E,F,G,H,I,J,K,L,O1,D1,P1,O2,D2,P2,P)) :- sq(1,1,A) & sq(2,1,B) & sq(3,1,C) & sq(1,2,D) & sq(2,2,E) & sq(3,2,F) & sq(1,3,G) & sq(2,3,H) & sq(3,3,I) & sq(1,4,J) & sq(2,4,K) & sq(3,4,L) & true(hand(south,giraffe,O1)) & true(hand(south,elephant,D1)) & true(hand(south,chick,P1)) & true(hand(north,giraffe,O2)) & true(hand(north,elephant,D2)) & true(hand(north,chick,P2)) & true(control(P))
+
+      '
+  - remove: 'recorded(S) :- true(seen(S,N))
+
+      '
+  - remove: 'next(seen(S,1)) :- position(S) & ~recorded(S)
+
+      '
+  - remove: 'next(seen(S,2)) :- position(S) & true(seen(S,1))
+
+      '
+  - remove: 'next(seen(S,N)) :- true(seen(S,N)) & ~position(S)
+
+      '
+  - remove: 'repeated :- position(S) & true(seen(S,2))
+
+      '
+  - remove: 'terminal :- repeated
+
+      '
+  - remove: 'goal(P,50) :- role(P) & repeated & ~decided
+
+      '
+  probes:
+  - id: a_third_time_goes_on
+    role: changed
+    says: the start seen twice before does not end the game
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0) seen(pos(se,sl,sg,e,sc,e,e,nc,e,ng,nl,ne,0,0,0,0,0,0,south),2)
+    expect:
+    - terminal: false
+  - id: b_no_record
+    role: changed
+    says: after a move no record of the start is kept
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(2,4,north,lion) at(3,1,south,giraffe) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    play: south=move(2,1,1,2) north=noop
+    expect:
+    - holds: seen(pos(se,sl,sg,e,sc,e,e,nc,e,ng,nl,ne,0,0,0,0,0,0,south),1)
+      is: false
+  - id: c_capture_unchanged
+    role: unchanged
+    says: a player without a lion has lost
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(3,1,south,giraffe) at(3,4,north,elephant) control(north) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - terminal: true
+    - goal: north 0
+- id: full_no_king_capture
+  rule: lion_capture
+  kind: coverage
+  summary: 'Taking the lion neither ends the game nor wins: play goes on without it.'
+  edits:
+  - remove: 'lionless(P) :- role(P) & ~true(at(X,Y,P,lion))
+
+      '
+  - remove: 'lost(P) :- lionless(P)
+
+      '
+  probes:
+  - id: a_kingless_goes_on
+    role: changed
+    says: north without a lion is still playing
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(3,1,south,giraffe) at(3,4,north,elephant) control(north) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - terminal: false
+  - id: b_try_unchanged
+    role: unchanged
+    says: south's lion on the far row at south's turn wins
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,2,south,chick) at(2,3,north,chick) at(2,4,south,lion) at(3,1,south,giraffe) at(3,2,north,lion) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - terminal: true
+    - goal: south 100
+- id: full_no_try
+  rule: try
+  kind: coverage
+  summary: 'A lion on the far row wins nothing: the game goes on, and only catching the lion, a player with no move or repetition ends it.'
+  edits:
+  - remove: 'tried(P) :- true(control(P)) & true(at(X,Y,P,lion)) & farrow(P,Y)
+
+      '
+  - remove: 'lost(Q) :- tried(P) & opponent(P,Q)
+
+      '
+  - replace: stuck(P) :- true(control(P)) & ~canmove(P) & ~tried(P)
+    with: stuck(P) :- true(control(P)) & ~canmove(P)
+  probes:
+  - id: a_no_try_win
+    role: changed
+    says: south's lion on the far row does not end the game
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,2,south,chick) at(2,3,north,chick) at(2,4,south,lion) at(3,1,south,giraffe) at(3,2,north,lion) at(3,4,north,elephant) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - terminal: false
+  - id: b_capture_unchanged
+    role: unchanged
+    says: a player without a lion has lost
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(3,1,south,giraffe) at(3,4,north,elephant) control(north) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - terminal: true
+    - goal: south 100
+- id: full_no_no_move_loss
+  rule: no_move_loss
+  kind: coverage
+  summary: 'A player with no legal move does not lose: they pass (PASS) and play goes on.'
+  edits:
+  - replace: lost(P) :- stuck(P)
+    with: legal(P,noop) :- stuck(P)
+  probes:
+  - id: a_stuck_passes
+    role: changed
+    says: south with no legal move passes
+    state: at(1,3,south,elephant) at(1,4,south,chick) at(2,1,north,lion) at(2,2,south,chick) at(2,3,south,giraffe) at(2,4,south,elephant) at(3,1,north,hen) at(3,2,south,chick) at(3,3,south,lion) at(3,4,south,giraffe) control(south) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - terminal: false
+    - moves: south
+      are: noop
+  - id: b_capture_unchanged
+    role: unchanged
+    says: a player without a lion has lost
+    state: at(1,1,south,elephant) at(1,4,north,giraffe) at(2,1,south,lion) at(2,2,south,chick) at(2,3,north,chick) at(3,1,south,giraffe) at(3,4,north,elephant) control(north) hand(north,chick,0) hand(north,elephant,0) hand(north,giraffe,0) hand(south,chick,0) hand(south,elephant,0) hand(south,giraffe,0)
+    expect:
+    - terminal: true
+    - goal: north 0

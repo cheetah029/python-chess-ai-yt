@@ -280,10 +280,12 @@ changes:
   - remove: 'dues(P,Q,R) :- true(at(P,S)) & station(X,S) & true(owns(Q,X)) & opponent(P,Q) & lines(Q,K) & fare(K,R)
 
       '
-  - remove: 'lines(Q,both) :- true(owns(Q,north)) & true(owns(Q,south))
+  - remove: 'bothstations(Q) :- true(owns(Q,north)) & true(owns(Q,south))
+
+      lines(Q,both) :- bothstations(Q)
 
       '
-  - remove: 'lines(Q,one) :- true(owns(Q,X)) & station(X,S) & ~lines(Q,both)
+  - remove: 'lines(Q,one) :- true(owns(Q,X)) & station(X,S) & ~bothstations(Q)
 
       '
   probes:
@@ -322,7 +324,9 @@ changes:
   - remove: 'gain(P,1) :- does(P,sell(X))
 
       '
-  - remove: 'next(house(X)) :- true(house(X)) & ~does(P,sell(X))
+  - remove: 'selling(X) :- does(P,sell(X))
+
+      next(house(X)) :- true(house(X)) & ~selling(X)
 
       '
   - remove: 'level(X,house) :- true(house(X))
@@ -388,7 +392,9 @@ changes:
   - remove: 'lose(P,2) :- does(P,redeem(X))
 
       '
-  - remove: 'next(mortgaged(X)) :- true(mortgaged(X)) & ~does(P,redeem(X))
+  - remove: 'redeeming(X) :- does(P,redeem(X))
+
+      next(mortgaged(X)) :- true(mortgaged(X)) & ~redeeming(X)
 
       '
   - remove: 'legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & true(mortgaged(X))

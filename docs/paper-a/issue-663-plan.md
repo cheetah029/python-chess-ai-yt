@@ -34,7 +34,7 @@ restates Love and others 2006), GDL-III (2017), and the two courses the user sup
 | drop_shogi_mini, dobutsu_shogi | `haschief(P)`, `haslion(P)` | +1 each |
 | liarsdice_mini | `bidmade`, `doubted` | +2 |
 | property_mini | `selling(X)`, `redeeming(X)`, `bothstations(Q)` | +3 |
-| monopoly | `rolls`, `sellinghotel(S)`, `redeeming(S)` | +3 |
+| monopoly | `threw`, `sellinghotel(S)`, `redeeming(S)` | +3 |
 
 corridor: `inside(S)` would also bind S, but it is the redundant boundary rule, which a removal takes away; `succ` is shared arithmetic.
 

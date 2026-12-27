@@ -777,7 +777,8 @@ next(doubles(M)) :- rollsagain & true(doubles(N)) & succ(N,M)
 next(doubles(1)) :- rollsagain & ~anydouble
 next(doubles(N)) :- true(doubles(N)) & ~true(rolling) & ~ending & ~jailing
 next(mayroll) :- rollsagain
-next(mayroll) :- true(mayroll) & ~does(P,roll) & ~jailing
+threw :- does(P,roll)
+next(mayroll) :- true(mayroll) & ~threw & ~jailing
 
 % ---- going to jail
 jailing :- speeding
@@ -865,7 +866,8 @@ next(houses(S,4)) :- does(P,sell_hotel(S))
 alters(S) :- does(P,build(S))
 alters(S) :- does(P,sell_house(S))
 next(houses(S,N)) :- true(houses(S,N)) & ~alters(S)
-next(hotel(S)) :- true(hotel(S)) & ~does(P,sell_hotel(S))
+sellinghotel(S) :- does(P,sell_hotel(S))
+next(hotel(S)) :- true(hotel(S)) & ~sellinghotel(S)
 
 % ---- the bank's houses and hotels
 next(bankhouses(M)) :- does(P,build(S)) & level(S,L) & more(4,L) & true(bankhouses(N)) & succ(M,N)
@@ -890,7 +892,8 @@ legal(P,unmortgage(S)) :- idle(P) & true(owner(S,P)) & true(mortgaged(S)) & enou
 earn(P,0,0,A,B,C,D) :- does(P,mortgage(S)) & mortgage_value(S,A,B,C,D)
 spend(P,0,0,A,B,C,D) :- does(P,unmortgage(S)) & unmortgage_price(S,A,B,C,D)
 next(mortgaged(S)) :- does(P,mortgage(S))
-next(mortgaged(S)) :- true(mortgaged(S)) & ~does(P,unmortgage(S))
+redeeming(S) :- does(P,unmortgage(S))
+next(mortgaged(S)) :- true(mortgaged(S)) & ~redeeming(S)
 
 % ---- the cards
 drew(C) :- needdraw(D) & does(random,draw(C))

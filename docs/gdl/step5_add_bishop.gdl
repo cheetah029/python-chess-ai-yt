@@ -115,8 +115,8 @@
 (<= (rank_adj 7 8))
 (<= (rank_adj ?x ?y) (rank_adj ?y ?x))
 
-(<= (same_file ?x ?x))
-(<= (same_rank ?x ?x))
+(<= (same_file ?x ?x) (file ?x))
+(<= (same_rank ?x ?x) (rank ?x))
 
 (<= (king_step ?ff ?fr ?tf ?tr)
     (file_adj ?ff ?tf)
@@ -126,7 +126,7 @@
     (rank_adj ?fr ?tr))
 
 (<= (occupied ?f ?r) (true (cell ?f ?r ?c ?p)))
-(<= (empty ?f ?r) (not (occupied ?f ?r)))
+(<= (empty ?f ?r) (file ?f) (rank ?r) (not (occupied ?f ?r)))
 (<= (enemy_at ?mover ?f ?r)
     (true (cell ?f ?r ?other ?p))
     (opponent ?mover ?other))
@@ -152,34 +152,34 @@
 (<= (last_rank black 1))
 
 ; Rook helpers (from step 3).
-(<= (rook_step ?ff 1 ?ff 2 n))
-(<= (rook_step ?ff 2 ?ff 3 n))
-(<= (rook_step ?ff 3 ?ff 4 n))
-(<= (rook_step ?ff 4 ?ff 5 n))
-(<= (rook_step ?ff 5 ?ff 6 n))
-(<= (rook_step ?ff 6 ?ff 7 n))
-(<= (rook_step ?ff 7 ?ff 8 n))
-(<= (rook_step ?ff 8 ?ff 7 s))
-(<= (rook_step ?ff 7 ?ff 6 s))
-(<= (rook_step ?ff 6 ?ff 5 s))
-(<= (rook_step ?ff 5 ?ff 4 s))
-(<= (rook_step ?ff 4 ?ff 3 s))
-(<= (rook_step ?ff 3 ?ff 2 s))
-(<= (rook_step ?ff 2 ?ff 1 s))
-(<= (rook_step a ?r b ?r e))
-(<= (rook_step b ?r c ?r e))
-(<= (rook_step c ?r d ?r e))
-(<= (rook_step d ?r e ?r e))
-(<= (rook_step e ?r f ?r e))
-(<= (rook_step f ?r g ?r e))
-(<= (rook_step g ?r h ?r e))
-(<= (rook_step h ?r g ?r w))
-(<= (rook_step g ?r f ?r w))
-(<= (rook_step f ?r e ?r w))
-(<= (rook_step e ?r d ?r w))
-(<= (rook_step d ?r c ?r w))
-(<= (rook_step c ?r b ?r w))
-(<= (rook_step b ?r a ?r w))
+(<= (rook_step ?ff 1 ?ff 2 n) (file ?ff))
+(<= (rook_step ?ff 2 ?ff 3 n) (file ?ff))
+(<= (rook_step ?ff 3 ?ff 4 n) (file ?ff))
+(<= (rook_step ?ff 4 ?ff 5 n) (file ?ff))
+(<= (rook_step ?ff 5 ?ff 6 n) (file ?ff))
+(<= (rook_step ?ff 6 ?ff 7 n) (file ?ff))
+(<= (rook_step ?ff 7 ?ff 8 n) (file ?ff))
+(<= (rook_step ?ff 8 ?ff 7 s) (file ?ff))
+(<= (rook_step ?ff 7 ?ff 6 s) (file ?ff))
+(<= (rook_step ?ff 6 ?ff 5 s) (file ?ff))
+(<= (rook_step ?ff 5 ?ff 4 s) (file ?ff))
+(<= (rook_step ?ff 4 ?ff 3 s) (file ?ff))
+(<= (rook_step ?ff 3 ?ff 2 s) (file ?ff))
+(<= (rook_step ?ff 2 ?ff 1 s) (file ?ff))
+(<= (rook_step a ?r b ?r e) (rank ?r))
+(<= (rook_step b ?r c ?r e) (rank ?r))
+(<= (rook_step c ?r d ?r e) (rank ?r))
+(<= (rook_step d ?r e ?r e) (rank ?r))
+(<= (rook_step e ?r f ?r e) (rank ?r))
+(<= (rook_step f ?r g ?r e) (rank ?r))
+(<= (rook_step g ?r h ?r e) (rank ?r))
+(<= (rook_step h ?r g ?r w) (rank ?r))
+(<= (rook_step g ?r f ?r w) (rank ?r))
+(<= (rook_step f ?r e ?r w) (rank ?r))
+(<= (rook_step e ?r d ?r w) (rank ?r))
+(<= (rook_step d ?r c ?r w) (rank ?r))
+(<= (rook_step c ?r b ?r w) (rank ?r))
+(<= (rook_step b ?r a ?r w) (rank ?r))
 (<= (perpendicular n e))
 (<= (perpendicular n w))
 (<= (perpendicular s e))
@@ -223,8 +223,8 @@
 (<= (rank_delta_2 5 7)) (<= (rank_delta_2 7 5))
 (<= (rank_delta_2 6 8)) (<= (rank_delta_2 8 6))
 
-(<= (knight_step ?ff ?fr ?tf ?fr) (file_delta_2 ?ff ?tf))
-(<= (knight_step ?ff ?fr ?ff ?tr) (rank_delta_2 ?fr ?tr))
+(<= (knight_step ?ff ?fr ?tf ?fr) (rank ?fr) (file_delta_2 ?ff ?tf))
+(<= (knight_step ?ff ?fr ?ff ?tr) (file ?ff) (rank_delta_2 ?fr ?tr))
 (<= (knight_step ?ff ?fr ?tf ?tr)
     (file_delta_2 ?ff ?tf) (rank_delta_2 ?fr ?tr))
 (<= (knight_step ?ff ?fr ?tf ?tr)
@@ -245,7 +245,7 @@
 ; an enemy of the attacker — by definition not friend_at).
 ;
 ; Pawn capture: forward + diagonal-forward.
-(<= (can_capture_to ?atk pawn ?ff ?fr ?ff ?tr)
+(<= (can_capture_to ?atk pawn ?ff ?fr ?ff ?tr) (file ?ff)
     (pawn_forward ?atk ?fr ?tr))
 (<= (can_capture_to ?atk pawn ?ff ?fr ?tf ?tr)
     (pawn_forward ?atk ?fr ?tr)
@@ -253,7 +253,7 @@
     (not (center_crossing_blocked ?ff ?fr ?tf ?tr)))
 
 ; King capture: king-step (1 square in any direction).
-(<= (can_capture_to ?atk king ?ff ?fr ?tf ?tr)
+(<= (can_capture_to ?atk king ?ff ?fr ?tf ?tr) (role ?atk)
     (king_step ?ff ?fr ?tf ?tr)
     (not (center_crossing_blocked ?ff ?fr ?tf ?tr)))
 
@@ -262,27 +262,27 @@
 ; queen_form exists. Without those, the safety check treated every queen
 ; as base-form and a bishop could teleport into a queen-as-rook's sweep.
 ; (Issue #177 B3.)
-(<= (can_capture_to ?atk queen ?ff ?fr ?tf ?tr)
+(<= (can_capture_to ?atk queen ?ff ?fr ?tf ?tr) (role ?atk)
     (true (queen_form ?ff ?fr base))
     (king_step ?ff ?fr ?tf ?tr)
     (not (center_crossing_blocked ?ff ?fr ?tf ?tr)))
 
 ; Rook 2-segment capture: same rules as the rook's legal move.
-(<= (can_capture_to ?atk rook ?ff ?fr ?mf ?mr)
+(<= (can_capture_to ?atk rook ?ff ?fr ?mf ?mr) (role ?atk)
     (rook_step ?ff ?fr ?mf ?mr ?dir1))
 ; The 2-segment reach requires an EMPTY pivot, exactly as the rook's own
 ; legal-move rule does -- a rook cannot turn the corner on an occupied
 ; square. Omitting it credited the rook with threatening squares it
 ; cannot reach, which over-restricted the bishop teleport safety check
 ; and was the dominant residual divergence. (Issue #177 B5.)
-(<= (can_capture_to ?atk rook ?ff ?fr ?tf ?tr)
+(<= (can_capture_to ?atk rook ?ff ?fr ?tf ?tr) (role ?atk)
     (rook_step ?ff ?fr ?mf ?mr ?dir1)
     (not (occupied ?mf ?mr))
     (perpendicular ?dir1 ?dir2)
     (sweep_path ?mf ?mr ?tf ?tr ?dir2))
 
 ; Knight radius-2 capture.
-(<= (can_capture_to ?atk knight ?ff ?fr ?tf ?tr)
+(<= (can_capture_to ?atk knight ?ff ?fr ?tf ?tr) (role ?atk)
     (knight_step ?ff ?fr ?tf ?tr))
 
 ; Knight jump-capture INCLUSION (per RULEBOOK_v2.md): a square the
@@ -322,7 +322,7 @@
 ; there. This is the only piece in the variant where move-and-
 ; capture squares differ — included in the bishop's safety check
 ; per the rulebook's "cannot currently be moved to" clause.
-(<= (can_move_to_only ?atk pawn ?ff ?fr ?tf ?fr)
+(<= (can_move_to_only ?atk pawn ?ff ?fr ?tf ?fr) (role ?atk) (rank ?fr)
     (file_adj ?ff ?tf))
 
 ; ---- bishop_like: what the safety check must IGNORE ------------------
@@ -381,53 +381,53 @@
 ; dependency graph, or the bishop-teleport rule will appear twice its
 ; true size and distort rule identification.
 
-(<= (occupied_except ?f ?r ?xf ?xr)
+(<= (occupied_except ?f ?r ?xf ?xr) (file ?xf) (rank ?xr)
     (true (cell ?f ?r ?c ?p))
     (or (distinct ?f ?xf) (distinct ?r ?xr)))
 
-(<= (empty_except ?f ?r ?xf ?xr)
+(<= (empty_except ?f ?r ?xf ?xr) (file ?f) (file ?xf) (rank ?r) (rank ?xr)
     (not (occupied_except ?f ?r ?xf ?xr)))
 
-(<= (sweep_path_except ?ff ?fr ?tf ?tr ?dir ?xf ?xr)
+(<= (sweep_path_except ?ff ?fr ?tf ?tr ?dir ?xf ?xr) (file ?xf) (rank ?xr)
     (rook_step ?ff ?fr ?tf ?tr ?dir))
 (<= (sweep_path_except ?ff ?fr ?tf ?tr ?dir ?xf ?xr)
     (rook_step ?ff ?fr ?mf ?mr ?dir)
     (not (occupied_except ?mf ?mr ?xf ?xr))
     (sweep_path_except ?mf ?mr ?tf ?tr ?dir ?xf ?xr))
 
-(<= (can_capture_to_except ?atk pawn ?ff ?fr ?ff ?tr ?xf ?xr)
+(<= (can_capture_to_except ?atk pawn ?ff ?fr ?ff ?tr ?xf ?xr) (file ?ff) (file ?xf) (rank ?xr)
     (pawn_forward ?atk ?fr ?tr))
-(<= (can_capture_to_except ?atk pawn ?ff ?fr ?tf ?tr ?xf ?xr)
+(<= (can_capture_to_except ?atk pawn ?ff ?fr ?tf ?tr ?xf ?xr) (file ?xf) (rank ?xr)
     (pawn_forward ?atk ?fr ?tr)
     (file_adj ?ff ?tf)
     (not (center_crossing_blocked ?ff ?fr ?tf ?tr)))
-(<= (can_capture_to_except ?atk king ?ff ?fr ?tf ?tr ?xf ?xr)
+(<= (can_capture_to_except ?atk king ?ff ?fr ?tf ?tr ?xf ?xr) (role ?atk) (file ?xf) (rank ?xr)
     (king_step ?ff ?fr ?tf ?tr)
     (not (center_crossing_blocked ?ff ?fr ?tf ?tr)))
-(<= (can_capture_to_except ?atk queen ?ff ?fr ?tf ?tr ?xf ?xr)
+(<= (can_capture_to_except ?atk queen ?ff ?fr ?tf ?tr ?xf ?xr) (role ?atk) (file ?xf) (rank ?xr)
     (true (queen_form ?ff ?fr base))
     (king_step ?ff ?fr ?tf ?tr)
     (not (center_crossing_blocked ?ff ?fr ?tf ?tr)))
-(<= (can_capture_to_except ?atk queen ?ff ?fr ?mf ?mr ?xf ?xr)
+(<= (can_capture_to_except ?atk queen ?ff ?fr ?mf ?mr ?xf ?xr) (role ?atk) (file ?xf) (rank ?xr)
     (true (queen_form ?ff ?fr rook))
     (rook_step ?ff ?fr ?mf ?mr ?dir1))
-(<= (can_capture_to_except ?atk queen ?ff ?fr ?tf ?tr ?xf ?xr)
+(<= (can_capture_to_except ?atk queen ?ff ?fr ?tf ?tr ?xf ?xr) (role ?atk)
     (true (queen_form ?ff ?fr rook))
     (rook_step ?ff ?fr ?mf ?mr ?dir1)
     (not (occupied_except ?mf ?mr ?xf ?xr))
     (perpendicular ?dir1 ?dir2)
     (sweep_path_except ?mf ?mr ?tf ?tr ?dir2 ?xf ?xr))
-(<= (can_capture_to_except ?atk queen ?ff ?fr ?tf ?tr ?xf ?xr)
+(<= (can_capture_to_except ?atk queen ?ff ?fr ?tf ?tr ?xf ?xr) (role ?atk) (file ?xf) (rank ?xr)
     (true (queen_form ?ff ?fr knight))
     (knight_step ?ff ?fr ?tf ?tr))
-(<= (can_capture_to_except ?atk rook ?ff ?fr ?mf ?mr ?xf ?xr)
+(<= (can_capture_to_except ?atk rook ?ff ?fr ?mf ?mr ?xf ?xr) (role ?atk) (file ?xf) (rank ?xr)
     (rook_step ?ff ?fr ?mf ?mr ?dir1))
-(<= (can_capture_to_except ?atk rook ?ff ?fr ?tf ?tr ?xf ?xr)
+(<= (can_capture_to_except ?atk rook ?ff ?fr ?tf ?tr ?xf ?xr) (role ?atk)
     (rook_step ?ff ?fr ?mf ?mr ?dir1)
     (not (occupied_except ?mf ?mr ?xf ?xr))
     (perpendicular ?dir1 ?dir2)
     (sweep_path_except ?mf ?mr ?tf ?tr ?dir2 ?xf ?xr))
-(<= (can_capture_to_except ?atk knight ?ff ?fr ?tf ?tr ?xf ?xr)
+(<= (can_capture_to_except ?atk knight ?ff ?fr ?tf ?tr ?xf ?xr) (role ?atk) (file ?xf) (rank ?xr)
     (knight_step ?ff ?fr ?tf ?tr))
 
 (<= (jump_capturable_by_knight_except ?atk ?tf ?tr ?xf ?xr)
@@ -447,7 +447,7 @@
     (true (cell ?ef ?er ?atk ?piece))
     (not (bishop_like ?ef ?er))
     (can_capture_to_except ?atk ?piece ?ef ?er ?tf ?tr ?xf ?xr))
-(<= (enemy_can_reach ?mover ?xf ?xr ?tf ?tr)
+(<= (enemy_can_reach ?mover ?xf ?xr ?tf ?tr) (file ?xf) (rank ?xr)
     (opponent ?mover ?atk)
     (true (cell ?ef ?er ?atk ?piece))
     (not (bishop_like ?ef ?er))
@@ -540,7 +540,7 @@
 (<= (alive ?player ?piece)
     (true (cell ?f ?r ?player ?piece)))
 
-(<= (dead ?player ?piece)
+(<= (dead ?player ?piece) (role ?player) (royal_type ?piece)
     (not (alive ?player ?piece)))
 
 (<= (lost ?player)

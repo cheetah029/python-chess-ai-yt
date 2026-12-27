@@ -1,0 +1,116 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-14
+# game: dobutsu_shogi
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (development set, batch 3, #578); behaviour checked only by running the engine
+# issue: #578
+index,statement,rules,ambiguous,note
+0,role(south),,,role declaration: no rule
+1,role(north),,,role declaration: no rule
+2,"opponent(south,north)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+3,"opponent(north,south)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,"square(1,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+5,"square(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+6,"square(3,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+7,"square(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,"square(2,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,"square(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"square(1,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"square(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"square(3,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"square(1,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"square(2,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"square(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"near(A,B) :- succ(A,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"near(A,B) :- succ(B,A)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,"forward(south,Y,Y2) :- succ(Y,Y2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,"forward(north,Y,Y2) :- succ(Y2,Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+23,"farrow(south,4)",promotion;try,y,"the far row: where a chick promotes, and where a lion wins by the try"
+24,"farrow(north,1)",promotion;try,y,"the far row: where a chick promotes, and where a lion wins by the try"
+25,"init(at(1,1,south,elephant))",elephant,,a piece type's starting placement belongs to its rule
+26,"init(at(2,1,south,lion))",lion,,a piece type's starting placement belongs to its rule
+27,"init(at(3,1,south,giraffe))",giraffe,,a piece type's starting placement belongs to its rule
+28,"init(at(2,2,south,chick))",chick,,a piece type's starting placement belongs to its rule
+29,"init(at(3,4,north,elephant))",elephant,,a piece type's starting placement belongs to its rule
+30,"init(at(2,4,north,lion))",lion,,a piece type's starting placement belongs to its rule
+31,"init(at(1,4,north,giraffe))",giraffe,,a piece type's starting placement belongs to its rule
+32,"init(at(2,3,north,chick))",chick,,a piece type's starting placement belongs to its rule
+33,"init(hand(south,giraffe,0))",hand,,the hands start empty
+34,"init(hand(south,elephant,0))",hand,,the hands start empty
+35,"init(hand(south,chick,0))",hand,,the hands start empty
+36,"init(hand(north,giraffe,0))",hand,,the hands start empty
+37,"init(hand(north,elephant,0))",hand,,the hands start empty
+38,"init(hand(north,chick,0))",hand,,the hands start empty
+39,init(control(south)),alternation,,
+40,"occupied(X,Y) :- true(at(X,Y,P,K))",dropping;repetition,y,which squares hold a piece: read by dropping and the position record
+41,"own(P,X,Y) :- true(at(X,Y,P,K))",moving,,
+42,"orthstep(X,Y,X2,Y) :- square(X,Y) & near(X,X2) & square(X2,Y)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+43,"orthstep(X,Y,X,Y2) :- square(X,Y) & near(Y,Y2) & square(X,Y2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+44,"diagstep(X,Y,X2,Y2) :- square(X,Y) & near(X,X2) & near(Y,Y2) & square(X2,Y2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+45,"reach(P,lion,X,Y,X2,Y2) :- role(P) & orthstep(X,Y,X2,Y2)",lion,,
+46,"reach(P,lion,X,Y,X2,Y2) :- role(P) & diagstep(X,Y,X2,Y2)",lion,,
+47,"reach(P,giraffe,X,Y,X2,Y2) :- role(P) & orthstep(X,Y,X2,Y2)",giraffe,,
+48,"reach(P,elephant,X,Y,X2,Y2) :- role(P) & diagstep(X,Y,X2,Y2)",elephant,,
+49,"reach(P,chick,X,Y,X,Y2) :- forward(P,Y,Y2) & square(X,Y2)",chick,,
+50,"reach(P,hen,X,Y,X2,Y2) :- role(P) & orthstep(X,Y,X2,Y2)",promotion,,the hen's move
+51,"reach(P,hen,X,Y,X2,Y2) :- forward(P,Y,Y2) & near(X,X2) & square(X2,Y2) & square(X,Y)",promotion,,the hen's move
+52,"legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)",moving,,
+53,"vacated(X,Y) :- does(P,move(X,Y,X2,Y2))",moving,,
+54,"vacated(X2,Y2) :- does(P,move(X,Y,X2,Y2))",capturing,,a piece on the destination is removed
+55,"promotes(P,X,Y,X2,Y2) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,chick)) & farrow(P,Y2)",promotion,,
+56,"next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & ~promotes(P,X,Y,X2,Y2)",moving;promotion,y,"the piece arrives, unless it promotes"
+57,"next(at(X2,Y2,P,hen)) :- promotes(P,X,Y,X2,Y2)",promotion,,
+58,"next(at(X,Y,P,K)) :- true(at(X,Y,P,K)) & ~vacated(X,Y)",moving,,
+59,"taken(P,K) :- does(P,move(X,Y,X2,Y2)) & opponent(P,Q) & true(at(X2,Y2,Q,K))",capturing;hand,y,"what was captured, for the hand"
+60,"base(giraffe,giraffe)",hand,,a captured piece goes to the hand as its base kind (a hen as a chick)
+61,"base(elephant,elephant)",hand,,a captured piece goes to the hand as its base kind (a hen as a chick)
+62,"base(chick,chick)",hand,,a captured piece goes to the hand as its base kind (a hen as a chick)
+63,"base(hen,chick)",hand,,a captured piece goes to the hand as its base kind (a hen as a chick)
+64,"count(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+65,"count(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+66,"count(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+67,"gains(P,B) :- taken(P,K) & base(K,B)",hand,,
+68,"legal(P,drop(K,X,Y)) :- true(control(P)) & true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y)",dropping,,
+69,"next(at(X,Y,P,K)) :- does(P,drop(K,X,Y))",dropping,,
+70,"next(hand(P,B,M)) :- gains(P,B) & true(hand(P,B,N)) & count(N,M)",hand,,
+71,"next(hand(P,K,M)) :- does(P,drop(K,X,Y)) & true(hand(P,K,N)) & count(M,N)",dropping,,
+72,"handchange(P,B) :- gains(P,B)",hand,,
+73,"handchange(P,K) :- does(P,drop(K,X,Y))",dropping,,
+74,"next(hand(P,K,N)) :- true(hand(P,K,N)) & ~handchange(P,K)",hand,,
+75,"legal(P,noop) :- opponent(P,Q) & true(control(Q))",alternation,,
+76,"next(control(Q)) :- true(control(P)) & opponent(P,Q)",alternation,,
+77,"code(south,lion,sl)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+78,"code(south,giraffe,sg)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+79,"code(south,elephant,se)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+80,"code(south,chick,sc)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+81,"code(south,hen,sh)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+82,"code(north,lion,nl)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+83,"code(north,giraffe,ng)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+84,"code(north,elephant,ne)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+85,"code(north,chick,nc)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+86,"code(north,hen,nh)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+87,"sq(X,Y,C) :- true(at(X,Y,P,K)) & code(P,K,C)",repetition,,
+88,"sq(X,Y,e) :- square(X,Y) & ~occupied(X,Y)",repetition,,
+89,"position(pos(A,B,C,D,E,F,G,H,I,J,K,L,O1,D1,P1,O2,D2,P2,P)) :- sq(1,1,A) & sq(2,1,B) & sq(3,1,C) & sq(1,2,D) & sq(2,2,E) & sq(3,2,F) & sq(1,3,G) & sq(2,3,H) & sq(3,3,I) & sq(1,4,J) & sq(2,4,K) & sq(3,4,L) & true(hand(south,giraffe,O1)) & true(hand(south,elephant,D1)) & true(hand(south,chick,P1)) & true(hand(north,giraffe,O2)) & true(hand(north,elephant,D2)) & true(hand(north,chick,P2)) & true(control(P))",repetition,,
+90,"recorded(S) :- true(seen(S,N))",repetition,,
+91,"next(seen(S,1)) :- position(S) & ~recorded(S)",repetition,,
+92,"next(seen(S,2)) :- position(S) & true(seen(S,1))",repetition,,
+93,"next(seen(S,N)) :- true(seen(S,N)) & ~position(S)",repetition,,
+94,"repeated :- position(S) & true(seen(S,2))",repetition,,
+95,"lionless(P) :- role(P) & ~true(at(X,Y,P,lion))",lion_capture,,
+96,"tried(P) :- true(control(P)) & true(at(X,Y,P,lion)) & farrow(P,Y)",try,,
+97,"canmove(P) :- true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)",no_move_loss,,
+98,"canmove(P) :- true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y)",no_move_loss,,
+99,stuck(P) :- true(control(P)) & ~canmove(P) & ~tried(P),no_move_loss;try,y,a player whose try has succeeded is not stuck
+100,lost(P) :- lionless(P),lion_capture,,
+101,lost(P) :- stuck(P),no_move_loss,,
+102,"lost(Q) :- tried(P) & opponent(P,Q)",try,,
+103,decided :- lost(P),lion_capture;try;no_move_loss;repetition,y,a decided game is not drawn by repetition
+104,terminal :- decided,lion_capture;try;no_move_loss,y,any loss ends the game
+105,terminal :- repeated,repetition,,
+106,"goal(P,0) :- lost(P)",lion_capture;try;no_move_loss,y,any loss scores 0
+107,"goal(P,100) :- opponent(P,Q) & lost(Q)",lion_capture;try;no_move_loss,y,any loss of the other scores 100
+108,"goal(P,50) :- role(P) & repeated & ~decided",repetition,,

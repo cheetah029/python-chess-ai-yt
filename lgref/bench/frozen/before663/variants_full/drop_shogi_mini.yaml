@@ -1,0 +1,467 @@
+# Full-coverage reference variants for the small drop shogi (Paper A development set,
+# batch 3, #578).
+# at(X,Y,P,K): P's piece of kind K on (X,Y); hand(P,K,N): N pieces of
+# kind K in P's hand; control(P); seen(pos(...),N): a position seen N
+# times before (the 12 squares from (1,1) row by row, the six hand
+# counts, the player to move).
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: drop_shogi_mini
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #578'
+rules:
+- alternation
+- capturing
+- chief
+- chief_capture
+- dropping
+- hand
+- leaper
+- moving
+- no_move_loss
+- promotion
+- repetition
+- runner
+- soldier
+targeted: {}
+not_covered: {}
+changes:
+- id: full_no_chief
+  rule: chief
+  kind: coverage
+  summary: The chief cannot move. It stays on the board, since capturing it is what the game is about (the placement convention). Everything else is unchanged.
+  edits:
+  - remove: 'reach(P,chief,X,Y,X2,Y2) :- role(P) & kingstep(X,Y,X2,Y2)
+
+      '
+  probes:
+  - id: a_chief_stays
+    role: changed
+    says: south's chief may not step forward
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - legal: south move(2,1,2,2)
+      is: false
+  - id: b_runner_unchanged
+    role: unchanged
+    says: south's runner may step forward
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - legal: south move(1,1,1,2)
+- id: full_no_runner
+  rule: runner
+  kind: coverage
+  summary: 'There is no runner: the runners are not on the board at the start, and a runner (dropped, or in a probe) cannot move.'
+  edits:
+  - remove: 'init(at(1,1,south,runner))
+
+      '
+  - remove: 'init(at(3,4,north,runner))
+
+      '
+  - remove: 'reach(P,runner,X,Y,X2,Y) :- role(P) & east(X,Y,X2)
+
+      '
+  - remove: 'reach(P,runner,X,Y,X2,Y) :- role(P) & west(X,Y,X2)
+
+      '
+  - remove: 'reach(P,runner,X,Y,X,Y2) :- role(P) & up(X,Y,Y2)
+
+      '
+  - remove: 'reach(P,runner,X,Y,X,Y2) :- role(P) & down(X,Y,Y2)
+
+      '
+  - remove: 'east(X,Y,X2) :- succ(X,X2) & square(X2,Y)
+
+      '
+  - remove: 'east(X,Y,X3) :- east(X,Y,X2) & ~occupied(X2,Y) & succ(X2,X3) & square(X3,Y)
+
+      '
+  - remove: 'west(X,Y,X2) :- succ(X2,X) & square(X2,Y)
+
+      '
+  - remove: 'west(X,Y,X3) :- west(X,Y,X2) & ~occupied(X2,Y) & succ(X3,X2) & square(X3,Y)
+
+      '
+  - remove: 'up(X,Y,Y2) :- succ(Y,Y2) & square(X,Y2)
+
+      '
+  - remove: 'up(X,Y,Y3) :- up(X,Y,Y2) & ~occupied(X,Y2) & succ(Y2,Y3) & square(X,Y3)
+
+      '
+  - remove: 'down(X,Y,Y2) :- succ(Y2,Y) & square(X,Y2)
+
+      '
+  - remove: 'down(X,Y,Y3) :- down(X,Y,Y2) & ~occupied(X,Y2) & succ(Y3,Y2) & square(X,Y3)
+
+      '
+  probes:
+  - id: a_runner_cannot_move
+    role: changed
+    says: south's runner may not move
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - legal: south move(1,1,1,2)
+      is: false
+  - id: b_chief_unchanged
+    role: unchanged
+    says: south's chief may step forward
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - legal: south move(2,1,2,2)
+- id: full_no_leaper
+  rule: leaper
+  kind: coverage
+  summary: 'There is no leaper: the leapers are not on the board at the start, and a leaper cannot move.'
+  edits:
+  - remove: 'init(at(3,1,south,leaper))
+
+      '
+  - remove: 'init(at(1,4,north,leaper))
+
+      '
+  - remove: 'reach(P,leaper,X,Y,X2,Y2) :- role(P) & two(X,X2) & two(Y,Y2) & square(X,Y) & square(X2,Y2)
+
+      '
+  probes:
+  - id: a_leaper_cannot_jump
+    role: changed
+    says: south's leaper may not jump to (1,3)
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - legal: south move(3,1,1,3)
+      is: false
+  - id: b_soldier_unchanged
+    role: unchanged
+    says: south's soldier may step forward
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - legal: south move(3,2,3,3)
+- id: full_no_soldier
+  rule: soldier
+  kind: coverage
+  summary: 'There is no soldier: the soldiers are not on the board at the start, and a soldier cannot move (so none is ever promoted).'
+  edits:
+  - remove: 'init(at(3,2,south,soldier))
+
+      '
+  - remove: 'init(at(1,3,north,soldier))
+
+      '
+  - remove: 'reach(P,soldier,X,Y,X,Y2) :- forward(P,Y,Y2) & square(X,Y2)
+
+      '
+  probes:
+  - id: a_soldier_cannot_step
+    role: changed
+    says: south's soldier may not step forward
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - legal: south move(3,2,3,3)
+      is: false
+  - id: b_leaper_unchanged
+    role: unchanged
+    says: south's leaper may jump to (1,3)
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - legal: south move(3,1,1,3)
+- id: full_no_promotion
+  rule: promotion
+  kind: coverage
+  summary: A soldier reaching the far row stays a soldier (and can then no longer move); a captain, where there is one, cannot move.
+  edits:
+  - remove: 'promotes(P,X,Y,X2,Y2) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,soldier)) & farrow(P,Y2)
+
+      '
+  - replace: next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & ~promotes(P,X,Y,X2,Y2)
+    with: next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K))
+  - remove: 'next(at(X2,Y2,P,captain)) :- promotes(P,X,Y,X2,Y2)
+
+      '
+  - remove: 'reach(P,captain,X,Y,X2,Y2) :- role(P) & kingstep(X,Y,X2,Y2)
+
+      '
+  probes:
+  - id: a_stays_soldier
+    role: changed
+    says: a soldier stepping onto the far row stays a soldier
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,3,south,soldier) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    play: south=move(3,3,3,4) north=noop
+    expect:
+    - holds: at(3,4,south,soldier)
+  - id: b_step_unchanged
+    role: unchanged
+    says: the soldier leaves (3,3)
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,3,south,soldier) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    play: south=move(3,3,3,4) north=noop
+    expect:
+    - holds: at(3,3,south,soldier)
+      is: false
+- id: full_no_moving
+  rule: moving
+  kind: coverage
+  summary: 'No piece is ever moved: a player may only drop from the hand, or pass (PASS). With empty hands no piece is ever captured, so both pass and the starting position repeats until the fourth occurrence draws.'
+  edits:
+  - replace: legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)
+    with: legal(P,noop) :- true(control(P))
+  - remove: 'vacated(X,Y) :- does(P,move(X,Y,X2,Y2))
+
+      '
+  - remove: 'next(at(X2,Y2,P,K)) :- does(P,move(X,Y,X2,Y2)) & true(at(X,Y,P,K)) & ~promotes(P,X,Y,X2,Y2)
+
+      '
+  probes:
+  - id: a_only_pass
+    role: changed
+    says: at the start south can only pass
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - moves: south
+      are: noop
+  - id: b_drop_unchanged
+    role: unchanged
+    says: a runner in hand may still be dropped
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,1) hand(south,soldier,0)
+    expect:
+    - legal: south drop(runner,2,2)
+- id: full_no_capturing
+  rule: capturing
+  kind: coverage
+  summary: 'No piece is captured: a piece may not move onto an enemy piece. The chief is never taken, so the game ends only by repetition or by a player with no move.'
+  edits:
+  - replace: legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)
+    with: legal(P,move(X,Y,X2,Y2)) :- true(control(P)) & true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~occupied(X2,Y2)
+  - replace: canmove(P) :- true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)
+    with: canmove(P) :- true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~occupied(X2,Y2)
+  - remove: 'vacated(X2,Y2) :- does(P,move(X,Y,X2,Y2))
+
+      '
+  - remove: 'taken(P,K) :- does(P,move(X,Y,X2,Y2)) & opponent(P,Q) & true(at(X2,Y2,Q,K))
+
+      '
+  probes:
+  - id: a_no_capture
+    role: changed
+    says: south's leaper may not jump onto north's soldier
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - legal: south move(3,1,1,3)
+      is: false
+  - id: b_empty_square_unchanged
+    role: unchanged
+    says: south's chief may step onto an empty square
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - legal: south move(2,1,2,2)
+- id: full_no_hand
+  rule: hand
+  kind: coverage
+  summary: 'Captured pieces do not go into the hand: they leave the game, and the hands stay empty.'
+  edits:
+  - remove: 'base(runner,runner)
+
+      '
+  - remove: 'base(leaper,leaper)
+
+      '
+  - remove: 'base(soldier,soldier)
+
+      '
+  - remove: 'base(captain,soldier)
+
+      '
+  - remove: 'gains(P,B) :- taken(P,K) & base(K,B)
+
+      '
+  - remove: 'next(hand(P,B,M)) :- gains(P,B) & true(hand(P,B,N)) & count(N,M)
+
+      '
+  - remove: 'handchange(P,B) :- gains(P,B)
+
+      '
+  probes:
+  - id: a_hand_stays_empty
+    role: changed
+    says: after capturing north's soldier south holds no soldier
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    play: south=move(3,1,1,3) north=noop
+    expect:
+    - holds: hand(south,soldier,0)
+  - id: b_capture_unchanged
+    role: unchanged
+    says: the captured soldier is gone and the leaper stands on (1,3)
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    play: south=move(3,1,1,3) north=noop
+    expect:
+    - holds: at(1,3,north,soldier)
+      is: false
+    - holds: at(1,3,south,leaper)
+- id: full_no_dropping
+  rule: dropping
+  kind: coverage
+  summary: 'Pieces in hand are never dropped: they stay in the hand for good.'
+  edits:
+  - remove: 'legal(P,drop(K,X,Y)) :- true(control(P)) & true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y) & ~barred(P,K,Y)
+
+      '
+  - remove: 'barred(P,soldier,Y) :- farrow(P,Y)
+
+      '
+  - remove: 'next(at(X,Y,P,K)) :- does(P,drop(K,X,Y))
+
+      '
+  - remove: 'next(hand(P,K,M)) :- does(P,drop(K,X,Y)) & true(hand(P,K,N)) & count(M,N)
+
+      '
+  - remove: 'handchange(P,K) :- does(P,drop(K,X,Y))
+
+      '
+  - remove: 'canmove(P) :- true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y) & ~barred(P,K,Y)
+
+      '
+  probes:
+  - id: a_no_drop
+    role: changed
+    says: a runner in hand may not be dropped
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,1) hand(south,soldier,0)
+    expect:
+    - legal: south drop(runner,2,2)
+      is: false
+  - id: b_capture_to_hand_unchanged
+    role: unchanged
+    says: a captured soldier still goes to the hand
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    play: south=move(3,1,1,3) north=noop
+    expect:
+    - holds: hand(south,soldier,1)
+- id: full_no_alternation
+  rule: alternation
+  kind: coverage
+  summary: 'The player who has the move keeps it: south moves every turn and north only waits.'
+  edits:
+  - replace: next(control(Q)) :- true(control(P)) & opponent(P,Q)
+    with: next(control(P)) :- true(control(P))
+  probes:
+  - id: a_south_keeps_move
+    role: changed
+    says: after south moves, south has the move again
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    play: south=move(2,1,2,2) north=noop
+    expect:
+    - holds: control(south)
+  - id: b_move_unchanged
+    role: unchanged
+    says: the chief stands on (2,2)
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    play: south=move(2,1,2,2) north=noop
+    expect:
+    - holds: at(2,2,south,chief)
+- id: full_no_repetition
+  rule: repetition
+  kind: coverage
+  summary: 'No record of positions is kept and a repeated position never draws: the game ends only by a capture of a chief or a player with no move.'
+  edits:
+  - remove: 'sq(X,Y,C) :- true(at(X,Y,P,K)) & code(P,K,C)
+
+      '
+  - remove: 'sq(X,Y,e) :- square(X,Y) & ~occupied(X,Y)
+
+      '
+  - remove: 'position(pos(A,B,C,D,E,F,G,H,I,J,K,L,R1,L1,S1,R2,L2,S2,P)) :- sq(1,1,A) & sq(2,1,B) & sq(3,1,C) & sq(1,2,D) & sq(2,2,E) & sq(3,2,F) & sq(1,3,G) & sq(2,3,H) & sq(3,3,I) & sq(1,4,J) & sq(2,4,K) & sq(3,4,L) & true(hand(south,runner,R1)) & true(hand(south,leaper,L1)) & true(hand(south,soldier,S1)) & true(hand(north,runner,R2)) & true(hand(north,leaper,L2)) & true(hand(north,soldier,S2)) & true(control(P))
+
+      '
+  - remove: 'recorded(S) :- true(seen(S,N))
+
+      '
+  - remove: 'next(seen(S,1)) :- position(S) & ~recorded(S)
+
+      '
+  - remove: 'next(seen(S,M)) :- position(S) & true(seen(S,N)) & count(N,M)
+
+      '
+  - remove: 'next(seen(S,N)) :- true(seen(S,N)) & ~position(S)
+
+      '
+  - remove: 'repeated :- position(S) & true(seen(S,3))
+
+      '
+  - remove: 'terminal :- repeated
+
+      '
+  - remove: 'goal(P,50) :- role(P) & repeated & ~decided
+
+      '
+  probes:
+  - id: a_fourth_time_goes_on
+    role: changed
+    says: the start seen three times before does not end the game
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0) seen(pos(sr,sc,sl,e,e,ss,ns,e,e,nl,nc,nr,0,0,0,0,0,0,south),3)
+    expect:
+    - terminal: false
+  - id: b_no_record
+    role: changed
+    says: after a move no record of the position is kept
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(2,4,north,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    play: south=move(2,1,2,2) north=noop
+    expect:
+    - holds: seen(pos(sr,sc,sl,e,e,ss,ns,e,e,nl,nc,nr,0,0,0,0,0,0,south),1)
+      is: false
+  - id: c_capture_unchanged
+    role: unchanged
+    says: a player without a chief has lost
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(north) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - terminal: true
+    - goal: north 0
+- id: full_no_chief_capture
+  rule: chief_capture
+  kind: coverage
+  summary: 'Capturing the chief neither ends the game nor wins: play goes on without it.'
+  edits:
+  - remove: 'chiefless(P) :- role(P) & ~true(at(X,Y,P,chief))
+
+      '
+  - remove: 'lost(P) :- chiefless(P)
+
+      '
+  probes:
+  - id: a_chiefless_goes_on
+    role: changed
+    says: north without a chief is still playing
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(north) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - terminal: false
+  - id: b_stuck_unchanged
+    role: unchanged
+    says: south with no legal move has lost
+    state: at(1,1,north,soldier) at(1,2,south,soldier) at(1,3,south,soldier) at(1,4,south,chief) at(2,1,north,chief) at(2,2,north,leaper) at(2,3,south,soldier) at(2,4,south,leaper) at(3,2,south,leaper) at(3,3,north,captain) at(3,4,north,leaper) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - terminal: true
+    - goal: south 0
+- id: full_no_no_move_loss
+  rule: no_move_loss
+  kind: coverage
+  summary: 'A player with no legal move does not lose: they pass (PASS) and play goes on.'
+  edits:
+  - replace: lost(P) :- stuck(P)
+    with: legal(P,noop) :- stuck(P)
+  probes:
+  - id: a_stuck_passes
+    role: changed
+    says: south with no legal move passes
+    state: at(1,1,north,soldier) at(1,2,south,soldier) at(1,3,south,soldier) at(1,4,south,chief) at(2,1,north,chief) at(2,2,north,leaper) at(2,3,south,soldier) at(2,4,south,leaper) at(3,2,south,leaper) at(3,3,north,captain) at(3,4,north,leaper) control(south) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - terminal: false
+    - moves: south
+      are: noop
+  - id: b_chief_capture_unchanged
+    role: unchanged
+    says: a player without a chief has lost
+    state: at(1,1,south,runner) at(1,3,north,soldier) at(1,4,north,leaper) at(2,1,south,chief) at(3,1,south,leaper) at(3,2,south,soldier) at(3,4,north,runner) control(north) hand(north,leaper,0) hand(north,runner,0) hand(north,soldier,0) hand(south,leaper,0) hand(south,runner,0) hand(south,soldier,0)
+    expect:
+    - terminal: true
+    - goal: south 100

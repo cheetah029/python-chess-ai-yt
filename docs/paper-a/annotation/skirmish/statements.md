@@ -20,7 +20,7 @@ A 4x4 board. Each side has a guard and a lancer: white's on (1,1) and (2,1), bla
   8  succ(3,4)
   9  occupied(X,Y) :- true(at(P,T,X,Y))
  10  empty(X,Y) :- coord(X) & coord(Y) & ~occupied(X,Y)
- 11  enemy_at(P,X,Y) :- true(at(Q,T,X,Y)) & distinct(P,Q)
+ 11  enemy_at(P,X,Y) :- role(P) & true(at(Q,T,X,Y)) & distinct(P,Q)
  12  struck(U,V) :- does(P,move(T,X,Y,U,V))
  13  close(A,B) :- succ(A,B)
  14  close(A,B) :- succ(B,A)

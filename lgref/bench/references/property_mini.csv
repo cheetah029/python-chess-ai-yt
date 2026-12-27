@@ -4,6 +4,7 @@
 # game: property_mini
 # how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, second batch, #560); behaviour checked only by running the engine
 # issue: #560
+# revised: 2026-12-27 (#663): valid GDL: every variable gets a value from a positive condition
 index,statement,rules,ambiguous,note
 0,role(red),,,role declaration: no rule
 1,role(blue),,,role declaration: no rule
@@ -133,94 +134,97 @@ index,statement,rules,ambiguous,note
 125,"next(house(X)) :- does(P,build(X))",houses,,
 126,"legal(P,sell(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & true(house(X))",houses,,
 127,"gain(P,1) :- does(P,sell(X))",houses,,
-128,"next(house(X)) :- true(house(X)) & ~does(P,sell(X))",houses,,
-129,"legal(P,mortgage(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & ~true(mortgaged(X)) & ~true(house(X))",mortgages,,
-130,"gain(P,1) :- does(P,mortgage(X))",mortgages,,
-131,"next(mortgaged(X)) :- does(P,mortgage(X))",mortgages,,
-132,"legal(P,redeem(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & true(mortgaged(X)) & affords(P,2)",mortgages,,
-133,"lose(P,2) :- does(P,redeem(X))",mortgages,,
-134,"next(mortgaged(X)) :- true(mortgaged(X)) & ~does(P,redeem(X))",mortgages,,
-135,"legal(P,roll) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P))",rolling,,
-136,"legal(random,throw(N)) :- true(phase(roll)) & die(N)",rolling,,
-137,"rolled(P,T) :- does(P,roll) & does(random,throw(N)) & true(at(P,S)) & plus(S,N,T)",rolling;moving,y,the roll's total: rolling and moving
-138,"next(at(P,S2)) :- rolled(P,T) & wrap(T,S2)",moving,,
-139,"moved(P) :- does(P,roll)",moving,,
-140,"next(at(P,S)) :- true(at(P,S)) & ~moved(P) & ~sent(P)",moving,y,players stay put unless they move or are sent to jail
-141,"landing(P,S) :- true(control(P)) & true(phase(land)) & true(at(P,S))",turns,y,the player to move deals with the square: read by every square's rule
-142,"owned(X) :- true(owns(P,X))",buying,,
-143,"legal(P,buy) :- landing(P,S) & site(X,S) & ~owned(X) & price(X,C) & affords(P,C)",buying,,
-144,"legal(P,decline) :- landing(P,S) & site(X,S) & ~owned(X)",buying,,
-145,"lose(P,C) :- does(P,buy) & true(at(P,S)) & site(X,S) & price(X,C)",buying,,
-146,"next(owns(P,X)) :- does(P,buy) & true(at(P,S)) & site(X,S)",buying,,
-147,"next(owns(P,X)) :- true(owns(P,X))",buying,,
-148,"legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(P,X))",rent,y,one's own property does nothing
-149,"level(X,house) :- true(house(X))",houses,,
-150,"level(X,set) :- true(owns(Q,X)) & fullset(Q,X) & ~true(house(X))",sets,,
-151,"level(X,plain) :- true(owns(Q,X)) & street(X,S) & ~fullset(Q,X)",rent,,
-152,"streetrent(X,R) :- level(X,L) & rent(X,L,R)",rent,y,"a street's rent at its level: plain, set or house"
-153,"legal(P,pay_rent) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & ~true(jailed(Q)) & ~true(mortgaged(X))",rent,,
-154,"legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & true(mortgaged(X))",mortgages;rent,y,a mortgaged property collects no rent
-155,"legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & true(jailed(Q))",jail;rent,y,an owner in jail collects no rent
-156,"dues(P,Q,R) :- true(at(P,S)) & street(X,S) & true(owns(Q,X)) & opponent(P,Q) & streetrent(X,R)",rent,,
-157,"dues(P,Q,R) :- true(at(P,S)) & station(X,S) & true(owns(Q,X)) & opponent(P,Q) & lines(Q,K) & fare(K,R)",stations,,
-158,"lose(P,R) :- does(P,pay_rent) & dues(P,Q,R)",rent,,
-159,"gain(Q,R) :- does(P,pay_rent) & dues(P,Q,R)",rent,,
-160,"lines(Q,both) :- true(owns(Q,north)) & true(owns(Q,south))",stations,,
-161,"lines(Q,one) :- true(owns(Q,X)) & station(X,S) & ~lines(Q,both)",stations,,
-162,"legal(P,pay_tax) :- landing(P,5)",tax,,
-163,"lose(P,2) :- does(P,pay_tax)",tax,,
-164,"legal(P,pay_toll) :- landing(P,12)",tax,,the toll is a second tax square
-165,"lose(P,3) :- does(P,pay_toll)",tax,,the toll is a second tax square
-166,"legal(P,rest) :- landing(P,0)",turns,y,Start does nothing
-167,"legal(P,rest) :- landing(P,6)",turns,y,"Jail, just visiting, does nothing"
-168,card(fine),chance,,the four chance cards
-169,card(jail),chance,,the four chance cards
-170,card(repairs),chance,,the four chance cards
-171,card(birthday),chance,,the four chance cards
-172,"legal(P,draw) :- landing(P,2)",chance,,
-173,"legal(random,draw_card(K)) :- landing(P,2) & card(K)",chance,,
-174,"drew(P,K) :- does(P,draw) & does(random,draw_card(K))",chance,,
-175,"lose(P,2) :- drew(P,fine)",chance,,
-176,"sent(P) :- drew(P,jail)",chance;jail,y,the go-to-jail card
-177,"houses(P,0) :- player(P) & ~builder(P)",chance,,counting houses for the repairs card
-178,"builder(P) :- true(owns(P,X)) & true(house(X))",chance,,counting houses for the repairs card
-179,"houses(P,N) :- builder(P) & housecount(P,N)",chance,,counting houses for the repairs card
-180,"housecount(P,N) :- countfrom(P,elm,A) & countfrom(P,oak,B) & countfrom(P,pine,C) & countfrom(P,cedar,D) & countfrom(P,birch,E) & countfrom(P,maple,F) & plus(A,B,T1) & plus(T1,C,T2) & plus(T2,D,T3) & plus(T3,E,T4) & plus(T4,F,N)",chance,,counting houses for the repairs card
-181,"countfrom(P,X,1) :- true(owns(P,X)) & true(house(X))",chance,,counting houses for the repairs card
-182,"countfrom(P,X,0) :- player(P) & street(X,S) & ~ownshouse(P,X)",chance,,counting houses for the repairs card
-183,"ownshouse(P,X) :- true(owns(P,X)) & true(house(X))",chance,,counting houses for the repairs card
-184,"lose(P,N) :- drew(P,repairs) & houses(P,N) & distinct(N,0)",chance,,
-185,"gain(P,1) :- drew(P,birthday)",chance,,the birthday card
-186,"lose(Q,1) :- drew(P,birthday) & opponent(P,Q)",chance,,the birthday card
-187,"legal(P,go_to_jail) :- landing(P,10)",jail,,
-188,"sent(P) :- does(P,go_to_jail)",jail,,
-189,"next(at(P,6)) :- sent(P)",jail,,
-190,next(jailed(P)) :- sent(P),jail,,
-191,"legal(P,wait) :- true(control(P)) & true(phase(roll)) & true(jailed(P))",jail,,
-192,"legal(P,bail) :- true(control(P)) & true(phase(roll)) & true(jailed(P)) & affords(P,1)",jail,,
-193,"lose(P,1) :- does(P,bail)",jail,,
-194,"freed(P) :- does(P,wait)",jail,,
-195,"freed(P) :- does(P,bail)",jail,,
-196,next(jailed(P)) :- true(jailed(P)) & ~freed(P),jail,,
-197,"onchance :- true(control(P)) & true(phase(land)) & true(at(P,2))",chance,,
-198,"legal(random,noop) :- true(phase(land)) & ~onchance",chance;rolling,y,nature waits unless it throws or draws
-199,"legal(P,noop) :- player(P) & ~true(control(P))",turns,,
-200,"landmove(P) :- does(P,buy)",turns,,
-201,"landmove(P) :- does(P,decline)",turns,,
-202,"landmove(P) :- does(P,pay_rent)",turns,,
-203,"landmove(P) :- does(P,pay_tax)",turns,,
-204,"landmove(P) :- does(P,pay_toll)",turns,,
-205,"landmove(P) :- does(P,rest)",turns,,
-206,"landmove(P) :- does(P,draw)",turns,,
-207,"landmove(P) :- does(P,go_to_jail)",turns,,
-208,endturn(P) :- landmove(P),turns,,
-209,"endturn(P) :- does(P,wait)",jail;turns,y,waiting in jail ends the turn
-210,"next(phase(land)) :- does(P,roll)",turns,,
-211,next(phase(roll)) :- endturn(P),turns,,
-212,"next(phase(roll)) :- does(P,build(X))",houses;turns,y,building does not end the turn
-213,"next(phase(roll)) :- does(P,sell(X))",houses;turns,y,selling does not end the turn
-214,"next(phase(roll)) :- does(P,bail)",jail;turns,y,after bail the turn goes on
-215,"next(phase(roll)) :- does(P,mortgage(X))",mortgages;turns,y,mortgaging does not end the turn
-216,"next(phase(roll)) :- does(P,redeem(X))",mortgages;turns,y,redeeming does not end the turn
-217,"next(control(Q)) :- true(control(P)) & endturn(P) & opponent(P,Q)",turns,,
-218,next(control(P)) :- true(control(P)) & ~endturn(P),turns,,
+128,"selling(X) :- does(P,sell(X))",houses,,helper added in #663
+129,next(house(X)) :- true(house(X)) & ~selling(X),houses,,
+130,"legal(P,mortgage(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & ~true(mortgaged(X)) & ~true(house(X))",mortgages,,
+131,"gain(P,1) :- does(P,mortgage(X))",mortgages,,
+132,"next(mortgaged(X)) :- does(P,mortgage(X))",mortgages,,
+133,"legal(P,redeem(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & true(mortgaged(X)) & affords(P,2)",mortgages,,
+134,"lose(P,2) :- does(P,redeem(X))",mortgages,,
+135,"redeeming(X) :- does(P,redeem(X))",mortgages,,helper added in #663
+136,next(mortgaged(X)) :- true(mortgaged(X)) & ~redeeming(X),mortgages,,
+137,"legal(P,roll) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P))",rolling,,
+138,"legal(random,throw(N)) :- true(phase(roll)) & die(N)",rolling,,
+139,"rolled(P,T) :- does(P,roll) & does(random,throw(N)) & true(at(P,S)) & plus(S,N,T)",rolling;moving,y,the roll's total: rolling and moving
+140,"next(at(P,S2)) :- rolled(P,T) & wrap(T,S2)",moving,,
+141,"moved(P) :- does(P,roll)",moving,,
+142,"next(at(P,S)) :- true(at(P,S)) & ~moved(P) & ~sent(P)",moving,y,players stay put unless they move or are sent to jail
+143,"landing(P,S) :- true(control(P)) & true(phase(land)) & true(at(P,S))",turns,y,the player to move deals with the square: read by every square's rule
+144,"owned(X) :- true(owns(P,X))",buying,,
+145,"legal(P,buy) :- landing(P,S) & site(X,S) & ~owned(X) & price(X,C) & affords(P,C)",buying,,
+146,"legal(P,decline) :- landing(P,S) & site(X,S) & ~owned(X)",buying,,
+147,"lose(P,C) :- does(P,buy) & true(at(P,S)) & site(X,S) & price(X,C)",buying,,
+148,"next(owns(P,X)) :- does(P,buy) & true(at(P,S)) & site(X,S)",buying,,
+149,"next(owns(P,X)) :- true(owns(P,X))",buying,,
+150,"legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(P,X))",rent,y,one's own property does nothing
+151,"level(X,house) :- true(house(X))",houses,,
+152,"level(X,set) :- true(owns(Q,X)) & fullset(Q,X) & ~true(house(X))",sets,,
+153,"level(X,plain) :- true(owns(Q,X)) & street(X,S) & ~fullset(Q,X)",rent,,
+154,"streetrent(X,R) :- level(X,L) & rent(X,L,R)",rent,y,"a street's rent at its level: plain, set or house"
+155,"legal(P,pay_rent) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & ~true(jailed(Q)) & ~true(mortgaged(X))",rent,,
+156,"legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & true(mortgaged(X))",mortgages;rent,y,a mortgaged property collects no rent
+157,"legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & true(jailed(Q))",jail;rent,y,an owner in jail collects no rent
+158,"dues(P,Q,R) :- true(at(P,S)) & street(X,S) & true(owns(Q,X)) & opponent(P,Q) & streetrent(X,R)",rent,,
+159,"dues(P,Q,R) :- true(at(P,S)) & station(X,S) & true(owns(Q,X)) & opponent(P,Q) & lines(Q,K) & fare(K,R)",stations,,
+160,"lose(P,R) :- does(P,pay_rent) & dues(P,Q,R)",rent,,
+161,"gain(Q,R) :- does(P,pay_rent) & dues(P,Q,R)",rent,,
+162,"bothstations(Q) :- true(owns(Q,north)) & true(owns(Q,south))",stations,,helper added in #663
+163,"lines(Q,both) :- bothstations(Q)",stations,,
+164,"lines(Q,one) :- true(owns(Q,X)) & station(X,S) & ~bothstations(Q)",stations,,
+165,"legal(P,pay_tax) :- landing(P,5)",tax,,
+166,"lose(P,2) :- does(P,pay_tax)",tax,,
+167,"legal(P,pay_toll) :- landing(P,12)",tax,,the toll is a second tax square
+168,"lose(P,3) :- does(P,pay_toll)",tax,,the toll is a second tax square
+169,"legal(P,rest) :- landing(P,0)",turns,y,Start does nothing
+170,"legal(P,rest) :- landing(P,6)",turns,y,"Jail, just visiting, does nothing"
+171,card(fine),chance,,the four chance cards
+172,card(jail),chance,,the four chance cards
+173,card(repairs),chance,,the four chance cards
+174,card(birthday),chance,,the four chance cards
+175,"legal(P,draw) :- landing(P,2)",chance,,
+176,"legal(random,draw_card(K)) :- landing(P,2) & card(K)",chance,,
+177,"drew(P,K) :- does(P,draw) & does(random,draw_card(K))",chance,,
+178,"lose(P,2) :- drew(P,fine)",chance,,
+179,"sent(P) :- drew(P,jail)",chance;jail,y,the go-to-jail card
+180,"houses(P,0) :- player(P) & ~builder(P)",chance,,counting houses for the repairs card
+181,"builder(P) :- true(owns(P,X)) & true(house(X))",chance,,counting houses for the repairs card
+182,"houses(P,N) :- builder(P) & housecount(P,N)",chance,,counting houses for the repairs card
+183,"housecount(P,N) :- countfrom(P,elm,A) & countfrom(P,oak,B) & countfrom(P,pine,C) & countfrom(P,cedar,D) & countfrom(P,birch,E) & countfrom(P,maple,F) & plus(A,B,T1) & plus(T1,C,T2) & plus(T2,D,T3) & plus(T3,E,T4) & plus(T4,F,N)",chance,,counting houses for the repairs card
+184,"countfrom(P,X,1) :- true(owns(P,X)) & true(house(X))",chance,,counting houses for the repairs card
+185,"countfrom(P,X,0) :- player(P) & street(X,S) & ~ownshouse(P,X)",chance,,counting houses for the repairs card
+186,"ownshouse(P,X) :- true(owns(P,X)) & true(house(X))",chance,,counting houses for the repairs card
+187,"lose(P,N) :- drew(P,repairs) & houses(P,N) & distinct(N,0)",chance,,
+188,"gain(P,1) :- drew(P,birthday)",chance,,the birthday card
+189,"lose(Q,1) :- drew(P,birthday) & opponent(P,Q)",chance,,the birthday card
+190,"legal(P,go_to_jail) :- landing(P,10)",jail,,
+191,"sent(P) :- does(P,go_to_jail)",jail,,
+192,"next(at(P,6)) :- sent(P)",jail,,
+193,next(jailed(P)) :- sent(P),jail,,
+194,"legal(P,wait) :- true(control(P)) & true(phase(roll)) & true(jailed(P))",jail,,
+195,"legal(P,bail) :- true(control(P)) & true(phase(roll)) & true(jailed(P)) & affords(P,1)",jail,,
+196,"lose(P,1) :- does(P,bail)",jail,,
+197,"freed(P) :- does(P,wait)",jail,,
+198,"freed(P) :- does(P,bail)",jail,,
+199,next(jailed(P)) :- true(jailed(P)) & ~freed(P),jail,,
+200,"onchance :- true(control(P)) & true(phase(land)) & true(at(P,2))",chance,,
+201,"legal(random,noop) :- true(phase(land)) & ~onchance",chance;rolling,y,nature waits unless it throws or draws
+202,"legal(P,noop) :- player(P) & ~true(control(P))",turns,,
+203,"landmove(P) :- does(P,buy)",turns,,
+204,"landmove(P) :- does(P,decline)",turns,,
+205,"landmove(P) :- does(P,pay_rent)",turns,,
+206,"landmove(P) :- does(P,pay_tax)",turns,,
+207,"landmove(P) :- does(P,pay_toll)",turns,,
+208,"landmove(P) :- does(P,rest)",turns,,
+209,"landmove(P) :- does(P,draw)",turns,,
+210,"landmove(P) :- does(P,go_to_jail)",turns,,
+211,endturn(P) :- landmove(P),turns,,
+212,"endturn(P) :- does(P,wait)",jail;turns,y,waiting in jail ends the turn
+213,"next(phase(land)) :- does(P,roll)",turns,,
+214,next(phase(roll)) :- endturn(P),turns,,
+215,"next(phase(roll)) :- does(P,build(X))",houses;turns,y,building does not end the turn
+216,"next(phase(roll)) :- does(P,sell(X))",houses;turns,y,selling does not end the turn
+217,"next(phase(roll)) :- does(P,bail)",jail;turns,y,after bail the turn goes on
+218,"next(phase(roll)) :- does(P,mortgage(X))",mortgages;turns,y,mortgaging does not end the turn
+219,"next(phase(roll)) :- does(P,redeem(X))",mortgages;turns,y,redeeming does not end the turn
+220,"next(control(Q)) :- true(control(P)) & endturn(P) & opponent(P,Q)",turns,,
+221,next(control(P)) :- true(control(P)) & ~endturn(P),turns,,

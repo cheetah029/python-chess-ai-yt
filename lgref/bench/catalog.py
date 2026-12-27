@@ -362,6 +362,12 @@ FROZEN_COPIES = {
     # own-play games stopped at 200 plies before it. 'before627' implies
     # this stage too (`behaviour.old_sampler`).
     'before630': (),
+    # #663 (2026-12-27): 13 statements of these games were no valid GDL (a
+    # variable that no positive condition gives a value). The repaired files
+    # play the same game; their text, and so their groups, differ.
+    'before663': ('corridor', 'othello4', 'drop_shogi_mini', 'dobutsu_shogi',
+                  'skirmish', 'dotsboxes_2x2', 'liarsdice_mini',
+                  'property_mini', 'monopoly'),
 }
 
 #: Every stage, oldest first: what a record made before every change

@@ -39,7 +39,7 @@ index,statement,rules,ambiguous,note
 33,"legal(P,draw(L)) :- true(control(P)) & line(L) & ~true(drawn(L))",,,
 34,"next(drawn(L)) :- does(P,draw(L))",,,
 35,next(drawn(L)) :- true(drawn(L)),,,
-36,"gap(L,B) :- bounds(L2,B) & distinct(L2,L) & ~true(drawn(L2))",,,
+36,"gap(L,B) :- bounds(L,B) & bounds(L2,B) & distinct(L2,L) & ~true(drawn(L2))",,,
 37,"closes(B) :- does(P,draw(L)) & bounds(L,B) & ~gap(L,B)",,,
 38,completed :- closes(B),,,
 39,"double :- closes(B) & closes(B2) & distinct(B,B2)",,,

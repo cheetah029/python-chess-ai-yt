@@ -391,7 +391,9 @@ changes:
   kind: coverage
   summary: 'Taking the lion neither ends the game nor wins: play goes on without it.'
   edits:
-  - remove: 'lionless(P) :- role(P) & ~true(at(X,Y,P,lion))
+  - remove: 'haslion(P) :- true(at(X,Y,P,lion))
+
+      lionless(P) :- role(P) & ~haslion(P)
 
       '
   - remove: 'lost(P) :- lionless(P)

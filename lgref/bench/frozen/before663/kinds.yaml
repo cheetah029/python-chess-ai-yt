@@ -1,0 +1,30 @@
+# The entries of references/kinds.yaml for the nine games changed by #663, as they were before it. Read only
+# under catalog.as_of('before663').
+game_kinds:
+  corridor:
+    language: [succ, plus2]
+    ambiguous: [inside]        # the corridor limit: the boundary rule
+  othello4:
+    language: [index, succ, delta, shift, step, opponent, after, fewer]
+    ambiguous: []
+  skirmish:
+    language: [close, coord, opponent, succ]   # tsucc went with the turn limit (#575)
+    ambiguous: [kingstep]
+  dotsboxes_2x2:
+    language: [bounds, box, line, more, opponent, plus2, succ]
+    ambiguous: []
+  drop_shogi_mini:
+    language: [code, count, forward, near, opponent, square, succ, two]
+    ambiguous: [barred, base, farrow, kingstep]
+  dobutsu_shogi:
+    language: [code, count, diagstep, forward, near, opponent, orthstep, square, succ]
+    ambiguous: [base, farrow, reach]
+  liarsdice_mini:
+    language: [below, less, opponent, player]
+    ambiguous: [face, order, quantity]
+  property_mini:
+    language: [opponent, player, plus, site, square, station, street, succ, wrap]
+    ambiguous: [card, colour, die, fare, partner, price, rent]
+  monopoly:
+    language: [bit, digit, dsum, follows, more, opponent, player, plus, step, succ]
+    ambiguous: [advance, building_value, card, collect, deck_at, dice_rent, die, fee, house_price, house_refund, increment, kind, lot, mortgage_value, nearest, price, purchasable, railroad_rent, rent, repair, repairs, tax, unmortgage_price, utility_times]

@@ -158,7 +158,7 @@
 (<= (tiny_square ?s ?f ?r 0 0 0 1)
     (holds ?s (cell ?f ?r black ?p))
     (tiny_other_piece ?p))
-(<= (tiny_square ?s ?f ?r 0 0 0 0)
+(<= (tiny_square ?s ?f ?r 0 0 0 0) (position ?s)
     (id_file ?f)
     (id_rank ?r)
     (not (tiny_counted ?s ?f ?r)))
@@ -215,7 +215,7 @@
 
 ; The cancel-queens + 1-to-2 valuation, case by case as the rulebook
 ; states it. White is M when Q_W >= Q_B.
-(<= (tiny_balanced ?qw ?qb ?n ?n)
+(<= (tiny_balanced ?qw ?qb ?n ?n) (tiny_num ?n)
     (tiny_minus ?qw ?qb 0))
 (<= (tiny_balanced ?qw ?qb ?nw ?nb)
     (tiny_minus ?qw ?qb ?rr)

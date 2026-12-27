@@ -52,10 +52,11 @@ def test_the_mapping_and_the_order():
     # 'before627' (#627) and 'before630' (#630) freeze no file: they
     # keep the old samplers
     assert catalog.ALL_STAGES == ('before575', 'before579', 'before627',
-                                  'before630')
+                                  'before630', 'before663')
     assert catalog.FROZEN_COPIES['before627'] == ()
     assert catalog.FROZEN_COPIES['before630'] == ()
-    # the two stages freeze different games
+    # the two stages freeze different games; #663's games are in
+    # test_gdl_valid.py
     assert not set(FROZEN) & set(catalog.FROZEN_COPIES['before575'])
 
 

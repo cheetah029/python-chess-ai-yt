@@ -28,6 +28,20 @@ binding pattern it is called with (which arguments the caller has
 bound), and its answers are memoised per state by those arguments, so
 it is top-down evaluation with tabling, still without interpretation.
 
+RULES THAT SHOULD NOT RUN FORWARD are answered on demand too (#663), once
+a position has more than MANY facts: a rule whose conditions fall apart into parts that share no variable, two
+of which give the head a variable, such as
+
+    royal_after(MOVE,OWNER,F,R) :- possible(BY,MOVE) &
+        royal_at(OWNER,F,R) & ~vacated(MOVE,F,R)
+
+Forward it is every turn with every square, though a caller asks about
+one turn. Valid GDL has many such rules, because a variable that only a
+negation reads must be given its range by a condition of its own. Running
+Royal Chess's valid description forward took 5 s per position. For small
+games forward is faster (up to 500 times), so nothing changes for them.
+The answers are the same either way; MANY only decides the speed.
+
 WHAT IT REFUSES. A description using `=` or nesting `knows` raises
 `Unsupported` while compiling, and `GGPGame` then keeps the resolver.
 So does any rule whose negation is not stratified.
@@ -52,6 +66,15 @@ state, steady state): ~13 ms, against ~1,400 ms for the resolver and
 from .parser import is_variable
 
 _EMPTY = frozenset()
+
+
+#: Facts per position from which products are answered on demand. The 55
+#: experiment games have at most 3,725; Royal Chess, run forward, 523,135.
+MANY = 50000
+
+
+class _TooMany(Exception):
+    """Running forward gave more than MANY facts."""
 
 
 class Unsupported(Exception):
@@ -92,6 +115,19 @@ def _dnf(body):
         else:
             alts = [alt + [lit] for alt in alts]
     return alts
+
+
+def _is_product(head, positives):
+    """Whether the head joins what unrelated conditions give: no variable
+    links the conditions of one part of the body with those of another,
+    and two parts or more give the head a variable."""
+    parts = []
+    for lit in positives:
+        mine = _vars(lit, set())
+        apart = [p for p in parts if not p & mine]
+        parts = apart + [mine.union(*(p for p in parts if p & mine))]
+    wanted = _vars(head, set())
+    return sum(bool(p & wanted) for p in parts) > 1
 
 
 def _match(pattern, ground, env):
@@ -571,7 +607,9 @@ class Program:
     caller; the state supplies `true` and the move supplies `does`.
     """
 
-    def __init__(self, rules, facts):
+    def __init__(self, rules, facts, products=False):
+        self._source = rules, facts = list(rules), list(facts)
+        self.products = products
         raw = [(h, b) for h, body in rules for b in _dnf(body)]
         # Every construct the compiler refuses is refused HERE, for every
         # rule (review of #291). On-demand rules are compiled lazily, at
@@ -580,7 +618,7 @@ class Program:
         # instead of keeping the resolver as `GGPGame` promises.
         for _h, b in raw:
             _refuse_unsupported(b)
-        self.demand = self._find_demand(raw)
+        self.demand = self._find_demand(raw, products)
         self.demand_rules = {}
         for h, b in raw:
             if _pred(h) in self.demand:
@@ -629,7 +667,7 @@ class Program:
         return fns
 
     @staticmethod
-    def _find_demand(raw):
+    def _find_demand(raw, products=False):
         demand = set()
         changed = True
         while changed:
@@ -642,7 +680,9 @@ class Program:
                 for lit in body:
                     if not _is_check(lit) and _pred(lit) not in demand:
                         _vars(lit, bound)
-                if not _vars(head, set()) <= bound:
+                if not _vars(head, set()) <= bound or products and _is_product(
+                        head, [b for b in body if not _is_check(b)
+                               and _pred(b) not in demand]):
                     demand.add(p)
                     changed = True
         return demand
@@ -693,8 +733,10 @@ class Program:
 
     def _run(self, model, select):
         bound = _Bound(model, self)
-        M = model.rel
+        M, made = model.rel, 0
         for preds, compiled, naive in self._strata:
+            if made > MANY and not self.products:
+                raise _TooMany
             chosen = [c for c in compiled if select(c[0])]
             if not chosen:
                 continue
@@ -740,6 +782,7 @@ class Program:
                 model.drop(mine)
                 if not grew:
                     break
+            made += sum(len(M[p]) for p in mine)
 
     def _forget(self, model, preds):
         """Drop memoised on-demand answers of `preds`: they were computed
@@ -762,6 +805,13 @@ class Program:
 
     def state_model(self, state):
         """Everything derivable from `state` without a move."""
+        try:
+            return self._state_model(state)
+        except _TooMany:
+            self.__init__(*self._source, products=True)
+            return self._state_model(state)
+
+    def _state_model(self, state):
         static = self.static()
         rel = dict(static.rel)
         rel['true'] = {('true', f) for f in state}
@@ -773,6 +823,14 @@ class Program:
     def move_model(self, base, does):
         """`base` (a state model) after the `does` facts of a joint move:
         only the relations that read `does` are recomputed."""
+        try:
+            return self._move_model(base, does)
+        except _TooMany:
+            self.__init__(*self._source, products=True)
+            return self._move_model(self._state_model(
+                [f[1] for f in base.rel['true']]), does)
+
+    def _move_model(self, base, does):
         rel = dict(base.rel)
         rel['does'] = set(does)
         index = {k: v for k, v in base.index.items()

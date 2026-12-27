@@ -1,0 +1,234 @@
+# Full-coverage reference variants for Liar's dice-mini (Paper A held-out set,
+# second batch, #560).
+# GDL-II: each die is seen only by its owner; a random role rolls them.
+# `rolling` at the start; die(P,F); control(P); last(Q,F,P) the last
+# bid and its bidder; called(P) the caller.
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: liarsdice_mini
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-14, issue #560'
+rules:
+- alternation
+- bidding
+- calling
+- raising
+- rolling
+- seeing
+- showdown
+targeted: {}
+not_covered:
+  seeing: 'Percepts only: the mine, heard, shown and called percepts change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
+  alternation: The whole removal is not a well-formed game. If the player who has the move keeps it (Turn order convention), left, who bids first, may then call its own bid, and that ending gives left two goal values, 100 as the bidder and 0 as the caller (or the reverse), tested. Any repair (forbidding a call of one's own bid) would add a rule, a different game.
+changes:
+- id: full_no_rolling
+  rule: rolling
+  kind: coverage
+  summary: 'The dice are never rolled: at the start nature only waits, and no die is on the table, so no bid is ever true and a call always wins for the caller. The first step stays (nature acts in it), then left bids first as before.'
+  edits:
+  - replace: legal(random,roll(A,B)) :- true(rolling) & face(A) & face(B)
+    with: legal(random,noop) :- true(rolling)
+  - remove: 'next(die(left,A)) :- does(random,roll(A,B))
+
+      '
+  - remove: 'next(die(right,B)) :- does(random,roll(A,B))
+
+      '
+  - remove: 'next(die(P,F)) :- true(die(P,F))
+
+      '
+  probes:
+  - id: a_nature_waits
+    role: changed
+    says: at the start nature can only wait
+    state: rolling
+    expect:
+    - moves: random
+      are: noop
+  - id: b_a_die_is_not_kept
+    role: changed
+    says: a die on the table does not stay
+    state: die(left,2) die(right,3) control(left)
+    play: left=bid(1,1) right=noop random=noop
+    expect:
+    - holds: die(left,2)
+      is: false
+  - id: c_first_bid_unchanged
+    role: unchanged
+    says: left still opens with any bid
+    state: die(left,2) die(right,3) control(left)
+    expect:
+    - moves: left
+      are: bid(1,1) bid(1,2) bid(1,3) bid(2,1) bid(2,2) bid(2,3)
+- id: full_no_bidding
+  rule: bidding
+  kind: coverage
+  summary: 'Nobody bids: with no bid on the table the player to move can only pass (PASS), and since a call needs a bid, play is passing for ever. The raising rule is unchanged but never applies.'
+  edits:
+  - replace: legal(P,bid(Q,F)) :- true(control(P)) & quantity(Q) & face(F) & ~true(last(Q2,F2,R))
+    with: legal(P,noop) :- true(control(P)) & ~true(last(Q2,F2,R))
+  - remove: 'quantity(1)
+
+      '
+  - remove: 'quantity(2)
+
+      '
+  - remove: 'next(last(Q,F,P)) :- does(P,bid(Q,F))
+
+      '
+  - remove: 'next(last(Q,F,R)) :- true(last(Q,F,R)) & ~bidding
+
+      '
+  - remove: 'bidding :- does(P,bid(Q,F))
+
+      '
+  probes:
+  - id: a_left_only_passes
+    role: changed
+    says: left, with no bid on the table, can only pass
+    state: die(left,2) die(right,3) control(left)
+    expect:
+    - moves: left
+      are: noop
+  - id: b_call_unchanged
+    role: unchanged
+    says: with a bid on the table the caller may call
+    state: die(left,2) die(right,3) control(right) last(1,2,left)
+    expect:
+    - legal: right call
+  - id: c_showdown_unchanged
+    role: unchanged
+    says: a false bid called wins for the caller
+    state: die(left,2) die(right,3) control(left) last(2,2,left) called(right)
+    expect:
+    - terminal: true
+    - goal: right 100
+- id: full_no_raising
+  rule: raising
+  kind: coverage
+  summary: 'No bid can be raised: once a bid is made, the next player can only call. The first bid, the call and the showdown are unchanged.'
+  edits:
+  - remove: 'legal(P,bid(Q,F)) :- true(control(P)) & true(last(Q2,F2,R)) & order(Q2,F2,K2) & order(Q,F,K) & below(K2,K)
+
+      '
+  - remove: 'order(1,1,1)
+
+      '
+  - remove: 'order(1,2,2)
+
+      '
+  - remove: 'order(1,3,3)
+
+      '
+  - remove: 'order(2,1,4)
+
+      '
+  - remove: 'order(2,2,5)
+
+      '
+  - remove: 'order(2,3,6)
+
+      '
+  probes:
+  - id: a_only_call
+    role: changed
+    says: after left bids, right can only call
+    state: die(left,2) die(right,3) control(right) last(1,1,left)
+    expect:
+    - moves: right
+      are: call
+  - id: b_first_bid_unchanged
+    role: unchanged
+    says: left still opens with any bid
+    state: die(left,2) die(right,3) control(left)
+    expect:
+    - legal: left bid(2,3)
+- id: full_no_calling
+  rule: calling
+  kind: coverage
+  summary: Nobody may call a bid a lie, so no bid is ever shown and the game never ends; at the top bid, where nothing is left to bid, the player to move passes (PASS). Bidding and raising are unchanged.
+  edits:
+  - replace: legal(P,call) :- true(control(P)) & true(last(Q,F,R))
+    with: legal(P,noop) :- true(control(P)) & true(last(2,3,R))
+  - remove: 'next(called(P)) :- does(P,call)
+
+      '
+  - remove: 'terminal :- true(called(P))
+
+      '
+  probes:
+  - id: a_call_illegal
+    role: changed
+    says: right may not call
+    state: die(left,2) die(right,3) control(right) last(1,2,left)
+    expect:
+    - legal: right call
+      is: false
+  - id: b_top_bid_passes
+    role: changed
+    says: at the top bid right can only pass
+    state: die(left,2) die(right,3) control(right) last(2,3,left)
+    expect:
+    - moves: right
+      are: noop
+  - id: c_raise_unchanged
+    role: unchanged
+    says: right may still raise
+    state: die(left,2) die(right,3) control(right) last(1,2,left)
+    expect:
+    - legal: right bid(2,1)
+- id: full_no_showdown
+  rule: showdown
+  kind: coverage
+  summary: 'A called bid is not settled: the call still ends the game, but nobody is counted the winner, so no player has a goal value.'
+  edits:
+  - remove: 'count(F,2) :- true(die(left,F)) & true(die(right,F))
+
+      '
+  - remove: 'count(F,1) :- true(die(left,F)) & true(die(right,G)) & distinct(F,G)
+
+      '
+  - remove: 'count(F,1) :- true(die(left,G)) & true(die(right,F)) & distinct(F,G)
+
+      '
+  - remove: 'honest :- true(last(1,F,R)) & count(F,N)
+
+      '
+  - remove: 'honest :- true(last(2,F,R)) & count(F,2)
+
+      '
+  - remove: 'goal(P,100) :- true(called(C)) & true(last(Q,F,P)) & honest
+
+      '
+  - remove: 'goal(P,0) :- true(called(P)) & honest
+
+      '
+  - remove: 'goal(P,100) :- true(called(P)) & ~honest
+
+      '
+  - remove: 'goal(P,0) :- true(called(C)) & true(last(Q,F,P)) & ~honest
+
+      '
+  - remove: 'goal(P,0) :- player(P) & ~true(called(C))
+
+      '
+  probes:
+  - id: a_no_winner
+    role: changed
+    says: after a call nobody has a goal value
+    state: die(left,2) die(right,3) control(left) last(1,2,left) called(right)
+    expect:
+    - goals: left
+      are: ''
+    - goals: right
+      are: ''
+  - id: b_call_still_ends
+    role: unchanged
+    says: a call still ends the game
+    state: die(left,2) die(right,3) control(left) last(1,2,left) called(right)
+    expect:
+    - terminal: true

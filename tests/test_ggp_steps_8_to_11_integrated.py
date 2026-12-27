@@ -89,6 +89,23 @@ def test_step9_recorded_begin_time_arming_present():
 
 # ---- Step 10 (repetition rule) ------------------------------------------
 
+def _turns_are_listed_once_and_asked_once(text):
+    """#663: the pieces' turns are in `possible`, 50 rules that ask nothing
+    about the turn's result, and `legal` has two rules: the wait of the
+    player who is not to move, and every possible turn that neither the
+    Repetition Rule nor the Tiny Endgame Rule forbids."""
+    lines = text.splitlines()
+    legal = [x for x in lines if x.startswith('legal(')]
+    assert legal == [
+        'legal(PLAYER,noop) :- true(control(OTHER)) & opponent(OTHER,PLAYER)',
+        'legal(TURN_ROLE,TURN_MOVE) :- possible(TURN_ROLE,TURN_MOVE) & '
+        '~tiny_endgame_forbids(TURN_MOVE) & '
+        '~repetition_forbids(TURN_ROLE,TURN_MOVE)']
+    turns = [x for x in lines if x.startswith('possible(')]
+    assert len(turns) == 50
+    assert not any('_forbids(' in x for x in turns)
+
+
 def test_step10_repetition_is_stated_in_the_gdl():
     """Option B (#450, user decision 2026-12-08): the official
     description states the Repetition Rule itself. The old inert sketch
@@ -105,14 +122,7 @@ def test_step10_repetition_is_stated_in_the_gdl():
         assert re.search(r'\b{}\('.format(name), text), name
     assert 'THE REPETITION RULE IS ENFORCED BY THE HOST' not in text
     assert 'COMPLETE RULES' in text
-    guarded = 0
-    for line in text.splitlines():
-        m = re.match(r'legal\((PLAYER|[A-Z_]+),(.*)\) :- ', line)
-        if not m or m.group(2) == 'noop':
-            continue
-        guarded += 1
-        assert '~repetition_forbids(' in line, line
-    assert guarded >= 35, guarded
+    _turns_are_listed_once_and_asked_once(text)
 
 
 # ---- Step 11 (tiny endgame rule) ----------------------------------------
@@ -134,24 +144,11 @@ def test_step11_pawnless_check_present():
 
 def test_step11_tiny_endgame_limit_filter_present():
     """The non-capture-distance-count > 3 filter is ON `legal` itself
-    (issue #389): every legal rule for a turn that can be a non-capture
-    (move, transform, manipulate) carries
-    `~tiny_endgame_forbids(<the move in its head>)`. A separate filtered
-    relation would leave `legal` -- what a GGP player reads -- unfiltered.
+    (issue #389), asked once of every possible turn (#663). A separate
+    filtered relation would leave `legal` -- what a GGP player reads --
+    unfiltered.
     """
-    import re
     text = _gdl_text()
     assert 'tiny_endgame_forbids(MOVE) :-' in text
     assert 'legal_after_tiny_filter' not in text
-    checked = 0
-    for line in text.splitlines():
-        m = re.match(r'legal\(PLAYER,((move|transform|manipulate)\(.*?\))\)'
-                     r' :- ', line)
-        if not m:
-            continue
-        checked += 1
-        # #450: the Repetition Rule's guard now follows it, last.
-        assert ('~tiny_endgame_forbids({})'.format(m.group(1)) in line
-                and line.endswith('~repetition_forbids(PLAYER,{})'.format(
-                    m.group(1)))), line
-    assert checked >= 35, checked
+    _turns_are_listed_once_and_asked_once(text)

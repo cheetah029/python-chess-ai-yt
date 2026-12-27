@@ -1,10 +1,11 @@
 """The static conditions of the GDL specification (#663): hand-built cases, and every description of the project."""
 import collections
+import random
 
 import pytest
 
 from ggp.infix import parse_infix
-from lgref.bench import catalog, gdl_valid
+from lgref.bench import annotation, catalog, gdl_valid, probes, wellformed
 
 GOOD = """
     role(red)
@@ -19,12 +20,6 @@ GOOD = """
     terminal :- true(at(2)) & path(1, 2)
     goal(red, 100) :- terminal
 """
-
-# Known since 2026-12-27 and to be repaired (#663). A name leaves this table with its repair; none may be added.
-KNOWN = {'corridor': {'unsafe': 1}, 'othello4': {'unsafe': 1}, 'drop_shogi_mini': {'unsafe': 1}, 'dobutsu_shogi': {'unsafe': 1},
-         'skirmish': {'unsafe': 1}, 'dotsboxes_2x2': {'unsafe': 1}, 'liarsdice_mini': {'unsafe': 2},
-         'property_mini': {'unsafe': 2, 'negation': 1}, 'monopoly': {'unsafe': 3}}
-KNOWN_ROYAL = {'unsafe': 245}
 
 
 def _kinds(text):
@@ -81,9 +76,74 @@ def test_require_names_every_fault():
 @pytest.mark.parametrize('game', [g for split in ('dev', 'test', 'heldout') for g in catalog.in_split(split)])
 def test_every_experiment_game(game):
     with open(catalog.game_path(game)) as handle:
-        assert _kinds(handle.read()) == KNOWN.get(game, {})
+        gdl_valid.require(parse_infix(handle.read()), game)
 
 
 def test_royal_chess():
     with open('docs/gdl/integrated.gdl') as handle:
-        assert _kinds(handle.read()) == KNOWN_ROYAL
+        gdl_valid.require(parse_infix(handle.read()), 'Royal Chess')
+
+
+@pytest.mark.parametrize('game', sorted(set(probes.games_with_variants()) | set(probes.games_with_full_variants())))
+def test_every_reference_removal(game):
+    """A removal may leave a relation empty; it may break no other condition."""
+    with open(catalog.game_path(game)) as handle:
+        text = handle.read()
+    changes = [change for load, games in ((probes.load_variants, probes.games_with_variants()),
+                                          (probes.load_full_variants, probes.games_with_full_variants()))
+               if game in games for change in load(game)[1]]
+    assert changes
+    for change in changes:
+        found = gdl_valid.faults(parse_infix(probes.variant_text(text, change)))
+        assert [f for f in found if f.kind != 'undefined'] == [], (game, change.id)
+
+
+# ---- the nine games repaired in #663 ------------------------------------------------------------
+
+REPAIRED = catalog.FROZEN_COPIES['before663']
+HELPERS = {'drop_shogi_mini': {'haschief'}, 'dobutsu_shogi': {'haslion'}, 'liarsdice_mini': {'bidmade', 'doubted'},
+           'property_mini': {'selling', 'redeeming', 'bothstations'}, 'monopoly': {'threw', 'sellinghotel', 'redeeming'}}
+
+
+def _open(path):
+    with open(path) as handle:
+        return handle.read()
+
+
+@pytest.mark.parametrize('game', REPAIRED)
+def test_the_old_file_is_kept_and_only_the_repaired_statements_differ(game):
+    old, new = (parse_infix(_open(p)) for p in (catalog.frozen_game_path(game, 'before663'), catalog.game_path(game)))
+    assert {f.kind for f in gdl_valid.faults(old)} >= {'unsafe'}
+    gone, came = [f for f in old if f not in new], [f for f in new if f not in old]
+    helpers = {gdl_valid._name(gdl_valid._parts(f)[0]) for f in came} - {gdl_valid._name(gdl_valid._parts(f)[0]) for f in gone}
+    assert helpers == HELPERS.get(game, set()) and len(came) == len(gone) + len(helpers)
+    with catalog.as_of('before663'):
+        assert annotation.check_sheet(annotation.reference(game)) == []
+    assert annotation.check_sheet(annotation.reference(game)) == []
+
+
+@pytest.mark.parametrize('game', REPAIRED)
+def test_a_repaired_game_plays_as_before(game):
+    """Every state of a few random games, to their end: moves, successors, messages, ending, payoffs."""
+    new, old = (wellformed.open_game(_open(p)) for p in (catalog.game_path(game), catalog.frozen_game_path(game, 'before663')))
+    assert list(new.roles) == list(old.roles) and wellformed.position(new) == wellformed.position(old)
+    roles, pick = list(new.roles), random.Random(663)
+
+    def seen(play, state):
+        wellformed.at(play, state)
+        end = play.is_terminal()
+        return end, {r: frozenset(play.legal_moves(r)) for r in roles}, end and {
+            r: frozenset(wellformed.goal_values(wellformed.at(play, state), r)) for r in roles}
+    for _ in range(1 if game == 'monopoly' else 3):
+        state = wellformed.position(new)
+        while True:
+            here = seen(new, state)
+            assert here == seen(old, state), state
+            if here[0]:
+                break
+            moves = {r: pick.choice(sorted(here[1][r], key=repr)) for r in roles}
+            told = [[wellformed.at(play, state).percepts(r, moves) for r in roles] for play in (new, old)]
+            assert told[0] == told[1]
+            after = wellformed.successor(new, state, moves)
+            assert after == wellformed.successor(old, state, moves)
+            state = after

@@ -1,0 +1,272 @@
+# Full-coverage reference variants for 4x4 Othello (Paper A, #505).
+#
+# WRITTEN BLIND: by a fresh Claude agent that had seen no grouping by
+# any method and no result, from the plain-words rules and the
+# description only (docs/paper-a/reference-coverage.md). One variant
+# per rule of the reference sheet (`setup` excluded).
+#
+# Three targeted variants are reused exactly: no_flip (flipping),
+# end_on_pass (passing: "Othello without passing" is the game in which
+# a player who cannot place does not pass, so the game ends), and
+# place_anywhere (an ALTERNATIVE for placement; see not_covered).
+#
+# cell(X,Y,C): column X, row Y, disc colour C. Empty squares are absent.
+game: othello4
+author: Claude (claude-opus-5-5), fresh agent, blind to every grouping and result; 2026-12-05, issue #505
+rules: [alternation, flipping, game_end, passing, placement, scoring]
+targeted:
+  flipping: no_flip -- reused exactly as the coverage variant
+  passing: end_on_pass -- reused exactly as the coverage variant
+  placement: place_anywhere -- reused exactly as an ALTERNATIVE (outflanking no longer required)
+not_covered:
+  placement: >-
+    Removing the whole rule (no placement at all) means neither player
+    can place, so the start is already terminal (the game-end rule) and
+    the variant is not a well-formed game. The rule is covered only by
+    the predeclared alternative place_anywhere: placement without its
+    outflanking condition.
+changes:
+
+  - id: no_flip
+    rule: flipping
+    kind: coverage
+    reuses: no_flip
+    summary: Placed discs no longer flip anything. A placement must still outflank,
+      passing and the end are decided exactly as before. (The targeted variant, reused
+      exactly.)
+    edits:
+    - remove: 'next(cell(A,B,P)) :- does(P,place(X,Y)) & flips(A,B)
+
+        '
+    - replace: next(cell(A,B,C)) :- true(cell(A,B,C)) & ~flips(A,B)
+      with: next(cell(A,B,C)) :- true(cell(A,B,C))
+    probes:
+    - id: a_nothing_flips
+      role: changed
+      says: an outflanking placement leaves the outflanked disc as it was
+      state: control(black) cell(2,2,white) cell(3,3,white) cell(2,3,black) cell(3,2,black)
+      play: black=place(1,2) white=noop
+      expect:
+      - holds: cell(1,2,black)
+      - holds: cell(2,2,white)
+    - id: b_still_needs_outflank
+      role: unchanged
+      says: only outflanking placements are legal
+      state: control(black) cell(2,2,white) cell(3,3,white) cell(2,3,black) cell(3,2,black)
+      expect:
+      - moves: black
+        are: place(1,2) place(2,1) place(3,4) place(4,3)
+    - id: c_pass_without_outflank
+      role: unchanged
+      says: a player with no outflanking placement passes
+      state: control(white) cell(1,1,black) cell(2,1,black) cell(3,1,white)
+      expect:
+      - moves: white
+        are: pass
+    - id: d_end_when_neither_can_place
+      role: unchanged
+      says: the game ends when neither player can place, and more discs wins
+      state: control(black) cell(1,1,black)
+      expect:
+      - terminal: true
+      - goal: black 100
+      - goal: white 0
+
+  - id: end_on_pass
+    rule: passing
+    kind: coverage
+    reuses: end_on_pass
+    summary: 'There is no passing: the game ends as soon as the player to move cannot
+      place, and more discs wins. (The targeted variant, reused exactly.)'
+    edits:
+    - replace: terminal :- ~canplace(black) & ~canplace(white)
+      with: terminal :- true(control(P)) & ~canplace(P)
+    probes:
+    - id: a_cannot_place_ends
+      role: changed
+      says: the player to move cannot place, so the game ends, scored by discs
+      state: control(white) cell(1,1,black) cell(2,1,black) cell(3,1,white)
+      expect:
+      - terminal: true
+      - goal: black 100
+      - goal: white 0
+    - id: b_opening_continues
+      role: unchanged
+      says: the opening is not an ending
+      state: control(black) cell(2,2,white) cell(3,3,white) cell(2,3,black) cell(3,2,black)
+      expect:
+      - terminal: false
+    - id: c_can_place_continues
+      role: unchanged
+      says: the same discs with the other player to move, who can place
+      state: control(black) cell(1,1,black) cell(2,1,black) cell(3,1,white)
+      expect:
+      - terminal: false
+      - legal: black place(4,1)
+    - id: d_neither_can_place_ends
+      role: unchanged
+      says: neither player can place, so the game ends
+      state: control(black) cell(1,1,black)
+      expect:
+      - terminal: true
+      - goal: black 100
+
+  - id: place_anywhere
+    rule: placement
+    kind: alternative
+    reuses: place_anywhere
+    alternative_for: placement
+    summary: A disc may be placed on ANY empty square; outflanking is no longer required.
+      Discs a placement does outflank still flip. A player therefore passes only when
+      the board is full, which is also when the game ends. (The targeted variant,
+      reused exactly.)
+    edits:
+    - replace: placeable(P,X,Y) :- empty(X,Y) & flanks(P,X,Y,D)
+      with: placeable(P,X,Y) :- role(P) & empty(X,Y)
+    probes:
+    - id: a_non_outflanking_placement_legal
+      role: changed
+      says: a placement that outflanks nothing is legal
+      state: control(black) cell(2,2,white) cell(3,3,white) cell(2,3,black) cell(3,2,black)
+      expect:
+      - legal: black place(1,1)
+    - id: b_outflanking_still_flips
+      role: unchanged
+      says: an outflanking placement still flips the outflanked disc
+      state: control(black) cell(2,2,white) cell(3,3,white) cell(2,3,black) cell(3,2,black)
+      play: black=place(1,2) white=noop
+      expect:
+      - holds: cell(2,2,black)
+    - id: c_non_outflanking_flips_nothing
+      role: changed
+      says: a placement that outflanks nothing flips nothing
+      state: control(black) cell(2,2,white) cell(3,3,white) cell(2,3,black) cell(3,2,black)
+      play: black=place(1,1) white=noop
+      expect:
+      - holds: cell(1,1,black)
+      - holds: cell(2,2,white)
+    - id: d_no_pass_while_squares_empty
+      role: changed
+      says: a player with an empty square to fill does not pass
+      state: control(white) cell(1,1,black) cell(2,1,black) cell(3,1,white)
+      expect:
+      - legal: white pass
+        is: false
+      - legal: white place(4,4)
+    - id: e_no_end_while_squares_empty
+      role: changed
+      says: the game does not end while a square is empty
+      state: control(black) cell(1,1,black)
+      expect:
+      - terminal: false
+    - id: f_full_board_ends
+      role: unchanged
+      says: a full board ends the game and more discs wins
+      state: control(white) cell(1,1,black) cell(2,1,black) cell(3,1,black) cell(4,1,black)
+        cell(1,2,black) cell(2,2,black) cell(3,2,black) cell(4,2,black) cell(1,3,black)
+        cell(2,3,white) cell(3,3,white) cell(4,3,white) cell(1,4,white) cell(2,4,white)
+        cell(3,4,white) cell(4,4,white)
+      expect:
+      - terminal: true
+      - goal: black 100
+      - goal: white 0
+
+  - id: full_no_game_end
+    rule: game_end
+    kind: coverage
+    summary: >-
+      The game never ends: when neither player can place, both keep
+      passing and nobody is scored. Placement, flipping and passing are
+      unchanged.
+    edits:
+      - remove: "terminal :- ~canplace(black) & ~canplace(white)\n"
+    probes:
+      - id: a_blocked_board_does_not_end
+        role: changed
+        says: with no placement for either player the game goes on; white passes
+        state: control(white) cell(1,1,black) cell(1,2,black) cell(4,4,white)
+        expect:
+          - terminal: false
+          - moves: white
+            are: pass
+      - id: b_start_unchanged
+        role: unchanged
+        says: black's opening placements are unchanged
+        state: control(black) cell(2,2,white) cell(3,3,white) cell(2,3,black) cell(3,2,black)
+        expect:
+          - moves: black
+            are: place(1,2) place(2,1) place(3,4) place(4,3)
+      - id: c_pass_when_blocked
+        role: unchanged
+        says: a player who cannot place (while the other can) passes
+        state: control(white) cell(1,1,black) cell(1,2,white) cell(4,4,white)
+        expect:
+          - terminal: false
+          - moves: white
+            are: pass
+
+  - id: full_no_alternation
+    rule: alternation
+    kind: coverage
+    summary: >-
+      The turn never passes: black acts every turn (placing, or passing
+      when it cannot place) and white only waits. Placement, flipping and
+      the ending are unchanged.
+    edits:
+      - replace: "next(control(white)) :- true(control(black))"
+        with: "next(control(black)) :- true(control(black))"
+      - replace: "next(control(black)) :- true(control(white))"
+        with: "next(control(white)) :- true(control(white))"
+    probes:
+      - id: a_black_keeps_move
+        role: changed
+        says: after black places, black still has the move
+        state: control(black) cell(2,2,white) cell(3,3,white) cell(2,3,black) cell(3,2,black)
+        play: black=place(1,2) white=noop
+        expect:
+          - holds: control(black)
+          - holds: cell(2,2,black)
+      - id: b_flip_unchanged
+        role: unchanged
+        says: the placement flips the outflanked disc
+        state: control(black) cell(2,2,white) cell(3,3,white) cell(2,3,black) cell(3,2,black)
+        play: black=place(1,2) white=noop
+        expect:
+          - holds: cell(1,2,black)
+          - holds: cell(2,2,black)
+          - holds: cell(3,3,white)
+
+  - id: full_no_scoring
+    rule: scoring
+    kind: coverage
+    summary: >-
+      Discs are not counted: the game ends as before, but nobody is
+      scored -- no role has a goal value. Play is unchanged.
+    edits:
+      - remove: "goal(P,100) :- ahead(P)\n"
+      - remove: "goal(P,50) :- level\n"
+      - remove: "goal(P,0) :- opponent(P,Q) & ahead(Q)\n"
+    probes:
+      - id: a_no_payoff
+        role: changed
+        says: at an ending with black ahead, neither player has a goal value
+        state: control(white) cell(1,1,black) cell(1,2,black) cell(4,4,white)
+        expect:
+          - terminal: true
+          - goals: black
+            are: ''
+          - goals: white
+            are: ''
+      - id: b_ending_unchanged
+        role: unchanged
+        says: the game still ends when neither player can place
+        state: control(black) cell(1,1,white) cell(4,4,black)
+        expect:
+          - terminal: true
+      - id: c_play_unchanged
+        role: unchanged
+        says: black's opening placements are unchanged
+        state: control(black) cell(2,2,white) cell(3,3,white) cell(2,3,black) cell(3,2,black)
+        expect:
+          - moves: black
+            are: place(1,2) place(2,1) place(3,4) place(4,3)

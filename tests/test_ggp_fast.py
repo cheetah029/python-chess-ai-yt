@@ -357,3 +357,59 @@ def test_a_negated_distinct_is_equality():
         ('other', 'p'), ('other', 'r')])
     old_moves = GGPGame(NEGATED_DISTINCT, reasoner='resolver').legal_moves('a')
     assert sorted(old_moves) == fast_moves
+
+
+# ---- rules whose conditions fall apart, once a position has too many facts (#663) -------------------------------
+
+PRODUCT = """
+    (role red) (init (at 1)) (init (at 2))
+    (num 1) (num 2) (num 3) (num 4) (num 5) (num 6) (num 7) (num 8)
+    (<= (far ?a ?b ?c ?d) (num ?a) (num ?b) (num ?c) (num ?d) (not (true (at ?a))) (not (near ?b ?c)) (distinct ?c ?d))
+    (<= (near ?x ?x) (num ?x))
+    (<= (legal red (go ?a ?b)) (true (at ?b)) (num ?a) (far ?a ?b 3 4))
+    (<= (after ?a ?m) (legal red ?m) (num ?a) (not (hit ?a ?m)))
+    (<= (hit ?a (go ?a ?b)) (num ?a) (num ?b))
+    (<= (next (at ?a)) (does red ?m) (after ?a ?m) (far ?a 1 2 3))
+    (<= terminal (not (true (at 1))) (not (true (at 2))))
+    (<= (goal red 100) terminal)
+"""
+
+
+@pytest.mark.parametrize('many', [0, 10, 100, 3000, 10 ** 9])
+def test_the_answers_do_not_depend_on_when_products_wait_for_a_question(many, monkeypatch):
+    """Forward from the first position, from the middle of a game, or never: moves, successors, ending and payoffs."""
+    from ggp import game as game_module
+    seen = {}
+    for limit in (10 ** 9, many):
+        monkeypatch.setattr(fast, 'MANY', limit)
+        game_module._PROGRAMS.clear()
+        game = GGPGame(PRODUCT)
+        assert game._program is not None and not game._program.products
+        out = []
+        for turn in range(4):
+            moves = game.legal_moves('red')
+            out.append((moves, game.is_terminal(), game.goal('red'), frozenset(game.state)))
+            if not moves:
+                break
+            game.step({'red': moves[turn % len(moves)]})
+        seen[limit] = out
+        assert game._program.products == (limit <= 100)
+    game_module._PROGRAMS.clear()
+    assert seen[many] == seen[10 ** 9] and len(seen[many][0][0]) > 3
+
+
+def test_too_many_facts_in_the_middle_of_a_move(monkeypatch):
+    from ggp import game as game_module
+    text = """(role red) (init (at 1)) (num 1) (num 2) (num 3) (num 4) (num 5) (num 6) (num 7) (num 8) (num 9)
+        (<= (legal red (go ?a)) (num ?a))
+        (<= (wide ?a ?b ?c ?m) (does red ?m) (num ?a) (num ?b) (num ?c) (not (true (at ?a))))
+        (<= (next (at ?a)) (does red (go ?a)) (wide ?a 1 2 (go ?a)))"""
+    monkeypatch.setattr(fast, 'MANY', 200)
+    game_module._PROGRAMS.clear()
+    game = GGPGame(text)
+    assert len(game.legal_moves('red')) == 9 and not game._program.products
+    game.step({'red': ('go', '5')})
+    assert game._program.products and set(game.state) == {('at', '5')}
+    game.step({'red': ('go', '5')})
+    assert set(game.state) == set()
+    game_module._PROGRAMS.clear()

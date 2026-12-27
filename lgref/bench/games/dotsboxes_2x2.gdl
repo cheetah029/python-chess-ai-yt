@@ -60,7 +60,7 @@ next(drawn(L)) :- does(P,draw(L))
 next(drawn(L)) :- true(drawn(L))
 
 % ---- completing a box: the drawn line closes its last open side
-gap(L,B) :- bounds(L2,B) & distinct(L2,L) & ~true(drawn(L2))
+gap(L,B) :- bounds(L,B) & bounds(L2,B) & distinct(L2,L) & ~true(drawn(L2))
 closes(B) :- does(P,draw(L)) & bounds(L,B) & ~gap(L,B)
 completed :- closes(B)
 double :- closes(B) & closes(B2) & distinct(B,B2)

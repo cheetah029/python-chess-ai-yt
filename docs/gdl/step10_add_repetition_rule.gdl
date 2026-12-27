@@ -58,6 +58,10 @@
 ;
 ; ---- States: the current one, or the one a candidate turn produces ----
 
+; The positions that can be asked about: this one, and the one after each turn the pieces allow. `possible` is made by the
+; build script from the `legal` rules: a turn before the repetition and tiny-endgame rules have their say (#663).
+(position now)
+(<= (position (after_turn ?role ?move)) (possible ?role ?move))
 (<= (holds now ?f) (true ?f))
 (<= (holds (after_turn ?role ?move) ?f) (after ?f ?role ?move))
 
@@ -68,12 +72,12 @@
 (<= (crossing_blocked_in ?s ?ff ?fr ?tf ?tr)
     (holds ?s (boulder_at intersection))
     (center_diag_pair ?ff ?fr ?tf ?tr))
-(<= (orth_ray_in ?s ?qf ?qr ?tf ?tr ?dir) (rook_step ?qf ?qr ?tf ?tr ?dir))
+(<= (orth_ray_in ?s ?qf ?qr ?tf ?tr ?dir) (position ?s) (rook_step ?qf ?qr ?tf ?tr ?dir))
 (<= (orth_ray_in ?s ?qf ?qr ?tf ?tr ?dir)
     (rook_step ?qf ?qr ?mf ?mr ?dir)
     (not (occupied_in ?s ?mf ?mr))
     (orth_ray_in ?s ?mf ?mr ?tf ?tr ?dir))
-(<= (diag_ray_in ?s ?qf ?qr ?tf ?tr ?dir)
+(<= (diag_ray_in ?s ?qf ?qr ?tf ?tr ?dir) (position ?s)
     (diag_step ?qf ?qr ?tf ?tr ?dir)
     (not (crossing_blocked_in ?s ?qf ?qr ?tf ?tr)))
 (<= (diag_ray_in ?s ?qf ?qr ?tf ?tr ?dir)
@@ -87,20 +91,20 @@
 ; ---- The fields of one square ------------------------------------------
 
 (<= (form_in ?s ?f ?r ?form) (holds ?s (queen_form ?f ?r ?form)))
-(<= (form_in ?s ?f ?r none) (not (has_form_in ?s ?f ?r)))
+(<= (form_in ?s ?f ?r none) (position ?s) (file ?f) (rank ?r) (not (has_form_in ?s ?f ?r)))
 (<= (has_form_in ?s ?f ?r) (holds ?s (queen_form ?f ?r ?form)))
 
 (<= (royal_in ?s ?f ?r yes) (holds ?s (queen_royal ?f ?r)))
-(<= (royal_in ?s ?f ?r no) (not (holds ?s (queen_royal ?f ?r))))
+(<= (royal_in ?s ?f ?r no) (position ?s) (file ?f) (rank ?r) (not (holds ?s (queen_royal ?f ?r))))
 
 (<= (frozen_in ?s ?f ?r yes) (holds ?s (manipulation_freeze ?f ?r)))
-(<= (frozen_in ?s ?f ?r no) (not (holds ?s (manipulation_freeze ?f ?r))))
+(<= (frozen_in ?s ?f ?r no) (position ?s) (file ?f) (rank ?r) (not (holds ?s (manipulation_freeze ?f ?r))))
 
 (<= (invulnerable_in ?s ?f ?r yes) (holds ?s (invulnerable ?f ?r)))
-(<= (invulnerable_in ?s ?f ?r no) (not (holds ?s (invulnerable ?f ?r))))
+(<= (invulnerable_in ?s ?f ?r no) (position ?s) (file ?f) (rank ?r) (not (holds ?s (invulnerable ?f ?r))))
 
 (<= (armed_in ?s ?f ?r yes) (is_armed_in ?s ?f ?r))
-(<= (armed_in ?s ?f ?r no) (not (is_armed_in ?s ?f ?r)))
+(<= (armed_in ?s ?f ?r no) (position ?s) (file ?f) (rank ?r) (not (is_armed_in ?s ?f ?r)))
 (<= (is_armed_in ?s ?f ?r) (holds ?s (reactive_armed ?f ?r ?tf ?tr)))
 
 ; The moved-last-turn flag counts only where a rule consults it: some
@@ -110,11 +114,11 @@
 (<= (moved_in ?s ?f ?r yes)
     (holds ?s (spatial_move_last_turn ?f ?r))
     (moved_consulted_in ?s ?f ?r))
-(<= (moved_in ?s ?f ?r no) (not (moved_counts_in ?s ?f ?r)))
+(<= (moved_in ?s ?f ?r no) (position ?s) (file ?f) (rank ?r) (not (moved_counts_in ?s ?f ?r)))
 (<= (moved_counts_in ?s ?f ?r)
     (holds ?s (spatial_move_last_turn ?f ?r))
     (moved_consulted_in ?s ?f ?r))
-(<= (moved_consulted_in ?s ?f ?r)
+(<= (moved_consulted_in ?s ?f ?r) (file ?f) (rank ?r)
     (holds ?s (reactive_armed ?bf ?br ?tf ?tr)))
 (<= (moved_consulted_in ?s ?f ?r)
     (holds ?s (cell ?f ?r ?c ?p))
@@ -142,7 +146,7 @@
     (holds ?s (boulder_cooldown 0))
     (king_step ?f ?r ?lf ?lr)
     (not (occupied_in ?s ?lf ?lr)))
-(<= (memory_in ?s ?f ?r none) (not (memory_counts_in ?s ?f ?r)))
+(<= (memory_in ?s ?f ?r none) (position ?s) (file ?f) (rank ?r) (not (memory_counts_in ?s ?f ?r)))
 (<= (memory_counts_in ?s ?f ?r)
     (holds ?s (boulder_last ?lf ?lr))
     (holds ?s (boulder_cooldown 0))
@@ -158,7 +162,7 @@
 (id_file e) (id_file f) (id_file g) (id_file h)
 (id_rank 1) (id_rank 2) (id_rank 3) (id_rank 4)
 (id_rank 5) (id_rank 6) (id_rank 7) (id_rank 8)
-(<= (square_in ?s ?f ?r empty)
+(<= (square_in ?s ?f ?r empty) (position ?s)
     (id_file ?f) (id_rank ?r)
     (not (occupied_in ?s ?f ?r)))
 (<= (square_in ?s ?f ?r (pc ?c ?p ?form ?royal ?frozen ?inv ?armed ?moved))
@@ -184,7 +188,7 @@
     (square_in ?s g ?r ?g) (square_in ?s h ?r ?h))
 
 (<= (intersection_in ?s yes) (holds ?s (boulder_at intersection)))
-(<= (intersection_in ?s no) (not (holds ?s (boulder_at intersection))))
+(<= (intersection_in ?s no) (position ?s) (not (holds ?s (boulder_at intersection))))
 
 (<= (state_id ?s (id ?r1 ?r2 ?r3 ?r4 ?r5 ?r6 ?r7 ?r8 ?mover ?centre))
     (rank_in ?s 1 ?r1) (rank_in ?s 2 ?r2) (rank_in ?s 3 ?r3)

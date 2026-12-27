@@ -341,6 +341,23 @@ def _bind(fluent, binding):
     return walk(fluent)
 
 
+def _permissions(kb):
+    """The relations that say which moves are allowed under another name:
+    `legal` hands them its own move, a variable, as in
+    `legal(P, M) :- possible(P, M) & ~forbidden(P, M)`. Like `legal` they
+    are about a move, not about what a position holds (#663)."""
+    out = set()
+    for rule in kb.rules_for('legal') or ():
+        head, body = rule[0], rule[1]
+        move = head[2] if len(head) == 3 else None
+        if isinstance(move, str) and move.startswith('?'):
+            out |= {str(goal[0]) for goal in body
+                    if isinstance(goal, (tuple, list)) and move in goal[1:]
+                    and str(goal[0]) not in GDL_KEYWORDS
+                    and str(goal[0]) not in ('not', 'or', 'and')}
+    return out
+
+
 def relaxations(game, ownership=None, cap=4000):
     """How many CONJUNCTS of each rule hold, counted but not ranked.
 
@@ -453,9 +470,9 @@ def relaxations(game, ownership=None, cap=4000):
     counts = collections.Counter()
     #: relation -> the conjunct counts its rules have, so every level
     #: can be given its zero below.
-    levels = {}
+    levels, permissions = {}, _permissions(kb)
     for name in sorted(kb.all_predicates()):
-        if name in GDL_KEYWORDS:
+        if name in GDL_KEYWORDS or name in permissions:
             continue
         for rule in kb.rules_for(name) or ():
             try:

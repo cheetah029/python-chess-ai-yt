@@ -422,7 +422,9 @@ changes:
   kind: coverage
   summary: 'Capturing the chief neither ends the game nor wins: play goes on without it.'
   edits:
-  - remove: 'chiefless(P) :- role(P) & ~true(at(X,Y,P,chief))
+  - remove: 'haschief(P) :- true(at(X,Y,P,chief))
+
+      chiefless(P) :- role(P) & ~haschief(P)
 
       '
   - remove: 'lost(P) :- chiefless(P)

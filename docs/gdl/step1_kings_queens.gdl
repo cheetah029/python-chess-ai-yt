@@ -62,6 +62,12 @@
 (<= (opponent white black))
 (<= (opponent black white))
 
+; Every file and every rank: the range of a square's variables.
+(<= (file ?f) (file_adj ?f ?other))
+(<= (file h))
+(<= (rank ?r) (rank_adj ?r ?other))
+(<= (rank 8))
+
 ; file_adj / rank_adj: adjacency along files (a..h) and ranks (1..8).
 ; Both are unordered pairs of NEIGHBOURING squares (chebyshev-1 along
 ; the axis).
@@ -85,8 +91,8 @@
 
 ; same_file / same_rank: trivial reflexivity for the king/queen
 ; 1-step-in-any-direction move enumeration below.
-(<= (same_file ?x ?x))
-(<= (same_rank ?x ?x))
+(<= (same_file ?x ?x) (file ?x))
+(<= (same_rank ?x ?x) (rank ?x))
 
 ; chebyshev-1 = step in any of 8 directions = (file diff in {-1,0,+1})
 ; AND (rank diff in {-1,0,+1}) AND NOT (both zero).
@@ -182,6 +188,10 @@
     (true (control ?mover))
     (opponent ?mover ?next))
 
+; The two kinds of royal piece: the range of `dead` below.
+(<= (royal_type king))
+(<= (royal_type queen))
+
 ; ---- Terminal & goals ---------------------------------------------------
 ;
 ; Win condition (RULEBOOK_v2.md §Objective): capture BOTH of the
@@ -195,7 +205,7 @@
     (true (cell ?f ?r ?player ?piece)))
 
 ; dead(?player, ?piece): no cell holds it.
-(<= (dead ?player ?piece)
+(<= (dead ?player ?piece) (role ?player) (royal_type ?piece)
     (not (alive ?player ?piece)))
 
 ; A player has LOST iff both their royals are dead.

@@ -142,7 +142,8 @@ next(seen(S,N)) :- true(seen(S,N)) & ~position(S)
 repeated :- position(S) & true(seen(S,2))
 
 % ---- ending
-lionless(P) :- role(P) & ~true(at(X,Y,P,lion))
+haslion(P) :- true(at(X,Y,P,lion))
+lionless(P) :- role(P) & ~haslion(P)
 tried(P) :- true(control(P)) & true(at(X,Y,P,lion)) & farrow(P,Y)
 canmove(P) :- true(at(X,Y,P,K)) & reach(P,K,X,Y,X2,Y2) & ~own(P,X2,Y2)
 canmove(P) :- true(hand(P,K,N)) & distinct(N,0) & square(X,Y) & ~occupied(X,Y)

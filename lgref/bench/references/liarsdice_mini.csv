@@ -4,6 +4,7 @@
 # game: liarsdice_mini
 # how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, second batch, #560); behaviour checked only by running the engine
 # issue: #560
+# revised: 2026-12-27 (#663): valid GDL: every variable gets a value from a positive condition
 index,statement,rules,ambiguous,note
 0,role(left),,,role declaration: no rule
 1,role(right),,,role declaration: no rule
@@ -40,27 +41,29 @@ index,statement,rules,ambiguous,note
 32,"sees(left,mine(A)) :- does(random,roll(A,B))",seeing,,
 33,"sees(right,mine(B)) :- does(random,roll(A,B))",seeing,,
 34,next(control(left)) :- true(rolling),alternation,,left moves first after the roll
-35,"legal(P,bid(Q,F)) :- true(control(P)) & quantity(Q) & face(F) & ~true(last(Q2,F2,R))",bidding,,
-36,"legal(P,bid(Q,F)) :- true(control(P)) & true(last(Q2,F2,R)) & order(Q2,F2,K2) & order(Q,F,K) & below(K2,K)",raising;bidding,y,a later bid must beat the last
-37,"next(last(Q,F,P)) :- does(P,bid(Q,F))",bidding,,
-38,"next(last(Q,F,R)) :- true(last(Q,F,R)) & ~bidding",bidding,,
-39,"bidding :- does(P,bid(Q,F))",bidding,,
-40,"sees(P,heard(Q,F)) :- opponent(P,R) & does(R,bid(Q,F))",seeing,,
-41,"legal(P,call) :- true(control(P)) & true(last(Q,F,R))",calling,,
-42,"next(called(P)) :- does(P,call)",calling,,
-43,"sees(P,shown(F)) :- opponent(P,R) & does(Q,call) & true(die(R,F))",seeing,,
-44,"sees(P,called) :- opponent(P,R) & does(R,call)",seeing,,
-45,"legal(P,noop) :- opponent(P,R) & true(control(R))",alternation,,
-46,"next(control(R)) :- true(control(P)) & opponent(P,R)",alternation,,
-47,"count(F,2) :- true(die(left,F)) & true(die(right,F))",showdown,,
-48,"count(F,1) :- true(die(left,F)) & true(die(right,G)) & distinct(F,G)",showdown,,
-49,"count(F,1) :- true(die(left,G)) & true(die(right,F)) & distinct(F,G)",showdown,,
-50,"honest :- true(last(1,F,R)) & count(F,N)",showdown,,
-51,"honest :- true(last(2,F,R)) & count(F,2)",showdown,,
-52,terminal :- true(called(P)),calling,,
-53,"goal(P,100) :- true(called(C)) & true(last(Q,F,P)) & honest",showdown,,
-54,"goal(P,0) :- true(called(P)) & honest",showdown,,
-55,"goal(P,100) :- true(called(P)) & ~honest",showdown,,
-56,"goal(P,0) :- true(called(C)) & true(last(Q,F,P)) & ~honest",showdown,,
-57,"goal(P,0) :- player(P) & ~true(called(C))",showdown,,
-58,"goal(random,0)",,y,the random role's fixed payoff: no rule
+35,"bidmade :- true(last(Q,F,R))",bidding,,helper added in #663
+36,"legal(P,bid(Q,F)) :- true(control(P)) & quantity(Q) & face(F) & ~bidmade",bidding,,
+37,"legal(P,bid(Q,F)) :- true(control(P)) & true(last(Q2,F2,R)) & order(Q2,F2,K2) & order(Q,F,K) & below(K2,K)",raising;bidding,y,a later bid must beat the last
+38,"next(last(Q,F,P)) :- does(P,bid(Q,F))",bidding,,
+39,"next(last(Q,F,R)) :- true(last(Q,F,R)) & ~bidding",bidding,,
+40,"bidding :- does(P,bid(Q,F))",bidding,,
+41,"sees(P,heard(Q,F)) :- opponent(P,R) & does(R,bid(Q,F))",seeing,,
+42,"legal(P,call) :- true(control(P)) & true(last(Q,F,R))",calling,,
+43,"next(called(P)) :- does(P,call)",calling,,
+44,"sees(P,shown(F)) :- opponent(P,R) & does(Q,call) & true(die(R,F))",seeing,,
+45,"sees(P,called) :- opponent(P,R) & does(R,call)",seeing,,
+46,"legal(P,noop) :- opponent(P,R) & true(control(R))",alternation,,
+47,"next(control(R)) :- true(control(P)) & opponent(P,R)",alternation,,
+48,"count(F,2) :- true(die(left,F)) & true(die(right,F))",showdown,,
+49,"count(F,1) :- true(die(left,F)) & true(die(right,G)) & distinct(F,G)",showdown,,
+50,"count(F,1) :- true(die(left,G)) & true(die(right,F)) & distinct(F,G)",showdown,,
+51,"honest :- true(last(1,F,R)) & count(F,N)",showdown,,
+52,"honest :- true(last(2,F,R)) & count(F,2)",showdown,,
+53,terminal :- true(called(P)),calling,,
+54,"goal(P,100) :- true(called(C)) & true(last(Q,F,P)) & honest",showdown,,
+55,"goal(P,0) :- true(called(P)) & honest",showdown,,
+56,"goal(P,100) :- true(called(P)) & ~honest",showdown,,
+57,"goal(P,0) :- true(called(C)) & true(last(Q,F,P)) & ~honest",showdown,,
+58,doubted :- true(called(C)),showdown,,helper added in #663
+59,"goal(P,0) :- player(P) & ~doubted",showdown,,
+60,"goal(random,0)",,y,the random role's fixed payoff: no rule

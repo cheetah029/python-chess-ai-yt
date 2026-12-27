@@ -60,10 +60,10 @@
 ; jumped square (1 from the origin in the primary direction).
 ;
 ; (a) 2-orthogonal: jumped square is 1 in that direction.
-(<= (knight_jumped_square ?ff ?fr ?tf ?fr ?jf ?fr)
+(<= (knight_jumped_square ?ff ?fr ?tf ?fr ?jf ?fr) (rank ?fr)
     (file_delta_2 ?ff ?tf)
     (between_file ?ff ?tf ?jf))   ; ?jf is 1 file from ?ff toward ?tf
-(<= (knight_jumped_square ?ff ?fr ?ff ?tr ?ff ?jr)
+(<= (knight_jumped_square ?ff ?fr ?ff ?tr ?ff ?jr) (file ?ff)
     (rank_delta_2 ?fr ?tr)
     (between_rank ?fr ?tr ?jr))
 
@@ -168,24 +168,24 @@
 
 (<= (jumped_is_friend_or_boulder ?mover ?jf ?jr)
     (true (cell ?jf ?jr ?mover ?piece)))    ; friendly piece
-(<= (jumped_is_friend_or_boulder ?mover ?jf ?jr)
+(<= (jumped_is_friend_or_boulder ?mover ?jf ?jr) (role ?mover)
     (true (cell ?jf ?jr none boulder)))
 
 (<= (jumped_is_enemy ?mover ?jf ?jr)
     (true (cell ?jf ?jr ?other ?piece))
     (opponent ?mover ?other))
 
-(<= (adjacent_enemy_other_than_jumped ?mover ?tf ?tr ?jf ?jr)
+(<= (adjacent_enemy_other_than_jumped ?mover ?tf ?tr ?jf ?jr) (file ?jf) (rank ?jr)
     (true (cell ?ef ?er ?other ?piece))
     (opponent ?mover ?other)
     (king_step ?tf ?tr ?ef ?er)
     (or (distinct ?ef ?jf) (distinct ?er ?jr)))
 
-(<= (adjacent_friendly_or_boulder_other_than_jumped ?mover ?tf ?tr ?jf ?jr)
+(<= (adjacent_friendly_or_boulder_other_than_jumped ?mover ?tf ?tr ?jf ?jr) (file ?jf) (rank ?jr)
     (true (cell ?af ?ar ?mover ?piece))
     (king_step ?tf ?tr ?af ?ar)
     (or (distinct ?af ?jf) (distinct ?ar ?jr)))
-(<= (adjacent_friendly_or_boulder_other_than_jumped ?mover ?tf ?tr ?jf ?jr)
+(<= (adjacent_friendly_or_boulder_other_than_jumped ?mover ?tf ?tr ?jf ?jr) (role ?mover) (file ?jf) (rank ?jr)
     (true (cell ?af ?ar none boulder))
     (king_step ?tf ?tr ?af ?ar)
     (or (distinct ?af ?jf) (distinct ?ar ?jr)))

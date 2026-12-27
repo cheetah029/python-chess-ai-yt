@@ -7,10 +7,10 @@
   "domineering_4x4": "9ecdc21932166b164e89f657b847eb3c8113c237a9926f05c0f8ce46d7b067b6",
   "mastermind_mini": "6a3838d52ddcee907f055601fce0800fe57495e3d1390e2a90b4fc68f679357a",
   "pig_dice": "d030ed42754a3be35470f7dcc67d80b3f68dbfb19daef4d540fad21d20ddfc67",
-  "liarsdice_mini": "8ae3fde145ef124c4c194b3e39cabed3556d240a7b0c393ef19b6280e34375db",
+  "liarsdice_mini": "ed2a13698d1c4656c4eed7b1db7a857233c4f5d8f9a1ec3908a383e27571607e",
   "konane_mini": "b2be5f78d70621674e73f6f7d675dd6f0775a631fca4bb49d665a7ccf6a93bce",
   "atarigo_3x3": "378b6aac7a1f90e1127829dc4bbdfb03cd08309abf266e7f5bfffe9ec3cb481d",
-  "property_mini": "a61e71a65d0dab07832bd9f385bcd5acf52376859630b8c01f108208f67fa54b",
+  "property_mini": "7b07e4a82084a33e0ff9b16a1c6e854380cfe9c1a59d49bc024bb26e5815fed4",
   "lightsout_3x3@before575": "2bb12620c8c6dd0c4934eea04f316a1e099271799bcd59dbb8d97e97311a22ad",
   "snakesladders_mini@before575": "e3af0b2e13f89a0f0dcb22721e2171ff429faceacbb4a07967d6d46d651c9b42",
   "go_5x5": "2b7abbf6bd6918370597242260340975089445f4e1f0ed45373795b995edf05a",
@@ -20,5 +20,8 @@
   "dominoes_double3": "bef0d5449a76eee3a35fdd8517a3932c20b79da0ab9f7d05a05f6bd13fedf2c3",
   "sealed_bid_auction": "1618503054bec83c4de998485cc297f931ad6446fd853714beaa600bd19c5b9c",
   "yahtzee": "c5d59d405742d957405da37d4614a11bc53c0fd7c61a980182c8e3f3997b99ef",
-  "monopoly": "04f04fad40994ed4af60c305e13e2a850a26488a9a96ad00aa2cb41ce538fadf"
+  "monopoly": "8742ad83de27d2f1edf324775d36bc4c0614d17578cbea66035a90fdecd42cf0",
+  "liarsdice_mini@before663": "8ae3fde145ef124c4c194b3e39cabed3556d240a7b0c393ef19b6280e34375db",
+  "property_mini@before663": "a61e71a65d0dab07832bd9f385bcd5acf52376859630b8c01f108208f67fa54b",
+  "monopoly@before663": "04f04fad40994ed4af60c305e13e2a850a26488a9a96ad00aa2cb41ce538fadf"
 }

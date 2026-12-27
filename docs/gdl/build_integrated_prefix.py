@@ -251,6 +251,74 @@ def move_parameterise(forms):
     return out
 
 
+#: What only the two rules about a turn's RESULT forbid. `legal` asks them of the turns in `possible`.
+FORBIDS = ('tiny_endgame_forbids', 'repetition_forbids')
+#: The names a turn goes by where it is one variable.
+TURN_NAMES = (TURN_MOVE, '?move')
+
+
+def _variables(term):
+    if isinstance(term, str):
+        return {term} if term.startswith('?') else set()
+    return set().union(*map(_variables, term)) if term else set()
+
+
+def _given(body):
+    """The variables that the conditions of a body give a value: those of its positive relations, in every branch of an
+    `or` (docs/paper-a/issue-663-plan.md; the check itself is lgref/bench/gdl_valid.py)."""
+    out = set()
+    for lit in body:
+        if _pred(lit) == 'and':
+            out |= _given(lit[1:])
+        elif _pred(lit) == 'or':
+            out |= set.intersection(*(_given((x,)) for x in lit[1:]))
+        elif _pred(lit) not in ('not', 'distinct'):
+            out |= _variables(lit)
+    return out
+
+
+def name_the_turns(forms):
+    """Give every rule about a turn the turns it is about.
+
+    WHY (issue #663). `move_parameterise` states what holds after a turn that is only being considered. Written so, the
+    turn is a variable that no condition gives a value: not valid GDL. So the turns to consider are stated once:
+
+        (possible ROLE TURN)    the pieces allow this turn (every condition of the step files' `legal` rules but the two
+                                that ask about the turn's result)
+        (legal ROLE TURN)       possible, and neither the Repetition Rule nor the Tiny Endgame Rule forbids it
+
+    and each rule that needs it starts from `possible`. It cannot start from `legal`: that would make `legal` depend on
+    its own denial. The two questions are now asked of every turn alike. Before, a promotion and a capture that is its
+    own kind of turn did not ask the Tiny Endgame Rule; it answers no for both, since it needs a board without pawns and
+    exempts captures.
+    """
+    turns = {_pred(f[1][2]) for f in forms if isinstance(f, tuple) and _pred(f) == '<=' and _pred(f[1]) == 'legal'
+             and isinstance(f[1][2], tuple)}
+    out, seen = [], set()
+    for form in forms:
+        if not (isinstance(form, tuple) and form and form[0] == '<='):
+            out.append(form)
+            continue
+        head, body = form[1], form[2:]
+        if _pred(head) == 'legal' and isinstance(head[2], tuple):
+            rest = tuple(lit for lit in body if not (_pred(lit) == 'not' and _pred(lit[1]) in FORBIDS))
+            form = ('<=', ('possible',) + tuple(head[1:])) + rest
+        elif isinstance(head, tuple) and not (_variables(head) | _variables(body)) <= _given(body):
+            def is_turn(x):
+                return x in TURN_NAMES or isinstance(x, tuple) and _pred(x) in turns
+            if len(head) > 2 and is_turn(head[-1]):                    # (relation ... ROLE TURN)
+                form = ('<=', head, ('possible', head[-2], head[-1])) + body
+            elif is_turn(head[1]):                                     # (relation TURN ...): whoever makes it
+                form = ('<=', head, ('possible', '?by', head[1])) + body
+        key = _normalise(form)
+        if key not in seen:
+            seen.add(key)
+            out.append(form)
+    out.append(('<=', ('legal', TURN_ROLE, TURN_MOVE), ('possible', TURN_ROLE, TURN_MOVE),
+                ('not', ('tiny_endgame_forbids', TURN_MOVE)), ('not', ('repetition_forbids', TURN_ROLE, TURN_MOVE))))
+    return out
+
+
 def main():
     here = os.path.dirname(__file__)
     seen = set()
@@ -279,11 +347,8 @@ def main():
     # Option A (issue #450, user decision 2026-12-08): every transition
     # stated ONCE, for a candidate turn (`after`), with `next` bridged to
     # the turn actually made. No rule is stated twice.
-    sources = [src for src, _form in parsed]
     rewritten = move_parameterise([form for _src, form in parsed])
-    sources += ['bridge'] * (len(rewritten) - len(sources))
-    out_clauses = [(src, _normalise(form))
-                   for src, form in zip(sources, rewritten)]
+    out_clauses = [('', _normalise(form)) for form in name_the_turns(rewritten)]
 
     # Emit.
     print('; ============================================================')
@@ -325,14 +390,14 @@ def main():
                 head = toks[3] if toks[2] == '(' else toks[2]
                 if head in ('init', 'next', 'after'):
                     return (head, toks[5] if toks[4] == '(' else toks[4])
-                if head == 'legal':
+                if head in ('legal', 'possible'):
                     # group by the action functor: (legal ?p (act ...))
-                    i = toks.index('legal')
+                    i = toks.index(head)
                     rest = toks[i + 1:]
                     for j, t in enumerate(rest):
                         if t == '(':
-                            return ('legal', rest[j + 1])
-                    return ('legal', rest[0])
+                            return (head, rest[j + 1])
+                    return (head, rest[0])
                 return (head,)
             if toks[1] == 'init':
                 return ('init', toks[3] if toks[2] == '(' else toks[2])

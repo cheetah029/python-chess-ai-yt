@@ -1,0 +1,953 @@
+# Full-coverage reference variants for Monopoly (Paper A held-out set,
+# batch 3, #584).
+# GDL-II (a random role). turn(P): whose turn; mayroll: a roll is due;
+# rolling: chance rolls next; arrived: the square landed on is still to
+# be settled; pos(P,S); cash(P,...) and bid(...): six decimal digits;
+# owner(S,P), houses(S,N), hotel(S), mortgaged(S); jailed(P,N): N failed
+# rolls; holds(P,D): a kept Get Out of Jail Free card; unused(D,C): the
+# cards still in deck D; owe(P,C,...): P owes C; auction(S), bidder(P),
+# leader(P), lastcall; played(H,T,U): the turns played.
+#
+# WRITTEN BLIND: by Claude, having seen no grouping by any method and no
+# result, from the plain-words rules and the description only, under
+# the conventions of docs/paper-a/reference-coverage.md. One variant per
+# rule of the reference sheet (`setup` excluded), or a reason why not.
+# Convention PASS: a role left with no legal move by a removal passes.
+# Every probe state lists every fact.
+game: monopoly
+author: 'Claude (claude-opus-5-5), blind to every grouping and result; 2026-12-15, issue #584'
+rules:
+- auction
+- bankruptcy
+- building
+- buying
+- card_moves
+- cards
+- debts
+- doubles
+- first_player
+- go_salary
+- go_to_jail
+- jail
+- jail_card
+- money
+- money_cards
+- monopoly_rent
+- mortgaging
+- moving
+- nearest_cards
+- railroad_rent
+- rent
+- repair_cards
+- seeing
+- selling
+- speeding
+- taxes
+- time_limit
+- turns
+- utility_rent
+targeted: {}
+not_covered:
+  seeing: 'Percepts only: every move is seen by both players, which no behaviour-level probe can see (legal moves, facts, ending, payoff).'
+changes:
+- id: full_no_opening_roll
+  rule: first_player
+  kind: coverage
+  summary: 'No opening roll: car always moves first.'
+  edits:
+  - replace: init(opening)
+    with: 'init(turn(car))
+
+      init(mayroll)'
+  - remove: 'legal(random,first(P)) :- true(opening) & player(P)
+
+      '
+  - remove: 'next(turn(P)) :- does(random,first(P))
+
+      '
+  - remove: 'next(mayroll) :- does(random,first(P))
+
+      '
+  - remove: 'busy :- true(opening)
+
+      '
+  - replace: legal(random,noop) :- ~tossing & ~drawing & ~true(opening)
+    with: legal(random,noop) :- ~tossing & ~drawing
+  probes:
+  - id: a_no_first
+    role: changed
+    says: chance does not choose the first player
+    state: bankhotels(12) bankhouses(32) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) opening played(0,0,0) pos(car,go) pos(hat,go) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,bank_dividend) unused(chance,building_loan) unused(chance,chairman_of_the_board) unused(chance,general_repairs) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,beauty_contest) unused(community_chest,birthday) unused(community_chest,consultancy_fee) unused(community_chest,doctors_fee) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund)
+      unused(community_chest,hospital_fees) unused(community_chest,income_tax_refund) unused(community_chest,inheritance) unused(community_chest,life_insurance) unused(community_chest,sale_of_stock) unused(community_chest,school_fees) unused(community_chest,street_repairs)
+    expect:
+    - legal: random first(car)
+      is: false
+  - id: b_roll_unchanged
+    role: unchanged
+    says: a player on turn may still roll
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car roll
+- id: full_no_moving
+  rule: moving
+  kind: coverage
+  summary: 'The dice do not move the player: a roll leaves the token where it is (doubles still count).'
+  edits:
+  - remove: 'walk(K2,T) :- walk(K,S) & steps(N) & more(N,K) & succ(K,K2) & step(S,T)
+
+      '
+  probes:
+  - id: a_stays
+    role: changed
+    says: after rolling 3 and 4 car is still on go
+    state: turn(car) rolling pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(3,4)
+    expect:
+    - holds: pos(car,go)
+    - holds: arrived
+      is: false
+  - id: b_dice_unchanged
+    role: unchanged
+    says: the dice are remembered
+    state: turn(car) rolling pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(3,4)
+    expect:
+    - holds: rolled(3,4)
+- id: full_no_go_salary
+  rule: go_salary
+  kind: coverage
+  summary: Passing or landing on go earns nothing, by the dice or by a card.
+  edits:
+  - remove: 'passedgo :- walk(K,go) & distinct(K,0)
+
+      '
+  - remove: 'earn(P,0,0,0,2,0,0) :- passedgo & true(turn(P))
+
+      '
+  - remove: 'earn(P,0,0,0,2,0,0) :- trail(go) & true(turn(P))
+
+      '
+  probes:
+  - id: a_no_salary
+    role: changed
+    says: passing go from Park Place earns nothing
+    state: turn(car) rolling pos(car,park_place) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(1,3)
+    expect:
+    - holds: cash(car,0,0,1,5,0,0)
+  - id: b_move_unchanged
+    role: unchanged
+    says: car still moves to Mediterranean Avenue
+    state: turn(car) rolling pos(car,park_place) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(1,3)
+    expect:
+    - holds: pos(car,mediterranean_avenue)
+- id: full_no_doubles
+  rule: doubles
+  kind: coverage
+  summary: Doubles do not roll again, and are not counted.
+  edits:
+  - remove: 'next(doubles(M)) :- rollsagain & true(doubles(N)) & succ(N,M)
+
+      '
+  - remove: 'next(doubles(1)) :- rollsagain & ~anydouble
+
+      '
+  - remove: 'next(mayroll) :- rollsagain
+
+      '
+  probes:
+  - id: a_no_reroll
+    role: changed
+    says: after a double car has no roll due
+    state: turn(car) rolling pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(3,3)
+    expect:
+    - holds: mayroll
+      is: false
+  - id: b_move_unchanged
+    role: unchanged
+    says: car moves six squares
+    state: turn(car) rolling pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(3,3)
+    expect:
+    - holds: pos(car,oriental_avenue)
+- id: full_no_speeding
+  rule: speeding
+  kind: coverage
+  summary: 'A third double in a turn does not send the player to jail: it moves as usual.'
+  edits:
+  - remove: 'speeding :- double & true(doubles(2))
+
+      '
+  - remove: 'jailing :- speeding
+
+      '
+  probes:
+  - id: a_moves
+    role: changed
+    says: a third double moves car six squares
+    state: turn(car) rolling doubles(2) pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(3,3)
+    expect:
+    - holds: pos(car,oriental_avenue)
+  - id: b_plain_unchanged
+    role: unchanged
+    says: a plain roll after two doubles moves
+    state: turn(car) rolling doubles(2) pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(1,2)
+    expect:
+    - holds: pos(car,baltic_avenue)
+- id: full_no_buying
+  rule: buying
+  kind: coverage
+  summary: 'Nothing can be bought at its price: every unowned property landed on goes to auction.'
+  edits:
+  - remove: 'need(P,buy,0,0,A,B,C,D) :- deciding(P) & here(S) & price(S,A,B,C,D)
+
+      '
+  - remove: 'legal(P,buy) :- deciding(P) & enough(P,buy)
+
+      '
+  - remove: 'next(owner(S,P)) :- does(P,buy) & here(S)
+
+      '
+  - remove: 'spend(P,0,0,A,B,C,D) :- does(P,buy) & here(S) & price(S,A,B,C,D)
+
+      '
+  probes:
+  - id: a_no_buy
+    role: changed
+    says: car cannot buy Boardwalk
+    state: turn(car) mayroll arrived pos(car,boardwalk) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car buy
+      is: false
+  - id: b_decline_unchanged
+    role: unchanged
+    says: car may decline it
+    state: turn(car) mayroll arrived pos(car,boardwalk) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car decline
+- id: full_no_auction
+  rule: auction
+  kind: coverage
+  summary: 'No auction: a declined property stays with the bank.'
+  edits:
+  - remove: 'next(auction(S)) :- does(P,decline) & here(S)
+
+      '
+  - remove: 'next(bid(0,0,0,0,0,0)) :- does(P,decline)
+
+      '
+  - remove: 'next(bidder(Q)) :- does(P,decline) & opponent(P,Q)
+
+      '
+  probes:
+  - id: a_no_auction
+    role: changed
+    says: declining Boardwalk starts no auction
+    state: turn(car) mayroll arrived pos(car,boardwalk) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=decline hat=noop random=noop
+    expect:
+    - holds: auction(boardwalk)
+      is: false
+  - id: b_settled_unchanged
+    role: unchanged
+    says: the square is settled
+    state: turn(car) mayroll arrived pos(car,boardwalk) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=decline hat=noop random=noop
+    expect:
+    - holds: arrived
+      is: false
+- id: full_no_rent
+  rule: rent
+  kind: coverage
+  summary: Lots charge no rent (railroads and utilities still do).
+  edits:
+  - remove: 'fare(Q,A,B,C,D) :- charging(Q,S) & level(S,L) & rent(S,L,A,B,C,D) & ~doubled(S)
+
+      '
+  probes:
+  - id: a_free
+    role: changed
+    says: car owes nothing on hat's Baltic Avenue
+    state: turn(car) mayroll arrived pos(car,baltic_avenue) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,hat) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car pay
+      is: false
+    - legal: car roll
+  - id: b_rail_unchanged
+    role: unchanged
+    says: car still pays on hat's railroad
+    state: turn(car) mayroll arrived pos(car,reading_railroad) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(reading_railroad,hat) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car pay
+  - id: c_hotel_free
+    role: changed
+    says: car owes nothing on hat's hotel
+    state: turn(car) mayroll arrived pos(car,baltic_avenue) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,hat) owner(mediterranean_avenue,hat) houses(mediterranean_avenue,4) hotel(baltic_avenue) bankhouses(28) bankhotels(11) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail)
+      unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car pay
+      is: false
+- id: full_no_monopoly_rent
+  rule: monopoly_rent
+  kind: coverage
+  summary: Holding a whole colour group does not double the rent of its unimproved lots.
+  edits:
+  - remove: 'doubled(S) :- charging(Q,S) & level(S,0) & lot(S,G) & monopoly(Q,G)
+
+      '
+  - remove: 'fare(Q,A2,B2,C2,D2) :- doubled(S) & charging(Q,S) & rent(S,0,A,B,C,D) & dsum(D,D,0,D2,K1) & dsum(C,C,K1,C2,K2) & dsum(B,B,K2,B2,K3) & dsum(A,A,K3,A2,0)
+
+      '
+  probes:
+  - id: a_single
+    role: changed
+    says: Baltic Avenue charges 4, not 8
+    state: turn(car) mayroll arrived pos(car,baltic_avenue) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,hat) owner(mediterranean_avenue,hat) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund)
+      unused(community_chest,income_tax_refund) unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=pay hat=noop random=noop
+    expect:
+    - holds: cash(car,0,0,1,4,9,6)
+  - id: b_alone_unchanged
+    role: unchanged
+    says: a lone Baltic Avenue charges 4
+    state: turn(car) mayroll arrived pos(car,baltic_avenue) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,hat) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=pay hat=noop random=noop
+    expect:
+    - holds: cash(car,0,0,1,4,9,6)
+- id: full_no_railroad_rent
+  rule: railroad_rent
+  kind: coverage
+  summary: Railroads charge no rent, except twice the rent after the nearest-railroad card.
+  edits:
+  - remove: 'fare(Q,A,B,C,D) :- charging(Q,S) & kind(S,railroad) & ~true(bonus(railroad)) & count(Q,railroad,N) & railroad_rent(N,A,B,C,D)
+
+      '
+  probes:
+  - id: a_free
+    role: changed
+    says: car owes nothing on hat's railroad
+    state: turn(car) mayroll arrived pos(car,reading_railroad) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(reading_railroad,hat) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car pay
+      is: false
+  - id: b_lot_unchanged
+    role: unchanged
+    says: car still pays on hat's lot
+    state: turn(car) mayroll arrived pos(car,baltic_avenue) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,hat) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car pay
+- id: full_no_utility_rent
+  rule: utility_rent
+  kind: coverage
+  summary: Utilities charge no rent from the dice (the nearest-utility card still charges 10 times a throw).
+  edits:
+  - remove: 'fare(Q,A,B,C,D) :- charging(Q,S) & kind(S,utility) & ~true(bonus(utility)) & count(Q,utility,N) & utility_times(N,M) & true(rolled(X,Y)) & plus(X,Y,T) & dice_rent(M,T,A,B,C,D)
+
+      '
+  probes:
+  - id: a_free
+    role: changed
+    says: car owes nothing on hat's Water Works
+    state: turn(car) mayroll arrived pos(car,water_works) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(water_works,hat) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance) rolled(3,4)
+    expect:
+    - legal: car pay
+      is: false
+  - id: b_rail_unchanged
+    role: unchanged
+    says: car still pays on hat's railroad
+    state: turn(car) mayroll arrived pos(car,reading_railroad) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(reading_railroad,hat) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car pay
+- id: full_no_taxes
+  rule: taxes
+  kind: coverage
+  summary: Income tax and luxury tax cost nothing.
+  edits:
+  - remove: 'debt(P,bank,0,0,A,B,C,D) :- taxed(A,B,C,D) & true(turn(P))
+
+      '
+  probes:
+  - id: a_free
+    role: changed
+    says: car owes nothing on income tax
+    state: turn(car) mayroll arrived pos(car,income_tax) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car pay
+      is: false
+  - id: b_rent_unchanged
+    role: unchanged
+    says: car still pays on hat's lot
+    state: turn(car) mayroll arrived pos(car,baltic_avenue) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,hat) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car pay
+- id: full_no_cards
+  rule: cards
+  kind: coverage
+  summary: 'Chance and community chest draw no card: the squares do nothing.'
+  edits:
+  - remove: 'needdraw(D) :- settling & here(S) & deck_at(S,D)
+
+      '
+  probes:
+  - id: a_no_draw
+    role: changed
+    says: nothing is drawn on chance
+    state: turn(car) mayroll arrived pos(car,chance_1) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: random draw(bank_dividend)
+      is: false
+    - legal: car roll
+  - id: b_tax_unchanged
+    role: unchanged
+    says: income tax is still due
+    state: turn(car) mayroll arrived pos(car,income_tax) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car pay
+- id: full_no_card_moves
+  rule: card_moves
+  kind: coverage
+  summary: The advance-to, go-back-three and go-to-jail cards do nothing.
+  edits:
+  - remove: 'heading :- drew(K) & advance(K,T)
+
+      '
+  - remove: 'stop(T) :- drew(K) & advance(K,T)
+
+      '
+  - remove: 'goesto(T) :- back(T)
+
+      '
+  - remove: 'back(T) :- drew(go_back_three) & here(S) & step(T1,S) & step(T2,T1) & step(T,T2)
+
+      '
+  - remove: 'jailing :- drew(go_to_jail)
+
+      '
+  probes:
+  - id: a_stays
+    role: changed
+    says: advance to Boardwalk leaves car on chance
+    state: turn(car) mayroll arrived pos(car,chance_1) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=draw(advance_to_boardwalk)
+    expect:
+    - holds: pos(car,chance_1)
+  - id: b_money_unchanged
+    role: unchanged
+    says: the bank dividend still pays 50
+    state: turn(car) mayroll arrived pos(car,chance_1) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=draw(bank_dividend)
+    expect:
+    - holds: cash(car,0,0,1,5,5,0)
+- id: full_no_nearest_cards
+  rule: nearest_cards
+  kind: coverage
+  summary: The nearest-railroad and nearest-utility cards do nothing.
+  edits:
+  - remove: 'heading :- drew(K) & nearest(K,J)
+
+      '
+  - remove: 'stop(T) :- drew(K) & nearest(K,J) & kind(T,J)
+
+      '
+  - remove: 'next(bonus(J)) :- drew(K) & nearest(K,J)
+
+      '
+  probes:
+  - id: a_stays
+    role: changed
+    says: the nearest-railroad card leaves car on chance
+    state: turn(car) mayroll arrived pos(car,chance_1) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=draw(nearest_railroad_a)
+    expect:
+    - holds: pos(car,chance_1)
+    - holds: bonus(railroad)
+      is: false
+  - id: b_advance_unchanged
+    role: unchanged
+    says: advance to Boardwalk still moves car
+    state: turn(car) mayroll arrived pos(car,chance_1) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=draw(advance_to_boardwalk)
+    expect:
+    - holds: pos(car,boardwalk)
+- id: full_no_money_cards
+  rule: money_cards
+  kind: coverage
+  summary: Cards that pay or charge money (bank, fees, chairman, birthday) do nothing.
+  edits:
+  - remove: 'earn(P,0,0,A,B,C,D) :- drew(K) & collect(K,A,B,C,D) & true(turn(P))
+
+      '
+  - remove: 'next(owe(P,bank,0,0,A,B,C,D)) :- drew(K) & fee(K,A,B,C,D) & true(turn(P))
+
+      '
+  - remove: 'next(owe(P,Q,0,0,0,0,5,0)) :- drew(chairman_of_the_board) & true(turn(P)) & opponent(P,Q)
+
+      '
+  - remove: 'next(owe(Q,P,0,0,0,0,1,0)) :- drew(birthday) & true(turn(P)) & opponent(P,Q)
+
+      '
+  probes:
+  - id: a_no_dividend
+    role: changed
+    says: the bank dividend pays nothing
+    state: turn(car) mayroll arrived pos(car,chance_1) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=draw(bank_dividend)
+    expect:
+    - holds: cash(car,0,0,1,5,0,0)
+  - id: b_advance_unchanged
+    role: unchanged
+    says: advance to Boardwalk still moves car
+    state: turn(car) mayroll arrived pos(car,chance_1) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=draw(advance_to_boardwalk)
+    expect:
+    - holds: pos(car,boardwalk)
+- id: full_no_repair_cards
+  rule: repair_cards
+  kind: coverage
+  summary: The repair cards charge nothing.
+  edits:
+  - remove: 'next(owe(P,bank,0,0,A,B,C,D)) :- fixing(P,K) & bill(A,B,C,D) & ~nobill
+
+      '
+  probes:
+  - id: a_no_bill
+    role: changed
+    says: general repairs on two houses charge nothing
+    state: turn(car) mayroll arrived pos(car,chance_1) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,car) owner(mediterranean_avenue,car) houses(baltic_avenue,1) houses(mediterranean_avenue,1) bankhouses(30) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail)
+      unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=draw(general_repairs)
+    expect:
+    - holds: owe(car,bank,0,0,0,0,5,0)
+      is: false
+  - id: b_fee_unchanged
+    role: unchanged
+    says: the speeding fine still charges 15
+    state: turn(car) mayroll arrived pos(car,chance_1) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=draw(speeding_fine)
+    expect:
+    - holds: owe(car,bank,0,0,0,0,1,5)
+- id: full_no_jail_card
+  rule: jail_card
+  kind: coverage
+  summary: 'Get Out of Jail Free cards do nothing: drawn, they are not kept, and none can be used.'
+  edits:
+  - remove: 'legal(P,use_card(D)) :- idle(P) & true(mayroll) & true(jailed(P,N)) & true(holds(P,D))
+
+      '
+  - remove: 'next(holds(P,D)) :- drawnfrom(D,get_out_of_jail_free) & true(turn(P))
+
+      '
+  probes:
+  - id: a_not_kept
+    role: changed
+    says: the card drawn is not kept
+    state: turn(car) mayroll arrived pos(car,chance_1) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=draw(get_out_of_jail_free)
+    expect:
+    - holds: holds(car,chance)
+      is: false
+  - id: b_jail_unchanged
+    role: unchanged
+    says: the go-to-jail card still jails car
+    state: turn(car) mayroll arrived pos(car,chance_1) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=draw(go_to_jail)
+    expect:
+    - holds: pos(car,jail)
+- id: full_no_go_to_jail
+  rule: go_to_jail
+  kind: coverage
+  summary: 'Nobody is sent to jail: the go-to-jail square, a third double and the go-to-jail cards leave the player where they were, and the turn goes on.'
+  edits:
+  - remove: 'jailing :- landed(go_to_jail)
+
+      '
+  - remove: 'next(jailed(P,0)) :- jailing & true(turn(P))
+
+      '
+  - remove: 'next(pos(P,jail)) :- jailing & true(turn(P))
+
+      '
+  - remove: 'moved(P) :- jailing & true(turn(P))
+
+      '
+  probes:
+  - id: a_not_jailed
+    role: changed
+    says: landing on go to jail leaves car on Water Works
+    state: turn(car) rolling pos(car,water_works) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(1,1)
+    expect:
+    - holds: pos(car,water_works)
+    - holds: jailed(car,0)
+      is: false
+  - id: b_move_unchanged
+    role: unchanged
+    says: a roll of 3 moves car to Pacific Avenue
+    state: turn(car) rolling pos(car,water_works) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(1,2)
+    expect:
+    - holds: pos(car,pacific_avenue)
+- id: full_no_jail
+  rule: jail
+  kind: coverage
+  summary: 'Jail holds nobody: a jailed player rolls and moves as usual, pays no fine and is freed by the roll.'
+  edits:
+  - remove: 'staysin :- tossed(A,B) & distinct(A,B) & true(turn(P)) & true(jailed(P,N)) & more(2,N)
+
+      '
+  - remove: 'forcedout(P) :- tossed(A,B) & distinct(A,B) & true(turn(P)) & true(jailed(P,2))
+
+      '
+  - remove: 'next(owe(P,bank,0,0,0,0,5,0)) :- forcedout(P)
+
+      '
+  - remove: 'next(jailed(P,M)) :- staysin & true(turn(P)) & true(jailed(P,N)) & succ(N,M)
+
+      '
+  - remove: 'need(P,fine,0,0,0,0,5,0) :- idle(P) & true(mayroll) & true(jailed(P,N))
+
+      '
+  - remove: 'legal(P,pay_fine) :- idle(P) & enough(P,fine)
+
+      '
+  - remove: 'spend(P,0,0,0,0,5,0) :- does(P,pay_fine)
+
+      '
+  - remove: 'freed(P) :- does(P,pay_fine)
+
+      '
+  probes:
+  - id: a_moves
+    role: changed
+    says: a jailed car rolling 1 and 2 moves to States Avenue
+    state: turn(car) rolling pos(car,jail) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) jailed(car,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(1,2)
+    expect:
+    - holds: pos(car,states_avenue)
+  - id: b_double_unchanged
+    role: unchanged
+    says: a double frees car and moves it
+    state: turn(car) rolling pos(car,jail) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) jailed(car,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=noop hat=noop random=dice(2,2)
+    expect:
+    - holds: pos(car,virginia_avenue)
+    - holds: mayroll
+      is: false
+- id: full_no_building
+  rule: building
+  kind: coverage
+  summary: No houses or hotels can be built.
+  edits:
+  - remove: 'legal(P,build(S)) :- idle(P) & true(owner(S,P)) & lot(S,G) & monopoly(P,G) & ~hasmortgage(G) & level(S,L) & supply(L) & ~behind(S) & enough(P,build(G))
+
+      '
+  probes:
+  - id: a_no_build
+    role: changed
+    says: car cannot build on its browns
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,car) owner(mediterranean_avenue,car) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car build(baltic_avenue)
+      is: false
+  - id: b_mortgage_unchanged
+    role: unchanged
+    says: car may mortgage Baltic Avenue
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,car) owner(mediterranean_avenue,car) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car mortgage(baltic_avenue)
+  - id: c_no_hotel
+    role: changed
+    says: car cannot build a hotel on four houses
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,car) owner(mediterranean_avenue,car) houses(baltic_avenue,4) houses(mediterranean_avenue,4) bankhouses(24) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail)
+      unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car build(baltic_avenue)
+      is: false
+  - id: d_hotel_sale_unchanged
+    role: unchanged
+    says: a hotel may still be sold back
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,car) owner(mediterranean_avenue,car) houses(mediterranean_avenue,4) hotel(baltic_avenue) bankhouses(28) bankhotels(11) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail)
+      unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car sell_hotel(baltic_avenue)
+  - id: e_shortage_unchanged
+    role: unchanged
+    says: with no house in the bank nobody builds
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,car) owner(mediterranean_avenue,car) houses(baltic_avenue,1) houses(mediterranean_avenue,1) bankhouses(0) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail)
+      unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car build(baltic_avenue)
+      is: false
+- id: full_no_selling
+  rule: selling
+  kind: coverage
+  summary: Houses and hotels cannot be sold back to the bank, not even to pay a debt.
+  edits:
+  - remove: 'sellable(P,S) :- manager(P) & true(owner(S,P)) & true(houses(S,N)) & ~ahead(S)
+
+      '
+  - remove: 'hotelsellable(P,S) :- manager(P) & true(owner(S,P)) & true(hotel(S)) & true(bankhouses(N)) & more(N,3)
+
+      '
+  probes:
+  - id: a_no_sale
+    role: changed
+    says: car cannot sell a house
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,car) owner(mediterranean_avenue,car) houses(baltic_avenue,1) houses(mediterranean_avenue,1) bankhouses(30) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail)
+      unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car sell_house(baltic_avenue)
+      is: false
+  - id: b_build_unchanged
+    role: unchanged
+    says: car may build another house
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,car) owner(mediterranean_avenue,car) houses(baltic_avenue,1) houses(mediterranean_avenue,1) bankhouses(30) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail)
+      unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car build(baltic_avenue)
+  - id: c_no_hotel_sale
+    role: changed
+    says: car cannot sell its hotel
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,car) owner(mediterranean_avenue,car) houses(mediterranean_avenue,4) hotel(baltic_avenue) bankhouses(28) bankhotels(11) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail)
+      unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car sell_hotel(baltic_avenue)
+      is: false
+  - id: d_shortage_unchanged
+    role: unchanged
+    says: a hotel cannot go back to four houses the bank lacks
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,car) owner(mediterranean_avenue,car) houses(mediterranean_avenue,4) hotel(baltic_avenue) bankhouses(3) bankhotels(11) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail)
+      unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car sell_hotel(baltic_avenue)
+      is: false
+  - id: e_hotel_build_unchanged
+    role: unchanged
+    says: a hotel may still be built on four houses
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(baltic_avenue,car) owner(mediterranean_avenue,car) houses(baltic_avenue,4) houses(mediterranean_avenue,4) bankhouses(24) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail)
+      unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car build(baltic_avenue)
+- id: full_no_mortgaging
+  rule: mortgaging
+  kind: coverage
+  summary: Nothing can be mortgaged or unmortgaged, not even to pay a debt.
+  edits:
+  - remove: 'mortgageable(P,S) :- manager(P) & true(owner(S,P)) & ~true(mortgaged(S)) & ~groupbuilt(S)
+
+      '
+  - remove: 'legal(P,unmortgage(S)) :- idle(P) & true(owner(S,P)) & true(mortgaged(S)) & enough(P,unmortgage(S))
+
+      '
+  probes:
+  - id: a_no_mortgage
+    role: changed
+    says: car cannot mortgage its railroad
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(short_line,car) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car mortgage(short_line)
+      is: false
+  - id: b_roll_unchanged
+    role: unchanged
+    says: car may roll
+    state: turn(car) mayroll pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) owner(short_line,car) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car roll
+- id: full_no_debts
+  rule: debts
+  kind: coverage
+  summary: 'Debts are settled without money: paying costs the debtor nothing and gives the creditor nothing.'
+  edits:
+  - replace: legal(P,pay) :- indebt(P) & enough(P,pay)
+    with: legal(P,pay) :- indebt(P)
+  - remove: 'spend(P,N5,N4,N3,N2,N1,N0) :- does(P,pay) & debt(P,C,N5,N4,N3,N2,N1,N0)
+
+      '
+  - remove: 'earn(C,N5,N4,N3,N2,N1,N0) :- does(P,pay) & debt(P,C,N5,N4,N3,N2,N1,N0) & player(C)
+
+      '
+  probes:
+  - id: a_free
+    role: changed
+    says: paying income tax leaves car with 1,500
+    state: turn(car) mayroll arrived pos(car,income_tax) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=pay hat=noop random=noop
+    expect:
+    - holds: cash(car,0,0,1,5,0,0)
+  - id: b_settled_unchanged
+    role: unchanged
+    says: the square is settled
+    state: turn(car) mayroll arrived pos(car,income_tax) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=pay hat=noop random=noop
+    expect:
+    - holds: arrived
+      is: false
+- id: full_no_bankruptcy
+  rule: bankruptcy
+  kind: coverage
+  summary: 'Nobody goes bankrupt: a player who cannot pay passes (PASS) and the debt stays.'
+  edits:
+  - replace: legal(P,bankrupt) :- indebt(P) & ~enough(P,pay) & ~canraise(P)
+    with: legal(P,noop) :- indebt(P) & ~enough(P,pay) & ~canraise(P)
+  - remove: 'next(bankrupt(P)) :- does(P,bankrupt)
+
+      '
+  probes:
+  - id: a_passes
+    role: changed
+    says: car, unable to pay, cannot declare bankruptcy
+    state: turn(car) mayroll arrived pos(car,boardwalk) pos(hat,go) cash(car,0,0,0,0,1,0) cash(hat,0,0,1,5,0,0) owner(boardwalk,hat) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car bankrupt
+      is: false
+    - legal: car noop
+  - id: b_pay_unchanged
+    role: unchanged
+    says: car still cannot pay
+    state: turn(car) mayroll arrived pos(car,boardwalk) pos(hat,go) cash(car,0,0,0,0,1,0) cash(hat,0,0,1,5,0,0) owner(boardwalk,hat) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund)
+      unused(community_chest,birthday) unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - legal: car pay
+      is: false
+- id: full_no_money
+  rule: money
+  kind: coverage
+  summary: 'Cash never changes: payments, salaries and sales move no money.'
+  edits:
+  - remove: 'cashflow(P) :- earn(P,A,B,C,D,E,F)
+
+      '
+  - remove: 'cashflow(P) :- spend(P,A,B,C,D,E,F)
+
+      '
+  - remove: 'next(cash(P,X5,X4,X3,X2,X1,X0)) :- earn(P,N5,N4,N3,N2,N1,N0) & true(cash(P,C5,C4,C3,C2,C1,C0)) & dsum(C0,N0,0,X0,K1) & dsum(C1,N1,K1,X1,K2) & dsum(C2,N2,K2,X2,K3) & dsum(C3,N3,K3,X3,K4) & dsum(C4,N4,K4,X4,K5) & dsum(C5,N5,K5,X5,0)
+
+      '
+  - remove: 'next(cash(P,X5,X4,X3,X2,X1,X0)) :- spend(P,N5,N4,N3,N2,N1,N0) & true(cash(P,C5,C4,C3,C2,C1,C0)) & dsum(X0,N0,0,C0,K1) & dsum(X1,N1,K1,C1,K2) & dsum(X2,N2,K2,C2,K3) & dsum(X3,N3,K3,C3,K4) & dsum(X4,N4,K4,C4,K5) & dsum(X5,N5,K5,C5,0)
+
+      '
+  probes:
+  - id: a_unpaid
+    role: changed
+    says: buying Boardwalk costs car nothing
+    state: turn(car) mayroll arrived pos(car,boardwalk) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=buy hat=noop random=noop
+    expect:
+    - holds: cash(car,0,0,1,5,0,0)
+  - id: b_owner_unchanged
+    role: unchanged
+    says: car owns Boardwalk
+    state: turn(car) mayroll arrived pos(car,boardwalk) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=buy hat=noop random=noop
+    expect:
+    - holds: owner(boardwalk,car)
+- id: full_no_turns
+  rule: turns
+  kind: coverage
+  summary: 'The turn never passes: ending a turn gives the same player a new one.'
+  edits:
+  - remove: 'next(turn(Q)) :- ending & true(turn(P)) & opponent(P,Q)
+
+      '
+  - replace: next(turn(P)) :- true(turn(P)) & ~ending
+    with: next(turn(P)) :- true(turn(P))
+  probes:
+  - id: a_same
+    role: changed
+    says: after car ends its turn, car moves again
+    state: turn(car) pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=end hat=noop random=noop
+    expect:
+    - holds: turn(car)
+  - id: b_count_unchanged
+    role: unchanged
+    says: the turn is counted
+    state: turn(car) pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    play: car=end hat=noop random=noop
+    expect:
+    - holds: played(0,1,1)
+- id: full_no_time_limit
+  rule: time_limit
+  kind: coverage
+  summary: 'No time limit: the game ends only by a bankruptcy, and assets are never counted.'
+  edits:
+  - remove: 'terminal :- timeup
+
+      '
+  - remove: 'goal(P,100) :- timeup & richer(P)
+
+      '
+  - remove: 'goal(P,0) :- timeup & opponent(P,Q) & richer(Q)
+
+      '
+  - remove: 'goal(P,50) :- timeup & player(P) & ~richer(P) & opponent(P,Q) & ~richer(Q)
+
+      '
+  probes:
+  - id: a_goes_on
+    role: changed
+    says: the 400th turn does not end the game
+    state: turn(car) pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(4,0,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance)
+    expect:
+    - terminal: false
+  - id: b_bankrupt_unchanged
+    role: unchanged
+    says: a bankruptcy still ends it
+    state: turn(car) pos(car,go) pos(hat,go) cash(car,0,0,1,5,0,0) cash(hat,0,0,1,5,0,0) bankhouses(32) bankhotels(12) played(0,1,0) unused(chance,advance_to_boardwalk) unused(chance,advance_to_go) unused(chance,advance_to_illinois_avenue) unused(chance,advance_to_st_charles_place) unused(chance,nearest_railroad_a) unused(chance,nearest_railroad_b) unused(chance,nearest_utility) unused(chance,bank_dividend) unused(chance,get_out_of_jail_free) unused(chance,go_back_three) unused(chance,go_to_jail) unused(chance,general_repairs) unused(chance,speeding_fine) unused(chance,trip_to_reading_railroad) unused(chance,chairman_of_the_board) unused(chance,building_loan) unused(community_chest,advance_to_go) unused(community_chest,bank_error) unused(community_chest,doctors_fee) unused(community_chest,sale_of_stock) unused(community_chest,get_out_of_jail_free) unused(community_chest,go_to_jail) unused(community_chest,holiday_fund) unused(community_chest,income_tax_refund) unused(community_chest,birthday)
+      unused(community_chest,life_insurance) unused(community_chest,hospital_fees) unused(community_chest,school_fees) unused(community_chest,consultancy_fee) unused(community_chest,street_repairs) unused(community_chest,beauty_contest) unused(community_chest,inheritance) bankrupt(hat)
+    expect:
+    - terminal: true
+    - goal: car 100

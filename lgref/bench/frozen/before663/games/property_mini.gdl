@@ -1,0 +1,307 @@
+% ============================================================
+% Property trading, mini -- Paper A HELD-OUT game (second batch, #560),
+% the LARGE one, GDL-II (a random role), infix HRF, of our own design.
+% Written on 2026-12-14 and never grouped by any method before V2.3's
+% freeze (the bench refuses it).
+%
+% Two players, red and blue, move round a ring of fourteen squares:
+%   0 Start, 1 Elm, 2 Chance, 3 Oak, 4 North station, 5 Tax, 6 Jail,
+%   7 Pine, 8 South station, 9 Cedar, 10 Go to jail, 11 Birch, 12 Toll,
+%   13 Maple.
+% Both start on Start with 8 coins; red moves first. No money ever
+% enters the game but by mortgages (below): there is no salary, so
+% coins only change hands or go to the bank, and the game ends by
+% bankruptcy alone.
+%
+% A turn. Before rolling, a player who owns both streets of a colour
+% (Elm and Oak are brown, Pine and Cedar green, Birch and Maple blue)
+% may build one house on one of them for 2 coins (at most one per
+% street, and not on a mortgaged street), or sell a house back to the
+% bank for 1 coin. A player may also mortgage a property without a
+% house for 1 coin from the bank, and redeem it later for 2; a
+% mortgaged property collects no rent. None of these ends the turn. Then the player rolls:
+% nature (the random role) throws a die showing 1, 2 or 3, and the
+% player moves that many squares on round the ring. Then the player
+% deals with the square:
+%   - an unowned street or station may be bought (streets: brown 2,
+%     green 3, blue 4; stations 2), or declined;
+%   - on the other player's street the player pays rent to the owner:
+%     brown and green 1, blue 2; for a whole set brown 2, green 3 and
+%     blue 4; with a house brown 4, green 5 and blue 6;
+%   - on the other player's station the rent is 1, or 3 if the owner has
+%     both stations;
+%   - an owner in jail, or of a mortgaged property, collects no rent;
+%   - Tax costs 2 and Toll 3, paid to the bank;
+%   - on Chance nature draws a card: a fine of 2; "go to jail"; repairs
+%     (1 coin for each house the player owns); or "birthday" (the other
+%     player gives the player 1 coin);
+%   - landing on Go to jail sends the player to Jail;
+%   - Start, Jail (just visiting) and one's own property do nothing.
+% Then the turn passes. A player sent to jail, on their next turn,
+% either waits (the turn passes) or pays a bail of 1 coin and then plays
+% the turn as usual.
+%
+% A player who must pay more than they hold is bankrupt and loses (0;
+% the other player 100), and the game ends there. Since coins only
+% leave the game, and Tax is reached again and again, the game ends with
+% probability one: every mortgage must be redeemed for more than it
+% paid before it can be taken again.
+% ============================================================
+
+role(red)
+role(blue)
+role(random)
+player(red)
+player(blue)
+opponent(red,blue)
+opponent(blue,red)
+
+% ---- numbers
+succ(0,1)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+succ(4,5)
+succ(5,6)
+succ(6,7)
+succ(7,8)
+succ(8,9)
+succ(9,10)
+succ(10,11)
+succ(11,12)
+succ(12,13)
+succ(13,14)
+succ(14,15)
+succ(15,16)
+succ(16,17)
+succ(17,18)
+succ(18,19)
+succ(19,20)
+succ(20,21)
+succ(21,22)
+succ(22,23)
+succ(23,24)
+succ(24,25)
+succ(25,26)
+succ(26,27)
+succ(27,28)
+succ(28,29)
+succ(29,30)
+plus(A,0,A) :- succ(A,B)
+plus(A,B2,C2) :- succ(B,B2) & plus(A,B,C) & succ(C,C2)
+
+% ---- the ring
+square(0,start)
+square(1,elm)
+square(2,chance)
+square(3,oak)
+square(4,north)
+square(5,tax)
+square(6,jail)
+square(7,pine)
+square(8,south)
+square(9,cedar)
+square(10,gotojail)
+square(11,birch)
+square(12,toll)
+square(13,maple)
+wrap(T,T) :- square(T,X)
+wrap(14,0)
+wrap(15,1)
+wrap(16,2)
+die(1)
+die(2)
+die(3)
+
+% ---- streets and stations
+street(elm,1)
+street(oak,3)
+street(pine,7)
+street(cedar,9)
+street(birch,11)
+street(maple,13)
+station(north,4)
+station(south,8)
+site(X,S) :- street(X,S)
+site(X,S) :- station(X,S)
+price(elm,2)
+price(oak,2)
+price(pine,3)
+price(cedar,3)
+price(birch,4)
+price(maple,4)
+price(north,2)
+price(south,2)
+colour(elm,brown)
+colour(oak,brown)
+colour(pine,green)
+colour(cedar,green)
+colour(birch,blue)
+colour(maple,blue)
+rent(elm,plain,1)
+rent(elm,set,2)
+rent(elm,house,4)
+rent(oak,plain,1)
+rent(oak,set,2)
+rent(oak,house,4)
+rent(pine,plain,1)
+rent(pine,set,3)
+rent(pine,house,5)
+rent(cedar,plain,1)
+rent(cedar,set,3)
+rent(cedar,house,5)
+rent(birch,plain,2)
+rent(birch,set,4)
+rent(birch,house,6)
+rent(maple,plain,2)
+rent(maple,set,4)
+rent(maple,house,6)
+partner(X,Y) :- colour(X,C) & colour(Y,C) & distinct(X,Y)
+fare(one,1)
+fare(both,3)
+
+% ---- the start
+init(control(red))
+init(phase(roll))
+init(at(red,0))
+init(at(blue,0))
+init(cash(red,8))
+init(cash(blue,8))
+
+% ---- coins: every change of a player's coins goes through gain and lose
+affords(P,A) :- true(cash(P,N)) & plus(M,A,N)
+moneymoves(P) :- gain(P,A)
+moneymoves(P) :- lose(P,A)
+next(cash(P,N2)) :- true(cash(P,N)) & gain(P,A) & plus(N,A,N2)
+next(cash(P,N2)) :- true(cash(P,N)) & lose(P,A) & plus(N2,A,N)
+next(cash(P,N)) :- true(cash(P,N)) & ~moneymoves(P)
+
+% ---- bankruptcy
+next(bankrupt(P)) :- lose(P,A) & ~affords(P,A)
+terminal :- true(bankrupt(P))
+goal(P,0) :- true(bankrupt(P))
+goal(P,100) :- opponent(P,Q) & true(bankrupt(Q))
+goal(random,0)
+
+% ---- houses
+fullset(P,X) :- true(owns(P,X)) & partner(X,Y) & true(owns(P,Y))
+legal(P,build(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & fullset(P,X) & ~true(house(X)) & ~true(mortgaged(X)) & affords(P,2)
+lose(P,2) :- does(P,build(X))
+next(house(X)) :- does(P,build(X))
+legal(P,sell(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & true(house(X))
+gain(P,1) :- does(P,sell(X))
+next(house(X)) :- true(house(X)) & ~does(P,sell(X))
+
+% ---- mortgages
+legal(P,mortgage(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & ~true(mortgaged(X)) & ~true(house(X))
+gain(P,1) :- does(P,mortgage(X))
+next(mortgaged(X)) :- does(P,mortgage(X))
+legal(P,redeem(X)) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P)) & true(owns(P,X)) & true(mortgaged(X)) & affords(P,2)
+lose(P,2) :- does(P,redeem(X))
+next(mortgaged(X)) :- true(mortgaged(X)) & ~does(P,redeem(X))
+
+% ---- rolling and moving
+legal(P,roll) :- true(control(P)) & true(phase(roll)) & ~true(jailed(P))
+legal(random,throw(N)) :- true(phase(roll)) & die(N)
+rolled(P,T) :- does(P,roll) & does(random,throw(N)) & true(at(P,S)) & plus(S,N,T)
+next(at(P,S2)) :- rolled(P,T) & wrap(T,S2)
+moved(P) :- does(P,roll)
+next(at(P,S)) :- true(at(P,S)) & ~moved(P) & ~sent(P)
+
+% ---- what the player does on the square
+landing(P,S) :- true(control(P)) & true(phase(land)) & true(at(P,S))
+owned(X) :- true(owns(P,X))
+
+% ---- buying
+legal(P,buy) :- landing(P,S) & site(X,S) & ~owned(X) & price(X,C) & affords(P,C)
+legal(P,decline) :- landing(P,S) & site(X,S) & ~owned(X)
+lose(P,C) :- does(P,buy) & true(at(P,S)) & site(X,S) & price(X,C)
+next(owns(P,X)) :- does(P,buy) & true(at(P,S)) & site(X,S)
+next(owns(P,X)) :- true(owns(P,X))
+legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(P,X))
+
+% ---- rent
+level(X,house) :- true(house(X))
+level(X,set) :- true(owns(Q,X)) & fullset(Q,X) & ~true(house(X))
+level(X,plain) :- true(owns(Q,X)) & street(X,S) & ~fullset(Q,X)
+streetrent(X,R) :- level(X,L) & rent(X,L,R)
+legal(P,pay_rent) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & ~true(jailed(Q)) & ~true(mortgaged(X))
+legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & true(mortgaged(X))
+legal(P,rest) :- landing(P,S) & site(X,S) & true(owns(Q,X)) & opponent(P,Q) & true(jailed(Q))
+dues(P,Q,R) :- true(at(P,S)) & street(X,S) & true(owns(Q,X)) & opponent(P,Q) & streetrent(X,R)
+dues(P,Q,R) :- true(at(P,S)) & station(X,S) & true(owns(Q,X)) & opponent(P,Q) & lines(Q,K) & fare(K,R)
+lose(P,R) :- does(P,pay_rent) & dues(P,Q,R)
+gain(Q,R) :- does(P,pay_rent) & dues(P,Q,R)
+
+% ---- stations
+lines(Q,both) :- true(owns(Q,north)) & true(owns(Q,south))
+lines(Q,one) :- true(owns(Q,X)) & station(X,S) & ~lines(Q,both)
+
+% ---- tax and toll
+legal(P,pay_tax) :- landing(P,5)
+lose(P,2) :- does(P,pay_tax)
+legal(P,pay_toll) :- landing(P,12)
+lose(P,3) :- does(P,pay_toll)
+
+% ---- Start and Jail (just visiting)
+legal(P,rest) :- landing(P,0)
+legal(P,rest) :- landing(P,6)
+
+% ---- chance
+card(fine)
+card(jail)
+card(repairs)
+card(birthday)
+legal(P,draw) :- landing(P,2)
+legal(random,draw_card(K)) :- landing(P,2) & card(K)
+drew(P,K) :- does(P,draw) & does(random,draw_card(K))
+lose(P,2) :- drew(P,fine)
+sent(P) :- drew(P,jail)
+houses(P,0) :- player(P) & ~builder(P)
+builder(P) :- true(owns(P,X)) & true(house(X))
+houses(P,N) :- builder(P) & housecount(P,N)
+housecount(P,N) :- countfrom(P,elm,A) & countfrom(P,oak,B) & countfrom(P,pine,C) & countfrom(P,cedar,D) & countfrom(P,birch,E) & countfrom(P,maple,F) & plus(A,B,T1) & plus(T1,C,T2) & plus(T2,D,T3) & plus(T3,E,T4) & plus(T4,F,N)
+countfrom(P,X,1) :- true(owns(P,X)) & true(house(X))
+countfrom(P,X,0) :- player(P) & street(X,S) & ~ownshouse(P,X)
+ownshouse(P,X) :- true(owns(P,X)) & true(house(X))
+lose(P,N) :- drew(P,repairs) & houses(P,N) & distinct(N,0)
+gain(P,1) :- drew(P,birthday)
+lose(Q,1) :- drew(P,birthday) & opponent(P,Q)
+
+% ---- jail
+legal(P,go_to_jail) :- landing(P,10)
+sent(P) :- does(P,go_to_jail)
+next(at(P,6)) :- sent(P)
+next(jailed(P)) :- sent(P)
+legal(P,wait) :- true(control(P)) & true(phase(roll)) & true(jailed(P))
+legal(P,bail) :- true(control(P)) & true(phase(roll)) & true(jailed(P)) & affords(P,1)
+lose(P,1) :- does(P,bail)
+freed(P) :- does(P,wait)
+freed(P) :- does(P,bail)
+next(jailed(P)) :- true(jailed(P)) & ~freed(P)
+
+% ---- waiting moves
+onchance :- true(control(P)) & true(phase(land)) & true(at(P,2))
+legal(random,noop) :- true(phase(land)) & ~onchance
+legal(P,noop) :- player(P) & ~true(control(P))
+
+% ---- the turn and its two steps
+landmove(P) :- does(P,buy)
+landmove(P) :- does(P,decline)
+landmove(P) :- does(P,pay_rent)
+landmove(P) :- does(P,pay_tax)
+landmove(P) :- does(P,pay_toll)
+landmove(P) :- does(P,rest)
+landmove(P) :- does(P,draw)
+landmove(P) :- does(P,go_to_jail)
+endturn(P) :- landmove(P)
+endturn(P) :- does(P,wait)
+next(phase(land)) :- does(P,roll)
+next(phase(roll)) :- endturn(P)
+next(phase(roll)) :- does(P,build(X))
+next(phase(roll)) :- does(P,sell(X))
+next(phase(roll)) :- does(P,bail)
+next(phase(roll)) :- does(P,mortgage(X))
+next(phase(roll)) :- does(P,redeem(X))
+next(control(Q)) :- true(control(P)) & endturn(P) & opponent(P,Q)
+next(control(P)) :- true(control(P)) & ~endturn(P)

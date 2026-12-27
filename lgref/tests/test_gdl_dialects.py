@@ -99,15 +99,18 @@ PATHS = {
 # Corridor's are identical (the engine read a missing goal as 0, which
 # is now stated), and tic-tac-toe's differ only in the goals of its two
 # full-board draws, 0/0 before and 50/50 now: the fix itself.
+# #663 re-recorded forms, nodes and edges of royal, and forms, nodes, edges
+# and rules of corridor: both descriptions became valid GDL. Both traces
+# are unchanged: the same play and the same features.
 BEFORE = {
-    'royal': {'forms': '0e572b0a8a348580', 'nodes': '26d7374045e7791e',
-              'edges': '2328e325db3137e2', 'trace': '7922ee8390607e96',
+    'royal': {'forms': '8882bdfc5b533e70', 'nodes': '2743732809ef1940',
+              'edges': '141c4e5db8efe5f0', 'trace': '7922ee8390607e96',
               'trace_len': 6},
     'nim': {'forms': '4651b915bfd8e50f', 'nodes': '33032fe924128474',
             'edges': 'c41602a2a0716765', 'rules': '98aa64dd1eb230ed',
             'trace': 'bfb4c4dd00023f87', 'trace_len': 27},
-    'corridor': {'forms': '305dba2398600a43', 'nodes': 'd10da84a3db3193a',
-                 'edges': '9a568f2f1fe8ac86', 'rules': 'ab85a259b9860a01',
+    'corridor': {'forms': 'd7f1407b2861a26e', 'nodes': 'ad4e4881a1ea6651',
+                 'edges': 'b0aab7e7bb8d83e9', 'rules': 'eb9d965f3c36e3b5',
                  'trace': '17284403f102be02', 'trace_len': 76},
     'tictactoe': {'forms': '7dd5abef8ecb8dd3', 'nodes': '741fc1e61b90c69b',
                   'edges': '913930f724da0f27', 'rules': '674f7ddf20047ae7',

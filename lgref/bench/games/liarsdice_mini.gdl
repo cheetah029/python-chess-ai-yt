@@ -55,7 +55,8 @@ sees(left,mine(A)) :- does(random,roll(A,B))
 sees(right,mine(B)) :- does(random,roll(A,B))
 next(control(left)) :- true(rolling)
 
-legal(P,bid(Q,F)) :- true(control(P)) & quantity(Q) & face(F) & ~true(last(Q2,F2,R))
+bidmade :- true(last(Q,F,R))
+legal(P,bid(Q,F)) :- true(control(P)) & quantity(Q) & face(F) & ~bidmade
 legal(P,bid(Q,F)) :- true(control(P)) & true(last(Q2,F2,R)) & order(Q2,F2,K2) & order(Q,F,K) & below(K2,K)
 next(last(Q,F,P)) :- does(P,bid(Q,F))
 next(last(Q,F,R)) :- true(last(Q,F,R)) & ~bidding
@@ -81,5 +82,6 @@ goal(P,100) :- true(called(C)) & true(last(Q,F,P)) & honest
 goal(P,0) :- true(called(P)) & honest
 goal(P,100) :- true(called(P)) & ~honest
 goal(P,0) :- true(called(C)) & true(last(Q,F,P)) & ~honest
-goal(P,0) :- player(P) & ~true(called(C))
+doubted :- true(called(C))
+goal(P,0) :- player(P) & ~doubted
 goal(random,0)

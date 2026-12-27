@@ -4,6 +4,7 @@
 # game: dotsboxes_2x2
 # how: written by hand from the rules in plain words, after the freeze (ab7b33b) and before any grouping method was run on this game
 # issue: #373
+# revised: 2026-12-27 (#663): valid GDL: every variable gets a value from a positive condition
 index,statement,rules,ambiguous,note
 0,role(a),,,role declaration: no rule
 1,role(b),,,role declaration: no rule
@@ -41,7 +42,7 @@ index,statement,rules,ambiguous,note
 33,"legal(P,draw(L)) :- true(control(P)) & line(L) & ~true(drawn(L))",drawing,,
 34,"next(drawn(L)) :- does(P,draw(L))",drawing,,
 35,next(drawn(L)) :- true(drawn(L)),drawing,,
-36,"gap(L,B) :- bounds(L2,B) & distinct(L2,L) & ~true(drawn(L2))",extra_turn;scoring,y,completing a box: the test both scoring and the extra turn read
+36,"gap(L,B) :- bounds(L,B) & bounds(L2,B) & distinct(L2,L) & ~true(drawn(L2))",extra_turn;scoring,y,completing a box: the test both scoring and the extra turn read
 37,"closes(B) :- does(P,draw(L)) & bounds(L,B) & ~gap(L,B)",extra_turn;scoring,y,
 38,completed :- closes(B),extra_turn;scoring,y,
 39,"double :- closes(B) & closes(B2) & distinct(B,B2)",scoring,,
