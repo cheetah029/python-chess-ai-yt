@@ -611,19 +611,18 @@ def _render(term, names):
 
 
 class ArgumentOrders(object):
-    """An order for the arguments of every defined relation (name and number of arguments) that its rules give:
-    relations with the same rules, their arguments listed differently, get the same text once each is written in its
-    order (`compare`). No name and no position is read. All relations start alike, their arguments too, and are told
-    apart round by round by what the rules say of them; a copy that calls the original where the original calls itself
-    is still alike. Arguments that stay alike:
-    - are interchangeable if swapping two of them leaves the rules as they are ("next to"), or if every rule's head
-      gives them the same value: they stay without an order, in the calls too;
-    - come in interchangeable blocks if only swapping several at once does ("next to" for two squares, each a file and a
-      rank): the blocks stay without an order, in the calls too;
-    - otherwise the one that gives the smallest text is put first, and the others are told apart again. Of several that
-      give the same text, each is followed to the end, and the smallest text there decides; one text means they say the
-      same.
-    Relations that call each other in a circle are ordered as far as their rules tell them apart."""
+    """An order for the arguments of every defined relation (name and number of arguments): relations with the same
+    rules, their arguments listed differently, get the same text once each is written in its order (`same`, `compare`).
+    No name is read. All relations start alike, their arguments too, and are told apart round by round by what the rules
+    say of them; a copy that calls the original where the original calls itself is still alike. Where arguments stay
+    alike, the relations that call each other are ordered together: like relations of the same kind that have an order
+    already, if there is a way (`_search`), otherwise in any order. The order itself therefore means nothing; only what
+    is the same in it does. Three or more relations of one kind that call each other are not compared, since that takes
+    too long: copies among them can be missed. Arguments have no order in the calls of a relation:
+    - if exchanging two of them leaves the rules as they are ("next to"), those of the relations it calls in a circle
+      included, if every rule's head gives them the same value, or if nothing uses them (`free`);
+    - in blocks, if only exchanging several at once does ("next to" for two squares, each a file and a rank:
+      `blocks`)."""
 
     def __init__(self, forms, named=lambda name: name.startswith('r:')):
         self.rules = collections.defaultdict(list)
@@ -638,30 +637,71 @@ class ArgumentOrders(object):
         self.parts = {k: [list(range(k[1]))] if k[1] else [] for k in self.rules}     # alike arguments, in order
         self.free = {k: set() for k in self.rules}              # the parts whose arguments are interchangeable
         self.blocks = {k: [] for k in self.rules}               # sets of interchangeable blocks, each some parts
-        self._memo, self._settled, self._done = {}, {}, {}
+        self.unused = self._unused()
+        self._memo, self._settled = {}, {}      # _settled: the parts and blocks found in this round
         self._refine()
         while True:
+            circles = self._circles({x: {self.kind[c] for k in self.rules if self.kind[k] == x for c in self.calls[k]}
+                                     for x in set(self.kind.values())})
             open_ = {self.kind[k] for k in self.rules if self._open(k)}
-            if not open_:
+            kinds = next((c for c in circles if c & open_), None)
+            if kinds is None:
                 break
-            ready = {x for x in open_ if not any({self.kind[c] for c in self.calls[k]} & (open_ - {x})
-                                                 for k in self.rules if self.kind[k] == x)}
-            circle, now = not ready, {}
-            left = {k for k in self.rules if self.kind[k] in (ready or {min(open_)}) and self._open(k)}
-            while left:                         # a copy that calls the original is settled after it, and to match it
-                first = not circle and {k for k in left if not any(
-                    c in left and c != k and self.kind[c] == self.kind[k] for c in self.calls[k])} or left
-                done = {k: self._settle(k, circle) for k in first}
-                now.update(done)
-                self._done.update(done)
-                self._settled = {k: slots for k, (slots, _free, _blocks) in self._done.items()}
-                left -= first
-            self._settled, self._done = {}, {}
-            for k, (slots, free, self.blocks[k]) in now.items():
-                where = [i for part in self.parts[k] for i in part]
-                self.parts[k] = [[where[x] for x in slot] for slot in slots]
-                self.free[k] = {frozenset(where[x] for x in slot) for slot in free}
+            here = {k for k in self.rules if self.kind[k] in kinds}
+            order, free, blocks = {}, {}, {}
+            for group in self._circles({k: self.calls[k] & here for k in here}):
+                self._settle(sorted(group), order, free, blocks)
+                self._settled.update({k: ([[order[k][i] for i in s] for s in free[k]], blocks[k]) for k in group})
+            for k in order:
+                at = order[k]
+                self.parts[k] = [[at[i] for i in slot] for slot in free[k]]
+                self.free[k] = {frozenset(p) for p in self.parts[k] if len(p) > 1}
+                self.blocks[k] = blocks[k]
+            self._settled = {}
             self._refine()
+
+    @staticmethod
+    def _circles(calls):
+        """The sets of things that call each other ({thing: what it calls}), called ones before their callers."""
+        reach = {}                              # with the thing itself, so a caller always reaches more
+        for k in calls:
+            seen, todo = {k}, [k]
+            while todo:
+                for c in calls[todo.pop()]:
+                    if c not in seen:
+                        seen.add(c)
+                        todo.append(c)
+            reach[k] = seen
+        out = {frozenset(c for c in reach[k] if k in reach[c]) for k in calls}
+        return sorted(out, key=lambda c: (max(len(reach[k]) for k in c), sorted(c)))
+
+    def _unused(self):
+        """The (relation, place) pairs of arguments that decide nothing: every rule's head has a variable there that
+        stands nowhere else but in such places."""
+        out = {(k, i) for k in self.rules for i in range(k[1])}
+
+        def uses(term, found):
+            if isinstance(term, tuple):
+                k = (term[0], len(term) - 1) if term else None
+                for i, x in enumerate(term[1:]):
+                    if (k, i) not in out or isinstance(x, tuple):
+                        uses(x, found)
+                if term and k not in self.rules:
+                    uses(term[0], found)
+            elif isinstance(term, str) and term.startswith('?'):
+                found.add(term)
+        while True:
+            gone = set()
+            for k, rules in self.rules.items():
+                for args, body in rules:
+                    found = set()
+                    for g in body:
+                        uses(g, found)
+                    gone |= {(k, i) for i, a in enumerate(args) if (k, i) in out and not (
+                        isinstance(a, str) and a.startswith('?') and args.count(a) == 1 and a not in found)}
+            if not gone:
+                return out
+            out -= gone
 
     def _open(self, k):
         return any(len(p) > 1 and frozenset(p) not in self.free[k] for p in self.parts[k])
@@ -672,26 +712,24 @@ class ArgumentOrders(object):
         out = set().union(*map(self._called, term[1:])) if len(term) > 1 else set()
         return out | {(term[0], len(term) - 1)} if (term[0], len(term) - 1) in self.rules else out
 
-    def _told(self, term, own=None, slots=()):
-        """`term` with each relation called by its kind, its alike arguments without an order; for those of kind `own`,
-        `slots` says which places of the order so far are alike."""
+    def _told(self, term, view=()):
+        """`term` with each relation called by its kind, its alike arguments without an order. `view` gives the parts
+        for some relations."""
         if not isinstance(term, tuple) or not term:
             return term
         k = (term[0], len(term) - 1)
         if k not in self.kind:
-            return tuple(self._told(x, own, slots) for x in term)
-        args, parts = [self._told(x, own, slots) for x in term[1:]], self.parts[k]
-        if self.kind[k] == own:
-            where = [i for part in parts for i in part]
-            parts = [[where[x] for x in slot] for slot in self._settled.get(k, slots)]
-        said = [('and',) + tuple(args[i] for i in part) for part in parts]
-        return (self.kind[k],) + tuple(said if self.kind[k] == own else self._in_blocks(k, said))
+            return tuple(self._told(x, view) for x in term)
+        args = [self._told(x, view) for x in term[1:]]
+        parts, blocks = (view[k], ()) if k in view else self._settled.get(k) or (self.parts[k], self.blocks[k])
+        return (self.kind[k],) + tuple(self._in_blocks(blocks, [('and',) + tuple(args[i] for i in p) for p in parts]))
 
-    def _in_blocks(self, k, said):
-        """`said` (one term for each part of the arguments of `k`) with interchangeable blocks put in one unordered
-        term."""
+    @staticmethod
+    def _in_blocks(sets, said):
+        """`said` (one term for each part of a relation's arguments) with the interchangeable blocks of each of `sets`
+        put in one unordered term."""
         said = list(said)
-        for blocks in self.blocks[k]:
+        for blocks in sets:
             whole = ('and',) + tuple(('block',) + tuple(said[p] for p in block) for block in blocks)
             for block in blocks:
                 for p in block:
@@ -699,25 +737,27 @@ class ArgumentOrders(object):
             said[blocks[0][0]] = whole
         return [x for x in said if x is not None]
 
-    def _split(self, k, slots, own):
-        """`slots` (places in the order so far) with those told apart by what the rules say of each argument."""
-        where = [i for part in self.parts[k] for i in part]
+    def _split(self, k):
+        """The parts of `k` with those arguments told apart of which the rules say something else."""
+        slots = self.parts[k]
+        if all(len(s) == 1 for s in slots):
+            return slots
+        rules = [(args, [self._told(g) for g in body]) for args, body in self.rules[k]]
         while True:
             seen = {x: [] for slot in slots for x in slot}
-            for args, body in self.rules[k]:
-                told = [self._told(g, self.kind[k] if own else None, slots) for g in body]
+            for args, told in rules:
                 called = {}
                 for n, slot in enumerate(slots):
                     for x in slot:
-                        if isinstance(args[where[x]], str) and args[where[x]].startswith('?'):
-                            called.setdefault(args[where[x]], '#%d' % n)
-                for n, slot in enumerate(slots):
+                        if isinstance(args[x], str) and args[x].startswith('?'):
+                            called.setdefault(args[x], '#%d' % n)
+                for slot in slots:
                     for x in slot:
-                        arg = args[where[x]]
+                        arg = args[x]
                         if isinstance(arg, str) and arg.startswith('?'):
                             names = dict(called, **{arg: '@'})
                             twice = sorted(m for m, other in enumerate(slots) for y in other
-                                           if y != x and args[where[y]] == arg)
+                                           if y != x and args[y] == arg)
                             places = sorted(s for s in (_render(g, names) for g in told) if '@' in s)
                             seen[x].append(repr((twice, places)))
                         else:
@@ -732,19 +772,11 @@ class ArgumentOrders(object):
                 return slots
             slots = finer
 
-    def _text(self, k, slots, own=True):
-        """The rules of `k` as text, its arguments in the order of `slots`."""
-        where = [i for part in self.parts[k] for i in part]
-        head = lambda args: ('r:',) + tuple(('and',) + tuple(args[where[x]] for x in slot) for slot in slots)
-        return sorted({_normal_text(('<=', head(args)) + tuple(
-            self._told(g, self.kind[k] if own else None, slots) for g in body)) for args, body in self.rules[k]})
-
-    def _slots(self, k):
-        out = []
-        for part in self.parts[k]:
-            start = sum(map(len, out))
-            out.append(list(range(start, start + len(part))))
-        return out
+    def _text(self, k, view=()):
+        """The rules of `k` as text, its arguments and those of the relations in `view` in the parts given there."""
+        parts = view[k] if k in view else self._settled.get(k, (self.parts[k],))[0]
+        return sorted({_normal_text(('<=', ('r:',) + tuple(('and',) + tuple(args[i] for i in part) for part in parts))
+                                    + tuple(self._told(g, view) for g in body)) for args, body in self.rules[k]})
 
     def _refine(self):
         """Tell relations and arguments apart by their rules until nothing more differs."""
@@ -755,11 +787,8 @@ class ArgumentOrders(object):
                 key = (self.kind[k], repr(self.parts[k]), tuple(sorted(
                     (c, self.kind[c], repr(self.parts[c])) for c in self.calls[k])))
                 if self._memo.get(k, (None,))[0] != key:
-                    where, slots = [i for part in self.parts[k] for i in part], self._slots(k)
-                    finer = self._split(k, slots, False) if any(len(s) > 1 for s in slots) else slots
-                    said = repr((self.kind[k], [len(s) for s in slots], self._text(k, slots, False)))
-                    self._memo[k] = key, 'r:' + hashlib.sha256(said.encode()).hexdigest(), [
-                        [where[x] for x in slot] for slot in finer]
+                    said = repr((self.kind[k], [len(s) for s in self.parts[k]], self._text(k)))
+                    self._memo[k] = key, 'r:' + hashlib.sha256(said.encode()).hexdigest(), self._split(k)
                 _key, kind[k], parts[k] = self._memo[k]
             split = collections.defaultdict(set)
             for k in self.rules:
@@ -768,156 +797,186 @@ class ArgumentOrders(object):
                 if len(split[self.kind[k]]) == 1:
                     kind[k] = self.kind[k]
             now = len(set(kind.values())), sum(map(len, parts.values()))
-            for k in self.rules:
-                self.free[k] = {f & frozenset(p) for f in self.free[k] for p in parts[k] if len(f & frozenset(p)) > 1}
             self.parts = parts
             if now == size:
                 return
             self.kind = kind
 
-    def _settle(self, k, circle):
-        """(slots, the free ones among them, sets of interchangeable blocks of slots) for `k`: every slot has one
-        argument or interchangeable ones."""
-        def alone(slots):
-            return [[x] for slot in slots for x in slot]
-
-        def swapped(x, y, slots):
-            put = {x: y, y: x}
-            return [[put.get(s[0], s[0])] for s in alone(slots)]
-
-        def classes(slot, slots):
-            """`slot` in sets of arguments that can be swapped without changing the rules. What the relations of a
-            circle say is not settled yet: there, only arguments that always have the same value."""
-            text, out = self._text(k, alone(slots)), []
-            for x in slot:
-                for c in out:
-                    i, j = self._where(k, (c[0], x))
-                    if all(args[i] == args[j] for args, _body in self.rules[k]) or \
-                            not circle and self._text(k, swapped(c[0], x, slots)) == text:
-                        c.append(x)
-                        break
-                else:
-                    out.append([x])
-            return out
-
-        def blocks_of(ends):
-            """The blocks of slots that change places between the first of `ends` and each other one, or None."""
-            of = [[frozenset(s) for s in slots] for slots in ends]
-            to = [{p: of[0].index(s) for p, s in enumerate(e) if s != of[0][p]} for e in of[1:] if set(e) == set(of[0])]
-            if len(to) < len(of) - 1 or any(m[m[p]] != p for m in to for p in m):
-                return None
-            if len(to) == 1:
-                own = [p for p in sorted(to[0]) if p < to[0][p]]
-            else:
-                own = sorted(set(to[0]).intersection(*to[1:]))
-            out = [tuple(own)] + [tuple(m[p] for p in own) for m in to if set(own) <= set(m)]
-            places = [p for b in out for p in b]
-            return out if len(out) == len(of) and len(places) == len(set(places)) else None
-
-        def exchanged(slots, a, b):
-            put = dict(list(zip(a, b)) + list(zip(b, a)))
-            return [slots[put.get(p, p)] for p in range(len(slots))]
-
-        def exchange(slots, a, b):
-            """`slots` with the arguments `a` and `b` in each other's place, and as few others as leave the rules as
-            they are, or None."""
-            if len(a) != len(b):
-                return None
-            put, order = dict(list(zip(a, b)) + list(zip(b, a))), [x for s in slots for x in s]
-            says = [self._text(k, self._partly(k, order, n)) for n in range(k[1] + 1)]
-            new, out = self._fit(k, [put.get(x, x) for x in order], says.__getitem__), []
-            for s in slots if new else ():
-                begin = sum(map(len, out))
-                out.append(new[begin:begin + len(s)])
-            return out or None
-
-        def follow(slots, free, first):
-            """The slots, the free ones and the blocks at the end; with `first`, the first of several that look alike is
-            taken, and no blocks are looked for."""
-            seen = []
-            while True:
-                slots = self._split(k, slots, True)
-                n = next((n for n, s in enumerate(slots) if len(s) > 1 and frozenset(s) not in free), None)
-                if n is None:
-                    text, blocks = self._text(k, slots), []
-                    for new in seen:
-                        if not {p for b in new for p in b} & {p for old in blocks for b in old for p in b} and all(
-                                self._text(k, exchanged(slots, new[0], b)) == text for b in new[1:]):
-                            blocks.append(new)
-                    return slots, free, blocks
-                sets = classes(slots[n], slots)
-                if len(sets) == 1:
-                    free = free | {frozenset(slots[n])}
-                    continue
-                ways = [slots[:n] + [c, [x for x in slots[n] if x not in c]] + slots[n + 1:] for c in sets]
-                texts = [self._text(k, w) for w in ways]
-                best = [w for w, text in zip(ways, texts) if text == min(texts)]
-                if len(best) > 1 and not first:
-                    ends = [follow(w, free, True)[0] for w in best]
-                    texts = [self._text(k, e) for e in ends]
-                    best = [w for w, text in zip(best, texts) if text == min(texts)]
-                    end = ends[texts.index(min(texts))]
-                    new = [end] + [e for e in (exchange(end, best[0][n], w[n]) for w in best[1:]) if e]
-                    if len(best) > 1 and not circle and len(new) == len(best) and blocks_of(new):
-                        seen.append(blocks_of(new))
-                slots = best[0]
-
-        start = self._slots(k)
-        alike = [m for m in self._settled if self.kind[m] == self.kind[k]]
-        for ref in sorted(alike, key=lambda m: self._text(m, self._settled[m])):
-            order = self._match(k, ref)
-            if order:                       # relations of a kind have slots, free ones and blocks at the same places
-                like, loose, blocks = self._done[ref]
-                slots = []
-                for s in like:
-                    begin = sum(map(len, slots))
-                    slots.append(order[begin:begin + len(s)])
-                return slots, {frozenset(new) for new, s in zip(slots, like) if frozenset(s) in loose}, blocks
-        return follow(start, {frozenset(s) for s in start if frozenset(self._where(k, s)) in self.free[k]}, False)
-
     def _partly(self, k, order, n):
-        """The slots of `k` with the first `n` places of `order` fixed; what is left of a slot has no order yet."""
-        out = []
-        for slot in self._slots(k):
-            out += [[order[i]] for i in slot if i < n] + [[order[i] for i in slot if i >= n]]
-        return [s for s in out if s]
+        """The parts of `k` with the first `n` places of `order` fixed; what is left of a part has no order yet."""
+        out, begin = [], 0
+        for part in self.parts[k]:
+            end = begin + len(part)
+            out += [[order[i]] for i in range(begin, min(end, max(begin, n)))]
+            out += [order[max(begin, n):end]] if max(begin, n) < end else []
+            begin = end
+        return out
 
-    def _fit(self, k, order, says):
-        """`order` (the places of `k`), changed as little as it takes for the rules to be `says(n)` with the first n
-        places fixed, for every n; or None. The places are fixed one by one."""
-        def go(order, n):
-            if n == len(order):
-                return order
-            slot = next(s for s in self._slots(k) if n in s)
-            for i in (i for i in slot if i >= n):
-                now = list(order)
-                now[n], now[i] = now[i], now[n]
-                text = says(n + 1)
-                if self._text(k, self._partly(k, now, n + 1)) == text:
-                    found = go(now, n + 1)
+    def _search(self, orders, steps, right):
+        """`orders` ({relation: its arguments in order}), changed in as late places as it takes for `right(orders, i)`
+        to hold after every step i, or None. A step is a set of (relation, place) that are fixed at once; an argument
+        stays in its part."""
+        slot_of = {}
+        for k in orders:
+            begin = 0
+            for part in self.parts[k]:
+                slot_of.update({(k, i): begin + len(part) for i in range(begin, begin + len(part))})
+                begin += len(part)
+
+        def go(orders, i):
+            if i == len(steps):
+                return orders
+            ways = [orders]
+            for k, n, fixed in steps[i]:
+                more = []
+                for way in ways:
+                    for j in range(n, n + 1 if fixed else slot_of[k, n]):
+                        order = list(way[k])
+                        order[n], order[j] = order[j], order[n]
+                        more.append({**way, k: order})
+                ways = more
+            for way in ways:
+                if right(way, i):
+                    found = go(way, i + 1)
                     if found:
                         return found
             return None
-        return go(order, 0)
+        return go(orders, 0)
 
-    def _match(self, k, ref):
-        """The places of `k` in the order that `ref`, already settled, has, so that both say the same, or None. All
-        relations of the kind have the same places fixed."""
-        settled = self._settled
-        orders = {m: [x for slot in slots for x in slot] for m, slots in settled.items()}
+    def _settle(self, group, order, free, blocks):
+        """Give the relations of `group`, which call each other, an order, and say which arguments are `free` (sets of
+        places, all places in order) and which places of that list come in `blocks`."""
+        members = collections.defaultdict(list)
+        for k in group:
+            members[self.kind[k]].append(k)
+        kinds, start = sorted(members), {k: [i for part in self.parts[k] for i in part] for k in group}
+        known = collections.defaultdict(dict)                   # kind -> {what it says: a relation that has its order}
+        for m in order:
+            known[self.kind[m]].setdefault(repr(self._text(m)), m)
+        steps = [[(k, n, False) for k in members[x]] for x in kinds for n in range(len(start[members[x][0]]))]
+        level = [(x, n + 1) for x in kinds for n in range(len(start[members[x][0]]))]
+        upto = [{x: max([n for y, n in level[:i + 1] if y == x] or [0]) for x in kinds} for i in range(len(level))]
 
-        def says(n):
-            self._settled = {m: self._partly(m, o, n) if self.kind[m] == self.kind[k] else settled[m]
-                             for m, o in orders.items()}
-            return self._text(ref, self._settled[ref])
-        try:
-            return self._fit(k, list(range(k[1])), says)
-        finally:
-            self._settled = settled
+        def alike(like):
+            """Whether all relations of a kind say the same, with the places fixed so far; `like` gives one that is
+            settled for each kind, or none."""
+            def right(orders, i):
+                of = {x: members[x] + like.get(x, []) for x in kinds if x == level[i][0] or level[i][0] in {
+                    self.kind[c] for k in members[x] for c in self.calls[k]}}
+                view = {}
+                for k in {m for ks in of.values() for k in ks for m in self.calls[k] | {k}}:
+                    if self.kind[k] in upto[i] and (k in order or k in orders):
+                        view[k] = self._partly(k, orders[k] if k in orders else order[k], upto[i][self.kind[k]])
+                return all(len({repr(self._text(k, view)) for k in ks}) == 1 for ks in of.values())
+            return right
+        found, like = None, {}
+        if all(len(m) <= 2 for m in members.values()):          # an original and its copy may call each other
+            if all(known[x] for x in kinds):
+                for pick in itertools.product(*(sorted(known[x].items()) for x in kinds)):
+                    like = {x: [m] for x, (_text, m) in zip(kinds, pick)}
+                    found = self._search(start, steps, alike(like))
+                    if found:
+                        break
+            if not found:
+                like = {}
+                found = any(len(m) > 1 for m in members.values()) and self._search(start, steps, alike({}))
+        for x in kinds:
+            first = like[x][0] if found and like else None
+            for k in members[x]:
+                if first is None or not found:
+                    order[k] = (found or start)[k]
+                    continue
+                order[k], free[k], blocks[k] = found[k], free[first], blocks[first]
+        if not (found and like):
+            free.update(self._exchangeable({k: order[k] for k in group}, blocks))
 
-    def _where(self, k, slot):
-        where = [i for part in self.parts[k] for i in part]
-        return [where[x] for x in slot]
+    def _exchangeable(self, orders, blocks):
+        """The places of each relation of `orders` in sets that are interchangeable; `blocks` gets the sets of blocks of
+        these that are. `orders` are those of relations that call each other."""
+        callers = {m: {c for c in orders if m in self.calls[c]} for m in orders}
+        one = {k: {i: i for i in range(len(at))} for k, at in orders.items()}       # place -> the set that it is in
+        moves, tried = {k: {} for k in orders}, {k: set() for k in orders}
+
+        def note(k, x, y, move):
+            if move == {x: y, y: x}:
+                one[k] = {i: one[k][x] if o == one[k][y] else o for i, o in one[k].items()}
+            elif move:
+                moves[k][x, y] = move
+
+        def exchange(k, x, y):
+            """The orders with the arguments at places `x` and `y` of `k` exchanged, or None. Every relation whose
+            arguments are exchanged must keep its rules as they are, calls of all these relations included; each then
+            holds for the same things as before, whatever the rules of the others say."""
+            begin, rest, todo = {**orders, k: list(orders[k])}, [], [k]
+            begin[k][x], begin[k][y] = orders[k][y], orders[k][x]
+            while todo:                         # called ones after a caller: its rules say how they have to change
+                m = todo.pop(0)
+                rest.append(m)
+                todo += [c for c in sorted(self.calls[m] & set(orders)) if c not in rest + todo]
+            steps = [[(m, n, m == k and n == x)] for m in rest for n in range(m[1])]
+            upto, now = [], {m: 0 for m in orders}
+            for (m, n, _fixed), in steps:
+                now = {**now, m: n + 1}
+                upto.append(now)
+
+            def right(new, i):
+                changed = [m for m in callers[steps[i][0][0]] | {steps[i][0][0]}
+                           if new[m][:upto[i][m]] != orders[m][:upto[i][m]]]
+                seen = {c for m in changed for c in self.calls[m] | {m}} & set(orders)
+                was, now = ({m: self._partly(m, o[m], upto[i][m]) for m in seen} for o in (orders, new))
+                return all(self._text(m, was) == self._text(m, now) for m in changed)
+            return self._search(begin, steps, right)
+        free = {}
+        for k in sorted(orders):
+            at, begin = orders[k], 0
+            for part in self.parts[k]:
+                for x, y in itertools.combinations(range(begin, begin + len(part)), 2):
+                    if one[k][x] == one[k][y] or (x, y) in tried[k]:
+                        continue
+                    if {(k, at[x]), (k, at[y])} <= self.unused or all(
+                            args[at[x]] == args[at[y]] for args, _body in self.rules[k]):
+                        note(k, x, y, {x: y, y: x})
+                        continue
+                    for m, new in (exchange(k, x, y) or {}).items():
+                        move = {i: orders[m].index(a) for i, a in enumerate(new) if a != orders[m][i]}
+                        tried[m] |= {(i, i2) for i, i2 in move.items() if i < i2}       # one search does for the circle
+                        if m == k:
+                            note(k, x, y, move)
+                        elif move and all(move[move[i]] == i for i in move):
+                            note(m, min(move), move[min(move)], move)
+                begin += len(part)
+        for k in orders:
+            free[k], blocks[k] = self._blocks_of(k, one[k], moves[k])
+        return free
+
+    def _blocks_of(self, k, one, moves):
+        """(The places of `k` in the sets that `one` gives, sets of blocks of these sets that `moves` exchange.)"""
+        sets, begin = [], 0
+        for part in self.parts[k]:
+            slot = range(begin, begin + len(part))
+            sets += [[i for i in slot if one[i] == o] for o in sorted({one[i] for i in slot})]
+            begin += len(part)
+        index = {i: n for n, s in enumerate(sets) for i in s}
+        to = collections.defaultdict(list)                      # set -> what other sets change places when it does
+        for (x, _y), move in sorted(moves.items()):
+            by = {n: {index[move.get(i, i)] for i in s} for n, s in enumerate(sets)}
+            if all(len(t) == 1 for t in by.values()):
+                change = {n: min(t) for n, t in by.items() if t != {n}}
+                if index[x] in change and all(change[change[n]] == n for n in change) and change not in to[index[x]]:
+                    to[index[x]].append(change)
+        out = []
+        for n in sorted(to):
+            maps = to[n]
+            if not maps:
+                continue
+            own = [p for p in sorted(maps[0]) if p < maps[0][p]] if len(maps) == 1 else sorted(
+                set(maps[0]).intersection(*maps[1:]))
+            new = [tuple(own)] + [tuple(m[p] for p in own) for m in maps if set(m) == set(own) | {m[p] for p in own}]
+            places = [p for b in new for p in b]
+            if own and len(new) == len(maps) + 1 and len(places) == len(set(places)) and not set(places) & {
+                    p for old in out for b in old for p in b}:
+                out.append(new)
+        return sets, out
 
     def order(self, k):
         """The positions of the arguments of `k`, in the order found."""
@@ -926,7 +985,7 @@ class ArgumentOrders(object):
     def same(self, a, b):
         """Whether relations `a` and `b` say the same, their arguments in the order found."""
         return self.kind[a] == self.kind[b] and [len(p) for p in self.parts[a]] == [len(p) for p in self.parts[b]] and \
-            self._text(a, self._slots(a)) == self._text(b, self._slots(b))
+            self.blocks[a] == self.blocks[b] and self._text(a) == self._text(b)
 
     def compare(self, term, skip=()):
         """`term` with the arguments of each relation in the order found, interchangeable ones without an order; calls
@@ -936,9 +995,7 @@ class ArgumentOrders(object):
         args, k = tuple(self.compare(x, skip) for x in term[1:]), (term[0], len(term) - 1)
         if k not in self.parts or term[0] in skip:
             return (self.compare(term[0], skip),) + args
-        if any(len(part) > 1 and frozenset(part) not in self.free[k] for part in self.parts[k]):
-            return (term[0],) + tuple(args[i] for i in self.order(k))
-        return (term[0],) + tuple(self._in_blocks(k, [
+        return (term[0],) + tuple(self._in_blocks(self.blocks[k], [
             ('and',) + tuple(args[i] for i in part) if len(part) > 1 else args[part[0]] for part in self.parts[k]]))
 
     def statement(self, form):

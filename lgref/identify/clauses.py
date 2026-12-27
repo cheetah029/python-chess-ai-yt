@@ -247,7 +247,11 @@ def _aliases_unambiguous(clauses, arity):
                         not all(any(not b - v for v in said) for b in told[base]):
                     continue                    # dropping conditions cannot make one of the other
                 for places in itertools.combinations(range(arity[variant]), arity[base]):
-                    for pick in itertools.product(*(found[n][1] for n in open_)):
+                    fitting = [[kept for kept in found[n][1] if _calls_left(
+                        clauses[variant], places, n, _Kept(kept, arity[n]), told[base], as_base[n, arity[n]],
+                        [m for m in as_base if as_base[m] == as_base[n, arity[n]]])]
+                        for n in open_]
+                    for pick in itertools.product(*fitting):
                         known = {n: (found[n][0], kept) for n, kept in zip(open_, pick)}
                         kept = _fit(clauses[variant], variant, _Kept(places, arity[variant]), known, bases[base], base,
                                     looks[base], write)
@@ -298,6 +302,23 @@ def _calls_in(term, called, out=None):
         for x in term if isinstance(term[0], tuple) else term[1:]:
             _calls_in(x, called, out)
     return out
+
+
+def _calls_left(rules, places, name, kept, base, as_base, same):
+    """Whether as many calls of the near-copy `name` can be left as `base` has of `as_base`, if the arguments not in
+    `places` go: a call goes if it still names one of them without its own extra arguments. Fewer are enough if the rule
+    has other calls that count as `as_base` or stand inside another condition."""
+    for args, body in rules:
+        extra, count, seen = {args[i] for i in set(range(len(args))) - set(places)}, 0, 0
+        for goal in body:
+            goal = goal[1] if isinstance(goal, tuple) and goal[0] == 'not' else goal
+            if isinstance(goal, tuple) and goal[0] == name and len(goal) - 1 == kept.of:
+                seen += 1
+                count += not _mentions(tuple(goal[1:][i] for i in kept), extra)
+        others = seen != _calls_in(body, dict.fromkeys(same, as_base))[as_base]
+        if not any(b[as_base] >= count if others else b[as_base] == count for b in base):
+            return False
+    return True
 
 
 def _look(rules, base):

@@ -730,3 +730,168 @@ def test_the_first_of_equal_helpers_does_not_decide_whether_conditions_are_read_
         at = {x.node_id: i if i < n else n + order[i - n] for i, x in enumerate(nodes)}
         seen.add(frozenset(frozenset(at[s] for s in g) for g in methods.run('lgref_v23', nodes, seed=0).groups))
     assert len(seen) == 1
+
+
+# ---- fourth review: helpers that call themselves or each other ----------------------------------
+
+@pytest.mark.parametrize('swap', ['B, A, C, D', 'A, C, B, D', 'D, B, C, A', 'C, D, A, B'])
+@pytest.mark.parametrize('base', ['distinct(A, B) & distinct(C, D)',
+                                  'true(on(A)) & true(on(B)) & true(on(C)) & true(on(D))'])
+def test_a_helper_that_calls_itself_with_arguments_exchanged(base, swap):
+    """An empty block of arguments crashed the whole method."""
+    text = """
+        p(A, B, C, D) :- BASE
+        p(A, B, C, D) :- p(SWAP)
+        q(C, A, D, B) :- BASE
+        q(C, A, D, B) :- q(OTHER)
+    """.replace('BASE', base).replace('SWAP', swap)
+    a, b, c, d = swap.split(', ')
+    twin = _copies(parse_infix(text.replace('OTHER', ', '.join((c, a, d, b)))))[1]
+    assert twin == {2: 0, 3: 1}
+
+
+@pytest.mark.parametrize('seed', range(8))
+@pytest.mark.parametrize('step', ['held(Y, X)', 'held(X, Z) & held(Z, Y)'])
+def test_copies_of_helpers_that_call_each_other_are_found_in_any_order(step, seed):
+    """Half of the orders found no copy, and the groups of a small game changed."""
+    text = """
+        joined(X, Y) :- edge(X, Y)
+        joined(X, Y) :- edge(Y, X)
+        joined(X, Y) :- STEP
+        held(X, Y) :- true(cell(X, w)) & joined(X, Y)
+        held(X, Y) :- true(cell(Y, w)) & joined(Y, X)
+    """.replace('STEP', step)
+    text += text.replace('joined', 'joinedc').replace('held', 'heldc')
+    assert sorted(_copies(_own_orders(text, seed))[1]) == [5, 6, 7, 8, 9]
+
+
+@pytest.mark.parametrize('seed', range(6))
+def test_arguments_that_nothing_uses_have_no_order(seed):
+    text = """
+        h(A, B) :- true(f(A))
+        h(A, B) :- k(A, B, A, A, B)
+        k(A, B, C, D, E) :- true(f(A)) & true(f(B))
+        k(A, B, C, D, E) :- true(f(C)) & k(C, B, A, A, C)
+        hc(A, B) :- true(f(A))
+        hc(A, B) :- kc(A, B, A, A, B)
+        kc(A, B, C, D, E) :- true(f(A)) & true(f(B))
+        kc(A, B, C, D, E) :- true(f(C)) & k(C, B, A, A, C)
+    """
+    assert sorted(_copies(_own_orders(text, seed))[1]) == [4, 5, 6, 7]
+
+
+def _extension(rules, domain, facts):
+    """What every relation holds for: the least model over `domain`."""
+    ground = []
+    for head, body in rules:
+        flat = [head] + [t[1] if t[0] == 'true' else t for t in body]
+        names = sorted({x for t in flat for x in t[1:] if x.startswith('?')})
+        for values in itertools.product(domain, repeat=len(names)):
+            put = dict(zip(names, values))
+            told = [tuple(put.get(x, x) for x in t) for t in flat[1:]]
+            if all(t in facts for t, was in zip(told, body) if was[0] == 'true') and all(
+                    t[1] != t[2] for t in told if t[0] == 'distinct'):
+                ground.append((tuple(put.get(x, x) for x in head), [
+                    t for t, was in zip(told, body) if was[0] not in ('true', 'distinct')]))
+    holds, size = set(), -1
+    while len(holds) != size:
+        size = len(holds)
+        holds |= {head for head, body in ground if holds.issuperset(body)}
+    return holds
+
+
+def _regular(rng, size):
+    """Random helpers that call themselves and each other, with bodies closed under some exchange of the arguments, so
+    that symmetry is common; one rule in ten programs breaks it."""
+    names, places = ['r:h0', 'r:h1', 'r:h2'], ['?a', '?b', '?c', '?d'][:size]
+
+    def literal(names):
+        kind = rng.random()
+        if kind < .35:
+            return ('distinct',) + tuple(rng.sample(places, 2))
+        if kind < .5:
+            return 'true', ('f:e', rng.choice(places), rng.choice(places))
+        return (rng.choice(names),) + tuple(rng.sample(places, size))
+    turn, rules = rng.sample(range(size), size), []
+    for n, name in enumerate(names):
+        if n and rng.random() < .5:             # a copy of the one before, its own calls to either
+            before = names[n - 1]
+            rules += [((name,) + head[1:], tuple(
+                (rng.choice([name, before]),) + t[1:] if t[0] == before else t for t in body))
+                for head, body in list(rules) if head[0] == before]
+            continue
+        for _ in range(rng.randint(1, 2)):
+            body = [literal(names[:n + 1] if rng.random() < .8 else names) for _ in range(rng.randint(1, 2))]
+            whole, seen = [], []
+            while body not in seen:
+                seen.append(body)
+                whole += [t for t in body if t not in whole]
+                put = dict(zip(places, (places[i] for i in turn)))
+                body = [(t[0], (t[1][0],) + tuple(put[x] for x in t[1][1:])) if t[0] == 'true' else
+                        (t[0],) + tuple(put[x] for x in t[1:]) for t in body]
+            rules += [((name,) + tuple(places), tuple(b)) for b in ([whole] if rng.random() < .5 else seen)]
+    if rng.random() < .1:
+        rules.append(((names[0],) + tuple(places), (('true', ('f:e',) + tuple(rng.sample(places, 2))),)))
+    return names, rules
+
+
+@pytest.mark.parametrize('part', range(8))
+def test_what_is_called_the_same_holds_for_the_same_things(part):
+    """Interchangeable arguments, and relations found to say the same, are checked against everything that follows from
+    the rules of random programs."""
+    exchanged = alike = 0
+    for seed in range(100 * part, 100 * part + 50):
+        rng = random.Random(seed)
+        size = rng.choice([2, 3, 4, 4])
+        names, rules = _regular(rng, size)
+        orders = v23_order.ArgumentOrders([('<=', head) + body for head, body in rules])
+        exchanged += sum(map(bool, orders.free.values())) + sum(map(bool, orders.blocks.values()))
+        domain = '012' if size < 4 else '01'
+        for _ in range(2):
+            facts = {('f:e', x, y) for x in domain for y in domain if rng.random() < .4}
+            holds, seen = _extension(rules, domain, facts), {}
+            for name in names:
+                for values in itertools.product(domain, repeat=size):
+                    said = v23_order._render(orders.compare((name,) + values), {})
+                    true = (name,) + values in holds
+                    assert seen.setdefault(said, true) == true, (seed, said)
+            for a, b in itertools.combinations(names, 2):
+                if orders.same((a, size), (b, size)):
+                    alike += 1
+                    one, other = orders.order((a, size)), orders.order((b, size))
+                    assert {tuple(t[1 + i] for i in one) for t in holds if t[0] == a} == {
+                        tuple(t[1 + i] for i in other) for t in holds if t[0] == b}, seed
+    assert exchanged > 10 and alike > 10                    # there was something to check
+
+
+def test_a_caller_is_ordered_after_the_relation_it_calls():
+    """`h0` calls `h2`, which calls itself. Taken first, `h0` seemed to have interchangeable arguments: A next to D, B
+    next to A, C next to B and D next to C says that only the two pairs can change places."""
+    ring = 'distinct(A, D) & distinct(B, A) & distinct(C, B) & distinct(D, C)'
+    rules = parse_infix("""
+        h1(D, B, A, C) :- RING
+        h0(C, B, A, D) :- h2(A, D, B, C)
+        h2(C, B, A, D) :- RING
+        h2(C, B, A, D) :- h2(A, D, B, C)
+        h1(D, B, A, C) :- h1(C, D, B, A)
+        h0(C, B, A, D) :- RING
+    """.replace('RING', ring))
+    orders = v23_order.ArgumentOrders(rules, lambda name: name.startswith('h'))
+    rules = [(head, tuple(body)) for _if, head, *body in rules]
+    holds = _extension(rules, '01', set())
+    for name in ('h0', 'h1', 'h2'):
+        seen = {}
+        for values in itertools.product('01', repeat=4):
+            said, true = v23_order._render(orders.compare((name,) + values), {}), (name,) + values in holds
+            assert seen.setdefault(said, true) == true, name
+
+
+def test_many_near_copies_in_one_rule_take_no_exponential_time():
+    rules, start = [], time.process_time()
+    for i in range(9):
+        rules += ['f%d(X, Y) :- true(p%d(X)) & true(p%d(Y))' % (i, i, i),
+                  'f%dv(X, Y, Z) :- true(p%d(X)) & true(p%d(Y)) & true(p%d(Z))' % (i, i, i, i)]
+    rules += ['all(X, Y) :- ' + ' & '.join('f%d(X, Y)' % i for i in range(9)) + ' & true(q(X, Y))',
+              'allv(X, Y, Z) :- ' + ' & '.join('f%dv(X, Y, Z)' % i for i in range(9)) + ' & true(q(Y, Y))']
+    assert 'allv' not in _aliases('\n'.join(rules))
+    assert time.process_time() - start < 20
