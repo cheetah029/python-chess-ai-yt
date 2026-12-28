@@ -1,7 +1,7 @@
 # What had been left alone, examined (V2.3 after its second freeze was lifted; #648, #660)
 
 **Names used here.** 12k was frozen first (2026-12-22, e3e9d35). The order-free version was frozen second (2026-12-26, 06:20, method 4706df0) and
-unfrozen the same day; it is "the version of the second freeze" below. The final method is c846881.
+unfrozen the same day; it is "the version of the second freeze" below. The final method is ae25b45.
 
 V2.3 was frozen again on 2026-12-26 at 06:20 (ad43cf8) and unfrozen at 12:23 by the user, before any test or held-out result of
 the runs was read. The reason: two Royal Chess groups were known to be mixed, nobody had asked why, and when asked, the
@@ -203,10 +203,11 @@ builders). None of their findings changes the groups of a development game or of
 
 A statement may be in two groups: one that is taken out of the grouping and is needed equally by two of them is put in both.
 
-## Results of the final method (c846881)
+## Results of the final method (ae25b45)
 
 **Texts.** Five of the 18 development games changed on 2026-12-27 (corridor, othello4, dobutsu_shogi, drop_shogi_mini and race_dice, #663). Every version was
-measured again on them; everything here is on the current texts. The second freeze was not, so it is not compared here.
+measured again on them; everything here is on the current texts. The rewordings and removals were run at c846881, before the last review; its repairs change no
+grouping on any of the 324 inputs at seeds 0 to 4 (1,620 runs compared step by step). Order, renaming and the list of values were run again at ae25b45. The second freeze was not, so it is not compared here.
 
 **Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_final.json`, older versions
 `rewording_older_final.json`; earlier forms are in `rewording_3ec444d.json`):
@@ -237,7 +238,7 @@ the texts before #663:
 | `extract` | 2 | homestead .975 | 1 | homestead: pulled-out conditions that part from their only user (checked on 12-26, not again) |
 | `guarded_successor`, `successor_relation` | 2 | homestead .997 | 1 | homestead: one statement; race_dice: the table `opponent` at one seed |
 
-**Order and renaming:** 0 of 900 cases change, and 0 of 288 on 72 descriptions where the steps that read rules differently act (`unfold_cases`, `successor_block`, `guarded_successor`, `inline` of all 18 games, four changes each), all at c846881.
+**Order and renaming:** 0 of 900 cases change, and 0 of 288 on 72 descriptions where the steps that read rules differently act (`unfold_cases`, `successor_block`, `guarded_successor`, `inline` of all 18 games, four changes each), all at ae25b45.
 
 **Seeds:** 17 of the 18 originals have the same groups at seeds 0 to 4. race_dice differs at seed 1: the two facts of `opponent` are a group of their own, because
 exactly half of the definitions that use them are in the move's group. This began with the announced moves; before, all 18 were the same.
