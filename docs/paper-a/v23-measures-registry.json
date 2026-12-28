@@ -4,37 +4,37 @@
   [
    "removal",
    "ok",
-   86.6
+   102.5
   ],
   [
    "equal_count",
    "ok",
-   4.8
+   5.2
   ],
   [
    "experiment1",
    "ok",
-   296.4
+   360.4
   ],
   [
    "invariance",
    "ok",
-   9.4
+   12.8
   ],
   [
    "experiment2",
    "ok",
-   16.1
+   21.6
   ],
   [
    "snapshot",
    "ok",
-   5.4
+   7.2
   ],
   [
    "scorer",
    "ok",
-   15.5
+   21.2
   ],
   [
    "review",
@@ -1777,25 +1777,25 @@
    568,
    577,
    585,
-   608,
-   621,
-   636,
-   650,
-   661,
-   673,
-   680,
-   691,
-   708,
-   717,
-   748,
+   609,
+   622,
+   637,
+   651,
+   662,
+   674,
+   681,
+   692,
+   709,
+   718,
    749,
    750,
    751,
-   755,
-   792,
-   815,
-   824,
-   832
+   752,
+   756,
+   793,
+   816,
+   825,
+   833
   ],
   "lgref/bench/metrics.py": [
    1,
@@ -1948,105 +1948,118 @@
   ],
   "lgref/bench/gdl_valid.py": [
    1,
-   27,
-   28,
    30,
    31,
-   32,
    33,
    34,
+   35,
    36,
+   37,
    39,
-   40,
-   43,
+   41,
    44,
-   47,
+   45,
    48,
-   51,
+   49,
    52,
    53,
-   54,
+   56,
    57,
+   58,
    59,
    62,
    64,
-   65,
-   66,
    67,
    69,
+   70,
    71,
    72,
    73,
-   76,
+   74,
+   75,
    78,
-   79,
+   80,
+   81,
    82,
-   84,
    85,
-   86,
    87,
+   88,
    89,
-   92,
+   91,
    94,
-   95,
+   96,
+   97,
    98,
-   100,
-   103,
-   105,
+   99,
+   101,
+   104,
    106,
    107,
-   108,
-   109,
    110,
    112,
-   113,
    115,
    117,
    118,
    119,
+   120,
    121,
-   123,
+   122,
    124,
    125,
-   128,
+   127,
    129,
    130,
    131,
-   132,
-   134,
+   133,
+   135,
    136,
    137,
-   139,
-   142,
+   140,
+   141,
    143,
    144,
-   145,
    146,
    147,
    148,
    149,
    150,
    152,
-   153,
    154,
    155,
-   156,
-   158,
+   157,
+   160,
    161,
    162,
    163,
+   164,
    165,
    166,
    167,
    168,
-   169,
+   170,
+   171,
+   172,
    173,
+   174,
    176,
-   178,
    179,
-   182,
+   180,
+   181,
+   183,
+   184,
    185,
-   198
+   186,
+   187,
+   188,
+   189,
+   190,
+   191,
+   194,
+   196,
+   197,
+   200,
+   203,
+   216
   ],
   "lgref/bench/ablation_metrics.py": [
    1,
@@ -5917,28 +5930,13 @@
    "file": "lgref/bench/annotation.py",
    "line": 585,
    "kind": "constant",
-   "value": "\"Two players, red and blue, move round a ring of fourteen squares: Start, Elm, Chance, Oak, North station, Tax, Jail, Pine, South station, Cedar, Go to jail, Birch, Toll, Maple. Both start on Start with 8 coins; red plays first. There is no salary: coins only change hands or go to the bank. On a turn, a player may first build a house (2 coins) on a street of a whole colour set (Elm and Oak brown, Pine and Cedar green, Birch and Maple blue), at most one per street, or sell one back for 1 coin; and may mortgage a property without a house for 1 coin, or redeem it for 2. Then chance rolls a die of 1 to 3 and the player moves on. An unowned street (brown 2, green 3, blue 4) or station (2) may be bought or left. On the other player's street the player pays rent: 1 (blue 2); for a whole set brown 2, green 3, blue 4; with a house 4, 5 and 6. A station costs 1, or 3 if the owner has both. An owner in jail, or of a mortgaged property, collects nothing. Tax costs 2 and Toll 3. Chance draws a card: a fine of 2, go to jail, repairs (1 per house the player owns), or a birthday (the other player gives 1). Go to jail sends the player to Jail. A jailed player's next turn is lost, unless they pay 1 coin bail and play it. A player who cannot pay is bankrupt and loses, and that ends the game.\"",
+   "value": "\"Two players, red and blue, move round a ring of fourteen squares: Start, Elm, Chance, Oak, North station, Tax, Jail, Pine, South station, Cedar, Go to jail, Birch, Toll, Maple. Both start on Start with 8 coins; red plays first. There is no salary: coins only change hands or go to the bank. On a turn, a player may first build a house (2 coins) on a street of a whole colour set (Elm and Oak brown, Pine and Cedar green, Birch and Maple blue), at most one per street, or sell one back for 1 coin; and may mortgage a property without a house for 1 coin, or redeem it for 2. Then chance rolls a die of 1 to 3 and the player moves on. An unowned street (brown 2, green 3, blue 4) or station (2) may be bought or left. On the other player's street the player pays rent: 1 (blue 2); for a whole set brown 2, green 3, blue 4; with a house 4, 5 and 6. A station costs 1, or 3 if the owner has both. An owner in jail, or of a mortgaged property, collects nothing. Tax costs 2 and Toll 3. Chance draws a card: a fine of 2, go to jail, repairs (1 per house the player owns), or a birthday (the other player gives 1). Go to jail sends the player to Jail. A jailed player's next turn is lost, unless they pay 1 coin bail and play it. A player who cannot pay is bankrupt and loses, and that ends the game. Both players see every move, every throw and every card.\"",
    "role": "module:RULES",
    "function": "<module>",
    "source": "'Two players, red and blue, move round a ring of fourteen squares: '",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:585:constant:\"Two players, red and blue, move round a ring of fourteen squares: Start, Elm, Chance, Oak, North station, Tax, Jail, Pine, South station, Cedar, Go to jail, Birch, Toll, Maple. Both start on Start with 8 coins; red plays first. There is no salary: coins only change hands or go to the bank. On a turn, a player may first build a house (2 coins) on a street of a whole colour set (Elm and Oak brown, Pine and Cedar green, Birch and Maple blue), at most one per street, or sell one back for 1 coin; and may mortgage a property without a house for 1 coin, or redeem it for 2. Then chance rolls a die of 1 to 3 and the player moves on. An unowned street (brown 2, green 3, blue 4) or station (2) may be bought or left. On the other player's street the player pays rent: 1 (blue 2); for a whole set brown 2, green 3, blue 4; with a house 4, 5 and 6. A station costs 1, or 3 if the owner has both. An owner in jail, or of a mortgaged property, collects nothing. Tax costs 2 and Toll 3. Chance draws a card: a fine of 2, go to jail, repairs (1 per house the player owns), or a birthday (the other player gives 1). Go to jail sends the player to Jail. A jailed player's next turn is lost, unless they pay 1 coin bail and play it. A player who cannot pay is bankrupt and loses, and that ends the game.\"",
-   "cls": "structural",
-   "note": "a name, label, key or format",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/annotation.py",
-   "line": 607,
-   "kind": "constant",
-   "value": "'checkers_8x8'",
-   "role": "module:RULES",
-   "function": "<module>",
-   "source": "'checkers_8x8': (",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/annotation.py:607:constant:'checkers_8x8'",
+   "key": "lgref/bench/annotation.py:585:constant:\"Two players, red and blue, move round a ring of fourteen squares: Start, Elm, Chance, Oak, North station, Tax, Jail, Pine, South station, Cedar, Go to jail, Birch, Toll, Maple. Both start on Start with 8 coins; red plays first. There is no salary: coins only change hands or go to the bank. On a turn, a player may first build a house (2 coins) on a street of a whole colour set (Elm and Oak brown, Pine and Cedar green, Birch and Maple blue), at most one per street, or sell one back for 1 coin; and may mortgage a property without a house for 1 coin, or redeem it for 2. Then chance rolls a die of 1 to 3 and the player moves on. An unowned street (brown 2, green 3, blue 4) or station (2) may be bought or left. On the other player's street the player pays rent: 1 (blue 2); for a whole set brown 2, green 3, blue 4; with a house 4, 5 and 6. A station costs 1, or 3 if the owner has both. An owner in jail, or of a mortgaged property, collects nothing. Tax costs 2 and Toll 3. Chance draws a card: a fine of 2, go to jail, repairs (1 per house the player owns), or a birthday (the other player gives 1). Go to jail sends the player to Jail. A jailed player's next turn is lost, unless they pay 1 coin bail and play it. A player who cannot pay is bankrupt and loses, and that ends the game. Both players see every move, every throw and every card.\"",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -5947,28 +5945,28 @@
    "file": "lgref/bench/annotation.py",
    "line": 608,
    "kind": "constant",
-   "value": "'English draughts on an 8x8 board, played on the dark squares. Black has twelve men on the first three rows and moves up the board; white has twelve on the last three and moves down; black moves first. A man steps one square diagonally forward onto an empty square; a king steps one square diagonally either way. A piece captures by jumping diagonally over an adjacent enemy piece, in a direction it may step, onto the empty square beyond. Capture is compulsory, and after a jump the same piece must keep jumping while it can, one jump at a time. A man that reaches the far row becomes a king, and its move ends there. A player who cannot move loses. If the same position (with the same player to move) occurs for the third time, the game is drawn.'",
+   "value": "'checkers_8x8'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'English draughts on an 8x8 board, played on the dark squares. '",
+   "source": "'checkers_8x8': (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:608:constant:'English draughts on an 8x8 board, played on the dark squares. Black has twelve men on the first three rows and moves up the board; white has twelve on the last three and moves down; black moves first. A man steps one square diagonally forward onto an empty square; a king steps one square diagonally either way. A piece captures by jumping diagonally over an adjacent enemy piece, in a direction it may step, onto the empty square beyond. Capture is compulsory, and after a jump the same piece must keep jumping while it can, one jump at a time. A man that reaches the far row becomes a king, and its move ends there. A player who cannot move loses. If the same position (with the same player to move) occurs for the third time, the game is drawn.'",
+   "key": "lgref/bench/annotation.py:608:constant:'checkers_8x8'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 620,
+   "line": 609,
    "kind": "constant",
-   "value": "'holdem_mini'",
+   "value": "'English draughts on an 8x8 board, played on the dark squares. Black has twelve men on the first three rows and moves up the board; white has twelve on the last three and moves down; black moves first. A man steps one square diagonally forward onto an empty square; a king steps one square diagonally either way. A piece captures by jumping diagonally over an adjacent enemy piece, in a direction it may step, onto the empty square beyond. Capture is compulsory, and after a jump the same piece must keep jumping while it can, one jump at a time. A man that reaches the far row becomes a king, and its move ends there. A player who cannot move loses. If the same position (with the same player to move) occurs for the third time, the game is drawn.'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'holdem_mini': (",
+   "source": "'English draughts on an 8x8 board, played on the dark squares. '",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:620:constant:'holdem_mini'",
+   "key": "lgref/bench/annotation.py:609:constant:'English draughts on an 8x8 board, played on the dark squares. Black has twelve men on the first three rows and moves up the board; white has twelve on the last three and moves down; black moves first. A man steps one square diagonally forward onto an empty square; a king steps one square diagonally either way. A piece captures by jumping diagonally over an adjacent enemy piece, in a direction it may step, onto the empty square beyond. Capture is compulsory, and after a jump the same piece must keep jumping while it can, one jump at a time. A man that reaches the far row becomes a king, and its move ends there. A player who cannot move loses. If the same position (with the same player to move) occurs for the third time, the game is drawn.'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -5977,28 +5975,28 @@
    "file": "lgref/bench/annotation.py",
    "line": 621,
    "kind": "constant",
-   "value": "\"A small poker for two. The deck has eight cards, two of each rank 1 to 4. Both players put 1 chip in the pot. Each gets one private card. There are three betting rounds, with bets of 2, then 4, then 4; before the second and third rounds a public card is turned. In each round player1 acts first: a player may check or bet; facing a bet, a player may fold, call or raise, with at most one bet and two raises in a round. Two checks or a call end a round. A fold loses what the folder has put in. After the third round the hands are shown: a private card matching a public card makes a pair, a pair beats no pair and a higher pair a lower one, otherwise the higher private card wins, and equal hands split. Each player sees their own card, the public cards and the other's actions.\"",
+   "value": "'holdem_mini'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'A small poker for two. The deck has eight cards, two of each rank 1 '",
+   "source": "'holdem_mini': (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:621:constant:\"A small poker for two. The deck has eight cards, two of each rank 1 to 4. Both players put 1 chip in the pot. Each gets one private card. There are three betting rounds, with bets of 2, then 4, then 4; before the second and third rounds a public card is turned. In each round player1 acts first: a player may check or bet; facing a bet, a player may fold, call or raise, with at most one bet and two raises in a round. Two checks or a call end a round. A fold loses what the folder has put in. After the third round the hands are shown: a private card matching a public card makes a pair, a pair beats no pair and a higher pair a lower one, otherwise the higher private card wins, and equal hands split. Each player sees their own card, the public cards and the other's actions.\"",
+   "key": "lgref/bench/annotation.py:621:constant:'holdem_mini'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 635,
+   "line": 622,
    "kind": "constant",
-   "value": "'go_5x5'",
+   "value": "\"A small poker for two. The deck has eight cards, two of each rank 1 to 4. Both players put 1 chip in the pot. Each gets one private card. There are three betting rounds, with bets of 2, then 4, then 4; before the second and third rounds a public card is turned. In each round player1 acts first: a player may check or bet; facing a bet, a player may fold, call or raise, with at most one bet and two raises in a round. Two checks or a call end a round. A fold loses what the folder has put in. After the third round the hands are shown: a private card matching a public card makes a pair, a pair beats no pair and a higher pair a lower one, otherwise the higher private card wins, and equal hands split. Each player sees their own card, the public cards and the other's actions.\"",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'go_5x5': (",
+   "source": "'A small poker for two. The deck has eight cards, two of each rank 1 '",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:635:constant:'go_5x5'",
+   "key": "lgref/bench/annotation.py:622:constant:\"A small poker for two. The deck has eight cards, two of each rank 1 to 4. Both players put 1 chip in the pot. Each gets one private card. There are three betting rounds, with bets of 2, then 4, then 4; before the second and third rounds a public card is turned. In each round player1 acts first: a player may check or bet; facing a bet, a player may fold, call or raise, with at most one bet and two raises in a round. Two checks or a call end a round. A fold loses what the folder has put in. After the third round the hands are shown: a private card matching a public card makes a pair, a pair beats no pair and a higher pair a lower one, otherwise the higher private card wins, and equal hands split. Each player sees their own card, the public cards and the other's actions.\"",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -6007,28 +6005,28 @@
    "file": "lgref/bench/annotation.py",
    "line": 636,
    "kind": "constant",
-   "value": "'Go on a 5x5 board. Black and white take turns, black first; a move places a stone on an empty point or passes. Stones of one colour touching along rows and columns form a group; its liberties are the empty points next to it. After a stone is placed, every enemy group with no liberty is captured. A move that leaves its own group without a liberty after those captures is not allowed. Ko: a single stone that captures exactly one stone and is left with that point as its only liberty may not be taken back at once. Two passes in a row end the game: each player counts their stones and the empty points surrounded only by their stones; more wins, equal draws. If the same whole-board position (with the same player to move) occurs for the third time, the game is drawn.'",
+   "value": "'go_5x5'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'Go on a 5x5 board. Black and white take turns, black first; a '",
+   "source": "'go_5x5': (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:636:constant:'Go on a 5x5 board. Black and white take turns, black first; a move places a stone on an empty point or passes. Stones of one colour touching along rows and columns form a group; its liberties are the empty points next to it. After a stone is placed, every enemy group with no liberty is captured. A move that leaves its own group without a liberty after those captures is not allowed. Ko: a single stone that captures exactly one stone and is left with that point as its only liberty may not be taken back at once. Two passes in a row end the game: each player counts their stones and the empty points surrounded only by their stones; more wins, equal draws. If the same whole-board position (with the same player to move) occurs for the third time, the game is drawn.'",
+   "key": "lgref/bench/annotation.py:636:constant:'go_5x5'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 649,
+   "line": 637,
    "kind": "constant",
-   "value": "'gardner_minichess'",
+   "value": "'Go on a 5x5 board. Black and white take turns, black first; a move places a stone on an empty point or passes. Stones of one colour touching along rows and columns form a group; its liberties are the empty points next to it. After a stone is placed, every enemy group with no liberty is captured. A move that leaves its own group without a liberty after those captures is not allowed. Ko: a single stone that captures exactly one stone and is left with that point as its only liberty may not be taken back at once. Two passes in a row end the game: each player counts their stones and the empty points surrounded only by their stones; more wins, equal draws. If the same whole-board position (with the same player to move) occurs for the third time, the game is drawn.'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'gardner_minichess': (",
+   "source": "'Go on a 5x5 board. Black and white take turns, black first; a '",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:649:constant:'gardner_minichess'",
+   "key": "lgref/bench/annotation.py:637:constant:'Go on a 5x5 board. Black and white take turns, black first; a move places a stone on an empty point or passes. Stones of one colour touching along rows and columns form a group; its liberties are the empty points next to it. After a stone is placed, every enemy group with no liberty is captured. A move that leaves its own group without a liberty after those captures is not allowed. Ko: a single stone that captures exactly one stone and is left with that point as its only liberty may not be taken back at once. Two passes in a row end the game: each player counts their stones and the empty points surrounded only by their stones; more wins, equal draws. If the same whole-board position (with the same player to move) occurs for the third time, the game is drawn.'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -6037,28 +6035,28 @@
    "file": "lgref/bench/annotation.py",
    "line": 650,
    "kind": "constant",
-   "value": "\"Chess on a 5x5 board. Each side has, on its back row from left to right, a rook, knight, bishop, queen and king, and five pawns in front; white moves first. The pieces move and capture as in chess, except that there is no castling, a pawn never moves two squares, and there is no en passant. A pawn reaching the last row becomes a queen, rook, bishop or knight. No move may leave one's own king attacked. A player with no legal move loses if their king is attacked (checkmate) and otherwise draws (stalemate). A position occurring for the fifth time, or 75 moves by each side without a capture or a pawn move, ends the game drawn.\"",
+   "value": "'gardner_minichess'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'Chess on a 5x5 board. Each side has, on its back row from left to '",
+   "source": "'gardner_minichess': (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:650:constant:\"Chess on a 5x5 board. Each side has, on its back row from left to right, a rook, knight, bishop, queen and king, and five pawns in front; white moves first. The pieces move and capture as in chess, except that there is no castling, a pawn never moves two squares, and there is no en passant. A pawn reaching the last row becomes a queen, rook, bishop or knight. No move may leave one's own king attacked. A player with no legal move loses if their king is attacked (checkmate) and otherwise draws (stalemate). A position occurring for the fifth time, or 75 moves by each side without a capture or a pawn move, ends the game drawn.\"",
+   "key": "lgref/bench/annotation.py:650:constant:'gardner_minichess'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 660,
+   "line": 651,
    "kind": "constant",
-   "value": "'stratego_mini'",
+   "value": "\"Chess on a 5x5 board. Each side has, on its back row from left to right, a rook, knight, bishop, queen and king, and five pawns in front; white moves first. The pieces move and capture as in chess, except that there is no castling, a pawn never moves two squares, and there is no en passant. A pawn reaching the last row becomes a queen, rook, bishop or knight. No move may leave one's own king attacked. A player with no legal move loses if their king is attacked (checkmate) and otherwise draws (stalemate). A position occurring for the fifth time, or 75 moves by each side without a capture or a pawn move, ends the game drawn.\"",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'stratego_mini': (",
+   "source": "'Chess on a 5x5 board. Each side has, on its back row from left to '",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:660:constant:'stratego_mini'",
+   "key": "lgref/bench/annotation.py:651:constant:\"Chess on a 5x5 board. Each side has, on its back row from left to right, a rook, knight, bishop, queen and king, and five pawns in front; white moves first. The pieces move and capture as in chess, except that there is no castling, a pawn never moves two squares, and there is no en passant. A pawn reaching the last row becomes a queen, rook, bishop or knight. No move may leave one's own king attacked. A player with no legal move loses if their king is attacked (checkmate) and otherwise draws (stalemate). A position occurring for the fifth time, or 75 moves by each side without a capture or a pawn move, ends the game drawn.\"",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -6067,28 +6065,28 @@
    "file": "lgref/bench/annotation.py",
    "line": 661,
    "kind": "constant",
-   "value": "\"Two players, south and north, on a 4x4 board, each with a flag and three soldiers of ranks 1, 2 and 3. First both secretly and at the same time arrange their four pieces on their own back row. Then they take turns, south first, each moving one soldier one square along a row or column (the flag never moves). The enemy's ranks are hidden. Moving onto an enemy piece is an attack: both ranks are shown, the higher rank removes the lower, and equal ranks are both removed. A soldier that attacks the flag takes it and wins. A player who cannot move loses. If the same position (pieces, ranks and the player to move) occurs for the third time, the game is drawn.\"",
+   "value": "'stratego_mini'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'Two players, south and north, on a 4x4 board, each with a flag and '",
+   "source": "'stratego_mini': (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:661:constant:\"Two players, south and north, on a 4x4 board, each with a flag and three soldiers of ranks 1, 2 and 3. First both secretly and at the same time arrange their four pieces on their own back row. Then they take turns, south first, each moving one soldier one square along a row or column (the flag never moves). The enemy's ranks are hidden. Moving onto an enemy piece is an attack: both ranks are shown, the higher rank removes the lower, and equal ranks are both removed. A soldier that attacks the flag takes it and wins. A player who cannot move loses. If the same position (pieces, ranks and the player to move) occurs for the third time, the game is drawn.\"",
+   "key": "lgref/bench/annotation.py:661:constant:'stratego_mini'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 672,
+   "line": 662,
    "kind": "constant",
-   "value": "'colonel_blotto_mini'",
+   "value": "\"Two players, south and north, on a 4x4 board, each with a flag and three soldiers of ranks 1, 2 and 3. First both secretly and at the same time arrange their four pieces on their own back row. Then they take turns, south first, each moving one soldier one square along a row or column (the flag never moves). The enemy's ranks are hidden. Moving onto an enemy piece is an attack: both ranks are shown, the higher rank removes the lower, and equal ranks are both removed. A soldier that attacks the flag takes it and wins. A player who cannot move loses. If the same position (pieces, ranks and the player to move) occurs for the third time, the game is drawn.\"",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'colonel_blotto_mini': (",
+   "source": "'Two players, south and north, on a 4x4 board, each with a flag and '",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:672:constant:'colonel_blotto_mini'",
+   "key": "lgref/bench/annotation.py:662:constant:\"Two players, south and north, on a 4x4 board, each with a flag and three soldiers of ranks 1, 2 and 3. First both secretly and at the same time arrange their four pieces on their own back row. Then they take turns, south first, each moving one soldier one square along a row or column (the flag never moves). The enemy's ranks are hidden. Moving onto an enemy piece is an attack: both ranks are shown, the higher rank removes the lower, and equal ranks are both removed. A soldier that attacks the flag takes it and wins. A player who cannot move loses. If the same position (pieces, ranks and the player to move) occurs for the third time, the game is drawn.\"",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -6097,28 +6095,28 @@
    "file": "lgref/bench/annotation.py",
    "line": 673,
    "kind": "constant",
-   "value": "'Two players, red and blue, play three rounds. In each round both secretly and at the same time split five troops over three battlefields. A battlefield goes to whoever sent more troops there (equal: nobody). Whoever takes more battlefields wins the round (equal: nobody). After three rounds, whoever won more rounds wins; an equal count is a draw.'",
+   "value": "'colonel_blotto_mini'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'Two players, red and blue, play three rounds. In each round both '",
+   "source": "'colonel_blotto_mini': (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:673:constant:'Two players, red and blue, play three rounds. In each round both secretly and at the same time split five troops over three battlefields. A battlefield goes to whoever sent more troops there (equal: nobody). Whoever takes more battlefields wins the round (equal: nobody). After three rounds, whoever won more rounds wins; an equal count is a draw.'",
+   "key": "lgref/bench/annotation.py:673:constant:'colonel_blotto_mini'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 679,
+   "line": 674,
    "kind": "constant",
-   "value": "'dominoes_double3'",
+   "value": "'Two players, red and blue, play three rounds. In each round both secretly and at the same time split five troops over three battlefields. A battlefield goes to whoever sent more troops there (equal: nobody). Whoever takes more battlefields wins the round (equal: nobody). After three rounds, whoever won more rounds wins; an equal count is a draw.'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'dominoes_double3': (",
+   "source": "'Two players, red and blue, play three rounds. In each round both '",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:679:constant:'dominoes_double3'",
+   "key": "lgref/bench/annotation.py:674:constant:'Two players, red and blue, play three rounds. In each round both secretly and at the same time split five troops over three battlefields. A battlefield goes to whoever sent more troops there (equal: nobody). Whoever takes more battlefields wins the round (equal: nobody). After three rounds, whoever won more rounds wins; an equal count is a draw.'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -6127,28 +6125,28 @@
    "file": "lgref/bench/annotation.py",
    "line": 680,
    "kind": "constant",
-   "value": "'Dominoes with the ten tiles 0-0 to 3-3. Chance deals three tiles to each of north and south; the other four stay face down in the boneyard, and each player sees only their own tiles. North opens with any tile. After that a player lays a tile matching one of the two open ends of the line, on that end. A player who cannot lay a tile draws one from the boneyard and tries again, until able to lay one or until the boneyard is empty, and then passes. The first player to lay all their tiles wins. If neither can lay a tile and the boneyard is empty, the player with fewer spots in hand wins; equal spots draw.'",
+   "value": "'dominoes_double3'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'Dominoes with the ten tiles 0-0 to 3-3. Chance deals three tiles to '",
+   "source": "'dominoes_double3': (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:680:constant:'Dominoes with the ten tiles 0-0 to 3-3. Chance deals three tiles to each of north and south; the other four stay face down in the boneyard, and each player sees only their own tiles. North opens with any tile. After that a player lays a tile matching one of the two open ends of the line, on that end. A player who cannot lay a tile draws one from the boneyard and tries again, until able to lay one or until the boneyard is empty, and then passes. The first player to lay all their tiles wins. If neither can lay a tile and the boneyard is empty, the player with fewer spots in hand wins; equal spots draw.'",
+   "key": "lgref/bench/annotation.py:680:constant:'dominoes_double3'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 690,
+   "line": 681,
    "kind": "constant",
-   "value": "'yahtzee'",
+   "value": "'Dominoes with the ten tiles 0-0 to 3-3. Chance deals three tiles to each of north and south; the other four stay face down in the boneyard, and each player sees only their own tiles. North opens with any tile. After that a player lays a tile matching one of the two open ends of the line, on that end. A player who cannot lay a tile draws one from the boneyard and tries again, until able to lay one or until the boneyard is empty, and then passes. The first player to lay all their tiles wins. If neither can lay a tile and the boneyard is empty, the player with fewer spots in hand wins; equal spots draw.'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'yahtzee': (",
+   "source": "'Dominoes with the ten tiles 0-0 to 3-3. Chance deals three tiles to '",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:690:constant:'yahtzee'",
+   "key": "lgref/bench/annotation.py:681:constant:'Dominoes with the ten tiles 0-0 to 3-3. Chance deals three tiles to each of north and south; the other four stay face down in the boneyard, and each player sees only their own tiles. North opens with any tile. After that a player lays a tile matching one of the two open ends of the line, on that end. A player who cannot lay a tile draws one from the boneyard and tries again, until able to lay one or until the boneyard is empty, and then passes. The first player to lay all their tiles wins. If neither can lay a tile and the boneyard is empty, the player with fewer spots in hand wins; equal spots draw.'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -6157,28 +6155,28 @@
    "file": "lgref/bench/annotation.py",
    "line": 691,
    "kind": "constant",
-   "value": "'Yahtzee for two players, red and blue, who take 13 turns each, red first. A turn begins with a roll of five dice; the player may reroll any of the dice up to twice, and must then score the dice in one empty box: ones to sixes (the sum of the dice showing that number), three of a kind and four of a kind (the sum of all dice, if at least three or four match, else 0), full house (25 for three of one number and two of another), small straight (30 for four in a row), large straight (40 for five in a row), yahtzee (50 for five of a kind) and chance (the sum of all dice). 63 or more in the six upper boxes earns a bonus of 35. Another five of a kind, when the yahtzee box holds 50, earns 100. When five of a kind is rolled and the yahtzee box is already filled, it must go in the upper box of that number if empty, else in any empty lower box (where full house and the straights then count in full), else in any empty upper box for 0. When both scorecards are full the higher total wins; equal totals draw.'",
+   "value": "'yahtzee'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'Yahtzee for two players, red and blue, who take 13 turns each, red '",
+   "source": "'yahtzee': (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:691:constant:'Yahtzee for two players, red and blue, who take 13 turns each, red first. A turn begins with a roll of five dice; the player may reroll any of the dice up to twice, and must then score the dice in one empty box: ones to sixes (the sum of the dice showing that number), three of a kind and four of a kind (the sum of all dice, if at least three or four match, else 0), full house (25 for three of one number and two of another), small straight (30 for four in a row), large straight (40 for five in a row), yahtzee (50 for five of a kind) and chance (the sum of all dice). 63 or more in the six upper boxes earns a bonus of 35. Another five of a kind, when the yahtzee box holds 50, earns 100. When five of a kind is rolled and the yahtzee box is already filled, it must go in the upper box of that number if empty, else in any empty lower box (where full house and the straights then count in full), else in any empty upper box for 0. When both scorecards are full the higher total wins; equal totals draw.'",
+   "key": "lgref/bench/annotation.py:691:constant:'yahtzee'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 707,
+   "line": 692,
    "kind": "constant",
-   "value": "'sealed_bid_auction'",
+   "value": "'Yahtzee for two players, red and blue, who take 13 turns each, red first. A turn begins with a roll of five dice; the player may reroll any of the dice up to twice, and must then score the dice in one empty box: ones to sixes (the sum of the dice showing that number), three of a kind and four of a kind (the sum of all dice, if at least three or four match, else 0), full house (25 for three of one number and two of another), small straight (30 for four in a row), large straight (40 for five in a row), yahtzee (50 for five of a kind) and chance (the sum of all dice). 63 or more in the six upper boxes earns a bonus of 35. Another five of a kind, when the yahtzee box holds 50, earns 100. When five of a kind is rolled and the yahtzee box is already filled, it must go in the upper box of that number if empty, else in any empty lower box (where full house and the straights then count in full), else in any empty upper box for 0. When both scorecards are full the higher total wins; equal totals draw.'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'sealed_bid_auction': (",
+   "source": "'Yahtzee for two players, red and blue, who take 13 turns each, red '",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:707:constant:'sealed_bid_auction'",
+   "key": "lgref/bench/annotation.py:692:constant:'Yahtzee for two players, red and blue, who take 13 turns each, red first. A turn begins with a roll of five dice; the player may reroll any of the dice up to twice, and must then score the dice in one empty box: ones to sixes (the sum of the dice showing that number), three of a kind and four of a kind (the sum of all dice, if at least three or four match, else 0), full house (25 for three of one number and two of another), small straight (30 for four in a row), large straight (40 for five in a row), yahtzee (50 for five of a kind) and chance (the sum of all dice). 63 or more in the six upper boxes earns a bonus of 35. Another five of a kind, when the yahtzee box holds 50, earns 100. When five of a kind is rolled and the yahtzee box is already filled, it must go in the upper box of that number if empty, else in any empty lower box (where full house and the straights then count in full), else in any empty upper box for 0. When both scorecards are full the higher total wins; equal totals draw.'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -6187,28 +6185,28 @@
    "file": "lgref/bench/annotation.py",
    "line": 708,
    "kind": "constant",
-   "value": "\"Two bidders, red and blue, each start with 4 coins. Two items are sold one after the other. For each, chance gives each bidder a private value of 1, 2 or 3 for it, seen only by that bidder. Both then bid at the same time, from 0 up to their coins. The higher bid wins the item and pays its bid; equal bids are settled by a fair coin. Both see the bids and the winner. At the end, each bidder's value won plus coins left decides: the higher total wins, equal totals draw.\"",
+   "value": "'sealed_bid_auction'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'Two bidders, red and blue, each start with 4 coins. Two items are '",
+   "source": "'sealed_bid_auction': (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:708:constant:\"Two bidders, red and blue, each start with 4 coins. Two items are sold one after the other. For each, chance gives each bidder a private value of 1, 2 or 3 for it, seen only by that bidder. Both then bid at the same time, from 0 up to their coins. The higher bid wins the item and pays its bid; equal bids are settled by a fair coin. Both see the bids and the winner. At the end, each bidder's value won plus coins left decides: the higher total wins, equal totals draw.\"",
+   "key": "lgref/bench/annotation.py:708:constant:'sealed_bid_auction'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 716,
+   "line": 709,
    "kind": "constant",
-   "value": "'monopoly'",
+   "value": "\"Two bidders, red and blue, each start with 4 coins. Two items are sold one after the other. For each, chance gives each bidder a private value of 1, 2 or 3 for it, seen only by that bidder. Both then bid at the same time, from 0 up to their coins. The higher bid wins the item and pays its bid; equal bids are settled by a fair coin. Both see the bids and the winner. At the end, each bidder's value won plus coins left decides: the higher total wins, equal totals draw.\"",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'monopoly': (",
+   "source": "'Two bidders, red and blue, each start with 4 coins. Two items are '",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:716:constant:'monopoly'",
+   "key": "lgref/bench/annotation.py:709:constant:\"Two bidders, red and blue, each start with 4 coins. Two items are sold one after the other. For each, chance gives each bidder a private value of 1, 2 or 3 for it, seen only by that bidder. Both then bid at the same time, from 0 up to their coins. The higher bid wins the item and pays its bid; equal bids are settled by a fair coin. Both see the bids and the winner. At the end, each bidder's value won plus coins left decides: the higher total wins, equal totals draw.\"",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -6217,28 +6215,28 @@
    "file": "lgref/bench/annotation.py",
    "line": 717,
    "kind": "constant",
-   "value": "\"Monopoly for two players, car and hat, on the real board (US edition), each starting on go with 1,500; a chance roll decides who moves first. A turn: roll two dice and move clockwise; passing or landing on go earns 200; doubles roll again, and a third double in a turn goes straight to jail. Landing on an unowned lot, railroad or utility, the player may buy it at its price (raising money first if needed); otherwise it is auctioned, the other player bidding first, each in turn raising by 1, 10 or 100 within their cash or dropping out, and the last one left pays their bid (nobody bidding: the bank keeps it). Landing on the other player's unmortgaged property pays rent: a lot's printed rent, doubled when unimproved and the owner holds the whole colour group, or its rent with 1-4 houses or a hotel; a railroad 25, 50, 100 or 200 by how many the owner holds; a utility 4 times the dice, or 10 times with both. Income tax costs 200, luxury tax 100. Chance and community chest draw a card from their deck (the real 2008-2021 cards: advancing to named squares or the nearest railroad or utility, going back three, going to jail, Get Out of Jail Free, money from or to the bank or the other player, repairs by houses and hotels); decks are reshuffled when empty. In jail a player may pay 50 or use the card before rolling, or roll for doubles (freed, moving without rolling again); the third failure pays 50 and moves. The owner of a whole unmortgaged group may build houses evenly, the fifth being a hotel, from the bank's 32 houses and 12 hotels; buildings sell back at half price, evenly. A property with no building in its group may be mortgaged for half its price and unmortgaged for that plus 10%; it then charges no rent. Building and mortgaging happen on one's own turn. A player who owes more than their cash must sell and mortgage; one who still cannot pay is bankrupt and loses. No trading. After 400 turns the richer player wins, counting cash, properties at price (mortgaged at half) and buildings at cost; equal assets draw.\"",
+   "value": "'monopoly'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'Monopoly for two players, car and hat, on the real board (US '",
+   "source": "'monopoly': (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:717:constant:\"Monopoly for two players, car and hat, on the real board (US edition), each starting on go with 1,500; a chance roll decides who moves first. A turn: roll two dice and move clockwise; passing or landing on go earns 200; doubles roll again, and a third double in a turn goes straight to jail. Landing on an unowned lot, railroad or utility, the player may buy it at its price (raising money first if needed); otherwise it is auctioned, the other player bidding first, each in turn raising by 1, 10 or 100 within their cash or dropping out, and the last one left pays their bid (nobody bidding: the bank keeps it). Landing on the other player's unmortgaged property pays rent: a lot's printed rent, doubled when unimproved and the owner holds the whole colour group, or its rent with 1-4 houses or a hotel; a railroad 25, 50, 100 or 200 by how many the owner holds; a utility 4 times the dice, or 10 times with both. Income tax costs 200, luxury tax 100. Chance and community chest draw a card from their deck (the real 2008-2021 cards: advancing to named squares or the nearest railroad or utility, going back three, going to jail, Get Out of Jail Free, money from or to the bank or the other player, repairs by houses and hotels); decks are reshuffled when empty. In jail a player may pay 50 or use the card before rolling, or roll for doubles (freed, moving without rolling again); the third failure pays 50 and moves. The owner of a whole unmortgaged group may build houses evenly, the fifth being a hotel, from the bank's 32 houses and 12 hotels; buildings sell back at half price, evenly. A property with no building in its group may be mortgaged for half its price and unmortgaged for that plus 10%; it then charges no rent. Building and mortgaging happen on one's own turn. A player who owes more than their cash must sell and mortgage; one who still cannot pay is bankrupt and loses. No trading. After 400 turns the richer player wins, counting cash, properties at price (mortgaged at half) and buildings at cost; equal assets draw.\"",
+   "key": "lgref/bench/annotation.py:717:constant:'monopoly'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 748,
+   "line": 718,
    "kind": "constant",
-   "value": "'synth_independent'",
+   "value": "\"Monopoly for two players, car and hat, on the real board (US edition), each starting on go with 1,500; a chance roll decides who moves first. A turn: roll two dice and move clockwise; passing or landing on go earns 200; doubles roll again, and a third double in a turn goes straight to jail. Landing on an unowned lot, railroad or utility, the player may buy it at its price (raising money first if needed); otherwise it is auctioned, the other player bidding first, each in turn raising by 1, 10 or 100 within their cash or dropping out, and the last one left pays their bid (nobody bidding: the bank keeps it). Landing on the other player's unmortgaged property pays rent: a lot's printed rent, doubled when unimproved and the owner holds the whole colour group, or its rent with 1-4 houses or a hotel; a railroad 25, 50, 100 or 200 by how many the owner holds; a utility 4 times the dice, or 10 times with both. Income tax costs 200, luxury tax 100. Chance and community chest draw a card from their deck (the real 2008-2021 cards: advancing to named squares or the nearest railroad or utility, going back three, going to jail, Get Out of Jail Free, money from or to the bank or the other player, repairs by houses and hotels); decks are reshuffled when empty. In jail a player may pay 50 or use the card before rolling, or roll for doubles (freed, moving without rolling again); the third failure pays 50 and moves. The owner of a whole unmortgaged group may build houses evenly, the fifth being a hotel, from the bank's 32 houses and 12 hotels; buildings sell back at half price, evenly. A property with no building in its group may be mortgaged for half its price and unmortgaged for that plus 10%; it then charges no rent. Building and mortgaging happen on one's own turn. A player who owes more than their cash must sell and mortgage; one who still cannot pay is bankrupt and loses. No trading. After 400 turns the richer player wins, counting cash, properties at price (mortgaged at half) and buildings at cost; equal assets draw.\"",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'synth_independent': _SYNTH_RULES,",
+   "source": "'Monopoly for two players, car and hat, on the real board (US '",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:748:constant:'synth_independent'",
+   "key": "lgref/bench/annotation.py:718:constant:\"Monopoly for two players, car and hat, on the real board (US edition), each starting on go with 1,500; a chance roll decides who moves first. A turn: roll two dice and move clockwise; passing or landing on go earns 200; doubles roll again, and a third double in a turn goes straight to jail. Landing on an unowned lot, railroad or utility, the player may buy it at its price (raising money first if needed); otherwise it is auctioned, the other player bidding first, each in turn raising by 1, 10 or 100 within their cash or dropping out, and the last one left pays their bid (nobody bidding: the bank keeps it). Landing on the other player's unmortgaged property pays rent: a lot's printed rent, doubled when unimproved and the owner holds the whole colour group, or its rent with 1-4 houses or a hotel; a railroad 25, 50, 100 or 200 by how many the owner holds; a utility 4 times the dice, or 10 times with both. Income tax costs 200, luxury tax 100. Chance and community chest draw a card from their deck (the real 2008-2021 cards: advancing to named squares or the nearest railroad or utility, going back three, going to jail, Get Out of Jail Free, money from or to the bank or the other player, repairs by houses and hotels); decks are reshuffled when empty. In jail a player may pay 50 or use the card before rolling, or roll for doubles (freed, moving without rolling again); the third failure pays 50 and moves. The owner of a whole unmortgaged group may build houses evenly, the fifth being a hotel, from the bank's 32 houses and 12 hotels; buildings sell back at half price, evenly. A property with no building in its group may be mortgaged for half its price and unmortgaged for that plus 10%; it then charges no rent. Building and mortgaging happen on one's own turn. A player who owes more than their cash must sell and mortgage; one who still cannot pay is bankrupt and loses. No trading. After 400 turns the richer player wins, counting cash, properties at price (mortgaged at half) and buildings at cost; equal assets draw.\"",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -6247,13 +6245,13 @@
    "file": "lgref/bench/annotation.py",
    "line": 749,
    "kind": "constant",
-   "value": "'synth_shared'",
+   "value": "'synth_independent'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'synth_shared': _SYNTH_RULES,",
+   "source": "'synth_independent': _SYNTH_RULES,",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:749:constant:'synth_shared'",
+   "key": "lgref/bench/annotation.py:749:constant:'synth_independent'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -6262,13 +6260,13 @@
    "file": "lgref/bench/annotation.py",
    "line": 750,
    "kind": "constant",
-   "value": "'synth_redundant'",
+   "value": "'synth_shared'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "'synth_redundant': _SYNTH_RULES + (",
+   "source": "'synth_shared': _SYNTH_RULES,",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:750:constant:'synth_redundant'",
+   "key": "lgref/bench/annotation.py:750:constant:'synth_shared'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -6277,20 +6275,35 @@
    "file": "lgref/bench/annotation.py",
    "line": 751,
    "kind": "constant",
-   "value": "' A player whose lamp is lit may add 1.'",
+   "value": "'synth_redundant'",
    "role": "module:RULES",
    "function": "<module>",
-   "source": "' A player whose lamp is lit may add 1.'),",
+   "source": "'synth_redundant': _SYNTH_RULES + (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:751:constant:' A player whose lamp is lit may add 1.'",
+   "key": "lgref/bench/annotation.py:751:constant:'synth_redundant'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 755,
+   "line": 752,
+   "kind": "constant",
+   "value": "' A player whose lamp is lit may add 1.'",
+   "role": "module:RULES",
+   "function": "<module>",
+   "source": "' A player whose lamp is lit may add 1.'),",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/annotation.py:752:constant:' A player whose lamp is lit may add 1.'",
+   "cls": "structural",
+   "note": "a name, label, key or format",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/annotation.py",
+   "line": 756,
    "kind": "constant",
    "value": "\"# Labelling the statements of a game into rules\\n\\nYou are asked to group the statements of a game description into the\\nRULES of the game, as a reader who knows the rules would. Your sheet is\\ncompared with other annotators' and with a computer method's, so please\\nlabel independently: do not discuss your labels with anyone until you\\nhave finished, and do not open the `.gdl` files in the repository --\\ntheir comments group the statements for you.\\n\\nFor each game folder:\\n\\n1. Read `statements.md`: the rules of play in plain words, then the\\n   statements of the description, numbered.\\n2. Fill in `sheet.csv` (any spreadsheet program opens it). Put your\\n   name, the date and roughly how long it took in the `#` lines at the\\n   top.\\n3. For each statement, write in the `rules` column the rule or rules it\\n   belongs to. Choose your own short names (`capture`, `scoring`, ...);\\n   only which statements you group together is compared, never the\\n   names. Use the SAME name for the same rule throughout one game.\\n   - A statement that serves several rules gets several names,\\n     separated by `;` -- for example `capture;ending`.\\n   - A statement that belongs to no rule (a role declaration, say)\\n     stays blank.\\n   - Put `y` in `ambiguous` when you hesitated, and a few words in\\n     `note` saying between what.\\n4. A RULE here is something a player would name when explaining the\\n   game: how a piece moves, how a capture works, when the game ends, who\\n   wins. Group statements by what they DO in the game, not by where they\\n   appear in the list or what they are called.\\n\\nThere are no trick questions and no single right answer: disagreement\\nbetween careful annotators is exactly what is being measured.\\n\"",
    "role": "module:INSTRUCTIONS",
@@ -6298,14 +6311,14 @@
    "source": "INSTRUCTIONS = \"\"\"\\",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:755:constant:\"# Labelling the statements of a game into rules\\n\\nYou are asked to group the statements of a game description into the\\nRULES of the game, as a reader who knows the rules would. Your sheet is\\ncompared with other annotators' and with a computer method's, so please\\nlabel independently: do not discuss your labels with anyone until you\\nhave finished, and do not open the `.gdl` files in the repository --\\ntheir comments group the statements for you.\\n\\nFor each game folder:\\n\\n1. Read `statements.md`: the rules of play in plain words, then the\\n   statements of the description, numbered.\\n2. Fill in `sheet.csv` (any spreadsheet program opens it). Put your\\n   name, the date and roughly how long it took in the `#` lines at the\\n   top.\\n3. For each statement, write in the `rules` column the rule or rules it\\n   belongs to. Choose your own short names (`capture`, `scoring`, ...);\\n   only which statements you group together is compared, never the\\n   names. Use the SAME name for the same rule throughout one game.\\n   - A statement that serves several rules gets several names,\\n     separated by `;` -- for example `capture;ending`.\\n   - A statement that belongs to no rule (a role declaration, say)\\n     stays blank.\\n   - Put `y` in `ambiguous` when you hesitated, and a few words in\\n     `note` saying between what.\\n4. A RULE here is something a player would name when explaining the\\n   game: how a piece moves, how a capture works, when the game ends, who\\n   wins. Group statements by what they DO in the game, not by where they\\n   appear in the list or what they are called.\\n\\nThere are no trick questions and no single right answer: disagreement\\nbetween careful annotators is exactly what is being measured.\\n\"",
+   "key": "lgref/bench/annotation.py:756:constant:\"# Labelling the statements of a game into rules\\n\\nYou are asked to group the statements of a game description into the\\nRULES of the game, as a reader who knows the rules would. Your sheet is\\ncompared with other annotators' and with a computer method's, so please\\nlabel independently: do not discuss your labels with anyone until you\\nhave finished, and do not open the `.gdl` files in the repository --\\ntheir comments group the statements for you.\\n\\nFor each game folder:\\n\\n1. Read `statements.md`: the rules of play in plain words, then the\\n   statements of the description, numbered.\\n2. Fill in `sheet.csv` (any spreadsheet program opens it). Put your\\n   name, the date and roughly how long it took in the `#` lines at the\\n   top.\\n3. For each statement, write in the `rules` column the rule or rules it\\n   belongs to. Choose your own short names (`capture`, `scoring`, ...);\\n   only which statements you group together is compared, never the\\n   names. Use the SAME name for the same rule throughout one game.\\n   - A statement that serves several rules gets several names,\\n     separated by `;` -- for example `capture;ending`.\\n   - A statement that belongs to no rule (a role declaration, say)\\n     stays blank.\\n   - Put `y` in `ambiguous` when you hesitated, and a few words in\\n     `note` saying between what.\\n4. A RULE here is something a player would name when explaining the\\n   game: how a piece moves, how a capture works, when the game ends, who\\n   wins. Group statements by what they DO in the game, not by where they\\n   appear in the list or what they are called.\\n\\nThere are no trick questions and no single right answer: disagreement\\nbetween careful annotators is exactly what is being measured.\\n\"",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 792,
+   "line": 793,
    "kind": "literal",
    "value": "None",
    "role": "signature",
@@ -6313,14 +6326,14 @@
    "source": "def write_packet(game, out_dir=None):",
    "ran": true,
    "function_ran": false,
-   "key": "lgref/bench/annotation.py:792:literal:None",
+   "key": "lgref/bench/annotation.py:793:literal:None",
    "cls": "moot",
    "note": "a default of a function the measures do not call",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 815,
+   "line": 816,
    "kind": "literal",
    "value": "None",
    "role": "signature",
@@ -6328,14 +6341,14 @@
    "source": "def write_instructions(out_dir=None):",
    "ran": true,
    "function_ran": false,
-   "key": "lgref/bench/annotation.py:815:literal:None",
+   "key": "lgref/bench/annotation.py:816:literal:None",
    "cls": "moot",
    "note": "a default of a function the measures do not call",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 824,
+   "line": 825,
    "kind": "literal",
    "value": "None",
    "role": "signature",
@@ -6343,14 +6356,14 @@
    "source": "def main(argv=None):",
    "ran": true,
    "function_ran": false,
-   "key": "lgref/bench/annotation.py:824:literal:None",
+   "key": "lgref/bench/annotation.py:825:literal:None",
    "cls": "moot",
    "note": "a default of a function the measures do not call",
    "record": ""
   },
   {
    "file": "lgref/bench/annotation.py",
-   "line": 832,
+   "line": 833,
    "kind": "literal",
    "value": "'__main__'",
    "role": "compare",
@@ -6358,7 +6371,7 @@
    "source": "if __name__ == '__main__':",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/annotation.py:832:literal:'__main__'",
+   "key": "lgref/bench/annotation.py:833:literal:'__main__'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -25942,7 +25955,7 @@
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 30,
+   "line": 33,
    "kind": "constant",
    "value": "'distinct'",
    "role": "module:DEFINED_BY_MANAGER",
@@ -25950,14 +25963,14 @@
    "source": "DEFINED_BY_MANAGER = frozenset({'true', 'does', 'distinct', 'knows'})       # `knows`: GDL-III, games of knowledge",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:30:constant:'distinct'",
+   "key": "lgref/bench/gdl_valid.py:33:constant:'distinct'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 30,
+   "line": 33,
    "kind": "constant",
    "value": "'does'",
    "role": "module:DEFINED_BY_MANAGER",
@@ -25965,14 +25978,14 @@
    "source": "DEFINED_BY_MANAGER = frozenset({'true', 'does', 'distinct', 'knows'})       # `knows`: GDL-III, games of knowledge",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:30:constant:'does'",
+   "key": "lgref/bench/gdl_valid.py:33:constant:'does'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 30,
+   "line": 33,
    "kind": "constant",
    "value": "'knows'",
    "role": "module:DEFINED_BY_MANAGER",
@@ -25980,14 +25993,14 @@
    "source": "DEFINED_BY_MANAGER = frozenset({'true', 'does', 'distinct', 'knows'})       # `knows`: GDL-III, games of knowledge",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:30:constant:'knows'",
+   "key": "lgref/bench/gdl_valid.py:33:constant:'knows'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 30,
+   "line": 33,
    "kind": "constant",
    "value": "'true'",
    "role": "module:DEFINED_BY_MANAGER",
@@ -25995,14 +26008,14 @@
    "source": "DEFINED_BY_MANAGER = frozenset({'true', 'does', 'distinct', 'knows'})       # `knows`: GDL-III, games of knowledge",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:30:constant:'true'",
+   "key": "lgref/bench/gdl_valid.py:33:constant:'true'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 31,
+   "line": 34,
    "kind": "constant",
    "value": "'and'",
    "role": "module:CONNECTIVES",
@@ -26010,14 +26023,14 @@
    "source": "CONNECTIVES = frozenset({'not', 'and', 'or'})",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:31:constant:'and'",
+   "key": "lgref/bench/gdl_valid.py:34:constant:'and'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 31,
+   "line": 34,
    "kind": "constant",
    "value": "'not'",
    "role": "module:CONNECTIVES",
@@ -26025,14 +26038,14 @@
    "source": "CONNECTIVES = frozenset({'not', 'and', 'or'})",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:31:constant:'not'",
+   "key": "lgref/bench/gdl_valid.py:34:constant:'not'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 31,
+   "line": 34,
    "kind": "constant",
    "value": "'or'",
    "role": "module:CONNECTIVES",
@@ -26040,14 +26053,14 @@
    "source": "CONNECTIVES = frozenset({'not', 'and', 'or'})",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:31:constant:'or'",
+   "key": "lgref/bench/gdl_valid.py:34:constant:'or'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 32,
+   "line": 35,
    "kind": "constant",
    "value": "'does'",
    "role": "module:ARITIES",
@@ -26055,14 +26068,14 @@
    "source": "ARITIES = {'role': (1,), 'init': (1,), 'true': (1,), 'next': (1,), 'legal': (2,), 'does': (2,), 'goal': (2,), 'sees': (2,),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:32:constant:'does'",
+   "key": "lgref/bench/gdl_valid.py:35:constant:'does'",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 32,
+   "line": 35,
    "kind": "constant",
    "value": "'goal'",
    "role": "module:ARITIES",
@@ -26070,14 +26083,14 @@
    "source": "ARITIES = {'role': (1,), 'init': (1,), 'true': (1,), 'next': (1,), 'legal': (2,), 'does': (2,), 'goal': (2,), 'sees': (2,),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:32:constant:'goal'",
+   "key": "lgref/bench/gdl_valid.py:35:constant:'goal'",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 32,
+   "line": 35,
    "kind": "constant",
    "value": "'init'",
    "role": "module:ARITIES",
@@ -26085,14 +26098,14 @@
    "source": "ARITIES = {'role': (1,), 'init': (1,), 'true': (1,), 'next': (1,), 'legal': (2,), 'does': (2,), 'goal': (2,), 'sees': (2,),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:32:constant:'init'",
+   "key": "lgref/bench/gdl_valid.py:35:constant:'init'",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 32,
+   "line": 35,
    "kind": "constant",
    "value": "'legal'",
    "role": "module:ARITIES",
@@ -26100,14 +26113,14 @@
    "source": "ARITIES = {'role': (1,), 'init': (1,), 'true': (1,), 'next': (1,), 'legal': (2,), 'does': (2,), 'goal': (2,), 'sees': (2,),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:32:constant:'legal'",
+   "key": "lgref/bench/gdl_valid.py:35:constant:'legal'",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 32,
+   "line": 35,
    "kind": "constant",
    "value": "'next'",
    "role": "module:ARITIES",
@@ -26115,14 +26128,14 @@
    "source": "ARITIES = {'role': (1,), 'init': (1,), 'true': (1,), 'next': (1,), 'legal': (2,), 'does': (2,), 'goal': (2,), 'sees': (2,),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:32:constant:'next'",
+   "key": "lgref/bench/gdl_valid.py:35:constant:'next'",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 32,
+   "line": 35,
    "kind": "constant",
    "value": "'role'",
    "role": "module:ARITIES",
@@ -26130,14 +26143,14 @@
    "source": "ARITIES = {'role': (1,), 'init': (1,), 'true': (1,), 'next': (1,), 'legal': (2,), 'does': (2,), 'goal': (2,), 'sees': (2,),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:32:constant:'role'",
+   "key": "lgref/bench/gdl_valid.py:35:constant:'role'",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 32,
+   "line": 35,
    "kind": "constant",
    "value": "'sees'",
    "role": "module:ARITIES",
@@ -26145,14 +26158,14 @@
    "source": "ARITIES = {'role': (1,), 'init': (1,), 'true': (1,), 'next': (1,), 'legal': (2,), 'does': (2,), 'goal': (2,), 'sees': (2,),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:32:constant:'sees'",
+   "key": "lgref/bench/gdl_valid.py:35:constant:'sees'",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 32,
+   "line": 35,
    "kind": "constant",
    "value": "'true'",
    "role": "module:ARITIES",
@@ -26160,14 +26173,14 @@
    "source": "ARITIES = {'role': (1,), 'init': (1,), 'true': (1,), 'next': (1,), 'legal': (2,), 'does': (2,), 'goal': (2,), 'sees': (2,),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:32:constant:'true'",
+   "key": "lgref/bench/gdl_valid.py:35:constant:'true'",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 32,
+   "line": 35,
    "kind": "constant",
    "value": "1",
    "role": "module:ARITIES",
@@ -26175,14 +26188,14 @@
    "source": "ARITIES = {'role': (1,), 'init': (1,), 'true': (1,), 'next': (1,), 'legal': (2,), 'does': (2,), 'goal': (2,), 'sees': (2,),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:32:constant:1",
+   "key": "lgref/bench/gdl_valid.py:35:constant:1",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 32,
+   "line": 35,
    "kind": "constant",
    "value": "2",
    "role": "module:ARITIES",
@@ -26190,14 +26203,14 @@
    "source": "ARITIES = {'role': (1,), 'init': (1,), 'true': (1,), 'next': (1,), 'legal': (2,), 'does': (2,), 'goal': (2,), 'sees': (2,),",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:32:constant:2",
+   "key": "lgref/bench/gdl_valid.py:35:constant:2",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 33,
+   "line": 36,
    "kind": "constant",
    "value": "'distinct'",
    "role": "module:ARITIES",
@@ -26205,14 +26218,14 @@
    "source": "'terminal': (0,), 'distinct': (2,), 'knows': (1, 2)}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:33:constant:'distinct'",
+   "key": "lgref/bench/gdl_valid.py:36:constant:'distinct'",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 33,
+   "line": 36,
    "kind": "constant",
    "value": "'knows'",
    "role": "module:ARITIES",
@@ -26220,14 +26233,14 @@
    "source": "'terminal': (0,), 'distinct': (2,), 'knows': (1, 2)}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:33:constant:'knows'",
+   "key": "lgref/bench/gdl_valid.py:36:constant:'knows'",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 33,
+   "line": 36,
    "kind": "constant",
    "value": "'terminal'",
    "role": "module:ARITIES",
@@ -26235,14 +26248,14 @@
    "source": "'terminal': (0,), 'distinct': (2,), 'knows': (1, 2)}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:33:constant:'terminal'",
+   "key": "lgref/bench/gdl_valid.py:36:constant:'terminal'",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 33,
+   "line": 36,
    "kind": "constant",
    "value": "0",
    "role": "module:ARITIES",
@@ -26250,14 +26263,14 @@
    "source": "'terminal': (0,), 'distinct': (2,), 'knows': (1, 2)}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:33:constant:0",
+   "key": "lgref/bench/gdl_valid.py:36:constant:0",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 33,
+   "line": 36,
    "kind": "constant",
    "value": "1",
    "role": "module:ARITIES",
@@ -26265,14 +26278,14 @@
    "source": "'terminal': (0,), 'distinct': (2,), 'knows': (1, 2)}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:33:constant:1",
+   "key": "lgref/bench/gdl_valid.py:36:constant:1",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 33,
+   "line": 36,
    "kind": "constant",
    "value": "2",
    "role": "module:ARITIES",
@@ -26280,14 +26293,14 @@
    "source": "'terminal': (0,), 'distinct': (2,), 'knows': (1, 2)}",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:33:constant:2",
+   "key": "lgref/bench/gdl_valid.py:36:constant:2",
    "cls": "structural",
    "note": "how many arguments GDL's keywords take",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 34,
+   "line": 37,
    "kind": "constant",
    "value": "'does'",
    "role": "module:NOT_BEFORE",
@@ -26295,14 +26308,14 @@
    "source": "NOT_BEFORE = (('init', ('true', 'does', 'legal', 'terminal', 'goal')), ('legal', ('does',)), ('goal', ('does',)), ('terminal', ('does',)))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:34:constant:'does'",
+   "key": "lgref/bench/gdl_valid.py:37:constant:'does'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 34,
+   "line": 37,
    "kind": "constant",
    "value": "'goal'",
    "role": "module:NOT_BEFORE",
@@ -26310,14 +26323,14 @@
    "source": "NOT_BEFORE = (('init', ('true', 'does', 'legal', 'terminal', 'goal')), ('legal', ('does',)), ('goal', ('does',)), ('terminal', ('does',)))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:34:constant:'goal'",
+   "key": "lgref/bench/gdl_valid.py:37:constant:'goal'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 34,
+   "line": 37,
    "kind": "constant",
    "value": "'init'",
    "role": "module:NOT_BEFORE",
@@ -26325,14 +26338,14 @@
    "source": "NOT_BEFORE = (('init', ('true', 'does', 'legal', 'terminal', 'goal')), ('legal', ('does',)), ('goal', ('does',)), ('terminal', ('does',)))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:34:constant:'init'",
+   "key": "lgref/bench/gdl_valid.py:37:constant:'init'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 34,
+   "line": 37,
    "kind": "constant",
    "value": "'legal'",
    "role": "module:NOT_BEFORE",
@@ -26340,14 +26353,14 @@
    "source": "NOT_BEFORE = (('init', ('true', 'does', 'legal', 'terminal', 'goal')), ('legal', ('does',)), ('goal', ('does',)), ('terminal', ('does',)))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:34:constant:'legal'",
+   "key": "lgref/bench/gdl_valid.py:37:constant:'legal'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 34,
+   "line": 37,
    "kind": "constant",
    "value": "'terminal'",
    "role": "module:NOT_BEFORE",
@@ -26355,14 +26368,14 @@
    "source": "NOT_BEFORE = (('init', ('true', 'does', 'legal', 'terminal', 'goal')), ('legal', ('does',)), ('goal', ('does',)), ('terminal', ('does',)))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:34:constant:'terminal'",
+   "key": "lgref/bench/gdl_valid.py:37:constant:'terminal'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 34,
+   "line": 37,
    "kind": "constant",
    "value": "'true'",
    "role": "module:NOT_BEFORE",
@@ -26370,14 +26383,14 @@
    "source": "NOT_BEFORE = (('init', ('true', 'does', 'legal', 'terminal', 'goal')), ('legal', ('does',)), ('goal', ('does',)), ('terminal', ('does',)))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:34:constant:'true'",
+   "key": "lgref/bench/gdl_valid.py:37:constant:'true'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 36,
+   "line": 41,
    "kind": "constant",
    "value": "'Fault'",
    "role": "module:Fault",
@@ -26385,14 +26398,14 @@
    "source": "Fault = collections.namedtuple('Fault', 'kind statement what')",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:36:constant:'Fault'",
+   "key": "lgref/bench/gdl_valid.py:41:constant:'Fault'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 36,
+   "line": 41,
    "kind": "constant",
    "value": "'kind statement what'",
    "role": "module:Fault",
@@ -26400,14 +26413,14 @@
    "source": "Fault = collections.namedtuple('Fault', 'kind statement what')",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:36:constant:'kind statement what'",
+   "key": "lgref/bench/gdl_valid.py:41:constant:'kind statement what'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 44,
+   "line": 49,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -26415,22 +26428,7 @@
    "source": "return term if isinstance(term, str) else term[0]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:44:literal:0",
-   "cls": "structural",
-   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/gdl_valid.py",
-   "line": 48,
-   "kind": "literal",
-   "value": "1",
-   "role": "subscript",
-   "function": "_args",
-   "source": "return () if isinstance(term, str) else term[1:]",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:48:literal:1",
+   "key": "lgref/bench/gdl_valid.py:49:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
@@ -26439,20 +26437,35 @@
    "file": "lgref/bench/gdl_valid.py",
    "line": 53,
    "kind": "literal",
+   "value": "1",
+   "role": "subscript",
+   "function": "_args",
+   "source": "return () if isinstance(term, str) else term[1:]",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:53:literal:1",
+   "cls": "structural",
+   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 58,
+   "kind": "literal",
    "value": "'?'",
    "role": "call:startswith",
    "function": "variables",
    "source": "return {term} if term.startswith('?') else set()",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:53:literal:'?'",
+   "key": "lgref/bench/gdl_valid.py:58:literal:'?'",
    "cls": "structural",
    "note": "punctuation used in building or reading text",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 59,
+   "line": 64,
    "kind": "literal",
    "value": "'<='",
    "role": "compare",
@@ -26460,14 +26473,14 @@
    "source": "return (form[1], tuple(form[2:])) if isinstance(form, tuple) and form[0] == '<=' else (form, ())",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:59:literal:'<='",
+   "key": "lgref/bench/gdl_valid.py:64:literal:'<='",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 59,
+   "line": 64,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -26475,14 +26488,14 @@
    "source": "return (form[1], tuple(form[2:])) if isinstance(form, tuple) and form[0] == '<=' else (form, ())",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:59:literal:0",
+   "key": "lgref/bench/gdl_valid.py:64:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 59,
+   "line": 64,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -26490,14 +26503,14 @@
    "source": "return (form[1], tuple(form[2:])) if isinstance(form, tuple) and form[0] == '<=' else (form, ())",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:59:literal:1",
+   "key": "lgref/bench/gdl_valid.py:64:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 59,
+   "line": 64,
    "kind": "literal",
    "value": "2",
    "role": "subscript",
@@ -26505,67 +26518,52 @@
    "source": "return (form[1], tuple(form[2:])) if isinstance(form, tuple) and form[0] == '<=' else (form, ())",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:59:literal:2",
+   "key": "lgref/bench/gdl_valid.py:64:literal:2",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 67,
+   "line": 72,
    "kind": "literal",
    "value": "'and'",
    "role": "compare",
-   "function": "bound",
-   "source": "if name == 'and':",
+   "function": "alternatives",
+   "source": "ways = alternatives(goal[1:]) if name == 'and' else [way for branch in goal[1:] for way in alternatives((branch,))] \\",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:67:literal:'and'",
+   "key": "lgref/bench/gdl_valid.py:72:literal:'and'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 69,
+   "line": 72,
+   "kind": "literal",
+   "value": "1",
+   "role": "subscript",
+   "function": "alternatives",
+   "source": "ways = alternatives(goal[1:]) if name == 'and' else [way for branch in goal[1:] for way in alternatives((branch,))] \\",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:72:literal:1",
+   "cls": "structural",
+   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 73,
    "kind": "literal",
    "value": "'or'",
    "role": "compare",
-   "function": "bound",
-   "source": "elif name == 'or':",
+   "function": "alternatives",
+   "source": "if name == 'or' else [(goal,)]",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:69:literal:'or'",
-   "cls": "structural",
-   "note": "a GDL keyword: part of the language, not a setting",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/gdl_valid.py",
-   "line": 71,
-   "kind": "literal",
-   "value": "'distinct'",
-   "role": "compare",
-   "function": "bound",
-   "source": "elif name not in ('not', 'distinct'):",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:71:literal:'distinct'",
-   "cls": "structural",
-   "note": "a GDL keyword: part of the language, not a setting",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/gdl_valid.py",
-   "line": 71,
-   "kind": "literal",
-   "value": "'not'",
-   "role": "compare",
-   "function": "bound",
-   "source": "elif name not in ('not', 'distinct'):",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:71:literal:'not'",
+   "key": "lgref/bench/gdl_valid.py:73:literal:'or'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
@@ -26573,6 +26571,126 @@
   {
    "file": "lgref/bench/gdl_valid.py",
    "line": 82,
+   "kind": "literal",
+   "value": "'distinct'",
+   "role": "compare",
+   "function": "unbound",
+   "source": "*(variables(goal) for goal in way if _name(goal) not in ('not', 'distinct'))) for way in alternatives(body)))",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:82:literal:'distinct'",
+   "cls": "structural",
+   "note": "a GDL keyword: part of the language, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 82,
+   "kind": "literal",
+   "value": "'not'",
+   "role": "compare",
+   "function": "unbound",
+   "source": "*(variables(goal) for goal in way if _name(goal) not in ('not', 'distinct'))) for way in alternatives(body)))",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:82:literal:'not'",
+   "cls": "structural",
+   "note": "a GDL keyword: part of the language, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 85,
+   "kind": "default",
+   "value": "True",
+   "role": "default",
+   "function": "_nested_keyword",
+   "source": "def _nested_keyword(term, top=True):",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:85:default:True",
+   "cls": "structural",
+   "note": "an option of a recursive function: the term itself, not a part of it",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 88,
+   "kind": "literal",
+   "value": "None",
+   "role": "return",
+   "function": "_nested_keyword",
+   "source": "return None",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:88:literal:None",
+   "cls": "structural",
+   "note": "None is an absence marker, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 89,
+   "kind": "literal",
+   "value": "0",
+   "role": "subscript",
+   "function": "_nested_keyword",
+   "source": "if not top and term[0] in KEYWORDS:",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:89:literal:0",
+   "cls": "structural",
+   "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 91,
+   "kind": "literal",
+   "value": "1",
+   "role": "subscript",
+   "function": "_nested_keyword",
+   "source": "return next((found for part in term[1:] for found in [_nested_keyword(part, False)] if found), None)",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:91:literal:1",
+   "cls": "structural",
+   "note": "an option of a recursive function: a part of the term",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 91,
+   "kind": "literal",
+   "value": "False",
+   "role": "call:_nested_keyword",
+   "function": "_nested_keyword",
+   "source": "return next((found for part in term[1:] for found in [_nested_keyword(part, False)] if found), None)",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:91:literal:False",
+   "cls": "structural",
+   "note": "an option of a recursive function: a part of the term",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 91,
+   "kind": "literal",
+   "value": "None",
+   "role": "call:next",
+   "function": "_nested_keyword",
+   "source": "return next((found for part in term[1:] for found in [_nested_keyword(part, False)] if found), None)",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:91:literal:None",
+   "cls": "structural",
+   "note": "an option of a recursive function: a part of the term",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 94,
    "kind": "default",
    "value": "False",
    "role": "default",
@@ -26580,14 +26698,14 @@
    "source": "def _atoms(conditions, denied=False):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:82:default:False",
+   "key": "lgref/bench/gdl_valid.py:94:default:False",
    "cls": "structural",
    "note": "an option of a recursive function: not yet inside a `~`",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 87,
+   "line": 99,
    "kind": "literal",
    "value": "'not'",
    "role": "compare",
@@ -26595,14 +26713,14 @@
    "source": "yield from _atoms(goal[1:], denied != (name == 'not'))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:87:literal:'not'",
+   "key": "lgref/bench/gdl_valid.py:99:literal:'not'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 87,
+   "line": 99,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -26610,14 +26728,14 @@
    "source": "yield from _atoms(goal[1:], denied != (name == 'not'))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:87:literal:1",
+   "key": "lgref/bench/gdl_valid.py:99:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 95,
+   "line": 107,
    "kind": "literal",
    "value": "'not'",
    "role": "compare",
@@ -26625,14 +26743,14 @@
    "source": "_name(goal) == 'not' and _name(part) in CONNECTIVES or _denies_formula(part) for part in _args(goal))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:95:literal:'not'",
+   "key": "lgref/bench/gdl_valid.py:107:literal:'not'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 100,
+   "line": 112,
    "kind": "literal",
    "value": "'knows'",
    "role": "compare",
@@ -26640,14 +26758,14 @@
    "source": "return goal[-1] if _name(goal) == 'knows' and _args(goal) else None",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:100:literal:'knows'",
+   "key": "lgref/bench/gdl_valid.py:112:literal:'knows'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 100,
+   "line": 112,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -26655,14 +26773,14 @@
    "source": "return goal[-1] if _name(goal) == 'knows' and _args(goal) else None",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:100:literal:1",
+   "key": "lgref/bench/gdl_valid.py:112:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 100,
+   "line": 112,
    "kind": "literal",
    "value": "None",
    "role": "return",
@@ -26670,14 +26788,14 @@
    "source": "return goal[-1] if _name(goal) == 'knows' and _args(goal) else None",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:100:literal:None",
+   "key": "lgref/bench/gdl_valid.py:112:literal:None",
    "cls": "structural",
    "note": "None is an absence marker, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 115,
+   "line": 127,
    "kind": "literal",
    "value": "'role'",
    "role": "compare",
@@ -26685,89 +26803,89 @@
    "source": "if name == 'role' and body:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:115:literal:'role'",
+   "key": "lgref/bench/gdl_valid.py:127:literal:'role'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 118,
-   "kind": "literal",
-   "value": "'?'",
-   "role": "call:startswith",
-   "function": "faults",
-   "source": "if name == 'goal' and len(_args(head)) == 2 and isinstance(head[2], str) and not head[2].startswith('?') \\",
-   "ran": true,
-   "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:118:literal:'?'",
-   "cls": "structural",
-   "note": "punctuation used in building or reading text",
-   "record": ""
-  },
-  {
-   "file": "lgref/bench/gdl_valid.py",
-   "line": 118,
+   "line": 130,
    "kind": "literal",
    "value": "'goal'",
    "role": "compare",
    "function": "faults",
-   "source": "if name == 'goal' and len(_args(head)) == 2 and isinstance(head[2], str) and not head[2].startswith('?') \\",
+   "source": "if name == 'goal' and len(_args(head)) == 2 and not (isinstance(head[2], str) and (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:118:literal:'goal'",
+   "key": "lgref/bench/gdl_valid.py:130:literal:'goal'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 118,
+   "line": 130,
    "kind": "literal",
    "value": "2",
    "role": "subscript",
    "function": "faults",
-   "source": "if name == 'goal' and len(_args(head)) == 2 and isinstance(head[2], str) and not head[2].startswith('?') \\",
+   "source": "if name == 'goal' and len(_args(head)) == 2 and not (isinstance(head[2], str) and (",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:118:literal:2",
+   "key": "lgref/bench/gdl_valid.py:130:literal:2",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 119,
+   "line": 131,
+   "kind": "literal",
+   "value": "'?'",
+   "role": "call:startswith",
+   "function": "faults",
+   "source": "head[2].startswith('?') or head[2].isascii() and head[2].isdigit() and int(head[2]) <= 100)):",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:131:literal:'?'",
+   "cls": "structural",
+   "note": "GDL: a goal value is a whole number from 0 to 100",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 131,
    "kind": "literal",
    "value": "100",
    "role": "compare",
    "function": "faults",
-   "source": "and not (head[2].isdigit() and int(head[2]) <= 100):",
+   "source": "head[2].startswith('?') or head[2].isascii() and head[2].isdigit() and int(head[2]) <= 100)):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:119:literal:100",
+   "key": "lgref/bench/gdl_valid.py:131:literal:100",
    "cls": "structural",
    "note": "GDL: a goal value is a whole number from 0 to 100",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 119,
+   "line": 131,
    "kind": "literal",
    "value": "2",
    "role": "subscript",
    "function": "faults",
-   "source": "and not (head[2].isdigit() and int(head[2]) <= 100):",
+   "source": "head[2].startswith('?') or head[2].isascii() and head[2].isdigit() and int(head[2]) <= 100)):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:119:literal:2",
+   "key": "lgref/bench/gdl_valid.py:131:literal:2",
    "cls": "structural",
    "note": "GDL: a goal value is a whole number from 0 to 100",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 125,
+   "line": 137,
    "kind": "literal",
    "value": "None",
    "role": "compare",
@@ -26775,14 +26893,44 @@
    "source": "if _known(goal) is not None:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:125:literal:None",
+   "key": "lgref/bench/gdl_valid.py:137:literal:None",
    "cls": "structural",
    "note": "None is an absence marker, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 132,
+   "line": 140,
+   "kind": "literal",
+   "value": "'knows'",
+   "role": "compare",
+   "function": "faults",
+   "source": "for term in [head] + [goal for goal, _denied in conditions if _name(goal) != 'knows']:",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:140:literal:'knows'",
+   "cls": "structural",
+   "note": "a GDL keyword: part of the language, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 144,
+   "kind": "literal",
+   "value": "None",
+   "role": "compare",
+   "function": "faults",
+   "source": "if _known(goal) is not None and _name(_known(goal)) in KEYWORDS:",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:144:literal:None",
+   "cls": "structural",
+   "note": "None is an absence marker, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 150,
    "kind": "literal",
    "value": "'init'",
    "role": "compare",
@@ -26790,14 +26938,14 @@
    "source": "if used in ('init', 'next', 'sees'):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:132:literal:'init'",
+   "key": "lgref/bench/gdl_valid.py:150:literal:'init'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 132,
+   "line": 150,
    "kind": "literal",
    "value": "'next'",
    "role": "compare",
@@ -26805,14 +26953,14 @@
    "source": "if used in ('init', 'next', 'sees'):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:132:literal:'next'",
+   "key": "lgref/bench/gdl_valid.py:150:literal:'next'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 132,
+   "line": 150,
    "kind": "literal",
    "value": "'sees'",
    "role": "compare",
@@ -26820,14 +26968,14 @@
    "source": "if used in ('init', 'next', 'sees'):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:132:literal:'sees'",
+   "key": "lgref/bench/gdl_valid.py:150:literal:'sees'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 139,
+   "line": 157,
    "kind": "literal",
    "value": "1",
    "role": "compare",
@@ -26835,14 +26983,14 @@
    "source": "if len(sizes) > 1 and name not in ARITIES:",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:139:literal:1",
+   "key": "lgref/bench/gdl_valid.py:157:literal:1",
    "cls": "structural",
    "note": "a uniqueness or one-element test",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 155,
+   "line": 173,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -26850,14 +26998,14 @@
    "source": "for (other, denied), i in sorted(used.items(), key=lambda x: (x[1], x[0])):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:155:literal:0",
+   "key": "lgref/bench/gdl_valid.py:173:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 155,
+   "line": 173,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -26865,14 +27013,14 @@
    "source": "for (other, denied), i in sorted(used.items(), key=lambda x: (x[1], x[0])):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:155:literal:1",
+   "key": "lgref/bench/gdl_valid.py:173:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 155,
+   "line": 173,
    "kind": "order",
    "value": "sorted(key=...)",
    "role": "order",
@@ -26880,14 +27028,14 @@
    "source": "for (other, denied), i in sorted(used.items(), key=lambda x: (x[1], x[0])):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:155:order:sorted(key=...)",
+   "key": "lgref/bench/gdl_valid.py:173:order:sorted(key=...)",
    "cls": "structural",
    "note": "a canonical or reporting order (sorted by content); never decides a value",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 158,
+   "line": 176,
    "kind": "literal",
    "value": "0",
    "role": "subscript",
@@ -26895,14 +27043,14 @@
    "source": "for (name, about), i in sorted(known.items(), key=lambda x: (x[1], x[0])):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:158:literal:0",
+   "key": "lgref/bench/gdl_valid.py:176:literal:0",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 158,
+   "line": 176,
    "kind": "literal",
    "value": "1",
    "role": "subscript",
@@ -26910,14 +27058,14 @@
    "source": "for (name, about), i in sorted(known.items(), key=lambda x: (x[1], x[0])):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:158:literal:1",
+   "key": "lgref/bench/gdl_valid.py:176:literal:1",
    "cls": "structural",
    "note": "an index into a GDL term or list (a position, e.g. the move of does(R, M))",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 158,
+   "line": 176,
    "kind": "order",
    "value": "sorted(key=...)",
    "role": "order",
@@ -26925,14 +27073,29 @@
    "source": "for (name, about), i in sorted(known.items(), key=lambda x: (x[1], x[0])):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:158:order:sorted(key=...)",
+   "key": "lgref/bench/gdl_valid.py:176:order:sorted(key=...)",
    "cls": "structural",
    "note": "a canonical or reporting order (sorted by content); never decides a value",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 168,
+   "line": 186,
+   "kind": "literal",
+   "value": "'not'",
+   "role": "compare",
+   "function": "faults",
+   "source": "positive = [goal for goal in way if _name(goal) != 'not']",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:186:literal:'not'",
+   "cls": "structural",
+   "note": "a GDL keyword: part of the language, not a setting",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 188,
    "kind": "literal",
    "value": "'distinct'",
    "role": "compare",
@@ -26940,14 +27103,44 @@
    "source": "given = set(_args(head)).union(*(_args(g) for g in positive if g not in back and _name(g) != 'distinct'))",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:168:literal:'distinct'",
+   "key": "lgref/bench/gdl_valid.py:188:literal:'distinct'",
    "cls": "structural",
    "note": "a GDL keyword: part of the language, not a setting",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 176,
+   "line": 190,
+   "kind": "literal",
+   "value": "'an argument of %s may grow without end'",
+   "role": "binop:Mod",
+   "function": "faults",
+   "source": "out += [Fault('recursion', i, 'an argument of %s may grow without end' % used) for used in sorted(grows)]",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:190:literal:'an argument of %s may grow without end'",
+   "cls": "structural",
+   "note": "a name, label, key or format",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 190,
+   "kind": "literal",
+   "value": "'recursion'",
+   "role": "call:Fault",
+   "function": "faults",
+   "source": "out += [Fault('recursion', i, 'an argument of %s may grow without end' % used) for used in sorted(grows)]",
+   "ran": true,
+   "function_ran": true,
+   "key": "lgref/bench/gdl_valid.py:190:literal:'recursion'",
+   "cls": "structural",
+   "note": "a name, label, key or format",
+   "record": ""
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "line": 194,
    "kind": "default",
    "value": "'the description'",
    "role": "default",
@@ -26955,14 +27148,14 @@
    "source": "def require(forms, what='the description'):",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:176:default:'the description'",
+   "key": "lgref/bench/gdl_valid.py:194:default:'the description'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "line": 198,
+   "line": 216,
    "kind": "literal",
    "value": "'__main__'",
    "role": "compare",
@@ -26970,7 +27163,7 @@
    "source": "if __name__ == '__main__':",
    "ran": true,
    "function_ran": true,
-   "key": "lgref/bench/gdl_valid.py:198:literal:'__main__'",
+   "key": "lgref/bench/gdl_valid.py:216:literal:'__main__'",
    "cls": "structural",
    "note": "a name, label, key or format",
    "record": ""
@@ -50194,48 +50387,48 @@
    ]
   },
   {
-   "key": "lgref/bench/annotation.py:792:default",
+   "key": "lgref/bench/annotation.py:793:default",
    "col": 31,
    "detail": "write_packet",
    "how": [
     "part of",
-    "lgref/bench/annotation.py:792:literal:None"
+    "lgref/bench/annotation.py:793:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/annotation.py:815:default",
+   "key": "lgref/bench/annotation.py:816:default",
    "col": 31,
    "detail": "write_instructions",
    "how": [
     "part of",
-    "lgref/bench/annotation.py:815:literal:None"
+    "lgref/bench/annotation.py:816:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/annotation.py:824:default",
+   "key": "lgref/bench/annotation.py:825:default",
    "col": 14,
    "detail": "main",
    "how": [
     "part of",
-    "lgref/bench/annotation.py:824:literal:None"
+    "lgref/bench/annotation.py:825:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/annotation.py:832:test",
+   "key": "lgref/bench/annotation.py:833:test",
    "col": 3,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/bench/annotation.py:832:literal:'__main__'"
+    "lgref/bench/annotation.py:833:literal:'__main__'"
    ]
   },
   {
-   "key": "lgref/bench/annotation.py:832:compare",
+   "key": "lgref/bench/annotation.py:833:compare",
    "col": 3,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/annotation.py:832:literal:'__main__'"
+    "lgref/bench/annotation.py:833:literal:'__main__'"
    ]
   },
   {
@@ -50815,34 +51008,43 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:82:default",
+   "key": "lgref/bench/gdl_valid.py:85:default",
+   "col": 30,
+   "detail": "_nested_keyword",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:85:default:True"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:94:default",
    "col": 30,
    "detail": "_atoms",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:82:default:False"
+    "lgref/bench/gdl_valid.py:94:default:False"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:176:default",
+   "key": "lgref/bench/gdl_valid.py:194:default",
    "col": 24,
    "detail": "require",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:176:default:'the description'"
+    "lgref/bench/gdl_valid.py:194:default:'the description'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:198:test",
+   "key": "lgref/bench/gdl_valid.py:216:test",
    "col": 3,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:198:literal:'__main__'"
+    "lgref/bench/gdl_valid.py:216:literal:'__main__'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:52:test",
+   "key": "lgref/bench/gdl_valid.py:57:test",
    "col": 7,
    "detail": "If",
    "how": [
@@ -50851,7 +51053,25 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:179:test",
+   "key": "lgref/bench/gdl_valid.py:87:test",
+   "col": 7,
+   "detail": "If",
+   "how": [
+    "structural",
+    "a type, None, name or membership test"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:89:test",
+   "col": 7,
+   "detail": "If",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:89:literal:0"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:197:test",
    "col": 7,
    "detail": "If",
    "how": [
@@ -50860,34 +51080,34 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:198:compare",
+   "key": "lgref/bench/gdl_valid.py:216:compare",
    "col": 3,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:198:literal:'__main__'"
+    "lgref/bench/gdl_valid.py:216:literal:'__main__'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:44:test",
+   "key": "lgref/bench/gdl_valid.py:49:test",
    "col": 19,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:44:literal:0"
+    "lgref/bench/gdl_valid.py:49:literal:0"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:48:test",
+   "key": "lgref/bench/gdl_valid.py:53:test",
    "col": 17,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:48:literal:1"
+    "lgref/bench/gdl_valid.py:53:literal:1"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:54:test",
+   "key": "lgref/bench/gdl_valid.py:59:test",
    "col": 49,
    "detail": "IfExp",
    "how": [
@@ -50896,52 +51116,61 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:59:test",
+   "key": "lgref/bench/gdl_valid.py:64:test",
    "col": 41,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:59:literal:'<='"
+    "lgref/bench/gdl_valid.py:64:literal:'<='"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:67:test",
+   "key": "lgref/bench/gdl_valid.py:89:boolop",
+   "col": 7,
+   "detail": "And",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:89:literal:0"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:91:call",
+   "col": 11,
+   "detail": "next",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:91:literal:1"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:98:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:67:literal:'and'"
+    "its comparisons on line 98"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:86:test",
-   "col": 11,
-   "detail": "If",
-   "how": [
-    "part of",
-    "its comparisons on line 86"
-   ]
-  },
-  {
-   "key": "lgref/bench/gdl_valid.py:94:boolop",
+   "key": "lgref/bench/gdl_valid.py:106:boolop",
    "col": 11,
    "detail": "And",
    "how": [
     "part of",
-    "its comparisons on line 94"
+    "its comparisons on line 106"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:100:test",
+   "key": "lgref/bench/gdl_valid.py:112:test",
    "col": 23,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:100:literal:'knows'"
+    "lgref/bench/gdl_valid.py:112:literal:'knows'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:110:test",
+   "key": "lgref/bench/gdl_valid.py:122:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -50950,34 +51179,34 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:113:test",
+   "key": "lgref/bench/gdl_valid.py:125:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "its comparisons on line 113"
+    "its comparisons on line 125"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:115:test",
+   "key": "lgref/bench/gdl_valid.py:127:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:115:literal:'role'"
+    "lgref/bench/gdl_valid.py:127:literal:'role'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:118:test",
+   "key": "lgref/bench/gdl_valid.py:130:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:118:literal:'?'"
+    "lgref/bench/gdl_valid.py:130:literal:'goal'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:121:test",
+   "key": "lgref/bench/gdl_valid.py:133:test",
    "col": 11,
    "detail": "If",
    "how": [
@@ -50986,7 +51215,7 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:136:call",
+   "key": "lgref/bench/gdl_valid.py:154:call",
    "col": 23,
    "detail": "sorted",
    "how": [
@@ -50995,16 +51224,16 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:139:test",
+   "key": "lgref/bench/gdl_valid.py:157:test",
    "col": 11,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:139:literal:1"
+    "lgref/bench/gdl_valid.py:157:literal:1"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:144:test",
+   "key": "lgref/bench/gdl_valid.py:162:test",
    "col": 14,
    "detail": "While",
    "how": [
@@ -51013,7 +51242,7 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:154:call",
+   "key": "lgref/bench/gdl_valid.py:172:call",
    "col": 22,
    "detail": "sorted",
    "how": [
@@ -51022,61 +51251,61 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:158:call",
+   "key": "lgref/bench/gdl_valid.py:176:call",
    "col": 28,
    "detail": "sorted(key=)",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:158:literal:0"
+    "lgref/bench/gdl_valid.py:176:literal:0"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:158:keyword",
+   "key": "lgref/bench/gdl_valid.py:176:keyword",
    "col": 54,
    "detail": "key",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:158:literal:0"
+    "lgref/bench/gdl_valid.py:176:literal:0"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:53:test",
+   "key": "lgref/bench/gdl_valid.py:58:test",
    "col": 25,
    "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:53:literal:'?'"
+    "lgref/bench/gdl_valid.py:58:literal:'?'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:59:boolop",
+   "key": "lgref/bench/gdl_valid.py:64:boolop",
    "col": 41,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:59:literal:'<='"
+    "lgref/bench/gdl_valid.py:64:literal:'<='"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:67:compare",
-   "col": 11,
-   "detail": "Eq",
+   "key": "lgref/bench/gdl_valid.py:72:test",
+   "col": 41,
+   "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:67:literal:'and'"
+    "lgref/bench/gdl_valid.py:72:literal:'and'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:69:test",
-   "col": 13,
-   "detail": "If",
+   "key": "lgref/bench/gdl_valid.py:89:compare",
+   "col": 19,
+   "detail": "In",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:69:literal:'or'"
+    "lgref/bench/gdl_valid.py:89:literal:0"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:86:compare",
+   "key": "lgref/bench/gdl_valid.py:98:compare",
    "col": 11,
    "detail": "In",
    "how": [
@@ -51085,7 +51314,7 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:94:compare",
+   "key": "lgref/bench/gdl_valid.py:106:compare",
    "col": 11,
    "detail": "In",
    "how": [
@@ -51094,7 +51323,7 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:94:call",
+   "key": "lgref/bench/gdl_valid.py:106:call",
    "col": 42,
    "detail": "any",
    "how": [
@@ -51103,16 +51332,16 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:100:boolop",
+   "key": "lgref/bench/gdl_valid.py:112:boolop",
    "col": 23,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:100:literal:'knows'"
+    "lgref/bench/gdl_valid.py:112:literal:'knows'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:113:compare",
+   "key": "lgref/bench/gdl_valid.py:125:compare",
    "col": 11,
    "detail": "In",
    "how": [
@@ -51121,25 +51350,25 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:115:boolop",
+   "key": "lgref/bench/gdl_valid.py:127:boolop",
    "col": 11,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:115:literal:'role'"
+    "lgref/bench/gdl_valid.py:127:literal:'role'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:118:boolop",
+   "key": "lgref/bench/gdl_valid.py:130:boolop",
    "col": 11,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:118:literal:'?'"
+    "lgref/bench/gdl_valid.py:130:literal:'goal'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:121:call",
+   "key": "lgref/bench/gdl_valid.py:133:call",
    "col": 11,
    "detail": "any",
    "how": [
@@ -51148,61 +51377,16 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:125:test",
+   "key": "lgref/bench/gdl_valid.py:137:test",
    "col": 15,
    "detail": "If",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:125:literal:None"
+    "lgref/bench/gdl_valid.py:137:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:132:test",
-   "col": 15,
-   "detail": "If",
-   "how": [
-    "part of",
-    "lgref/bench/gdl_valid.py:132:literal:'init'"
-   ]
-  },
-  {
-   "key": "lgref/bench/gdl_valid.py:139:boolop",
-   "col": 11,
-   "detail": "And",
-   "how": [
-    "part of",
-    "lgref/bench/gdl_valid.py:139:literal:1"
-   ]
-  },
-  {
-   "key": "lgref/bench/gdl_valid.py:153:boolop",
-   "col": 15,
-   "detail": "Or",
-   "how": [
-    "part of",
-    "its comparisons on line 153"
-   ]
-  },
-  {
-   "key": "lgref/bench/gdl_valid.py:155:call",
-   "col": 34,
-   "detail": "sorted(key=)",
-   "how": [
-    "part of",
-    "lgref/bench/gdl_valid.py:155:literal:0"
-   ]
-  },
-  {
-   "key": "lgref/bench/gdl_valid.py:155:keyword",
-   "col": 59,
-   "detail": "key",
-   "how": [
-    "part of",
-    "lgref/bench/gdl_valid.py:155:literal:0"
-   ]
-  },
-  {
-   "key": "lgref/bench/gdl_valid.py:156:test",
+   "key": "lgref/bench/gdl_valid.py:141:test",
    "col": 15,
    "detail": "If",
    "how": [
@@ -51211,133 +51395,214 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:163:test",
+   "key": "lgref/bench/gdl_valid.py:144:test",
    "col": 15,
    "detail": "If",
    "how": [
     "part of",
-    "its comparisons on line 163"
+    "lgref/bench/gdl_valid.py:144:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:59:compare",
+   "key": "lgref/bench/gdl_valid.py:150:test",
+   "col": 15,
+   "detail": "If",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:150:literal:'init'"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:157:boolop",
+   "col": 11,
+   "detail": "And",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:157:literal:1"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:171:boolop",
+   "col": 15,
+   "detail": "Or",
+   "how": [
+    "part of",
+    "its comparisons on line 171"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:173:call",
+   "col": 34,
+   "detail": "sorted(key=)",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:173:literal:0"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:173:keyword",
+   "col": 59,
+   "detail": "key",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:173:literal:0"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:174:test",
+   "col": 15,
+   "detail": "If",
+   "how": [
+    "structural",
+    "a truth or emptiness test of a computed value"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:181:test",
+   "col": 15,
+   "detail": "If",
+   "how": [
+    "part of",
+    "its comparisons on line 181"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:64:compare",
    "col": 69,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:59:literal:'<='"
+    "lgref/bench/gdl_valid.py:64:literal:'<='"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:69:compare",
-   "col": 13,
+   "key": "lgref/bench/gdl_valid.py:72:compare",
+   "col": 41,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:69:literal:'or'"
+    "lgref/bench/gdl_valid.py:72:literal:'and'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:71:test",
-   "col": 13,
-   "detail": "If",
+   "key": "lgref/bench/gdl_valid.py:73:test",
+   "col": 15,
+   "detail": "IfExp",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:71:literal:'distinct'"
+    "lgref/bench/gdl_valid.py:73:literal:'or'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:100:compare",
+   "key": "lgref/bench/gdl_valid.py:91:test",
+   "col": 91,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:91:literal:1"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:112:compare",
    "col": 23,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:100:literal:'knows'"
+    "lgref/bench/gdl_valid.py:112:literal:'knows'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:115:compare",
+   "key": "lgref/bench/gdl_valid.py:127:compare",
    "col": 11,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:115:literal:'role'"
+    "lgref/bench/gdl_valid.py:127:literal:'role'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:118:compare",
+   "key": "lgref/bench/gdl_valid.py:130:compare",
    "col": 11,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:118:literal:'?'"
+    "lgref/bench/gdl_valid.py:130:literal:'goal'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:118:compare",
+   "key": "lgref/bench/gdl_valid.py:130:compare",
    "col": 30,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:118:literal:'?'"
+    "lgref/bench/gdl_valid.py:130:literal:'goal'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:125:compare",
+   "key": "lgref/bench/gdl_valid.py:137:compare",
    "col": 15,
    "detail": "IsNot",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:125:literal:None"
+    "lgref/bench/gdl_valid.py:137:literal:None"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:132:compare",
+   "key": "lgref/bench/gdl_valid.py:144:boolop",
+   "col": 15,
+   "detail": "And",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:144:literal:None"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:150:compare",
    "col": 15,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:132:literal:'init'"
+    "lgref/bench/gdl_valid.py:150:literal:'init'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:134:test",
+   "key": "lgref/bench/gdl_valid.py:152:test",
    "col": 17,
    "detail": "If",
    "how": [
     "part of",
-    "its comparisons on line 134"
+    "its comparisons on line 152"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:139:compare",
+   "key": "lgref/bench/gdl_valid.py:157:compare",
    "col": 11,
    "detail": "Gt",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:139:literal:1"
+    "lgref/bench/gdl_valid.py:157:literal:1"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:139:compare",
+   "key": "lgref/bench/gdl_valid.py:157:compare",
    "col": 30,
    "detail": "NotIn",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:139:literal:1"
+    "lgref/bench/gdl_valid.py:157:literal:1"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:146:test",
+   "key": "lgref/bench/gdl_valid.py:164:test",
    "col": 19,
    "detail": "If",
    "how": [
     "part of",
-    "its comparisons on line 146"
+    "its comparisons on line 164"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:153:compare",
+   "key": "lgref/bench/gdl_valid.py:171:compare",
    "col": 15,
    "detail": "Eq",
    "how": [
@@ -51346,7 +51611,7 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:153:compare",
+   "key": "lgref/bench/gdl_valid.py:171:compare",
    "col": 31,
    "detail": "In",
    "how": [
@@ -51355,7 +51620,7 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:156:boolop",
+   "key": "lgref/bench/gdl_valid.py:174:boolop",
    "col": 15,
    "detail": "And",
    "how": [
@@ -51364,7 +51629,7 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:163:compare",
+   "key": "lgref/bench/gdl_valid.py:181:compare",
    "col": 15,
    "detail": "In",
    "how": [
@@ -51373,43 +51638,61 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:167:test",
-   "col": 45,
-   "detail": "comprehension-if",
-   "how": [
-    "structural",
-    "a truth or emptiness test of a computed value"
-   ]
-  },
-  {
-   "key": "lgref/bench/gdl_valid.py:71:compare",
-   "col": 13,
-   "detail": "NotIn",
+   "key": "lgref/bench/gdl_valid.py:73:compare",
+   "col": 15,
+   "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:71:literal:'distinct'"
+    "lgref/bench/gdl_valid.py:73:literal:'or'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:95:boolop",
+   "key": "lgref/bench/gdl_valid.py:107:boolop",
    "col": 8,
    "detail": "Or",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:95:literal:'not'"
+    "lgref/bench/gdl_valid.py:107:literal:'not'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:119:boolop",
-   "col": 25,
+   "key": "lgref/bench/gdl_valid.py:130:boolop",
+   "col": 61,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:119:literal:100"
+    "lgref/bench/gdl_valid.py:130:literal:'goal'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:134:compare",
+   "key": "lgref/bench/gdl_valid.py:140:test",
+   "col": 70,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:140:literal:'knows'"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:144:compare",
+   "col": 15,
+   "detail": "IsNot",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:144:literal:None"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:144:compare",
+   "col": 44,
+   "detail": "In",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:144:literal:None"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:152:compare",
    "col": 17,
    "detail": "NotIn",
    "how": [
@@ -51418,7 +51701,7 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:146:compare",
+   "key": "lgref/bench/gdl_valid.py:164:compare",
    "col": 19,
    "detail": "NotIn",
    "how": [
@@ -51427,8 +51710,17 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:166:test",
-   "col": 80,
+   "key": "lgref/bench/gdl_valid.py:186:test",
+   "col": 48,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:186:literal:'not'"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:187:test",
+   "col": 49,
    "detail": "comprehension-if",
    "how": [
     "structural",
@@ -51436,93 +51728,183 @@
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:87:compare",
+   "key": "lgref/bench/gdl_valid.py:189:test",
+   "col": 77,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "its comparisons on line 189"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:190:call",
+   "col": 99,
+   "detail": "sorted",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:190:literal:'an argument of %s may grow without end'"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:99:compare",
    "col": 40,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:87:literal:'not'"
+    "lgref/bench/gdl_valid.py:99:literal:'not'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:95:boolop",
+   "key": "lgref/bench/gdl_valid.py:107:boolop",
    "col": 8,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:95:literal:'not'"
+    "lgref/bench/gdl_valid.py:107:literal:'not'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:119:compare",
-   "col": 47,
-   "detail": "LtE",
+   "key": "lgref/bench/gdl_valid.py:131:boolop",
+   "col": 16,
+   "detail": "Or",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:119:literal:100"
+    "lgref/bench/gdl_valid.py:131:literal:'?'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:168:test",
-   "col": 71,
-   "detail": "comprehension-if",
+   "key": "lgref/bench/gdl_valid.py:140:compare",
+   "col": 70,
+   "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:168:literal:'distinct'"
+    "lgref/bench/gdl_valid.py:140:literal:'knows'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:87:compare",
+   "key": "lgref/bench/gdl_valid.py:186:compare",
+   "col": 48,
+   "detail": "NotEq",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:186:literal:'not'"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:189:boolop",
+   "col": 77,
+   "detail": "And",
+   "how": [
+    "part of",
+    "its comparisons on line 189"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:99:compare",
    "col": 51,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:87:literal:'not'"
+    "lgref/bench/gdl_valid.py:99:literal:'not'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:95:compare",
+   "key": "lgref/bench/gdl_valid.py:107:compare",
    "col": 8,
    "detail": "Eq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:95:literal:'not'"
+    "lgref/bench/gdl_valid.py:107:literal:'not'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:95:compare",
+   "key": "lgref/bench/gdl_valid.py:107:compare",
    "col": 33,
    "detail": "In",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:95:literal:'not'"
+    "lgref/bench/gdl_valid.py:107:literal:'not'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:168:boolop",
-   "col": 71,
+   "key": "lgref/bench/gdl_valid.py:131:boolop",
+   "col": 43,
    "detail": "And",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:168:literal:'distinct'"
+    "lgref/bench/gdl_valid.py:131:literal:'?'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:168:compare",
-   "col": 71,
+   "key": "lgref/bench/gdl_valid.py:188:test",
+   "col": 75,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:188:literal:'distinct'"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:189:compare",
+   "col": 96,
+   "detail": "NotIn",
+   "how": [
+    "structural",
+    "an equality or membership test of computed values (identity, not a threshold)"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:131:compare",
+   "col": 87,
+   "detail": "LtE",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:131:literal:'?'"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:188:boolop",
+   "col": 75,
+   "detail": "And",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:188:literal:'distinct'"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:82:test",
+   "col": 45,
+   "detail": "comprehension-if",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:82:literal:'distinct'"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:188:compare",
+   "col": 75,
    "detail": "NotIn",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:168:literal:'distinct'"
+    "lgref/bench/gdl_valid.py:188:literal:'distinct'"
    ]
   },
   {
-   "key": "lgref/bench/gdl_valid.py:168:compare",
-   "col": 89,
+   "key": "lgref/bench/gdl_valid.py:188:compare",
+   "col": 93,
    "detail": "NotEq",
    "how": [
     "part of",
-    "lgref/bench/gdl_valid.py:168:literal:'distinct'"
+    "lgref/bench/gdl_valid.py:188:literal:'distinct'"
+   ]
+  },
+  {
+   "key": "lgref/bench/gdl_valid.py:82:compare",
+   "col": 45,
+   "detail": "NotIn",
+   "how": [
+    "part of",
+    "lgref/bench/gdl_valid.py:82:literal:'distinct'"
    ]
   },
   {
@@ -57848,92 +58230,99 @@
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "_name",
-   "line": 43,
-   "end": 44,
+   "line": 48,
+   "end": 49,
    "sha256_16": "33f3512ac226b9d0"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "_args",
-   "line": 47,
-   "end": 48,
+   "line": 52,
+   "end": 53,
    "sha256_16": "ca7b4e968edf9967"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "variables",
-   "line": 51,
-   "end": 54,
+   "line": 56,
+   "end": 59,
    "sha256_16": "0aeed817dc811ae4"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "_parts",
-   "line": 57,
-   "end": 59,
+   "line": 62,
+   "end": 64,
    "sha256_16": "8eea85714e49a112"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
-   "function": "bound",
-   "line": 62,
-   "end": 73,
-   "sha256_16": "abb94310f682cce8"
+   "function": "alternatives",
+   "line": 67,
+   "end": 75,
+   "sha256_16": "95f43acb9a8749ac"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "unbound",
-   "line": 76,
-   "end": 79,
-   "sha256_16": "c9777fd04b99ee73"
+   "line": 78,
+   "end": 82,
+   "sha256_16": "10e34eed27301902"
+  },
+  {
+   "file": "lgref/bench/gdl_valid.py",
+   "function": "_nested_keyword",
+   "line": 85,
+   "end": 91,
+   "sha256_16": "b2fd609d5accfe06"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "_atoms",
-   "line": 82,
-   "end": 89,
+   "line": 94,
+   "end": 101,
    "sha256_16": "464e03e95c4962ec"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "_denies_formula",
-   "line": 92,
-   "end": 95,
+   "line": 104,
+   "end": 107,
    "sha256_16": "485d28d71afe2663"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "_known",
-   "line": 98,
-   "end": 100,
+   "line": 110,
+   "end": 112,
    "sha256_16": "86b6035768c25291"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "faults",
-   "line": 103,
-   "end": 173,
-   "sha256_16": "97b6c668fb2e71c6"
+   "line": 115,
+   "end": 191,
+   "sha256_16": "aa61e5a389c4782b"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "require",
-   "line": 176,
-   "end": 182,
+   "line": 194,
+   "end": 200,
    "sha256_16": "3518c5956a64624d"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "reached",
-   "line": 142,
-   "end": 149,
+   "line": 160,
+   "end": 167,
    "sha256_16": "167b4ee797b9687e"
   },
   {
    "file": "lgref/bench/gdl_valid.py",
    "function": "leads_back",
-   "line": 152,
-   "end": 153,
+   "line": 170,
+   "end": 171,
    "sha256_16": "3612fe655d463f09"
   },
   {

@@ -159,7 +159,7 @@ ITEMS = [
     (O, 'if len(rule) == 2 and set(rule[1][1:]) == set(_cases(size)):', {'2': s(FORM + ': a head without a condition')}),
     (O, 'if len(ways) > 1 or any(made & other and len(other) >= len(made) for other in found if other != made):', {
         '1': s(ONE)}),
-    (O, "return [f[0] == '<=' and any(not (isinstance(g, tuple) and g[0] in tables and g[1].startswith('?')) for g in f[2:])", {
+    (O, "return [f[0] == '<=' and any(not _names_range(g, tables) for g in f[2:])", {
         '2': s(FORM + ': where the conditions of a rule begin')}),
     (O, 'NAMED = 0.2', {'0.2': ('varied', 'part of choice:o_read_names', RUN, '')}),
     (O, 'more = {forms[defs[name][0]][2][0] for name in denied if len(defs.get(name, ())) == 1 and len(', {
@@ -241,10 +241,9 @@ ITEMS = [
     (O, 'elif len(rules) == 1 and len(whole[rules[0]]) == 3:', {
         '1': s('another name has one rule'), '3': s(FORM + ': a rule with one condition')}),
     # valid GDL, tables and messages (2026-12-27, #663)
-    (ME, 'return v23_order.with_twins(out, v23_order.with_most_users(out, handed, nodes), nodes, copies=False,', {'False': s(KEYWORD)}),
+    (ME, 'return v23_order.with_twins(out, v23_order.with_handed(out, handed, nodes), nodes, copies=False,', {'False': s(KEYWORD)}),
     (O, "if f[0] != '<=' or name(f[1]) != 'legal' or len(f) < 4:", {'4': s(FORM + ': a rule with two conditions or more')}),
-    (O, 'if len(rules) != 1 or used[q] != 1 or not mine or any(', {'1': s(ONE)}),
-    (O, 'if whole and not (len(use) == 1 and all(s in helper and len(by[s].raw) == 3 for s in use)):', {
+    (O, 'if whole and not (len(use) == 1 and all(s in helper and len(by[s].raw) == 3', {
         '1': part('o_with_their_users'), '3': s(FORM + ': a rule with one condition')}),
     (O, 'single[head[0]].add(not body and len(head) == 2 and not _variables(head, set()))', {
         '2': s(FORM + ': a relation of one argument')}),
@@ -253,8 +252,16 @@ ITEMS = [
     (O, 'leave = [frozenset(d) for (home, _to), d in leave.items() if len(home - gone[home]) > 1]', {'1': part('o_strangers_home')}),
     (O, 'while users and len(home) == 1 and not d <= facts:', {'1': s(ONE)}),
     (O, 'if len(d) > 1:', {'1': s('no group of one statement is made')}),
-    (O, 'out += [frozenset(d) for d in tables] if g <= facts and len(tables) > 1 and all(len(d) > 1 for d in tables) else [g]', {
+    (O, 'out += [frozenset(d) for d in tables] if g <= facts and len(tables) > 1 and all(len(d) > 1 for d in tables) \\', {
         '1': s('more than one table, and no group of one statement is made')}),
+    # the last review (2026-12-28)
+    (O, 'if a[0] == b[0] or len(a) == 2:', {'2': s(FORM + ': a term of one argument, where there is no order')}),
+    (O, 'best = {0: (0, 0)}', {'0': s('no argument is paired yet and no leaf agrees')}),
+    (O, 'if not done >> k & 1:', {'1': s('one bit for each argument that is paired')}),
+    (O, 'after[done | 1 << k] = max(got, after.get(done | 1 << k, got))', {'1': s('one bit for each argument that is paired')}),
+    (O, "to = {g[0] for g in f[2:] if g[1:] == (who, move) and g[0].startswith('r:') and used[g[0]] == 1 and listed(g[0])}", {'1': s(ONE)}),
+    (O, 'if len(to) == 1 and len(to[0]) > 1:', {'1': s('a group of two or more: two rules that are both alone are not joined')}),
+    (O, 'single = {s for g in grouping.groups if len(g) == 1 for s in g}', {'1': s('a statement alone')}),
 ]
 
 

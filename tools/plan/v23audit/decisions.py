@@ -67,7 +67,7 @@ TABLE = {
     'lgref/bench/methods.py:899:True': (N, "V2.2's round 5 and pure-only rules are on (set-aside path)", '',
                                         D22 + '## Amendment 8'),
     'lgref/bench/methods.py:900:True': (N, "V2.2's round 6 is on (set-aside path)", '', D22 + '## Amendment 9'),
-    'lgref/bench/methods.py:1466:0': (S, SEED, '', ''),
+    'lgref/bench/methods.py:1467:0': (S, SEED, '', ''),
     # ---- lgref/identify/clauses.py
     'lgref/identify/clauses.py:83': (S, ARITY + ' (knows/2, knows/3)', '', ''),
     'lgref/identify/clauses.py:156:2': (S, ARITY + ' (a rule has a head and a body)', '', ''),
@@ -250,7 +250,7 @@ TABLE.update({
     'lgref/identify/v2.py:471:3': (S, ARITY, '', ''),
     'lgref/identify/v2.py:530:2': (S, UNIQUE + ' (one action or several; choice:o_family_one_action)', '', ''),
     'lgref/identify/v2.py:487:3': (S, ARITY, '', ''),
-    'lgref/bench/methods.py:1238:0': (S, SEED, '', ''),
+    'lgref/bench/methods.py:1239:0': (S, SEED, '', ''),
     'lgref/identify/v2.py:457:3': (S, ARITY, '', ''),
     'lgref/identify/v2.py:519:2': (S, ARITY + ' (a rule with a body)', '', ''),
     'lgref/identify/v2.py:1291:1': (S, UNIQUE, '', ''),
@@ -571,9 +571,9 @@ NODE_LINES = {
     'lgref/identify/louvain.py:37': ('structural', "networkx's step, unchanged: a node moves only where the gain is larger, neighbours in the graph's order"),
     'lgref/identify/louvain.py:39': ('structural', "networkx's step, unchanged: a node moves only where the gain is larger, neighbours in the graph's order"),
     'lgref/identify/louvain.py:78': ('structural', "networkx's stopping rule, unchanged; its threshold is varied"),
-    'lgref/bench/methods.py:1297': ('structural', 'one set of equal statements for each original; only asked whether any of '
+    'lgref/bench/methods.py:1298': ('structural', 'one set of equal statements for each original; only asked whether any of '
                                     'them qualifies, so their order does not matter'),
-    'lgref/bench/methods.py:1308': ('part of', 'choice:o_within_their_user'),
+    'lgref/bench/methods.py:1309': ('part of', 'choice:o_within_their_user'),
     'lgref/identify/cluster.py:515': ('structural', 'fills a set from every statement: no order'),
     'lgref/identify/v2.py:688': ('part of', 'choice:o_parts_floor'),
     'lgref/identify/v23.py:490': _IDX,

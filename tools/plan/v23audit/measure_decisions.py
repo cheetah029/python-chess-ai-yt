@@ -11,11 +11,13 @@ IDX = 'an index into a job tuple or a record field position'
 ZERO = 'start of a sum or a maximum'
 TABLE = {
     # the GDL checker (#663): called by the loader and by every rewording; it refuses, it measures nothing
-    B + 'gdl_valid.py:32': (S, "how many arguments GDL's keywords take", '', ''),
-    B + 'gdl_valid.py:33': (S, "how many arguments GDL's keywords take", '', ''),
-    B + 'gdl_valid.py:82': (S, 'an option of a recursive function: not yet inside a `~`', '', ''),
-    B + 'gdl_valid.py:119': (S, 'GDL: a goal value is a whole number from 0 to 100', '', ''),
-    B + 'gdl_valid.py:139': (S, UNIQ, '', ''),
+    B + 'gdl_valid.py:35': (S, "how many arguments GDL's keywords take", '', ''),
+    B + 'gdl_valid.py:36': (S, "how many arguments GDL's keywords take", '', ''),
+    B + 'gdl_valid.py:94': (S, 'an option of a recursive function: not yet inside a `~`', '', ''),
+    B + 'gdl_valid.py:85': (S, 'an option of a recursive function: the term itself, not a part of it', '', ''),
+    B + 'gdl_valid.py:91': (S, 'an option of a recursive function: a part of the term', '', ''),
+    B + 'gdl_valid.py:131': (S, 'GDL: a goal value is a whole number from 0 to 100', '', ''),
+    B + 'gdl_valid.py:157': (S, UNIQ, '', ''),
     B + 'ablation_metrics.py:131': (S, 'a one-move joint action is named by its move', '', ''),
     B + 'ablation_metrics.py:164': (S, 'entropy needs more than one share', '', ''),
     B + 'ablation_metrics.py:171': (S, ZERO, '', ''),

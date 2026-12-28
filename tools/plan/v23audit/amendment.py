@@ -107,7 +107,8 @@ AMENDMENT = {
         V, ((O, '_agreement'),),
         'two conclusions agree by the share of places with the same name, or a variable in both; every place '
         'counts the same',
-        ['variables do not agree', 'only the name concluded about counts'],
+        ['variables do not agree', 'only the name concluded about counts', 'place by place also for two different names (until '
+         '2026-12-28: the order of a helper\'s arguments counted in 2 of 71 random games)'],
         evidence=('heads_no_variables', 'heads_name_only')),
     'choice:o_still_tied_joins_all': _d(
         V, ((V2, 'attach'),),
@@ -312,7 +313,8 @@ AMENDMENT = {
          'loses two deletion rules)', 'not if they are a group of their own'],
         record=NEW, limits='some authors of answer sheets make "the two players" a rule of its own'),
     'choice:o_strangers_home': _d(
-        V, ((O, 'strangers_home'), (O, 'range_tables'), (O, '_single_tables'), (O, 'conditioned'), (O, '_uses'), (O, '_mere_names'), (O, '_calls'), (O, '_defines')),
+        V, ((O, 'strangers_home'), (O, 'range_tables'), (O, '_single_tables'), (O, 'conditioned'), (O, '_names_range'),
+            (O, '_gives'), (O, '_uses'), (O, '_mere_names'), (O, '_calls'), (O, '_defines')),
         'a helper its group neither uses nor serves goes to the group with more than half of its users, or to a table of '
         'its own; mere names are seen through. A table goes by definitions: each that uses it has one vote',
         ['it stays (until 4706df0)', 'names count as users (shared conditions worse)', 'names with constants seen through '
@@ -324,6 +326,11 @@ AMENDMENT = {
          'tables leave only if more than one rule stays (peg_solitaire unfold_cases .922 for .974)', 'conditions that only name '
          'a range read nowhere (8 of 24 rewordings worse)', 'role(P) read nowhere (dropthree -.10)'],
         record=NEW, limits='found on Royal Chess; the answer sheets of the shogis and the krieg games support its moves'),
+    'choice:o_lone_records': _d(
+        V, ((O, 'lone_records'),),
+        'a `next` rule alone in its group goes to the one group that reads its fluent',
+        ['it stays alone (until 2026-12-28)'],
+        record=NEW, limits='acts on no development input (0 of 1,620); found on a hand-made game'),
     'choice:o_messages': _d(
         V, ((O, 'messages'),),
         'what the players are told, said by two rules or more, is one group; a message stays if its going would leave one '
@@ -332,10 +339,11 @@ AMENDMENT = {
          '(montyhall .617 to .582 and a group of one statement)', 'from three on (no development game has three: as before)'],
         record=NEW, limits='three AI readers were divided, two to one; the four games ask one question'),
     'choice:o_permissions': _d(
-        V, ((O, 'permissions'),),
+        V, ((O, 'permissions'), (O, 'with_handed')),
         'moves that a relation lists, before one `legal` rule forbids some, are read as `legal` rules; that rule goes with '
         'what forbids them',
-        ['read as any helper (until 2026-12-27: Royal Chess has all moves in one group)'],
+        ['read as any helper (until 2026-12-27: Royal Chess has all moves in one group)', 'the last of several lists only (until '
+         '2026-12-28: the order of statements counted)', 'every use of the list dropped (questions asked of it lost)'],
         record=NEW, limits='only Royal Chess is written so'),
     'choice:o_serve': _d(
         V, ((O, 'serve'),),
