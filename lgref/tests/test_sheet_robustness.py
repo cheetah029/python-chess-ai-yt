@@ -47,3 +47,18 @@ def test_leave_out_and_summary():
     s = sr.summary(3, [-1, 0, 2, 4])
     assert (s['margin'], s['low'], s['high'], s['keeps_sign']) == (3, -1, 4, 0.5)
     assert sr.summary(0, [0, 0, 1, -1])['keeps_sign'] == 0.5
+
+
+def test_a_rule_left_out_takes_its_statements_along():
+    both = A | B
+    assert sr.without_rule({0: A, 1: B, 2: both}, 'a') == {1: B, 2: B}
+
+
+def test_the_declared_reading():
+    part = {'margin': 4, 'noise 0.1': {'keeps_sign': 0.95}, 'rule_out': [1, 5], 'game_out': [2, 6]}
+    assert sr.holds(part) is True
+    assert sr.holds(dict(part, **{'noise 0.1': {'keeps_sign': 0.94}})) is False
+    assert sr.holds(dict(part, rule_out=[0, 5])) is False and sr.holds(dict(part, game_out=[-1, 6])) is False
+    less = {'margin': -4, 'noise 0.1': {'keeps_sign': 1.0}, 'rule_out': [-5, -1], 'game_out': None}
+    assert sr.holds(less) is True
+    assert sr.holds(dict(part, margin=0)) is None

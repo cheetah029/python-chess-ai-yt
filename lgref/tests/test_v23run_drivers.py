@@ -40,3 +40,41 @@ def test_the_run_starts_only_at_the_frozen_commit_and_declaration():
     for name in ('stream.sh', 'start_all.sh', 'score.sh'):
         assert 'check_start' in _read(name), name
     assert 'property_mini gardner_minichess yahtzee' in _read('start_all.sh')
+
+
+def _git(at, *args):
+    import subprocess
+    return subprocess.run(('git', '-C', str(at), '-c', 'user.name=t', '-c', 'user.email=t@example.com') + args, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def test_the_start_gate_passes_only_at_the_frozen_commit_and_its_declaration(tmp_path):
+    """A commit cannot name itself, so before 2026-12-28 the gate could never pass once the declaration was a tracked file."""
+    import subprocess
+    code, declared = tmp_path / 'code', 'docs/paper-a/heldout-final-run.md'
+    (code / 'docs/paper-a').mkdir(parents=True)
+    (code / 'method.py').write_text('a = 1\n')
+    (code / declared).write_text('Frozen commit: none\n')
+    _git(tmp_path, 'init', '-q', str(code))
+    _git(code, 'add', '-A')
+    _git(code, 'commit', '-qm', 'frozen')
+    frozen = _git(code, 'rev-parse', 'HEAD')
+
+    def gate():
+        got = subprocess.run(['bash', '-c', 'source %s/common.sh; check_start && echo PASSED' % HERE], capture_output=True, text=True,
+                             env=dict(os.environ, R=str(tmp_path), FROZEN=frozen))
+        return got.stdout.strip()
+    assert 'does not name FROZEN' in gate()
+    (code / declared).write_text('Frozen commit: %s\n' % frozen)
+    assert 'local edits' in gate()
+    _git(code, 'commit', '-qam', 'declared')
+    assert gate() == 'PASSED' and gate() == 'PASSED'                # and again with its own output folder
+    (tmp_path / 'out' / 'FROZEN').write_text('another\n')
+    assert 'another frozen commit' in gate()
+    (tmp_path / 'out' / 'FROZEN').unlink()
+    (tmp_path / 'out' / 'disp_nim_lgref_v23.json').write_text('{}')
+    assert 'nobody knows which commit' in gate()
+    (tmp_path / 'out' / 'disp_nim_lgref_v23.json').unlink()
+    (code / 'method.py').write_text('a = 2\n')
+    _git(code, 'commit', '-qam', 'method changed')
+    assert 'more than the declaration' in gate()

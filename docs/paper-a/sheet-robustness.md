@@ -24,6 +24,11 @@ held-out games apart:
 of the draws at 10% and in every leave-one-out. Any other comparison is reported as depending on them. All three
 shares are reported. This is a side result: the three-part verdict does not change, whatever comes out.
 
+**The tool brought in line, 2026-12-28, still before any result was read.** Until then it left out rules only in the removal check, not in the
+pair check, and the reading had to be worked out by hand. Now both checks leave out each rule and each game, the reading above is computed, a
+margin of 0 is reported as "no difference" (there is no sign to keep), and a missing record stops the tool. The declaration above is unchanged. V2.3 is also compared
+with round 12k, as everywhere since that day.
+
 **What it does not cover.** The reference removals stay as written, so a wrongly described rule, or two rules that should be
 one, is not tested. Random mistakes are not the same as a systematic view of what a rule is. The sheets were written by Claude and are
 provisional; only people can check them (the human check, `human-check/README.md`).

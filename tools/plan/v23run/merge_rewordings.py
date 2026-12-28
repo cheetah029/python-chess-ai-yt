@@ -1,0 +1,18 @@
+"""merge_rewordings.py OUT OLD GAMES...: inv_<g>.json for the scorer from the parts of one game, each row with the commit it was made at. For a (method, rewording)
+the newest part wins: repaired cells (invfix_*), the four rewordings read back (inv4_*), repaired games (inv_older_*), V2.3's own (inv23_*), the older
+versions' first runs (OLD/inv_*, without the rows then labelled lgref_v23, which are round 12k's: they are renamed). Counts only, no score is printed."""
+import json,glob,os,sys
+out,old=sys.argv[1],sys.argv[2]
+for g in sys.argv[3:]:
+    rows={};used=[]
+    parts=[(p,None) for p in (os.path.join(old,'inv_%s.json'%g),) if os.path.exists(p) and not glob.glob(os.path.join(out,'inv_older_%s_*.json'%g))]
+    for stem in ('inv_older_%s_*','inv23_%s','inv4_%s_*','invfix_%s_*'): parts+=[(p,stem) for p in sorted(glob.glob(os.path.join(out,stem%g+'.json')))]
+    for p,stem in parts:
+        d=json.load(open(p));used.append(os.path.relpath(p,out));new={}
+        for r in d['rows']:
+            m=r['method']
+            if stem is None and m in('lgref_v23','random_matched_v23'): m='lgref_v23_c3f12k' if m=='lgref_v23' else None
+            if m: new.setdefault((m,r['rewrite']),[]).append(dict(r,method=m,commit=r.get('commit') or d['commit']))
+        rows.update(new)
+    json.dump({'rows':[r for k in sorted(rows) for r in rows[k]],'parts':used,'commit':None},open(os.path.join(out,'inv_%s.json'%g),'w'))
+    print(g,len(rows),'method-rewording pairs from',len(used),'parts')
