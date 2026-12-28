@@ -154,7 +154,10 @@ weakness of the method, not of the text. Found and repaired, each checked on the
 Blind readers of Royal Chess (three AI models; a group is mixed if two say so; rule written before): 4 of 63 groups mixed after the first two repairs, 1 of 73
 after the next three, and that one is repaired: 0 of 74 now by this rule.
 One group is borderline: the moves and captures of a queen in each form, with the two rules that make a knight-form queen invulnerable after a jump. One of three called it
-mixed at first; read again beside the last four groups, two of three did. (.agents/pairfix/V32/readers, V33/readers, V34/readers.) The old text had 0 of 70.
+mixed at first; read again beside the last four groups, two of three did.
+The cause is the rule that the effects of a move stay with it (M112): the knight's group is built the same way, moves, captures and its two rules of
+invulnerability, and two of three accepted it; the rulebook too states invulnerability with the knight's move. Left as it is. Read as V2.3 groups it now, Royal
+Chess has the same 74 groups as when it was read. (.agents/pairfix/V32/readers, V33/readers, V34/readers.) The old text had 0 of 70.
 
 Refused: not reading `role(P)` where it only names the range (dropthree -.10, light_cycles_3p -.01, seed 0); not reading any range (breakthrough5 -.02 and
 light_cycles_3p -.05 on the originals; 8 of 24 rewordings worse, none better; no share of such conditions parts Royal Chess from the games); moving a whole
