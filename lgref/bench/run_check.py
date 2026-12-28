@@ -29,7 +29,9 @@ METHOD = ('lgref/identify', 'lgref/bench/methods.py')       # what decides V2.3'
 MEASURE = ('src/ggp', 'lgref/bench/behaviour.py', 'lgref/bench/probes.py', 'lgref/bench/wellformed.py', 'lgref/bench/ablation_metrics.py',
            'lgref/bench/v22_display.py', 'lgref/bench/interventions.py', 'lgref/bench/experiments.py', 'lgref/bench/equal_count.py')
 #: commits whose measuring code differs from now but gives the same rows, and how that was found out
-SAME_ROWS = {}
+_PLAYED = 'the older versions played again on 2026-12-28 at 28766b2, every row identical (runs/unexamined, "Older records played again")'
+SAME_ROWS = {'1fbe3ec': _PLAYED, '54f70bc': _PLAYED, 'c9fc9fc': _PLAYED, '8ffde86': _PLAYED,
+             '923d581': 'only `experiments.commit` changed since: it looks at src/ too'}
 
 
 def _git(*args):

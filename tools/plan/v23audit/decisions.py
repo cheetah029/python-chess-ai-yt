@@ -208,22 +208,22 @@ TABLE = {
     'lgref/identify/v23.py:315:3': (S, ARITY, '', ''),
     'lgref/identify/v23.py:323:1': (S, 'a stub calls exactly one predicate: ' + UNIQUE, '', ''),
     'lgref/identify/v23.py:340:3': (S, ARITY, '', ''),
-    'lgref/identify/v23.py:440:2': (S, ARITY, '', ''),
-    'lgref/identify/v23.py:444:3': (S, ARITY, '', ''),
-    'lgref/identify/v23.py:521:3': (S, ARITY, '', ''),
-    'lgref/identify/v23.py:531:1': (S, UNIQUE, '', ''),
-    'lgref/identify/v23.py:557:2': (S, ARITY, '', ''),
-    'lgref/identify/v23.py:569:3': (S, ARITY, '', ''),
-    'lgref/identify/v23.py:575:2': (S, ARITY, '', ''),
-    'lgref/identify/v23.py:812:False': (V, "amendment 4's full alias reading (narrow and keyword-only were "
+    'lgref/identify/v23.py:441:2': (S, ARITY, '', ''),
+    'lgref/identify/v23.py:445:3': (S, ARITY, '', ''),
+    'lgref/identify/v23.py:525:3': (S, ARITY, '', ''),
+    'lgref/identify/v23.py:535:1': (S, UNIQUE, '', ''),
+    'lgref/identify/v23.py:561:2': (S, ARITY, '', ''),
+    'lgref/identify/v23.py:573:3': (S, ARITY, '', ''),
+    'lgref/identify/v23.py:579:2': (S, ARITY, '', ''),
+    'lgref/identify/v23.py:821:False': (V, "amendment 4's full alias reading (narrow and keyword-only were "
                                            'compared in amendments 4 and 6)', D23 + '## Amendment 6', ''),
-    'lgref/identify/v23.py:821:1': (S, UNIQUE, '', ''),
-    'lgref/identify/v23.py:824:1': (V, 'an alias has exactly one condition (amendment 4: one-condition aliases; '
+    'lgref/identify/v23.py:830:1': (S, UNIQUE, '', ''),
+    'lgref/identify/v23.py:833:1': (V, 'an alias has exactly one condition (amendment 4: one-condition aliases; '
                                        "amendment 5 compared full A's safeguard)", D23 + '## Amendment 4', ''),
-    'lgref/identify/v23.py:844:True': (S, OVERRIDDEN + ' (p1, p2 are set from the rule set)', '', ''),
-    'lgref/identify/v23.py:922:3': (S, ARITY, '', ''),
-    'lgref/identify/v23.py:990:False': (S, OVERRIDDEN + ' (with_twins=True is passed)', '', ''),
-    'lgref/identify/v23.py:1034:3': (S, ARITY, '', ''),
+    'lgref/identify/v23.py:853:True': (S, OVERRIDDEN + ' (p1, p2 are set from the rule set)', '', ''),
+    'lgref/identify/v23.py:931:3': (S, ARITY, '', ''),
+    'lgref/identify/v23.py:999:False': (S, OVERRIDDEN + ' (with_twins=True is passed)', '', ''),
+    'lgref/identify/v23.py:1043:3': (S, ARITY, '', ''),
     # ---- lgref/identify/v23_lone.py
     'lgref/identify/v23_lone.py:148:1': (N, 'part of the minimum group size 2 (choice:min_group_size)', '', ''),
     'lgref/identify/v23_lone.py:171:1': (V, "12k's second step: the one group that changes a fluent the statement "
@@ -233,12 +233,12 @@ TABLE = {
     'lgref/identify/cluster.py:329:0.0': (S, 'an empty graph has coverage 0', '', ''),
     'lgref/identify/v2.py:1120:1': (S, UNIQUE, '', ''),
     'lgref/identify/v2.py:1123:1': (S, UNIQUE, '', ''),
-    'lgref/identify/v23.py:525': (S, 'the argument positions of a call, taken in pairs', '', ''),
-    'lgref/identify/v23.py:562:0': (S, 'a position index', '', ''),
-    'lgref/identify/v23.py:637:1': (S, UNIQUE, '', ''),
-    'lgref/identify/v23.py:657:1': (S, UNIQUE, '', ''),
-    'lgref/identify/v23.py:985:1': (S, UNIQUE + ' (exactly one twin)', '', ''),
-    'lgref/identify/v23.py:1089:1': (S, 'counting', '', ''),
+    'lgref/identify/v23.py:529': (S, 'the argument positions of a call, taken in pairs', '', ''),
+    'lgref/identify/v23.py:566:0': (S, 'a position index', '', ''),
+    'lgref/identify/v23.py:641:1': (S, UNIQUE, '', ''),
+    'lgref/identify/v23.py:661:1': (S, UNIQUE, '', ''),
+    'lgref/identify/v23.py:994:1': (S, UNIQUE + ' (exactly one twin)', '', ''),
+    'lgref/identify/v23.py:1098:1': (S, 'counting', '', ''),
     'lgref/identify/v23_lone.py:163:1': (N, "12k step 1's 'all users in one group' (choice:12k_users_all_one_group)", '', ''),
     'lgref/identify/v23_lone.py:165:2': (N, 'part of the minimum group size 2 (choice:min_group_size)', '', ''),
 }
@@ -246,7 +246,7 @@ TABLE = {
 AUDIT = 'docs/paper-a/runs/sweep_3c/extra/audit_variants.json# "'
 NEW = 'docs/paper-a/runs/sweep_3c/extra/new_choices.json# "'
 TABLE.update({
-    'lgref/identify/v23.py:713:1': (S, UNIQUE + ' (the readings name more than one action)', '', ''),
+    'lgref/identify/v23.py:722:1': (S, UNIQUE + ' (the readings name more than one action)', '', ''),
     'lgref/identify/v2.py:471:3': (S, ARITY, '', ''),
     'lgref/identify/v2.py:530:2': (S, UNIQUE + ' (one action or several; choice:o_family_one_action)', '', ''),
     'lgref/identify/v2.py:487:3': (S, ARITY, '', ''),
@@ -255,12 +255,12 @@ TABLE.update({
     'lgref/identify/v2.py:519:2': (S, ARITY + ' (a rule with a body)', '', ''),
     'lgref/identify/v2.py:1291:1': (S, UNIQUE, '', ''),
     'lgref/identify/v23.py:382:1': (S, UNIQUE + ' (the callers read the rule differently)', '', ''),
-    'lgref/identify/v23.py:491:2': (S, UNIQUE + ' (the bridge feeds one relation: nothing to choose)', '', ''),
-    'lgref/identify/v23.py:495:1': (S, UNIQUE, '', ''),
-    'lgref/identify/v23.py:1073:1': (S, 'counting', '', ''),
-    'lgref/identify/v23.py:1076:1': (S, UNIQUE, '', ''),
-    'lgref/identify/v23.py:1079:12': (V, 'link weights are rounded to 12 digits before ties are found, as _DIGITS does (6 and 9 change nothing)', AUDIT + 'digits_6"', ''),
-    'lgref/identify/v23.py:1082:1': (S, UNIQUE, '', ''),
+    'lgref/identify/v23.py:495:2': (S, UNIQUE + ' (the bridge feeds one relation: nothing to choose)', '', ''),
+    'lgref/identify/v23.py:499:1': (S, UNIQUE, '', ''),
+    'lgref/identify/v23.py:1082:1': (S, 'counting', '', ''),
+    'lgref/identify/v23.py:1085:1': (S, UNIQUE, '', ''),
+    'lgref/identify/v23.py:1088:12': (V, 'link weights are rounded to 12 digits before ties are found, as _DIGITS does (6 and 9 change nothing)', AUDIT + 'digits_6"', ''),
+    'lgref/identify/v23.py:1091:1': (S, UNIQUE, '', ''),
 })
 # Module constants, by (file, constant name); 'name:value' narrows to one value
 CONSTANTS = {
@@ -386,7 +386,7 @@ CHOICES = {
 NONNUMERIC = {
     'choice:tie_plumbing_lowest_callee': dict(
         cls=N, priority=1,
-        where='lgref/identify/v23.py:1089-1099 (attacher, amendment 2 (a), also twins and aliases)',
+        where='lgref/identify/v23.py:1098-1108 (attacher, amendment 2 (a), also twins and aliases)',
         decides='a set-aside pass-through stub (or twin, or alias) joins the group holding most of its '
                 "callee's statements; on a tie, the group holding the callee statement that comes FIRST in "
                 'the description',
@@ -495,7 +495,7 @@ NONNUMERIC = {
         alternatives=['majority of all callers', 'strongest total edge weight']),
     'choice:plumbing_count_aggregation': dict(
         cls=N, priority=3,
-        where='lgref/identify/v23.py:1089 (attacher)',
+        where='lgref/identify/v23.py:1098 (attacher)',
         decides="a stub's home is chosen by the COUNT of callee statements in a group",
         order='no', exposed='none', record='', earlier='',
         alternatives=['total edge weight', 'share of the group']),
@@ -576,10 +576,10 @@ NODE_LINES = {
     'lgref/bench/methods.py:1309': ('part of', 'choice:o_within_their_user'),
     'lgref/identify/cluster.py:515': ('structural', 'fills a set from every statement: no order'),
     'lgref/identify/v2.py:688': ('part of', 'choice:o_parts_floor'),
-    'lgref/identify/v23.py:490': _IDX,
-    'lgref/identify/v23.py:1058': ('structural', 'each set-aside statement is placed on its own: only statements that '
+    'lgref/identify/v23.py:494': _IDX,
+    'lgref/identify/v23.py:1067': ('structural', 'each set-aside statement is placed on its own: only statements that '
                                   'are not set aside are counted, so the loop order does not matter'),
-    'lgref/identify/v23.py:1080': _MAX,
+    'lgref/identify/v23.py:1089': _MAX,
     'lgref/bench/methods.py:177': ('part of', 'choice:min_group_size'),
     'lgref/bench/methods.py:931': _HOLD, 'lgref/bench/methods.py:940': _HOLD, 'lgref/bench/methods.py:941': _HOLD,
     'lgref/identify/clauses.py:430': _ALL, 'lgref/identify/clauses.py:440': _ALL,
@@ -614,20 +614,20 @@ NODE_LINES = {
     'lgref/identify/v2.py:1478': ('structural', 'only positive weights count'),
     'lgref/identify/v2.py:1481': _MAX,
     'lgref/identify/v2.py:1498': ('part of', 'lgref/identify/v2.py:1421:constant:0.03'),
-    'lgref/identify/v2.py:1533': _IDX, 'lgref/identify/v2.py:1837': _SUB,
+    'lgref/identify/v2.py:1533': _IDX, 'lgref/identify/v2.py:1839': _SUB,
     'lgref/identify/v23.py:165': _ALL, 'lgref/identify/v23.py:243': _ALL, 'lgref/identify/v23.py:269': _IDX,
     'lgref/identify/v23.py:313': ('part of', 'choice:ind_025'),
     'lgref/identify/v23.py:332': _SUB, 'lgref/identify/v23.py:339': ('part of', 'choice:ind_016'),
-    'lgref/identify/v23.py:399': ('part of', 'choice:ind_024'), 'lgref/identify/v23.py:513': ('part of', 'choice:ind_027'),
-    'lgref/identify/v23.py:507': ('part of', 'choice:name_sorted_rewriting'),
-    'lgref/identify/v23.py:458': ('part of', 'choice:ind_019'),
-    'lgref/identify/v23.py:533': _ONE, 'lgref/identify/v23.py:539': ('structural', 'the head must have both positions'),
-    'lgref/identify/v23.py:768': ('part of', 'choice:ind_032'),
-    'lgref/identify/v23.py:820': _IDX, 'lgref/identify/v23.py:873': _IDX,
-    'lgref/identify/v23.py:875': ('part of', 'choice:ind_014'),
-    'lgref/identify/v23.py:971': ('part of', 'choice:class_representative'),
-    'lgref/identify/v23.py:1008': _IDX, 'lgref/identify/v23.py:1226': _IDX, 'lgref/identify/v23.py:1229': _IDX,
-    'lgref/identify/v23.py:1232': _ONE,
+    'lgref/identify/v23.py:399': ('part of', 'choice:ind_024'), 'lgref/identify/v23.py:517': ('part of', 'choice:ind_027'),
+    'lgref/identify/v23.py:511': ('part of', 'choice:name_sorted_rewriting'),
+    'lgref/identify/v23.py:462': ('part of', 'choice:ind_019'),
+    'lgref/identify/v23.py:537': _ONE, 'lgref/identify/v23.py:543': ('structural', 'the head must have both positions'),
+    'lgref/identify/v23.py:777': ('part of', 'choice:ind_032'),
+    'lgref/identify/v23.py:829': _IDX, 'lgref/identify/v23.py:882': _IDX,
+    'lgref/identify/v23.py:884': ('part of', 'choice:ind_014'),
+    'lgref/identify/v23.py:980': ('part of', 'choice:class_representative'),
+    'lgref/identify/v23.py:1017': _IDX, 'lgref/identify/v23.py:1235': _IDX, 'lgref/identify/v23.py:1238': _IDX,
+    'lgref/identify/v23.py:1241': _ONE,
     'lgref/identify/v23_lone.py:126': _SUB, 'lgref/identify/v23_lone.py:164': _ONE,
     'lgref/identify/v23_lone.py:172': _ONE,
 }

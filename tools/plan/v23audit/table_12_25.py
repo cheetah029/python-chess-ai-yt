@@ -83,7 +83,7 @@ ITEMS = [
         '3': s('a rule with one condition: the sign, the head and that condition')}),
     (O, 'if None not in rules.values() and len(set(rules.values())) > 1:', {'1': s('stated for different rules')}),
     (O, 'lost = [m for m in ends if len({e[m] for e in circle}) > 1]', {'1': s('a move in a circle has more than one end')}),
-    (O, 'large = [ks for ks in joined.values() if len(ks) > 1 and sum(len(pieces[k]) for k in ks) >= LARGE]', {
+    (O, 'large = [ks for ks in joined.values() if len(ks) > 1 and sum(len(pieces[k]) for k in ks) >= JOINED]', {
         '1': s('a piece that nothing joins stays, whatever its size')}),
     (O, 'homes = [g for g in groups if len(g) > 1 and g & ends]', {'1': s(MANY)}),
     (O, 'if len(homes) != 1:', {'1': s(ONE)}),
@@ -269,6 +269,16 @@ ITEMS = [
     (O, 'PAIRED = 12', {'12': s('decides only the time: both ways of pairing give the same numbers (180 random pairs)')}),
     (O, 'pairs = [ways[min(e), max(e)] for e in nx.max_weight_matching(net, maxcardinality=True)]', {
         'True': s('every argument must be paired: False leaves some out and miscounts the leaves (810 of 1,000 random pairs; True: 0)')}),
+    (O, 'JOINED = 25', {'25': ('varied', 'the size below which the pieces of a divided group are joined again: 20, 22, 25, 27, 28 and 30 on Royal Chess '
+                                         '(25 and 27: the endgame rule as the rulebook has it); 0 of 1,620 development runs change, one game reaches the step',
+                               'docs/paper-a/runs/unexamined/README.md', '')}),
+    (O, "less = {forms.get(form(n.raw[:k] + n.raw[k + 1:])) for k in range(2, len(n.raw)) if n.raw[k][0] != 'does'} - {None}", {
+        '2': s('the conditions of a rule begin after `<=` and the head')}),
+    (O, 'return found[0] if len(found) == 1 else None', {'1': s(ONE)}),
+    (O, 'go = [d for name, d in defs.items() if len(d) > 1 and d <= facts and d < g and use[name] - d and not use[name] & g - d]', {
+        '1': s('a table has two facts or more, as in the rest of the step')}),
+    (O, 'if go and len(left) > 1 and not left <= facts:', {'1': s('nobody is left alone')}),
+    (V23, 'def _rule_fluent_flow(work, views, plumbing=None, again=False):', {'False': s('the first pass; the later ones say so')}),
 ]
 
 

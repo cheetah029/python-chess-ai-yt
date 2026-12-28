@@ -1,7 +1,7 @@
 # What had been left alone, examined (V2.3 after its second freeze was lifted; #648, #660)
 
 **Names used here.** 12k was frozen first (2026-12-22, e3e9d35). The order-free version was frozen second (2026-12-26, 06:20, method 4706df0) and
-unfrozen the same day; it is "the version of the second freeze" below. The final method is 3a4bb62.
+unfrozen the same day; it is "the version of the second freeze" below. The final method is 13c567c.
 
 V2.3 was frozen again on 2026-12-26 at 06:20 (ad43cf8) and unfrozen at 12:23 by the user, before any test or held-out result of
 the runs was read. The reason: two Royal Chess groups were known to be mixed, nobody had asked why, and when asked, the
@@ -219,7 +219,7 @@ Haiku) read two whole groupings side by side, told nothing about versions: V2.3 
 |---|---|---|---|---|---|
 | V2.3 before these repairs (3a4bb62) | 74 | 6,364 | 1,384 | .344 | .385 |
 | V2.3 with the first repairs, piece 27 included (923d581) | 76 | 6,453 | 985 | .352 | .401 |
-| **V2.3, final** | @@ROYAL@@ |
+| **V2.3, final** | 72 | 6,280 | 1,120 | .343 | .374 |
 | 12k | 41 | 7,101 | 5,100 | .343 | .287 |
 | C3F | 40 | 7,117 | 5,612 | .339 | .279 |
 | V2.2 | 31 | 9,951 | 19,093 | .341 | .252 |
@@ -267,16 +267,19 @@ An independent reviewer read the measuring code, and every step after the freeze
   without a word (`lgref/bench/run_check.py` refuses them now); 12k was not beside V2.3 in the scorer, though promised; the cache of removals did not depend on the reasoner;
 - the answer-sheet check did less than it declares.
 
+**Older records played again.** The removal rows of the older versions on the test and held-out games were made before the reasoner was changed on 2026-12-27 and 28. They were played again with
+the present code, and only whether the rows are the same was looked at: @@SAME@@
+
 Known limits, not repaired: V0's and V1's groups overlap, and which of two groups a statement counts for in a removal depends on the order in which they are listed (12 games, five
-orders: breakthrough5, homestead and race_dice, one or two removals each); statements in no group are not counted as one-statement groups (this favours V2.0, which leaves up to 9 out); a
+orders: breakthrough5, homestead and race_dice, one or two removals each); scores are compared after rounding to 9 digits (3 to 14 digits, or none, give the same verdict in all 918 comparisons); statements in no group are not counted as one-statement groups (this favours V2.0, which leaves up to 9 out); a
 rewording that changes nothing in a game counts as a tie and pulls the means towards 1 (20 of the 306 development cells).
 
-## Results of the final method (3a4bb62)
+## Results of the final method (13c567c)
 
 **Texts.** Five of the 18 development games changed on 2026-12-27 (corridor, othello4, dobutsu_shogi, drop_shogi_mini and race_dice, #663). Every version was
-measured again on them; everything here is on the current texts. The rewordings and removals were run at c846881, before the last two reviews; the repairs after each of them
-(ae25b45, 3a4bb62) change no grouping on any of the 324 inputs at seeds 0 to 4 (1,620 runs compared step by step, both times). Order, renaming and the list of
-values were run again at 3a4bb62. The second freeze was not, so it is not compared here.
+measured again on them; everything here is on the current texts. The rewordings and removals were run at c846881, before the last reviews. No later repair (ae25b45, 3a4bb62, 13c567c) changes a grouping on
+any of the 324 inputs at seeds 0 to 4 (1,620 runs compared step by step each time; where a step differed, on drop_shogi_mini and one rewording of dobutsu_shogi, the final groups
+are the same). Order, renaming and the list of values were run again at 13c567c. The second freeze was not, so it is not compared here.
 
 **Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_final.json`, older versions
 `rewording_older_final.json`; earlier forms are in `rewording_3ec444d.json`):
@@ -307,7 +310,7 @@ the texts before #663:
 | `extract` | 2 | homestead .975 | 1 | homestead: pulled-out conditions that part from their only user (checked on 12-26, not again) |
 | `guarded_successor`, `successor_relation` | 2 | homestead .997 | 1 | homestead: one statement; race_dice: the table `opponent` at one seed |
 
-**Order and renaming:** 0 of 900 cases change, and 0 of 288 on 72 descriptions where the steps that read rules differently act (`unfold_cases`, `successor_block`, `guarded_successor`, `inline` of all 18 games, four changes each), all at 3a4bb62.
+**Order and renaming:** 0 of 900 cases change, and 0 of 288 on 72 descriptions where the steps that read rules differently act (`unfold_cases`, `successor_block`, `guarded_successor`, `inline` of all 18 games, four changes each), all at 13c567c.
 
 **Seeds:** 17 of the 18 originals have the same groups at seeds 0 to 4. race_dice differs at seed 1: the two facts of `opponent` are a group of their own, because
 exactly half of the definitions that use them are in the move's group. This began with the announced moves; before, all 18 were the same.
@@ -361,8 +364,9 @@ othello4 the rule lost to V0 (one random draw) is `alternation` instead of `flip
 **Eight new games**, against the second freeze: mean +.0057; three better, two the same, three lower by at most .0115. The three lower ones have keys that make "the two
 players" a rule of its own; the keys of the two that gain most file them under the starting position. No choice fits both.
 
-**Royal Chess**, on the corrected text: 74, 76 and 74 groups at seeds 0, 1 and 2; seed 0 is what the readers judged. Seeds 1 and 2 differ from it in 9 and 8 groups (tables with or
-without the step that uses them, mostly). One statement stands alone ("each turn's effects take hold"), as at both freezes. **The comparison with the older versions
+**Royal Chess**, on the corrected text: 72, 73 and 72 groups at seeds 0, 1 and 2. Seeds 1 and 2 differ from seed 0 in 5 and 8 groups (tables with or
+without the step that uses them, mostly). Of the groups of seed 0, six are called mixed by two of three blind readers in one round because of what arms a bishop, and the endgame's group of 25 by two of three
+("The whole of Royal Chess read again"). One statement stands alone ("each turn's effects take hold"), as at both freezes. **The comparison with the older versions
 is not even:** the corrected text lists moves under `possible` and forbids some in one `legal` rule; piece 24 was made for that way of writing while the text
 was prepared, and the older versions have nothing like it. Round 12k finds 41 groups there, 65 on the old text.
 
