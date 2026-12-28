@@ -31,7 +31,10 @@ import sys
 sys.path.insert(0, os.path.join(
     os.path.dirname(__file__), '..', '..', 'src'))
 
-from ggp.infix import convert_text
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+
+from ggp.infix import convert_text, parse_infix
+from lgref.bench.gdl_valid import require
 
 HERE = os.path.dirname(__file__)
 PREFIX_PATH = os.path.join(HERE, 'integrated_prefix.gdl')
@@ -81,6 +84,8 @@ def main():
     with open(PREFIX_PATH) as f:
         prefix_text = f.read()
     infix_text = convert_text(prefix_text, header_comment=HEADER)
+    # Never write a description that is not valid GDL (#663).
+    require(parse_infix(infix_text), 'the integrated description')
     with open(INFIX_PATH, 'w') as f:
         f.write(infix_text)
     n_statements = sum(

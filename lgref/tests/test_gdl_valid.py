@@ -147,3 +147,46 @@ def test_a_repaired_game_plays_as_before(game):
             after = wellformed.successor(new, state, moves)
             assert after == wellformed.successor(old, state, moves)
             state = after
+
+
+# ---- refused when written or loaded, not only found later -----------------------------------------------------
+
+def test_a_game_file_with_a_fault_is_not_loaded(monkeypatch, tmp_path):
+    from lgref.bench import experiments
+    with open(catalog.game_path('nim')) as handle:
+        text = handle.read()
+    path = tmp_path / 'nim.gdl'
+    path.write_text(text + '\nodd(X) :- ~positive(X)\n')
+    assert experiments._nodes('nim')
+    monkeypatch.setattr(catalog, 'game_path', lambda name: str(path))
+    with pytest.raises(gdl_valid.InvalidGDL, match='nim is not valid GDL'):
+        experiments._nodes('nim')
+
+
+def test_old_files_are_still_read_as_they_were():
+    from lgref.bench import experiments
+    with catalog.as_of('before663'):
+        assert len(experiments._nodes('othello4')) == 75
+
+
+def test_a_rewording_may_not_break_a_valid_description(monkeypatch):
+    from lgref.bench import rewrites
+    forms = parse_infix(GOOD)
+    bad = parse_infix(GOOD + 'odd(X) :- ~wall(X)')
+    monkeypatch.setitem(rewrites.FUNCTIONS, 'reorder', lambda forms, seed=0: (bad, {i: {0} for i in range(len(bad))}))
+    with pytest.raises(gdl_valid.InvalidGDL, match='after reorder'):
+        rewrites.rewrite('reorder', forms)
+
+
+def test_the_build_of_royal_chess_refuses_a_fault(monkeypatch, tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('build_integrated', 'docs/gdl/build_integrated.py')
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    prefix, out = tmp_path / 'p.gdl', tmp_path / 'o.gdl'
+    prefix.write_text('(role red)\n(wall 1)\n(<= (royal ?m ?f) (wall ?f) (not (near ?m ?f)))\n(near 1 1)\n')
+    monkeypatch.setattr(build, 'PREFIX_PATH', str(prefix))
+    monkeypatch.setattr(build, 'INFIX_PATH', str(out))
+    with pytest.raises(gdl_valid.InvalidGDL):
+        build.main()
+    assert not out.exists()

@@ -1133,6 +1133,10 @@ def rewrite(name, forms, seed=0):
     read = parse_infix(to_text(new))
     if len(read) != len(new):
         raise ValueError('%s: %d statements became %d when read back' % (name, len(new), len(read)))
+    # valid GDL stays valid GDL (#663)
+    from lgref.bench import gdl_valid
+    if not gdl_valid.faults(forms):
+        gdl_valid.require(read, 'the description after %s' % name)
     return read, provenance
 
 

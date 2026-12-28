@@ -92,8 +92,14 @@ def _state_set(game, base_text, records):
 
 
 def _nodes(game):
+    """The statements of a game. A current file that is not valid GDL is
+    refused (#663); the frozen copies are read as they were."""
+    from lgref.bench import gdl_valid
     from lgref.identify.clauses import load
-    return load(catalog.game_path(game))
+    nodes = load(catalog.game_path(game))
+    if catalog.frozen_stage(game) is None:
+        gdl_valid.require([n.raw for n in nodes], game)
+    return nodes
 
 
 def grouping_for(method, nodes, seed, **kw):
