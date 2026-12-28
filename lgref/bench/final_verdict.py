@@ -33,11 +33,11 @@ groups, complete, and without failed removals. `--unchecked` is for making old r
 
 `--split dev` (the default) is the dev final run exactly as scored on 2026-12-19: its 18 games in GAMES' order,
 Experiment 1 on EXP1_GAMES, and the earlier V2.3 versions added as comparisons: none for 12i, 12i ('V2.3 (12i)')
-for 12j and any other version, 12i and 12j ('V2.3 (12j)') for 12k and `lgref_v23`.
+for 12j and any other version, 12i and 12j ('V2.3 (12j)') for 12k, and 12k ('V2.3 (12k)') for the final one (`lgref_v23`, 12l).
 `--split test` and `--split heldout` (the V2.3 freeze's runs, v23-heldout-and-test-run-plan.md) score the
 split's games from the catalog, Experiment 1 on the split's games that have targeted variants (none on the
-held-out games), V2.3 by default `lgref_v23` (frozen 12k), and add no earlier V2.3: 12i and 12j are not run
-there. The held-out games are grouped only inside the declared final run (lgref.identify.heldout_guard refuses them otherwise).
+held-out games), V2.3 by default `lgref_v23` (the final 12l) with 12k, the first freeze, beside it as declared (#653): 12i and
+12j are not run there. The held-out games are grouped only inside the declared final run (lgref.identify.heldout_guard refuses them otherwise).
 
 The pure functions below (classify_cell, pair_check, singletons, closest, compare_closest, verdict) carry the
 rules and are tested on hand-built cases in lgref/tests/test_final_verdict.py."""
@@ -80,12 +80,14 @@ V23 = 'lgref_v23'                                            # frozen V2.3 (12k)
 V23_12I = 'lgref_v23_c3f12i'
 V23_12J = 'lgref_v23_c3f12j'
 V23_12K = 'lgref_v23_c3f12k'
+V23_12L = 'lgref_v23_c3f12l'
+K12 = 'V2.3 (12k)'                            # the first freeze, reported beside the final V2.3 on every split (#653)
 # The earlier V2.3 versions each dev run was scored against, by the run's V2.3 (dev only): 12j's final run
 # against 12i (runs/final_12j), 12k's against 12i and 12j (runs/final_12k, runs/final_12k_verdict638), any
 # other version against 12i as before. None of them is run on the test or held-out games.
 _DEV_EARLIER = {V23_12I: (), V23_12J: (('V2.3 (12i)', V23_12I),),
                 V23_12K: (('V2.3 (12i)', V23_12I), ('V2.3 (12j)', V23_12J)),
-                V23: (('V2.3 (12i)', V23_12I), ('V2.3 (12j)', V23_12J))}
+                V23: ((K12, V23_12K),), V23_12L: ((K12, V23_12K),)}
 
 
 def exp1_games(split):
@@ -124,7 +126,10 @@ def configure(split='dev', version=None):
         from lgref.bench import catalog
         a = version or V23
         if a in (V23_12I, V23_12J):
-            raise ValueError('%s is not run on the %s games: V2.3 is 12k (lgref-v23-freeze.md)' % (a, split))
+            raise ValueError('%s is not run on the %s games: V2.3 is 12l (lgref-v23-freeze.md)' % (a, split))
+        if a in (V23, V23_12L):
+            versions[K12] = V23_12K
+            inv, exp1 = inv + (K12,), exp1 + (K12,)
         games = tuple(catalog.in_split(split))
     return a, versions, inv, exp1, games, exp1_games(split)
 

@@ -77,16 +77,19 @@ def test_test_split_stages_have_experiment1_only_with_targeted_variants():
 def test_the_stage_listing_prints_one_line_per_game(capsys):
     assert run_stages.main(['--split', 'heldout']) == 0
     lines = capsys.readouterr().out.splitlines()
-    assert ('monopoly invariance:lgref_v23,random_matched,lgref,lgref_v2,lgref_v21_ra,lgref_v22,lgref_v23_c3f '
+    assert ('monopoly invariance:lgref_v23,random_matched,lgref,lgref_v2,lgref_v21_ra,lgref_v22,lgref_v23_c3f,'
+            'lgref_v23_c3f12k '
             'experiment2 snapshot') in lines and len(lines) == 20
     others = [line for line in lines if not line.startswith('monopoly ')]
-    assert all(' invariance:lgref_v23,lgref_v22,lgref_v23_c3f ' in line for line in others)
+    assert all(' invariance:lgref_v23,lgref_v22,lgref_v23_c3f,lgref_v23_c3f12k ' in line for line in others)
 
 
 def test_monopolys_invariance_stage_lists_the_four_oldest_versions():
     assert run_stages.invariance_methods('monopoly', 'heldout') == [
-        'lgref_v23', 'random_matched', 'lgref', 'lgref_v2', 'lgref_v21_ra', 'lgref_v22', 'lgref_v23_c3f']
-    assert run_stages.invariance_methods('kalah_mini', 'test') == ['lgref_v23', 'lgref_v22', 'lgref_v23_c3f']
+        'lgref_v23', 'random_matched', 'lgref', 'lgref_v2', 'lgref_v21_ra', 'lgref_v22', 'lgref_v23_c3f',
+        'lgref_v23_c3f12k']
+    assert run_stages.invariance_methods('kalah_mini', 'test') == [
+        'lgref_v23', 'lgref_v22', 'lgref_v23_c3f', 'lgref_v23_c3f12k']
     assert sf.INV_VERSIONS == ('V2.2', 'C3F')          # the module's settings are left alone
 
 
@@ -98,7 +101,8 @@ def _grouping(groups):
 
 @pytest.fixture
 def heldout(monkeypatch):
-    a, versions, inv, exp1, _games, exp1_games = sf.configure('heldout')
+    # the settings of the first freeze: the final version has 12k beside it too (test_final_verdict.py)
+    a, versions, inv, exp1, _games, exp1_games = sf.configure('heldout', 'lgref_v23_c3f12k')
     for name, value in (('A', a), ('VERSIONS', versions), ('INV_VERSIONS', inv), ('EXP1_VERSIONS', exp1),
                         ('EXP1_GAMES', exp1_games)):
         monkeypatch.setattr(sf, name, value)

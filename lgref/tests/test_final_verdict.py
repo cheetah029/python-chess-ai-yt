@@ -125,11 +125,12 @@ def test_tables_render_a_minimal_score():
 
 RUNS = os.path.join(os.path.dirname(__file__), '..', '..', 'docs', 'paper-a', 'runs')
 DEV_VERSIONS = ['V0', 'V1', 'V2.0', 'V2.1', 'V2.2', 'C3F']
+K12 = 'V2.3 (12k)'                  # the first freeze, beside the final V2.3 (#653)
 
 
 def test_dev_settings_are_the_dev_final_runs():
-    """--split dev (the default) is the dev final run as scored: 12j gets 12i as an extra comparison, 12k (and
-    the frozen name) 12i and 12j, 12i none, and the games and Experiment 1 games are the declared tuples."""
+    """--split dev (the default) is the dev final run as scored: 12j gets 12i as an extra comparison, 12k
+    12i and 12j, 12i none, the final version 12k, and the games and Experiment 1 games are the declared tuples."""
     a, versions, inv, exp1, games, exp1_games = sf.configure('dev', 'lgref_v23_c3f12j')
     assert a == 'lgref_v23_c3f12j'
     assert list(versions) == DEV_VERSIONS + ['V2.3 (12i)'] and versions['V2.3 (12i)'] == 'lgref_v23_c3f12i'
@@ -140,13 +141,18 @@ def test_dev_settings_are_the_dev_final_runs():
     a, versions, inv, exp1, games, _e = sf.configure()
     assert a == 'lgref_v23_c3f12i' and list(versions) == DEV_VERSIONS
     assert inv == ('V2.2', 'C3F') and exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F')
-    # 12k's dev run (runs/final_12k_verdict638) against both earlier V2.3 versions; the frozen name likewise
-    for name in ('lgref_v23_c3f12k', 'lgref_v23'):
+    # 12k's dev run (runs/final_12k_verdict638) against both earlier V2.3 versions
+    for name in ('lgref_v23_c3f12k',):
         a, versions, inv, exp1, games, _e = sf.configure('dev', name)
         assert a == name and list(versions) == DEV_VERSIONS + ['V2.3 (12i)', 'V2.3 (12j)']
         assert versions['V2.3 (12j)'] == 'lgref_v23_c3f12j'
         assert inv == ('V2.2', 'C3F', 'V2.3 (12i)', 'V2.3 (12j)')
         assert exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F', 'V2.3 (12i)', 'V2.3 (12j)')
+    # the final version is reported with 12k beside it (#653)
+    for name in ('lgref_v23', 'lgref_v23_c3f12l'):
+        a, versions, inv, exp1, games, _e = sf.configure('dev', name)
+        assert a == name and list(versions) == DEV_VERSIONS + [K12] and versions[K12] == 'lgref_v23_c3f12k'
+        assert inv == ('V2.2', 'C3F', K12) and exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F', K12)
     # any other version keeps the old rule: 12i added
     assert list(sf.configure('dev', 'lgref_v23_c3f')[1]) == DEV_VERSIONS + ['V2.3 (12i)']
 
@@ -160,20 +166,21 @@ def test_configure_leaves_the_declared_settings_alone():
 
 
 def test_test_split_settings():
-    """--split test: the 17 test games from the catalog, V2.3 is frozen 12k (`lgref_v23`), no 12i or 12j, and
+    """--split test: the 17 test games from the catalog, V2.3 (`lgref_v23`, the final 12l) with 12k beside it, no 12i or 12j, and
     Experiment 1 on the 15 games with targeted variants (not the two added by #588)."""
     a, versions, inv, exp1, games, exp1_games = sf.configure('test')
-    assert a == 'lgref_v23' and list(versions) == DEV_VERSIONS
-    assert inv == ('V2.2', 'C3F') and exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F')
+    assert a == 'lgref_v23' and list(versions) == DEV_VERSIONS + [K12]
+    assert inv == ('V2.2', 'C3F', K12) and exp1 == ('V0', 'V1', 'V2.1', 'V2.2', 'C3F', K12)
     assert games == tuple(catalog.in_split('test')) and len(games) == 17
     assert len(exp1_games) == 15 and set(games) - set(exp1_games) == {'checkers_8x8', 'holdem_mini'}
     assert sf.configure('test', 'lgref_v23_c3f12k')[0] == 'lgref_v23_c3f12k'
+    assert list(sf.configure('test', 'lgref_v23_c3f12k')[1]) == DEV_VERSIONS
 
 
 def test_heldout_split_settings():
     """--split heldout: the catalog's held-out games, no targeted variants, so no Experiment 1."""
     a, versions, _i, _e, games, exp1_games = sf.configure('heldout')
-    assert a == 'lgref_v23' and list(versions) == DEV_VERSIONS
+    assert a == 'lgref_v23' and list(versions) == DEV_VERSIONS + [K12]
     assert games == tuple(catalog.in_split('heldout')) and len(games) >= 19
     assert set(catalog.HELDOUT_BATCH_3) <= set(games)
     assert exp1_games == ()
@@ -207,7 +214,7 @@ def test_dev_tables_are_unchanged(stem, version):
 def test_main_reads_split_and_version(monkeypatch, tmp_path):
     """main() passes --split and --version to configure(), and scores the split's games with those settings
     (grouping and scoring replaced: nothing is grouped)."""
-    from lgref.bench import annotation
+    from lgref.bench import annotation, run_check
     from lgref.bench import experiments as ex
     seen = []
 
@@ -222,11 +229,12 @@ def test_main_reads_split_and_version(monkeypatch, tmp_path):
     monkeypatch.setattr(annotation, 'reference', lambda game: Sheet())
     monkeypatch.setattr(sf, 'score_game', fake_score)
     monkeypatch.setattr(sf, 'tables', lambda s, names: '')
+    monkeypatch.setattr(run_check, 'problems', lambda *a, **k: [])          # tested in test_run_check.py
     for name in ('A', 'VERSIONS', 'INV_VERSIONS', 'EXP1_VERSIONS', 'EXP1_GAMES'):
         monkeypatch.setattr(sf, name, getattr(sf, name))
     assert sf.main([str(tmp_path), str(tmp_path / 'r'), 'kalah_mini,hex_3x3', '--split', 'test']) == 0
     assert [s[0] for s in seen] == ['kalah_mini', 'hex_3x3']
-    assert seen[0][1] == 'lgref_v23' and seen[0][2] == DEV_VERSIONS
+    assert seen[0][1] == 'lgref_v23' and seen[0][2] == DEV_VERSIONS + [K12]
     assert 'kalah_mini' in seen[0][3] and 'lgref_v23_c3f12i' not in seen[0][4]
     seen[:] = []
     assert sf.main([str(tmp_path), str(tmp_path / 'r'), 'nim', '--version', 'lgref_v23_c3f12j']) == 0

@@ -1,0 +1,97 @@
+"""What three blind readers of all of Royal Chess's groups found on 2026-12-28 (piece 27, and two gaps of piece 16)."""
+from ggp.infix import parse_infix
+from lgref.bench import methods
+from lgref.identify import clauses, v23_order
+
+KINDS = ('step', 'jump', 'swap')
+
+
+def _nodes(text):
+    return clauses.normalize(parse_infix(text))
+
+
+def _reactions(text):
+    with v23_order.scope():
+        nodes = v23_order.ranked_nodes(parse_infix(text))
+        got = v23_order.reactions(nodes)
+        return sorted(n.index for n in nodes if n.node_id in got), len(set(got.values()))
+
+
+def _game(armed, kinds=KINDS, legal=KINDS + ('wait',)):
+    """A board game whose moves arm a guard on another square; `armed`: the rule for one kind of move."""
+    return '\n'.join(['role(p)', 'role(q)', 'init(at(1, p))', 'line(1, 2)', 'line(2, 1)']
+                     + ['legal(P, %s(X, Y)) :- true(at(X, P)) & line(X, Y)' % k for k in legal]
+                     + ['next(at(Y, P)) :- does(P, %s(X, Y))' % k for k in legal]
+                     + [armed.replace('KIND', k) for k in kinds]
+                     + ['terminal :- true(at(2, p))', 'goal(P, 100) :- role(P)'])
+
+
+ARM = 'next(armed(G, Y)) :- does(P, KIND(X, Y)) & true(at(G, Q)) & line(G, X) & ~hit(G, KIND(X, Y))\n' \
+      'hit(G, KIND(X, G)) :- does(P, KIND(X, G))'
+
+
+def test_what_most_moves_set_off_elsewhere_is_one_family():
+    where, families = _reactions(_game(ARM))
+    assert len(where) == 3 and families == 1
+    where, families = _reactions(_game(ARM + '\nnext(armed(G, Y)) :- does(P, KIND(X, Y)) & chief(G) & line(G, Y)') + '\nchief(1)')
+    assert len(where) == 6 and families == 1            # two forms for each move: still one
+
+
+def test_not_if_too_few_moves_do_it():
+    assert _reactions(_game(ARM, kinds=KINDS[:2])) == ([], 0)                                     # two moves
+    assert _reactions(_game(ARM, legal=KINDS + ('wait', 'rest', 'pray'))) == ([], 0)              # three of six are not most
+
+
+def test_not_what_the_move_itself_names_or_what_is_kept_or_counted():
+    assert _reactions(_game('next(mark(Y)) :- does(P, KIND(X, Y))')) == ([], 0)
+    assert _reactions(_game('next(gold(P, M)) :- does(P, KIND(X, Y)) & true(gold(P, N)) & line(N, M)')) == ([], 0)
+    assert _reactions(_game('next(far(G)) :- does(P, KIND(X, Y)) & true(far(G)) & distinct(G, X)')) == ([], 0)
+    # one rule that keeps the fact, among those that set it, and it is no reaction
+    assert _reactions(_game(ARM + '\nnext(armed(G, H)) :- does(P, KIND(X, Y)) & true(armed(G, H)) & distinct(G, X)')) == ([], 0)
+
+
+def _home(text, groups):
+    nodes = _nodes(text)
+    ids = {n.index: n.node_id for n in nodes}
+    at = {i: k for k, i in ids.items()}
+    got = v23_order.strangers_home(nodes, [frozenset(ids[i] for i in g) for g in groups])
+    return sorted(tuple(sorted(at[i] for i in g)) for g in got)
+
+
+BETWEEN = """
+    two(1, 3)
+    two(3, 1)
+    mid(1, 3, 2)
+    mid(3, 1, 2)
+    hop(X, Y) :- two(X, Y) & ~true(shut(X))
+    legal(P, go(X, Y)) :- hop(X, Y) & true(turn(P))
+    over(X, Y, Z) :- two(X, Y) & mid(X, Y, Z)
+    next(gone(Z)) :- does(P, go(X, Y)) & over(X, Y, Z)"""
+
+
+def test_a_table_that_nothing_in_its_group_uses_leaves():
+    """`mid` stands with `hop`, which does not use it, as `between_rank` stood with the knight's step."""
+    assert (2, 3) in _home(BETWEEN, [(0, 1, 2, 3, 4), (5,), (6, 7)])
+
+
+def test_nobody_is_left_alone_by_it():
+    text = BETWEEN.replace('    two(1, 3)\n    two(3, 1)\n', '    two(1, 3)\n')
+    assert (3,) not in _home(text, [(0,), (1, 2, 3), (4,), (5, 6)])
+
+
+def test_the_order_and_the_names_do_not_matter():
+    text = _game(ARM)
+    lines = text.split('\n')
+
+    def groups(t, back):
+        nodes = _nodes(t)
+        at = {n.node_id: n.index for n in nodes}
+        return {frozenset(back[at[s]] for s in g) for g in methods.run('lgref_v23', nodes).groups}
+    n = len(lines)
+    first = groups(text, list(range(n)))
+    turned = [(7 * i + 3) % n for i in range(n)] if n % 7 else list(reversed(range(n)))
+    assert sorted(turned) == list(range(n))
+    other = '\n'.join(lines[i] for i in turned).replace('armed', 'ready').replace('step', 'zig')
+    assert groups(other, turned) == first
+    rules = {i for i, line in enumerate(lines) if line.startswith('next(armed')}
+    assert any(rules <= g for g in first)

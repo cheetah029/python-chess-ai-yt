@@ -1,0 +1,103 @@
+"""Records that are not of this text, this method and these groups are refused before scoring (lgref.bench.run_check)."""
+import copy
+import json
+
+import pytest
+
+from lgref.bench import experiments as ex, final_verdict as fv, run_check as rc, v22_display as vd
+
+GAME, OURS, THEIRS = 'nim', 'lgref_v23', 'lgref_v22'
+NAMES = [name for names in fv.FAMILIES.values() for name in names]
+
+
+@pytest.fixture(scope='module')
+def head():
+    return rc._git('rev-parse', 'HEAD').strip()
+
+
+@pytest.fixture(scope='module')
+def nodes():
+    return ex._nodes(GAME)
+
+
+@pytest.fixture(scope='module')
+def groupings(nodes):
+    return {m: ex.grouping_for(m, nodes, 0) for m in (OURS, THEIRS)}
+
+
+def _rows(nodes, grouping, method):
+    return [{'game': GAME, 'method': method, 'procedure': p, 'group': k, 'touched': list(rc._touched(nodes, item)),
+             'invalid_reason': None} for p in vd.PROCEDURES for k, item, _e in vd.display_interventions(nodes, grouping, p)]
+
+
+def test_rows_of_the_groups_of_now_pass_and_others_do_not(nodes, groupings):
+    rows = _rows(nodes, groupings[OURS], OURS)
+    assert rc.removal_problems({'rows': rows}, GAME, OURS, nodes, groupings[OURS]) == []
+    assert 'not those of the groups' in rc.removal_problems({'rows': rows}, GAME, OURS, nodes, groupings[THEIRS])[0]
+    assert 'not those of the groups' in rc.removal_problems({'rows': rows[:3]}, GAME, OURS, nodes, groupings[OURS])[0]
+    assert 'not those of the groups' in rc.removal_problems({'rows': rows + rows[:1]}, GAME, OURS, nodes, groupings[OURS])[0]
+
+
+def test_a_failed_removal_is_not_a_loss(nodes, groupings):
+    rows = _rows(nodes, groupings[OURS], OURS)
+    rows[0] = vd.failed_row(GAME, OURS, 'ownership', rows[0]['group'], 'MemoryError: ')
+    assert '1 removals failed to build' in rc.removal_problems({'rows': rows}, GAME, OURS, nodes, groupings[OURS])[0]
+
+
+def test_the_rewording_test_must_be_whole(head):
+    rows = [{'game': GAME, 'method': m, 'rewrite': name, 'seed': s, 'f1': 1.0, 'n_before': 3, 'n_after': 4}
+            for m in (OURS, THEIRS) for name in NAMES for s in rc.SEEDS]
+    rec = {'rows': rows, 'commit': head}
+    sizes = {name: (3, 4) for name in NAMES}
+    assert rc.rewording_problems(rec, GAME, {OURS, THEIRS}, NAMES, sizes) == []
+    assert '1 of 170 scores are missing' in rc.rewording_problems(dict(rec, rows=rows[1:]), GAME, {OURS, THEIRS}, NAMES, sizes)[0]
+    assert 'more than once' in rc.rewording_problems(dict(rec, rows=rows + rows[:1]), GAME, {OURS, THEIRS}, NAMES, sizes)[0]
+    other = copy.deepcopy(rows)
+    other[0]['n_after'] = 5
+    assert 'another text' in rc.rewording_problems(dict(rec, rows=other), GAME, {OURS, THEIRS}, NAMES, sizes)[0]
+
+
+def test_rewordings_from_before_their_repair_are_refused(head):
+    row = {'method': THEIRS, 'seed': 0, 'f1': 1.0, 'n_before': 3, 'n_after': 4}
+    old = rc._git('rev-parse', 'ac50986~1').strip()
+    for name, game, since in (('extract', 'nim', old), ('inline', 'muddychildren', 'ac50986'), ('permute', 'russiancards', 'ac50986')):
+        bad = {'rows': [dict(row, game=game, rewrite=name)], 'commit': since}
+        good = {'rows': [dict(row, game=game, rewrite=name)], 'commit': head}
+        text = 'before its text was repaired'
+        assert any(text in p for p in rc.rewording_problems(bad, game, {THEIRS}, [name])), name
+        assert not any(text in p for p in rc.rewording_problems(good, game, {THEIRS}, [name])), name
+
+
+def test_the_commit_must_have_the_text_and_the_method_of_now(head):
+    assert rc.commit_problems(GAME, head, False) == []
+    assert 'no commit of this repository' in rc.commit_problems(GAME, 'unknown', False)[0]
+    assert 'no commit of this repository' in rc.commit_problems(GAME, head + '-dirty', False)[0]
+    first = 'e3e9d35465b1af439fb69f4a6a87a876726dd19a'             # the first freeze: 12k was called lgref_v23
+    assert any('another method' in p for p in rc.commit_problems(GAME, first, True))
+    assert rc.commit_problems(GAME, first, False) == []
+    assert any('game text' in p for p in rc.commit_problems('race_dice', first, False))
+
+
+def test_the_scorer_stops_on_a_missing_record(tmp_path):
+    with pytest.raises(SystemExit) as stop:
+        fv.main([str(tmp_path), str(tmp_path / 'r'), GAME, '--version', 'lgref_v23_c3f12i'])
+    assert 'nim is not scored' in str(stop.value) and 'no record' in str(stop.value)
+
+
+def test_equal_scores_that_differ_in_the_last_bit_are_equal():
+    assert fv.classify_cell([0.3818181818181818], [0.3818181818181817]) == 'noise'
+    assert fv.classify_cell([0.9], [0.8, 0.85]) == 'better' and fv.classify_cell([0.7], [0.8]) == 'worse'
+
+
+def test_the_cache_of_removals_depends_on_the_reasoner(monkeypatch, tmp_path):
+    import builtins
+    before, real = vd.cache_key(GAME, 'x'), builtins.open
+
+    def edited(path, *args, **kw):
+        if str(path).endswith('ggp/fast.py') or str(path).endswith('ggp\\fast.py'):
+            copy_ = tmp_path / 'fast.py'
+            copy_.write_text(json.dumps('changed'))
+            path = copy_
+        return real(path, *args, **kw)
+    monkeypatch.setattr(builtins, 'open', edited)
+    assert vd.cache_key(GAME, 'x') != before
