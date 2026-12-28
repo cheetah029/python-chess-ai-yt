@@ -135,6 +135,8 @@ def _limited(form, chosen, again):
     outer = args([head]) | args([body[i] for i in rest if i not in again])
     asks = [a for i in chosen if i in again for a in body[i][1:] if _variables(a)]
     left = [a for i in rest if i in again for a in body[i][1:] if _variables(a)]
+    if not again & set(chosen):                 # the helper is no part of the circle, so it bounds what it is asked with
+        return set(left) <= outer | call
     return set(asks) <= inner and call | set(left) <= outer
 
 
@@ -151,9 +153,9 @@ def extract(forms, seed=0):
             continue
         chosen = picks[-2:]
         again = {i for i in picks if _name(_head(form)) in {_name(body[i])} | _reached(_name(body[i]), deps)}
-        if again & set(chosen) and not _limited(form, chosen, again):
+        if again and not _limited(form, chosen, again):         # try without them; if that breaks it too, leave the rule
             picks = [i for i in picks if i not in again]
-            if len(picks) < 3:
+            if len(picks) < 3 or not _limited(form, picks[-2:], again):
                 provenance[len(out)] = {index}
                 out.append(form)
                 continue
@@ -560,7 +562,7 @@ def _threadable(forms):
                 break
         if ok and not _called_under_connective(forms, name):
             out.add(name)
-    return out
+    return out - _known_names(forms)        # `knows` asks about it as it is written (2026-12-28)
 
 
 def _guarded(head_args, body, skip):
@@ -1008,9 +1010,9 @@ def unfold_cases(forms, seed=0):
     # Drop a helper only when no statement that stays calls it -- the
     # definitions of another helper that stays included -- so drop to a
     # fixpoint, starting from nothing dropped.
-    drop = set()
+    drop, asked = set(), _known_names(forms)          # what `knows` is about stays (2026-12-28)
     while True:
-        called = set()
+        called = set(asked)
         for form, _sources in staged:
             if _name(_head(form)) not in drop:
                 for goal in _body(form):
@@ -1185,6 +1187,8 @@ def rewrite(name, forms, seed=0):
     function = FUNCTIONS[name] if name in FUNCTIONS else \
         BLIND_FUNCTIONS[name]
     from ggp.infix import parse_infix
+    if any(_contains(goal, 'or') for form in forms for goal in _body(form)):
+        raise ValueError('%s: write a rule with `or` as one rule for each branch first; the text form has no `or`' % name)
     new, provenance = function(list(forms), seed=seed)
     # Read back from its text, as a file is: a call without arguments was left as the bare name, which every version
     # before V2.3 overlooks, so their scores were too low where a rewrite makes such helpers (found 2026-12-27).

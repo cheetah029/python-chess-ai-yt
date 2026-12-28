@@ -26,10 +26,11 @@ Outputs: final_scores.json and final_tables.md in the output directory.
 
 usage (from the tree's root):
     python -m lgref.bench.final_verdict OUT_DIR RESULT_DIR [games] [--version METHOD] [--split dev|test|heldout]
-                                               [--sizes FILE] [--unchecked]
+                                               [--sizes FILE] [--unchecked] [--pending]
 
 Before a game is scored its records are checked (lgref.bench.run_check, 2026-12-28): of this text, this method and these
-groups, complete, and without failed removals. `--unchecked` is for making old results again.
+groups, complete, and without failed removals. `--unchecked` is for making old results again; `--pending` leaves out a
+game that only lacks records, and names it in the tables and in pending.json.
 
 `--split dev` (the default) is the dev final run exactly as scored on 2026-12-19: its 18 games in GAMES' order,
 Experiment 1 on EXP1_GAMES, and the earlier V2.3 versions added as comparisons: none for 12i, 12i ('V2.3 (12i)')
@@ -295,6 +296,8 @@ def _other_scores(res, out, game, groupings, labels, setup_ids):
     inv = _load(os.path.join(out, 'inv_%s.json' % game))['rows']
     per = collections.defaultdict(list)
     for r in inv:
+        if r.get('game', game) != game:
+            continue
         per[(r['method'], r['rewrite'])].append(r['f1'])
     res['invariance'] = {}
     rewrites = sorted({rw for (_m, rw) in per})
@@ -392,7 +395,8 @@ def main(argv=None):
     if sizes:
         SIZES.update(_load(sizes))
     check = '--unchecked' not in argv         # only to make again what was scored before the check existed
-    argv = [a for a in argv if a != '--unchecked']
+    pending, waiting = '--pending' in argv, {}    # a game whose only fault is missing records is left out and named
+    argv = [a for a in argv if a not in ('--unchecked', '--pending')]
     out, result = argv[0], argv[1]
     games = argv[2].split(',') if len(argv) > 2 else games
     sys.path[:0] = ['.', 'src']
@@ -410,6 +414,10 @@ def main(argv=None):
                 out, game, A, tuple(VERSIONS.values()), [VERSIONS[n] for n in inv_versions(game)], groupings, nodes,
                 [r for names in FAMILIES.values() for r in names],
                 [A] + [VERSIONS[n] for n in EXP1_VERSIONS] if game in EXP1_GAMES else ())
+            if pending and wrong and all(w.endswith(': no record') for w in wrong):
+                waiting[game] = wrong
+                sys.stdout.write('%s: PENDING (%d records missing)\n' % (game, len(wrong)))
+                continue
             if wrong:
                 raise SystemExit('%s is not scored:\n  %s' % (game, '\n  '.join(wrong)))
         scores[game] = score_game(out, game, groupings, labels, setup_ids)
@@ -419,6 +427,10 @@ def main(argv=None):
         json.dump(scores, handle, indent=1, sort_keys=True, default=list)
     with open(os.path.join(result, 'final_tables.md'), 'w') as handle:
         handle.write(tables(scores, list(VERSIONS)))
+        for game, wrong in waiting.items():
+            handle.write('\nPENDING, not scored: %s (%s)\n' % (game, '; '.join(wrong)))
+    with open(os.path.join(result, 'pending.json'), 'w') as handle:
+        json.dump(waiting, handle, indent=1, sort_keys=True)
     return 0
 
 

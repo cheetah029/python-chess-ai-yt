@@ -42,7 +42,7 @@ def commit():
             ['git', 'rev-parse', 'HEAD'], cwd=here, check=True,
             capture_output=True, text=True).stdout.strip()
         dirty = subprocess.run(  # nosec B603 B607: fixed argv
-            ['git', 'status', '--porcelain', '--', ':/lgref'], cwd=here,
+            ['git', 'status', '--porcelain', '--', ':/lgref', ':/src'], cwd=here,
             check=True, capture_output=True, text=True).stdout.strip()
     except Exception:                              # noqa: BLE001
         return 'unknown'

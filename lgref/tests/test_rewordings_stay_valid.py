@@ -73,3 +73,37 @@ def test_a_recursive_condition_is_still_pulled_out_where_the_limit_allows_it():
         sum(A, B, C) :- num(A) & num(C) & step(D, B) & sum(A, D, C)"""
     read = rewrites.rewrite('extract', parse_infix(text))[0]
     assert len(read) == 6 and 'aux0' in rewrites.to_text(read) and gdl_valid.faults(read) == []
+
+
+def test_the_condition_that_bounds_a_recursive_one_stays_beside_it():
+    """`q(f(Z))` keeps `p(f(Z))` within the limit; with r it would be pulled out."""
+    text = 'q(f(1))\nok(1)\nr(1)\np(1)\np(X) :- p(f(Z)) & ok(Z) & q(f(Z)) & r(X)'
+    forms = parse_infix(text)
+    assert gdl_valid.faults(forms) == []
+    assert gdl_valid.faults(rewrites.rewrite('extract', forms)[0]) == []
+
+
+def test_what_knows_asks_about_stays_in_every_rewording():
+    text = """
+role(a)
+role(b)
+init(mark(a))
+seen(P) :- true(mark(P)) & role(P)
+seen(P) :- true(mark(P)) & true(late)
+next(mark(P)) :- seen(P)
+next(late) :- true(mark(P))
+legal(P, wait) :- role(P)
+sees(P, hint(Q)) :- role(P) & seen(Q)
+sure(P) :- knows(P, seen(a))
+terminal :- sure(a)
+goal(P, 100) :- role(P)"""
+    forms = parse_infix(text)
+    assert gdl_valid.faults(forms) == []
+    for name in NAMES:
+        assert gdl_valid.faults(rewrites.rewrite(name, forms)[0]) == [], name
+
+
+def test_or_is_refused_with_the_reason():
+    forms = parse_infix('role(p)\na(1)\nb(1)\nx(X) :- a(X)')[:3] + [('<=', ('x', '?x'), ('or', ('a', '?x'), ('b', '?x')))]
+    with pytest.raises(ValueError, match='one rule for each branch'):
+        rewrites.rewrite('extract', forms)

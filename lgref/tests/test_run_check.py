@@ -7,6 +7,7 @@ import pytest
 from lgref.bench import experiments as ex, final_verdict as fv, run_check as rc, v22_display as vd
 
 GAME, OURS, THEIRS = 'nim', 'lgref_v23', 'lgref_v22'
+SETUP = {GAME: {'changes': {'c': {}}}}
 NAMES = [name for names in fv.FAMILIES.values() for name in names]
 
 
@@ -27,21 +28,21 @@ def groupings(nodes):
 
 def _rows(nodes, grouping, method):
     return [{'game': GAME, 'method': method, 'procedure': p, 'group': k, 'touched': list(rc._touched(nodes, item)),
-             'invalid_reason': None} for p in vd.PROCEDURES for k, item, _e in vd.display_interventions(nodes, grouping, p)]
+             'invalid_reason': None, 'changes_by_ref': {'c': {}}} for p in vd.PROCEDURES for k, item, _e in vd.display_interventions(nodes, grouping, p)]
 
 
 def test_rows_of_the_groups_of_now_pass_and_others_do_not(nodes, groupings):
     rows = _rows(nodes, groupings[OURS], OURS)
-    assert rc.removal_problems({'rows': rows}, GAME, OURS, nodes, groupings[OURS]) == []
-    assert 'not those of the groups' in rc.removal_problems({'rows': rows}, GAME, OURS, nodes, groupings[THEIRS])[0]
-    assert 'not those of the groups' in rc.removal_problems({'rows': rows[:3]}, GAME, OURS, nodes, groupings[OURS])[0]
-    assert 'not those of the groups' in rc.removal_problems({'rows': rows + rows[:1]}, GAME, OURS, nodes, groupings[OURS])[0]
+    assert rc.removal_problems({'setup': SETUP, 'rows': rows}, GAME, OURS, nodes, groupings[OURS]) == []
+    assert 'not those of the groups' in rc.removal_problems({'setup': SETUP, 'rows': rows}, GAME, OURS, nodes, groupings[THEIRS])[0]
+    assert 'not those of the groups' in rc.removal_problems({'setup': SETUP, 'rows': rows[:3]}, GAME, OURS, nodes, groupings[OURS])[0]
+    assert 'not those of the groups' in rc.removal_problems({'setup': SETUP, 'rows': rows + rows[:1]}, GAME, OURS, nodes, groupings[OURS])[0]
 
 
 def test_a_failed_removal_is_not_a_loss(nodes, groupings):
     rows = _rows(nodes, groupings[OURS], OURS)
     rows[0] = vd.failed_row(GAME, OURS, 'ownership', rows[0]['group'], 'MemoryError: ')
-    assert '1 removals failed to build' in rc.removal_problems({'rows': rows}, GAME, OURS, nodes, groupings[OURS])[0]
+    assert '1 removals failed to build' in rc.removal_problems({'setup': SETUP, 'rows': rows}, GAME, OURS, nodes, groupings[OURS])[0]
 
 
 def test_the_rewording_test_must_be_whole(head):
@@ -101,3 +102,43 @@ def test_the_cache_of_removals_depends_on_the_reasoner(monkeypatch, tmp_path):
         return real(path, *args, **kw)
     monkeypatch.setattr(builtins, 'open', edited)
     assert vd.cache_key(GAME, 'x') != before
+
+
+def test_rows_that_are_of_no_use_are_refused(nodes, groupings):
+    good = _rows(nodes, groupings[OURS], OURS)
+
+    def said(rows, setup=SETUP, methods=(OURS,)):
+        return ' / '.join(rc.row_problems({'setup': setup, 'rows': rows}, GAME, set(methods)))
+    assert said(good) == ''
+    assert 'no row of lgref_v23' in said([])                                                      # an empty record
+    assert 'no row of lgref_v22' in said(good, methods=(OURS, THEIRS))                            # made without one version
+    assert 'not compared' in said([dict(good[0], changes_by_ref={})] + good[1:])
+    assert 'another game or method' in said(good + [dict(good[0], method=THEIRS)])
+    assert 'another game or method' in said(good + [dict(good[0], game='tictactoe')])
+    assert 'no reference removal' in said(good, setup={})
+
+
+def test_scores_that_are_none_and_rows_of_other_games_are_refused(head):
+    row = {'game': GAME, 'method': OURS, 'rewrite': 'extract', 'seed': 0, 'f1': float('nan'), 'n_before': 1, 'n_after': 1}
+    assert any('has no score' in p for p in rc.rewording_problems({'rows': [row], 'commit': head}, GAME, {OURS}, ['extract']))
+    assert any('another game' in p for p in rc.rewording_problems({'rows': [dict(row, game='x')], 'commit': head}, GAME, {OURS}, ['extract']))
+
+
+def test_removals_measured_with_other_code_are_refused_unless_shown_to_be_the_same(monkeypatch):
+    first = 'e3e9d35465b1af439fb69f4a6a87a876726dd19a'
+    assert any('other code' in p for p in rc.commit_problems(GAME, first, False, True))
+    assert not any('other code' in p for p in rc.commit_problems(GAME, first, False))
+    rc.commit_problems.cache_clear()
+    monkeypatch.setattr(rc, 'SAME_ROWS', {first[:7]: 'shown in this test only'})
+    assert not any('other code' in p for p in rc.commit_problems(GAME, first, False, True))
+    rc.commit_problems.cache_clear()
+
+
+def test_a_game_that_only_lacks_records_can_be_left_out_and_is_named(tmp_path):
+    out = tmp_path / 'r'
+    assert fv.main([str(tmp_path), str(out), GAME, '--version', 'lgref_v23_c3f12i', '--pending']) == 0
+    assert list(json.loads((out / 'pending.json').read_text())) == [GAME]
+    assert 'PENDING, not scored: nim' in (out / 'final_tables.md').read_text()
+    (tmp_path / 'disp_nim_lgref.json').write_text('{"commit": "x", "rows": [], "setup": {}}')      # a wrong record is no pending one
+    with pytest.raises(SystemExit):
+        fv.main([str(tmp_path), str(out), GAME, '--version', 'lgref_v23_c3f12i', '--pending'])
