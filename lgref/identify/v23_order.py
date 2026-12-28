@@ -2215,7 +2215,8 @@ def strangers_home(nodes, groups):
     (`place_state_helpers`). What only this helper uses there goes along with it. A helper that names the range of a
     variable (`range_tables`), and so is like others that do, leaves also if no group has more than half of its users: with two statements or more it is a group of its own, and one that only says
     that something is not so goes to the definition of that. Decided on the groups as given, in rounds, until nothing
-    changes or a grouping comes back."""
+    changes or a grouping comes back. Last, a group of nothing but tables, each of two facts or more, is one group for each:
+    who plays whom and which way each direction goes are two things, even if the same rules use both."""
     defs, use, call = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
     facts, by = {n.node_id for n in nodes if n.head_kind == 'fact'}, {n.node_id: n for n in nodes}
     for n in nodes:
@@ -2285,7 +2286,11 @@ def strangers_home(nodes, groups):
         for d in alone:
             if any(d < g and not one_rule(g - d) for g in groups):
                 groups = [g - d if d < g else g for g in groups] + [d]
-    return groups
+    out = []
+    for g in groups:
+        tables = [d & g for d in defs.values() if d & g]
+        out += [frozenset(d) for d in tables] if g <= facts and len(tables) > 1 and all(len(d) > 1 for d in tables) else [g]
+    return out
 
 
 def _mere_names(nodes):

@@ -148,3 +148,19 @@ def test_an_original_that_nothing_uses_goes_to_its_near_copy():
     got = v23_order.serve(nodes, groups)
     assert any({ids[0], ids[1], ids[2], ids[3], ids[8]} <= g for g in got)
     assert frozenset((ids[9], ids[10])) in got
+
+
+def test_a_group_of_tables_is_a_group_for_each_table():
+    text = """
+        other(x, o)
+        other(o, x)
+        way(n, 0, 1)
+        way(s, 0, m)
+        one(a)
+        big(1)
+        big(2)
+        legal(P, go(D)) :- true(turn(Q)) & other(P, Q) & way(D, X, Y)
+        next(at(D)) :- does(P, go(D)) & big(X)"""
+    assert _home(text, [(0, 1, 2, 3), (4,), (5, 6), (7, 8)]) == [(0, 1), (2, 3), (4,), (5, 6), (7, 8)]
+    # a table of one fact would be left alone: they stay together
+    assert _home(text, [(0, 1, 2, 3, 4), (5, 6), (7, 8)]) == [(0, 1, 2, 3, 4), (5, 6), (7, 8)]
