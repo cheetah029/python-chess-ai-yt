@@ -1522,9 +1522,9 @@ def shared_rules(families, nodes):
     """Piece 11's exception: the statements whose family comes before their own move. `families` maps
     statement ids to their family (`v2.action_families`). A family is a rule of the game when
     - all its statements are `next` rules for one fluent;
-    - at least FAMILY_MOVES moves, and more than half of the moves the game has `legal` rules for, share it;
+    - at least FAMILY_MOVES moves, and more than half of the game's moves (`_all_moves`), share it;
     - no other `next` rule for that fluent reads one of those moves."""
-    moves = {n.action_type for n in nodes if n.head_kind == 'legal' and n.action_type}
+    moves = _all_moves(nodes)
     members = collections.defaultdict(list)
     for n in nodes:
         if n.node_id in families:
@@ -1599,42 +1599,58 @@ def _reads_through(nodes):
     return out
 
 
+def _all_moves(nodes):
+    """The names of the game's moves: those a `legal` rule names, and those that some rule needs to be made (a permission may be
+    handed on by helpers, and then no `legal` rule names a move)."""
+    return {n.action_type for n in nodes if n.head_kind == 'legal' and n.action_type} | {
+        d[2] if isinstance(d[2], str) else d[2][0] for n in nodes if isinstance(n.raw, tuple) for d in _made(n)}
+
+
+def _nameless(term):
+    """`term` with every name and number that stands as an argument hidden; variables stay."""
+    if isinstance(term, tuple):
+        return (term[0],) + tuple(map(_nameless, term[1:]))
+    return term if term.startswith('?') else '#'
+
+
 def reactions(nodes):
     """Piece 27: {statement: its family}. What most moves set off elsewhere is one rule of the game, however many forms it is
     written in: "a move along its diagonal arms a bishop", for each kind of turn, for bishops and queens as bishops. Such a
-    family is all `next` rules for one fluent that need a move to be made, if
+    family is all `next` rules for one kind of fact (a name and a number of arguments) that need a move to be made, if
     - at least FAMILY_MOVES moves and more than half of the game's moves have one;
-    - none reads a fact of that kind, itself or through a helper: a rule that keeps such a fact, or counts it up, does;
-    - each is about something its move does not name: at one place of the fact, where some of these rules have a variable that is not
-      in their move, or several have different names (a rule written out for each case), it has something not in its move.
-    Rules that only say that a move is not made keep the fact and are not asked. `shared_rules` asks that the rules look
-    alike; these name their own move in other conditions too, so they do not."""
+    - none reads such a fact, itself or through a helper: a rule that counts it up or hands it on does;
+    - each is about something its move does not name: a variable in the fact that is not in the move. Where a rule is written out case by
+      case (rules for one move that differ in names and numbers only), a name takes the variable's place: the cases are judged
+      together, and one name that differs between them and is not in its move is enough. Names that differ from move to move
+      say nothing: "the square now holds a king" and "now holds a pawn" are what two moves do themselves.
+    Rules by which the fact just stays, or that only say which move is not made, are not asked and are no part of it.
+    `shared_rules` asks that the rules look alike; these name their own move in other conditions too, so they do not.
+    Limit: one rule about a thing that its move does name (a move that arms its own piece) and there is no family."""
     from lgref.identify import v2
-    moves = {n.action_type for n in nodes if n.head_kind == 'legal' and n.action_type}
-    sets, out, reads = collections.defaultdict(list), {}, None
+    moves, sets, out, reads = _all_moves(nodes), collections.defaultdict(list), {}, None
     for n in nodes:
-        if fluent(n):
-            made = _made(n)
-            if made:
-                fact = n.raw[1][1]
-                named = set().union(*(_leaves(('', *d[1:])) for d in made))
-                strange = [_leaves(x) - named for x in (fact[1:] if isinstance(fact, tuple) else ())]
-                sets[fluent(n)].append((n, {d[2] if isinstance(d[2], str) else d[2][0] for d in made}, strange))
-    for name, rules in sets.items():
-        read = set().union(*(made for _n, made, _s in rules))
+        made = _made(n) if fluent(n) else ()
+        fact = n.raw[1][1] if made else ''
+        if made and ('true', fact) not in n.raw[2:]:
+            named = set().union(*(_leaves(('', *d[1:])) for d in made))
+            places = tuple(frozenset(_leaves(x)) for x in fact[1:]) if isinstance(fact, tuple) else ()
+            does = frozenset(d[2] if isinstance(d[2], str) else d[2][0] for d in made)
+            case = does, _normal_text(('<=', _nameless(n.raw[1])) + tuple(map(_nameless, n.raw[2:])))
+            sets[fluent(n), len(places)].append((n.node_id, does, case, places, named))
+    for (name, _size), rules in sets.items():
+        read = set().union(*(does for _s, does, _c, _p, _n in rules))
         if len(read) < FAMILY_MOVES or 2 * len(read) <= len(moves):
             continue
         reads = reads or _reads_through(nodes)
-        if any(name in reads[n.node_id] for n, _m, _s in rules):
+        if any(name in reads[r[0]] for r in rules):
             continue
-        places = set()
-        for k in range(max(len(s) for _n, _m, s in rules)):
-            here = [s[k] for _n, _m, s in rules if k < len(s)]
-            if any(x.startswith('?') for leaves in here for x in leaves) or len({frozenset(x) for x in here if x}) > 1:
-                places.add(k)
-        if all(any(k < len(s) and s[k] for k in places) for _n, _m, s in rules):
-            key = (v2.FAMILY + 'reaction ' + min(n.node_id for n, _m, _s in rules), None)
-            out.update({n.node_id: key for n, _m, _s in rules})
+        cases = collections.defaultdict(list)
+        for _s, _does, case, places, named in rules:
+            cases[case].append((places, named))
+        if all(any(x not in named and (x.startswith('?') or len({places[k] for places, _n in same}) > 1)
+                   for places, named in same for k, place in enumerate(places) for x in place) for same in cases.values()):
+            key = (v2.FAMILY + 'reaction ' + min(r[0] for r in rules), None)
+            out.update({r[0]: key for r in rules})
     return out
 
 

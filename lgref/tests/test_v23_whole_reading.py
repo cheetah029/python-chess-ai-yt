@@ -46,8 +46,9 @@ def test_not_what_the_move_itself_names_or_what_is_kept_or_counted():
     assert _reactions(_game('next(mark(Y)) :- does(P, KIND(X, Y))')) == ([], 0)
     assert _reactions(_game('next(gold(P, M)) :- does(P, KIND(X, Y)) & true(gold(P, N)) & line(N, M)')) == ([], 0)
     assert _reactions(_game('next(far(G)) :- does(P, KIND(X, Y)) & true(far(G)) & distinct(G, X)')) == ([], 0)
-    # one rule that keeps the fact, among those that set it, and it is no reaction
-    assert _reactions(_game(ARM + '\nnext(armed(G, H)) :- does(P, KIND(X, Y)) & true(armed(G, H)) & distinct(G, X)')) == ([], 0)
+    # a rule by which it only stays is not asked: the three that arm are the family
+    assert _reactions(_game(ARM + '\nnext(armed(G, H)) :- does(P, KIND(X, Y)) & true(armed(G, H)) & distinct(G, X)')) == (
+        [13, 16, 19], 1)
 
 
 def _home(text, groups):
@@ -154,3 +155,47 @@ def test_a_rule_that_reads_its_own_fact_through_a_helper_is_none():
     assert _reactions(_game(direct)) == ([], 0)
     assert _reactions(_game(through) + '\nstill(G) :- true(armed(G, X)) & line(G, X)') == ([], 0)
     assert len(_reactions(_game(through) + '\nstill(G) :- true(at(G, Q)) & line(G, 1)')[0]) == 3
+
+
+def test_what_the_moves_do_themselves_is_none_however_the_pieces_are_named():
+    """The review of 2026-12-28: names that differ from move to move are no other thing."""
+    for effect in ('next(cell(Y, KIND)) :- does(P, KIND(X, Y))', 'next(last(KIND)) :- does(P, KIND(X, Y))',
+                   'next(points(P, KIND)) :- does(P, KIND(X, Y))',
+                   'next(cell(X, e)) :- does(P, KIND(X, Y))\nnext(cell(Y, KIND)) :- does(P, KIND(X, Y))'):
+        text = _game('KEEP').replace('KEEP', '')
+        for k, piece in zip(KINDS, ('king', 'pawn', 'rook')):
+            text += '\n' + effect.replace('(Y, KIND)', '(Y, %s)' % piece).replace('last(KIND)', 'last(%s)' % piece).replace(
+                '(P, KIND))', '(P, %s))' % piece).replace('KIND', k)
+        assert _reactions(text) == ([], 0), effect
+    marks = _game('next(quiet(yes)) :- does(P, KIND(X, Y))') + '\nnext(quiet(no)) :- does(P, wait(X, Y))'
+    assert _reactions(marks) == ([], 0)
+
+
+def test_written_out_cases_are_judged_together():
+    """The row (1, 1) of a table gives a rule in which the armed square is the one the move names."""
+    near = ((1, 1), (2, 1), (1, 2))
+    text = _game('\n'.join('next(armed(%d)) :- does(P, KIND(%d, Y)) & true(at(%d, Q))' % (g, x, g) for g, x in near))
+    where, families = _reactions(text)
+    assert len(where) == 9 and families == 1
+    whole = _game('next(armed(G)) :- does(P, KIND(X, Y)) & true(at(G, Q)) & line(G, X)')
+    assert _reactions(whole)[1] == 1
+
+
+def test_facts_of_one_name_and_two_sizes_are_two_kinds():
+    text = _game('next(shot(G)) :- does(P, KIND(X, Y)) & line(G, X)', kinds=KINDS[:2])
+    first = text + '\nnext(shot(Y, yes)) :- does(P, swap(X, Y))'
+    second = text + '\nnext(shot(yes, Y)) :- does(P, swap(X, Y))'
+    assert _reactions(first) == _reactions(second) == ([], 0)
+
+
+def test_the_moves_are_counted_also_if_no_legal_rule_names_them():
+    six = KINDS + ('wait', 'rest', 'pray')
+    text = _game(ARM, legal=six)
+    handed = text.replace('legal(P, ', 'can(P, ') + '\nlegal(P, M) :- may(P, M)\nmay(P, M) :- can(P, M)'
+    assert _reactions(text) == _reactions(handed) == ([], 0)
+
+
+def test_a_rule_that_only_keeps_the_fact_is_not_asked():
+    text = _game(ARM) + '\nnext(armed(G, H)) :- does(P, wait(X, Y)) & true(armed(G, H))'
+    where, families = _reactions(text)
+    assert len(where) == 3 and families == 1
