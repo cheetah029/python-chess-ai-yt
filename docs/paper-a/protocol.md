@@ -1867,4 +1867,8 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     same on every state compared: all states of corridor and liarsdice_mini, random games to their end on the others. Two reference removals were repaired too.
   - *Records.* The old files, sheets and removals are kept as stage `before663` (`catalog.as_of`). Every version is measured again on the nine games; no
     test or held-out result had been read.
+  - *A tenth file, pig_dice (held-out), the user's decision of the same day.* It was valid GDL, but no message announced a hold, so a player could not know
+    whose turn it was. One statement was added, `sees(P,held) :- opponent(P,Q) & does(Q,hold)` (55 statements instead of 54), under the sheet's rule
+    `seeing`. Moves, successors, ending and payoffs are the same in all 910 positions. Every version is measured again on it; no result of it had been
+    read, and V2.3 had not been grouped on the new text. `lgref/bench/knows_moves.py` now checks that a player can always tell their own legal moves.
   - *From now on* the loader, the rewordings and the build of Royal Chess refuse a description that is not valid GDL (`lgref/bench/gdl_valid.py`).

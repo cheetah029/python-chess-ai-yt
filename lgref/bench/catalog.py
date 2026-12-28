@@ -367,7 +367,10 @@ FROZEN_COPIES = {
     # play the same game; their text, and so their groups, differ.
     'before663': ('corridor', 'othello4', 'drop_shogi_mini', 'dobutsu_shogi',
                   'skirmish', 'dotsboxes_2x2', 'liarsdice_mini',
-                  'property_mini', 'monopoly'),
+                  'property_mini', 'monopoly',
+                  # valid, but a hold was not announced: a player could not
+                  # know whose turn it was. One message added.
+                  'pig_dice'),
 }
 
 #: Every stage, oldest first: what a record made before every change

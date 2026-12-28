@@ -10,8 +10,9 @@
 % lost and the turn passes. A 2 or 3 is added to the turn's total, and
 % the same player chooses again. Holding (allowed once the turn's total
 % is above 0) adds the turn's total to the player's score and passes
-% the turn. A player whose score plus turn total reaches 8 or more wins
-% at once (100, the other 0).
+% the turn; the other player is told (added on 2026-12-27, #663: without
+% it a player could not know whose turn it is). A player whose score
+% plus turn total reaches 8 or more wins at once (100, the other 0).
 % ============================================================
 
 role(red)
@@ -62,6 +63,7 @@ next(pot(U)) :- does(random,throw(N)) & distinct(N,1) & true(pot(T)) & plus(T,N,
 next(pot(T)) :- true(pot(T)) & does(P,roll)
 
 banked :- does(P,hold)
+sees(P,held) :- opponent(P,Q) & does(Q,hold)
 next(score(P,U)) :- does(P,hold) & true(score(P,S)) & true(pot(T)) & plus(S,T,U)
 next(score(P,S)) :- true(score(P,S)) & ~does(P,hold)
 next(pot(0)) :- banked

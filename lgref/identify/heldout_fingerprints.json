@@ -6,7 +6,7 @@
   "snakesladders_mini": "62942002b6fcfacb454bdfe56c983dd5ba551f5b3fce24fa1444f525c89f41dd",
   "domineering_4x4": "9ecdc21932166b164e89f657b847eb3c8113c237a9926f05c0f8ce46d7b067b6",
   "mastermind_mini": "6a3838d52ddcee907f055601fce0800fe57495e3d1390e2a90b4fc68f679357a",
-  "pig_dice": "d030ed42754a3be35470f7dcc67d80b3f68dbfb19daef4d540fad21d20ddfc67",
+  "pig_dice": "b21f8afa0bd8679d9df1ebf7f35082309e5075b93d0f4631d4ac34863ef8cd81",
   "liarsdice_mini": "ed2a13698d1c4656c4eed7b1db7a857233c4f5d8f9a1ec3908a383e27571607e",
   "konane_mini": "b2be5f78d70621674e73f6f7d675dd6f0775a631fca4bb49d665a7ccf6a93bce",
   "atarigo_3x3": "378b6aac7a1f90e1127829dc4bbdfb03cd08309abf266e7f5bfffe9ec3cb481d",
@@ -23,5 +23,6 @@
   "monopoly": "8742ad83de27d2f1edf324775d36bc4c0614d17578cbea66035a90fdecd42cf0",
   "liarsdice_mini@before663": "8ae3fde145ef124c4c194b3e39cabed3556d240a7b0c393ef19b6280e34375db",
   "property_mini@before663": "a61e71a65d0dab07832bd9f385bcd5acf52376859630b8c01f108208f67fa54b",
-  "monopoly@before663": "04f04fad40994ed4af60c305e13e2a850a26488a9a96ad00aa2cb41ce538fadf"
+  "monopoly@before663": "04f04fad40994ed4af60c305e13e2a850a26488a9a96ad00aa2cb41ce538fadf",
+  "pig_dice@before663": "d030ed42754a3be35470f7dcc67d80b3f68dbfb19daef4d540fad21d20ddfc67"
 }

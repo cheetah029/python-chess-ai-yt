@@ -47,15 +47,16 @@ index,statement,rules,ambiguous,note
 39,"next(pot(U)) :- does(random,throw(N)) & distinct(N,1) & true(pot(T)) & plus(T,N,U)",accumulating,,
 40,"next(pot(T)) :- true(pot(T)) & does(P,roll)",accumulating,,
 41,"banked :- does(P,hold)",holding,,
-42,"next(score(P,U)) :- does(P,hold) & true(score(P,S)) & true(pot(T)) & plus(S,T,U)",holding,,
-43,"next(score(P,S)) :- true(score(P,S)) & ~does(P,hold)",holding;winning,y,"the score persists: banked by holding, read by winning"
-44,next(pot(0)) :- banked,holding,,
-45,"next(control(Q)) :- true(control(P)) & opponent(P,Q) & busted",busting;alternation,y,a bust passes the turn
-46,"next(control(Q)) :- true(control(P)) & opponent(P,Q) & banked",holding;alternation,y,holding passes the turn
-47,next(control(P)) :- true(control(P)) & ~busted & ~banked,alternation,,
-48,"won(P) :- true(control(P)) & true(score(P,S)) & true(pot(T)) & plus(S,T,U) & reaches(U)",winning,,
-49,terminal :- won(P),winning,,
-50,"goal(P,100) :- won(P)",winning,,
-51,"goal(P,0) :- opponent(P,Q) & won(Q)",winning,,
-52,"goal(P,0) :- player(P) & ~won(P) & opponent(P,Q) & ~won(Q)",winning,,
-53,"goal(random,0)",,y,the random role's fixed payoff: no rule
+42,"sees(P,held) :- opponent(P,Q) & does(Q,hold)",seeing,,the other player learns of a hold (added 2026-12-27; #663)
+43,"next(score(P,U)) :- does(P,hold) & true(score(P,S)) & true(pot(T)) & plus(S,T,U)",holding,,
+44,"next(score(P,S)) :- true(score(P,S)) & ~does(P,hold)",holding;winning,y,"the score persists: banked by holding, read by winning"
+45,next(pot(0)) :- banked,holding,,
+46,"next(control(Q)) :- true(control(P)) & opponent(P,Q) & busted",busting;alternation,y,a bust passes the turn
+47,"next(control(Q)) :- true(control(P)) & opponent(P,Q) & banked",holding;alternation,y,holding passes the turn
+48,next(control(P)) :- true(control(P)) & ~busted & ~banked,alternation,,
+49,"won(P) :- true(control(P)) & true(score(P,S)) & true(pot(T)) & plus(S,T,U) & reaches(U)",winning,,
+50,terminal :- won(P),winning,,
+51,"goal(P,100) :- won(P)",winning,,
+52,"goal(P,0) :- opponent(P,Q) & won(Q)",winning,,
+53,"goal(P,0) :- player(P) & ~won(P) & opponent(P,Q) & ~won(Q)",winning,,
+54,"goal(random,0)",,y,the random role's fixed payoff: no rule

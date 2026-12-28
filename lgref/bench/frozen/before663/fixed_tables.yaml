@@ -116,3 +116,10 @@ fixed_tables:
     tax: {verdict: rule, why: "what each tax square charges"}
     unmortgage_price: {verdict: rule, why: "the mortgage value plus 10%, rounded up"}
     utility_times: {verdict: rule, why: "the utility multiplier by the number held"}
+  pig_dice:
+    face: {verdict: rule, why: "the die shows 1, 2 or 3: the rolling rule's content"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    plus: {verdict: language, why: "addition, defined from the successor table"}
+    reaches: {verdict: rule, why: "the target of 8: the winning rule's content"}
+    succ: {verdict: language, why: "successor table: counting points"}

@@ -1,11 +1,12 @@
 """The static conditions of the GDL specification (#663): hand-built cases, and every description of the project."""
 import collections
+import itertools
 import random
 
 import pytest
 
 from ggp.infix import parse_infix
-from lgref.bench import annotation, catalog, gdl_valid, probes, wellformed
+from lgref.bench import annotation, catalog, gdl_valid, knows_moves, probes, wellformed
 
 GOOD = """
     role(red)
@@ -100,7 +101,7 @@ def test_every_reference_removal(game):
 
 # ---- the nine games repaired in #663 ------------------------------------------------------------
 
-REPAIRED = catalog.FROZEN_COPIES['before663']
+REPAIRED = tuple(g for g in catalog.FROZEN_COPIES['before663'] if g != 'pig_dice')  # valid before; its own tests are below
 HELPERS = {'drop_shogi_mini': {'haschief'}, 'dobutsu_shogi': {'haslion'}, 'liarsdice_mini': {'bidmade', 'doubted'},
            'property_mini': {'selling', 'redeeming', 'bothstations'}, 'monopoly': {'threw', 'sellinghotel', 'redeeming'}}
 
@@ -147,6 +148,57 @@ def test_a_repaired_game_plays_as_before(game):
             after = wellformed.successor(new, state, moves)
             assert after == wellformed.successor(old, state, moves)
             state = after
+
+
+# ---- pig_dice: a hold is announced (#663, the user's decision of 2026-12-27) ----------------------
+
+def _pig(stage=None):
+    return _open(catalog.frozen_game_path('pig_dice', stage) if stage else catalog.game_path('pig_dice'))
+
+
+def test_pig_dice_gained_one_message_and_nothing_else():
+    old, new = parse_infix(_pig('before663')), parse_infix(_pig())
+    assert [f for f in old if f not in new] == []
+    assert [f for f in new if f not in old] == parse_infix('sees(P,held) :- opponent(P,Q) & does(Q,hold)')
+    assert [f for f in new if f in old] == old
+    sheet = annotation.reference('pig_dice')
+    assert annotation.check_sheet(sheet) == []
+    with catalog.as_of('before663'):
+        assert annotation.check_sheet(annotation.reference('pig_dice')) == []
+
+
+def test_pig_dice_plays_as_before_in_every_position():
+    new, old = wellformed.open_game(_pig()), wellformed.open_game(_pig('before663'))
+    states, mode = wellformed.walk(_pig(), exhaustive=True, limit=20000)
+    assert mode == 'exhaustive' and len(states) == 910
+    held = 0
+    for state in states:
+        ends = [wellformed.at(play, state).is_terminal() for play in (new, old)]
+        assert ends[0] == ends[1]
+        for role in new.roles:
+            assert wellformed.goal_values(wellformed.at(new, state), role) == wellformed.goal_values(wellformed.at(old, state), role)
+        if ends[0]:
+            continue
+        menus = [{r: sorted(wellformed.at(play, state).legal_moves(r), key=repr) for r in new.roles} for play in (new, old)]
+        assert menus[0] == menus[1]
+        for joint in itertools.product(*(menus[0][r] for r in new.roles)):
+            moves = dict(zip(new.roles, joint))
+            assert wellformed.successor(new, state, moves) == wellformed.successor(old, state, moves)
+            for role, other in (('red', 'blue'), ('blue', 'red')):
+                told = [set(wellformed.at(play, state).percepts(role, moves)) for play in (new, old)]
+                assert told[0] - told[1] == ({'held'} if moves[other] == 'hold' else set()) and told[1] <= told[0]
+                held += moves[other] == 'hold'
+    assert held
+
+
+def test_a_player_of_pig_dice_now_knows_whose_turn_it_is():
+    assert {found[0] for found in knows_moves.check(_pig('before663'), games=10)} == {'red', 'blue'}
+    assert knows_moves.check(_pig(), games=20) == []
+
+
+@pytest.mark.parametrize('game', ['montyhall', 'kuhnpoker', 'liarsdice_mini', 'mastermind_mini'])
+def test_players_of_other_games_with_messages_know_their_moves(game):
+    assert knows_moves.check(_open(catalog.game_path(game)), games=3) == []
 
 
 # ---- refused when written or loaded, not only found later -----------------------------------------------------

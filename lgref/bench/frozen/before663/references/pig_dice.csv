@@ -1,0 +1,61 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-14
+# game: pig_dice
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (held-out set, second batch, #560); behaviour checked only by running the engine
+# issue: #560
+index,statement,rules,ambiguous,note
+0,role(red),,,role declaration: no rule
+1,role(blue),,,role declaration: no rule
+2,role(random),,,role declaration: no rule
+3,player(red),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,player(blue),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+5,"opponent(red,blue)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+6,"opponent(blue,red)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+7,face(1),rolling,,the die's faces: the rolling rule's content
+8,face(2),rolling,,the die's faces: the rolling rule's content
+9,face(3),rolling,,the die's faces: the rolling rule's content
+10,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"plus(A,0,A) :- succ(A,B)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,"plus(A,B2,C2) :- succ(B,B2) & plus(A,B,C) & succ(C,C2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,reaches(8),winning,,the target of 8: the winning rule's content
+23,reaches(9),winning,,the target of 8: the winning rule's content
+24,reaches(10),winning,,the target of 8: the winning rule's content
+25,init(control(red)),alternation,,
+26,"init(score(red,0))",holding;winning,y,"the score, from 0: banked by holding, read by winning"
+27,"init(score(blue,0))",holding;winning,y,"the score, from 0: banked by holding, read by winning"
+28,init(pot(0)),accumulating,,
+29,"legal(P,roll) :- true(control(P)) & ~true(rolling)",rolling,,
+30,"legal(P,hold) :- true(control(P)) & ~true(rolling) & true(pot(T)) & distinct(T,0)",holding,,
+31,"legal(P,noop) :- player(P) & ~true(control(P))",alternation,,
+32,"legal(P,noop) :- true(control(P)) & true(rolling)",rolling,,
+33,"legal(random,noop) :- ~true(rolling)",rolling,,
+34,"next(rolling) :- does(P,roll)",rolling,,
+35,"legal(random,throw(N)) :- true(rolling) & face(N)",rolling,,
+36,"sees(P,rolled(N)) :- player(P) & does(random,throw(N))",seeing,,
+37,"busted :- does(random,throw(1))",busting,,
+38,next(pot(0)) :- busted,busting,,
+39,"next(pot(U)) :- does(random,throw(N)) & distinct(N,1) & true(pot(T)) & plus(T,N,U)",accumulating,,
+40,"next(pot(T)) :- true(pot(T)) & does(P,roll)",accumulating,,
+41,"banked :- does(P,hold)",holding,,
+42,"next(score(P,U)) :- does(P,hold) & true(score(P,S)) & true(pot(T)) & plus(S,T,U)",holding,,
+43,"next(score(P,S)) :- true(score(P,S)) & ~does(P,hold)",holding;winning,y,"the score persists: banked by holding, read by winning"
+44,next(pot(0)) :- banked,holding,,
+45,"next(control(Q)) :- true(control(P)) & opponent(P,Q) & busted",busting;alternation,y,a bust passes the turn
+46,"next(control(Q)) :- true(control(P)) & opponent(P,Q) & banked",holding;alternation,y,holding passes the turn
+47,next(control(P)) :- true(control(P)) & ~busted & ~banked,alternation,,
+48,"won(P) :- true(control(P)) & true(score(P,S)) & true(pot(T)) & plus(S,T,U) & reaches(U)",winning,,
+49,terminal :- won(P),winning,,
+50,"goal(P,100) :- won(P)",winning,,
+51,"goal(P,0) :- opponent(P,Q) & won(Q)",winning,,
+52,"goal(P,0) :- player(P) & ~won(P) & opponent(P,Q) & ~won(Q)",winning,,
+53,"goal(random,0)",,y,the random role's fixed payoff: no rule

@@ -1,0 +1,78 @@
+% ============================================================
+% Pig, a dice game -- Paper A HELD-OUT game (second batch, #560),
+% GDL-II (a random role), infix HRF. Written on 2026-12-14 and never
+% grouped by any method before V2.3's freeze (the bench refuses it).
+%
+% Two players, red and blue, each with a score that starts at 0; red
+% moves first. On a turn the player to move either rolls or holds.
+% A roll is made by nature (the random role) with a die showing 1, 2 or
+% 3; both players see it. A 1 busts: the points gathered this turn are
+% lost and the turn passes. A 2 or 3 is added to the turn's total, and
+% the same player chooses again. Holding (allowed once the turn's total
+% is above 0) adds the turn's total to the player's score and passes
+% the turn. A player whose score plus turn total reaches 8 or more wins
+% at once (100, the other 0).
+% ============================================================
+
+role(red)
+role(blue)
+role(random)
+player(red)
+player(blue)
+opponent(red,blue)
+opponent(blue,red)
+
+face(1)
+face(2)
+face(3)
+succ(0,1)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+succ(4,5)
+succ(5,6)
+succ(6,7)
+succ(7,8)
+succ(8,9)
+succ(9,10)
+plus(A,0,A) :- succ(A,B)
+plus(A,B2,C2) :- succ(B,B2) & plus(A,B,C) & succ(C,C2)
+reaches(8)
+reaches(9)
+reaches(10)
+
+init(control(red))
+init(score(red,0))
+init(score(blue,0))
+init(pot(0))
+
+legal(P,roll) :- true(control(P)) & ~true(rolling)
+legal(P,hold) :- true(control(P)) & ~true(rolling) & true(pot(T)) & distinct(T,0)
+legal(P,noop) :- player(P) & ~true(control(P))
+legal(P,noop) :- true(control(P)) & true(rolling)
+legal(random,noop) :- ~true(rolling)
+next(rolling) :- does(P,roll)
+
+legal(random,throw(N)) :- true(rolling) & face(N)
+sees(P,rolled(N)) :- player(P) & does(random,throw(N))
+
+busted :- does(random,throw(1))
+next(pot(0)) :- busted
+next(pot(U)) :- does(random,throw(N)) & distinct(N,1) & true(pot(T)) & plus(T,N,U)
+next(pot(T)) :- true(pot(T)) & does(P,roll)
+
+banked :- does(P,hold)
+next(score(P,U)) :- does(P,hold) & true(score(P,S)) & true(pot(T)) & plus(S,T,U)
+next(score(P,S)) :- true(score(P,S)) & ~does(P,hold)
+next(pot(0)) :- banked
+
+next(control(Q)) :- true(control(P)) & opponent(P,Q) & busted
+next(control(Q)) :- true(control(P)) & opponent(P,Q) & banked
+next(control(P)) :- true(control(P)) & ~busted & ~banked
+
+won(P) :- true(control(P)) & true(score(P,S)) & true(pot(T)) & plus(S,T,U) & reaches(U)
+terminal :- won(P)
+goal(P,100) :- won(P)
+goal(P,0) :- opponent(P,Q) & won(Q)
+goal(P,0) :- player(P) & ~won(P) & opponent(P,Q) & ~won(Q)
+goal(random,0)

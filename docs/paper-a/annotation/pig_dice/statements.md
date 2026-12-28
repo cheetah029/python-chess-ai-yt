@@ -2,7 +2,7 @@
 
 ## The rules of play
 
-Two players, red and blue, each start with a score of 0; red plays first. On a turn the player either rolls or holds. Chance rolls a die showing 1, 2 or 3, and both players see it. A 1 busts: this turn's points are lost and the turn passes. A 2 or 3 adds to this turn's points and the player chooses again. Holding (only once the turn has points) adds the turn's points to the player's score and passes the turn. As soon as a player's score plus this turn's points reaches 8 or more, that player wins.
+Two players, red and blue, each start with a score of 0; red plays first. On a turn the player either rolls or holds. Chance rolls a die showing 1, 2 or 3, and both players see it. A 1 busts: this turn's points are lost and the turn passes. A 2 or 3 adds to this turn's points and the player chooses again. Holding (only once the turn has points) adds the turn's points to the player's score and passes the turn; the other player is told. As soon as a player's score plus this turn's points reaches 8 or more, that player wins.
 
 ## The statements, numbered as on the sheet
 
@@ -51,16 +51,17 @@ Two players, red and blue, each start with a score of 0; red plays first. On a t
  39  next(pot(U)) :- does(random,throw(N)) & distinct(N,1) & true(pot(T)) & plus(T,N,U)
  40  next(pot(T)) :- true(pot(T)) & does(P,roll)
  41  banked :- does(P,hold)
- 42  next(score(P,U)) :- does(P,hold) & true(score(P,S)) & true(pot(T)) & plus(S,T,U)
- 43  next(score(P,S)) :- true(score(P,S)) & ~does(P,hold)
- 44  next(pot(0)) :- banked
- 45  next(control(Q)) :- true(control(P)) & opponent(P,Q) & busted
- 46  next(control(Q)) :- true(control(P)) & opponent(P,Q) & banked
- 47  next(control(P)) :- true(control(P)) & ~busted & ~banked
- 48  won(P) :- true(control(P)) & true(score(P,S)) & true(pot(T)) & plus(S,T,U) & reaches(U)
- 49  terminal :- won(P)
- 50  goal(P,100) :- won(P)
- 51  goal(P,0) :- opponent(P,Q) & won(Q)
- 52  goal(P,0) :- player(P) & ~won(P) & opponent(P,Q) & ~won(Q)
- 53  goal(random,0)
+ 42  sees(P,held) :- opponent(P,Q) & does(Q,hold)
+ 43  next(score(P,U)) :- does(P,hold) & true(score(P,S)) & true(pot(T)) & plus(S,T,U)
+ 44  next(score(P,S)) :- true(score(P,S)) & ~does(P,hold)
+ 45  next(pot(0)) :- banked
+ 46  next(control(Q)) :- true(control(P)) & opponent(P,Q) & busted
+ 47  next(control(Q)) :- true(control(P)) & opponent(P,Q) & banked
+ 48  next(control(P)) :- true(control(P)) & ~busted & ~banked
+ 49  won(P) :- true(control(P)) & true(score(P,S)) & true(pot(T)) & plus(S,T,U) & reaches(U)
+ 50  terminal :- won(P)
+ 51  goal(P,100) :- won(P)
+ 52  goal(P,0) :- opponent(P,Q) & won(Q)
+ 53  goal(P,0) :- player(P) & ~won(P) & opponent(P,Q) & ~won(Q)
+ 54  goal(random,0)
 ```

@@ -28,3 +28,6 @@ game_kinds:
   monopoly:
     language: [bit, digit, dsum, follows, more, opponent, player, plus, step, succ]
     ambiguous: [advance, building_value, card, collect, deck_at, dice_rent, die, fee, house_price, house_refund, increment, kind, lot, mortgage_value, nearest, price, purchasable, railroad_rent, rent, repair, repairs, tax, unmortgage_price, utility_times]
+  pig_dice:
+    language: [opponent, player, plus, succ]
+    ambiguous: [face, reaches]

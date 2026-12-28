@@ -551,8 +551,9 @@ RULES = {
         'busts: this turn\'s points are lost and the turn passes. A 2 or 3 '
         'adds to this turn\'s points and the player chooses again. Holding '
         '(only once the turn has points) adds the turn\'s points to the '
-        'player\'s score and passes the turn. As soon as a player\'s score '
-        'plus this turn\'s points reaches 8 or more, that player wins.'),
+        'player\'s score and passes the turn; the other player is told. As '
+        'soon as a player\'s score plus this turn\'s points reaches 8 or '
+        'more, that player wins.'),
     'liarsdice_mini': (
         'Two players, left and right, each have one die with faces 1, 2 '
         'and 3. Chance rolls both dice; each player sees only their own. '

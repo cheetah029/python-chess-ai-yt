@@ -21,7 +21,7 @@ rules:
 - winning
 targeted: {}
 not_covered:
-  seeing: 'Percepts only: the rolled percepts change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
+  seeing: 'Percepts only: the messages (a roll, a hold) change nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
 changes:
 - id: full_no_rolling
   rule: rolling
@@ -159,6 +159,9 @@ changes:
 
       '
   - remove: 'banked :- does(P,hold)
+
+      '
+  - remove: 'sees(P,held) :- opponent(P,Q) & does(Q,hold)
 
       '
   - remove: 'next(score(P,U)) :- does(P,hold) & true(score(P,S)) & true(pot(T)) & plus(S,T,U)
