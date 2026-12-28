@@ -265,7 +265,8 @@ AMENDMENT = {
         'a connected set of helper definitions that the rest of its group neither uses nor serves goes to the '
         'one group that holds all its users, until nothing changes; tables and idle helpers are no company; where two moves clash '
         'the larger set goes and equal ones stay; helpers follow users that move in the same round, but not in a circle',
-        ['leave them (until b4eb317)', 'one helper at a time', 'only helpers with one definition and one user (five forms)',
+        ['leave them (until b4eb317)', 'a whole group never moves (until 2026-12-27: othello4 .749 for .865)', 'a whole group moves to '
+         'any single user (homestead case_split -.005)', 'one helper at a time', 'only helpers with one definition and one user (five forms)',
          'tables count as company', 'one round only', 'most of its users', 'both stay when moves clash', 'a move held back still blocks its rival',
          'whole definitions too', 'no group over 30, or over 40, statements'],
         record=SCREEN, limits='race_dice gets a group of 43; othello4 loses one removal rule'),
@@ -311,7 +312,7 @@ AMENDMENT = {
          'loses two deletion rules)', 'not if they are a group of their own'],
         record=NEW, limits='some authors of answer sheets make "the two players" a rule of its own'),
     'choice:o_strangers_home': _d(
-        V, ((O, 'strangers_home'), (O, '_uses'), (O, '_mere_names'), (O, '_calls'), (O, '_defines')),
+        V, ((O, 'strangers_home'), (O, 'range_tables'), (O, '_single_tables'), (O, 'conditioned'), (O, '_uses'), (O, '_mere_names'), (O, '_calls'), (O, '_defines')),
         'a helper its group neither uses nor serves goes to the group with more than half of its users, or to a table of '
         'its own; mere names are seen through. A table goes by definitions: each that uses it has one vote',
         ['it stays (until 4706df0)', 'names count as users (shared conditions worse)', 'names with constants seen through '
@@ -319,8 +320,23 @@ AMENDMENT = {
          '2026-12-27: connect_four unfold_cases -.042, race_dice guarded_successor -.004)', 'all next rules, and all '
          'moves, as one definition (the same scores)', 'definitions for helpers too (Royal Chess changes, race_dice -.006)',
          'any helper used at home holds what it uses (until 884a305: homestead autumn bonus with the round counter)',
-         'nothing holds a helper (line games -.09)'],
+         'nothing holds a helper (line games -.09)', 'tables of one group stay together (until 2026-12-27: othello4 inline .978 for 1)',
+         'tables leave only if more than one rule stays (peg_solitaire unfold_cases .922 for .974)', 'conditions that only name '
+         'a range read nowhere (8 of 24 rewordings worse)', 'role(P) read nowhere (dropthree -.10)'],
         record=NEW, limits='found on Royal Chess; the answer sheets of the shogis and the krieg games support its moves'),
+    'choice:o_messages': _d(
+        V, ((O, 'messages'),),
+        'what the players are told, said by two rules or more, is one group; a message stays if its going would leave one '
+        'statement alone',
+        ['each message with what it announces (until 2026-12-27: agreement -.004 to -.018 on four games)', 'from one message on '
+         '(montyhall .617 to .582 and a group of one statement)', 'from three on (no development game has three: as before)'],
+        record=NEW, limits='three AI readers were divided, two to one; the four games ask one question'),
+    'choice:o_permissions': _d(
+        V, ((O, 'permissions'),),
+        'moves that a relation lists, before one `legal` rule forbids some, are read as `legal` rules; that rule goes with '
+        'what forbids them',
+        ['read as any helper (until 2026-12-27: Royal Chess has all moves in one group)'],
+        record=NEW, limits='only Royal Chess is written so'),
     'choice:o_serve': _d(
         V, ((O, 'serve'),),
         'a near-copy goes to the one group its chain of users ends in; a helper only denied by one other relation, with no '
