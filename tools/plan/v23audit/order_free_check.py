@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path[:0] = [REPO, os.path.join(REPO, 'src'), HERE]
 import invariance_property as ip  # noqa: E402
+from lgref.bench import gdl_valid  # noqa: E402
 
 GAMES = os.path.join(REPO, 'lgref', 'tests', 'order_free_games')
 KINDS = ('order', 'conjuncts', 'branches', 'distinct', 'variables', 'names', 'everything')
@@ -116,7 +117,10 @@ def random_game(seed):
     forms.append(('<=', 'terminal', ('true', (fluents[0], '3'))))
     forms.append(('<=', ('goal', '?r', '100'), ('role', '?r'), ('true', (fluents[-1], '3'))))
     out = []
-    for f in forms:                                         # no statement twice
+    for f in forms:                                         # valid GDL (#663): each variable has a range; no statement twice
+        free = sorted(gdl_valid.unbound(f))
+        if free:
+            f = (*f, *(('role', v) if v == '?r' else (static1, v) for v in free))
         if f not in out:
             out.append(f)
     rng.shuffle(out)

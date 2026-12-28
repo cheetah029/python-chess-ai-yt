@@ -9,10 +9,11 @@ restates Love and others 2006), GDL-III (2017), and the two courses the user sup
 |---|---|
 | nine games | 13 unsafe statements; property_mini `lines` also depends on its own denial |
 | reference removals | battleship_mini `full_no_sinking`, liarsdice_mini (a copy of its faulty line) |
-| hand-made test files | `alias_chain`, `stub_chain_by_name` |
+| hand-made test files | `alias_chain`, `stub_chain_by_name`; also 129 of the first 200 random test games of `order_free_check.py`. All repaired |
 | rewordings | none of the 17 adds a fault |
 | Royal Chess | 245 of 776 statements unsafe |
 | play (8 to 60 random games each, all to their end) | every player always has a move, exactly one payoff from 0 to 100 at each end |
+| race_dice (valid GDL) | the opponent's checker moves are not announced, so a player whose checker was hit cannot know their own moves. Found by `knows_moves.py`; ask the user |
 | pig_dice (valid GDL) | a hold is not announced, so a player cannot tell whose turn it is. Asked; the user's decision, 2026-12-27: add the message and repeat the runs |
 
 ## Rules for every repair

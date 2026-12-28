@@ -149,7 +149,7 @@ weakness of the method, not of the text. Found and repaired, each checked on the
 | Royal Chess: "which pieces a queen may manipulate" with the players | held by a part that only it uses, and by a table that others use too | the part goes along; such a table holds nothing (piece 16) |
 | Royal Chess: `empty` with a knight's check and the tables | alike only in the ranges they name | they part (piece 16, `range_tables`) |
 | Royal Chess: a leftover helper with the queen's form | nothing uses it | it goes to its near-copy that is used (piece 17) |
-| othello4 `inline`: two tables in one group | both used by the same rules | a group of nothing but tables is one group for each. Also connect_four `unfold_cases` .883 to .951 and `extract` .948 to 1, tricks_mini `inline` .983 to 1; **peg_solitaire `unfold_cases` .945 to .922** |
+| othello4 `inline`: two tables in one group | both used by the same rules | a group of nothing but tables is one group for each. Also connect_four `unfold_cases` .883 to .951 and `extract` .948 to 1, tricks_mini `inline` .983 to 1; peg_solitaire `unfold_cases` fell from .945 to .922, because tables stayed where one rule would remain; they stay now only where one statement would: .974 |
 
 Blind readers of Royal Chess (three AI models; a group is mixed if two say so; rule written before): 4 of 63 groups mixed after the first two repairs, 1 of 73
 after the next three, and that one is repaired: 0 of 74 now by this rule.

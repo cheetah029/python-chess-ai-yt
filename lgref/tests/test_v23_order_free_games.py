@@ -110,6 +110,13 @@ def test_alias_chain_really_depends_on_order_without_a_standard_form():
     assert len(maps) == 2
 
 
+def test_every_game_here_is_valid_gdl():
+    """Until 2026-12-27 two hand-built games and 129 of the first 200 random ones were not (#663)."""
+    from lgref.bench import gdl_valid
+    games = dict(HAND, **{'random_%d' % s: ofc.random_game(s) for s in range(200)})
+    assert {name: gdl_valid.faults(forms) for name, forms in games.items() if gdl_valid.faults(forms)} == {}
+
+
 def test_random_games_repeat_and_differ():
     assert ofc.random_game(3) == ofc.random_game(3)
     assert len({repr(ofc.random_game(s)) for s in range(20)}) == 20
