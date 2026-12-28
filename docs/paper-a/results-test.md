@@ -10,6 +10,24 @@ rule, and the rejection of a start state that is already terminal.
 The test runs used the stage 5 tree (`exp*_test.json` names the
 commit).
 
+**Correction, 2026-12-28 (grouping consistency, Experiment 4).** Three things were wrong or out of date in the consistency numbers of the
+test games, here and in `results-v2.md`, `results-v21.md` and `results-v22.md`. (1) `inline` deleted a helper that
+`knows` still asks about, and `permute` did not turn the arguments inside `knows`: on muddychildren, cherylsbirthday and russiancards the
+"rewritten" game was another game. (2) `extract` wrote helpers without arguments in a way the methods overlook (found 2026-12-27). (3) The texts of checkers_4x4 and
+foxgeese_mini (2026-12-14) and of dotsboxes_2x2 and skirmish (2026-12-27) were changed after those runs. All 90 cells were
+run again (`runs/corrected_2026-12-28/exp4_test.json.gz`):
+
+| version | mean as published | corrected | cells that changed |
+|---|---|---|---|
+| V0 (one draw per seed) | .6080 | .6063 | 19 |
+| V1 | .9401 | .9416 | 18 |
+| V2.0 | .9755 | .9752 | 14 |
+| V2.1 | .9478 | .9434 | 16 |
+| V2.2 | .9608 | .9588 | 17 |
+
+The order of the versions is the same. The tables below are as they were published; the other baselines were not run again. The final comparison with V2.3 uses new
+runs on the present texts throughout.
+
 **How to read this.** Objective metrics come first, then subjective
 ones. That is the user's rule (`protocol.md`).
 
