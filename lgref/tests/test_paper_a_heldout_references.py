@@ -109,7 +109,7 @@ RULES = {
                     'suicide_loss'},
     'property_mini': {'rolling', 'moving', 'buying', 'rent', 'sets',
                       'stations', 'houses', 'mortgages', 'tax', 'chance',
-                      'jail', 'payments', 'bankruptcy', 'turns'},
+                      'jail', 'payments', 'bankruptcy', 'turns', 'seeing'},
     # batch 3 (#584)
     'go_5x5': {'placing', 'capturing', 'no_suicide', 'ko', 'passing',
                'alternation', 'repetition', 'scoring', 'ending'},

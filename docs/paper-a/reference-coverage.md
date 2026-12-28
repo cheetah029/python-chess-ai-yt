@@ -518,7 +518,7 @@ and the simulators.
 | liarsdice_mini | 7 | 5 | — | seeing, alternation |
 | konane_mini | 4 | 3 | — | opening |
 | atarigo_3x3 | 5 | 5 | — | — |
-| property_mini | 14 | 14 | — | — |
+| property_mini | 15 | 14 | — | seeing |
 | **total** | **44** | **39** | **0** | **5** |
 
 - **Konane `opening`**: without the opening (its phases and both

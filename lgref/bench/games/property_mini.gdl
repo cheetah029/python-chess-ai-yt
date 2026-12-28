@@ -41,6 +41,10 @@
 % either waits (the turn passes) or pays a bail of 1 coin and then plays
 % the turn as usual.
 %
+% Both players see every move and what nature throws and draws (the
+% message was added on 2026-12-28, #663: without it a player could not
+% know where the tokens stand).
+%
 % A player who must pay more than they hold is bankrupt and loses (0;
 % the other player 100), and the game ends there. Since coins only
 % leave the game, and Tax is reached again and again, the game ends with
@@ -286,6 +290,7 @@ next(jailed(P)) :- true(jailed(P)) & ~freed(P)
 % ---- waiting moves
 onchance :- true(control(P)) & true(phase(land)) & true(at(P,2))
 legal(random,noop) :- true(phase(land)) & ~onchance
+sees(P,did(Q,M)) :- player(P) & does(Q,M)
 legal(P,noop) :- player(P) & ~true(control(P))
 
 % ---- the turn and its two steps

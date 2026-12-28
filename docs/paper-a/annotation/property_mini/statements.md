@@ -2,7 +2,7 @@
 
 ## The rules of play
 
-Two players, red and blue, move round a ring of fourteen squares: Start, Elm, Chance, Oak, North station, Tax, Jail, Pine, South station, Cedar, Go to jail, Birch, Toll, Maple. Both start on Start with 8 coins; red plays first. There is no salary: coins only change hands or go to the bank. On a turn, a player may first build a house (2 coins) on a street of a whole colour set (Elm and Oak brown, Pine and Cedar green, Birch and Maple blue), at most one per street, or sell one back for 1 coin; and may mortgage a property without a house for 1 coin, or redeem it for 2. Then chance rolls a die of 1 to 3 and the player moves on. An unowned street (brown 2, green 3, blue 4) or station (2) may be bought or left. On the other player's street the player pays rent: 1 (blue 2); for a whole set brown 2, green 3, blue 4; with a house 4, 5 and 6. A station costs 1, or 3 if the owner has both. An owner in jail, or of a mortgaged property, collects nothing. Tax costs 2 and Toll 3. Chance draws a card: a fine of 2, go to jail, repairs (1 per house the player owns), or a birthday (the other player gives 1). Go to jail sends the player to Jail. A jailed player's next turn is lost, unless they pay 1 coin bail and play it. A player who cannot pay is bankrupt and loses, and that ends the game.
+Two players, red and blue, move round a ring of fourteen squares: Start, Elm, Chance, Oak, North station, Tax, Jail, Pine, South station, Cedar, Go to jail, Birch, Toll, Maple. Both start on Start with 8 coins; red plays first. There is no salary: coins only change hands or go to the bank. On a turn, a player may first build a house (2 coins) on a street of a whole colour set (Elm and Oak brown, Pine and Cedar green, Birch and Maple blue), at most one per street, or sell one back for 1 coin; and may mortgage a property without a house for 1 coin, or redeem it for 2. Then chance rolls a die of 1 to 3 and the player moves on. An unowned street (brown 2, green 3, blue 4) or station (2) may be bought or left. On the other player's street the player pays rent: 1 (blue 2); for a whole set brown 2, green 3, blue 4; with a house 4, 5 and 6. A station costs 1, or 3 if the owner has both. An owner in jail, or of a mortgaged property, collects nothing. Tax costs 2 and Toll 3. Chance draws a card: a fine of 2, go to jail, repairs (1 per house the player owns), or a birthday (the other player gives 1). Go to jail sends the player to Jail. A jailed player's next turn is lost, unless they pay 1 coin bail and play it. A player who cannot pay is bankrupt and loses, and that ends the game. Both players see every move, every throw and every card.
 
 ## The statements, numbered as on the sheet
 
@@ -211,24 +211,25 @@ Two players, red and blue, move round a ring of fourteen squares: Start, Elm, Ch
 199  next(jailed(P)) :- true(jailed(P)) & ~freed(P)
 200  onchance :- true(control(P)) & true(phase(land)) & true(at(P,2))
 201  legal(random,noop) :- true(phase(land)) & ~onchance
-202  legal(P,noop) :- player(P) & ~true(control(P))
-203  landmove(P) :- does(P,buy)
-204  landmove(P) :- does(P,decline)
-205  landmove(P) :- does(P,pay_rent)
-206  landmove(P) :- does(P,pay_tax)
-207  landmove(P) :- does(P,pay_toll)
-208  landmove(P) :- does(P,rest)
-209  landmove(P) :- does(P,draw)
-210  landmove(P) :- does(P,go_to_jail)
-211  endturn(P) :- landmove(P)
-212  endturn(P) :- does(P,wait)
-213  next(phase(land)) :- does(P,roll)
-214  next(phase(roll)) :- endturn(P)
-215  next(phase(roll)) :- does(P,build(X))
-216  next(phase(roll)) :- does(P,sell(X))
-217  next(phase(roll)) :- does(P,bail)
-218  next(phase(roll)) :- does(P,mortgage(X))
-219  next(phase(roll)) :- does(P,redeem(X))
-220  next(control(Q)) :- true(control(P)) & endturn(P) & opponent(P,Q)
-221  next(control(P)) :- true(control(P)) & ~endturn(P)
+202  sees(P,did(Q,M)) :- player(P) & does(Q,M)
+203  legal(P,noop) :- player(P) & ~true(control(P))
+204  landmove(P) :- does(P,buy)
+205  landmove(P) :- does(P,decline)
+206  landmove(P) :- does(P,pay_rent)
+207  landmove(P) :- does(P,pay_tax)
+208  landmove(P) :- does(P,pay_toll)
+209  landmove(P) :- does(P,rest)
+210  landmove(P) :- does(P,draw)
+211  landmove(P) :- does(P,go_to_jail)
+212  endturn(P) :- landmove(P)
+213  endturn(P) :- does(P,wait)
+214  next(phase(land)) :- does(P,roll)
+215  next(phase(roll)) :- endturn(P)
+216  next(phase(roll)) :- does(P,build(X))
+217  next(phase(roll)) :- does(P,sell(X))
+218  next(phase(roll)) :- does(P,bail)
+219  next(phase(roll)) :- does(P,mortgage(X))
+220  next(phase(roll)) :- does(P,redeem(X))
+221  next(control(Q)) :- true(control(P)) & endturn(P) & opponent(P,Q)
+222  next(control(P)) :- true(control(P)) & ~endturn(P)
 ```

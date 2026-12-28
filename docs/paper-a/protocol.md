@@ -1870,7 +1870,9 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   - *A tenth file, pig_dice (held-out), the user's decision of the same day.* It was valid GDL, but no message announced a hold, so a player could not know
     whose turn it was. One statement was added, `sees(P,held) :- opponent(P,Q) & does(Q,hold)` (55 statements instead of 54), under the sheet's rule
     `seeing`. Moves, successors, ending and payoffs are the same in all 910 positions. Every version is measured again on it; no result of it had been
-    read, and V2.3 had not been grouped on the new text. `lgref/bench/knows_moves.py` now checks that a player can always tell their own legal moves. (Until 12-28 it skipped property_mini, which has chance and sends no message at all: there a player cannot. The user decides.)
+    read, and V2.3 had not been grouped on the new text. `lgref/bench/knows_moves.py` now checks that a player can always tell their own legal moves. Until 12-28 it skipped property_mini (held-out),
+    which had chance and sent no message at all. By the user's decision of 12-28 it has monopoly's line, `sees(P,did(Q,M)) :- player(P) & does(Q,M)`
+    (223 statements), under a new rule `seeing` of its sheet; play is the same, and every version is measured again on it, no result having been read.
     Of the 21 games that send messages, 19 pass it (pig_dice and race_dice as repaired). It did not finish in 10 minutes on kriegmnk_5_5_4 and yahtzee; these
     two were cleared by reading only: whose turn it is follows from the clock (kriegmnk) or from the announced rerolls (yahtzee), and everything else
     a legal move reads is announced to that player or is their own doing.

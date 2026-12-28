@@ -25,12 +25,14 @@ rules:
 - payments
 - rent
 - rolling
+- seeing
 - sets
 - stations
 - tax
 - turns
 targeted: {}
-not_covered: {}
+not_covered:
+  seeing: 'Percepts only: the message of each move changes nothing a behaviour-level probe can see (legal moves, facts of the state, ending, payoff), and the probe language checks no percepts.'
 changes:
 - id: full_no_rolling
   rule: rolling

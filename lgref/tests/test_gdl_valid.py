@@ -113,7 +113,7 @@ def test_every_reference_removal(game):
 
 REPAIRED = tuple(g for g in catalog.FROZEN_COPIES['before663'] if g not in ('pig_dice', 'race_dice'))  # valid before; tests below
 HELPERS = {'drop_shogi_mini': {'haschief'}, 'dobutsu_shogi': {'haslion'}, 'liarsdice_mini': {'bidmade', 'doubted'},
-           'property_mini': {'selling', 'redeeming', 'bothstations'}, 'monopoly': {'threw', 'sellinghotel', 'redeeming'}}
+           'property_mini': {'selling', 'redeeming', 'bothstations', 'sees'}, 'monopoly': {'threw', 'sellinghotel', 'redeeming'}}
 
 
 def _open(path):
@@ -154,6 +154,10 @@ def test_a_repaired_game_plays_as_before(game):
                 break
             moves = {r: pick.choice(sorted(here[1][r], key=repr)) for r in roles}
             told = [[wellformed.at(play, state).percepts(r, moves) for r in roles] for play in (new, old)]
+            if game == 'property_mini':                          # it sent no message until 2026-12-28
+                every = {('did', r, m) for r, m in moves.items()}
+                assert [set(x) for x in told[0]] == [set() if r == 'random' else every for r in roles]
+                told = [[], []]
             assert told[0] == told[1]
             after = wellformed.successor(new, state, moves)
             assert after == wellformed.successor(old, state, moves)
@@ -207,6 +211,13 @@ def test_race_dice_plays_as_before():
         assert wellformed.at(old, state).is_terminal()
         assert all(wellformed.goal_values(wellformed.at(new, state), r) == wellformed.goal_values(wellformed.at(old, state), r) for r in new.roles)
     assert moved > 20
+
+
+def test_every_player_of_property_mini_now_knows_their_moves():
+    line = 'sees(P,did(Q,M)) :- player(P) & does(Q,M)\n'
+    text = _open(catalog.game_path('property_mini'))
+    assert {found[0] for found in knows_moves.check(text.replace(line, ''), games=2)} == {'red', 'blue'}
+    assert knows_moves.check(text, games=3) == []
 
 
 def test_which_games_send_messages_is_read_from_the_statements():

@@ -208,23 +208,24 @@ index,statement,rules,ambiguous,note
 199,next(jailed(P)) :- true(jailed(P)) & ~freed(P),jail,,
 200,"onchance :- true(control(P)) & true(phase(land)) & true(at(P,2))",chance,,
 201,"legal(random,noop) :- true(phase(land)) & ~onchance",chance;rolling,y,nature waits unless it throws or draws
-202,"legal(P,noop) :- player(P) & ~true(control(P))",turns,,
-203,"landmove(P) :- does(P,buy)",turns,,
-204,"landmove(P) :- does(P,decline)",turns,,
-205,"landmove(P) :- does(P,pay_rent)",turns,,
-206,"landmove(P) :- does(P,pay_tax)",turns,,
-207,"landmove(P) :- does(P,pay_toll)",turns,,
-208,"landmove(P) :- does(P,rest)",turns,,
-209,"landmove(P) :- does(P,draw)",turns,,
-210,"landmove(P) :- does(P,go_to_jail)",turns,,
-211,endturn(P) :- landmove(P),turns,,
-212,"endturn(P) :- does(P,wait)",jail;turns,y,waiting in jail ends the turn
-213,"next(phase(land)) :- does(P,roll)",turns,,
-214,next(phase(roll)) :- endturn(P),turns,,
-215,"next(phase(roll)) :- does(P,build(X))",houses;turns,y,building does not end the turn
-216,"next(phase(roll)) :- does(P,sell(X))",houses;turns,y,selling does not end the turn
-217,"next(phase(roll)) :- does(P,bail)",jail;turns,y,after bail the turn goes on
-218,"next(phase(roll)) :- does(P,mortgage(X))",mortgages;turns,y,mortgaging does not end the turn
-219,"next(phase(roll)) :- does(P,redeem(X))",mortgages;turns,y,redeeming does not end the turn
-220,"next(control(Q)) :- true(control(P)) & endturn(P) & opponent(P,Q)",turns,,
-221,next(control(P)) :- true(control(P)) & ~endturn(P),turns,,
+202,"sees(P,did(Q,M)) :- player(P) & does(Q,M)",seeing,,both players see every move and what chance does (added 2026-12-28; #663)
+203,"legal(P,noop) :- player(P) & ~true(control(P))",turns,,
+204,"landmove(P) :- does(P,buy)",turns,,
+205,"landmove(P) :- does(P,decline)",turns,,
+206,"landmove(P) :- does(P,pay_rent)",turns,,
+207,"landmove(P) :- does(P,pay_tax)",turns,,
+208,"landmove(P) :- does(P,pay_toll)",turns,,
+209,"landmove(P) :- does(P,rest)",turns,,
+210,"landmove(P) :- does(P,draw)",turns,,
+211,"landmove(P) :- does(P,go_to_jail)",turns,,
+212,endturn(P) :- landmove(P),turns,,
+213,"endturn(P) :- does(P,wait)",jail;turns,y,waiting in jail ends the turn
+214,"next(phase(land)) :- does(P,roll)",turns,,
+215,next(phase(roll)) :- endturn(P),turns,,
+216,"next(phase(roll)) :- does(P,build(X))",houses;turns,y,building does not end the turn
+217,"next(phase(roll)) :- does(P,sell(X))",houses;turns,y,selling does not end the turn
+218,"next(phase(roll)) :- does(P,bail)",jail;turns,y,after bail the turn goes on
+219,"next(phase(roll)) :- does(P,mortgage(X))",mortgages;turns,y,mortgaging does not end the turn
+220,"next(phase(roll)) :- does(P,redeem(X))",mortgages;turns,y,redeeming does not end the turn
+221,"next(control(Q)) :- true(control(P)) & endturn(P) & opponent(P,Q)",turns,,
+222,next(control(P)) :- true(control(P)) & ~endturn(P),turns,,

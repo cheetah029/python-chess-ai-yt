@@ -602,7 +602,8 @@ RULES = {
         'other player gives 1). Go to jail sends the player to Jail. A '
         'jailed player\'s next turn is lost, unless they pay 1 coin bail '
         'and play it. A player who cannot pay is bankrupt and loses, and '
-        'that ends the game.'),
+        'that ends the game. Both players see every move, every throw and '
+        'every card.'),
     # ---- test, added after the V1-V2.2 freezes (batch 3, #588) ----
     'checkers_8x8': (
         'English draughts on an 8x8 board, played on the dark squares. '
