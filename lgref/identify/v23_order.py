@@ -1614,6 +1614,8 @@ def alike_for_most(nodes):
     unless that move captures the bishop" names its move twice, and is written for bishops and for queens as bishops. So
     here the move is hidden wherever it stands, and all forms of one fluent are judged together. The family is the `next` rules for one
     fluent that are alike for two moves or more, or would be but for one condition more (`with_one_more`), if
+    - each of them names its move a second time. Without that, forms are never put together: "unlocking opens the door" and "slamming
+      shuts it" are what two pairs of moves do, and no rule of the game;
     - at least FAMILY_MOVES moves and more than half of the game's moves have one, and it holds everything those moves do to that
       fluent, as in `shared_rules`: "the old square empties" is no rule of its own beside "a king arrives";
     - no rule for that fluent that needs a move to be made reads the fluent, itself or through a helper. What stands on
@@ -1627,6 +1629,12 @@ def alike_for_most(nodes):
         made = _made(n) if fluent(n) else ()
         if made and ('true', n.raw[1][1]) not in n.raw[2:]:
             rules[fluent(n)].append((n, {d[2] if isinstance(d[2], str) else d[2][0] for d in made}, made[0][2]))
+
+    def again(n, move):
+        """Whether the rule names its move also outside `does`."""
+        def has(term):
+            return term == move or isinstance(term, tuple) and term[0] != 'does' and any(map(has, term[1:]))
+        return isinstance(move, tuple) and any(map(has, n.raw[2:]))
     for name, mine in rules.items():
         if len(set().union(*(does for _n, does, _m in mine))) < FAMILY_MOVES:
             continue
@@ -1638,6 +1646,8 @@ def alike_for_most(nodes):
         for n, does, move in mine:
             if len(does) == 1:
                 forms[form(n.raw, move)] |= does
+        if not all(again(n, move) for n, _does, move in mine):
+            continue
         shared = {f for f, does in forms.items() if len(does) > 1}
         family = {n.node_id: does for n, does, move in mine if len(does) == 1 and (form(n.raw, move) in shared or any(
             form(n.raw[:k] + n.raw[k + 1:], move) in shared for k in range(2, len(n.raw)) if n.raw[k][0] != 'does'))}
@@ -2157,8 +2167,8 @@ def with_their_users(view, groups):
     off (2026-12-27). No single statement is left. Each round is decided on the groups as given, and rounds follow until nothing changes, or
     until a grouping comes back."""
     seen = []
-    while set(map(frozenset, groups)) not in seen:
-        seen.append(set(map(frozenset, groups)))
+    while set(groups) not in seen:
+        seen.append(set(groups))
         groups = _to_their_users(view, groups)
     return groups
 
@@ -2535,7 +2545,7 @@ def strangers_home(nodes, groups):
         tables = [d & g for d in defs.values() if d & g]
         out += [frozenset(d) for d in tables] if g <= facts and len(tables) > 1 and all(len(d) > 1 for d in tables) \
             and g == frozenset().union(*tables) else [g]
-    return out
+    return list(dict.fromkeys(map(frozenset, out)))         # a table that two groups gave up is one group
 
 
 def _mere_names(nodes):

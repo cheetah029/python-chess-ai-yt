@@ -424,13 +424,14 @@ def _rule1(work, views, classes=None, plumbing=None):
     return changed
 
 
-def _rule_fluent_flow(work, views, plumbing=None):
+def _rule_fluent_flow(work, views, plumbing=None, again=False):
     """Amendment 7: a relation that a rule headed `next(F)` passes the
     whole variable fluent `F` into (or that a rule headed `next(c)`, `c`
     ground, calls with move variables only) is a transition relation,
     whatever other conditions the bridge has and whoever else calls the
     relation. Each of its rules is read as the bridge's head and `does`
-    composed with it (guards not copied); the bridge is plumbing."""
+    composed with it (guards not copied); the bridge is plumbing.
+    `again`: a later pass, in which only bridges headed `next(F)` count."""
     from lgref.identify import v23_order
     defined = _defined(work)
     bridges = {}
@@ -452,6 +453,9 @@ def _rule_fluent_flow(work, views, plumbing=None):
                     or not isinstance(goal, tuple):
                 continue
             args = goal[1:]
+            if v23_order.active() and not _is_var(fluent) and (again or not any(
+                    _is_rule(work[i]) for i in defined[name])):
+                continue        # V2.3 final amendment: a table of facts says nothing of what a move brings about (2026-12-28)
             if _is_var(fluent):
                 flows = fluent in args
             else:
@@ -682,8 +686,9 @@ def view_forms(forms, rules=RULES, plumbing=None, copies=None,
         from lgref.identify import v23_order
         # V2.3 final amendment: again until nothing changes, so that a bridge behind another name, `next(F) :- w(F)` with
         # `w(F) :- does(R, M) & after(F, R, M)`, is read like the bridge itself (2026-12-28)
-        while _rule_fluent_flow(work, views, plumbing) and v23_order.active():
-            pass
+        again = False
+        while _rule_fluent_flow(work, views, plumbing, again) and v23_order.active():
+            again = True
     for _round in range(len(forms) + 1):
         changed = False
         if 'stubs' in rules:

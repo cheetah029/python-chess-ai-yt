@@ -1,4 +1,6 @@
 """What three blind readers of all of Royal Chess's groups found on 2026-12-28 (piece 27, and two gaps of piece 16)."""
+import pytest
+
 from ggp.infix import parse_infix
 from lgref.bench import methods
 from lgref.identify import clauses, v23_order
@@ -37,7 +39,7 @@ ARM = 'next(armed(G, Y)) :- does(P, KIND(X, Y)) & true(at(G, Q)) & line(G, X) & 
 def test_what_most_moves_set_off_elsewhere_is_one_family():
     where, families = _alike(_game(ARM))
     assert len(where) == 3 and families == 1
-    where, families = _alike(_game(ARM + '\nnext(armed(G, Y)) :- does(P, KIND(X, Y)) & chief(G) & line(G, Y)') + '\nchief(1)')
+    where, families = _alike(_game(ARM + '\nnext(armed(G, Y)) :- does(P, KIND(X, Y)) & chief(G) & line(G, Y) & ~hit(G, KIND(X, Y))') + '\nchief(1)')
     assert len(where) == 6 and families == 1            # two forms for each move: still one
 
 
@@ -47,8 +49,8 @@ def test_not_if_too_few_moves_do_it():
 
 
 def test_not_what_the_move_itself_names_or_what_is_kept_or_counted():
-    # the same for most moves without naming the move twice: `shared_rules` has it already
-    assert _alike(_game('next(mark(Y)) :- does(P, KIND(X, Y))')) == ([13, 14, 15], 1)
+    # the same for most moves without naming the move twice is for `shared_rules`
+    assert _alike(_game('next(mark(Y)) :- does(P, KIND(X, Y))')) == ([], 0)
     assert _alike(_game('next(gold(P, M)) :- does(P, KIND(X, Y)) & true(gold(P, N)) & line(N, M)')) == ([], 0)
     assert _alike(_game('next(far(G)) :- does(P, KIND(X, Y)) & true(far(G)) & distinct(G, X)')) == ([], 0)
     # a rule by which it only stays is not asked: the three that arm are the family
@@ -138,8 +140,8 @@ def test_not_with_two_more_conditions_or_for_another_fact_or_without_a_family():
 
 def test_written_out_case_by_case_it_is_still_one():
     """`case_split`: the rows of a table as rules, so that the armed square is a number and no variable."""
-    cases = '\n'.join('next(armed(%d)) :- does(P, KIND(%d, Y)) & true(at(%d, P))' % (g, x, x) for g, x in ((1, 2), (2, 1)))
-    where, families = _alike(_game(cases))
+    cases = '\n'.join('next(armed(%d)) :- does(P, KIND(%d, Y)) & true(at(%d, P)) & ~hit(%d, KIND(%d, Y))' % (g, x, x, g, x) for g, x in ((1, 2), (2, 1)))
+    where, families = _alike(_game(cases + '\nhit(G, KIND(X, G)) :- does(P, KIND(X, G))'))
     assert len(where) == 6 and families == 1
 
 
@@ -171,17 +173,16 @@ def test_what_the_moves_do_themselves_is_none_however_the_pieces_are_named():
                 '(P, KIND))', '(P, %s))' % piece).replace('KIND', k)
         assert _alike(text) == ([], 0), effect
     marks = _game('next(quiet(yes)) :- does(P, KIND(X, Y))') + '\nnext(quiet(no)) :- does(P, wait(X, Y))'
-    assert _alike(marks) == ([13, 14, 15], 1)                  # three of four moves alike, as in `shared_rules`; not the odd one
+    assert _alike(marks) == ([], 0)
 
 
 def test_written_out_cases_are_judged_together():
     """The row (1, 1) of a table gives a rule in which the armed square is the one the move names."""
     near = ((1, 1), (2, 1), (1, 2))
-    text = _game('\n'.join('next(armed(%d)) :- does(P, KIND(%d, Y)) & true(at(%d, Q))' % (g, x, g) for g, x in near))
+    text = _game('\n'.join('next(armed(%d)) :- does(P, KIND(%d, Y)) & true(at(%d, Q)) & ~hit(%d, KIND(%d, Y))' % (g, x, g, g, x) for g, x in near)
+                 + '\nhit(G, KIND(X, G)) :- does(P, KIND(X, G))')
     where, families = _alike(text)
     assert len(where) == 9 and families == 1
-    whole = _game('next(armed(G)) :- does(P, KIND(X, Y)) & true(at(G, Q)) & line(G, X)')
-    assert _alike(whole)[1] == 1
 
 
 def test_facts_of_one_name_and_two_sizes_are_two_kinds():
@@ -233,3 +234,46 @@ def test_a_bridge_behind_another_name_is_read_like_the_bridge():
         nodes = _nodes(text)
         at = {n.node_id: n.index for n in nodes}
         assert any(where <= {at[s] for s in g} for g in methods.run('lgref_v23', nodes).groups), text[-60:]
+
+
+@pytest.mark.parametrize('name, effects', [
+    ('doors', ('open', 'open', 'shut', 'shut')), ('fight', ('guarded', 'guarded', 'bare', 'bare')), ('cards', ('hand', 'hand', 'table', 'table'))])
+def test_opposite_effects_of_pairs_of_moves_are_no_rule_of_the_game(name, effects):
+    """The fourth review: "unlocking opens it" and "slamming shuts it" were put together, because two moves share each."""
+    text = _game('').rstrip()
+    for kind, effect in zip(KINDS + ('wait',), effects):
+        text += '\nnext(%s(Y, %s)) :- does(P, %s(X, Y))' % (name, effect, kind)
+    assert _alike(text) == ([], 0)
+
+
+def _views(text):
+    from lgref.identify import v23
+    with v23_order.scope():
+        nodes = v23_order.ranked_nodes(parse_infix(text))
+        return {n.index for i, n in enumerate(nodes) if i in v23.view_forms([n.raw for n in nodes], v23.RULES_C3F12L)}
+
+
+def test_a_table_is_no_effect_of_a_move():
+    """`next(finished) :- does(P, step(X, Y)) & up(X, Y)`: the board's table was read as what the move brings about."""
+    base = 'role(p)\nup(1, 2)\nup(2, 3)\nlast(3)\nlegal(P, step(X, Y)) :- role(P) & up(X, Y)\nterminal :- true(finished)\n'
+    inline = base + 'next(finished) :- does(P, step(X, Y)) & up(X, Y) & last(Y)'
+    helper = base + 'next(finished) :- does(P, step(X, Y)) & arrives(X, Y)\narrives(X, Y) :- up(X, Y) & last(Y)'
+    after = base + 'next(F) :- does(P, M) & after(F, P, M)\nafter(finished, P, step(X, Y)) :- role(P) & up(X, Y) & last(Y)'
+    for text in (inline, helper, after):
+        assert not _views(text) & {1, 2, 3}, text[-70:]
+    assert 7 in _views(helper) and 7 in _views(after)               # what does say what the move brings about is still read so
+
+
+def test_a_table_that_two_groups_give_up_is_one_group_also_after_a_helper_has_moved():
+    """`moved` hands back plain sets, on which the last step ended in an error (seen on Royal Chess only)."""
+    text = BETWEEN + """
+    far(X) :- two(X, Y) & ~true(shut(Y))
+    legal(P, look(X)) :- far(X) & true(turn(P))
+    next(seen(X)) :- does(P, look(X)) & far(X)"""
+    got = _home(text, [(0, 1, 2, 3, 4), (5,), (6, 7, 8), (9, 10)])
+    assert sorted(i for g in got for i in g) == list(range(11)) and (2, 3) in got
+    nodes = _nodes(BETWEEN)
+    ids = {n.index: n.node_id for n in nodes}
+    table = [ids[2], ids[3]]
+    twice = v23_order.strangers_home(nodes, [{ids[0], ids[1], ids[4], *table}, {ids[5], *table}, {ids[6], ids[7]}])
+    assert len(set(map(frozenset, twice))) == len(twice)
