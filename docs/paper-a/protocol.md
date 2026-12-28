@@ -1871,4 +1871,7 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     whose turn it was. One statement was added, `sees(P,held) :- opponent(P,Q) & does(Q,hold)` (55 statements instead of 54), under the sheet's rule
     `seeing`. Moves, successors, ending and payoffs are the same in all 910 positions. Every version is measured again on it; no result of it had been
     read, and V2.3 had not been grouped on the new text. `lgref/bench/knows_moves.py` now checks that a player can always tell their own legal moves.
+  - *An eleventh, race_dice (development), the user's decision of the same day.* That check found that a checker move was not announced, so a player whose
+    checker was hit could not know their own moves. One statement was added, `sees(P,moved(Q,I,D)) :- player(P) & does(Q,move(I,D))` (154 statements instead
+    of 153), under `seeing`. Play is the same. Every version is measured again on it.
   - *From now on* the loader, the rewordings and the build of Royal Chess refuse a description that is not valid GDL (`lgref/bench/gdl_valid.py`).

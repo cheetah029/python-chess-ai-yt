@@ -2,7 +2,7 @@
 
 ## The rules of play
 
-Two players, red and blue, each race three checkers along a track of twelve points, in opposite directions; all start off the track, and red plays first. On a turn chance rolls two dice, each 1, 2 or 3, and both players see them. The player plays the dice one at a time, in either order, each moving one checker forward by its number (a checker off the track enters by counting from the start). A checker may not land on a point with two or more enemy checkers; landing on a point with exactly one enemy checker sends that checker back to its start. Once all of a player's checkers are on their last three points or borne off, the player may bear a checker off with the exact number, or with a larger number if no checker of theirs is further back. A player must play both dice if they can; if only one can be played, and either could be, they must play the larger. A die that cannot be played is lost. The first player to bear off all three checkers wins.
+Two players, red and blue, each race three checkers along a track of twelve points, in opposite directions; all start off the track, and red plays first. On a turn chance rolls two dice, each 1, 2 or 3, and both players see them. The player plays the dice one at a time, in either order, each moving one checker forward by its number (a checker off the track enters by counting from the start); both players see each move. A checker may not land on a point with two or more enemy checkers; landing on a point with exactly one enemy checker sends that checker back to its start. Once all of a player's checkers are on their last three points or borne off, the player may bear a checker off with the exact number, or with a larger number if no checker of theirs is further back. A player must play both dice if they can; if only one can be played, and either could be, they must play the larger. A die that cannot be played is lost. The first player to bear off all three checkers wins.
 
 ## The statements, numbered as on the sheet
 
@@ -146,20 +146,21 @@ Two players, red and blue, each race three checkers along a track of twelve poin
 134  next(slot(S,D)) :- true(slot(S,D)) & ~spend(S) & ~endturn
 135  next(control(Q)) :- true(control(P)) & opponent(P,Q) & endturn
 136  next(control(P)) :- true(control(P)) & ~endturn
-137  next(cnt(P,I,M)) :- does(P,move(I,D)) & true(cnt(P,I,N)) & succ(M,N)
-138  next(cnt(P,J,M)) :- does(P,move(I,D)) & lands(I,D,J) & true(cnt(P,J,N)) & succ(N,M)
-139  hits(Q,K) :- does(P,move(I,D)) & to(I,D,J) & facing(J,K) & opponent(P,Q) & true(cnt(Q,K,1))
-140  next(cnt(Q,K,0)) :- hits(Q,K)
-141  next(cnt(Q,0,M)) :- hits(Q,K) & true(cnt(Q,0,N)) & succ(N,M)
-142  changed(P,I) :- does(P,move(I,D))
-143  changed(P,J) :- does(P,move(I,D)) & lands(I,D,J)
-144  changed(Q,K) :- hits(Q,K)
-145  changed(Q,0) :- hits(Q,K)
-146  next(cnt(P,I,N)) :- true(cnt(P,I,N)) & ~changed(P,I)
-147  home(P) :- true(cnt(P,13,3))
-148  terminal :- home(P)
-149  goal(P,100) :- home(P)
-150  goal(P,0) :- opponent(P,Q) & home(Q)
-151  goal(P,0) :- player(P) & ~home(P) & opponent(P,Q) & ~home(Q)
-152  goal(random,0)
+137  sees(P,moved(Q,I,D)) :- player(P) & does(Q,move(I,D))
+138  next(cnt(P,I,M)) :- does(P,move(I,D)) & true(cnt(P,I,N)) & succ(M,N)
+139  next(cnt(P,J,M)) :- does(P,move(I,D)) & lands(I,D,J) & true(cnt(P,J,N)) & succ(N,M)
+140  hits(Q,K) :- does(P,move(I,D)) & to(I,D,J) & facing(J,K) & opponent(P,Q) & true(cnt(Q,K,1))
+141  next(cnt(Q,K,0)) :- hits(Q,K)
+142  next(cnt(Q,0,M)) :- hits(Q,K) & true(cnt(Q,0,N)) & succ(N,M)
+143  changed(P,I) :- does(P,move(I,D))
+144  changed(P,J) :- does(P,move(I,D)) & lands(I,D,J)
+145  changed(Q,K) :- hits(Q,K)
+146  changed(Q,0) :- hits(Q,K)
+147  next(cnt(P,I,N)) :- true(cnt(P,I,N)) & ~changed(P,I)
+148  home(P) :- true(cnt(P,13,3))
+149  terminal :- home(P)
+150  goal(P,100) :- home(P)
+151  goal(P,0) :- opponent(P,Q) & home(Q)
+152  goal(P,0) :- player(P) & ~home(P) & opponent(P,Q) & ~home(Q)
+153  goal(random,0)
 ```

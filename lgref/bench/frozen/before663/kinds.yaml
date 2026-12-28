@@ -31,3 +31,6 @@ game_kinds:
   pig_dice:
     language: [opponent, player, plus, succ]
     ambiguous: [face, reaches]
+  race_dice:
+    language: [bigger, board, exact, facing, lands, lower, opponent, over, player, succ, to]
+    ambiguous: [face, homept, outside]

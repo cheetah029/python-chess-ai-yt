@@ -13,7 +13,7 @@ restates Love and others 2006), GDL-III (2017), and the two courses the user sup
 | rewordings | none of the 17 adds a fault |
 | Royal Chess | 245 of 776 statements unsafe |
 | play (8 to 60 random games each, all to their end) | every player always has a move, exactly one payoff from 0 to 100 at each end |
-| race_dice (valid GDL) | the opponent's checker moves are not announced, so a player whose checker was hit cannot know their own moves. Found by `knows_moves.py`; ask the user |
+| race_dice (valid GDL) | the opponent's checker moves are not announced, so a player whose checker was hit cannot know their own moves. Found by `knows_moves.py`; the user's decision, 2026-12-27: add the message and measure every version again |
 | pig_dice (valid GDL) | a hold is not announced, so a player cannot tell whose turn it is. Asked; the user's decision, 2026-12-27: add the message and repeat the runs |
 
 ## Rules for every repair
@@ -40,6 +40,9 @@ restates Love and others 2006), GDL-III (2017), and the two courses the user sup
 pig_dice, a tenth file, was valid; it gained one statement, `sees(P,held) :- opponent(P,Q) & does(Q,hold)`: the other player is told of a hold. Its form
 and its rule on the sheet (`seeing`) are those of liarsdice_mini's `sees(P,called)`; no grouping was looked at.
 
+race_dice, an eleventh file, was valid too; it gained `sees(P,moved(Q,I,D)) :- player(P) & does(Q,move(I,D))`: both players see each move. The form is that of
+tricks_mini's `sees(P,played(Q,S,R))`, the sheet's rule `seeing`; no grouping was looked at.
+
 corridor: `inside(S)` would also bind S, but it is the redundant boundary rule, which a removal takes away; `succ` is shared arithmetic.
 
 ## Royal Chess
@@ -58,7 +61,7 @@ corridor: `inside(S)` would also bind S, but it is the redundant boundary rule, 
 | Royal Chess groups, their names, three blind readers, the page | the same |
 | the blind rewording sets, if they contain one of the nine | the texts they reword changed (by their keeper, not opened here) |
 
-pig_dice is measured again too. The other 45 games keep their results. V2.3's method is not changed by this plan; if a repaired game shows a loss, it is examined like any other.
+pig_dice and race_dice are measured again too. The other 44 games keep their results. V2.3's method is not changed by this plan; if a repaired game shows a loss, it is examined like any other.
 
 ## So that it cannot come back
 

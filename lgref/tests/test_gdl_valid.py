@@ -101,7 +101,7 @@ def test_every_reference_removal(game):
 
 # ---- the nine games repaired in #663 ------------------------------------------------------------
 
-REPAIRED = tuple(g for g in catalog.FROZEN_COPIES['before663'] if g != 'pig_dice')  # valid before; its own tests are below
+REPAIRED = tuple(g for g in catalog.FROZEN_COPIES['before663'] if g not in ('pig_dice', 'race_dice'))  # valid before; tests below
 HELPERS = {'drop_shogi_mini': {'haschief'}, 'dobutsu_shogi': {'haslion'}, 'liarsdice_mini': {'bidmade', 'doubted'},
            'property_mini': {'selling', 'redeeming', 'bothstations'}, 'monopoly': {'threw', 'sellinghotel', 'redeeming'}}
 
@@ -165,6 +165,43 @@ def test_pig_dice_gained_one_message_and_nothing_else():
     assert annotation.check_sheet(sheet) == []
     with catalog.as_of('before663'):
         assert annotation.check_sheet(annotation.reference('pig_dice')) == []
+
+
+def test_race_dice_gained_one_message_and_nothing_else():
+    old, new = (parse_infix(_open(p)) for p in (catalog.frozen_game_path('race_dice', 'before663'), catalog.game_path('race_dice')))
+    line = parse_infix('sees(P,moved(Q,I,D)) :- player(P) & does(Q,move(I,D))')
+    assert [f for f in new if f not in old] == line and [f for f in new if f not in line] == old
+    assert annotation.check_sheet(annotation.reference('race_dice')) == []
+    with catalog.as_of('before663'):
+        assert annotation.check_sheet(annotation.reference('race_dice')) == []
+
+
+def test_race_dice_plays_as_before():
+    new, old = (wellformed.open_game(_open(p)) for p in (catalog.game_path('race_dice'), catalog.frozen_game_path('race_dice', 'before663')))
+    pick, moved = random.Random(663), 0
+    for _ in range(3):
+        state = wellformed.position(new)
+        while not wellformed.at(new, state).is_terminal():
+            assert not wellformed.at(old, state).is_terminal()
+            menus = [{r: sorted(wellformed.at(play, state).legal_moves(r), key=repr) for r in new.roles} for play in (new, old)]
+            assert menus[0] == menus[1]
+            moves = {r: pick.choice(menus[0][r]) for r in new.roles}
+            told = [set(wellformed.at(play, state).percepts('red', moves)) for play in (new, old)]
+            mover = [r for r in ('red', 'blue') if moves[r][0] == 'move']
+            assert told[0] - told[1] == {('moved', r) + moves[r][1:] for r in mover} and told[1] <= told[0]
+            assert told[0] == set(wellformed.at(new, state).percepts('blue', moves))
+            moved += len(mover)
+            after = wellformed.successor(new, state, moves)
+            assert after == wellformed.successor(old, state, moves)
+            state = after
+        assert wellformed.at(old, state).is_terminal()
+        assert all(wellformed.goal_values(wellformed.at(new, state), r) == wellformed.goal_values(wellformed.at(old, state), r) for r in new.roles)
+    assert moved > 20
+
+
+def test_a_player_of_race_dice_now_knows_what_was_hit():
+    assert knows_moves.check(_open(catalog.frozen_game_path('race_dice', 'before663')), games=2)
+    assert knows_moves.check(_open(catalog.game_path('race_dice')), games=2) == []
 
 
 def test_pig_dice_plays_as_before_in_every_position():

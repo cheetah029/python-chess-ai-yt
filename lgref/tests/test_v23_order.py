@@ -258,7 +258,7 @@ def test_c3f12l_pinned(game):
     """The groups the checks and the blind reviewers saw (2026-12-25: seven games changed when a statement's own
     move came first, and race_dice when a permission lost its link to `sees`; 2026-12-26: othello4's `opponent` table
     left the scoring rules, which use it less than the placing rules do; 2026-12-27: homestead's autumn bonus went to the
-    harvest and its season helper to the season table; the two shogis have one statement more since #663). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
+    harvest and its season helper to the season table; the two shogis and race_dice have one statement more since #663). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
     conclusion ties; tools/sweep3c/variants.py): order-free start, symmetrized counts, tie rules,
     old bugs #11 and #76 corrected, and fluent writers in their own namespace."""
     assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]
@@ -267,7 +267,7 @@ def test_c3f12l_pinned(game):
 @pytest.mark.parametrize('method', ['lgref', 'lgref_v2', 'lgref_v21_ra', 'lgref_v22', 'lgref_v23_c3f',
                                     'lgref_v23_c3f12k'])
 def test_older_methods_unchanged(method):
-    """On the texts they were recorded on, and on the four repaired in #663."""
+    """On the texts they were recorded on, and on the five changed in #663."""
     from lgref.bench import catalog
     with catalog.as_of('before663'):
         for game in DEV:

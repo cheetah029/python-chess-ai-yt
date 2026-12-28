@@ -368,9 +368,10 @@ FROZEN_COPIES = {
     'before663': ('corridor', 'othello4', 'drop_shogi_mini', 'dobutsu_shogi',
                   'skirmish', 'dotsboxes_2x2', 'liarsdice_mini',
                   'property_mini', 'monopoly',
-                  # valid, but a hold was not announced: a player could not
-                  # know whose turn it was. One message added.
-                  'pig_dice'),
+                  # valid, but a hold (pig_dice) or a checker move (race_dice)
+                  # was not announced: a player could not know their own
+                  # moves. One message added to each.
+                  'pig_dice', 'race_dice'),
 }
 
 #: Every stage, oldest first: what a record made before every change

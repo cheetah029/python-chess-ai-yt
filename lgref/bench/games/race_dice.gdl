@@ -13,7 +13,9 @@
 % A turn: chance rolls two dice, each showing 1, 2 or 3, and both
 % players see them. The player then plays the dice one at a time, in
 % either order, each moving one checker (from the start or on the
-% track) forward by the die's number. A checker may not land on a
+% track) forward by the die's number; both players see each move (the
+% message was added on 2026-12-27, #663: without it a player could not
+% know that a checker of theirs was hit). A checker may not land on a
 % point holding two or more enemy checkers. Landing on a point holding
 % exactly one enemy checker hits it: it goes back to its owner's start.
 % Once all of a player's checkers are on their last three points (10,
@@ -175,6 +177,7 @@ next(control(Q)) :- true(control(P)) & opponent(P,Q) & endturn
 next(control(P)) :- true(control(P)) & ~endturn
 
 % ---- moving, hitting and bearing off
+sees(P,moved(Q,I,D)) :- player(P) & does(Q,move(I,D))
 next(cnt(P,I,M)) :- does(P,move(I,D)) & true(cnt(P,I,N)) & succ(M,N)
 next(cnt(P,J,M)) :- does(P,move(I,D)) & lands(I,D,J) & true(cnt(P,J,N)) & succ(N,M)
 hits(Q,K) :- does(P,move(I,D)) & to(I,D,J) & facing(J,K) & opponent(P,Q) & true(cnt(Q,K,1))

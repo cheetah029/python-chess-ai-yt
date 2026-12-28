@@ -1,0 +1,195 @@
+% ============================================================
+% A dice race -- Paper A DEVELOPMENT game (batch 3, #578), GDL-II (a
+% random role), infix HRF, in the manner of backgammon. Written on
+% 2026-12-14, before any grouping method was run on it.
+%
+% Two players, red and blue, race three checkers each along a track of
+% twelve points, in opposite directions: red from point 1 to point 12,
+% blue from point 12 to point 1. Below, each player counts the track
+% in their own direction: their point I is the other player's point
+% 13-I; 0 is their start (off the track, before entering) and 13 is
+% borne off. All checkers begin at the start; red plays first.
+%
+% A turn: chance rolls two dice, each showing 1, 2 or 3, and both
+% players see them. The player then plays the dice one at a time, in
+% either order, each moving one checker (from the start or on the
+% track) forward by the die's number. A checker may not land on a
+% point holding two or more enemy checkers. Landing on a point holding
+% exactly one enemy checker hits it: it goes back to its owner's start.
+% Once all of a player's checkers are on their last three points (10,
+% 11, 12) or borne off, they may bear a checker off: with the exact
+% number, or with a higher number when no checker of theirs is further
+% back. A player must play both dice if they can; if only one can be
+% played, and either could be, they must play the larger. A die that
+% cannot be played is lost (the player passes). The first player to
+% bear off all three checkers wins (100, the other 0).
+% ============================================================
+
+role(red)
+role(blue)
+role(random)
+player(red)
+player(blue)
+opponent(red,blue)
+opponent(blue,red)
+
+succ(0,1)
+succ(1,2)
+succ(2,3)
+succ(3,4)
+succ(4,5)
+succ(5,6)
+succ(6,7)
+succ(7,8)
+succ(8,9)
+succ(9,10)
+succ(10,11)
+succ(11,12)
+succ(12,13)
+lower(K,I) :- succ(K,I)
+lower(K,I) :- succ(K,M) & lower(M,I)
+board(1)
+board(2)
+board(3)
+board(4)
+board(5)
+board(6)
+board(7)
+board(8)
+board(9)
+board(10)
+board(11)
+board(12)
+facing(1,12)
+facing(2,11)
+facing(3,10)
+facing(4,9)
+facing(5,8)
+facing(6,7)
+facing(7,6)
+facing(8,5)
+facing(9,4)
+facing(10,3)
+facing(11,2)
+facing(12,1)
+homept(10)
+homept(11)
+homept(12)
+outside(K) :- lower(K,10)
+face(1)
+face(2)
+face(3)
+bigger(2,1)
+bigger(3,1)
+bigger(3,2)
+to(I,1,J) :- succ(I,J)
+to(I,2,J) :- succ(I,K) & succ(K,J)
+to(I,3,J) :- succ(I,K) & succ(K,M) & succ(M,J)
+
+% ---- start
+init(cnt(red,0,3))
+init(cnt(red,1,0))
+init(cnt(red,2,0))
+init(cnt(red,3,0))
+init(cnt(red,4,0))
+init(cnt(red,5,0))
+init(cnt(red,6,0))
+init(cnt(red,7,0))
+init(cnt(red,8,0))
+init(cnt(red,9,0))
+init(cnt(red,10,0))
+init(cnt(red,11,0))
+init(cnt(red,12,0))
+init(cnt(red,13,0))
+init(cnt(blue,0,3))
+init(cnt(blue,1,0))
+init(cnt(blue,2,0))
+init(cnt(blue,3,0))
+init(cnt(blue,4,0))
+init(cnt(blue,5,0))
+init(cnt(blue,6,0))
+init(cnt(blue,7,0))
+init(cnt(blue,8,0))
+init(cnt(blue,9,0))
+init(cnt(blue,10,0))
+init(cnt(blue,11,0))
+init(cnt(blue,12,0))
+init(cnt(blue,13,0))
+init(control(red))
+
+dicein :- true(slot(S,D))
+legal(random,roll(A,B)) :- ~dicein & face(A) & face(B)
+legal(random,noop) :- dicein
+legal(P,noop) :- player(P) & ~true(control(P))
+legal(P,noop) :- true(control(P)) & ~dicein
+next(slot(a,A)) :- does(random,roll(A,B))
+next(slot(b,B)) :- does(random,roll(A,B))
+sees(P,rolled(A,B)) :- player(P) & does(random,roll(A,B))
+
+occ(P,I) :- true(cnt(P,I,N)) & distinct(N,0) & distinct(I,13)
+twoplus(P,I) :- true(cnt(P,I,2))
+twoplus(P,I) :- true(cnt(P,I,3))
+blocked(P,J) :- facing(J,K) & opponent(P,Q) & twoplus(Q,K)
+away(P) :- occ(P,K) & outside(K)
+allhome(P) :- player(P) & ~away(P)
+backer(P,I) :- occ(P,K) & lower(K,I)
+exact(I,D) :- to(I,D,13)
+over(I,D) :- face(D) & to(I,E,13) & bigger(D,E)
+lands(I,D,J) :- to(I,D,J)
+lands(I,D,13) :- over(I,D)
+valid(P,I,D) :- occ(P,I) & to(I,D,J) & board(J) & ~blocked(P,J)
+valid(P,I,D) :- occ(P,I) & exact(I,D) & allhome(P)
+valid(P,I,D) :- occ(P,I) & over(I,D) & allhome(P) & ~backer(P,I)
+
+% ---- the position after a first move (I1,D1), to test the second die
+oa(P,I1,D1,I2) :- occ(P,I1) & face(D1) & occ(P,I2) & distinct(I2,I1)
+oa(P,I1,D1,I1) :- twoplus(P,I1) & face(D1)
+oa(P,I1,D1,J1) :- occ(P,I1) & to(I1,D1,J1) & board(J1)
+stray(P,I1) :- occ(P,I1) & occ(P,K) & outside(K) & distinct(K,I1)
+ha(P,I1,D1) :- allhome(P) & occ(P,I1) & face(D1)
+ha(P,I1,D1) :- true(cnt(P,I1,1)) & to(I1,D1,J1) & homept(J1) & ~stray(P,I1)
+ba(P,I1,D1,I2) :- oa(P,I1,D1,K) & lower(K,I2)
+va(P,I1,D1,I2,D2) :- oa(P,I1,D1,I2) & to(I2,D2,J2) & board(J2) & ~blocked(P,J2)
+va(P,I1,D1,I2,D2) :- oa(P,I1,D1,I2) & exact(I2,D2) & ha(P,I1,D1)
+va(P,I1,D1,I2,D2) :- oa(P,I1,D1,I2) & over(I2,D2) & ha(P,I1,D1) & ~ba(P,I1,D1,I2)
+
+% ---- which dice must be played
+both :- true(slot(a,A)) & true(slot(b,B))
+oneleft :- dicein & ~both
+sequel(P,I,D) :- true(slot(S,D)) & true(slot(T,E)) & distinct(S,T) & valid(P,I,D) & va(P,I,D,I2,E)
+canboth(P) :- sequel(P,I,D)
+biggerplay(P,D) :- true(slot(S,D)) & true(slot(T,E)) & bigger(E,D) & valid(P,I,E)
+anyvalid(P) :- true(slot(S,D)) & valid(P,I,D)
+legal(P,move(I,D)) :- true(control(P)) & both & sequel(P,I,D)
+legal(P,move(I,D)) :- true(control(P)) & both & ~canboth(P) & true(slot(S,D)) & valid(P,I,D) & ~biggerplay(P,D)
+legal(P,move(I,D)) :- true(control(P)) & oneleft & true(slot(S,D)) & valid(P,I,D)
+legal(P,pass) :- true(control(P)) & dicein & ~anyvalid(P)
+
+% ---- using a die
+spend(a) :- does(P,move(I,D)) & true(slot(a,D))
+spend(b) :- does(P,move(I,D)) & true(slot(b,D)) & ~true(slot(a,D))
+endturn :- does(P,pass)
+endturn :- does(P,move(I,D)) & oneleft
+next(slot(S,D)) :- true(slot(S,D)) & ~spend(S) & ~endturn
+next(control(Q)) :- true(control(P)) & opponent(P,Q) & endturn
+next(control(P)) :- true(control(P)) & ~endturn
+
+% ---- moving, hitting and bearing off
+next(cnt(P,I,M)) :- does(P,move(I,D)) & true(cnt(P,I,N)) & succ(M,N)
+next(cnt(P,J,M)) :- does(P,move(I,D)) & lands(I,D,J) & true(cnt(P,J,N)) & succ(N,M)
+hits(Q,K) :- does(P,move(I,D)) & to(I,D,J) & facing(J,K) & opponent(P,Q) & true(cnt(Q,K,1))
+next(cnt(Q,K,0)) :- hits(Q,K)
+next(cnt(Q,0,M)) :- hits(Q,K) & true(cnt(Q,0,N)) & succ(N,M)
+changed(P,I) :- does(P,move(I,D))
+changed(P,J) :- does(P,move(I,D)) & lands(I,D,J)
+changed(Q,K) :- hits(Q,K)
+changed(Q,0) :- hits(Q,K)
+next(cnt(P,I,N)) :- true(cnt(P,I,N)) & ~changed(P,I)
+
+% ---- winning
+home(P) :- true(cnt(P,13,3))
+terminal :- home(P)
+goal(P,100) :- home(P)
+goal(P,0) :- opponent(P,Q) & home(Q)
+goal(P,0) :- player(P) & ~home(P) & opponent(P,Q) & ~home(Q)
+goal(random,0)

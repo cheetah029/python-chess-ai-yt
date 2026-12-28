@@ -123,3 +123,18 @@ fixed_tables:
     plus: {verdict: language, why: "addition, defined from the successor table"}
     reaches: {verdict: rule, why: "the target of 8: the winning rule's content"}
     succ: {verdict: language, why: "successor table: counting points"}
+  race_dice:
+    bigger: {verdict: language, why: "counting order: the larger die"}
+    board: {verdict: language, why: "track coordinates: the twelve points"}
+    exact: {verdict: language, why: "arithmetic: a number that carries a checker exactly off"}
+    face: {verdict: rule, why: "the dice show 1, 2 or 3: the rolling rule's content"}
+    facing: {verdict: language, why: "track geometry: each player's point I is the other's 13-I"}
+    homept: {verdict: rule, why: "the last three points: the bearing-off rule's content"}
+    lands: {verdict: language, why: "arithmetic: where a checker ends, the track or off"}
+    lower: {verdict: language, why: "counting order over the points"}
+    opponent: {verdict: language, why: "vocabulary: who the other player is"}
+    outside: {verdict: rule, why: "the points before the last three: the bearing-off rule's content"}
+    over: {verdict: language, why: "arithmetic: a number larger than needed to bear off"}
+    player: {verdict: language, why: "vocabulary: which roles are players"}
+    succ: {verdict: language, why: "successor table: points and counts"}
+    to: {verdict: language, why: "addition: a point plus a die"}

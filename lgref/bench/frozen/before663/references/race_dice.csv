@@ -1,0 +1,160 @@
+# author: Claude (claude-opus-5-5), blind to every grouping and result; provisional; NOT a human annotation
+# conventions: geometry and arithmetic are language; a piece type's starting placement belongs to its rule group (2026-11-27)
+# date: 2026-12-14
+# game: race_dice
+# how: written by hand from the rules in plain words and the description, before any grouping method was run on this game (development set, batch 3, #578); behaviour checked only by running the engine
+# issue: #578
+index,statement,rules,ambiguous,note
+0,role(red),,,role declaration: no rule
+1,role(blue),,,role declaration: no rule
+2,role(random),,,role declaration: no rule
+3,player(red),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+4,player(blue),,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+5,"opponent(red,blue)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+6,"opponent(blue,red)",,,"language (vocabulary): not a rule, by the user's convention of 2026-11-27"
+7,"succ(0,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+8,"succ(1,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+9,"succ(2,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+10,"succ(3,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+11,"succ(4,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+12,"succ(5,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+13,"succ(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+14,"succ(7,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+15,"succ(8,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+16,"succ(9,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+17,"succ(10,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+18,"succ(11,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+19,"succ(12,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+20,"lower(K,I) :- succ(K,I)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+21,"lower(K,I) :- succ(K,M) & lower(M,I)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+22,board(1),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+23,board(2),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+24,board(3),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+25,board(4),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+26,board(5),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+27,board(6),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+28,board(7),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+29,board(8),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+30,board(9),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+31,board(10),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+32,board(11),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+33,board(12),,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+34,"facing(1,12)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+35,"facing(2,11)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+36,"facing(3,10)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+37,"facing(4,9)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+38,"facing(5,8)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+39,"facing(6,7)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+40,"facing(7,6)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+41,"facing(8,5)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+42,"facing(9,4)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+43,"facing(10,3)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+44,"facing(11,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+45,"facing(12,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+46,homept(10),bearing_off,,the last three points: the bearing-off rule's content
+47,homept(11),bearing_off,,the last three points: the bearing-off rule's content
+48,homept(12),bearing_off,,the last three points: the bearing-off rule's content
+49,"outside(K) :- lower(K,10)",bearing_off,,the last three points: the bearing-off rule's content
+50,face(1),rolling,,the die's faces: the rolling rule's content
+51,face(2),rolling,,the die's faces: the rolling rule's content
+52,face(3),rolling,,the die's faces: the rolling rule's content
+53,"bigger(2,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+54,"bigger(3,1)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+55,"bigger(3,2)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+56,"to(I,1,J) :- succ(I,J)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+57,"to(I,2,J) :- succ(I,K) & succ(K,J)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+58,"to(I,3,J) :- succ(I,K) & succ(K,M) & succ(M,J)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+59,"init(cnt(red,0,3))",moving,,every checker starts off the track
+60,"init(cnt(red,1,0))",moving,,every checker starts off the track
+61,"init(cnt(red,2,0))",moving,,every checker starts off the track
+62,"init(cnt(red,3,0))",moving,,every checker starts off the track
+63,"init(cnt(red,4,0))",moving,,every checker starts off the track
+64,"init(cnt(red,5,0))",moving,,every checker starts off the track
+65,"init(cnt(red,6,0))",moving,,every checker starts off the track
+66,"init(cnt(red,7,0))",moving,,every checker starts off the track
+67,"init(cnt(red,8,0))",moving,,every checker starts off the track
+68,"init(cnt(red,9,0))",moving,,every checker starts off the track
+69,"init(cnt(red,10,0))",moving,,every checker starts off the track
+70,"init(cnt(red,11,0))",moving,,every checker starts off the track
+71,"init(cnt(red,12,0))",moving,,every checker starts off the track
+72,"init(cnt(red,13,0))",moving,,every checker starts off the track
+73,"init(cnt(blue,0,3))",moving,,every checker starts off the track
+74,"init(cnt(blue,1,0))",moving,,every checker starts off the track
+75,"init(cnt(blue,2,0))",moving,,every checker starts off the track
+76,"init(cnt(blue,3,0))",moving,,every checker starts off the track
+77,"init(cnt(blue,4,0))",moving,,every checker starts off the track
+78,"init(cnt(blue,5,0))",moving,,every checker starts off the track
+79,"init(cnt(blue,6,0))",moving,,every checker starts off the track
+80,"init(cnt(blue,7,0))",moving,,every checker starts off the track
+81,"init(cnt(blue,8,0))",moving,,every checker starts off the track
+82,"init(cnt(blue,9,0))",moving,,every checker starts off the track
+83,"init(cnt(blue,10,0))",moving,,every checker starts off the track
+84,"init(cnt(blue,11,0))",moving,,every checker starts off the track
+85,"init(cnt(blue,12,0))",moving,,every checker starts off the track
+86,"init(cnt(blue,13,0))",moving,,every checker starts off the track
+87,init(control(red)),turns,,
+88,"dicein :- true(slot(S,D))",rolling,,
+89,"legal(random,roll(A,B)) :- ~dicein & face(A) & face(B)",rolling,,
+90,"legal(random,noop) :- dicein",rolling,,
+91,"legal(P,noop) :- player(P) & ~true(control(P))",turns,,
+92,"legal(P,noop) :- true(control(P)) & ~dicein",rolling,,the player waits for the roll
+93,"next(slot(a,A)) :- does(random,roll(A,B))",rolling,,
+94,"next(slot(b,B)) :- does(random,roll(A,B))",rolling,,
+95,"sees(P,rolled(A,B)) :- player(P) & does(random,roll(A,B))",seeing,,
+96,"occ(P,I) :- true(cnt(P,I,N)) & distinct(N,0) & distinct(I,13)",moving,,
+97,"twoplus(P,I) :- true(cnt(P,I,2))",blocking,,
+98,"twoplus(P,I) :- true(cnt(P,I,3))",blocking,,
+99,"blocked(P,J) :- facing(J,K) & opponent(P,Q) & twoplus(Q,K)",blocking,,
+100,"away(P) :- occ(P,K) & outside(K)",bearing_off,,
+101,allhome(P) :- player(P) & ~away(P),bearing_off,,
+102,"backer(P,I) :- occ(P,K) & lower(K,I)",bearing_off,,
+103,"exact(I,D) :- to(I,D,13)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+104,"over(I,D) :- face(D) & to(I,E,13) & bigger(D,E)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+105,"lands(I,D,J) :- to(I,D,J)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+106,"lands(I,D,13) :- over(I,D)",,,"language (geometry or arithmetic): not a rule, by the user's convention of 2026-11-27"
+107,"valid(P,I,D) :- occ(P,I) & to(I,D,J) & board(J) & ~blocked(P,J)",moving;blocking,y,"a move along the track, unless the point is blocked"
+108,"valid(P,I,D) :- occ(P,I) & exact(I,D) & allhome(P)",bearing_off,,
+109,"valid(P,I,D) :- occ(P,I) & over(I,D) & allhome(P) & ~backer(P,I)",bearing_off,,
+110,"oa(P,I1,D1,I2) :- occ(P,I1) & face(D1) & occ(P,I2) & distinct(I2,I1)",both_dice,,
+111,"oa(P,I1,D1,I1) :- twoplus(P,I1) & face(D1)",both_dice,,
+112,"oa(P,I1,D1,J1) :- occ(P,I1) & to(I1,D1,J1) & board(J1)",both_dice,,
+113,"stray(P,I1) :- occ(P,I1) & occ(P,K) & outside(K) & distinct(K,I1)",both_dice,,
+114,"ha(P,I1,D1) :- allhome(P) & occ(P,I1) & face(D1)",both_dice,,
+115,"ha(P,I1,D1) :- true(cnt(P,I1,1)) & to(I1,D1,J1) & homept(J1) & ~stray(P,I1)",both_dice,,
+116,"ba(P,I1,D1,I2) :- oa(P,I1,D1,K) & lower(K,I2)",both_dice,,
+117,"va(P,I1,D1,I2,D2) :- oa(P,I1,D1,I2) & to(I2,D2,J2) & board(J2) & ~blocked(P,J2)",both_dice,,
+118,"va(P,I1,D1,I2,D2) :- oa(P,I1,D1,I2) & exact(I2,D2) & ha(P,I1,D1)",both_dice,,
+119,"va(P,I1,D1,I2,D2) :- oa(P,I1,D1,I2) & over(I2,D2) & ha(P,I1,D1) & ~ba(P,I1,D1,I2)",both_dice,,
+120,"both :- true(slot(a,A)) & true(slot(b,B))",both_dice,,
+121,oneleft :- dicein & ~both,using_dice,,
+122,"sequel(P,I,D) :- true(slot(S,D)) & true(slot(T,E)) & distinct(S,T) & valid(P,I,D) & va(P,I,D,I2,E)",both_dice,,
+123,"canboth(P) :- sequel(P,I,D)",both_dice,,
+124,"biggerplay(P,D) :- true(slot(S,D)) & true(slot(T,E)) & bigger(E,D) & valid(P,I,E)",larger_die,,
+125,"anyvalid(P) :- true(slot(S,D)) & valid(P,I,D)",passing,,
+126,"legal(P,move(I,D)) :- true(control(P)) & both & sequel(P,I,D)",both_dice,,
+127,"legal(P,move(I,D)) :- true(control(P)) & both & ~canboth(P) & true(slot(S,D)) & valid(P,I,D) & ~biggerplay(P,D)",both_dice;larger_die,y,"when both dice cannot be played: only the larger, if either could be"
+128,"legal(P,move(I,D)) :- true(control(P)) & oneleft & true(slot(S,D)) & valid(P,I,D)",using_dice,,
+129,"legal(P,pass) :- true(control(P)) & dicein & ~anyvalid(P)",passing,,
+130,"spend(a) :- does(P,move(I,D)) & true(slot(a,D))",using_dice,,
+131,"spend(b) :- does(P,move(I,D)) & true(slot(b,D)) & ~true(slot(a,D))",using_dice,,
+132,"endturn :- does(P,pass)",passing;turns,y,passing ends the turn
+133,"endturn :- does(P,move(I,D)) & oneleft",using_dice;turns,y,the turn ends with the last die
+134,"next(slot(S,D)) :- true(slot(S,D)) & ~spend(S) & ~endturn",using_dice,,
+135,"next(control(Q)) :- true(control(P)) & opponent(P,Q) & endturn",turns,,
+136,next(control(P)) :- true(control(P)) & ~endturn,turns,,
+137,"next(cnt(P,I,M)) :- does(P,move(I,D)) & true(cnt(P,I,N)) & succ(M,N)",moving,,
+138,"next(cnt(P,J,M)) :- does(P,move(I,D)) & lands(I,D,J) & true(cnt(P,J,N)) & succ(N,M)",moving,,
+139,"hits(Q,K) :- does(P,move(I,D)) & to(I,D,J) & facing(J,K) & opponent(P,Q) & true(cnt(Q,K,1))",hitting,,
+140,"next(cnt(Q,K,0)) :- hits(Q,K)",hitting,,
+141,"next(cnt(Q,0,M)) :- hits(Q,K) & true(cnt(Q,0,N)) & succ(N,M)",hitting,,
+142,"changed(P,I) :- does(P,move(I,D))",moving,,
+143,"changed(P,J) :- does(P,move(I,D)) & lands(I,D,J)",moving,,
+144,"changed(Q,K) :- hits(Q,K)",hitting,,
+145,"changed(Q,0) :- hits(Q,K)",hitting,,
+146,"next(cnt(P,I,N)) :- true(cnt(P,I,N)) & ~changed(P,I)",moving,,
+147,"home(P) :- true(cnt(P,13,3))",winning,,
+148,terminal :- home(P),winning,,
+149,"goal(P,100) :- home(P)",winning,,
+150,"goal(P,0) :- opponent(P,Q) & home(Q)",winning,,
+151,"goal(P,0) :- player(P) & ~home(P) & opponent(P,Q) & ~home(Q)",winning,,
+152,"goal(random,0)",,y,the random role's fixed payoff: no rule
