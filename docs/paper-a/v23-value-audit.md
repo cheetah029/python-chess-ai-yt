@@ -31,6 +31,9 @@ varied, 2,021 structural, 297 on paths V2.3 never uses, 1 never varied (the refe
 **Fifth update, 2026-12-27.** Audited again at 64b306a, after a table's users are counted by definition and the endings step was repaired: 2,621 items,
 280 varied, 2,043 structural, 297 on paths V2.3 never uses, 1 never varied (the reference sheets).
 
+**Sixth update, 2026-12-27.** Audited again at c846881, after the texts became valid GDL, tables and messages: 2,835 items, 289 varied, 2,248 structural,
+297 on paths V2.3 never uses, 1 never varied (the reference sheets). The measures were traced again too: 2,730 items, 9 never varied.
+
 **What the first audit's tests missed, found by hand-built games** (`lgref/tests/order_free_games/`,
 `order_free_check.py`, `hidden_picks.py`):
 - The 18 development games never reach some order-dependent steps, so the property test passed while
@@ -152,7 +155,7 @@ every independent item to be reconciled, and every choice to name its source.
 
 ## Results (`tools/plan/v23audit/summary.py`)
 
-(The audit as it stood at b44e2e7. Now: @@REGALL@@.)
+(The audit as it stood at b44e2e7. Now: 2,835 items listed, 289 varied, 2,248 structural (indexes, keywords, record names), 297 on paths V2.3 never uses, 1 never varied (the reference sheets).)
 
 Traced: 324 runs (18 games x original and 17 rewrites); 3005 executed lines in 10 files; 1792 items.
 

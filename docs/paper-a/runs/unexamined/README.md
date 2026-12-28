@@ -1,7 +1,7 @@
 # What had been left alone, examined (V2.3 after its second freeze was lifted; #648, #660)
 
 **Names used here.** 12k was frozen first (2026-12-22, e3e9d35). The order-free version was frozen second (2026-12-26, 06:20, method 4706df0) and
-unfrozen the same day; it is "the version of the second freeze" below. The final method is @@F@@.
+unfrozen the same day; it is "the version of the second freeze" below. The final method is c846881.
 
 V2.3 was frozen again on 2026-12-26 at 06:20 (ad43cf8) and unfrozen at 12:23 by the user, before any test or held-out result of
 the runs was read. The reason: two Royal Chess groups were known to be mixed, nobody had asked why, and when asked, the
@@ -100,7 +100,7 @@ examined again. What came out of it:
 
 **A fault in the rewording test that helped V2.3.** Four rewordings (`extract`, `share_condition`, `next_helper`, `legal_helper`) wrote a call without arguments
 as a bare name. V2.3 reads it; every version before it overlooks it. 43 of the 306 rewordings, on 16 games, have such calls. Rewordings are now read back from
-their text, as a file is, and V2.2, C3F and 12k were measured again on the 43 (`rewording_older_reread.json`): 6 scores change for C3F and 12k (mean over the 43: +.006),
+their text, as a file is, and V2.2, C3F and 12k were measured again on the 43 (now part of `rewording_older_final.json`): 6 scores change for C3F and 12k (mean over the 43: +.006),
 35 for V2.2 (+.014), none for V2.3. At 64b306a this turned 79 better and 3 worse against C3F into 76 and 3, and 192 and 0 against V2.2 into 186 and 0.
 The results below are corrected; the two older rows of this file's history and all tables of earlier versions are not.
 
@@ -186,84 +186,92 @@ What speaks against V2.3 on the new race_dice text: `successor_relation` and `gu
 `opponent` has exactly half of its users in the move group), and the removal of `both_dice` is lost to C3F and 12k, where it was a tie: our group holds
 the whole move and cannot be taken away, and the scores compared come from a side group that touches 1 of the rule's 15 statements.
 
-## Results of the final method (@@F@@)
+## Results of the final method (c846881)
 
-**Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_final.json`; earlier
-forms are in `rewording_3ec444d.json` and `rewording_64b306a.json`; the older versions with the corrected spelling, `rewording_older_reread.json`):
+**Texts.** Five of the 18 development games changed on 2026-12-27 (corridor, othello4, dobutsu_shogi, drop_shogi_mini and race_dice, #663). Every version was
+measured again on them; everything here is on the current texts. The second freeze was not, so it is not compared here.
+
+**Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_final.json`, older versions
+`rewording_older_final.json`; earlier forms are in `rewording_3ec444d.json`):
 
 | against | better / same / worse | mean |
 |---|---|---|
-| the second freeze (4706df0) | 43 / 263 / 0 | +0.0083 |
-| V2.2 | 189 / 117 / 0 | +0.0740 |
-| C3F | 81 / 225 / 0 | +0.0249 |
-| 12k (the first freeze) | 81 / 225 / 0 | +0.0247 |
+| V2.2 | 192 / 114 / 0 | +0.0768 |
+| C3F | 87 / 219 / 0 | +0.0267 |
+| 12k (the first freeze) | 87 / 219 / 0 | +0.0266 |
 
-273 of 306 are 1; the mean is .9936. Lower on average but not at every seed: homestead `inline` -.0014 against C3F; peg_solitaire `extract` -.0123 and race_dice
-`inline` -.0001 against the second freeze. Against the method before the last scan (64b306a), 16 are higher and two lower: connect_four `unfold_cases` -.042
-(explained above) and race_dice `unfold_cases` -.0027.
+274 of 306 are 1; the mean is .9943. Lower on average but not at every seed: homestead `inline` -.0014 against C3F; race_dice `successor_relation` -.0025
+against C3F and 12k (one seed of five).
 
-**Game by game.** If one clearly worse rewording or one lost rule of the deletion test loses a game, V2.3 is better than C3F and 12k on all 18 games at seed 0, and
-better than V2.2 on 16, losing homestead and kriegtictactoe. The third part of the declared comparison never decides against it: V2.3 has no one-statement group on any game (V2.2
-and C3F have one each on montyhall and peg_solitaire). If a loss at any of the seeds 0 to 4 counts, dropthree and race_dice are lost too, to all three.
+**Game by game.** If one clearly worse rewording or one lost rule of the deletion test loses a game, V2.3 is better than C3F and 12k on 17 of 18 games at seed 0 and
+loses race_dice; it is better than V2.2 on 15 and loses homestead, race_dice and kriegtictactoe. The third part of the declared comparison never decides against it: V2.3
+has no one-statement group on any game (V2.2 and C3F have one each on montyhall and peg_solitaire). If a loss at any of the seeds 0 to 4 counts, dropthree
+is lost too, to all three.
 
 **What is left below 1.** "Lowest" is the mean of five seeds. "Best found" is the best score that a search over groupings found at seed 0
-(`ceil`, a script in `.agents/`); it is not proven to be the highest possible, and dropthree `unfold_cases` is above it:
+(`ceil`, a script in `.agents/`); it is not proven to be the highest possible, and dropthree `unfold_cases` is above it. It was searched on
+the texts before #663:
 
 | rewording | games below 1 | lowest | best found there | why |
 |---|---|---|---|---|
 | `unfold_cases` | 12 | kriegtictactoe .842 | .896 | a helper's definitions are written into the rules that use it, and the helper may be gone; tictactoe and dropthree are at the best score found |
-| `inline` | 9 | race_dice .904 | .991 | the same with a helper of one definition |
+| `inline` | 7 | homestead .907 | not noted (race_dice, now .925: .991) | the same with a helper of one definition |
 | `case_split` | 7 | breakthrough .938 | 1 | tables of two rows and tables used only in part are not folded (piece 20) |
-| `extract` | 3 | connect_four .948 | 1 | number tables part from each other; no rule differs |
-| `guarded_successor`, `successor_relation` | 1 | homestead .997 | 1 | one statement |
+| `extract` | 2 | homestead .975 | 1 | homestead: pulled-out conditions that part from their only user (checked on 12-26, not again) |
+| `guarded_successor`, `successor_relation` | 2 | homestead .997 | 1 | homestead: one statement; race_dice: the table `opponent` at one seed |
 
-**Order and renaming:** 0 of 900 cases change; 0 of 288 on 72 descriptions where the steps that read rules differently act (`unfold_cases`, `successor_block`,
-`guarded_successor`, `inline` of all 18 games, four changes each). All 18 originals have the same groups at seeds 0 to 4.
+**Order and renaming:** 0 of 900 cases change, and 0 of 288 on 72 descriptions where the steps that read rules differently act (`unfold_cases`, `successor_block`, `guarded_successor`, `inline` of all 18 games, four changes each), all at c846881.
+
+**Seeds:** 17 of the 18 originals have the same groups at seeds 0 to 4. race_dice differs at seed 1: the two facts of `opponent` are a group of their own, because
+exactly half of the definitions that use them are in the move's group. This began with the announced moves; before, all 18 were the same.
 
 **Deletion test under today's positions** (won / lost; all 18 development games; `deletion_final.txt`):
 
-| against | first frozen, 16 games | now, without homestead | now, all 18 games |
+| against | first frozen, 16 games | before #663, 18 games | now, 18 games |
 |---|---|---|---|
-| V2.2 | 12 / 2 | 16 / 1 | 20 / 2 |
-| C3F | 12 / 1 | 16 / 0 | 20 / 0 |
-| 12k | 12 / 1 | 16 / 0 | 17 / 0 |
-| V2.1 | 24 / 3 | 30 / 3 | 51 / 3 |
-| V2.0 | 32 / 16 | 37 / 14 | 57 / 17 |
-| V1 | 31 / 8 | 40 / 8 | 65 / 8 |
-| V0 | 38 / 16 | 48 / 14 | 73 / 14 |
+| V2.2 | 12 / 2 | 20 / 2 | 20 / 3 |
+| C3F | 12 / 1 | 20 / 0 | 20 / 1 |
+| 12k | 12 / 1 | 17 / 0 | 17 / 1 |
+| V2.1 | 24 / 3 | 51 / 3 | 53 / 3 |
+| V2.0 | 32 / 16 | 57 / 17 | 57 / 17 |
+| V1 | 31 / 8 | 65 / 8 | 65 / 8 |
+| V0 | 38 / 16 | 73 / 14 | 73 / 14 |
 
-**At other seeds** the older versions' groups change (V2.3's do not). Rules won / lost at seeds 0 to 4:
+The new loss to V2.2, C3F and 12k is race_dice `both_dice` ("Messages" above).
+
+**At other seeds**, both versions at the same seed. Rules won / lost:
 
 | against | seed 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
-| V2.2 | 20 / 2 | 20 / 4 | 20 / 3 | 20 / 3 | 19 / 3 |
-| C3F | 20 / 0 | 19 / 2 | 20 / 1 | 19 / 2 | 19 / 2 |
-| 12k | 17 / 0 | 16 / 2 | 17 / 1 | 16 / 2 | 16 / 2 |
-| V2.1 | 51 / 3 | 52 / 4 | 51 / 4 | 52 / 4 | 51 / 4 |
+| V2.2 | 20 / 3 | 20 / 4 | 19 / 4 | 20 / 3 | 19 / 2 |
+| C3F | 20 / 1 | 19 / 2 | 19 / 2 | 19 / 2 | 19 / 1 |
+| 12k | 17 / 1 | 16 / 2 | 16 / 2 | 16 / 2 | 16 / 1 |
+| V2.1 | 53 / 3 | 53 / 4 | 51 / 4 | 53 / 4 | 51 / 4 |
 | V2.0 | 57 / 17 | 57 / 17 | 57 / 17 | 56 / 19 | 57 / 17 |
 | V1 | 65 / 8 | 64 / 8 | 65 / 8 | 65 / 8 | 65 / 8 |
 
-Seed 0 is the kindest to V2.3. Two rules are lost only at others: dropthree `lines` (seeds 1 to 4), where V2.3's group is exactly the sheet's rule and the larger group of
-the older versions leaves a broken game that happens to score nearer; and race_dice `both_dice` (seeds 1, 3 and 4), which V2.3 has inside the group of all conditions on a move.
+One rule is lost to V2.2, C3F and 12k only at other seeds: dropthree `lines` (seeds 1 to 4), where V2.3's group is exactly the sheet's rule and the larger group of the older
+versions leaves a broken game that happens to score nearer. race_dice `both_dice` is lost at seeds 0 to 3 and tied at 4.
 
-The two rules lost to V2.2 are homestead's `loan` (borrowing and repaying are two whole groups here and one rule on the sheet) and kriegtictactoe's `no_retry`: the ban on a repeated try is a condition of the marking rule, so V2.3 cannot delete it
+The other two rules lost to V2.2 are homestead's `loan` (borrowing and repaying are two whole groups here and one rule on the sheet) and kriegtictactoe's `no_retry`: the ban on a repeated try is a condition of the marking rule, so V2.3 cannot delete it
 without the move; V2.2 has the statement that remembers a try alone. othello4's `placement`, once won, was won by an accident (piece 16)
-and is a tie now. On race_dice, not yet among the 16 games, `using_dice` is lost
+and is a tie now. On race_dice, not among the 16 games, `using_dice` is lost
 to V2.1, `both_dice` and `larger_die` to V2.0, as at the first freeze: they win with a part of the
 move's conditions or with the statement that keeps the dice in another group.
 
-**Every rule still lost, looked at again on these data** (2026-12-27; `delcause_final.txt` has both removals for each). The 44 lost comparisons are
+**Every rule still lost, looked at again on these data** (2026-12-27, before #663; `delcause_final.txt` has both removals for each). The 44 lost comparisons were
 on 30 rules; 8 of the rules are lost only to V0, one random draw. In 25 of the 44 the older version won with one or two statements, and in 18 its removal leaves a game that does
 not work. V2.3 has no useful removal for 23 rules, nearly always because without the whole group nobody can move. All 30 rules and their causes are in the table of
 [section 10 of the final screen](../final_screen/README.md); 6 rules of that table are no longer lost (nim and corridor `ending`, connect_four `ending`, dobutsu_shogi `alternation`,
-othello4 `scoring`, homestead `feeding`). Two causes there are out of date:
+othello4 `scoring`, homestead `feeding`). On the current texts it is 47 comparisons, again on 30 rules: `both_dice` also to V2.2, C3F and 12k, and on
+othello4 the rule lost to V0 (one random draw) is `alternation` instead of `flipping`. Two causes there are out of date:
 
 - race_dice: all conditions on making a move are one group (44 statements), with `both_dice`, `larger_die` and half of `using_dice`. The three statements
   that use up a die, and one more, are a group of four, and removing it takes both dice away.
 - light_cycles_3p `elimination`: the wait of a player who is out stands with the list of players, and removing that leaves no players. Moving
   the players to the setup first was tried and lost two rules on the same game (above).
 
-**Eight new games:** mean +.0044; three better, two the same, three lower by at most .0115. The three lower ones have keys that make "the two
+**Eight new games**, against the second freeze: mean +.0057; three better, two the same, three lower by at most .0115. The three lower ones have keys that make "the two
 players" a rule of its own; the keys of the two that gain most file them under the starting position. No choice fits both.
 
 **Royal Chess** has the same groups as in the final reading above, at seeds 0, 1 and 2.
