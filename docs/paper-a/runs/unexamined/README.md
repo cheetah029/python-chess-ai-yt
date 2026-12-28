@@ -238,7 +238,12 @@ earlier readings, group by group, had found none. Causes and repairs:
 - the king's step stood with the list of files: `strangers_home` sent it to "the table it uses", which only a part of it uses;
 - `between_rank` stood with the knight's step, which does not use it: a table had no way out of a group in which nothing uses it (named by two readers, not by a majority as mixed);
 - the mark of what moved last was a rule for six kinds of turn, and the plain move's own, with one more condition, stood elsewhere (`with_one_more`);
-- the tiny endgame rule's group of 34: two called it mixed, all three wanted its activation in it too. Left as it is: at the second reading one of three called it mixed.
+- the tiny endgame rule's group of 34: two called it mixed, all three wanted its activation in it too. First left as it is, as a matter of taste; the user asked whether that had been looked into. It had a cause:
+  the pieces of a divided group were joined again up to 29 statements, so that the test of the position and the limit on distances filled one piece and shut the switch out. Joined
+  only below 25 (`JOINED`), they are 19 and 25 statements, as the rulebook has it; no other group changes. Limits of 20, 22, 25, 27, 28 and 30 were tried: 25 and 27 give this. Three more blind readers saw both
+  ways: all three called the old group mixed, two preferred the new ones (both with high confidence), one the old (medium). **The rule written before asked that no new group be called
+  mixed by two readers, and the one of 25 was** (one of the two objections, called mild, is about the `legal` line that the old group has too). It was adopted all the same, because the old
+  grouping fails the same test with three votes. 0 of the 1,620 development runs change, but only peg_solitaire reaches this step at all, so this rests on Royal Chess alone;
 
 **Three forms of piece 27 were refused, and a more modest one kept.** The first idea was: whatever most moves change that they do not name is one rule. One form took rules that count
 something up (54 statements of homestead in one group). Three independent reviews in a row then found games in which the others were wrong: a small table written out, or

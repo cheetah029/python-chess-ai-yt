@@ -277,3 +277,22 @@ def test_a_table_that_two_groups_give_up_is_one_group_also_after_a_helper_has_mo
     table = [ids[2], ids[3]]
     twice = v23_order.strangers_home(nodes, [{ids[0], ids[1], ids[4], *table}, {ids[5], *table}, {ids[6], ids[7]}])
     assert len(set(map(frozenset, twice))) == len(twice)
+
+
+def test_pieces_are_joined_again_only_below_their_own_limit():
+    """Royal Chess's tiny endgame: a piece of 29 held the test of the position and the limit on distances, and shut out the
+    switch between them."""
+    import collections
+    assert (v23_order.LARGE, v23_order.JOINED) == (30, 25)
+    Node = collections.namedtuple('Node', 'node_id head_kind')
+
+    def joined(*sizes):
+        """Each piece is used by the next one."""
+        pieces = [frozenset('%d_%d' % (k, i) for i in range(n)) for k, n in enumerate(sizes)]
+        nodes = [Node(s, 'derived') for p in pieces for s in sorted(p)]
+        users = {s: {'%d_0' % (k + 1)} if k + 1 < len(pieces) else set() for k, p in enumerate(pieces) for s in p}
+        return sorted(map(len, v23_order.gather(pieces, nodes, users)))
+    assert joined(10, 14) == [24]
+    assert joined(10, 15) == [10, 15] and joined(12, 17) == [12, 17]            # 25 and 29 were joined before
+    # of a chain that would be too large the join that brings the most is left out: 19 comes along with the 4
+    assert joined(19, 4, 20) == [20, 23]

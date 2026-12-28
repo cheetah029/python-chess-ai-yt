@@ -1068,6 +1068,7 @@ def test_only_large_groups_about_no_move_are_divided(monkeypatch):
     with v23_order.scope():
         assert v23_order.divide(whole, nodes, 0) == whole                          # 12 statements: left alone
         monkeypatch.setattr(v23_order, 'LARGE', 12)
+        monkeypatch.setattr(v23_order, 'JOINED', 12)
         got = v23_order.divide(whole, nodes, 0)
     assert len(got) > 1 and min(map(len, got)) > 1 and frozenset().union(*got) == whole[0]
     assert not any({at[s] < 5 for s in g} == {True, False} for g in got)
@@ -1097,6 +1098,7 @@ def test_dividing_a_group_loses_no_statement(monkeypatch):
     nodes, at = _nodes_of('\n'.join(tables))
     ids = {i: s for s, i in at.items()}
     monkeypatch.setattr(v23_order, 'LARGE', 12)
+    monkeypatch.setattr(v23_order, 'JOINED', 12)
     monkeypatch.setattr(v2, 'consensus_partition', lambda part, together: [
         [ids[i] for i in range(4)], [ids[i] for i in range(5, 11)]])           # 4 and 11 are left out
     with v23_order.scope():
@@ -1120,6 +1122,7 @@ def test_dividing_a_group_keeps_each_definition_whole(monkeypatch):
     nodes, at = _nodes_of(text)
     ids = {i: s for s, i in at.items()}
     monkeypatch.setattr(v23_order, 'LARGE', 11)
+    monkeypatch.setattr(v23_order, 'JOINED', 11)
     monkeypatch.setattr(v2, 'consensus_partition', lambda part, together: [
         [ids[2 * i], ids[2 * i + 1]] for i in range(4)] + [[ids[8], ids[9], ids[10]]])
     with v23_order.scope():
@@ -1187,6 +1190,7 @@ def test_a_lone_piece_goes_to_the_group_that_uses_it(monkeypatch):
     """)
     ids = {i: s for s, i in at.items()}
     monkeypatch.setattr(v23_order, 'LARGE', 7)
+    monkeypatch.setattr(v23_order, 'JOINED', 7)
     monkeypatch.setattr(v2, 'consensus_partition', lambda part, together: [
         [ids[0], ids[1], ids[2]], [ids[3], ids[4], ids[5]]])
     monkeypatch.setattr(v2, 'attach', lambda level, *a, **k: ([set(x) for x in level], [], 0))
@@ -1197,11 +1201,13 @@ def test_a_lone_piece_goes_to_the_group_that_uses_it(monkeypatch):
             return {frozenset(at[s] for s in g) for g in v23_order.divide(groups, nodes, 0)}
     assert divided([large, user]) == {frozenset({0, 1, 2}), frozenset({3, 4, 5}), frozenset({6, 7, 8})}
     monkeypatch.setattr(v23_order, 'LARGE', 2)                                      # its users' group is divided too
+    monkeypatch.setattr(v23_order, 'JOINED', 2)
     monkeypatch.setattr(v2, 'consensus_partition', lambda part, together: [
         [n.node_id for n in part if at[n.node_id] in p] for p in ({0, 1, 2}, {3, 4, 5}, {7, 8})
         if any(at[n.node_id] in p for n in part)])
     assert divided([large, user]) == {frozenset({0, 1, 2}), frozenset({3, 4, 5}), frozenset({6, 7, 8})}
     monkeypatch.setattr(v23_order, 'LARGE', 7)
+    monkeypatch.setattr(v23_order, 'JOINED', 7)
     split = [large, frozenset({ids[7]}), frozenset({ids[8]})]                       # two groups use it: left whole
     assert divided(split) == {frozenset(range(7)), frozenset({7}), frozenset({8})}
 
@@ -1470,6 +1476,7 @@ def test_dividing_never_strands_a_statement_tied_between_two_large_groups(monkey
     ids = {i: s for s, i in at.items()}
     cut = {(0, 1, 2, 3, 4): [(0, 1), (2, 3), (4,)], (4, 5, 6, 7, 8, 9): [(5, 6), (7, 8, 4), (9,)]}
     monkeypatch.setattr(v23_order, 'LARGE', 4)
+    monkeypatch.setattr(v23_order, 'JOINED', 4)
     monkeypatch.setattr(v23_order, 'gather', lambda pieces, part, users: pieces)
     monkeypatch.setattr(v2, 'co_assignment', lambda part, seed=0: None)
     monkeypatch.setattr(v2, 'consensus_partition', lambda part, _: [
@@ -2087,6 +2094,7 @@ def test_joined_pieces_stay_smaller_than_what_was_divided(monkeypatch):
 
     def joined(large, order=1):
         monkeypatch.setattr(v23_order, 'LARGE', large)
+        monkeypatch.setattr(v23_order, 'JOINED', large)
         return sorted(tuple(sorted(at[s] for s in p)) for p in v23_order.gather(pieces[::order], nodes, users))
     assert joined(30) == [(0, 1, 2, 3, 4, 5, 6)]
     for order in (1, -1):               # the join of the largest piece, `few` with the rules, is left out
@@ -2097,6 +2105,7 @@ def test_joined_pieces_stay_smaller_than_what_was_divided(monkeypatch):
 def test_only_joins_into_the_large_part_are_left_out(monkeypatch):
     """Found by review: x joins y and y a large table of rules; x and y stayed apart though they fit together."""
     monkeypatch.setattr(v23_order, 'LARGE', 6)
+    monkeypatch.setattr(v23_order, 'JOINED', 6)
     nodes, at = _nodes_of("""
         x(X) :- true(a(X)) & true(b(X))
         y(X) :- x(X) & true(c(X))
@@ -2126,6 +2135,7 @@ def test_only_joins_into_the_large_part_are_left_out(monkeypatch):
 ])
 def test_a_join_that_can_never_fit_keeps_no_other_join_out(monkeypatch, sizes, used_by, want):
     monkeypatch.setattr(v23_order, 'LARGE', 6)
+    monkeypatch.setattr(v23_order, 'JOINED', 6)
     Node = collections.namedtuple('Node', 'node_id head_kind')
     pieces = [frozenset('%d_%d' % (k, i) for i in range(n)) for k, n in enumerate(sizes)]
     users = {s: set() for p in pieces for s in p}
@@ -2194,6 +2204,7 @@ def test_two_tests_that_only_bind_each_other_are_not_both_lifted():
 def test_pieces_that_use_only_each_other_join_beside_a_large_one(monkeypatch):
     """Found by review: a large piece that joins one of the two kept them apart."""
     monkeypatch.setattr(v23_order, 'LARGE', 6)
+    monkeypatch.setattr(v23_order, 'JOINED', 6)
     nodes, at = _nodes_of("""
         x(X) :- y(X) & true(b(X))
         y(X) :- x(X) & true(c(X))

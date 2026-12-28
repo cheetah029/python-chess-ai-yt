@@ -143,6 +143,9 @@ FAMILY_MOVES = 3
 #: read inside their rules. In 27 hand-written games it is 0.053 at most, in most of them 0.
 PULLED_OUT = 0.06
 LARGE = 30
+#: The pieces of a divided group are joined again only below this size (`gather`). Until 2026-12-28 this was LARGE, so that a piece
+#: of 29 could hold two rules and shut out what belongs to one of them.
+JOINED = 25
 #: Forms whose parts have no order.
 UNORDERED = ('and', 'or', 'distinct')
 
@@ -1757,7 +1760,7 @@ def users_in(nodes):
 def gather(pieces, nodes, users):
     """The pieces, each one all of whose users among them are in ONE other piece joined to it, until nothing
     changes: what a board state records is one rule, not a piece for each mark. A piece that is mostly facts (a
-    table) stays apart, unless it is a single statement. No joined piece has LARGE statements or more, which would
+    table) stays apart, unless it is a single statement. No joined piece has JOINED statements or more, which would
     undo the division: two pieces that would make one by themselves are never joined, and of the joins that would make
     one together, those that bring the most statements (a piece with all that joins it) are left out, until it is
     smaller; pieces that use only each other come apart last. What was left out is tried again in the next round, with
@@ -1770,7 +1773,7 @@ def gather(pieces, nodes, users):
             use = set().union(*(users[s] for s in piece)) - piece
             where = [j for j, other in enumerate(pieces) if j != k and use & other]
             if len(where) == 1 and (len(piece) == 1 or 2 * len(piece & facts) <= len(piece)) \
-                    and len(piece) + len(pieces[where[0]]) < LARGE:
+                    and len(piece) + len(pieces[where[0]]) < JOINED:
                 to[k] = where[0]
         while True:
             root = list(range(len(pieces)))
@@ -1785,7 +1788,7 @@ def gather(pieces, nodes, users):
             joined = collections.defaultdict(list)
             for k in range(len(pieces)):
                 joined[find(k)].append(k)
-            large = [ks for ks in joined.values() if len(ks) > 1 and sum(len(pieces[k]) for k in ks) >= LARGE]
+            large = [ks for ks in joined.values() if len(ks) > 1 and sum(len(pieces[k]) for k in ks) >= JOINED]
             if not large:
                 break
             for ks in large:
