@@ -13,10 +13,11 @@ def _nodes(text):
 def _alike(text):
     """(the statements that the same rule for most moves takes in, how many families), without the sample game's own `at`: a piece
     arrives in the same way with every move, which is such a rule too (piece 11)."""
+    lines = [line for line in text.split('\n') if line.strip()]
     with v23_order.scope():
         nodes = v23_order.ranked_nodes(parse_infix(text))
         got = {n.node_id: k for n in nodes for k in [v23_order.alike_for_most(nodes).get(n.node_id)]
-               if k and not text.split('\n')[n.index].startswith('next(at(')}
+               if k and not lines[n.index].startswith('next(at(')}
         return sorted(n.index for n in nodes if n.node_id in got), len(set(got.values()))
 
 
@@ -226,7 +227,8 @@ def test_a_bridge_behind_another_name_is_read_like_the_bridge():
     base = _game('').rstrip() + '\n' + '\n'.join(effects)
     direct = base + '\nnext(F) :- role(P) & does(P, M) & after(F, P, M)'
     behind = base + '\nnext(F) :- comes(F)\ncomes(F) :- role(P) & does(P, M) & after(F, P, M)'
-    where = {i for i, line in enumerate(base.split('\n')) if line.startswith('after(')}
+    where = {i for i, line in enumerate(line for line in base.split('\n') if line.strip()) if line.startswith('after(')}
+    assert len(where) == 3
     for text in (direct, behind):
         nodes = _nodes(text)
         at = {n.node_id: n.index for n in nodes}
