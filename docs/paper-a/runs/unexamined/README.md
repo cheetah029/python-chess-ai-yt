@@ -234,17 +234,17 @@ versions, as said below.
 earlier readings, group by group, had found none. Causes and repairs:
 
 - six groups: what arms the bishop's reactive capture stood with each kind of turn that does it, in 14 rules, while the queen's form and royal status had groups of their
-  own. `shared_rules` asks that such rules look alike, and these name their own move in a second condition. Piece 27 (`reactions`);
+  own. `shared_rules` asks that such rules look alike, and these name their own move in a second condition. Piece 27 (`alike_for_most`);
 - the king's step stood with the list of files: `strangers_home` sent it to "the table it uses", which only a part of it uses;
 - `between_rank` stood with the knight's step, which does not use it: a table had no way out of a group in which nothing uses it (named by two readers, not by a majority as mixed);
 - the mark of what moved last was a rule for six kinds of turn, and the plain move's own, with one more condition, stood elsewhere (`with_one_more`);
 - the tiny endgame rule's group of 34: two called it mixed, all three wanted its activation in it too. Left as it is: at the second reading one of three called it mixed.
 
-A first form of piece 27 also took rules that count something up; it put 54 statements of homestead in one group and was dropped. Two independent reviews of the next
-forms found more, each now a test (`test_v23_whole_reading.py`): the family fell apart where a small table is written out, where a rule denies its move directly, or where a
-rule reads its own fact through a helper; and a repair of the first of these made one group of the effects of all moves where pieces are written as constants, which no
-development game would have shown. **Its thresholds** (3 moves, more than half of all): 2 or 4 moves, a third of the moves or no share give the same family on Royal Chess and none on
-the 18 development and eight new games; "every move" loses it; with one move tictactoe and tricks_mini get one.
+**Three forms of piece 27 were refused, and a more modest one kept.** The first idea was: whatever most moves change that they do not name is one rule. One form took rules that count
+something up (54 statements of homestead in one group). Three independent reviews in a row then found games in which the others were wrong: a small table written out, or
+the move denied directly, dissolved the family; with pieces written as constants, cards drawn from different piles, dice results or an auction, the ordinary effects of all moves became one group. No
+development game would have shown this. Kept is the approved idea of piece 11, the same rule for most moves, with one blind spot removed: the move is hidden wherever the rule
+names it, not only once, and all forms of one fluent are judged together (`alike_for_most`). Every counterexample is a test now (`test_v23_whole_reading.py`).
 
 **Second reading**, three new readers, V2.3 before and after (923d581): all three preferred the repaired one (8, 8, 8 against 6, 6, 7); none of its 76 groups has two votes as mixed,
 four of the old ones had. (.agents/final_check/readers, readers2: rules written first.) These repairs were found on Royal Chess and rest on it: no development game and none of the eight new

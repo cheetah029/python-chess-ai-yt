@@ -679,7 +679,11 @@ def view_forms(forms, rules=RULES, plumbing=None, copies=None,
     views = {}
     classes = same_up_to_name(forms) if 'classes' in rules else None
     if 'fluentflow' in rules:                  # amendment 7, first
-        _rule_fluent_flow(work, views, plumbing)
+        from lgref.identify import v23_order
+        # V2.3 final amendment: again until nothing changes, so that a bridge behind another name, `next(F) :- w(F)` with
+        # `w(F) :- does(R, M) & after(F, R, M)`, is read like the bridge itself (2026-12-28)
+        while _rule_fluent_flow(work, views, plumbing) and v23_order.active():
+            pass
     for _round in range(len(forms) + 1):
         changed = False
         if 'stubs' in rules:

@@ -5,15 +5,17 @@ versions' first runs (OLD/inv_*, without the rows then labelled lgref_v23, which
 import json,glob,os,subprocess,sys,functools
 @functools.lru_cache(None)
 def made(commit):
-    return int(subprocess.run(['git','show','-s','--format=%ct',commit],capture_output=True,text=True,check=True).stdout)
+    got=subprocess.run(['git','show','-s','--format=%ct',commit],capture_output=True,text=True)
+    if got.returncode or not got.stdout.strip(): raise SystemExit('a record was made at %r, which is no commit of this repository without edits'%commit)
+    return int(got.stdout)
 out,old=sys.argv[1],sys.argv[2]
 for g in sys.argv[3:]:
     rows={};used=[]
     parts=[(p,None) for p in (os.path.join(old,'inv_%s.json'%g),) if os.path.exists(p) and not glob.glob(os.path.join(out,'inv_older_%s_*.json'%g))]
     whole=os.path.join(out,'inv_%s.json'%g)                # what stream.sh writes itself, if not told another name; not this script's own result
     if os.path.exists(whole):
-        if 'parts' not in json.load(open(whole)): os.rename(whole,os.path.join(out,'invrun_%s.json'%g))
-    for stem in ('inv_older_%s_*','invrun_%s','inv23_%s','inv4_%s_*','invfix_%s_*','invfix2_%s_*'): parts+=[(p,stem) for p in sorted(glob.glob(os.path.join(out,stem%g+'.json')))]
+        if 'parts' not in json.load(open(whole)): os.rename(whole,os.path.join(out,'invrun_%s_%d.json'%(g,len(glob.glob(os.path.join(out,'invrun_%s_*.json'%g))))))
+    for stem in ('inv_older_%s_*','invrun_%s_*','inv23_%s','inv4_%s_*','invfix_%s_*','invfix2_%s_*'): parts+=[(p,stem) for p in sorted(glob.glob(os.path.join(out,stem%g+'.json')))]
     when={}
     for n,(p,stem) in enumerate(parts):
         d=json.load(open(p));used.append(os.path.relpath(p,out));new={}
