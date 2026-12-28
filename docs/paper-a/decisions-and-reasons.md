@@ -1,7 +1,7 @@
 # Every decision behind Paper A, and why it was made
 
 **For the paper's writer.** This lists every decision found in the project's records: the method (M1 to M149) and the experiments
-(E1 to E125). Use it to explain or defend any choice. It was made on 2026-12-25 and brought up to date on 2026-12-27, for the method code ae25b45; `[PENDING: ...]`
+(E1 to E125). Use it to explain or defend any choice. It was made on 2026-12-25 and brought up to date on 2026-12-28, for the method code 3a4bb62; `[PENDING: ...]`
 marks what the final runs still have to fill.
 
 **Rules for using it**
@@ -324,7 +324,7 @@ Labels: r1 to r7 are rounds, c1 to c3 combinations, C3F and 12a to 12k later ste
 | M150 | What the players are told, if two rules or more say it, is one group (piece 25) | Each message goes with the move or deal it announces (V2.3 until 12-27) | "Both players see the dice and each move" is a rule about who knows what; the game goes on without it | Agreement with the sheets rises on all four development games that have two messages (.004 to .018); 0 of 85 rewordings lower, 6 higher by at most .002; rule removal unchanged | measured, readers divided | Three blind AI readers: two for it on all four games, one against on all four. All four games ask the same question, so this is two votes against one; the rule for adopting was written before | runs/unexamined, "Messages" |
 | M151 | A rule left alone that records something joins the one group that reads it (piece 26) | It stays alone | "Remember the last move" belongs with "no move may be repeated"; a lone reader already goes to what changes what it reads | No development input changes; three ways of writing one hand-made game now agree | principle | Seen on hand-made games only | runs/unexamined, "The last review" |
 | M152 | When a statement fits two groups equally, conclusions of different names are compared with their arguments paired the best way, not by position | By position (until 12-28) | The order of a helper's arguments is a habit of who wrote it | 2 of 71 random games depended on it; no development original changes | principle | none known | runs/unexamined, "The last review" |
-| M128 | All other values in the code: 2,872 items listed, 290 varied, 2,273 structural (indexes, keywords, record names), 308 on paths V2.3 never uses, 1 never varied (the reference sheets) | - | User question: was every value varied? | Traced on 324 inputs (18 games, original and 17 rewordings) at the final code ae25b45 | measured | Someone had to decide what counts as structural. No one can prove that no decision was missed | v23-value-registry.json; v23-value-audit.md |
+| M128 | All other values in the code: 2,880 items listed, 290 varied, 2,280 structural (indexes, keywords, record names), 309 on paths V2.3 never uses, 1 never varied (the reference sheets) | - | User question: was every value varied? | Traced on 324 inputs (18 games, original and 17 rewordings) at the final code 3a4bb62 | measured | Someone had to decide what counts as structural. No one can prove that no decision was missed | v23-value-registry.json; v23-value-audit.md |
 
 # Part B: the experiments and the evaluation
 
@@ -531,8 +531,8 @@ none came after a V2.3 test or held-out result.
 | E100 | The new-games check: eight original games, made after both versions existed, scored against their authors' keys | Compare on test games | Test games must not be used to choose | "Not worse" was declared before any game existed: mean at least -0.01 and no more worse than better. First run: 0 better, 8 same, 0 worse, mean +0.0011 | principle | Small (49 to 77 statements) and AI-written. The authors' sessions held general project notes | runs/sweep_3c/new_games/ |
 | E101 | That check was repeated after later changes, and its failures were repaired | Freeze the version as first checked | The method had changed | It found two faults: a renamed helper (one game lost 0.0107) and a waiting move | measured | **Those games are now development evidence**, no longer independent | same README; commits a12a69c, a6a5b97 |
 | E102a | Guards tested in one rule are lifted only if the rule keeps a condition and all that binds its variables; otherwise none of them is lifted | Lift them all (until 2026-12-26, all versions); lift one of them | An old bug: `level :- discs(black,N) & discs(white,N)` became the fact `level`. Lifting one of them would be an arbitrary pick | Five scored experiments on the development games change, all of older versions; three of the five groups turn invalid; no rule won or lost | bug fix; principle | Found after test runs had been stored, before any was read: those it changes are played again | runs/final_screen/sound_guards; commit 257967e |
-| E102 | Test: 0 of 900 reorderings and renamings may change the groups | Accept small changes | Nothing should depend on file order or names | On the final version, ae25b45: 0 of 900, and 0 of 288 on descriptions where the steps that read rules differently act | principle | An earlier "0 of 900" is withdrawn: it had used one renaming ten times | lgref-v23-declaration, 12l |
-| E103 | Every hand-set value was listed, and its variation recorded or its absence disclosed | Trust the author | User's rule | 2,872 items for the method, 1 never varied (the reference sheets); 2,742 for the measures, 9 of them never varied | user decision | It cannot prove that nothing is missing: blind reviewers found a fault it could not see. | v23-value-audit; v23-measures-registry.json |
+| E102 | Test: 0 of 900 reorderings and renamings may change the groups | Accept small changes | Nothing should depend on file order or names | On the final version, 3a4bb62: 0 of 900, and 0 of 288 on descriptions where the steps that read rules differently act | principle | An earlier "0 of 900" is withdrawn: it had used one renaming ten times | lgref-v23-declaration, 12l |
+| E103 | Every hand-set value was listed, and its variation recorded or its absence disclosed | Trust the author | User's rule | 2,880 items for the method, 1 never varied (the reference sheets); 2,742 for the measures, 9 of them never varied | user decision | It cannot prove that nothing is missing: blind reviewers found a fault it could not see. | v23-value-audit; v23-measures-registry.json |
 
 **Values in the evaluation that were never varied:** the choice of development games, the 17 rewordings, and the reference sheets. The others that
 once stood here (the rewording score, 40 games, 10,000 positions, the three-part verdict, 8 cases, 12 comments, rounding, V2.0 in
@@ -588,7 +588,7 @@ C3F (mean over the 43: +.0064 and +.0063), 35 for V2.2 (+.0140), none for V2.3. 
 |---|---|
 | Was Royal Chess used to tune V2.3? | **Yes, at the end.** The fixes M113 to M120b of 2026-12-25 came from reading its groups, and M113, M114 and M120b rest on it alone. Do not write that it was only inspected. It is not in any result |
 | Were test games used in design? | One correction (reading a move that is a variable) fixes two statements that occur only in test games. It was found by reading code and text; no test score was used. Say so |
-| Which version is V2.3? | The final commit is named at the freeze [PENDING]. Numbers for "12k" (first freeze) and for "12l" at 12240bd, a12a69c 6a4ee6d, b25cbb4 or 02faf59 are earlier versions. The final method code is ae25b45 (2026-12-27) |
+| Which version is V2.3? | The final commit is named at the freeze [PENDING]. Numbers for "12k" (first freeze) and for "12l" at 12240bd, a12a69c 6a4ee6d, b25cbb4 or 02faf59 are earlier versions. The final method code is 3a4bb62 (2026-12-28) |
 | Is each statement in exactly one group? | Almost: a statement in an exact tie is shown in every tied group. On the development games that is 2 of 1,526 |
 | Are there groups of one? | None on the 18 development games; one in Royal Chess |
 | Does a working game give every player a score? | The check rejects two different scores for one player. It does **not** catch a missing score. The starter's wording was too strong |
@@ -645,4 +645,4 @@ C3F (mean over the 43: +.0064 and +.0063), 35 for V2.2 (+.0140), none for V2.3. 
 
 - Reasons given only in conversation may be missing. NOT RECORDED means not found in the project's files.
 - The oldest declarations (V2.0 to V2.2) are summarised, not copied criterion by criterion.
-- The list of single values in the code (2,872 items) is in `docs/paper-a/v23-value-audit.md`; only the ones that are decisions are explained here.
+- The list of single values in the code (2,880 items) is in `docs/paper-a/v23-value-audit.md`; only the ones that are decisions are explained here.

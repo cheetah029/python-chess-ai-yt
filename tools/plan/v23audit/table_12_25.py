@@ -267,6 +267,8 @@ ITEMS = [
                                                                                'leaves count first')}),
     (O, 'return sum(p for p, _ in pairs), 1 + sum(q for _, q in pairs)', {'1': s('the name itself is a leaf')}),
     (O, 'PAIRED = 12', {'12': s('decides only the time: both ways of pairing give the same numbers (180 random pairs)')}),
+    (O, 'pairs = [ways[min(e), max(e)] for e in nx.max_weight_matching(net, maxcardinality=True)]', {
+        'True': s('every argument must be paired: False leaves some out and miscounts the leaves (810 of 1,000 random pairs; True: 0)')}),
 ]
 
 

@@ -1791,7 +1791,7 @@ V2.4"). No test-set or held-out result of the runs at e3e9d35 had been read by a
 times and row counts. 12k's runs are kept, and 12k is reported beside the final V2.3.
 
 **What changes.** 12l is 12k run inside `lgref.identify.v23_order.scope()`. Older methods never enter the scope.
-The method code was 4706df0 at the second freeze (2026-12-26); it is ae25b45 now ("Amendment 12l, second part"). "Three repairs", "A statement's own move comes first" and "The last day" below
+The method code was 4706df0 at the second freeze (2026-12-26); it is 3a4bb62 now ("Amendment 12l, second part"). "Three repairs", "A statement's own move comes first" and "The last day" below
 say what changed since 12l was first put forward at b44e2e7.
 
 | decision | 12k | 12l |
