@@ -184,7 +184,6 @@ def test_no_edge_type_produces_a_self_loop():
 
 # ---- the real ruleset ----------------------------------------------------
 
-@XFAIL_530
 def test_real_graph_has_every_edge_type_populated():
     """A missing edge type means a whole class of rule is unfindable."""
     g = build()

@@ -94,7 +94,6 @@ def test_relax_refuses_to_unbind_a_head_variable(official):
         ops.relax(official, ['boulder_last'], strict=True)
 
 
-@XFAIL_530
 def test_relax_is_not_about_polarity(official):
     """A positive conjunct can be a restriction too.
 

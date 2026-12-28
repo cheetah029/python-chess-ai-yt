@@ -279,4 +279,10 @@ def test_the_integrated_ruleset_normalises():
     kinds = {n.head_kind for n in nodes}
     assert {'derived', 'fluent_write', 'legal', 'terminal', 'goal'} <= kinds
     assert not any((n.head_predicate or '').endswith('_except') for n in nodes)
-    assert sum(1 for n in nodes if n.action_type) > 10
+    # Since #663 the moves are listed by `possible` and `legal` only forbids some, so a reader that knows only `legal` finds the
+    # kind of move of two statements; V2.3 reads them as the permissions they are (piece 24).
+    assert sum(1 for n in nodes if n.action_type) == 2
+    from lgref.identify import v23_order
+    with v23_order.scope():
+        read, _handed = v23_order.permissions(v23_order.category_names([n.raw for n in nodes]))
+        assert sum(1 for n in C.normalize(read) if n.head_kind == 'legal' and n.action_type) > 40

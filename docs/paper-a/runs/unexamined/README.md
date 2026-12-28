@@ -274,7 +274,10 @@ othello4 the rule lost to V0 (one random draw) is `alternation` instead of `flip
 **Eight new games**, against the second freeze: mean +.0057; three better, two the same, three lower by at most .0115. The three lower ones have keys that make "the two
 players" a rule of its own; the keys of the two that gain most file them under the starting position. No choice fits both.
 
-**Royal Chess** has the same groups as in the final reading above, at seeds 0, 1 and 2.
+**Royal Chess**, on the corrected text: 74, 76 and 74 groups at seeds 0, 1 and 2; seed 0 is what the readers judged. Seeds 1 and 2 differ from it in 9 and 8 groups (tables with or
+without the step that uses them, mostly). One statement stands alone ("each turn's effects take hold"), as at both freezes. **The comparison with the older versions
+is not even:** the corrected text lists moves under `possible` and forbids some in one `legal` rule; piece 24 was made for that way of writing while the text
+was prepared, and the older versions have nothing like it. Round 12k finds 41 groups there, 65 on the old text.
 
 ## The hand-chosen values of the new pieces
 
