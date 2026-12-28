@@ -43,7 +43,7 @@ tracked in #530).
   - `state_repetition_count(ID, N)` counts the states before the current
     one, emptied after an irreversible turn (capture, pawn to another
     rank, promotion, the boulder leaving the intersection);
-  - every non-noop `legal` rule ends with
+  - `legal`, stated once for every turn in `possible` since #663, ends with
     `~repetition_forbids(PLAYER, <move>)`, so a third occurrence is
     illegal and a player left without a turn loses by the ordinary
     no-legal-turn rule.

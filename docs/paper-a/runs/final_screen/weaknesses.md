@@ -1,6 +1,6 @@
 # Every known weakness of V2.3's groups, and what was tried (2026-12-25)
 
-For the final method code, 4706df0. "Costs" are on the development games, the eight new games and Royal Chess.
+**State at 4706df0 (2026-12-26). What was done about these since, and what is left: `runs/unexamined/README.md`.**  "Costs" are on the development games, the eight new games and Royal Chess.
 
 From four sources: the author's reading of all 59 Royal Chess groups against the whole rulebook, blind reviewers, the
 scores, and the audit. Royal Chess is not a development game; it was used here to find weak spots, so it is no evidence

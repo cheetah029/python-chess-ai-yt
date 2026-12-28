@@ -1850,3 +1850,21 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     V0 to V2.2, C3F and 12k are kept only where their groups are shown to be the same at the new commit.
   - *Seeds.* The deletion test keeps its declared seed 0. It was also run at seeds 1 to 4 on the development games, and both
     are reported, because older versions' groups change with the seed on some games (`runs/final_screen/README.md`).
+- **2026-12-26 and 12-27 (#648, #660), the user's decision: the freeze of 2026-12-26 was lifted.** V2.3 was frozen a second time on
+  2026-12-26 at 06:20 (ad43cf8, method 4706df0) and unfrozen at 12:23, before any test or held-out result was read, because weaknesses had been
+  noted without looking for their cause.
+  - *What had been seen.* On 2026-12-26, 12:07 to 12:17, while the second freeze stood, a trial step was run on the test and held-out games to ask one thing: do the groups change, yes or no. No sheet and no result was opened, and nothing was chosen by it. After 12:23 no V2.3 was
+    run on them.
+  - *What changed.* Pieces 12, 14 to 23 and the evidence: `runs/unexamined/README.md`; what speaks against them: `lgref-v23-declaration.md`.
+  - *A fault in the rewording test*, found on 12-27: four rewordings wrote calls without arguments in a way that V1 to V2.2, C3F and 12k
+    overlook, so these versions scored too low. Rewordings are now read back from their text. Development scores of the older versions were measured
+    again; their test and held-out rewording runs are repeated for these four rewordings before anything is scored.
+- **2026-12-27 (#663), the user's decision: nine game files repaired before the freeze.** GDL requires that every variable of a rule has a
+  positive condition that gives it a value (Ruan and Thielscher 2012, Definition 1, after Love and others 2006). 13 statements of corridor, othello4,
+  drop_shogi_mini, dobutsu_shogi (development), skirmish, dotsboxes_2x2 (test), liarsdice_mini, property_mini and monopoly (held-out) had a variable without
+  one, and property_mini's `lines` depended on its own denial. The user found the first such rule, in Royal Chess; no check of ours had.
+  - *What changed.* A range is named, or "nobody has ..." asks a helper that says "somebody has ...". Moves, successors, messages, endings and payoffs are the
+    same on every state compared: all states of corridor and liarsdice_mini, random games to their end on the others. Two reference removals were repaired too.
+  - *Records.* The old files, sheets and removals are kept as stage `before663` (`catalog.as_of`). Every version is measured again on the nine games; no
+    test or held-out result had been read.
+  - *From now on* the loader, the rewordings and the build of Royal Chess refuse a description that is not valid GDL (`lgref/bench/gdl_valid.py`).

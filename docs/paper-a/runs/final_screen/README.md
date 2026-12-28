@@ -273,7 +273,7 @@ Rewordings better/worse than the final version at seed 0, quick screen, mean dif
 All link weights equal: 0/5 (-0.0116), stopped after 34 cells. Each weight off, halved and doubled was screened at 6a4ee6d (section 1). As an extra, 20 random draws of all weights were planned; two were partly
 run before other checks went first (102 and 170 of 187 cells): 2/11 (-0.0053) and 1/6 (-0.0006), both worse than the chosen weights.
 
-## 10. Every loss that is left
+## 10. Every loss that was left at 4706df0 (what is left now: `runs/unexamined/README.md`)
 
 V2.3 at 4706df0 (the same groups as 66e8539 on every development original) loses 55 comparisons on 36 rules: 1 to 12k, 1 to C3F, 3 to V2.2, 4 to V2.1, 22 to V2.0, 8 to V1, 16 to V0.
 One of them, othello4's scoring, is lost to C3F and 12k too.

@@ -6,7 +6,7 @@ Every number is from the 18 development games or fewer (named). Nothing here dec
 
 | result | commit of the final V2.3 |
 |---|---|
-| grouping seeds, losses, V0 draws, position limit, sample of games, atom weights, equal-count rounding, review limit, cases written out | **8c4fac2** (the final commit) |
+| grouping seeds, losses, V0 draws, position limit, sample of games, atom weights, equal-count rounding, review limit, cases written out | **8c4fac2** (the final commit of 2026-12-25; the method was changed again until @@F@@) |
 | three-part verdict and the leave-one-out checks | removals and one-statement groups at 8c4fac2; rewording scores at 8c4fac2 for Homestead and at 02faf59 for the other 17 games. **Run `verdict.py` again when `.agents/pairfix/H/inv_*` is complete** |
 | agreement scores for rewordings, rewording of V0 and V1 | 245fb3d |
 | targeted changes, play-outs | 12k, because the final version has no such records |

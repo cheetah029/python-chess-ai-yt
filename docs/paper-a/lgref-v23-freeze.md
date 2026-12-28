@@ -190,7 +190,7 @@ is refused. The snapshot is the new
 **The verdict** (#638, user decisions of 2026-12-21; protocol.md, Departures). V2.3 is strictly
 better than a version on a game when it wins at least one of three parts and loses none:
 - **the removal check, measured by working_first** (`lgref.bench.removal_touching`): for each
-  reference rule, each version's best removal is its closest one that touches the rule, is
+  reference rule, each version's best removal is its closest one that touches the rule,
   differs from the real change by less than the real change's own size, and leaves a working game; if none leaves a working game, the
   closest one that does not. The closer best removal wins the rule.
 - **invariance**: the same game written in 17 logically equivalent ways, 5 seeds each.

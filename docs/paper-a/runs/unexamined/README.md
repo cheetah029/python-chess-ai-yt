@@ -135,40 +135,62 @@ makes of dobutsu_shogi's "whoever is not to move passes". The words are the same
 a few seconds; a table of many like columns was folded in factorial time; deleting one statement of a description with many names for conditions also deleted the name; variables
 in facts. Known limit: a table of seven or more columns that no rule tells apart, whose rows are mirror images of each other, still takes very long.
 
+## Valid GDL (2026-12-27, #663)
+
+The user found that Royal Chess was not valid GDL; 13 statements in nine experiment games were not either (`docs/paper-a/issue-663-plan.md`). The games
+were repaired without changing how they play, and grouped again. That text is another way to write the same game, so what changed in the groups is a
+weakness of the method, not of the text. Found and repaired, each checked on the 18 development games:
+
+| what happened | cause | repair |
+|---|---|---|
+| othello4: agreement with the sheet .865 to .749, because `goal(P,50)` now names its player | the tallies stood with the score only because the list of players happened to be in their group | a definition that is a whole group goes to its user if that is one helper's rule with no other condition: a count belongs with the line that reads it off (piece 13). .865 again |
+| Royal Chess: the moves of all pieces in one group | moves are listed first (`possible`), then some are forbidden; the method did not look through a `legal` rule with a further condition | the listed moves are read as the permissions they are (piece 24, `permissions`) |
+| Royal Chess: pawn directions with the table of ranks | 28 facts, now rules with `file(F)` alone, counted as written-out cases and switched that reading on for the whole game | a rule that only names ranges counts as a fact (`conditioned`) |
+| Royal Chess: "which pieces a queen may manipulate" with the players | held by a part that only it uses, and by a table that others use too | the part goes along; such a table holds nothing (piece 16) |
+| Royal Chess: `empty` with a knight's check and the tables | alike only in the ranges they name | they part (piece 16, `range_tables`) |
+| Royal Chess: a leftover helper with the queen's form | nothing uses it | it goes to its near-copy that is used (piece 17) |
+| othello4 `inline`: two tables in one group | both used by the same rules | a group of nothing but tables is one group for each. Also connect_four `unfold_cases` .883 to .951 and `extract` .948 to 1, tricks_mini `inline` .983 to 1; **peg_solitaire `unfold_cases` .945 to .922** |
+
+Blind readers of Royal Chess (three AI models; a group is mixed if two say so; rule written before): 4 of 63 groups mixed after the first two repairs, 1 of 73
+after the next three, and that one is repaired. (.agents/pairfix/V32/readers, V33/readers.) The old text had 0 of 70.
+
+Refused: not reading `role(P)` where it only names the range (dropthree -.10, light_cycles_3p -.01, seed 0); not reading any range (breakthrough5 -.02 and
+light_cycles_3p -.05 on the originals; 8 of 24 rewordings worse, none better; no share of such conditions parts Royal Chess from the games); moving a whole
+group whose one user has further conditions (homestead `case_split` -.005).
+
 ## Results of the final method (@@F@@)
 
-**Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_final.json`; the first
-form of pieces 14 to 18 is in `rewording_3ec444d.json`; the older versions with the corrected spelling):
+**Rewordings, five seeds, 306 cells** (better or worse: every seed of one side above every seed of the other; `rewording_final.json`; earlier
+forms are in `rewording_3ec444d.json` and `rewording_64b306a.json`; the older versions with the corrected spelling, `rewording_older_reread.json`):
 
 | against | better / same / worse | mean |
 |---|---|---|
-| V2.3 as first frozen (4706df0) | 33 / 270 / 3 | +0.0070 |
-| V2.2 | 192 / 114 / 0 | +0.0746 |
-| C3F | 79 / 224 / 3 | +0.0244 |
-| 12k | 78 / 224 / 4 | +0.0243 |
+| the second freeze (4706df0) | 43 / 263 / 0 | +0.0083 |
+| V2.2 | 189 / 117 / 0 | +0.0740 |
+| C3F | 81 / 225 / 0 | +0.0249 |
+| 12k (the first freeze) | 81 / 225 / 0 | +0.0247 |
 
-264 of 306 are 1 (252 before pieces 20 and 21); the mean is .9923. Worse than the first frozen version: homestead `inline` -.0073 and
-`unfold_cases` -.0048, dobutsu_shogi `successor_block` -.0016; lower but not clearly: peg_solitaire `extract` -.0123, race_dice
-`inline` -.0001. Worse than 12k: homestead `inline` -.0121 and `unfold_cases` -.0072, dobutsu_shogi
-`successor_block` -.0011, breakthrough `successor_block` -.0003; lower: race_dice `guarded_successor` -.0076. The cause on homestead: a
-helper about the seasons goes to the season table only in the reworded game, which is where the answer sheet has it; without that
-part of piece 16 Royal Chess has mixed groups.
+273 of 306 are 1; the mean is .9936. Lower on average but not at every seed: homestead `inline` -.0014 against C3F; peg_solitaire `extract` -.0123 and race_dice
+`inline` -.0001 against the second freeze. Against the method before the last scan (64b306a), 16 are higher and two lower: connect_four `unfold_cases` -.042
+(explained above) and race_dice `unfold_cases` -.0027.
+
+**Game by game.** If one clearly worse rewording or one lost rule of the deletion test loses a game, V2.3 is better than C3F and 12k on all 18 games at seed 0, and
+better than V2.2 on 16, losing homestead and kriegtictactoe. The third part of the declared comparison never decides against it: V2.3 has no one-statement group on any game (V2.2
+and C3F have one each on montyhall and peg_solitaire). If a loss at any of the seeds 0 to 4 counts, dropthree and race_dice are lost too, to all three.
 
 **What is left below 1.** "Lowest" is the mean of five seeds. "Best found" is the best score that a search over groupings found at seed 0
 (`ceil`, a script in `.agents/`); it is not proven to be the highest possible, and dropthree `unfold_cases` is above it:
 
 | rewording | games below 1 | lowest | best found there | why |
 |---|---|---|---|---|
-| `unfold_cases` | 12 | kriegtictactoe .842 | .896 | a helper's definitions are written into the rules that use it, and the helper may be gone; tictactoe and dropthree are at what is possible |
-| `inline` | 9 | homestead .893 | .950 | the same with a helper of one definition |
+| `unfold_cases` | 12 | kriegtictactoe .842 | .896 | a helper's definitions are written into the rules that use it, and the helper may be gone; tictactoe and dropthree are at the best score found |
+| `inline` | 9 | race_dice .904 | .991 | the same with a helper of one definition |
 | `case_split` | 7 | breakthrough .938 | 1 | tables of two rows and tables used only in part are not folded (piece 20) |
-| `successor_block` | 6 | race_dice .922 | 1 | rules about one fact are written as blocks; shared conditions change |
-| `guarded_successor` | 4 | tricks_mini .935 | 1 | the same |
 | `extract` | 3 | connect_four .948 | 1 | number tables part from each other; no rule differs |
-| `successor_relation` | 1 | homestead .997 | 1 | one statement |
+| `guarded_successor`, `successor_relation` | 1 | homestead .997 | 1 | one statement |
 
-**Order and renaming:** 0 of 900 cases change; 0 of 144 on descriptions where pieces 20 and 21 act. All 18 originals have the same groups at
-seeds 0 to 4.
+**Order and renaming:** 0 of 900 cases change; 0 of 288 on 72 descriptions where the steps that read rules differently act (`unfold_cases`, `successor_block`,
+`guarded_successor`, `inline` of all 18 games, four changes each). All 18 originals have the same groups at seeds 0 to 4.
 
 **Deletion test under today's positions** (won / lost; all 18 development games; `deletion_final.txt`):
 
@@ -181,6 +203,20 @@ seeds 0 to 4.
 | V2.0 | 32 / 16 | 37 / 14 | 57 / 17 |
 | V1 | 31 / 8 | 40 / 8 | 65 / 8 |
 | V0 | 38 / 16 | 48 / 14 | 73 / 14 |
+
+**At other seeds** the older versions' groups change (V2.3's do not). Rules won / lost at seeds 0 to 4:
+
+| against | seed 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| V2.2 | 20 / 2 | 20 / 4 | 20 / 3 | 20 / 3 | 19 / 3 |
+| C3F | 20 / 0 | 19 / 2 | 20 / 1 | 19 / 2 | 19 / 2 |
+| 12k | 17 / 0 | 16 / 2 | 17 / 1 | 16 / 2 | 16 / 2 |
+| V2.1 | 51 / 3 | 52 / 4 | 51 / 4 | 52 / 4 | 51 / 4 |
+| V2.0 | 57 / 17 | 57 / 17 | 57 / 17 | 56 / 19 | 57 / 17 |
+| V1 | 65 / 8 | 64 / 8 | 65 / 8 | 65 / 8 | 65 / 8 |
+
+Seed 0 is the kindest to V2.3. Two rules are lost only at others: dropthree `lines` (seeds 1 to 4), where V2.3's group is exactly the sheet's rule and the larger group of
+the older versions leaves a broken game that happens to score nearer; and race_dice `both_dice` (seeds 1, 3 and 4), which V2.3 has inside the group of all conditions on a move.
 
 The two rules lost to V2.2 are homestead's `loan` (borrowing and repaying are two whole groups here and one rule on the sheet) and kriegtictactoe's `no_retry`: the ban on a repeated try is a condition of the marking rule, so V2.3 cannot delete it
 without the move; V2.2 has the statement that remembers a try alone. othello4's `placement`, once won, was won by an accident (piece 16)

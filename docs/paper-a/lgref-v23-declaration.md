@@ -1,5 +1,8 @@
 # LGREF V2.3: declaration before building (#532)
 
+This file grew with the work; later amendments replace earlier ones. Scripts and notes named without a path (such as `h_check.py`, `royal_12i.py`,
+`plan-3b-round4.md`) are working files in `.agents/` on the author's machine, not in this repository.
+
 **Status (2026-12-08).** Declared before any code. **V2.3 is V2.2 plus the changes that pass
 the user's strictly-better rule** (finish plan 2026-12-08, section 1, revised). Nothing is
 rebuilt. Frozen V2.2 (`lgref_v22`, `lgref-v22-freeze.md`) stays as recorded and runnable.
@@ -1788,7 +1791,7 @@ V2.4"). No test-set or held-out result of the runs at e3e9d35 had been read by a
 times and row counts. 12k's runs are kept, and 12k is reported beside the final V2.3.
 
 **What changes.** 12l is 12k run inside `lgref.identify.v23_order.scope()`. Older methods never enter the scope.
-The method code is 4706df0 (2026-12-26). "Three repairs", "A statement's own move comes first" and "The last day" below
+The method code was 4706df0 at the second freeze (2026-12-26); it is @@F@@ now ("Amendment 12l, second part"). "Three repairs", "A statement's own move comes first" and "The last day" below
 say what changed since 12l was first put forward at b44e2e7.
 
 | decision | 12k | 12l |
@@ -1939,7 +1942,8 @@ Records: `runs/sweep_3c/extra/`.
 - The settings were chosen on development games, partly after reading the reviews and Royal Chess.
 - Six measurement settings were first varied on 2026-12-25, on development games only (`runs/measurement_variations`); one item was never varied, the reference sheets. The two choices inside the ownership split were varied on 17 of the 18
   games (`runs/final_screen/split/`): V2.3 stays ahead of V2.2, V2.1 and random groups under each, but its lead over
-  V2.2 is small, 8 rules to 2, and 7 to 3 under one of them.
+  V2.2 is small, 8 rules to 2, and 7 to 3 under one of them (measured at 6a4ee6d; the final version wins 20 and loses 2 on 18 games).
+- On 2026-12-26, 12:07 to 12:17, while the second freeze stood, a trial step was run on the test and held-out games to ask one thing: do the groups change, yes or no. No sheet and no result was opened, and nothing was chosen by it.
 - The older decisions were first varied on 12k at one seed. All were screened again on the final version, at one seed,
   and those still ahead at five (`runs/final_screen/README.md`). With this many alternatives on the same games, some
   come out ahead by chance. About 60 prototypes were tried on the last day alone.
@@ -1954,7 +1958,7 @@ The freeze of 06:20 (ad43cf8, method 4706df0) was lifted by the user at 12:23, b
 Royal Chess groups and several losses had been noted without looking for their cause. Everything of that kind was listed and examined.
 Evidence, refused forms, corrections and reviews: `runs/unexamined/README.md`.
 
-**What changed** (pieces 14 to 18 of `lgref/identify/v23_order.py`; none acts in an older version):
+**What changed** (pieces 12, 14 to 23 of `lgref/identify/v23_order.py`; none acts in an older version):
 - 14: values of an action that are one choice written out are no subjects;
 - 15: the list of the players goes with the starting position, as this paper's definition of setup already said;
 - 16: a helper that its group neither uses nor serves goes to the group with more than half of its users, or to its own table;
@@ -1968,19 +1972,26 @@ Evidence, refused forms, corrections and reviews: `runs/unexamined/README.md`.
 - 16 counts each definition that uses a table once, however many cases it is written in (2026-12-27);
 - 12 (`join_endings`) keeps the definition of the helper that joined endings share apart, however many endings it stood with (2026-12-27);
 - 21: helpers that only name one condition are read as that condition (`read_names`), if they are 20% or more of the rules with a
-  condition.
+  condition;
+- 22: rules that are exactly one rule with a helper written out are read with the helper (`fold_helpers`), if it is still defined and this is so for two
+  sets of rules or more, 3% or more of the rules with a condition (2026-12-27);
+- 23: statements that nothing uses and that only repeat others are put beside what they repeat after the grouping (`unused_copies`, 2026-12-27);
+- 24: moves that are listed before some are forbidden are read as `legal` rules (`permissions`, 2026-12-27, #663);
+- 13, 16, 17, 20 to 22: what valid GDL asks of a description (a condition for the range of each variable) does not decide where a statement belongs; a group of
+  only tables is one group for each (2026-12-27, #663; `runs/unexamined/README.md`, "Valid GDL");
+- 16: a helper is held in its group by a helper it uses only if that is a part of it alone or something else there needs it (2026-12-27);
+- 12: of two groups with endings that are both mostly other statements, the one with the definition the endings of both rest on takes them (2026-12-27).
 
-**Results at 64b306a** against the version frozen first (4706df0): rewordings, five seeds, 33 better, 270 the same, 3 worse
-(homestead `inline` and `unfold_cases`, dobutsu_shogi `successor_block`, at most .0073), mean +.0070; against V2.2 192 better, none worse; order
-and renaming 0 of 900. Deletion test, all 18 games: 20 won and 2 lost against V2.2, 20 and 0 against C3F, 17 and 0 against 12k. The largest loss
-of the first freeze, race_dice `extract`, is gone (1.0). Royal Chess: no group is mixed for two of three blind readers at any of seeds 0, 1, 2.
+@@DECLRES@@ The largest loss
+of the second freeze, race_dice `extract`, is gone (1.0). Royal Chess: no group is mixed for two of three blind readers at any of seeds 0, 1, 2.
 
 **Corrections of the text above.** The deletion numbers above were played on the positions of the old 200-move sampler on 11 games, for every version alike;
 `runs/unexamined/README.md` has them under the declared sampler. race_dice still has one large group (44 statements): all conditions on making a move.
 
 **What speaks against it:** the 6% is fitted to the development games and has a narrow window (5.3% to 6.3%); it was 8% until the way of counting changed; piece 17's near-copies occur in Royal Chess
 only, and pieces 16 and 17 were found there; about 40 trial forms were tried in one day on the same games. The rewordings that pieces 20 and 21 undo are among those they are scored on. The two
-changes of 12-27 were found on connect_four `unfold_cases` and kriegtictactoe `inline`, which are scored too, and gain almost only there.
+changes of 12-27 were found on connect_four `unfold_cases` and kriegtictactoe `inline`, which are scored too, and gain almost only there. Pieces 22 and 23 and the two later changes were found the same way on 12-27, by asking why the weakest rewordings are below 1.
+**The rewording test had a fault in V2.3's favour until 12-27** (`runs/unexamined/README.md`): the tables above this amendment were not corrected.
 
 ## Adoption record (2026-12-23 and 12-25, #653): 12l is V2.3, replacing 12k
 
@@ -1988,7 +1999,7 @@ changes of 12-27 were found on connect_four `unfold_cases` and kriegtictactoe `i
 the new-games check before the freeze; its pass rule was written before any game existed, and it passed. The
 test games were not used to choose. On the morning of 2026-12-25 the user approved the merge and the freeze of the
 then current version, on condition that every check and the full test run pass. The same day the user asked to go through every remaining loss and
-weakness first, decided that when the game ends and who wins are one rule, and asked to be asked again. The final method code is 4706df0.
+weakness first, decided that when the game ends and who wins are one rule, and asked to be asked again. The method code of that freeze was 4706df0.
 **The freeze of this version rests on the user's message of 2026-12-26**: freeze once all final checks have been run, unless there is a good reason not to, after the open questions (what is left to improve, the weaknesses, the
 trade-offs, what was varied, the time left) are answered; its date and words are recorded in the pull request that merges it.
 **That freeze was lifted by the user on 2026-12-26 at 12:23.** The next one needs the user's explicit yes.

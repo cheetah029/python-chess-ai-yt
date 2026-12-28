@@ -152,6 +152,8 @@ every independent item to be reconciled, and every choice to name its source.
 
 ## Results (`tools/plan/v23audit/summary.py`)
 
+(The audit as it stood at b44e2e7. Now: @@REGALL@@.)
+
 Traced: 324 runs (18 games x original and 17 rewrites); 3005 executed lines in 10 files; 1792 items.
 
 | class | items |

@@ -24,12 +24,14 @@
 % next rules, with one bridge rule giving next(F) for the turn
 % actually made. No rule is stated twice. state_id(S, ID) folds a
 % state into one canonical term, so a turn whose resulting identity
-% has already occurred twice is forbidden in `legal` itself. See
+% has already occurred twice is forbidden in `legal` itself. The turns
+% that the pieces allow are listed once, in `possible`; `legal` is every
+% possible turn that no rule about its result forbids (#663). See
 % docs/gdl/repetition-encoding.md.
 % 
 % Conversion notes (both semantics-preserving):
 % - (or A B) bodies were expanded into one rule per branch, so this
-%   file has MORE statements than the prefix one (772 vs 733). Each
+%   file has MORE statements than the prefix one (793 vs 754). Each
 %   branch is a separate rule here, which is the finer and more
 %   honest reading.
 % - (= ?x c) conjuncts were resolved by constant substitution.

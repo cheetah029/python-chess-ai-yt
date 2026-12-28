@@ -1,9 +1,9 @@
 # GDL faithfulness audit: `integrated.gdl` against RULEBOOK.md
 
-> **Correction, 2026-12-27 (#663).** `integrated.gdl` is **not valid GDL yet**: 245 of its 776 statements are unsafe (a variable of the head
-> that no positive condition gives a value). A standard GDL reasoner refuses it, so the goal below is not reached. This audit compared the
-> meaning of the rules with the rulebook in our own reasoner, which accepts such rules; it never compared the text with the GDL
-> specification. `python -m lgref.bench.gdl_valid docs/gdl/integrated.gdl` lists every one.
+> **Correction, 2026-12-27 (#663).** Until that day `integrated.gdl` was not valid GDL: 245 of its 776 statements had a variable that no
+> positive condition gave a value, so a standard GDL reasoner would have refused it. This audit compared the meaning of the rules with the
+> rulebook in our own reasoner, which accepts such rules; it never compared the text with the GDL specification. The file was repaired
+> without changing a rule of the game (793 statements; `docs/paper-a/issue-663-plan.md`), and the build now refuses an invalid description.
 
 **Goal (user, 2026-11-28).** `docs/gdl/integrated.gdl` must be a COMPLETE
 and EXACT statement of the rules. Someone given only that file, an outside

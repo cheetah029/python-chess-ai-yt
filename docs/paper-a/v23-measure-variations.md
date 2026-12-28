@@ -58,6 +58,8 @@ of draws at or above V2.3 is 0). Tool: `tools/plan/v23audit/exp2_draws.py`, reco
 
 ## Not varied before the deadline (disclosed)
 
+(Varied since, on 2026-12-25 and 12-27, on development games: `runs/measurement_variations/README.md`. Only the reference sheets were not.)
+
 | item | reason |
 |---|---|
 | validity games 40 | every removal's validity would have to be replayed (hours) |
