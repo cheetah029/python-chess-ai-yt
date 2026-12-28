@@ -7,7 +7,9 @@ import pytest
 from lgref.bench import experiments as ex, final_verdict as fv, run_check as rc, v22_display as vd
 
 GAME, OURS, THEIRS = 'nim', 'lgref_v23', 'lgref_v22'
-SETUP = {GAME: {'changes': {'c': {}}}}
+CHANGES = sorted(rc.reference_changes(GAME))
+SETUP = {GAME: {'changes': {c: {} for c in CHANGES}}}
+DONE = {c: {'ablation': {'exactness': 1}} for c in CHANGES}
 NAMES = [name for names in fv.FAMILIES.values() for name in names]
 
 
@@ -28,7 +30,7 @@ def groupings(nodes):
 
 def _rows(nodes, grouping, method):
     return [{'game': GAME, 'method': method, 'procedure': p, 'group': k, 'touched': list(rc._touched(nodes, item)),
-             'invalid_reason': None, 'changes_by_ref': {'c': {}}} for p in vd.PROCEDURES for k, item, _e in vd.display_interventions(nodes, grouping, p)]
+             'invalid_reason': None, 'changes_by_ref': DONE} for p in vd.PROCEDURES for k, item, _e in vd.display_interventions(nodes, grouping, p)]
 
 
 def test_rows_of_the_groups_of_now_pass_and_others_do_not(nodes, groupings):
@@ -113,6 +115,7 @@ def test_rows_that_are_of_no_use_are_refused(nodes, groupings):
     assert 'no row of lgref_v23' in said([])                                                      # an empty record
     assert 'no row of lgref_v22' in said(good, methods=(OURS, THEIRS))                            # made without one version
     assert 'not compared' in said([dict(good[0], changes_by_ref={})] + good[1:])
+    assert 'not compared' in said([dict(good[0], changes_by_ref={c: {'ablation': None} for c in CHANGES})] + good[1:])
     assert 'another game or method' in said(good + [dict(good[0], method=THEIRS)])
     assert 'another game or method' in said(good + [dict(good[0], game='tictactoe')])
     assert 'no reference removal' in said(good, setup={})
@@ -142,3 +145,37 @@ def test_a_game_that_only_lacks_records_can_be_left_out_and_is_named(tmp_path):
     (tmp_path / 'disp_nim_lgref.json').write_text('{"commit": "x", "rows": [], "setup": {}}')      # a wrong record is no pending one
     with pytest.raises(SystemExit):
         fv.main([str(tmp_path), str(out), GAME, '--version', 'lgref_v23_c3f12i', '--pending'])
+
+
+def _other_rows(want):
+    return [{'game': GAME, 'method': m, 'procedure': p, 'group': k, 'touched': list(touched), 'invalid_reason': None, 'changes_by_ref': DONE}
+            for (m, p, k, touched), n in want.items() for _ in range(n)]
+
+
+def test_cut_off_or_doubled_records_of_the_other_checks_are_refused(nodes, groupings):
+    want = rc.tried(nodes, OURS, groupings[OURS])
+    rows = _other_rows(want)
+    check = lambda r: rc.row_problems({'setup': SETUP, 'rows': r}, GAME, {OURS}, want, set(CHANGES))
+    assert check(rows) == []
+    assert 'not those of the groups' in check(rows[:1])[0] and 'not those of the groups' in check(rows * 3)[0]
+    want, ks = rc.merged(nodes, OURS, (THEIRS,), groupings)
+    methods = {k[0] for k in want}
+    assert methods == {OURS + '|' + THEIRS, THEIRS + '|' + OURS, OURS + '@min', THEIRS + '@min'} and ks['pairwise'][THEIRS] == ks['smallest']
+    rows = _other_rows(want)
+    assert rc.row_problems({'setup': SETUP, 'rows': rows}, GAME, methods, want, set(CHANGES)) == []
+    one = [next(r for r in rows if r['method'] == m) for m in sorted(methods)]
+    assert 'not those of the groups' in rc.row_problems({'setup': SETUP, 'rows': one}, GAME, methods, want, set(CHANGES))[0]
+
+
+def test_a_reference_removal_that_is_missing_everywhere_is_noticed(nodes, groupings):
+    less = {c: DONE[c] for c in CHANGES[1:]}
+    rows = [dict(r, changes_by_ref=less) for r in _rows(nodes, groupings[OURS], OURS)]
+    got = rc.removal_problems({'setup': {GAME: {'changes': {c: {} for c in less}}}, 'rows': rows}, GAME, OURS, nodes, groupings[OURS])
+    assert any('reference removals are not those of now' in p for p in got)
+
+
+def test_damaged_records_are_named(tmp_path, nodes, groupings):
+    for text in ('{"rows": [', '{"rows": []}', '[]', '{"rows": 3, "commit": "x"}'):
+        (tmp_path / 'inv_nim.json').write_text(text)
+        got = rc.problems(str(tmp_path), GAME, OURS, (THEIRS,), (THEIRS,), groupings, nodes, NAMES)
+        assert 'inv_nim: unreadable, or without its commit or rows' in got, text

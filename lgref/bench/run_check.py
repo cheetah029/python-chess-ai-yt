@@ -25,9 +25,9 @@ REPAIRED = [(('extract', 'next_helper', 'legal_helper', 'share_condition'), None
             (('permute',), ('cherylsbirthday', 'russiancards'), 'e0f03d5aa5337419cea8536376a23c7a520db1ed'),
             (('extract',), ('go_5x5', 'yahtzee'), 'e0f03d5aa5337419cea8536376a23c7a520db1ed')]
 METHOD = ('lgref/identify', 'lgref/bench/methods.py')       # what decides V2.3's groups
-#: what decides the rows of a removal besides the groups: the reasoner and the measuring modules (v22_display's cache key)
+#: what decides the rows of a removal besides the groups: the reasoner and the measuring modules
 MEASURE = ('src/ggp', 'lgref/bench/behaviour.py', 'lgref/bench/probes.py', 'lgref/bench/wellformed.py', 'lgref/bench/ablation_metrics.py',
-           'lgref/bench/v22_display.py')
+           'lgref/bench/v22_display.py', 'lgref/bench/interventions.py', 'lgref/bench/experiments.py', 'lgref/bench/equal_count.py')
 #: commits whose measuring code differs from now but gives the same rows, and how that was found out
 SAME_ROWS = {}
 
@@ -82,10 +82,22 @@ def commit_problems(game, commit, ours, played=False):
     return out
 
 
-def row_problems(record, game, methods):
-    """Rows that are of no use or not of this record: of another game or method, not built, or without a measurement."""
+def reference_changes(game, targeted=False):
+    """The ids of the reference removals (or of Experiment 1's targeted changes) as the files have them now."""
+    from lgref.bench import probes
+    _meta, changes = (probes.load_variants if targeted else probes.load_full_variants)(game)
+    return {c.id for c in changes}
+
+
+def row_problems(record, game, methods, want=None, changes=None):
+    """Rows that are of no use or not of this record: of another game or method, not built, or without a measurement.
+    `want`: Counter of (method, procedure, group, statements touched), what the groups of now give; `changes`: the reference
+    removals of now."""
     rows, out = record['rows'], []
-    changes = set(((record.get('setup') or {}).get(game) or {}).get('changes') or ())
+    listed = set(((record.get('setup') or {}).get(game) or {}).get('changes') or ())
+    changes = listed if changes is None else changes
+    if listed != changes:
+        out.append('its reference removals are not those of now')
     other = [r for r in rows if r['game'] != game or r['method'] not in methods]
     failed = [r for r in rows if str(r.get('invalid_reason') or '').startswith('build failed')]
     if other:
@@ -94,29 +106,51 @@ def row_problems(record, game, methods):
         out.append('%d removals failed to build (%s)' % (len(failed), failed[0]['invalid_reason'][:80]))
     if not changes:
         out.append('it names no reference removal')
-    if any(set(r.get('changes_by_ref') or ()) != changes for r in rows if r not in failed):
+    if any(set(r.get('changes_by_ref') or ()) != changes or not all((x or {}).get('ablation') for x in r['changes_by_ref'].values())
+           for r in rows if r not in failed):
         out.append('some removals were not compared with every reference removal')
     missing = sorted(set(methods) - {r['method'] for r in rows})
     if missing:
         out.append('no row of %s' % ', '.join(missing))
+    have = collections.Counter((r['method'], r['procedure'], r['group'], tuple(sorted(r['touched']))) for r in rows)
+    if want is not None and not failed and want != have:
+        out.append('its %d removals are not those of the groups of now (%d; %d differ)' % (
+            sum(have.values()), sum(want.values()), sum(((want - have) + (have - want)).values())))
     return out
+
+
+def shown(nodes, method, grouping):
+    """What `row_problems` wants of one method's groups in the removal check."""
+    from lgref.bench import v22_display as vd
+    return collections.Counter((method, procedure, k, _touched(nodes, item)) for procedure in vd.PROCEDURES
+                               for k, item, _error in vd.display_interventions(nodes, grouping, procedure))
+
+
+def tried(nodes, method, grouping):
+    """The same for Experiment 1: every candidate, not only the groups shown."""
+    from lgref.bench import interventions as iv
+    return collections.Counter((method, procedure, item.group, _touched(nodes, item)) for procedure in iv.PROCEDURES
+                               for item in iv.build(nodes, grouping, procedure))
+
+
+def merged(nodes, ours, versions, groupings):
+    """(the same for the equal-count check, the numbers of groups it is to compare)."""
+    from lgref.bench import equal_count as ec
+    from lgref.identify import v2
+    g, keys, want, ks = ec._graph(nodes), v2.structural_keys(nodes), collections.Counter(), {'pairwise': {}}
+    for m in versions:
+        ks['pairwise'][m], pair = ec.pairwise(groupings, ours, m, nodes, g, keys)
+        for label, x in pair.items():
+            want += shown(nodes, label, x)
+    ks['smallest'], least = ec.smallest({m: groupings[m] for m in (ours,) + tuple(versions)}, nodes, g, keys)
+    for label, x in least.items():
+        want += shown(nodes, label, x)
+    return want, ks
 
 
 def removal_problems(record, game, method, nodes, grouping):
     """The rows of one method against the groups it gives now."""
-    from lgref.bench import v22_display as vd
-    rows = [r for r in record['rows'] if r['game'] == game and r['method'] == method]
-    out = row_problems(record, game, {method})
-    failed = any('failed to build' in x for x in out)
-    want = collections.Counter()
-    for procedure in vd.PROCEDURES:
-        for k, item, _error in vd.display_interventions(nodes, grouping, procedure):
-            want[procedure, k, _touched(nodes, item)] += 1
-    have = collections.Counter((r['procedure'], r['group'], tuple(sorted(r['touched']))) for r in rows)
-    if not failed and want != have:
-        out.append('its %d removals are not those of the groups of now (%d; %d differ)' % (
-            sum(have.values()), sum(want.values()), sum(((want - have) + (have - want)).values())))
-    return out
+    return row_problems(record, game, {method}, shown(nodes, method, grouping), reference_changes(game))
 
 
 def _touched(nodes, item):
@@ -130,8 +164,10 @@ def rewording_problems(record, game, methods, names, sizes=None):
     for r in record['rows']:
         if r['game'] != game:
             out.append('it has rows of another game')
+        elif r['method'] not in methods and not isinstance(r['f1'], (int, float)):
+            out.append('%s %s has no score' % (r['method'], r['rewrite']))
         elif r['method'] in methods:
-            if not 0 <= r['f1'] <= 1:
+            if not isinstance(r['f1'], (int, float)) or not 0 <= r['f1'] <= 1:
                 out.append('%s %s has no score' % (r['method'], r['rewrite']))
             seen[r['method'], r['rewrite'], r['seed']] += 1
             if sizes and (r['n_before'], r['n_after']) != sizes[r['rewrite']]:
@@ -163,8 +199,14 @@ def problems(out, game, ours, versions, compared, groupings, nodes, names, exp1=
                 found.append('%s: no record' % stem)
                 load[stem] = None
             else:
-                with open(path) as handle:
-                    load[stem] = json.load(handle)
+                try:
+                    with open(path) as handle:
+                        load[stem] = json.load(handle)
+                    if not isinstance(load[stem]['commit'], (str, type(None))) or not isinstance(load[stem]['rows'], list):
+                        raise ValueError
+                except (ValueError, KeyError, TypeError):
+                    found.append('%s: unreadable, or without its commit or rows' % stem)
+                    load[stem] = None
         return load[stem]
 
     def say(stem, what):
@@ -178,13 +220,15 @@ def problems(out, game, ours, versions, compared, groupings, nodes, names, exp1=
         stem = 'egc_%s' % game
         if record(stem):
             say(stem, commit_problems(game, load[stem]['commit'], True, True))
-            say(stem, row_problems(load[stem], game, {'%s|%s' % p for m in versions for p in ((ours, m), (m, ours))}
-                                   | {m + '@min' for m in (ours,) + tuple(versions)}))
+            want, ks = merged(nodes, ours, versions, groupings)
+            say(stem, row_problems(load[stem], game, {k[0] for k in want}, want, reference_changes(game)))
+            if ((load[stem].get('setup') or {}).get(game) or {}).get('k') != ks:
+                say(stem, ['it compares other numbers of groups'])
     for m in exp1:
         stem = 'exp1_%s_%s' % (game, m)
         if record(stem):
             say(stem, commit_problems(game, load[stem]['commit'], m == ours, True))
-            say(stem, row_problems(load[stem], game, {m}))
+            say(stem, row_problems(load[stem], game, {m}, tried(nodes, m, groupings[m]), reference_changes(game, True)))
     stem = 'inv_%s' % game
     if record(stem):
         with open(catalog.game_path(game)) as handle:
