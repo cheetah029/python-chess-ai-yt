@@ -22,11 +22,15 @@ tr.ROOTS = (os.path.join(REPO, 'lgref') + os.sep,)   # the game engine (ggp) is 
 F12K = '/Users/ag/Code/python-chess-ai-yt/.agents/final12k/out'
 
 
+#: those records were made before #638 and carry no reference sizes; none of the three games has changed since
+SIZES = os.path.join(REPO, 'docs', 'paper-a', 'runs', 'reference_sizes_dev.json')
+
+
 def module(name, argv):
     old = sys.argv
     sys.argv = [name] + argv
     try:
-        runpy.run_module(name, run_name='__main__', alter_sys=False)
+        runpy.run_module(name, run_name='__main__', alter_sys=True)     # equal_count looks itself up by name
     except SystemExit as e:
         if e.code not in (0, None):
             raise
@@ -56,9 +60,9 @@ def main(out, work, game='tictactoe'):
         ('snapshot', 'lgref.bench.v23_snapshot', ['--split', 'dev', '--games', game,
                                                   '--out', os.path.join(work, 'snap.json')]),
         ('scorer', 'lgref.bench.final_verdict', ['--split', 'dev', F12K, os.path.join(work, 'result'),
-                                                 'tictactoe,corridor,montyhall']),
+                                                 'tictactoe,nim,montyhall', '--sizes', SIZES]),
     ]
-    done = []
+    done, failed = [], False
     for label, name, argv in steps:
         t = time.time()
         try:
@@ -67,8 +71,10 @@ def main(out, work, game='tictactoe'):
         except Exception as e:  # a step that cannot run here is reported, not hidden
             status = 'failed: %r' % (e,)
         done.append((label, status, round(time.time() - t, 1)))
+        failed = failed or status != 'ok'
         print(label, status, '%.1fs' % (time.time() - t), flush=True)
     # the blind-review packet builder on two real groupings
+
     def review():
         from lgref.bench import v2_review, experiments as ex
         nodes = ex._nodes(game)
@@ -80,9 +86,12 @@ def main(out, work, game='tictactoe'):
         done.append(('review', 'ok', 0))
     except Exception as e:
         done.append(('review', 'failed: %r' % (e,), 0))
+        failed = True
     lines = {os.path.relpath(f, REPO): sorted(ls) for f, ls in tr.LINES.items()
              if '/lgref/bench/' in f or '/lgref/identify/' in f}
     json.dump({'game': game, 'steps': done, 'lines': lines}, open(out, 'w'), indent=0)
+    if failed:
+        sys.exit('a stage failed: the trace is incomplete')
 
 
 if __name__ == '__main__':
