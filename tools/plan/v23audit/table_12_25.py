@@ -159,7 +159,8 @@ ITEMS = [
     (O, 'if len(rule) == 2 and set(rule[1][1:]) == set(_cases(size)):', {'2': s(FORM + ': a head without a condition')}),
     (O, 'if len(ways) > 1 or any(made & other and len(other) >= len(made) for other in found if other != made):', {
         '1': s(ONE)}),
-    (O, "condition = [f[0] == '<=' and len(f) > 2 for f in forms]", {'2': s(FORM + ': a rule with a condition')}),
+    (O, "return [f[0] == '<=' and any(not (isinstance(g, tuple) and g[0] in tables and g[1].startswith('?')) for g in f[2:])", {
+        '2': s(FORM + ': where the conditions of a rule begin')}),
     (O, 'NAMED = 0.2', {'0.2': ('varied', 'part of choice:o_read_names', RUN, '')}),
     (O, 'more = {forms[defs[name][0]][2][0] for name in denied if len(defs.get(name, ())) == 1 and len(', {
         '1': s('one rule: a name')}),
@@ -168,9 +169,6 @@ ITEMS = [
     (O, "if more or f[0] != '<=' or len(f) != 3 or name in inside or i in use[name] or len(use[name]) < 2:", {
         '3': s(FORM + ': a rule with one condition'),
         '2': s('with one user it is a condition of that rule, which piece 18 reads')}),
-    (O, "if len(names) < NAMED * sum(f[0] == '<=' and len(f) > 2 for f in forms) or not names:", {
-        '2': s(FORM + ': a rule with a condition')}),
-    # the order of a helper's arguments (`ArgumentOrders`)
     (O, 'TURNS = 200', {'200': ('varied', 'part of choice:o_argument_orders', 'docs/paper-a/runs/unexamined/README.md', '')}),
     (O, 'TRIALS = 1000', {'1000': ('varied', 'part of choice:o_argument_orders',
                                    'docs/paper-a/runs/unexamined/README.md', '')}),
@@ -242,6 +240,21 @@ ITEMS = [
     (O, 'if all(len(k) == 1 for k in same.values()):', {'1': s(ONE)}),
     (O, 'elif len(rules) == 1 and len(whole[rules[0]]) == 3:', {
         '1': s('another name has one rule'), '3': s(FORM + ': a rule with one condition')}),
+    # valid GDL, tables and messages (2026-12-27, #663)
+    (ME, 'return v23_order.with_twins(out, v23_order.with_most_users(out, handed, nodes), nodes, copies=False,', {'False': s(KEYWORD)}),
+    (O, "if f[0] != '<=' or name(f[1]) != 'legal' or len(f) < 4:", {'4': s(FORM + ': a rule with two conditions or more')}),
+    (O, 'if len(rules) != 1 or used[q] != 1 or not mine or any(', {'1': s(ONE)}),
+    (O, 'if whole and not (len(use) == 1 and all(s in helper and len(by[s].raw) == 3 for s in use)):', {
+        '1': part('o_with_their_users'), '3': s(FORM + ': a rule with one condition')}),
+    (O, 'single[head[0]].add(not body and len(head) == 2 and not _variables(head, set()))', {
+        '2': s(FORM + ': a relation of one argument')}),
+    (O, 'go = frozenset().union(*(g & told for g in groups if len(g - told) != 1))', {'1': part('o_messages')}),
+    (O, 'if len(go) < 2:', {'2': part('o_messages')}),
+    (O, 'leave = [frozenset(d) for (home, _to), d in leave.items() if len(home - gone[home]) > 1]', {'1': part('o_strangers_home')}),
+    (O, 'while users and len(home) == 1 and not d <= facts:', {'1': s(ONE)}),
+    (O, 'if len(d) > 1:', {'1': s('no group of one statement is made')}),
+    (O, 'out += [frozenset(d) for d in tables] if g <= facts and len(tables) > 1 and all(len(d) > 1 for d in tables) else [g]', {
+        '1': s('more than one table, and no group of one statement is made')}),
 ]
 
 
