@@ -1873,7 +1873,7 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     read, and V2.3 had not been grouped on the new text. `lgref/bench/knows_moves.py` now checks that a player can always tell their own legal moves. Until 12-28 it skipped property_mini (held-out),
     which had chance and sent no message at all. By the user's decision of 12-28 it has monopoly's line, `sees(P,did(Q,M)) :- player(P) & does(Q,M)`
     (223 statements), under a new rule `seeing` of its sheet; play is the same, and every version is measured again on it, no result having been read.
-    Of the 21 games that send messages, 19 pass it (pig_dice and race_dice as repaired). It did not finish in 10 minutes on kriegmnk_5_5_4 and yahtzee; these
+    Of the 22 games with chance or messages, 20 pass it (pig_dice, race_dice and property_mini as repaired). It did not finish in 10 minutes on kriegmnk_5_5_4 and yahtzee; these
     two were cleared by reading only: whose turn it is follows from the clock (kriegmnk) or from the announced rerolls (yahtzee), and everything else
     a legal move reads is announced to that player or is their own doing.
   - *An eleventh, race_dice (development), the user's decision of the same day.* That check found that a checker move was not announced, so a player whose
