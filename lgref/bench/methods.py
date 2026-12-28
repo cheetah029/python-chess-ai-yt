@@ -965,6 +965,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
             placed = v23_order.divide(placed, nodes if nodes is not None else view, seed, view)
             placed = v23_order.strangers_home(nodes if nodes is not None else view, placed)
             placed = v23_order.serve(nodes if nodes is not None else view, placed)
+            placed = v23_order.lone_records(nodes if nodes is not None else view, placed)
             placed = v23_order.messages(nodes if nodes is not None else view, placed)
             start = set(new_setup)
             placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
@@ -1286,7 +1287,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False,
                                            leaves=False)
                 out = v23_order.with_twins(out, twin, nodes)
-                return v23_order.with_twins(out, v23_order.with_most_users(out, handed, nodes), nodes, copies=False,
+                return v23_order.with_twins(out, v23_order.with_handed(out, handed, nodes), nodes, copies=False,
                                             leaves=False)
             return within()[1], group, twin
         every, group, copies = reading()

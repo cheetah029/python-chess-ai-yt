@@ -186,6 +186,23 @@ What speaks against V2.3 on the new race_dice text: `successor_relation` and `gu
 `opponent` has exactly half of its users in the move group), and the removal of `both_dice` is lost to C3F and 12k, where it was a tie: our group holds
 the whole move and cannot be taken away, and the scores compared come from a side group that touches 1 of the rule's 15 statements.
 
+### The last review (2026-12-28)
+
+Two independent AI reviewers read all code written since the review before (the steps for valid GDL, tables and messages; the checker, the reasoner, the
+builders). None of their findings changes the groups of a development game or of Royal Chess. All are repaired, each with a test that fails on the code before
+(`lgref/tests/test_v23_review_14.py`, `test_gdl_valid.py`, `tests/test_ggp_fast.py`):
+
+- a table of compound terms (`thing(sq(1, 2))`) ended in an error;
+- of two relations that list moves only the last in the file was read as permissions, so the order of statements mattered; two in one rule are now left as written;
+- the `legal` rule that forbids some of the listed moves could go to the list of players or to the ending, and could leave the helper it asks alone;
+- "some step is possible", asked of the list, lost its only condition; it is read as a question about legal moves now;
+- an original with two used near-copies, and helpers that leave a group for the same reason, were taken in the order of the file; a message beside
+  tables could be lost;
+- **older, in every V2.3 so far:** a tie between two groups was broken by comparing conclusions argument by argument, also for relations of different names, so
+  the order of a helper's arguments could matter (2 of 71 random games). "0 of 900" had not shown it: no development game has such a tie.
+
+A statement may be in two groups: one that is taken out of the grouping and is needed equally by two of them is put in both.
+
 ## Results of the final method (c846881)
 
 **Texts.** Five of the 18 development games changed on 2026-12-27 (corridor, othello4, dobutsu_shogi, drop_shogi_mini and race_dice, #663). Every version was

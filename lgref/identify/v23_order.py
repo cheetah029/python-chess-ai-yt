@@ -117,10 +117,15 @@ docs/paper-a/runs/unexamined/):
    belongs together: they are put beside what they repeat (`unused_copies`).
 24. Moves that are listed first, of which some are then ruled out, are read as permissions (`permissions`).
 25. What the players are told (`sees`), said by two rules or more, is one group (`messages`).
+26. A rule left alone that records something joins the one group that reads it (`lone_records`).
 Pieces 16 and 17, and `join_endings`, see through mere names (`_uses`).
+
+A statement may be in several groups: one that was taken out of the grouping and is needed equally by two of them is put
+in both (`with_most_users`), since each rule would be incomplete without it.
 """
 import collections
 import contextlib
+import functools
 import hashlib
 import itertools
 import math
@@ -314,11 +319,27 @@ def join_mirrors(parts, nodes):
     return list(images.values())
 
 
+@functools.lru_cache(maxsize=None)
 def _agreement(a, b):
-    """(agreeing leaves, all leaves) of two terms: the same name, or a variable in both."""
+    """(agreeing leaves, all leaves) of two terms: the same name, or a variable in both. Two terms of one name are compared
+    argument by argument; in two of different names the order of the arguments is only a habit of who wrote them, so the
+    arguments are paired so that most leaves agree, and among such pairings with the fewest leaves (2026-12-28)."""
     if isinstance(a, tuple) and isinstance(b, tuple) and len(a) == len(b):
-        pairs = [_agreement(x, y) for x, y in zip(a, b)]
-        return sum(p for p, _ in pairs), sum(q for _, q in pairs)
+        if a[0] == b[0] or len(a) == 2:
+            pairs = [_agreement(x, y) for x, y in zip(a, b)]
+            return sum(p for p, _ in pairs), sum(q for _, q in pairs)
+        best = {0: (0, 0)}                      # {arguments of b already paired: the best (agreeing, -leaves)}
+        for x in a[1:]:
+            after = {}
+            for done, (p, q) in best.items():
+                for k, y in enumerate(b[1:]):
+                    if not done >> k & 1:
+                        more = _agreement(x, y)
+                        got = p + more[0], q - more[1]
+                        after[done | 1 << k] = max(got, after.get(done | 1 << k, got))
+            best = after
+        ((p, q),) = best.values()
+        return p, 1 - q
     if isinstance(a, str) and isinstance(b, str):
         return int(a == b or (a.startswith('?') and b.startswith('?'))), 1
     return 0, 1
@@ -611,44 +632,67 @@ def permissions(forms):
 
     A description may list the possible moves first and then rule some out: `legal(P, M) :- possible(P, M) &
     ~repeats(P, M)`. Each rule of `possible` for one kind of move is then a permission under the other conditions of the
-    `legal` rule, and is read so: `legal(P, step(X)) :- ... & ~repeats(P, step(X))`. Everywhere else a positive
-    `possible(P, M)` only says that M is a move somebody may consider, as valid GDL must when a rule speaks of a move that
-    is not made; that says nothing about the rule, and is not read. Read so only if one `legal` rule hands its player and
-    its move, two variables, to the relation, has another condition too, and every rule of the relation is about one kind
-    of move. Without another condition the relation is seen through already (`v23`, rule 1). That
-    `legal` rule itself takes no part: it goes to what rules the moves out (`with_most_users`)."""
+    `legal` rule, and is read so: `legal(P, step(X)) :- ... & ~repeats(P, step(X))`. In a rule that speaks of the move
+    M elsewhere, in its head or another condition, `possible(P, M)` only says that M is a move somebody may consider, as
+    valid GDL must when the move is not made; that says nothing about the rule, and is not read. Any other use, as in
+    `stuck(P) :- role(P) & ~possible(P, step(1))` or `can(P) :- possible(P, step(X))`, asks what is allowed, and is read as `legal`.
+
+    A relation is read so only if one `legal` rule hands its player and its move, two variables, to it and to no other
+    such relation, has another condition too, and every statement of the relation is a rule about one kind of move.
+    Without another condition the relation is seen through already (`v23`, rule 1). That `legal` rule itself takes no
+    part if a relation it asks is defined: it goes to what rules moves out, the relations under `~`, or if there are none
+    to the other relations it asks (`with_handed`); never to the list of the players or to the ending."""
     def name(g):
         return g[0] if isinstance(g, tuple) and g else g
-    found = {}
+
+    def heads(q):
+        return [i for i, f in enumerate(forms) if name(f[1] if f[0] == '<=' else f) == q]
+
+    def listed(q):
+        mine = heads(q)
+        return bool(mine) and not any(forms[i][0] != '<=' or isinstance(forms[i][1][2], str)
+                                      and forms[i][1][2].startswith('?') for i in mine)
+    bridges, used = {}, collections.Counter(
+        x for f in forms if f[0] == '<=' and name(f[1]) == 'legal' for g in f[2:] for x in _atoms_in((g,), set()))
     for i, f in enumerate(forms):
         if f[0] != '<=' or name(f[1]) != 'legal' or len(f) < 4:
             continue
         who, move = f[1][1:]
         if not all(isinstance(x, str) and x.startswith('?') for x in (who, move)) or who == move:
             continue
-        for g in f[2:]:
-            if g[1:] == (who, move) and g[0].startswith('r:'):
-                found.setdefault(g[0], []).append((i, tuple(x for x in f[2:] if x != g)))
-    out, home, used = list(forms), {}, collections.Counter(
-        x for f in forms if f[0] == '<=' and name(f[1]) == 'legal' for g in f[2:] for x in _atoms_in((g,), set()))
-    for q, rules in found.items():
-        mine = [i for i, f in enumerate(forms) if name(f[1] if f[0] == '<=' else f) == q]
-        if len(rules) != 1 or used[q] != 1 or not mine or any(
-                forms[i][0] != '<=' or isinstance(forms[i][1][2], str) and forms[i][1][2].startswith('?') for i in mine):
-            continue
-        ((bridge, more),) = rules
+        to = {g[0] for g in f[2:] if g[1:] == (who, move) and g[0].startswith('r:') and used[g[0]] == 1 and listed(g[0])}
+        if len(to) == 1:
+            bridges[i] = to.pop()
+    lists, home = set(bridges.values()), {}
+
+    def asks(g):
+        """`g` with every listing relation in it called `legal`."""
+        if not isinstance(g, tuple):
+            return g
+        return ('legal' if g[0] in lists else g[0],) + tuple(asks(x) for x in g[1:])
+
+    def holds(term, part):
+        return term == part or isinstance(term, tuple) and any(holds(x, part) for x in term[1:])
+
+    def read(head, body):
+        """The conditions of a rule, without those that only say that a move it speaks of may be considered."""
+        rest = [g for g in body if g[0] not in lists]
+        return tuple(asks(g) for g in body if g[0] not in lists
+                     or not any(holds(x, g[2]) for x in (head, *rest)))
+    out = [('<=', f[1]) + read(f[1], f[2:]) if f[0] == '<=' else f for f in forms]
+    for bridge, q in bridges.items():
         who, move = forms[bridge][1][1:]
-        for i, f in enumerate(forms):
-            if f[0] != '<=':
-                continue
-            head, body = f[1], tuple(g for g in f[2:] if g[0] != q)
-            if i in mine:
-                stands, own = {who: head[1], move: head[2]}, _variables(f, set())
-                stands.update({x: '?#' + x[1:] for x in _variables(more, set()) - {who, move} if x in own})
-                head, body = ('legal',) + head[1:], body + tuple(_put(g, stands) for g in more)
-            out[i] = ('<=', head) + body
-        asked = _atoms_in(more, set())
-        home[bridge] = {i for i, f in enumerate(forms) if name(f[1] if f[0] == '<=' else f) in asked}
+        more = tuple(g for g in forms[bridge][2:] if g != (q, who, move))
+        for i in heads(q):
+            head, own = forms[i][1], _variables(forms[i], set())
+            stands = {who: head[1], move: head[2]}
+            stands.update({x: '?#' + x[1:] for x in _variables(more, set()) - {who, move} if x in own})
+            out[i] = ('<=', ('legal',) + head[1:]) + out[i][2:] + tuple(_put(asks(g), stands) for g in more)
+        for part in ([g for g in more if g[0] == 'not'], more):
+            asked = {x for x in _atoms_in(part, set()) if x.startswith('r:') and x not in lists} - {'r:role'}
+            home[bridge] = {i for q in asked for i in heads(q)}
+            if home[bridge]:
+                break
     return out, {i: ks for i, ks in home.items() if ks}
 
 
@@ -1916,7 +1960,8 @@ def _to_their_users(view, groups):
                 continue
             defined = set().union(*(defs[name_of[s]] for s in part))        # wherever they are
             use = set().union(*(users[name_of[s]] for s in part)) - defined - idle
-            if whole and not (len(use) == 1 and all(s in helper and len(by[s].raw) == 3 for s in use)):
+            if whole and not (len(use) == 1 and all(s in helper and len(by[s].raw) == 3
+                                                    and by[s].raw[2][0] not in ('not', 'or', 'and') for s in use)):
                 continue
             to = [h for h, q in enumerate(groups) if use and use <= q]
             if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \
@@ -2139,7 +2184,8 @@ def serve(nodes, groups):
                         seen.add(head[s])
                         todo.append(head[s])
         elif base in helper and not every(base) and every(v) - defs[base]:
-            ends[base] = set(defs[v])           # nothing uses the original any more: it goes to the copy that is used
+            ends.setdefault(base, set()).update(defs[v])     # nothing uses the original any more: it goes to the copy
+            # that is used, or, if several are, to the group that has them all
     cases = {h: denied[h] - defs[h] for h in helper - set(alias) if size[h] and denied[h] and not use[h] - defs[h]
              and len({head[s] for s in denied[h] - defs[h]}) == 1 and size[h] <= len(denied[h] - defs[h])}
     groups, seen, one_rule = [frozenset(g) for g in groups], [], _one_rule(nodes)
@@ -2176,12 +2222,26 @@ def _single_tables(forms):
     return {name for name, kinds in single.items() if kinds == {True}} - {'init'}
 
 
+def _names_range(goal, tables):
+    """Whether a condition is a table of single things about a variable: `file(F)`, not `file(a)` or `file(sq(X))`."""
+    return isinstance(goal, tuple) and goal[0] in tables and isinstance(goal[1], str) and goal[1].startswith('?')
+
+
+def _gives(goal):
+    """The variables a condition gives a value: every branch of an `or` must, and `~` and `distinct` give none."""
+    if goal[0] == 'or':
+        return set.intersection(*map(_gives, goal[1:])) if len(goal) > 1 else set()
+    if goal[0] == 'and':
+        return set().union(*map(_gives, goal[1:]))
+    return set() if goal[0] in ('not', 'distinct') else _variables(goal, set())
+
+
 def conditioned(forms):
     """For each statement, whether it is a rule with a condition, for the shares of WRITTEN_OUT and NAMED. A condition
     that only says what a variable can be is none: `rook_step(F, 1, F, 2, n) :- file(F)` is a fact for every file, written
     so because valid GDL gives each variable a range (2026-12-27, #663)."""
     tables = _single_tables(forms)
-    return [f[0] == '<=' and any(not (isinstance(g, tuple) and g[0] in tables and g[1].startswith('?')) for g in f[2:])
+    return [f[0] == '<=' and any(not _names_range(g, tables) for g in f[2:])
             for f in forms]
 
 
@@ -2194,13 +2254,28 @@ def range_tables(nodes):
     out = {}
     for s, f in forms.items():
         body = f[2:] if f[0] == '<=' else ()
-        only = [g for g in body if isinstance(g, tuple) and g[0] in tables and g[1].startswith('?') and not any(
-            g[1] in _variables(x, set()) for x in body if x is not g and x[0] not in ('not', 'distinct'))]
+        only = [g for g in body if _names_range(g, tables) and not any(g[1] in _gives(x) for x in body if x is not g)]
         if only and len(only) < len(body):
             named = {g[0] for g in only} - _atoms_in([x for x in body if not any(x is g for g in only)], set())
             if named:
                 out[s] = named
     return out
+
+
+def lone_records(nodes, groups):
+    """A `next` rule alone in its group, whose fluent only one group reads, joins that group: "remember the last move"
+    belongs with "no move may be repeated". The other way round, a lone statement goes to the group that changes what it
+    reads, is `v23_lone.place_lone`. Decided on the groups as given; a rule whose only readers are alone too stays."""
+    by, out = {n.node_id: n for n in nodes}, {g: g for g in groups}
+    for g in groups:
+        (s, *more) = g
+        if more or s not in by or by[s].head_kind != 'fluent_write':
+            continue
+        to = [h for h in groups if h != g and any(by[x].fluents_read & by[s].fluents_written for x in h if x in by)]
+        if len(to) == 1 and len(to[0]) > 1:
+            out[to[0]] |= g
+            del out[g]
+    return list(out.values())
 
 
 def messages(nodes, groups):
@@ -2297,13 +2372,16 @@ def strangers_home(nodes, groups):
             if len(to) == 1:
                 moves.append((d, to[0]))
         groups = moved(groups, moves, one_rule)
-        for d in alone:
-            if any(d < g and not one_rule(g - d) for g in groups):
-                groups = [g - d if d < g else g for g in groups] + [d]
+        for g in list(groups):                                      # all that leave a group for this reason, or none
+            go = [d for d in alone if d < g]
+            left = g.difference(*go)
+            if go and left and not one_rule(left):
+                groups = [x for x in groups if x != g] + [left, *go]
     out = []
     for g in groups:
         tables = [d & g for d in defs.values() if d & g]
-        out += [frozenset(d) for d in tables] if g <= facts and len(tables) > 1 and all(len(d) > 1 for d in tables) else [g]
+        out += [frozenset(d) for d in tables] if g <= facts and len(tables) > 1 and all(len(d) > 1 for d in tables) \
+            and g == frozenset().union(*tables) else [g]
     return out
 
 
@@ -2852,6 +2930,14 @@ def equal_rules(forms):
     """{position of a statement: position of the first that says the same}."""
     first = {}
     return {i: k for i, k in ((i, first.setdefault(_normal_text(f), i)) for i, f in enumerate(forms)) if k != i}
+
+
+def with_handed(grouping, users, nodes):
+    """`with_most_users` for the `legal` rules that `permissions` takes out, unless a definition they ask is alone in
+    its group for want of them: then they go there."""
+    out = with_most_users(grouping, users, nodes)
+    single = {s for g in grouping.groups if len(g) == 1 for s in g}
+    return {i: tuple(sorted(k for k in users[i] if nodes[k].node_id in single)) or ks for i, ks in out.items()}
 
 
 def with_most_users(grouping, users, nodes):
