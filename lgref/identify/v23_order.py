@@ -2162,16 +2162,31 @@ def _defines(node):
     return name, '?' if last.startswith('?') else last
 
 
+def _single_tables(forms):
+    """The tables of single things in `forms`: relations given by facts with one argument only (`file(a)`, `file(b)`)."""
+    single = collections.defaultdict(set)
+    for f in forms:
+        head, body = (f[1], f[2:]) if f[0] == '<=' else (f, ())
+        if isinstance(head, tuple):
+            single[head[0]].add(not body and len(head) == 2 and not _variables(head, set()))
+    return {name for name, kinds in single.items() if kinds == {True}} - {'init'}
+
+
+def conditioned(forms):
+    """For each statement, whether it is a rule with a condition, for the shares of WRITTEN_OUT and NAMED. A condition
+    that only says what a variable can be is none: `rook_step(F, 1, F, 2, n) :- file(F)` is a fact for every file, written
+    so because valid GDL gives each variable a range (2026-12-27, #663)."""
+    tables = _single_tables(forms)
+    return [f[0] == '<=' and any(not (isinstance(g, tuple) and g[0] in tables and g[1].startswith('?')) for g in f[2:])
+            for f in forms]
+
+
 def range_tables(nodes):
     """{statement: the tables it uses only to name the range of a variable}: a table of single things (`file(a)`, `file(b)`,
     ...) about a variable that no other positive condition has. `empty(F, R) :- file(F) & rank(R) & ~occupied(F, R)`
     says nothing about files: valid GDL must say what F can be (#663)."""
-    single, forms = collections.defaultdict(set), {n.node_id: n.raw for n in nodes}
-    for f in forms.values():
-        head, body = (f[1], f[2:]) if f[0] == '<=' else (f, ())
-        if isinstance(head, tuple):
-            single[head[0]].add(not body and len(head) == 2 and not _variables(head, set()))
-    tables = {name for name, kinds in single.items() if kinds == {True}} - {'role', 'init', 'r:role'}
+    forms = {n.node_id: n.raw for n in nodes}
+    tables = _single_tables(forms.values()) - {'role', 'r:role'}
     out = {}
     for s, f in forms.items():
         body = f[2:] if f[0] == '<=' else ()
@@ -2195,8 +2210,8 @@ def strangers_home(nodes, groups):
     (`_defines`) counts once, however many cases it is written in, and is shared out among the groups its cases are in.
     A helper about a move goes too: what a capture takes belongs with what is gained by it. Not so a helper without
     arguments that reads only facts its group writes: "this position came before" stays with the record of positions
-    (`place_state_helpers`). A helper that only the range of its variables holds there (`range_tables`) leaves also if no
-    group has more than half of its users: with two statements or more it is a group of its own, and one that only says
+    (`place_state_helpers`). What only this helper uses there goes along with it. A helper that names the range of a
+    variable (`range_tables`), and so is like others that do, leaves also if no group has more than half of its users: with two statements or more it is a group of its own, and one that only says
     that something is not so goes to the definition of that. Decided on the groups as given, in rounds, until nothing
     changes or a grouping comes back."""
     defs, use, call = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
@@ -2205,6 +2220,7 @@ def strangers_home(nodes, groups):
         if n.head_kind in ('derived', 'fact') and n.head_predicate != 'sees':
             defs[_head_name(n.raw)].add(n.node_id)
     ranges = range_tables(nodes)
+    says = {n.node_id: _atoms_in(n.raw[2:] if n.raw[0] == '<=' else (), set()) for n in nodes}     # names not seen through
     for s, called in _uses(nodes).items():
         for name, _no in called:
             if name not in ranges.get(s, ()):
@@ -2227,15 +2243,23 @@ def strangers_home(nodes, groups):
 
     def held(c, d, home):
         """Whether the helper `c`, which the definition `d` uses, keeps `d` in their group: it is a part of `d` alone, or
-        something else there needs it too. "What season it is" is needed all over the game, so it keeps nothing."""
+        something else there needs it too. "What season it is" is needed all over the game, so it keeps nothing; nor
+        does a table that others use as well, such as who plays against whom."""
         others = use[c] - defs[c] - d
-        return not others or bool(others & home)
+        return not others or not defs[c] <= facts and bool(others & home)
     while set(groups) not in seen:
         seen.append(set(groups))
         moves, alone = [], []
         for name, d in defs.items():
             users, called = use[name] - d, set().union(*(call[s] for s in d)) & set(defs)
             home = [g for g in groups if d <= g]
+            while users and len(home) == 1 and not d <= facts:              # what only it uses goes along
+                parts = [defs[c] for s in d for c in says[s] if defs.get(c) and defs[c] <= home[0] - facts - d
+                         and not any(c in says[x] for x in says if x not in d and x not in defs[c])]
+                if not parts:
+                    break
+                d = d.union(*parts)
+                called = {c for c in set().union(*(call[s] for s in d)) & set(defs) if not defs[c] <= d}
             if not users or d <= facts or len(home) != 1 or home[0] - mere <= d or users & home[0] \
                     or any(defs[c] & home[0] - d and held(c, d, home[0]) for c in called):
                 continue
@@ -2245,11 +2269,12 @@ def strangers_home(nodes, groups):
                 continue
             to = [k for k, g in enumerate(groups) if 2 * len(users & g) > len(users)] \
                 or [k for k, g in enumerate(groups) if any(defs[c] == g and g <= facts for c in called)]
-            if not to and any(defs[c] <= home[0] for s in d for c in ranges.get(s, ())):
+            if not to and any(s in ranges for s in d):
                 if len(d) > 1:
                     alone.append(frozenset(d))
                     continue
-                said = [x for x in by[next(iter(d))].raw[2:] if x[0] not in ranges[next(iter(d))]]
+                (s,) = d
+                said = [x for x in by[s].raw[2:] if x[0] not in ranges[s]]
                 if len(said) == 1 and said[0][0] == 'not' and defs.get(said[0][1][0]):
                     to = [k for k, g in enumerate(groups) if defs[said[0][1][0]] <= g and g != home[0]]
             if len(to) == 1:
@@ -2506,7 +2531,7 @@ def fold_cases(forms):
         first = min(made, key=text.__getitem__)
         new[first] = rule + tuple((name,) + tuple(_cases(len(turn))[n] for n in turn) for name, turn in min(whole_ways))
         case.update({i: first for i in made if i != first})
-    condition = [f[0] == '<=' and len(f) > 2 for f in forms]
+    condition = conditioned(forms)
     if not case or sum(condition[i] for i in case) < WRITTEN_OUT * sum(condition):
         return forms, {}
     return new, case
@@ -2554,7 +2579,7 @@ def read_names(forms):
         if plain and not (name in denied and (goal[0] in ('not', 'or', 'distinct')
                                               or _variables(goal, set()) - set(args))):
             names[name] = i
-    if len(names) < NAMED * sum(f[0] == '<=' and len(f) > 2 for f in forms) or not names:
+    if len(names) < NAMED * sum(conditioned(forms)) or not names:
         return forms, {}
 
     def ends(i, seen=()):
@@ -2647,7 +2672,7 @@ def fold_helpers(forms):
         first = min(made, key=text.__getitem__)
         (new[first],) = ways.values()
         case.update({i: first for i in made if i != first})
-    condition = [f[0] == '<=' and len(f) > 2 for f in forms]
+    condition = conditioned(forms)
     if len(set(case.values())) < WRITTEN_SETS \
             or sum(condition[i] for i in {*case, *case.values()}) < WRITTEN_OUT * sum(condition):
         return forms, {}

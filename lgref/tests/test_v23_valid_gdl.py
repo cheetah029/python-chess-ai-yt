@@ -71,3 +71,58 @@ def test_othello_counts_with_the_score_whether_or_not_the_goal_names_its_player(
         text = {n.node_id: repr(n.raw).replace("('role', '?p'), ('level',)", "('level',)") for n in nodes}
         return {frozenset(text[s] for s in g) for g in methods.run('lgref_v23', nodes, seed=0).groups}
     assert shape(catalog.game_path('othello4')) == shape(catalog.frozen_game_path('othello4', 'before663'))
+
+
+def test_a_rule_that_only_names_a_range_counts_as_a_fact():
+    """Royal Chess's 28 rook steps became rules with `file(F)` alone; counted as written-out cases they switched the
+    reading of cases on for the whole game, and the pawns' direction went to the table of ranks."""
+    text = """
+        file(a)
+        file(b)
+        up(1, 2)
+        up(2, 3)
+        step(F, 1, F, 2, n) :- file(F)
+        step(F, 2, F, 3, n) :- file(F) & up(2, 3)
+        free(F) :- file(F) & ~taken(F)
+        taken(F) :- true(at(F))"""
+    with v23_order.scope():
+        forms = v23_order.category_names([n.raw for n in clauses.normalize(parse_infix(text))])
+        assert v23_order.conditioned(forms) == [False, False, False, False, False, True, True, True]
+
+
+def _home(text, groups):
+    nodes = clauses.normalize(parse_infix(text))
+    ids = {n.index: n.node_id for n in nodes}
+    got = v23_order.strangers_home(nodes, [frozenset(ids[i] for i in g) for g in groups])
+    back = {s: i for i, s in ids.items()}
+    return sorted(tuple(sorted(back[s] for s in g)) for g in got)
+
+
+def test_a_helper_takes_along_what_only_it_uses():
+    """`target` was held with the players by `based`, which nothing else uses."""
+    text = """
+        other(x, o)
+        other(o, x)
+        next(turn(P)) :- true(turn(Q)) & other(Q, P)
+        target(P, X) :- true(at(X, Q)) & other(P, Q) & ~based(X)
+        based(X) :- true(home(X))
+        legal(P, pull(X)) :- true(turn(P)) & target(P, X)
+        next(gone(X)) :- does(P, pull(X)) & target(P, X)
+        legal(P, wait) :- true(turn(Q)) & other(Q, P)"""
+    assert _home(text, [(0, 1, 2, 3, 4, 7), (5, 6)]) == [(0, 1, 2, 7), (3, 4, 5, 6)]
+
+
+def test_helpers_alike_only_in_the_ranges_they_name_part():
+    text = """
+        file(a)
+        file(b)
+        empty(F) :- file(F) & ~taken(F)
+        taken(F) :- true(at(F, P))
+        taken(F) :- true(wall(F))
+        close(P, F, G) :- file(G) & true(at(F, P)) & distinct(F, G)
+        close(P, F, G) :- file(G) & true(wall(F)) & true(at(F, P)) & distinct(F, G)
+        legal(P, go(F)) :- true(turn(P)) & empty(F) & close(P, F, a)
+        next(at(F, P)) :- does(P, go(F))
+        legal(P, hop(F)) :- true(turn(P)) & empty(F) & close(P, F, b)
+        next(up(F, P)) :- does(P, hop(F))"""
+    assert _home(text, [(0, 1), (2, 5, 6), (3, 4), (7, 8), (9, 10)]) == [(0, 1), (2, 3, 4), (5, 6), (7, 8), (9, 10)]
