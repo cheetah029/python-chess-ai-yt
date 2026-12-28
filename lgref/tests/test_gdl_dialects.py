@@ -103,8 +103,8 @@ PATHS = {
 # and rules of corridor: both descriptions became valid GDL. Both traces
 # are unchanged: the same play and the same features.
 BEFORE = {
-    'royal': {'forms': '8882bdfc5b533e70', 'nodes': '2743732809ef1940',
-              'edges': '141c4e5db8efe5f0', 'trace': '7922ee8390607e96',
+    'royal': {'forms': '030ea9a8c528cbf0', 'nodes': '1b306d7422b6a67d',
+              'edges': '4c3c1f44ff54e7c4', 'trace': '7922ee8390607e96',
               'trace_len': 6},
     'nim': {'forms': '4651b915bfd8e50f', 'nodes': '33032fe924128474',
             'edges': 'c41602a2a0716765', 'rules': '98aa64dd1eb230ed',

@@ -9,6 +9,7 @@ must catch a rewrite that does change the game.
 import pytest
 
 import lgref  # noqa: F401
+from lgref.bench import gdl_valid
 from lgref.bench import rewrites as R
 from lgref.bench import wellformed
 from lgref.bench.catalog import game_path
@@ -313,6 +314,12 @@ def test_verify_catches_a_broken_representation_rewrite(name, monkeypatch):
     original = R.FUNCTIONS[name]
     monkeypatch.setitem(R.FUNCTIONS, name,
                         lambda forms, seed=0: _broken(name, forms, original))
+    # a dropped definition leaves a relation undefined: refused when the rewording is made (#663) ...
+    if name in ('next_helper', 'legal_helper'):
+        with pytest.raises(gdl_valid.InvalidGDL):
+            R.verify(name, text, states)
+        monkeypatch.setattr(gdl_valid, 'require', lambda forms, what='': forms)
+    # ... and the comparison of play finds it too, without that check
     assert R.verify(name, text, states), name
     monkeypatch.setitem(R.FUNCTIONS, name, original)
 

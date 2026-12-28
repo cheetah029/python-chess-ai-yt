@@ -20,6 +20,7 @@ the method and to every result, from GDL keywords and rule shapes only
 import pytest
 
 import lgref  # noqa: F401
+from lgref.bench import gdl_valid
 from lgref.bench import rewrites as R
 from lgref.bench import wellformed
 from lgref.bench.catalog import game_path
@@ -264,4 +265,10 @@ def test_verify_catches_a_broken_version(name, monkeypatch):
     original = R.BLIND_FUNCTIONS[name]
     monkeypatch.setitem(R.BLIND_FUNCTIONS, name,
                         lambda forms, seed=0: _broken(name, forms, original))
+    # a dropped definition leaves a relation undefined: refused when the rewording is made (#663) ...
+    if name in ('keyword_reads', 'share_condition'):
+        with pytest.raises(gdl_valid.InvalidGDL):
+            R.verify(name, text, states)
+        monkeypatch.setattr(gdl_valid, 'require', lambda forms, what='': forms)
+    # ... and the comparison of play finds it too, without that check
     assert R.verify(name, text, states), name

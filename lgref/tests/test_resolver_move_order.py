@@ -41,9 +41,17 @@ def _moves_along(text, plies=6):
 
 @pytest.mark.parametrize('game', ['property_mini', 'muddychildren'])
 def test_legal_move_order_ignores_statement_order(game):
-    text = open(catalog.game_path(game)).read()
-    assert GGPGame(text).reasoner == 'resolver'
-    assert _moves_along(text) == _moves_along(_reordered(game))
+    with catalog.as_of('before663'):               # property_mini as it was: its `lines` depended on its own denial
+        text = open(catalog.game_path(game)).read()
+        assert GGPGame(text).reasoner == 'resolver'
+        assert _moves_along(text) == _moves_along(_reordered(game))
+
+
+def test_property_mini_compiles_since_it_is_valid_gdl():
+    text = open(catalog.game_path('property_mini')).read()
+    assert GGPGame(text).reasoner == 'fast'
+    with catalog.as_of('before663'):
+        assert _moves_along(text) == _moves_along(open(catalog.game_path('property_mini')).read())
 
 
 def test_property_mini_sample_ignores_statement_order():

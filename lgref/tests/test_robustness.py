@@ -41,7 +41,8 @@ SMALL = [os.path.join(GAME_DIR, g + '.gdl')
 def test_royal_chess_finds_the_piece_in_the_first_argument():
     actions = [form[1][2] for form in forms_of(ROYAL)
                if isinstance(form, tuple) and form[0] == '<='
-               and isinstance(form[1], tuple) and form[1][0] == 'legal']
+               and isinstance(form[1], tuple) and form[1][0] in ('legal', 'possible')
+               and isinstance(form[1][2], tuple)]           # `possible` lists the moves since #663
     slots, subjects = discover_subject_slots(actions)
     assert slots['move'] == {4: frozenset({1}), 5: frozenset({1})}
     assert {'knight', 'bishop', 'boulder', 'king', 'pawn', 'queen',
@@ -53,10 +54,15 @@ def test_royal_chess_finds_the_piece_in_the_first_argument():
 
 
 def test_the_slot_follows_the_subject_wherever_it_is_written():
-    rotated = rotate_action_arguments(forms_of(ROYAL))
+    # the moves that `possible` lists, as the `legal` rules they stand for: the tool finds moves by `legal`
+    listed = [('<=', ('legal',) + f[1][1:]) + f[2:] for f in forms_of(ROYAL)
+              if f[0] == '<=' and isinstance(f[1], tuple) and f[1][0] == 'possible']
+    assert len(listed) > 40
+    rotated = rotate_action_arguments(listed)
     actions = [form[1][2] for form in rotated
                if isinstance(form, tuple) and form[0] == '<='
-               and isinstance(form[1], tuple) and form[1][0] == 'legal']
+               and isinstance(form[1], tuple) and form[1][0] in ('legal', 'possible')
+               and isinstance(form[1][2], tuple)]           # `possible` lists the moves since #663
     slots, _ = discover_subject_slots(actions)
     # Rotated left by one, the piece is now the LAST argument of each
     # form of `move`.
