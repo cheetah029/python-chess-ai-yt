@@ -427,3 +427,56 @@ def test_too_many_facts_in_the_middle_of_a_move(monkeypatch):
     game.step({'red': ('go', '5')})
     assert set(game.state) == set()
     game_module._PROGRAMS.clear()
+
+
+# ---- the review of 2026-12-28 (#663) ----------------------------------------------------
+
+BASE = 'role(a)\ninit(s)\nnext(s) :- true(s)\ngoal(a,0)\n'
+
+
+def _with_many(text, many, monkeypatch):
+    from ggp import game as game_module
+    monkeypatch.setattr(fast, 'MANY', many)
+    game_module._PROGRAMS.clear()            # programs are shared by text, whatever MANY was
+    return GGPGame(text)
+
+
+@pytest.mark.parametrize('body, moves', [
+    ('distinct(X,Y) & pair(X,Y)', 6), ('pair(X,Y) & distinct(X,Y)', 6), ('~bad(X) & pair(X,Y)', 6),
+    ('distinct(X,Y) & ~bad(Y) & pair(X,Y) & pair(Y,X)', 4)])
+def test_a_check_waits_for_an_on_demand_relation_written_after_it(body, moves, monkeypatch):
+    """`distinct` before the relation that gives its variables ran unbound and failed."""
+    text = BASE + 'm(1)\nm(2)\nm(3)\nbad(3)\npair(X,Y) :- m(X) & m(Y) & true(s)\nterminal :- ~true(s)\nlegal(a,go(X,Y)) :- ' + body
+    for many in (10 ** 9, 0):
+        game = _with_many(text, many, monkeypatch)
+        assert len(game.legal_moves('a')) == moves and game._program.products == (many == 0)
+
+
+def test_a_chain_too_deep_to_ask_runs_forward_again(monkeypatch):
+    chain = ('terminal :- true(s) & row(1,1,400)\nm(1)\nm(2)\n' + '\n'.join('succ(%d,%d)' % (i, i + 1) for i in range(400))
+             + '\nrow(X,Y,0) :- m(X) & m(Y) & true(s)\nrow(X,Y,N) :- row(X,Y,P) & succ(P,N)\nlegal(a,go(X)) :- m(X) & row(X,X,400)\n'
+             'next(t(X)) :- does(a,go(X)) & row(X,X,400)')
+    game = _with_many(BASE + chain, 0, monkeypatch)
+    assert len(game.legal_moves('a')) == 2 and game.is_terminal()
+    assert not game._program.products and game._program._forward       # for good, although there are more than MANY facts
+    game.step({'a': ('go', '2')})
+    assert set(game.state) == {('s',), ('t', '2')}
+
+
+def test_answers_made_before_the_fallback_are_made_again(monkeypatch):
+    """A position read on demand lacks facts that a forward program looks up."""
+    text = BASE + ('m(1)\nm(2)\n' + '\n'.join('succ(%d,%d)' % (i, i + 1) for i in range(400))
+                   + '\npair(X,Y) :- m(X) & m(Y) & true(s)\nrow(X,Y,0) :- pair(X,Y)\nrow(X,Y,N) :- row(X,Y,P) & succ(P,N)\n'
+                   'terminal :- ~true(s)\nlegal(a,go(X,Y)) :- pair(X,Y)')
+    game = _with_many(text, 0, monkeypatch)
+    assert len(game.legal_moves('a')) == 4 and game._program.products
+    old = game._model()
+    assert game._ask(old, ('row', '1', '1', '400')) and not game._program.products
+    assert not old.products and len(game._ask(old, ('pair', '?x', '?y'))) == 4 and len(game.legal_moves('a')) == 4
+
+
+def test_the_unchanging_relations_may_be_many_too(monkeypatch):
+    game = _with_many(BASE + 'terminal :- ~true(s)\nm(1)\nm(2)\nm(3)\npair(X,Y) :- m(X) & m(Y)\nthree(X,Y,Z) :- pair(X,Y) & m(Z)\n'
+                      'legal(a,go(X)) :- three(X,X,X)', 0, monkeypatch)
+    game._program.static()
+    assert len(game.legal_moves('a')) == 3

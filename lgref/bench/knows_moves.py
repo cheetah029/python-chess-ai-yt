@@ -8,7 +8,12 @@ could not know whose turn it was (#663).
 The check is exact along each random game: it keeps every position a
 player holds possible, given their own moves and messages, and compares
 the player's legal moves in all of them. A game that goes on is known
-not to have ended.
+not to have ended. The games are played to their end, so the game must
+have one.
+
+A game with a random role or with `sees` is read as GDL-II: a player is
+told what `sees` says and nothing else. A game with neither is GDL-I, in
+which everybody is told every move; there is nothing to check.
 
     python -m lgref.bench.knows_moves pig_dice --games 20
 """
@@ -18,12 +23,14 @@ import itertools
 import random
 import sys
 
+from ggp.infix import parse_infix
 from lgref.bench import catalog, wellformed
 
 
 def hidden(text):
-    """Does the description send messages (GDL-II)?"""
-    return any('sees(' in line.split('%')[0] for line in text.splitlines())
+    """Is the description GDL-II: a random role, or messages?"""
+    heads = [f[1] if f[0] == '<=' else f for f in parse_infix(text)]
+    return any(h[0] == 'sees' or tuple(h) == ('role', 'random') for h in heads if isinstance(h, tuple))
 
 
 def _joint(game, state, fixed):
@@ -72,6 +79,9 @@ def check(text, games=20, seed=0):
                     if role not in found and menu(other, role) != menu(state, role):
                         found[role] = (role, sorted(menu(state, role)), sorted(menu(other, role)), state, other)
             wellformed.at(game, state)
+            stuck = [r for r in roles if not game.legal_moves(r)]
+            if stuck:
+                raise ValueError('%s has no legal move at %s' % (stuck[0], wellformed._show(state)))
             joint = {r: pick.choice(sorted(game.legal_moves(r), key=repr)) for r in roles}
             for role in players:
                 told = frozenset(map(repr, wellformed.at(game, state).percepts(role, joint)))
@@ -90,7 +100,10 @@ def main(argv=None):
     for name in args.names:
         with open(catalog.game_path(name)) as handle:
             text = handle.read()
-        faults = check(text, args.games) if hidden(text) else []
+        if not hidden(text):
+            print(name, 'not checked: no chance and no messages, so everybody is told every move', flush=True)
+            continue
+        faults = check(text, args.games)
         bad += bool(faults)
         print(name, 'ok' if not faults else 'A PLAYER CANNOT KNOW THEIR MOVES', flush=True)
         for role, here, there, state, other in faults:

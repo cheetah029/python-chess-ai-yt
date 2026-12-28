@@ -29,8 +29,9 @@ bound), and its answers are memoised per state by those arguments, so
 it is top-down evaluation with tabling, still without interpretation.
 
 RULES THAT SHOULD NOT RUN FORWARD are answered on demand too (#663), once
-a position has more than MANY facts: a rule whose conditions fall apart into parts that share no variable, two
-of which give the head a variable, such as
+a position has more than MANY facts: a rule whose conditions fall apart
+into parts that share no variable, two of which give the head a
+variable, such as
 
     royal_after(MOVE,OWNER,F,R) :- possible(BY,MOVE) &
         royal_at(OWNER,F,R) & ~vacated(MOVE,F,R)
@@ -40,7 +41,10 @@ one turn. Valid GDL has many such rules, because a variable that only a
 negation reads must be given its range by a condition of its own. Running
 Royal Chess's valid description forward took 5 s per position. For small
 games forward is faster (up to 500 times), so nothing changes for them.
-The answers are the same either way; MANY only decides the speed.
+The answers are the same either way; MANY only decides the speed. Asked
+from the top, a relation that uses itself goes one call deeper for each
+link of a chain; if that ever gets too deep, the description runs
+forward for good, slower but without the calls.
 
 WHAT IT REFUSES. A description using `=` or nesting `knows` raises
 `Unsupported` while compiling, and `GGPGame` then keeps the resolver.
@@ -199,7 +203,7 @@ class Model:
     """The relations true in one state (and, after a move, one joint
     move), with the indexes and demand answers built while reading it."""
 
-    __slots__ = ('rel', 'index', 'memo', 'shared', 'fixed')
+    __slots__ = ('rel', 'index', 'memo', 'shared', 'fixed', 'products')
 
     def __init__(self, rel, index, shared=None, fixed=_EMPTY):
         self.rel = rel
@@ -208,6 +212,12 @@ class Model:
         #: indexes of the relations no state changes, kept across states
         self.shared = shared
         self.fixed = fixed
+        #: made by a program that answers products on demand
+        self.products = False
+
+    def become(self, other):
+        for name in self.__slots__:
+            setattr(self, name, getattr(other, name))
 
     def table(self, pred, paths):
         key = (pred, paths)
@@ -290,8 +300,10 @@ class _Emitter:
 def _order(body, demand, bound0=()):
     """Positive literals in written order; every check (`not`,
     `distinct`, an on-demand relation) as soon as its variables are
-    bound; checks never bound go last. `bound0` are the variables a
-    caller has bound already."""
+    bound. When only on-demand relations and checks are left, the next
+    on-demand relation runs and gives its variables, so that a check
+    written before it still waits for them; checks nothing can bind go
+    last. `bound0` are the variables a caller has bound already."""
     def is_deferred(lit):
         return _is_check(lit) or _pred(lit) in demand
     positives = [b for b in body if not is_deferred(b)]
@@ -308,8 +320,14 @@ def _order(body, demand, bound0=()):
         ordered.append(p)
         _vars(p, bound)
         flush()
-    ordered.extend(pending)
-    return ordered
+    while True:
+        call = next((c for c in pending if not _is_check(c)), None)
+        if call is None:
+            return ordered + pending
+        pending.remove(call)
+        ordered.append(call)
+        _vars(call, bound)
+        flush()
 
 
 def _call(em, lit, bound, k):
@@ -607,9 +625,10 @@ class Program:
     caller; the state supplies `true` and the move supplies `does`.
     """
 
-    def __init__(self, rules, facts, products=False):
+    def __init__(self, rules, facts, products=False, forward=False):
         self._source = rules, facts = list(rules), list(facts)
-        self.products = products
+        self.products = products       # products are answered on demand
+        self._forward = forward        # and never will be: that went too deep
         raw = [(h, b) for h, body in rules for b in _dnf(body)]
         # Every construct the compiler refuses is refused HERE, for every
         # rule (review of #291). On-demand rules are compiled lazily, at
@@ -735,7 +754,7 @@ class Program:
         bound = _Bound(model, self)
         M, made = model.rel, 0
         for preds, compiled, naive in self._strata:
-            if made > MANY and not self.products:
+            if made > MANY and not self.products and not self._forward:
                 raise _TooMany
             chosen = [c for c in compiled if select(c[0])]
             if not chosen:
@@ -793,6 +812,9 @@ class Program:
 
     def static(self):
         """The relations no state can change, computed once."""
+        return self._made(self._make_static)
+
+    def _make_static(self):
         if self._static is None:
             model = Model({p: set(fs) for p, fs in self._facts.items()}, {})
             self._run(model, lambda p: not self.depends[p])
@@ -803,19 +825,40 @@ class Program:
             self._static = model
         return self._static
 
+    def _made(self, make):
+        """What `make` gives, in the way of running that can give it:
+        forward; with products on demand if that is more than MANY
+        facts; forward for good if asking goes too deep."""
+        while True:
+            try:
+                return make()
+            except _TooMany:
+                self.__init__(*self._source, products=True)
+            except RecursionError:
+                if not self.products:
+                    raise
+                self.__init__(*self._source, forward=True)
+
+    def _current(self, model):
+        """`model`, made again in place if it was made the other way: one
+        made on demand lacks facts that a forward program looks up."""
+        if model.products != self.products:
+            made = self._state_model([f[1] for f in model.rel['true']])
+            if 'does' in model.rel:
+                made = self._move_model(made, model.rel['does'])
+            model.become(made)
+        return model
+
     def state_model(self, state):
         """Everything derivable from `state` without a move."""
-        try:
-            return self._state_model(state)
-        except _TooMany:
-            self.__init__(*self._source, products=True)
-            return self._state_model(state)
+        return self._made(lambda: self._state_model(state))
 
     def _state_model(self, state):
-        static = self.static()
+        static = self._make_static()
         rel = dict(static.rel)
         rel['true'] = {('true', f) for f in state}
         model = Model(rel, {}, static.index, self._fixed)
+        model.products = self.products
         self._run(model, lambda p: (self.depends[p]
                                     and 'does' not in self.depends[p]))
         return model
@@ -823,12 +866,8 @@ class Program:
     def move_model(self, base, does):
         """`base` (a state model) after the `does` facts of a joint move:
         only the relations that read `does` are recomputed."""
-        try:
-            return self._move_model(base, does)
-        except _TooMany:
-            self.__init__(*self._source, products=True)
-            return self._move_model(self._state_model(
-                [f[1] for f in base.rel['true']]), does)
+        return self._made(
+            lambda: self._move_model(self._current(base), does))
 
     def _move_model(self, base, does):
         rel = dict(base.rel)
@@ -837,6 +876,7 @@ class Program:
                  if k[0] != 'does' and 'does' not in self.depends.get(
                      k[0], ())}
         model = Model(rel, index, base.shared, base.fixed)
+        model.products = self.products
         model.memo.update(
             (k, v) for k, v in base.memo.items()
             if 'does' not in self.depends[k[0]])
@@ -849,7 +889,8 @@ class Program:
         an argument existential (step 10's repetition sketch)."""
         from .kb import canonical
         pattern = canonical(pattern)
-        return list(dict.fromkeys(_Bound(model, self).answers(pattern)))
+        return self._made(lambda: list(dict.fromkeys(
+            _Bound(self._current(model), self).answers(pattern))))
 
 
 def compile_kb(kb):

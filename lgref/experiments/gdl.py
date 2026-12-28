@@ -343,16 +343,20 @@ def _bind(fluent, binding):
 
 def _permissions(kb):
     """The relations that say which moves are allowed under another name:
-    `legal` hands them its own move, a variable, as in
-    `legal(P, M) :- possible(P, M) & ~forbidden(P, M)`. Like `legal` they
-    are about a move, not about what a position holds (#663)."""
+    `legal` hands them its own player and its own move, both variables,
+    as `possible` in `legal(P, M) :- possible(P, M) & ~forbidden(P, M)`.
+    Like `legal` they are about a move, not about what a position holds
+    (#663). A relation given the move alone may be about the board, where
+    a move is only the name of a cell. One under `~` (`forbidden`) is not
+    looked for: it is read like any other relation."""
     out = set()
     for rule in kb.rules_for('legal') or ():
         head, body = rule[0], rule[1]
-        move = head[2] if len(head) == 3 else None
-        if isinstance(move, str) and move.startswith('?'):
+        who, move = head[1:] if len(head) == 3 else (None, None)
+        if all(isinstance(x, str) and x.startswith('?') for x in (who, move)):
             out |= {str(goal[0]) for goal in body
-                    if isinstance(goal, (tuple, list)) and move in goal[1:]
+                    if isinstance(goal, (tuple, list))
+                    and who in goal[1:] and move in goal[1:]
                     and str(goal[0]) not in GDL_KEYWORDS
                     and str(goal[0]) not in ('not', 'or', 'and')}
     return out

@@ -5,23 +5,26 @@ reasoner refuses. This module asks nothing of any reasoner. Sources: Ruan and Th
 Definition 1, which restates Love and others, LG-2006-01, for GDL and GDL-II; Thielscher, GDL-III (IJCAI 2017), section 3.
 
   unsafe      every variable of a rule, in the head, under `~` or in `distinct`, is in a positive condition that is a
-              relation; in every branch of an `or`. A fact has no variables. A positive `knows` is such a condition: in
+              relation. A rule with `or` is one rule for each choice of branches, here and under `recursion`. A fact has
+              no variables. A positive `knows` is such a condition: in
               the paper's own Muddy Children only `knows` gives `legal(C, say(yes))` its variable.
   arity       a relation has one number of arguments, a keyword the one that GDL gives it.
   undefined   a relation that a rule uses is defined. (Not in the definition: such a relation is just empty. It is nearly
               always a slip, so it is reported.)
   keyword     `true`, `does`, `distinct` (and `knows`) are never defined; `role` holds only facts; `init`, `next` and
               `sees` are in no body; `init` does not depend on `true`, `does`, `legal`, `terminal` or `goal`; `legal`,
-              `goal` and `terminal` do not depend on `does`; `~` denies one relation, not a whole formula.
+              `goal` and `terminal` do not depend on `does`; `~` denies one relation, not a whole formula; no keyword is
+              a term, as in `init(true(a))`; `knows` is about a defined relation, not about a keyword.
   negation    no relation depends on its own negation (the rules are stratified).
   recursion   in a rule of a relation that uses itself, directly or through others, each argument of the condition that
               leads back is ground, an argument of the head, or an argument of a condition that does not lead back.
   knowledge   what is known does not depend on knowing it, directly or through others.
-  payoff      a payoff written as a constant is a whole number from 0 to 100.
+  payoff      a payoff that is no variable is a whole number from 0 to 100.
 
 What is known counts as used by the rule that asks for it: `legal` may not depend on `does` through it either.
 
-Not checked, because the text alone cannot show it: that every game ends, that players always have a move, and that each
+Not checked: that there are players, moves and an ending at all (part of a description may be tested alone). Not checked,
+because the text alone cannot show it: that every game ends, that players always have a move, and that each
 player has one payoff at the end (`wellformed` samples these). `python -m lgref.bench.gdl_valid FILE ...` reports each fault.
 """
 import collections
@@ -32,6 +35,8 @@ CONNECTIVES = frozenset({'not', 'and', 'or'})
 ARITIES = {'role': (1,), 'init': (1,), 'true': (1,), 'next': (1,), 'legal': (2,), 'does': (2,), 'goal': (2,), 'sees': (2,),
            'terminal': (0,), 'distinct': (2,), 'knows': (1, 2)}
 NOT_BEFORE = (('init', ('true', 'does', 'legal', 'terminal', 'goal')), ('legal', ('does',)), ('goal', ('does',)), ('terminal', ('does',)))
+
+KEYWORDS = frozenset(ARITIES) | CONNECTIVES
 
 Fault = collections.namedtuple('Fault', 'kind statement what')
 
@@ -59,24 +64,31 @@ def _parts(form):
     return (form[1], tuple(form[2:])) if isinstance(form, tuple) and form[0] == '<=' else (form, ())
 
 
-def bound(conditions):
-    """The variables that these conditions, taken together, give a value."""
-    out = set()
+def alternatives(conditions):
+    """The conditions without `and` and `or`: a tuple for each choice of branches."""
+    out = [()]
     for goal in conditions:
         name = _name(goal)
-        if name == 'and':
-            out |= bound(goal[1:])
-        elif name == 'or':
-            out |= set.intersection(*(bound((branch,)) for branch in goal[1:]))
-        elif name not in ('not', 'distinct'):
-            out |= variables(goal)
+        ways = alternatives(goal[1:]) if name == 'and' else [way for branch in goal[1:] for way in alternatives((branch,))] \
+            if name == 'or' else [(goal,)]
+        out = [before + way for before in out for way in ways]
     return out
 
 
 def unbound(form):
-    """The variables of a statement that no positive condition gives a value."""
+    """The variables of a statement that, for some choice of branches, no positive condition gives a value."""
     head, body = _parts(form)
-    return (variables(head) | variables(body)) - bound(body)
+    return set().union(*((variables(head) | variables(way)) - set().union(
+        *(variables(goal) for goal in way if _name(goal) not in ('not', 'distinct'))) for way in alternatives(body)))
+
+
+def _nested_keyword(term, top=True):
+    """A keyword used as a term inside `term`, or None."""
+    if isinstance(term, str):
+        return None
+    if not top and term[0] in KEYWORDS:
+        return term[0]
+    return next((found for part in term[1:] for found in [_nested_keyword(part, False)] if found), None)
 
 
 def _atoms(conditions, denied=False):
@@ -115,9 +127,9 @@ def faults(forms):
         if name == 'role' and body:
             out.append(Fault('keyword', i, 'role is given by facts only'))
         arity[name].setdefault(len(_args(head)), i)
-        if name == 'goal' and len(_args(head)) == 2 and isinstance(head[2], str) and not head[2].startswith('?') \
-                and not (head[2].isdigit() and int(head[2]) <= 100):
-            out.append(Fault('payoff', i, '%s is no whole number from 0 to 100' % head[2]))
+        if name == 'goal' and len(_args(head)) == 2 and not (isinstance(head[2], str) and (
+                head[2].startswith('?') or head[2].isascii() and head[2].isdigit() and int(head[2]) <= 100)):
+            out.append(Fault('payoff', i, '%s is no whole number from 0 to 100' % (head[2],)))
         if any(_denies_formula(goal) for goal in body):
             out.append(Fault('keyword', i, '~ denies a whole formula'))
         conditions = list(_atoms(body))
@@ -125,6 +137,12 @@ def faults(forms):
             if _known(goal) is not None:
                 known.setdefault((name, _name(_known(goal))), i)
                 conditions.append((_known(goal), denied))
+        for term in [head] + [goal for goal, _denied in conditions if _name(goal) != 'knows']:
+            if _nested_keyword(term):
+                out.append(Fault('keyword', i, '%s is used as a term' % _nested_keyword(term)))
+        for goal, _denied in conditions:
+            if _known(goal) is not None and _name(_known(goal)) in KEYWORDS:
+                out.append(Fault('keyword', i, 'knows is about a defined relation, not about %s' % _name(_known(goal))))
         for goal, denied in conditions:
             used = _name(goal)
             arity[used].setdefault(len(_args(goal)), i)
@@ -163,13 +181,13 @@ def faults(forms):
             if used in after.get(name, ()):
                 out.append(Fault('keyword', None, '%s depends on %s' % (name, used)))
     for i, (head, body) in enumerate(parts):
-        name, positive = _name(head), [goal for goal, denied in _atoms(body) if not denied]
-        back = [goal for goal in positive if leads_back(_name(goal), name)]
-        given = set(_args(head)).union(*(_args(g) for g in positive if g not in back and _name(g) != 'distinct'))
-        for goal in back:
-            for arg in _args(goal):
-                if variables(arg) and arg not in given:
-                    out.append(Fault('recursion', i, 'an argument of %s may grow without end' % _name(goal)))
+        name, grows = _name(head), set()
+        for way in alternatives(body):
+            positive = [goal for goal in way if _name(goal) != 'not']
+            back = [goal for goal in positive if leads_back(_name(goal), name)]
+            given = set(_args(head)).union(*(_args(g) for g in positive if g not in back and _name(g) != 'distinct'))
+            grows |= {_name(goal) for goal in back for arg in _args(goal) if variables(arg) and arg not in given}
+        out += [Fault('recursion', i, 'an argument of %s may grow without end' % used) for used in sorted(grows)]
     return out
 
 

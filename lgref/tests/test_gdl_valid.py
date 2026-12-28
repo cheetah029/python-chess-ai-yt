@@ -65,6 +65,16 @@ def test_knowledge_may_be_nested_and_gives_its_variables():
                   'second :- knows(red, sure)\n common :- knows(sure)') == {}
 
 
+@pytest.mark.parametrize('text, kinds', [                            # the review of 2026-12-28
+    ('nat(s(X)) :- or(wall(X), nat(X))', {'recursion': 1}), ('nat(s(X)) :- nat(X) & or(wall(X), near(1, 2))', {'recursion': 1}),
+    ('nat(X) :- or(wall(X), nat(X))', {}), ('r(X) :- or(wall(X), near(X, Y))', {}), ('r(X) :- or(wall(X), near(Y, Y))', {'unsafe': 1}),
+    ('init(true(a))', {'keyword': 1}), ('next(does(red, a)) :- wall(1)', {'keyword': 1}), ('goal(red, f(x))', {'payoff': 1}),
+    ('goal(red, ²)', {'payoff': 1}), ('r(1) :- knows(red, distinct(a, c))', {'keyword': 1}), ('r(1) :- knows(red, true(at(1)))', {'keyword': 1})])
+def test_choices_of_branches_and_keywords_in_wrong_places(text, kinds):
+    found = _kinds(GOOD + text)
+    assert found == kinds
+
+
 def test_an_or_that_gives_the_variable_in_every_branch_is_safe():
     assert _kinds(GOOD + 'open(X) :- or(wall(X), near(X, 1))') == {}
 
@@ -197,6 +207,11 @@ def test_race_dice_plays_as_before():
         assert wellformed.at(old, state).is_terminal()
         assert all(wellformed.goal_values(wellformed.at(new, state), r) == wellformed.goal_values(wellformed.at(old, state), r) for r in new.roles)
     assert moved > 20
+
+
+def test_which_games_send_messages_is_read_from_the_statements():
+    assert not knows_moves.hidden(GOOD) and not knows_moves.hidden(GOOD + 'oversees(red, 1)')
+    assert knows_moves.hidden(GOOD + 'sees (red, X) :- wall(X)') and knows_moves.hidden(GOOD + 'role(random)')
 
 
 def test_a_player_of_race_dice_now_knows_what_was_hit():
