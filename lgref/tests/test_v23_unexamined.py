@@ -567,8 +567,10 @@ def test_what_a_statement_is_a_case_of():
                    ('init', 'cell')]
 
 
-def test_tables_that_leave_a_group_for_the_same_reason_stay_together():
-    """peg_solitaire under `unfold_cases`: the numbers and their successors became two groups (-.021)."""
+def test_tables_that_leave_a_group_are_one_group_each():
+    """Until 2026-12-27 tables that left for the same reason stayed together, and none left if only one rule with its helper would
+    remain. Now each table is a group (M149) and they leave if two statements or more remain: peg_solitaire `unfold_cases`,
+    for which the first form was made, is .974 instead of .945."""
     text = """
         num(1)
         num(2)
@@ -580,9 +582,11 @@ def test_tables_that_leave_a_group_for_the_same_reason_stay_together():
         legal(P, b(X)) :- succ(Y, X) & num(Y)
         goal(P, 0) :- role(P) & stuck
     """
-    assert _groups('strangers_home', text, [(0, 1, 2, 3, 4, 5, 8), (6, 7)]) == [(0, 1, 2, 3), (4, 5, 8), (6, 7)]
+    assert _groups('strangers_home', text, [(0, 1, 2, 3, 4, 5, 8), (6, 7)]) == [(0, 1), (2, 3), (4, 5, 8), (6, 7)]
     less, alone = text.replace('goal(P, 0) :- role(P) & stuck', ''), [(0, 1, 2, 3, 4, 5), (6, 7)]
-    assert _groups('strangers_home', less, alone) == alone                  # one rule and its helper would be left
+    assert _groups('strangers_home', less, alone) == [(0, 1), (2, 3), (4, 5), (6, 7)]       # one rule and its helper stay
+    lone = less.replace('terminal :- stuck', '')
+    assert _groups('strangers_home', lone, [(0, 1, 2, 3, 4), (5, 6)]) == [(0, 1, 2, 3, 4), (5, 6)]      # `stuck` would be alone
 
 
 def test_conditions_on_tables_are_read_inside_only_if_asked_and_linked():

@@ -115,6 +115,8 @@ docs/paper-a/runs/unexamined/):
    than once (`fold_helpers`).
 23. Statements that nothing uses and that only repeat others (a second copy of what the moves change) do not decide what
    belongs together: they are put beside what they repeat (`unused_copies`).
+24. Moves that are listed first, of which some are then ruled out, are read as permissions (`permissions`).
+25. What the players are told (`sees`), said by two rules or more, is one group (`messages`).
 Pieces 16 and 17, and `join_endings`, see through mere names (`_uses`).
 """
 import collections
@@ -2201,6 +2203,17 @@ def range_tables(nodes):
     return out
 
 
+def messages(nodes, groups):
+    """Piece 25: what the players are told, if two rules or more say it, is a group of its own: "both players see the dice
+    and each move" is a rule about who knows what, and the game goes on without it. A message stays where it is if its
+    going would leave one statement alone; so does the only message of a game. A helper that only messages use stays."""
+    told = frozenset(n.node_id for n in nodes if n.head_predicate == 'sees')
+    go = frozenset().union(*(g & told for g in groups if len(g - told) != 1))
+    if len(go) < 2:
+        return groups
+    return [g - go for g in groups if g - go] + [go]
+
+
 def strangers_home(nodes, groups):
     """Piece 16: a whole helper that nothing in its group uses and that uses nothing defined there only happens to read
     a state fact its group writes. It goes to the group with more than half of its users ("which pieces a queen may
@@ -2213,8 +2226,9 @@ def strangers_home(nodes, groups):
     A helper about a move goes too: what a capture takes belongs with what is gained by it. Not so a helper without
     arguments that reads only facts its group writes: "this position came before" stays with the record of positions
     (`place_state_helpers`). What only this helper uses there goes along with it. A helper that names the range of a
-    variable (`range_tables`), and so is like others that do, leaves also if no group has more than half of its users: with two statements or more it is a group of its own, and one that only says
-    that something is not so goes to the definition of that. Decided on the groups as given, in rounds, until nothing
+    variable (`range_tables`), and so is like others that do, leaves also if no group has more than half of its users:
+    with two statements or more it is a group of its own, and one that only says that something is not so goes to the
+    definition of that. Decided on the groups as given, in rounds, until nothing
     changes or a grouping comes back. Last, a group of nothing but tables, each of two facts or more, is one group for each:
     who plays whom and which way each direction goes are two things, even if the same rules use both."""
     defs, use, call = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)

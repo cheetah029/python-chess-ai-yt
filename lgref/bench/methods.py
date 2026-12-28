@@ -965,6 +965,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
             placed = v23_order.divide(placed, nodes if nodes is not None else view, seed, view)
             placed = v23_order.strangers_home(nodes if nodes is not None else view, placed)
             placed = v23_order.serve(nodes if nodes is not None else view, placed)
+            placed = v23_order.messages(nodes if nodes is not None else view, placed)
             start = set(new_setup)
             placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
             players = frozenset(set(new_setup) - start)

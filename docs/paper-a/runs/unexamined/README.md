@@ -12,7 +12,7 @@ worked through. The rule since: a flaw is closed only with a checked cause and t
 for one thing only: do the groups change, yes or no (yes on skirmish; for a wider form that was refused, on 14 games). No
 answer sheet and no result was opened, and nothing was chosen by it. After 12:23 no V2.3 was run on them.
 
-## The steps that came out of it (pieces 14 to 23 of `lgref/identify/v23_order.py`)
+## The steps that came out of it (pieces 14 to 25 of `lgref/identify/v23_order.py`)
 
 | piece | what was wrong | found through |
 |---|---|---|
@@ -159,6 +159,29 @@ mixed at first; read again beside the last four groups, two of three did. (.agen
 Refused: not reading `role(P)` where it only names the range (dropthree -.10, light_cycles_3p -.01, seed 0); not reading any range (breakthrough5 -.02 and
 light_cycles_3p -.05 on the originals; 8 of 24 rewordings worse, none better; no share of such conditions parts Royal Chess from the games); moving a whole
 group whose one user has further conditions (homestead `case_split` -.005).
+
+### Messages
+
+race_dice did not announce the checker moves (#663). With that message added, V2.3 put it with the move, and agreement with the sheet fell from .588 to
+.577 (V2.2 .603 to .590, C3F and 12k .607 to .594, V2.1 .593 to .595, V2.0 .617 both times, V1 .535 to .526). Every other group of V2.3 stayed the same.
+
+Piece 25 (`messages`): what the players are told, said by two rules or more, is one group. Pair agreement with the sheets, before and after:
+
+| game | before | after |
+|---|---|---|
+| kriegtictactoe | .691 | .709 |
+| kriegmnk_5_5_4 | .865 | .870 |
+| tricks_mini | .423 | .442 |
+| race_dice | .577 | .589 |
+
+montyhall has one message, which stays. The rule for adopting was written before the readers were asked: no rewording lower, no rule lost in the
+removal check, more of 12 readers' answers for it than against. Result: 0 of 85 rewordings lower, no removal comparison changed, 8 answers to 4. The four
+games ask one question, so that is two readers against one: the third holds that telling a player the result of a move is part of the move.
+race_dice stays below V2.0, V2.1, V2.2, C3F and 12k in agreement. Known limit: messages that all pass through one helper count as one message.
+
+What speaks against V2.3 on the new race_dice text: `successor_relation` and `guarded_successor` are .9975 instead of 1 (one seed of five; the table
+`opponent` has exactly half of its users in the move group), and the removal of `both_dice` is lost to C3F and 12k, where it was a tie: our group holds
+the whole move and cannot be taken away, and the scores compared come from a side group that touches 1 of the rule's 15 statements.
 
 ## Results of the final method (@@F@@)
 

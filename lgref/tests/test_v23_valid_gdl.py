@@ -1,5 +1,6 @@
 """What valid GDL asks of a description must not change the groups (2026-12-27, #663): moves listed before some are ruled out
-(piece 24), conditions that only name a variable's range (piece 16), and a count that one statement reads off (piece 13)."""
+(piece 24), conditions that only name a variable's range (piece 16), and a count that one statement reads off (piece 13).
+Also the messages of a game in one group (piece 25)."""
 import pytest
 
 from ggp.infix import parse_infix
@@ -14,6 +15,62 @@ MOVES = """
     legal(P, noop) :- true(control(Q)) & other(Q, P)
     lands(M, X) :- may(P, M) & aims(M, X) & ~true(mud(X))
 """
+
+
+GAME = """
+    role(red)
+    role(blue)
+    init(at(red, 1))
+    init(at(blue, 1))
+    init(open(1))
+    near(1, 2)
+    near(2, 3)
+    legal(P, step(X)) :- true(at(P, Y)) & near(Y, X)
+    next(at(P, X)) :- does(P, step(X))
+    next(at(P, X)) :- true(at(P, X)) & ~stepped(P)
+    stepped(P) :- does(P, step(X))
+    legal(P, shut(X)) :- role(P) & true(open(X))
+    next(open(X)) :- true(open(X)) & ~shuts(X)
+    shuts(X) :- does(P, shut(X))
+    terminal :- true(at(P, 3))
+    goal(P, 100) :- true(at(P, 3))
+    goal(P, 0) :- role(P) & ~true(at(P, 3))
+"""
+STEPPED = 'sees(P, stepped(Q, X)) :- role(P) & does(Q, step(X))\n'
+SHUT = 'sees(P, shut(Q, X)) :- role(P) & does(Q, shut(X))\n'
+
+
+def _with(messages, groups):
+    """`messages` on hand-made groups of the positions of the statements."""
+    nodes = clauses.normalize(parse_infix(messages))
+    out = v23_order.messages(nodes, [frozenset(nodes[i].node_id for i in g) for g in groups])
+    at = {n.node_id: i for i, n in enumerate(nodes)}
+    return sorted(sorted(at[s] for s in g) for g in out)
+
+
+def test_two_messages_are_one_group_and_one_stays():
+    a, b, c = 'p(1)\n', 'q(1)\n', 'r(1)\n'
+    assert _with(a + b + STEPPED + c + 'w(1)\n' + SHUT, [{0, 1, 2}, {3, 4, 5}]) == [[0, 1], [2, 5], [3, 4]]
+    assert _with(a + b + STEPPED, [{0, 1, 2}]) == [[0, 1, 2]]                                     # the only message
+    assert _with(a + STEPPED + b + c + SHUT, [{0, 1}, {2, 3, 4}]) == [[0, 1], [2, 3, 4]]          # p(1) would be alone
+    assert _with(STEPPED + SHUT + a + b, [{0}, {1, 2, 3}]) == [[0, 1], [2, 3]]                    # a lone message goes too
+    assert _with(a + b, [{0, 1}]) == [[0, 1]]
+
+
+@pytest.mark.parametrize('order', [1, -1])
+def test_messages_of_a_whole_game_in_any_order(order):
+    lines = [line for line in (GAME + STEPPED + SHUT).splitlines() if line.strip()][::order]
+    nodes = clauses.normalize(parse_infix('\n'.join(lines)))
+    told = {n.node_id for n in nodes if n.head_predicate == 'sees'}
+    assert len(told) == 2 and told in [set(g) for g in methods.run('lgref_v23', nodes, seed=0).groups]
+
+
+@pytest.mark.parametrize('game', ['tricks_mini', 'race_dice', 'kriegtictactoe', 'montyhall'])
+def test_messages_of_the_development_games(game):
+    nodes = load(catalog.game_path(game))
+    told = {n.node_id for n in nodes if n.head_predicate == 'sees'}
+    with_told = [set(g) for g in methods.run('lgref_v23', nodes, seed=0).groups if told & set(g)]
+    assert with_told == [told] if len(told) > 1 else len(with_told[0]) > 1
 
 
 def _read(text):
