@@ -9,7 +9,7 @@ for g in sys.argv[3:]:
     whole=os.path.join(out,'inv_%s.json'%g)                # what stream.sh writes itself, if not told another name; not this script's own result
     if os.path.exists(whole):
         if 'parts' not in json.load(open(whole)): os.rename(whole,os.path.join(out,'invrun_%s.json'%g))
-    for stem in ('inv_older_%s_*','invrun_%s','inv23_%s','inv4_%s_*','invfix_%s_*'): parts+=[(p,stem) for p in sorted(glob.glob(os.path.join(out,stem%g+'.json')))]
+    for stem in ('inv_older_%s_*','invrun_%s','inv23_%s','inv4_%s_*','invfix_%s_*','invfix2_%s_*'): parts+=[(p,stem) for p in sorted(glob.glob(os.path.join(out,stem%g+'.json')))]
     for p,stem in parts:
         d=json.load(open(p));used.append(os.path.relpath(p,out));new={}
         for r in d['rows']:
