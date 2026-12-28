@@ -164,3 +164,21 @@ def test_a_group_of_tables_is_a_group_for_each_table():
     assert _home(text, [(0, 1, 2, 3), (4,), (5, 6), (7, 8)]) == [(0, 1), (2, 3), (4,), (5, 6), (7, 8)]
     # a table of one fact would be left alone: they stay together
     assert _home(text, [(0, 1, 2, 3, 4), (5, 6), (7, 8)]) == [(0, 1, 2, 3, 4), (5, 6), (7, 8)]
+
+
+def test_a_table_leaves_the_one_rule_it_was_grouped_with():
+    """peg_solitaire with its helper written out: "can anybody still move" stood with the numbers that the moves count with."""
+    text = """
+        up(1, 2)
+        up(2, 3)
+        free :- true(at(X)) & up(X, Y) & ~true(at(Y))
+        free :- true(at(X)) & up(Y, X) & ~true(at(Y))
+        terminal :- ~free
+        legal(p, go(X, Y)) :- true(at(X)) & up(X, Y)
+        next(at(Y)) :- does(p, go(X, Y)) & up(X, Y)
+        next(at(Z)) :- true(at(Z)) & ~left(Z)
+        left(X) :- does(p, go(X, Y)) & up(X, Y)"""
+    assert _home(text, [(0, 1, 2, 3, 4), (5, 6, 7, 8)]) == [(0, 1), (2, 3, 4), (5, 6, 7, 8)]
+    # one statement is not left alone
+    text = '\n'.join(line for line in text.split('\n') if 'Y, X' not in line and 'terminal' not in line)
+    assert _home(text, [(0, 1, 2), (3, 4, 5, 6)]) == [(0, 1, 2), (3, 4, 5, 6)]

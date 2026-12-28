@@ -2207,8 +2207,8 @@ def strangers_home(nodes, groups):
     manipulate" belongs with manipulating, not with the marks of what moved); with its users spread over the groups, to
     a table it uses that is a group of its own, if there is one such table. A helper it uses there keeps it only if it
     is a part of it alone or something else there needs it (`held`). First, a table of two facts or more that a
-    rule in its group uses, but that has more than half of its users in one other group, becomes a group of its own: two
-    rules need it, and taking one of them away must not take it from the other. Here each definition that uses the table
+    rule in its group uses, but that has more than half of its users in one other group, becomes a group of its own if
+    two statements or more stay behind: two rules need it, and taking one of them away must not take it from the other. Here each definition that uses the table
     (`_defines`) counts once, however many cases it is written in, and is shared out among the groups its cases are in.
     A helper about a move goes too: what a capture takes belongs with what is gained by it. Not so a helper without
     arguments that reads only facts its group writes: "this position came before" stays with the record of positions
@@ -2240,7 +2240,7 @@ def strangers_home(nodes, groups):
                 if g != home[0] and 2 * sum(Fraction(1, cases[defined[s]]) for s in users & g) > len(cases):
                     leave[home[0], g] |= d
     gone = {home: set().union(*(d for (h, _to), d in leave.items() if h == home)) for home, _to in leave}
-    leave = [frozenset(d) for (home, _to), d in leave.items() if not one_rule(home - gone[home])]
+    leave = [frozenset(d) for (home, _to), d in leave.items() if len(home - gone[home]) > 1]
     groups = [g - set().union(*(d for d in leave if d <= g)) if g in gone else g for g in groups] + leave
     mere = _mere_names(nodes)[1]                # no company: a definition with only such beside it is a whole group
 

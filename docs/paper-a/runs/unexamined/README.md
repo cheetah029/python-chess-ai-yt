@@ -152,7 +152,9 @@ weakness of the method, not of the text. Found and repaired, each checked on the
 | othello4 `inline`: two tables in one group | both used by the same rules | a group of nothing but tables is one group for each. Also connect_four `unfold_cases` .883 to .951 and `extract` .948 to 1, tricks_mini `inline` .983 to 1; **peg_solitaire `unfold_cases` .945 to .922** |
 
 Blind readers of Royal Chess (three AI models; a group is mixed if two say so; rule written before): 4 of 63 groups mixed after the first two repairs, 1 of 73
-after the next three, and that one is repaired. (.agents/pairfix/V32/readers, V33/readers.) The old text had 0 of 70.
+after the next three, and that one is repaired: 0 of 74 now by this rule.
+One group is borderline: the moves and captures of a queen in each form, with the two rules that make a knight-form queen invulnerable after a jump. One of three called it
+mixed at first; read again beside the last four groups, two of three did. (.agents/pairfix/V32/readers, V33/readers, V34/readers.) The old text had 0 of 70.
 
 Refused: not reading `role(P)` where it only names the range (dropthree -.10, light_cycles_3p -.01, seed 0); not reading any range (breakthrough5 -.02 and
 light_cycles_3p -.05 on the originals; 8 of 24 rewordings worse, none better; no share of such conditions parts Royal Chess from the games); moving a whole
