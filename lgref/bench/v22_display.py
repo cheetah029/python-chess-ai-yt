@@ -692,6 +692,11 @@ def cache_key(game, base_text):
     for name in _KEYED_SOURCES:
         with open(os.path.join(here, name), 'rb') as handle:
             h.update(handle.read())
+    engine = os.path.join(here, '..', '..', 'src', 'ggp')      # the reasoner answers every question (2026-12-28)
+    for name in sorted(os.listdir(engine)):
+        if name.endswith('.py'):
+            with open(os.path.join(engine, name), 'rb') as handle:
+                h.update(handle.read())
     return h.hexdigest()[:16]
 
 

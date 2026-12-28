@@ -118,6 +118,8 @@ docs/paper-a/runs/unexamined/):
 24. Moves that are listed first, of which some are then ruled out, are read as permissions (`permissions`).
 25. What the players are told (`sees`), said by two rules or more, is one group (`messages`).
 26. A rule left alone that records something joins the one group that reads it (`lone_records`).
+27. What most moves set off elsewhere, such as the pieces that a move arms, is one rule of the game, not a part of each move
+   (`reactions`). No development game has such a rule: this rests on Royal Chess alone, like the exception in piece 11.
 Pieces 16 and 17, and `join_endings`, see through mere names (`_uses`).
 
 A statement may be in several groups: one that was taken out of the grouping and is needed equally by two of them is put
@@ -1539,12 +1541,56 @@ def shared_rules(families, nodes):
     return out
 
 
+def _variables_in(term):
+    if isinstance(term, tuple):
+        return set().union(*(_variables_in(x) for x in term[1:]))
+    return {term} if term.startswith('?') else set()
+
+
+def _reaction(node):
+    """Whether a `next` rule that reads a move sets a fact about something that its move does not name, without reading a fact of
+    that kind: what a turn sets off elsewhere. A rule that keeps such a fact, or counts it up, reads it and is none."""
+    fact, body, named = node.raw[1][1], node.raw[2:], set()
+
+    def walk(term):
+        if isinstance(term, tuple):
+            if term[0] == 'does':
+                named.update(_variables_in(term))
+            else:
+                for x in term[1:]:
+                    walk(x)
+    for goal in body:
+        walk(goal)
+    return fluent(node) not in {f if isinstance(f, str) else f[0] for f in node.fluents_read} \
+        and bool(_variables_in(fact) - named)
+
+
+def reactions(nodes):
+    """Piece 27: {statement: its family}. What most moves set off elsewhere is one rule of the game, however many forms it is
+    written in: "a move along its diagonal arms a bishop", for each kind of turn, for bishops and queens as bishops. Such a
+    family is all `next` rules for one fluent that read a move, if each is a reaction (`_reaction`), and at
+    least FAMILY_MOVES moves and more than half of the game's moves have one. `shared_rules` asks that the rules look alike;
+    these name their own move in other conditions too, so they do not."""
+    from lgref.identify import v2
+    moves = {n.action_type for n in nodes if n.head_kind == 'legal' and n.action_type}
+    sets, out = collections.defaultdict(list), {}
+    for n in nodes:
+        if fluent(n) and n.actions_read:
+            sets[fluent(n)].append(n)
+    for rules in sets.values():
+        read = set().union(*(n.actions_read for n in rules))
+        if len(read) >= FAMILY_MOVES and 2 * len(read) > len(moves) and all(map(_reaction, rules)):
+            key = (v2.FAMILY + 'reaction ' + min(n.node_id for n in rules), None)
+            out.update({n.node_id: key for n in rules})
+    return out
+
+
 def join_frames(groups, nodes, setup):
     """Piece 11: each shared rule's group takes in the groups that hold no other fluent's `next` rules, at
     least one of that fluent's, and no statement about a single move."""
     from lgref.identify import v2
     by, setup = {n.node_id: n for n in nodes}, set(setup)
-    shared = shared_rules(v2.action_families(nodes), nodes)
+    shared = shared_rules(v2.action_families(nodes), nodes) | set(reactions(nodes))
     keys = v2.rule_keys(nodes, exclusions=True, parts=True)
     groups = [set(g) for g in groups]
     for f in sorted({fluent(by[s]) for s in shared}):
@@ -2324,10 +2370,10 @@ def strangers_home(nodes, groups):
     """Piece 16: a whole helper that nothing in its group uses and that uses nothing defined there only happens to read
     a state fact its group writes. It goes to the group with more than half of its users ("which pieces a queen may
     manipulate" belongs with manipulating, not with the marks of what moved); with its users spread over the groups, to
-    a table it uses that is a group of its own, if there is one such table. A helper it uses there keeps it only if it
+    a table it uses itself that is a group of its own, if there is one such table. A helper it uses there keeps it only if it
     is a part of it alone or something else there needs it (`held`). First, a table of two facts or more that a
     rule in its group uses, but that has more than half of its users in one other group, becomes a group of its own if
-    two statements or more stay behind: two rules need it, and taking one of them away must not take it from the other. Here each definition that uses the table
+    two statements or more stay behind, and so does one that has users, but none in its group: two rules need it, and taking one of them away must not take it from the other. Here each definition that uses the table
     (`_defines`) counts once, however many cases it is written in, and is shared out among the groups its cases are in.
     A helper about a move goes too: what a capture takes belongs with what is gained by it. Not so a helper without
     arguments that reads only facts its group writes: "this position came before" stays with the record of positions
@@ -2359,6 +2405,9 @@ def strangers_home(nodes, groups):
             for g in groups:
                 if g != home[0] and 2 * sum(Fraction(1, cases[defined[s]]) for s in users & g) > len(cases):
                     leave[home[0], g] |= d
+        # nor has a table any business where nothing uses it: "which rank lies between" is no part of the knight's step
+        if len(d) > 1 and d <= facts and len(home) == 1 and users and not users & home[0] and not home[0] <= facts:
+            leave[home[0], None] |= d
     gone = {home: set().union(*(d for (h, _to), d in leave.items() if h == home)) for home, _to in leave}
     leave = [frozenset(d) for (home, _to), d in leave.items() if len(home - gone[home]) > 1]
     groups = [g - set().union(*(d for d in leave if d <= g)) if g in gone else g for g in groups] + leave
@@ -2375,6 +2424,7 @@ def strangers_home(nodes, groups):
         moves, alone = [], []
         for name, d in defs.items():
             users, called = use[name] - d, set().union(*(call[s] for s in d)) & set(defs)
+            itself = set(called)                # not what only a part that goes along uses
             home = [g for g in groups if d <= g]
             while users and len(home) == 1 and not d <= facts:              # what only it uses goes along
                 parts = [defs[c] for s in d for c in says[s] if defs.get(c) and defs[c] <= home[0] - facts - d
@@ -2391,7 +2441,7 @@ def strangers_home(nodes, groups):
                     and read <= set().union(*(by[s].fluents_written for s in home[0] if s in by)):
                 continue
             to = [k for k, g in enumerate(groups) if 2 * len(users & g) > len(users)] \
-                or [k for k, g in enumerate(groups) if any(defs[c] == g and g <= facts for c in called)]
+                or [k for k, g in enumerate(groups) if any(defs[c] == g and g <= facts for c in called & itself)]
             if not to and any(s in ranges for s in d):
                 if len(d) > 1:
                     alone.append(frozenset(d))

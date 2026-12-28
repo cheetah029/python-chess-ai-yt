@@ -26,7 +26,10 @@ Outputs: final_scores.json and final_tables.md in the output directory.
 
 usage (from the tree's root):
     python -m lgref.bench.final_verdict OUT_DIR RESULT_DIR [games] [--version METHOD] [--split dev|test|heldout]
-                                               [--sizes FILE]
+                                               [--sizes FILE] [--unchecked]
+
+Before a game is scored its records are checked (lgref.bench.run_check, 2026-12-28): of this text, this method and these
+groups, complete, and without failed removals. `--unchecked` is for making old results again.
 
 `--split dev` (the default) is the dev final run exactly as scored on 2026-12-19: its 18 games in GAMES' order,
 Experiment 1 on EXP1_GAMES, and the earlier V2.3 versions added as comparisons: none for 12i, 12i ('V2.3 (12i)')
@@ -131,6 +134,7 @@ def configure(split='dev', version=None):
 def classify_cell(ours, theirs):
     """Invariance cell, as for every V2.3 battery: 'better' if every seed of ours is above every seed of theirs,
     'worse' if every seed of ours is below every seed of theirs, else 'noise' (seed ranges overlap)."""
+    ours, theirs = [round(x, 9) for x in ours], [round(x, 9) for x in theirs]    # equal scores can differ in the last bit
     if min(ours) > max(theirs):
         return 'better'
     if max(ours) < min(theirs):
@@ -382,10 +386,12 @@ def main(argv=None):
     sizes, argv = _option(argv, '--sizes')
     if sizes:
         SIZES.update(_load(sizes))
+    check = '--unchecked' not in argv         # only to make again what was scored before the check existed
+    argv = [a for a in argv if a != '--unchecked']
     out, result = argv[0], argv[1]
     games = argv[2].split(',') if len(argv) > 2 else games
     sys.path[:0] = ['.', 'src']
-    from lgref.bench import annotation
+    from lgref.bench import annotation, run_check
     from lgref.bench import experiments as ex
     os.makedirs(result, exist_ok=True)
     scores = {}
@@ -394,6 +400,13 @@ def main(argv=None):
         groupings = {m: ex.grouping_for(m, nodes, 0) for m in [A] + list(VERSIONS.values())}
         setup_ids = {m: frozenset((getattr(g, 'info', None) or {}).get('setup') or ()) for m, g in groupings.items()}
         labels = {r['index']: set(r['rules']) for r in annotation.reference(game).rows if r['rules']}
+        if check:
+            wrong = run_check.problems(
+                out, game, A, tuple(VERSIONS.values()), [VERSIONS[n] for n in inv_versions(game)], groupings, nodes,
+                [r for names in FAMILIES.values() for r in names],
+                [A] + [VERSIONS[n] for n in EXP1_VERSIONS] if game in EXP1_GAMES else ())
+            if wrong:
+                raise SystemExit('%s is not scored:\n  %s' % (game, '\n  '.join(wrong)))
         scores[game] = score_game(out, game, groupings, labels, setup_ids)
         sys.stdout.write('%s: %s\n' % (game, {n: v['verdict'] for n, v in scores[game]['verdict'].items()}))
         sys.stdout.flush()

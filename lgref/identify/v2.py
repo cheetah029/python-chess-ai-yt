@@ -1715,6 +1715,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
             if v23_order.active():              # V2.3 final amendment (#653): a statement's own move comes first
                 shared = v23_order.shared_rules(families, nodes)    # unless most moves share the whole rule
                 families = {s: f for s, f in families.items() if s not in keys or s in shared}
+                families.update(v23_order.reactions(nodes))         # and what most moves set off elsewhere
             keys.update(families)
         adjacency = None
         if connected:                       # V2.3 amendment 9 (F1)
