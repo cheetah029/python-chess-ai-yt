@@ -128,3 +128,29 @@ def test_not_with_two_more_conditions_or_for_another_fact_or_without_a_family():
     assert _more(other)[1] == []
     few = _game(FOLLOW, kinds=KINDS[:2]) + '\nheavy(1)\nnext(moved(Y)) :- does(P, wait(X, Y)) & ~heavy(X)'
     assert _more(few) == (ARRIVE, [])
+
+
+def test_a_reaction_written_out_case_by_case_is_still_one():
+    """`case_split`: the rows of a table as rules, so that the armed square is a number and no variable."""
+    cases = '\n'.join('next(armed(%d)) :- does(P, KIND(%d, Y)) & true(at(%d, P))' % (g, x, x) for g, x in ((1, 2), (2, 1)))
+    where, families = _reactions(_game(cases))
+    assert len(where) == 6 and families == 1
+    # one and the same name everywhere is no other thing, only a mark
+    assert _reactions(_game('next(mark(Y, yes)) :- does(P, KIND(X, Y))')) == ([], 0)
+
+
+def test_rules_that_only_deny_a_move_are_not_asked_and_do_not_count():
+    keep = '\nshot(G) :- does(P, step(X, G))\n'
+    direct = _game(ARM) + '\nnext(armed(G, H)) :- true(armed(G, H)) & ~does(p, step(1, 2)) & ~does(q, step(1, 2))'
+    through = _game(ARM) + keep + 'next(armed(G, H)) :- true(armed(G, H)) & ~shot(G)'
+    assert len(_reactions(direct)[0]) == 3 and len(_reactions(through)[0]) == 3
+    none = _game(ARM, kinds=KINDS[:1]) + '\nnext(armed(G, Y)) :- line(G, Y) & ~does(p, jump(1, 2)) & ~does(p, swap(1, 2))'
+    assert _reactions(none) == ([], 0)
+
+
+def test_a_rule_that_reads_its_own_fact_through_a_helper_is_none():
+    direct = ARM.replace(' & line(G, X)', ' & line(G, X) & ~true(armed(G, X))')
+    through = ARM.replace(' & line(G, X)', ' & line(G, X) & ~still(G)')
+    assert _reactions(_game(direct)) == ([], 0)
+    assert _reactions(_game(through) + '\nstill(G) :- true(armed(G, X)) & line(G, X)') == ([], 0)
+    assert len(_reactions(_game(through) + '\nstill(G) :- true(at(G, Q)) & line(G, 1)')[0]) == 3

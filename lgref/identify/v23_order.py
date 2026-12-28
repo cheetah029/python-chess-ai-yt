@@ -1560,47 +1560,81 @@ def with_one_more(families, shared, nodes):
     return out
 
 
-def _variables_in(term):
-    if isinstance(term, tuple):
-        return set().union(*(_variables_in(x) for x in term[1:]))
-    return {term} if term.startswith('?') else set()
+def _leaves(term):
+    """The names, numbers and variables in a term, but not its own name."""
+    return set().union(*(_leaves(x) for x in term[1:])) if isinstance(term, tuple) else {term}
 
 
-def _reaction(node):
-    """Whether a `next` rule that reads a move sets a fact about something that its move does not name, without reading a fact of
-    that kind: what a turn sets off elsewhere. A rule that keeps such a fact, or counts it up, reads it and is none."""
-    fact, body, named = node.raw[1][1], node.raw[2:], set()
+def _made(node):
+    """The `does` conditions that a rule needs to hold, also inside `and` and `or`: not those under `~`."""
+    out, todo = [], list(node.raw[2:]) if node.raw[0] == '<=' else []
+    while todo:
+        term = todo.pop()
+        if isinstance(term, tuple) and term[0] in ('and', 'or'):
+            todo.extend(term[1:])
+        elif isinstance(term, tuple) and term[0] == 'does' and not (isinstance(term[2], str) and term[2].startswith('?')):
+            out.append(term)
+    return out
 
-    def walk(term):
-        if isinstance(term, tuple):
-            if term[0] == 'does':
-                named.update(_variables_in(term))
-            else:
-                for x in term[1:]:
-                    walk(x)
-    for goal in body:
-        walk(goal)
-    return fluent(node) not in {f if isinstance(f, str) else f[0] for f in node.fluents_read} \
-        and bool(_variables_in(fact) - named)
+
+def _reads_through(nodes):
+    """{statement: the fluents it reads, itself or through the helpers it uses}."""
+    reads, calls, defs = {}, {}, collections.defaultdict(list)
+    for n in nodes:
+        reads[n.node_id] = {f if isinstance(f, str) else f[0] for f in n.fluents_read}
+        calls[n.node_id] = set(n.body_predicates)
+        if n.head_kind == 'derived' and n.head_predicate:
+            defs[n.head_predicate].append(n.node_id)
+    out = {}
+    for s in reads:
+        found, seen, todo = set(reads[s]), set(), list(calls[s])
+        while todo:
+            name = todo.pop()
+            if name not in seen:
+                seen.add(name)
+                for d in defs.get(name, ()):
+                    found |= reads[d]
+                    todo.extend(calls[d])
+        out[s] = found
+    return out
 
 
 def reactions(nodes):
     """Piece 27: {statement: its family}. What most moves set off elsewhere is one rule of the game, however many forms it is
     written in: "a move along its diagonal arms a bishop", for each kind of turn, for bishops and queens as bishops. Such a
-    family is all `next` rules for one fluent that read a move, if each is a reaction (`_reaction`), and at
-    least FAMILY_MOVES moves and more than half of the game's moves have one. `shared_rules` asks that the rules look alike;
-    these name their own move in other conditions too, so they do not."""
+    family is all `next` rules for one fluent that need a move to be made, if
+    - at least FAMILY_MOVES moves and more than half of the game's moves have one;
+    - none reads a fact of that kind, itself or through a helper: a rule that keeps such a fact, or counts it up, does;
+    - each is about something its move does not name: at one place of the fact, where some of these rules have a variable that is not
+      in their move, or several have different names (a rule written out for each case), it has something not in its move.
+    Rules that only say that a move is not made keep the fact and are not asked. `shared_rules` asks that the rules look
+    alike; these name their own move in other conditions too, so they do not."""
     from lgref.identify import v2
     moves = {n.action_type for n in nodes if n.head_kind == 'legal' and n.action_type}
-    sets, out = collections.defaultdict(list), {}
+    sets, out, reads = collections.defaultdict(list), {}, None
     for n in nodes:
-        if fluent(n) and n.actions_read:
-            sets[fluent(n)].append(n)
-    for rules in sets.values():
-        read = set().union(*(n.actions_read for n in rules))
-        if len(read) >= FAMILY_MOVES and 2 * len(read) > len(moves) and all(map(_reaction, rules)):
-            key = (v2.FAMILY + 'reaction ' + min(n.node_id for n in rules), None)
-            out.update({n.node_id: key for n in rules})
+        if fluent(n):
+            made = _made(n)
+            if made:
+                fact = n.raw[1][1]
+                named = set().union(*(_leaves(('', *d[1:])) for d in made))
+                strange = [_leaves(x) - named for x in (fact[1:] if isinstance(fact, tuple) else ())]
+                sets[fluent(n)].append((n, {d[2] if isinstance(d[2], str) else d[2][0] for d in made}, strange))
+    for name, rules in sets.items():
+        read = set().union(*(made for _n, made, _s in rules))
+        if len(read) < FAMILY_MOVES or 2 * len(read) <= len(moves):
+            continue
+        reads = reads or _reads_through(nodes)
+        if any(name in reads[n.node_id] for n, _m, _s in rules):
+            continue
+        places = set()
+        for k in range(max(len(s) for _n, _m, s in rules)):
+            here = [s[k] for _n, _m, s in rules if k < len(s)]
+            if any(x.startswith('?') for leaves in here for x in leaves) or len({frozenset(x) for x in here if x}) > 1:
+                places.add(k)
+        if all(any(k < len(s) and s[k] for k in places) for _n, _m, s in rules):
+            key = (v2.FAMILY + 'reaction ' + min(n.node_id for n, _m, _s in rules), None)
+            out.update({n.node_id: key for n, _m, _s in rules})
     return out
 
 

@@ -208,6 +208,59 @@ arguments; 720 new random games have the same answers however the reasoner runs.
 
 A statement may be in two groups: one that is taken out of the grouping and is needed equally by two of them is put in both.
 
+### The whole of Royal Chess read again (2026-12-28)
+
+**Why.** Before the freeze the user asked for one more check of everything. Until then readers had judged Royal Chess group by group. This time three readers (Sonnet, Opus,
+Haiku) read two whole groupings side by side, told nothing about versions: V2.3 at 3a4bb62 and V2.1, the version with the highest pair score there.
+
+**Score.** Royal Chess has no reference sheet. Against the 20 broad categories of the project's own page (made by hand by the author of the method, so no independent key):
+
+| version | groups | right pairs | wrong pairs | pair F1 | rules only |
+|---|---|---|---|---|---|
+| V2.3 before these repairs (3a4bb62) | 74 | 6,364 | 1,384 | .344 | .385 |
+| V2.3 with them (923d581) | 76 | 6,453 | 985 | .352 | .401 |
+| 12k | 41 | 7,101 | 5,100 | .343 | .287 |
+| C3F | 40 | 7,117 | 5,612 | .339 | .279 |
+| V2.2 | 31 | 9,951 | 19,093 | .341 | .252 |
+| **V2.1** | 33 | 9,676 | 10,958 | **.388** | .327 |
+| V2.0 | 110 | 6,499 | 1,829 | .346 | .186 |
+| V1 | 25 | 10,345 | 16,896 | .366 | .316 |
+
+**V2.3 does not have the best pair F1 on Royal Chess**: V2.1 and V1 are above it. Cause: 322 of the 793 statements are facts, V2.3 gives each table a group of its own, and one
+category alone (the tiny endgame rule) has 179 statements. "Rules only" leaves the facts out; it was computed after the first result was seen. The comparison is not even for the older
+versions, as said below.
+
+**What the readers said.** All three preferred V2.3 to V2.1 (marks 7, 8, 6 against 3, 3, 4). But they called 8 of its 74 groups mixed by two votes of three, where the
+earlier readings, group by group, had found none. Causes and repairs:
+
+- six groups: what arms the bishop's reactive capture stood with each kind of turn that does it, in 14 rules, while the queen's form and royal status had groups of their
+  own. `shared_rules` asks that such rules look alike, and these name their own move in a second condition. Piece 27 (`reactions`);
+- the king's step stood with the list of files: `strangers_home` sent it to "the table it uses", which only a part of it uses;
+- `between_rank` stood with the knight's step, which does not use it: a table had no way out of a group in which nothing uses it (named by two readers, not by a majority as mixed);
+- the mark of what moved last was a rule for six kinds of turn, and the plain move's own, with one more condition, stood elsewhere (`with_one_more`);
+- the tiny endgame rule's group of 34: two called it mixed, all three wanted its activation in it too. Left as it is: at the second reading one of three called it mixed.
+
+A first form of piece 27 also took rules that count something up; it put 54 statements of homestead in one group and was dropped.
+
+**Second reading**, three new readers, V2.3 before and after (923d581): all three preferred the repaired one (8, 8, 8 against 6, 6, 7); none of its 76 groups has two votes as mixed,
+four of the old ones had. (.agents/final_check/readers, readers2: rules written first.) These repairs were found on Royal Chess and rest on it: no development game and none of the eight new
+games changes its groups.
+
+### The measuring code read, and the final run rehearsed (2026-12-28)
+
+An independent reviewer read the measuring code, and every step after the freeze was run on five development games. Repaired, each with a test:
+
+- **five test and held-out games would have stopped the final run**: `inline` deleted a helper that `knows` still names (muddychildren, cherylsbirthday, russiancards), and `extract` pulled a
+  recursive condition out of its rule, against GDL's limit on recursion (go_5x5, yahtzee). `permute` changed russiancards without an error, because the arguments inside `knows` were not
+  turned. All rewordings of all 55 games are checked now (`test_rewordings_stay_valid.py`);
+- the start gate asked for a commit that names itself and could never pass; records of an earlier freeze, incomplete ones and removals that failed to build would have been scored
+  without a word (`lgref/bench/run_check.py` refuses them now); 12k was not beside V2.3 in the scorer, though promised; the cache of removals did not depend on the reasoner;
+- the answer-sheet check did less than it declares.
+
+Known limits, not repaired: V0's and V1's groups overlap, and which of two groups a statement counts for in a removal depends on the order in which they are listed (12 games, five
+orders: breakthrough5, homestead and race_dice, one or two removals each); statements in no group are not counted as one-statement groups (this favours V2.0, which leaves up to 9 out); a
+rewording that changes nothing in a game counts as a tie and pulls the means towards 1 (20 of the 306 development cells).
+
 ## Results of the final method (3a4bb62)
 
 **Texts.** Five of the 18 development games changed on 2026-12-27 (corridor, othello4, dobutsu_shogi, drop_shogi_mini and race_dice, #663). Every version was
