@@ -259,9 +259,14 @@ ITEMS = [
     (O, 'best = {0: (0, 0)}', {'0': s('no argument is paired yet and no leaf agrees')}),
     (O, 'if not done >> k & 1:', {'1': s('one bit for each argument that is paired')}),
     (O, 'after[done | 1 << k] = max(got, after.get(done | 1 << k, got))', {'1': s('one bit for each argument that is paired')}),
-    (O, "to = {g[0] for g in f[2:] if g[1:] == (who, move) and g[0].startswith('r:') and used[g[0]] == 1 and listed(g[0])}", {'1': s(ONE)}),
-    (O, 'if len(to) == 1 and len(to[0]) > 1:', {'1': s('a group of two or more: two rules that are both alone are not joined')}),
     (O, 'single = {s for g in grouping.groups if len(g) == 1 for s in g}', {'1': s('a statement alone')}),
+    (O, 'to = {(g[0], g[1] == move) for g in f[2:] if g[1:] in ((who, move), (move, who)) and g[0].startswith(\'r:\')', {
+        '1': s('the first argument of a relation, which is the move or the player')}),
+    (O, 'and used[g[0]] == 1 and listed(g[0], g.index(move, 1))}', {'1': s(ONE + '; and the search begins at the first argument')}),
+    (O, 'most, net = 1 + sum(q for _p, q in ways.values()), nx.Graph()', {'1': s('more than all leaves together, so that agreeing '
+                                                                               'leaves count first')}),
+    (O, 'return sum(p for p, _ in pairs), 1 + sum(q for _, q in pairs)', {'1': s('the name itself is a leaf')}),
+    (O, 'PAIRED = 12', {'12': s('decides only the time: both ways of pairing give the same numbers (180 random pairs)')}),
 ]
 
 

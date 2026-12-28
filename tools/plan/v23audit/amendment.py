@@ -329,7 +329,7 @@ AMENDMENT = {
     'choice:o_lone_records': _d(
         V, ((O, 'lone_records'),),
         'a `next` rule alone in its group goes to the one group that reads its fluent',
-        ['it stays alone (until 2026-12-28)'],
+        ['it stays alone (until 2026-12-28)', 'it joins only a group of two or more (the record and the ban on repeats both stay alone)'],
         record=NEW, limits='acts on no development input (0 of 1,620); found on a hand-made game'),
     'choice:o_messages': _d(
         V, ((O, 'messages'),),
@@ -343,7 +343,8 @@ AMENDMENT = {
         'moves that a relation lists, before one `legal` rule forbids some, are read as `legal` rules; that rule goes with '
         'what forbids them',
         ['read as any helper (until 2026-12-27: Royal Chess has all moves in one group)', 'the last of several lists only (until '
-         '2026-12-28: the order of statements counted)', 'every use of the list dropped (questions asked of it lost)'],
+         '2026-12-28: the order of statements counted)', 'every use of the list dropped (questions asked of it lost)', 'only with the player '
+         'as first argument'],
         record=NEW, limits='only Royal Chess is written so'),
     'choice:o_serve': _d(
         V, ((O, 'serve'),),

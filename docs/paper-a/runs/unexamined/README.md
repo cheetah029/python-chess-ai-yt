@@ -201,6 +201,11 @@ builders). None of their findings changes the groups of a development game or of
 - **older, in every V2.3 so far:** a tie between two groups was broken by comparing conclusions argument by argument, also for relations of different names, so
   the order of a helper's arguments could matter (2 of 71 random games). "0 of 900" had not shown it: no development game has such a tie.
 
+A third reviewer read the repairs themselves and found three more, repaired the same way: the relation that lists the moves was known only with the player as its first
+argument (older than the repairs); a lone record and its only reader, also alone, both stayed alone; and the reasoner, asked for a relation that goes
+round in a circle, took exponential time. After that: 0 of 156 cases on 39 new random games with lists of moves depend on order, names or
+arguments; 720 new random games have the same answers however the reasoner runs.
+
 A statement may be in two groups: one that is taken out of the grouping and is needed equally by two of them is put in both.
 
 ## Results of the final method (ae25b45)
