@@ -126,3 +126,25 @@ def test_helpers_alike_only_in_the_ranges_they_name_part():
         legal(P, hop(F)) :- true(turn(P)) & empty(F) & close(P, F, b)
         next(up(F, P)) :- does(P, hop(F))"""
     assert _home(text, [(0, 1), (2, 5, 6), (3, 4), (7, 8), (9, 10)]) == [(0, 1), (2, 3, 4), (5, 6), (7, 8), (9, 10)]
+
+
+def test_an_original_that_nothing_uses_goes_to_its_near_copy():
+    """Royal Chess keeps `hit`, which no rule uses any more, and uses `hitbut`, the same with one square left out."""
+    text = """
+        hit(P, X) :- true(at(Y, P, knight)) & step(Y, Z) & free(Z) & over(Y, Z, X)
+        hit(P, X) :- true(at(Y, P, queen)) & true(form(Y, knight)) & step(Y, Z) & free(Z) & over(Y, Z, X)
+        hitbut(P, X, W) :- true(at(Y, P, knight)) & step(Y, Z) & freebut(Z, W) & over(Y, Z, X)
+        hitbut(P, X, W) :- true(at(Y, P, queen)) & true(form(Y, knight)) & step(Y, Z) & freebut(Z, W) & over(Y, Z, X)
+        free(Z) :- square(Z) & ~taken(Z)
+        freebut(Z, W) :- square(Z) & square(W) & ~takenbut(Z, W)
+        taken(Z) :- true(at(Z, P, K))
+        takenbut(Z, W) :- square(W) & true(at(Z, P, K)) & distinct(Z, W)
+        legal(P, go(X)) :- true(turn(P)) & true(at(W, P, bishop)) & other(P, Q) & ~hitbut(Q, X, W)
+        next(form(X, F)) :- true(form(X, F)) & ~does(p, turnto(X))
+        next(form(X, knight)) :- does(p, turnto(X))"""
+    nodes = clauses.normalize(parse_infix(text))
+    ids = {n.index: n.node_id for n in nodes}
+    groups = [frozenset(ids[i] for i in g) for g in ((0, 1, 9, 10), (2, 3, 8), (4, 5, 6, 7))]
+    got = v23_order.serve(nodes, groups)
+    assert any({ids[0], ids[1], ids[2], ids[3], ids[8]} <= g for g in got)
+    assert frozenset((ids[9], ids[10])) in got

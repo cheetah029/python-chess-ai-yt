@@ -2104,7 +2104,7 @@ def serve(nodes, groups):
     """Piece 17: helpers that exist only for one rule go to it.
     (a) A near-copy, which is another relation with an argument more, whose original has users of its own goes to
     the one group its chain of users ends in ("occupied, but for one square" belongs with the only check that takes a
-    piece off the board, not with "occupied").
+    piece off the board, not with "occupied"). An original that nothing uses goes to its near-copy.
     (b) A whole helper that one other relation uses (all `next` rules count as one, and all `legal` rules), and only
     under `not`, with no more rules than deny it, whose users all lie in one other group, joins them: the
     description needs a name to say `not` of several cases.
@@ -2136,6 +2136,8 @@ def serve(nodes, groups):
                     elif head[s] not in seen:
                         seen.add(head[s])
                         todo.append(head[s])
+        elif base in helper and not every(base) and every(v) - defs[base]:
+            ends[base] = set(defs[v])           # nothing uses the original any more: it goes to the copy that is used
     cases = {h: denied[h] - defs[h] for h in helper - set(alias) if size[h] and denied[h] and not use[h] - defs[h]
              and len({head[s] for s in denied[h] - defs[h]}) == 1 and size[h] <= len(denied[h] - defs[h])}
     groups, seen, one_rule = [frozenset(g) for g in groups], [], _one_rule(nodes)
