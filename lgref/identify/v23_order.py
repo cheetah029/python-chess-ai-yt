@@ -1914,7 +1914,7 @@ def _to_their_users(view, groups):
                 continue
             defined = set().union(*(defs[name_of[s]] for s in part))        # wherever they are
             use = set().union(*(users[name_of[s]] for s in part)) - defined - idle
-            if whole and len(use) != 1:
+            if whole and not (len(use) == 1 and all(s in helper and len(by[s].raw) == 3 for s in use)):
                 continue
             to = [h for h, q in enumerate(groups) if use and use <= q]
             if len(to) == 1 and to[0] != k and not any(s in keys for s in defined) \
@@ -1967,9 +1967,9 @@ def with_their_users(view, groups):
     that holds all its users: what "one step in a direction" means belongs with the moves, not with the score it
     was grouped with. The facts of a table are no company, nor is a helper that nothing uses, such as an alias the
     reading sees through: a calculation beside the numbers it uses goes to its users, the numbers stay. A
-    definition that is a whole group stays if two statements or more use it, and so does a set with a statement about
-    a single move; a count that one statement reads off is a part of that statement's rule (2026-12-27). No single
-    statement is left. Each round is decided on the groups as given, and rounds follow until nothing changes, or
+    definition that is a whole group stays, and so does a set with a statement about a single move, unless all that uses
+    it is one helper's rule that has no other condition: a count belongs with the one line that reads its last value
+    off (2026-12-27). No single statement is left. Each round is decided on the groups as given, and rounds follow until nothing changes, or
     until a grouping comes back."""
     seen = []
     while set(map(frozenset, groups)) not in seen:

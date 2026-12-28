@@ -45,7 +45,7 @@ from lgref.identify.clauses import load
 BATCH3 = ('connect_four', 'drop_shogi_mini', 'dobutsu_shogi', 'race_dice',
           'tricks_mini', 'light_cycles_3p', 'peg_solitaire')
 #: Statements in each description.
-STATEMENTS = {'connect_four': 90, 'drop_shogi_mini': 119, 'dobutsu_shogi': 109,
+STATEMENTS = {'connect_four': 90, 'drop_shogi_mini': 120, 'dobutsu_shogi': 110,
               'race_dice': 153,
               'tricks_mini': 87, 'light_cycles_3p': 45, 'peg_solitaire': 107}
 #: Random games compared with the simulator, each to its natural end.

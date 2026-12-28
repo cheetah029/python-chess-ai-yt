@@ -124,8 +124,8 @@
   "breakthrough5": "d1ab71623658622a",
   "connect_four": "d31c91e89dec9605",
   "corridor": "5bbd2a21bd5b7abf",
-  "dobutsu_shogi": "4ba92629b47183b5",
-  "drop_shogi_mini": "c1c732d7ff559c2e",
+  "dobutsu_shogi": "ae731ba11ef776c6",
+  "drop_shogi_mini": "980517e18ab06259",
   "dropthree": "68c4e3fe0efa34ef",
   "homestead": "ce71d1a9c288fa53",
   "kriegmnk_5_5_4": "7621e89966f663e2",
@@ -138,5 +138,43 @@
   "race_dice": "fe88abf84c02ef07",
   "tictactoe": "80c6210a0b197e6b",
   "tricks_mini": "6bb31b0f102d9531"
+ },
+ "repaired_663": {
+  "lgref": {
+   "corridor": "99fba0632e71e0fa",
+   "dobutsu_shogi": "6d3d73e5d6ba5ed7",
+   "drop_shogi_mini": "a17a4b4589e6173d",
+   "othello4": "34b139507ff0d42e"
+  },
+  "lgref_v2": {
+   "corridor": "46f562693f7cddb0",
+   "dobutsu_shogi": "1c34c4c4d2f05d89",
+   "drop_shogi_mini": "80434073d745279e",
+   "othello4": "c31115760f06216d"
+  },
+  "lgref_v21_ra": {
+   "corridor": "7003920563a21bed",
+   "dobutsu_shogi": "f63b7d4c8155d3b6",
+   "drop_shogi_mini": "5db3fe5831d2ab41",
+   "othello4": "f45c488cd8be2ea4"
+  },
+  "lgref_v22": {
+   "corridor": "6ede7afccbe0e66c",
+   "dobutsu_shogi": "c027e60a28b996a0",
+   "drop_shogi_mini": "4baf17422b66d6fc",
+   "othello4": "1bbe71f2091554ff"
+  },
+  "lgref_v23_c3f": {
+   "corridor": "6ede7afccbe0e66c",
+   "dobutsu_shogi": "c027e60a28b996a0",
+   "drop_shogi_mini": "4baf17422b66d6fc",
+   "othello4": "1bbe71f2091554ff"
+  },
+  "lgref_v23_c3f12k": {
+   "corridor": "6ede7afccbe0e66c",
+   "dobutsu_shogi": "c027e60a28b996a0",
+   "drop_shogi_mini": "4baf17422b66d6fc",
+   "othello4": "1bbe71f2091554ff"
+  }
  }
 }

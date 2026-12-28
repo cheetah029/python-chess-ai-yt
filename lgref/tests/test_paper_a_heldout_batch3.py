@@ -33,7 +33,7 @@ BATCH3 = ('go_5x5', 'gardner_minichess', 'stratego_mini',
           'sealed_bid_auction', 'monopoly')
 STATEMENTS = {'go_5x5': 145, 'gardner_minichess': 300, 'stratego_mini': 81,
               'colonel_blotto_mini': 39, 'dominoes_double3': 131,
-              'sealed_bid_auction': 64, 'yahtzee': 262, 'monopoly': 796}
+              'sealed_bid_auction': 64, 'yahtzee': 262, 'monopoly': 799}
 #: Every reachable state, visited exhaustively.
 REACHABLE = {'colonel_blotto_mini': 20, 'sealed_bid_auction': 585}
 #: Random games compared with the simulator, each to its natural end.

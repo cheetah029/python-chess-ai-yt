@@ -29,7 +29,7 @@ from lgref.bench.simulators import SIMULATORS
 from lgref.identify.clauses import load
 
 GAME = 'monopoly'
-STATEMENTS = 796
+STATEMENTS = 799      # 796 until #663
 SIM = SIMULATORS[GAME]()
 #: The cash bound proved in the header.
 BOUND = 725845
