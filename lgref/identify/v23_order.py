@@ -2444,7 +2444,7 @@ def strangers_home(nodes, groups):
     a table it uses itself that is a group of its own, if there is one such table. A helper it uses there keeps it only if it
     is a part of it alone or something else there needs it (`held`). First, a table of two facts or more that a
     rule in its group uses, but that has more than half of its users in one other group, becomes a group of its own if
-    two statements or more stay behind, and so does one that has users, but none in its group: two rules need it, and taking one of them away must not take it from the other. Here each definition that uses the table
+    two statements or more stay behind: two rules need it, and taking one of them away must not take it from the other. Here each definition that uses the table
     (`_defines`) counts once, however many cases it is written in, and is shared out among the groups its cases are in.
     A helper about a move goes too: what a capture takes belongs with what is gained by it. Not so a helper without
     arguments that reads only facts its group writes: "this position came before" stays with the record of positions
@@ -2452,7 +2452,7 @@ def strangers_home(nodes, groups):
     variable (`range_tables`), and so is like others that do, leaves also if no group has more than half of its users:
     with two statements or more it is a group of its own, and one that only says that something is not so goes to the
     definition of that. Decided on the groups as given, in rounds, until nothing
-    changes or a grouping comes back. Last, a group of nothing but tables, each of two facts or more, is one group for each:
+    changes or a grouping comes back. After that a table that has users, but none in its group, leaves it in the same way. Last, a group of nothing but tables, each of two facts or more, is one group for each:
     who plays whom and which way each direction goes are two things, even if the same rules use both."""
     defs, use, call = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
     facts, by = {n.node_id for n in nodes if n.head_kind == 'fact'}, {n.node_id: n for n in nodes}
@@ -2476,9 +2476,6 @@ def strangers_home(nodes, groups):
             for g in groups:
                 if g != home[0] and 2 * sum(Fraction(1, cases[defined[s]]) for s in users & g) > len(cases):
                     leave[home[0], g] |= d
-        # nor has a table any business where nothing uses it: "which rank lies between" is no part of the knight's step
-        if len(d) > 1 and d <= facts and len(home) == 1 and users and not users & home[0] and not home[0] <= facts:
-            leave[home[0], None] |= d
     gone = {home: set().union(*(d for (h, _to), d in leave.items() if h == home)) for home, _to in leave}
     leave = [frozenset(d) for (home, _to), d in leave.items() if len(home - gone[home]) > 1]
     groups = [g - set().union(*(d for d in leave if d <= g)) if g in gone else g for g in groups] + leave
@@ -2529,6 +2526,13 @@ def strangers_home(nodes, groups):
             left = g.difference(*go)
             if go and left and not one_rule(left):
                 groups = [x for x in groups if x != g] + [left, *go]
+    # nor has a table any business where nothing uses it: "which rank lies between" is no part of the knight's step. Only now: a
+    # helper that stood with nothing but such a table would look like a whole group and not go where it is used
+    for g in list(groups):
+        go = [d for name, d in defs.items() if len(d) > 1 and d <= facts and d < g and use[name] - d and not use[name] & g - d]
+        left = g.difference(*go)
+        if go and len(left) > 1 and not left <= facts:
+            groups = [x for x in groups if x != g] + [left, *go]
     out = []
     for g in groups:
         tables = [d & g for d in defs.values() if d & g]

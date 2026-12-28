@@ -196,6 +196,18 @@ AMENDMENT = {
         ['2 or 4 moves', 'a third of the moves, all of them, or no share', 'any family most moves share',
          'also families of helpers', 'all families of a fluent judged together'],
         record=SCREEN, limits='no development game has such a family: it rests on Royal Chess'),
+    'choice:o_reactions': _d(
+        V, ((O, 'reactions'), (O, '_all_moves'), (O, '_nameless'), (O, '_made'), (O, '_leaves'), (O, '_reads_through')),
+        'what at least FAMILY_MOVES (3) moves and more than half of them set off elsewhere is one rule, however many forms it has',
+        ['each move keeps what it sets off (until 2026-12-28)', '2 or 4 moves, a third of the moves, no share: the same family on Royal '
+         'Chess, none on 26 other games', 'every move must have it: no family on Royal Chess', '1 move is enough: tictactoe and tricks_mini '
+         'get one', 'rules that count something up too (54 statements of homestead in one group)', 'names that differ between moves too '
+         '(the effects of all moves in one group where pieces are constants)', 'variables only (a small table written out loses the family)'],
+        record=NEW, limits='found on Royal Chess and rests on it: no development game and none of the eight new games has such a rule'),
+    'choice:o_with_one_more': _d(
+        V, ((O, 'with_one_more'),),
+        'a `next` rule for one more move, alike but for one more condition, belongs to the shared rule',
+        ['it stays with its move (until 2026-12-28)', 'two more conditions'], record=NEW, limits='rests on Royal Chess'),
     'choice:o_join_frames': _d(
         V, ((O, 'join_frames'),),
         "a shared rule's group takes in the group of that fluent's other `next` rules, if it is about no move",
@@ -323,7 +335,8 @@ AMENDMENT = {
          'moves, as one definition (the same scores)', 'definitions for helpers too (Royal Chess changes, race_dice -.006)',
          'any helper used at home holds what it uses (until 884a305: homestead autumn bonus with the round counter)',
          'nothing holds a helper (line games -.09)', 'tables of one group stay together (until 2026-12-27: othello4 inline .978 for 1)',
-         'tables leave only if more than one rule stays (peg_solitaire unfold_cases .922 for .974)', 'conditions that only name '
+         'tables leave only if more than one rule stays (peg_solitaire unfold_cases .922 for .974)', 'a table nothing in its group uses '
+         'stays, and a helper follows a table that only a part of it uses (until 2026-12-28; two mixed groups on Royal Chess)', 'conditions that only name '
          'a range read nowhere (8 of 24 rewordings worse)', 'role(P) read nowhere (dropthree -.10)'],
         record=NEW, limits='found on Royal Chess; the answer sheets of the shogis and the krieg games support its moves'),
     'choice:o_lone_records': _d(
