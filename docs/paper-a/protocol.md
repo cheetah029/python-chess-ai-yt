@@ -1871,6 +1871,9 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     whose turn it was. One statement was added, `sees(P,held) :- opponent(P,Q) & does(Q,hold)` (55 statements instead of 54), under the sheet's rule
     `seeing`. Moves, successors, ending and payoffs are the same in all 910 positions. Every version is measured again on it; no result of it had been
     read, and V2.3 had not been grouped on the new text. `lgref/bench/knows_moves.py` now checks that a player can always tell their own legal moves.
+    Of the 21 games that send messages, 19 pass it (pig_dice and race_dice as repaired). It did not finish in 10 minutes on kriegmnk_5_5_4 and yahtzee; these
+    two were cleared by reading only: whose turn it is follows from the clock (kriegmnk) or from the announced rerolls (yahtzee), and everything else
+    a legal move reads is announced to that player or is their own doing.
   - *An eleventh, race_dice (development), the user's decision of the same day.* That check found that a checker move was not announced, so a player whose
     checker was hit could not know their own moves. One statement was added, `sees(P,moved(Q,I,D)) :- player(P) & does(Q,move(I,D))` (154 statements instead
     of 153), under `seeing`. Play is the same. Every version is measured again on it.
