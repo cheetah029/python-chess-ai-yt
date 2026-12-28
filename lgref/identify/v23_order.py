@@ -1541,6 +1541,25 @@ def shared_rules(families, nodes):
     return out
 
 
+def with_one_more(families, shared, nodes):
+    """{statement: the shared family it belongs to}: a `next` rule for one more move that is a rule of a family of
+    `shared_rules` but for one condition that it has besides, belongs to it: "the square a piece moved to was moved to last" holds for
+    every kind of turn, and for the plain move unless it is the boulder's."""
+    from lgref.identify import v2
+
+    def form(raw):
+        raw = v2._any_action(raw)
+        return repr(canonical_body(raw[1], raw[2:]))
+    forms = {form(n.raw): (families[n.node_id], fluent(n)) for n in nodes if n.node_id in shared}
+    out = {}
+    for n in nodes if forms else ():
+        if fluent(n) and n.actions_read and n.node_id not in shared:
+            less = {forms.get(form(n.raw[:k] + n.raw[k + 1:])) for k in range(2, len(n.raw)) if n.raw[k][0] != 'does'} - {None}
+            if len(less) == 1 and min(less)[1] == fluent(n):
+                out[n.node_id] = min(less)[0]
+    return out
+
+
 def _variables_in(term):
     if isinstance(term, tuple):
         return set().union(*(_variables_in(x) for x in term[1:]))
@@ -1590,7 +1609,9 @@ def join_frames(groups, nodes, setup):
     least one of that fluent's, and no statement about a single move."""
     from lgref.identify import v2
     by, setup = {n.node_id: n for n in nodes}, set(setup)
-    shared = shared_rules(v2.action_families(nodes), nodes) | set(reactions(nodes))
+    families = v2.action_families(nodes)
+    shared = shared_rules(families, nodes)
+    shared |= set(with_one_more(families, shared, nodes)) | set(reactions(nodes))
     keys = v2.rule_keys(nodes, exclusions=True, parts=True)
     groups = [set(g) for g in groups]
     for f in sorted({fluent(by[s]) for s in shared}):

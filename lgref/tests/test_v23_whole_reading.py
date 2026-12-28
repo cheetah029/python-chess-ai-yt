@@ -95,3 +95,36 @@ def test_the_order_and_the_names_do_not_matter():
     assert groups(other, turned) == first
     rules = {i for i, line in enumerate(lines) if line.startswith('next(armed')}
     assert any(rules <= g for g in first)
+
+
+FOLLOW = 'next(moved(Y)) :- does(P, KIND(X, Y))'
+ARRIVE = [9, 10, 11, 12]            # `at` in _game: a family of its own, in every one of these
+
+
+def _more(text):
+    from lgref.identify import v2
+    with v23_order.scope():
+        nodes = v23_order.ranked_nodes(parse_infix(text))
+        families = v2.action_families(nodes)
+        shared = v23_order.shared_rules(families, nodes)
+        more = v23_order.with_one_more(families, shared, nodes)
+        assert set(more.values()) <= {families[s] for s in shared}
+        at = {n.node_id: n.index for n in nodes}
+        return sorted(at[s] for s in shared), sorted(at[s] for s in more)
+
+
+def test_the_same_rule_with_one_more_condition_belongs_to_the_family():
+    """Royal Chess's last-moved mark: six kinds of turn, and the plain move unless the piece is the boulder."""
+    text = _game(FOLLOW) + '\nheavy(1)\nnext(moved(Y)) :- does(P, wait(X, Y)) & ~heavy(X)'
+    last = text.count('\n')
+    shared, more = _more(text)
+    assert shared == ARRIVE + [13, 14, 15] and more == [last]
+
+
+def test_not_with_two_more_conditions_or_for_another_fact_or_without_a_family():
+    two = _game(FOLLOW) + '\nheavy(1)\nnext(moved(Y)) :- does(P, wait(X, Y)) & ~heavy(X) & ~heavy(Y)'
+    assert _more(two)[1] == []
+    other = _game(FOLLOW) + '\nheavy(1)\nnext(seen(Y)) :- does(P, wait(X, Y)) & ~heavy(X)'
+    assert _more(other)[1] == []
+    few = _game(FOLLOW, kinds=KINDS[:2]) + '\nheavy(1)\nnext(moved(Y)) :- does(P, wait(X, Y)) & ~heavy(X)'
+    assert _more(few) == (ARRIVE, [])
