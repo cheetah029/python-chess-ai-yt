@@ -43,8 +43,8 @@ Royal Chess's valid description forward took 5 s per position. For small
 games forward is faster (up to 500 times), so nothing changes for them.
 The answers are the same either way; MANY only decides the speed. Asked
 from the top, a relation that uses itself goes one call deeper for each
-link of a chain; if that ever gets too deep, the description runs
-forward for good, slower but without the calls.
+link of a chain; if that ever gets too deep, or goes round in a circle,
+the description runs forward for good, slower but without the calls.
 
 WHAT IT REFUSES. A description using `=` or nesting `knows` raises
 `Unsupported` while compiling, and `GGPGame` then keeps the resolver.
@@ -79,6 +79,12 @@ MANY = 50000
 
 class _TooMany(Exception):
     """Running forward gave more than MANY facts."""
+
+
+class _Circle(Exception):
+    """A relation that is asked only because it is a product asked itself.
+    Going round is right but may take exponential time, because no answer
+    inside the circle can be kept; forward it is quick."""
 
 
 class Unsupported(Exception):
@@ -505,6 +511,8 @@ class _Bound:
             return found
         at = self.active.get(key)
         if at is not None:
+            if pred in self.program.extra:
+                raise _Circle
             self.lows[-1] = min(self.lows[-1], at)
             self.reentered.add(key)
             return self.partial[key]
@@ -638,6 +646,8 @@ class Program:
         for _h, b in raw:
             _refuse_unsupported(b)
         self.demand = self._find_demand(raw, products)
+        #: asked for only because of `products`
+        self.extra = self.demand - self._find_demand(raw) if products else _EMPTY
         self.demand_rules = {}
         for h, b in raw:
             if _pred(h) in self.demand:
@@ -828,13 +838,13 @@ class Program:
     def _made(self, make):
         """What `make` gives, in the way of running that can give it:
         forward; with products on demand if that is more than MANY
-        facts; forward for good if asking goes too deep."""
+        facts; forward for good if asking goes too deep or round."""
         while True:
             try:
                 return make()
             except _TooMany:
                 self.__init__(*self._source, products=True)
-            except RecursionError:
+            except (RecursionError, _Circle):
                 if not self.products:
                     raise
                 self.__init__(*self._source, forward=True)

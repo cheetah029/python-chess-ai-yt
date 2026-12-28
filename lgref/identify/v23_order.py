@@ -319,6 +319,11 @@ def join_mirrors(parts, nodes):
     return list(images.values())
 
 
+#: Above so many parts of a term its arguments are paired by a matching algorithm instead of trying all sets of them. Both give
+#: the same numbers; this one only decides the time.
+PAIRED = 12
+
+
 @functools.lru_cache(maxsize=None)
 def _agreement(a, b):
     """(agreeing leaves, all leaves) of two terms: the same name, or a variable in both. Two terms of one name are compared
@@ -328,6 +333,13 @@ def _agreement(a, b):
         if a[0] == b[0] or len(a) == 2:
             pairs = [_agreement(x, y) for x, y in zip(a, b)]
             return sum(p for p, _ in pairs), sum(q for _, q in pairs)
+        if len(a) > PAIRED:
+            import networkx as nx
+            ways = {(i, len(a) + k): _agreement(x, y) for i, x in enumerate(a[1:]) for k, y in enumerate(b[1:])}
+            most, net = 1 + sum(q for _p, q in ways.values()), nx.Graph()
+            net.add_weighted_edges_from((i, k, p * most - q) for (i, k), (p, q) in ways.items())
+            pairs = [ways[min(e), max(e)] for e in nx.max_weight_matching(net, maxcardinality=True)]
+            return sum(p for p, _ in pairs), 1 + sum(q for _, q in pairs)
         best = {0: (0, 0)}                      # {arguments of b already paired: the best (agreeing, -leaves)}
         for x in a[1:]:
             after = {}
@@ -637,8 +649,8 @@ def permissions(forms):
     valid GDL must when the move is not made; that says nothing about the rule, and is not read. Any other use, as in
     `stuck(P) :- role(P) & ~possible(P, step(1))` or `can(P) :- possible(P, step(X))`, asks what is allowed, and is read as `legal`.
 
-    A relation is read so only if one `legal` rule hands its player and its move, two variables, to it and to no other
-    such relation, has another condition too, and every statement of the relation is a rule about one kind of move.
+    A relation is read so only if one `legal` rule hands its player and its move, two variables, in either order, to it and to
+    no other such relation, has another condition too, and every statement of the relation is a rule about one kind of move.
     Without another condition the relation is seen through already (`v23`, rule 1). That `legal` rule itself takes no
     part if a relation it asks is defined: it goes to what rules moves out, the relations under `~`, or if there are none
     to the other relations it asks (`with_handed`); never to the list of the players or to the ending."""
@@ -648,11 +660,19 @@ def permissions(forms):
     def heads(q):
         return [i for i, f in enumerate(forms) if name(f[1] if f[0] == '<=' else f) == q]
 
-    def listed(q):
+    def listed(q, at):
+        """Whether every statement of `q` is a rule about one kind of move, its argument number `at`."""
         mine = heads(q)
-        return bool(mine) and not any(forms[i][0] != '<=' or isinstance(forms[i][1][2], str)
-                                      and forms[i][1][2].startswith('?') for i in mine)
-    bridges, used = {}, collections.Counter(
+        return bool(mine) and not any(forms[i][0] != '<=' or isinstance(forms[i][1][at], str)
+                                      and forms[i][1][at].startswith('?') for i in mine)
+
+    def turned(term):
+        """`term` with the player first in every relation of `back`, which have the move first."""
+        if not isinstance(term, tuple):
+            return term
+        parts = tuple(turned(x) for x in term[1:])
+        return (term[0],) + (parts[::-1] if term[0] in back else parts)
+    bridges, back, used = {}, set(), collections.Counter(
         x for f in forms if f[0] == '<=' and name(f[1]) == 'legal' for g in f[2:] for x in _atoms_in((g,), set()))
     for i, f in enumerate(forms):
         if f[0] != '<=' or name(f[1]) != 'legal' or len(f) < 4:
@@ -660,9 +680,13 @@ def permissions(forms):
         who, move = f[1][1:]
         if not all(isinstance(x, str) and x.startswith('?') for x in (who, move)) or who == move:
             continue
-        to = {g[0] for g in f[2:] if g[1:] == (who, move) and g[0].startswith('r:') and used[g[0]] == 1 and listed(g[0])}
+        to = {(g[0], g[1] == move) for g in f[2:] if g[1:] in ((who, move), (move, who)) and g[0].startswith('r:')
+              and used[g[0]] == 1 and listed(g[0], g.index(move, 1))}
         if len(to) == 1:
-            bridges[i] = to.pop()
+            ((bridges[i], move_first),) = to
+            if move_first:
+                back.add(bridges[i])
+    forms = [turned(f) for f in forms] if back else forms
     lists, home = set(bridges.values()), {}
 
     def asks(g):
@@ -2263,19 +2287,26 @@ def range_tables(nodes):
 
 
 def lone_records(nodes, groups):
-    """A `next` rule alone in its group, whose fluent only one group reads, joins that group: "remember the last move"
-    belongs with "no move may be repeated". The other way round, a lone statement goes to the group that changes what it
-    reads, is `v23_lone.place_lone`. Decided on the groups as given; a rule whose only readers are alone too stays."""
-    by, out = {n.node_id: n for n in nodes}, {g: g for g in groups}
-    for g in groups:
+    """Piece 26: a `next` rule alone in its group, whose fluent only one group reads, joins that group: "remember the last
+    move" belongs with "no move may be repeated", also if that is a single statement so far. The other way round, a lone
+    statement goes to the group that changes what it reads, is `v23_lone.place_lone`. A rule that reads any fact
+    whatever, such as `next(F) :- true(F) & ~gone(F)`, says nothing about this one and does not count as a reader.
+    Decided on the groups as given: where several join, all that hang together are one group."""
+    by, groups = {n.node_id: n for n in nodes}, [frozenset(g) for g in groups]
+    join = {}
+    for k, g in enumerate(groups):
         (s, *more) = g
-        if more or s not in by or by[s].head_kind != 'fluent_write':
-            continue
-        to = [h for h in groups if h != g and any(by[x].fluents_read & by[s].fluents_written for x in h if x in by)]
-        if len(to) == 1 and len(to[0]) > 1:
-            out[to[0]] |= g
-            del out[g]
-    return list(out.values())
+        if not more and s in by and by[s].head_kind == 'fluent_write':
+            to = [h for h, x in enumerate(groups) if h != k and any(
+                by[r].fluents_read & by[s].fluents_written for r in x if r in by)]
+            if len(to) == 1:
+                join[k] = to[0]
+    whole = {k: {k} for k in range(len(groups))}
+    for a, b in join.items():
+        both = whole[a] | whole[b]
+        for k in both:
+            whole[k] = both
+    return [frozenset().union(*(groups[k] for k in part)) for part in {frozenset(p): None for p in whole.values()}]
 
 
 def messages(nodes, groups):

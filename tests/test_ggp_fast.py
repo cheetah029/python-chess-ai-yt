@@ -480,3 +480,13 @@ def test_the_unchanging_relations_may_be_many_too(monkeypatch):
                       'legal(a,go(X)) :- three(X,X,X)', 0, monkeypatch)
     game._program.static()
     assert len(game.legal_moves('a')) == 3
+
+
+def test_a_product_that_goes_round_in_a_circle_runs_forward(monkeypatch):
+    """No answer inside a circle can be kept, so asking took exponential time: on this grid of 64 it did not return."""
+    cells = [(x, y) for x in range(8) for y in range(8)]
+    near = '\n'.join('near(c%d%d,c%d%d)' % (*a, *b) for a in cells for b in cells if abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1)
+    text = BASE + near + ('\nterminal :- ~true(s)\njoined(P,X,Y) :- role(P) & near(X,Y) & true(s)\njoined(P,X,Y) :- near(X,Z) & joined(P,Z,Y)\n'
+                          'legal(P,go(X,Y)) :- joined(P,X,Y)')
+    game = _with_many(text, 0, monkeypatch)
+    assert len(game.legal_moves('a')) == 64 * 64 and not game._program.products
