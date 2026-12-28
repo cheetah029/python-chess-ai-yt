@@ -190,20 +190,13 @@ AMENDMENT = {
         limits='found by a screen of 186 alternatives; adopted by a rule written before the new-games scores and the '
         'blind review. Royal Chess was looked at. For rules most moves share see o_shared_rules'),
     'choice:o_shared_rules': _d(
-        V, ((O, 'shared_rules'), (O, 'fluent')),
+        V, ((O, 'shared_rules'), (O, 'fluent'), (O, '_all_moves'), (O, '_made')),
         'the exception to the rule above: a family of `next` rules for one fluent keeps its statements when at least '
         'FAMILY_MOVES (3) moves and more than half of all moves share it and it holds all those moves do to that fluent',
-        ['2 or 4 moves', 'a third of the moves, all of them, or no share', 'any family most moves share',
+        ['2 or 4 moves', 'a third of the moves, all of them, or no share', 'any family most moves share', 'all forms of a fluent together, '
+         'the move hidden wherever it stands (five forms, refused after five reviews: opposite effects in one group)',
          'also families of helpers', 'all families of a fluent judged together'],
         record=SCREEN, limits='no development game has such a family: it rests on Royal Chess'),
-    'choice:o_alike_for_most': _d(
-        V, ((O, 'alike_for_most'), (O, '_all_moves'), (O, '_made'), (O, '_hide'), (O, '_reads_through')),
-        'the same rule for at least FAMILY_MOVES (3) moves and more than half of them is one rule also where it names its move twice and '
-        'in several forms, if no rule for that fluent that needs a move reads the fluent',
-        ['each move keeps what it sets off (until 2026-12-28)', 'whatever most moves change that they do not name (three forms, each refused '
-         'after a review: homestead 54 statements in one group; the effects of all moves in one group where pieces are constants, cards are '
-         'drawn or dice thrown)', 'without holding everything those moves do to the fluent ("the old square empties" apart from its move)'],
-        record=NEW, limits='found on Royal Chess and rests on it: no development game and none of the eight new games has such a rule'),
     'choice:o_with_one_more': _d(
         V, ((O, 'with_one_more'),),
         'a `next` rule for one more move, alike but for one more condition, belongs to the shared rule',

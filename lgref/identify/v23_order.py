@@ -118,8 +118,6 @@ docs/paper-a/runs/unexamined/):
 24. Moves that are listed first, of which some are then ruled out, are read as permissions (`permissions`).
 25. What the players are told (`sees`), said by two rules or more, is one group (`messages`).
 26. A rule left alone that records something joins the one group that reads it (`lone_records`).
-27. The same rule for most moves is one rule of the game also where it names its move twice, and in several forms, such as what
-   arms a bishop (`alike_for_most`). No development game has such a rule: like the exception in piece 11, this rests on Royal Chess.
 Pieces 16 and 17, and `join_endings`, see through mere names (`_uses`).
 
 A statement may be in several groups: one that was taken out of the grouping and is needed equally by two of them is put
@@ -1575,93 +1573,11 @@ def _made(node):
     return out
 
 
-def _reads_through(nodes):
-    """{statement: the fluents it reads, itself or through the helpers it uses}."""
-    reads, calls, defs = {}, {}, collections.defaultdict(list)
-    for n in nodes:
-        reads[n.node_id] = {f if isinstance(f, str) else f[0] for f in n.fluents_read}
-        calls[n.node_id] = set(n.body_predicates)
-        if n.head_kind == 'derived' and n.head_predicate:
-            defs[n.head_predicate].append(n.node_id)
-    out = {}
-    for s in reads:
-        found, seen, todo = set(reads[s]), set(), list(calls[s])
-        while todo:
-            name = todo.pop()
-            if name not in seen:
-                seen.add(name)
-                for d in defs.get(name, ()):
-                    found |= reads[d]
-                    todo.extend(calls[d])
-        out[s] = found
-    return out
-
-
 def _all_moves(nodes):
     """The names of the game's moves: those a `legal` rule names, and those that some rule needs to be made (a permission may be
     handed on by helpers, and then no `legal` rule names a move)."""
     return {n.action_type for n in nodes if n.head_kind == 'legal' and n.action_type} | {
         d[2] if isinstance(d[2], str) else d[2][0] for n in nodes if isinstance(n.raw, tuple) for d in _made(n)}
-
-
-def _hide(term, move):
-    """`term` with `move` replaced by one placeholder wherever it stands as a whole."""
-    if term == move:
-        return '<ACTION>'
-    return (term[0],) + tuple(_hide(x, move) for x in term[1:]) if isinstance(term, tuple) else term
-
-
-def alike_for_most(nodes):
-    """Piece 27: {statement: its family}. The same rule for most kinds of move is a rule of the game (piece 11). `shared_rules` sees
-    that only where the rules are alike once the move they need is hidden; but "a move along its diagonal arms a bishop,
-    unless that move captures the bishop" names its move twice, and is written for bishops and for queens as bishops. So
-    here the move is hidden wherever it stands, and all forms of one fluent are judged together. The family is the `next` rules for one
-    fluent that are alike for two moves or more, or would be but for one condition more (`with_one_more`), if
-    - each of them names its move a second time. Without that, forms are never put together: "unlocking opens the door" and "slamming
-      shuts it" are what two pairs of moves do, and no rule of the game;
-    - at least FAMILY_MOVES moves and more than half of the game's moves have one, and it holds everything those moves do to that
-      fluent, as in `shared_rules`: "the old square empties" is no rule of its own beside "a king arrives";
-    - no rule for that fluent that needs a move to be made reads the fluent, itself or through a helper. What stands on
-      a square, or how much somebody has, is changed by each move in its own way, and its rules read what was there;
-      rules by which the fact just stays are not asked.
-    A card drawn from the pile and one taken from the table are two moves' effects, and so are a king that arrives and a pawn
-    that arrives: those rules are not alike."""
-    from lgref.identify import v2
-    moves, rules, out, reads = _all_moves(nodes), collections.defaultdict(list), {}, None
-    for n in nodes:
-        made = _made(n) if fluent(n) else ()
-        if made and ('true', n.raw[1][1]) not in n.raw[2:]:
-            rules[fluent(n)].append((n, {d[2] if isinstance(d[2], str) else d[2][0] for d in made}, made[0][2]))
-
-    def again(n, move):
-        """Whether the rule names its move also outside `does`."""
-        def has(term):
-            return term == move or isinstance(term, tuple) and term[0] != 'does' and any(map(has, term[1:]))
-        return isinstance(move, tuple) and any(map(has, n.raw[2:]))
-    for name, mine in rules.items():
-        if len(set().union(*(does for _n, does, _m in mine))) < FAMILY_MOVES:
-            continue
-
-        def form(raw, move):
-            raw = _hide(raw, move) if isinstance(move, tuple) else v2._any_action(raw)
-            return repr(canonical_body(raw[1], raw[2:]))
-        forms = collections.defaultdict(set)
-        for n, does, move in mine:
-            if len(does) == 1:
-                forms[form(n.raw, move)] |= does
-        if not all(again(n, move) for n, _does, move in mine):
-            continue
-        shared = {f for f, does in forms.items() if len(does) > 1}
-        family = {n.node_id: does for n, does, move in mine if len(does) == 1 and (form(n.raw, move) in shared or any(
-            form(n.raw[:k] + n.raw[k + 1:], move) in shared for k in range(2, len(n.raw)) if n.raw[k][0] != 'does'))}
-        read = set().union(*family.values())
-        if len(read) < FAMILY_MOVES or 2 * len(read) <= len(moves) or any(does & read for n, does, _m in mine if n.node_id not in family):
-            continue
-        reads = reads or _reads_through(nodes)
-        if not any(name in reads[n.node_id] for n, _d, _m in mine):
-            key = (v2.FAMILY + 'most moves ' + min(family), None)
-            out.update({s: key for s in family})
-    return out
 
 
 def join_frames(groups, nodes, setup):
@@ -1671,7 +1587,7 @@ def join_frames(groups, nodes, setup):
     by, setup = {n.node_id: n for n in nodes}, set(setup)
     families = v2.action_families(nodes)
     shared = shared_rules(families, nodes)
-    shared |= set(with_one_more(families, shared, nodes)) | set(alike_for_most(nodes))
+    shared |= set(with_one_more(families, shared, nodes))
     keys = v2.rule_keys(nodes, exclusions=True, parts=True)
     groups = [set(g) for g in groups]
     for f in sorted({fluent(by[s]) for s in shared}):

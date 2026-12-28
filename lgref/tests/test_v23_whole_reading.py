@@ -1,4 +1,7 @@
-"""What three blind readers of all of Royal Chess's groups found on 2026-12-28 (piece 27, and two gaps of piece 16)."""
+"""What blind readers of all of Royal Chess's groups found on 2026-12-28: gaps of pieces 11, 12 and 16.
+
+A further piece ("what most moves set off is one rule", for what arms a bishop) was tried in five forms and dropped: each review found
+ordinary games in which it put the effects of different moves together. Those games are kept here."""
 import pytest
 
 from ggp.infix import parse_infix
@@ -12,17 +15,6 @@ def _nodes(text):
     return clauses.normalize(parse_infix(text))
 
 
-def _alike(text):
-    """(the statements that the same rule for most moves takes in, how many families), without the sample game's own `at`: a piece
-    arrives in the same way with every move, which is such a rule too (piece 11)."""
-    lines = [line for line in text.split('\n') if line.strip()]
-    with v23_order.scope():
-        nodes = v23_order.ranked_nodes(parse_infix(text))
-        got = {n.node_id: k for n in nodes for k in [v23_order.alike_for_most(nodes).get(n.node_id)]
-               if k and not lines[n.index].startswith('next(at(')}
-        return sorted(n.index for n in nodes if n.node_id in got), len(set(got.values()))
-
-
 def _game(armed, kinds=KINDS, legal=KINDS + ('wait',)):
     """A board game whose moves arm a guard on another square; `armed`: the rule for one kind of move."""
     return '\n'.join(['role(p)', 'role(q)', 'init(at(1, p))', 'line(1, 2)', 'line(2, 1)']
@@ -34,28 +26,6 @@ def _game(armed, kinds=KINDS, legal=KINDS + ('wait',)):
 
 ARM = 'next(armed(G, Y)) :- does(P, KIND(X, Y)) & true(at(G, Q)) & line(G, X) & ~hit(G, KIND(X, Y))\n' \
       'hit(G, KIND(X, G)) :- does(P, KIND(X, G))'
-
-
-def test_what_most_moves_set_off_elsewhere_is_one_family():
-    where, families = _alike(_game(ARM))
-    assert len(where) == 3 and families == 1
-    where, families = _alike(_game(ARM + '\nnext(armed(G, Y)) :- does(P, KIND(X, Y)) & chief(G) & line(G, Y) & ~hit(G, KIND(X, Y))') + '\nchief(1)')
-    assert len(where) == 6 and families == 1            # two forms for each move: still one
-
-
-def test_not_if_too_few_moves_do_it():
-    assert _alike(_game(ARM, kinds=KINDS[:2])) == ([], 0)                                     # two moves
-    assert _alike(_game(ARM, legal=KINDS + ('wait', 'rest', 'pray'))) == ([], 0)              # three of six are not most
-
-
-def test_not_what_the_move_itself_names_or_what_is_kept_or_counted():
-    # the same for most moves without naming the move twice is for `shared_rules`
-    assert _alike(_game('next(mark(Y)) :- does(P, KIND(X, Y))')) == ([], 0)
-    assert _alike(_game('next(gold(P, M)) :- does(P, KIND(X, Y)) & true(gold(P, N)) & line(N, M)')) == ([], 0)
-    assert _alike(_game('next(far(G)) :- does(P, KIND(X, Y)) & true(far(G)) & distinct(G, X)')) == ([], 0)
-    # a rule by which it only stays is not asked: the three that arm are the family
-    assert _alike(_game(ARM + '\nnext(armed(G, H)) :- does(P, KIND(X, Y)) & true(armed(G, H)) & distinct(G, X)')) == (
-        [13, 16, 19], 1)
 
 
 def _home(text, groups):
@@ -101,8 +71,6 @@ def test_the_order_and_the_names_do_not_matter():
     assert sorted(turned) == list(range(n))
     other = '\n'.join(lines[i] for i in turned).replace('armed', 'ready').replace('step', 'zig')
     assert groups(other, turned) == first
-    rules = {i for i, line in enumerate(lines) if line.startswith('next(armed')}
-    assert any(rules <= g for g in first)
 
 
 FOLLOW = 'next(moved(Y)) :- does(P, KIND(X, Y))'
@@ -138,90 +106,6 @@ def test_not_with_two_more_conditions_or_for_another_fact_or_without_a_family():
     assert _more(few) == (ARRIVE, [])
 
 
-def test_written_out_case_by_case_it_is_still_one():
-    """`case_split`: the rows of a table as rules, so that the armed square is a number and no variable."""
-    cases = '\n'.join('next(armed(%d)) :- does(P, KIND(%d, Y)) & true(at(%d, P)) & ~hit(%d, KIND(%d, Y))' % (g, x, x, g, x) for g, x in ((1, 2), (2, 1)))
-    where, families = _alike(_game(cases + '\nhit(G, KIND(X, G)) :- does(P, KIND(X, G))'))
-    assert len(where) == 6 and families == 1
-
-
-def test_rules_that_only_deny_a_move_are_not_asked_and_do_not_count():
-    keep = '\nshot(G) :- does(P, step(X, G))\n'
-    direct = _game(ARM) + '\nnext(armed(G, H)) :- true(armed(G, H)) & ~does(p, step(1, 2)) & ~does(q, step(1, 2))'
-    through = _game(ARM) + keep + 'next(armed(G, H)) :- true(armed(G, H)) & ~shot(G)'
-    assert len(_alike(direct)[0]) == 3 and len(_alike(through)[0]) == 3
-    none = _game(ARM, kinds=KINDS[:1]) + '\nnext(armed(G, Y)) :- line(G, Y) & ~does(p, jump(1, 2)) & ~does(p, swap(1, 2))'
-    assert _alike(none) == ([], 0)
-
-
-def test_a_rule_that_reads_its_own_fact_through_a_helper_is_none():
-    direct = ARM.replace(' & line(G, X)', ' & line(G, X) & ~true(armed(G, X))')
-    through = ARM.replace(' & line(G, X)', ' & line(G, X) & ~still(G)')
-    assert _alike(_game(direct)) == ([], 0)
-    assert _alike(_game(through) + '\nstill(G) :- true(armed(G, X)) & line(G, X)') == ([], 0)
-    assert len(_alike(_game(through) + '\nstill(G) :- true(at(G, Q)) & line(G, 1)')[0]) == 3
-
-
-def test_what_the_moves_do_themselves_is_none_however_the_pieces_are_named():
-    """The review of 2026-12-28: names that differ from move to move are no other thing."""
-    for effect in ('next(cell(Y, KIND)) :- does(P, KIND(X, Y))', 'next(last(KIND)) :- does(P, KIND(X, Y))',
-                   'next(points(P, KIND)) :- does(P, KIND(X, Y))',
-                   'next(cell(X, e)) :- does(P, KIND(X, Y))\nnext(cell(Y, KIND)) :- does(P, KIND(X, Y))'):
-        text = _game('KEEP').replace('KEEP', '')
-        for k, piece in zip(KINDS, ('king', 'pawn', 'rook')):
-            text += '\n' + effect.replace('(Y, KIND)', '(Y, %s)' % piece).replace('last(KIND)', 'last(%s)' % piece).replace(
-                '(P, KIND))', '(P, %s))' % piece).replace('KIND', k)
-        assert _alike(text) == ([], 0), effect
-    marks = _game('next(quiet(yes)) :- does(P, KIND(X, Y))') + '\nnext(quiet(no)) :- does(P, wait(X, Y))'
-    assert _alike(marks) == ([], 0)
-
-
-def test_written_out_cases_are_judged_together():
-    """The row (1, 1) of a table gives a rule in which the armed square is the one the move names."""
-    near = ((1, 1), (2, 1), (1, 2))
-    text = _game('\n'.join('next(armed(%d)) :- does(P, KIND(%d, Y)) & true(at(%d, Q)) & ~hit(%d, KIND(%d, Y))' % (g, x, g, g, x) for g, x in near)
-                 + '\nhit(G, KIND(X, G)) :- does(P, KIND(X, G))')
-    where, families = _alike(text)
-    assert len(where) == 9 and families == 1
-
-
-def test_facts_of_one_name_and_two_sizes_are_two_kinds():
-    text = _game('next(shot(G)) :- does(P, KIND(X, Y)) & line(G, X)', kinds=KINDS[:2])
-    first = text + '\nnext(shot(Y, yes)) :- does(P, swap(X, Y))'
-    second = text + '\nnext(shot(yes, Y)) :- does(P, swap(X, Y))'
-    assert _alike(first) == _alike(second) == ([], 0)
-
-
-def test_the_moves_are_counted_also_if_no_legal_rule_names_them():
-    six = KINDS + ('wait', 'rest', 'pray')
-    text = _game(ARM, legal=six)
-    handed = text.replace('legal(P, ', 'can(P, ') + '\nlegal(P, M) :- may(P, M)\nmay(P, M) :- can(P, M)'
-    assert _alike(text) == _alike(handed) == ([], 0)
-
-
-def test_a_rule_that_only_keeps_the_fact_is_not_asked():
-    text = _game(ARM) + '\nnext(armed(G, H)) :- does(P, wait(X, Y)) & true(armed(G, H))'
-    where, families = _alike(text)
-    assert len(where) == 3 and families == 1
-
-
-def test_moves_that_do_something_each_in_its_own_way_are_none():
-    """The third review of 2026-12-28: ordinary games in which an earlier form of piece 27 put the effects of all moves together."""
-    ways = {'cards': ('true(top(C))', 'true(shown(C))', 'lucky(C)'), 'men': ('man(P, king, C)', 'man(P, pawn, C)', 'man(P, rook, C)'),
-            'dice': ('true(rolled(C))', 'true(rolled(B)) & bonus(B, C)', 'true(rolled(B)) & double(B, C)')}
-    for name, conditions in ways.items():
-        text = _game('').rstrip()
-        for kind, condition in zip(KINDS, conditions):
-            text += '\nnext(hand(P, C)) :- does(P, %s(X, Y)) & %s' % (kind, condition)
-        assert _alike(text) == ([], 0), name
-    text = _game('').rstrip()
-    for kind, man in zip(KINDS, ('king', 'pawn', 'rook')):
-        for player, colour in (('p', 'white'), ('q', 'black')):
-            text += '\nnext(cell(Y, %s_%s)) :- does(%s, %s(X, Y))\nnext(cell(X, e)) :- does(%s, %s(X, Y))' % (
-                colour, man, player, kind, player, kind)
-    assert _alike(text) == ([], 0)
-
-
 def test_a_bridge_behind_another_name_is_read_like_the_bridge():
     """`next_helper` and `guarded_successor` on a game written with `after`: the family was lost behind the new name."""
     effects = ['after(armed(G), P, %s(X, Y)) :- role(P) & line(Y, X) & true(at(G, Q)) & line(G, X)' % k for k in KINDS]
@@ -234,16 +118,6 @@ def test_a_bridge_behind_another_name_is_read_like_the_bridge():
         nodes = _nodes(text)
         at = {n.node_id: n.index for n in nodes}
         assert any(where <= {at[s] for s in g} for g in methods.run('lgref_v23', nodes).groups), text[-60:]
-
-
-@pytest.mark.parametrize('name, effects', [
-    ('doors', ('open', 'open', 'shut', 'shut')), ('fight', ('guarded', 'guarded', 'bare', 'bare')), ('cards', ('hand', 'hand', 'table', 'table'))])
-def test_opposite_effects_of_pairs_of_moves_are_no_rule_of_the_game(name, effects):
-    """The fourth review: "unlocking opens it" and "slamming shuts it" were put together, because two moves share each."""
-    text = _game('').rstrip()
-    for kind, effect in zip(KINDS + ('wait',), effects):
-        text += '\nnext(%s(Y, %s)) :- does(P, %s(X, Y))' % (name, effect, kind)
-    assert _alike(text) == ([], 0)
 
 
 def _views(text):
@@ -296,3 +170,22 @@ def test_pieces_are_joined_again_only_below_their_own_limit():
     assert joined(10, 15) == [10, 15] and joined(12, 17) == [12, 17]            # 25 and 29 were joined before
     # of a chain that would be too large the join that brings the most is left out: 19 comes along with the 4
     assert joined(19, 4, 20) == [20, 23]
+
+
+OPPOSITE = {'doors': ('open', 'open', 'shut', 'shut'), 'spells': ('burning', 'burning', 'frozen', 'frozen'), 'cards': ('hand', 'hand', 'table', 'table')}
+
+
+@pytest.mark.parametrize('name', sorted(OPPOSITE))
+@pytest.mark.parametrize('twice', (False, True))
+def test_opposite_effects_stay_with_their_moves(name, twice):
+    text = 'role(p)\nrole(q)\nthing(1)\nthing(2)\nproof(1, 2)'
+    for kind, effect in zip(('one', 'two', 'three', 'four'), OPPOSITE[name]):
+        text += '\nlegal(P, %s(T)) :- role(P) & thing(T) & true(ready(%s))\nnext(%s(T, %s)) :- does(P, %s(T))%s' % (
+            kind, kind, name, effect, kind, ' & ~safe(T, %s(T))' % kind if twice else '')
+        text += '\nsafe(T, %s(T)) :- thing(T) & proof(T, T)' % kind if twice else ''
+    text += '\nterminal :- true(%s(1, %s))\ngoal(P, 100) :- role(P)' % (name, OPPOSITE[name][0])
+    nodes, lines = _nodes(text), text.split('\n')
+    at = {n.node_id: n.index for n in nodes}
+    for g in methods.run('lgref_v23', nodes).groups:
+        effects = {lines[at[s]].split(')) :-')[0].split(', ')[-1] for s in g if lines[at[s]].startswith('next(%s' % name)}
+        assert len(effects) < 2, sorted(lines[at[s]] for s in g)

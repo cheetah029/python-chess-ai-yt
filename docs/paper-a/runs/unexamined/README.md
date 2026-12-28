@@ -218,7 +218,8 @@ Haiku) read two whole groupings side by side, told nothing about versions: V2.3 
 | version | groups | right pairs | wrong pairs | pair F1 | rules only |
 |---|---|---|---|---|---|
 | V2.3 before these repairs (3a4bb62) | 74 | 6,364 | 1,384 | .344 | .385 |
-| V2.3 with them (923d581) | 76 | 6,453 | 985 | .352 | .401 |
+| V2.3 with the first repairs, piece 27 included (923d581) | 76 | 6,453 | 985 | .352 | .401 |
+| **V2.3, final** | @@ROYAL@@ |
 | 12k | 41 | 7,101 | 5,100 | .343 | .287 |
 | C3F | 40 | 7,117 | 5,612 | .339 | .279 |
 | V2.2 | 31 | 9,951 | 19,093 | .341 | .252 |
@@ -234,7 +235,7 @@ versions, as said below.
 earlier readings, group by group, had found none. Causes and repairs:
 
 - six groups: what arms the bishop's reactive capture stood with each kind of turn that does it, in 14 rules, while the queen's form and royal status had groups of their
-  own. `shared_rules` asks that such rules look alike, and these name their own move in a second condition. Piece 27 (`alike_for_most`);
+  own. `shared_rules` asks that such rules look alike, and these name their own move in a second condition. Not repaired, see below;
 - the king's step stood with the list of files: `strangers_home` sent it to "the table it uses", which only a part of it uses;
 - `between_rank` stood with the knight's step, which does not use it: a table had no way out of a group in which nothing uses it (named by two readers, not by a majority as mixed);
 - the mark of what moved last was a rule for six kinds of turn, and the plain move's own, with one more condition, stood elsewhere (`with_one_more`);
@@ -245,13 +246,13 @@ earlier readings, group by group, had found none. Causes and repairs:
   mixed by two readers, and the one of 25 was** (one of the two objections, called mild, is about the `legal` line that the old group has too). It was adopted all the same, because the old
   grouping fails the same test with three votes. 0 of the 1,620 development runs change, but only peg_solitaire reaches this step at all, so this rests on Royal Chess alone;
 
-**Three forms of piece 27 were refused, and a more modest one kept.** The first idea was: whatever most moves change that they do not name is one rule. One form took rules that count
-something up (54 statements of homestead in one group). Three independent reviews in a row then found games in which the others were wrong: a small table written out, or
-the move denied directly, dissolved the family; with pieces written as constants, cards drawn from different piles, dice results or an auction, the ordinary effects of all moves became one group. No
-development game would have shown this. Kept is the approved idea of piece 11, the same rule for most moves, with one blind spot removed: the move is hidden wherever the rule
-names it, not only once, and all forms of one fluent are judged together (`alike_for_most`). Every counterexample is a test now (`test_v23_whole_reading.py`).
+**A piece for the bishop's arming (27) was tried in five forms and dropped.** "Whatever most moves change that they do not name is one rule" took rules that count something up (54 statements of homestead in one group); then a small
+table written out, or the move denied directly, dissolved the family; then the ordinary effects of all moves became one group where pieces are written as constants, cards are drawn from different piles, or
+dice are thrown. "The same rule for most moves, wherever it names its move" pooled opposite effects (unlocking opens, slamming shuts); so did its last form, only where every rule names its move
+twice (spells with a table of resistance, and Royal Chess's own way of writing). Five independent reviews found this, no development game would have. The games are tests now
+(`test_v23_whole_reading.py`). **So the six groups stay as they were**, and two of three readers call them mixed: what arms a bishop stands with each kind of turn that does it.
 
-**Second reading**, three new readers, V2.3 before and after (923d581): all three preferred the repaired one (8, 8, 8 against 6, 6, 7); none of its 76 groups has two votes as mixed,
+**Second reading**, three new readers, V2.3 before and after (923d581, still with piece 27): all three preferred the repaired one (8, 8, 8 against 6, 6, 7); none of its 76 groups has two votes as mixed,
 four of the old ones had. (.agents/final_check/readers, readers2: rules written first.) These repairs were found on Royal Chess and rest on it: no development game and none of the eight new
 games changes its groups.
 
