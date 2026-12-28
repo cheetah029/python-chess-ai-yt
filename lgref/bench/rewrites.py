@@ -121,10 +121,27 @@ def _ordinary(goal, helper_names):
             and name is not None)
 
 
+def _limited(form, chosen, again):
+    """Whether GDL's limit on recursion still holds when the conditions `chosen` of a rule go into a helper, `again` being
+    those by which the rule asks its own relation again: each of their arguments must be without variables, an argument
+    of the new rule's head, or an argument of another condition beside it that is no part of the circle (2026-12-28)."""
+    head, body = _head(form), _body(form)
+    def args(goals):
+        return {a for g in goals if isinstance(g, tuple) and g[0] not in ('not', 'or', 'and', 'distinct') for a in g[1:]}
+    rest = [i for i in range(len(body)) if i not in chosen]
+    outside = _variables((head,) + tuple(body[i] for i in rest))
+    call = _variables(tuple(body[i] for i in chosen)) & outside
+    inner = call | args([body[i] for i in chosen if i not in again])
+    outer = args([head]) | args([body[i] for i in rest if i not in again])
+    asks = [a for i in chosen if i in again for a in body[i][1:] if _variables(a)]
+    left = [a for i in rest if i in again for a in body[i][1:] if _variables(a)]
+    return set(asks) <= inner and call | set(left) <= outer
+
+
 def extract(forms, seed=0):
     names = set(helpers(forms))
     taken = {_name(_head(f)) for f in forms}
-    out, provenance, counter = [], {}, 0
+    out, provenance, counter, deps = [], {}, 0, _dependencies(forms)
     for index, form in enumerate(forms):
         body = _body(form)
         picks = [i for i, g in enumerate(body) if _ordinary(g, names)]
@@ -133,6 +150,14 @@ def extract(forms, seed=0):
             out.append(form)
             continue
         chosen = picks[-2:]
+        again = {i for i in picks if _name(_head(form)) in {_name(body[i])} | _reached(_name(body[i]), deps)}
+        if again & set(chosen) and not _limited(form, chosen, again):
+            picks = [i for i in picks if i not in again]
+            if len(picks) < 3:
+                provenance[len(out)] = {index}
+                out.append(form)
+                continue
+            chosen = picks[-2:]
         moved = [body[i] for i in chosen]
         rest = [g for i, g in enumerate(body) if i not in chosen]
         elsewhere = _variables(_head(form))
@@ -283,7 +308,9 @@ def inline(forms, seed=0):
         out.append(new)
     # A helper with no caller left was inlined everywhere; one still
     # called (from a form whose unification failed) must stay.
-    called = set()
+    # So must one that `knows` asks about: "she knows that he is clean"
+    # is no call that a body could replace (2026-12-28).
+    called = _known_names(forms)
     for form in out:
         for goal in _body(form):
             _collect_names(goal, called)
@@ -292,6 +319,22 @@ def inline(forms, seed=0):
             provenance[len(out)] = {index}
             out.append(forms[index])
     return out, provenance
+
+
+def _known_names(forms):
+    """The relations that a `knows` is about."""
+    out = set()
+
+    def walk(term):
+        if isinstance(term, tuple) and term:
+            if term[0] == 'knows' and len(term) > 1:
+                _collect_names(term[-1], out)
+            for child in term[1:]:
+                walk(child)
+    for form in forms:
+        for goal in _body(form):
+            walk(goal)
+    return out
 
 
 def _collect_names(term, out):
@@ -375,6 +418,8 @@ def permute(forms, seed=0):
         if isinstance(term, tuple) and term:
             if term[0] in ('not', 'or', 'and'):
                 return (term[0],) + tuple(literal(t) for t in term[1:])
+            if term[0] == 'knows' and len(term) > 1:        # what is known is asked too (2026-12-28)
+                return term[:-1] + (literal(term[-1]),)
             if term[0] in names and len(term) > 2:
                 args = list(term[1:])
                 return (term[0],) + tuple(args[1:] + args[:1])
@@ -701,6 +746,8 @@ def permute_does(forms, seed=0):
         if isinstance(term, tuple) and term:
             if term[0] in ('not', 'or', 'and'):
                 return (term[0],) + tuple(literal(t) for t in term[1:])
+            if term[0] == 'knows' and len(term) > 1:        # what is known is asked too (2026-12-28)
+                return term[:-1] + (literal(term[-1]),)
             if term[0] in names and len(term) > 2:
                 return (term[0],) + tuple(reversed(term[1:]))
         return term
@@ -894,6 +941,17 @@ def _dependencies(forms):
         for goal in _body(form):
             _collect_names(goal, found)
     return deps
+
+
+def _reached(start, deps):
+    """Every name that `start` uses, directly or through others."""
+    seen, todo = set(), list(deps.get(start, ()))
+    while todo:
+        name = todo.pop()
+        if name not in seen:
+            seen.add(name)
+            todo.extend(deps.get(name, ()))
+    return seen
 
 
 def _reaches(start, goal, deps):
