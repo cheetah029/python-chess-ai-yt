@@ -132,3 +132,12 @@ def test_rows():
     rows = M.meaning_rows('nim', ['lgref_v23'], seeds=(0, 1), names=['value_facts', 'no_blanks'])
     assert [(r['rewrite'], r.get('seed'), 'f1' in r) for r in rows] == [
         ('value_facts', 0, True), ('value_facts', 1, True), ('no_blanks', None, False)]
+
+
+def test_what_stays_is_not_spread_where_the_move_does_not_name_who():
+    """Review 24: `leaves(P)` says who moved, which the move itself does not; that crashed."""
+    from ggp.infix import parse_infix
+    from lgref.bench import meaning_rewrites
+    forms = parse_infix('role(ann)\nlegal(P,walk(Y)) :- role(P) & place(Y)\nplace(a)\nnext(at(P,Y)) :- does(P,walk(Y))\n'
+                        'next(at(P,X)) :- true(at(P,X)) & ~leaves(P)\nleaves(P) :- does(P,walk(Y))\n')
+    assert list(meaning_rewrites.FUNCTIONS['spread_keep'](forms, {})) == []

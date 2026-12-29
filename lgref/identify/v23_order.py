@@ -1618,12 +1618,43 @@ def shared_rules(families, nodes):
     return out
 
 
+def _states_read(term, no=False):
+    """[(fluent, whether it is under `not`)] of a condition or a list of them."""
+    if not isinstance(term, tuple):
+        return []
+    if term and term[0] == 'true' and len(term) == 2:
+        return [(term[1] if isinstance(term[1], str) else term[1][0], no)]
+    return [x for t in term for x in _states_read(t, no or term[0] == 'not')]
+
+
+def _facts_behind(nodes):
+    """A function that gives the facts a rule reads, also through helpers: what one has left "after paying" reads the money."""
+    asked, calls = collections.defaultdict(set), collections.defaultdict(set)
+    for n in nodes:
+        if n.head_kind == 'derived' and n.raw[0] == '<=':
+            asked[_head_name(n.raw)] |= {f for f, _no in _states_read(n.raw[2:])}
+            calls[_head_name(n.raw)] |= {c for t in n.raw[2:] for c, _no in _calls(t)}
+
+    def behind(node):
+        if node.raw[0] != '<=':
+            return set()
+        found, todo, seen = {f for f, _no in _states_read(node.raw[2:])}, [c for t in node.raw[2:] for c, _no in _calls(t)], set()
+        while todo:
+            c = todo.pop()
+            if c not in seen:
+                seen.add(c)
+                found |= asked[c]
+                todo += calls[c]
+        return found
+    return behind
+
+
 def turn_records(nodes):
     """{statement: family} for the rules of each fact that only records the last turn (piece 30, 2026-12-29): they are one
     rule of the game and no part of the moves, as with `shared_rules`, but need not read alike.
 
     Such a fact is made anew by the moves every turn and never stays: every `next` rule for it reads a move it names, and
-    none reads the fact itself, which would keep it or change it (a score, a place). All rules leave the same thing behind:
+    none reads the fact itself, also not through a helper, which would keep it or change it (a score, a place). All rules leave the same thing behind:
     a door that is `open` after one move and `shut` after another is what each move does. And fewer than half of the moves
     that make it can only be made because of it: a piece moves from where it stands. At least FAMILY_MOVES moves and
     more than half of the game's moves make it. In Royal Chess what a turn arms the bishops with is 14 rules for seven moves,
@@ -1655,7 +1686,7 @@ def turn_records(nodes):
                 found |= needs[x]
                 todo += [('', name) for name in calls[x]]
         return found
-    out = {}
+    out, behind = {}, _facts_behind(nodes)
     for name, rules in sets.items():
         read = set().union(*(n.actions_read for n in rules))
         if 2 * sum(name in asked(('move', m)) for m in read) >= len(read):
@@ -1664,7 +1695,7 @@ def turn_records(nodes):
         constants = {tuple(None if isinstance(x, str) and x.startswith('?') else x for x in t[1:])
                      if isinstance(t, tuple) else () for t in said}
         if len(rules) > 1 and len(read) >= FAMILY_MOVES and 2 * len(read) > len(moves) and len(said) == len(rules) \
-                and len(constants) == 1 and all(n.actions_read and name not in {f[2:] for f in n.fluents_read} for n in rules):
+                and len(constants) == 1 and all(n.actions_read and name not in {f[2:] for f in behind(n)} for n in rules):
             out.update({n.node_id: ('last turn ' + name, None) for n in rules})
     return out
 
@@ -2016,16 +2047,19 @@ def one_state(nodes, view, groups):
     """What decides one fact that only holds until the next turn is one rule (2026-12-29): two helpers or more whose users
     all set that fact, spread over several groups with no more than half in any, form a group of their own with all rules that
     set it. When a knight's leap makes it invulnerable is a rule of its own, for the knight and for the queen that moves
-    like one. The fact is made anew by the moves and never stays: no rule that sets it reads it, and each reads a move; what
-    is paid and what is earned stay with buying and selling. All rules leave the same constants behind. Not if a single rule
-    would be left."""
+    like one. The fact only ever forbids something: every rule of the game that reads it reads it under `not`. Money, hit
+    points or a card in the hand are what moves are for, and stay with them. It is made anew by the moves and never stays: each
+    rule that sets it reads a move, and none reads the fact, also not through a helper. All rules leave the same constants
+    behind. Not if a single rule would be left."""
     groups, defs, use = [frozenset(g) for g in groups], collections.defaultdict(set), collections.defaultdict(set)
     sets, together, one_rule = {n.node_id: fluent(n) for n in view}, collections.defaultdict(list), _one_rule(nodes)
     rules, short = collections.defaultdict(list), set()
     for n in view:
         rules[sets[n.node_id]].append(n)
+    behind = _facts_behind(view)
+    wanted = {f for n in view if n.raw[0] == '<=' for f, no in _states_read(n.raw[2:]) if not no}     # some rule asks for them
     for name, those in rules.items():
-        if name is not None and all(n.actions_read and name[2:] not in {f[2:] for f in n.fluents_read} for n in those) \
+        if name is not None and name not in wanted and all(n.actions_read and name not in behind(n) for n in those) \
                 and len({_left_behind(n) for n in those}) == 1:
             short.add(name)
     for n in nodes:

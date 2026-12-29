@@ -294,6 +294,7 @@ def spread_keep(forms, _reach):
         moves = [_body(r)[0][2] for r in rules if _is_rule(r) and len(_body(r)) == 1 and _name(_body(r)[0]) == 'does']
         if not rules or len(moves) != len(rules) or not all(isinstance(m, tuple) for m in moves) \
                 or len({(m[0], len(m)) for m in moves}) != 1 \
+                or any(set(_head(r)[1:]) - set(m[1:]) for m, r in zip(moves, rules)) \
                 or not all(map(_is_var, call[1:] + sum((m[1:] + _head(r)[1:] for m, r in zip(moves, rules)), ()))):
             return None
         return moves[0], [[('distinct', x, '?Moved%d' % m.index(y)) for x, y in zip(call[1:], _head(r)[1:])]

@@ -530,7 +530,7 @@ def test_a_rule_read_from_its_cases_says_nothing_twice():
     assert ('role', '?#case0') in whole[folded[0]] and not any(g[0] == 'role' for g in sure[folded[0]][2:])
 
 
-SAFE = ('legal(P,hop(X)) :- true(control(P)) & near(X)\nlegal(P,fly(X)) :- true(control(P)) & far(X)\n'
+SAFE = ('legal(P,hop(X)) :- true(control(P)) & near(X) & ~true(safe(X))\nlegal(P,fly(X)) :- true(control(P)) & far(X)\n'
         'next(at(X)) :- does(P,hop(X))\nnext(at(X)) :- does(P,fly(X))\n'
         'next(safe(X)) :- does(P,hop(X)) & jumped(P,X) & beside(P,X)\nnext(safe(X)) :- does(P,fly(X)) & jumped(P,X) & beside(P,X)\n'
         'jumped(P,X) :- true(over(P,Y)) & touches(Y,X)\nbeside(P,X) :- true(ally(P,Y)) & touches(X,Y)\n')
@@ -559,6 +559,8 @@ def test_what_decides_one_fact_for_the_next_turn_is_one_rule():
     ('does(P,fly(X)) & jumped(P,X) & beside(P,X)', 'does(P,fly(X)) & jumped(P,X)'),                 # `beside` serves one move
     ('next(safe(X)) :- does(P,hop(X))', 'next(safe(b)) :- does(P,hop(X))'),                         # each move leaves another thing
     ('true(control(P)) & near(X)', 'true(control(P)) & beside(P,X) & jumped(P,X)'),                 # they decide a move too
+    ('true(control(P)) & far(X)', 'true(control(P)) & true(safe(X))'),                              # a card in the hand is there to be used
+    ('true(over(P,Y)) & touches(Y,X)', 'true(over(P,Y)) & ~true(safe(Y)) & touches(Y,X)'),          # a helper reads it: it can stay
 ])
 def test_other_facts_stay_with_their_moves(old, new):
     assert SAFE.count(old) == 1
@@ -569,3 +571,26 @@ def test_a_move_is_not_left_with_one_rule():
     text = SAFE.replace('next(at(X)) :- does(P,hop(X))\n', '')
     groups = [(0, 3), (1, 2, 4), (5,), (6,)]
     assert one_state(text, groups) == groups
+
+
+FARM = ('role(ann)\nsucc(0,1)\nsucc(1,2)\nsucc(2,3)\nsucc(3,4)\nnumber(0)\nnumber(Y) :- succ(X,Y)\nplus(X,0,X) :- number(X)\n'
+        'plus(X,Y,Z) :- succ(W,Y) & plus(X,W,V) & succ(V,Z)\ninit(money(ann,2))\ninit(field(ann,grass))\n'
+        'less(P,C,N) :- true(money(P,M)) & plus(N,C,M)\nmore(P,C,N) :- true(money(P,M)) & plus(M,C,N)\n'
+        'legal(P,plough) :- true(field(P,grass))\nlegal(P,sow) :- true(field(P,soil))\nlegal(P,reap) :- true(field(P,corn))\n'
+        'legal(P,fish) :- role(P)\n'
+        'next(field(P,soil)) :- does(P,plough)\nnext(field(P,corn)) :- does(P,sow)\nnext(field(P,grass)) :- does(P,reap)\n'
+        'next(field(P,X)) :- does(P,fish) & true(field(P,X))\n'
+        'next(money(P,N)) :- does(P,plough) & less(P,1,N)\nnext(money(P,N)) :- does(P,sow) & less(P,2,N)\n'
+        'next(money(P,N)) :- does(P,reap) & more(P,3,N)\nnext(money(P,N)) :- does(P,fish) & more(P,1,N)\n'
+        'terminal :- true(money(ann,4))\ngoal(P,100) :- true(money(P,4))\ngoal(P,0) :- role(P) & ~true(money(P,4))\n')
+
+
+@pytest.mark.parametrize('step', ['one_state', 'turn_records'])
+def test_paying_and_earning_stay_with_the_moves(step, monkeypatch):
+    """Review 24: `less` and `more` read what one has, so the rules that use them do not make it anew: nothing changes with the step."""
+    from lgref.bench import methods
+    nodes = normalize(parse_infix(FARM))
+    groups = lambda: {frozenset(g) for g in methods.lgref_v23(nodes, seed=0).groups}
+    now = groups()
+    monkeypatch.setattr(order, step, (lambda nodes, view, groups: groups) if step == 'one_state' else lambda nodes: {})
+    assert groups() == now
