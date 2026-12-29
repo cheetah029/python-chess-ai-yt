@@ -141,3 +141,45 @@ def test_what_stays_is_not_spread_where_the_move_does_not_name_who():
     forms = parse_infix('role(ann)\nlegal(P,walk(Y)) :- role(P) & place(Y)\nplace(a)\nnext(at(P,Y)) :- does(P,walk(Y))\n'
                         'next(at(P,X)) :- true(at(P,X)) & ~leaves(P)\nleaves(P) :- does(P,walk(Y))\n')
     assert list(meaning_rewrites.FUNCTIONS['spread_keep'](forms, {})) == []
+
+
+TURN = """role(x)
+role(o)
+init(control(x))
+init(left(3))
+succ(0,1)
+succ(1,2)
+succ(2,3)
+legal(P,take) :- true(control(P))
+legal(x,noop) :- true(control(o))
+legal(o,noop) :- true(control(x))
+next(control(x)) :- true(control(o))
+next(control(o)) :- true(control(x))
+next(left(M)) :- true(left(N)) & succ(M,N)
+terminal :- true(left(0))
+goal(P,100) :- true(control(P))
+goal(P,0) :- role(P) & ~true(control(P))
+"""
+
+
+def test_whose_turn_it_is_in_one_rule():
+    """12-29: written so in most games by other authors, and in none of the two-player development games."""
+    idle = 'legal(PLAYER,noop) :- role(PLAYER) & ~true(control(PLAYER))'
+    denied = M.make('turn_denied', TURN, played(TURN))
+    assert idle in said(denied) and 'next(control(PLAYER)) :- role(PLAYER) & ~true(control(PLAYER))' in said(denied)
+    assert len(denied[0]) == 14 and [sorted(p) for p in denied[1].values() if len(p) > 1] == [[8, 9], [10, 11]]
+    table = M.make('turn_table', TURN, played(TURN))
+    assert idle in said(table) and 'next(control(PLAYER)) :- true(control(OTHER)) & other_0(OTHER,PLAYER)' in said(table)
+    assert {'other_0(x,o)', 'other_0(o,x)'} <= set(said(table))
+    known = TURN + 'rival(x,o)\nrival(o,x)\n'                               # the author's own table is taken
+    assert 'next(control(PLAYER)) :- true(control(OTHER)) & rival(OTHER,PLAYER)' in said(M.make('turn_table', known, played(known)))
+
+
+@pytest.mark.parametrize('old, new', [
+    ('legal(o,noop) :- true(control(x))', 'legal(o,wait) :- true(control(x))'),         # not the same for both
+    ('legal(x,noop) :- true(control(o))', 'legal(x,noop) :- true(control(o)) & true(left(3))'),
+])
+def test_rules_that_differ_for_the_players_are_left(old, new):
+    text = TURN.replace(old, new)
+    made = M.make('turn_denied', text, played(text))
+    assert not any('legal(PLAYER' in line for line in said(made))

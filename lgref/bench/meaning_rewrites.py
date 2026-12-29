@@ -5,6 +5,8 @@ author might: a general rule with a table for cases written out, one rule for tw
 player. In both directions where both exist:
 
   fold_table      rules alike but for constants -> one rule with a table (the reverse of `case_split`)
+  turn_denied     "x may not move when it is o's turn", a rule for each player -> one rule with `role(P) & ~true(control(P))`
+  turn_table      the same for the moves, and the next turn through a table of the two players
   split_keep      a rule by which a fact stays -> for one value, and for all others
   merge_keep      the reverse, where one value has rules of its own
   touch_keep      `distinct` from what the move touches, a rule for each argument -> one rule with `~touched`
@@ -180,6 +182,77 @@ def split_roles(forms, _reach):
             _rule(_put(_head(form), {of[1]: p}), [_put(g, {of[1]: p}) for g in _body(form) if g != of]) for p in players], {i})
     if len(out) != len(forms):
         yield out, prov, _same, _same
+
+
+def _called(term, names):
+    """`term` with other constants, by `names`; what stands before a bracket is no constant."""
+    if isinstance(term, str):
+        return names.get(term, term)
+    return (term[0],) + tuple(_called(x, names) for x in term[1:])
+
+
+def _turn_pairs(forms):
+    """[(position of a rule, position of the same rule for the other player, the rule with `?Player` for its player, the fact asked
+    of the other one)] where two players have a rule each that asks `true` of a fact of the other: "x does nothing
+    when it is o's turn"."""
+    players, out = _roles(forms), []
+    if len(players) != 2:
+        return out
+    for mine, other in (players, players[::-1]):
+        for i, form in enumerate(forms):
+            if not _is_rule(form) or mine not in {c for _p, c in _constants(_head(form))}:
+                continue
+            asked = [g for g in _body(form) if _name(g) == 'true' and other in {c for _p, c in _constants(g)}]
+            rest = [g for g in _body(form) if g not in asked]
+            twin = _called(form, {mine: other, other: mine})
+            if len(asked) != 1 or twin not in forms or mine in {c for _p, c in _constants(asked[0])} \
+                    or other in {c for g in [_head(form), *rest] for _p, c in _constants(g)}:
+                continue
+            j = forms.index(twin)
+            if i < j:
+                out.append((i, j, _rule(_called(_head(form), {mine: '?Player'}), [_called(g, {mine: '?Player'}) for g in rest]),
+                            _called(asked[0], {other: '?Player'})))
+    return out
+
+
+def _by_denial(general, asked):
+    return _rule(_head(general), [('role', '?Player'), ('not', asked), *_body(general)])
+
+
+def turn_denied(forms, _reach):
+    """`legal(x, noop) :- true(control(o))` and the same for o -> `legal(P, noop) :- role(P) & ~true(control(P))`."""
+    pairs = {i: (j, _by_denial(general, asked)) for i, j, general, asked in _turn_pairs(forms)}
+    out, prov, gone = [], {}, {j for j, _rule_ in pairs.values()}
+    for i, form in enumerate(forms):
+        if i in pairs:
+            _with(out, prov, [pairs[i][1]], {i, pairs[i][0]})
+        elif i not in gone:
+            _with(out, prov, [form], {i})
+    if pairs:
+        yield out, prov, _same, _same
+
+
+def turn_table(forms, _reach):
+    """The same for the moves; whose turn it is next is written with a table of the two players."""
+    pairs, players, table = {}, _roles(forms), None
+    for i, j, general, asked in _turn_pairs(forms):
+        if _name(_head(general)) == 'legal':
+            pairs[i] = j, _by_denial(general, asked)
+        elif _name(_head(general)) == 'next':
+            table = table or next((n for n, rows in sorted(_tables(forms).items()) if rows == {tuple(players), tuple(players[::-1])}),
+                                  None) or _fresh(forms, 'other')
+            pairs[i] = j, _rule(_head(general), [_put(asked, {'?Player': '?Other'}), (table, '?Other', '?Player'), *_body(general)])
+    if not table:
+        return
+    out, prov, gone = [], {}, {j for j, _rule_ in pairs.values()}
+    for i, form in enumerate(forms):
+        if i in pairs:
+            _with(out, prov, [pairs[i][1]], {i, pairs[i][0]})
+        elif i not in gone:
+            _with(out, prov, [form], {i})
+    if table not in _tables(forms):
+        _with(out, prov, [(table, *players), (table, *players[::-1])])
+    yield out, prov, _same, _same
 
 
 # ---- what stays -----------------------------------------------------------------------------------------------------------
@@ -588,7 +661,7 @@ def named_not(forms, _reach):
 
 
 FUNCTIONS = {f.__name__: f for f in (
-    fold_table, split_keep, merge_keep, touch_keep, spread_keep, split_roles, reverse_facts, reverse_moves, value_facts,
+    fold_table, turn_denied, turn_table, split_keep, merge_keep, touch_keep, spread_keep, split_roles, reverse_facts, reverse_moves, value_facts,
     no_blanks, add_ranges, drop_ranges, distinct_table, table_distinct, named_not)}
 MEANING_REWRITES = tuple(FUNCTIONS)
 

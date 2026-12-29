@@ -594,3 +594,85 @@ def test_paying_and_earning_stay_with_the_moves(step, monkeypatch):
     now = groups()
     monkeypatch.setattr(order, step, (lambda nodes, view, groups: groups) if step == 'one_state' else lambda nodes: {})
     assert groups() == now
+
+
+# --- whose turn it is (piece 32) ----------------------------------------------
+
+TAKING = ('role(x)\nrole(o)\nother(x,o)\nother(o,x)\ninit(control(x))\ninit(left(3))\nlegal(P,take) :- true(control(P))\n'
+         'legal(P,noop) :- role(P) & ~true(control(P))\nnext(control(Q)) :- true(control(P)) & other(P,Q)\n'
+         'next(left(M)) :- true(left(N)) & succ(M,N)\nterminal :- true(left(0))\ngoal(P,100) :- true(control(P))\n'
+         'goal(P,0) :- role(P) & ~true(control(P))\nsucc(0,1)\nsucc(1,2)\nsucc(2,3)\n')
+START = [(0, 1, 7), (8,), (2, 3), (4, 5), (6, 9), (10, 11, 12), (13, 14, 15)]
+
+
+def placed(step, text, groups):
+    with order.scope():
+        forms = order.category_names(parse_infix(text))
+        ids = ['s%d' % i for i in range(len(forms))]
+        got = getattr(order, step)(order.named_nodes(forms, ids), [frozenset(ids[i] for i in g) for g in groups])
+    assert sorted(s for g in got for s in g) == sorted(ids[i] for g in groups for i in g)
+    return sorted(tuple(sorted(ids.index(s) for s in g)) for g in got)
+
+
+def test_nothing_to_do_joins_the_turn_change():
+    assert placed('join_turns', TAKING, START) == sorted([(0, 1, 7, 8), *START[2:]])
+    beside = [(0, 1, 7), (2, 3, 8), *START[3:]]                             # a table beside the rule is no rule
+    assert placed('join_turns', TAKING, beside) == sorted([(0, 1, 2, 3, 7, 8), *START[3:]])
+
+
+def test_a_rule_for_each_player_is_one_rule():
+    text = TAKING.replace('next(control(Q)) :- true(control(P)) & other(P,Q)\n',
+                         'next(control(x)) :- true(control(o))\nnext(control(o)) :- true(control(x))\n')
+    groups = [(0, 1, 7), (8, 9), (2, 3), (4, 5), (6, 10), (11, 12, 13), (14, 15, 16)]
+    assert placed('join_turns', text, groups) == sorted([(0, 1, 7, 8, 9), *groups[2:]])
+
+
+@pytest.mark.parametrize('groups', [
+    [(0, 1, 7), (8, 9), (2, 3), (4, 5), (6,), (10, 11, 12), (13, 14, 15)],  # the turn change stands with another rule
+    [(0, 1, 6, 7), (8,), (2, 3), (4, 5), (9,), (10, 11, 12), (13, 14, 15)],  # two rules beside the players
+    [(0, 1), (7,), (8,), (2, 3), (4, 5), (6, 9), (10, 11, 12), (13, 14, 15)],        # not beside the players: other steps
+    [(0, 1, 12), (8,), (2, 3), (4, 5), (6, 9), (7, 10, 11), (13, 14, 15)],  # an ending
+])
+def test_other_rules_beside_the_players_stay(groups):
+    assert placed('join_turns', TAKING, groups) == sorted(groups)
+
+
+DRAW = TAKING.replace('goal(P,100) :- true(control(P))\ngoal(P,0) :- role(P) & ~true(control(P))\n',
+                      'goal(P,50) :- role(P)\ngoal(P,0) :- role(P) & ~true(left(0))\n')
+
+
+def test_whose_turn_it_is_is_no_ending():
+    mixed = [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12), (13, 14, 15)]
+    assert placed('not_endings', DRAW, mixed) == sorted([(0, 1), (2, 3), (4, 5), (6, 9), (7, 8), (10, 11, 12), (13, 14, 15)])
+
+
+@pytest.mark.parametrize('text, groups', [
+    (TAKING, [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12), (13, 14, 15)]),     # who wins is asked of the turn
+    (DRAW, [(0, 1), (2, 3), (4, 5), (6, 7), (8, 9, 10, 11, 12), (13, 14, 15)]),      # `left` ends the game; one rule does not leave
+    (DRAW, [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10), (11, 12), (13, 14, 15)]),    # one ending would be left
+    (DRAW.replace('role(P) & ~true(control(P))\nnext', 'idle(P)\nnext') + 'idle(P) :- role(P) & ~true(control(P))\n',
+     [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12, 16), (13, 14, 15)]),        # a helper there says when; one rule does not leave
+    (DRAW.replace('goal(P,50) :- role(P)\n', 'goal(P,50) :- first(P)\n') + 'first(P) :- true(control(P))\n',
+     [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12, 16), (13, 14, 15)]),    # asked through a helper
+])
+def test_what_an_ending_rests_on_stays(text, groups):
+    assert placed('not_endings', text, groups) == sorted(groups)
+
+
+@pytest.mark.parametrize('game', ['nim', 'tictactoe', 'breakthrough5', 'connect_four'])
+@pytest.mark.parametrize('name', ['turn_denied', 'turn_table'])
+def test_whose_turn_it_is_can_be_written_in_any_way(game, name):
+    from lgref.bench import meaning_rewrites
+    (row,) = meaning_rewrites.meaning_rows(game, ['lgref_v23'], names=[name])
+    assert row['f1'] == 1.0
+
+
+@pytest.mark.parametrize('game', ['shrineraid', 'heralds_and_lancers', 'springdash', 'wellbeds', 'kilnyard'])
+def test_the_new_games_have_no_rule_alone(game):
+    import glob
+    import os
+    here = os.path.join(os.path.dirname(experiments.__file__), '..', '..', 'docs', 'paper-a', 'runs', 'sweep_3c', 'new_games')
+    (path,) = glob.glob(os.path.join(here, '*', game + '.gdl'))
+    with open(path) as handle:
+        nodes = normalize(parse_infix(handle.read()))
+    assert min(map(len, experiments.grouping_for('lgref_v23', nodes, 0).groups)) > 1
