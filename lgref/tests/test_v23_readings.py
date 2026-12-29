@@ -616,25 +616,18 @@ def placed(step, text, groups):
 
 def test_nothing_to_do_joins_the_turn_change():
     assert placed('join_turns', TAKING, START) == sorted([(0, 1, 7, 8), *START[2:]])
-    beside = [(0, 1, 7), (2, 3, 8), *START[3:]]                             # a table beside the rule is no rule
+    beside = [(0, 1, 7), (2, 3, 8), *START[3:]]                             # tables and a move that only needs the turn are no company
     assert placed('join_turns', TAKING, beside) == sorted([(0, 1, 2, 3, 7, 8), *START[3:]])
+    move = [(0, 1, 7), (6, 8), (2, 3), (4, 5), (9, 10, 11, 12), (13, 14, 15)]
+    assert placed('join_turns', TAKING, move) == sorted([(0, 1, 6, 7, 8), *move[2:]])
 
 
-def test_a_rule_for_each_player_is_one_rule():
-    text = TAKING.replace('next(control(Q)) :- true(control(P)) & other(P,Q)\n',
-                         'next(control(x)) :- true(control(o))\nnext(control(o)) :- true(control(x))\n')
-    groups = [(0, 1, 7), (8, 9), (2, 3), (4, 5), (6, 10), (11, 12, 13), (14, 15, 16)]
-    assert placed('join_turns', text, groups) == sorted([(0, 1, 7, 8, 9), *groups[2:]])
-
-
-@pytest.mark.parametrize('groups', [
-    [(0, 1, 7), (8, 9), (2, 3), (4, 5), (6,), (10, 11, 12), (13, 14, 15)],  # the turn change stands with another rule
-    [(0, 1, 6, 7), (8,), (2, 3), (4, 5), (9,), (10, 11, 12), (13, 14, 15)],  # two rules beside the players
-    [(0, 1), (7,), (8,), (2, 3), (4, 5), (6, 9), (10, 11, 12), (13, 14, 15)],        # not beside the players: other steps
-    [(0, 1, 12), (8,), (2, 3), (4, 5), (6, 9), (7, 10, 11), (13, 14, 15)],  # an ending
-])
-def test_other_rules_beside_the_players_stay(groups):
-    assert placed('join_turns', TAKING, groups) == sorted(groups)
+def test_a_lone_turn_change_gets_company_where_there_is_enough():
+    text = TAKING + 'legal(P,rest) :- true(left(1)) & role(P)\nnext(left(1)) :- does(P,rest)\n'
+    other = [(0, 1, 8), (2, 3), (4, 5), (6, 9), (7, 16, 17), (10, 11, 12), (13, 14, 15)]
+    assert placed('join_turns', text, other) == sorted([(0, 1, 7, 8), (2, 3), (4, 5), (6, 9), (16, 17), (10, 11, 12), (13, 14, 15)])
+    one = [(0, 1, 8), (2, 3), (4, 5), (6, 9, 17), (7, 16), (10, 11, 12), (13, 14, 15)]          # a single rule would be left
+    assert placed('join_turns', text, one) == sorted(one)
 
 
 DRAW = TAKING.replace('goal(P,100) :- true(control(P))\ngoal(P,0) :- role(P) & ~true(control(P))\n',
@@ -643,20 +636,113 @@ DRAW = TAKING.replace('goal(P,100) :- true(control(P))\ngoal(P,0) :- role(P) & ~
 
 def test_whose_turn_it_is_is_no_ending():
     mixed = [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12), (13, 14, 15)]
-    assert placed('not_endings', DRAW, mixed) == sorted([(0, 1), (2, 3), (4, 5), (6, 9), (7, 8), (10, 11, 12), (13, 14, 15)])
+    assert placed('join_turns', DRAW, mixed) == sorted([(0, 1), (2, 3), (4, 5), (6, 9), (7, 8), (10, 11, 12), (13, 14, 15)])
 
 
 @pytest.mark.parametrize('text, groups', [
-    (TAKING, [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12), (13, 14, 15)]),     # who wins is asked of the turn
-    (DRAW, [(0, 1), (2, 3), (4, 5), (6, 7), (8, 9, 10, 11, 12), (13, 14, 15)]),      # `left` ends the game; one rule does not leave
-    (DRAW, [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10), (11, 12), (13, 14, 15)]),    # one ending would be left
-    (DRAW.replace('legal(P,noop) :- role(P)', 'legal(P,noop) :- able(P)') + 'able(P) :- role(P) & ~true(left(0))\n',
-     [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12, 16), (13, 14, 15)]),        # it uses a helper there; one rule does not leave
-    (DRAW.replace('goal(P,50) :- role(P)\n', 'goal(P,50) :- first(P)\n') + 'first(P) :- true(control(P))\n',
-     [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12, 16), (13, 14, 15)]),    # asked through a helper
+    (TAKING, [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12), (13, 14, 15)]),                       # who wins is asked of the turn
+    (DRAW, [(2, 3), (4, 5), (6, 9), (0, 1, 7, 8, 10), (11, 12), (13, 14, 15)]),                         # one ending would be left
+    (DRAW.replace('terminal :- true(left(0))', 'terminal :- ~able') + 'able :- legal(P,take)\n',
+     [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12, 16), (13, 14, 15)]),                           # it is asked what is allowed
 ])
 def test_what_an_ending_rests_on_stays(text, groups):
-    assert placed('not_endings', text, groups) == sorted(groups)
+    assert placed('join_turns', text, groups) == sorted(groups)
+
+
+def turn_rules(text):
+    with order.scope():
+        nodes = normalize(parse_infix(text))
+        place = {n.node_id: n.index for n in nodes}
+        return {name.split(':')[-1]: tuple(sorted(place[s] for s in part) for part in parts)
+                for name, parts in order.turn_rules(nodes).items()}
+
+
+@pytest.mark.parametrize('passes', [
+    ['next(control(Q)) :- true(control(P)) & other(P,Q)'],
+    ['next(control(P)) :- role(P) & ~true(control(P))'],
+    ['next(control(x)) :- true(control(o))', 'next(control(o)) :- true(control(x))']])
+@pytest.mark.parametrize('idle', [
+    ['legal(P,noop) :- role(P) & ~true(control(P))'], ['legal(P,noop) :- true(control(Q)) & other(P,Q)'],
+    ['legal(P,noop) :- role(P) & true(control(Q)) & distinct(P,Q)'],
+    ['legal(x,noop) :- true(control(o))', 'legal(o,noop) :- true(control(x))']])
+def test_what_says_whose_turn_it_is(passes, idle):
+    text = '\n'.join(['role(x)', 'role(o)', 'other(x,o)', 'other(o,x)', 'legal(P,take) :- true(control(P))', *passes, *idle]) + '\n'
+    n = 5 + len(passes)
+    assert turn_rules(text) == {'control': (list(range(5, n)), list(range(n, n + len(idle))), [4])}
+
+
+@pytest.mark.parametrize('rule', [
+    'next(fire) :- true(rain)', 'next(fire) :- ~true(fire)', 'next(phase(play)) :- true(phase(bid))', 'next(step(N)) :- true(step(M)) & other(M,N)',
+    'next(control(Q)) :- true(control(P)) & other(P,Q) & does(P,take)', 'next(control(Q)) :- true(control(P)) & other(P,Q) & done(P)',
+    'next(control(Q)) :- true(control(P)) & other(P,Q) & true(left(1))', 'next(at(P,X)) :- true(at(P,X))', 'next(F) :- true(F)',
+])
+def test_what_is_no_turn(rule):
+    """Review 25: a fire that breaks out, a phase, a turn that something else decides. `other` is a table of the players but in `step`."""
+    text = 'role(x)\nrole(o)\nother(x,o)\nother(o,x)\ndone(P) :- does(P,take)\nlegal(P,sell) :- role(P) & true(fire)\n%s\n' % rule
+    if 'step' in rule:
+        text = text.replace('other(o,x)', 'other(1,2)')
+    assert turn_rules(text) == {}
+
+
+RACE = """step(1)
+step(2)
+plus(0,1,1)
+plus(0,2,2)
+plus(1,1,2)
+plus(1,2,3)
+plus(2,1,3)
+plus(2,2,3)
+legal(P,go(S)) :- true(turn(P)) & step(S)
+next(at(P,Y)) :- does(P,go(S)) & true(at(P,X)) & plus(X,S,Y)
+next(at(P,X)) :- true(at(P,X)) & ~true(turn(P))
+won(P) :- true(at(P,3))
+over :- won(P)
+terminal :- over
+goal(P,100) :- won(P)
+goal(P,0) :- role(P) & over & ~won(P)
+goal(P,50) :- role(P) & ~over"""
+
+
+@pytest.mark.parametrize('number', [2, 3, 4])
+def test_any_number_of_players_in_any_wording(number):
+    """The turn goes round in a circle: what says so and "nothing to do" are one group, and the rest is grouped alike."""
+    players = 'abcd'[:number]
+    after = [(p, players[(k + 1) % number]) for k, p in enumerate(players)]
+    passes = [['next(turn(Q)) :- true(turn(P)) & after(P,Q)'], ['next(turn(%s)) :- true(turn(%s))' % (q, p) for p, q in after]]
+    idle = [['legal(P,noop) :- role(P) & ~true(turn(P))'], ['legal(P,noop) :- true(turn(Q)) & role(P) & distinct(P,Q)'],
+            ['legal(%s,noop) :- true(turn(%s))' % (p, q) for p in players for q in players if p != q]]
+    start = ['role(%s)' % p for p in players] + ['init(turn(a))'] + ['init(at(%s,0))' % p for p in players] + RACE.split('\n')
+    rest = set()
+    for a, b in itertools.product(passes, idle):
+        table = ['after(%s,%s)' % x for x in after] if len(a) == 1 else []
+        nodes = normalize(parse_infix('\n'.join(start + table + a + b) + '\n'))
+        place = {n.node_id: n.index for n in nodes}
+        groups = [frozenset(place[s] for s in g) for g in experiments.grouping_for('lgref_v23', nodes, 0).groups]
+        assert frozenset(range(len(start), len(nodes))) in groups
+        rest.add(frozenset(g for g in groups if min(g) < len(start)))
+    assert len(rest) == 1
+
+
+# --- endings (piece 33) --------------------------------------------------------
+
+ENDINGS = ('role(x)\nrole(o)\nterminal :- true(left(0))\ngoal(P,100) :- true(last(P))\ngoal(P,0) :- role(P) & ~true(last(P))\n'
+           'terminal :- role(P) & ~holds(P)\ngoal(P,50) :- holds(P)\nholds(P) :- true(hand(P,C))\nlegal(P,play(C)) :- true(hand(P,C))\n')
+
+
+def test_a_lone_ending_joins_who_wins():
+    assert placed('whole_endings', ENDINGS, [(0, 1), (2,), (3, 4), (5, 6, 7, 8)]) == [(0, 1), (2, 3, 4), (5, 6, 7, 8)]
+
+
+def test_endings_with_a_common_helper_are_one():
+    assert placed('whole_endings', ENDINGS, [(0, 1, 2, 8), (3, 4), (5, 7), (6,)]) == [(0, 1, 2, 8), (3, 4), (5, 6, 7)]
+
+
+@pytest.mark.parametrize('text, groups', [
+    (ENDINGS, [(0, 1, 8), (2,), (3, 4), (5, 6, 7)]),                        # two groups could take it
+    (ENDINGS.replace('play(C)) :-', 'play(C)) :- holds(P) &'), [(0, 1), (2, 3, 4, 8), (5, 7), (6,)]),       # a move asks it too
+])
+def test_other_endings_stay(text, groups):
+    assert placed('whole_endings', text, groups) == sorted(groups)
 
 
 @pytest.mark.parametrize('game', ['nim', 'tictactoe', 'breakthrough5', 'connect_four'])

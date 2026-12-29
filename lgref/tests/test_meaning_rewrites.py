@@ -183,3 +183,25 @@ def test_rules_that_differ_for_the_players_are_left(old, new):
     text = TURN.replace(old, new)
     made = M.make('turn_denied', text, played(text))
     assert not any('legal(PLAYER' in line for line in said(made))
+
+
+def test_other_facts_of_the_other_player_do_not_spoil_it():
+    """Review 25: "x has lost if o has won" is no turn, and the author's own variable `Player` is not taken."""
+    text = TURN.replace('goal(P,0) :- role(P) & ~true(control(P))\n', 'next(won(P)) :- true(left(1)) & true(control(P))\n'
+                        'goal(x,0) :- true(won(o))\ngoal(o,0) :- true(won(x))\n').replace(
+                            'next(left(M)) :- true(left(N)) & succ(M,N)', 'next(left(Player)) :- true(left(N)) & succ(Player,N)')
+    lines = said(M.make('turn_denied', text, played(text)))
+    assert 'goal(x,0) :- true(won(o))' in lines and 'legal(PLAYER1,noop) :- role(PLAYER1) & ~true(control(PLAYER1))' in lines
+
+
+def test_the_positions_are_taken_from_the_whole_game():
+    """Review 25: near its end nobody has the turn; the first 40 positions do not show it."""
+    count = ''.join('succ(%d,%d)\n' % (k, k + 1) for k in range(60))
+    text = TURN.replace('succ(0,1)\nsucc(1,2)\nsucc(2,3)\n', count).replace('left(3)', 'left(60)').replace(
+        'next(control(x)) :- true(control(o))', 'next(control(x)) :- true(control(o)) & ~true(left(5))').replace(
+        'next(control(o)) :- true(control(x))', 'next(control(o)) :- true(control(x)) & ~true(left(5))').replace(
+        'goal(P,100) :- true(control(P))\n', 'legal(P,wait) :- role(P)\n').replace('goal(P,0) :- role(P) & ~true(control(P))', 'goal(P,50) :- role(P)')
+    whole = list(wellformed.walk(text, games=1, seed=0)[0])
+    assert not isinstance(M.make('turn_denied', text, whole[:40]), str)
+    assert M.make('turn_denied', text, M.spread(whole, 40)).startswith('another game')
+    assert M.spread([1, 2], 40) == [1, 2] and M.spread(list(range(100)), 3) == [0, 49, 99]

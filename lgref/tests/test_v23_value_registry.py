@@ -60,7 +60,7 @@ def test_known_settings_are_registered_as_found(registry):
     assert by['CONSENSUS_RUNS'] == {'varied'}
     assert by['CONSENSUS_THRESHOLD'] == {'varied'}
     assert by['UBIQUITOUS_READ_FRACTION'] == {'varied'}
-    for name in ('DEFAULT_OVERLAP_THRESHOLD', 'MIN_CLAUSES_FOR_UBIQUITY_CUT', '_DIGITS', 'RUNS', 'SHARE',
+    for name in ('DEFAULT_OVERLAP_THRESHOLD', 'MIN_CLAUSES_FOR_UBIQUITY_CUT', '_DIGITS', 'RUNS', 'AGREE', 'FEW',
                  'START_ROUNDS', 'SUBJECT_FLOOR', 'PARTS_FLOOR'):
         assert by[name] == {'varied'}, name
 
@@ -87,7 +87,7 @@ def test_the_amendments_decisions_are_registered(registry):
     assert 'ArgumentOrders' in {c.name for c in outer}
     named |= {f.name for c in outer for f in ast.walk(c) if isinstance(f, ast.FunctionDef)}
     listed = {f for f, _a, _b, _h, ran in nd.functions(amendment.O, set(registry['lines'][amendment.O])) if ran}
-    helpers = {'active', 'scope', '_sha', '_head_name', '_remap', '_ranked_class', 'node_id'}
+    helpers = {'active', 'scope', '_sha', '_head_name', '_remap', '_ranked_class', 'node_id', 'named_nodes'}
     assert listed - named - helpers == set()
 
 

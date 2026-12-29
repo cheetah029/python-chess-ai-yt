@@ -45,6 +45,8 @@ def _d(cls, places, decides, alternatives, record='', evidence=(), limits=''):
                 evidence=evidence, limits=limits)
 
 
+EQUIVALENT = 'docs/paper-a/runs/equivalent/README.md'
+
 AMENDMENT = {
     'choice:o_start_key': _d(
         V, ((O, 'start_order'),),
@@ -410,6 +412,56 @@ AMENDMENT = {
         ['never (until 884a305)', 'copies of the changes only', 'without comparing the copied conditions exactly '
          '(statements that repeat nothing were taken)'],
         record=NEW, limits='changes no original'),
+    'choice:o_agreeing': _d(
+        V, ((O, 'agreeing'),),
+        'from single statements on, the two groups whose pairs are together in the largest mean share of the runs join, all '
+        'equally good joins at once, while the share is AGREE or more',
+        ['chains of pairs, each together in .95 of the runs (until 2026-12-29)', 'other shares, .4 to .95', '128 runs',
+         'one smooth resolution for all runs instead of one each'],
+        record=EQUIVALENT, limits='on the development games .7 is a little better than .85; .85 keeps three groups of Royal '
+        'Chess that three of three blind readers preferred'),
+    'choice:o_equivalent_readings': _d(
+        V, ((O, 'fold_values'), (O, 'named_denials'), (O, 'without_sure_ranges'), (O, 'players_facts'), (O, 'understood')),
+        'rules that provably say the same in another way are read as one: a rule for one value and for all others, a helper that '
+        'only names a denial, a condition that repeats what a variable can be, a fact for each player',
+        ['as they are written (until 2026-12-29)', 'without the limit FEW (Royal Chess: 8 rules changed 15 of 72 groups)'],
+        record=EQUIVALENT, limits='no original of the 18 games is grouped differently by them; two reviews played or fuzzed them'),
+    'choice:o_player_cases': _d(
+        V, ((O, 'player_cases'), (O, 'lone_cases'), (O, 'exchanged'), (O, 'few')),
+        'a rule that says only which player it is about is read as its two cases, and "nothing to do" and "the turn passes" are '
+        'one group however they are written',
+        ['the two cases read as one rule (nim `inline` 1.0 to .752)', 'also rules with other variables, or that call a helper '
+         '(more losses in dobutsu and othello4)', 'apart in every wording (one of three blind readers)'],
+        record=EQUIVALENT, limits='two readers for, one clearly against'),
+    'choice:o_turn_records': _d(
+        V, ((O, 'turn_records'),),
+        'the rules of a fact that never stays, made by most of the moves with the same constants, are one rule of the game',
+        ['they stay with each move (until 2026-12-29)', 'five earlier forms by likeness (refused in reviews)', 'without the same '
+         'constants, or without looking whether the moves start from the fact (faults found by reviews 22 and 23)'],
+        record=EQUIVALENT, limits='no development game has such a fact; it rests on Royal Chess and three of three readers'),
+    'choice:o_one_state': _d(
+        V, ((O, 'one_state'), (O, '_left_behind'), (O, '_states_read'), (O, '_facts_behind')),
+        'what decides a fact that only holds until the next turn, and that every rule reads only under `not`, is one rule with its tests',
+        ['the rules stay with their moves (until 2026-12-29)', 'only the tests together', 'also for facts that can stay or are used (pulls paying '
+         'out of buying, a drawn card out of drawing)', 'only where nothing in the group of the helper uses it (depends on where the helper happened to land)'],
+        record=EQUIVALENT, limits='no development original has such a fact; it rests on Royal Chess and three of three readers; below one half the '
+        'step does nothing there'),
+    'choice:o_place_kept': _d(
+        V, ((O, 'place_kept'), (O, 'handed_on')),
+        'a rule by which a fact simply stays, or stays unless something happens, goes with the one group that makes it true',
+        ['where the consensus has it (homestead: borrowing, repaying and hiring torn apart)', 'not if its group reads the fact'],
+        record=EQUIVALENT, limits='seen in homestead and tricks_mini; how homestead keeps its goods still stands with how fruit ripens'),
+    'choice:o_place_effects': _d(
+        V, ((O, 'place_effects'),),
+        'an effect that no move makes goes to the group that defines what it rests on, if nothing else outside uses that',
+        ['where the consensus has it', 'each effect of one cause by itself (value_facts -.015 in three games)',
+         'also an effect that only its own group reads (light_cycles_3p `inline` -.035)'],
+        record=EQUIVALENT, limits='changes four originals: homestead, dobutsu_shogi, drop_shogi_mini, peg_solitaire'),
+    'choice:o_fitting': _d(
+        V, ((O, 'fitting'),),
+        'helpers sent to their users make no group of LARGE statements or more; those that bring most are left out',
+        ['no limit (Royal Chess, turn rules as cases: a group of 52)'], record=EQUIVALENT,
+        limits='no development original reaches it'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',

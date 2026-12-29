@@ -191,11 +191,17 @@ def _called(term, names):
     return (term[0],) + tuple(_called(x, names) for x in term[1:])
 
 
+def _free(forms, base):
+    """A variable that `forms` do not use."""
+    used = {v.lower() for f in forms for v in _vars(f)}      # written out, `Player` and `PLAYER` are one
+    return next(v for v in itertools.chain([base], ('%s%d' % (base, k) for k in itertools.count(1))) if v.lower() not in used)
+
+
 def _turn_pairs(forms):
-    """[(position of a rule, position of the same rule for the other player, the rule with `?Player` for its player, the fact asked
+    """[(position of a rule, position of the same rule for the other player, the rule with a variable for its player, the fact asked
     of the other one)] where two players have a rule each that asks `true` of a fact of the other: "x does nothing
-    when it is o's turn"."""
-    players, out = _roles(forms), []
+    when it is o's turn". Only for facts that are passed on so themselves: "x has lost if o has won" is no turn."""
+    players, out, player = _roles(forms), [], _free(forms, '?Player')
     if len(players) != 2:
         return out
     for mine, other in (players, players[::-1]):
@@ -210,18 +216,19 @@ def _turn_pairs(forms):
                 continue
             j = forms.index(twin)
             if i < j:
-                out.append((i, j, _rule(_called(_head(form), {mine: '?Player'}), [_called(g, {mine: '?Player'}) for g in rest]),
-                            _called(asked[0], {other: '?Player'})))
-    return out
+                out.append((i, j, _rule(_called(_head(form), {mine: player}), [_called(g, {mine: player}) for g in rest]),
+                            _called(asked[0], {other: player})))
+    passed = {asked[1][0] for i, _j, general, asked in out if _name(_head(general)) == 'next' and _head(general)[1] == asked[1]}
+    return [pair for pair in out if pair[3][1][0] in passed]
 
 
-def _by_denial(general, asked):
-    return _rule(_head(general), [('role', '?Player'), ('not', asked), *_body(general)])
+def _by_denial(general, asked, player):
+    return _rule(_head(general), [('role', player), ('not', asked), *_body(general)])
 
 
 def turn_denied(forms, _reach):
     """`legal(x, noop) :- true(control(o))` and the same for o -> `legal(P, noop) :- role(P) & ~true(control(P))`."""
-    pairs = {i: (j, _by_denial(general, asked)) for i, j, general, asked in _turn_pairs(forms)}
+    pairs = {i: (j, _by_denial(general, asked, _free(forms, '?Player'))) for i, j, general, asked in _turn_pairs(forms)}
     out, prov, gone = [], {}, {j for j, _rule_ in pairs.values()}
     for i, form in enumerate(forms):
         if i in pairs:
@@ -235,13 +242,14 @@ def turn_denied(forms, _reach):
 def turn_table(forms, _reach):
     """The same for the moves; whose turn it is next is written with a table of the two players."""
     pairs, players, table = {}, _roles(forms), None
+    player, other = _free(forms, '?Player'), _free(forms, '?Other')
     for i, j, general, asked in _turn_pairs(forms):
         if _name(_head(general)) == 'legal':
-            pairs[i] = j, _by_denial(general, asked)
+            pairs[i] = j, _by_denial(general, asked, _free(forms, '?Player'))
         elif _name(_head(general)) == 'next':
             table = table or next((n for n, rows in sorted(_tables(forms).items()) if rows == {tuple(players), tuple(players[::-1])}),
                                   None) or _fresh(forms, 'other')
-            pairs[i] = j, _rule(_head(general), [_put(asked, {'?Player': '?Other'}), (table, '?Other', '?Player'), *_body(general)])
+            pairs[i] = j, _rule(_head(general), [_put(asked, {player: other}), (table, other, player), *_body(general)])
     if not table:
         return
     out, prov, gone = [], {}, {j for j, _rule_ in pairs.values()}
@@ -762,6 +770,11 @@ def score(before, after, prov, n_original):
     return metrics.bcubed(projected, reference, sorted(set().union(*prov.values())))['f1']
 
 
+def spread(played, n):
+    """At most `n` of the positions, evenly from the first to the last: a game may be another one only near its end (review 25)."""
+    return played if len(played) <= n else [played[k * (len(played) - 1) // (n - 1)] for k in range(n)]
+
+
 def meaning_rows(game, methods, seeds=(0,), names=None, walks=3, states=40):
     """One row for each rewording, method and seed: {'game', 'rewrite', 'method', 'seed', 'f1', 'scored'}, or {'game',
     'rewrite', 'why'} where there is no such rewording of the game."""
@@ -770,7 +783,7 @@ def meaning_rows(game, methods, seeds=(0,), names=None, walks=3, states=40):
     from lgref.identify.clauses import normalize
     with open(catalog.game_path(game)) as handle:
         text = handle.read()
-    played = list(wellformed.walk(text, games=walks, seed=0)[0])[:states]
+    played = spread(list(wellformed.walk(text, games=walks, seed=0)[0]), states)
     nodes, before, rows = normalize(parse_infix(text)), {}, []
     for name in names or MEANING_REWRITES:
         made = make(name, text, played)

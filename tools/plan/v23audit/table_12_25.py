@@ -21,6 +21,10 @@ def part(key):
     return ('varied', 'part of choice:' + key, 'docs/paper-a/runs/final_screen/README.md', '')
 
 
+def part2(key):
+    return ('varied', 'part of choice:' + key, 'docs/paper-a/runs/equivalent/README.md', '')
+
+
 def s(why):
     return (S, why, '', '')
 
@@ -65,9 +69,7 @@ ITEMS = [
         '1': part('o_join_endings'), '2': part('o_join_endings')}),
     (O, 'if len(near) == 1 and len(g - go) > 1:', {'1': s(ONE)}),
     (O, 'go = more if len(g - more) > 1 else go', {'1': s('no group is left with a single statement')}),
-    (O, 'for left in (g - keep for g in parts) if len(parts) + len(h[2:]) > 1 else ():', {
-        '1': s('at least two groups are joined, or an ending came in from another')}),
-    (O, 'apart = [d for d in apart if len(d) > 1 and not d <= mere and not one_rule(d)]', {
+    (O, 'apart = [d for d in apart if len(d) > 1 and not d <= mere and not one_rule(d) and not two_cases(d)]', {
         '1': s('no group is left with a single statement')}),
     (O, "if name not in ('next', 'init', 'legal') or len(_head(node)) == 1:", {
         '1': s('a head without arguments')}),
@@ -279,6 +281,101 @@ ITEMS = [
         '1': s('a table has two facts or more, as in the rest of the step')}),
     (O, 'if go and len(left) > 1 and not left <= facts:', {'1': s('nobody is left alone')}),
     (V23, 'def _rule_fluent_flow(work, views, plumbing=None, again=False):', {'False': s('the first pass; the later ones say so')}),
+    # the steps of 2026-12-29 (docs/paper-a/runs/equivalent)
+    (ME, 'out = v23_order.with_twins(out, v23_order.with_most_users(out, rows, nodes), nodes, copies=False,', {
+        'False': s(KEYWORD)}),
+    (ME, 'out = v23_order.with_twins(out, v23_order.with_most_users(out, denials, nodes), nodes, copies=False,', {
+        'False': s(KEYWORD)}),
+    (O, 'size[k], members[k] = 1, [s]', {
+        '1': s('a single statement')}),
+    (O, 'return round(linked[a][b] / (size[a] * size[b]), 9)', {
+        '9': s('mean shares are compared after rounding, so that float noise parts no tie: shares differ by 1/32 over the pairs at least')}),
+    (O, "if 2 * sum(name in asked(('move', m)) for m in read) >= len(read):", {
+        '2': part2('o_turn_records')}),
+    (O, 'if len(rules) > 1 and len(read) >= FAMILY_MOVES and 2 * len(read) > len(moves) and len(said) == len(rules) \\', {
+        '1': s(MANY), '2': part2('o_turn_records')}),
+    (O, 'and len(constants) == 1 and all(n.actions_read and name not in {f[2:] for f in behind(n)} for n in rules):', {
+        '1': s('all rules leave the same constants behind')}),
+    (O, "if n.raw[0] == '<=' and len(n.raw) == 3 and n.node_id not in ids and n.fluents_written:", {
+        '3': s(FORM)}),
+    (O, 'if len(to) == 1 and len(home) == 1 and s not in groups[to[0]] and not denied & moving:', {
+        '1': s(ONE)}),
+    (O, "effects -= {s for s in effects if len(by[s].raw) == 3 and by[s].raw[2][0] != 'true'", {
+        '3': s(FORM)}),
+    (O, 'if len(to) == 1 and k not in to and not any(defs[name] & g for name in asked):', {
+        '1': s(ONE)}),
+    (O, "players = sorted({f[1] for f in raw.values() if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str)})", {
+        '2': s(FORM)}),
+    (O, "return len(players) == 2 and len(rules) == 2 and all(r[0] == '<=' for r in rules) and exchanged(*rules, players)", {
+        '2': s('the two players: with more, a rule about them is no pair of cases')}),
+    (O, 'return any(2 * len(users & g) > len(users) for g in groups if g != home)', {
+        '2': s('more than half of its users: the same majority as in the rest of the step')}),
+    (O, 'view, _views, aside = v23.analyse(nodes, v23.RULES_C3F12L, with_twins=True)', {
+        'True': s(KEYWORD)}),
+    (O, 'if turned == a or not mine or len(mine) != len(other) or len(mine) > 3 or set(mine) & set(other):', {
+        '3': s('up to three facts are paired in every way, six at most; rules of two cases name fewer')}),
+    (O, "players = sorted({f[1] for f in by.values() if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str)})", {
+        '2': s(FORM)}),
+    (O, 'if len(g) == 1:', {
+        '1': s('a single statement')}),
+    (O, 'if len(g) != 2 or len(players) != 2 or not g <= set(by):', {
+        '2': s('the two players: with more, a rule about them is no pair of cases')}),
+    (O, 'if reads and (len(to) == 1 or all(len(groups[j] - aside) == 1 for j in to)):', {
+        '1': s(ONE)}),
+    (O, "players = sorted({f[1] for f in forms if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str)})", {
+        '2': s(FORM)}),
+    (O, "elif f[0].startswith('r:') and len(f) in (2, 3) and all(isinstance(x, str) for x in f):", {
+        '2': s(FORM), '3': s(FORM)}),
+    (O, 'if name in ruled or len(players) != 2 or len(rows) != 2 or sum(n == name for n, _s in facts) > 1:', {
+        '1': s('one relation has one number of arguments here'), '2': s('the two players: with more, a rule about them is no pair of cases')}),
+    (O, 'if set(rows.values()) == ({(a, b), (b, a)} if size == 2 else {(a,), (b,)}):', {
+        '2': s(FORM)}),
+    (O, 'def without_sure_ranges(forms, always=False):', {
+        'False': s(KEYWORD)}),
+    (O, "if f[0] != '<=' and len(f) == 2 and (f[0] == 'role' or f[0].startswith('r:')) and f[0] not in ruled \\", {
+        '2': s(FORM)}),
+    (O, "if kind == 'does' and len(term) == 3:", {
+        '3': s(FORM)}),
+    (O, "yield ('does', '', 0, 0), term[1]", {
+        '0': s('a key for the player of a move, not a number')}),
+    (O, "yield (kind, '?', 0, 0), inner", {
+        '0': s('a key for a fact given as a variable, not a number')}),
+    (O, 'def kept(x, body, told=True):', {
+        'True': s(KEYWORD)}),
+    (O, "rest = tuple(g for g in f[2:] if not (g[0] in lists and len(g) == 2 and isinstance(g[1], str) and g[1].startswith('?')", {
+        '2': s(FORM)}),
+    (O, 'and g[0] in kept(g[1], f[2:], told=False)))', {
+        'False': s(KEYWORD)}),
+    (O, "players = {f[1] for f in forms if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str)}", {
+        '2': s(FORM)}),
+    (O, "if term[0] in ('true', 'next', 'init') and len(term) == 2:", {
+        '2': s(FORM)}),
+    (O, 'if size.setdefault(name, len(inner) if isinstance(inner, tuple) else 1) != (', {
+        '1': s(FORM)}),
+    (O, 'len(inner) if isinstance(inner, tuple) else 1):', {
+        '1': s(FORM)}),
+    (O, 'if len(players) < 2:', {
+        '2': s('with one player there is nothing to tell apart')}),
+    (O, 'if len(best) == 1:', {
+        '1': s(ONE)}),
+    (O, 'return size[a] == size[b] and own[a] != own[b] and 2 * both > max(sum(used[a].values()), sum(used[b].values()))', {
+        '2': part2('o_equivalent_readings')}),
+    (O, 'if len(no) != 1 or not rest or len(set(args)) < len(args) or _variables(no[0], set()) - set(args) \\', {
+        '1': s('one denial: with more it is a condition of its own')}),
+    (ME, 'sure = v23_order.without_sure_ranges(read, always=True) if cases else read', {
+        'True': s('here the reading itself wrote the ranges, so the limit FEW on rules of the author does not apply')}),
+    (O, 'def _states_read(term, no=False):', {
+        'False': s('no condition is under `not` at the start')}),
+    (O, "if term and term[0] == 'true' and len(term) == 2:", {
+        '2': s(FORM)}),
+    (O, 'and len({_left_behind(n) for n in those}) == 1:', {
+        '1': s('all rules leave the same constants behind')}),
+    (O, 'if len(facts) == 1 and facts <= short and any(d <= g for g in groups) \\', {
+        '1': s('every user of the helper sets one and the same fact')}),
+    (O, 'and not any(2 * len(users & g) > len(users) for g in groups):', {
+        '2': part2('o_one_state')}),
+    (O, 'if len(found) > 1 and not any(g & go and rest and one_rule(rest) for g, rest in zip(groups, left)):', {
+        '1': part2('o_one_state')}),
 ]
 
 

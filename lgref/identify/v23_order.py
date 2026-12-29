@@ -129,8 +129,8 @@ Added on 2026-12-29, when the user had asked for rewordings that keep the meanin
    (`place_kept`), an effect no move makes to its cause (`place_effects`); helpers make no group to be divided (`fitting`).
 30. What most moves record about the last turn is one rule of the game (`turn_records`).
 31. What decides a fact that only holds until the next turn is one rule with its tests, whichever moves set it (`one_state`).
-32. Whose turn it is, and that the others then have nothing to do, is one rule in every wording (`join_turns`), and no part of
-   the endings (`not_endings`).
+32. Whose turn it is, and that the others then have nothing to do, is one rule in every wording and for any
+   number of players (`turn_rules`, `join_turns`).
 Pieces 16 and 17, and `join_endings`, see through mere names (`_uses`).
 
 A statement may be in several groups: one that was taken out of the grouping and is needed equally by two of them is put
@@ -2142,6 +2142,39 @@ def _denied_helpers(node):
     return {t[0] if isinstance(t, tuple) else t for t in no if not _has_move(t)} & set(node.body_predicates)
 
 
+def whole_endings(view, groups):
+    """Piece 33: when the game ends and who wins are one rule (the user's decision of 2026-12-25), also where the consensus left
+    them in groups that share too little for `join_endings`. Looked at, after that, are only groups that hold nothing but endings and helpers of one
+    rule each that only endings use: how a line is made, a definition of several rules, is a rule of the game of its own. Two of them are one if one defines a helper that an ending of the other asks; and a single ending
+    left alone joins the one other such group."""
+    by, groups = {n.node_id: n for n in view}, [frozenset(g) for g in groups]
+    ends = {s for s, n in by.items() if n.head_kind in ('terminal', 'goal')}
+    calls = {s: {c for t in (n.raw[2:] if n.raw[0] == '<=' else ()) for c, _no in _calls(t)} for s, n in by.items()}
+    defs, users = collections.defaultdict(set), collections.defaultdict(set)
+    for s, n in by.items():
+        if n.head_kind == 'derived':
+            defs[_head_name(n.raw)].add(s)
+        for c in calls[s]:
+            users[c].add(s)
+    own = {s for d in defs.values() if len(d) == 1 for s in d}
+    while True:                                             # helpers that nothing but endings need
+        more = {s for c, d in defs.items() for s in d if s in own and (not users[c] or not users[c] - d <= ends | own)}
+        if not more:
+            break
+        own -= more
+    pure = [k for k, g in enumerate(groups) if g & ends and g <= ends | own]
+    names = {k: {_head_name(by[s].raw) for s in groups[k] & own} for k in pure}
+    asked = {k: set().union(*(calls[s] for s in groups[k] & ends)) for k in pure}
+    whole = {k: {k} for k in pure}
+    for a, b in itertools.combinations(pure, 2):
+        if names[a] & asked[b] or names[b] & asked[a] or len(pure) == 2 and 1 in (len(groups[a]), len(groups[b])):
+            both = whole[a] | whole[b]
+            for k in both:
+                whole[k] = both
+    return [g for k, g in enumerate(groups) if k not in whole] + [
+        frozenset().union(*(groups[k] for k in part)) for part in dict.fromkeys(frozenset(p) for p in whole.values())]
+
+
 def join_endings(view, groups):
     """Piece 12: groups of two or more that are mostly `terminal` and `goal` statements and share a helper are one
     group, and it takes in the endings of a group that is mostly other statements, if one of them uses a helper
@@ -2908,64 +2941,99 @@ def _one_rule(nodes):
     return one_rule
 
 
-def not_endings(nodes, groups):
-    """Piece 32: two rules or more about moves or the state that stand with endings and have nothing to do with the rest of their
-    group leave it together (2026-12-29). They have to do with it if the rest reads a fact they set, or defines a helper they
-    use, also through helpers: a count of the moves that ends the game stays. "Whose turn it is" had come to "a draw", because both
-    are said of any player, `role(P)`. Not if the rest would be a single rule."""
-    by, one_rule = {n.node_id: n for n in nodes}, _one_rule(nodes)
-    defs, behind, out = collections.defaultdict(set), _facts_behind(nodes), []
+def turn_rules(nodes):
+    """{fact: (ids of the rules that pass it on, ids of the rules that let a player do nothing without it, ids of the rules that
+    let a player who has it make a move and say no more)} for each fact that says
+    only whose turn it is. Such a fact names a player, and every `next` rule for it reads nothing but the fact itself, who
+    plays, and tables of the players: `next(control(Q)) :- true(control(P)) & opponent(P, Q)`, or a rule for each player. A turn that
+    a move or anything else decides is not one of them, nor is a phase, a counter or a fire that spreads. Nothing to do is a
+    `legal` rule for a move without arguments that reads the same and does not ask that the player has the turn."""
+    players = {n.raw[1] for n in nodes if n.head_kind == 'role' and len(n.raw) == 2 and isinstance(n.raw[1], str)}
+    rows, ruled = collections.defaultdict(list), {_head_name(n.raw) for n in nodes if n.raw[0] == '<='}
     for n in nodes:
-        if n.head_kind in ('derived', 'fact'):
-            defs[_head_name(n.raw)].add(n.node_id)
-    calls = {s: {c for t in (n.raw[2:] if n.raw[0] == '<=' else ()) for c, _no in _calls(t)} for s, n in by.items()}
-    for g in map(frozenset, groups):
-        go = {s for s in g if s in by and by[s].head_kind in ('legal', 'fluent_write')}
-        if len(go) > 1 and any(s in by and by[s].head_kind in ('terminal', 'goal') for s in g):
-            while True:
-                rest = g - go
-                asked = set().union(*(behind(by[s]) for s in rest if s in by))
-                stay = {s for s in go if any(f[2:] in {a[2:] for a in asked} for f in by[s].fluents_written)
-                        or any(defs[c] & rest for c in calls[s]) or any(any_fluent(by[s]))}
-                if not stay:
-                    break
-                go -= stay
-            if len(go) > 1 and not one_rule(g - go):
-                out += [g - go, frozenset(go)]
-                continue
-        out.append(g)
+        if n.head_kind == 'fact' and isinstance(n.raw, tuple):
+            rows[_head_name(n.raw)].append(n.raw[1:])
+    tables = {name for name, of in rows.items() if name not in ruled and all(x in players for row in of for x in row)}
+
+    def about(body, name):
+        """The terms whose turn the conditions ask, [(term, denied)], or None if they ask anything else."""
+        asked = []
+        for goal in body:
+            no = goal[0] == 'not'
+            g = goal[1] if no else goal
+            if g[0] == 'true' and isinstance(g[1], tuple) and g[1][0] == name and len(g[1]) == 2:
+                asked.append((g[1][1], no))
+            elif g[0] not in ('role', 'distinct') and g[0] not in tables:
+                return None
+        return asked
+    changes = collections.defaultdict(list)
+    for n in nodes:
+        if n.raw[0] == '<=' and n.raw[1][0] == 'next':
+            changes[n.raw[1][1][0] if isinstance(n.raw[1][1], tuple) else n.raw[1][1]].append(n)
+    out = {}
+    for name, rules in changes.items():
+        if name.startswith('?'):
+            return {}                                       # some rule may set any fact
+        said = [(n.raw[1][1], about(n.raw[2:], name)) for n in rules]
+        if not all(isinstance(f, tuple) and len(f) == 2 and asked for f, asked in said):
+            continue
+        named = {x for n in rules for g in n.raw[2:] for t in [g[1] if g[0] == 'not' else g] if t[0] == 'role' or t[0] in tables
+                 for x in t[1:]} | players
+        if not all(f[1] in named or (f[1], False) in asked for f, asked in said) or not any(f[1] in named for f, _a in said):
+            continue
+        idle, may = set(), set()
+        for n in nodes:
+            if n.head_kind == 'legal' and n.raw[0] == '<=' and len(n.raw[1]) == 3 and isinstance(n.raw[1][2], str) \
+                    and not n.raw[1][2].startswith('?'):
+                asked = about(n.raw[2:], name)
+                if asked:
+                    (may if (n.raw[1][1], False) in asked else idle).add(n.node_id)
+        out[name] = {n.node_id for n in rules}, idle, may
     return out
 
 
 def join_turns(nodes, groups):
-    """Piece 32: a single rule that stands with nothing but the list of the players, `legal(P, noop) :- role(P) &
-    ~true(control(P))`, joins the one group that changes what it reads, if that is a single rule too: "nothing to do when it is not
-    your turn" and "the turn passes" are one rule of the game however they are written (2026-12-29). Written for each player, the
-    two stand together anyway (`lone_cases`); written with `role`, the first counted as company for the players, and the second
-    was left alone. The players then go to the starting position (`players_with_setup`). A rule for each of two players is one
-    rule. Endings and helpers stay."""
-    by, groups = {n.node_id: n for n in nodes}, [frozenset(g) for g in groups]
-    roles = {s for s, n in by.items() if n.head_kind == 'role'}
-    players = sorted({by[s].raw[1] for s in roles if len(by[s].raw) == 2 and isinstance(by[s].raw[1], str)})
+    """Piece 32: that the turn passes, and that the others have nothing to do meanwhile, is one rule of the game, for any number of
+    players and however it is written (2026-12-29): `legal(P, noop) :- role(P) & ~true(control(P))` had counted as company for the list
+    of the players, and the rule that passes the turn was left alone. Decided by what the rules say (`turn_rules`), not by
+    where they stand:
+    - a group of nothing but the one joins the group of nothing but the other; the list of the players, tables, and a
+      move that only needs the turn do not count.
+    - if the turn passes by a single rule that has no such company, what lets the others do nothing comes to it, not
+      if that would leave a single rule where it was.
+    - with endings, all these rules leave together, unless an ending asks whose turn it is or what is allowed, or a single
+      rule would be left. Both are said of any player, `role(P)`, and so "whose turn it is" had come to "a draw"."""
+    by, groups, one_rule = {n.node_id: n for n in nodes}, [frozenset(g) for g in groups], _one_rule(nodes)
+    beside = {s for s, n in by.items() if n.head_kind in ('role', 'fact')}
+    ends, behind = {s for s, n in by.items() if n.head_kind in ('terminal', 'goal')}, _facts_behind(nodes)
+    legal = _reads_legal(nodes)
+    for name, (passes, idle, may) in sorted(turn_rules(nodes).items()):
+        both = passes | idle
+        for g in list(groups):
+            go = g & both
+            if g & ends and passes <= g and idle & g and not any(name in behind(by[s]) or s in legal for s in g & ends) \
+                    and len(g - go - beside) > 1 and not one_rule(g - go - beside):
+                groups = [x for x in groups if x != g] + [g - go, go]
+        alone = [g for g in groups if g & both and g - beside - may <= both]
+        if any(g & passes for g in alone) and len(alone) > 1:
+            groups = [g for g in groups if g not in alone] + [frozenset().union(*alone)]
+        elif len(passes) == 1 and len(alone) == 1 and alone[0] & passes and not alone[0] & idle:
+            there = [g for g in groups if g & idle]         # several, if it was needed equally in each
+            if there and not any(one_rule(g - idle - beside) for g in there):
+                groups = [g for g in groups if g not in (alone[0], *there)] + [alone[0] | idle, *(g - idle for g in there)]
+    return groups
 
-    def single(g):
-        """The statements of `g` if they are one rule about the state or the moves, or the same rule for each of two players;
-        the facts of a table, such as who is whose opponent, are no rule."""
-        rules = [by[s] for s in sorted(g - roles) if s in by and by[s].head_kind != 'fact']
-        if not all(n.raw[0] == '<=' and n.head_kind in ('legal', 'fluent_write') for n in rules):
-            return []
-        return rules if len(rules) == 1 or len(rules) == 2 == len(players) and exchanged(
-            rules[0].raw, rules[1].raw, players) else []
-    join = {}
-    for k, g in enumerate(groups):
-        read = set().union(*(n.fluents_read for n in single(g))) if g & roles else set()
-        to = [h for h, x in enumerate(groups) if h != k and any(
-            by[s].fluents_written & read for s in x if s in by and by[s].head_kind == 'fluent_write')]
-        if len(to) == 1 and single(groups[to[0]]):
-            join[k] = to[0]
-    gone = set(join) | set(join.values())
-    return [g for k, g in enumerate(groups) if k not in gone] + [
-        groups[h].union(*(groups[k] for k, to in join.items() if to == h)) for h in sorted(set(join.values()))]
+
+def _reads_legal(nodes):
+    """The statements that ask what is allowed, `legal(P, M)`, also through helpers."""
+    calls = {n.node_id: _atoms_in(n.raw[2:], set()) if n.raw[0] == '<=' else set() for n in nodes}
+    found, names = set(), {'legal'}
+    while True:
+        more = {n.node_id for n in nodes if calls[n.node_id] & names} - found
+        if not more:
+            return found
+        found |= more
+        names |= {_head_name(n.raw) for n in nodes if n.node_id in more and n.head_kind == 'derived'}
 
 
 def players_with_setup(nodes, groups, setup):
