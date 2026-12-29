@@ -198,6 +198,19 @@ def test_what_stays_unless_something_happens_goes_with_what_makes_it_true(extra,
     assert sorted(tuple(sorted(ids.index(s) for s in g)) for g in got) == sorted(want or groups)
 
 
+def test_what_simply_stays_moves_also_under_a_name():
+    """tricks_mini `next_helper`: the rule that only hands it on goes along, and is no second rule that makes it true."""
+    from lgref.identify import v23
+    text = ('next(played(P)) :- does(P,play)\nlegal(P,play) :- true(ready(P))\nnext(played(P)) :- via(P)\n'
+            'via(P) :- true(played(P)) & ~done\nbeaten(P) :- true(played(P))\nwinner(P) :- true(played(P)) & ~beaten(P)\n')
+    forms = order.category_names(parse_infix(text))
+    ids = ['s%d' % i for i in range(len(forms))]
+    with order.scope():
+        view = v23.analyse(order.named_nodes(forms, ids), v23.RULES_C3F12L, with_twins=True)[0]
+        got = order.place_kept(view, [frozenset(ids[:2]), frozenset(ids[2:])])
+    assert {frozenset(ids[:4]), frozenset(ids[4:])} == set(got)
+
+
 # --- whole games ------------------------------------------------------------------
 
 def shape(game, name=None):

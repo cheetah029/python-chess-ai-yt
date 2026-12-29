@@ -307,7 +307,7 @@ def pair_classes(nodes):
 
 #: Two groups of statements become one while the consensus runs put a statement of the one with a statement of the other in
 #: this share of the runs or more, on average over all such pairs (`agreeing`).
-AGREE = 0.7
+AGREE = 0.85
 
 
 def agreeing(ids, together, runs, share):
@@ -1913,9 +1913,21 @@ def place_kept(view, groups):
             for name in n.fluents_written:
                 sets[name].add(n.node_id)
     moving = {name for name, d in defs.items() if any(n.actions_read for n in view if n.node_id in d)}
+    # `next(F) :- via(X)`, where `via` is such a rule under a name: it only hands it on, and goes along
+    names, hands = collections.defaultdict(set), collections.defaultdict(set)
+    for n in view:
+        names[_head_name(getattr(n, 'original_raw', n.raw))].add(n.node_id)
+    for n in view:
+        if n.raw[0] == '<=' and len(n.raw) == 3 and n.node_id not in kept and n.fluents_written:
+            of = names.get(_head_name(n.raw[2]), set()) if not isinstance(n.raw[2], str) else set()
+            if of and of <= set(kept):
+                for s in of:
+                    hands[s].add(n.node_id)
+                for name in n.fluents_written:
+                    sets[name].discard(n.node_id)
     moves = []
     for s, (name, denied) in kept.items():
-        go = {s}.union(*(defs[h] for h in denied if defs[h] and users[h] == {s}))
+        go = ({s} | hands[s]).union(*(defs[h] for h in denied if defs[h] and users[h] == {s}))
         home = [g for g in groups if s in g]
         to = [k for k, g in enumerate(groups) if g & sets[name]]
         if len(to) == 1 and len(home) == 1 and s not in groups[to[0]] and not denied & moving:

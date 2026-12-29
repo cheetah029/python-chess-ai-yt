@@ -591,16 +591,16 @@ def test_runs_and_share_only_in_scope(monkeypatch):
         v2.co_assignment([], 0, runs=5)                    # an explicit count always wins
     assert seen == [16, 32, 5]
     assert (v2.CONSENSUS_RUNS, v2.CONSENSUS_THRESHOLD) == (16, 0.9)
-    assert (v23_order.RUNS, v23_order.AGREE) == (32, 0.7)
+    assert (v23_order.RUNS, v23_order.AGREE) == (32, 0.85)
 
 
 def test_share_boundary():
-    """Together in 22 of 32 runs (0.6875) is below the share of 0.7, 23 of 32 (0.71875) is above it."""
+    """Together in 27 of 32 runs (0.844) is below the share of 0.85, 28 of 32 (0.875) is above it."""
     nodes = clauses.normalize([('p', 'a'), ('q', 'b')])
     a, b = (n.node_id for n in nodes)
     with v23_order.scope():
-        assert v2.consensus_partition(nodes, {frozenset((a, b)): 22}) == []
-        assert v2.consensus_partition(nodes, {frozenset((a, b)): 23}) == [[a, b]]
+        assert v2.consensus_partition(nodes, {frozenset((a, b)): 27}) == []
+        assert v2.consensus_partition(nodes, {frozenset((a, b)): 28}) == [[a, b]]
     assert v2.consensus_partition(nodes, {frozenset((a, b)): 15}) == [[a, b]]     # 15 of 16
 
 
