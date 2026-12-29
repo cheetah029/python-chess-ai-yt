@@ -2647,13 +2647,14 @@ def lone_cases(grouping, split, view, aside):
 
 
 def player_cases(forms, view):
-    """([rule for each reading], [position it comes from], {position of a table's fact: positions of its users}): each rule
+    """([rule for each reading], [position it comes from], {position of a table's fact: positions of its users}, {positions
+    of the rules about the players only}): each rule
     with a condition that is a table of the two players only, `opponent(P, Q)` or `side(P)`, is read as its two cases,
     if it says nothing but which player it is about: no other variables, and no helper, which would already say where
     the rule belongs. Both are asked of the rule as it is read (`view`, see `understood`).
 
     `next(control(Q)) :- true(control(P)) & opponent(P, Q)` and the two rules for x and o allow the same games. Read as
-    cases, a small game keeps as many rules as it has when they are written out."""
+    cases, a small game keeps as many rules as it has when they are written out. Nothing is read so if there are `few`."""
     players = sorted({f[1] for f in forms if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str)})
     facts, ruled = collections.defaultdict(dict), set()
     for i, f in enumerate(forms):
@@ -2676,12 +2677,16 @@ def player_cases(forms, view):
         return bool(said) and not _variables(f, set()) - said and not any(
             g[0] not in tables and _head_name(g if g[0] != 'not' else g[1]).startswith('r:') for g in f[2:])
     out, source, users = [], [], collections.defaultdict(set)
-    for i, (f, read) in enumerate(zip(forms, view)):
-        goals = [g for g in f[2:] if isinstance(g, tuple) and g[0] in tables] if f[0] == '<=' else []
-        if not goals or read[0] != '<=' or not about_players(read):
+    about = {i for i, (f, read) in enumerate(zip(forms, view)) if f[0] == read[0] == '<=' and about_players(read)
+             and any(g[0] in tables for g in f[2:])}
+    if few(about, forms):
+        return forms, list(range(len(forms))), {}, about
+    for i, f in enumerate(forms):
+        if i not in about:
             out.append(f)
             source.append(i)
             continue
+        goals = [g for g in f[2:] if g[0] in tables]
         for g in goals:
             users[g[0]].add(i)
         rest, made = ('<=', f[1]) + tuple(g for g in f[2:] if g not in goals), []
@@ -2695,7 +2700,7 @@ def player_cases(forms, view):
             source.append(i)
     denied = {name for f in out if f[0] == '<=' for name in tables if name in _atoms_in(f, set())}
     gone = {i: set(users[name]) for name, rows in tables.items() if users[name] and name not in denied for i in rows}
-    return [f for f, i in zip(out, source) if i not in gone], [i for i in source if i not in gone], gone
+    return [f for f, i in zip(out, source) if i not in gone], [i for i in source if i not in gone], gone, about
 
 
 #: Written-out cases are read as one rule if they are this share or more of the rules that have a condition.
@@ -2841,6 +2846,12 @@ def fold_cases(forms):
     return new, case
 
 
+def few(rules, forms):
+    """Whether these rules are too few to read the description in another way for them (WRITTEN_OUT): in a game of 800
+    statements two rules more can tip groups that have nothing to do with them."""
+    return len(rules) < WRITTEN_OUT * sum(conditioned(forms))
+
+
 def without_sure_ranges(forms):
     """`forms` without conditions that only repeat what a variable can be: `index(X)` in a rule that reads
     `true(cell(X, Y, P))`, if every fact `cell` that can ever hold has a listed `index` there.
@@ -2848,7 +2859,7 @@ def without_sure_ranges(forms):
     That is proved from the rules, not looked up in play: an argument of a fact, a move or a relation is in a list if
     every statement that makes it has there a constant of the list, or a variable that a condition on such an argument, or
     on the list, keeps in it. A condition goes only if the rule's other conditions, lists aside, keep the variable in the
-    list. It says nothing, and must not tie the rule to the list."""
+    list. It says nothing, and must not tie the rule to the list. All stay if they are `few`."""
     lists, ruled = collections.defaultdict(set), {_head_name(f[1]) for f in forms if f[0] == '<='}
     for f in forms:
         if f[0] != '<=' and len(f) == 2 and (f[0] == 'role' or f[0].startswith('r:')) and f[0] not in ruled \
@@ -2921,7 +2932,7 @@ def without_sure_ranges(forms):
                                                   and g[0] in kept(g[1], f[2:], told=False)))
             f = f[:2] + rest
         out.append(f)
-    return out
+    return forms if few([f for f, g in zip(forms, out) if f != g], forms) else out
 
 
 def named_denials(forms):

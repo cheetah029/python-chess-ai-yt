@@ -1284,14 +1284,15 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 kept = [i for i in once if i not in inside]
                 forms = [f for i, f in zip(once, read) if i not in inside]
                 view, aside = v23_order.understood(forms, [nodes[i].node_id for i in kept])
-                forms, source, rows = v23_order.player_cases(forms, [n.raw for n in view])
+                forms, source, rows, about = v23_order.player_cases(forms, [n.raw for n in view])
+                about = {nodes[kept[i]].node_id for i in about}
                 rows, kept = {kept[i]: {kept[k] for k in ks} for i, ks in rows.items()}, [kept[i] for i in source]
                 forms, order = v23_order.standard_form(forms)
                 ranked = v23_order.ranked_nodes(forms)
                 out = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
                 out = v23_order.map_back(out, ranked, [nodes[kept[i]] for i in order])
                 out.node_ids = list(dict.fromkeys(out.node_ids))     # a rule read as two cases is one statement
-                out = v23_order.lone_cases(out, {nodes[k].node_id for k in kept if kept.count(k) > 1}, view, aside)
+                out = v23_order.lone_cases(out, about, view, aside)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, rows, nodes), nodes, copies=False,
                                            leaves=False)
                 out = v23_order.with_twins(out, inside, nodes, copies=False)
