@@ -1892,23 +1892,34 @@ def place_stays(view, groups):
 
 
 def place_kept(view, groups):
-    """A rule by which a fact simply stays, `next(borrowed(P)) :- true(borrowed(P))`, goes to the one group that makes the
-    fact true, if its own group does not (2026-12-29): that a loan is remembered belongs with borrowing, not with
-    everything else that is remembered. Not if a single statement would be left."""
+    """A rule by which a fact simply stays, `next(borrowed(P)) :- true(borrowed(P))`, or stays unless something happens,
+    `next(hired(P)) :- true(hired(P)) & ~quits(P)`, goes to the one group that makes the fact true, if its own group does
+    not (2026-12-29): that a loan is remembered belongs with borrowing, not with everything else that is remembered. What
+    it denies goes along if nothing else uses it. Not if a move is denied (`place_stays`) or a single statement would be
+    left."""
     groups, sets, kept = [frozenset(g) for g in groups], collections.defaultdict(set), {}
+    defs, users = collections.defaultdict(set), collections.defaultdict(set)
     for n in view:
-        head = n.raw[1] if n.raw[0] == '<=' else None
-        if isinstance(head, tuple) and head[0] == 'next' and n.raw[2:] == (('true', head[1]),) \
-                and isinstance(head[1], tuple):
-            kept[n.node_id] = head[1][0]
+        head, body = (n.raw[1], n.raw[2:]) if n.raw[0] == '<=' else (n.raw, ())
+        if n.head_kind in ('derived', 'fact'):
+            defs[_head_name(n.raw)].add(n.node_id)
+        for name in _atoms_in(body, set()):
+            users[name].add(n.node_id)
+        stays = isinstance(head, tuple) and head[0] == 'next' and isinstance(head[1], tuple) and ('true', head[1]) in body
+        rest = [g for g in body if g != ('true', head[1])] if stays else ()
+        if stays and all(g[0] == 'not' and _head_name(g[1]).startswith('r:') for g in rest):
+            kept[n.node_id] = head[1][0], {_head_name(g[1]) for g in rest}
         elif n.head_kind != 'fluent_init':
             for name in n.fluents_written:
                 sets[name].add(n.node_id)
+    moving = {name for name, d in defs.items() if any(n.actions_read for n in view if n.node_id in d)}
     moves = []
-    for s, name in kept.items():
+    for s, (name, denied) in kept.items():
+        go = {s}.union(*(defs[h] for h in denied if defs[h] and users[h] == {s}))
+        home = [g for g in groups if s in g]
         to = [k for k, g in enumerate(groups) if g & sets[name]]
-        if len(to) == 1 and s not in groups[to[0]]:
-            moves.append(({s}, to[0]))
+        if len(to) == 1 and len(home) == 1 and s not in groups[to[0]] and not denied & moving:
+            moves.append((go & home[0], to[0]))
     return moved(groups, moves)
 
 

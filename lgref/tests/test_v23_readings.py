@@ -180,6 +180,24 @@ def test_what_simply_stays_goes_with_what_makes_it_true(groups, want):
     assert sorted(tuple(sorted(ids.index(s) for s in g)) for g in got) == sorted(want or groups)
 
 
+HIRED = ('legal(P,hire) :- true(rich(P))\nnext(hired(P)) :- does(P,hire)\nnext(hired(P)) :- true(hired(P)) & ~quits(P)\n'
+         'quits(P) :- true(hired(P)) & true(broke(P))\nbonus(P,1) :- true(hired(P))\nbonus(P,0) :- role(P) & ~true(hired(P))\n')
+
+
+@pytest.mark.parametrize('extra, groups, want', [
+    ('', [(0, 1), (2, 3, 4, 5)], [(0, 1, 2, 3), (4, 5)]),                   # with what ends it
+    ('sad(P) :- quits(P)\n', [(0, 1), (2, 3, 4, 5, 6)], [(0, 1, 2), (3, 4, 5, 6)]),       # something else needs that
+    ('next(hired(P)) :- true(gift(P))\n', [(0, 1), (2, 3, 4, 5), (6,)], None),          # two groups make it true
+])
+def test_what_stays_unless_something_happens_goes_with_what_makes_it_true(extra, groups, want):
+    nodes = normalize(parse_infix(HIRED + extra))
+    ids = [n.node_id for n in sorted(nodes, key=lambda n: n.index)]
+    with order.scope():
+        nodes = order.named_nodes(order.category_names(parse_infix(HIRED + extra)), ids)
+        got = order.place_kept(nodes, [frozenset(ids[i] for i in g) for g in groups])
+    assert sorted(tuple(sorted(ids.index(s) for s in g)) for g in got) == sorted(want or groups)
+
+
 # --- whole games ------------------------------------------------------------------
 
 def shape(game, name=None):
