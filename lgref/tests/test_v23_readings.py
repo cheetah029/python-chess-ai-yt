@@ -671,6 +671,24 @@ def test_what_says_whose_turn_it_is(passes, idle):
     assert turn_rules(text) == {'control': (list(range(5, n)), list(range(n, n + len(idle))), [4])}
 
 
+@pytest.mark.parametrize('asked', ['next(gold(P)) :- does(P,noop)', 'dug :- role(P) & ~does(P,noop)',
+                                   'next(hp(P)) :- true(hp(P)) & rests(P)\nrests(P) :- does(P,noop)'])
+def test_a_move_that_does_something_is_not_nothing(asked):
+    """Review 26: digging for gold is allowed when it is not your turn, but it is no "nothing to do"."""
+    text = TAKING + asked + '\n'
+    assert turn_rules(TAKING)['control'][1] == [7] and turn_rules(text)['control'][1] == []
+    assert placed('join_turns', text, [(0, 1, 7), (8,), *START[2:-1], (13, 14, 15, *range(16, 16 + asked.count(':-')))]) == sorted(
+        [(0, 1, 7), (8,), *START[2:-1], (13, 14, 15, *range(16, 16 + asked.count(':-')))])
+
+
+def test_company_comes_to_a_rule_for_each_player_too():
+    """Review 26: a rule for each player got no company where one rule with a table did."""
+    text = TAKING.replace('next(control(Q)) :- true(control(P)) & other(P,Q)\n', 'next(control(x)) :- true(control(o))\nnext(control(o)) :- true(control(x))\n')
+    text += 'legal(P,rest) :- true(left(1)) & role(P)\nnext(left(1)) :- does(P,rest)\n'
+    groups = [(0, 1), (8, 9), (2, 3), (4, 5), (6, 10), (7, 17, 18), (11, 12, 13), (14, 15, 16)]
+    assert placed('join_turns', text, groups) == sorted([(0, 1), (7, 8, 9), (2, 3), (4, 5), (6, 10), (17, 18), (11, 12, 13), (14, 15, 16)])
+
+
 @pytest.mark.parametrize('rule', [
     'next(fire) :- true(rain)', 'next(fire) :- ~true(fire)', 'next(phase(play)) :- true(phase(bid))', 'next(step(N)) :- true(step(M)) & other(M,N)',
     'next(control(Q)) :- true(control(P)) & other(P,Q) & does(P,take)', 'next(control(Q)) :- true(control(P)) & other(P,Q) & done(P)',
@@ -737,7 +755,20 @@ def test_endings_with_a_common_helper_are_one():
     assert placed('whole_endings', ENDINGS, [(0, 1, 2, 8), (3, 4), (5, 7), (6,)]) == [(0, 1, 2, 8), (3, 4), (5, 6, 7)]
 
 
+def test_what_counts_as_a_lone_ending():
+    """Review 26: a condition under a name of its own and the list of the players are no company; helpers of helpers count."""
+    named = ('role(x)\nrole(o)\nover :- true(left(0)) & true(coin(3))\nterminal :- over\ngoal(P,100) :- true(last(P))\n'
+             'goal(P,0) :- role(P) & ~true(last(P))\n')
+    assert placed('whole_endings', named, [(0, 1), (2, 3), (4, 5)]) == [(0, 1), (2, 3, 4, 5)]
+    assert placed('whole_endings', named, [(2, 3), (0, 1, 4, 5)]) == [(0, 1, 2, 3, 4, 5)]
+    race = 'won(P) :- true(at(P,3))\nover :- won(P)\nterminal :- over\ngoal(P,100) :- won(P)\ngoal(P,0) :- over & role(P) & ~won(P)\n'
+    assert placed('whole_endings', race, [(0, 3, 4), (1, 2)]) == [(0, 1, 2, 3, 4)]
+    three = race + 'goal(P,50) :- role(P) & true(at(P,1))\n'               # joined by a helper first, then the lone one
+    assert placed('whole_endings', three, [(0, 3, 4), (1, 2), (5,)]) == [(0, 1, 2, 3, 4, 5)]
+
+
 @pytest.mark.parametrize('text, groups', [
+    (ENDINGS.replace('goal(P,50) :- holds(P)', 'holds(P) :- true(table(P))'), [(0, 1, 8), (2, 3, 4), (5, 6, 7)]),      # how to hold is a rule of its own
     (ENDINGS, [(0, 1, 8), (2,), (3, 4), (5, 6, 7)]),                        # two groups could take it
     (ENDINGS.replace('play(C)) :-', 'play(C)) :- holds(P) &'), [(0, 1), (2, 3, 4, 8), (5, 7), (6,)]),       # a move asks it too
 ])

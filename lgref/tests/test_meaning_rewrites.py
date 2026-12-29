@@ -205,3 +205,11 @@ def test_the_positions_are_taken_from_the_whole_game():
     assert not isinstance(M.make('turn_denied', text, whole[:40]), str)
     assert M.make('turn_denied', text, M.spread(whole, 40)).startswith('another game')
     assert M.spread([1, 2], 40) == [1, 2] and M.spread(list(range(100)), 3) == [0, 49, 99]
+
+
+def test_whose_turn_it_is_is_compared_in_every_position(monkeypatch):
+    """Review 26: one position out of 61 in which nobody has the turn; a sample of 40 can miss it."""
+    seen = []
+    monkeypatch.setattr(M, 'make', lambda name, text, states: seen.append((name, len(states))) or 'nothing to change')
+    M.meaning_rows('breakthrough', [], names=['turn_denied', 'turn_table', 'fold_table'], states=5)
+    assert seen[0][1] == seen[1][1] > 5 and seen[2] == ('fold_table', 5)

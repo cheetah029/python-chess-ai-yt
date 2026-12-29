@@ -770,6 +770,10 @@ def score(before, after, prov, n_original):
     return metrics.bcubed(projected, reference, sorted(set().union(*prov.values())))['f1']
 
 
+#: They say the same only while exactly one player has the turn, which one position can show to be wrong (review 26).
+EVERY_POSITION = ('turn_denied', 'turn_table')
+
+
 def spread(played, n):
     """At most `n` of the positions, evenly from the first to the last: a game may be another one only near its end (review 25)."""
     return played if len(played) <= n else [played[k * (len(played) - 1) // (n - 1)] for k in range(n)]
@@ -783,10 +787,11 @@ def meaning_rows(game, methods, seeds=(0,), names=None, walks=3, states=40):
     from lgref.identify.clauses import normalize
     with open(catalog.game_path(game)) as handle:
         text = handle.read()
-    played = spread(list(wellformed.walk(text, games=walks, seed=0)[0]), states)
+    walked = list(wellformed.walk(text, games=walks, seed=0)[0])
+    played = spread(walked, states)
     nodes, before, rows = normalize(parse_infix(text)), {}, []
     for name in names or MEANING_REWRITES:
-        made = make(name, text, played)
+        made = make(name, text, walked if name in EVERY_POSITION else played)
         if isinstance(made, str):
             rows.append({'game': game, 'rewrite': name, 'why': made})
             continue
