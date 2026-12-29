@@ -64,6 +64,9 @@ UBIQUITOUS_READ_FRACTION = 0.08
 # ubiquity cut is skipped entirely rather than applied to noise.
 MIN_CLAUSES_FOR_UBIQUITY_CUT = 20
 
+#: Below the cut, the links of a fluent fade out over this share of it (`ClauseGraph._fading`).
+FADING = 0.25
+
 # Jaccard overlap required before two clauses that fire together are
 # treated as associated. Raw co-occurrence was measured to HALVE
 # identification quality (see add_co_activation), so the bar is high:
@@ -114,6 +117,12 @@ class ClauseGraph(object):
         self._shared_state_edges(reads)
         self._legality_edges()
         self._terminal_edges()
+        self.counts = None
+        from lgref.identify import v23_order
+        import os
+        if v23_order.active() and os.environ.get('TAPER') != 'off':
+            self.counts = {}
+            self._fade(writes, reads)
 
     def _add(self, kind, a, b, directed=True):
         if a.node_id == b.node_id:
@@ -206,6 +215,37 @@ class ClauseGraph(object):
             return frozenset()
         cutoff = max(3, int(UBIQUITOUS_READ_FRACTION * len(self.nodes)))
         return frozenset(f for f, rs in reads.items() if len(rs) >= cutoff)
+
+    def _fading(self, reads):
+        """{fluent: how much a link through it counts}, from 1 down to 0 as its readers near the ubiquity cut
+        (V2.3 final amendment, 2026-12-29). A hard cut makes all links of a fluent appear or vanish with one reader
+        more: in Royal Chess, `control` had 59 readers under a cut at 61, and two statements more took 1,261 links
+        away."""
+        import os
+        width = float(os.environ.get('TAPER', FADING))      # TRIAL ONLY
+        if len(self.nodes) < MIN_CLAUSES_FOR_UBIQUITY_CUT:
+            return {f: 1.0 for f in reads}
+        cut = max(3.0, UBIQUITOUS_READ_FRACTION * len(self.nodes))
+        if os.environ.get('TAPERINT'):
+            cut = float(int(cut))
+        return {f: min(1.0, max(0.0, (cut - len(rs)) / (width * cut))) for f, rs in reads.items()}
+
+    def _fade(self, writes, reads):
+        """`self.counts`: {(kind, a, b): how much that link counts} for the links through a fluent, the most that any fluent
+        gives it. The links themselves (`edges`) follow the hard cut as before."""
+        fading = self._fading(reads)
+
+        def give(kind, a, b, share):
+            if share > 0 and a.node_id != b.node_id:
+                pair = (a.node_id, b.node_id) if kind == 'temporal' else tuple(sorted((a.node_id, b.node_id)))
+                self.counts[(kind,) + pair] = max(share, self.counts.get((kind,) + pair, 0.0))
+        for fluent, share in fading.items():
+            for writer in writes.get(fluent, ()) if share else ():
+                for reader in reads[fluent]:
+                    give('temporal', writer, reader, share)
+            positive = [n for n in reads[fluent] if fluent not in n.negated_goals] if share else ()
+            for a, b in itertools.combinations(positive, 2):
+                give('shared_state', a, b, share)
 
     def _shared_state_edges(self, reads):
         """Undirected: two clauses POSITIVELY consult the same fluent.

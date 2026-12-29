@@ -2035,6 +2035,20 @@ def _after(groups, moves):
             for k, g in enumerate(groups)]
 
 
+def fitting(groups, moves):
+    """The `moves` that make no group of LARGE statements or more, which would undo its division (`divide`): of the moves
+    to a group that together would, those that bring the most statements are left out, until the rest fits. A group
+    that is already as large takes what comes."""
+    out = []
+    for to in sorted({to for _d, to in moves}):
+        come = [(d, to) for d, k in moves if k == to]
+        while come and len(groups[to]) < LARGE <= len(groups[to].union(*(d for d, _to in come))):
+            most = max(len(d - groups[to]) for d, _to in come)
+            come = [(d, k) for d, k in come if len(d - groups[to]) < most]
+        out += come
+    return out
+
+
 def moved(groups, moves, alone=lambda left: len(left) == 1):
     """`groups` after those of `moves` that can be made together (`made`)."""
     return [frozenset(g) for g in _after(groups, made(groups, moves, alone)) if g]
@@ -2512,7 +2526,7 @@ def strangers_home(nodes, groups):
                     to = [k for k, g in enumerate(groups) if defs[said[0][1][0]] <= g and g != home[0]]
             if len(to) == 1:
                 moves.append((d, to[0]))
-        groups = moved(groups, moves, one_rule)
+        groups = moved(groups, moves if __import__('os').environ.get('FIT') == 'off' else fitting(groups, moves), one_rule)
         for g in list(groups):                                      # all that leave a group for this reason, or none
             go = [d for d in alone if d < g]
             left = g.difference(*go)
