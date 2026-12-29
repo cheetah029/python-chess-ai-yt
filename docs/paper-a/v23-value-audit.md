@@ -40,7 +40,7 @@ varied, 2,021 structural, 297 on paths V2.3 never uses, 1 never varied (the refe
 **Eighth update, 2026-12-28.** Audited again at 3a4bb62, after the review of those repairs: 2,880 items, 290 varied, 2,280 structural, 309 on paths V2.3 never uses,
 1 never varied (the reference sheets). The measures: 2,742 items, 9 never varied.
 
-**Ninth update, 2026-12-28.** Audited again at 13c567c, after the whole of Royal Chess was read again and the measuring code reviewed: 2,909 items, 292 varied, 2,327 structural, 289 on
+**Ninth update, 2026-12-28.** Audited again at 13c567c, after the whole of Royal Chess was read again and the measuring code reviewed: 2,909 items, 292 varied, 2,306 structural, 310 on
 paths V2.3 never uses, 1 never varied (the reference sheets). The measures: 2,992 items, 9 never varied (the rewording code is traced too now, because the new check of the records makes every rewording).
 
 **What the first audit's tests missed, found by hand-built games** (`lgref/tests/order_free_games/`,
@@ -164,7 +164,7 @@ every independent item to be reconciled, and every choice to name its source.
 
 ## Results (`tools/plan/v23audit/summary.py`)
 
-(The audit as it stood at b44e2e7. Now: 2,909 items listed, 292 varied, 2,327 structural (indexes, keywords, record names), 289 on paths V2.3 never uses, 1 never varied (the reference sheets).)
+(The audit as it stood at b44e2e7. Now: 2,909 items listed, 292 varied, 2,306 structural (indexes, keywords, record names), 310 on paths V2.3 never uses, 1 never varied (the reference sheets).)
 
 Traced: 324 runs (18 games x original and 17 rewrites); 3005 executed lines in 10 files; 1792 items.
 

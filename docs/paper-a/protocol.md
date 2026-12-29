@@ -1880,3 +1880,14 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     checker was hit could not know their own moves. One statement was added, `sees(P,moved(Q,I,D)) :- player(P) & does(Q,move(I,D))` (154 statements instead
     of 153), under `seeing`. Play is the same. Every version is measured again on it.
   - *From now on* the loader, the rewordings and the build of Royal Chess refuse a description that is not valid GDL (`lgref/bench/gdl_valid.py`).
+- **2026-12-28 (#648, #658, #663): the measuring code reviewed before the freeze, no test or held-out result having been read.**
+  - *Rewordings.* `inline` deleted a helper that `knows` still names (muddychildren, cherylsbirthday, russiancards), `extract` pulled a condition out of a recursive rule against GDL's limit on
+    recursion (go_5x5, yahtzee), and `permute` did not turn the arguments inside `knows` (cherylsbirthday, russiancards). All are repaired; no development text changes. On kuhnpoker, leducholdem, holdem_mini and go_5x5 four more
+    rewordings (`successor_relation`, `successor_block`, `keyword_reads`, `guarded_successor`) had the fault of 12-27. The older versions were run again on all these cells. The
+    published consistency numbers of the test games are corrected in `results-test.md`.
+  - *Records.* The scorer refuses a record that is not of the present text, method and groups, that is incomplete, or in which a removal failed to build (`lgref/bench/run_check.py`). Removal records of the
+    older versions made before the reasoner was changed are kept because playing them again gave the same rows on every game tried (`runs/unexamined/README.md`).
+  - *Scoring.* Rewording scores are compared after rounding to 9 digits; 3 to 14 digits or none give the same verdict in all 918 comparisons on the development games. Round 12k stands beside V2.3 on every
+    split, as declared. A game that lacks records is named as pending.
+  - *Royal Chess* was read as a whole by blind readers for the first time, and V2.3 was changed after that (`runs/unexamined/README.md`, "The whole of Royal Chess read again").
+    One of these changes, joining divided pieces only below 25 statements, was adopted although one condition of the rule written beforehand failed.

@@ -1318,6 +1318,11 @@ candidates put together. On the grouping metrics the null is far behind
 
 *Source: `docs/paper-a/results-test.md`, table 2 (under "Primary (2): reproduction, validity, consistency, development against test"); CSV `tables/results-test__02_primary-2-reproduction-validity-consistency-deve.csv`.*
 
+**Correction of 2026-12-28 to the consistency column on the test games.** Two rewordings changed the three knowledge games, one was written in a way the methods
+overlook, and four games' texts were changed later. Run again on the present texts, the means are: V0 .6063 (published .6080), V1 .9416 (.9401), V2.0 .9752 (.9755), V2.1
+.9434 (.9478), V2.2 .9588 (.9608). The order is the same. The table above is as published; the other baselines were not run again. Details: the head of
+`docs/paper-a/results-test.md`.
+
 What the test set says (from `results-test.md`):
 
 - V1's closest ablation is never exact under ownership on the test set
