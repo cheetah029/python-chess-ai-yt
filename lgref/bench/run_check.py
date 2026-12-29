@@ -72,7 +72,7 @@ def commit_problems(game, commit, ours, played=False):
     old = _then(commit, text)
     if old is None or parse_infix(old) != parse_infix(_now(text)):
         out.append('the game text was another one at %s' % commit[:7])
-    if os.path.exists(os.path.join(REPO, full)) and _then(commit, full) != _now(full) and (game, commit[:7]) not in SAME_ROWS:
+    if played and os.path.exists(os.path.join(REPO, full)) and _then(commit, full) != _now(full) and (game, commit[:7]) not in SAME_ROWS:
         out.append('the reference removals were others at %s' % commit[:7])
     if ours and not _same_method(commit):
         out.append('V2.3 was another method at %s' % commit[:7])

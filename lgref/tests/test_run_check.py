@@ -184,4 +184,6 @@ def test_damaged_records_are_named(tmp_path, nodes, groupings):
 def test_a_reference_removal_written_in_another_way_is_accepted_only_for_the_game_played_again():
     old = rc._git('rev-parse', '1fbe3ec').strip()
     assert rc.commit_problems('battleship_mini', old, False, True) == []            # one removal got the range `role(Q)`
+    first = 'e3e9d35465b1af439fb69f4a6a87a876726dd19a'
+    assert rc.commit_problems('battleship_mini', first, False) == []                # a rewording record has nothing to do with removals
     assert any('reference removals were others' in p for p in rc.commit_problems('dobutsu_shogi', old, False, True))
