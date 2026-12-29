@@ -2028,7 +2028,8 @@ def place_effects(view, groups):
         for s in g & effects:
             n = by[s]
             asked = {name for name in _atoms_in(n.raw[2:], set()) if defs.get(name)}
-            own = {name for name in asked if users[name] - {s} <= set().union(*(q for q in groups if defs[name] <= q))}
+            own = {name for name in asked if users[name] - (g & effects) <= set().union(
+                *(q for q in groups if defs[name] <= q))}   # other effects of the same cause beside it go along
             to = {j for name in own for j, q in enumerate(groups) if defs[name] <= q}
             if len(to) == 1 and k not in to and not any(defs[name] & g for name in asked):
                 moves.append((({s} | hands[s]) & g, to.pop()))

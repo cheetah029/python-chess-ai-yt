@@ -489,6 +489,11 @@ def test_an_effect_that_no_move_makes_goes_to_its_cause():
     assert effects(HOUSE % 'heats(P) & true(stock(P))', [(0, 1), (2, 3, 4)]) == [(0, 1, 4), (2, 3)]
 
 
+def test_two_effects_of_one_cause_go_together():
+    text = HOUSE % 'heats(P) & true(stock(P))' + 'next(ash(P)) :- heats(P) & true(hearth(P))\n'
+    assert effects(text, [(0, 1), (2, 3, 4, 5)]) == [(0, 1, 4, 5), (2, 3)]
+
+
 def test_the_rule_that_hands_an_effect_on_goes_along():
     text = HOUSE % 'via(P)' + 'via(P) :- heats(P) & true(stock(P))\n'
     assert effects(text, [(0, 1), (2, 3, 4, 5)]) == [(0, 1, 4, 5), (2, 3)]
