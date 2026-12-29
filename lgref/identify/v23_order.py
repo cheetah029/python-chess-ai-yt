@@ -1942,6 +1942,21 @@ def place_stays(view, groups):
     return moved(groups, [(go, h) for go, h in moves if go])
 
 
+def handed_on(view, ids):
+    """{statement of `ids`: the rules that only hand it on}: `next(F) :- via(X)`, where `via` is defined by statements of
+    `ids` alone, each read as a `next` rule itself. Such a rule goes where they go and says nothing of its own."""
+    names, hands = collections.defaultdict(set), collections.defaultdict(set)
+    for n in view:
+        names[_head_name(getattr(n, 'original_raw', n.raw))].add(n.node_id)
+    for n in view:
+        if n.raw[0] == '<=' and len(n.raw) == 3 and n.node_id not in ids and n.fluents_written:
+            of = names.get(_head_name(n.raw[2]), set()) if not isinstance(n.raw[2], str) else set()
+            if of and of <= ids:
+                for s in of:
+                    hands[s].add(n.node_id)
+    return hands
+
+
 def place_kept(view, groups):
     """A rule by which a fact simply stays, `next(borrowed(P)) :- true(borrowed(P))`, or stays unless something happens,
     `next(hired(P)) :- true(hired(P)) & ~quits(P)`, goes to the one group that makes the fact true, if its own group does
@@ -1970,18 +1985,9 @@ def place_kept(view, groups):
         if not more:
             break
         moving |= more
-    # `next(F) :- via(X)`, where `via` is such a rule under a name: it only hands it on, and goes along
-    names, hands = collections.defaultdict(set), collections.defaultdict(set)
-    for n in view:
-        names[_head_name(getattr(n, 'original_raw', n.raw))].add(n.node_id)
-    for n in view:
-        if n.raw[0] == '<=' and len(n.raw) == 3 and n.node_id not in kept and n.fluents_written:
-            of = names.get(_head_name(n.raw[2]), set()) if not isinstance(n.raw[2], str) else set()
-            if of and of <= set(kept):
-                for s in of:
-                    hands[s].add(n.node_id)
-                for of in sets.values():
-                    of.discard(n.node_id)
+    hands = handed_on(view, set(kept))
+    for of in sets.values():
+        of -= set().union(*hands.values()) if hands else set()
     moves = []
     for s, (name, _denied) in kept.items():
         home = [g for g in groups if s in g]
@@ -2011,17 +2017,16 @@ def place_effects(view, groups):
             defs[_head_name(n.raw)].add(n.node_id)
         for name in _atoms_in(n.raw[2:], set()) if n.raw[0] == '<=' else ():
             users[name].add(n.node_id)
-    moves = []
+    moves, effects = [], {n.node_id for n in view if fluent(n) and not n.actions_read and n.raw[0] == '<='}
+    hands = handed_on(view, effects)
     for k, g in enumerate(groups):
-        for s in g:
-            n = by.get(s)
-            if n is None or not fluent(n) or n.actions_read or n.raw[0] != '<=':
-                continue
+        for s in g & effects:
+            n = by[s]
             asked = {name for name in _atoms_in(n.raw[2:], set()) if defs.get(name)}
             own = {name for name in asked if users[name] - {s} <= set().union(*(q for q in groups if defs[name] <= q))}
             to = {j for name in own for j, q in enumerate(groups) if defs[name] <= q}
             if len(to) == 1 and k not in to and not any(defs[name] & g for name in asked):
-                moves.append(({s}, to.pop()))
+                moves.append((({s} | hands[s]) & g, to.pop()))
     return moved(groups, moves)
 
 

@@ -467,3 +467,38 @@ def test_two_rules_change_no_reading_of_a_large_game():
     with order.scope():
         forms = order.category_names(parse_infix('\n'.join(rules)))
         assert order.few(forms[:2], forms) and not order.few(forms[:3], forms)
+
+
+# --- an effect goes to its cause -----------------------------------------------------------------
+
+def effects(text, groups):
+    from lgref.identify import v23
+    forms = order.category_names(parse_infix(text))
+    ids = ['s%d' % i for i in range(len(forms))]
+    with order.scope():
+        view = v23.analyse(order.named_nodes(forms, ids), v23.RULES_C3F12L, with_twins=True)[0]
+        got = order.place_effects(view, [frozenset(ids[i] for i in g) for g in groups])
+    return sorted(tuple(sorted(ids.index(s) for s in g)) for g in got)
+
+
+HOUSE = ('heats(P) :- true(winter) & true(wood(P))\nwarm(P) :- heats(P)\nripe(P) :- true(tree(P)) & ~true(winter)\n'
+         'next(fruit(P)) :- ripe(P) & true(basket(P))\nnext(wood(P)) :- %s\n')
+
+
+def test_an_effect_that_no_move_makes_goes_to_its_cause():
+    assert effects(HOUSE % 'heats(P) & true(stock(P))', [(0, 1), (2, 3, 4)]) == [(0, 1, 4), (2, 3)]
+
+
+def test_the_rule_that_hands_an_effect_on_goes_along():
+    text = HOUSE % 'via(P)' + 'via(P) :- heats(P) & true(stock(P))\n'
+    assert effects(text, [(0, 1), (2, 3, 4, 5)]) == [(0, 1, 4, 5), (2, 3)]
+
+
+@pytest.mark.parametrize('rule, more', [
+    ('does(P,chop) & heats(P)', ''),                                        # a move makes it
+    ('heats(P) & ripe(P)', ''),                                             # its own group has a cause too
+    ('heats(P) & true(stock(P))', 'cold(P) :- role(P) & ~heats(P)\nsad(P) :- cold(P)\n'),       # the cause is used elsewhere
+])
+def test_other_effects_stay(rule, more):
+    groups = [(0, 1), (2, 3, 4)] + ([(5, 6)] if more else [])
+    assert effects(HOUSE % rule + more, groups) == groups
