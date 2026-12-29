@@ -2592,6 +2592,7 @@ def lone_cases(grouping, split, users, nodes):
     is a single statement: "nothing to do when it is not your turn" and "the turn passes". A table left alone goes to
     the group with most of the rules that use it. `split`: ids of the rules read as cases; `users`: {id of a table's
     fact: ids of the rules that use it}."""
+    import os
     from lgref.identify.v23_lone import Flow
     flow, setup = Flow(nodes), frozenset(grouping.info.get('setup') or ())
     groups = [frozenset(g) for g in grouping.groups]
@@ -2613,7 +2614,7 @@ def lone_cases(grouping, split, users, nodes):
                   and any(flow.writes.get(y, set()) & reads for y in x)}
             if reads and len(to) == 1:
                 join[k] = to.pop()
-        elif g and g <= set(users):
+        elif g and g <= set(users) and os.environ.get('LONETABLE', 'off') != 'off':     # TRIAL switch
             count = {j: len(x & users[min(g)]) for j, x in enumerate(groups) if j != k and x != setup}
             best = max(count.values(), default=0)
             to = [j for j, n in count.items() if n == best]
@@ -2656,10 +2657,10 @@ def player_cases(forms):
     out, source, users = [], [], collections.defaultdict(set)
     for i, f in enumerate(forms):
         goals = [g for g in f[2:] if isinstance(g, tuple) and g[0] in tables] if f[0] == '<=' else []
-        if goals and os.environ.get('EITHER') == 'turn' and any(
+        if goals and os.environ.get('EITHER', 'turn') == 'turn' and any(
                 g not in goals and _head_name(g if g[0] != 'not' else g[1]).startswith('r:') for g in f[2:]):
             goals = []                                      # TRIAL: a helper it uses already says where it belongs
-        if goals and os.environ.get('EITHER') in ('plain', 'turn') and _variables(f, set()) - {x for g in goals for x in g[1:]}:
+        if goals and os.environ.get('EITHER', 'turn') in ('plain', 'turn') and _variables(f, set()) - {x for g in goals for x in g[1:]}:
             goals = []                                      # TRIAL: it says more than who does it
         if not goals:
             out.append(f)
@@ -2696,7 +2697,7 @@ def either_player(forms):
     `opponent(o, x)`. A table that only says who the other player is tells rules that use it no more about each other
     than `distinct` does."""
     import os
-    if os.environ.get('EITHER') in ('cases', 'plain', 'turn'):                 # TRIAL ONLY
+    if os.environ.get('EITHER', 'turn') in ('cases', 'plain', 'turn'):                 # TRIAL ONLY
         return list(forms), {}, {}
     players = sorted(f[1] for f in forms if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str))
     head = lambda f: f[1] if f[0] == '<=' else f
