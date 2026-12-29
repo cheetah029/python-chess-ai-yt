@@ -528,3 +528,44 @@ def test_a_rule_read_from_its_cases_says_nothing_twice():
     folded = [i for i, (a, b) in enumerate(zip(forms, whole)) if a != b]
     assert len(cases) == 2 and len(folded) == 1
     assert ('role', '?#case0') in whole[folded[0]] and not any(g[0] == 'role' for g in sure[folded[0]][2:])
+
+
+SAFE = ('legal(P,hop(X)) :- true(control(P)) & near(X)\nlegal(P,fly(X)) :- true(control(P)) & far(X)\n'
+        'next(at(X)) :- does(P,hop(X))\nnext(at(X)) :- does(P,fly(X))\n'
+        'next(safe(X)) :- does(P,hop(X)) & jumped(P,X) & beside(P,X)\nnext(safe(X)) :- does(P,fly(X)) & jumped(P,X) & beside(P,X)\n'
+        'jumped(P,X) :- true(over(P,Y)) & touches(Y,X)\nbeside(P,X) :- true(ally(P,Y)) & touches(X,Y)\n')
+APART = [(0, 2, 4), (1, 3, 5), (6,), (7,)]
+
+
+def one_state(text, groups):
+    from lgref.identify import v23
+    forms = order.category_names(parse_infix(text))
+    ids = ['s%d' % i for i in range(len(forms))]
+    with order.scope():
+        nodes = order.named_nodes(forms, ids)
+        view = v23.analyse(nodes, v23.RULES_C3F12L, with_twins=True)[0]
+        got = order.one_state(nodes, view, [frozenset(ids[i] for i in g) for g in groups])
+    return sorted(tuple(sorted(ids.index(s) for s in g)) for g in got)
+
+
+def test_what_decides_one_fact_for_the_next_turn_is_one_rule():
+    """Royal Chess: when a leap makes a piece invulnerable, for the knight and for the queen that moves like one."""
+    assert one_state(SAFE, APART) == [(0, 2), (1, 3), (4, 5, 6, 7)]
+    assert one_state(SAFE, [(0, 2, 4, 6), (1, 3, 5, 7)]) == [(0, 2), (1, 3), (4, 5, 6, 7)]      # wherever the helpers stood
+
+
+@pytest.mark.parametrize('old, new', [
+    ('next(safe(X)) :- does(P,hop(X)) &', 'next(safe(X)) :- true(safe(X)) & does(P,hop(X)) &'),     # it can stay, as money does
+    ('does(P,fly(X)) & jumped(P,X) & beside(P,X)', 'does(P,fly(X)) & jumped(P,X)'),                 # `beside` serves one move
+    ('next(safe(X)) :- does(P,hop(X))', 'next(safe(b)) :- does(P,hop(X))'),                         # each move leaves another thing
+    ('true(control(P)) & near(X)', 'true(control(P)) & beside(P,X) & jumped(P,X)'),                 # they decide a move too
+])
+def test_other_facts_stay_with_their_moves(old, new):
+    assert SAFE.count(old) == 1
+    assert one_state(SAFE.replace(old, new), APART) == APART
+
+
+def test_a_move_is_not_left_with_one_rule():
+    text = SAFE.replace('next(at(X)) :- does(P,hop(X))\n', '')
+    groups = [(0, 3), (1, 2, 4), (5,), (6,)]
+    assert one_state(text, groups) == groups

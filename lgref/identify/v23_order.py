@@ -125,9 +125,10 @@ Added on 2026-12-29, when the user had asked for rewordings that keep the meanin
    (`without_sure_ranges`), a fact for each player (`players_facts`), and a rule about the players written with a table
    of them or as its two cases (`player_cases`, `lone_cases`): "nothing to do" and "the turn passes" are one group in every wording.
 28. The consensus runs are combined by average agreement (`agreeing`), so that two runs that differ cut no group.
-29. What the endings rest on stays apart from them also where the consensus had them together (`join_endings`); a rule by which
-   a fact simply stays goes to what makes the fact true (`place_kept`); and helpers sent to their users make no group
-   that would be divided again (`fitting`).
+29. What the endings rest on is always apart from them (`join_endings`); a fact that simply stays goes to what makes it true
+   (`place_kept`), an effect no move makes to its cause (`place_effects`); helpers make no group to be divided (`fitting`).
+30. What most moves record about the last turn is one rule of the game (`turn_records`).
+31. What decides a fact that only holds until the next turn is one rule with its tests, whichever moves set it (`one_state`).
 Pieces 16 and 17, and `join_endings`, see through mere names (`_uses`).
 
 A statement may be in several groups: one that was taken out of the grouping and is needed equally by two of them is put
@@ -2003,6 +2004,47 @@ def place_kept(view, groups):
         if len(to) == 1 and len(home) == 1 and s not in groups[to[0]] and not denied & moving:
             moves.append((go & home[0], to[0]))
     return moved(groups, moves)
+
+
+def _left_behind(node):
+    """The constants of what a `next` rule sets, by place."""
+    said = node.raw[1][1] if node.raw[0] == '<=' else node.raw[1]
+    return tuple(None if isinstance(x, str) and x.startswith('?') else x for x in said[1:]) if isinstance(said, tuple) else ()
+
+
+def one_state(nodes, view, groups):
+    """What decides one fact that only holds until the next turn is one rule (2026-12-29): two helpers or more whose users
+    all set that fact, spread over several groups with no more than half in any, form a group of their own with all rules that
+    set it. When a knight's leap makes it invulnerable is a rule of its own, for the knight and for the queen that moves
+    like one. The fact is made anew by the moves and never stays: no rule that sets it reads it, and each reads a move; what
+    is paid and what is earned stay with buying and selling. All rules leave the same constants behind. Not if a single rule
+    would be left."""
+    groups, defs, use = [frozenset(g) for g in groups], collections.defaultdict(set), collections.defaultdict(set)
+    sets, together, one_rule = {n.node_id: fluent(n) for n in view}, collections.defaultdict(list), _one_rule(nodes)
+    rules, short = collections.defaultdict(list), set()
+    for n in view:
+        rules[sets[n.node_id]].append(n)
+    for name, those in rules.items():
+        if name is not None and all(n.actions_read and name[2:] not in {f[2:] for f in n.fluents_read} for n in those) \
+                and len({_left_behind(n) for n in those}) == 1:
+            short.add(name)
+    for n in nodes:
+        if n.head_kind == 'derived':
+            defs[_head_name(n.raw)].add(n.node_id)
+    for s, called in _uses(nodes).items():
+        for name, _no in called:
+            use[name].add(s)
+    for name, d in defs.items():
+        users, facts = use[name] - d, {sets.get(s) for s in use[name] - d}
+        if len(facts) == 1 and facts <= short and any(d <= g for g in groups) \
+                and not any(2 * len(users & g) > len(users) for g in groups):
+            together[facts.pop()].append(d)
+    for name, found in together.items():
+        go = {n.node_id for n in rules[name]}.union(*found)
+        left = [g - go for g in groups]
+        if len(found) > 1 and not any(g & go and rest and one_rule(rest) for g, rest in zip(groups, left)):
+            groups = [g for g in left if g] + [frozenset(go)]
+    return groups
 
 
 def place_effects(view, groups):
