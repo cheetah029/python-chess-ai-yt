@@ -3004,6 +3004,78 @@ def without_sure_ranges(forms):
     return forms if few([f for f, g in zip(forms, out) if f != g], forms) else out
 
 
+def players_facts(forms):
+    """`forms` with a fact for each player read as one fact about a player: `won_north(N)`, `won_east(N)` and `won_west(N)`
+    as `won(north, N)` and so on, which is the same game whatever the facts are.
+
+    Facts are taken for such if there is one for each of two players or more, they have as many arguments, each stands in
+    more statements with its own player than with any other, and any two of them are used alike: more than half of the
+    rules that use the one (the starting position left out) are rules that use the other, but for the players and the
+    names of the facts. If a fact is like two sets of facts, all stay."""
+    players = {f[1] for f in forms if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str)}
+    size, spoiled = {}, set()
+
+    def facts(term, found):
+        """The names of the facts in `term`; names that also stand elsewhere, or with another number of arguments, are spoiled."""
+        if isinstance(term, tuple):
+            if term[0] in ('true', 'next', 'init') and len(term) == 2:
+                inner = term[1]
+                name = inner if isinstance(inner, str) else inner[0]
+                name = 'f:' + name[2:] if isinstance(inner, str) and name.startswith('o:') else name
+                if name.startswith('f:'):
+                    if size.setdefault(name, len(inner) if isinstance(inner, tuple) else 1) != (
+                            len(inner) if isinstance(inner, tuple) else 1):
+                        spoiled.add(name)
+                    found.add(name)
+                for t in inner[1:] if isinstance(inner, tuple) else ():
+                    spoiled.update(x for x in _atoms_in(t, set()) if x.startswith('f:'))
+            else:
+                if term[0] in ('does', 'legal'):
+                    spoiled.update(x for x in _atoms_in(term[1:], set()) if x.startswith('f:'))
+                for t in term[1:]:
+                    facts(t, found)
+        return found
+
+    def swapped(term, names):
+        """`term` with the names of facts replaced, also of facts without arguments."""
+        if isinstance(term, str):
+            return term
+        if term[0] in ('true', 'next', 'init') and len(term) == 2:
+            inner = (term[1],) if isinstance(term[1], str) else term[1]
+            name = 'f:' + inner[0][2:] if isinstance(term[1], str) and inner[0].startswith('o:') else inner[0]
+            return (term[0], names[name] + inner[1:]) if name in names else term
+        return (term[0],) + tuple(swapped(t, names) for t in term[1:])
+    if len(players) < 2:
+        return forms
+    has = [facts(f, set()) for f in forms]
+    beside, used = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    every = set().union(*has) - spoiled
+    for f, names in zip(forms, has):
+        said = _atoms_in(f, set()) & players
+        for name in names & every:
+            for p in said:
+                beside[name][p] += 1
+            if f[0] == '<=':
+                masked = swapped(f, {x: ('f:*' if x == name else 'f:#',) for x in names})
+                used[name][_normal_text(_put(masked, dict.fromkeys(players, 'o:#')))] += 1
+    own = {}
+    for name, c in beside.items():
+        best = [p for p in c if c[p] == max(c.values())]
+        if len(best) == 1:
+            own[name] = best[0]
+
+    def alike(a, b):
+        both = sum((used[a] & used[b]).values())
+        return size[a] == size[b] and own[a] != own[b] and 2 * both > max(sum(used[a].values()), sum(used[b].values()))
+    near = {a: {b for b in own if b != a and alike(a, b)} for a in own}
+    names = {}
+    for a, others in near.items():
+        family = others | {a}
+        if others and all(near[b] | {b} == family for b in others):
+            names[a] = ('f:#' + ' '.join(sorted(family)), own[a])
+    return [swapped(f, names) for f in forms] if names else forms
+
+
 def named_denials(forms):
     """(`forms` with each helper that is only a name for `~p` read as that, {position of the helper: positions of the rules
     that use it}).

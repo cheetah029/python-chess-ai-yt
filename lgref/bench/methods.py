@@ -1244,7 +1244,8 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     outside the scope is over other ids and another start order."""
     from lgref.identify import v23, v23_order
     with v23_order.scope():
-        plain, handed = v23_order.permissions(v23_order.category_names([n.raw for n in nodes]))
+        plain, handed = v23_order.permissions(
+            v23_order.players_facts(v23_order.category_names([n.raw for n in nodes])))
         plain, denials = v23_order.named_denials(v23_order.without_sure_ranges(plain))
 
         def reading(own=frozenset(), tables=False):
