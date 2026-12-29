@@ -1,0 +1,134 @@
+"""The rewordings that keep the meaning (`lgref.bench.meaning_rewrites`): what each writes, on small games; that another game is
+refused; and what is scored."""
+import pytest
+
+from ggp.infix import parse_infix
+from lgref.bench import catalog, experiments, rewrites, wellformed
+from lgref.bench import meaning_rewrites as M
+from lgref.identify.clauses import normalize
+
+
+def played(text):
+    return list(wellformed.walk(text, games=2, seed=0)[0])[:25]
+
+
+def game(name):
+    with open(catalog.game_path(name)) as handle:
+        return handle.read()
+
+
+def said(made):
+    return [rewrites.to_text([f]).strip() for f in made[0]]
+
+
+LAMP = """role(x)
+role(o)
+opponent(x,o)
+opponent(o,x)
+sq(1)
+sq(2)
+init(control(x))
+init(cell(1,b))
+init(cell(2,b))
+legal(P,mark(M)) :- true(control(P)) & true(cell(M,b))
+legal(P,noop) :- true(control(Q)) & opponent(P,Q)
+next(control(Q)) :- true(control(P)) & opponent(P,Q)
+next(cell(M,P)) :- does(P,mark(M))
+next(cell(M,W)) :- true(cell(M,W)) & ~hit(M)
+hit(M) :- does(P,mark(M))
+open :- true(cell(M,b))
+terminal :- ~open
+goal(P,100) :- true(cell(1,P))
+goal(P,0) :- role(P) & ~true(cell(1,P))
+"""
+
+
+@pytest.mark.parametrize('name, there, gone', [
+    ('split_roles', ['goal(x,0) :- ~true(cell(1,x))', 'goal(o,0) :- ~true(cell(1,o))'],
+     ['goal(P,0) :- role(P) & ~true(cell(1,P))']),
+    ('split_keep', ['next(cell(M,b)) :- true(cell(M,b)) & ~hit(M)',
+                    'next(cell(M,W)) :- true(cell(M,W)) & ~hit(M) & distinct(W,b)'],
+     ['next(cell(M,W)) :- true(cell(M,W)) & ~hit(M)']),
+    ('reverse_facts', ['init(cell(b,1))', 'next(cell(P,M)) :- does(P,mark(M))'], ['init(cell(1,b))']),
+    ('value_facts', ['init(control_x)', 'next(cell_x(M)) :- does(x,mark(M))', 'legal(P,noop) :- true(control_x) & opponent(P,x)'],
+     ['init(control(x))']),
+    ('no_blanks', ['filled_0(A0) :- true(cell(A0,VALUE))', 'open :- place_0(M) & ~filled_0(M)', 'place_0(1)'],
+     ['init(cell(1,b))']),
+    ('add_ranges', ['next(cell(M,W)) :- true(cell(M,W)) & ~hit(M) & sq(M)'], ['next(cell(M,W)) :- true(cell(M,W)) & ~hit(M)']),
+    ('table_distinct', ['next(control(Q)) :- true(control(P)) & role(P) & role(Q) & distinct(P,Q)'], ['opponent(x,o)']),
+    ('named_not', ['no_hit_0(M) :- true(cell(M,W)) & ~hit(M)', 'next(cell(M,W)) :- true(cell(M,W)) & no_hit_0(M)'], []),
+])
+def test_what_a_rewording_writes(name, there, gone):
+    made = M.make(name, LAMP, played(LAMP))
+    assert not isinstance(made, str), made
+    lines = said(made)
+    assert [t for t in there if t not in lines] == [] and [t for t in gone if t in lines] == []
+
+
+def test_the_users_two_examples():
+    """2026-12-28: whose turn it is, as two cases or with a table; what stays, as rules for blanks or one with `~marked`."""
+    text = game('tictactoe')
+    turn = said(M.make('fold_table', text, played(text)))
+    assert any(t.startswith('next(control(CASE') for t in turn) and 'next(control(xplayer)) :- true(control(oplayer))' not in turn
+    kept = [t for t in said(M.make('touch_keep', text, played(text))) if t.startswith('next(cell(') and 'true(cell(' in t]
+    assert len(kept) == 1 and '~touched_0(M,N)' in kept[0]
+
+
+def test_the_two_directions_undo_each_other():
+    text = LAMP.replace('opponent(x,o)\nopponent(o,x)\n', '').replace('opponent(P,Q)', 'role(P) & role(Q) & distinct(P,Q)')
+    table = M.make('distinct_table', text, played(text))
+    assert any(t.startswith('different_0(') for t in said(table))
+    back = M.make('table_distinct', rewrites.to_text(table[0]), played(text))
+    assert not any('different' in t for t in said(back))
+    ranged = M.make('add_ranges', LAMP, played(LAMP))
+    assert sorted(said(M.make('drop_ranges', rewrites.to_text(ranged[0]), played(LAMP)))) == sorted(
+        rewrites.to_text([f]).strip() for f in parse_infix(LAMP))
+
+
+def test_another_game_is_refused():
+    """In kriegtictactoe a blank square stays blank for a reason of its own: one rule for all values is another game."""
+    text = game('kriegtictactoe')
+    assert M.make('merge_keep', text, played(text)) == 'another game: next state'
+
+
+@pytest.mark.parametrize('old, new, what', [
+    ('init(cell(2,b))\n', '', 'start'),
+    ('next(cell(M,P)) :- does(P,mark(M))', 'next(cell(M,P)) :- does(P,mark(M)) & sq(M) & distinct(M,2)', 'next state'),
+    ('terminal :- ~open', 'terminal :- ~open\nterminal :- true(cell(1,x))', 'end'),
+    ('goal(P,100) :- true(cell(1,P))', 'goal(P,90) :- true(cell(1,P))', 'payoffs'),
+    ('legal(P,noop) :- true(control(Q)) & opponent(P,Q)', 'legal(P,pass) :- true(control(Q)) & opponent(P,Q)', 'moves'),
+])
+def test_a_planted_fault_is_noticed(old, new, what):
+    assert old in LAMP
+    assert what in M.differences(LAMP, LAMP.replace(old, new), played(LAMP))
+    assert M.differences(LAMP, LAMP, played(LAMP)) == []
+
+
+@pytest.mark.parametrize('name', ['nim', 'tictactoe', 'corridor', 'montyhall', 'tricks_mini'])
+def test_every_rewording_is_the_same_game_or_says_why_not(name):
+    text = game(name)
+    states, forms = played(text), parse_infix(text)
+    for rewording in M.MEANING_REWRITES:
+        made = M.make(rewording, text, states)
+        if isinstance(made, str):
+            assert made == 'nothing to change' or made.startswith('another game: '), (rewording, made)
+            continue
+        new, prov = made
+        assert set(prov) == set(range(len(new))) and set().union(*prov.values()) <= set(range(len(forms)))
+        assert sorted(map(repr, new)) != sorted(map(repr, forms))
+
+
+def test_only_statements_that_something_stands_for_are_scored():
+    text = game('tictactoe')
+    nodes = normalize(parse_infix(text))
+    before = experiments.grouping_for('lgref_v23', nodes, 0)
+    new, prov = M.make('no_blanks', text, played(text))
+    after = experiments.grouping_for('lgref_v23', normalize(new), 0)
+    assert len(set().union(*prov.values())) < len(nodes)
+    assert M.score(before, after, prov, len(nodes)) == 1.0
+
+
+def test_rows():
+    rows = M.meaning_rows('nim', ['lgref_v23'], seeds=(0, 1), names=['value_facts', 'no_blanks'])
+    assert [(r['rewrite'], r.get('seed'), 'f1' in r) for r in rows] == [
+        ('value_facts', 0, True), ('value_facts', 1, True), ('no_blanks', None, False)]
