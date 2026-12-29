@@ -2596,6 +2596,18 @@ def understood(forms, ids):
     return view, {ids[i] for i in aside}
 
 
+def exchanged(a, b, players):
+    """Whether the rule `b` is `a` with the two players exchanged, and with them the facts that are about one player each:
+    `legal(x, noop) :- true(control(o))`, or with `control_o` and `control_x` for the two facts."""
+    turned, said = _put(a, dict(zip(players, players[::-1]))), _normal_text(b)
+    if _normal_text(turned) == said:
+        return True
+    mine, other = (sorted(x for x in _atoms_in(f, set()) if x.startswith('f:')) for f in (a, b))
+    if turned == a or not mine or len(mine) != len(other) or len(mine) > 3 or set(mine) & set(other):
+        return False                                        # it names no player, or no fact of one player
+    return any(_normal_text(_rename(turned, dict(zip(mine, order)))) == said for order in itertools.permutations(other))
+
+
 def lone_cases(grouping, split, view, aside):
     """`grouping` after a rule read as its two cases (`player_cases`) is one statement again: the two were a group, so
     nothing looked for a home for it. A rule left alone so joins the one group that changes what it reads, also if that
@@ -2615,16 +2627,16 @@ def lone_cases(grouping, split, view, aside):
         if len(g) != 2 or len(players) != 2 or not g <= set(by):
             return False
         a, b = (by[s] for s in g)
-        return a[0] == b[0] == '<=' and _normal_text(_put(a, dict(zip(players, players[::-1])))) == _normal_text(b)
+        return a[0] == b[0] == '<=' and exchanged(a, b, players)
     for k, g in enumerate(groups):
         if one_rule(g - aside):
             reads = set().union(*(flow.reads.get(s, set()) for s in g))
             to = {j for j, x in enumerate(groups) if j != k and x != setup
                   and any(flow.writes.get(y, set()) & reads for y in x)}
-            if reads and len(to) == 1:
-                join[k] = to.pop()
+            if reads and (len(to) == 1 or all(len(groups[j] - aside) == 1 for j in to)):
+                join[k] = to                                # with a fact for each player, its two halves stand alone
     whole = {k: {k} for k in range(len(groups))}
-    for a, b in join.items():
+    for a, b in ((a, b) for a, to in join.items() for b in to):
         both = whole[a] | whole[b]
         for k in both:
             whole[k] = both
