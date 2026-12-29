@@ -201,7 +201,7 @@ def test_what_stays_unless_something_happens_goes_with_what_makes_it_true(extra,
 def test_a_helper_that_only_strangers_use_is_a_stranger():
     text = ('says(X) :- true(X)\nsays(X) :- soon(X)\nflag(yes) :- says(on)\nflag(no) :- ~says(on)\nfilled(F) :- says(at(F))\n'
             'kept(F) :- says(mark(F)) & filled(F)\nname(Y,Z) :- flag(Y) & zone(Z) & old(Y)\nold(Y) :- true(was(Y))\n'
-            'row(F) :- filled(F) & kept(F) & long(F)\nlong(F) :- true(size(F))\nall(F) :- filled(F) & long(F)\n')
+            'row(F) :- filled(F) & kept(F) & long(F) & says(F)\nlong(F) :- true(size(F))\nall(F) :- filled(F) & long(F)\n')
     forms = order.category_names(parse_infix(text))
     ids = ['s%d' % i for i in range(len(forms))]
     with order.scope():
@@ -225,7 +225,7 @@ def test_what_simply_stays_moves_also_under_a_name():
 def test_two_strangers_do_not_keep_each_other():
     """Royal Chess: `flag` and `filled` both use `says`, and nothing in their group uses either."""
     text = ('says(X) :- true(X)\nsays(X) :- soon(X)\nflag(yes) :- says(on)\nflag(no) :- ~says(on)\nfilled(F) :- says(at(F))\n'
-            'filled(F) :- says(wall(F))\nname(Y,Z) :- flag(Y) & zone(Z) & old(Y)\nold(Y) :- true(was(Y))\nrow(F) :- filled(F) & long(F)\n'
+            'filled(F) :- says(wall(F))\nname(Y,Z) :- flag(Y) & zone(Z) & old(Y)\nold(Y) :- true(was(Y))\nrow(F) :- filled(F) & long(F) & says(F)\n'
             'long(F) :- true(size(F))\n')
     forms = order.category_names(parse_infix(text))
     ids = ['s%d' % i for i in range(len(forms))]
@@ -375,3 +375,89 @@ def test_how_a_piece_dies_does_not_go_to_the_move_that_revives_it():
 def test_a_condition_said_twice_in_two_ways_is_one():
     said, part = read(order.fold_values, 'h(X) :- p(X) & distinct(X,b) & distinct(b,X)\nh(b) :- p(b)\n')
     assert said[0] == 'h(X) :- p(X)' and part == {1: 0}
+
+
+# --- found by review 23 (2026-12-29) -----------------------------------------------------------
+
+HEAT = """role(x)
+role(o)
+opponent(x,o)
+opponent(o,x)
+sq(1)
+sq(2)
+sq(3)
+init(control(x))
+init(round(1))
+succ(1,2)
+succ(2,3)
+succ(3,4)
+succ(4,5)
+next(round(N)) :- true(round(M)) & succ(M,N)
+next(control(Q)) :- true(control(P)) & opponent(P,Q)
+legal(P,noop) :- true(control(Q)) & opponent(P,Q)
+legal(P,heat(X)) :- true(control(P)) & sq(X)
+next(hot(P,X)) :- does(P,heat(X)) & sq(X)
+next(hot(P,X)) :- true(hot(P,X)) & ~cooled(P,X)
+legal(P,cool(X)) :- true(control(P)) & opponent(P,Q) & true(hot(Q,X))
+cooled(P,X) :- does(Q,cool(X)) & opponent(P,Q)
+%s
+terminal :- line(P)
+terminal :- true(round(5))
+goal(P,100) :- line(P)
+goal(P,0) :- role(P) & ~line(P)
+"""
+
+
+@pytest.mark.parametrize('line', [
+    'line(P) :- opponent(P,Q) & true(hot(P,1)) & ~true(hot(Q,1))',
+    'line(P) :- role(P) & role(Q) & distinct(P,Q) & true(hot(P,1)) & ~true(hot(Q,1))',
+    'line(x) :- true(hot(x,1)) & ~true(hot(o,1))\nline(o) :- true(hot(o,1)) & ~true(hot(x,1))',
+])
+def test_what_winning_is_stays_with_the_endings(line):
+    forms = parse_infix(HEAT % line)
+    nodes = normalize(forms)
+    text = {n.node_id: rewrites.to_text([forms[n.index]]) for n in nodes}
+    for g in experiments.grouping_for('lgref_v23', nodes, 0).groups:
+        said = [text[s] for s in g]
+        if any(t.startswith('line(') for t in said):
+            assert any(t.startswith('goal(') for t in said) and not any('heat' in t for t in said)
+
+
+def test_a_place_is_no_record_of_the_last_turn():
+    text = ('legal(P,walk(X,Y)) :- true(pos(P,X)) & succ(X,Y)\nnext(pos(P,Y)) :- does(P,walk(X,Y))\n'
+            'legal(P,run(X,Y)) :- stands(P,X) & two(X,Y) & true(fuel(P))\nnext(pos(P,Y)) :- does(P,run(X,Y)) & open(Y)\n'
+            'next(pos(P,X)) :- does(P,run(X,Y)) & ~open(Y)\nstands(P,X) :- true(pos(P,X))\n'
+            'legal(P,warp(Q,Y)) :- true(pos(Q,Y)) & distinct(P,Q)\nnext(pos(P,Y)) :- does(P,warp(Q,Y))\n')
+    forms = order.category_names(parse_infix(text))
+    with order.scope():
+        assert order.turn_records(order.named_nodes(forms, ['s%d' % i for i in range(len(forms))])) == {}
+
+
+def kept(text, groups):
+    forms = order.category_names(parse_infix(text))
+    ids = ['s%d' % i for i in range(len(forms))]
+    with order.scope():
+        got = order.place_kept(order.named_nodes(forms, ids), [frozenset(ids[i] for i in g) for g in groups])
+    return sorted(tuple(sorted(ids.index(s) for s in g)) for g in got)
+
+
+def test_what_stays_takes_all_that_only_it_uses_along():
+    text = ('next(p(X)) :- does(P,put(X))\nlegal(P,put(X)) :- sq(X)\nnext(p(X)) :- true(p(X)) & ~hit(X)\nhit(X) :- true(q(X)) & near(X)\n'
+            'hit(X) :- hit(X) & true(q(X))\nnear(X) :- true(z(X))\nsq(1)\nsq(2)\n')
+    assert kept(text, [(0, 1), (2, 3, 4, 5, 6, 7)]) == [(0, 1, 2, 3, 4, 5), (6, 7)]
+
+
+def test_one_name_with_two_numbers_of_arguments_is_two_facts():
+    text = ('next(p(X)) :- does(P,put(X))\nlegal(P,put(X)) :- sq(X)\nnext(p(X,Y)) :- true(p(X,Y))\nedge(X) :- true(p(X,Y))\nend(X) :- edge(X)\n')
+    assert kept(text, [(0, 1), (2, 3, 4)]) == [(0, 1), (2, 3, 4)]
+
+
+def test_a_part_that_only_the_strangers_use_keeps_them():
+    text = ('part(X) :- true(at(X))\npart(X) :- true(on(X))\none(X) :- part(X) & true(a(X))\ntwo(X) :- part(X) & true(b(X))\nr(X) :- true(c(X))\n'
+            'r(X) :- true(d(X))\nu(X) :- one(X) & true(e(X))\nu(X) :- true(f(X))\nv(X) :- two(X) & true(g(X))\nv(X) :- true(h(X))\n')
+    forms = order.category_names(parse_infix(text))
+    ids = ['s%d' % i for i in range(len(forms))]
+    groups = [frozenset(ids[:6]), frozenset(ids[6:8]), frozenset(ids[8:])]
+    with order.scope():
+        assert set(order.strangers_home(order.named_nodes(forms, ids), groups)) == set(groups)
+

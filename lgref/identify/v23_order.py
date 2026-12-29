@@ -1623,7 +1623,8 @@ def turn_records(nodes):
 
     Such a fact is made anew by the moves every turn and never stays: every `next` rule for it reads a move it names, and
     none reads the fact itself, which would keep it or change it (a score, a place). All rules leave the same thing behind:
-    a door that is `open` after one move and `shut` after another is what each move does. At least FAMILY_MOVES moves and
+    a door that is `open` after one move and `shut` after another is what each move does. And fewer than half of the moves
+    that make it can only be made because of it: a piece moves from where it stands. At least FAMILY_MOVES moves and
     more than half of the game's moves make it. In Royal Chess what a turn arms the bishops with is 14 rules for seven moves,
     for bishops and for queens that move like them, of the player or of the opponent."""
     moves, sets = _all_moves(nodes), collections.defaultdict(list)
@@ -1632,9 +1633,32 @@ def turn_records(nodes):
             sets[name[2:]].append(n)                        # a fact without arguments can have either category's name
     if any(any_fluent(n)[0] for n in nodes):
         return {}                                           # some rule may set any fact
+    needs, calls = collections.defaultdict(set), collections.defaultdict(set)   # facts a relation, or a move, asks for
+
+    def asks(body):
+        return {('true', (g[1] if isinstance(g[1], str) else g[1][0])[2:]) if g[0] == 'true' else ('', g[0])
+                for g in body if isinstance(g, tuple) and g[0] not in ('not', 'or', 'distinct', 'does')}
+    for n in nodes:
+        if n.raw[0] == '<=' and n.head_kind in ('legal', 'derived'):
+            for kind, name in asks(n.raw[2:]):
+                of = ('move', n.action_type) if n.head_kind == 'legal' else ('', _head_name(n.raw))
+                (needs if kind else calls)[of].add(name)
+
+    def asked(of):
+        """The facts that must hold for it, also through helpers."""
+        found, todo, seen = set(), [of], set()
+        while todo:
+            x = todo.pop()
+            if x not in seen:
+                seen.add(x)
+                found |= needs[x]
+                todo += [('', name) for name in calls[x]]
+        return found
     out = {}
     for name, rules in sets.items():
         read = set().union(*(n.actions_read for n in rules))
+        if 2 * sum(name in asked(('move', m)) for m in read) >= len(read):
+            continue                                        # the moves start from it: a place, not what a turn left
         said = [n.raw[1][1] if n.raw[0] == '<=' else n.raw[1] for n in rules if fluent(n)]
         constants = {tuple(None if isinstance(x, str) and x.startswith('?') else x for x in t[1:])
                      if isinstance(t, tuple) else () for t in said}
@@ -1935,9 +1959,10 @@ def place_kept(view, groups):
         stays = isinstance(head, tuple) and head[0] == 'next' and isinstance(head[1], tuple) and ('true', head[1]) in body
         rest = [g for g in body if g != ('true', head[1])] if stays else ()
         if stays and all(g[0] == 'not' and _head_name(g[1]).startswith('r:') for g in rest):
-            kept[n.node_id] = head[1][0], {_head_name(g[1]) for g in rest}
-        elif n.head_kind != 'fluent_init':
-            for name in n.fluents_written:
+            kept[n.node_id] = (head[1][0], len(head[1])), {_head_name(g[1]) for g in rest}
+        elif n.head_kind != 'fluent_init' and n.fluents_written:
+            whole = fluent(n) and isinstance(head[1], tuple)
+            for name in [(head[1][0], len(head[1]))] if whole else [(f, None) for f in n.fluents_written]:
                 sets[name].add(n.node_id)
     moving = {name for name, d in defs.items() if any(n.actions_read for n in view if n.node_id in d)}
     while True:                                             # also through other helpers
@@ -1955,13 +1980,20 @@ def place_kept(view, groups):
             if of and of <= set(kept):
                 for s in of:
                     hands[s].add(n.node_id)
-                for name in n.fluents_written:
-                    sets[name].discard(n.node_id)
+                for of in sets.values():
+                    of.discard(n.node_id)
     moves = []
-    for s, (name, denied) in kept.items():
-        go = ({s} | hands[s]).union(*(defs[h] for h in denied if defs[h] and users[h] == {s}))
+    for s, (name, _denied) in kept.items():
         home = [g for g in groups if s in g]
-        to = [k for k, g in enumerate(groups) if g & sets[name]]
+        alike = [t for t in kept if kept[t][0] == name and home and t in home[0]]      # they go together
+        go, denied = {x for t in alike for x in {t} | hands[t]}, set().union(*(kept[t][1] for t in alike))
+        while home:                                         # what only these rules use goes along, and what only that uses
+            more = {x for h, d in defs.items() if d <= home[0] and not d <= go and users[h] and users[h] <= go | d
+                    and not users[h] <= d for x in d} - go
+            if not more:
+                break
+            go |= more
+        to = [k for k, g in enumerate(groups) if g & (sets[name] | sets[name[0], None])]
         if len(to) == 1 and len(home) == 1 and s not in groups[to[0]] and not denied & moving:
             moves.append((go & home[0], to[0]))
     return moved(groups, moves)
@@ -2070,6 +2102,13 @@ def join_endings(view, groups):
         out = [x for x in out if x not in (g, there)] + [g - go, there | go]
     one_rule, mere, name = _one_rule(view), _mere_names(view)[1], {n.node_id: _head_name(n.raw) for n in view}
     tables = {n.node_id for of in defs.values() if all(n.head_kind == 'fact' for n in of) for n in of}
+    raw = {n.node_id: n.raw for n in view}
+    players = sorted({f[1] for f in raw.values() if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str)})
+
+    def two_cases(d):
+        """Whether `d` is one rule about the players, read or written as its two cases (review 23)."""
+        rules = [raw[s] for s in d - tables]
+        return len(players) == 2 and len(rules) == 2 and all(r[0] == '<=' for r in rules) and exchanged(*rules, players)
 
     def behind(g):
         """The definitions that the endings in `g` rest on, those behind other definitions among them."""
@@ -2087,7 +2126,7 @@ def join_endings(view, groups):
             apart = [d for d in apart if d not in same] + [left.union(*same)]     # a definition is not cut
         rests = behind(ending)
         apart = [d if d <= rests else d & rests - tables for d in apart]
-        apart = [d for d in apart if len(d) > 1 and not d <= mere and not one_rule(d)]
+        apart = [d for d in apart if len(d) > 1 and not d <= mere and not one_rule(d) and not two_cases(d)]
         out += [*apart, ending.difference(*apart)]
     return out
 
@@ -2572,12 +2611,20 @@ def strangers_home(nodes, groups):
     groups = [g - set().union(*(d for d in leave if d <= g)) if g in gone else g for g in groups] + leave
     mere = _mere_names(nodes)[1]                # no company: a definition with only such beside it is a whole group
 
+    of_def = {s: name for name, d in defs.items() for s in d}
+
+    def leaves(s, home):
+        """Whether the helper that `s` defines has a group with more than half of its users to go to."""
+        users = use[of_def[s]] - defs[of_def[s]] if s in of_def else set()
+        return any(2 * len(users & g) > len(users) for g in groups if g != home)
+
     def held(c, d, home):
         """Whether the helper `c`, which the definition `d` uses, keeps `d` in their group: it is a part of `d` alone, or
-        something else there needs it too. "What season it is" is needed all over the game, so it keeps nothing; nor
-        does a table that others use as well, such as who plays against whom."""
+        something else there needs it too, or all that use it are there and would leave it behind. "What season it is" is
+        needed all over the game, so it keeps nothing; nor does a table that others use as well, such as who plays against whom."""
         others = use[c] - defs[c] - d
-        return not others or not defs[c] <= facts and bool(others & home - loose[home])
+        return not others or not defs[c] <= facts and (
+            bool(others & home - loose[home]) or others <= home and all(leaves(s, home) for s in others))
     def strangers(home):
         """The helpers in `home` that nothing there uses but such helpers themselves: they keep no other there, or two of
         them would hold each other (2026-12-29)."""
@@ -2776,7 +2823,8 @@ def exchanged(a, b, players):
 def lone_cases(grouping, split, view, aside):
     """`grouping` after a rule read as its two cases (`player_cases`) is one statement again: the two were a group, so
     nothing looked for a home for it. A rule left alone so joins the one group that changes what it reads, also if that
-    is a single statement: "nothing to do when it is not your turn" and "the turn passes". Two rules that are each
+    is a single statement: "nothing to do when it is not your turn" and "the turn passes"; a definition joins the one group
+    that uses it, and endings stay. Two rules that are each
     other with the players exchanged are one rule too. `split`: ids of the rules read as cases; `view`, `aside`: the
     rules as they are read (`understood`)."""
     from lgref.identify.v23_lone import Flow
@@ -2793,8 +2841,16 @@ def lone_cases(grouping, split, view, aside):
             return False
         a, b = (by[s] for s in g)
         return a[0] == b[0] == '<=' and exchanged(a, b, players)
+    kind = {n.node_id: n.head_kind for n in view}
     for k, g in enumerate(groups):
-        if one_rule(g - aside):
+        if one_rule(g - aside) and not any(kind.get(s) in ('goal', 'terminal') for s in g):
+            names = {_head_name(by[s]) for s in g & set(by) if kind[s] == 'derived'}
+            if names:                                       # a definition goes to the one group that uses it, or stays
+                to = {j for j, x in enumerate(groups) if j != k and any(
+                    _atoms_in(by[y][2:], set()) & names for y in x & set(by) if by[y][0] == '<=')}
+                if len(to) == 1:
+                    join[k] = to
+                continue
             reads = set().union(*(flow.reads.get(s, set()) for s in g))
             to = {j for j, x in enumerate(groups) if j != k and x != setup
                   and any(flow.writes.get(y, set()) & reads for y in x)}
