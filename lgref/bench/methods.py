@@ -1284,7 +1284,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 kept, rows, left = [i for i in once if i not in inside], {}, {}
                 forms = [f for i, f in zip(once, read) if i not in inside]
                 as_read = v23_order.named_nodes(forms, [nodes[i].node_id for i in kept])
-                if os.environ.get('EITHER') in ('cases', 'plain'):     # TRIAL ONLY
+                if os.environ.get('EITHER') in ('cases', 'plain', 'turn'):     # TRIAL ONLY
                     forms, source, rows, left = v23_order.player_cases(forms)
                     left = {kept[i]: {kept[k] for k in ks} for i, ks in left.items() if i not in rows}
                     rows, kept = {kept[i]: {kept[k] for k in ks} for i, ks in rows.items()}, [kept[i] for i in source]
@@ -1293,7 +1293,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 out = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
                 out = v23_order.map_back(out, ranked, [nodes[kept[i]] for i in order])
                 out.node_ids = list(dict.fromkeys(out.node_ids))     # a rule read as two cases is one statement
-                if os.environ.get('EITHER') == 'plain':
+                if os.environ.get('EITHER') in ('plain', 'turn'):
                     name = lambda ks: {nodes[k].node_id for k in ks}
                     out = v23_order.lone_cases(out, name(k for k in kept if kept.count(k) > 1),
                                                {nodes[i].node_id: name(ks) for i, ks in left.items()},

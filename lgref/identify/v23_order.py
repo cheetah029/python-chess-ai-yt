@@ -2656,7 +2656,10 @@ def player_cases(forms):
     out, source, users = [], [], collections.defaultdict(set)
     for i, f in enumerate(forms):
         goals = [g for g in f[2:] if isinstance(g, tuple) and g[0] in tables] if f[0] == '<=' else []
-        if goals and os.environ.get('EITHER') == 'plain' and _variables(f, set()) - {x for g in goals for x in g[1:]}:
+        if goals and os.environ.get('EITHER') == 'turn' and any(
+                g not in goals and _head_name(g if g[0] != 'not' else g[1]).startswith('r:') for g in f[2:]):
+            goals = []                                      # TRIAL: a helper it uses already says where it belongs
+        if goals and os.environ.get('EITHER') in ('plain', 'turn') and _variables(f, set()) - {x for g in goals for x in g[1:]}:
             goals = []                                      # TRIAL: it says more than who does it
         if not goals:
             out.append(f)
@@ -2693,7 +2696,7 @@ def either_player(forms):
     `opponent(o, x)`. A table that only says who the other player is tells rules that use it no more about each other
     than `distinct` does."""
     import os
-    if os.environ.get('EITHER') in ('cases', 'plain'):                 # TRIAL ONLY
+    if os.environ.get('EITHER') in ('cases', 'plain', 'turn'):                 # TRIAL ONLY
         return list(forms), {}, {}
     players = sorted(f[1] for f in forms if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str))
     head = lambda f: f[1] if f[0] == '<=' else f
