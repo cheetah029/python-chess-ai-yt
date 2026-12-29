@@ -211,6 +211,18 @@ def test_what_simply_stays_moves_also_under_a_name():
     assert {frozenset(ids[:4]), frozenset(ids[4:])} == set(got)
 
 
+def test_two_strangers_do_not_keep_each_other():
+    """Royal Chess: `flag` and `filled` both use `says`, and nothing in their group uses either."""
+    text = ('says(X) :- true(X)\nsays(X) :- soon(X)\nflag(yes) :- says(on)\nflag(no) :- ~says(on)\nfilled(F) :- says(at(F))\n'
+            'filled(F) :- says(wall(F))\nname(Y,Z) :- flag(Y) & zone(Z) & old(Y)\nold(Y) :- true(was(Y))\nrow(F) :- filled(F) & long(F)\n'
+            'long(F) :- true(size(F))\n')
+    forms = order.category_names(parse_infix(text))
+    ids = ['s%d' % i for i in range(len(forms))]
+    with order.scope():
+        got = order.strangers_home(order.named_nodes(forms, ids), [frozenset(ids[:6]), frozenset(ids[6:8]), frozenset(ids[8:])])
+    assert set(got) == {frozenset(ids[:2]), frozenset(ids[2:4] + ids[6:8]), frozenset(ids[4:6] + ids[8:])}
+
+
 # --- whole games ------------------------------------------------------------------
 
 def shape(game, name=None):

@@ -2545,10 +2545,13 @@ def strangers_home(nodes, groups):
         something else there needs it too. "What season it is" is needed all over the game, so it keeps nothing; nor
         does a table that others use as well, such as who plays against whom."""
         others = use[c] - defs[c] - d
-        return not others or not defs[c] <= facts and bool(others & home)
+        return not others or not defs[c] <= facts and bool(others & home - loose[home])
     while set(groups) not in seen:
         seen.append(set(groups))
         moves, alone = [], []
+        # helpers that nothing in their group uses keep no other there: two of them would hold each other (2026-12-29)
+        loose = {g: set().union(*(d for name, d in defs.items() if d <= g and not d <= facts and use[name] - d
+                                  and not use[name] & g - d)) for g in groups}
         for name, d in defs.items():
             users, called = use[name] - d, set().union(*(call[s] for s in d)) & set(defs)
             itself = set(called)                # not what only a part that goes along uses
