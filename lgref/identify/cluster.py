@@ -235,16 +235,11 @@ def weighted_graph(clause_graph, weights=None):
         w = weights.get(kind, 0.0)
         if w <= 0:
             continue
-        counts = None
-        if getattr(clause_graph, 'counts', None) is not None and kind in ('temporal', 'shared_state'):
-            counts = {key[1:]: share for key, share in clause_graph.counts.items() if key[0] == kind}
-            edges = counts                                  # V2.3: links through a fluent fade out (`_fading`)
         for a, b in sorted(edges, key=lambda e: (order[e[0]], order[e[1]])):
-            link = w * counts[a, b] if counts is not None else w
             if g.has_edge(a, b):
-                g[a][b]['weight'] += link
+                g[a][b]['weight'] += w
             else:
-                g.add_edge(a, b, weight=link)
+                g.add_edge(a, b, weight=w)
     return g
 
 

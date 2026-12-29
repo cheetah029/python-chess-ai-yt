@@ -298,7 +298,7 @@ def pair_classes(nodes):
 
 #: Two groups of statements become one while the consensus runs put a statement of the one with a statement of the other in
 #: this share of the runs or more, on average over all such pairs (`agreeing`).
-AGREE = 0.6
+AGREE = 0.7
 
 
 def agreeing(ids, together, runs, share):
@@ -2526,7 +2526,7 @@ def strangers_home(nodes, groups):
                     to = [k for k, g in enumerate(groups) if defs[said[0][1][0]] <= g and g != home[0]]
             if len(to) == 1:
                 moves.append((d, to[0]))
-        groups = moved(groups, moves if __import__('os').environ.get('FIT') == 'off' else fitting(groups, moves), one_rule)
+        groups = moved(groups, fitting(groups, moves), one_rule)
         for g in list(groups):                                      # all that leave a group for this reason, or none
             go = [d for d in alone if d < g]
             left = g.difference(*go)

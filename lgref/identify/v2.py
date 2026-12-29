@@ -153,13 +153,15 @@ def co_assignment(nodes, seed=0, runs=None, weights=None):
 def consensus_partition(nodes, together, runs=None,
                         threshold=None):
     """Connected components (2+ statements) of the pairs together in at
-    least `threshold` of the runs, ordered by size, then position."""
+    least `threshold` of the runs, ordered by size, then position. V2.3's
+    final amendment takes groups of average agreement instead
+    (`v23_order.agreeing`), unless a `threshold` is asked for."""
     from lgref.identify import v23_order
     order_free = v23_order.active()                 # V2.3 final amendment (#653)
     if runs is None:
         runs = v23_order.RUNS if order_free else CONSENSUS_RUNS
-    if threshold is None:
-        threshold = v23_order.SHARE if order_free else CONSENSUS_THRESHOLD
+    if threshold is None and not order_free:
+        threshold = CONSENSUS_THRESHOLD
     position = {n.node_id: i for i, n in enumerate(nodes)}
     parent = {n.node_id: n.node_id for n in nodes}
 
@@ -169,7 +171,8 @@ def consensus_partition(nodes, together, runs=None,
             x = parent[x]
         return x
 
-    for pair, count in together.items():
+    average = order_free and threshold is None
+    for pair, count in () if average else together.items():
         if count / float(runs) >= threshold - 1e-12:
             a, b = sorted(pair, key=position.__getitem__)
             ra, rb = find(a), find(b)
@@ -179,9 +182,8 @@ def consensus_partition(nodes, together, runs=None,
     for n in nodes:
         groups[find(n.node_id)].append(n.node_id)
     found = groups.values()
-    if order_free and __import__('os').environ.get('AGREE') != 'off':       # TRIAL ONLY
-        found = v23_order.agreeing([n.node_id for n in nodes], together, runs,
-                                   float(__import__('os').environ.get('AGREE', v23_order.AGREE)))
+    if average:
+        found = v23_order.agreeing([n.node_id for n in nodes], together, runs, v23_order.AGREE)
     parts = [sorted(g, key=position.__getitem__)
              for g in found if len(g) >= 2]
     if order_free:
