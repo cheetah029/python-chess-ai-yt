@@ -489,6 +489,14 @@ def test_an_effect_that_no_move_makes_goes_to_its_cause():
     assert effects(HOUSE % 'heats(P) & true(stock(P))', [(0, 1), (2, 3, 4)]) == [(0, 1, 4), (2, 3)]
 
 
+def test_an_effect_that_only_its_own_group_reads_stays():
+    """light_cycles_3p: who has crashed is recorded for the payoffs."""
+    text = ('crash(P) :- true(at(P,X)) & true(wall(X))\nout(P) :- crash(P)\ngoal(P,50) :- true(fell(P))\n'
+            'goal(P,0) :- role(P) & ~true(fell(P))\nnext(fell(P)) :- crash(P)\n')
+    assert effects(text, [(0, 1), (2, 3, 4)]) == [(0, 1), (2, 3, 4)]
+    assert effects(text + 'legal(P,rest) :- true(fell(P))\n', [(0, 1), (2, 3, 4), (5,)]) == [(0, 1, 4), (2, 3), (5,)]
+
+
 def test_two_effects_of_one_cause_go_together():
     text = HOUSE % 'heats(P) & true(stock(P))' + 'next(ash(P)) :- heats(P) & true(hearth(P))\n'
     assert effects(text, [(0, 1), (2, 3, 4, 5)]) == [(0, 1, 4, 5), (2, 3)]

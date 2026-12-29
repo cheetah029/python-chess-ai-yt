@@ -2009,7 +2009,8 @@ def place_effects(view, groups):
     """An effect that no move makes goes to its cause (2026-12-29): a `next` rule that rests on helpers with rules of their
     own, all of them defined in one other group, which nothing else outside that group uses, goes there. That heating
     burns a piece of wood belongs with when a house is heated, not with how fruit ripens. Not if its own group defines
-    a helper it uses, or if a single statement would be left."""
+    a helper it uses, if nothing but its own group reads the fact ("has crashed" is kept for the payoffs), or if a single
+    statement would be left."""
     groups, defs, users = [frozenset(g) for g in groups], collections.defaultdict(set), collections.defaultdict(set)
     by = {n.node_id: n for n in view}
     for n in view:
@@ -2023,10 +2024,16 @@ def place_effects(view, groups):
         named[_head_name(getattr(n, 'original_raw', n.raw))].add(n.node_id)
     effects -= {s for s in effects if len(by[s].raw) == 3 and by[s].raw[2][0] != 'true'
                 and named[_head_name(by[s].raw[2])] and named[_head_name(by[s].raw[2])] <= effects - {s}}
-    hands = handed_on(view, effects)
+    hands, readers = handed_on(view, effects), collections.defaultdict(set)
+    for n in view:
+        for name in n.fluents_read:
+            readers[name].add(n.node_id)
     for k, g in enumerate(groups):
         for s in g & effects:
             n = by[s]
+            others = readers[fluent(n)] - {s}
+            if others and others <= g:                      # it is recorded for its own group alone
+                continue
             asked = {name for name in _atoms_in(n.raw[2:], set()) if defs.get(name)}
             own = {name for name in asked if users[name] - (g & effects) <= set().union(
                 *(q for q in groups if defs[name] <= q))}   # other effects of the same cause beside it go along
@@ -2101,6 +2108,14 @@ def join_endings(view, groups):
                     and {s for s, called in calls.items() if name in called} <= set(ends):
                 out |= of
         return out
+    def behind(g):
+        """The definitions that the endings in `g` rest on, those behind other definitions among them."""
+        todo, seen = list(g & set(ends)), set()
+        while todo:
+            new = calls[todo.pop()] & set(defs) - seen
+            seen |= new
+            todo += [n.node_id for p in new for n in defs[p]]
+        return {n.node_id for p in seen for n in defs[p]}
     homes, rest = [], []
     for g in groups:
         own = g & set(ends)
@@ -2123,7 +2138,9 @@ def join_endings(view, groups):
     # the list of the players is no part of what an ending rests on; `players_with_setup` finds its place
     listed = {n.node_id for n in view if n.head_kind == 'role'}
     for g, go, k in come:                       # a fact that only the joined endings use, whichever group they were in
-        more = go | g & (facts(g | whole[k]) | listed)
+        more = go | g & facts(g | whole[k])
+        if g - more - listed <= behind(g):                  # nothing but the definition is left: the players are no part of it
+            more |= g & listed
         go = more if len(g - more) > 1 else go
         joined[k].append(go)
         out.append(g - go)
@@ -2149,14 +2166,6 @@ def join_endings(view, groups):
         rules = [raw[s] for s in d - tables]
         return len(players) == 2 and len(rules) == 2 and all(r[0] == '<=' for r in rules) and exchanged(*rules, players)
 
-    def behind(g):
-        """The definitions that the endings in `g` rest on, those behind other definitions among them."""
-        todo, seen = list(g & set(ends)), set()
-        while todo:
-            new = calls[todo.pop()] & set(defs) - seen
-            seen |= new
-            todo += [n.node_id for p in new for n in defs[p]]
-        return {n.node_id for p in seen for n in defs[p]}
     for h in joined:
         ending, parts = h[0].union(*h[2:]), [g for g in homes if g <= h[0]]
         apart, keep = [], set(ends) | facts(ending) | listed
