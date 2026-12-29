@@ -130,7 +130,7 @@ Added on 2026-12-29, when the user had asked for rewordings that keep the meanin
 30. What most moves record about the last turn is one rule of the game (`turn_records`).
 31. What decides a fact that only holds until the next turn is one rule with its tests, whichever moves set it (`one_state`).
 32. Whose turn it is, and that the others then have nothing to do, is one rule in every wording and for any
-   number of players (`turn_rules`, `join_turns`).
+   number of players (`turn_rules`, `join_turns`). 33. Endings left in two groups are one (`whole_endings`).
 Pieces 16 and 17, and `join_endings`, see through mere names (`_uses`).
 
 A statement may be in several groups: one that was taken out of the grouping and is needed equally by two of them is put
