@@ -2825,6 +2825,68 @@ def fold_cases(forms):
     return new, case
 
 
+def fold_values(forms):
+    """(`forms` with each rule written once for one value and once for all others read as the one rule, {position of a
+    part: position of that rule}).
+
+    `h(X) :- p(X) & distinct(X, b)` and `h(b) :- p(b)` together say `h(X) :- p(X)`, whatever the game: X is b or it is
+    not. The rule may be split again by another value or variable, so every rule that two others make is looked for, and
+    those that nothing makes more general stay. If the parts fit together in two ways that need different rules in the
+    place of one part, these rules stay as they are, so that nothing has to be picked."""
+    def plain(rule):
+        """`rule` without conditions that two different constants are different."""
+        return rule[:2] + tuple(g for g in rule[2:] if not (g[0] == 'distinct' and g[1] != g[2]
+                                                            and not any(_variables(x, set()) for x in g[1:])))
+    rules, place, parents = {}, {}, collections.defaultdict(set)
+    for i, f in enumerate(forms):
+        if f[0] == '<=':
+            text = _normal_text(plain(f))
+            rules.setdefault(text, plain(f))
+            place.setdefault(text, i)
+    fresh = sorted(rules)
+    while fresh:
+        made = []
+        for text in sorted(rules):                          # every rule again: a partner may have been made just now
+            rule = rules[text]
+            for g in rule[2:]:
+                if g[0] != 'distinct':
+                    continue
+                for x, c in (g[1:], g[:0:-1]):
+                    if not (isinstance(x, str) and x.startswith('?')) or _variables(c, set()):
+                        continue
+                    whole = rule[:2] + tuple(k for k in rule[2:] if k != g)
+                    part = _normal_text(plain(_put(whole, {x: c})))
+                    if part not in rules or part == text:
+                        continue
+                    name = _normal_text(whole)
+                    if name not in rules:
+                        rules[name] = whole
+                        made.append(name)
+                    parents[name] |= {text, part}
+        fresh = made
+    used = set().union(*parents.values()) if parents else set()
+
+    def parts(text):
+        """The statements that the rule `text` is made of."""
+        found, todo, seen = set(), [text], set()
+        while todo:
+            t = todo.pop()
+            if t not in seen:
+                seen.add(t)
+                found |= {place[t]} if t in place else set()
+                todo += parents.get(t, ())
+        return found
+    tops = {t: parts(t) for t in rules if t not in used and t in parents}
+    new, part = list(forms), {}
+    for text, mine in tops.items():
+        if text in place or any(mine & other for t, other in tops.items() if t != text):
+            continue
+        first = max(mine, key=lambda i: (sum(g[0] == 'distinct' for g in forms[i][2:]), _normal_text(forms[i])))
+        new[first] = rules[text]
+        part.update({i: first for i in mine if i != first})
+    return new, part
+
+
 #: Names of single conditions are read as the conditions if they are this share or more of the rules with a condition.
 NAMED = 0.2
 

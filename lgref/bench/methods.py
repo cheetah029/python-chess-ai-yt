@@ -1256,12 +1256,16 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             once = [i for i in once if i not in names]
             again = {once[i]: once[k] for i, k in v23_order.equal_rules([named[i] for i in once]).items()}
             once = [i for i in once if i not in again]      # they differed only by such a name
+            read, parts = v23_order.fold_values([named[i] for i in once])
+            named, parts = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in parts.items()}
+            once = [i for i in once if i not in parts]
             read, cases = v23_order.fold_cases([named[i] for i in once])
             named, cases = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in cases.items()}
             once = [i for i in once if i not in cases]
             read, more = v23_order.fold_helpers([named[i] for i in once])
             named, more = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in more.items()}
             cases = {**{i: more.get(k, k) for i, k in cases.items()}, **more}
+            parts = {i: cases.get(k, k) for i, k in parts.items()}
             once = [i for i in once if i not in more]
             spare = {once[i]: {once[k] for k in ks}
                      for i, ks in v23_order.unused_copies([named[i] for i in once]).items()}
@@ -1291,7 +1295,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 out = v23_order.with_twins(out, inside, nodes, copies=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, spare, nodes), nodes, copies=False,
                                            leaves=False)
-                for other in (cases, again):        # a case is where the rule it is a case of is
+                for other in (cases, parts, again):         # a case is where the rule it is a case of is
                     out = v23_order.with_twins(out, other, nodes, copies=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False,
                                            leaves=False)
