@@ -261,7 +261,8 @@ def test_c3f12l_pinned(game):
     harvest and its season helper to the season table; the two shogis and race_dice have one statement more since #663). Before that: equal to the screen's r32h variant on every dev original (seed 0; 32 runs, 0.95 share, similar-
     conclusion ties; tools/sweep3c/variants.py): order-free start, symmetrized counts, tie rules,
     old bugs #11 and #76 corrected, and fluent writers in their own namespace. 2026-12-29 (docs/paper-a/runs/equivalent): endings
-    joined with one definition apart, a turn is one group, and an effect goes with its cause (promotion, heating with wood)."""
+    joined with one definition apart, a turn is one group, and an effect goes with its cause (promotion, heating with wood);
+    race_dice's "the game ends" stands with who wins."""
     assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]
 
 
