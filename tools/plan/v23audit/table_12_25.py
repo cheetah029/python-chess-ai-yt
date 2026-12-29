@@ -376,6 +376,28 @@ ITEMS = [
         '2': part2('o_one_state')}),
     (O, 'if len(found) > 1 and not any(g & go and rest and one_rule(rest) for g, rest in zip(groups, left)):', {
         '1': part2('o_one_state')}),
+    (O, 'own = {s for d in defs.values() if len(d) == 1 for s in d}', {
+        '1': part2('o_whole_endings')}),
+    (O, 'pair = next(((a, b) for a, b in itertools.combinations(sorted(pure, key=sorted), 2)', {
+        '2': s('pairs of groups')}),
+    (O, 'if names[a] & asked[b] or names[b] & asked[a] or len(pure) == 2 and 1 in (len(a & ends), len(b & ends))), None)', {
+        '1': part2('o_whole_endings'), '2': part2('o_whole_endings')}),
+    (O, "if term and term[0] == 'does' and len(term) == 3:", {
+        '3': s(FORM)}),
+    (O, "players = {n.raw[1] for n in nodes if n.head_kind == 'role' and len(n.raw) == 2 and isinstance(n.raw[1], str)}", {
+        '2': s(FORM)}),
+    (O, "if g[0] == 'true' and isinstance(g[1], tuple) and g[1][0] == name and len(g[1]) == 2:", {
+        '2': s('a fact with one argument, the player')}),
+    (O, 'if not all(isinstance(f, tuple) and len(f) == 2 and asked for f, asked in said):', {
+        '2': s('a fact with one argument, the player')}),
+    (O, "if n.head_kind == 'legal' and n.raw[0] == '<=' and len(n.raw[1]) == 3 and isinstance(n.raw[1][2], str) \\", {
+        '3': s(FORM)}),
+    (O, 'and len(g - go - beside) > 1 and not one_rule(g - go - beside):', {
+        '1': part2('o_turn_rules')}),
+    (O, 'if any(g & passes for g in alone) and len(alone) > 1:', {
+        '1': s(MANY)}),
+    (O, 'elif len(alone) == 1 and passes <= alone[0] and not alone[0] & idle:', {
+        '1': s(ONE)}),
 ]
 
 

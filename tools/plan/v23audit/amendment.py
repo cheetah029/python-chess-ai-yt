@@ -462,6 +462,19 @@ AMENDMENT = {
         'helpers sent to their users make no group of LARGE statements or more; those that bring most are left out',
         ['no limit (Royal Chess, turn rules as cases: a group of 52)'], record=EQUIVALENT,
         limits='no development original reaches it'),
+    'choice:o_turn_rules': _d(
+        V, ((O, 'turn_rules'), (O, 'join_turns'), (O, '_moves_asked'), (O, '_reads_legal')),
+        'that the turn passes and that the others have nothing to do meanwhile is one rule, recognised by what its rules say, for any number of players',
+        ['only written for each of two players (until 2026-12-29)', 'by where the rules stand (review 25: joined fire with selling)',
+         'also moves that some rule asks for (review 26: digging torn from the gold)', 'the table of the players goes to the turn change (refused: '
+         'its place would depend on the wording)'],
+        record=EQUIVALENT, limits='no development original is grouped differently; a turn told through helpers is not seen'),
+    'choice:o_whole_endings': _d(
+        V, ((O, 'whole_endings'),),
+        'two groups of nothing but endings are one if they share a helper only endings use, or if they are the only two and one has a single ending',
+        ['only by a common helper, in groups that are mostly endings (`join_endings`)', 'before `join_endings`, with definitions of several rules (joined '
+         'how a line is made with the endings)'],
+        record=EQUIVALENT, limits='changes one original, race_dice, towards its sheet; the user decided that endings are joined'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',

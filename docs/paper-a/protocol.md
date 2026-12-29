@@ -1895,14 +1895,17 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
   - The user gave two examples: whose turn it is, as two cases or with an
     `opponent` table; and what stays, as two rules or as one with `~marked`.
     Neither was covered in both directions by the 17 rewrites.
-  - *Fifteen rewordings* were added in a module of their own
+  - *Seventeen rewordings* were added in a module of their own
     (`lgref/bench/meaning_rewrites.py`, list `MEANING_REWRITES`), both ways
     where both exist: `fold_table`, `split_keep`, `merge_keep`, `touch_keep`,
     `spread_keep`, `split_roles`, `reverse_facts`, `reverse_moves`,
     `value_facts`, `no_blanks`, `add_ranges`, `drop_ranges`, `distinct_table`,
-    `table_distinct`, `named_not`. The 17 rewrites are unchanged.
+    `table_distinct`, `named_not`, `turn_denied`, `turn_table`. The last two,
+    "nothing to do when it is not your turn" as one rule, came later the same day, when two of the eight
+    new games showed what no development game did. The 17 rewrites are unchanged.
   - Each reworded game is played against the original from the positions of
-    three random games (at most 40), with facts and moves translated where
+    three random games (at most 40, spread over the whole games; all of them
+    for the last two, which hold only while exactly one player has the turn), with facts and moves translated where
     they look different. If anything differs, there is no such rewording of
     that game: `merge_keep` is another game in kriegtictactoe and
     kriegmnk_5_5_4 and is not measured there.

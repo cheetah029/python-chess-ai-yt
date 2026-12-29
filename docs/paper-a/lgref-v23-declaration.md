@@ -1791,7 +1791,7 @@ V2.4"). No test-set or held-out result of the runs at e3e9d35 had been read by a
 times and row counts. 12k's runs are kept, and 12k is reported beside the final V2.3.
 
 **What changes.** 12l is 12k run inside `lgref.identify.v23_order.scope()`. Older methods never enter the scope.
-The method code was 4706df0 at the second freeze (2026-12-26); it is 13c567c now ("Amendment 12l, second part"). "Three repairs", "A statement's own move comes first" and "The last day" below
+The method code was 4706df0 at the second freeze (2026-12-26); it is f441b92 now ("Amendment 12l, second part"). "Three repairs", "A statement's own move comes first" and "The last day" below
 say what changed since 12l was first put forward at b44e2e7.
 
 | decision | 12k | 12l |
@@ -2003,3 +2003,29 @@ weakness first, decided that when the game ends and who wins are one rule, and a
 **The freeze of this version rests on the user's message of 2026-12-26**: freeze once all final checks have been run, unless there is a good reason not to, after the open questions (what is left to improve, the weaknesses, the
 trade-offs, what was varied, the time left) are answered; its date and words are recorded in the pull request that merges it.
 **That freeze was lifted by the user on 2026-12-26 at 12:23.** The next one needs the user's explicit yes.
+
+## Amendment of 2026-12-29: descriptions that mean the same (#648, #653)
+
+On 2026-12-28 the user refused the freeze and asked for two things: that the rewording test hold as many ways as possible of saying the
+same, and that Royal Chess be less fragile. Seventeen rewordings by meaning were added and pieces 27 to 33 of `v23_order.py` were made or changed.
+What each does, what was tried and refused, the readers, the reviews and the known limits: `runs/equivalent/README.md`; the reasons: M157 to M174 of
+`decisions-and-reasons.md`.
+
+| step | until 2026-12-28 | now |
+|---|---|---|
+| consensus of the 32 runs | chains of pairs together in .95 of them | average agreement of two groups, .85 or more |
+| rules that provably say the same | read as written | read as one, if this touches 2.5% of the rules or more |
+| what most moves record about the last turn | with each move | one rule of the game, under narrow conditions |
+| what decides a fact that only holds until the next turn and only forbids something | with each move, its tests elsewhere | one rule with its tests |
+| that the turn passes, and nothing to do meanwhile | together if written for each of two players | together in every wording, for any number of players |
+| an effect no move makes; what simply stays | where the consensus has it | with its cause; with what makes it true |
+| what the endings rest on | apart where the consensus had it apart | always apart |
+| when the game ends and who wins, left in two groups | two groups | one, if they share a helper only they use or one is a single ending |
+
+**Result at the final code f441b92, five seeds.** The 306 rewordings declared for the experiments: against V2.2 192 better, 114 the same, 0 worse (+.0771); against C3F and 12k 85, 221, 0 (+.0270, +.0269);
+against 5f116e0 6, 292, 8 (+.0003), so **no gain there**. The gain is in descriptions that mean the same: 157 reworded games, seed 0, V2.3 .9879, V2.2 .9520, V2.1 .9364, V2.0 .9881.
+Rules won and lost at the removal, seed 0: 5f116e0 4/0, V2.2 24/3, C3F 24/1, 12k 21/1, V2.1 57/3, V2.0 60/16, V1 68/8, V0 76/13. Order and names: 0 of 900 changed.
+
+**What speaks against it:** the method was improved on the same development games and rewordings it is scored on here; .85 was taken
+over .7 because of three groups of Royal Chess, not because of the development games; `turn_records`, `one_state`, `fitting` and `join_turns` touch no development original;
+17 of 360 reworded games are lower than before, by .031 at most; one cause of Royal Chess's fragility (the 8% limit) is not solved.

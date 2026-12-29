@@ -81,6 +81,7 @@ Then `git log --oneline -20` for recent design context (commit bodies contain ra
 - [Own evaluation with blind reviews](feedback_own_evaluation_with_blind_reviews.md) — **give my own verdict per item beside every blind review, marked as not blind (user, 2026-12-25).**
 - [Nothing left unexamined](feedback_nothing_left_unexamined.md) — **READ: no flaw is closed without a checked cause and tried fixes; frozen/done means nothing unexamined; three readers per item (user, 2026-12-26).**
 - [Handoff in real time, read after compaction](feedback_handoff_realtime_and_read_after_compaction.md) — **`.agents/handoff_live.md` always current with the OPEN LIST; read its end FIRST after every compaction (user, 2026-12-26).**
+- [Semantic rewordings](feedback_semantic_rewordings.md) — **the rewording test must cover as many equivalent ways of writing a game as possible, both directions (user, 2026-12-28).**
 - [Loss ledger](feedback_loss_ledger.md) — **every loss is logged in `.agents/LOSS-LEDGER.md` the moment it is seen, gets a fix attempt, and is rescanned in every review (user, 2026-12-25).**
 - [Always minimize trade-offs](feedback_always_minimize_tradeoffs.md) — **every trade-off: try a trade-off-free fix first, then the smallest possible one, without being asked (user, 2026-12-25).**
 - [Work while waiting](feedback_work_while_waiting.md) — **while a question to the user is pending, keep doing everything that does not depend on the answer (user, 2026-12-19).**

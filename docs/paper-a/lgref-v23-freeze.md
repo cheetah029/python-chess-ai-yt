@@ -5,7 +5,7 @@ frozen as 12k at e3e9d35 on 2026-12-22. Its decisions that depended on statement
 arbitrary pick were then corrected as part of V2.3 (user decision, 2026-12-22). On 2026-12-24 and 12-25 faults of that
 correction were repaired and the remaining weaknesses were tried once more, all before any test-set or held-out result was read. **V2.3 is now 12l,
 `lgref_v23_c3f12l`:** 12k inside `lgref.identify.v23_order.scope()`, which puts every game in one standard form first,
-with 32 consensus runs at share 0.95 and the changed settings listed there. See the declaration's "Amendment 12l" for
+with 32 consensus runs combined by average agreement (.85; share 0.95 until 2026-12-29) and the changed settings listed there. See the declaration's "Amendment 12l" for
 the changes, the evidence and what speaks against it, and `runs/final_screen/README.md` for what was tried and refused. The frozen commit is the one `heldout-final-run.md` names. The
 records of V0 to V2.2 and C3F made at e3e9d35 are kept where the older methods' groups are shown to be the same at the
 frozen commit; 12k's are kept and reported beside V2.3.
