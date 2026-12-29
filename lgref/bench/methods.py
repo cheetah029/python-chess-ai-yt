@@ -1247,14 +1247,17 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     with v23_order.scope():
         plain, handed = v23_order.permissions(
             v23_order.players_facts(v23_order.category_names([n.raw for n in nodes])))
-        plain, denials = v23_order.named_denials(v23_order.without_sure_ranges(plain))
+        plain = v23_order.without_sure_ranges(plain)
 
         def reading(own=frozenset(), tables=False):
             """({helper that is a condition of one rule: that rule}, how to group with some of them read inside it,
             {copy: the statement it copies}), as the caller's positions. `own`: helpers not to be taken for copies."""
             named, twin = v23_order.without_copies(plain, own)
-            twin = {i: k for i, k in twin.items() if i not in denials}
-            once = [i for i in range(len(nodes)) if i not in twin and i not in handed and i not in denials]
+            once = [i for i in range(len(nodes)) if i not in twin and i not in handed]
+            read, denials = v23_order.named_denials([named[i] for i in once])       # once copies have one name
+            named, denials = {**dict(enumerate(named)), **dict(zip(once, read))}, {
+                once[i]: {once[k] for k in ks} for i, ks in denials.items()}
+            once = [i for i in once if i not in denials]
             read, names = v23_order.read_names([named[i] for i in once])
             named, names = dict(zip(once, read)), {once[i]: {once[k] for k in ks} for i, ks in names.items()}
             once = [i for i in once if i not in names]
@@ -1304,9 +1307,9 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                     out = v23_order.with_twins(out, other, nodes, copies=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False,
                                            leaves=False)
-                out = v23_order.with_twins(out, twin, nodes)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, denials, nodes), nodes, copies=False,
                                            leaves=False)
+                out = v23_order.with_twins(out, twin, nodes)
                 return v23_order.with_twins(out, v23_order.with_handed(out, handed, nodes), nodes, copies=False,
                                             leaves=False)
             return within()[1], group, twin

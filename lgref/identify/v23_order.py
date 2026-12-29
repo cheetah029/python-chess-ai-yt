@@ -1622,20 +1622,24 @@ def turn_records(nodes):
     rule of the game and no part of the moves, as with `shared_rules`, but need not read alike.
 
     Such a fact is made anew by the moves every turn and never stays: every `next` rule for it reads a move it names, and
-    none reads the fact itself, which would keep it or change it (a score, a place). At least FAMILY_MOVES moves and more
-    than half of the game's moves make it. In Royal Chess what a turn arms the bishops with is 14 rules for seven moves,
+    none reads the fact itself, which would keep it or change it (a score, a place). All rules leave the same thing behind:
+    a door that is `open` after one move and `shut` after another is what each move does. At least FAMILY_MOVES moves and
+    more than half of the game's moves make it. In Royal Chess what a turn arms the bishops with is 14 rules for seven moves,
     for bishops and for queens that move like them, of the player or of the opponent."""
     moves, sets = _all_moves(nodes), collections.defaultdict(list)
     for n in nodes:
         for name in n.fluents_written if n.head_kind != 'fluent_init' else ():
-            sets[name].append(n)
+            sets[name[2:]].append(n)                        # a fact without arguments can have either category's name
     if any(any_fluent(n)[0] for n in nodes):
         return {}                                           # some rule may set any fact
     out = {}
     for name, rules in sets.items():
         read = set().union(*(n.actions_read for n in rules))
-        if len(rules) > 1 and len(read) >= FAMILY_MOVES and 2 * len(read) > len(moves) and all(
-                fluent(n) == name and n.actions_read and name not in n.fluents_read for n in rules):
+        said = [n.raw[1][1] if n.raw[0] == '<=' else n.raw[1] for n in rules if fluent(n)]
+        constants = {tuple(None if isinstance(x, str) and x.startswith('?') else x for x in t[1:])
+                     if isinstance(t, tuple) else () for t in said}
+        if len(rules) > 1 and len(read) >= FAMILY_MOVES and 2 * len(read) > len(moves) and len(said) == len(rules) \
+                and len(constants) == 1 and all(n.actions_read and name not in {f[2:] for f in n.fluents_read} for n in rules):
             out.update({n.node_id: ('last turn ' + name, None) for n in rules})
     return out
 
@@ -1936,6 +1940,11 @@ def place_kept(view, groups):
             for name in n.fluents_written:
                 sets[name].add(n.node_id)
     moving = {name for name, d in defs.items() if any(n.actions_read for n in view if n.node_id in d)}
+    while True:                                             # also through other helpers
+        more = {_head_name(n.raw) for n in view if n.head_kind == 'derived' and _atoms_in(n.raw[2:], set()) & moving} - moving
+        if not more:
+            break
+        moving |= more
     # `next(F) :- via(X)`, where `via` is such a rule under a name: it only hands it on, and goes along
     names, hands = collections.defaultdict(set), collections.defaultdict(set)
     for n in view:
@@ -3091,7 +3100,7 @@ def without_sure_ranges(forms):
     out = []
     for f in forms:
         if f[0] == '<=':
-            rest = tuple(g for g in f[2:] if not (g[0] in lists and isinstance(g[1], str) and g[1].startswith('?')
+            rest = tuple(g for g in f[2:] if not (g[0] in lists and len(g) == 2 and isinstance(g[1], str) and g[1].startswith('?')
                                                   and g[0] in kept(g[1], f[2:], told=False)))
             f = f[:2] + rest
         out.append(f)
@@ -3124,8 +3133,8 @@ def players_facts(forms):
                 for t in inner[1:] if isinstance(inner, tuple) else ():
                     spoiled.update(x for x in _atoms_in(t, set()) if x.startswith('f:'))
             else:
-                if term[0] in ('does', 'legal'):
-                    spoiled.update(x for x in _atoms_in(term[1:], set()) if x.startswith('f:'))
+                if term[0] not in ('<=', 'not', 'and', 'or'):       # a relation or a move that has the fact's name in it
+                    spoiled.update('f:' + x[2:] for x in _atoms_in(term[1:], set()) if x[:2] in ('f:', 'o:'))
                 for t in term[1:]:
                     facts(t, found)
         return found
@@ -3223,9 +3232,12 @@ def fold_values(forms):
     those that nothing makes more general stay. If the parts fit together in two ways that need different rules in the
     place of one part, these rules stay as they are, so that nothing has to be picked."""
     def plain(rule):
-        """`rule` without conditions that two different constants are different."""
-        return rule[:2] + tuple(g for g in rule[2:] if not (g[0] == 'distinct' and g[1] != g[2]
-                                                            and not any(_variables(x, set()) for x in g[1:])))
+        """`rule` without conditions that two different constants are different, and each condition once."""
+        out = {}
+        for g in rule[2:]:
+            if g[0] != 'distinct' or g[1] == g[2] or any(_variables(x, set()) for x in g[1:]):
+                out.setdefault(frozenset(g[1:]) if g[0] == 'distinct' else g, g)
+        return rule[:2] + tuple(out.values())
     rules, place, parents = {}, {}, collections.defaultdict(set)
     for i, f in enumerate(forms):
         if f[0] == '<=':

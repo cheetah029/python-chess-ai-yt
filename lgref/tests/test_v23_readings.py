@@ -299,3 +299,79 @@ def test_what_is_deleted_are_the_groups_shown(game):
     assert {frozenset(c.core) for c in grouping.candidates if c.level == 'display'} == shown
     assert {frozenset(g) for g, _shared in grouping.contexts[-1]} == {frozenset(g) for g in grouping.groups}
     assert len(grouping.node_ids) == len(set(grouping.node_ids))
+
+
+# --- found by review 22 (2026-12-29) -----------------------------------------------------------
+
+HOT = """role(x)
+init(at(1))
+init(at(2))
+free(X) :- true(at(X)) & ~true(hot(X))
+open(X) :- true(at(X)) & ~true(hot(X))
+legal(x,heat(X)) :- true(at(X)) & free(X)
+legal(x,cool(X)) :- %s
+next(hot(X)) :- does(x,heat(X))
+next(at(X)) :- true(at(X))
+terminal :- true(hot(1))
+goal(x,100) :- true(hot(1))
+goal(x,0) :- ~true(hot(1))
+"""
+
+
+@pytest.mark.parametrize('cool', ['open(X)', 'true(at(X)) & open(X)'])
+def test_a_helper_written_twice_is_in_a_group(cool):
+    seen = []
+    for lines in (list(range(12)), [0, 1, 2, 4, 3] + list(range(5, 12))):
+        forms = parse_infix(HOT % cool)
+        forms = [forms[i] for i in lines]
+        nodes = normalize(forms)
+        at = {n.node_id: lines[n.index] for n in nodes}
+        groups = experiments.grouping_for('lgref_v23', nodes, 0).groups
+        assert set().union(*({at[s] for s in g} for g in groups)) == set(range(12))
+        seen.append({frozenset(at[s] for s in g) for g in groups})
+    assert seen[0] == seen[1]
+
+
+@pytest.mark.parametrize('text', [
+    # opposite effects are what each move does
+    'next(door(open)) :- does(P,step(X))\nnext(door(shut)) :- does(P,jump(X))\nnext(door(shut)) :- does(P,slide(X))\nnext(door(bolt)) :- does(P,pass(X))\n',
+    'next(coming(P,up)) :- does(P,step(X))\nnext(coming(P,down)) :- does(P,jump(X))\nnext(coming(P,none)) :- does(P,slide(X))\n',
+])
+def test_opposite_effects_are_no_record_of_the_last_turn(text):
+    assert records(text) == set()
+
+
+def test_a_fact_without_arguments_that_a_helper_keeps_is_no_record():
+    from lgref.identify import v23
+    forms = order.category_names(parse_infix(MOVES + 'next(F) :- persists(F)\npersists(lit) :- true(lit)\npersists(ash(X)) :- true(ash(X))\n'
+                                             'next(lit) :- does(P,step(X))\nnext(lit) :- does(P,jump(X))\nnext(lit) :- does(P,slide(X))\n'))
+    with order.scope():
+        view = v23.analyse(order.named_nodes(forms, ['s%d' % i for i in range(len(forms))]), v23.RULES_C3F12L, with_twins=True)[0]
+        assert order.turn_records([n for n in view if n.index != 4]) == {}
+
+
+def test_facts_that_also_stand_in_a_relation_stay():
+    text = ('role(x)\nrole(o)\ninit(score_x(0))\ninit(score_o(0))\nnext(F) :- does(R,M) & after(F,R,M)\n'
+            'after(score_x(N),x,hit) :- true(score_x(K)) & succ(K,N)\nafter(score_o(N),o,hit) :- true(score_o(K)) & succ(K,N)\n'
+            'goal(x,N) :- true(score_x(N))\ngoal(o,N) :- true(score_o(N))\n')
+    assert read(order.players_facts, text)[0] == read(lambda forms: forms, text)[0]
+
+
+def test_a_list_name_with_two_arguments_is_another_relation():
+    text = 'index(1)\nindex(2)\nindex(1,5)\nz(5)\ninit(c(1))\nnext(c(X)) :- true(c(X))\nlegal(x,go(X)) :- true(c(X)) & index(X,Y) & z(Y)\n'
+    assert read(order.without_sure_ranges, text)[0] == read(lambda forms: forms, text)[0]
+
+
+def test_how_a_piece_dies_does_not_go_to_the_move_that_revives_it():
+    text = ('aim(Q,L) :- foe(P,Q) & does(P,shoot(L))\nshot(P) :- aim(P,L) & true(in(P,L))\nnext(alive(P)) :- true(alive(P)) & ~shot(P)\n'
+            'legal(P,shoot(L)) :- true(in(P,L))\nnext(alive(P)) :- does(P,pray)\nlegal(P,pray) :- role(P)\n')
+    forms = order.category_names(parse_infix(text))
+    ids = ['s%d' % i for i in range(6)]
+    groups = [frozenset(ids[:4]), frozenset(ids[4:])]
+    with order.scope():
+        assert set(order.place_kept(order.named_nodes(forms, ids), groups)) == set(groups)
+
+
+def test_a_condition_said_twice_in_two_ways_is_one():
+    said, part = read(order.fold_values, 'h(X) :- p(X) & distinct(X,b) & distinct(b,X)\nh(b) :- p(b)\n')
+    assert said[0] == 'h(X) :- p(X)' and part == {1: 0}
