@@ -388,7 +388,7 @@ def test_a_gdl_iii_game_survives_both_ways_of_copying():
     clone = copy.deepcopy(game)
     assert clone._knowledge is game._knowledge
     assert clone.history == game.history
-    pickled = pickle.loads(pickle.dumps(game))
+    pickled = pickle.loads(pickle.dumps(game))  # nosec B301: what this test pickled itself
     assert pickled.history == game.history
     assert _known(pickled) == _known(game) == set()
 

@@ -203,7 +203,7 @@ def test_a_game_pickles_and_its_copy_shares_the_program():
     import pickle
     game = GGPGame.from_file(os.path.join(TESTGAMES, 'tictactoe.gdl'))
     game.step({'xplayer': ('mark', '1', '1'), 'oplayer': 'noop'})
-    for clone in (pickle.loads(pickle.dumps(game)), copy.deepcopy(game)):
+    for clone in (pickle.loads(pickle.dumps(game)), copy.deepcopy(game)):  # nosec B301: what this test pickled itself
         assert clone._program is game._program
         assert clone.state == game.state and clone.state is not game.state
         assert clone.legal_moves('oplayer') == game.legal_moves('oplayer')
