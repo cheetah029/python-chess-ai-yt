@@ -1245,6 +1245,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     from lgref.identify import v23, v23_order
     with v23_order.scope():
         plain, handed = v23_order.permissions(v23_order.category_names([n.raw for n in nodes]))
+        plain = v23_order.without_sure_ranges(plain)
 
         def reading(own=frozenset(), tables=False):
             """({helper that is a condition of one rule: that rule}, how to group with some of them read inside it,

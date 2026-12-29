@@ -2829,6 +2829,89 @@ def fold_cases(forms):
     return new, case
 
 
+def without_sure_ranges(forms):
+    """`forms` without conditions that only repeat what a variable can be: `index(X)` in a rule that reads
+    `true(cell(X, Y, P))`, if every fact `cell` that can ever hold has a listed `index` there.
+
+    That is proved from the rules, not looked up in play: an argument of a fact, a move or a relation is in a list if
+    every statement that makes it has there a constant of the list, or a variable that a condition on such an argument, or
+    on the list, keeps in it. A condition goes only if the rule's other conditions, lists aside, keep the variable in the
+    list. It says nothing, and must not tie the rule to the list."""
+    lists, ruled = collections.defaultdict(set), {_head_name(f[1]) for f in forms if f[0] == '<='}
+    for f in forms:
+        if f[0] != '<=' and len(f) == 2 and (f[0] == 'role' or f[0].startswith('r:')) and f[0] not in ruled \
+                and isinstance(f[1], str) and not f[1].startswith('?'):
+            lists[f[0]].add(f[1])
+    if not lists:
+        return forms
+
+    def places(term):
+        """((kind, name, number of arguments, place), argument) of a condition or head, facts and moves by their names."""
+        if not isinstance(term, tuple) or term[0] in ('not', 'or', 'and', 'distinct', 'knows'):
+            return
+        kind = {'next': 'true', 'init': 'true', 'legal': 'does'}.get(term[0], term[0])
+        if kind == 'true' or kind == 'does':
+            inner = term[-1]
+            if kind == 'does' and len(term) == 3:
+                yield ('does', '', 0, 0), term[1]
+            if isinstance(inner, tuple):
+                for k, x in enumerate(inner[1:]):
+                    yield (kind, inner[0], len(inner), k), x
+            elif inner.startswith('?'):
+                yield (kind, '?', 0, 0), inner
+        elif kind not in lists:
+            for k, x in enumerate(term[1:]):
+                yield (kind, '', len(term), k), x
+    heads, made = [], collections.defaultdict(lambda: frozenset(lists))
+    open_kinds = set()                                      # `next(F)`: any fact, so nothing is sure
+    for f in forms:
+        head, body = (f[1], f[2:]) if f[0] == '<=' else (f, ())
+        if head[0] in lists and f[0] != '<=':
+            continue
+        for place, x in places(head):
+            if place[1] == '?':
+                open_kinds.add(place[0])
+            heads.append((place, x, body))
+        if head[0] in ('next', 'legal') and isinstance(head[-1], str) and head[-1].startswith('?'):
+            open_kinds.add('true' if head[0] == 'next' else 'does')
+
+    def kept(x, body, told=True):
+        """The lists that the conditions keep the variable `x` in."""
+        out = set()
+        for g in body:
+            if g[0] in lists:
+                if told and g[1:] == (x,):
+                    out.add(g[0])
+                continue
+            for place, y in places(g):
+                if y == x and place[0] not in open_kinds and place in known:
+                    out |= made[place]
+        return out
+    known = {place for place, _x, _body in heads}
+    if ('does', '', 0, 0) in known and 'role' in lists:
+        made['does', '', 0, 0] = frozenset(lists)
+    while True:
+        new = {place: set(lists) for place in known}
+        for place, x, body in heads:
+            if isinstance(x, tuple):
+                new[place] = set()
+            elif x.startswith('?'):
+                new[place] &= kept(x, body)
+            else:
+                new[place] &= {name for name, all_ in lists.items() if x in all_}
+        if all(made[place] == new[place] for place in known):
+            break
+        made.update({place: frozenset(v) for place, v in new.items()})
+    out = []
+    for f in forms:
+        if f[0] == '<=':
+            rest = tuple(g for g in f[2:] if not (g[0] in lists and isinstance(g[1], str) and g[1].startswith('?')
+                                                  and g[0] in kept(g[1], f[2:], told=False)))
+            f = f[:2] + rest
+        out.append(f)
+    return out
+
+
 def fold_values(forms):
     """(`forms` with each rule written once for one value and once for all others read as the one rule, {position of a
     part: position of that rule}).
