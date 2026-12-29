@@ -1256,17 +1256,12 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             once = [i for i in once if i not in names]
             again = {once[i]: once[k] for i, k in v23_order.equal_rules([named[i] for i in once]).items()}
             once = [i for i in once if i not in again]      # they differed only by such a name
-            read, either, tabled = v23_order.either_player([named[i] for i in once])
-            named, either = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in either.items()}
-            tabled = {once[i]: {once[k] for k in ks} for i, ks in tabled.items()}
-            once = [i for i in once if i not in either and i not in tabled]
             read, cases = v23_order.fold_cases([named[i] for i in once])
             named, cases = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in cases.items()}
             once = [i for i in once if i not in cases]
             read, more = v23_order.fold_helpers([named[i] for i in once])
             named, more = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in more.items()}
             cases = {**{i: more.get(k, k) for i, k in cases.items()}, **more}
-            either = {i: cases.get(k, k) for i, k in either.items()}
             once = [i for i in once if i not in more]
             spare = {once[i]: {once[k] for k in ks}
                      for i, ks in v23_order.unused_copies([named[i] for i in once]).items()}
@@ -1280,33 +1275,24 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             def group(only):
                 """The grouping with the helpers `only` read inside their rule, and each put beside it."""
                 read, inside = within(only) if only else ([named[i] for i in once], {})
-                import os
-                kept, rows, left = [i for i in once if i not in inside], {}, {}
+                kept = [i for i in once if i not in inside]
                 forms = [f for i, f in zip(once, read) if i not in inside]
-                as_read = v23_order.named_nodes(forms, [nodes[i].node_id for i in kept])
-                if os.environ.get('EITHER', 'turn') in ('cases', 'plain', 'turn'):     # TRIAL ONLY
-                    forms, source, rows, left = v23_order.player_cases(forms)
-                    left = {kept[i]: {kept[k] for k in ks} for i, ks in left.items() if i not in rows}
-                    rows, kept = {kept[i]: {kept[k] for k in ks} for i, ks in rows.items()}, [kept[i] for i in source]
+                view, aside = v23_order.understood(forms, [nodes[i].node_id for i in kept])
+                forms, source, rows = v23_order.player_cases(forms, [n.raw for n in view])
+                rows, kept = {kept[i]: {kept[k] for k in ks} for i, ks in rows.items()}, [kept[i] for i in source]
                 forms, order = v23_order.standard_form(forms)
                 ranked = v23_order.ranked_nodes(forms)
                 out = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
                 out = v23_order.map_back(out, ranked, [nodes[kept[i]] for i in order])
                 out.node_ids = list(dict.fromkeys(out.node_ids))     # a rule read as two cases is one statement
-                if os.environ.get('EITHER', 'turn') in ('plain', 'turn'):
-                    name = lambda ks: {nodes[k].node_id for k in ks}
-                    out = v23_order.lone_cases(out, name(k for k in kept if kept.count(k) > 1),
-                                               {nodes[i].node_id: name(ks) for i, ks in left.items()},
-                                               as_read)
+                out = v23_order.lone_cases(out, {nodes[k].node_id for k in kept if kept.count(k) > 1}, view, aside)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, rows, nodes), nodes, copies=False,
                                            leaves=False)
                 out = v23_order.with_twins(out, inside, nodes, copies=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, spare, nodes), nodes, copies=False,
                                            leaves=False)
-                for other in (cases, either, again):        # a case is where the rule it is a case of is
+                for other in (cases, again):        # a case is where the rule it is a case of is
                     out = v23_order.with_twins(out, other, nodes, copies=False)
-                out = v23_order.with_twins(out, v23_order.with_most_users(out, tabled, nodes), nodes, copies=False,
-                                           leaves=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False,
                                            leaves=False)
                 out = v23_order.with_twins(out, twin, nodes)

@@ -2586,17 +2586,26 @@ def players_with_setup(nodes, groups, setup):
     return [frozenset(set(g) - go) for g in groups if set(g) - go], type(setup)(set(setup) | go)
 
 
-def lone_cases(grouping, split, users, nodes):
+def understood(forms, ids):
+    """(the rules of `forms` as the method reads them, ids of statements that only hand something on). A turn change written
+    through `after`, a condition under a name of its own or a renamed keyword is so the same rule as without."""
+    from lgref.identify import v23
+    with scope():
+        nodes = named_nodes(forms, ids)
+        view, _views, aside = v23.analyse(nodes, v23.RULES_C3F12L, with_twins=True)
+    return view, {ids[i] for i in aside}
+
+
+def lone_cases(grouping, split, view, aside):
     """`grouping` after a rule read as its two cases (`player_cases`) is one statement again: the two were a group, so
     nothing looked for a home for it. A rule left alone so joins the one group that changes what it reads, also if that
-    is a single statement: "nothing to do when it is not your turn" and "the turn passes". A table left alone goes to
-    the group with most of the rules that use it. `split`: ids of the rules read as cases; `users`: {id of a table's
-    fact: ids of the rules that use it}."""
-    import os
+    is a single statement: "nothing to do when it is not your turn" and "the turn passes". Two rules that are each
+    other with the players exchanged are one rule too. `split`: ids of the rules read as cases; `view`, `aside`: the
+    rules as they are read (`understood`)."""
     from lgref.identify.v23_lone import Flow
-    flow, setup = Flow(nodes), frozenset(grouping.info.get('setup') or ())
+    flow, setup = Flow([n for n in view if n.node_id not in aside]), frozenset(grouping.info.get('setup') or ())
     groups = [frozenset(g) for g in grouping.groups]
-    join, by = {}, {n.node_id: n.raw for n in nodes}
+    join, by = {}, {n.node_id: n.raw for n in view if n.node_id not in aside}
     players = sorted({f[1] for f in by.values() if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str)})
 
     def one_rule(g):
@@ -2608,18 +2617,12 @@ def lone_cases(grouping, split, users, nodes):
         a, b = (by[s] for s in g)
         return a[0] == b[0] == '<=' and _normal_text(_put(a, dict(zip(players, players[::-1])))) == _normal_text(b)
     for k, g in enumerate(groups):
-        if one_rule(g):
+        if one_rule(g - aside):
             reads = set().union(*(flow.reads.get(s, set()) for s in g))
             to = {j for j, x in enumerate(groups) if j != k and x != setup
                   and any(flow.writes.get(y, set()) & reads for y in x)}
             if reads and len(to) == 1:
                 join[k] = to.pop()
-        elif g and g <= set(users) and os.environ.get('LONETABLE', 'off') != 'off':     # TRIAL switch
-            count = {j: len(x & users[min(g)]) for j, x in enumerate(groups) if j != k and x != setup}
-            best = max(count.values(), default=0)
-            to = [j for j, n in count.items() if n == best]
-            if best and len(to) == 1:
-                join[k] = to[0]
     whole = {k: {k} for k in range(len(groups))}
     for a, b in join.items():
         both = whole[a] | whole[b]
@@ -2631,13 +2634,14 @@ def lone_cases(grouping, split, users, nodes):
     return grouping
 
 
-def player_cases(forms):
+def player_cases(forms, view):
     """([rule for each reading], [position it comes from], {position of a table's fact: positions of its users}): each rule
-    with a condition that is a table of the two players only, `opponent(P, Q)` or `side(P)`, is read as its two cases.
+    with a condition that is a table of the two players only, `opponent(P, Q)` or `side(P)`, is read as its two cases,
+    if it says nothing but which player it is about: no other variables, and no helper, which would already say where
+    the rule belongs. Both are asked of the rule as it is read (`view`, see `understood`).
 
     `next(control(Q)) :- true(control(P)) & opponent(P, Q)` and the two rules for x and o allow the same games. Read as
     cases, a small game keeps as many rules as it has when they are written out."""
-    import os
     players = sorted({f[1] for f in forms if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str)})
     facts, ruled = collections.defaultdict(dict), set()
     for i, f in enumerate(forms):
@@ -2648,21 +2652,21 @@ def player_cases(forms):
             facts[f[0], len(f) - 1][i] = f[1:]
     tables = {}
     for (name, size), rows in facts.items():
-        said = set(rows.values())
         if name in ruled or len(players) != 2 or len(rows) != 2 or sum(n == name for n, _s in facts) > 1:
             continue
         a, b = players
-        if said == ({(a, b), (b, a)} if size == 2 else {(a,), (b,)}):
+        if set(rows.values()) == ({(a, b), (b, a)} if size == 2 else {(a,), (b,)}):
             tables[name] = rows
+
+    def about_players(f):
+        """Whether the rule `f` says only which player it is about."""
+        said = {x for g in f[2:] if isinstance(g, tuple) and g[0] in tables for x in g[1:]}
+        return bool(said) and not _variables(f, set()) - said and not any(
+            g[0] not in tables and _head_name(g if g[0] != 'not' else g[1]).startswith('r:') for g in f[2:])
     out, source, users = [], [], collections.defaultdict(set)
-    for i, f in enumerate(forms):
+    for i, (f, read) in enumerate(zip(forms, view)):
         goals = [g for g in f[2:] if isinstance(g, tuple) and g[0] in tables] if f[0] == '<=' else []
-        if goals and os.environ.get('EITHER', 'turn') == 'turn' and any(
-                g not in goals and _head_name(g if g[0] != 'not' else g[1]).startswith('r:') for g in f[2:]):
-            goals = []                                      # TRIAL: a helper it uses already says where it belongs
-        if goals and os.environ.get('EITHER', 'turn') in ('plain', 'turn') and _variables(f, set()) - {x for g in goals for x in g[1:]}:
-            goals = []                                      # TRIAL: it says more than who does it
-        if not goals:
+        if not goals or read[0] != '<=' or not about_players(read):
             out.append(f)
             source.append(i)
             continue
@@ -2677,97 +2681,9 @@ def player_cases(forms):
         for rule in made or [f]:
             out.append(rule)
             source.append(i)
-    denied = {name for f, i in zip(out, source) if f[0] == '<=' for name in tables if name in _atoms_in(f, set())}
+    denied = {name for f in out if f[0] == '<=' for name in tables if name in _atoms_in(f, set())}
     gone = {i: set(users[name]) for name, rows in tables.items() if users[name] and name not in denied for i in rows}
-    left = {i: set(users[name]) for name, rows in tables.items() for i in rows}
-    for i, f in enumerate(forms):                       # rules with other variables use the table as it is
-        for name, rows in tables.items():
-            if f[0] == '<=' and name in _atoms_in(f, set()):
-                for k in rows:
-                    left[k].add(i)
-    return ([f for f, i in zip(out, source) if i not in gone], [i for i in source if i not in gone], gone, left)
-
-
-def either_player(forms):
-    """(`forms` with "the other player" read as one condition however it is written, {position of a case: position of its
-    rule}, {position of a table's fact: positions of the rules that used the table}).
-
-    With two players x and o, `next(control(o)) :- true(control(x))` and the same with x and o exchanged is one rule,
-    `next(control(Q)) :- true(control(P)) & distinct(P, Q)`, and so is the rule with a table `opponent(x, o)`,
-    `opponent(o, x)`. A table that only says who the other player is tells rules that use it no more about each other
-    than `distinct` does."""
-    import os
-    if os.environ.get('EITHER', 'turn') in ('cases', 'plain', 'turn'):                 # TRIAL ONLY
-        return list(forms), {}, {}
-    players = sorted(f[1] for f in forms if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str))
-    head = lambda f: f[1] if f[0] == '<=' else f
-    facts, ruled = collections.defaultdict(dict), set()
-    for i, f in enumerate(forms):
-        h = head(f)
-        if f[0] == '<=':
-            ruled.add(h[0] if isinstance(h, tuple) else h)
-        elif len(f) == 3 and f[0].startswith('r:') and all(isinstance(x, str) for x in f):
-            facts[f[0]][i] = f[1:]
-    tables, pairs = {}, set()
-    for name, rows in facts.items():
-        said = set(rows.values())
-        if name not in ruled and len(rows) == 2 and len(said) == 2:
-            (a, b), other = sorted(said)
-            if a != b and other == (b, a) and {a, b} <= set(players):
-                tables[name] = rows
-                pairs.add((a, b))
-    if len(players) == 2:
-        pairs.add(tuple(players))
-    import os
-    half = os.environ.get('EITHER', 'both')                 # TRIAL ONLY: which half of the reading is on
-    if half == 'table':
-        pairs = set()
-    if half == 'pairs':
-        tables = {}
-    out, users = list(forms), collections.defaultdict(set)
-
-    def named(goal, i):
-        """`goal` with the table read as `distinct`, at any depth."""
-        if not isinstance(goal, tuple):
-            return goal
-        if goal[0] in tables and len(goal) == 3:
-            users[goal[0]].add(i)
-            return ('distinct',) + tuple(sorted(goal[1:], key=str))
-        return (goal[0],) + tuple(named(x, i) for x in goal[1:]) if goal[0] in ('and', 'or', 'not') else goal
-
-    def ranged(rule):
-        """`rule` with `role(P)` for each variable of a `distinct` that no other condition gives a value."""
-        given = set().union(*map(_gives, rule[2:])) if len(rule) > 2 else set()
-        loose = sorted({x for g in rule[2:] if g[0] == 'distinct' for x in g[1:] if x.startswith('?')} - given)
-        return rule + tuple(('role', x) for x in loose)
-    for i, f in enumerate(forms):
-        if f[0] == '<=':
-            read = f[:2] + tuple(named(g, i) for g in f[2:])
-            if read != f:
-                out[i] = ranged(read)
-    case, at = {}, {_normal_text(f): i for i, f in enumerate(out)}
-    for a, b in sorted(pairs):
-        for i, f in enumerate(out):
-            has = _constants(('',) + f[1:], set()) if f[0] == '<=' else set()
-            if i in case or not has & {a, b} or i in case.values():
-                continue
-            k = at.get(_normal_text(_put(f, {a: b, b: a})))
-            if k is None or k == i or k in case or k in case.values():
-                continue
-            first, last = sorted((i, k), key=lambda n: _normal_text(out[n]))
-            put = dict(zip((a, b), _cases(2)))
-            rule = _put(out[first], put)
-            seen = [x for x in _cases(2) if x in _variables(rule[1:], set())]
-            out[first] = ranged(rule + ((('distinct',) + _cases(2),) if len(seen) == 2 else ()))
-            if len(seen) == 1 and seen[0] not in set().union(*map(_gives, rule[2:])):
-                out[first] = out[first] + (('role', seen[0]),)
-            case[last] = first
-    gone = {i: {case.get(k, k) for k in users[name]} for name, rows in tables.items() if users[name] for i in rows}
-    return out, case, gone
-
-
-#: Written-out cases are read as one rule if they are this share or more of the rules that have a condition.
-WRITTEN_OUT = 0.03
+    return [f for f, i in zip(out, source) if i not in gone], [i for i in source if i not in gone], gone
 
 
 def _masked(term):
