@@ -127,6 +127,7 @@ import collections
 import contextlib
 import functools
 import hashlib
+import heapq
 import itertools
 import math
 from fractions import Fraction
@@ -293,6 +294,100 @@ def pair_classes(nodes):
         key = tuple(sorted((view[a.node_id][0], view[a.node_id][1][('s', b.index)]) for a, b in ((x, y), (y, x))))
         out[frozenset((x.node_id, y.node_id))] = seen.setdefault(key, len(seen))
     return out
+
+
+#: How fine the communities are (`calm_resolution`): the runs the curve is the mean of, the resolutions on it, and the
+#: widest share of statements that may fall out.
+CALM_RUNS = 8
+CALM_GRID = tuple(0.5 * 2 ** (k / 3) for k in range(22))                    # 0.5 to 64
+CALM_WIDTH = 0.06
+
+
+def calm_resolution(nodes, seeds, weights):
+    """One resolution for all consensus runs that changes little when the description does (2026-12-28).
+
+    Until now each run took the finest resolution that leaves at most 3 % of the statements out of the communities. Where
+    the share hardly falls over a long range of resolutions, two statements more moved that point from 3.3 to 4.5 in
+    Royal Chess, and with it groups all over the game. Here the share is the mean of CALM_RUNS runs, and the resolution
+    is the mean, on the log scale, of the finest ones for every limit between 0 and CALM_WIDTH."""
+    import os
+    if os.environ.get('CALM') == 'off':                      # TRIAL ONLY
+        return None
+    from lgref.identify import cluster
+    from lgref.identify.graph import ClauseGraph
+    width, count = float(os.environ.get('CALM_WIDTH', CALM_WIDTH)), int(os.environ.get('CALM_RUNS', CALM_RUNS))
+    graphs, curve = [(ClauseGraph(start_order(nodes, s)), s) for s in seeds[:count]], []
+    for x in CALM_GRID:
+        share = sum(cluster._coverage(g, x, seed=s, weights=weights) for g, s in graphs) / len(graphs)
+        curve.append(min(share, curve[-1]) if curve else share)
+        if curve[-1] <= curve[0] - width:
+            break
+    total = 0.0                                             # the integral of log(resolution) over the limits
+    logs = [math.log(x) for x in CALM_GRID]
+    for k in range(1, len(curve)):
+        a, b = curve[0] - curve[k - 1], curve[0] - curve[k]                 # left out at the two resolutions
+        if b > a:
+            end = min(b, width)
+            at_end = logs[k - 1] + (logs[k] - logs[k - 1]) * (end - a) / (b - a)
+            total += (end - a) * (logs[k - 1] + at_end) / 2
+    out = curve[0] - curve[-1]
+    if out < width:
+        total += (width - out) * logs[len(curve) - 1]
+    return round(math.exp(total / width), 6)
+
+
+#: Two groups of statements become one while the consensus runs put a statement of the one with a statement of the other in
+#: this share of the runs or more, on average over all such pairs (`agreeing`).
+AGREE = 0.6
+
+
+def agreeing(ids, together, runs, share):
+    """The statements in groups of average agreement (2026-12-28): from single statements on, the two groups whose pairs
+    are together in the largest mean share of the runs are joined, as long as that is `share` or more.
+
+    Until now two statements were in one group if a chain of pairs led from one to the other, each together in 95 % of
+    the runs. Two runs of 32 that saw it differently then cut a group in two, and one pair could join two large ones, so
+    that a rule written in another way moved groups all over a large game. A mean over all pairs changes little. All
+    joins that are equally good happen at once, so no order decides."""
+    linked, size, members = collections.defaultdict(dict), {}, {}
+    number = {s: k for k, s in enumerate(ids)}
+    for s, k in number.items():
+        size[k], members[k] = 1, [s]
+    for pair, count in together.items():
+        a, b = (number[s] for s in pair)
+        linked[a][b] = linked[b][a] = count / float(runs)       # the sum of the shares over the pairs
+
+    def mean(a, b):
+        return round(linked[a][b] / (size[a] * size[b]), 9)
+    heap = [(-mean(a, b), a, b) for a in linked for b in linked[a] if a < b and mean(a, b) >= share]
+    heapq.heapify(heap)
+    fresh = len(size)
+    while heap:
+        best, joins = heap[0][0], []
+        while heap and heap[0][0] == best:
+            _best, a, b = heapq.heappop(heap)
+            if a in size and b in size:
+                joins.append((a, b))
+        into = {}
+        for a, b in joins:
+            one = into.get(a, {a}) | into.get(b, {b})
+            into.update(dict.fromkeys(one, one))
+        for one in {min(x): x for x in into.values()}.values():
+            size[fresh], members[fresh] = sum(size[k] for k in one), [s for k in sorted(one) for s in members[k]]
+            shares = collections.defaultdict(list)
+            for k in one:
+                for other, value in linked.pop(k).items():
+                    if other not in one:
+                        shares[other].append(value)
+                        del linked[other][k]
+                del size[k], members[k]
+            for other, values in shares.items():
+                linked[fresh][other] = linked[other][fresh] = math.fsum(values)
+            for other in linked[fresh]:
+                if mean(other, fresh) >= share:
+                    heapq.heappush(heap, (-mean(other, fresh), other, fresh))
+            fresh += 1
+    return list(members.values())
 
 
 def symmetrize(together, nodes):

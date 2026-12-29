@@ -129,6 +129,7 @@ def co_assignment(nodes, seed=0, runs=None, weights=None):
     order_free = v23_order.active()                 # V2.3 final amendment (#653)
     if runs is None:
         runs = v23_order.RUNS if order_free else CONSENSUS_RUNS
+    calm = v23_order.calm_resolution(nodes, run_seeds(seed, runs), weights) if order_free else None
     for s in run_seeds(seed, runs):
         if order_free:
             order = v23_order.start_order(nodes, s)
@@ -136,8 +137,8 @@ def co_assignment(nodes, seed=0, runs=None, weights=None):
             order = list(nodes)
             random.Random(s).shuffle(order)  # nosec B311: a seeded order
         graph = ClauseGraph(order)
-        resolution = _cluster.calibrate_resolution(graph, seed=s,
-                                                   weights=weights)
+        resolution = calm or _cluster.calibrate_resolution(graph, seed=s,
+                                                           weights=weights)
         rules, _ = _cluster.cluster(graph, weights=weights,
                                     resolution=resolution, seed=s)
         for rule in rules:
@@ -178,8 +179,12 @@ def consensus_partition(nodes, together, runs=None,
     groups = collections.defaultdict(list)
     for n in nodes:
         groups[find(n.node_id)].append(n.node_id)
+    found = groups.values()
+    if order_free and __import__('os').environ.get('AGREE') != 'off':       # TRIAL ONLY
+        found = v23_order.agreeing([n.node_id for n in nodes], together, runs,
+                                   float(__import__('os').environ.get('AGREE', v23_order.AGREE)))
     parts = [sorted(g, key=position.__getitem__)
-             for g in groups.values() if len(g) >= 2]
+             for g in found if len(g) >= 2]
     if order_free:
         parts = [sorted(g, key=position.__getitem__)
                  for g in v23_order.join_mirrors(parts, nodes)]
