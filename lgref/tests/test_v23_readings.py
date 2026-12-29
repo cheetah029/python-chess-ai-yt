@@ -198,6 +198,17 @@ def test_what_stays_unless_something_happens_goes_with_what_makes_it_true(extra,
     assert sorted(tuple(sorted(ids.index(s) for s in g)) for g in got) == sorted(want or groups)
 
 
+def test_a_helper_that_only_strangers_use_is_a_stranger():
+    text = ('says(X) :- true(X)\nsays(X) :- soon(X)\nflag(yes) :- says(on)\nflag(no) :- ~says(on)\nfilled(F) :- says(at(F))\n'
+            'kept(F) :- says(mark(F)) & filled(F)\nname(Y,Z) :- flag(Y) & zone(Z) & old(Y)\nold(Y) :- true(was(Y))\n'
+            'row(F) :- filled(F) & kept(F) & long(F)\nlong(F) :- true(size(F))\nall(F) :- filled(F) & long(F)\n')
+    forms = order.category_names(parse_infix(text))
+    ids = ['s%d' % i for i in range(len(forms))]
+    with order.scope():
+        got = order.strangers_home(order.named_nodes(forms, ids), [frozenset(ids[:6]), frozenset(ids[6:8]), frozenset(ids[8:])])
+    assert set(got) == {frozenset(ids[:2]), frozenset(ids[2:4] + ids[6:8]), frozenset(ids[4:6] + ids[8:])}
+
+
 def test_what_simply_stays_moves_also_under_a_name():
     """tricks_mini `next_helper`: the rule that only hands it on goes along, and is no second rule that makes it true."""
     from lgref.identify import v23
