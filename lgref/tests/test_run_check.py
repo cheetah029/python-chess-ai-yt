@@ -179,3 +179,9 @@ def test_damaged_records_are_named(tmp_path, nodes, groupings):
         (tmp_path / 'inv_nim.json').write_text(text)
         got = rc.problems(str(tmp_path), GAME, OURS, (THEIRS,), (THEIRS,), groupings, nodes, NAMES)
         assert 'inv_nim: unreadable, or without its commit or rows' in got, text
+
+
+def test_a_reference_removal_written_in_another_way_is_accepted_only_for_the_game_played_again():
+    old = rc._git('rev-parse', '1fbe3ec').strip()
+    assert rc.commit_problems('battleship_mini', old, False, True) == []            # one removal got the range `role(Q)`
+    assert any('reference removals were others' in p for p in rc.commit_problems('dobutsu_shogi', old, False, True))

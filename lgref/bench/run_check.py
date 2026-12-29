@@ -28,10 +28,10 @@ METHOD = ('lgref/identify', 'lgref/bench/methods.py')       # what decides V2.3'
 #: what decides the rows of a removal besides the groups: the reasoner and the measuring modules
 MEASURE = ('src/ggp', 'lgref/bench/behaviour.py', 'lgref/bench/probes.py', 'lgref/bench/wellformed.py', 'lgref/bench/ablation_metrics.py',
            'lgref/bench/v22_display.py', 'lgref/bench/interventions.py', 'lgref/bench/experiments.py', 'lgref/bench/equal_count.py')
-#: commits whose measuring code differs from now but gives the same rows, and how that was found out
+#: commits whose measuring code (for one game: whose reference removals) differs from now but gives the same rows, and how that is known
 _PLAYED = 'the older versions played again on 2026-12-28 at 28766b2, every row identical (runs/unexamined, "Older records played again")'
 SAME_ROWS = {'1fbe3ec': _PLAYED, '54f70bc': _PLAYED, 'c9fc9fc': _PLAYED, '8ffde86': _PLAYED,
-             '923d581': 'only `experiments.commit` changed since: it looks at src/ too'}
+             '923d581': 'only `experiments.commit` changed since: it looks at src/ too', ('battleship_mini', '1fbe3ec'): _PLAYED + ', with the range that one removal got in #663'}
 
 
 def _git(*args):
@@ -72,7 +72,7 @@ def commit_problems(game, commit, ours, played=False):
     old = _then(commit, text)
     if old is None or parse_infix(old) != parse_infix(_now(text)):
         out.append('the game text was another one at %s' % commit[:7])
-    if os.path.exists(os.path.join(REPO, full)) and _then(commit, full) != _now(full):
+    if os.path.exists(os.path.join(REPO, full)) and _then(commit, full) != _now(full) and (game, commit[:7]) not in SAME_ROWS:
         out.append('the reference removals were others at %s' % commit[:7])
     if ours and not _same_method(commit):
         out.append('V2.3 was another method at %s' % commit[:7])

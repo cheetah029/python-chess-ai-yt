@@ -269,7 +269,8 @@ An independent reviewer read the measuring code, and every step after the freeze
 
 **Older records played again.** The removal rows of the older versions on the test and held-out games were made before the reasoner was changed on 2026-12-27 and 28. They were played again with
 the present code, and only whether the rows are the same was looked at: the removal check of seven versions on 32 games (30 at first, then property_mini and holdem_mini) and Experiment 1 of five versions on seven games: every row identical. Not played again, because they take many hours: yahtzee,
-gardner_minichess and checkers_8x8. go_5x5 was still running when this was written.
+gardner_minichess and checkers_8x8. go_5x5 was still running when this was written. The scorer's check of its records was then tried on every record of the older versions: accepted on all
+test and held-out games but three, which lack records and will be named as pending (yahtzee, checkers_8x8, gardner_minichess).
 
 Known limits, not repaired: V0's and V1's groups overlap, and which of two groups a statement counts for in a removal depends on the order in which they are listed (12 games, five
 orders: breakthrough5, homestead and race_dice, one or two removals each); scores are compared after rounding to 9 digits (3 to 14 digits, or none, give the same verdict in all 918 comparisons); statements in no group are not counted as one-statement groups (this favours V2.0, which leaves up to 9 out); a
