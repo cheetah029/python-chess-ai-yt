@@ -967,6 +967,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
             placed = v23_order.strangers_home(nodes if nodes is not None else view, placed)
             placed = v23_order.serve(nodes if nodes is not None else view, placed)
             placed = v23_order.lone_records(nodes if nodes is not None else view, placed)
+            placed = v23_order.place_effects(nodes if nodes is not None else view, placed)
             placed = v23_order.messages(nodes if nodes is not None else view, placed)
             start = set(new_setup)
             placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)

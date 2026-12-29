@@ -1999,6 +1999,32 @@ def place_kept(view, groups):
     return moved(groups, moves)
 
 
+def place_effects(view, groups):
+    """An effect that no move makes goes to its cause (2026-12-29): a `next` rule that rests on helpers with rules of their
+    own, all of them defined in one other group, which nothing else outside that group uses, goes there. That heating
+    burns a piece of wood belongs with when a house is heated, not with how fruit ripens. Not if its own group defines
+    a helper it uses, or if a single statement would be left."""
+    groups, defs, users = [frozenset(g) for g in groups], collections.defaultdict(set), collections.defaultdict(set)
+    by = {n.node_id: n for n in view}
+    for n in view:
+        if n.head_kind == 'derived' and n.raw[0] == '<=':
+            defs[_head_name(n.raw)].add(n.node_id)
+        for name in _atoms_in(n.raw[2:], set()) if n.raw[0] == '<=' else ():
+            users[name].add(n.node_id)
+    moves = []
+    for k, g in enumerate(groups):
+        for s in g:
+            n = by.get(s)
+            if n is None or not fluent(n) or n.actions_read or n.raw[0] != '<=':
+                continue
+            asked = {name for name in _atoms_in(n.raw[2:], set()) if defs.get(name)}
+            own = {name for name in asked if users[name] - {s} <= set().union(*(q for q in groups if defs[name] <= q))}
+            to = {j for name in own for j, q in enumerate(groups) if defs[name] <= q}
+            if len(to) == 1 and k not in to and not any(defs[name] & g for name in asked):
+                moves.append(({s}, to.pop()))
+    return moved(groups, moves)
+
+
 def _body(node):
     raw = node.raw
     return raw[2:] if isinstance(raw, tuple) and raw[0] == '<=' else ()
