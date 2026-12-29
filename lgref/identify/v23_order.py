@@ -2712,6 +2712,13 @@ def lone_cases(grouping, split, view, aside):
     grouping.groups = [frozenset().union(*(groups[k] for k in part))
                        for part in dict.fromkeys(frozenset(p) for p in whole.values())]
     grouping.core = list(grouping.groups)
+    if join and hasattr(grouping, 'candidates'):    # what an experiment deletes are the groups shown now
+        from lgref.identify.v2 import Candidate
+        pool, contexts = grouping.info['n_pool'], grouping.info['n_pool_contexts']
+        shown = [Candidate(g, (), 'display', contexts) for g in grouping.groups if g != setup]
+        grouping.candidates = grouping.candidates[:pool] + shown
+        grouping.contexts = grouping.contexts[:contexts] + [[(g, frozenset()) for g in grouping.groups]]
+        grouping.info['n_candidates'] = pool + len(shown)
     return grouping
 
 
