@@ -1,0 +1,217 @@
+"""V2.3's readings of rules that say the same in another way (2026-12-29): each on small hand-made games whose right answer is
+known, and `agreeing` against its plain definition."""
+import itertools
+import random
+
+import pytest
+
+from ggp.infix import parse_infix
+from lgref.bench import catalog, experiments, rewrites
+from lgref.identify import v23_order as order
+from lgref.identify.clauses import normalize
+
+
+def read(function, text):
+    """(the statements as `function` reads them, as text; what else it returns)."""
+    with order.scope():
+        out = function(order.category_names(parse_infix(text)))
+    forms, more = out if isinstance(out, tuple) else (out, None)
+    return [rewrites.to_text([f]).strip().replace('r:', '').replace('f:', '').replace('o:', '') for f in forms], more
+
+
+# --- a rule for one value and for all others ---------------------------------
+
+def test_a_rule_split_by_a_value_is_one_rule():
+    said, part = read(order.fold_values, 'h(X) :- p(X) & distinct(X,b)\nh(b) :- p(b)\n')
+    assert said[0] == 'h(X) :- p(X)' and part == {1: 0}
+
+
+def test_a_rule_split_twice_is_one_rule():
+    said, part = read(order.fold_values, 'h(X,Y) :- p(X,Y) & distinct(X,b) & distinct(Y,1)\nh(b,Y) :- p(b,Y) & distinct(Y,1)\n'
+                                         'h(Z,1) :- p(Z,1) & distinct(b,Z)\nh(b,1) :- p(b,1)\n')
+    assert said[0] == 'h(X,Y) :- p(X,Y)' and part == {1: 0, 2: 0, 3: 0}
+
+
+@pytest.mark.parametrize('text', [
+    'h(X) :- p(X) & distinct(X,a)\nh(a) :- q(a)\n',                         # another condition
+    'h(X) :- p(X,Y) & distinct(X,Y)\nh(a) :- p(a,a)\n',                     # not a value but a variable
+    'h(X,Y) :- p(X,Y) & distinct(X,b) & distinct(Y,1)\nh(b,Y) :- p(b,Y) & distinct(Y,1)\n'
+    'h(Z,1) :- p(Z,1) & distinct(b,Z)\n',                                   # one of four parts missing: two ways to join
+])
+def test_other_rules_are_not_joined(text):
+    assert read(order.fold_values, text)[1] == {}
+
+
+# --- names for a denial -------------------------------------------------------
+
+def test_a_helper_that_repeats_a_condition_is_only_its_denial():
+    said, users = read(order.named_denials, 'free(X) :- at(X,Y) & ~hit(X)\nkeep(X) :- at(X,Z) & free(X) & t(X)\n')
+    assert said[1] == 'keep(X) :- at(X,Z) & ~hit(X) & t(X)' and users == {0: {1}}
+
+
+@pytest.mark.parametrize('text', [
+    'free(X) :- at(X) & ~hit(X)\nkeep(X) :- free(X) & t(X)\n',              # the rule does not say the rest
+    'free(X) :- at(X) & ~hit(X)\nkeep(X) :- at(X) & ~free(X)\n',            # the helper is denied
+    'free(X) :- at(X) & ~hit(X)\nkeep(X) :- at(X) & free(X)\nz(X) :- free(X)\n',     # one of two rules does not say it
+    'free(X) :- at(X) & ~hit(X)\nfree(X) :- new(X)\nkeep(X) :- at(X) & free(X)\n',   # another way to be free
+])
+def test_other_helpers_stay(text):
+    assert read(order.named_denials, text)[1] == {}
+
+
+# --- what a variable can be ---------------------------------------------------
+
+LIST = 'index(1)\nindex(2)\n'
+
+
+def test_a_range_that_the_facts_prove_is_not_read():
+    said, _ = read(order.without_sure_ranges, LIST + 'init(c(1))\nnext(c(X)) :- true(c(X)) & index(X)\nt(X) :- true(c(X)) & index(X)\n')
+    assert said[-2:] == ['next(c(X)) :- true(c(X))', 't(X) :- true(c(X))']
+
+
+@pytest.mark.parametrize('text', [
+    'init(c(3))\nt(X) :- true(c(X)) & index(X)\n',                          # a fact outside the list
+    'init(c(1))\nt(X) :- index(X) & ~true(c(X))\n',                         # only the list says what X is
+    'succ(1,2)\nsucc(2,3)\ninit(c(1))\nnext(c(Y)) :- true(c(X)) & succ(X,Y)\nt(X) :- true(c(X)) & index(X)\n',
+    'init(c(1))\nnext(F) :- does(R,M) & after(F,R,M)\nafter(c(3),R,M) :- legal(R,M)\nt(X) :- true(c(X)) & index(X)\n',
+])
+def test_a_range_that_is_needed_stays(text):
+    said, _ = read(order.without_sure_ranges, LIST + text)
+    assert said == read(lambda forms: forms, LIST + text)[0]
+
+
+# --- a fact for each player ---------------------------------------------------
+
+TURNS = ('role(x)\nrole(o)\ninit(control_x)\nlegal(x,go) :- true(control_x)\nlegal(o,go) :- true(control_o)\n'
+         'next(won_x(N)) :- true(won_x(N)) & ~win(x)\nnext(won_o(N)) :- true(won_o(N)) & ~win(o)\n')
+
+
+def test_a_fact_for_each_player_is_one_fact():
+    said, _ = read(order.players_facts, TURNS)
+    assert said[2].endswith('control_o control_x(x))') and 'won_o won_x(o,N)' in said[-1]
+
+
+def test_facts_used_differently_stay_two():
+    text = 'role(x)\nrole(o)\nlegal(x,go) :- true(ready_x)\nlegal(o,stop) :- true(tired_o) & true(late)\nnext(ready_x) :- true(late)\n'
+    assert read(order.players_facts, text)[0] == read(lambda forms: forms, text)[0]
+
+
+# --- the two players exchanged --------------------------------------------------
+
+def test_exchanged_players():
+    def rules(text):
+        with order.scope():
+            return order.category_names(parse_infix(text))
+    players = ['o:o', 'o:x']
+    assert order.exchanged(*rules('legal(x,noop) :- true(control(o))\nlegal(o,noop) :- true(control(x))\n'), players)
+    assert not order.exchanged(*rules('legal(x,noop) :- true(control(o))\nlegal(o,noop) :- true(control(o))\n'), players)
+
+
+# --- the consensus ----------------------------------------------------------------
+
+def plain(ids, together, runs, share):
+    """`agreeing` as its docstring says it, over all pairs of groups every time."""
+    groups = [frozenset([i]) for i in ids]
+    while True:
+        mean = {(a, b): round(sum(together.get(frozenset((x, y)), 0) / runs for x in a for y in b) / (len(a) * len(b)), 9)
+                for a, b in itertools.combinations(groups, 2)}
+        best = max(mean.values(), default=0)
+        if best < share or best <= 0:
+            return set(groups)
+        joins = [set(pair) for pair, value in mean.items() if value == best]
+        again = True
+        while again:
+            again = False
+            for a, b in itertools.combinations(joins, 2):
+                if a & b:
+                    a |= b
+                    joins.remove(b)
+                    again = True
+                    break
+        groups = [g for g in groups if not any(g in j for j in joins)] + [frozenset().union(*j) for j in joins]
+
+
+def test_agreeing_is_what_it_says_in_any_order():
+    for k in range(150):
+        rng = random.Random(k)
+        ids = ['s%d' % i for i in range(rng.randint(2, 8))]
+        together = {frozenset(p): rng.choice([8, 16, 20, 24, 32]) for p in itertools.combinations(ids, 2) if rng.random() < .6}
+        share = rng.choice([.4, .7])
+        want = plain(ids, together, 32, share)
+        mixed, items = ids[:], list(together.items())
+        rng.shuffle(mixed)
+        rng.shuffle(items)
+        for a, b in ((ids, together), (mixed, dict(items))):
+            assert {frozenset(g) for g in order.agreeing(a, b, 32, share)} == want
+
+
+def test_two_runs_that_differ_cut_no_group():
+    pair = frozenset
+    together = {pair('ab'): 32, pair('cd'): 32, pair('ac'): 30, pair('ad'): 30, pair('bc'): 30, pair('bd'): 30}
+    assert order.agreeing('abcd', together, 32, order.AGREE) == [['a', 'b', 'c', 'd']]
+
+
+# --- moves that would undo a division -----------------------------------------------
+
+def test_helpers_make_no_group_that_would_be_divided_again():
+    big, small, more = frozenset(range(20)), frozenset(range(100, 104)), frozenset(range(200, 215))
+    groups = [big, small | more]
+    assert order.fitting(groups, [(more, 0), (small, 0)]) == [(small, 0)]
+    large = frozenset(range(order.LARGE))
+    assert order.fitting([large, more], [(more, 0)]) == [(more, 0)]         # it is that large already
+
+
+# --- what is remembered -------------------------------------------------------------------
+
+KEPT = ('next(owes(P)) :- does(P,borrow)\nnext(has(P,3)) :- does(P,borrow)\nnext(owes(P)) :- true(owes(P))\nnext(paid(P)) :- true(paid(P))\n'
+        'next(paid(P)) :- does(P,repay)\nlegal(P,repay) :- true(owes(P))\n')
+
+
+@pytest.mark.parametrize('groups, want', [
+    ([(0, 1), (2, 3), (4, 5)], [(0, 1, 2), (3, 4, 5)]),                     # each with what makes it true
+    ([(0, 1, 2), (3, 4, 5)], None),                                         # it is there already
+    ([(0, 2), (1, 5), (3, 4)], None),
+])
+def test_what_simply_stays_goes_with_what_makes_it_true(groups, want):
+    nodes = normalize(parse_infix(KEPT))
+    ids = [n.node_id for n in sorted(nodes, key=lambda n: n.index)]
+    with order.scope():
+        got = order.place_kept(nodes, [frozenset(ids[i] for i in g) for g in groups])
+    assert sorted(tuple(sorted(ids.index(s) for s in g)) for g in got) == sorted(want or groups)
+
+
+# --- whole games ------------------------------------------------------------------
+
+def shape(game, name=None):
+    with open(catalog.game_path(game)) as handle:
+        forms = parse_infix(handle.read())
+    if name:
+        forms = rewrites.rewrite(name, forms)[0]
+    grouping = experiments.grouping_for('lgref_v23', normalize(forms), 0)
+    return grouping, forms
+
+
+def test_the_turn_is_one_group_however_it_is_written():
+    grouping, forms = shape('nim')
+    at = {n.node_id: n.index for n in normalize(forms)}
+    turn = {i for i, f in enumerate(forms) if f[0] == '<=' and ('noop' in repr(f[1]) or f[1][0] == 'next' and 'control' in repr(f[1]))}
+    assert turn in [{at[s] for s in g} for g in grouping.groups]
+
+
+def test_the_definition_of_a_line_stays_apart_from_the_endings():
+    for name in (None, 'case_split'):
+        grouping, forms = shape('dropthree', name)
+        at = {n.node_id: n.index for n in normalize(forms)}
+        heads = [{str(forms[at[s]][1][0] if forms[at[s]][0] == '<=' and not isinstance(forms[at[s]][1], str)
+                      else forms[at[s]][1]) for s in g} for g in grouping.groups]
+        assert not any('line' in h and ('goal' in h or 'terminal' in h) for h in heads)
+
+
+@pytest.mark.parametrize('game', ['nim', 'dropthree', 'corridor'])
+def test_what_is_deleted_are_the_groups_shown(game):
+    grouping, _forms = shape(game)
+    setup = frozenset(grouping.info.get('setup') or ())
+    shown = {frozenset(g) for g in grouping.groups} - {setup}
+    assert {frozenset(c.core) for c in grouping.candidates if c.level == 'display'} == shown
+    assert {frozenset(g) for g, _shared in grouping.contexts[-1]} == {frozenset(g) for g in grouping.groups}
+    assert len(grouping.node_ids) == len(set(grouping.node_ids))

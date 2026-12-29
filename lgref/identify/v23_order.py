@@ -56,8 +56,9 @@ The pieces:
 9. Helpers: one is split by subject only if its rules name at least `PARTS_FLOOR` = 3 subjects, instead of 2
    (one development input, +0.0017; 4 gives the same); and a helper split between groups goes to the group
    holding most of its rules, without first counting the actions its users name (two inputs, +0.0001 mean).
-10. The consensus runs (`RUNS`) and share (`SHARE`): 32 and 0.95 instead of 12k's 16 and 0.9, which
-   were tuned under the file-order start. Chosen from runs 16/32/64 x share 0.85/0.9/0.95: the
+10. The consensus runs (`RUNS`): 32 instead of 12k's 16. How the runs are combined was changed on 2026-12-29 (`agreeing`,
+   piece 28); until then two statements were together if 0.95 of the runs had them so, instead of 12k's 0.9, which
+   was tuned under the file-order start. Chosen from runs 16/32/64 x share 0.85/0.9/0.95: the
    fewest runs at which the most development games keep 12k's groups (64 gives the same groups).
    They were chosen before the averaging was corrected (piece 4) and before piece 11; every other pair was
    tried again on the final method (docs/paper-a/runs/final_screen/).
@@ -118,6 +119,15 @@ docs/paper-a/runs/unexamined/):
 24. Moves that are listed first, of which some are then ruled out, are read as permissions (`permissions`).
 25. What the players are told (`sees`), said by two rules or more, is one group (`messages`).
 26. A rule left alone that records something joins the one group that reads it (`lone_records`).
+Added on 2026-12-29, when the user had asked for rewordings that keep the meaning and not only the form (evidence: .../equiv):
+27. Rules that say the same in another way are read as one: a rule written once for one value and once for all others
+   (`fold_values`), a helper that only names a denial (`named_denials`), a condition that repeats what a variable can be
+   (`without_sure_ranges`), a fact for each player (`players_facts`), and a rule about the players written with a table
+   of them or as its two cases (`player_cases`, `lone_cases`): "nothing to do" and "the turn passes" are one group in every wording.
+28. The consensus runs are combined by average agreement (`agreeing`), so that two runs that differ cut no group.
+29. What the endings rest on stays apart from them also where the consensus had them together (`join_endings`); a rule by which
+   a fact simply stays goes to what makes the fact true (`place_kept`); and helpers sent to their users make no group
+   that would be divided again (`fitting`).
 Pieces 16 and 17, and `join_endings`, see through mere names (`_uses`).
 
 A statement may be in several groups: one that was taken out of the grouping and is needed equally by two of them is put
@@ -133,7 +143,6 @@ import math
 from fractions import Fraction
 
 RUNS = 32
-SHARE = 0.95
 START_ROUNDS = 2
 SUBJECT_FLOOR = 4
 PARTS_FLOOR = 3
@@ -1880,6 +1889,27 @@ def place_stays(view, groups):
         moves.append((go.union(*(defs[name] & groups[k] for name in other - rivals
                                  if users[name] & groups[k] <= go | defs[name])), h))
     return moved(groups, [(go, h) for go, h in moves if go])
+
+
+def place_kept(view, groups):
+    """A rule by which a fact simply stays, `next(borrowed(P)) :- true(borrowed(P))`, goes to the one group that makes the
+    fact true, if its own group does not (2026-12-29): that a loan is remembered belongs with borrowing, not with
+    everything else that is remembered. Not if a single statement would be left."""
+    groups, sets, kept = [frozenset(g) for g in groups], collections.defaultdict(set), {}
+    for n in view:
+        head = n.raw[1] if n.raw[0] == '<=' else None
+        if isinstance(head, tuple) and head[0] == 'next' and n.raw[2:] == (('true', head[1]),) \
+                and isinstance(head[1], tuple):
+            kept[n.node_id] = head[1][0]
+        elif n.head_kind != 'fluent_init':
+            for name in n.fluents_written:
+                sets[name].add(n.node_id)
+    moves = []
+    for s, name in kept.items():
+        to = [k for k, g in enumerate(groups) if g & sets[name]]
+        if len(to) == 1 and s not in groups[to[0]]:
+            moves.append(({s}, to[0]))
+    return moved(groups, moves)
 
 
 def _body(node):

@@ -591,16 +591,16 @@ def test_runs_and_share_only_in_scope(monkeypatch):
         v2.co_assignment([], 0, runs=5)                    # an explicit count always wins
     assert seen == [16, 32, 5]
     assert (v2.CONSENSUS_RUNS, v2.CONSENSUS_THRESHOLD) == (16, 0.9)
-    assert (v23_order.RUNS, v23_order.SHARE) == (32, 0.95)
+    assert (v23_order.RUNS, v23_order.AGREE) == (32, 0.7)
 
 
 def test_share_boundary():
-    """Together in 30 of 32 runs (0.9375) is below the share, 31 of 32 (0.969) is above it."""
+    """Together in 22 of 32 runs (0.6875) is below the share of 0.7, 23 of 32 (0.71875) is above it."""
     nodes = clauses.normalize([('p', 'a'), ('q', 'b')])
     a, b = (n.node_id for n in nodes)
     with v23_order.scope():
-        assert v2.consensus_partition(nodes, {frozenset((a, b)): 30}) == []
-        assert v2.consensus_partition(nodes, {frozenset((a, b)): 31}) == [[a, b]]
+        assert v2.consensus_partition(nodes, {frozenset((a, b)): 22}) == []
+        assert v2.consensus_partition(nodes, {frozenset((a, b)): 23}) == [[a, b]]
     assert v2.consensus_partition(nodes, {frozenset((a, b)): 15}) == [[a, b]]     # 15 of 16
 
 
@@ -1553,7 +1553,7 @@ LINES = """
     ('won :- line(r)\n lost :- line(b)\n goal(red, 7) :- won\n goal(blue, 7) :- lost\n terminal :- won',
      [(0, 1), (2, 3), (4, 5, 6, 7), (8, 9, 10, 11), (12,)], [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9, 10, 11), (12,)]),
     ('won :- line(r)\n goal(red, 7) :- won\n goal(blue, 7) :- won\n terminal :- won',
-     [(0, 1, 2, 3, 4, 5, 6, 7), (8, 9), (10, 11)], None),
+     [(0, 1, 2, 3, 4, 5, 6, 7), (8, 9), (10, 11)], [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9), (10, 11)]),
     # two groups of mostly endings that share `line` are one ending
     ('goal(red, 5) :- true(cell(9, z))', [(0, 1), (2, 3, 8), (4, 5, 6, 7)], [(0, 1), (2, 3, 4, 5, 6, 7, 8)]),
     # all endings of the group go together, also one that uses nothing in common
@@ -1586,7 +1586,7 @@ LINES = """
      'other(red, blue)\n other(blue, red)\n goal(P, 0) :- other(P, Q) & line(Q)\n goal(P, 1) :- line(P)\n'
      'goal(P, 2) :- line(P)', [(0, 1), (2, 3, 8, 9, 10, 11, 12, 13, 14), (4, 5, 6, 7)],
      [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)]),
-    ('', [(0, 1, 2, 3, 4, 5, 6, 7)], None),                                    # nothing is joined: left as it is
+    ('', [(0, 1, 2, 3, 4, 5, 6, 7)], [(0, 1), (2, 3, 4, 5, 6, 7)]),            # also where nothing is joined (2026-12-29)
     ('other :- open', [(0, 1, 4, 5, 6, 7), (2, 3), (8,)], [(0, 1, 4), (2, 3, 5, 6, 7), (8,)]),
     # no helper in common
     ('low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))\n goal(red, 5) :- low(1)',
