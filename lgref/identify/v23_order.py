@@ -3074,10 +3074,16 @@ def fold_cases(forms):
     return new, case
 
 
+#: Rules about the players only (`player_cases`) and rules that repeat a range (`without_sure_ranges`) are read in another way
+#: if they are this share or more of the rules that have a condition. Varied 2026-12-29 on the development games: 0.05
+#: gains and loses; 0.01, 0.02 and 0.025 lose nothing against 0.03. Royal Chess has 0.5 % and 2.1 %.
+FEW = 0.025
+
+
 def few(rules, forms):
-    """Whether these rules are too few to read the description in another way for them (WRITTEN_OUT): in a game of 800
-    statements two rules more can tip groups that have nothing to do with them."""
-    return len(rules) < WRITTEN_OUT * sum(conditioned(forms))
+    """Whether these rules are too few to read the description in another way for them (FEW): in a game of 800 statements
+    two rules more can tip groups that have nothing to do with them."""
+    return len(rules) < FEW * sum(conditioned(forms))
 
 
 def without_sure_ranges(forms):

@@ -461,3 +461,9 @@ def test_a_part_that_only_the_strangers_use_keeps_them():
     with order.scope():
         assert set(order.strangers_home(order.named_nodes(forms, ids), groups)) == set(groups)
 
+
+def test_two_rules_change_no_reading_of_a_large_game():
+    rules = ['r%d(X) :- true(at(X,%d))' % (i, i) for i in range(100)]
+    with order.scope():
+        forms = order.category_names(parse_infix('\n'.join(rules)))
+        assert order.few(forms[:2], forms) and not order.few(forms[:3], forms)
