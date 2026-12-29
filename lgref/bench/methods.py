@@ -1270,6 +1270,9 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             read, parts = v23_order.fold_values([named[i] for i in once])
             named, parts = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in parts.items()}
             once = [i for i in once if i not in parts]
+            read, sides = v23_order.one_for_both(v23_order.turn_by_table([named[i] for i in once]))
+            named, sides = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in sides.items()}
+            once = [i for i in once if i not in sides]
             whole = [named[i] for i in once]
             read, cases = v23_order.fold_cases(whole)
             # the table of a rule read from its cases may only repeat what the rule says of the variable
@@ -1280,7 +1283,8 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             read, more = v23_order.fold_helpers([named[i] for i in once])
             named, more = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in more.items()}
             cases = {**{i: more.get(k, k) for i, k in cases.items()}, **more}
-            parts = {i: cases.get(k, k) for i, k in parts.items()}
+            sides = {i: cases.get(k, k) for i, k in sides.items()}
+            parts = {i: sides.get(k, cases.get(k, k)) for i, k in parts.items()}
             once = [i for i in once if i not in more]
             spare = {once[i]: {once[k] for k in ks}
                      for i, ks in v23_order.unused_copies([named[i] for i in once]).items()}
@@ -1311,7 +1315,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 out = v23_order.with_twins(out, inside, nodes, copies=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, spare, nodes), nodes, copies=False,
                                            leaves=False)
-                for other in (cases, parts, again):         # a case is where the rule it is a case of is
+                for other in (cases, sides, parts, again):         # a case is where the rule it is a case of is
                     out = v23_order.with_twins(out, other, nodes, copies=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False,
                                            leaves=False)
