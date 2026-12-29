@@ -296,46 +296,6 @@ def pair_classes(nodes):
     return out
 
 
-#: How fine the communities are (`calm_resolution`): the runs the curve is the mean of, the resolutions on it, and the
-#: widest share of statements that may fall out.
-CALM_RUNS = 8
-CALM_GRID = tuple(0.5 * 2 ** (k / 3) for k in range(22))                    # 0.5 to 64
-CALM_WIDTH = 0.06
-
-
-def calm_resolution(nodes, seeds, weights):
-    """One resolution for all consensus runs that changes little when the description does (2026-12-28).
-
-    Until now each run took the finest resolution that leaves at most 3 % of the statements out of the communities. Where
-    the share hardly falls over a long range of resolutions, two statements more moved that point from 3.3 to 4.5 in
-    Royal Chess, and with it groups all over the game. Here the share is the mean of CALM_RUNS runs, and the resolution
-    is the mean, on the log scale, of the finest ones for every limit between 0 and CALM_WIDTH."""
-    import os
-    if os.environ.get('CALM') == 'off':                      # TRIAL ONLY
-        return None
-    from lgref.identify import cluster
-    from lgref.identify.graph import ClauseGraph
-    width, count = float(os.environ.get('CALM_WIDTH', CALM_WIDTH)), int(os.environ.get('CALM_RUNS', CALM_RUNS))
-    graphs, curve = [(ClauseGraph(start_order(nodes, s)), s) for s in seeds[:count]], []
-    for x in CALM_GRID:
-        share = sum(cluster._coverage(g, x, seed=s, weights=weights) for g, s in graphs) / len(graphs)
-        curve.append(min(share, curve[-1]) if curve else share)
-        if curve[-1] <= curve[0] - width:
-            break
-    total = 0.0                                             # the integral of log(resolution) over the limits
-    logs = [math.log(x) for x in CALM_GRID]
-    for k in range(1, len(curve)):
-        a, b = curve[0] - curve[k - 1], curve[0] - curve[k]                 # left out at the two resolutions
-        if b > a:
-            end = min(b, width)
-            at_end = logs[k - 1] + (logs[k] - logs[k - 1]) * (end - a) / (b - a)
-            total += (end - a) * (logs[k - 1] + at_end) / 2
-    out = curve[0] - curve[-1]
-    if out < width:
-        total += (width - out) * logs[len(curve) - 1]
-    return round(math.exp(total / width), 6)
-
-
 #: Two groups of statements become one while the consensus runs put a statement of the one with a statement of the other in
 #: this share of the runs or more, on average over all such pairs (`agreeing`).
 AGREE = 0.6
