@@ -650,8 +650,8 @@ def test_whose_turn_it_is_is_no_ending():
     (TAKING, [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12), (13, 14, 15)]),     # who wins is asked of the turn
     (DRAW, [(0, 1), (2, 3), (4, 5), (6, 7), (8, 9, 10, 11, 12), (13, 14, 15)]),      # `left` ends the game; one rule does not leave
     (DRAW, [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10), (11, 12), (13, 14, 15)]),    # one ending would be left
-    (DRAW.replace('role(P) & ~true(control(P))\nnext', 'idle(P)\nnext') + 'idle(P) :- role(P) & ~true(control(P))\n',
-     [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12, 16), (13, 14, 15)]),        # a helper there says when; one rule does not leave
+    (DRAW.replace('legal(P,noop) :- role(P)', 'legal(P,noop) :- able(P)') + 'able(P) :- role(P) & ~true(left(0))\n',
+     [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12, 16), (13, 14, 15)]),        # it uses a helper there; one rule does not leave
     (DRAW.replace('goal(P,50) :- role(P)\n', 'goal(P,50) :- first(P)\n') + 'first(P) :- true(control(P))\n',
      [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12, 16), (13, 14, 15)]),    # asked through a helper
 ])
