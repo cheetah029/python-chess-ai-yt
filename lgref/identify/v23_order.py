@@ -2686,6 +2686,10 @@ def player_cases(forms, view):
     return [f for f, i in zip(out, source) if i not in gone], [i for i in source if i not in gone], gone
 
 
+#: Written-out cases are read as one rule if they are this share or more of the rules that have a condition.
+WRITTEN_OUT = 0.03
+
+
 def _masked(term):
     """`term` as text with every variable as `?` and every constant as `#`, parts without an order sorted."""
     if not isinstance(term, tuple):
