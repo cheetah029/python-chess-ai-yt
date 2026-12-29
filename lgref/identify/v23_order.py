@@ -1909,8 +1909,8 @@ def join_endings(view, groups):
     that it uses: "a line ends the game" and "a line wins" are one ending, and the definition of a line stays
     apart, whether it stood with a few endings or with most of them. In the second case only what the endings rest on is
     set apart (no move, no state fact; a table only if everything beside it is set apart too), in one piece if a
-    definition was spread over groups that are joined, and not if it is a single rule or mere names; and a group that
-    nothing joins is left as it is. A helper without arguments that only endings use (`open`: the board is not full)
+    definition was spread over groups that are joined, and not if it is a single rule or mere names; also in a group
+    that nothing joins, so that it does not matter whether the consensus had the endings together (2026-12-29). A helper without arguments that only endings use (`open`: the board is not full)
     goes with them, and counts as part of the ending in a group with two or more endings. Not if a single statement
     would be left, or if two such groups that share nothing could take them. Of two groups that are both mostly other
     statements, the one with the definition that the endings of both use gets the endings of the other. All decided on the groups as given; read in
@@ -1997,7 +1997,7 @@ def join_endings(view, groups):
     for h in joined:
         ending, parts = h[0].union(*h[2:]), [g for g in homes if g <= h[0]]
         apart, keep = [], set(ends) | facts(ending)
-        for left in (g - keep for g in parts) if len(parts) + len(h[2:]) > 1 else ():
+        for left in (g - keep for g in parts):
             same = [d for d in apart if {name[s] for s in d} & {name[s] for s in left}]
             apart = [d for d in apart if d not in same] + [left.union(*same)]     # a definition is not cut
         rests = behind(ending)
