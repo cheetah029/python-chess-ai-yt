@@ -2924,6 +2924,50 @@ def without_sure_ranges(forms):
     return out
 
 
+def named_denials(forms):
+    """(`forms` with each helper that is only a name for `~p` read as that, {position of the helper: positions of the rules
+    that use it}).
+
+    `free(X) :- true(cell(X, b)) & ~taken(X)`, used only by rules that say `true(cell(X, b))` themselves, tells them
+    `~taken(X)` and nothing else: valid GDL makes the helper say what X can be. So the helper has one rule with one
+    denial, about its arguments, which are different variables, and every rule that uses it, as a condition of its own, says
+    the rest too."""
+    defs, uses = collections.defaultdict(list), collections.defaultdict(list)
+    for i, f in enumerate(forms):
+        defs[_head_name(f[1] if f[0] == '<=' else f)].append(i)
+        for name in _names_of(f[2:]) if f[0] == '<=' else ():
+            uses[name].append(i)
+    means, users = {}, {}
+
+    def found(rest, body, put):
+        """Whether `body` has all conditions `rest`, with some value for each variable that `put` does not have."""
+        return not rest or any(found(rest[1:], body, more) for g in body for more in _matched(rest[0], g, put))
+    for name, (i, *more) in defs.items():
+        f = forms[i]
+        if more or not name.startswith('r:') or f[0] != '<=' or not uses[name]:
+            continue
+        args, no = f[1][1:], [g for g in f[2:] if g[0] == 'not']
+        rest = [g for g in f[2:] if g[0] != 'not']
+        if len(no) != 1 or not rest or len(set(args)) < len(args) or _variables(no[0], set()) - set(args) \
+                or not all(isinstance(x, str) and x.startswith('?') for x in args):
+            continue
+
+        def said(k):
+            """Whether rule k says the rest itself wherever it uses the helper."""
+            calls = [g for g in forms[k][2:] if g[0] == name]
+            return k != i and len(calls) == uses[name].count(k) and all(
+                found(rest, forms[k][2:], dict(zip(args, c[1:]))) for c in calls)
+        if all(said(k) for k in uses[name]):
+            means[name], users[i] = (args, no[0]), set(uses[name])
+    out = []
+    for i, f in enumerate(forms):
+        while f[0] == '<=' and any(g[0] in means for g in f[2:]):   # a denied helper may be such a name too, but only one denied
+            f = f[:2] + tuple(dict.fromkeys(_put(means[g[0]][1], dict(zip(means[g[0]][0], g[1:]))) if g[0] in means else g
+                                            for g in f[2:]))
+        out.append(f)
+    return out, users
+
+
 def fold_values(forms):
     """(`forms` with each rule written once for one value and once for all others read as the one rule, {position of a
     part: position of that rule}).
