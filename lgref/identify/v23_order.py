@@ -1617,6 +1617,29 @@ def shared_rules(families, nodes):
     return out
 
 
+def turn_records(nodes):
+    """{statement: family} for the rules of each fact that only records the last turn (piece 30, 2026-12-29): they are one
+    rule of the game and no part of the moves, as with `shared_rules`, but need not read alike.
+
+    Such a fact is made anew by the moves every turn and never stays: every `next` rule for it reads a move it names, and
+    none reads the fact itself, which would keep it or change it (a score, a place). At least FAMILY_MOVES moves and more
+    than half of the game's moves make it. In Royal Chess what a turn arms the bishops with is 14 rules for seven moves,
+    for bishops and for queens that move like them, of the player or of the opponent."""
+    moves, sets = _all_moves(nodes), collections.defaultdict(list)
+    for n in nodes:
+        for name in n.fluents_written if n.head_kind != 'fluent_init' else ():
+            sets[name].append(n)
+    if any(any_fluent(n)[0] for n in nodes):
+        return {}                                           # some rule may set any fact
+    out = {}
+    for name, rules in sets.items():
+        read = set().union(*(n.actions_read for n in rules))
+        if len(rules) > 1 and len(read) >= FAMILY_MOVES and 2 * len(read) > len(moves) and all(
+                fluent(n) == name and n.actions_read and name not in n.fluents_read for n in rules):
+            out.update({n.node_id: ('last turn ' + name, None) for n in rules})
+    return out
+
+
 def with_one_more(families, shared, nodes):
     """{statement: the shared family it belongs to}: a `next` rule for one more move that is a rule of a family of
     `shared_rules` but for one condition that it has besides, belongs to it: "the square a piece moved to was moved to last" holds for

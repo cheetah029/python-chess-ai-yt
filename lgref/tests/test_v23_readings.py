@@ -234,6 +234,36 @@ def test_two_strangers_do_not_keep_each_other():
     assert set(got) == {frozenset(ids[:2]), frozenset(ids[2:4] + ids[6:8]), frozenset(ids[4:6] + ids[8:])}
 
 
+# --- records of the last turn ---------------------------------------------------------------
+
+MOVES = ''.join('legal(P,%s(X)) :- true(free(X))\n' % m for m in ('step', 'jump', 'slide', 'pass'))
+
+
+def records(text):
+    forms = order.category_names(parse_infix(MOVES + text))
+    with order.scope():
+        nodes = order.named_nodes(forms, ['s%d' % i for i in range(len(forms))])
+        return {int(s[1:]) - 4 for s in order.turn_records(nodes)}
+
+
+def test_what_the_last_turn_leaves_behind_is_one_rule():
+    assert records('next(armed(X)) :- does(P,step(X)) & foe(P)\nnext(armed(X)) :- does(P,jump(Y)) & near(X,Y)\n'
+                   'next(armed(Y)) :- does(P,slide(Y)) & true(lit(Y))\nnext(armed(X)) :- does(P,slide(X)) & ~foe(P)\n') == {0, 1, 2, 3}
+
+
+@pytest.mark.parametrize('text', [
+    'next(at(X)) :- does(P,step(X))\nnext(at(X)) :- does(P,jump(X))\nnext(at(X)) :- does(P,slide(X))\nnext(at(X)) :- true(at(X)) & ~gone(X)\n',
+    'next(sum(N)) :- does(P,step(X)) & true(sum(M)) & up(M,N)\nnext(sum(N)) :- does(P,jump(X)) & true(sum(M)) & twice(M,N)\n'
+    'next(sum(0)) :- does(P,slide(X))\n',                                     # a score that the moves change
+    'next(red(X)) :- does(P,step(X))\nnext(red(X)) :- does(P,jump(X))\n',       # two moves of four
+    'next(on) :- does(P,step(X))\nnext(on) :- does(P,jump(X))\nnext(on) :- does(P,slide(X))\nnext(on) :- true(night)\n',  # not only moves
+    'next(hand(P,X)) :- does(P,step(X))\nnext(hand(P,X)) :- does(P,jump(X))\nnext(hand(P,X)) :- does(P,slide(X))\n'
+    'next(hand(P,X)) :- true(hand(P,X)) & ~does(P,pass(X))\n',                  # cards drawn stay
+])
+def test_what_stays_or_changes_is_no_record_of_the_last_turn(text):
+    assert records(text) == set()
+
+
 # --- whole games ------------------------------------------------------------------
 
 def shape(game, name=None):

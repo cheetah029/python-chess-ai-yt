@@ -1723,6 +1723,7 @@ def identify(nodes, seed=0, threshold=None, split_rule=None,
                 more = v23_order.with_one_more(families, shared, nodes)
                 families = {s: f for s, f in families.items() if s not in keys or s in shared}
                 families.update(more)
+                families.update(v23_order.turn_records(nodes))
             keys.update(families)
         adjacency = None
         if connected:                       # V2.3 amendment 9 (F1)
