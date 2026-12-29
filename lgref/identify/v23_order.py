@@ -3125,14 +3125,14 @@ def few(rules, forms):
     return len(rules) < FEW * sum(conditioned(forms))
 
 
-def without_sure_ranges(forms):
+def without_sure_ranges(forms, always=False):
     """`forms` without conditions that only repeat what a variable can be: `index(X)` in a rule that reads
     `true(cell(X, Y, P))`, if every fact `cell` that can ever hold has a listed `index` there.
 
     That is proved from the rules, not looked up in play: an argument of a fact, a move or a relation is in a list if
     every statement that makes it has there a constant of the list, or a variable that a condition on such an argument, or
     on the list, keeps in it. A condition goes only if the rule's other conditions, lists aside, keep the variable in the
-    list. It says nothing, and must not tie the rule to the list. All stay if they are `few`."""
+    list. It says nothing, and must not tie the rule to the list. All stay if they are `few`, unless `always`."""
     lists, ruled = collections.defaultdict(set), {_head_name(f[1]) for f in forms if f[0] == '<='}
     for f in forms:
         if f[0] != '<=' and len(f) == 2 and (f[0] == 'role' or f[0].startswith('r:')) and f[0] not in ruled \
@@ -3205,7 +3205,7 @@ def without_sure_ranges(forms):
                                                   and g[0] in kept(g[1], f[2:], told=False)))
             f = f[:2] + rest
         out.append(f)
-    return forms if few([f for f, g in zip(forms, out) if f != g], forms) else out
+    return forms if not always and few([f for f, g in zip(forms, out) if f != g], forms) else out
 
 
 def players_facts(forms):

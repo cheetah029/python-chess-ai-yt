@@ -1267,7 +1267,11 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             read, parts = v23_order.fold_values([named[i] for i in once])
             named, parts = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in parts.items()}
             once = [i for i in once if i not in parts]
-            read, cases = v23_order.fold_cases([named[i] for i in once])
+            whole = [named[i] for i in once]
+            read, cases = v23_order.fold_cases(whole)
+            # the table of a rule read from its cases may only repeat what the rule says of the variable
+            sure = v23_order.without_sure_ranges(read, always=True) if cases else read
+            read = [a if a == b else c for a, b, c in zip(read, whole, sure)]
             named, cases = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in cases.items()}
             once = [i for i in once if i not in cases]
             read, more = v23_order.fold_helpers([named[i] for i in once])

@@ -507,3 +507,16 @@ def test_the_rule_that_hands_an_effect_on_goes_along():
 def test_other_effects_stay(rule, more):
     groups = [(0, 1), (2, 3, 4)] + ([(5, 6)] if more else [])
     assert effects(HOUSE % rule + more, groups) == groups
+
+
+def test_a_rule_read_from_its_cases_says_nothing_twice():
+    """light_cycles_3p `value_facts`: a rule for each of three players, read as one, needs no `role(P)`."""
+    text = (''.join('role(%s)\n' % p for p in 'abc') + 'legal(P,go(X)) :- true(on(P,X))\nnext(on(P,Y)) :- does(P,go(X)) & up(X,Y)\n'
+            + ''.join('hit(%s) :- true(on(%s,X)) & wall(X)\n' % (p, p) for p in 'abc') + ''.join('init(on(%s,1))\n' % p for p in 'abc'))
+    with order.scope():
+        forms = order.category_names(parse_infix(text))
+        whole, cases = order.fold_cases(forms)
+        sure = order.without_sure_ranges(whole, always=True)
+    folded = [i for i, (a, b) in enumerate(zip(forms, whole)) if a != b]
+    assert len(cases) == 2 and len(folded) == 1
+    assert ('role', '?#case0') in whole[folded[0]] and not any(g[0] == 'role' for g in sure[folded[0]][2:])
