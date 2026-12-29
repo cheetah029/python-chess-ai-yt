@@ -2018,6 +2018,11 @@ def place_effects(view, groups):
         for name in _atoms_in(n.raw[2:], set()) if n.raw[0] == '<=' else ():
             users[name].add(n.node_id)
     moves, effects = [], {n.node_id for n in view if fluent(n) and not n.actions_read and n.raw[0] == '<='}
+    named = collections.defaultdict(set)                    # a rule that only hands an effect on is none itself
+    for n in view:
+        named[_head_name(getattr(n, 'original_raw', n.raw))].add(n.node_id)
+    effects -= {s for s in effects if len(by[s].raw) == 3 and by[s].raw[2][0] != 'true'
+                and named[_head_name(by[s].raw[2])] and named[_head_name(by[s].raw[2])] <= effects - {s}}
     hands = handed_on(view, effects)
     for k, g in enumerate(groups):
         for s in g & effects:
