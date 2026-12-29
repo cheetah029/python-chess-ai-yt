@@ -2120,8 +2120,10 @@ def join_endings(view, groups):
         else:
             out.append(g)
     whole = [h[0].union(*(go for _g, go, k in come if k == i)) for i, h in enumerate(joined)]
+    # the list of the players is no part of what an ending rests on; `players_with_setup` finds its place
+    listed = {n.node_id for n in view if n.head_kind == 'role'}
     for g, go, k in come:                       # a fact that only the joined endings use, whichever group they were in
-        more = go | g & facts(g | whole[k])
+        more = go | g & (facts(g | whole[k]) | listed)
         go = more if len(g - more) > 1 else go
         joined[k].append(go)
         out.append(g - go)
@@ -2157,7 +2159,7 @@ def join_endings(view, groups):
         return {n.node_id for p in seen for n in defs[p]}
     for h in joined:
         ending, parts = h[0].union(*h[2:]), [g for g in homes if g <= h[0]]
-        apart, keep = [], set(ends) | facts(ending)
+        apart, keep = [], set(ends) | facts(ending) | listed
         for left in (g - keep for g in parts):
             same = [d for d in apart if {name[s] for s in d} & {name[s] for s in left}]
             apart = [d for d in apart if d not in same] + [left.union(*same)]     # a definition is not cut

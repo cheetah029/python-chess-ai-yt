@@ -1588,6 +1588,9 @@ LINES = """
      [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)]),
     ('', [(0, 1, 2, 3, 4, 5, 6, 7)], [(0, 1), (2, 3, 4, 5, 6, 7)]),            # also where nothing is joined (2026-12-29)
     ('other :- open', [(0, 1, 4, 5, 6, 7), (2, 3), (8,)], [(0, 1, 4), (2, 3, 5, 6, 7), (8,)]),
+    # the players stood with the definition (dropthree without blanks): they do not go along
+    ('role(red)\n role(blue)\n goal(P, 50) :- role(P) & line(e)', [(0, 1, 2, 3, 8, 9, 10), (4, 5, 6, 7)],
+     [(0, 1), (2, 3, 4, 5, 6, 7, 8, 9, 10)]),
     # no helper in common
     ('low(X) :- true(cell(X, a))\n low(X) :- true(cell(X, c))\n goal(red, 5) :- low(1)',
      [(0, 1), (2, 3, 4, 5, 6, 7), (8, 9, 10)], None),
