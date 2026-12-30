@@ -1281,3 +1281,13 @@ def test_a_turn_told_through_helpers_is_seen(name):
     groups = [{i for x in g for i in source.get(place[x], ())} for g in second.groups]
     assert any({12, 13, 14} <= g and not g & {5, 6, 7, 8, 11} for g in groups) and any({5, 6, 7} <= g and 12 not in g for g in groups)
     assert name == 'keyword_reads' or meaning_rewrites.score(first, second, source, len(a)) == 1.0      # there `wait` stands with the payoff
+
+
+@pytest.mark.parametrize('names', ['mover(P) :- true(turn(P))\n', 'mover(P) :- holds(turn(P))\nholds(F) :- true(F)\n', 'mover(P) :- on(P)\non(P) :- holds(turn(P))\nholds(F) :- true(F)\n'])
+def test_a_name_for_the_player_to_move_through_a_word_for_true(names):
+    """Review 33."""
+    text = LIGHT.replace('next(turn(b)) :- true(turn(a))', 'next(turn(b)) :- mover(a)').replace('next(turn(a)) :- true(turn(b))', 'next(turn(a)) :- mover(b)').replace(
+        '~true(turn(P))', '~mover(P)') + names
+    if 'holds' in names:
+        text = text.replace(':- true(light', ':- holds(light').replace(':- true(day', ':- holds(day').replace(':- true(night', ':- holds(night')
+    assert any({12, 13, 14} <= set(g) and not {7, 11} & set(g) for g in grouped(text))

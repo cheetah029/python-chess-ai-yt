@@ -878,7 +878,14 @@ def kept_by_p1_p2(forms, table, p1=True, p2=True):
                 out.append(i)
         return out
 
-    kept = set()
+    from lgref.identify import v23_order
+    kept, words = set(), set()
+    while v23_order.active():       # V2.3 final amendment (#653): `holds(F) :- true(F)` is only another word for `true`
+        more = {n for n, (_h, t, _i) in table.items() if n not in words and (_name(t) in ('true', 'does') or _name(t) in words)
+                and all(_is_var(x) for x in t[1:])}
+        if not more:
+            break
+        words |= more
     for name, (_head_, literal, index) in table.items():
         callers = callers_of(name)
         if p1 and callers and all(
@@ -887,7 +894,7 @@ def kept_by_p1_p2(forms, table, p1=True, p2=True):
             kept.add(name)
             continue
         lname = _name(literal)
-        if p2 and lname in rule_defined and lname not in _NOT_RELATIONS \
+        if p2 and lname not in words and lname in rule_defined and lname not in _NOT_RELATIONS \
                 and any(lname in m for i, m in enumerate(mentions)
                         if i != index):
             kept.add(name)
