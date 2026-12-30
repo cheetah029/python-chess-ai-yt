@@ -409,3 +409,119 @@ next(count(M)) :- true(count(M)) & true(on)
 next(on) :- true(on)
 """
     assert _two(text, [{0, 1, 2}, {3}, {4, 5}, {6, 7, 8}]) == [[0, 1], [2, 4, 5], [3], [6, 7, 8]]
+
+
+# --- review 35 (2026-12-30): valid games in which the first form of these steps went wrong ---------------
+
+STONES = """
+legal(P,take(X)) :- true(control(P)) & stone(X) & ~true(gone(X))
+next(gone(X)) :- does(P,take(X))
+next(gone(X)) :- true(gone(X))
+next(score(P)) :- does(P,take(X))
+stone(a)
+"""
+
+
+def test_what_every_such_move_does_stays_with_the_move():
+    """A stone that is taken is gone: that is what taking does, however it is written. Only `tried` depends on more."""
+    view, ids = _view(STONES)
+    groups = [set(ids[:4]), {ids[4]}]
+    assert _numbers(v23_order.bans_apart(view, groups), ids) == _numbers(groups, ids)
+    view, ids = _view(STONES.replace('next(gone(X)) :- does(P,take(X))', 'next(gone(X)) :- does(P,take(X)) & true(heavy(X))'))
+    assert _numbers(v23_order.bans_apart(view, [set(ids[:4]), {ids[4]}]), ids) == [[0, 3], [1, 2], [4]]
+
+
+def test_the_turn_is_no_condition_of_a_ban():
+    text = STONES.replace('next(gone(X)) :- does(P,take(X))', 'next(gone(X)) :- does(P,take(X)) & true(control(P))') + (
+        'role(white)\nrole(black)\ninit(control(white))\nnext(control(white)) :- true(control(black))\n'
+        'next(control(black)) :- true(control(white))\n')
+    view, ids = _view(text)
+    groups = [set(ids[:4]), set(ids[4:])]
+    assert _numbers(v23_order.bans_apart(view, groups), ids) == _numbers(groups, ids)
+
+
+@pytest.mark.parametrize('stirs', ['stirs(P,K) :- left(P,K,X)\nnext(fresh(P)) :- true(fresh(P)) & ~stirs(P,king)\n',
+                                   'next(fresh(P)) :- true(fresh(P)) & ~left(P,king,X)\nnext(b) :- true(b)\n'])
+def test_bookkeeping_stays_with_each_move_also_through_a_helper(stirs):
+    """Castling rights ask whether the king has left its square; the rules that say so belong to each move."""
+    text = ('left(P,king,X) :- does(P,king(X,Y))\nlegal(P,king(X,Y)) :- near(X,Y)\nnext(at(P,king,Y)) :- does(P,king(X,Y))\n'
+            'left(P,man,X) :- does(P,man(X,Y))\nlegal(P,man(X,Y)) :- near(X,Y)\nnext(at(P,man,Y)) :- does(P,man(X,Y))\n'
+            'left(P,king,X) :- does(P,castle(X,Y))\nnext(at(P,K,X)) :- true(at(P,K,X)) & ~left(P,K,X)\n') + stirs
+    groups = [{0, 1, 2}, {3, 4, 5}, {6, 7, 8, 9}]
+    assert _home(text, groups) == sorted(sorted(g) for g in groups)
+
+
+def test_what_each_move_leaves_behind_is_no_definition():
+    """`next(F) :- does(R,M) & leaves(F,R,M)`: the cases of `leaves` are the effects of the moves."""
+    text = ('leaves(have,R,grab) :- role(R)\nlegal(R,grab) :- true(near(R))\nleaves(rich,R,grab) :- role(R)\n'
+            'leaves(have,R,M) :- true(have) & legal(R,M)\nnext(F) :- does(R,M) & leaves(F,R,M)\n')
+    groups = [{0, 1, 2}, {3, 4}]
+    assert _home(text, groups) == sorted(sorted(g) for g in groups)
+
+
+def test_a_condition_pulled_out_does_not_decide_where_a_helper_goes():
+    text = FORMS.replace('form(P,queen) :- role(P)', 'next(old(P)) :- does(P,take(K))') + 'ready(P) :- true(near(P))\nable(P) :- true(near(P))\n'
+    assert _two(text, [{0, 1, 2, 3}, {4, 5, 6}, {7, 8, 9, 10}]) == [[0, 1, 2], [3, 7, 8, 9, 10], [4, 5, 6]]
+
+
+def test_a_mere_name_beside_it_does_not_make_a_helper_two_statements():
+    text = FORMS.replace('form(P,queen) :- role(P)', 'next(old(P)) :- does(P,take(K))').replace(
+        'form(P,K) :- true(taken(P,K))', 'form(P,K) :- holds(taken(P,K))') + 'holds(F) :- true(F)\n'
+    assert _two(text, [{0, 1, 2, 3, 9}, {4, 5, 6}, {7, 8}]) == [[0, 1, 2], [3, 7, 8, 9], [4, 5, 6]]
+
+
+def test_different_moves_and_facts_end_different_memories():
+    """`_until`: `~does(P,king(X))` and `~does(P,rook(X))` are not the same end, nor are `~true(flood)` and `~true(wind)`."""
+    for a, b in (('~does(P,king(X))', '~does(P,rook(X))'), ('~true(flood)', '~true(wind)'), ('~does(white,go)', '~does(black,go)')):
+        view, _ids = _view('next(one(P)) :- role(P) & true(one(P)) & %s\nnext(two(P)) :- role(P) & true(two(P)) & %s\n' % (a, b))
+        first, second = (v23_order._until(n, {}) for n in view)
+        assert first and second and first != second, a
+    view, _ids = _view('next(one(P)) :- role(P) & true(one(P)) & ~does(P,king(X))\nnext(two(P)) :- role(P) & true(two(P)) & ~does(P,king(Y))\n')
+    assert len({v23_order._until(n, {}) for n in view}) == 1
+
+
+@pytest.mark.parametrize('seed', [0, 1])
+def test_two_memories_come_out_alike_through_helpers(seed):
+    """Whole games, each rule for the next state also through a helper of its own (review 35, fault 3)."""
+    from lgref.bench import meaning_rewrites, methods, rewrites
+    text = """
+role(white)
+role(black)
+init(control(white))
+next(control(white)) :- true(control(black))
+next(control(black)) :- true(control(white))
+""" + ''.join('near(%d,%d)\nnear(%d,%d)\n' % (i, i + 1, i + 1, i) for i in range(1, 6)) + ''.join("""
+init(at(white,KIND,1))
+init(at(black,KIND,6))
+legal(P,KIND(X,Y)) :- true(control(P)) & true(at(P,KIND,X)) & near(X,Y) & ~true(beforeKIND(P,Y))
+next(at(P,KIND,Y)) :- does(P,KIND(X,Y))
+left(P,KIND,X) :- does(P,KIND(X,Y))
+acts(P,KIND) :- does(P,KIND(X,Y))
+next(beforeKIND(P,X)) :- does(P,KIND(X,Y))
+next(beforeKIND(P,X)) :- true(beforeKIND(P,X)) & ~acts(P,KIND)
+init(freshKIND(white))
+init(freshKIND(black))
+next(freshKIND(P)) :- true(freshKIND(P)) & ~acts(P,KIND)
+""".replace('KIND', kind) for kind in ('king', 'push')) + """
+next(at(P,K,X)) :- true(at(P,K,X)) & ~left(P,K,X)
+legal(P,noop) :- role(P) & ~true(control(P))
+terminal :- true(at(white,king,6))
+goal(white,100) :- true(at(white,king,6))
+goal(white,0) :- ~true(at(white,king,6))
+goal(black,100) :- ~true(at(white,king,6))
+goal(black,0) :- true(at(white,king,6))
+"""
+    forms = parse_infix(text)
+    nodes = normalize(forms)
+    first = methods.run('lgref_v23', nodes, seed=seed)
+    new, prov = rewrites.next_helper(forms)
+    second = methods.run('lgref_v23', normalize(new), seed=seed)
+    assert set().union(*first.groups) == {n.node_id for n in nodes}
+    assert meaning_rewrites.score(first, second, prov, len(nodes)) == pytest.approx(1)
+
+
+def test_a_helper_with_parts_of_its_own_is_a_group():
+    """Royal Chess: how far the kings are apart, with what only that needs, serves the counts and the limit alike."""
+    text = FORMS.replace('form(P,queen) :- role(P)', 'next(old(P)) :- does(P,take(K))').replace(
+        'form(P,K) :- true(taken(P,K))', 'form(P,K) :- lost(P,K) & role(P)') + 'lost(P,K) :- true(taken(P,K)) & true(late)\n'
+    assert _two(text, [{0, 1, 2, 3, 9}, {4, 5, 6}, {7, 8}]) == [[0, 1, 2], [3, 9], [4, 5, 6], [7, 8]]

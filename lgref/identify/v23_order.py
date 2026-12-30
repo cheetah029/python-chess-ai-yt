@@ -2726,7 +2726,7 @@ def range_tables(nodes):
 
 
 def _until(node, defs):
-    """What ends the fact this `next` rule sets, if the rule only keeps it: the helpers it denies. None for any other rule. A
+    """What ends the fact this `next` rule sets, if the rule only keeps it: the helpers, facts and moves it denies. None for any other rule. A
     condition may stand in a helper with one rule, if the fact names no variable."""
     said, goals = node.raw[1][1], list(node.raw[2:])
     if ('true', said) not in goals and not any(x.startswith('?') for x in ([said] if isinstance(said, str) else said[1:])
@@ -2737,7 +2737,15 @@ def _until(node, defs):
                 goals = [x for x in goals if x != g] + list(of[0].raw[2:])
     if ('true', said) not in goals:
         return None
-    return frozenset(_head_name(('<=', g[1])) for g in goals if g[0] == 'not')
+
+    def what(t):
+        """`stone_moved`; for `does(P, push(X))` and `true(flood)` also which move or fact, and a player the rule names."""
+        inner = t[-1] if t[0] in ('true', 'does') and isinstance(t, tuple) else None
+        if inner is None:
+            return _head_name(('<=', t))
+        who = t[1] if t[0] == 'does' and len(t) == 3 and not str(t[1]).startswith('?') else ''
+        return t[0], who, inner if isinstance(inner, str) else inner[0]
+    return frozenset(what(g[1]) for g in goals if g[0] == 'not')
 
 
 def carried(view):
@@ -2790,13 +2798,18 @@ if they stand in one other group and leave no single rule there. Not a group abo
         said[_head_name(getattr(n, 'original_raw', n.raw))].append(n)     # also a helper read as a `next` rule
         if sets.get(n.node_id):
             rules[sets[n.node_id]].add(n.node_id)
+    # `next(F) :- why(X)` and `why`, itself read as a `next` rule, are one rule: the first says nothing of its own
+    carries = carried(view)
+    handed = set().union(*handed_on(view, {n.node_id for n in view if sets.get(n.node_id) and any(
+        c[0] in ('true', 'does') for c in n.raw[2:])}).values())
     for g in list(groups):
         if not all(s in by for s in g):
             continue
         kept = {s for s in g if sets.get(s)}
         names, helpers = {sets[s] for s in kept}, g - kept
-        ends = {f: {_until(by[s], said) for s in rules[f]} for f in names}
-        if len(names) < 2 or any(by[s].head_kind != 'derived' or not users[s] & g for s in helpers) \
+        ends = {f: {_until(by[s], said) for s in rules[f] - handed} for f in names}
+        whys = {s: carries[s] & g for s in kept if carries.get(s)}      # read inside their rule already, so nothing asks for them
+        if len(names) < 2 or any(by[s].head_kind != 'derived' or not users[s] & g for s in helpers.difference(*whys.values())) \
                 or any(by[s].actions_read and _reads_move_plainly(by[s]) for s in kept) \
                 or not any(_until(by[s], said) is not None for s in kept):
             continue
@@ -2822,12 +2835,12 @@ if they stand in one other group and leave no single rule there. Not a group abo
                 s = todo.pop()
                 if s not in piece:
                     piece.add(s)
-                    todo += [d for name in by[s].body_predicates for d in defs.get(name, ()) if d in g]
+                    todo += [d for name in by[s].body_predicates for d in defs.get(name, ()) if d in g] + list(whys.get(s, ()))
             pieces.append((of, piece))
         rest = [q for q in groups if q != g]
         for of, piece in pieces:
             there = [k for k, q in enumerate(rest) if any(sets.get(s) in of for s in q)]
-            if len(piece & kept) == 1 and len(there) == 1:
+            if len(piece & kept - handed) == 1 and len(there) == 1:
                 go = {s for s in rest[there[0]] if sets.get(s) in of}
                 left = rest[there[0]] - go
                 if left and not one_rule(left):
@@ -2840,22 +2853,22 @@ if they stand in one other group and leave no single rule there. Not a group abo
 
 
 def records_home(view, groups):
-    """A fact that is recorded alike by most moves is one rule (the user, 2026-12-30): a rule that sets it in the group of one move goes to
-    the group that has more than half of its rules, if it asks for the same facts as a rule there. Which pieces were captured is
-    noted by every move that captures, also by the boulder's. A queen that is promoted and gets a new form is another matter: the
-    form comes from the move, not from what she was. Not from the group that keeps the fact to a group about a move."""
+    """A fact that is recorded alike in one place is one rule (the user, 2026-12-30): a rule that sets it elsewhere, in the group of one move,
+    goes to the group that has more than half of the fact's rules, if it asks for the same facts as a rule there, itself or
+    through helpers. Which pieces were captured is noted by every move that captures, also by the boulder's. A queen that is
+    promoted and gets a new form is another matter: the form comes from the move, not from what she was. Not from the group that keeps the fact to a group about a move."""
     groups, rules = [frozenset(g) for g in groups], collections.defaultdict(list)
     for n in view:
         if n.raw[0] == '<=' and fluent(n):
             rules[fluent(n)].append(n)
     moves = []
-    allowed = {n.node_id for n in view if n.head_kind == 'legal'}
+    allowed, behind = {n.node_id for n in view if n.head_kind == 'legal'}, _facts_behind(view)
     for f, those in rules.items():
         ids = {n.node_id for n in those}
         home = [k for k, g in enumerate(groups) if 2 * len(ids & g) > len(ids)]
         if len(home) != 1 or ids <= groups[home[0]] or groups[home[0]] & allowed:
             continue
-        asks = {n.node_id: frozenset(x for x, _no in _states_read(n.raw[2:])) - {f} for n in those}
+        asks = {n.node_id: frozenset(behind(n)) - {f} for n in those}
         alike = {asks[s] for s in ids & groups[home[0]]} - {frozenset()}
         for g in groups:
             go = {s for s in ids & g if asks[s] in alike}
@@ -2865,11 +2878,13 @@ def records_home(view, groups):
 
 
 def bans_apart(view, groups):
-    """What was moved, remembered only to forbid something, is a rule of its own (2026-12-30): a square a player has tried may not be tried
-    again. All rules that set or keep such a fact form a group: every other rule that asks for it denies it, also through helpers,
-    and each rule that sets it takes a term of the fact out of the move, as `tried(P, X)` does from `mark(X)`. A fact that only
-    notes that a move was made, `celebrated(P)`, belongs to the move: once in a game is how often it may be made. Two rules or more,
-    and not if a single rule would be left. A group that holds nothing but the fact and helpers stays as it is."""
+    """What was moved, noted only in some case and only to forbid it later, is a rule of its own (2026-12-30): a square that turned out
+    to be taken may not be tried again. All rules that set or keep such a fact form a group: every other rule that asks for it
+    denies it, also through helpers; each rule that sets it takes a term of the fact out of the move, itself or through a helper, as
+    `tried(P, X)` does from `mark(X)`; and one of them asks for another fact than whose turn it is. What every such move
+    leaves behind is what the move does: a stone that is taken is gone, a square that is marked is filled (review 35). A fact that
+    only notes that a move was made, `celebrated(P)`, belongs to the move too: once in a game is how often it may be made. Two
+    rules or more, and not if a single rule would be left. A group that holds nothing but the fact and helpers stays as it is."""
     groups, one_rule = [frozenset(g) for g in groups], _one_rule(view)
     rules, asked = collections.defaultdict(list), collections.defaultdict(set)
     helpers, called = collections.defaultdict(set), collections.defaultdict(set)
@@ -2893,10 +2908,26 @@ def bans_apart(view, groups):
                 seen.add((name, no))
                 for user, denied in called[name]:
                     if user:
-                        todo.append((user, no != denied))
+                        todo.append((user, no or denied))
                     else:
-                        found.add(no != denied)
+                        found.add(no or denied)
         return found == {True}
+
+    behind, turns = _facts_behind(view), set(turn_rules(view))
+    from_move, rules_of = {}, collections.defaultdict(list)     # {helper: the places it always takes out of the move}
+    for n in view:
+        if n.head_kind == 'derived':
+            rules_of[_head_name(n.raw)].append(n.raw)
+    for name, those in rules_of.items():
+        places = None
+        for raw in those:
+            head = raw[1] if raw[0] == '<=' else raw
+            got = set().union(*(_variables(g[2][1:], set()) for g in raw[2:] if g[0] == 'does' and isinstance(g[2], tuple))) \
+                if raw[0] == '<=' else set()
+            here = {k for k, x in enumerate(head[1:]) if x in got} if isinstance(head, tuple) else set()
+            places = here if places is None else places & here
+        if places:
+            from_move[name] = places
 
     def of_the_move(n):
         """Whether the fact takes a term out of the move, or the rule only keeps it (None)."""
@@ -2907,6 +2938,9 @@ def bans_apart(view, groups):
         for g in n.raw[2:]:
             if g[0] == 'does' and isinstance(g[2], tuple):
                 inside |= _variables(g[2][1:], set())
+            for k, x in enumerate(g[1:] if isinstance(g, tuple) and g[0] in from_move else ()):
+                if k in from_move[g[0]] and isinstance(x, str) and x.startswith('?'):
+                    inside.add(x)
         return bool(inside & _variables(said, set()))
     for f in sorted(rules):
         go = frozenset(n.node_id for n in rules[f])
@@ -2916,6 +2950,8 @@ def bans_apart(view, groups):
         home = [g for g in groups if g & go]
         if len(go) < 2 or True not in kinds or False in kinds or not only_denied(f):
             continue
+        if not any(behind(n) - {f} - turns for n in rules[f]):
+            continue                                        # what every such move leaves is what the move does: the stone is gone
         if len(home) == 1 and all(n.head_kind == 'derived' or n.node_id in go for n in view if n.node_id in home[0]):
             continue
         if not any(g - go and one_rule(g - go) for g in home):
@@ -2926,11 +2962,12 @@ def bans_apart(view, groups):
 def definition_home(view, groups):
     """A definition split between groups comes together where everything that uses it is (2026-12-30): the cards on the table and the
     card being played are both `inplay`, which only "who wins the trick" asks; the second stood with playing a card. With the rules go
-    the helpers that only they use. Not a helper that is only denied by what stays as it was (`changed`, the bookkeeping of each
-    move), nor one with a rule shown in two groups; and not if a single rule would be left. Refused: to the group with more than
+    the helpers that only they use. Not a helper that is only denied by what stays as it was, also through other helpers (`changed`,
+    the bookkeeping of each move), nor one that only `next` rules ask, which says what each move leaves behind, nor one
+    with a rule shown in two groups; and not if a single rule would be left. Refused: to the group with more than
     half of the rules, wherever it is used (`crash` of light_cycles_3p; two rewordings of it fell by .045 and .015)."""
     groups, one_rule = [frozenset(g) for g in groups], _one_rule(view)
-    defs, users, asked = collections.defaultdict(set), collections.defaultdict(set), set()
+    defs, users, asked, within = collections.defaultdict(set), collections.defaultdict(set), set(), collections.defaultdict(set)
 
     def keeps(n):
         """`next(F) :- true(F) & ~changed(F)`: what nothing changed stays."""
@@ -2943,12 +2980,18 @@ def definition_home(view, groups):
             if c != name:
                 users[c].add(n.node_id)
                 if not (no and keeps(n)):
-                    asked.add(c)
+                    if name:
+                        within[name].add(c)
+                    else:
+                        asked.add(c)
+    while more := set().union(*(within[c] for c in asked)) - asked:     # a helper asks only if it is asked itself: `stirs :- left`
+        asked |= more
     facts = {_head_name(n.raw) for n in view if n.raw[0] != '<='}
+    effects = {n.node_id for n in view if n.raw[0] == '<=' and _head_name(n.raw) == 'next'}
     moves = []
     for name in sorted(set(defs) & asked - facts):
         parts = [(k, g & defs[name]) for k, g in enumerate(groups) if g & defs[name]]
-        if len(parts) < 2 or sum(len(part) for _k, part in parts) != len(defs[name]):
+        if len(parts) < 2 or sum(len(part) for _k, part in parts) != len(defs[name]) or users[name] <= effects:
             continue
         to = [k for k, _part in parts if users[name] <= groups[k]]
         if len(to) != 1:
@@ -2966,13 +3009,13 @@ def definition_home(view, groups):
 
 def shared_by_two(view, groups):
     """A helper that nothing in its group uses, and that two other groups use equally often, does not stay where it happens to stand
-    (2026-12-30): with two statements or more it is a group of its own, as a table two rules need is (`strangers_home`); a single
-    one goes to the smaller of the two, of which it is the larger part. What a pawn may become stood with the record of captured
-    pieces; promoting and promoting by manipulation both ask for it. What only it uses goes along. If the two are equally
+    (2026-12-30): with two statements or more, its own parts counted but no mere name, it is a group of its own, as a table two
+    rules need is (`strangers_home`); a single one goes to the smaller of the two, helpers not counted, of which it is the larger
+    part. What a pawn may become stood with the record of captured pieces; promoting and promoting by manipulation both ask for it. What only it uses goes along. If the two are equally
     large it stays, as it does if a single statement would be left, if it uses a helper there that others need too, or if it has
     no arguments and reads what its group records."""
     groups, by = [frozenset(g) for g in groups], {n.node_id: n for n in view}
-    helpers = set().union(*carried(view).values())
+    helpers, mere = set().union(*carried(view).values()), _mere_names(view)[1]
     defs, users, asks = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
     for n in view:
         if n.head_kind in ('derived', 'fact'):
@@ -2996,12 +3039,17 @@ def shared_by_two(view, groups):
         while more := set().union(*(defs[c] for s in go for c in asks[s] if defs[c] <= groups[home[0]] and users[c] <= go | defs[c])) - go:
             go |= more
         d = go
-        if d == groups[home[0]] or any(defs[c] & groups[home[0]] - d and by[min(defs[c])].raw[0] == '<=' for s in d for c in asks[s]):
+        if d == groups[home[0]] or any(
+                defs[c] & groups[home[0]] - d and any(by[x].raw[0] == '<=' for x in defs[c]) for s in d for c in asks[s]):
             continue
-        if len(d) > 1:
+        if len(d - mere) > 1:
             alone.append(frozenset(d))
-        elif len(groups[there[0]]) != len(groups[there[1]]):
-            moves.append((frozenset(d), min(there, key=lambda k: len(groups[k]))))
+        else:
+            # a condition written as a helper of its own must not make a group larger
+            size = {k: sum(_head_name(getattr(by[s], 'original_raw', by[s].raw)) in ('next', 'legal', 'goal', 'terminal', 'init', 'sees')
+                           for s in groups[k] if s in by) for k in there}
+            if size[there[0]] != size[there[1]]:
+                moves.append((frozenset(d), min(there, key=size.get)))
     for d in alone:                                          # an empty place for each, so that all go at once
         groups.append(frozenset())
         moves.append((d, len(groups) - 1))
@@ -3091,7 +3139,7 @@ def strangers_home(nodes, groups):
     arguments that reads only facts its group writes: "this position came before" stays with the record of positions
     (`place_state_helpers`). What only this helper uses there goes along with it. A helper that names the range of a
     variable (`range_tables`), and so is like others that do, leaves also if no group has more than half of its users:
-    with two statements or more it is a group of its own, and one that only says that something is not so goes to the
+    with two statements or more, its own parts counted but no mere name, it is a group of its own, and one that only says that something is not so goes to the
     definition of that. Decided on the groups as given, in rounds, until nothing
     changes or a grouping comes back. After that a table that has users, but none in its group, leaves it in the same way. Last, a group of nothing but tables, each of two facts or more, is one group for each:
     who plays whom and which way each direction goes are two things, even if the same rules use both."""
