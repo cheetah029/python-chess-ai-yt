@@ -256,50 +256,9 @@ role(white)
     assert _numbers(v23_order.endings_again(view, apart), ids) == _numbers(apart, ids)
 
 
-RACE = """
-lands(P) :- target(P,X)
-crash(P) :- does(P,move(D)) & ~lands(P)
-next(at(P,X)) :- target(P,X) & ~crash(P)
-target(P,Y) :- does(P,move(D)) & true(at(P,X)) & step(D,X,Y)
-crash(P) :- target(P,X) & true(wall(X))
-crash(P) :- target(P,X) & target(Q,X) & distinct(P,Q)
-next(wall(X)) :- target(P,X) & ~crash(P)
-next(fell(P)) :- crash(P)
-goal(P,0) :- true(fell(P))
-"""
-
-
 def _home(text, groups):
     view, ids = _view(text)
     return _numbers(v23_order.definition_home(view, [{ids[i] for i in g} for g in groups]), ids)
-
-
-def test_a_definition_comes_together_where_most_of_it_is():
-    """light_cycles_3p: leaving the board is one more way to crash; `lands`, which only that rule uses, goes along."""
-    assert _home(RACE, [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]) == [[0, 1, 4, 5, 6], [2, 3], [7, 8]]
-
-
-def test_a_helper_others_use_stays_behind():
-    text = RACE.replace('next(at(P,X)) :- target(P,X) & ~crash(P)', 'next(at(P,X)) :- target(P,X) & lands(P)')
-    assert _home(text, [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]) == [[0, 2, 3], [1, 4, 5, 6], [7, 8]]
-
-
-def test_a_definition_that_is_only_denied_stays_split():
-    """`changed` is the bookkeeping of each move, not one rule of the game: only "what nothing changed stays" denies it."""
-    groups = [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]
-    text = RACE.replace('next(fell(P)) :- crash(P)', 'next(fell(P)) :- true(fell(P)) & ~crash(P)').replace(
-        'target(P,X) & ~crash(P)', 'target(P,X)')
-    assert _home(text, groups) == sorted(sorted(g) for g in groups)
-
-
-def test_no_single_rule_is_left_by_a_definition():
-    groups = [{0, 1, 2}, {3, 4, 5, 6}, {7, 8}]
-    assert _home(RACE, groups) == sorted(sorted(g) for g in groups)
-
-
-def test_a_rule_shown_in_two_groups_keeps_the_definition_where_it_is():
-    groups = [{0, 1, 2, 3}, {1, 4, 5, 6}, {7, 8}]
-    assert _home(RACE, groups) == sorted(sorted(g) for g in groups)
 
 
 TRICK = """
@@ -324,9 +283,26 @@ def test_halves_stay_if_another_group_asks_too():
     assert _home(text, groups) == sorted(sorted(g) for g in groups)
 
 
-def test_a_definition_denied_by_another_rule_comes_together():
-    text = RACE.replace('next(fell(P)) :- crash(P)', 'next(fell(P)) :- true(fell(P))')      # `~crash` in "you are where you moved to"
-    assert _home(text, [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]) == [[0, 1, 4, 5, 6], [2, 3], [7, 8]]
+@pytest.mark.parametrize('was, now', [
+    ('beaten(P) :- inplay(P,C) & inplay(Q,D) & higher(D,C)\nwinner(P) :- inplay(P,C) & ~beaten(P)',        # the bookkeeping of a move
+     'next(on(P)) :- true(on(P)) & ~inplay(P,a)\nwinner(P) :- true(on(P))'),
+    ('legal(P,play(C)) :- true(hand(P,C))', 'inplay(P,a) :- free(P)'),                                  # a single rule would be left
+])
+def test_other_definitions_stay_split(was, now):
+    groups = [{0, 1, 2}, {3, 4, 5}, {6}]
+    assert was in TRICK and _home(TRICK.replace(was, now), groups) == sorted(sorted(g) for g in groups)
+
+
+def test_a_rule_shown_in_two_groups_keeps_the_definition_where_it_is():
+    groups = [{0, 1, 2}, {2, 3, 4, 5}, {6}]
+    assert _home(TRICK, groups) == sorted(sorted(g) for g in groups)
+
+
+@pytest.mark.parametrize('keep, want', [('', [[0, 1], [2, 3, 4, 5, 7], [6]]), ('next(z(C)) :- does(P,play(C)) & chosen(P,C)\n', None)])
+def test_a_helper_goes_along_if_nothing_else_uses_it(keep, want):
+    text = TRICK.replace('inplay(P,C) :- does(P,play(C))', 'inplay(P,C) :- chosen(P,C)') + 'chosen(P,C) :- does(P,play(C))\n' + keep
+    groups = [{0, 1, 2, 7} | ({8} if keep else set()), {3, 4, 5}, {6}]
+    assert _home(text, groups) == (want or [[0, 1, 7, 8], [2, 3, 4, 5], [6]])
 
 
 VIA = """
@@ -364,11 +340,9 @@ goal(P,50) :- true(fell(P))
 """
 
 
-@pytest.mark.parametrize('more, want', [
-    ('', [[0, 1, 2, 3, 4]]),                                                    # light_cycles_3p: noted for the payoffs alone
-    ('legal(P,rest) :- true(fell(P))\nlegal(P,go) :- alive(P)\n', [[0, 1], [2, 3, 4], [5, 6]]),    # also a move asks: it would be left alone
-])
-def test_endings_take_the_facts_noted_for_them_along(more, want):
-    view, ids = _view(FELL + more)
-    groups = [{ids[0], ids[1]}, {ids[2], ids[3], ids[4]}] + ([set(ids[5:])] if more else [])
-    assert _numbers(v23_order.endings_again(view, groups), ids) == want
+@pytest.mark.parametrize('text', [FELL, FELL.replace('next(fell(P)) :- crash(P)', 'next(fell(P)) :- why(P)\nwhy(P) :- crash(P)')])
+def test_a_fact_noted_for_the_payoffs_is_not_left_alone(text):
+    """light_cycles_3p: in one statement or in two, "has fallen" is one rule, and the endings stay where they are."""
+    view, ids = _view(text)
+    groups = [{ids[0], ids[1]}, set(ids[2:])]
+    assert _numbers(v23_order.endings_again(view, groups), ids) == _numbers(groups, ids)

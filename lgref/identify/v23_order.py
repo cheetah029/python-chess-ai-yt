@@ -2740,11 +2740,11 @@ def _until(node, defs):
     return frozenset(_head_name(('<=', g[1])) for g in goals if g[0] == 'not')
 
 
-def with_carriers(view, before, after):
-    """`after`, where an effect and the one helper that says when it happens are together as they were in `before`: `next(F) :- why(X)`,
-    where nothing else uses `why`, is one rule in two statements (2026-12-30). A step that moves the effect takes the helper along."""
+def carried(view):
+    """{effect: the statements of the one helper that says when it happens}: `next(F) :- why(X)`, where nothing else uses `why`, is one
+    rule in two statements (2026-12-30)."""
     written = {n.node_id: getattr(n, 'original_raw', n.raw) for n in view}    # `why` may be read as a `next` rule itself
-    defs, users, after = collections.defaultdict(set), collections.defaultdict(set), [set(g) for g in after]
+    defs, users, out = collections.defaultdict(set), collections.defaultdict(set), {}
     for s, raw in written.items():
         if raw[0] == '<=':
             defs[_head_name(raw)].add(s)
@@ -2752,11 +2752,20 @@ def with_carriers(view, before, after):
                 for c, _no in _calls(t):
                     users[c].add(s)
     for s, raw in written.items():
-        if raw[0] != '<=' or len(raw) != 3 or _head_name(raw) != 'next' or raw[2][0] in ('not', 'true', 'does'):
-            continue
-        name = raw[2] if isinstance(raw[2], str) else raw[2][0]
-        why, now = defs.get(name, set()), [g for g in after if s in g]
-        if why and len(now) == 1 and users[name] == {s} and any({s} | why <= set(g) for g in before) and not why <= now[0]:
+        if raw[0] == '<=' and len(raw) == 3 and _head_name(raw) == 'next' and raw[2][0] not in ('not', 'true', 'does'):
+            name = raw[2] if isinstance(raw[2], str) else raw[2][0]
+            if defs.get(name) and users[name] == {s}:
+                out[s] = defs[name]
+    return out
+
+
+def with_carriers(view, before, after):
+    """`after`, where each effect and the helper that says when it happens (`carried`) are together if they were in `before`: a step
+    that moves the effect takes the helper along."""
+    after = [set(g) for g in after]
+    for s, why in carried(view).items():
+        now = [g for g in after if s in g]
+        if len(now) == 1 and any({s} | why <= set(g) for g in before) and not why <= now[0]:
             for g in after:
                 g -= why
             now[0] |= why
@@ -2915,11 +2924,11 @@ def bans_apart(view, groups):
 
 
 def definition_home(view, groups):
-    """A definition split between groups comes together (2026-12-30): its rules go to the group that holds more than half of them, or
-    else to the one that holds a rule of it and every statement that uses it. "You crash when you leave the board" stood with the
-    move, the two other ways to crash with the trails. With them go the helpers that only they use. Not a helper that is only
-    denied by what stays as it was (`changed`, the bookkeeping of each move), nor one with a rule shown in two groups; and not
-    if a single rule would be left."""
+    """A definition split between groups comes together where everything that uses it is (2026-12-30): the cards on the table and the
+    card being played are both `inplay`, which only "who wins the trick" asks; the second stood with playing a card. With the rules go
+    the helpers that only they use. Not a helper that is only denied by what stays as it was (`changed`, the bookkeeping of each
+    move), nor one with a rule shown in two groups; and not if a single rule would be left. Refused: to the group with more than
+    half of the rules, wherever it is used (`crash` of light_cycles_3p; two rewordings of it fell by .045 and .015)."""
     groups, one_rule = [frozenset(g) for g in groups], _one_rule(view)
     defs, users, asked = collections.defaultdict(set), collections.defaultdict(set), set()
 
@@ -2941,8 +2950,7 @@ def definition_home(view, groups):
         parts = [(k, g & defs[name]) for k, g in enumerate(groups) if g & defs[name]]
         if len(parts) < 2 or sum(len(part) for _k, part in parts) != len(defs[name]):
             continue
-        to = [k for k, part in parts if 2 * len(part) > len(defs[name])] or [
-            k for k, _part in parts if users[name] <= groups[k]]
+        to = [k for k, _part in parts if users[name] <= groups[k]]
         if len(to) != 1:
             continue
         for k, part in parts:
@@ -2960,13 +2968,9 @@ def endings_again(view, groups):
     """The last part of `join_endings` once more, after the helpers have found their places (2026-12-30): the endings of a group go
     to the one other group with endings that holds the definition both rest on. "The game ends when someone has lost" stood with
     the repetition rule, and `lost` came to "who has lost gets nothing" only later. With them go the helpers without arguments that only
-    endings use (`decided`), and the rules that set a fact only they read ("has fallen"). Not if a single rule would be left."""
+    endings use (`decided`). Not if a single rule would be left: "has fallen", noted for the payoffs alone, also where a helper says when."""
     groups, ends = [frozenset(g) for g in groups], {n.node_id for n in view if n.head_kind in ('terminal', 'goal')}
-    by, readers = {n.node_id: n for n in view}, collections.defaultdict(set)
-    for n in view:
-        for f in n.fluents_read:
-            if fluent(n) != f:
-                readers[f].add(n.node_id)
+    one_rule, helpers = _one_rule(view), set().union(*carried(view).values())
     defs, calls = collections.defaultdict(set), {}
     for n in view:
         if n.head_kind == 'derived':
@@ -2979,9 +2983,6 @@ def endings_again(view, groups):
         for name in set().union(*(calls[s] for s in go)) & bare:
             if defs[name] <= g and {s for s, called in calls.items() if name in called} <= ends:
                 go |= defs[name]
-        for f in {fluent(by[s]) for s in g} - {None}:       # "has fallen" is noted for the payoffs alone
-            if readers[f] and readers[f] <= go:
-                go |= {s for s in g if fluent(by[s]) == f}
         return go
 
     def told(go):
@@ -2996,7 +2997,7 @@ def endings_again(view, groups):
     if bool(holds[a]) == bool(holds[b]):                    # no common definition, or one in each: there is no telling which way
         return groups
     to, frm = (a, b) if holds[a] else (b, a)
-    return moved(groups, [(with_facts(groups[frm]), to)], _one_rule(view))
+    return moved(groups, [(with_facts(groups[frm]), to)], lambda left: one_rule(left) or one_rule(left - helpers))
 
 
 def lone_records(nodes, groups):
