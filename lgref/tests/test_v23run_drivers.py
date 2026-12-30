@@ -78,3 +78,34 @@ def test_the_start_gate_passes_only_at_the_frozen_commit_and_its_declaration(tmp
     (code / 'method.py').write_text('a = 2\n')
     _git(code, 'commit', '-qam', 'method changed')
     assert 'more than the declaration' in gate()
+
+
+def _meaning_table():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('meaning_table', os.path.join(HERE, 'meaning_table.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_run_ends_with_the_rewordings_by_meaning():
+    stream = _read('stream.sh')
+    assert stream.index('lgref.bench.meaning_rewrites') > stream.index('game done')
+    assert 'meaning_table.py' in _read('score.sh')
+
+
+def test_the_table_by_meaning_names_what_is_missing():
+    table = _meaning_table()
+
+    def rows(game, v23, v22):
+        score = {'lgref_v23': v23, 'lgref_v22': v22, 'lgref_v21_ra': .5, 'lgref_v2': 1.0}
+        return [{'game': game, 'rewrite': 'fold_table', 'method': m, 'seed': 0, 'f1': f} for m, f in score.items()]
+    records = [{'rows': rows('a', 1.0, .8) + [{'game': 'a', 'rewrite': 'named_not', 'why': 'nothing to do'}], 'seconds': {'a': 1}, 'failed': {}},
+               {'rows': rows('b', .6, .8), 'seconds': {'b': 1}, 'failed': {}},
+               {'rows': [], 'seconds': {}, 'failed': {'c': 'ValueError: x'}}]
+    text = '\n'.join(table.report(records, ['a', 'b', 'c', 'd']))
+    assert '| fold_table | 2 | 0.8000 | 0.8000 | 0.5000 | 1.0000 | 1/0/1 | 2/0/0 | 0/1/1 |' in text
+    assert 'Games: 2 of 4.' in text and 'Pending: d' in text and 'Failed: c (ValueError: x)' in text
+    records[0]['rows'].pop(0)
+    with pytest.raises(ValueError):
+        table.report(records, ['a', 'b'])

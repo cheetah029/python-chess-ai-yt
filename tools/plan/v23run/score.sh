@@ -11,3 +11,4 @@ cd $CODE && for split in test heldout; do
   [ -n "$games" ] || { echo "$split: every game is pending"; continue; }
   $G tools/plan/v23run/sheet_robustness.py $OUT $R/result_$split/sheets.json --split $split --games $games || exit 1
 done
+$G tools/plan/v23run/meaning_table.py $OUT > $R/meaning.md      # the rewordings by meaning, described and not part of the verdict

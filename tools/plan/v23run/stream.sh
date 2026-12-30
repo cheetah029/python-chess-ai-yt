@@ -27,4 +27,8 @@ for g in "$@"; do
   done
   echo "game done $g $(date +%H:%M:%S)" >> $S
 done
+# last, so that nothing waits for it: the rewordings by meaning, seed 0, V2.3 and the three released versions (declared 2026-12-30)
+for g in "$@"; do
+  step $S "mean $g" $OUT/mean_$g.log $G -m lgref.bench.meaning_rewrites --split $SPLIT --games $g --out $OUT/mean_$g.json || FAILED=1
+done
 [ $FAILED = 0 ] && echo ALLDONE >> $S || echo "ENDED WITH FAILED STEPS" >> $S
