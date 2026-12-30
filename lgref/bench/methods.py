@@ -978,6 +978,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0, aside=None):
             placed = v23_order.with_carriers(view, placed, v23_order.bans_apart(view, placed))
             placed = v23_order.with_carriers(view, placed, v23_order.definition_home(view, placed))
             placed = v23_order.shared_by_two(view, placed)
+            placed = v23_order.turns_apart(view, placed)
             start = set(new_setup)
             placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
             players = frozenset(set(new_setup) - start)
@@ -1279,6 +1280,9 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             read, parts = v23_order.fold_values([named[i] for i in once])
             named, parts = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in parts.items()}
             once = [i for i in once if i not in parts]
+            read, acts = v23_order.moves_as_turn([named[i] for i in once])
+            named, acts = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in acts.items()}
+            once = [i for i in once if i not in acts]
             read, sides = v23_order.one_for_both(v23_order.turn_by_table([named[i] for i in once]))
             named, sides = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in sides.items()}
             once = [i for i in once if i not in sides]
@@ -1294,6 +1298,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             cases = {**{i: more.get(k, k) for i, k in cases.items()}, **more}
             sides = {i: cases.get(k, k) for i, k in sides.items()}
             parts = {i: sides.get(k, cases.get(k, k)) for i, k in parts.items()}
+            acts = {i: sides.get(k, cases.get(k, k)) for i, k in acts.items()}
             once = [i for i in once if i not in more]
             spare = {once[i]: {once[k] for k in ks}
                      for i, ks in v23_order.unused_copies([named[i] for i in once]).items()}
@@ -1324,7 +1329,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 out = v23_order.with_twins(out, inside, nodes, copies=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, spare, nodes), nodes, copies=False,
                                            leaves=False)
-                for other in (cases, sides, parts, again):         # a case is where the rule it is a case of is
+                for other in (cases, sides, acts, parts, again):         # a case is where the rule it is a case of is
                     out = v23_order.with_twins(out, other, nodes, copies=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, names, nodes), nodes, copies=False,
                                            leaves=False)

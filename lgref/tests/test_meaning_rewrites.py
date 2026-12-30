@@ -57,6 +57,13 @@ goal(P,0) :- role(P) & ~true(cell(1,P))
     ('add_ranges', ['next(cell(M,W)) :- true(cell(M,W)) & ~hit(M) & sq(M)'], ['next(cell(M,W)) :- true(cell(M,W)) & ~hit(M)']),
     ('table_distinct', ['next(control(Q)) :- true(control(P)) & role(P) & role(Q) & distinct(P,Q)'], ['opponent(x,o)']),
     ('named_not', ['no_hit_0(M) :- true(cell(M,W)) & ~hit(M)', 'next(cell(M,W)) :- true(cell(M,W)) & no_hit_0(M)'], []),
+    ('turn_by_action', ['next(control(Q)) :- does(P,mark(ANY1)) & opponent(P,Q)'], ['next(control(Q)) :- true(control(P)) & opponent(P,Q)']),
+    ('turn_said', ['next(control(Q)) :- moved_0(P) & opponent(P,Q)', 'moved_0(PLAYER) :- does(PLAYER,mark(ANY1))'],
+     ['next(control(Q)) :- true(control(P)) & opponent(P,Q)']),
+    ('turn_by_noop', ['next(control(PLAYER)) :- does(PLAYER,noop)'], ['next(control(Q)) :- true(control(P)) & opponent(P,Q)']),
+    ('each_value', ['next(cell(1,P)) :- does(P,mark(1))', 'hit(2) :- does(P,mark(2))'], ['next(cell(M,P)) :- does(P,mark(M))']),
+    ('named_does', ['next(cell(M,P)) :- did_mark_0(P,M)', 'hit(M) :- did_mark_0(P,M)', 'did_mark_0(P,A1) :- does(P,mark(A1))'],
+     ['next(cell(M,P)) :- does(P,mark(M))']),
 ])
 def test_what_a_rewording_writes(name, there, gone):
     made = M.make(name, LAMP, played(LAMP))

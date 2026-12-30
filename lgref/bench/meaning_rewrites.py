@@ -21,6 +21,11 @@ player. In both directions where both exist:
   distinct_table  `distinct(X, Y)` -> a table of the different pairs
   table_distinct  the reverse, for a table of all different pairs
   named_not       `~p(X)` -> a helper that says so
+  turn_by_action  `next(control(o)) :- true(control(x))` -> `:- does(x, mark(M, N))`, a rule for each kind of move
+  turn_said       the same through a definition, `moved(x)`
+  turn_by_noop    the one who did nothing has the turn: `next(control(P)) :- does(P, noop)`
+  each_value      a rule about what was moved -> one for each value of the move
+  named_does      `does(P, take(K))` -> a definition that says so
 
 None is assumed to keep the game: `make` plays both descriptions from the same positions, translated where facts or moves
 look different, and returns the reason instead of a rewording if they differ anywhere (`differences`).
@@ -668,9 +673,120 @@ def named_not(forms, _reach):
         yield out, prov, _same, _same
 
 
+# ---- what is moved (the user's examples of 2026-12-30) -----------------------------------------------------------------------
+
+def _turn_facts(forms):
+    """{fact that a move needs of its mover: (moves that need it, as patterns with fresh variables; the moves that do not)}: whose turn it is."""
+    out = {}
+    legal = [f for f in forms if _is_rule(f) and _name(_head(f)) == 'legal' and len(_head(f)) == 3]
+    for name in sorted({g[1][0] for f in legal for g in _body(f) if _name(g) == 'true' and isinstance(g[1], tuple) and g[1][1:] == (_head(f)[1],)}):
+        real, idle = {}, set()
+        for f in legal:
+            who, move = _head(f)[1:]
+            if ('true', (name, who)) not in _body(f):
+                idle.add(move)
+            elif isinstance(move, tuple):
+                real[move[0], len(move)] = (move[0],) + tuple('?Any%d' % k for k in range(1, len(move)))
+            else:
+                real[move, 0] = move
+        if not any(_is_var(m) for m in (*idle, *real.values())) and not {_name(m) for m in idle} & {_name(m) for m in real.values()}:
+            out[name] = [real[k] for k in sorted(real)], sorted(idle, key=repr)
+    return out
+
+
+def _passing(forms, name):
+    """[(position, the condition that asks who has the turn, that player)] of all rules for whose turn it is next, or [] if one of them is of another kind."""
+    out = []
+    for i, form in enumerate(forms):
+        if _is_rule(form) and _name(_head(form)) == 'next' and _name(_head(form)[1]) == name:
+            asked = [g for g in _body(form) if _name(g) == 'true' and _is_fact(g[1], name, 1)]
+            if len(asked) != 1:
+                return []
+            out.append((i, asked[0], asked[0][1][1]))
+    return out
+
+
+def turn_by_action(forms, _reach):
+    """`next(control(o)) :- true(control(x))` -> `next(control(o)) :- does(x, mark(M, N))`, a rule for each kind of move."""
+    for name, (real, _idle) in _turn_facts(forms).items():
+        at = {i: (asked, who) for i, asked, who in _passing(forms, name)}
+        if at and real:
+            out, prov = [], {}
+            for i, form in enumerate(forms):
+                _with(out, prov, [form] if i not in at else [
+                    _rule(_head(form), [('does', at[i][1], m) if g == at[i][0] else g for g in _body(form)]) for m in real], {i})
+            yield out, prov, _same, _same
+
+
+def turn_said(forms, _reach):
+    """The same through a definition: `moved(P) :- does(P, mark(M, N))` and `next(control(o)) :- moved(x)`."""
+    for name, (real, _idle) in _turn_facts(forms).items():
+        at = {i: (asked, who) for i, asked, who in _passing(forms, name)}
+        if at and real:
+            out, prov, says, player = [], {}, _fresh(forms, 'moved'), _free(forms, '?Player')
+            for i, form in enumerate(forms):
+                _with(out, prov, [form] if i not in at else [
+                    _rule(_head(form), [(says, at[i][1]) if g == at[i][0] else g for g in _body(form)])], {i})
+            _with(out, prov, [_rule((says, player), [('does', player, m)]) for m in real], at if len(at) == 1 else ())
+            yield out, prov, _same, _same
+
+
+def turn_by_noop(forms, _reach):
+    """The one who did nothing has the turn: `next(control(P)) :- does(P, noop)` for all rules that pass it on."""
+    for name, (_real, idle) in _turn_facts(forms).items():
+        at = [i for i, _asked, _who in _passing(forms, name)]
+        if at and len(idle) == 1 and isinstance(idle[0], str):
+            out, prov, player = [], {}, _free(forms, '?Player')
+            for i, form in enumerate(forms):
+                if i == at[0]:
+                    _with(out, prov, [_rule(('next', (name, player)), [('does', player, idle[0])])], at)
+                elif i not in at:
+                    _with(out, prov, [form], {i})
+            yield out, prov, _same, _same
+
+
+def each_value(forms, reach):
+    """Rules that ask what was moved, written out for each value: `does(P, take(K))` -> `does(P, take(1))` and `does(P, take(2))`."""
+    out, prov = [], {}
+    for i, form in enumerate(forms):
+        pick = None
+        for g in _body(form) if _is_rule(form) else ():
+            if _name(g) == 'does' and isinstance(g[2], tuple):
+                seen = reach.get(('#' + g[2][0], len(g[2]) - 1), {})
+                pick = pick or next(((x, sorted(seen[k])) for k, x in enumerate(g[2][1:], 1) if _is_var(x) and 2 <= len(seen.get(k, ())) <= VALUES), None)
+        _with(out, prov, [form] if pick is None else [
+            _rule(_put(_head(form), {pick[0]: v}), [_put(g, {pick[0]: v}) for g in _body(form)]) for v in pick[1]], {i})
+    if len(forms) < len(out) <= 3 * len(forms):
+        yield out, prov, _same, _same
+
+
+def named_does(forms, _reach):
+    """`does(P, take(K))` -> `did_take(P, K)`, a definition for each kind of move; the rules ask it instead."""
+    out, prov, says, users = [], {}, {}, collections.defaultdict(set)
+
+    def told(goal, i):
+        if _name(goal) == 'not':
+            return ('not', told(goal[1], i))
+        if _name(goal) != 'does' or not isinstance(goal[2], tuple):
+            return goal
+        key = goal[2][0], len(goal[2]) - 1
+        if key not in says:
+            says[key] = _fresh(forms, 'did_' + key[0])
+        users[key].add(i)
+        return (says[key], goal[1]) + goal[2][1:]
+    for i, form in enumerate(forms):
+        _with(out, prov, [_rule(_head(form), [told(g, i) for g in _body(form)]) if _is_rule(form) else form], {i})
+    for key, name in says.items():
+        args = tuple('?A%d' % k for k in range(1, key[1] + 1))
+        _with(out, prov, [_rule((name, '?P') + args, [('does', '?P', (key[0],) + args)])], users[key] if len(users[key]) == 1 else ())
+    if says:
+        yield out, prov, _same, _same
+
+
 FUNCTIONS = {f.__name__: f for f in (
     fold_table, turn_denied, turn_table, split_keep, merge_keep, touch_keep, spread_keep, split_roles, reverse_facts, reverse_moves, value_facts,
-    no_blanks, add_ranges, drop_ranges, distinct_table, table_distinct, named_not)}
+    no_blanks, add_ranges, drop_ranges, distinct_table, table_distinct, named_not,
+    turn_by_action, turn_said, turn_by_noop, each_value, named_does)}
 MEANING_REWRITES = tuple(FUNCTIONS)
 
 
@@ -771,7 +887,7 @@ def score(before, after, prov, n_original):
 
 
 #: They say the same only while exactly one player has the turn, which one position can show to be wrong (review 26).
-EVERY_POSITION = ('turn_denied', 'turn_table')
+EVERY_POSITION = ('turn_denied', 'turn_table', 'turn_by_action', 'turn_said', 'turn_by_noop')
 
 
 def spread(played, n):
