@@ -2985,8 +2985,8 @@ def turn_rules(nodes):
                 return None
         return asked
     effects = {m for n in nodes if n.raw[0] == '<=' for m in _moves_asked(n.raw[2:])}
-    own = {_head_name(g[1]) for n in nodes if n.raw[0] == '<=' for g in n.raw[2:] if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2
-           and g[1][1] in _who(n.raw)}                      # facts that some rule asks of the player it is about
+    own = {_head_name(g[1]) for n in nodes if n.raw[0] == '<=' for t in n.raw[2:] for g in [t[1] if t[0] == 'not' else t]
+           if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2 and g[1][1] in _who(n.raw)}                      # facts that some rule asks of the player it is about
     changes = collections.defaultdict(list)
     for n in nodes:
         if n.raw[0] == '<=' and n.raw[1][0] == 'next':
@@ -3025,10 +3025,14 @@ def join_sets(groups, into):
     return [frozenset(g) for g in out]
 
 
-def _moves_apart(rest, by, beside):
-    """`rest` as a list of groups: rules for several moves that no rule asks for are taken apart, each move with the helpers only it
-    uses. "Nothing to do" was all that such moves, sleeping and waiting for the light, had in common. Anything else is left whole."""
+def _moves_apart(rest, by, beside, inline):
+    """`rest` as a list of groups: rules for several moves that no rule asks for are taken apart, each move with the helpers it
+    uses. "Nothing to do" was all that such moves, sleeping and waiting for the light, had in common. A helper that could stand in the rules themselves
+    (`inline`) binds nothing and goes along with each. Anything else is left whole, also where every move is recorded,
+    `next(chose(P, M)) :- does(P, M)`: rock, paper and scissors are one choice."""
     effects = {m for n in by.values() if n.raw[0] == '<=' for m in _moves_asked(n.raw[2:])}
+    if any(m.startswith('?') for m in effects):
+        return [rest]
     moves, helpers = collections.defaultdict(set), {}
     for s in rest - beside:
         n = by[s]
@@ -3052,8 +3056,8 @@ def _moves_apart(rest, by, beside):
             part |= {s for s, h in helpers.items() if h in asked}
         seen.update(part)
         parts.append(frozenset(part))
-    if set(seen) != rest - beside or max(seen.values()) > 1:
-        return [rest]                                       # a helper that two of them use, or none
+    if set(seen) != rest - beside or any(k > 1 and s not in inline for s, k in seen.items()):
+        return [rest]                                       # a definition that two of them use, or one that none does
     return parts + ([rest & beside] if rest & beside else [])
 
 
@@ -3075,6 +3079,8 @@ def join_turns(nodes, groups):
     # "there is no square where P can place" cannot be said without a definition; any other condition could also stand in the rule itself
     needed = {_head_name(n.raw) for n in nodes if n.head_kind == 'derived' and n.raw[0] == '<='
               and set().union(*(_variables(g, set()) for g in n.raw[2:])) - _variables(n.raw[1], set())}
+    rules = collections.Counter(_head_name(n.raw) for n in nodes if n.head_kind == 'derived')
+    inline = {n.node_id for n in nodes if n.head_kind == 'derived' and rules[_head_name(n.raw)] == 1 and _head_name(n.raw) not in needed}
     for name, (passes, idle, may) in sorted(turn_rules(nodes).items()):
         both = passes | idle
         for g in list(groups):
@@ -3087,11 +3093,11 @@ def join_turns(nodes, groups):
             groups = [g for g in groups if g not in alone] + [frozenset().union(*alone)]
         elif len(alone) == 1 and passes <= alone[0] and not alone[0] & idle:
             there = [g for g in groups if g & idle]         # several, if it was needed equally in each
-            left = [part for g in there for part in _moves_apart(g - idle, by, beside)]
+            left = [part for g in there for part in _moves_apart(g - idle, by, beside, inline)]
             now = [g for g in groups if g not in (alone[0], *there)] + [alone[0] | idle] + left
             into = {}
             for rest in left:                               # what is left there, if it is a single rule: where does it belong?
-                if not one_rule(rest - beside):
+                if not one_rule(rest - beside - inline or rest - beside):
                     continue
                 others = [x for x in now if x != rest]
                 asked = {c for s in rest if by[s].raw[0] == '<=' for t in by[s].raw[2:] for c, no in _calls(t) if no and c in needed}

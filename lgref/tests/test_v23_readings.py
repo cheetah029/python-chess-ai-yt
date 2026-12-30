@@ -1097,17 +1097,51 @@ def test_two_moves_that_only_nothing_to_do_held_together_part(names):
     assert set(turn_rules(text)) == {'turn'}
 
 
-def test_moves_with_a_common_helper_do_not_part():
-    text = LIGHT.replace('role(P) & true(night)', 'calm(P)').replace('role(P) & ~true(light(green))', 'calm(P)') + 'calm(P) :- role(P) & true(night) & ~true(light(green))\n'
+@pytest.mark.parametrize('helper, whole', [
+    ('calm(P) :- role(P) & true(night) & ~true(light(green))', False),                      # could stand in both rules
+    ('calm(P) :- role(P) & true(at(P,X))', True),                                            # has a variable of its own
+    ('calm(P) :- role(P) & true(night)\ncalm(P) :- role(P) & ~true(light(green))', True),    # two rules
+])
+def test_moves_with_a_common_helper(helper, whole):
+    text = LIGHT.replace('role(P) & true(night)', 'calm(P)').replace('role(P) & ~true(light(green))', 'calm(P)') + helper + '\n'
     with order.scope():
-        nodes = order.named_nodes(order.category_names(parse_infix(text)), ['s%d' % i for i in range(23)])
+        nodes = order.named_nodes(order.category_names(parse_infix(text)), ['s%d' % i for i in range(22 + 1 + helper.count('\n'))])
         by = {n.node_id: n for n in nodes}
-        rest = frozenset({'s7', 's11', 's22'})
-        assert order._moves_apart(rest, by, frozenset()) == [rest]
-        assert order._moves_apart(rest - {'s22'}, by, frozenset({'s0'})) == [frozenset({'s7'}), frozenset({'s11'})]
-        done = order.category_names(parse_infix(text + 'next(rested) :- does(P,sleep)\n'))
-        by = {n.node_id: n for n in order.named_nodes(done, ['s%d' % i for i in range(24)])}
-        assert order._moves_apart(rest - {'s22'}, by, frozenset()) == [rest - {'s22'}]         # sleeping has an effect: not touched
+        calm = frozenset('s%d' % i for i in range(22, len(nodes)))
+        rest = frozenset({'s7', 's11'}) | calm
+        assert order._moves_apart(rest, by, frozenset(), frozenset() if whole else calm) == ([rest] if whole else [calm | {'s7'}, calm | {'s11'}])
+        done = order.named_nodes(order.category_names(parse_infix(text + 'next(rested) :- does(P,sleep)\n')), ['s%d' % i for i in range(len(nodes) + 1)])
+        assert order._moves_apart(rest - calm, {n.node_id: n for n in done}, frozenset(), frozenset()) == [rest - calm]      # sleeping has an effect
+
+
+def test_naming_a_word_that_two_moves_share_moves_none():
+    """Review 30: `who(P) :- role(P)` had held sleeping and waiting together."""
+    text = LIGHT.replace('sleep) :- role(P)', 'sleep) :- who(P)').replace('wait) :- role(P)', 'wait) :- who(P)') + 'who(P) :- role(P)\n'
+    assert {tuple(i for i in g if i < 22) for g in grouped(text)} - {()} == grouped(LIGHT)
+
+
+def test_rock_paper_and_scissors_are_one_choice():
+    text = """role(a)
+role(b)
+init(turn(a))
+next(turn(b)) :- true(turn(a))
+next(turn(a)) :- true(turn(b))
+legal(P,noop) :- role(P) & ~true(turn(P))
+beats(rock,scissors)
+beats(scissors,paper)
+beats(paper,rock)
+init(in(a))
+init(in(b))
+legal(P,rock) :- true(turn(P)) & true(in(P))
+legal(P,paper) :- true(turn(P)) & true(in(P))
+legal(P,scissors) :- true(turn(P)) & true(in(P))
+next(chose(P,M)) :- does(P,M)
+next(chose(P,M)) :- true(chose(P,M)) & true(turn(Q)) & distinct(P,Q)
+terminal :- true(chose(a,M)) & true(chose(b,N)) & distinct(M,noop) & distinct(N,noop)
+goal(P,100) :- true(chose(P,M)) & true(chose(Q,N)) & beats(M,N)
+goal(P,0) :- true(chose(P,M)) & true(chose(Q,N)) & beats(N,M)
+"""
+    assert any({11, 12, 13} <= set(g) for g in grouped(text))
 
 
 @pytest.mark.parametrize('move, inline, helper', [
