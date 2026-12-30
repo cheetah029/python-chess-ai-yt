@@ -213,3 +213,33 @@ def test_whose_turn_it_is_is_compared_in_every_position(monkeypatch):
     monkeypatch.setattr(M, 'make', lambda name, text, states: seen.append((name, len(states))) or 'nothing to change')
     M.meaning_rows('breakthrough', [], names=['turn_denied', 'turn_table', 'fold_table'], states=5)
     assert seen[0][1] == seen[1][1] > 5 and seen[2] == ('fold_table', 5)
+
+
+def test_the_command_goes_on_where_it_stopped_and_names_what_failed(tmp_path, monkeypatch, capsys):
+    import json
+    out, asked = str(tmp_path / 'rows.json'), []
+
+    def rows(game, methods, seeds=(0,), **_kw):
+        asked.append(game)
+        if game == 'corridor' and asked.count(game) == 1:
+            raise ValueError('no walk')
+        return [{'game': game, 'method': m, 'seed': s} for m in methods for s in seeds]
+    monkeypatch.setattr(M, 'meaning_rows', rows)
+    command = ['--games', 'nim,corridor', '--methods', 'lgref_v23', '--out', out]
+    assert M.main(command) == 1
+    with open(out) as handle:
+        first = json.load(handle)
+    assert first['failed'] == {'corridor': 'ValueError: no walk'} and [r['game'] for r in first['rows']] == ['nim']
+    assert M.main(command) == 0 and asked == ['nim', 'corridor', 'corridor']
+    with open(out) as handle:
+        assert sorted(r['game'] for r in json.load(handle)['rows']) == ['corridor', 'nim']
+    with pytest.raises(SystemExit):
+        M.main(command[:3] + ['lgref_v22'] + command[4:])
+
+
+def test_a_held_out_game_is_refused_before_the_final_run(monkeypatch):
+    from lgref.bench import catalog
+    from lgref.identify import heldout_guard
+    monkeypatch.delenv(heldout_guard.ENV, raising=False)
+    with pytest.raises(heldout_guard.HeldOutGame):
+        M.meaning_rows(catalog.in_split('heldout')[0], ['lgref_v23'], names=['fold_table', 'value_facts', 'reverse_facts', 'split_keep'], walks=1, states=3)

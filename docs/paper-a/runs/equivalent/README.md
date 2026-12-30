@@ -206,7 +206,18 @@ grouping happened to be B in all six items; the other packets were mixed.
 
 **All of Royal Chess read again** (12-29; three readers, whole groupings side by side, X and Y drawn per reader): 3 of 3 prefer the new version to 5f116e0 (marks 7, 8, 7 against 6,
 6, 5). Groups called mixed by two or three: 4 of 71 against 11 of 72. The fourth, the knight's move with what makes it invulnerable, was repaired after that (`one_state`; a short round, 3 of 3 for it, no group
-called mixed). **The final groupings were not read as a whole once more.**
+called mixed). The final groupings were read as a whole on 12-30, see "The last pass before the freeze".
+
+## The last pass before the freeze (2026-12-30)
+
+The user asked for one more look at everything instead of the freeze. What had never been run on this version:
+
+- **All rewordings on the eight new games**, seed 0, 178 reworded games, agreement of each version with its own groups: V2.3 0.981 (123 exact), 5f116e0 0.976 (110), V2.2 0.912 (40). No crash, no lost statement. One game is less stable than on 28 December, wellbeds 0.965 for 0.980: whether the four
+  rules for neighbouring squares join the rules that use them is a close call of the 32 runs, which the seed tips too.
+- **Two rewordings one after the other**, ten development games, 135 pairs: .978 for both versions. The weakest, light_cycles_3p with `case_split` and then `legal_helper`, is .67 in both: four rules, one for each direction, each through a helper, are not folded back.
+- **The older versions on the final code**: 280 cases (8 games, 5 texts, 7 methods), groups and removal candidates the same as with the code of 5f116e0.
+- **Royal Chess, the final 70 groups read as a whole**, by three blind readers who saw no other sorting: marks 8 (Opus), 7 (Sonnet), 5 (Haiku), 59, 55 and 54 groups called clean. Nine groups are mixed for two of the three, none for all: three with a copy of a helper, `legal` shown in the endgame and in the repetition
+  rule (an exact tie), two moves that keep a stray rule about remembering captured pieces, that record with the choice of promotion forms, and the boulder's three memories. This is a stricter question than the side-by-side reading below, where 4 of 71 were mixed. The author's own mark, given before the answers and not blind: 8.
 
 ## Known limits
 

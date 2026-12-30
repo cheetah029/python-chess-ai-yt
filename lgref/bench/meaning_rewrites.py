@@ -806,3 +806,48 @@ def meaning_rows(game, methods, seeds=(0,), names=None, walks=3, states=40):
                              'scored': len(set().union(*prov.values())),
                              'f1': score(before[method, seed], after, prov, len(nodes))})
     return rows
+
+
+def main(argv=None):
+    """python -m lgref.bench.meaning_rewrites --split dev --games nim,corridor --methods lgref_v23,lgref_v22 --out rows.json
+
+    Writes {'split', 'methods', 'seeds', 'rows', 'seconds': {game: s}, 'failed': {game: reason}} after every game and goes on where a
+    file with the same methods and seeds stops. A held-out game is refused by `heldout_guard` until the final run is declared."""
+    import argparse
+    import json
+    import os
+    import time
+    from lgref.bench import experiments
+    parser = argparse.ArgumentParser(description=main.__doc__.split('\n')[0])
+    parser.add_argument('--split', default='dev')
+    parser.add_argument('--games', default='')
+    parser.add_argument('--methods', default='lgref_v23,lgref_v22,lgref_v21_ra,lgref_v2')
+    parser.add_argument('--seeds', type=int, default=1)
+    parser.add_argument('--out', required=True)
+    args = parser.parse_args(argv)
+    methods = args.methods.split(',')
+    done = {'split': args.split, 'methods': methods, 'seeds': args.seeds, 'rows': [], 'seconds': {}, 'failed': {}}
+    if os.path.exists(args.out):
+        with open(args.out) as handle:
+            old = json.load(handle)
+        if any(old[k] != done[k] for k in ('split', 'methods', 'seeds')):
+            raise SystemExit('%s holds another split, other methods or seeds' % args.out)
+        done = dict(old, failed={})
+    for game in experiments._games(args.split, args.games):
+        if game in done['seconds']:
+            continue
+        begun = time.time()
+        try:
+            done['rows'] += meaning_rows(game, methods, range(args.seeds))
+            done['seconds'][game] = round(time.time() - begun, 1)
+        except (ArithmeticError, LookupError, RecursionError, TypeError, ValueError) as error:       # the others go on; never silent
+            done['failed'][game] = '%s: %s' % (type(error).__name__, error)
+        with open(args.out + '.part', 'w') as handle:
+            json.dump(done, handle)
+        os.replace(args.out + '.part', args.out)
+        print(game, done['seconds'].get(game, 'FAILED ' + done['failed'].get(game, '')), flush=True)
+    return 1 if done['failed'] else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
