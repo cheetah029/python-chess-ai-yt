@@ -637,9 +637,9 @@ def test_a_rule_left_alone_goes_to_the_definition_it_asks_first():
     groups = [(0, 1, 8), (2, 3), (4, 5), (6, 9), (7, 16), (17, 18), (10, 11, 12), (13, 14, 15)]
     want = sorted([(0, 1, 7, 8), (2, 3), (4, 5), (6, 9), (16, 17, 18), (10, 11, 12), (13, 14, 15)])
     assert placed('join_turns', text, groups) == want
-    named = text.replace('~able(P)\n', 'stuck(P)\n') + 'stuck(P) :- role(P) & ~able(P)\n'     # its own definition comes along: a rule of two
+    named = text.replace('~able(P)\n', 'stuck(P)\n') + 'stuck(P) :- role(P) & ~able(P)\n'     # a condition with a name of its own
     got = placed('join_turns', named, [g if g != (7, 16) else (7, 16, 19) for g in groups])
-    assert (0, 1, 7, 8) in got and any({16, 19} <= set(g) for g in got)
+    assert got == sorted([(0, 1, 7, 8), (2, 3), (4, 5), (6, 9), (16, 17, 18, 19), (10, 11, 12), (13, 14, 15)])
 
 
 def test_two_groups_give_up_nothing_to_do_in_any_order():
@@ -1108,3 +1108,26 @@ def test_moves_with_a_common_helper_do_not_part():
         done = order.category_names(parse_infix(text + 'next(rested) :- does(P,sleep)\n'))
         by = {n.node_id: n for n in order.named_nodes(done, ['s%d' % i for i in range(24)])}
         assert order._moves_apart(rest - {'s22'}, by, frozenset()) == [rest - {'s22'}]         # sleeping has an effect: not touched
+
+
+@pytest.mark.parametrize('move, inline, helper', [
+    ('role(P) & open', 'role(P) & true(left(N))', 'open :- true(left(N))'),              # a variable of its own, but not denied
+    ('role(P) & ~late', 'role(P) & ~true(left(1))', 'late :- true(left(1))'),           # denied, but no variable of its own
+])
+def test_a_condition_that_could_stand_in_the_rule_is_no_reason_to_follow_it(move, inline, helper):
+    text = TAKING + 'legal(P,shout) :- %s\n'
+    named = text % move + helper + '\n'
+    groups = [(0, 1, 8), (2, 3), (4, 5), (6, 9), (7, 16), (10, 11, 12), (13, 14, 15)]
+    want = [(0, 1, 7, 8), (2, 3), (4, 5), (6, 9, 16), (13, 14, 15)]
+    assert placed('join_turns', text % inline, groups) == sorted(want + [(10, 11, 12)])
+    assert placed('join_turns', named, [g if g[0] != 10 else (10, 11, 12, 17) for g in groups]) == sorted(want + [(10, 11, 12, 17)])
+
+
+def test_a_rule_with_its_own_helper_stays_a_group():
+    """`mobile` and "pass if nothing can move" of a game of 2026-12-24; what `mobile` asks is a rule of its own."""
+    import glob
+    import os
+    here = os.path.join(os.path.dirname(experiments.__file__), '..', '..', 'docs', 'paper-a', 'runs', 'sweep_3c', 'new_games')
+    (path,) = glob.glob(os.path.join(here, '*', 'shrineraid.gdl'))
+    with open(path) as handle:
+        assert (36, 38) in grouped(handle.read())

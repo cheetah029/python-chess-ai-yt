@@ -3071,7 +3071,7 @@ def join_turns(nodes, groups):
     by, groups, one_rule = {n.node_id: n for n in nodes}, [frozenset(g) for g in groups], _one_rule(nodes)
     beside = {s for s, n in by.items() if n.head_kind in ('role', 'fact')}
     ends, behind = {s for s, n in by.items() if n.head_kind in ('terminal', 'goal')}, _facts_behind(nodes)
-    legal, mere = _reads_legal(nodes), _mere_names(nodes)[1]
+    legal = _reads_legal(nodes)
     # "there is no square where P can place" cannot be said without a definition; any other condition could also stand in the rule itself
     needed = {_head_name(n.raw) for n in nodes if n.head_kind == 'derived' and n.raw[0] == '<='
               and set().union(*(_variables(g, set()) for g in n.raw[2:])) - _variables(n.raw[1], set())}
@@ -3099,7 +3099,7 @@ def join_turns(nodes, groups):
                 reads = set().union(*(behind(by[s]) for s in rest)) - {name}
                 made = [x for x in others if any(s in by and by[s].raw[0] == '<=' and by[s].raw[1][0] == 'next'
                                                  and _head_name(by[s].raw[1][1]) in reads for s in x)]
-                home = told if len(told) == 1 and len(rest - beside - mere) == 1 else made
+                home = told if len(told) == 1 else made
                 if len(home) == 1:                          # with several there is no telling which: a rule may stand alone
                     into[rest] = home[0]
             groups = join_sets(now, into) if there else groups
