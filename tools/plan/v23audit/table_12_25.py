@@ -225,7 +225,6 @@ ITEMS = [
     (O, 'def with_twins(grouping, twin, nodes, copies=True, leaves=True):', {'True': s(KEYWORD)}),
     (O, 'if g & set(ends) and len(there) == 1 and len(g - (go := g & set(ends) | facts(g))) > 1:', {
         '1': s(ONE + '; and no group is left with a single statement')}),
-    (O, 'if len(moves) == 1:', {'1': s(ONE)}),
     (O, "plain = [f for f in said if len(f) > 2 and all(isinstance(a, str) and a.startswith('?') for a in f[1][1:])", {
         '2': s(FORM + ': a rule with a condition')}),
     (O, 'if None not in made and len(made) == len(out) > 1:', {'1': s('a helper with one definition writes out one rule: '
@@ -380,8 +379,6 @@ ITEMS = [
         '1': part2('o_whole_endings')}),
     (O, 'pair = next(((a, b) for a, b in itertools.combinations(sorted(pure, key=sorted), 2)', {
         '2': s('pairs of groups')}),
-    (O, 'if names[a] & asked[b] or names[b] & asked[a] or len(pure) == 2 and 1 in (len(a & ends), len(b & ends))), None)', {
-        '1': part2('o_whole_endings'), '2': part2('o_whole_endings')}),
     (O, "if term and term[0] == 'does' and len(term) == 3:", {
         '3': s(FORM)}),
     (O, "players = {n.raw[1] for n in nodes if n.head_kind == 'role' and len(n.raw) == 2 and isinstance(n.raw[1], str)}", {
@@ -400,8 +397,6 @@ ITEMS = [
         '1': s(ONE)}),
     (O, "return {t[1] for t in rule[1:] if isinstance(t, tuple) and len(t) > 1 and t[0] in ('legal', 'goal', 'does', 'role')}", {
         '1': s(FORM)}),
-    (O, "both = {n.node_id for n in nodes if n.head_kind == 'derived' and count[n.node_id] > 1}", {
-        '1': s('in two groups or more')}),
     (O, "if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2 and g[1][1] in _who(n.raw)}", {
         '2': s('a fact with one argument, the player')}),
     (O, "if n.head_kind == 'legal' and n.raw[0] == '<=' and len(n.raw[1]) == 3:", {
@@ -464,6 +459,12 @@ ITEMS = [
         'False': s(KEYWORD)}),
     (O, 'if isinstance(term, tuple) and len(term) == 1:', {
         '1': s('a name with a prefix is cut once: what stands behind it is the word')}),
+    (O, 'if names[a] & asked[b] or names[b] & asked[a] or len(pure) == 2), None)', {
+        '2': part2('o_whole_endings')}),
+    (O, 'if len({there for _g, _go, there in moves}) == 1 and moves[0][2] not in [g for g, _go, _there in moves]:', {
+        '1': s(ONE)}),
+    (O, 'both = {n.node_id for n in nodes if count[n.node_id] > 1}', {
+        '1': s('in two groups or more')}),
 ]
 
 

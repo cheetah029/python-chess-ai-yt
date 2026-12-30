@@ -29,8 +29,8 @@ where said. "Committed" is 5f116e0. Numbers are better/same/worse over reworded 
 | `one_state` | what decides a fact that only holds until the next turn and only ever forbids something is one rule with its tests | Royal Chess: when a leap makes a piece invulnerable, 10 rules from four groups; readers 3 of 3; the rulebook has a paragraph for it; no development original |
 | `turn_rules`, `join_turns` | "the turn passes" and "nothing to do meanwhile" are one rule in every wording and for any number of players | see "Whose turn it is"; of the originals only othello4 changes, Royal Chess does not |
 | `turn_by_table`, `one_for_both` | "it is not your turn" and "it is the other player's turn" are one condition; in a large game a rule written for each player is one rule | see "The turn in a large game"; no original touched |
-| `shared_helpers` | a helper shown in two groups is deleted with neither | review 31: deleting one group changed the other; one helper of homestead, its removal replayed: no result changes |
-| `whole_endings` | when the game ends and who wins are one group also if they share no helper, or one that only endings use | race_dice: 2 + 4 statements become one group of 6, the sheet's rule `winning` has five of them; removal unchanged; no other original |
+| `shared_helpers` | a statement shown in two groups is deleted with neither | reviews 31 and 34: deleting one group changed the other; one helper of homestead and breakthrough's "what is not touched stays", both removals replayed: no result changes |
+| `whole_endings` | when the game ends and who wins are one group if they share a helper only endings use, or if only two groups of nothing but endings are left | race_dice: 2 + 4 statements become one group of 6, the sheet's rule `winning` has five of them; removal unchanged; no other original |
 | ranges after folding | a rule read from its cases does not repeat what it says of a variable | light_cycles_3p `value_facts` .907 -> 1.0 |
 
 ## The share of agreement
@@ -73,7 +73,7 @@ and more than 0 to 3 helpers. On the 18 development games no value changes anyth
 
 **The numbers in `join_turns` and `whole_endings`** were varied in the same way on the 18 development games in every rewording by meaning, the eight new games and Royal Chess: how many statements must stay
 with the endings when the turn rules leave them (more than 0, 1, 2, 3; in use: 1), of how many rules a helper of the endings may consist (1, 2, 3, any; in use: 1), how many groups of endings must be left (2, 3, any; in use: 2) and how many
-endings one of them may have (none, 1, 2, 3, any; in use: 1). Only "more than 3" changes anything, in othello4 `turn_denied`. So these games cannot choose the numbers; they are the narrowest that do what the step is for, on the hand-made games of the
+endings one of them may have (none, 1, 2, 3, any; in use since review 34: any). Only "more than 3" changes anything, in othello4 `turn_denied`. So these games cannot choose the numbers; they are the narrowest that do what the step is for, on the hand-made games of the
 tests. The numbers of the last step were varied too. How many variables a turn change may have for the proof (`one_has_the_turn`; in use: 4):
 2, 3 and 6 give the same, 1 is too few everywhere. The share below which rules for each player are read as one (`FEW`, .025) for this step alone: 0, .01, .02 and .03 give the same, .05 changes othello4 `value_facts`, .1 the originals of
 breakthrough, breakthrough5 and othello4.
@@ -196,7 +196,8 @@ seed on homestead only (seeds 1, 3 and 4: what a hired hand adds stands alone in
 
 ## Reviews and readers
 
-Twelve adversarial reviews (22 to 33) attacked the new steps; the last two found nothing serious. All faults they called serious are repaired, each
+Thirteen adversarial reviews (22 to 34) attacked the new steps; the last three found nothing serious, the last of them on the whole change with 34 games of other kinds and 475 texts: no crash, no lost statement, no effect of order or names. It found that
+`fold_values` made every subset of the special cases of one rule (12 cases 30 seconds, 20 half a day), repaired, 40 cases .01 seconds. All faults they called serious are repaired, each
 with its example as a test (`lgref/tests/test_v23_readings.py`). Reviews 25 and 26 are described under "Whose turn it is". The third found that paying and earning left their moves when a game names its
 subtraction as a helper; `turn_records` had the same gap, which the first two had missed. Random games searched again after the first two rounds of repairs: 86 and 66,
 no statement lost, no effect of order or names. Blind readers (Opus, Sonnet, Haiku; the rule written first): first round, new
@@ -221,6 +222,10 @@ The user asked for one more look at everything instead of the freeze. What had n
 
 ## Known limits
 
+- A rule `next(F) :- true(F) & ~gone(F)`, which may set any fact, switches the turn steps off: nothing is then proved about the turn.
+- Games of fewer than 17 statements are sensitive to rewording: F1 .63 to .81 in single cases.
+- One table of 120 facts makes grouping slow: 82 seconds for 174 statements (53 at 5f116e0).
+
 - homestead `fold_table` (.75 to .77): sixteen rules for ten moves become one statement with a table; it has no single right place.
 - Rewordings that write helpers out still cost dobutsu and drop_shogi up to .031.
 - homestead: how goods are kept stands with how fruit ripens.
@@ -237,7 +242,7 @@ The user asked for one more look at everything instead of the freeze. What had n
 
 ## The final table
 
-One complete run on one commit, 452e8f8c: 20 rewordings of form, five seeds, and the rewordings by meaning, seed 0. Written by `tools/plan/equivalent/table.py` from
+One complete run on one commit, 8b2ef3b1: 20 rewordings of form, five seeds, and the rewordings by meaning, seed 0. Written by `tools/plan/equivalent/table.py` from
 `rows.json`. Of the seventeen rewordings by meaning, `drop_ranges` finds nothing to do in the development games, so sixteen are listed. Earlier tables of these two
 days were put together from partial runs, and one loss was hidden so for some hours (light_cycles_3p `inline`).
 
@@ -245,7 +250,7 @@ days were put together from partial runs, and one loss was hidden so for some ho
 292 no clear difference, 8 clearly worse, mean .9946 and .9943. Against the older versions there: V2.2 192 / 114 / 0 (+.0771), C3F 85 / 221 / 0 (+.0270), 12k 85 / 221 / 0 (+.0269);
 5f116e0 had 192 / 114 / 0, 87 / 219 / 0 and 87 / 219 / 0. "Clearly" is the rule of the experiments; the table below counts every difference.
 
-V2.3 at 452e8f8c against 5f116e0, mean of seeds 0 to 4
+V2.3 at 8b2ef3b1 against 5f116e0, mean of seeds 0 to 4
 
 | Rewording | better | same | worse | V2.3 | committed |
 |---|---|---|---|---|---|

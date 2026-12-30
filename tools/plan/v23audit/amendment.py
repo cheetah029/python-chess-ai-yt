@@ -487,11 +487,11 @@ AMENDMENT = {
         '`holds(F) :- true(F)` is another word for `true`, also beside a rule that repeats one case of it; what it is asked of is a fact',
         ['read as written (45 random games in `keyword_reads`: .78 against .96)'], record=EQUIVALENT, limits='no development game or its rewordings change'),
     'choice:o_shared_helpers': _d(
-        S, ((O, 'shared_helpers'),), 'a helper shown in two groups is deleted with neither', ['it is needed in the other group: deleting it changes the rules there'], record=EQUIVALENT),
+        S, ((O, 'shared_helpers'),), 'a statement shown in two groups is deleted with neither', ['it is needed in the other group: deleting it changes the rules there'], record=EQUIVALENT),
     'choice:o_whole_endings': _d(
         V, ((O, 'whole_endings'),),
-        'two groups of nothing but endings are one if they share a helper only endings use, or if they are the only two and one has a single ending',
-        ['only by a common helper, in groups that are mostly endings (`join_endings`)', 'before `join_endings`, with definitions of several rules (joined '
+        'two groups of nothing but endings are one if they share a helper only endings use, or if they are the only two',
+        ['only by a common helper, in groups that are mostly endings (`join_endings`)', 'the last two only if one has a single ending (until review 34: two games kept when-it-ends and who-wins apart)', 'before `join_endings`, with definitions of several rules (joined '
          'how a line is made with the endings)'],
         record=EQUIVALENT, limits='changes one original, race_dice, towards its sheet; the user decided that endings are joined'),
     'choice:o_unnamed_terms': _d(
