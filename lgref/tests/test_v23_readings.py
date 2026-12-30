@@ -628,8 +628,50 @@ def test_a_lone_turn_change_gets_company_where_there_is_enough():
     assert placed('join_turns', text, other) == sorted([(0, 1, 7, 8), (2, 3), (4, 5), (6, 9), (16, 17), (10, 11, 12), (13, 14, 15)])
     one = [(0, 1, 8), (2, 3), (4, 5), (6, 9, 17), (7, 16), (10, 11, 12), (13, 14, 15)]          # the rule left alone goes to what it reads
     assert placed('join_turns', text, one) == sorted([(0, 1, 7, 8), (2, 3), (4, 5), (6, 9, 16, 17), (10, 11, 12), (13, 14, 15)])
-    two = [(0, 1, 8), (2, 3), (4, 5), (6, 9), (7, 16), (17,), (10, 11, 12), (13, 14, 15)]        # two groups change what it reads
-    assert placed('join_turns', text, two) == sorted(two)
+    two = [(0, 1, 8), (2, 3), (4, 5), (6, 9), (7, 16), (17,), (10, 11, 12), (13, 14, 15)]        # two groups change what it reads: alone
+    assert placed('join_turns', text, two) == sorted([(0, 1, 7, 8), (2, 3), (4, 5), (6, 9), (16,), (17,), (10, 11, 12), (13, 14, 15)])
+
+
+def test_a_rule_left_alone_goes_to_the_definition_it_asks_first():
+    text = TAKING + 'legal(P,pass) :- true(control(P)) & ~able(P)\nable(P) :- true(left(N)) & true(hand(P,N))\nterminal :- ~able(x) & ~able(o)\n'
+    groups = [(0, 1, 8), (2, 3), (4, 5), (6, 9), (7, 16), (17, 18), (10, 11, 12), (13, 14, 15)]
+    want = sorted([(0, 1, 7, 8), (2, 3), (4, 5), (6, 9), (16, 17, 18), (10, 11, 12), (13, 14, 15)])
+    assert placed('join_turns', text, groups) == want
+    named = text.replace('~able(P)\n', 'stuck(P)\n') + 'stuck(P) :- role(P) & ~able(P)\n'     # its own definition comes along: a rule of two
+    got = placed('join_turns', named, [g if g != (7, 16) else (7, 16, 19) for g in groups])
+    assert (0, 1, 7, 8) in got and any({16, 19} <= set(g) for g in got)
+
+
+def test_two_groups_give_up_nothing_to_do_in_any_order():
+    text = TAKING + 'next(left(1)) :- does(P,rest)\nlegal(P,rest) :- true(left(1)) & role(P)\nlegal(P,nap) :- role(P) & true(left(2))\n'
+    groups = [(0, 1, 8), (2, 3), (4, 5), (6,), (7, 9, 16), (7, 17), (7, 18), (10, 11, 12), (13, 14, 15)]
+    got = set()
+    for order_of in itertools.permutations(range(4, 7)):
+        with order.scope():
+            forms = order.category_names(parse_infix(text))
+            ids = ['s%02d' % i for i in range(len(forms))]
+            found = order.join_turns(order.named_nodes(forms, ids), [frozenset(ids[i] for i in groups[k]) for k in (0, 1, 2, 3, *order_of, 7, 8)])
+        got.add(frozenset(found))
+    assert got == {frozenset(frozenset('s%02d' % i for i in g) for g in [(0, 1, 7, 8), (2, 3), (4, 5), (6,), (9, 16, 17, 18), (10, 11, 12), (13, 14, 15)])}
+
+
+@pytest.mark.parametrize('move', ['legal(P,wave) :- role(P)', 'legal(P,sleep) :- role(P) & true(night) & true(bed(P))', 'legal(P,chant) :- role(P) & true(wizard(P))'])
+def test_nothing_to_do_never_stays_with_another_move(move):
+    """Review 28: it did, where the other move reads nothing that changes, or what two groups change."""
+    text = ('role(a)\nrole(b)\ninit(turn(a))\ninit(step(1))\nsucc(1,2)\nsucc(2,3)\n%s\nlegal(P,noop) :- role(P) & ~true(turn(P))\nnext(turn(b)) :- true(turn(a))\n'
+            'next(turn(a)) :- true(turn(b))\nnext(step(N)) :- true(step(M)) & succ(M,N)\nterminal :- true(step(3))\ngoal(P,50) :- role(P)\ninit(day)\n'
+            'next(night) :- true(day)\nnext(day) :- true(night)\ninit(bed(a))\ninit(wizard(a))\nlegal(P,sell) :- true(turn(P)) & true(bed(P))\n'
+            'next(bed(P)) :- true(bed(P)) & ~does(P,sell)\n' % move)
+    nodes = normalize(parse_infix(text))
+    place = {n.node_id: n.index for n in nodes}
+    groups = [frozenset(place[s] for s in g) for g in experiments.grouping_for('lgref_v23', nodes, 0).groups]
+    assert frozenset({7, 8, 9}) in groups
+
+
+def test_the_turn_may_also_be_the_bank_s():
+    text = PAIR + 'next(control(o)) :- true(control(x))\nnext(control(bank)) :- true(control(o))\nnext(control(x)) :- true(control(bank))\nlegal(P,noop) :- role(P) & ~true(control(P))\n'
+    assert turn_rules(text)['control'][:2] == ([5, 6, 7], [8])
+    assert 'phase' not in turn_rules('role(x)\nrole(o)\nnext(phase(play)) :- true(phase(bid))\nnext(phase(bid)) :- true(phase(play))\n')
 
 
 DRAW = TAKING.replace('goal(P,100) :- true(control(P))\ngoal(P,0) :- role(P) & ~true(control(P))\n',

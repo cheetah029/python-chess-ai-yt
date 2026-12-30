@@ -2993,7 +2993,9 @@ def turn_rules(nodes):
             continue
         named = {x for n in rules for g in n.raw[2:] for t in [g[1] if g[0] == 'not' else g] if t[0] == 'role' or t[0] in tables
                  for x in t[1:]} | players
-        if not all(f[1] in named or (f[1], False) in asked for f, asked in said) or not any(f[1] in named for f, _a in said):
+        named |= {x for _f, asked in said for x, no in asked if not (no or x.startswith('?'))}      # the bank too, if its turn passes on
+        if not all(f[1] in named or (f[1], False) in asked for f, asked in said) \
+                or not any(f[1] in players or f[1].startswith('?') and f[1] in named for f, _a in said):
             continue
         idle, may = set(), set()
         for n in nodes:                                     # a move that some rule asks for does something: digging, a rest that heals
@@ -3006,6 +3008,15 @@ def turn_rules(nodes):
     return out
 
 
+def join_sets(groups, into):
+    """`groups` with each key of `into` joined to its group; what is linked is one group, in whatever order it is given."""
+    out = [set(g) for g in groups]
+    for a, b in into.items():
+        linked = [g for g in out if a <= g or b <= g]
+        out = [g for g in out if g not in linked] + [set().union(*linked)]
+    return [frozenset(g) for g in out]
+
+
 def join_turns(nodes, groups):
     """Piece 32: that the turn passes, and that the others have nothing to do meanwhile, is one rule of the game, for any number of
     players and however it is written (2026-12-29): `legal(P, noop) :- role(P) & ~true(control(P))` had counted as company for the list
@@ -3014,13 +3025,13 @@ def join_turns(nodes, groups):
     - a group of nothing but the one joins the group of nothing but the other; the list of the players, tables, and a
       move that only needs the turn do not count.
     - if only the rules that pass the turn have a group of their own, what lets the others do nothing comes to it. A single
-      rule left where it was goes to the one group that changes a fact it reads; a single statement without one keeps it.
+      rule left where it was goes to the one group with the definition it asks, or that changes a fact it reads, or stands alone.
     - with endings, all these rules leave together, unless an ending asks whose turn it is or what is allowed, or a single
       rule would be left. Both are said of any player, `role(P)`, and so "whose turn it is" had come to "a draw"."""
     by, groups, one_rule = {n.node_id: n for n in nodes}, [frozenset(g) for g in groups], _one_rule(nodes)
     beside = {s for s, n in by.items() if n.head_kind in ('role', 'fact')}
     ends, behind = {s for s, n in by.items() if n.head_kind in ('terminal', 'goal')}, _facts_behind(nodes)
-    legal = _reads_legal(nodes)
+    legal, mere = _reads_legal(nodes), _mere_names(nodes)[1]
     for name, (passes, idle, may) in sorted(turn_rules(nodes).items()):
         both = passes | idle
         for g in list(groups):
@@ -3033,17 +3044,21 @@ def join_turns(nodes, groups):
             groups = [g for g in groups if g not in alone] + [frozenset().union(*alone)]
         elif len(alone) == 1 and passes <= alone[0] and not alone[0] & idle:
             there = [g for g in groups if g & idle]         # several, if it was needed equally in each
-            now = [g for g in groups if g not in (alone[0], *there)] + [alone[0] | idle]
-            for g in there:                                 # a rule that would be left alone goes to what changes the facts it reads
-                rest = g - idle
+            now = [g for g in groups if g not in (alone[0], *there)] + [alone[0] | idle] + [g - idle for g in there]
+            into = {}
+            for rest in [g - idle for g in there]:          # what is left there, if it is a single rule: where does it belong?
+                if not one_rule(rest - beside):
+                    continue
+                others = [x for x in now if x != rest]
+                asked = {c for s in rest if by[s].raw[0] == '<=' for t in by[s].raw[2:] for c, _no in _calls(t)}
+                told = [x for x in others if any(by[s].head_kind == 'derived' and _head_name(by[s].raw) in asked for s in x if s in by)]
                 reads = set().union(*(behind(by[s]) for s in rest)) - {name}
-                home = [x for x in now if any(s in by and by[s].raw[0] == '<=' and by[s].raw[1][0] == 'next'
-                                              and _head_name(by[s].raw[1][1]) in reads for s in x)] if one_rule(rest - beside) else []
-                if len(home) != 1 and len(rest - beside) == 1:
-                    break                                   # there is no such group, or no telling which
-                now = [x for x in now if len(home) != 1 or x != home[0]] + [rest.union(*home) if len(home) == 1 else rest]
-            else:
-                groups = now if there else groups
+                made = [x for x in others if any(s in by and by[s].raw[0] == '<=' and by[s].raw[1][0] == 'next'
+                                                 and _head_name(by[s].raw[1][1]) in reads for s in x)]
+                home = told if len(told) == 1 and len(rest - beside - mere) == 1 else made
+                if len(home) == 1:                          # with several there is no telling which: a rule may stand alone
+                    into[rest] = home[0]
+            groups = join_sets(now, into) if there else groups
     return groups
 
 
