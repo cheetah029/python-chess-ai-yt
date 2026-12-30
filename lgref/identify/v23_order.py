@@ -2696,6 +2696,113 @@ def range_tables(nodes):
     return out
 
 
+def _until(node, defs):
+    """What ends the fact this `next` rule sets, if the rule only keeps it: the helpers it denies. None for any other rule. A
+    condition may stand in a helper with one rule, if the fact names no variable."""
+    said, goals = node.raw[1][1], list(node.raw[2:])
+    if ('true', said) not in goals and not any(x.startswith('?') for x in ([said] if isinstance(said, str) else said[1:])
+                                               if isinstance(x, str)):
+        for g in node.raw[2:]:
+            of = defs.get(_head_name(('<=', g)), ()) if g[0] != 'not' else ()
+            if len(of) == 1 and ('true', said) in of[0].raw[2:]:
+                goals = [x for x in goals if x != g] + list(of[0].raw[2:])
+    if ('true', said) not in goals:
+        return None
+    return frozenset(_head_name(('<=', g[1])) for g in goals if g[0] == 'not')
+
+
+def one_per_memory(view, groups):
+    """What the game remembers is one rule for each fact (the user, 2026-12-30): a group that does nothing but keep several facts is
+    one group for each of them, with the helpers it uses. That the boulder rests after it moved, where it stood before, and
+    that it has not moved yet can each be changed alone, as whether a queen is royal and what she moves like. Facts stay together
+    if a rule for one asks for the other, also through a helper, and so do facts that nothing sets and that the same things
+    end: that the boulder has not moved, and that it stands between the squares. A fact left with one rule brings the rules that set it,
+if they stand in one other group and leave no single rule there. Not a group about a move, one with a rule that keeps no
+    fact, or one that would leave a single rule alone."""
+    by, groups = {n.node_id: n for n in view}, [frozenset(g) for g in groups]
+    behind, one_rule, users = _facts_behind(view), _one_rule(view), users_in(view)
+    sets, defs = {n.node_id: fluent(n) for n in view if n.raw[0] == '<='}, collections.defaultdict(set)
+    rules, said = collections.defaultdict(set), collections.defaultdict(list)
+    for n in view:
+        if n.head_kind == 'derived':
+            defs[n.head_predicate].add(n.node_id)
+        said[_head_name(getattr(n, 'original_raw', n.raw))].append(n)     # also a helper read as a `next` rule
+        if sets.get(n.node_id):
+            rules[sets[n.node_id]].add(n.node_id)
+    for g in list(groups):
+        if not all(s in by for s in g):
+            continue
+        kept = {s for s in g if sets.get(s)}
+        names, helpers = {sets[s] for s in kept}, g - kept
+        ends = {f: {_until(by[s], said) for s in rules[f]} for f in names}
+        if len(names) < 2 or any(by[s].head_kind != 'derived' or not users[s] & g for s in helpers) \
+                or any(by[s].actions_read and _reads_move_plainly(by[s]) for s in kept) \
+                or not any(_until(by[s], said) is not None for s in kept):
+            continue
+        part = {f: {f} for f in names}
+
+        def join(a, b):
+            both = part[a] | part[b]
+            for f in both:
+                part[f] = both
+        for s in kept:
+            for f in behind(by[s]) & names:
+                join(sets[s], f)
+        for a, b in itertools.combinations(sorted(names), 2):
+            if ends[a] == ends[b] and len(ends[a]) == 1 and None not in ends[a] and ends[a] != {frozenset()}:
+                join(a, b)
+        parts = {frozenset(p): None for p in part.values()}
+        if len(parts) < 2:
+            continue
+        pieces = []
+        for of in sorted(parts, key=sorted):
+            piece, todo = set(), [s for s in kept if sets[s] in of]
+            while todo:
+                s = todo.pop()
+                if s not in piece:
+                    piece.add(s)
+                    todo += [d for name in by[s].body_predicates for d in defs.get(name, ()) if d in g]
+            pieces.append((of, piece))
+        rest = [q for q in groups if q != g]
+        for of, piece in pieces:
+            there = [k for k, q in enumerate(rest) if any(sets.get(s) in of for s in q)]
+            if len(piece & kept) == 1 and len(there) == 1:
+                go = {s for s in rest[there[0]] if sets.get(s) in of}
+                left = rest[there[0]] - go
+                if left and not one_rule(left):
+                    piece |= go
+                    rest[there[0]] = left
+        if any(len(piece) == 1 for _of, piece in pieces):
+            continue
+        groups = rest + [frozenset(piece) for _of, piece in pieces]
+    return groups
+
+
+def records_home(view, groups):
+    """A fact that is recorded alike by most moves is one rule (the user, 2026-12-30): a rule that sets it in the group of one move goes to
+    the group that has more than half of its rules, if it asks for the same facts as a rule there. Which pieces were captured is
+    noted by every move that captures, also by the boulder's. A queen that is promoted and gets a new form is another matter: the
+    form comes from the move, not from what she was. Not from the group that keeps the fact to a group about a move."""
+    groups, rules = [frozenset(g) for g in groups], collections.defaultdict(list)
+    for n in view:
+        if n.raw[0] == '<=' and fluent(n):
+            rules[fluent(n)].append(n)
+    moves = []
+    allowed = {n.node_id for n in view if n.head_kind == 'legal'}
+    for f, those in rules.items():
+        ids = {n.node_id for n in those}
+        home = [k for k, g in enumerate(groups) if 2 * len(ids & g) > len(ids)]
+        if len(home) != 1 or ids <= groups[home[0]] or groups[home[0]] & allowed:
+            continue
+        asks = {n.node_id: frozenset(x for x, _no in _states_read(n.raw[2:])) - {f} for n in those}
+        alike = {asks[s] for s in ids & groups[home[0]]} - {frozenset()}
+        for g in groups:
+            go = {s for s in ids & g if asks[s] in alike}
+            if go and g is not groups[home[0]]:
+                moves.append((go, home[0]))
+    return moved(groups, moves, _one_rule(view))
+
+
 def lone_records(nodes, groups):
     """Piece 26: a `next` rule alone in its group, whose fluent only one group reads, joins that group: "remember the last
     move" belongs with "no move may be repeated", also if that is a single statement so far. The other way round, a lone
@@ -2957,6 +3064,49 @@ def _moves_asked(term):
 def _who(rule):
     """The players a rule is about: the first argument of `legal` or `goal` in its head, of `does` and `role` in its conditions."""
     return {t[1] for t in rule[1:] if isinstance(t, tuple) and len(t) > 1 and t[0] in ('legal', 'goal', 'does', 'role')}
+
+
+def own_copies(grouping, nodes):
+    """`grouping` in which a definition that repeats another word for word stands with its own users, if one other group holds them
+    all (the user, 2026-12-30). While the groups are made the two are read as one, so both stood where the users of both
+    wanted them: what a knight jumped over beside "is there an enemy", which many rules ask. A group keeps a statement that is
+    no copy, and the experiments still take the copies for one (`info['twins']`)."""
+    from lgref.identify.v2 import Candidate
+    twins, by = grouping.info.get('twins') or {}, {n.node_id: n for n in nodes}
+    defs, users, alike = collections.defaultdict(set), users_in(nodes), collections.defaultdict(set)
+    for n in nodes:
+        if n.head_kind in ('derived', 'fact'):
+            defs[_head_name(n.raw)].add(n.node_id)
+    for a, b in twins.items():
+        alike[b] |= {a, b}
+    whole = {s: of for of in alike.values() for s in of}
+    groups, moves = [frozenset(g) for g in grouping.groups], []
+    for name, d in defs.items():
+        if not all(s in whole for s in d):
+            continue
+        asked = set().union(*(users[s] for s in d)) - d
+        here = [g for g in groups if d <= g and all((whole[s] - d) & g for s in d)]
+        to = [k for k, g in enumerate(groups) if asked and asked <= g]
+        if len(here) == 1 and len(to) == 1 and groups[to[0]] != here[0] and sum(1 for g in groups if g & d) == 1:
+            moves.append((d, to[0]))
+    into = {}
+    for old, new in zip(groups, _after(groups, made(groups, moves))):
+        into[old] = frozenset(new)
+    if all(a == b for a, b in into.items()) or not all(into.values()):
+        return grouping
+
+    def put(x):
+        return type(x)(into[frozenset(x)]) if frozenset(x) in into else x
+    grouping.groups = [put(g) for g in grouping.groups]
+    if hasattr(grouping, 'core'):
+        grouping.core = [put(g) for g in grouping.core]
+    if hasattr(grouping, 'candidates'):
+        grouping.candidates = [Candidate(put(c.core | c.shared), (), c.level, c.context) if c.level == 'display'
+                               and frozenset(c.core | c.shared) in into else c for c in grouping.candidates]
+        level = grouping.contexts[-1] if grouping.contexts else []
+        if level and all(frozenset(a | b) in into for a, b in level):
+            grouping.contexts[-1] = [(put(a | b), frozenset()) for a, b in level]
+    return grouping
 
 
 def shared_helpers(grouping, nodes):
