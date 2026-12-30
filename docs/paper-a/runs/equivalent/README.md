@@ -221,12 +221,12 @@ called mixed). **The final groupings were not read as a whole once more.**
 - `one_state`, `turn_records` and `fitting` rest on Royal Chess alone.
 - Royal Chess: eight conditions that only repeat what a variable can be, left out: 3 of 70 groups change.
 - othello4 `table_distinct` -.054 against V2.2: traced (two rules leave the placing rule), not repaired.
-- Over all rewordings by meaning V2.0's mean is as high as V2.3's (.9881, .9879); V2.3 is better in 46 games and worse in 28. V2.0 is better at `fold_table` above all. A mean near 1 says only that a version
+- Over all rewordings by meaning V2.0's mean is as high as V2.3's (.9881, .9889); V2.3 is better in 48 games and worse in 24. V2.0 is better at `fold_table` above all. A mean near 1 says only that a version
   groups the two texts alike, not that the groups are good: V2.0 loses the rule removal 16 to 60.
 
 ## The final table
 
-One complete run on one commit, f441b92: 20 rewordings of form, five seeds, and the rewordings by meaning, seed 0. Written by `tools/plan/equivalent/table.py` from
+One complete run on one commit, 452e8f8c: 20 rewordings of form, five seeds, and the rewordings by meaning, seed 0. Written by `tools/plan/equivalent/table.py` from
 `rows.json`. Of the seventeen rewordings by meaning, `drop_ranges` finds nothing to do in the development games, so sixteen are listed. Earlier tables of these two
 days were put together from partial runs, and one loss was hidden so for some hours (light_cycles_3p `inline`).
 
@@ -234,11 +234,11 @@ days were put together from partial runs, and one loss was hidden so for some ho
 292 no clear difference, 8 clearly worse, mean .9946 and .9943. Against the older versions there: V2.2 192 / 114 / 0 (+.0771), C3F 85 / 221 / 0 (+.0270), 12k 85 / 221 / 0 (+.0269);
 5f116e0 had 192 / 114 / 0, 87 / 219 / 0 and 87 / 219 / 0. "Clearly" is the rule of the experiments; the table below counts every difference.
 
-V2.3 at f441b92 against 5f116e0, mean of seeds 0 to 4
+V2.3 at 452e8f8c against 5f116e0, mean of seeds 0 to 4
 
 | Rewording | better | same | worse | V2.3 | committed |
 |---|---|---|---|---|---|
-| case_split | 2 | 14 | 2 | 0.9857 | 0.9858 |
+| case_split | 2 | 14 | 2 | 0.9853 | 0.9858 |
 | duplicate | 0 | 18 | 0 | 1.0000 | 1.0000 |
 | extract | 1 | 16 | 1 | 0.9984 | 0.9981 |
 | fold_table | 12 | 5 | 1 | 0.9590 | 0.9359 |
@@ -258,7 +258,7 @@ V2.3 at f441b92 against 5f116e0, mean of seeds 0 to 4
 | successor_block | 0 | 18 | 0 | 1.0000 | 1.0000 |
 | successor_relation | 1 | 16 | 1 | 0.9997 | 0.9997 |
 | unfold_cases | 4 | 9 | 5 | 0.9453 | 0.9389 |
-| all | 35 | 308 | 17 | 0.9930 | 0.9905 |
+| all | 35 | 308 | 17 | 0.9929 | 0.9905 |
 
 Rewordings by meaning, seed 0 (better/same/worse for V2.3)
 
@@ -277,7 +277,7 @@ Rewordings by meaning, seed 0 (better/same/worse for V2.3)
 | spread_keep | 3 | 0.9837 | 0.9784 | 0.9683 | 0.9940 | 3/0/0 | 1/1/1 | 0/1/2 |
 | table_distinct | 7 | 0.9765 | 0.9634 | 0.9620 | 0.9915 | 6/0/1 | 6/0/1 | 2/3/2 |
 | touch_keep | 3 | 1.0000 | 0.9723 | 0.9398 | 0.9838 | 1/2/0 | 2/1/0 | 3/0/0 |
-| turn_denied | 10 | 0.9915 | 0.9213 | 0.9090 | 0.9906 | 10/0/0 | 10/0/0 | 2/6/2 |
-| turn_table | 10 | 0.9969 | 0.9319 | 0.9190 | 0.9933 | 10/0/0 | 10/0/0 | 2/7/1 |
-| value_facts | 17 | 0.9676 | 0.8979 | 0.8548 | 0.9584 | 13/3/1 | 16/1/0 | 9/2/6 |
-| all | 157 | 0.9879 | 0.9520 | 0.9364 | 0.9881 | 97/52/8 | 109/44/4 | 46/83/28 |
+| turn_denied | 10 | 1.0000 | 0.9213 | 0.9090 | 0.9906 | 10/0/0 | 10/0/0 | 3/7/0 |
+| turn_table | 10 | 1.0000 | 0.9319 | 0.9190 | 0.9933 | 10/0/0 | 10/0/0 | 2/8/0 |
+| value_facts | 17 | 0.9695 | 0.8979 | 0.8548 | 0.9584 | 13/3/1 | 16/1/0 | 10/2/5 |
+| all | 157 | 0.9889 | 0.9520 | 0.9364 | 0.9881 | 97/52/8 | 109/44/4 | 48/85/24 |
