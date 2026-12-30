@@ -411,6 +411,26 @@ next(on) :- true(on)
     assert _two(text, [{0, 1, 2}, {3}, {4, 5}, {6, 7, 8}]) == [[0, 1], [2, 4, 5], [3], [6, 7, 8]]
 
 
+def test_a_helper_asked_together_with_its_neighbour_is_no_stranger():
+    """A capture asks whether the square is occupied and what moved: `occupied` stays beside `moved`, and does not go to the moves.
+    Without that second question, or if the place it goes to has no rule of its own, it goes."""
+    text = """
+moved(X,Y) :- does(P,move(X,Y))
+occupied(X) :- true(at(X,P))
+next(tired(Y)) :- moved(X,Y) & true(on)
+legal(P,move(X,Y)) :- free(P,X,Y)
+free(P,X,Y) :- true(at(X,P)) & near(X,Y) & ~occupied(Y)
+capture :- moved(X,Y) & occupied(Y)
+next(calm(0)) :- capture
+next(calm(M)) :- true(calm(N)) & after(N,M) & ~capture
+"""
+    groups = [{0, 1, 2}, {3, 4}, {5, 6, 7}]
+    assert _two(text, groups) == sorted(sorted(g) for g in groups)
+    gone = text.replace('capture :- moved(X,Y) & occupied(Y)', 'capture :- does(P,move(X,Y)) & occupied(Y)')
+    assert _two(gone, groups) == [[0, 2], [1, 3, 4], [5, 6, 7]]
+    assert _two(text, [{0, 1, 2}, {3}, {4}, {5, 6, 7}]) == [[0, 2], [1, 4], [3], [5, 6, 7]]
+
+
 # --- review 35 (2026-12-30): valid games in which the first form of these steps went wrong ---------------
 
 STONES = """

@@ -3011,9 +3011,10 @@ def shared_by_two(view, groups):
     """A helper that nothing in its group uses, and that two other groups use equally often, does not stay where it happens to stand
     (2026-12-30): with two statements or more, its own parts counted but no mere name, it is a group of its own, as a table two
     rules need is (`strangers_home`); a single one goes to the smaller of the two, helpers not counted, of which it is the larger
-    part. What a pawn may become stood with the record of captured pieces; promoting and promoting by manipulation both ask for it. What only it uses goes along. If the two are equally
-    large it stays, as it does if a single statement would be left, if it uses a helper there that others need too, or if it has
-    no arguments and reads what its group records."""
+    part. What a pawn may become stood with the record of captured pieces; promoting and promoting by manipulation both ask for it.
+    What only it uses goes along. If the two are equally large it stays, as it does if a single statement would be left, if it uses
+    a helper there that others need too, if it has no arguments and reads what its group records, or if a statement asks it together
+    with another definition of its group (a capture asks `occupied` and `moved`) and the smaller of the two has a rule of its own."""
     groups, by = [frozenset(g) for g in groups], {n.node_id: n for n in view}
     helpers, mere = set().union(*carried(view).values()), _mere_names(view)[1]
     defs, users, asks = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
@@ -3048,8 +3049,10 @@ def shared_by_two(view, groups):
             # a condition written as a helper of its own must not make a group larger
             size = {k: sum(_head_name(getattr(by[s], 'original_raw', by[s].raw)) in ('next', 'legal', 'goal', 'terminal', 'init', 'sees')
                            for s in groups[k] if s in by) for k in there}
-            if size[there[0]] != size[there[1]]:
-                moves.append((frozenset(d), min(there, key=size.get)))
+            to, beside = min(there, key=size.get), {c for c in defs if defs[c] & groups[home[0]] - d}
+            # what asks it asks its neighbour too: no stranger there, and only a group without a rule of its own takes it
+            if size[there[0]] != size[there[1]] and not (size[to] and any(asks[u] & beside for u in asking)):
+                moves.append((frozenset(d), to))
     for d in alone:                                          # an empty place for each, so that all go at once
         groups.append(frozenset())
         moves.append((d, len(groups) - 1))
