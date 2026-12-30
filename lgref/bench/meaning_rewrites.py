@@ -745,15 +745,18 @@ def turn_by_noop(forms, _reach):
             yield out, prov, _same, _same
 
 
-def each_value(forms, reach):
-    """Rules that ask what was moved, written out for each value: `does(P, take(K))` -> `does(P, take(1))` and `does(P, take(2))`."""
-    out, prov = [], {}
+def each_value(forms, _reach):
+    """Rules that ask what was moved, written out for each value: `does(P, take(K))` -> `does(P, take(1))` and `does(P, take(2))`. The
+    values are all that the rules allow, not those that were seen: in homestead cloth can be sold, though nobody did in the
+    games played, and a text without it is another game (2026-12-30). Where the rules prove no list, nothing is written out."""
+    from lgref.identify.v23_order import values_of
+    out, prov, proved = [], {}, values_of(forms)
     for i, form in enumerate(forms):
         pick = None
         for g in _body(form) if _is_rule(form) else ():
             if _name(g) == 'does' and isinstance(g[2], tuple):
-                seen = reach.get(('#' + g[2][0], len(g[2]) - 1), {})
-                pick = pick or next(((x, sorted(seen[k])) for k, x in enumerate(g[2][1:], 1) if _is_var(x) and 2 <= len(seen.get(k, ())) <= VALUES), None)
+                may = {k: proved.get(('move', g[2][0], len(g[2]), k), ()) for k in range(1, len(g[2]))}
+                pick = pick or next(((x, sorted(may[k])) for k, x in enumerate(g[2][1:], 1) if _is_var(x) and 2 <= len(may[k]) <= VALUES), None)
         _with(out, prov, [form] if pick is None else [
             _rule(_put(_head(form), {pick[0]: v}), [_put(g, {pick[0]: v}) for g in _body(form)]) for v in pick[1]], {i})
     if len(forms) < len(out) <= 3 * len(forms):

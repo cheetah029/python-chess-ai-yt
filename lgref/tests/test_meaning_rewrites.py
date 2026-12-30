@@ -250,3 +250,12 @@ def test_a_held_out_game_is_refused_before_the_final_run(monkeypatch):
     monkeypatch.delenv(heldout_guard.ENV, raising=False)
     with pytest.raises(heldout_guard.HeldOutGame):
         M.meaning_rows(catalog.in_split('heldout')[0], ['lgref_v23'], names=['fold_table', 'value_facts', 'reverse_facts', 'split_keep'], walks=1, states=3)
+
+
+def test_every_value_a_move_may_have_is_written_out():
+    """Also one that no game played has: LAMP with a third square that can only be marked last."""
+    text = LAMP.replace('sq(2)\n', 'sq(2)\nsq(3)\n').replace('init(cell(2,b))\n', 'init(cell(2,b))\ninit(cell(3,b))\n')
+    made = M.make('each_value', text, played(text)[:1])
+    assert [t for t in said(made) if t.startswith('hit(')] == ['hit(%d) :- does(P,mark(%d))' % (k, k) for k in (1, 2, 3)]
+    forms = parse_infix('role(p)\nlegal(p,go(X)) :- role(p) & far(Y)\nnext(at(X)) :- does(p,go(X))\n')
+    assert list(M.each_value(forms, {})) == []              # nothing says what X can be
