@@ -254,3 +254,70 @@ role(white)
     assert _numbers(v23_order.endings_again(view, alone), ids) == _numbers(alone, ids)
     apart = [{ids[i] for i in (0, 1, 2, 3)}, {ids[5], ids[6]}, {ids[4]}]                     # the definition is with neither
     assert _numbers(v23_order.endings_again(view, apart), ids) == _numbers(apart, ids)
+
+
+RACE = """
+lands(P) :- target(P,X)
+crash(P) :- does(P,move(D)) & ~lands(P)
+next(at(P,X)) :- target(P,X) & ~crash(P)
+target(P,Y) :- does(P,move(D)) & true(at(P,X)) & step(D,X,Y)
+crash(P) :- target(P,X) & true(wall(X))
+crash(P) :- target(P,X) & target(Q,X) & distinct(P,Q)
+next(wall(X)) :- target(P,X) & ~crash(P)
+next(fell(P)) :- crash(P)
+goal(P,0) :- true(fell(P))
+"""
+
+
+def _home(text, groups):
+    view, ids = _view(text)
+    return _numbers(v23_order.definition_home(view, [{ids[i] for i in g} for g in groups]), ids)
+
+
+def test_a_definition_comes_together_where_most_of_it_is():
+    """light_cycles_3p: leaving the board is one more way to crash; `lands`, which only that rule uses, goes along."""
+    assert _home(RACE, [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]) == [[0, 1, 4, 5, 6], [2, 3], [7, 8]]
+
+
+def test_a_helper_others_use_stays_behind():
+    text = RACE.replace('next(at(P,X)) :- target(P,X) & ~crash(P)', 'next(at(P,X)) :- target(P,X) & lands(P)')
+    assert _home(text, [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]) == [[0, 2, 3], [1, 4, 5, 6], [7, 8]]
+
+
+def test_a_definition_that_is_only_denied_stays_split():
+    """`changed` is the bookkeeping of each move, not one rule of the game."""
+    groups = [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]
+    text = RACE.replace('next(fell(P)) :- crash(P)', 'next(fell(P)) :- true(fell(P))')
+    assert _home(text, groups) == sorted(sorted(g) for g in groups)
+
+
+def test_no_single_rule_is_left_by_a_definition():
+    groups = [{0, 1, 2}, {3, 4, 5, 6}, {7, 8}]
+    assert _home(RACE, groups) == sorted(sorted(g) for g in groups)
+
+
+def test_a_rule_shown_in_two_groups_keeps_the_definition_where_it_is():
+    groups = [{0, 1, 2, 3}, {1, 4, 5, 6}, {7, 8}]
+    assert _home(RACE, groups) == sorted(sorted(g) for g in groups)
+
+
+TRICK = """
+legal(P,play(C)) :- true(hand(P,C))
+next(hand(P,C)) :- true(hand(P,C)) & ~does(P,play(C))
+inplay(P,C) :- does(P,play(C))
+inplay(P,C) :- true(played(P,C))
+beaten(P) :- inplay(P,C) & inplay(Q,D) & higher(D,C)
+winner(P) :- inplay(P,C) & ~beaten(P)
+next(led(P)) :- winner(P)
+"""
+
+
+def test_halves_come_together_where_all_uses_are():
+    """tricks_mini: the card being played and the cards on the table are both in play; only who wins the trick asks."""
+    assert _home(TRICK, [{0, 1, 2}, {3, 4, 5}, {6}]) == [[0, 1], [2, 3, 4, 5], [6]]
+
+
+def test_halves_stay_if_another_group_asks_too():
+    groups = [{0, 1, 2}, {3, 4, 5}, {6}]
+    text = TRICK.replace('next(led(P)) :- winner(P)', 'next(led(P)) :- winner(P) & inplay(P,C)')
+    assert _home(text, groups) == sorted(sorted(g) for g in groups)

@@ -2891,6 +2891,43 @@ def bans_apart(view, groups):
     return groups
 
 
+def definition_home(view, groups):
+    """A definition split between groups comes together (2026-12-30): its rules go to the group that holds more than half of them, or
+    else to the one that holds a rule of it and every statement that uses it. "You crash when you leave the board" stood with the
+    move, the two other ways to crash with the trails. With them go the helpers that only they use. Not a helper that is only ever
+    denied (`changed`, the bookkeeping of each move), nor one with a rule shown in two groups; and not if a single rule would be left."""
+    groups, one_rule = [frozenset(g) for g in groups], _one_rule(view)
+    defs, users, asked = collections.defaultdict(set), collections.defaultdict(set), set()
+    for n in view:
+        name = _head_name(n.raw) if n.head_kind == 'derived' else None
+        if name:
+            defs[name].add(n.node_id)
+        for c, no in (x for t in n.raw[2:] for x in _calls(t)) if n.raw[0] == '<=' else ():
+            if c != name:
+                users[c].add(n.node_id)
+                if not no:
+                    asked.add(c)
+    facts = {_head_name(n.raw) for n in view if n.raw[0] != '<='}
+    moves = []
+    for name in sorted(set(defs) & asked - facts):
+        parts = [(k, g & defs[name]) for k, g in enumerate(groups) if g & defs[name]]
+        if len(parts) < 2 or sum(len(part) for _k, part in parts) != len(defs[name]):
+            continue
+        to = [k for k, part in parts if 2 * len(part) > len(defs[name])] or [
+            k for k, _part in parts if users[name] <= groups[k]]
+        if len(to) != 1:
+            continue
+        for k, part in parts:
+            if k != to[0]:
+                go, more = set(part), True
+                while more:
+                    more = set().union(*(d for c, d in defs.items() if d <= groups[k] and not d <= go
+                                         and c not in facts and users[c] and users[c] <= go))
+                    go |= more
+                moves.append((frozenset(go), to[0]))
+    return moved(groups, moves, one_rule)
+
+
 def endings_again(view, groups):
     """The last part of `join_endings` once more, after the helpers have found their places (2026-12-30): the endings of a group go
     to the one other group with endings that holds the definition both rest on. "The game ends when someone has lost" stood with
