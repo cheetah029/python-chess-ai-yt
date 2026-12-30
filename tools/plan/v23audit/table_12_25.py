@@ -398,6 +398,58 @@ ITEMS = [
         '1': s(MANY)}),
     (O, 'elif len(alone) == 1 and passes <= alone[0] and not alone[0] & idle:', {
         '1': s(ONE)}),
+    (O, "return {t[1] for t in rule[1:] if isinstance(t, tuple) and len(t) > 1 and t[0] in ('legal', 'goal', 'does', 'role')}", {
+        '1': s(FORM)}),
+    (O, "both = {n.node_id for n in nodes if n.head_kind == 'derived' and count[n.node_id] > 1}", {
+        '1': s('in two groups or more')}),
+    (O, "if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2 and g[1][1] in _who(n.raw)}", {
+        '2': s('a fact with one argument, the player')}),
+    (O, "if n.head_kind == 'legal' and n.raw[0] == '<=' and len(n.raw[1]) == 3:", {
+        '3': s(FORM)}),
+    (O, 'if len(moves) < 2:', {
+        '2': s('a single move has nothing to be parted from')}),
+    (O, 'if set(seen) != rest - beside or any(k > 1 and s not in inline for s, k in seen.items()):', {
+        '1': s('used by two moves or more')}),
+    (O, 'return parts + ([rest & beside] if rest & beside else []) if len(parts) > 1 else [rest]', {
+        '1': s('nothing was parted')}),
+    (O, "inline = {n.node_id for n in nodes if n.head_kind == 'derived' and rules[_head_name(n.raw)] == 1 and _head_name(n.raw) not in needed}", {
+        '1': s('a helper of one rule: with two it is a choice between them and cannot stand in one rule')}),
+    (O, 'home = told if len(told) == 1 else made', {
+        '1': s(ONE)}),
+    (O, 'if len(home) == 1:', {
+        '1': s(ONE)}),
+    (O, 'facts[OTHER, 2] = {-1: tuple(players), -2: tuple(players[::-1])}', {
+        '2': s('a table with two arguments')}),
+    (O, "players = tuple(sorted({f[1] for f in forms if f[0] == 'role' and len(f) == 2 and isinstance(f[1], str)}))", {
+        '2': s(FORM)}),
+    (O, 'if len(players) != 2:', {
+        '2': s('the other player: there are exactly two')}),
+    (O, 'if not isinstance(head, tuple) or len(head) != 2 or not all(isinstance(x, str) for x in head):', {
+        '2': s('a fact with one argument, the player')}),
+    (O, 'if set(about) & set().union(*(_variables(g, set()) for g in free)) or len(about) > 4 \\', {
+        '4': part2('o_turn_by_table')}),
+    (O, 'return len(g[1]) == 2 and put.get(g[1][1], g[1][1]) == has', {
+        '2': s('a fact with one argument, the player')}),
+    (O, "return said[0] in players if g[0] == 'role' else len(said) == 2 and said[0] != said[1]", {
+        '2': s('a table with two arguments, or `distinct`')}),
+    (O, "if len(start[name]) != 1 or start[name][0][0] != 'init' or len(start[name][0][1]) != 2 or start[name][0][1][1] not in players:", {
+        '2': s('a fact with one argument, the player')}),
+    (O, 'if not players or len(tables) > 1 or not any(', {
+        '1': s(ONE)}),
+    (O, "return g[0] == 'true' and _head_name(g[1]) in turns and isinstance(g[1], tuple) and len(g[1]) == 2", {
+        '2': s('a fact with one argument, the player')}),
+    (O, 'who, has = denied[0][1][1][1], _cases(1)[0]', {
+        '1': s('one new variable')}),
+    (O, 'elif len(said) == 1 and not denied and len(apart) == 1 and said[0][1][1] in apart[0][1:] and len(set(apart[0][1:])) == 2:', {
+        '2': s('two different terms')}),
+    (O, 'if len(tables) != 1:', {
+        '1': s(ONE)}),
+    (O, 'rule = _put(forms[first], dict(zip(players, _cases(2))))', {
+        '2': s('one variable for each player')}),
+    (O, 'inside = [x for x in _cases(2) if x not in _variables(rule[1], set())] or [_cases(2)[0]]', {
+        '2': s('one variable for each player')}),
+    (O, 'out[first] = rule + ((tables[0], inside[0], next(x for x in _cases(2) if x != inside[0])),)', {
+        '2': s('one variable for each player')}),
 ]
 
 

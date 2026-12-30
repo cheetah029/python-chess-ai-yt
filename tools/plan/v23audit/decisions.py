@@ -67,7 +67,7 @@ TABLE = {
     'lgref/bench/methods.py:899:True': (N, "V2.2's round 5 and pure-only rules are on (set-aside path)", '',
                                         D22 + '## Amendment 8'),
     'lgref/bench/methods.py:900:True': (N, "V2.2's round 6 is on (set-aside path)", '', D22 + '## Amendment 9'),
-    'lgref/bench/methods.py:1498:0': (S, SEED, '', ''),
+    'lgref/bench/methods.py:1502:0': (S, SEED, '', ''),
     # ---- lgref/identify/clauses.py
     'lgref/identify/clauses.py:83': (S, ARITY + ' (knows/2, knows/3)', '', ''),
     'lgref/identify/clauses.py:156:2': (S, ARITY + ' (a rule has a head and a body)', '', ''),
@@ -575,9 +575,9 @@ NODE_LINES = {
     'lgref/identify/louvain.py:37': ('structural', "networkx's step, unchanged: a node moves only where the gain is larger, neighbours in the graph's order"),
     'lgref/identify/louvain.py:39': ('structural', "networkx's step, unchanged: a node moves only where the gain is larger, neighbours in the graph's order"),
     'lgref/identify/louvain.py:78': ('structural', "networkx's stopping rule, unchanged; its threshold is varied"),
-    'lgref/bench/methods.py:1329': ('structural', 'one set of equal statements for each original; only asked whether any of '
+    'lgref/bench/methods.py:1333': ('structural', 'one set of equal statements for each original; only asked whether any of '
                                     'them qualifies, so their order does not matter'),
-    'lgref/bench/methods.py:1340': ('part of', 'choice:o_within_their_user'),
+    'lgref/bench/methods.py:1344': ('part of', 'choice:o_within_their_user'),
     'lgref/identify/cluster.py:515': ('structural', 'fills a set from every statement: no order'),
     'lgref/identify/v2.py:694': ('part of', 'choice:o_parts_floor'),
     'lgref/identify/v23.py:494': _IDX,

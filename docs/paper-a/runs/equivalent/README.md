@@ -51,8 +51,8 @@ Final groups that change when one rule is written in another way (the committed 
 
 The committed version was more fragile than had been known. Three causes were found: the chains of the consensus; a
 fluent that is "infrastructure" from 8 % of the statements on (`control` has 59 readers under a limit of 61, and two more take
-1,261 links away); and helpers that made large groups again. The second is NOT solved: the turn rules as cases
-still change 17 groups.
+1,261 links away); and helpers that made large groups again. The second was not solved by calming the
+clustering (17 groups still changed); it was solved by reading the rules alike, see "The turn in a large game".
 
 ## The shares in `turn_records` and `one_state`
 
@@ -72,7 +72,9 @@ and more than 0 to 3 helpers. On the 18 development games no value changes anyth
 **The numbers in `join_turns` and `whole_endings`** were varied in the same way on the 18 development games in every rewording by meaning, the eight new games and Royal Chess: how many statements must stay
 with the endings when the turn rules leave them (more than 0, 1, 2, 3; in use: 1), of how many rules a helper of the endings may consist (1, 2, 3, any; in use: 1), how many groups of endings must be left (2, 3, any; in use: 2) and how many
 endings one of them may have (none, 1, 2, 3, any; in use: 1). Only "more than 3" changes anything, in othello4 `turn_denied`. So these games cannot choose the numbers; they are the narrowest that do what the step is for, on the hand-made games of the
-tests. If "nothing to do" could leave a single rule behind, the two calls for othello4 would come out differently in 9 of its texts.
+tests. The numbers of the last step were varied too. How many variables a turn change may have for the proof (`one_has_the_turn`; in use: 4):
+2, 3 and 6 give the same, 1 is too few everywhere. The share below which rules for each player are read as one (`FEW`, .025) for this step alone: 0, .01, .02 and .03 give the same, .05 changes othello4 `value_facts`, .1 the originals of
+breakthrough, breakthrough5 and othello4.
 
 ## Whose turn it is
 
@@ -84,13 +86,13 @@ two rewordings were added first, `turn_denied` and `turn_table` (ten games have 
 
 | V2.3 at b407c61 | V2.3 now | 5f116e0 | V2.2 | V2.1 | V2.0 |
 |---|---|---|---|---|---|
-| .9641 | .9942 | .9475 | .9266 | .9140 | .9919 |
+| .9641 | 1.0000 | .9475 | .9266 | .9140 | .9919 |
 
-A group of one statement: before in 2 of 20 cells, now in none; V2.0 in 20 of 20. Not exact now: othello4 (.969 twice) and corridor `turn_denied` (.946),
-where the turn change is a single rule that has nothing to stand with but the players.
+A group of one statement: at b407c61 in 2 of 20 cells, now in 1, V2.0 in 20 of 20. The one is corridor's turn change written as one rule: it stands alone in the original too, there as two statements, since corridor has no
+"nothing to do".
 
-The eight new games, mean F1 against their authors' keys, five seeds: 5f116e0 .5802, now .5843. Lower: springdash -.012 and kilnyard -.007, where the table of the two players
-stands alone, as it does in othello4 in every version (several rules share it); wellbeds -.001. A rule that sends the table to the turn change was refused: its place would then
+The eight new games, mean F1 against their authors' keys, five seeds: 5f116e0 .5802, now .5832. Lower: springdash -.012 and kilnyard -.007, where the table of the two players
+stands alone, as it does in othello4 in every version (several rules share it); wellbeds -.023 (see "The turn in a large game"). A rule that sends the table to the turn change was refused: its place would then
 depend on how the turn change is written. These games have been development evidence since they were first used so.
 
 **Two reviews and any number of players.** The first form of the step went by where the rules stood. Review 25 showed that it joined a fire that breaks out with a move
@@ -101,24 +103,61 @@ games (`race`, `mark`, `hand`, `pile_last`) with 2, 3 and 4 players, the turn in
 112 in all: the turn is one group in each, and the rest is grouped alike (one of them is in the tests). In about 80 random games of the reviewer the step makes the grouping depend less on the
 wording in about 14 and more in one, which has two separate turn facts.
 
-Not seen: a turn told through helpers, two separate turns, a turn that something else decides (that is a rule of its own). Not exact: games whose only move has no effect, and two-player
-games with a move that has an effect off turn where the turn passes by `~true(turn(P))`.
+**The turn in a large game.** In a game as large as Royal Chess rules about the players are too few to be read as their cases (`FEW`), so the general rule stayed as written, and an author who writes it for each player
+changed 17 of 70 groups. Three attempts to calm the clustering had failed (below); that the reading could go the other way had not been tried, and was noticed only when the last losses were gone through before the question of the freeze.
+Now rules written for each player are read as the one rule with the game's own table where there are few (`one_for_both`), and "not P's turn" is read as "the other player's turn" where two play and
+the rules prove that exactly one has the turn (`turn_by_table`). Royal Chess, really rewritten, groups of 70 that change:
+
+| the two turn rules | before | now |
+|---|---|---|
+| a rule for each player | 17 | 0 |
+| "nothing to do" as `role(P) & ~true(control(P))` | - | 0 |
+| both rules so | - | 0 |
+| both with `distinct` in place of the table | - | 0 |
+| the table the other way round | - | 0 |
+
+With `turn_by_table` left out, the second to fourth change 7, 9 and 10 groups. Random games of review 26 with two players, the turn and "nothing to do" in 12 wordings, the table of the players left out of the comparison: 117 of 120 games are grouped alike in all, before 20 of 120. In the other three only the wording
+that never uses the table differs. No original is touched. In the proof one thing is taken for granted: that a condition of the turn change on what was moved, which shares no variable with the turn, is always fulfilled.
+
+Reviews 27 to 31 found eight serious faults in the first forms of these steps, all in what happens around "nothing to do"; review 32 found none. "Nothing to do" was read alike everywhere, but often stood with another small move, such as swimming when one's boat has sunk, and could not leave it. Now it
+always leaves for the turn change; moves that nothing else held together part, and each goes to the one group with a definition it cannot do without ("there is no square where P can place"), or to the one group that changes a fact it reads, or stands alone. A condition that could
+stand in the rule itself moves nothing, whether it has a name or not (8 of 9 pairs of games had differed). And between 40 and 79 rules the wording still
+mattered, because two steps counted "few" differently. Measured on the reviewers' random games, whose rules are known:
+
+| games | | f441b92 | now |
+|---|---|---|---|
+| 45 of review 27 | agreement, pair F1 | .72 | .83 |
+| | "nothing to do" stands with the turn | 72% | 100% |
+| | rules alone in a game | .41 | .27 |
+| 43 of review 28, each with a move that has no single place | agreement, pair F1 | .63 | .74 |
+| | "nothing to do" stands with the turn | 51% | 100% |
+| | rules alone in a game | .40 | 1.02 |
+
+The price is in the last line: a move that belongs nowhere stands alone. No original and none of the eight new games has a group of one for it. A game without a table of the two players is read as the cases at every size: up to nine readings before, now one, tried from 20 to
+125 rules.
+
+One original changes, othello4: its four turn rules are now exactly the rule `alternation` of its sheet, and "pass if you cannot place" stands with "nobody can place: the game is over", which defines what it asks. V2.3 now wins `alternation` and `game_end` at the removal. Blind readers
+judged it twice, by a rule written first. With pass still among the 17 rules of placing: two of three preferred it to 5f116e0, and all three objected to the place of pass. The last form: two of three (Sonnet and Opus prefer it, Haiku the old one; all of medium confidence). What
+they object to now is that forced pass and end of the game are two rules, linked by what both ask. shrineraid .635 -> .648. wellbeds .568 -> .545: its old score hung on one wording; written as cases or with the table the version
+before had .541 as well.
+
+Not seen: a turn told through helpers, two separate turns, a turn that something else decides (that is a rule of its own). Not exact: games whose only move has no effect.
 
 **Of the 55 scored games three have three players (light_cycles_3p, tricks_mini, russiancards) and none has more.** The sets were not changed. The results are mostly evidence about one and two players.
 
 ## Rule removal
 
-All 18 development games, seed 0, rules won / lost by V2.3: against 5f116e0 **4 / 0** (tictactoe and nim `alternation`, homestead `woodcutter`, peg_solitaire `ending`).
+All 18 development games, seed 0, rules won / lost by V2.3: against 5f116e0 **6 / 0** (tictactoe, nim and othello4 `alternation`, othello4 `game_end`, homestead `woodcutter`, peg_solitaire `ending`).
 
 | against | seed 0 | 1 | 2 | 3 | 4 | 5f116e0 at seed 0 |
 |---|---|---|---|---|---|---|
-| V2.2 | 24 / 3 | 24 / 4 | 23 / 4 | 24 / 3 | 23 / 2 | 20 / 3 |
-| C3F | 24 / 1 | 23 / 2 | 22 / 2 | 23 / 2 | 23 / 1 | 20 / 1 |
-| 12k | 21 / 1 | 20 / 2 | 19 / 2 | 20 / 2 | 20 / 1 | 17 / 1 |
-| V2.1 | 57 / 3 | 57 / 4 | 55 / 4 | 57 / 4 | 55 / 4 | 53 / 3 |
+| V2.2 | 26 / 3 | 26 / 4 | 25 / 4 | 26 / 3 | 25 / 2 | 20 / 3 |
+| C3F | 26 / 1 | 25 / 2 | 24 / 2 | 25 / 2 | 25 / 1 | 20 / 1 |
+| 12k | 23 / 1 | 22 / 2 | 21 / 2 | 22 / 2 | 22 / 1 | 17 / 1 |
+| V2.1 | 58 / 3 | 58 / 4 | 56 / 4 | 58 / 4 | 56 / 4 | 53 / 3 |
 | V2.0 | 60 / 16 | 60 / 16 | 60 / 16 | 59 / 18 | 60 / 16 | 57 / 17 |
-| V1 | 68 / 8 | 67 / 8 | 68 / 8 | 68 / 8 | 68 / 8 | 65 / 8 |
-| V0 | 76 / 13 | | | | | 73 / 14 |
+| V1 | 69 / 8 | 68 / 8 | 69 / 8 | 69 / 8 | 69 / 8 | 65 / 8 |
+| V0 | 77 / 12 | | | | | 73 / 14 |
 
 The rules lost to V2.2, C3F and 12k are the ones lost before: homestead `loan`, race_dice `both_dice`, kriegtictactoe `no_retry`, and at other seeds dropthree `lines`. V2.3's groups depend on the
 seed on homestead only (seeds 1, 3 and 4: what a hired hand adds stands alone instead of with the wood).
@@ -135,11 +174,13 @@ seed on homestead only (seeds 1, 3 and 4: what a hired hand adds stands alone in
 | a limit of its own for each run, .07 to .09 | Royal Chess: ordinary edits .94-.96 alike instead of .98-.99 |
 | the old rule inside `divide` only | no effect |
 | a copied helper goes to its own users instead of staying with its original | tears copies apart in 3 of 9 games as soon as a definition is written twice (`duplicate`); no original gains |
+| the turn rules left out of the sorting, as a group known beforehand | five originals change; nim: "the player to move wins" goes to the taking, agreement with its sheet .590 -> .528; harder random games .707 against .742 |
+| a second sorting without the turn, asked only where "nothing to do" had drawn other rules to itself | harder random games .698 against .742; shrineraid .635 against .648; a name for a condition changes 4 of 30 pairs against 3 |
 | parting every group of endings and what they rest on | splits only tables off; changes four originals |
 
 ## Reviews and readers
 
-Five adversarial reviews (22 to 26) attacked the new steps. All faults they called serious are repaired, each
+Eleven adversarial reviews (22 to 32) attacked the new steps; the last found nothing serious. All faults they called serious are repaired, each
 with its example as a test (`lgref/tests/test_v23_readings.py`). Reviews 25 and 26 are described under "Whose turn it is". The third found that paying and earning left their moves when a game names its
 subtraction as a helper; `turn_records` had the same gap, which the first two had missed. Random games searched again after the first two rounds of repairs: 86 and 66,
 no statement lost, no effect of order or names. Blind readers (Opus, Sonnet, Haiku; the rule written first): first round, new
@@ -158,8 +199,9 @@ called mixed). **The final groupings were not read as a whole once more.**
 - homestead: how goods are kept stands with how fruit ripens.
 - Royal Chess: three groups of four statements stay mixed for two of three readers. Each holds two helpers that are word for word the same under two names (`friend_at` and `jumped_is_friend_or_boulder`, `enemy_at` and
   `jumped_is_enemy`, `sweep_path` and `los_orth_ray`). The method reads such copies as one definition, because a game may write a definition once or twice. The readers were not told that they are the same.
+- Two moves that share a named condition can be sorted otherwise than with the condition written out (3 of 30 hand-made pairs, with or without a rule for "nothing to do").
 - `one_state`, `turn_records` and `fitting` rest on Royal Chess alone.
-- Royal Chess: the turn rules as cases (above).
+- Royal Chess: eight conditions that only repeat what a variable can be, left out: 3 of 70 groups change.
 - othello4 `table_distinct` -.054 against V2.2: traced (two rules leave the placing rule), not repaired.
 - Over all rewordings by meaning V2.0's mean is as high as V2.3's (.9881, .9879); V2.3 is better in 46 games and worse in 28. V2.0 is better at `fold_table` above all. A mean near 1 says only that a version
   groups the two texts alike, not that the groups are good: V2.0 loses the rule removal 16 to 60.
