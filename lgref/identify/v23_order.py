@@ -2958,9 +2958,21 @@ def _who(rule):
     return {t[1] for t in rule[1:] if isinstance(t, tuple) and len(t) > 1 and t[0] in ('legal', 'goal', 'does', 'role')}
 
 
+def shared_helpers(grouping, nodes):
+    """`grouping` in which a helper that stands in two groups or more is only shown, not deleted, with each of them: the other still
+    needs it, and without it the rules there would lose a condition. A group of nothing else keeps it."""
+    from lgref.identify.v2 import Candidate
+    count = collections.Counter(s for g in grouping.groups for s in g)
+    both = {n.node_id for n in nodes if n.head_kind == 'derived' and count[n.node_id] > 1}
+    if both and hasattr(grouping, 'candidates'):
+        grouping.candidates = [Candidate(c.core - both, c.shared | c.core & both, c.level, c.context)
+                               if c.level == 'display' and c.core - both else c for c in grouping.candidates]
+    return grouping
+
+
 def turn_rules(nodes):
     """{fact: (ids of the rules that pass it on, ids of the rules that let a player do nothing without it, ids of the rules that
-    let a player who has it make a move and say no more)} for each fact that says
+    let a player who has it make a move and say no more, or that note who has it or what he does, and are no company either)} for each fact that says
     only whose turn it is. Such a fact names a player, and every `next` rule for it reads nothing but the fact itself, who
     plays, and tables of the players: `next(control(Q)) :- true(control(P)) & opponent(P, Q)`, or a rule for each player. A turn that
     a move or anything else decides is not one of them, nor is a phase, a counter or a fire that spreads. Nothing to do is a
@@ -2987,7 +2999,7 @@ def turn_rules(nodes):
     effects = {m for n in nodes if n.raw[0] == '<=' for m in _moves_asked(n.raw[2:])}
     own = {_head_name(g[1]) for n in nodes if n.raw[0] == '<=' for t in n.raw[2:] for g in [t[1] if t[0] == 'not' else t]
            if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2 and g[1][1] in _who(n.raw)}                      # facts that some rule asks of the player it is about
-    changes = collections.defaultdict(list)
+    changes, behind = collections.defaultdict(list), _facts_behind(nodes)
     for n in nodes:
         if n.raw[0] == '<=' and n.raw[1][0] == 'next':
             changes[n.raw[1][1][0] if isinstance(n.raw[1][1], tuple) else n.raw[1][1]].append(n)
@@ -3012,7 +3024,10 @@ def turn_rules(nodes):
                 asked = about(n.raw[2:], name)
                 if asked and n.raw[1][2] not in effects:
                     (may if (n.raw[1][1], False) in asked else idle).add(n.node_id)
-        out[name] = {n.node_id for n in rules}, idle, may
+        passes = {n.node_id for n in rules}
+        may |= {n.node_id for n in nodes if n.raw[0] == '<=' and n.raw[1][0] == 'next' and n.node_id not in passes and behind(n) == {name}
+                and all(m.startswith('?') for m in _moves_asked(n.raw[2:]))}
+        out[name] = passes, idle, may
     return out
 
 
@@ -3062,7 +3077,7 @@ def _moves_apart(rest, by, beside, inline):
         for part in parts:
             alike[frozenset(f for s in part if by[s].head_kind == 'legal' for f in behind(by[s]))] |= part
         parts = [frozenset(alike[k]) for k in sorted(alike, key=sorted)]
-    return parts + ([rest & beside] if rest & beside else [])
+    return parts + ([rest & beside] if rest & beside else []) if len(parts) > 1 else [rest]
 
 
 def join_turns(nodes, groups):

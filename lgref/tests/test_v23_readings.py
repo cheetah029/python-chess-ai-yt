@@ -1226,3 +1226,24 @@ terminal :- %s & %s
 def test_a_name_for_being_stuck_moves_no_pass(said, more):
     groups = grouped(STUCK % tuple(said % x for x in 'Pab') + more)
     assert any({19, 20, 21} <= set(g) for g in groups)
+
+
+@pytest.mark.parametrize('note', ['next(last(N)) :- does(P,N) & true(turn(P))', 'next(mover(P)) :- true(turn(P))'])
+def test_a_note_of_who_moved_is_no_company_for_the_turn(note):
+    """Review 32: such a rule stood with the turn change, and "nothing to do" then stayed away."""
+    groups = [set(g) for g in grouped(LIGHT + note + '\n')]
+    assert any({12, 13, 14} <= g and not {7, 11} & g for g in groups) and any({5, 6, 7} <= g and 11 not in g for g in groups)
+
+
+@pytest.mark.parametrize('game', ['montyhall', 'corridor'])
+def test_a_helper_in_two_groups_is_deleted_with_none(game):
+    """Review 32: also where it was put in both groups after the sorting, as with a condition that many rules share."""
+    with open(catalog.game_path(game)) as handle:
+        forms, _from = rewrites.rewrite('share_condition', parse_infix(handle.read()))
+    nodes = normalize(forms)
+    found = experiments.grouping_for('lgref_v23', nodes, 0)
+    helpers = {n.node_id for n in nodes if n.head_kind == 'derived'}
+    twice = {s for s in helpers if sum(s in g for g in found.groups) > 1}
+    display = [c for c in found.candidates if c.level == 'display']
+    assert twice and all(not c.core & twice or c.core <= twice for c in display)
+    assert {frozenset(c.statements) for c in display} <= {frozenset(g) for g in found.groups}

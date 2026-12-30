@@ -998,11 +998,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
     contexts = grouping.contexts[:info['n_pool_contexts']]
     setup = frozenset(info['setup'])
     level_context = [(frozenset(g), frozenset()) for g in groups]
-    both = set()                    # a helper in two groups is kept for the other when one is deleted (V2.3 final amendment, piece 32)
-    if placing and v23_order.active():
-        kinds = {n.node_id: n.head_kind for n in view}
-        both = {s for s in kinds if kinds[s] == 'derived' and sum(s in g for g in groups) > 1}
-    display = [Candidate(frozenset(g) - both or frozenset(g), tuple(sorted(both & g)) if set(g) - both else (), 'display', len(contexts))
+    display = [Candidate(frozenset(g), (), 'display', len(contexts))
                for g in groups if frozenset(g) != setup]
     info['n_candidates'] = len(pool) + len(display)
     return CandidateGrouping(grouping.method, groups, grouping.node_ids,
@@ -1353,7 +1349,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     from lgref.identify import v2
     grouping.info['also_used_by'] = v2.also_used_by(nodes, grouping.groups)
     grouping.info['fact_headings'] = v2.fact_headings(nodes, grouping.groups)
-    return grouping
+    return v23_order.shared_helpers(grouping, nodes)
 
 
 def lgref_v23_c3f12k(nodes, seed=0, together=None, **_kw):
