@@ -64,6 +64,28 @@ next(clock(6)) :- true(clock(5))
     assert _numbers(v23_order.one_per_memory(view, groups), ids) == _numbers(groups, ids)
 
 
+PRICE = """
+sold :- does(P, sell(grain))
+next(price(1)) :- sold
+next(price(B)) :- true(price(B)) & ~sold & ~true(phase(feeding))
+role(red)
+role(blue)
+next(price(2)) :- true(phase(feeding))
+next(fed(P)) :- true(phase(feeding)) & true(fruit(P))
+next(fed(P)) :- true(fed(P)) & ~true(phase(planting))
+"""
+
+
+def test_the_rules_of_a_fact_bring_the_definition_only_they_use():
+    """homestead with conditions written out: `sold` stood alone with the list of the players."""
+    view, ids = _view(PRICE)
+    groups = [set(ids[:5]), set(ids[5:])]
+    assert _numbers(v23_order.one_per_memory(view, groups), ids) == [[0, 1, 2, 5], [3, 4], [6, 7]]
+    view, ids = _view(PRICE + 'goal(P, 9) :- role(P) & sold\n')                          # others use it too: it stays
+    groups = [set(ids[:5]), set(ids[5:8]), {ids[8]}]
+    assert _numbers(v23_order.one_per_memory(view, groups), ids) == [[0, 3, 4], [1, 2, 5], [6, 7], [8]]
+
+
 TAKEN = """
 next(taken(T)) :- true(taken(T))
 next(taken(T)) :- does(P, walk(X, Y)) & true(at(Y, T))
@@ -340,11 +362,13 @@ goal(P,50) :- true(fell(P))
 """
 
 
-@pytest.mark.parametrize('text', [FELL, FELL.replace('next(fell(P)) :- crash(P)', 'next(fell(P)) :- why(P)\nwhy(P) :- crash(P)')])
+@pytest.mark.parametrize('text', [FELL, FELL.replace('next(fell(P)) :- crash(P)', 'next(fell(P)) :- why(P)\nwhy(P) :- crash(P)'),
+                                  FELL + 'out(P) :- role(P) & ~alive(P)\nlegal(P,noop) :- out(P)\n'])
 def test_a_fact_noted_for_the_payoffs_is_not_left_alone(text):
-    """light_cycles_3p: in one statement or in two, "has fallen" is one rule, and the endings stay where they are."""
+    """light_cycles_3p: in one statement or in two, "has fallen" is one rule, and the endings stay where they are. So also if a
+    definition stands beside it (`named_not`): that is no second rule."""
     view, ids = _view(text)
-    groups = [{ids[0], ids[1]}, set(ids[2:])]
+    groups = [{ids[0], ids[1]}, set(ids[2:6])] + ([{ids[6]}] if 'noop' in text else [])
     assert _numbers(v23_order.endings_again(view, groups), ids) == _numbers(groups, ids)
 
 

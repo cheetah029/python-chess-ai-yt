@@ -2786,7 +2786,7 @@ def one_per_memory(view, groups):
     that it has not moved yet can each be changed alone, as whether a queen is royal and what she moves like. Facts stay together
     if a rule for one asks for the other, also through a helper, and so do facts that nothing sets and that the same things
     end: that the boulder has not moved, and that it stands between the squares. A fact left with one rule brings the rules that set it,
-if they stand in one other group and leave no single rule there. Not a group about a move, one with a rule that keeps no
+    if they stand in one other group and leave no single rule there. Not a group about a move, one with a rule that keeps no
     fact, or one that would leave a single rule alone."""
     by, groups = {n.node_id: n for n in view}, [frozenset(g) for g in groups]
     behind, one_rule, users = _facts_behind(view), _one_rule(view), users_in(view)
@@ -2842,6 +2842,8 @@ if they stand in one other group and leave no single rule there. Not a group abo
             there = [k for k, q in enumerate(rest) if any(sets.get(s) in of for s in q)]
             if len(piece & kept - handed) == 1 and len(there) == 1:
                 go = {s for s in rest[there[0]] if sets.get(s) in of}
+                while more := {s for s in rest[there[0]] - go if by[s].head_kind == 'derived' and users[s] and users[s] <= piece | go}:
+                    go |= more                              # a definition that only they use
                 left = rest[there[0]] - go
                 if left and not one_rule(left):
                     piece |= go
@@ -3092,7 +3094,9 @@ def endings_again(view, groups):
     if bool(holds[a]) == bool(holds[b]):                    # no common definition, or one in each: there is no telling which way
         return groups
     to, frm = (a, b) if holds[a] else (b, a)
-    return moved(groups, [(with_facts(groups[frm]), to)], lambda left: one_rule(left) or one_rule(left - helpers))
+    defined = set().union(*defs.values()) - ends             # a definition that happens to stand there is no second rule
+    return moved(groups, [(with_facts(groups[frm]), to)],
+                 lambda left: one_rule(left) or one_rule(left - helpers) or len(left - defined) == 1)
 
 
 def lone_records(nodes, groups):
