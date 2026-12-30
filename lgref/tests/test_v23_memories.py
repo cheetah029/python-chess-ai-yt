@@ -222,3 +222,16 @@ def test_also_if_a_helper_asks_for_it():
 ])
 def test_what_is_no_ban_on_a_place_stays(was, now):
     assert _apart(TRIED.replace(was, now), MOVE) == sorted(sorted(g) for g in MOVE)
+
+
+@pytest.mark.parametrize('rewrite', ['next_helper', 'legal_helper', 'share_condition', 'extract', None])
+def test_no_retry_in_every_wording(rewrite):
+    from lgref.bench import catalog, methods, rewrites
+    forms = parse_infix(open(catalog.game_path('kriegtictactoe')).read())
+    if rewrite:
+        forms = getattr(rewrites, rewrite)(forms)[0]
+    nodes = normalize(forms)
+    text = {n.node_id: repr(n.raw) for n in nodes}
+    groups = [[text[s] for s in g] for g in methods.run('lgref_v23', nodes, seed=0).groups]
+    there = [g for g in groups if any(t.startswith("('<=', ('next', ('tried'") for t in g)]
+    assert len(there) == 1 and not any("('legal'" in t or "('next', ('cell'" in t for t in there[0])

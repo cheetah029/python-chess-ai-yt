@@ -2877,7 +2877,10 @@ def bans_apart(view, groups):
                 inside |= _variables(g[2][1:], set())
         return bool(inside & _variables(said, set()))
     for f in sorted(rules):
-        go, kinds = frozenset(n.node_id for n in rules[f]), {of_the_move(n) for n in rules[f]}
+        go = frozenset(n.node_id for n in rules[f])
+        plain = {n.node_id for n in rules[f] if any(g[0] in ('does', 'true') for g in n.raw[2:])}
+        handed = set().union(*handed_on(view, plain).values())      # `next(tried(P, X)) :- new_try(P, X)` says nothing of its own
+        kinds = {of_the_move(n) for n in rules[f] if n.node_id not in handed}
         home = [g for g in groups if g & go]
         if len(go) < 2 or True not in kinds or False in kinds or not only_denied(f):
             continue
