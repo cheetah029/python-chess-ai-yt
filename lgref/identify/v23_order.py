@@ -3108,6 +3108,27 @@ def shared_helpers(grouping, nodes):
     return grouping
 
 
+def never_kept(forms):
+    """{fact: positions of the rules that say it is gone} for the facts that no rule about any fact whatever can set, or None if
+    there is no such rule. `next(F) :- true(F) & ~gone(F)` keeps everything but what is gone, and with `gone(control(P)) :-
+    true(control(P))` the turn is always gone: only its own rules hand it on. Any other rule for any fact may set them all."""
+    general = [f for f in forms if f[0] == '<=' and f[1][0] == 'next' and isinstance(f[1][1], str) and f[1][1].startswith('?')]
+    if not general:
+        return None
+    out = None
+    for f in general:
+        fact, here = f[1][1], collections.defaultdict(set)
+        dropped = {g[1][0] for g in f[2:] if g[0] == 'not' and isinstance(g[1], tuple) and g[1][1:] == (fact,)}
+        for i, d in enumerate(forms) if ('true', fact) in f[2:] else ():
+            if d[0] == '<=' and isinstance(d[1], tuple) and d[1][0] in dropped and len(d[1]) == 2 and isinstance(d[1][1], tuple):
+                said = d[1][1]
+                if all(x.startswith('?') if isinstance(x, str) else False for x in said[1:]) and len(set(said)) == len(said) \
+                        and all(g == ('true', said) or g[0] == 'role' for g in d[2:]):
+                    here[said[0]].add(i)
+        out = dict(here) if out is None else {name: out[name] | of for name, of in here.items() if name in out}
+    return out
+
+
 def turn_rules(nodes):
     """{fact: (ids of the rules that pass it on, ids of the rules that let a player do nothing without it, ids of the rules that
     let a player who has it make a move and say no more, or that note who has it or what he does, and are no company either)} for each fact that says
@@ -3137,14 +3158,14 @@ def turn_rules(nodes):
     effects = {m for n in nodes if n.raw[0] == '<=' for m in _moves_asked(n.raw[2:])}
     own = {_head_name(g[1]) for n in nodes if n.raw[0] == '<=' for t in n.raw[2:] for g in [t[1] if t[0] == 'not' else t]
            if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2 and g[1][1] in _who(n.raw)}                      # facts that some rule asks of the player it is about
-    changes, behind = collections.defaultdict(list), _facts_behind(nodes)
+    changes, behind, gone = collections.defaultdict(list), _facts_behind(nodes), never_kept([n.raw for n in nodes])
     for n in nodes:
         if n.raw[0] == '<=' and n.raw[1][0] == 'next':
             changes[n.raw[1][1][0] if isinstance(n.raw[1][1], tuple) else n.raw[1][1]].append(n)
     out = {}
     for name, rules in changes.items():
-        if name.startswith('?'):
-            return {}                                       # some rule may set any fact
+        if name.startswith('?') or gone is not None and name not in gone:
+            continue                                        # some rule may set any fact, or this one
         said = [(n.raw[1][1], about(n.raw[2:], name)) for n in rules]
         if not all(isinstance(f, tuple) and len(f) == 2 and asked for f, asked in said):
             continue
@@ -3162,7 +3183,7 @@ def turn_rules(nodes):
                 asked = about(n.raw[2:], name)
                 if asked and n.raw[1][2] not in effects:
                     (may if (n.raw[1][1], False) in asked else idle).add(n.node_id)
-        passes = {n.node_id for n in rules}
+        passes = {n.node_id for n in rules} | {nodes[i].node_id for i in (gone or {}).get(name, ())}
         may |= {n.node_id for n in nodes if n.raw[0] == '<=' and n.raw[1][0] == 'next' and n.node_id not in passes and behind(n) == {name}
                 and all(m.startswith('?') for m in _moves_asked(n.raw[2:]))}
         out[name] = passes, idle, may
@@ -3508,7 +3529,7 @@ def one_has_the_turn(forms, view, aside=()):
     for i, f in enumerate(view):
         if f[0] == '<=' and f[1][0] == 'next' and i not in aside:
             if isinstance(f[1][1], str) and f[1][1].startswith('?'):
-                return set()                                # it may set any fact
+                continue                                    # it may set any fact but these
             rules[_head_name(f[1][1])].append(f)
 
     def hands_on(name, rule):
@@ -3545,8 +3566,10 @@ def one_has_the_turn(forms, view, aside=()):
                         return None                         # the bank's turn, or nobody's
                     out.add((has, put.get(head[1], head[1])))
         return out
-    found = set()
+    found, gone = set(), never_kept([f for i, f in enumerate(view) if i not in aside])
     for name, of in rules.items():
+        if gone is not None and name not in gone:
+            continue
         if len(start[name]) != 1 or start[name][0][0] != 'init' or len(start[name][0][1]) != 2 or start[name][0][1][1] not in players:
             continue
         gets = [hands_on(name, f) for f in of]

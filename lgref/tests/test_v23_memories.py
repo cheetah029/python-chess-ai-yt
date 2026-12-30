@@ -148,3 +148,41 @@ def test_what_is_no_plain_ban_stays_with_the_moves(was, now):
     view, ids = _view(BAN.replace(was, now))
     groups = [{ids[i] for i in g} for g in ((0, 3, 6), (1, 4, 7), (2, 5, 8), (9,))]
     assert _numbers(v23_order.one_state(view, view, groups), ids) == _numbers(groups, ids)
+
+
+GONE = """
+role(x)
+role(o)
+opponent(x, o)
+opponent(o, x)
+init(control(x))
+next(control(Q)) :- true(control(P)) & opponent(P, Q)
+legal(P, noop) :- role(P) & ~true(control(P))
+legal(P, take(N)) :- true(control(P)) & true(stone(N))
+gone(stone(N)) :- does(P, take(N))
+gone(control(P)) :- true(control(P))
+next(F) :- true(F) & ~gone(F)
+"""
+
+
+def test_what_is_always_gone_is_not_kept_by_the_rule_for_everything():
+    forms = parse_infix(GONE)
+    assert v23_order.never_kept(forms) == {'control': {9}}
+    view, ids = _view(GONE)
+    assert {k: (sorted(ids.index(s) for s in a), [ids.index(s) for s in b]) for k, (a, b, _c) in
+            v23_order.turn_rules(view).items()} == {'control': ([5, 9], [6])}
+
+
+@pytest.mark.parametrize('was, now', [
+    ('gone(control(P)) :- true(control(P))', 'gone(control(x)) :- true(control(x))'),                       # only one player's
+    ('gone(control(P)) :- true(control(P))', 'gone(control(P)) :- true(control(P)) & true(stone(1))'),      # only sometimes
+    ('next(F) :- true(F) & ~gone(F)', 'next(F) :- true(F)'),                                                # never
+    ('next(F) :- true(F) & ~gone(F)', 'next(F) :- wanted(F) & ~gone(F)'),                                   # it may set it anew
+])
+def test_a_turn_that_may_be_kept_is_no_turn(was, now):
+    view, _ids = _view(GONE.replace(was, now))
+    assert v23_order.turn_rules(view) == {}
+
+
+def test_without_a_rule_for_everything_nothing_is_asked():
+    assert v23_order.never_kept(parse_infix(GONE.replace('next(F) :- true(F) & ~gone(F)', ''))) is None
