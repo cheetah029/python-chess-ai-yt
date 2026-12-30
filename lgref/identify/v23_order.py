@@ -2148,8 +2148,8 @@ def whole_endings(nodes, groups):
     """Piece 33: when the game ends and who wins are one rule (the user's decision of 2026-12-25), also where the consensus left
     them in groups that share too little for `join_endings`. Looked at, after that, are only groups that hold nothing but endings
     and helpers of one rule each that only endings use, beside the list of the players: how a line is made, a definition of several rules, is a
-    rule of the game of its own. Two of them are one if one defines a helper that the other asks; and if two are left, one of them with a
-    single ending, they are one: a game that ends when the pile is empty, won by who moved last. Read in the rules as they
+    rule of the game of its own. Two of them are one if one defines a helper that the other asks; and if only two are left,
+    they are one: a game that ends when the pile is empty, won by who moved last. Read in the rules as they
     stand, not in the view, where a helper that only names another is used by nothing. Repeated until nothing changes."""
     by, groups = {n.node_id: n for n in nodes}, [frozenset(g) for g in groups]
     ends = {s for s, n in by.items() if n.head_kind in ('terminal', 'goal')}
@@ -2172,7 +2172,7 @@ def whole_endings(nodes, groups):
         names = {g: {_head_name(by[s].raw) for s in g & own} for g in pure}
         asked = {g: set().union(*(calls[s] for s in g)) for g in pure}
         pair = next(((a, b) for a, b in itertools.combinations(sorted(pure, key=sorted), 2)
-                     if names[a] & asked[b] or names[b] & asked[a] or len(pure) == 2 and 1 in (len(a & ends), len(b & ends))), None)
+                     if names[a] & asked[b] or names[b] & asked[a] or len(pure) == 2), None)
         if not pair:
             return groups
         groups = [g for g in groups if g not in pair] + [pair[0] | pair[1]]
@@ -2267,9 +2267,10 @@ def join_endings(view, groups):
         there = [h for h in out if h != g and h & set(ends) and any({n.node_id for n in defs[p]} <= h for p in told(g) & told(h))]
         if g & set(ends) and len(there) == 1 and len(g - (go := g & set(ends) | facts(g))) > 1:
             moves.append((g, go, there[0]))
-    if len(moves) == 1:
-        ((g, go, there),) = moves
-        out = [x for x in out if x not in (g, there)] + [g - go, there | go]
+    if len({there for _g, _go, there in moves}) == 1 and moves[0][2] not in [g for g, _go, _there in moves]:
+        there = moves[0][2]                     # several may go to one place; to different places, there is no telling which comes first
+        out = [x for x in out if x != there and x not in [g for g, _go, _t in moves]] + [g - go for g, go, _t in moves] + [
+            there.union(*(go for _g, go, _t in moves))]
     one_rule, mere, name = _one_rule(view), _mere_names(view)[1], {n.node_id: _head_name(n.raw) for n in view}
     tables = {n.node_id for of in defs.values() if all(n.head_kind == 'fact' for n in of) for n in of}
     raw = {n.node_id: n.raw for n in view}
@@ -2959,11 +2960,12 @@ def _who(rule):
 
 
 def shared_helpers(grouping, nodes):
-    """`grouping` in which a helper that stands in two groups or more is only shown, not deleted, with each of them: the other still
-    needs it, and without it the rules there would lose a condition. A group of nothing else keeps it."""
+    """`grouping` in which a statement that stands in two groups or more is only shown, not deleted, with each of them: the other still
+    needs it. Without a helper the rules there would lose a condition, and without "what is not touched stays" the other move would
+    clear the board. A group of nothing else keeps it."""
     from lgref.identify.v2 import Candidate
     count = collections.Counter(s for g in grouping.groups for s in g)
-    both = {n.node_id for n in nodes if n.head_kind == 'derived' and count[n.node_id] > 1}
+    both = {n.node_id for n in nodes if count[n.node_id] > 1}
     if both and hasattr(grouping, 'candidates'):
         grouping.candidates = [Candidate(c.core - both, c.shared | c.core & both, c.level, c.context)
                                if c.level == 'display' and c.core - both else c for c in grouping.candidates]
@@ -3926,22 +3928,23 @@ def fold_values(forms):
     while fresh:
         made = []
         for text in sorted(rules):                          # every rule again: a partner may have been made just now
-            rule = rules[text]
+            rule, found = rules[text], collections.defaultdict(dict)
             for g in rule[2:]:
                 if g[0] != 'distinct':
                     continue
                 for x, c in (g[1:], g[:0:-1]):
                     if not (isinstance(x, str) and x.startswith('?')) or _variables(c, set()):
                         continue
-                    whole = rule[:2] + tuple(k for k in rule[2:] if k != g)
-                    part = _normal_text(plain(_put(whole, {x: c})))
-                    if part not in rules or part == text:
-                        continue
-                    name = _normal_text(whole)
-                    if name not in rules:
-                        rules[name] = whole
-                        made.append(name)
-                    parents[name] |= {text, part}
+                    part = _normal_text(plain(_put(rule[:2] + tuple(k for k in rule[2:] if k != g), {x: c})))
+                    if part in rules and part != text:
+                        found[x][g] = part
+            for x, there in found.items():                  # all values of one variable at once: one by one would make every subset of them
+                whole = rule[:2] + tuple(k for k in rule[2:] if k not in there)
+                name = _normal_text(whole)
+                if name not in rules:
+                    rules[name] = whole
+                    made.append(name)
+                parents[name] |= {text, *there.values()}
         fresh = made
     used = set().union(*parents.values()) if parents else set()
 

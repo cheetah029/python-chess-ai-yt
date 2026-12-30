@@ -796,7 +796,9 @@ def test_a_lone_ending_joins_who_wins():
 
 
 def test_endings_with_a_common_helper_are_one():
-    assert placed('whole_endings', ENDINGS, [(0, 1, 2, 8), (3, 4), (5, 7), (6,)]) == [(0, 1, 2, 8), (3, 4), (5, 6, 7)]
+    assert placed('whole_endings', ENDINGS, [(0, 1, 2, 8), (3, 4), (5, 7), (6,)]) == [(0, 1, 2, 8), (3, 4, 5, 6, 7)]      # and two that are left are one
+    more = ENDINGS + 'goal(P,25) :- true(early(P))\ngoal(P,30) :- true(late(P))\n'
+    assert placed('whole_endings', more, [(0, 1, 2, 8), (3, 4), (5, 7), (6,), (9, 10)]) == [(0, 1, 2, 8), (3, 4), (5, 6, 7), (9, 10)]      # of three no two are told
 
 
 def test_what_counts_as_a_lone_ending():
@@ -1291,3 +1293,33 @@ def test_a_name_for_the_player_to_move_through_a_word_for_true(names):
     if 'holds' in names:
         text = text.replace(':- true(light', ':- holds(light').replace(':- true(day', ':- holds(day').replace(':- true(night', ':- holds(night')
     assert any({12, 13, 14} <= set(g) and not {7, 11} & set(g) for g in grouped(text))
+
+
+def test_many_special_cases_of_one_rule_are_folded_at_once():
+    """Review 34: every subset of the values had been made; twelve took half a minute, twenty would have taken half a day."""
+    import time
+    text = 'next(at(P,X)) :- does(P,go(X)) & %s\n' % ' & '.join('distinct(X,c%d)' % i for i in range(40))
+    text += '\n'.join('next(at(P,c%d)) :- does(P,go(c%d))' % (i, i) for i in range(40))
+    begun = time.time()
+    said, part = read(order.fold_values, text + '\n')
+    assert part == {i: 0 for i in range(1, 41)} and said[0] == 'next(at(P,X)) :- does(P,go(X))' and time.time() - begun < 5
+    said, part = read(order.fold_values, text.replace('next(at(P,c7)) :- does(P,go(c7))', 'next(at(P,c7)) :- does(P,go(c7)) & true(sun)') + '\n')
+    assert said[0] == 'next(at(P,X)) :- does(P,go(X)) & distinct(X,c7)' and len(part) == 39
+
+
+def test_a_rule_in_two_groups_is_deleted_with_none():
+    """Review 34: breakthrough's "what is not touched stays" stands with advancing and with capturing."""
+    found = experiments.grouping_for('lgref_v23', experiments._nodes('breakthrough'), 0)
+    twice = {s for g in found.groups for s in g if sum(s in h for h in found.groups) > 1}
+    assert len(twice) == 1 and all(not c.core & twice for c in found.candidates if c.level == 'display')
+    assert sum(bool(set(c.shared) & twice) for c in found.candidates if c.level == 'display') == 2
+
+
+def test_several_endings_may_go_to_one_place():
+    """Review 34: `reach` has four rules, and `terminal` and three payoffs, sorted into three groups, ask it."""
+    import os
+    with open(os.path.join(os.path.dirname(__file__), 'games_v23', 'reach.gdl')) as handle:
+        groups = grouped(handle.read())
+    nodes = normalize(parse_infix(open(os.path.join(os.path.dirname(__file__), 'games_v23', 'reach.gdl')).read()))
+    ends = {n.index for n in nodes if n.head_kind in ('terminal', 'goal')}
+    assert sum(bool(ends & set(g)) for g in groups) == 1
