@@ -998,7 +998,11 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
     contexts = grouping.contexts[:info['n_pool_contexts']]
     setup = frozenset(info['setup'])
     level_context = [(frozenset(g), frozenset()) for g in groups]
-    display = [Candidate(frozenset(g), (), 'display', len(contexts))
+    both = set()                    # a helper in two groups is kept for the other when one is deleted (V2.3 final amendment, piece 32)
+    if placing and v23_order.active():
+        kinds = {n.node_id: n.head_kind for n in view}
+        both = {s for s in kinds if kinds[s] == 'derived' and sum(s in g for g in groups) > 1}
+    display = [Candidate(frozenset(g) - both or frozenset(g), tuple(sorted(both & g)) if set(g) - both else (), 'display', len(contexts))
                for g in groups if frozenset(g) != setup]
     info['n_candidates'] = len(pool) + len(display)
     return CandidateGrouping(grouping.method, groups, grouping.node_ids,

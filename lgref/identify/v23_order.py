@@ -3028,17 +3028,16 @@ def join_sets(groups, into):
 def _moves_apart(rest, by, beside, inline):
     """`rest` as a list of groups: rules for several moves that no rule asks for are taken apart, each move with the helpers it
     uses. "Nothing to do" was all that such moves, sleeping and waiting for the light, had in common. A helper that could stand in the rules themselves
-    (`inline`) binds nothing and goes along with each. Anything else is left whole, also where every move is recorded,
-    `next(chose(P, M)) :- does(P, M)`: rock, paper and scissors are one choice."""
+    (`inline`) binds nothing and goes along with each. Where a rule records or shows every move, `next(chose(P, M)) :- does(P, M)`, moves that
+    ask the same facts stay together: rock, paper and scissors are one choice. Anything else is left whole."""
     effects = {m for n in by.values() if n.raw[0] == '<=' for m in _moves_asked(n.raw[2:])}
-    if any(m.startswith('?') for m in effects):
-        return [rest]
+    every = {m for m in effects if m.startswith('?')}
     moves, helpers = collections.defaultdict(set), {}
     for s in rest - beside:
         n = by[s]
         if n.head_kind == 'legal' and n.raw[0] == '<=' and len(n.raw[1]) == 3:
             name = n.raw[1][2] if isinstance(n.raw[1][2], str) else n.raw[1][2][0]
-            if name in effects or name.startswith('?'):
+            if name in effects - every or name.startswith('?'):
                 return [rest]
             moves[name].add(s)
         elif n.head_kind == 'derived':
@@ -3058,6 +3057,11 @@ def _moves_apart(rest, by, beside, inline):
         parts.append(frozenset(part))
     if set(seen) != rest - beside or any(k > 1 and s not in inline for s, k in seen.items()):
         return [rest]                                       # a definition that two of them use, or one that none does
+    if every:
+        behind, alike = _facts_behind(list(by.values())), collections.defaultdict(set)
+        for part in parts:
+            alike[frozenset(f for s in part if by[s].head_kind == 'legal' for f in behind(by[s]))] |= part
+        parts = [frozenset(alike[k]) for k in sorted(alike, key=sorted)]
     return parts + ([rest & beside] if rest & beside else [])
 
 
@@ -3081,6 +3085,21 @@ def join_turns(nodes, groups):
               and set().union(*(_variables(g, set()) for g in n.raw[2:])) - _variables(n.raw[1], set())}
     rules = collections.Counter(_head_name(n.raw) for n in nodes if n.head_kind == 'derived')
     inline = {n.node_id for n in nodes if n.head_kind == 'derived' and rules[_head_name(n.raw)] == 1 and _head_name(n.raw) not in needed}
+    says = {_head_name(by[s].raw): by[s].raw[2:] for s in inline if by[s].raw[0] == '<='}
+
+    def denied(part):
+        """The definitions that a rule of `part` denies, also under names that could be written out: `stuck(P) :- ~canplace(P)`."""
+        out, seen, todo = set(), set(), [(t, False) for s in part if by[s].raw[0] == '<=' and by[s].head_kind != 'derived' for t in by[s].raw[2:]]
+        while todo:
+            term, under = todo.pop()
+            for c, no in _calls(term):
+                no = no != under
+                if no:
+                    out.add(c)
+                if c in says and (c, no) not in seen:
+                    seen.add((c, no))
+                    todo += [(t, no) for t in says[c]]
+        return out
     for name, (passes, idle, may) in sorted(turn_rules(nodes).items()):
         both = passes | idle
         for g in list(groups):
@@ -3100,7 +3119,7 @@ def join_turns(nodes, groups):
                 if not one_rule(rest - beside - inline or rest - beside):
                     continue
                 others = [x for x in now if x != rest]
-                asked = {c for s in rest if by[s].raw[0] == '<=' for t in by[s].raw[2:] for c, no in _calls(t) if no and c in needed}
+                asked = denied(rest) & needed
                 told = [x for x in others if any(by[s].head_kind == 'derived' and _head_name(by[s].raw) in asked for s in x if s in by)]
                 reads = set().union(*(behind(by[s]) for s in rest)) - {name}
                 made = [x for x in others if any(s in by and by[s].raw[0] == '<=' and by[s].raw[1][0] == 'next'

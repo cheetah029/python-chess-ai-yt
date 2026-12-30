@@ -1165,3 +1165,64 @@ def test_a_rule_with_its_own_helper_stays_a_group():
     (path,) = glob.glob(os.path.join(here, '*', 'shrineraid.gdl'))
     with open(path) as handle:
         assert (36, 38) in grouped(handle.read())
+
+
+@pytest.mark.parametrize('record', ['next(last(P,N)) :- does(P,N)', 'next(acted(P)) :- does(P,N) & distinct(N,noop)', 'sees(P,N) :- role(P) & does(Q,N)'])
+def test_a_rule_that_records_every_move_binds_no_moves_that_ask_different_facts(record):
+    """Review 31."""
+    groups = [set(g) for g in grouped(LIGHT + record + '\n')]
+    assert any({5, 6, 7} <= g and 11 not in g for g in groups) and any({8, 9, 10, 11} <= g and 7 not in g for g in groups)
+
+
+SHARED = LIGHT.replace('sleep) :- role(P) & true(night)', 'sleep) :- role(P) & dark & true(bed(P))').replace(
+    'wait) :- role(P) &', 'wait) :- role(P) & dark &') + """dark :- true(night)
+init(bed(a))
+init(bed(b))
+next(bed(P)) :- true(bed(P)) & ~does(P,sell)
+legal(P,sell) :- true(turn(P)) & true(bed(P))
+"""
+
+
+def test_deleting_a_group_keeps_a_helper_that_another_group_shows_too():
+    """Review 31: deleting `sleep` with `dark` had also let players wait by day."""
+    nodes = normalize(parse_infix(SHARED))
+    place = {n.node_id: n.index for n in nodes}
+    found = experiments.grouping_for('lgref_v23', nodes, 0)
+    with_dark = [g for g in found.groups if any(place[s] == 22 for s in g)]
+    assert len(with_dark) == 2
+    shown = {frozenset(place[s] for s in c.statements): c for c in found.candidates if c.level == 'display'}
+    for g in with_dark:
+        candidate = shown[frozenset(place[s] for s in g)]
+        assert {place[s] for s in candidate.shared} == {22} and 22 not in {place[s] for s in candidate.core}
+
+
+STUCK = """role(a)
+role(b)
+init(turn(a))
+next(turn(b)) :- true(turn(a))
+next(turn(a)) :- true(turn(b))
+legal(P,noop) :- role(P) & ~true(turn(P))
+init(blank(1))
+init(blank(2))
+init(blank(3))
+fits(a,1)
+fits(a,2)
+fits(b,2)
+fits(b,3)
+legal(P,mark(X)) :- true(turn(P)) & true(blank(X)) & fits(P,X)
+next(own(P,X)) :- does(P,mark(X))
+next(own(P,X)) :- true(own(P,X))
+next(blank(X)) :- true(blank(X)) & ~taken(X)
+taken(X) :- does(P,mark(X))
+goal(P,50) :- role(P)
+canplace(P) :- true(blank(X)) & fits(P,X)
+legal(P,pass) :- role(P) & %s
+terminal :- %s & %s
+"""
+
+
+@pytest.mark.parametrize('said, more', [
+    ('~canplace(%s)', ''), ('stuck(%s)', 'stuck(P) :- role(P) & ~canplace(P)\n'), ('~able(%s)', 'able(P) :- role(P) & canplace(P)\n')])
+def test_a_name_for_being_stuck_moves_no_pass(said, more):
+    groups = grouped(STUCK % tuple(said % x for x in 'Pab') + more)
+    assert any({19, 20, 21} <= set(g) for g in groups)
