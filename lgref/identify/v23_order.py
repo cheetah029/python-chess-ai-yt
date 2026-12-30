@@ -2832,6 +2832,62 @@ def records_home(view, groups):
     return moved(groups, moves, _one_rule(view))
 
 
+def bans_apart(view, groups):
+    """What was moved, remembered only to forbid something, is a rule of its own (2026-12-30): a square a player has tried may not be tried
+    again. All rules that set or keep such a fact form a group: every other rule that asks for it denies it, also through helpers,
+    and each rule that sets it takes a term of the fact out of the move, as `tried(P, X)` does from `mark(X)`. A fact that only
+    notes that a move was made, `celebrated(P)`, belongs to the move: once in a game is how often it may be made. Two rules or more,
+    and not if a single rule would be left. A group that holds nothing but the fact and helpers stays as it is."""
+    groups, one_rule = [frozenset(g) for g in groups], _one_rule(view)
+    rules, asked = collections.defaultdict(list), collections.defaultdict(set)
+    helpers, called = collections.defaultdict(set), collections.defaultdict(set)
+    for n in view:
+        if n.raw[0] == '<=' and fluent(n):
+            rules[fluent(n)].append(n)
+        name = _head_name(n.raw) if n.head_kind == 'derived' else None
+        for f, no in _states_read(n.raw[2:]) if n.raw[0] == '<=' else ():
+            if fluent(n) != f:
+                (helpers[f].add((name, no)) if name else asked[f].add(no))
+        for c, no in (x for t in n.raw[2:] for x in _calls(t)) if n.raw[0] == '<=' else ():
+            if c != name:
+                called[c].add((name, no))
+
+    def only_denied(f):
+        """Whether every rule that asks for the fact, but its own, denies it in the end."""
+        found, todo, seen = set(asked[f]), list(helpers[f]), set()
+        while todo:
+            name, no = todo.pop()
+            if (name, no) not in seen:
+                seen.add((name, no))
+                for user, denied in called[name]:
+                    if user:
+                        todo.append((user, no != denied))
+                    else:
+                        found.add(no != denied)
+        return found == {True}
+
+    def of_the_move(n):
+        """Whether the fact takes a term out of the move, or the rule only keeps it (None)."""
+        said = n.raw[1][1]
+        if ('true', said) in n.raw[2:]:
+            return None
+        inside = set()
+        for g in n.raw[2:]:
+            if g[0] == 'does' and isinstance(g[2], tuple):
+                inside |= _variables(g[2][1:], set())
+        return bool(inside & _variables(said, set()))
+    for f in sorted(rules):
+        go, kinds = frozenset(n.node_id for n in rules[f]), {of_the_move(n) for n in rules[f]}
+        home = [g for g in groups if g & go]
+        if len(go) < 2 or True not in kinds or False in kinds or not only_denied(f):
+            continue
+        if len(home) == 1 and all(n.head_kind == 'derived' or n.node_id in go for n in view if n.node_id in home[0]):
+            continue
+        if not any(g - go and one_rule(g - go) for g in home):
+            groups = [g - go for g in groups if g - go] + [go]
+    return groups
+
+
 def lone_records(nodes, groups):
     """Piece 26: a `next` rule alone in its group, whose fluent only one group reads, joins that group: "remember the last
     move" belongs with "no move may be repeated", also if that is a single statement so far. The other way round, a lone

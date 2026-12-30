@@ -186,3 +186,39 @@ def test_a_turn_that_may_be_kept_is_no_turn(was, now):
 
 def test_without_a_rule_for_everything_nothing_is_asked():
     assert v23_order.never_kept(parse_infix(GONE.replace('next(F) :- true(F) & ~gone(F)', ''))) is None
+
+
+TRIED = """
+legal(P, mark(X)) :- true(control(P)) & true(cell(X, W)) & ~true(tried(P, X))
+next(cell(X, P)) :- does(P, mark(X)) & true(cell(X, b))
+next(tried(P, X)) :- does(P, mark(X)) & ~true(cell(X, b))
+next(tried(P, X)) :- true(tried(P, X))
+next(cell(X, W)) :- true(cell(X, W)) & distinct(W, b)
+role(white)
+"""
+MOVE = [(0, 1, 2, 3), (4, 5)]
+
+
+def _apart(text, groups):
+    view, ids = _view(text)
+    return _numbers(v23_order.bans_apart(view, [{ids[i] for i in g} for g in groups]), ids)
+
+
+def test_what_was_tried_is_a_rule_of_its_own():
+    assert _apart(TRIED, MOVE) == [[0, 1], [2, 3], [4, 5]]
+
+
+def test_also_if_a_helper_asks_for_it():
+    named = TRIED.replace('~true(tried(P, X))', '~known(P, X)') + 'known(P, X) :- true(tried(P, X))\n'
+    assert _apart(named, [(0, 1, 2, 3, 6), (4, 5)]) == [[0, 1, 6], [2, 3], [4, 5]]
+    free = TRIED.replace('~true(tried(P, X))', 'untried(P, X)') + 'untried(P, X) :- role(P) & ~true(tried(P, X))\n'
+    assert _apart(free, [(0, 1, 2, 3, 6), (4, 5)]) == [[0, 1, 6], [2, 3], [4, 5]]
+
+
+@pytest.mark.parametrize('was, now', [
+    ('tried(P, X)', 'done(P)'),                                                                    # only that a move was made
+    ('role(white)', 'goal(P, 50) :- role(P) & true(tried(P, a))'),                                 # it also counts for something
+    ('next(cell(X, P)) :- does(P, mark(X)) & true(cell(X, b))', 'nothing :- true(cell(a, b))'),      # a rule would be left alone
+])
+def test_what_is_no_ban_on_a_place_stays(was, now):
+    assert _apart(TRIED.replace(was, now), MOVE) == sorted(sorted(g) for g in MOVE)

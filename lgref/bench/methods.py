@@ -974,6 +974,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0, aside=None):
             placed = v23_order.join_turns(nodes if nodes is not None else view, placed, view, aside)
             placed = v23_order.one_per_memory(view, placed)
             placed = v23_order.records_home(view, placed)
+            placed = v23_order.bans_apart(view, placed)
             start = set(new_setup)
             placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
             players = frozenset(set(new_setup) - start)
