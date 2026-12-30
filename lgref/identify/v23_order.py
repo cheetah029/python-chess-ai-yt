@@ -3467,75 +3467,101 @@ class _AsWritten:
         self.head_kind = ('derived' if text[0] == '<=' else 'fact') if helper else node.head_kind
 
 
-def turns_by_move(nodes):
+def turns_by_move(view, nodes=()):
     """{fact: ids of its rules, of the rules that let the others do nothing, and of the definitions only they use} for each fact that
-    says whose turn it is where the move, or the position, decides who is next (the user, 2026-12-30): `next(control(P)) :- does(P, remove(I, 2))` and
-    `next(control(P)) :- does(Q, remove(I, 1)) & opponent(Q, P)`, or the same through `extraturn`, or written for each player and move.
-    Such a fact is asked of the mover by every `legal` rule but those that only do nothing (or denied, if it names who must wait), and its rules read nothing but
-    the position, what is moved, who plays, and tables, themselves or through definitions. One that only passes on
-    (`turn_rules`) needs no such step."""
+    says whose turn it is where the move, or the position, decides who is next (the user, 2026-12-30):
+    `next(control(P)) :- does(P, remove(I, 2))` and `next(control(P)) :- does(Q, remove(I, 1)) & opponent(Q, P)`, or the same
+    through `extraturn`, or written for each player and move.
+
+    One of two players or more has such a fact at the start, or all but one if it names who must wait: "alive" and "still
+    bidding" are no turn. Every `legal` rule asks it of the mover (or denies it), but those that only do nothing. Its rules
+    read nothing but the position, what is moved, who plays, and tables, themselves or through definitions. A turn that only
+    passes on (`turn_rules`) needs no such step. `nodes`: the statements before definitions were read inside their rules, so
+    that one used only there goes along."""
     defs, uses = collections.defaultdict(list), collections.defaultdict(set)
-    nodes = [_AsWritten(n) for n in nodes]                  # a definition read as an effect (`mover`, `again(2)`) is a definition here
-    for n in nodes:
+    view = [_AsWritten(n) for n in view]                    # a definition read as an effect (`mover`, `again(2)`) is a definition here
+    for n in view:
         if n.raw[0] == '<=' or n.head_kind == 'fact':
             defs[_head_name(n.raw)].append(n)
+    for n in (*view, *nodes):
         for t in n.raw[2:] if n.raw[0] == '<=' else ():
             for c, _no in _calls(t):
                 uses[c].add(n.node_id)
-    gone, legal = never_kept([n.raw for n in nodes]), [n for n in nodes if n.head_kind == 'legal']
-    out = {}
+    legal = [n for n in view if n.head_kind == 'legal']
+    players, out = {n.raw[1] for n in view if n.head_kind == 'role' and len(n.raw) == 2}, {}
+    proved = values_of([n.raw for n in view])
 
-    def inner(goal):
-        return goal[1] if goal[0] == 'not' else goal
+    def parts(body):
+        """The conditions, without `not`, and each branch of an `or`."""
+        for g in body:
+            if g[0] in ('not', 'or', 'and'):
+                yield from parts(g[1:])
+            else:
+                yield g
 
     def is_turn(g, name):
         return g[0] == 'true' and isinstance(g[1], tuple) and g[1][0] == name and len(g[1]) == 2
 
-    def reads(body, name, seen=frozenset()):
-        """{'move', 'turn', 'position'}: which of these the conditions read, or None if they read what is allowed or who wins."""
-        found = set()
-        for goal in body:
-            g = inner(goal)
-            if g[0] == 'does':
-                found.add('move')
-            elif is_turn(g, name):
-                found.add('turn')
-            elif g[0] not in ('role', 'distinct'):
-                if g[0] == 'true':
-                    found.add('position')
-                    continue
-                if g[0] in seen:
-                    continue
-                if not defs[g[0]] or g[0] in ('legal', 'next', 'goal', 'terminal', 'or', 'and'):
+    def reads(body, name):
+        """{'move', 'turn', 'position'}: which of these the conditions read, also through definitions, or None if they read
+        what is allowed or who wins."""
+        found, seen, todo = set(), set(), list(parts(body))
+        while todo:
+            g = todo.pop()
+            if g[0] in ('does', 'true'):
+                found.add('move' if g[0] == 'does' else 'turn' if is_turn(g, name) else 'position')
+            elif g[0] not in ('role', 'distinct') and g[0] not in seen:
+                if not defs[g[0]] or g[0] in ('legal', 'next', 'goal', 'terminal'):
                     return None
-                for d in defs[g[0]]:
-                    more = reads(d.raw[2:], name, seen | {g[0]}) if d.raw[0] == '<=' else set()
-                    if more is None:
-                        return None
-                    found |= more
+                seen.add(g[0])
+                todo += [x for d in defs[g[0]] if d.raw[0] == '<=' for x in parts(d.raw[2:])]
         return found
 
-    def needs(body, name, who, seen=frozenset()):
+    def that_need(name):
+        """{(relation, place)}: definitions that hold only if the player at this place has the turn."""
+        found = set()
+        while True:
+            more = {(c, k) for c, ds in defs.items() for k in range(1, len(_head(ds[0])) if isinstance(_head(ds[0]), tuple) else 0)
+                    if (c, k) not in found and c != 'legal' and all(d.raw[0] == '<=' and len(_head(d)) > k and needs(d.raw[2:], name, _head(d)[k], found) for d in ds)}
+            if not more:
+                return found
+            found |= more
+
+    def needs(body, name, who, known):
         """Whether the conditions hold only if `who` has the turn."""
-        for g in body:
-            if is_turn(g, name) and g[1][1] == who:
-                return True
-            if isinstance(g, tuple) and who in g[1:] and g[0] not in seen and defs[g[0]] and all(
-                    d.raw[0] == '<=' and isinstance(d.raw[1], tuple) and len(d.raw[1]) == len(g)
-                    and needs(d.raw[2:], name, d.raw[1][g.index(who)], seen | {g[0]}) for d in defs[g[0]]):
-                return True
-        return False
+        return any(is_turn(g, name) and g[1][1] == who or g[0] == 'or' and all(needs((x,), name, who, known) for x in g[1:])
+                   or any((g[0], k) in known and x == who for k, x in enumerate(g[1:], 1)) for g in body)
+
     def must_not_wait(rule, name):
         return rule.raw[0] == '<=' and any(g[0] == 'not' and is_turn(g[1], name) and g[1][1][1] == _head(rule)[1] for g in rule.raw[2:])
-    rules = collections.defaultdict(list)
-    for n in nodes:
+
+    def kept_by(rule, name):
+        """The rules that end this fact where `next(F) :- true(F) & ~gone(F)` keeps every other: `gone(control(P)) :- ...`."""
+        fact = rule.raw[1][1]
+        if ('true', fact) not in rule.raw[2:]:
+            return []
+        return [d for g in rule.raw[2:] if g[0] == 'not' and g[1][1:] == (fact,) for d in defs[g[1][0]]
+                if d.raw[0] == '<=' and isinstance(_head(d)[1], tuple) and _head(d)[1][0] == name]
+    rules, start = collections.defaultdict(list), collections.defaultdict(list)
+    general = [n for n in view if n.raw[0] == '<=' and n.raw[1][0] == 'next' and isinstance(n.raw[1][1], str) and n.raw[1][1].startswith('?')]
+    for n in view:
         if n.raw[0] == '<=' and n.raw[1][0] == 'next' and fluent(n):
             rules[fluent(n)].append(n)
+        elif _head_name(n.raw) == 'init':
+            start[_head_name(_head(n)[1])].append(n.raw[1] if n.raw[0] == 'init' else None)
     for name, of in rules.items():
-        said = [reads(n.raw[2:], name) if isinstance(n.raw[1][1], tuple) and len(n.raw[1][1]) == 2 else None for n in of]
-        if gone is not None and name not in gone or None in said or not any(x - {'turn'} for x in said):
+        kept = [kept_by(f, name) for f in general]
+        if not all(kept):
+            continue                                        # something keeps the fact, or sets it, whatever is moved
+        of = [*of, *(d for ds in kept for d in ds)]
+        said = [reads(n.raw[2:], name) if isinstance(_head(n)[1], tuple) and len(_head(n)[1]) == 2 else None for n in of]
+        if None in said or not any(x - {'turn'} for x in said):
             continue
-        go = {n.node_id for n in of} | {nodes[i].node_id for i in (gone or {}).get(name, ())}
+        have = {f[1] if isinstance(f, tuple) and len(f) == 2 else None for f in start[name]}
+        theirs = players & proved.get(('fact', name, 2, 1), players)                # not the one who only rolls the dice
+        if len(theirs) < 2 or not have <= theirs or len(have) not in (1, len(theirs) - 1):
+            continue
+        go = {n.node_id for n in of}
 
         def own():
             """`go` with the definitions and tables that only it uses, such as who sits after whom."""
@@ -3544,18 +3570,22 @@ def turns_by_move(nodes):
                            for d in ds if d.head_kind in ('derived', 'fact')} - found:
                 found |= more
             return found
-        mine, idle, real = own(), set(), False
-        asked = {m for n in nodes if n.raw[0] == '<=' and n.node_id not in mine for m in _moves_asked(n.raw[2:])}
-        acts = [n for n in legal if not isinstance(_head(n)[2], str) or _head(n)[2] in asked]
+        mine, idle, real, known = own(), set(), False, that_need(name)
+        asked = {m for n in view if n.raw[0] == '<=' and n.node_id not in mine for m in _moves_asked(n.raw[2:])}
+        acts = [n for n in legal if _head(n)[1] not in players - theirs and not isinstance(_head(n)[2], str) or _head(n)[2] in asked]
         waits = bool(acts) and all(must_not_wait(n, name) for n in acts)            # the fact names who must wait
+        if len(have) != (len(theirs) - 1 if waits else 1):
+            continue
         for n in legal:
             body, head = n.raw[2:] if n.raw[0] == '<=' else (), _head(n)
-            if must_not_wait(n, name) if waits else needs(body, name, head[1]):
+            if head[1] in players - theirs:
+                continue
+            if must_not_wait(n, name) if waits else needs(body, name, head[1], known):
                 real = True
             elif isinstance(head[2], str) and not head[2].startswith('?') and head[2] not in asked and reads(body, name) == {'turn'}:
                 idle.add(n.node_id)
-            else:
-                break
+            elif not isinstance(head[2], str) or head[2].startswith('?') or head[2] in asked:
+                break                                       # waiting for the dice does nothing either, but is no matter of whose turn it is
         else:
             if real and (idle or not waits):
                 go |= idle
@@ -3563,15 +3593,17 @@ def turns_by_move(nodes):
     return out
 
 
-def turns_apart(view, groups):
-    """Whose turn it is, where the move or the position decides who is next (`turns_by_move`), is one rule of the game and a group of its own, however it is
-    written (2026-12-30): written with the move it had stood with that move, written with a definition it stood alone. A
-    statement that only hands the turn on goes along. Nothing changes if a single rule would be left somewhere."""
+def turns_apart(view, groups, nodes=()):
+    """Whose turn it is, where the move or the position decides who is next (`turns_by_move`), is one rule of the game and a group of
+    its own, however it is written (2026-12-30): written with the move it had stood with that move, written with a definition it
+    stood alone. Nothing changes if a single rule would be left somewhere, not counting `next(F) :- true(F) & ~gone(F)`, which is about
+    every fact. If "nothing to do" had stood with some of the endings, these are now one with the others (`whole_endings`)."""
     groups, one_rule = [frozenset(g) for g in groups], _one_rule(view)
-    for _name, go in sorted(turns_by_move(view).items()):
+    every = {n.node_id for n in view if n.raw[0] == '<=' and n.raw[1][0] == 'next' and isinstance(n.raw[1][1], str) and n.raw[1][1].startswith('?')}
+    for _name, go in sorted(turns_by_move(view, nodes).items()):
         left = [g - go for g in groups]
-        if not any(g & go and rest and one_rule(rest) for g, rest in zip(groups, left)):
-            groups = [g for g in left if g] + [frozenset(go)]
+        if frozenset(go) not in groups and not any(g & go and rest and not rest & every and one_rule(rest) for g, rest in zip(groups, left)):
+            groups = whole_endings(nodes or view, [g for g in left if g] + [frozenset(go)])
     return groups
 
 
@@ -4001,15 +4033,19 @@ def moves_as_turn(forms):
             continue
 
         def as_turn(f):
-            """[(the kind of move asked, the rule with the turn for it)] for each way to read one `does` of the rule so."""
+            """(the kinds of move asked, None for doing nothing; the rule with the turn for it), or None if it cannot be read so."""
             for k, g in enumerate(f[2:], 2):
+                if g[0] == 'or' and len({x[1] for x in g[1:] if x[0] == 'does'}) == 1 and all(x[0] == 'does' for x in g[1:]):
+                    each = [as_turn(f[:k] + (x,) + f[k + 1:]) for x in g[1:]]
+                    if all(x and x[0] for x in each) and len({x[1] for x in each}) == 1:
+                        return frozenset().union(*(x[0] for x in each)), each[0][1]
                 if g[0] != 'does':
                     continue
                 rest, move = f[1:k] + f[k + 1:], g[2]
                 asked, free = ('true', (name, g[1])), move[1:] if isinstance(move, tuple) else ()
                 if kind(move) in real and all(isinstance(x, str) and x.startswith('?') for x in free) and len(set(free)) == len(free) \
                         and not set(free) & set().union({g[1]}, *(_variables(x, set()) for x in rest)):
-                    return kind(move), ('<=', f[1]) + tuple(x for x in f[2:k] if x != asked) + (asked,) + tuple(x for x in f[k + 1:] if x != asked)
+                    return frozenset({kind(move)}), ('<=', f[1]) + tuple(x for x in f[2:k] if x != asked) + (asked,) + tuple(x for x in f[k + 1:] if x != asked)
                 if {kind(move)} == idle and not free:
                     return None, ('<=', f[1]) + f[2:k] + (('role', g[1]), ('not', asked)) + f[k + 1:]
             return None
@@ -4025,10 +4061,10 @@ def moves_as_turn(forms):
                 elif got[0] is None:
                     out[i] = got[1]
                 else:
-                    sets[_normal_text(got[1])].setdefault(got[0], []).append((i, got[1]))
-            for _text, by_kind in sorted(sets.items()):
-                those = sorted((_normal_text(out[i]), i, rule) for of in by_kind.values() for i, rule in of)
-                if set(by_kind) != real:
+                    sets[_normal_text(got[1])][i] = got
+            for _text, got in sorted(sets.items()):
+                those = sorted((_normal_text(out[i]), i, rule) for i, (_kinds, rule) in got.items())
+                if frozenset().union(*(kinds for kinds, _rule in got.values())) != real:
                     left += [i for _t, i, _r in those]
                     continue
                 first = those[0][1]
@@ -4053,7 +4089,7 @@ def moves_as_turn(forms):
             continue
         kept = [i for i in range(len(out)) if i not in folded]
         now = [out[i] for i in kept]
-        nodes, aside = understood(now, [str(i) for i in kept])
+        nodes, aside = understood(now, [str(i) for i in range(len(kept))])
         if name in one_has_the_turn(now, [n.raw for n in nodes], {int(i) for i in aside}):
             return out, folded
     return forms, {}
@@ -4223,20 +4259,38 @@ def _slots(goal):
         return [(('fact', what[0], len(what), k), x) for k, x in enumerate(what[1:], 1)] if isinstance(what, tuple) else []
     if goal[0] in ('does', 'legal') and len(goal) == 3:
         what = goal[2]
-        return [(('player',), goal[1])] + ([(('move', what[0], len(what), k), x) for k, x in enumerate(what[1:], 1)] if isinstance(what, tuple) else [])
+        kind = what[0] if isinstance(what, tuple) else what
+        return [(('mover', kind), goal[1])] * (not kind.startswith('?')) + ([(('move', what[0], len(what), k), x) for k, x in enumerate(what[1:], 1)] if isinstance(what, tuple) else [])
     if goal[0] == 'role':
         return [(('player',), goal[1])]
     return [((goal[0], len(goal), k), x) for k, x in enumerate(goal[1:], 1)] if goal[0] not in ('distinct', 'not', 'or', 'and', 'goal') else []
+
+
+def _atoms(goal):
+    """The conditions of a condition: itself, or those under its `not`, `or` and `and`."""
+    if not isinstance(goal, tuple):
+        return []
+    return [x for g in goal[1:] for x in _atoms(g)] if goal[0] in ('not', 'or', 'and') else [goal]
 
 
 def values_of(forms):
     """{slot: every constant that can ever stand there}, proved from the rules (2026-12-30), without the slots for which nothing is
     proved. A constant gets into a slot through a fact, or a rule whose variable can be it in every condition that it stands in."""
     heads, of, open_to_all = [], collections.defaultdict(set), set()
-    for f in forms:
+    forms, at = list(forms), 0
+    while at < len(forms):
+        f, at = forms[at], at + 1
         head, body = (f[1], f[2:]) if f[0] == '<=' else (f, ())
         if not isinstance(head, tuple):
             continue
+        if head[0] == 'legal' and len(head) == 3 and isinstance(head[2], str) and head[2].startswith('?'):       # any move there is
+            named = [[(h[k], x[2:] if x[0] == '<=' else ()) for x in forms for h in [x[1] if x[0] == '<=' else x] if isinstance(h, tuple) and h[0] == g[0] and len(h) == len(g)]
+                     for g in body if isinstance(g, tuple) and head[2] in g[1:] and g[0] not in ('true', 'does', 'not', 'or', 'and', 'legal', 'distinct')
+                     for k in [g.index(head[2])]]
+            found = next((of for of in named if of and not any(isinstance(m, str) and m.startswith('?') for m, _body in of)), None)
+            if found is None:
+                open_to_all |= {slot for x in forms for g in (x[1:] if x[0] == '<=' else (x,)) for t in _atoms(g) for slot, _x in _slots(t) if slot[0] in ('move', 'mover')}
+            forms += [('<=', ('legal', head[1], m)) + tuple(b) for m, b in found or ()]       # each move that it names
         if head[0] in ('next', 'init') and isinstance(head[1], str) and head[1].startswith('?') and ('true', head[1]) not in body:
             return {}                                       # some rule may set any fact
         asked = collections.defaultdict(list)
@@ -4260,7 +4314,7 @@ def values_of(forms):
             else:
                 open_to_all.add(slot)
         if before == (sum(map(len, of.values())), len(open_to_all)):
-            return {slot: frozenset(v) for slot, v in of.items() if slot not in open_to_all}
+            return {slot: frozenset(v) for slot, v in of.items() if v and slot not in open_to_all}
 
 
 def fold_cases(forms):

@@ -239,3 +239,107 @@ def _rename(term):
     if term[0] == 'not':
         return ('not', _rename(term[1]))
     return (('r:' + term[0]) if term[0] in ('opp', 'went', 'moved') else term[0],) + term[1:]
+
+
+# --- review 36 (2026-12-30): whole games in which the first form of these steps went wrong -------------------------------------
+
+NUM = ''.join('succ(%d,%d) | succ\n' % (k, k + 1) for k in range(3))
+SMALL = """role(white) | roles
+role(black) | roles
+opponent(white,black) | opp
+opponent(black,white) | opp
+""" + NUM + """init(n(0)) | init
+init(control(white)) | init
+goal(P,100) :- true(control(P)) | win
+goal(P,0) :- role(P) & ~true(control(P)) | lose
+legal(P,noop) :- role(P) & ~true(control(P)) | noop
+terminal :- true(n(3)) | end
+legal(P,one) :- true(control(P)) | one
+next(n(N)) :- does(P,one) & true(n(M)) & succ(M,N) | one
+legal(P,two) :- true(control(P)) & true(n(M)) & succ(M,K) & succ(K,N) | two
+next(n(N)) :- does(P,two) & true(n(M)) & succ(M,K) & succ(K,N) | two
+"""
+AGAIN = 'next(control(P)) :- does(P,two) | extra\nnext(control(P)) :- does(Q,one) & opponent(Q,P) | pass\n'
+TURNS = {'extra', 'pass', 'noop', 'opp'}
+
+
+def turn_of(text):
+    """The units of the group with the rules for whose turn it is next, all of which must be in one."""
+    there = [g for g in grouping(text) if g & {'extra', 'pass'}]
+    assert len(there) == 1, there
+    return there[0]
+
+
+@pytest.mark.parametrize('more', [
+    AGAIN,
+    'next(control(P)) :- opponent(Q,P) & or(does(P,two),does(Q,one)) | extra,pass\n',
+    AGAIN + 'next(F) :- true(F) & ~gone(F) | stay\ngone(n(N)) :- true(n(N)) | stay\ngone(control(P)) :- true(control(P)) | pass\n',
+    'again :- true(n(1)) | extra\nnext(control(P)) :- true(control(P)) & again | extra\n'
+    'next(control(P)) :- true(control(Q)) & opponent(Q,P) & ~again | pass\n'])
+def test_the_turn_is_a_group_also_with_or_a_frame_rule_or_a_named_condition(more):
+    assert not gdl_valid.faults(read(SMALL + more)[1])
+    assert turn_of(SMALL + more) - {'win', 'lose'} <= TURNS and turn_of(SMALL + more) >= {'extra', 'pass', 'noop'}
+
+
+def test_a_turn_that_only_stays_by_the_frame_rule():
+    text = SMALL + ('next(F) :- true(F) & ~gone(F) | stay\ngone(n(N)) :- true(n(N)) | stay\ngone(control(P)) :- true(control(P)) & does(P,one) | pass\n'
+                    'next(control(P)) :- does(Q,one) & opponent(Q,P) | pass\n')
+    assert turn_of(text) >= {'pass', 'noop'} and not turn_of(text) & {'one', 'two', 'stay'}
+
+
+@pytest.mark.parametrize('said', ['or(does(Q,one),does(Q,two))', 'moved(Q)'])
+def test_plain_alternation_in_every_order(said):
+    more = 'next(control(P)) :- %s & opponent(Q,P) | pass\n' % said
+    if 'moved' in said:
+        more += 'moved(P) :- does(P,one) | pass\nmoved(P) :- does(P,two) | pass\n'
+    lines = (SMALL + more).strip().split('\n')
+    assert grouping('\n'.join(lines)) == grouping('\n'.join(lines[::-1])) == grouping('\n'.join(lines[7:] + lines[:7])) \
+        == grouping(SMALL + 'next(control(P)) :- true(control(Q)) & opponent(Q,P) | pass\n')
+
+
+ALIVE = """role(white)
+role(black)
+opponent(white,black)
+opponent(black,white)
+init(alive(white))
+init(alive(black))
+legal(P,shoot) :- true(alive(P))
+legal(P,duck) :- true(alive(P))
+legal(P,noop) :- role(P) & ~true(alive(P))
+next(alive(P)) :- does(P,duck)
+next(alive(P)) :- true(alive(P)) & opponent(Q,P) & ~does(Q,shoot)
+"""
+
+
+@pytest.mark.parametrize('text, found', [
+    (ALIVE, set()),                                                         # all are alive at the start: no turn
+    (ALIVE.replace('init(alive(black))\n', ''), set()),                    # only white can ever be: proved
+    (ALIVE.replace('init(alive(black))\n', '') + 'next(alive(Q)) :- does(P,shoot) & opponent(P,Q)\n', {'alive'}),
+    (ALIVE.replace('role(black)\n', '').replace('init(alive(black))\n', ''), set())])      # a single player has no turn
+def test_only_one_player_has_the_turn(text, found):
+    assert set(v23_order.turns_by_move(normalize(parse_infix(text)))) == found
+
+
+@pytest.mark.parametrize('late, seen', [('late(press(d)) :- true(on(a))', {'a', 'd'}), ('late(X) :- wish(X)\nwish(press(d))', None),
+                                        ('late(press(d))\nlate(turn(e))', {'a', 'd'})])
+def test_a_move_that_a_definition_names_is_followed_or_nothing_is_proved(late, seen):
+    text = 'role(p)\ninit(on(a))\nlegal(p,press(a)) :- role(p)\nlegal(p,M) :- late(M)\nnext(on(X)) :- does(p,press(X))\n' + late
+    assert v23_order.values_of(parse_infix(text)).get(('move', 'press', 2, 1)) == seen
+    assert v23_order.values_of(parse_infix(text)).get(('fact', 'on', 2, 1)) == seen
+
+
+def test_a_long_chain_of_definitions_takes_no_time():
+    import time
+    chain = ''.join('c%d :- c%d\nc%d :- c%d & true(n(1))\n' % (k, k - 1, k, k - 1) for k in range(1, 40))
+    text = read(SMALL)[0] + '\nc0 :- does(P,two)\n' + chain + (
+        'next(control(P)) :- true(control(P)) & c39\nnext(control(P)) :- true(control(Q)) & opponent(Q,P) & ~c39\n')
+    nodes, begun = normalize(parse_infix(text)), time.time()
+    assert set(v23_order.turns_by_move(nodes)) == {'control'} and time.time() - begun < 2
+
+
+def test_a_player_who_only_rolls_the_dice_is_left_out():
+    """race_dice: `random` never has the turn, and the player who has it waits for the roll."""
+    text = read(SMALL + AGAIN)[0] + '\nrole(random)\nlegal(random,roll) :- true(n(N))\nnext(rolled) :- does(random,roll)\nlegal(P,noop) :- true(control(P)) & true(n(0))\nlegal(random,noop) :- true(n(0))\n'
+    assert set(v23_order.turns_by_move(normalize(parse_infix(text)))) == {'control'}
+    gets_it = text + 'next(control(random)) :- does(P,two) & true(n(2))\n'                  # here it may have the turn, and does not ask for it
+    assert v23_order.turns_by_move(normalize(parse_infix(gets_it))) == {}
