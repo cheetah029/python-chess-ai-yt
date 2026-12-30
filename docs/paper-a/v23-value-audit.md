@@ -43,7 +43,7 @@ varied, 2,021 structural, 297 on paths V2.3 never uses, 1 never varied (the refe
 **Ninth update, 2026-12-28.** Audited again at 13c567c, after the whole of Royal Chess was read again and the measuring code reviewed: 2,909 items, 292 varied, 2,306 structural, 310 on
 paths V2.3 never uses, 1 never varied (the reference sheets). The measures: 2,995 items, 9 never varied (the rewording code is traced too now, because the new check of the records makes every rewording).
 
-**Tenth update, 2026-12-29.** Audited again at 452e8f8c, after the steps for descriptions that mean the same: 3,658 items, 315 varied, 3,026 structural, 316 on
+**Tenth update, 2026-12-29.** Audited again at 452e8f8c, after the steps for descriptions that mean the same: 3,713 items, 316 varied, 3,080 structural, 316 on
 paths V2.3 never uses, 1 never varied (the reference sheets). The shares in `turn_records` and `one_state` had been listed as varied before anyone had varied them; found while this
 list was made, and done (`runs/equivalent/README.md`).
 
@@ -168,7 +168,7 @@ every independent item to be reconciled, and every choice to name its source.
 
 ## Results (`tools/plan/v23audit/summary.py`)
 
-(The audit as it stood at b44e2e7. Now: 3,658 items listed, 315 varied, 3,026 structural (indexes, keywords, record names), 316 on paths V2.3 never uses, 1 never varied (the reference sheets).)
+(The audit as it stood at b44e2e7. Now: 3,713 items listed, 316 varied, 3,080 structural (indexes, keywords, record names), 316 on paths V2.3 never uses, 1 never varied (the reference sheets).)
 
 Traced: 324 runs (18 games x original and 17 rewrites); 3005 executed lines in 10 files; 1792 items.
 

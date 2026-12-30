@@ -462,6 +462,8 @@ ITEMS = [
         '3': s(FORM)}),
     (ME, 'out = v23_order.with_twins(out, special, nodes, copies=False)', {
         'False': s(KEYWORD)}),
+    (O, 'if isinstance(term, tuple) and len(term) == 1:', {
+        '1': s('a name with a prefix is cut once: what stands behind it is the word')}),
 ]
 
 
