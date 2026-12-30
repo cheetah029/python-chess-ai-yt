@@ -130,3 +130,29 @@ def test_a_copy_whose_users_are_in_two_groups_stays():
 def test_no_statement_is_left_alone_by_two_copies():
     groups = [(0, 1, 6), (2, 3), (4, 5)]                            # both would go, and the table of who plays whom stay alone
     assert _copies(COPY, groups) == [list(g) for g in groups]
+
+
+def _ring(*lengths):
+    out, first = [], 0
+    for n in lengths:
+        out += [('r:link', 'o:c%d' % (first + i), 'o:c%d' % (first + (i + 1) % n)) for i in range(n)]
+        first += n
+    return out
+
+
+def test_rings_of_names_do_not_multiply_the_work(monkeypatch):
+    """Twenty facts in rings of four and two took 52 seconds: every start and both directions of each ring were followed to the end."""
+    forms, count, real = _ring(4, 4, 4, 4, 2, 2), [0], v23_order._refine
+    monkeypatch.setattr(v23_order, '_refine', lambda c, n: count.__setitem__(0, count[0] + 1) or real(c, n))
+    with v23_order.scope():
+        got = v23_order.standard_form(forms)[0]
+        assert count[0] < 200
+        assert v23_order.standard_form(forms[::-1])[0] == got
+        # other names, and the rings in another order
+        assert v23_order.standard_form([tuple(x.replace('o:c', 'o:d1') for x in f) for f in _ring(2, 4, 4, 2, 4, 4)])[0] == got
+
+
+def test_rings_that_differ_get_different_forms():
+    with v23_order.scope():
+        forms = [repr(v23_order.standard_form(_ring(*of))[0]) for of in ((6,), (3, 3), (2, 4), (2, 2, 2))]
+    assert len(set(forms)) == 4

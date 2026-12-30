@@ -468,7 +468,7 @@ def _settle(color, nbr, names, swappable, leaf):
     - If each of them can be swapped with the first (`swappable`), alone or together with the names that singling it
       out tells apart too (a player and the player's side), they are fully interchangeable: they are told apart all at
       once, in any order.
-    - One that can be swapped with the first in this way, or that leads to the same form, is its mirror image: one of
+    - One that can be swapped with the first in this way, that stands in the same ring, or that leads to the same form, is its mirror image: one of
       them is enough. Of the others only those that leave the smallest set of colors are followed, whatever the names.
     - These are followed to the end. That is needed only for nodes that refinement cannot tell
       apart although they are not interchangeable, which takes a very regular structure."""
@@ -498,6 +498,11 @@ def _settle(color, nbr, names, swappable, leaf):
         return len(a) == len(b) and all(swap[swap[x]] == x for x in swap) and all(
             swap[x] == y for x, y in zip(a, b)) and swappable({x: y for x, y in swap.items() if x != y})
 
+    def turned(a, b):
+        """Whether putting the names of the first list, one by one, in the places of the second, which has the same names, changes
+        nothing: a ring looks alike from each of its members (2026-12-30: 20 facts in five rings took 52 seconds)."""
+        return set(a) == set(b) and swappable({x: y for x, y in zip(a, b) if x != y})
+
     def step(color):
         """(the class to split, or none; `color` after telling it apart if it is interchangeable)."""
         while True:
@@ -513,18 +518,27 @@ def _settle(color, nbr, names, swappable, leaf):
             color = split(color, group)
 
     def one_way(color):
+        """`leaf` after one way through the remaining choices. Two ways that end in the same form are mirror images, however the
+        choices were made, so nothing need be proved on the way: it only takes interchangeable names all at once."""
         while True:
-            group, color = step(color)
+            group = tied(color)
             if not group:
                 return leaf(color)
-            color = split(color, group[:1])
+            color = split(color, group if all(swappable({group[0]: k, k: group[0]}) for k in group[1:]) else group[:1])
+
+    def alike(a, b):
+        return exchange(a, b) or turned(a, b)
 
     def best(color):
         group, color = step(color)
         if not group:
             return leaf(color)
-        mine = alone(color, group[0])
-        ways = [split(color, [k]) for k in group[:1] + [k for k in group[1:] if not exchange(mine, alone(color, k))]]
+        kept = []                                       # one of each kind: rings of three and of four are two kinds
+        for k in group:
+            its = alone(color, k)
+            if not any(alike(mine, its) for _k, mine in kept):
+                kept.append((k, its))
+        ways = [split(color, [k]) for k, _its in kept]
         looks = [sorted(collections.Counter(w.values()).items()) for w in ways]     # the same whatever the names
         ways = [w for w, look in zip(ways, looks) if look == min(looks)]
         result, text = best(ways[0]), len(ways) > 1 and one_way(ways[0])[0]
@@ -606,6 +620,11 @@ def standard_form(forms):
         vocabulary = clauses.Vocabulary.derive(forms)
         nodes = [clauses.ClauseNode(i, form, vocabulary) for i, form in enumerate(forms)]
         color, nbr = _stable(nodes)
+    # names that look alike so far are told apart by the places they stand in, first or second, which the form shows too: without
+    # it a ring of links looks the same in both directions, and every choice between them doubles the work
+    places = {k: tuple(i for _f, i in k[1]) if k[0] == 'slot' else () for k in color}
+    rank = {x: i for i, x in enumerate(sorted({(color[k], repr(places[k])) for k in color}))}
+    color = _refine({k: rank[color[k], repr(places[k])] for k in color}, nbr)
     atoms = [k for k in color if k[0] == 'a' and k[1][:2] in ('r:', 'f:', 'o:')]
     width = len(str(len(atoms)))
 
