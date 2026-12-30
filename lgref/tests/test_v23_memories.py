@@ -235,3 +235,22 @@ def test_no_retry_in_every_wording(rewrite):
     groups = [[text[s] for s in g] for g in methods.run('lgref_v23', nodes, seed=0).groups]
     there = [g for g in groups if any(t.startswith("('<=', ('next', ('tried'") for t in g)]
     assert len(there) == 1 and not any("('legal'" in t or "('next', ('cell'" in t for t in there[0])
+
+
+def test_endings_meet_where_their_definition_ends_up():
+    text = """
+terminal :- decided
+decided :- lost(P)
+seen(X) :- true(at(X))
+next(old(X)) :- seen(X)
+lost(P) :- true(gone(P))
+goal(P, 0) :- lost(P)
+role(white)
+"""
+    view, ids = _view(text)
+    groups = [{ids[i] for i in (0, 1, 2, 3)}, {ids[i] for i in (4, 5, 6)}]
+    assert _numbers(v23_order.endings_again(view, groups), ids) == [[0, 1, 4, 5, 6], [2, 3]]
+    alone = [{ids[i] for i in (0, 1, 2)}, {ids[i] for i in (4, 5, 6)}, {ids[3]}]             # one statement would be left
+    assert _numbers(v23_order.endings_again(view, alone), ids) == _numbers(alone, ids)
+    apart = [{ids[i] for i in (0, 1, 2, 3)}, {ids[5], ids[6]}, {ids[4]}]                     # the definition is with neither
+    assert _numbers(v23_order.endings_again(view, apart), ids) == _numbers(apart, ids)

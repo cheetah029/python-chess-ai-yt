@@ -2891,6 +2891,41 @@ def bans_apart(view, groups):
     return groups
 
 
+def endings_again(view, groups):
+    """The last part of `join_endings` once more, after the helpers have found their places (2026-12-30): the endings of a group go
+    to the one other group with endings that holds the definition both rest on. "The game ends when someone has lost" stood with
+    the repetition rule, and `lost` came to "who has lost gets nothing" only later. With them go the helpers without arguments that only
+    endings use (`decided`). Not if a single statement would be left."""
+    groups, ends = [frozenset(g) for g in groups], {n.node_id for n in view if n.head_kind in ('terminal', 'goal')}
+    defs, calls = collections.defaultdict(set), {}
+    for n in view:
+        if n.head_kind == 'derived':
+            defs[_head_name(n.raw)].add(n.node_id)
+        calls[n.node_id] = {c for t in (n.raw[2:] if n.raw[0] == '<=' else ()) for c, _no in _calls(t)}
+    bare = {_head_name(n.raw) for n in view if n.head_kind == 'derived' and len(_head(n)) == 1}
+
+    def with_facts(g):
+        go = g & ends
+        for name in set().union(*(calls[s] for s in go)) & bare:
+            if defs[name] <= g and {s for s, called in calls.items() if name in called} <= ends:
+                go |= defs[name]
+        return go
+
+    def told(go):
+        return set().union(*(calls[s] for s in go)) & set(defs)
+    those = [k for k, g in enumerate(groups) if g & ends]
+    if len(those) != 2:
+        return groups
+    a, b = those
+    asked = {k: told(with_facts(groups[k])) for k in those}
+    both = asked[a] & asked[b]
+    holds = {k: {n for n in both if defs[n] <= groups[k]} for k in those}
+    if bool(holds[a]) == bool(holds[b]):                    # no common definition, or one in each: there is no telling which way
+        return groups
+    to, frm = (a, b) if holds[a] else (b, a)
+    return moved(groups, [(with_facts(groups[frm]), to)])
+
+
 def lone_records(nodes, groups):
     """Piece 26: a `next` rule alone in its group, whose fluent only one group reads, joins that group: "remember the last
     move" belongs with "no move may be repeated", also if that is a single statement so far. The other way round, a lone
