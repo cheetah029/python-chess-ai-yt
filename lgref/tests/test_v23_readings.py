@@ -626,8 +626,10 @@ def test_a_lone_turn_change_gets_company_where_there_is_enough():
     text = TAKING + 'legal(P,rest) :- true(left(1)) & role(P)\nnext(left(1)) :- does(P,rest)\n'
     other = [(0, 1, 8), (2, 3), (4, 5), (6, 9), (7, 16, 17), (10, 11, 12), (13, 14, 15)]
     assert placed('join_turns', text, other) == sorted([(0, 1, 7, 8), (2, 3), (4, 5), (6, 9), (16, 17), (10, 11, 12), (13, 14, 15)])
-    one = [(0, 1, 8), (2, 3), (4, 5), (6, 9, 17), (7, 16), (10, 11, 12), (13, 14, 15)]          # a single rule would be left
-    assert placed('join_turns', text, one) == sorted(one)
+    one = [(0, 1, 8), (2, 3), (4, 5), (6, 9, 17), (7, 16), (10, 11, 12), (13, 14, 15)]          # the rule left alone goes to what it reads
+    assert placed('join_turns', text, one) == sorted([(0, 1, 7, 8), (2, 3), (4, 5), (6, 9, 16, 17), (10, 11, 12), (13, 14, 15)])
+    two = [(0, 1, 8), (2, 3), (4, 5), (6, 9), (7, 16), (17,), (10, 11, 12), (13, 14, 15)]        # two groups change what it reads
+    assert placed('join_turns', text, two) == sorted(two)
 
 
 DRAW = TAKING.replace('goal(P,100) :- true(control(P))\ngoal(P,0) :- role(P) & ~true(control(P))\n',
@@ -830,6 +832,10 @@ def test_exactly_one_has_the_turn(passes):
     PAIR + TABLE + PASSES.replace('\n', ' & done(P)\n') + 'done(P) :- true(coin(P))\n',
     PAIR + TABLE + PASSES + 'next(F) :- true(F)\n',                                         # it may set any fact
     PAIR + TABLE + PASSES + 'role(z)\n',                                                    # three players
+    PAIR + 'next(control(o)) :- true(control(x))\nnext(control(bank)) :- true(control(o))\nnext(control(x)) :- true(control(bank))\n',        # the bank's turn
+    PAIR + 'next(control(nobody)) :- true(control(P))\n',
+    PAIR + TABLE + PASSES + 'begin(control(o))\ninit(F) :- begin(F)\n',                      # review 27
+    PAIR + TABLE + PASSES.replace('\n', ' & ~again\n') + 'again :- does(P,put)\nagain :- true(coin(P)) & true(rain)\nnext(control(P)) :- true(control(P)) & again\n',
 ])
 def test_no_proof_that_one_has_the_turn(text):
     assert has_turn(text) == set()
@@ -858,6 +864,49 @@ def test_other_rules_are_read_as_they_are(rule):
     assert read(order.turn_by_table, text)[0] == read(lambda f: f, text)[0]
 
 
+def test_a_fact_of_the_same_name_with_two_arguments_is_another():
+    text = PAIR + TABLE + PASSES + 'legal(P,rest) :- role(P) & ~true(control(P,1))\n'
+    assert read(order.turn_by_table, text)[0][-1] == 'legal(P,rest) :- role(P) & ~true(control(P,1))'
+
+
+BOATS = '''role(a)
+role(b)
+init(turn(a))
+init(boat(a))
+init(boat(b))
+init(left(4))
+less(4,3)
+less(3,2)
+less(2,1)
+less(1,0)
+legal(P,row) :- true(turn(P)) & true(boat(P))
+next(left(M)) :- does(P,row) & true(left(N)) & less(N,M)
+next(last(P)) :- does(P,row)
+next(left(N)) :- true(left(N)) & ~rowed
+rowed :- does(P,row)
+legal(P,sink) :- true(boat(P))
+next(boat(P)) :- true(boat(P)) & ~does(P,sink)
+legal(P,swim) :- role(P) & ~true(boat(P))
+legal(P,noop) :- role(P) & ~true(turn(P))
+next(turn(P)) :- role(P) & ~true(turn(P))
+terminal :- true(left(0))
+goal(P,100) :- true(last(P))
+goal(P,0) :- role(P) & ~true(last(P))'''
+
+
+@pytest.mark.parametrize('named', [False, True])
+def test_nothing_to_do_is_with_the_turn_and_another_move_with_what_it_reads(named):
+    """Review 27: "nothing to do" had come to a player whose boat has sunk and may swim, and could not leave. A condition with a name of
+    its own must not matter."""
+    text = BOATS
+    if named:
+        text = text.replace('legal(P,swim) :- role(P) & ~true(boat(P))', 'legal(P,swim) :- wet(P)') + '\nwet(P) :- role(P) & ~true(boat(P))'
+    nodes = normalize(parse_infix(text + '\n'))
+    place = {n.node_id: n.index for n in nodes}
+    groups = [frozenset(place[s] for s in g) for g in experiments.grouping_for('lgref_v23', nodes, 0).groups]
+    assert frozenset({18, 19}) in groups and frozenset({15, 16, 17} | ({23} if named else set())) in groups
+
+
 def test_not_the_turn_of_one_player_named():
     for role in ('', 'role(x) & '):
         said, _ = read(order.turn_by_table, PAIR + PASSES.replace('& other(P,Q)', '& role(Q) & distinct(P,Q)') + 'legal(x,noop) :- %s~true(control(x))\n' % role)
@@ -869,11 +918,21 @@ def test_what_was_moved_may_stand_in_the_turn_change():
     assert said[-1].count('other(') == 1 and '~' not in said[-1] and 'does(R,M)' in said[-1]
 
 
-def test_without_a_table_a_large_game_is_read_as_written(monkeypatch):
-    text = PAIR + 'next(control(P)) :- role(P) & ~true(control(P))\nlegal(P,noop) :- role(P) & ~true(control(P))\n'
-    assert all(order.OTHER[2:] in rule for rule in read(order.turn_by_table, text)[0][-2:])
-    monkeypatch.setattr(order, 'FEW', 1.1)
-    assert read(order.turn_by_table, text)[0] == read(lambda f: f, text)[0]
+def cases(forms):
+    forms = order.turn_by_table(forms)
+    view = [n.raw for n in order.understood(forms, [str(i) for i in range(len(forms))])[0]]
+    return order.player_cases(forms, view)[:2]
+
+
+def test_without_a_table_only_the_cases_can_be_said(monkeypatch):
+    text = PAIR + 'next(control(P)) :- role(P) & ~true(control(P))\nlegal(P,noop) :- role(P) & ~true(control(P))\nnext(day) :- true(day)\n'
+    assert all(order.OTHER[2:] in rule for rule in read(order.turn_by_table, text)[0][-3:-1])
+    for share in (0.025, 1.1):                              # in a small game and in a large one
+        monkeypatch.setattr(order, 'FEW', share)
+        said, source = read(cases, text)
+        assert source == [0, 1, 2, 3, 4, 5, 5, 6, 6, 7]
+        assert sorted(said[5:9]) == sorted(['next(control(o)) :- true(control(x))', 'next(control(x)) :- true(control(o))',
+                                            'legal(o,noop) :- true(control(x))', 'legal(x,noop) :- true(control(o))'])
 
 
 def test_two_tables_of_the_players_leave_the_choice_open(monkeypatch):
@@ -902,11 +961,12 @@ def test_few_counts_the_rules_in_both_ways_of_writing(monkeypatch):
     monkeypatch.setattr(order, 'FEW', 0.3)                                  # of five rules: one is few, two are not
     assert read(order.one_for_both, text)[1] == {}
     assert read(order.one_for_both, text.replace(PASSES, ''))[1] != {}
+    assert read(cases, text)[1] == [0, 1, 2, 3, 4, 7, 7, 8, 9]              # so the rule with the table is read as its cases too
 
 
-@pytest.mark.parametrize('share', [None, 1.1])
+@pytest.mark.parametrize('share', [None, 0.2, 1.1])
 def test_fifteen_wordings_of_one_game_are_grouped_alike(share, monkeypatch):
-    """`share` 1.1: read as a large game is, where no such rule is taken apart. The table of the players is left out: it goes with
+    """`share` 1.1: read as a large game is, where no such rule is taken apart; .2: one such rule is few and two are not. The table of the players is left out: it goes with
     the rules that use it, and these are not the same in every wording."""
     if share:
         monkeypatch.setattr(order, 'FEW', share)
@@ -920,6 +980,8 @@ def test_fifteen_wordings_of_one_game_are_grouped_alike(share, monkeypatch):
     for a, b in itertools.product(passes, idle):
         nodes = normalize(parse_infix('\n'.join(start + a + b) + '\n'))
         name = {n.node_id: n.index if n.index < len(start) else 'passes' if n.index < len(start) + len(a) else 'idle' for n in nodes}
-        groups = [frozenset(name[s] for s in g) - {5, 6} for g in experiments.grouping_for('lgref_v23', nodes, 0).groups]
+        found = experiments.grouping_for('lgref_v23', nodes, 0).groups
+        assert set().union(*found) == set(name)                             # also the second of two rules read as one
+        groups = [frozenset(name[s] for s in g) - {5, 6} for g in found]
         seen.add(frozenset(g for g in groups if g))
     assert len(seen) == 1 and all(any({'passes', 'idle'} <= g for g in groups) for groups in seen)

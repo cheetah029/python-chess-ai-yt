@@ -3013,8 +3013,8 @@ def join_turns(nodes, groups):
     where they stand:
     - a group of nothing but the one joins the group of nothing but the other; the list of the players, tables, and a
       move that only needs the turn do not count.
-    - if only the rules that pass the turn have a group of their own, what lets the others do nothing comes to it, not
-      if that would leave a single statement where it was.
+    - if only the rules that pass the turn have a group of their own, what lets the others do nothing comes to it. A single
+      rule left where it was goes to the one group that changes a fact it reads; a single statement without one keeps it.
     - with endings, all these rules leave together, unless an ending asks whose turn it is or what is allowed, or a single
       rule would be left. Both are said of any player, `role(P)`, and so "whose turn it is" had come to "a draw"."""
     by, groups, one_rule = {n.node_id: n for n in nodes}, [frozenset(g) for g in groups], _one_rule(nodes)
@@ -3033,8 +3033,17 @@ def join_turns(nodes, groups):
             groups = [g for g in groups if g not in alone] + [frozenset().union(*alone)]
         elif len(alone) == 1 and passes <= alone[0] and not alone[0] & idle:
             there = [g for g in groups if g & idle]         # several, if it was needed equally in each
-            if there and not any(len(g - idle - beside) == 1 for g in there):
-                groups = [g for g in groups if g not in (alone[0], *there)] + [alone[0] | idle, *(g - idle for g in there)]
+            now = [g for g in groups if g not in (alone[0], *there)] + [alone[0] | idle]
+            for g in there:                                 # a rule that would be left alone goes to what changes the facts it reads
+                rest = g - idle
+                reads = set().union(*(behind(by[s]) for s in rest)) - {name}
+                home = [x for x in now if any(s in by and by[s].raw[0] == '<=' and by[s].raw[1][0] == 'next'
+                                              and _head_name(by[s].raw[1][1]) in reads for s in x)] if one_rule(rest - beside) else []
+                if len(home) != 1 and len(rest - beside) == 1:
+                    break                                   # there is no such group, or no telling which
+                now = [x for x in now if len(home) != 1 or x != home[0]] + [rest.union(*home) if len(home) == 1 else rest]
+            else:
+                groups = now if there else groups
     return groups
 
 
@@ -3177,10 +3186,11 @@ def player_cases(forms, view):
     out, source, users = [], [], collections.defaultdict(set)
     about = {i for i, (f, read) in enumerate(zip(forms, view)) if f[0] == read[0] == '<=' and about_players(read)
              and any(g[0] in tables for g in f[2:])}
-    if few(about, forms):
-        return forms, list(range(len(forms))), {}, about
+    split = about
+    if few(about | set(written_out(forms, view)), forms):   # however each of them is written
+        split = {i for i in about if any(g[0] == OTHER for g in forms[i][2:])}      # there is no table: only the cases can be said
     for i, f in enumerate(forms):
-        if i not in about:
+        if i not in split:
             out.append(f)
             source.append(i)
             continue
@@ -3226,6 +3236,8 @@ def one_has_the_turn(forms, view, aside=()):
     for i, f in enumerate(forms):
         h = f[1] if f[0] == '<=' else f
         if h[0] == 'init':
+            if isinstance(h[1], str) and h[1].startswith('?'):
+                return set()                                # any fact may hold at the start
             start[_head_name(h[1])].append(f)
     for i, f in enumerate(view):
         if f[0] == '<=' and f[1][0] == 'next' and i not in aside:
@@ -3263,6 +3275,8 @@ def one_has_the_turn(forms, view, aside=()):
                     said = [put.get(x, x) for x in g[1:]]
                     return said[0] in players if g[0] == 'role' else len(said) == 2 and said[0] != said[1]
                 if all(holds(g) for g in mine):
+                    if put.get(head[1], head[1]) not in players:
+                        return None                         # the bank's turn, or nobody's
                     out.add((has, put.get(head[1], head[1])))
         return out
     found = set()
@@ -3279,19 +3293,22 @@ def turn_by_table(forms):
     """`forms` with "it is not P's turn" said as "it is the other player's turn" in rules about the players only.
 
     With two players of whom exactly one has the turn (`one_has_the_turn`), `role(P) & ~true(control(P))`, `role(P) &
-    distinct(P, Q) & true(control(Q))` and `opponent(Q, P) & true(control(Q))` say the same. The last is taken, or OTHER in the place
-    of a table if the game has none; `player_cases` or `one_for_both` read on from there. The player who has the turn stands first."""
+    distinct(P, Q) & true(control(Q))` and `opponent(Q, P) & true(control(Q))` say the same. The last is taken; `player_cases` or
+    `one_for_both` read on from there. A game without such a table gets OTHER, and `player_cases` always takes that apart. The player who has the turn stands first."""
     players, tables = opponents(forms)
     if not players or len(tables) > 1 or not any(
             f[0] == '<=' and any(g[0] == 'distinct' or g[0] == 'not' and g[1][0] == 'true' for g in f[2:]) for f in forms):
         return forms
     table, (nodes, aside) = (tables or [OTHER])[0], understood(forms, [str(i) for i in range(len(forms))])
     turns, out = one_has_the_turn(forms, [n.raw for n in nodes], {int(i) for i in aside}), list(forms)
+
+    def asks_turn(g):
+        return g[0] == 'true' and _head_name(g[1]) in turns and isinstance(g[1], tuple) and len(g[1]) == 2
     for i, f in enumerate(forms):
         if f[0] != '<=' or not turns:
             continue
-        goals, said = list(f[2:]), [g for g in f[2:] if g[0] == 'true' and _head_name(g[1]) in turns]
-        denied = [g for g in goals if g[0] == 'not' and g[1][0] == 'true' and _head_name(g[1][1]) in turns]
+        goals, said = list(f[2:]), [g for g in f[2:] if asks_turn(g)]
+        denied = [g for g in goals if g[0] == 'not' and asks_turn(g[1])]
         roles = {g[1] for g in goals if g[0] == 'role'}
         apart = [g for g in goals if g[0] == 'distinct']
         if len(denied) == 1 and denied[0][1][1][1] in players and all(g in denied or g == ('role', denied[0][1][1][1]) for g in goals):
@@ -3311,13 +3328,31 @@ def turn_by_table(forms):
         if not all(x.startswith('?') for x in (who, has)):
             continue
         goals = [g for g in goals if g[0] != 'role']
-        others = [g for g in goals if g[0] != 'true' or _head_name(g[1]) not in turns]
+        others = [g for g in goals if not asks_turn(g)]
         if not others or tables and f[1][0] != 'legal' and not {who, has} & set().union(*(_variables(g, set()) for g in others)):
             out[i] = f[:2] + tuple(goals) + ((table, has, who),)
-    if tables or out == forms:
-        return out
-    made = {i for i, f in enumerate(out) if any(g[0] == OTHER for g in f[2:] if f[0] == '<=')}
-    return [b if few(made, forms) and i in made else a for i, (a, b) in enumerate(zip(out, forms))]
+    return out
+
+
+def written_out(forms, view):
+    """{position of a rule about the players only: position of the same rule with the two exchanged}, each pair once. `view`:
+    the rules as they are read."""
+    players, tables = opponents(forms)
+    if not players:
+        return {}
+    turn, at, pairs = dict(zip(players, players[::-1])), {}, {}
+    for i, f in enumerate(forms):
+        at.setdefault(_normal_text(f), i)
+
+    def only_players(f):
+        return f[0] == '<=' and not _variables(f, set()) and not any(
+            _head_name(g if g[0] != 'not' else g[1]).startswith('r:') for g in f[2:])
+    for i, f in enumerate(forms):
+        if f[0] == '<=' and set(players) <= _constants(('',) + f[1:], set()) and only_players(view[i]):
+            k = at.get(_normal_text(_put(f, turn)))
+            if k is not None and k != i and k not in pairs and only_players(view[k]):
+                pairs[i] = k
+    return pairs
 
 
 def one_for_both(forms):
@@ -3331,24 +3366,11 @@ def one_for_both(forms):
     players, tables = opponents(forms)
     if len(tables) != 1:                                    # none, or no telling which one the author would have used
         return forms, {}
-    turn, at = dict(zip(players, players[::-1])), {}
-    for i, f in enumerate(forms):
-        at.setdefault(_normal_text(f), i)
-    pairs = {}
-    for i, f in enumerate(forms):
-        if f[0] == '<=' and set(players) <= _constants(('',) + f[1:], set()) and not any(tables[0] in _atoms_in(g, set()) for g in f[2:]):
-            k = at.get(_normal_text(_put(f, turn)))
-            if k is not None and k != i and k not in pairs:
-                pairs[i] = k
-    if not pairs:
+    if not any(f[0] == '<=' and set(players) <= _constants(('',) + f[1:], set()) for f in forms):
         return forms, {}
     view, _aside = understood(forms, [str(i) for i in range(len(forms))])
-
-    def only_players(f):
-        return f[0] == '<=' and not _variables(f, set()) and not any(
-            _head_name(g if g[0] != 'not' else g[1]).startswith('r:') for g in f[2:])
-    pairs = {i: k for i, k in pairs.items() if only_players(view[i].raw) and only_players(view[k].raw)}
-    about = player_cases(forms, [n.raw for n in view])[3]
+    view = [n.raw for n in view]
+    pairs, about = written_out(forms, view), player_cases(forms, view)[3]
     if not pairs or not few(set(pairs) | about, forms):
         return forms, {}
     out, cases = list(forms), {}
