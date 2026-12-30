@@ -463,7 +463,7 @@ AMENDMENT = {
         ['no limit (Royal Chess, turn rules as cases: a group of 52)'], record=EQUIVALENT,
         limits='no development original reaches it'),
     'choice:o_turn_rules': _d(
-        V, ((O, 'turn_rules'), (O, 'join_turns'), (O, '_moves_asked'), (O, '_reads_legal'), (O, '_who'), (O, '_moves_apart'), (O, 'join_sets')),
+        V, ((O, 'turn_rules'), (O, 'join_turns'), (O, '_moves_asked'), (O, '_reads_legal'), (O, '_who'), (O, '_moves_apart'), (O, 'join_sets'), (O, 'followed')),
         'that the turn passes and that the others have nothing to do meanwhile is one rule, recognised by what its rules say, for any number of players; '
         'what had been drawn to it goes to the one group with a definition it cannot do without, or that changes a fact it reads, or stands alone',
         ['only written for each of two players (until 2026-12-29)', 'by where the rules stand (review 25: joined fire with selling)',
@@ -471,7 +471,7 @@ AMENDMENT = {
          'its place would depend on the wording)', '"nothing to do" stays if a single rule, or a single statement, would be left (reviews 27, 28: torn from the turn)',
          'a rule left alone follows any definition it asks (review 29: a name decided)', 'the turn rules left out of the sorting (nim: agreement with its sheet .590 -> .528)',
          'a second sorting without the turn for what is left (.698 against .742 on random games with known rules)'],
-        record=EQUIVALENT, limits='of the development originals only othello4 is grouped differently; a turn told through helpers is not seen'),
+        record=EQUIVALENT, limits='of the development originals only othello4 is grouped differently; a turn told through longer chains of names is not seen'),
     'choice:o_turn_by_table': _d(
         V, ((O, 'opponents'), (O, 'one_has_the_turn'), (O, 'turn_by_table')),
         'with two players of whom provably exactly one has the turn, "not P\'s turn" is read as "the other player\'s turn"',
@@ -482,6 +482,10 @@ AMENDMENT = {
         'where rules about the players are few, one written for each player is read as the one rule with the game\'s table',
         ['read as written (Royal Chess: 17 of 70 groups change)', 'its share 0, .01, .02, .025, .03: the same; .05 changes othello4 `value_facts`, .1 three originals'],
         record=EQUIVALENT, limits='found on Royal Chess'),
+    'choice:o_words_for_true': _d(
+        V, ((O, 'special_cases'), (O, 'facts_by_name')),
+        '`holds(F) :- true(F)` is another word for `true`, also beside a rule that repeats one case of it; what it is asked of is a fact',
+        ['read as written (45 random games in `keyword_reads`: .78 against .96)'], record=EQUIVALENT, limits='no development game or its rewordings change'),
     'choice:o_shared_helpers': _d(
         S, ((O, 'shared_helpers'),), 'a helper shown in two groups is deleted with neither', ['it is needed in the other group: deleting it changes the rules there'], record=EQUIVALENT),
     'choice:o_whole_endings': _d(

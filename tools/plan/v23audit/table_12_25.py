@@ -30,7 +30,7 @@ def s(why):
 
 
 ITEMS = [
-    (ME, 'def _v23_after(grouping, view, rules, nodes=None, seed=0):', {'0': s('the default seed; every caller passes its own')}),
+    (ME, 'def _v23_after(grouping, view, rules, nodes=None, seed=0, aside=None):', {'0': s('the default seed; every caller passes its own')}),
     (CL, 'if len(fits) > 1:', {'1': part('o_alias_ambiguous')}),
     (V2, "mentioned = named if len(named) == 1 or n.head_kind != 'legal' else mentioned", {'1': part('o_named_by_move')}),
     (V2, 'if max(homes.values(), default=0) == len(members) and \\', {'0': s(ZERO)}),
@@ -450,6 +450,18 @@ ITEMS = [
         '2': s('one variable for each player')}),
     (O, 'out[first] = rule + ((tables[0], inside[0], next(x for x in _cases(2) if x != inside[0])),)', {
         '2': s('one variable for each player')}),
+    (O, "names = {f[1][0] for f in forms if f[0] == '<=' and len(f) == 3 and isinstance(f[1], tuple) and len(f[1]) == 2 and f[1][0].startswith('r:')", {
+        '2': s(FORM), '3': s(FORM)}),
+    (O, "if term and term[0] in names and len(term) == 2 and isinstance(term[1], str) and term[1].startswith('o:'):", {
+        '2': s(FORM)}),
+    (O, "if f[0] == '<=' and len(f) == 3 and isinstance(f[1], tuple) and f[1][0].startswith('r:') and f[2][0] != 'not' \\", {
+        '3': s(FORM)}),
+    (O, "and all(isinstance(x, str) and x.startswith('?') for x in f[1][1:]) and len(set(f[1][1:])) == len(f[1]) - 1 >= 1 \\", {
+        '1': s('at least one argument, all different')}),
+    (O, "if f[0] == '<=' and len(f) == 3 and isinstance(f[1], tuple) and f[1][0].startswith('r:'):", {
+        '3': s(FORM)}),
+    (ME, 'out = v23_order.with_twins(out, special, nodes, copies=False)', {
+        'False': s(KEYWORD)}),
 ]
 
 

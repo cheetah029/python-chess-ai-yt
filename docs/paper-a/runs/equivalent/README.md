@@ -143,7 +143,21 @@ judged it twice, by a rule written first. With pass still among the 17 rules of 
 they object to now is that forced pass and end of the game are two rules, linked by what both ask. shrineraid .635 -> .648. wellbeds .568 -> .545: its old score hung on one wording; written as cases or with the table the version
 before had .541 as well.
 
-Not seen: a turn told through helpers, two separate turns, a turn that something else decides (that is a rule of its own). Not exact: games whose only move has no effect.
+**A turn told through helpers (2026-12-30).** The first complete run after these changes showed a loss they had made: othello4 fell from 1.0 to .969 in five of the project's own rewordings, whose turn is told through helpers, once below V2.2. The step had
+read the rules as they are written; now it takes them as the method understands them, and a statement that only hands something on goes along (`followed`). All five are 1.0 again. The reviews had tried wordings of the turn, not these rewordings; the table found it. Two readings were added: a rule
+that repeats one case of a name says nothing new (`holds(day)` beside `holds(F) :- true(F)`), and what a word for `true` is asked of is a fact. Random games told through helpers, 45, agreement with their own groups:
+
+| Rewording | f441b92 | before this repair | now |
+|---|---|---|---|
+| `next_helper` | .94 | .89 | .98 |
+| `legal_helper` | .93 | .89 | .98 |
+| `successor_relation` | .93 | .88 | .97 |
+| `guarded_successor` | .92 | .87 | .96 |
+| `keyword_reads` | .83 | .78 | .96 |
+
+Review 33 of this change found nothing serious. Its one moderate fault, a name for the player to move told through another word for `true`, is repaired (40 random games: .92 -> .98).
+
+Not seen: a turn told through longer chains of names, two separate turns, a turn that something else decides (that is a rule of its own). Not exact: games whose only move has no effect.
 
 **Of the 55 scored games three have three players (light_cycles_3p, tricks_mini, russiancards) and none has more.** The sets were not changed. The results are mostly evidence about one and two players.
 
@@ -182,7 +196,7 @@ seed on homestead only (seeds 1, 3 and 4: what a hired hand adds stands alone in
 
 ## Reviews and readers
 
-Eleven adversarial reviews (22 to 32) attacked the new steps; the last found nothing serious. All faults they called serious are repaired, each
+Twelve adversarial reviews (22 to 33) attacked the new steps; the last two found nothing serious. All faults they called serious are repaired, each
 with its example as a test (`lgref/tests/test_v23_readings.py`). Reviews 25 and 26 are described under "Whose turn it is". The third found that paying and earning left their moves when a game names its
 subtraction as a helper; `turn_records` had the same gap, which the first two had missed. Random games searched again after the first two rounds of repairs: 86 and 66,
 no statement lost, no effect of order or names. Blind readers (Opus, Sonnet, Haiku; the rule written first): first round, new
@@ -202,6 +216,8 @@ called mixed). **The final groupings were not read as a whole once more.**
 - Royal Chess: three groups of four statements stay mixed for two of three readers. Each holds two helpers that are word for word the same under two names (`friend_at` and `jumped_is_friend_or_boulder`, `enemy_at` and
   `jumped_is_enemy`, `sweep_path` and `los_orth_ray`). The method reads such copies as one definition, because a game may write a definition once or twice. The readers were not told that they are the same.
 - Two moves that share a named condition can be sorted otherwise than with the condition written out (3 of 30 hand-made pairs, with or without a rule for "nothing to do").
+- drop_shogi_mini `case_split` -.028 against 5f116e0, .008 of it from the last changes: the table of the two players goes with the turn there.
+- `legal` handed on twice, two moves of doing nothing under one name, and other longer chains of names can part "nothing to do" from the turn.
 - `one_state`, `turn_records` and `fitting` rest on Royal Chess alone.
 - Royal Chess: eight conditions that only repeat what a variable can be, left out: 3 of 70 groups change.
 - othello4 `table_distinct` -.054 against V2.2: traced (two rules leave the placing rule), not repaired.
