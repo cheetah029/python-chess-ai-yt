@@ -346,3 +346,66 @@ def test_a_fact_noted_for_the_payoffs_is_not_left_alone(text):
     view, ids = _view(text)
     groups = [{ids[0], ids[1]}, set(ids[2:])]
     assert _numbers(v23_order.endings_again(view, groups), ids) == _numbers(groups, ids)
+
+
+FORMS = """
+next(taken(P,K)) :- does(P,take(K))
+next(taken(P,K)) :- true(taken(P,K))
+form(P,queen) :- role(P)
+form(P,K) :- true(taken(P,K))
+legal(P,promote(K)) :- form(P,K) & true(far(P))
+next(piece(P,K)) :- does(P,promote(K))
+next(rest(P)) :- does(P,promote(K))
+legal(P,swap(K)) :- form(P,K) & true(near(P))
+next(piece(P,K)) :- does(P,swap(K))
+"""
+
+
+def _two(text, groups):
+    view, ids = _view(text)
+    return _numbers(v23_order.shared_by_two(view, [{ids[i] for i in g} for g in groups]), ids)
+
+
+def test_a_helper_two_rules_share_is_a_group():
+    assert _two(FORMS, [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]) == [[0, 1], [2, 3], [4, 5, 6], [7, 8]]
+
+
+def test_a_single_statement_goes_to_the_smaller_of_the_two():
+    text = FORMS.replace('form(P,queen) :- role(P)', 'next(old(P)) :- does(P,take(K))')
+    assert _two(text, [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]) == [[0, 1, 2], [3, 7, 8], [4, 5, 6]]
+    assert _two(text, [{0, 1, 2, 3}, {4, 5}, {6}, {7, 8}]) == [[0, 1, 2, 3], [4, 5], [6], [7, 8]]     # equally large
+
+
+@pytest.mark.parametrize('was, now, groups', [
+    ('next(rest(P)) :- does(P,promote(K))', 'legal(P,choose(K)) :- form(P,K)', [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]),     # two uses against one
+    ('next(taken(P,K)) :- does(P,take(K))', 'next(taken(P,K)) :- form(P,K)', [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]),       # its own group asks
+    ('', '', [{0, 2, 3}, {1}, {4, 5, 6}, {7, 8}]),                                                                      # one rule would be left
+    ('', '', [{0, 1, 2, 3}, {4, 5, 6, 7, 8}]),                                                                          # one group asks
+])
+def test_other_helpers_stay_where_they_are(was, now, groups):
+    assert _two(FORMS.replace(was, now) if was else FORMS, groups) == sorted(sorted(g) for g in groups)
+
+
+def test_a_shared_helper_and_its_own_parts():
+    """What only it uses goes along; a helper there that others need too keeps it."""
+    text = FORMS.replace('form(P,K) :- true(taken(P,K))', 'form(P,K) :- lost(P,K)') + 'lost(P,K) :- true(taken(P,K))\n'
+    assert _two(text, [{0, 1, 2, 3, 9}, {4, 5, 6}, {7, 8}]) == [[0, 1], [2, 3, 9], [4, 5, 6], [7, 8]]
+    text += 'next(sad(P)) :- lost(P,K)\n'
+    groups = [{0, 1, 2, 3, 9, 10}, {4, 5, 6}, {7, 8}]
+    assert _two(text, groups) == sorted(sorted(g) for g in groups)
+
+
+def test_the_rest_may_be_one_whole_rule():
+    """Royal Chess: `turn_made` stood with how far the kings are apart, which is one rule in five statements."""
+    text = """
+far(D) :- pair(D) & ~closer(D)
+closer(D) :- pair(E) & less(E,D)
+turn(P,M) :- role(P) & true(control(P))
+legal(P,go(D)) :- far(D)
+taking(P,M) :- turn(P,M) & takes(M)
+next(n(P)) :- does(P,M) & taking(P,M)
+next(count(M)) :- turn(P,M)
+next(count(M)) :- true(count(M)) & true(on)
+next(on) :- true(on)
+"""
+    assert _two(text, [{0, 1, 2}, {3}, {4, 5}, {6, 7, 8}]) == [[0, 1], [2, 4, 5], [3], [6, 7, 8]]

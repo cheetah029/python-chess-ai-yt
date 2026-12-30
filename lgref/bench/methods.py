@@ -977,6 +977,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0, aside=None):
             placed = v23_order.with_carriers(view, placed, v23_order.records_home(view, placed))
             placed = v23_order.with_carriers(view, placed, v23_order.bans_apart(view, placed))
             placed = v23_order.with_carriers(view, placed, v23_order.definition_home(view, placed))
+            placed = v23_order.shared_by_two(view, placed)
             start = set(new_setup)
             placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
             players = frozenset(set(new_setup) - start)

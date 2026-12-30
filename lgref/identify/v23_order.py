@@ -2964,6 +2964,50 @@ def definition_home(view, groups):
     return moved(groups, moves, one_rule)
 
 
+def shared_by_two(view, groups):
+    """A helper that nothing in its group uses, and that two other groups use equally often, does not stay where it happens to stand
+    (2026-12-30): with two statements or more it is a group of its own, as a table two rules need is (`strangers_home`); a single
+    one goes to the smaller of the two, of which it is the larger part. What a pawn may become stood with the record of captured
+    pieces; promoting and promoting by manipulation both ask for it. What only it uses goes along. If the two are equally
+    large it stays, as it does if a single statement would be left, if it uses a helper there that others need too, or if it has
+    no arguments and reads what its group records."""
+    groups, by = [frozenset(g) for g in groups], {n.node_id: n for n in view}
+    helpers = set().union(*carried(view).values())
+    defs, users, asks = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
+    for n in view:
+        if n.head_kind in ('derived', 'fact'):
+            defs[_head_name(n.raw)].add(n.node_id)
+        for c, _no in (x for t in n.raw[2:] for x in _calls(t)) if n.raw[0] == '<=' else ():
+            users[c].add(n.node_id)
+            asks[n.node_id].add(c)
+    moves, alone = [], []
+    for name in sorted(defs):
+        d, home = defs[name], [k for k, g in enumerate(groups) if g & defs[name]]
+        asking = users[name] - d
+        if len(home) != 1 or any(by[s].raw[0] != '<=' for s in d) or asking & groups[home[0]]:
+            continue
+        there = [k for k, g in enumerate(groups) if g & asking]
+        if len(there) != 2 or len({len(groups[k] & asking) for k in there}) != 1 or groups[there[0]] & groups[there[1]] & asking:
+            continue
+        if all(len(_head(by[s])) == 1 for s in d) and set().union(*(by[s].fluents_read for s in d)) & set().union(
+                *(by[s].fluents_written for s in groups[home[0]] if s in by)):
+            continue
+        go = set(d)
+        while more := set().union(*(defs[c] for s in go for c in asks[s] if defs[c] <= groups[home[0]] and users[c] <= go | defs[c])) - go:
+            go |= more
+        d = go
+        if d == groups[home[0]] or any(defs[c] & groups[home[0]] - d and by[min(defs[c])].raw[0] == '<=' for s in d for c in asks[s]):
+            continue
+        if len(d) > 1:
+            alone.append(frozenset(d))
+        elif len(groups[there[0]]) != len(groups[there[1]]):
+            moves.append((frozenset(d), min(there, key=lambda k: len(groups[k]))))
+    for d in alone:                                          # an empty place for each, so that all go at once
+        groups.append(frozenset())
+        moves.append((d, len(groups) - 1))
+    return moved(groups, moves, lambda left: len(left) == 1 or len(left - helpers) == 1)
+
+
 def endings_again(view, groups):
     """The last part of `join_endings` once more, after the helpers have found their places (2026-12-30): the endings of a group go
     to the one other group with endings that holds the definition both rest on. "The game ends when someone has lost" stood with
