@@ -1027,3 +1027,84 @@ def test_fifteen_wordings_of_one_game_are_grouped_alike(share, monkeypatch):
         groups = [frozenset(name[s] for s in g) - {5, 6} for g in found]
         seen.add(frozenset(g for g in groups if g))
     assert len(seen) == 1 and all(any({'passes', 'idle'} <= g for g in groups) for groups in seen)
+
+
+NIGHT = """role(a)
+role(b)
+init(turn(a))
+init(day)
+next(night) :- true(day)
+next(day) :- true(night)
+legal(P,sleep) :- role(P) & %s
+legal(P,noop) :- role(P) & ~true(turn(P))
+next(turn(b)) :- true(turn(a))
+next(turn(a)) :- true(turn(b))
+goal(P,75) :- role(P) & %s
+goal(P,50) :- role(P) & ~%s
+init(step(1))
+succ(1,2)
+succ(2,3)
+next(step(N)) :- true(step(M)) & succ(M,N)
+terminal :- true(step(3))
+"""
+
+
+def grouped(text):
+    nodes = normalize(parse_infix(text))
+    place = {n.node_id: n.index for n in nodes}
+    return {tuple(sorted(place[s] for s in g)) for g in experiments.grouping_for('lgref_v23', nodes, 0).groups}
+
+
+def test_a_named_condition_takes_no_move_to_the_payoffs():
+    """Review 29: sleeping when it is `dark` had joined the payoffs that ask `dark`; written `true(night)` it stood with day and night."""
+    plain, named = grouped(NIGHT % (('true(night)',) * 3)), grouped(NIGHT % (('dark',) * 3) + 'dark :- true(night)\n')
+    assert (4, 5, 6) in plain and (4, 5, 6) in named and (7, 8, 9) in plain & named
+
+
+LIGHT = """role(a)
+role(b)
+init(turn(a))
+init(day)
+init(light(red))
+next(night) :- true(day)
+next(day) :- true(night)
+legal(P,sleep) :- role(P) & true(night)
+next(light(green)) :- true(light(red))
+next(light(yellow)) :- true(light(green))
+next(light(red)) :- true(light(yellow))
+legal(P,wait) :- role(P) & ~true(light(green))
+next(turn(b)) :- true(turn(a))
+next(turn(a)) :- true(turn(b))
+legal(P,noop) :- role(P) & ~true(turn(P))
+init(step(1))
+succ(1,2)
+succ(2,3)
+succ(3,4)
+next(step(N)) :- true(step(M)) & succ(M,N)
+terminal :- true(step(4))
+goal(P,50) :- role(P)
+"""
+
+
+@pytest.mark.parametrize('names', ['ab', ('red', 'blue')])
+def test_two_moves_that_only_nothing_to_do_held_together_part(names):
+    """Review 29. The light is no turn, also if a player has the name of a colour."""
+    text = LIGHT
+    for old, new in zip('ab', names):
+        text = text.replace('(%s)' % old, '(%s)' % new)
+    groups = grouped(text)
+    assert {(5, 6, 7), (8, 9, 10, 11), (12, 13, 14)} <= groups
+    assert set(turn_rules(text)) == {'turn'}
+
+
+def test_moves_with_a_common_helper_do_not_part():
+    text = LIGHT.replace('role(P) & true(night)', 'calm(P)').replace('role(P) & ~true(light(green))', 'calm(P)') + 'calm(P) :- role(P) & true(night) & ~true(light(green))\n'
+    with order.scope():
+        nodes = order.named_nodes(order.category_names(parse_infix(text)), ['s%d' % i for i in range(23)])
+        by = {n.node_id: n for n in nodes}
+        rest = frozenset({'s7', 's11', 's22'})
+        assert order._moves_apart(rest, by, frozenset()) == [rest]
+        assert order._moves_apart(rest - {'s22'}, by, frozenset({'s0'})) == [frozenset({'s7'}), frozenset({'s11'})]
+        done = order.category_names(parse_infix(text + 'next(rested) :- does(P,sleep)\n'))
+        by = {n.node_id: n for n in order.named_nodes(done, ['s%d' % i for i in range(24)])}
+        assert order._moves_apart(rest - {'s22'}, by, frozenset()) == [rest - {'s22'}]         # sleeping has an effect: not touched

@@ -2953,6 +2953,11 @@ def _moves_asked(term):
     return set().union(*map(_moves_asked, term))
 
 
+def _who(rule):
+    """The players a rule is about: the first argument of `legal` or `goal` in its head, of `does` and `role` in its conditions."""
+    return {t[1] for t in rule[1:] if isinstance(t, tuple) and len(t) > 1 and t[0] in ('legal', 'goal', 'does', 'role')}
+
+
 def turn_rules(nodes):
     """{fact: (ids of the rules that pass it on, ids of the rules that let a player do nothing without it, ids of the rules that
     let a player who has it make a move and say no more)} for each fact that says
@@ -2980,6 +2985,8 @@ def turn_rules(nodes):
                 return None
         return asked
     effects = {m for n in nodes if n.raw[0] == '<=' for m in _moves_asked(n.raw[2:])}
+    own = {_head_name(g[1]) for n in nodes if n.raw[0] == '<=' for g in n.raw[2:] if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2
+           and g[1][1] in _who(n.raw)}                      # facts that some rule asks of the player it is about
     changes = collections.defaultdict(list)
     for n in nodes:
         if n.raw[0] == '<=' and n.raw[1][0] == 'next':
@@ -2993,7 +3000,8 @@ def turn_rules(nodes):
             continue
         named = {x for n in rules for g in n.raw[2:] for t in [g[1] if g[0] == 'not' else g] if t[0] == 'role' or t[0] in tables
                  for x in t[1:]} | players
-        named |= {x for _f, asked in said for x, no in asked if not (no or x.startswith('?'))}      # the bank too, if its turn passes on
+        if name in own:                                     # the bank too, if its turn passes on; not the colours of a light
+            named |= {x for _f, asked in said for x, no in asked if not (no or x.startswith('?'))}
         if not all(f[1] in named or (f[1], False) in asked for f, asked in said) \
                 or not any(f[1] in players or f[1].startswith('?') and f[1] in named for f, _a in said):
             continue
@@ -3017,6 +3025,38 @@ def join_sets(groups, into):
     return [frozenset(g) for g in out]
 
 
+def _moves_apart(rest, by, beside):
+    """`rest` as a list of groups: rules for several moves that no rule asks for are taken apart, each move with the helpers only it
+    uses. "Nothing to do" was all that such moves, sleeping and waiting for the light, had in common. Anything else is left whole."""
+    effects = {m for n in by.values() if n.raw[0] == '<=' for m in _moves_asked(n.raw[2:])}
+    moves, helpers = collections.defaultdict(set), {}
+    for s in rest - beside:
+        n = by[s]
+        if n.head_kind == 'legal' and n.raw[0] == '<=' and len(n.raw[1]) == 3:
+            name = n.raw[1][2] if isinstance(n.raw[1][2], str) else n.raw[1][2][0]
+            if name in effects or name.startswith('?'):
+                return [rest]
+            moves[name].add(s)
+        elif n.head_kind == 'derived':
+            helpers[s] = _head_name(n.raw)
+        else:
+            return [rest]
+    if len(moves) < 2:
+        return [rest]
+    parts, seen = [], collections.Counter()
+    for name in sorted(moves):
+        part, size = set(moves[name]), 0
+        while len(part) != size:
+            size = len(part)
+            asked = {c for s in part if by[s].raw[0] == '<=' for t in by[s].raw[2:] for c, _no in _calls(t)}
+            part |= {s for s, h in helpers.items() if h in asked}
+        seen.update(part)
+        parts.append(frozenset(part))
+    if set(seen) != rest - beside or max(seen.values()) > 1:
+        return [rest]                                       # a helper that two of them use, or none
+    return parts + ([rest & beside] if rest & beside else [])
+
+
 def join_turns(nodes, groups):
     """Piece 32: that the turn passes, and that the others have nothing to do meanwhile, is one rule of the game, for any number of
     players and however it is written (2026-12-29): `legal(P, noop) :- role(P) & ~true(control(P))` had counted as company for the list
@@ -3025,13 +3065,16 @@ def join_turns(nodes, groups):
     - a group of nothing but the one joins the group of nothing but the other; the list of the players, tables, and a
       move that only needs the turn do not count.
     - if only the rules that pass the turn have a group of their own, what lets the others do nothing comes to it. A single
-      rule left where it was goes to the one group with the definition it asks, or that changes a fact it reads, or stands alone.
+      rule left where it was goes to the one group with a definition it cannot do without, or that changes a fact it reads, or stands alone.
     - with endings, all these rules leave together, unless an ending asks whose turn it is or what is allowed, or a single
       rule would be left. Both are said of any player, `role(P)`, and so "whose turn it is" had come to "a draw"."""
     by, groups, one_rule = {n.node_id: n for n in nodes}, [frozenset(g) for g in groups], _one_rule(nodes)
     beside = {s for s, n in by.items() if n.head_kind in ('role', 'fact')}
     ends, behind = {s for s, n in by.items() if n.head_kind in ('terminal', 'goal')}, _facts_behind(nodes)
     legal, mere = _reads_legal(nodes), _mere_names(nodes)[1]
+    # "there is no square where P can place" cannot be said without a definition; any other condition could also stand in the rule itself
+    needed = {_head_name(n.raw) for n in nodes if n.head_kind == 'derived' and n.raw[0] == '<='
+              and set().union(*(_variables(g, set()) for g in n.raw[2:])) - _variables(n.raw[1], set())}
     for name, (passes, idle, may) in sorted(turn_rules(nodes).items()):
         both = passes | idle
         for g in list(groups):
@@ -3044,13 +3087,14 @@ def join_turns(nodes, groups):
             groups = [g for g in groups if g not in alone] + [frozenset().union(*alone)]
         elif len(alone) == 1 and passes <= alone[0] and not alone[0] & idle:
             there = [g for g in groups if g & idle]         # several, if it was needed equally in each
-            now = [g for g in groups if g not in (alone[0], *there)] + [alone[0] | idle] + [g - idle for g in there]
+            left = [part for g in there for part in _moves_apart(g - idle, by, beside)]
+            now = [g for g in groups if g not in (alone[0], *there)] + [alone[0] | idle] + left
             into = {}
-            for rest in [g - idle for g in there]:          # what is left there, if it is a single rule: where does it belong?
+            for rest in left:                               # what is left there, if it is a single rule: where does it belong?
                 if not one_rule(rest - beside):
                     continue
                 others = [x for x in now if x != rest]
-                asked = {c for s in rest if by[s].raw[0] == '<=' for t in by[s].raw[2:] for c, _no in _calls(t)}
+                asked = {c for s in rest if by[s].raw[0] == '<=' for t in by[s].raw[2:] for c, no in _calls(t) if no and c in needed}
                 told = [x for x in others if any(by[s].head_kind == 'derived' and _head_name(by[s].raw) in asked for s in x if s in by)]
                 reads = set().union(*(behind(by[s]) for s in rest)) - {name}
                 made = [x for x in others if any(s in by and by[s].raw[0] == '<=' and by[s].raw[1][0] == 'next'
