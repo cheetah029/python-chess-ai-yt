@@ -1247,3 +1247,37 @@ def test_a_helper_in_two_groups_is_deleted_with_none(game):
     display = [c for c in found.candidates if c.level == 'display']
     assert twice and all(not c.core & twice or c.core <= twice for c in display)
     assert {frozenset(c.statements) for c in display} <= {frozenset(g) for g in found.groups}
+
+
+def test_a_rule_that_repeats_a_case_of_a_name_says_nothing_new():
+    """2026-12-30: `holds(day)` beside `holds(F)` had kept the turn from being seen under `holds`."""
+    def cases(text):
+        with order.scope():
+            return order.special_cases(order.category_names(parse_infix(text)))
+    assert cases('holds(F) :- true(F)\nholds(day) :- true(day)\nholds(at(X)) :- true(at(X))\n') == {1: 0, 2: 0}
+    for other in ('holds(day) :- true(night)', 'holds(day) :- true(day) & true(sun)', 'holds(F) :- does(P,F)', 'seen(day) :- true(day)', 'holds(day) :- ~true(day)', 'holds(day)'):
+        assert cases('holds(F) :- true(F)\n%s\n' % other) == {}
+    assert cases('p(X,X) :- q(X,X)\np(a,a) :- q(a,a)\n') == {}                          # the first is no name
+
+
+def test_a_fact_asked_by_another_word_for_true_is_the_fact():
+    text = 'holds(F) :- true(F)\nnext(day) :- ~holds(day) & seen(day)\nseen(X) :- true(at(X))\n'
+    with order.scope():
+        forms = order.facts_by_name(order.category_names(parse_infix(text)))
+        assert forms[1][2:] == (('not', ('r:holds', ('f:day',))), ('r:seen', 'o:day'))
+        assert forms[::2] == order.category_names(parse_infix(text))[::2]
+
+
+@pytest.mark.parametrize('name', ['keyword_reads', 'next_helper', 'legal_helper', 'successor_relation', 'guarded_successor'])
+def test_a_turn_told_through_helpers_is_seen(name):
+    """2026-12-30: othello4's turn rules were one group in the original and not in these rewordings."""
+    from lgref.bench import meaning_rewrites
+    forms = parse_infix(LIGHT)
+    said, source = rewrites.rewrite(name, forms)
+    a, b = normalize(forms), normalize(said)
+    first, second = (experiments.grouping_for('lgref_v23', nodes, 0) for nodes in (a, b))
+    assert set().union(*second.groups) == {n.node_id for n in b}
+    place = {n.node_id: n.index for n in b}
+    groups = [{i for x in g for i in source.get(place[x], ())} for g in second.groups]
+    assert any({12, 13, 14} <= g and not g & {5, 6, 7, 8, 11} for g in groups) and any({5, 6, 7} <= g and 12 not in g for g in groups)
+    assert name == 'keyword_reads' or meaning_rewrites.score(first, second, source, len(a)) == 1.0      # there `wait` stands with the payoff

@@ -27,7 +27,9 @@ where said. "Committed" is 5f116e0. Numbers are better/same/worse over reworded 
 | `place_effects` | an effect that no move makes goes to its cause, unless only its own group reads it | homestead, dobutsu, drop_shogi, peg_solitaire; readers 4, 4 and 3 of 4. The exception: light_cycles_3p `inline` had lost .035 |
 | players left out (`join_endings`) | the list of the players does not go along with what the endings rest on | dropthree `no_blanks` .869 -> 1.0; price: tictactoe -.005 and dropthree -.004 in `unfold_cases` |
 | `one_state` | what decides a fact that only holds until the next turn and only ever forbids something is one rule with its tests | Royal Chess: when a leap makes a piece invulnerable, 10 rules from four groups; readers 3 of 3; the rulebook has a paragraph for it; no development original |
-| `turn_rules`, `join_turns` | "the turn passes" and "nothing to do meanwhile" are one rule in every wording and for any number of players | see "Whose turn it is"; no original and not Royal Chess touched |
+| `turn_rules`, `join_turns` | "the turn passes" and "nothing to do meanwhile" are one rule in every wording and for any number of players | see "Whose turn it is"; of the originals only othello4 changes, Royal Chess does not |
+| `turn_by_table`, `one_for_both` | "it is not your turn" and "it is the other player's turn" are one condition; in a large game a rule written for each player is one rule | see "The turn in a large game"; no original touched |
+| `shared_helpers` | a helper shown in two groups is deleted with neither | review 31: deleting one group changed the other; one helper of homestead, its removal replayed: no result changes |
 | `whole_endings` | when the game ends and who wins are one group also if they share no helper, or one that only endings use | race_dice: 2 + 4 statements become one group of 6, the sheet's rule `winning` has five of them; removal unchanged; no other original |
 | ranges after folding | a rule read from its cases does not repeat what it says of a variable | light_cycles_3p `value_facts` .907 -> 1.0 |
 
@@ -95,7 +97,7 @@ The eight new games, mean F1 against their authors' keys, five seeds: 5f116e0 .5
 stands alone, as it does in othello4 in every version (several rules share it); wellbeds -.023 (see "The turn in a large game"). A rule that sends the table to the turn change was refused: its place would then
 depend on how the turn change is written. These games have been development evidence since they were first used so.
 
-**Two reviews and any number of players.** The first form of the step went by where the rules stood. Review 25 showed that it joined a fire that breaks out with a move
+**The first two reviews, and any number of players.** The first form of the step went by where the rules stood. Review 25 showed that it joined a fire that breaks out with a move
 for selling, that it tore the turn apart where who wins depends on it, and that with three players it depended on the wording. It was
 rebuilt on what the rules say (`turn_rules`). Review 26 then found a move with an effect, digging for gold when it is not your turn, taken for "nothing to do", and
 one branch that worked only if a single rule passes the turn. Both are repaired. The user asked whether games with more than two players are needed: four small

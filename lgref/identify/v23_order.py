@@ -2977,7 +2977,7 @@ def turn_rules(nodes):
     plays, and tables of the players: `next(control(Q)) :- true(control(P)) & opponent(P, Q)`, or a rule for each player. A turn that
     a move or anything else decides is not one of them, nor is a phase, a counter or a fire that spreads. Nothing to do is a
     `legal` rule for a move without arguments that no rule asks for, which reads the same and does not ask that the player has the
-    turn. A turn that is told through helpers is not seen."""
+    turn. A turn that is told through helpers is seen only in the rules as they are understood."""
     players = {n.raw[1] for n in nodes if n.head_kind == 'role' and len(n.raw) == 2 and isinstance(n.raw[1], str)}
     rows, ruled = collections.defaultdict(list), {_head_name(n.raw) for n in nodes if n.raw[0] == '<='}
     for n in nodes:
@@ -3080,7 +3080,21 @@ def _moves_apart(rest, by, beside, inline):
     return parts + ([rest & beside] if rest & beside else []) if len(parts) > 1 else [rest]
 
 
-def join_turns(nodes, groups):
+def followed(view, aside):
+    """{statement that only hands something on: the statements it goes with}: the rules of what it hands on, the rules that use a mere name, or
+    its twin, as `v23.attacher` has it (`aside` as `v23.analyse` gives it)."""
+    ids, defined = {n.index: n.node_id for n in view}, collections.defaultdict(set)
+    for n in view:
+        head = getattr(n, 'original_raw', n.raw)
+        defined[_head_name(head)].add(n.index)
+    out = {}
+    for i, what in (aside or {}).items():
+        with_it = {what} if isinstance(what, int) else set(what[1]) if isinstance(what, tuple) else defined[what]
+        out[ids[i]] = {ids[k] for k in with_it if k != i and k in ids}
+    return out
+
+
+def join_turns(nodes, groups, view=None, aside=None):
     """Piece 32: that the turn passes, and that the others have nothing to do meanwhile, is one rule of the game, for any number of
     players and however it is written (2026-12-29): `legal(P, noop) :- role(P) & ~true(control(P))` had counted as company for the list
     of the players, and the rule that passes the turn was left alone. Decided by what the rules say (`turn_rules`), not by
@@ -3090,7 +3104,14 @@ def join_turns(nodes, groups):
     - if only the rules that pass the turn have a group of their own, what lets the others do nothing comes to it. A single
       rule left where it was goes to the one group with a definition it cannot do without, or that changes a fact it reads, or stands alone.
     - with endings, all these rules leave together, unless an ending asks whose turn it is or what is allowed, or a single
-      rule would be left. Both are said of any player, `role(P)`, and so "whose turn it is" had come to "a draw"."""
+      rule would be left. Both are said of any player, `role(P)`, and so "whose turn it is" had come to "a draw".
+    The rules are taken as they are understood (`view`), so a turn that is told through a name, or through `after`, is seen (2026-12-30);
+    a statement that only hands something on then goes where those went that it goes with (`followed`)."""
+    users, before = followed(view, aside) if view is not None else {}, [frozenset(g) for g in groups]
+    if view is not None:
+        said = {n.node_id: n for n in view if n.node_id not in users}
+        nodes = [said.get(n.node_id, n) for n in nodes]
+    names, read = set(users), [n for n in nodes if n.node_id not in users]
     by, groups, one_rule = {n.node_id: n for n in nodes}, [frozenset(g) for g in groups], _one_rule(nodes)
     beside = {s for s, n in by.items() if n.head_kind in ('role', 'fact')}
     ends, behind = {s for s, n in by.items() if n.head_kind in ('terminal', 'goal')}, _facts_behind(nodes)
@@ -3115,19 +3136,19 @@ def join_turns(nodes, groups):
                     seen.add((c, no))
                     todo += [(t, no) for t in says[c]]
         return out
-    for name, (passes, idle, may) in sorted(turn_rules(nodes).items()):
+    for name, (passes, idle, may) in sorted(turn_rules(read).items()):
         both = passes | idle
         for g in list(groups):
             go = g & both
             if g & ends and passes <= g and idle & g and not any(name in behind(by[s]) or s in legal for s in g & ends) \
                     and len(g - go - beside) > 1 and not one_rule(g - go - beside):
                 groups = [x for x in groups if x != g] + [g - go, go]
-        alone = [g for g in groups if g & both and g - beside - may <= both]
+        alone = [g for g in groups if g & both and g - beside - may - names <= both]
         if any(g & passes for g in alone) and len(alone) > 1:
             groups = [g for g in groups if g not in alone] + [frozenset().union(*alone)]
         elif len(alone) == 1 and passes <= alone[0] and not alone[0] & idle:
             there = [g for g in groups if g & idle]         # several, if it was needed equally in each
-            left = [part for g in there for part in _moves_apart(g - idle, by, beside, inline)]
+            left = [part for g in there for part in _moves_apart(g - idle - names, by, beside, inline) if part]
             now = [g for g in groups if g not in (alone[0], *there)] + [alone[0] | idle] + left
             into = {}
             for rest in left:                               # what is left there, if it is a single rule: where does it belong?
@@ -3143,6 +3164,14 @@ def join_turns(nodes, groups):
                 if len(home) == 1:                          # with several there is no telling which: a rule may stand alone
                     into[rest] = home[0]
             groups = join_sets(now, into) if there else groups
+    loose = {s for g in before if g not in groups for s in g & names if users[s]}
+    todo = set(loose)
+    groups = [g - loose for g in groups if g - loose]
+    while todo:                                             # they go with the others; first those that wait for none of their kind
+        ready = {s for s in todo if not users[s] & todo} or todo
+        most = {s: max(len(users[s] & g) for g in groups) for s in ready}
+        groups = [g | {s for s in ready if most[s] and len(users[s] & g) == most[s]} for g in groups] + [frozenset({s}) for s in sorted(ready) if not most[s]]
+        todo -= ready
     return groups
 
 
@@ -3834,6 +3863,42 @@ def named_denials(forms):
                                             for g in f[2:]))
         out.append(f)
     return out, users
+
+
+def facts_by_name(forms):
+    """`forms` with `day` in `holds(day)` read as the fact it is where `holds(F) :- true(F)` makes `holds` another word for `true`."""
+    names = {f[1][0] for f in forms if f[0] == '<=' and len(f) == 3 and isinstance(f[1], tuple) and len(f[1]) == 2 and f[1][0].startswith('r:')
+             and isinstance(f[1][1], str) and f[1][1].startswith('?') and f[2] == ('true', f[1][1])}
+
+    def said(term):
+        if isinstance(term, str):
+            return term
+        if term and term[0] in names and len(term) == 2 and isinstance(term[1], str) and term[1].startswith('o:'):
+            return term[0], ('f:' + term[1][2:],)
+        return tuple(map(said, term))
+    return [said(f) for f in forms] if names else forms
+
+
+def special_cases(forms):
+    """{position of a rule that only repeats a case of a rule that gives a name: position of that rule}: `holds(day) :- true(day)` beside
+    `holds(F) :- true(F)` says nothing new, and must not keep `holds` from being a mere name."""
+    def word(term):                                         # `day` is one word in GDL, as a fact and as an object
+        if isinstance(term, tuple) and len(term) == 1:
+            term = term[0]
+        return term.split(':', 1)[-1] if isinstance(term, str) else tuple(map(word, term))
+    general = {}
+    for i, f in enumerate(forms):
+        if f[0] == '<=' and len(f) == 3 and isinstance(f[1], tuple) and f[1][0].startswith('r:') and f[2][0] != 'not' \
+                and all(isinstance(x, str) and x.startswith('?') for x in f[1][1:]) and len(set(f[1][1:])) == len(f[1]) - 1 >= 1 \
+                and _variables(f[2], set()) == set(f[1][1:]):
+            general.setdefault((f[1][0], len(f[1])), []).append(i)
+    out = {}
+    for i, f in enumerate(forms):
+        if f[0] == '<=' and len(f) == 3 and isinstance(f[1], tuple) and f[1][0].startswith('r:'):
+            for k in general.get((f[1][0], len(f[1])), ()):
+                if k != i and i not in general[f[1][0], len(f[1])] and word(_put(forms[k], dict(zip(forms[k][1][1:], f[1][1:])))[2]) == word(f[2]):
+                    out[i] = k
+    return out
 
 
 def fold_values(forms):

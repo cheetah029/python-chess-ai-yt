@@ -905,10 +905,10 @@ def _lgref_v23_with(nodes, seed, together, rules, label, keep_aliases=()):
                           _family_positive=positive)
     grouping.info['views'] = sorted(views)
     grouping.info['set_aside'] = sorted(aside)
-    return _v23_after(grouping, view, rules, nodes, seed)
+    return _v23_after(grouping, view, rules, nodes, seed, aside)
 
 
-def _v23_after(grouping, view, rules, nodes=None, seed=0):
+def _v23_after(grouping, view, rules, nodes=None, seed=0, aside=None):
     """Amendment 10b/10c's after-completion steps: K4 ('lone_apart')
     moves a lone action-keyed statement out of a group holding another
     action's keyed statements; K3t ('toggle_pair') merges a toggle
@@ -971,7 +971,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0):
             placed = v23_order.lone_records(nodes if nodes is not None else view, placed)
             placed = v23_order.place_effects(view, placed)
             placed = v23_order.messages(nodes if nodes is not None else view, placed)
-            placed = v23_order.join_turns(nodes if nodes is not None else view, placed)
+            placed = v23_order.join_turns(nodes if nodes is not None else view, placed, view, aside)
             start = set(new_setup)
             placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
             players = frozenset(set(new_setup) - start)
@@ -1250,16 +1250,19 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     from lgref.identify import v23, v23_order
     with v23_order.scope():
         plain, handed = v23_order.permissions(
-            v23_order.players_facts(v23_order.category_names([n.raw for n in nodes])))
+            v23_order.players_facts(v23_order.facts_by_name(v23_order.category_names([n.raw for n in nodes]))))
         plain = v23_order.without_sure_ranges(plain)
 
         def reading(own=frozenset(), tables=False):
             """({helper that is a condition of one rule: that rule}, how to group with some of them read inside it,
             {copy: the statement it copies}), as the caller's positions. `own`: helpers not to be taken for copies."""
             named, twin = v23_order.without_copies(plain, own)
+            named = dict(enumerate(named))
             once = [i for i in range(len(nodes)) if i not in twin and i not in handed]
+            special = {once[i]: once[k] for i, k in v23_order.special_cases([named[i] for i in once]).items()}
+            once = [i for i in once if i not in special]
             read, denials = v23_order.named_denials([named[i] for i in once])       # once copies have one name
-            named, denials = {**dict(enumerate(named)), **dict(zip(once, read))}, {
+            named, denials = {**named, **dict(zip(once, read))}, {
                 once[i]: {once[k] for k in ks} for i, ks in denials.items()}
             once = [i for i in once if i not in denials]
             read, names = v23_order.read_names([named[i] for i in once])
@@ -1321,6 +1324,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                                            leaves=False)
                 out = v23_order.with_twins(out, v23_order.with_most_users(out, denials, nodes), nodes, copies=False,
                                            leaves=False)
+                out = v23_order.with_twins(out, special, nodes, copies=False)
                 out = v23_order.with_twins(out, twin, nodes)
                 return v23_order.with_twins(out, v23_order.with_handed(out, handed, nodes), nodes, copies=False,
                                             leaves=False)
@@ -1349,7 +1353,8 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     from lgref.identify import v2
     grouping.info['also_used_by'] = v2.also_used_by(nodes, grouping.groups)
     grouping.info['fact_headings'] = v2.fact_headings(nodes, grouping.groups)
-    return v23_order.shared_helpers(grouping, nodes)
+    with v23_order.scope():
+        return v23_order.shared_helpers(grouping, nodes)
 
 
 def lgref_v23_c3f12k(nodes, seed=0, together=None, **_kw):
