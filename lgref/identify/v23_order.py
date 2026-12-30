@@ -2740,6 +2740,29 @@ def _until(node, defs):
     return frozenset(_head_name(('<=', g[1])) for g in goals if g[0] == 'not')
 
 
+def with_carriers(view, before, after):
+    """`after`, where an effect and the one helper that says when it happens are together as they were in `before`: `next(F) :- why(X)`,
+    where nothing else uses `why`, is one rule in two statements (2026-12-30). A step that moves the effect takes the helper along."""
+    written = {n.node_id: getattr(n, 'original_raw', n.raw) for n in view}    # `why` may be read as a `next` rule itself
+    defs, users, after = collections.defaultdict(set), collections.defaultdict(set), [set(g) for g in after]
+    for s, raw in written.items():
+        if raw[0] == '<=':
+            defs[_head_name(raw)].add(s)
+            for t in raw[2:]:
+                for c, _no in _calls(t):
+                    users[c].add(s)
+    for s, raw in written.items():
+        if raw[0] != '<=' or len(raw) != 3 or _head_name(raw) != 'next' or raw[2][0] in ('not', 'true', 'does'):
+            continue
+        name = raw[2] if isinstance(raw[2], str) else raw[2][0]
+        why, now = defs.get(name, set()), [g for g in after if s in g]
+        if why and len(now) == 1 and users[name] == {s} and any({s} | why <= set(g) for g in before) and not why <= now[0]:
+            for g in after:
+                g -= why
+            now[0] |= why
+    return [frozenset(g) for g in after if g]
+
+
 def one_per_memory(view, groups):
     """What the game remembers is one rule for each fact (the user, 2026-12-30): a group that does nothing but keep several facts is
     one group for each of them, with the helpers it uses. That the boulder rests after it moved, where it stood before, and
@@ -2894,10 +2917,15 @@ def bans_apart(view, groups):
 def definition_home(view, groups):
     """A definition split between groups comes together (2026-12-30): its rules go to the group that holds more than half of them, or
     else to the one that holds a rule of it and every statement that uses it. "You crash when you leave the board" stood with the
-    move, the two other ways to crash with the trails. With them go the helpers that only they use. Not a helper that is only ever
-    denied (`changed`, the bookkeeping of each move), nor one with a rule shown in two groups; and not if a single rule would be left."""
+    move, the two other ways to crash with the trails. With them go the helpers that only they use. Not a helper that is only
+    denied by what stays as it was (`changed`, the bookkeeping of each move), nor one with a rule shown in two groups; and not
+    if a single rule would be left."""
     groups, one_rule = [frozenset(g) for g in groups], _one_rule(view)
     defs, users, asked = collections.defaultdict(set), collections.defaultdict(set), set()
+
+    def keeps(n):
+        """`next(F) :- true(F) & ~changed(F)`: what nothing changed stays."""
+        return n.raw[1][0] == 'next' and ('true', n.raw[1][1]) in n.raw[2:]
     for n in view:
         name = _head_name(n.raw) if n.head_kind == 'derived' else None
         if name:
@@ -2905,7 +2933,7 @@ def definition_home(view, groups):
         for c, no in (x for t in n.raw[2:] for x in _calls(t)) if n.raw[0] == '<=' else ():
             if c != name:
                 users[c].add(n.node_id)
-                if not no:
+                if not (no and keeps(n)):
                     asked.add(c)
     facts = {_head_name(n.raw) for n in view if n.raw[0] != '<='}
     moves = []
@@ -2932,8 +2960,13 @@ def endings_again(view, groups):
     """The last part of `join_endings` once more, after the helpers have found their places (2026-12-30): the endings of a group go
     to the one other group with endings that holds the definition both rest on. "The game ends when someone has lost" stood with
     the repetition rule, and `lost` came to "who has lost gets nothing" only later. With them go the helpers without arguments that only
-    endings use (`decided`). Not if a single statement would be left."""
+    endings use (`decided`), and the rules that set a fact only they read ("has fallen"). Not if a single rule would be left."""
     groups, ends = [frozenset(g) for g in groups], {n.node_id for n in view if n.head_kind in ('terminal', 'goal')}
+    by, readers = {n.node_id: n for n in view}, collections.defaultdict(set)
+    for n in view:
+        for f in n.fluents_read:
+            if fluent(n) != f:
+                readers[f].add(n.node_id)
     defs, calls = collections.defaultdict(set), {}
     for n in view:
         if n.head_kind == 'derived':
@@ -2946,6 +2979,9 @@ def endings_again(view, groups):
         for name in set().union(*(calls[s] for s in go)) & bare:
             if defs[name] <= g and {s for s, called in calls.items() if name in called} <= ends:
                 go |= defs[name]
+        for f in {fluent(by[s]) for s in g} - {None}:       # "has fallen" is noted for the payoffs alone
+            if readers[f] and readers[f] <= go:
+                go |= {s for s in g if fluent(by[s]) == f}
         return go
 
     def told(go):
@@ -2960,7 +2996,7 @@ def endings_again(view, groups):
     if bool(holds[a]) == bool(holds[b]):                    # no common definition, or one in each: there is no telling which way
         return groups
     to, frm = (a, b) if holds[a] else (b, a)
-    return moved(groups, [(with_facts(groups[frm]), to)])
+    return moved(groups, [(with_facts(groups[frm]), to)], _one_rule(view))
 
 
 def lone_records(nodes, groups):
@@ -3946,9 +3982,8 @@ def fold_cases(forms):
     return new, case
 
 
-#: Rules about the players only (`player_cases`) and rules that repeat a range (`without_sure_ranges`) are read in another way
-#: if they are this share or more of the rules that have a condition. Varied 2026-12-29 on the development games: 0.05
-#: gains and loses; 0.01, 0.02 and 0.025 lose nothing against 0.03. Royal Chess has 0.5 % and 2.1 %.
+#: Rules about the players only (`player_cases`) are read in another way if they are this share or more of the rules that
+#: have a condition. Varied 2026-12-29 on the development games: 0.05 gains and loses; 0.01, 0.02 and 0.025 lose nothing against 0.03. Royal Chess has 0.5 %.
 FEW = 0.025
 
 
@@ -3958,14 +3993,15 @@ def few(rules, forms):
     return len(rules) < FEW * sum(conditioned(forms))
 
 
-def without_sure_ranges(forms, always=False):
+def without_sure_ranges(forms):
     """`forms` without conditions that only repeat what a variable can be: `index(X)` in a rule that reads
     `true(cell(X, Y, P))`, if every fact `cell` that can ever hold has a listed `index` there.
 
     That is proved from the rules, not looked up in play: an argument of a fact, a move or a relation is in a list if
     every statement that makes it has there a constant of the list, or a variable that a condition on such an argument, or
     on the list, keeps in it. A condition goes only if the rule's other conditions, lists aside, keep the variable in the
-    list. It says nothing, and must not tie the rule to the list. All stay if they are `few`, unless `always`."""
+    list. It says nothing, and must not tie the rule to the list. Always read so (2026-12-30): while a game kept them where
+    they were `few`, leaving them out regrouped the endgame of Royal Chess."""
     lists, ruled = collections.defaultdict(set), {_head_name(f[1]) for f in forms if f[0] == '<='}
     for f in forms:
         if f[0] != '<=' and len(f) == 2 and (f[0] == 'role' or f[0].startswith('r:')) and f[0] not in ruled \
@@ -4038,7 +4074,7 @@ def without_sure_ranges(forms, always=False):
                                                   and g[0] in kept(g[1], f[2:], told=False)))
             f = f[:2] + rest
         out.append(f)
-    return forms if not always and few([f for f, g in zip(forms, out) if f != g], forms) else out
+    return out
 
 
 def players_facts(forms):

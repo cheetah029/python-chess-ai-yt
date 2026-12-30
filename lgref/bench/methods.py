@@ -967,16 +967,16 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0, aside=None):
             placed = v23_order.divide(placed, nodes if nodes is not None else view, seed, view)
             placed = v23_order.strangers_home(nodes if nodes is not None else view, placed)
             placed = v23_order.serve(nodes if nodes is not None else view, placed)
-            placed = v23_order.endings_again(view, placed)
+            placed = v23_order.with_carriers(view, placed, v23_order.endings_again(view, placed))
             placed = v23_order.one_state(nodes if nodes is not None else view, view, placed)
             placed = v23_order.lone_records(nodes if nodes is not None else view, placed)
             placed = v23_order.place_effects(view, placed)
             placed = v23_order.messages(nodes if nodes is not None else view, placed)
             placed = v23_order.join_turns(nodes if nodes is not None else view, placed, view, aside)
-            placed = v23_order.one_per_memory(view, placed)
-            placed = v23_order.records_home(view, placed)
-            placed = v23_order.bans_apart(view, placed)
-            placed = v23_order.definition_home(view, placed)
+            placed = v23_order.with_carriers(view, placed, v23_order.one_per_memory(view, placed))
+            placed = v23_order.with_carriers(view, placed, v23_order.records_home(view, placed))
+            placed = v23_order.with_carriers(view, placed, v23_order.bans_apart(view, placed))
+            placed = v23_order.with_carriers(view, placed, v23_order.definition_home(view, placed))
             start = set(new_setup)
             placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
             players = frozenset(set(new_setup) - start)
@@ -1284,7 +1284,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             whole = [named[i] for i in once]
             read, cases = v23_order.fold_cases(whole)
             # the table of a rule read from its cases may only repeat what the rule says of the variable
-            sure = v23_order.without_sure_ranges(read, always=True) if cases else read
+            sure = v23_order.without_sure_ranges(read) if cases else read
             read = [a if a == b else c for a, b, c in zip(read, whole, sure)]
             named, cases = {**named, **dict(zip(once, read))}, {once[i]: once[k] for i, k in cases.items()}
             once = [i for i in once if i not in cases]

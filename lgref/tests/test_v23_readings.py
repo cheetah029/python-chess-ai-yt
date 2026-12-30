@@ -80,6 +80,13 @@ def test_a_range_that_is_needed_stays(text):
     assert said == read(lambda forms: forms, LIST + text)[0]
 
 
+def test_one_range_among_many_rules_is_not_read_either():
+    """Royal Chess: 8 of its 380 conditioned rules repeat a range. While so few were kept, the endgame's groups depended on them."""
+    many = ''.join('p%d(X) :- q%d(X) & r%d(X)\n' % (i, i, i) for i in range(200))
+    said, _ = read(order.without_sure_ranges, LIST + many + 'init(c(1))\nnext(c(X)) :- true(c(X))\nt(X) :- true(c(X)) & index(X)\n')
+    assert said[-1] == 't(X) :- true(c(X))'
+
+
 # --- a fact for each player ---------------------------------------------------
 
 TURNS = ('role(x)\nrole(o)\ninit(control_x)\nlegal(x,go) :- true(control_x)\nlegal(o,go) :- true(control_o)\n'
@@ -524,7 +531,7 @@ def test_a_rule_read_from_its_cases_says_nothing_twice():
     with order.scope():
         forms = order.category_names(parse_infix(text))
         whole, cases = order.fold_cases(forms)
-        sure = order.without_sure_ranges(whole, always=True)
+        sure = order.without_sure_ranges(whole)
     folded = [i for i, (a, b) in enumerate(zip(forms, whole)) if a != b]
     assert len(cases) == 2 and len(folded) == 1
     assert ('role', '?#case0') in whole[folded[0]] and not any(g[0] == 'role' for g in sure[folded[0]][2:])

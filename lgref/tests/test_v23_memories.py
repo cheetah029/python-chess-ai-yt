@@ -241,8 +241,8 @@ def test_endings_meet_where_their_definition_ends_up():
     text = """
 terminal :- decided
 decided :- lost(P)
-seen(X) :- true(at(X))
-next(old(X)) :- seen(X)
+next(new(X)) :- true(at(X))
+next(old(X)) :- true(new(X))
 lost(P) :- true(gone(P))
 goal(P, 0) :- lost(P)
 role(white)
@@ -250,7 +250,7 @@ role(white)
     view, ids = _view(text)
     groups = [{ids[i] for i in (0, 1, 2, 3)}, {ids[i] for i in (4, 5, 6)}]
     assert _numbers(v23_order.endings_again(view, groups), ids) == [[0, 1, 4, 5, 6], [2, 3]]
-    alone = [{ids[i] for i in (0, 1, 2)}, {ids[i] for i in (4, 5, 6)}, {ids[3]}]             # one statement would be left
+    alone = [{ids[i] for i in (0, 1, 2)}, {ids[i] for i in (4, 5, 6)}, {ids[3]}]             # one rule would be left
     assert _numbers(v23_order.endings_again(view, alone), ids) == _numbers(alone, ids)
     apart = [{ids[i] for i in (0, 1, 2, 3)}, {ids[5], ids[6]}, {ids[4]}]                     # the definition is with neither
     assert _numbers(v23_order.endings_again(view, apart), ids) == _numbers(apart, ids)
@@ -285,9 +285,10 @@ def test_a_helper_others_use_stays_behind():
 
 
 def test_a_definition_that_is_only_denied_stays_split():
-    """`changed` is the bookkeeping of each move, not one rule of the game."""
+    """`changed` is the bookkeeping of each move, not one rule of the game: only "what nothing changed stays" denies it."""
     groups = [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]
-    text = RACE.replace('next(fell(P)) :- crash(P)', 'next(fell(P)) :- true(fell(P))')
+    text = RACE.replace('next(fell(P)) :- crash(P)', 'next(fell(P)) :- true(fell(P)) & ~crash(P)').replace(
+        'target(P,X) & ~crash(P)', 'target(P,X)')
     assert _home(text, groups) == sorted(sorted(g) for g in groups)
 
 
@@ -321,3 +322,53 @@ def test_halves_stay_if_another_group_asks_too():
     groups = [{0, 1, 2}, {3, 4, 5}, {6}]
     text = TRICK.replace('next(led(P)) :- winner(P)', 'next(led(P)) :- winner(P) & inplay(P,C)')
     assert _home(text, groups) == sorted(sorted(g) for g in groups)
+
+
+def test_a_definition_denied_by_another_rule_comes_together():
+    text = RACE.replace('next(fell(P)) :- crash(P)', 'next(fell(P)) :- true(fell(P))')      # `~crash` in "you are where you moved to"
+    assert _home(text, [{0, 1, 2, 3}, {4, 5, 6}, {7, 8}]) == [[0, 1, 4, 5, 6], [2, 3], [7, 8]]
+
+
+VIA = """
+next(tried(P)) :- why(P)
+why(P) :- does(P,mark(X)) & ~true(free(X))
+next(tried(P)) :- true(tried(P))
+legal(P,mark(X)) :- square(X) & ~true(tried(P))
+"""
+
+
+@pytest.mark.parametrize('text, want', [
+    (VIA, [[0, 1, 2], [3]]),                                                    # an effect in two statements moves as one
+    (VIA + 'sees(P,no) :- why(P)\n', [[0, 2], [1, 3], [4]]),                     # another rule uses the helper
+    (VIA.replace('why(P)\nwhy', 'why(P) & true(on)\nwhy'), [[0, 2], [1, 3]]),   # the rule says more than the helper
+])
+def test_an_effect_takes_its_helper_along(text, want):
+    view, ids = _view(text)
+    more = [{ids[4]}] if len(ids) > 4 else []
+    before, after = [set(ids[:4])] + more, [{ids[0], ids[2]}, {ids[1], ids[3]}] + more
+    assert _numbers(v23_order.with_carriers(view, before, after), ids) == want
+
+
+def test_a_helper_that_stood_elsewhere_before_stays_there():
+    view, ids = _view(VIA)
+    groups = [{ids[0], ids[2]}, {ids[1], ids[3]}]
+    assert _numbers(v23_order.with_carriers(view, groups, groups), ids) == [[0, 2], [1, 3]]
+
+
+FELL = """
+crowded :- alive(P) & alive(Q) & distinct(P,Q)
+terminal :- ~crowded
+next(fell(P)) :- crash(P)
+goal(P,100) :- alive(P) & ~crowded
+goal(P,50) :- true(fell(P))
+"""
+
+
+@pytest.mark.parametrize('more, want', [
+    ('', [[0, 1, 2, 3, 4]]),                                                    # light_cycles_3p: noted for the payoffs alone
+    ('legal(P,rest) :- true(fell(P))\nlegal(P,go) :- alive(P)\n', [[0, 1], [2, 3, 4], [5, 6]]),    # also a move asks: it would be left alone
+])
+def test_endings_take_the_facts_noted_for_them_along(more, want):
+    view, ids = _view(FELL + more)
+    groups = [{ids[0], ids[1]}, {ids[2], ids[3], ids[4]}] + ([set(ids[5:])] if more else [])
+    assert _numbers(v23_order.endings_again(view, groups), ids) == want
