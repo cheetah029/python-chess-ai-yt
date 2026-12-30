@@ -2073,7 +2073,9 @@ def one_state(nodes, view, groups):
     like one. The fact only ever forbids something: every rule of the game that reads it reads it under `not`. Money, hit
     points or a card in the hand are what moves are for, and stay with them. It is made anew by the moves and never stays: each
     rule that sets it reads a move, and none reads the fact, also not through a helper. All rules leave the same constants
-    behind. Not if a single rule would be left."""
+    behind. Not if a single rule would be left.
+    So is a ban that FAMILY_MOVES moves or more leave behind, one rule each, that asks for nothing, with no more than half of its
+    rules in any group: a piece the enemy's queen has moved may not move next turn, whichever way she moved it."""
     groups, defs, use = [frozenset(g) for g in groups], collections.defaultdict(set), collections.defaultdict(set)
     sets, together, one_rule = {n.node_id: fluent(n) for n in view}, collections.defaultdict(list), _one_rule(nodes)
     rules, short = collections.defaultdict(list), set()
@@ -2100,6 +2102,14 @@ def one_state(nodes, view, groups):
         go = {n.node_id for n in rules[name]}.union(*found)
         left = [g - go for g in groups]
         if len(found) > 1 and not any(g & go and rest and one_rule(rest) for g, rest in zip(groups, left)):
+            groups = [g for g in left if g] + [frozenset(go)]
+    for name in sorted(short - set(together)):              # the ban that several moves leave behind, and that asks for nothing
+        go = {n.node_id for n in rules[name]}
+        asks = any(behind(n) for n in rules[name])
+        left = [g - go for g in groups]
+        if not asks and len({frozenset(n.actions_read) for n in rules[name]}) == len(go) >= FAMILY_MOVES \
+                and not any(2 * len(go & g) > len(go) for g in groups) \
+                and not any(g & go and rest and one_rule(rest) for g, rest in zip(groups, left)):
             groups = [g for g in left if g] + [frozenset(go)]
     return groups
 
@@ -3083,49 +3093,6 @@ def _moves_asked(term):
 def _who(rule):
     """The players a rule is about: the first argument of `legal` or `goal` in its head, of `does` and `role` in its conditions."""
     return {t[1] for t in rule[1:] if isinstance(t, tuple) and len(t) > 1 and t[0] in ('legal', 'goal', 'does', 'role')}
-
-
-def own_copies(grouping, nodes):
-    """`grouping` in which a definition that repeats another word for word stands with its own users, if one other group holds them
-    all (the user, 2026-12-30). While the groups are made the two are read as one, so both stood where the users of both
-    wanted them: what a knight jumped over beside "is there an enemy", which many rules ask. A group keeps a statement that is
-    no copy, and the experiments still take the copies for one (`info['twins']`)."""
-    from lgref.identify.v2 import Candidate
-    twins, by = grouping.info.get('twins') or {}, {n.node_id: n for n in nodes}
-    defs, users, alike = collections.defaultdict(set), users_in(nodes), collections.defaultdict(set)
-    for n in nodes:
-        if n.head_kind in ('derived', 'fact'):
-            defs[_head_name(n.raw)].add(n.node_id)
-    for a, b in twins.items():
-        alike[b] |= {a, b}
-    whole = {s: of for of in alike.values() for s in of}
-    groups, moves = [frozenset(g) for g in grouping.groups], []
-    for name, d in defs.items():
-        if not all(s in whole for s in d):
-            continue
-        asked = set().union(*(users[s] for s in d)) - d
-        here = [g for g in groups if d <= g and all((whole[s] - d) & g for s in d)]
-        to = [k for k, g in enumerate(groups) if asked and asked <= g]
-        if len(here) == 1 and len(to) == 1 and groups[to[0]] != here[0] and sum(1 for g in groups if g & d) == 1:
-            moves.append((d, to[0]))
-    into = {}
-    for old, new in zip(groups, _after(groups, made(groups, moves))):
-        into[old] = frozenset(new)
-    if all(a == b for a, b in into.items()) or not all(into.values()):
-        return grouping
-
-    def put(x):
-        return type(x)(into[frozenset(x)]) if frozenset(x) in into else x
-    grouping.groups = [put(g) for g in grouping.groups]
-    if hasattr(grouping, 'core'):
-        grouping.core = [put(g) for g in grouping.core]
-    if hasattr(grouping, 'candidates'):
-        grouping.candidates = [Candidate(put(c.core | c.shared), (), c.level, c.context) if c.level == 'display'
-                               and frozenset(c.core | c.shared) in into else c for c in grouping.candidates]
-        level = grouping.contexts[-1] if grouping.contexts else []
-        if level and all(frozenset(a | b) in into for a, b in level):
-            grouping.contexts[-1] = [(put(a | b), frozenset()) for a, b in level]
-    return grouping
 
 
 def shared_helpers(grouping, nodes):

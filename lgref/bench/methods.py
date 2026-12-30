@@ -1353,8 +1353,6 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     grouping.node_ids = sorted(grouping.node_ids, key=place.__getitem__)       # the caller's order
     # the display notes name groups by number: made again from the final groups, in the caller's names
     from lgref.identify import v2
-    with v23_order.scope():
-        grouping = v23_order.own_copies(grouping, nodes)
     grouping.info['also_used_by'] = v2.also_used_by(nodes, grouping.groups)
     grouping.info['fact_headings'] = v2.fact_headings(nodes, grouping.groups)
     with v23_order.scope():

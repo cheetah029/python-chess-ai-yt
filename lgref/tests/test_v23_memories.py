@@ -1,5 +1,5 @@
-"""One group for each thing the game remembers (2026-12-30, the user on Royal Chess's boulder): `one_per_memory`, `records_home`
-and `own_copies`, on small texts whose right answer is known, each also with a case in which nothing may change."""
+"""One group for each thing the game remembers (2026-12-30, the user on Royal Chess's boulder): `one_per_memory` and
+`records_home`, on small texts whose right answer is known, each also with a case in which nothing may change."""
 import pytest
 
 from ggp.infix import parse_infix
@@ -93,45 +93,6 @@ def test_no_home_without_more_than_half():
     assert _numbers(v23_order.records_home(view, groups), ids) == _numbers(groups, ids)
 
 
-COPY = """
-enemy(P, X) :- true(at(X, Q)) & other(P, Q)
-over(P, X) :- true(at(X, Q)) & other(P, Q)
-safe(P) :- does(P, jump(X)) & over(P, X)
-next(safe(P)) :- safe(P)
-legal(P, hit(X)) :- role(P) & enemy(P, X)
-role(white)
-other(white, black)
-"""
-
-
-class _Grouping:
-    def __init__(self, groups, info):
-        self.groups, self.core, self.info = groups, list(groups), info
-
-
-def _copies(text, groups):
-    nodes, ids = _view(text)
-    out = v23_order.own_copies(_Grouping([frozenset(ids[i] for i in g) for g in groups], {'twins': {ids[1]: ids[0]}}), nodes)
-    assert out.core == out.groups
-    return _numbers(out.groups, ids)
-
-
-def test_a_copy_stands_with_its_own_users():
-    text = COPY + 'goal(P, 0) :- role(P) & enemy(P, a)\n'          # `enemy` is asked in two groups, `over` in one
-    assert _copies(text, [(0, 1, 6), (2, 3), (4, 5), (7,)]) == [[0, 6], [1, 2, 3], [4, 5], [7]]
-
-
-def test_a_copy_whose_users_are_in_two_groups_stays():
-    text = COPY + 'goal(P, 0) :- role(P) & over(P, a) & enemy(P, a)\n'
-    groups = [(0, 1, 6), (2, 3), (4, 5), (7,)]
-    assert _copies(text, groups) == [list(g) for g in groups]
-
-
-def test_no_statement_is_left_alone_by_two_copies():
-    groups = [(0, 1, 6), (2, 3), (4, 5)]                            # both would go, and the table of who plays whom stay alone
-    assert _copies(COPY, groups) == [list(g) for g in groups]
-
-
 def _ring(*lengths):
     out, first = [], 0
     for n in lengths:
@@ -156,3 +117,34 @@ def test_rings_that_differ_get_different_forms():
     with v23_order.scope():
         forms = [repr(v23_order.standard_form(_ring(*of))[0]) for of in ((6,), (3, 3), (2, 4), (2, 2, 2))]
     assert len(set(forms)) == 4
+
+
+BAN = """
+legal(P, push(X)) :- role(P) & true(at(X)) & ~true(stuck(X))
+legal(P, pull(X)) :- role(P) & true(at(X)) & ~true(stuck(X))
+legal(P, turn(X)) :- role(P) & true(at(X)) & ~true(stuck(X))
+next(at(X)) :- does(P, push(X))
+next(at(X)) :- does(P, pull(X))
+next(at(X)) :- does(P, turn(X))
+next(stuck(X)) :- does(P, push(X))
+next(stuck(X)) :- does(P, pull(X))
+next(stuck(X)) :- does(P, turn(X))
+role(white)
+"""
+
+
+def test_a_ban_left_by_several_moves_is_a_rule():
+    view, ids = _view(BAN)
+    got = v23_order.one_state(view, view, [{ids[i] for i in g} for g in ((0, 3, 6), (1, 4, 7), (2, 5, 8), (9,))])
+    assert _numbers(got, ids) == [[0, 3], [1, 4], [2, 5], [6, 7, 8], [9]]
+
+
+@pytest.mark.parametrize('was, now', [
+    ('legal(P, turn(X)) :- role(P) & true(at(X)) & ~true(stuck(X))', 'legal(P, turn(X)) :- role(P) & true(stuck(X))'),    # it allows
+    ('next(stuck(X)) :- does(P, turn(X))', 'next(stuck(X)) :- does(P, turn(X)) & true(at(X))'),                 # it asks something
+    ('next(stuck(X)) :- does(P, turn(X))', 'next(stuck(X)) :- true(stuck(X)) & does(P, turn(Y))'),              # it stays
+])
+def test_what_is_no_plain_ban_stays_with_the_moves(was, now):
+    view, ids = _view(BAN.replace(was, now))
+    groups = [{ids[i] for i in g} for g in ((0, 3, 6), (1, 4, 7), (2, 5, 8), (9,))]
+    assert _numbers(v23_order.one_state(view, view, groups), ids) == _numbers(groups, ids)
