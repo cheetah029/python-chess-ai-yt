@@ -1791,7 +1791,7 @@ V2.4"). No test-set or held-out result of the runs at e3e9d35 had been read by a
 times and row counts. 12k's runs are kept, and 12k is reported beside the final V2.3.
 
 **What changes.** 12l is 12k run inside `lgref.identify.v23_order.scope()`. Older methods never enter the scope.
-The method code was 4706df0 at the second freeze (2026-12-26); it is 8b2ef3b1 now ("Amendment 12l, second part"). "Three repairs", "A statement's own move comes first" and "The last day" below
+The method code was 4706df0 at the second freeze (2026-12-26); it is 0c664446 now (the amendments of 2026-12-29 and 2026-12-30 at the end). "Three repairs", "A statement's own move comes first" and "The last day" below
 say what changed since 12l was first put forward at b44e2e7.
 
 | decision | 12k | 12l |
@@ -2031,3 +2031,30 @@ Rules won and lost at the removal, seed 0: 5f116e0 6/0, V2.2 26/3, C3F 26/1, 12k
 over .7 because of three groups of Royal Chess, not because of the development games; `turn_records`, `one_state` and `fitting` touch no development original, `join_turns` changes only othello4;
 17 of 360 reworded games are lower than before, by .031 at most; the 8% limit that made Royal Chess fragile
 is still there, only its best-known effect is met by reading the turn rules alike (M175).
+
+## Amendment of 2026-12-30: what a game remembers, whose turn it is, and Royal Chess's mixed groups (#648, #653)
+
+The user asked why the boulder's memories were one group, asked for every known weakness to be tried again, named three ways to write a turn (from the action, with an
+auxiliary proposition, every case written out), and asked for Royal Chess's mixed groups to be fixed. Steps, reasons, refused trials and limits: `runs/equivalent/README.md`; M176 to M190 of `decisions-and-reasons.md`.
+
+| step | until 2026-12-29 | now |
+|---|---|---|
+| what the game remembers | one group for all that is remembered about a piece | one rule for each fact (`one_per_memory`, `records_home`) |
+| what may not be done again, noted only in some case | with the move | a rule of its own (`bans_apart`) |
+| a definition split between groups; one that two groups use equally | where it stands | where all its users are; a group of its own, or with the smaller (`definition_home`, `shared_by_two`) |
+| whose turn it is, where the move or the position decides | where the consensus has it | one rule with "nothing to do" (`turns_apart`) |
+| "who made a move" in plain alternation | read as written | read as whose turn it was (`moves_as_turn`) |
+| a rule about a move written for each value | one rule only if the game lists the values | also if they are proved from the rules (`values_of`) |
+| copies of a widely used definition; a rule that two bans need | beside the original; in both groups | with the one group that asks the copy; alone (`settled`) |
+
+**Result at the final code 0c664446, five seeds.** The 306 rewordings declared for the experiments: against V2.2 193 better, 113 the same, 0 worse (+.0773); against C3F 86, 220, 0 (+.0272); against 12k 87, 219, 0 (+.0270);
+against 5f116e0 10, 289, 7 (+.0005). By meaning, seed 0, 223 reworded games: V2.3 .9925, V2.2 .9449, V2.1 .9328, V2.0 .9860; without the five rewordings added this day (157) .9893, .9520, .9364, .9881.
+Rules won and lost at the removal, seed 0: 5f116e0 8/0, V2.2 28/2, C3F 28/1, 12k 25/1, V2.1 60/3, V2.0 62/14, V1 71/8, V0 78/11. Order and names: 0 of 900 changed.
+Royal Chess: 82 groups, none mixed for two of three blind readers (marks 8, 8, 7).
+
+**The final run** also plays the rewordings by meaning on the test and held-out games (seed 0; V2.3, V2.2, V2.1, V2.0), after everything the verdict needs. They are described and do not enter the verdict.
+
+**What speaks against it:** eleven steps were added in one day, on the same development games and rewordings they are scored on, and three independent reviews found faults in them (all repaired; two steps were taken out again).
+Five of the 18 development games have changed groups since 12-29 (homestead, tricks_mini, race_dice, kriegtictactoe, kriegmnk_5_5_4); most of the evidence is
+hand-made games and Royal Chess. The mixed groups of Royal Chess
+were repaired after readers had named them. 15 of 360 reworded games are lower than at 5f116e0, by .031 at most. V2.0 stays better at `fold_table`.

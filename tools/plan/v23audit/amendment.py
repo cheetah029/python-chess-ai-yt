@@ -494,6 +494,66 @@ AMENDMENT = {
         ['only by a common helper, in groups that are mostly endings (`join_endings`)', 'the last two only if one has a single ending (until review 34: two games kept when-it-ends and who-wins apart)', 'before `join_endings`, with definitions of several rules (joined '
          'how a line is made with the endings)'],
         record=EQUIVALENT, limits='changes one original, race_dice, towards its sheet; the user decided that endings are joined'),
+    'choice:o_one_per_memory': _d(
+        V, ((O, 'one_per_memory'), (O, 'records_home'), (O, '_until')),
+        'what the game remembers is one rule for each fact: a group that only keeps several facts is one group for each, and a rule that sets a '
+        'fact in one move goes to the group that holds more than half of that fact',
+        ['one group for all that is remembered about a piece (until 2026-12-30)', 'only in one statement, not through a helper (review 35)',
+         'the home holds a third, or two thirds, of the fact'],
+        record=EQUIVALENT, limits='no development original has such a group; it rests on Royal Chess and three of three readers'),
+    'choice:o_carried': _d(
+        V, ((O, 'carried'), (O, 'with_carriers')),
+        'an effect and the one helper that says when it happens count as one rule in every placing step of 2026-12-30',
+        ['count statements (`next_helper` .006 to .050 lower in four games)'], record=EQUIVALENT, limits='found only by a full round'),
+    'choice:o_bans_apart': _d(
+        V, ((O, 'bans_apart'),),
+        'what is noted only in some case, and only to forbid it later, is a rule of its own',
+        ['it stays with the move (until 2026-12-30)', 'also if every such move notes it (took "the stone is gone" out of taking a stone, review 35)'],
+        record=EQUIVALENT, limits='the sheets of the two Kriegspiel games point to it'),
+    'choice:o_definition_home': _d(
+        V, ((O, 'definition_home'),),
+        'a definition split over groups comes together where everything that uses it is',
+        ['it stays split', 'to the group with most of it (light_cycles_3p `unfold_cases` -.045, `inline` -.015)'],
+        record=EQUIVALENT, limits='changes one original, tricks_mini'),
+    'choice:o_shared_by_two': _d(
+        V, ((O, 'shared_by_two'),),
+        'a helper that nothing in its group uses and two other groups use equally often is a group of its own with two statements or more; a single '
+        'one goes to the smaller, unless a user also asks its neighbour and the smaller group has a rule of its own',
+        ['it stays where it stands (two groups of Royal Chess mixed for three of three readers)', 'without the exception (shrineraid .648 to .643)',
+         'a group of its own from one, three or four statements'],
+        record=EQUIVALENT, limits='changes no development original; it rests on Royal Chess'),
+    'choice:o_endings_again': _d(
+        V, ((O, 'endings_again'),),
+        'endings left in two groups come together at the end, where the definition both rest on is',
+        ['only before the helpers have found their places (drop_shogi_mini `inline` -.018)', 'facts noted for the endings go along (two rules lost at the removal)', 'a definition beside the last rule counted as a second one (light_cycles_3p `named_not` -.052)'],
+        record=EQUIVALENT, limits='the user decided that endings are joined'),
+    'choice:o_never_kept': _d(
+        S, ((O, 'never_kept'),),
+        '`next(F) :- true(F) & ~gone(F)` with a helper that clears every such fact keeps nothing',
+        ['read as written: the turn steps do not act (.816 against 1.0)'], record=EQUIVALENT),
+    'choice:o_settled': _d(
+        V, ((O, 'settled'), (O, 'settle')),
+        'a last look at the groups as shown: a copy of a definition goes to the one group that asks it if the definition serves three groups and six rules or more; a rule '
+        'that two bans need equally stands alone; a table leaves a single rule if two other groups use it',
+        ['each copy a group of its own (lowers `duplicate`)', 'two to five groups, one to seven rules (with fewer than 3 and 5 `duplicate` changes)', 'a table leaves if one other group uses it (the same on 540 texts), or three (Royal Chess: `succ` stays with the turn counter)', 'a loan as one rule (`opened_and_closed`, removed after '
+         'review 37)', 'a rule with a small table read as its cases (removed after review 37)'],
+        record=EQUIVALENT, limits='changes no development original; it rests on Royal Chess'),
+    'choice:o_turns_apart': _d(
+        V, ((O, 'turns_by_move'), (O, 'turns_apart')),
+        'whose turn it is, where the move or the position decides who is next, is one group with "nothing to do" and what only they use; '
+        'exactly one player who can have the fact has it at the start, and every real move asks it of the mover',
+        ['leave it to the clustering (96 wordings of one game differ: .78 to 1.0)', 'only where the move decides', 'without counting who has it at the start '
+         '(took "alive" for a turn, review 36)'],
+        record=EQUIVALENT, limits='changes one original, race_dice, towards its sheet'),
+    'choice:o_moves_as_turn': _d(
+        V, ((O, 'moves_as_turn'),),
+        'in plain alternation between two players, "who made a move" is read as "whose turn it was"',
+        ['read as written', 'definitions that the turn does not ask are read so too (tore a group of dupes apart: 1.0 to .76)'], record=EQUIVALENT, limits='two players only'),
+    'choice:o_fold_moves': _d(
+        V, ((O, 'values_of'), (O, '_slots'), (O, '_atoms')),
+        'a rule about a move written for each of three values or more is one rule also where the game lists none: the values are proved from the rules',
+        ['only with a list in the game (tictactoe `each_value` .884, dropthree .861)', 'two values or more (ten games: the same)', 'four or more (tictactoe .884, breakthrough .988, kriegtictactoe .972)', 'also for definitions (the 28 lines of kriegmnk join the endings)'],
+        record=EQUIVALENT, limits='the rewording it answers takes its values from the same proof'),
     'choice:o_unnamed_terms': _d(
         S, ((CL, '_unnamed'), (CL, '_named')),
         'a term that is only a variable has no name of its own (an old bug: its spelling was read as one)',

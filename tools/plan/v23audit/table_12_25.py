@@ -133,14 +133,14 @@ ITEMS = [
     (ME, 'out = v23_order.with_twins(out, other, nodes, copies=False)', {'False': s(KEYWORD)}),
     (ME, 'lone = lambda g: {s for x in g.groups if len(x) == 1 for s in x}', {'1': s('a statement alone')}),
     (ME, 'def reading(own=frozenset(), tables=False):', {'False': s(KEYWORD)}),
-    (ME, 'many = len(own) >= v23_order.PULLED_OUT * rules and (every or any(len(c) > 2 and c & set(own) for c in alike))', {
+    (ME, 'many = len(set(own) - pairs) >= v23_order.PULLED_OUT * rules and (every or any(len(c) > 2 and c & set(own) for c in alike))', {
         '2': ('varied', 'part of choice:o_within_their_user', 'docs/paper-a/runs/unexamined/README.md', '')}),
     (ME, 'own = v23_order.within_their_user(plain, tables=True)[1]', {'True': s(KEYWORD)}),
-    (ME, 'every, group, _copies = reading(frozenset(plain[i][1][0] for i in own), tables=True)', {'True': s(KEYWORD)}),
+    (ME, 'every, group, again_copied = reading(frozenset(plain[i][1][0] for i in own), tables=True)', {'True': s(KEYWORD)}),
     (O, 'def within_their_user(forms, only=None, tables=False):', {'False': s(KEYWORD)}),
-    (O, 'if len(d) > 1 and d <= facts and len(home) == 1 and users & home[0]:', {
+    (O, 'if len(d) > 1 and len(home) == 1 and users & home[0] and (listed or d & facts and all(', {
         '1': s('a table has more than one fact, so it is a group and not a statement alone; ' + ONE)}),
-    (O, 'if g != home[0] and 2 * sum(Fraction(1, cases[defined[s]]) for s in users & g) > len(cases):', {
+    (O, 'there = 2 * sum(Fraction(1, cases[defined[s]]) for s in users & g)', {
         '1': s('each definition has one vote, shared among its cases'),
         '2': ('varied', 'part of choice:o_strangers_home', 'docs/paper-a/runs/unexamined/README.md', '')}),
     # networkx's Louvain step with a certain end
@@ -329,8 +329,6 @@ ITEMS = [
         '1': s('one relation has one number of arguments here'), '2': s('the two players: with more, a rule about them is no pair of cases')}),
     (O, 'if set(rows.values()) == ({(a, b), (b, a)} if size == 2 else {(a,), (b,)}):', {
         '2': s(FORM)}),
-    (O, 'def without_sure_ranges(forms, always=False):', {
-        'False': s(KEYWORD)}),
     (O, "if f[0] != '<=' and len(f) == 2 and (f[0] == 'role' or f[0].startswith('r:')) and f[0] not in ruled \\", {
         '2': s(FORM)}),
     (O, "if kind == 'does' and len(term) == 3:", {
@@ -361,8 +359,6 @@ ITEMS = [
         '2': part2('o_equivalent_readings')}),
     (O, 'if len(no) != 1 or not rest or len(set(args)) < len(args) or _variables(no[0], set()) - set(args) \\', {
         '1': s('one denial: with more it is a condition of its own')}),
-    (ME, 'sure = v23_order.without_sure_ranges(read, always=True) if cases else read', {
-        'True': s('here the reading itself wrote the ranges, so the limit FEW on rules of the author does not apply')}),
     (O, 'def _states_read(term, no=False):', {
         'False': s('no condition is under `not` at the start')}),
     (O, "if term and term[0] == 'true' and len(term) == 2:", {
@@ -465,6 +461,110 @@ ITEMS = [
         '1': s(ONE)}),
     (O, 'both = {n.node_id for n in nodes if count[n.node_id] > 1}', {
         '1': s('in two groups or more')}),
+    (O, 'and not any(2 * len(go & g) > len(go) for g in groups) \\', {
+        '2': part2('o_one_state')}),
+    (O, "if len(of) == 1 and ('true', said) in of[0].raw[2:]:", {
+        '1': s('exactly one rule says so')}),
+    (O, "who = t[1] if t[0] == 'does' and len(t) == 3 and not str(t[1]).startswith('?') else ''", {
+        '3': s(FORM)}),
+    (O, "if raw[0] == '<=' and len(raw) == 3 and _head_name(raw) == 'next' and raw[2][0] not in ('not', 'true', 'does'):", {
+        '3': s(FORM)}),
+    (O, 'if len(now) == 1 and any({s} | why <= set(g) for g in before) and not why <= now[0]:', {
+        '1': s(ONE)}),
+    (O, "if len(names) < 2 or any(by[s].head_kind != 'derived' or not users[s] & g for s in helpers.difference(*whys.values())) \\", {
+        '2': s('one fact alone is one memory already')}),
+    (O, 'for a, b in itertools.combinations(sorted(names), 2):', {
+        '2': s('every pair')}),
+    (O, 'if ends[a] == ends[b] and len(ends[a]) == 1 and None not in ends[a] and ends[a] != {frozenset()}:', {
+        '1': s(ONE)}),
+    (O, 'if len(parts) < 2:', {
+        '2': s('nothing to divide')}),
+    (O, 'if len(piece & kept - handed) == 1 and len(there) == 1:', {
+        '1': s('the one rule of a fact, in one place')}),
+    (O, 'if any(len(piece) == 1 for _of, piece in pieces):', {
+        '1': s('a single statement would be left alone')}),
+    (O, 'home = [k for k, g in enumerate(groups) if 2 * len(ids & g) > len(ids)]', {
+        '2': part2('o_one_per_memory')}),
+    (O, 'if len(home) != 1 or ids <= groups[home[0]] or groups[home[0]] & allowed:', {
+        '1': s(ONE)}),
+    (O, 'if len(go) < 2 or True not in kinds or False in kinds or not only_denied(f):', {
+        '2': s('a single statement would stand alone')}),
+    (O, "if len(home) == 1 and all(n.head_kind == 'derived' or n.node_id in go for n in view if n.node_id in home[0]):", {
+        '1': s(ONE)}),
+    (O, 'if len(parts) < 2 or sum(len(part) for _k, part in parts) != len(defs[name]) or users[name] <= effects:', {
+        '2': s('it is split: two parts or more')}),
+    (O, 'if len(to) != 1:', {
+        '1': s(ONE)}),
+    (O, "if len(home) != 1 or any(by[s].raw[0] != '<=' for s in d) or asking & groups[home[0]]:", {
+        '1': s(ONE)}),
+    (O, 'if len(there) != 2 or len({len(groups[k] & asking) for k in there}) != 1 or groups[there[0]] & groups[there[1]] & asking:', {
+        '2': s('two other groups; with one or three nothing is shared by two')}),
+    (O, 'if all(len(_head(by[s])) == 1 for s in d) and set().union(*(by[s].fluents_read for s in d)) & set().union(', {
+        '1': s('a name alone: no arguments')}),
+    (O, 'if len(d - mere) > 1:', {
+        '1': part2('o_shared_by_two')}),
+    (O, 'return moved(groups, moves, lambda left: len(left) == 1 or len(left - helpers) == 1)', {
+        '1': s('a single statement would be left alone')}),
+    (O, "bare = {_head_name(n.raw) for n in view if n.head_kind == 'derived' and len(_head(n)) == 1}", {
+        '1': s('a name alone: no arguments')}),
+    (O, 'if len(those) != 2:', {
+        '2': s('exactly two groups; three wait for `whole_endings`')}),
+    (O, "if d[0] == '<=' and isinstance(d[1], tuple) and d[1][0] in dropped and len(d[1]) == 2 and isinstance(d[1][1], tuple):", {
+        '2': s(FORM)}),
+    (O, 'lambda left: one_rule(left) or one_rule(left - helpers) or len(left - defined) == 1)', {
+        '1': s('a single rule would be left alone')}),
+    (O, "players, out = {n.raw[1] for n in view if n.head_kind == 'role' and len(n.raw) == 2}, {}", {
+        '2': s(FORM)}),
+    (O, "return g[0] == 'true' and isinstance(g[1], tuple) and g[1][0] == name and len(g[1]) == 2", {
+        '2': s(FORM)}),
+    (O, 'more = {(c, k) for c, ds in defs.items() for k in range(1, len(_head(ds[0])) if isinstance(_head(ds[0]), tuple) else 0)', {
+        '0': s(FORM), '1': s(FORM)}),
+    (O, 'or any((g[0], k) in known and x == who for k, x in enumerate(g[1:], 1)) for g in body)', {
+        '1': s(FORM)}),
+    (O, 'have = {f[1] if isinstance(f, tuple) and len(f) == 2 else None for f in start[name]}', {
+        '2': s(FORM)}),
+    (O, "theirs = players & proved.get(('fact', name, 2, 1), players)", {
+        '1': s(FORM), '2': s(FORM)}),
+    (O, 'if len(theirs) < 2 or not have <= theirs or len(have) not in (1, len(theirs) - 1):', {
+        '2': s('two players at least: a single one has no turn; one has it, or all but one')}),
+    (O, 'if len(have) != (len(theirs) - 1 if waits else 1):', {
+        '1': s('one player has the turn')}),
+    (O, "if not players or not legal or any(f[0] != '<=' or len(f[1]) != 3 for f in legal) or not any(", {
+        '3': s(FORM)}),
+    (O, "return goal[1][1] if goal[0] == 'true' and isinstance(goal[1], tuple) and goal[1][0] == name and len(goal[1]) == 2 else None", {
+        '2': s(FORM)}),
+    (O, "if users and users <= set(passing) and all(forms[i][0] == '<=' and len(forms[i]) == 3 and forms[i][2][0] == 'does' and forms[i][1][1:] == (forms[i][2][1],)", {
+        '3': s(FORM)}),
+    (O, "if goal[0] in ('true', 'next', 'init') and len(goal) == 2:", {
+        '2': s(FORM)}),
+    (O, "return [(('fact', what[0], len(what), k), x) for k, x in enumerate(what[1:], 1)] if isinstance(what, tuple) else []", {
+        '1': s(FORM)}),
+    (O, "if goal[0] in ('does', 'legal') and len(goal) == 3:", {
+        '3': s(FORM)}),
+    (O, "return [(('mover', kind), goal[1])] * (not kind.startswith('?')) + ([(('move', what[0], len(what), k), x) for k, x in enumerate(what[1:], 1)] if isinstance(what, tuple) else [])", {
+        '1': s(FORM)}),
+    (O, "return [((goal[0], len(goal), k), x) for k, x in enumerate(goal[1:], 1)] if goal[0] not in ('distinct', 'not', 'or', 'and', 'goal') else []", {
+        '1': s(FORM)}),
+    (O, "if head[0] == 'legal' and len(head) == 3 and isinstance(head[2], str) and head[2].startswith('?'):", {
+        '3': s(FORM)}),
+    (O, "for rows in {frozenset((x,) for x in v) for slot, v in proved.items() if slot[0] == 'move' and len(v) > 2} - listed:", {
+        '2': part2('o_fold_moves')}),
+    (O, "kinds = [proved.get(slot) for g in rule[2:] if isinstance(g, tuple) for slot, x in _slots(g) if slot[0] == 'move' and x == _cases(1)[0]]", {
+        '1': s(FORM)}),
+    (O, 'WIDELY, ASKING = 3, 6', {
+        '3': part2('o_settled'), '6': part2('o_settled')}),
+    (ME, 'pairs = set().union(*(c for c in alike if len(c) == 2))', {
+        '2': s('written twice; three or more equal ones are the sign of conditions pulled out of rules')}),
+    (O, 'if len(home) == 1 == len(there) and groups[there[0]] != home[0] and any(', {
+        '1': s(ONE)}),
+    (O, 'shared = {ids[i] for i in handed if sum(ids[i] in g for g in out) > 1}', {
+        '1': s('a rule of two groups; and not if a single rule would be left')}),
+    (O, 'alone = {s for s in shared if all(len(g - shared) > 1 for g in out if s in g)}', {
+        '1': s('a rule of two groups; and not if a single rule would be left')}),
+    (O, "if len(d) > 1 and len(home) == 1 and len(home[0] - d) == 1 and all(by[s].head_kind == 'fact' for s in d) and not any(x <= home[0] - d for x in defs.values() if x) and users[name] & home[0] \\", {
+        '1': s('a table of two facts or more with exactly one rule')}),
+    (O, 'and sum(bool(g & users[name]) for g in out if g != home[0]) > 1:', {
+        '1': part2('o_settled')}),
 ]
 
 

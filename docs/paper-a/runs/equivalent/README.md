@@ -17,7 +17,7 @@ where said. "Committed" is 5f116e0. Numbers are better/same/worse over reworded 
 | `without_sure_ranges` | a condition `index(X)` that the rules prove is not read | proof by fixpoint; race_dice 2 rules, corridor 2, Royal Chess 8; played without them, race_dice and corridor are the same games |
 | `players_facts` | a fact for each player is one fact about a player | the same game whatever the facts are; no original touched; tricks_mini `value_facts` .867 -> 1.0 |
 | `player_cases`, `lone_cases` | a rule about the players only is read as its two cases; "nothing to do" and "the turn passes" are one group in every wording | three readers, 2 to 1 (one clear dissent); older idea "read both as one rule" made nim's `inline` fall from 1.0 to .75 |
-| `FEW` = .025 | both readings only from this share of the rules on | .01, .02: 4/75/0 against .03; .05: 5/70/4; .025: 6/34/0. Royal Chess has 0.5 % and 2.1 % of such rules |
+| `FEW` = .025 | a rule about the players only is read as its cases only from this share of the rules on (until 12-30 also for `without_sure_ranges`) | .01, .02: 4/75/0 against .03; .05: 5/70/4; .025: 6/34/0. Royal Chess has 0.5 % and 2.1 % of such rules |
 | `agreeing`, `AGREE` = .85 | the consensus runs are combined by average agreement | see below |
 | `fitting` | no move of helpers makes a group that would be divided again | Royal Chess, turn rules as cases: a group of 52 right after dividing; homestead, race_dice, drop_shogi unchanged |
 | `join_endings` | what the endings rest on stays apart also where the consensus had them together | dropthree came out as 7 + 9 or as 16; of 15 originals only dropthree changes, back to the committed groups |
@@ -31,6 +31,19 @@ where said. "Committed" is 5f116e0. Numbers are better/same/worse over reworded 
 | `turn_by_table`, `one_for_both` | "it is not your turn" and "it is the other player's turn" are one condition; in a large game a rule written for each player is one rule | see "The turn in a large game"; no original touched |
 | `shared_helpers` | a statement shown in two groups is deleted with neither | reviews 31 and 34: deleting one group changed the other; one helper of homestead and breakthrough's "what is not touched stays", both removals replayed: no result changes |
 | `whole_endings` | when the game ends and who wins are one group if they share a helper only endings use, or if only two groups of nothing but endings are left | race_dice: 2 + 4 statements become one group of 6, the sheet's rule `winning` has five of them; removal unchanged; no other original |
+| `one_per_memory`, `records_home` (12-30) | a group that only keeps several facts is one group for each; a fact most moves record alike is one rule | the user on Royal Chess's boulder: first move, last square and cooldown are three rules; readers 3 of 3; no development original |
+| `bans_apart` (12-30) | what was moved, noted only in some case and only to forbid it later, is a rule of its own (a square that turned out to be taken). What every such move does stays with it: a stone that is taken is gone | "no retry" of both Kriegspiel games, as on their sheets: two rules won at the removal; nothing lost |
+| plain bans in `one_state` (12-30) | a ban that several moves leave behind for one turn is one rule | Royal Chess: the freeze after manipulation; no development original |
+| `without_sure_ranges`, always (12-30) | no limit any more | Royal Chess: leaving such conditions out changes no group (before: 3); the endgame's three groups become eight, which readers prefer 3 of 3; no development original |
+| `endings_again` (12-30) | endings meet once the definition both rest on has found its place | drop_shogi_mini `inline` .935 -> .968; no original |
+| `definition_home` (12-30) | a split definition comes together where everything that uses it is; not the bookkeeping of the moves, also through a helper, nor what each move leaves behind | tricks_mini `inplay`; removal unchanged; no other original |
+| `shared_by_two` (12-30) | a helper two other groups use equally often does not stay where it happens to stand: a group of its own, or, as one statement, with the smaller of the two, helpers not counted; it stays if a statement asks it together with a neighbour of it and the smaller group has a rule of its own (shrineraid, a new game: .643 without this, .648 with it) | Royal Chess: the choice of promotion form, `turn_made`, the two groups 3 of 3 readers called mixed; no development original |
+| `settled` (12-30) | a last look: a copy of a widely used definition goes to the one group that asks it; a rule that two bans need equally stands alone; a number table leaves a single rule | Royal Chess: 0 groups mixed for two of three readers (6 before); no development original |
+| `turns_apart` (12-30) | whose turn it is, where the move or the position decides who is next, is one group with "nothing to do" and what only they use | extra-turn Nim in 96 wordings alike (before .78 to 1.0); race_dice towards its sheet |
+| `moves_as_turn` (12-30) | in plain alternation "who made a move" is read as "whose turn it was" | `turn_by_action`, `turn_said`, `turn_by_noop`: 1.0 in 12 games; no original |
+| `fold_cases` with `values_of` (12-30) | a rule about a move written for each value is one rule also where the game does not list the values | `each_value`: tictactoe .884, dropthree .861 to 1.0; no original |
+| `carried` (12-30) | an effect and the one helper that says when it happens are one rule | the steps above had cost `next_helper` .006 to .050 in four games; all exact again |
+| `never_kept` (12-30) | a fact that is always gone is not kept by "whatever is not gone stays" | hand-made example .816 -> 1.0 |
 | ranges after folding | a rule read from its cases does not repeat what it says of a variable | light_cycles_3p `value_facts` .907 -> 1.0 |
 
 ## The share of agreement
@@ -163,7 +176,13 @@ Not seen: a turn told through longer chains of names, two separate turns, a turn
 
 ## Rule removal
 
-All 18 development games, seed 0, rules won / lost by V2.3: against 5f116e0 **6 / 0** (tictactoe, nim and othello4 `alternation`, othello4 `game_end`, homestead `woodcutter`, peg_solitaire `ending`).
+**On the final code, 0c664446, all 18 development games, seed 0, rules won / lost by V2.3:** 5f116e0 **8 / 0** (tictactoe, nim and othello4 `alternation`, othello4 `game_end`, homestead `woodcutter`, peg_solitaire `ending`,
+`no_retry` in both Kriegspiel games), V2.2 **28 / 2** (lost: homestead `loan`, race_dice `both_dice`), C3F **28 / 1**, 12k **25 / 1** (both `both_dice`), V2.1 60 / 3, V2.0 62 / 14, V1 71 / 8, V0 78 / 11.
+
+What decides the two lost rules (12-30): for `loan` the reference only forbids the two moves, so removing the whole rule counts its stored marks as damage (251,898); V2.2 wins with a fragment of two statements (5,045). A trial
+version whose group was exactly the loan lost it as well. For `both_dice`, 653 effects, V2.2's best removal misses 553 and V2.3's 633, one stray statement each: no version finds the rule.
+
+Five seeds, on the version of 12-29 (8b2ef3b1; seeds 1 to 4 were not repeated since):
 
 | against | seed 0 | 1 | 2 | 3 | 4 | 5f116e0 at seed 0 |
 |---|---|---|---|---|---|---|
@@ -215,52 +234,84 @@ The user asked for one more look at everything instead of the freeze. What had n
 
 - **All rewordings on the eight new games**, seed 0, 178 reworded games, agreement of each version with its own groups: V2.3 0.981 (123 exact), 5f116e0 0.976 (110), V2.2 0.912 (40). No crash, no lost statement. One game is less stable than on 28 December, wellbeds 0.965 for 0.980: whether the four
   rules for neighbouring squares join the rules that use them is a close call of the 32 runs, which the seed tips too.
-- **Two rewordings one after the other**, ten development games, 135 pairs: .978 for both versions. The weakest, light_cycles_3p with `case_split` and then `legal_helper`, is .67 in both: four rules, one for each direction, each through a helper, are not folded back.
+- **Two rewordings one after the other**, ten development games, 135 pairs (on the version of 12-29, not repeated since): .978 for both versions. The weakest, light_cycles_3p with `case_split` and then `legal_helper`, is .67 in both: four rules, one for each direction, each through a helper, are not folded back.
 - **The older versions on the final code**: 280 cases (8 games, 5 texts, 7 methods), groups and removal candidates the same as with the code of 5f116e0.
 - **Royal Chess, the final 70 groups read as a whole**, by three blind readers who saw no other sorting: marks 8 (Opus), 7 (Sonnet), 5 (Haiku), 59, 55 and 54 groups called clean. Nine groups are mixed for two of the three, none for all: three with a copy of a helper, `legal` shown in the endgame and in the repetition
   rule (an exact tie), two moves that keep a stray rule about remembering captured pieces, that record with the choice of promotion forms, and the boulder's three memories. This is a stricter question than the side-by-side reading below, where 4 of 71 were mixed. The author's own mark, given before the answers and not blind: 8.
 
+## What an independent review found on 12-30
+
+The steps of 12-30 change almost nothing on the development games, so those games could not show their faults. A reviewer who wrote valid games against them found no crash, no lost statement and no effect of order or names,
+but four steps that went wrong: `bans_apart` took "the stone is gone" out of taking a stone, `definition_home` gathered every move's "the piece leaves its square" in one move, `one_per_memory` depended on a rule being
+written in one statement or two, and `shared_by_two` on conditions that have nothing to do with it. All are repaired, each with a test. On 521 rewordings of 34 hand-made games the version of 12-30 is better than the one of
+12-29 in 3 and worse in none. No development game and no group of Royal Chess changed by the repairs.
+
+The full round after it found three more, each repaired with a test: `shared_by_two` parted `occupied` from `moved` (shrineraid .648 to .643), `endings_again` counted a definition as a second rule (light_cycles_3p `named_not` .916 to
+.864), and `one_per_memory` left a definition behind (homestead `inline` .906 to .901). The last two were first missed, because only the rewordings declared for the experiments had been compared with the version before.
+
+**Values varied on 12-30**, on the 18 originals, Royal Chess and the 521 rewordings (540 texts): the share of a fact's rules that makes a group its home, 1/3 (nothing changes), 1/2 (taken), 2/3 (homestead changes); the share in
+`one_state` for a ban several moves leave behind, 1/3, 1/2, 2/3 (nothing changes); how many statements `shared_by_two` lets stand alone, 1 (Royal Chess and three texts change; single statements would stand alone), 2 (taken), 3 and 4 (nothing changes).
+How many values of a move must be written out to be read as one rule (`fold_cases` without a list), ten games: 2 and 3 (taken) alike, 4 leaves tictactoe `each_value` at .884, breakthrough .988, kriegtictactoe .972; no original changes.
+
+## The turn written from the action (the user's question of 12-30)
+
+Nim in which taking two gives another turn can be written from the action (`next(control(P)) :- does(P,remove(I,2))`), with an auxiliary proposition (`extraturn`), or with every case written out. None of the rewordings wrote a
+turn so. In 96 wordings of that game (16 ways to pass the turn, 3 of "nothing to do", 2 of the moves), all the same game by play, the turn stood with the moves in the first and third form and alone in the second. V2.2 and 12k
+differed as much (.69 to 1.0), V2.0 least (.94 to 1.0). After the three steps above all 96 are alike, and so are plain alternation in 7 ways, an extra turn that the position decides, three players, and the turn told by `waiting`, by a fact for each player, by a
+definition or by a switch. An independent reviewer then wrote 40 families of games and found eight faults, among them one that let the order of statements matter; all are repaired, and 134 texts were shuffled and renamed without a change.
+With a dice player the turn is found if the rules prove that this player never has it.
+Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping (117 on 12-29, 20 before that), none depends on the order of statements.
+
 ## Known limits
 
-- A rule `next(F) :- true(F) & ~gone(F)`, which may set any fact, switches the turn steps off: nothing is then proved about the turn.
 - Games of fewer than 17 statements are sensitive to rewording: F1 .63 to .81 in single cases.
-- One table of 120 facts makes grouping slow: 82 seconds for 174 statements (53 at 5f116e0).
+- One table of 120 facts makes grouping slow: 82 seconds for 174 statements (53 at 5f116e0). It is the ordinary cost of 32 clustering runs. (Twenty facts that point to each other in rings took 52 seconds, now 2.5.)
 
 - homestead `fold_table` (.75 to .77): sixteen rules for ten moves become one statement with a table; it has no single right place.
 - Rewordings that write helpers out still cost dobutsu and drop_shogi up to .031.
 - homestead: how goods are kept stands with how fruit ripens.
-- Royal Chess: three groups of four statements stay mixed for two of three readers. Each holds two helpers that are word for word the same under two names (`friend_at` and `jumped_is_friend_or_boulder`, `enemy_at` and
-  `jumped_is_enemy`, `sweep_path` and `los_orth_ray`). The method reads such copies as one definition, because a game may write a definition once or twice. The readers were not told that they are the same.
+- Royal Chess, 82 groups read as a whole by three new blind readers in the evening of 12-30: marks 8, 8 and 7; 75, 72 and 72 groups called clean; none mixed for two of three (Haiku alone named six). The six groups marked before were
+  repaired after readers had named them, so the readers cannot confirm the method on material it has not seen.
+- Royal Chess on the final code in five other wordings of its two turn rules and without redundant conditions: 0 of 82 groups change.
+- Writing a definition twice changes a group where it serves three groups and six rules or more and one group asks the copy (light_cycles_3p .986 in a text with copied helpers; the declared rewording `duplicate` is 1.0).
+- Royal Chess: readers would join small groups of definitions, such as the two that say what a capture turn is (three of three) and the two halves of the queen's line of sight (two of three). Each part serves another rule too, so they stand apart. Joining a
+  group of definitions with its only user was tried and refused: six development games agree less with their sheets (-.008 to -.096), and limited to groups of definitions it does not reach the first two pairs.
 - Two moves that share a named condition can be sorted otherwise than with the condition written out (3 of 30 hand-made pairs, with or without a rule for "nothing to do").
+- race_dice `unfold_cases` is .006 lower than on 12-29 (.956; .879 on 12-28): the definition of a hit is one statement in the original and three with its cases written out, and `shared_by_two` lets only two or more stand alone.
 - drop_shogi_mini `case_split` -.028 against 5f116e0, .008 of it from the last changes: the table of the two players goes with the turn there.
 - `legal` handed on twice, two moves of doing nothing under one name, and other longer chains of names can part "nothing to do" from the turn.
-- `one_state`, `turn_records` and `fitting` rest on Royal Chess alone.
-- Royal Chess: eight conditions that only repeat what a variable can be, left out: 3 of 70 groups change.
+- `one_state`, `turn_records`, `fitting`, `one_per_memory`, `records_home` and `shared_by_two` rest on Royal Chess alone: they change no development original.
+- light_cycles_3p: of three ways to crash, one stands with the move and two with the trails. Joining them where most of them are cost two rewordings .045 and .015 and put them below every older version.
+- light_cycles_3p: when the game ends stands apart from who wins, because "has fallen" would be left alone. Joining all of them loses two rules at the removal: no game is left without its endings.
+- Generated games with several memories: written with split cases, the sorting before `one_per_memory` differs already and the step does not act (up to .04 lower than on 12-29, which left those memories together in both texts).
+- A helper that three rules share equally, or that one of two rules uses once per player, stays where it stands.
+- Counted by the answer sheets, 46 of 165 groups of the 17 development games other than homestead hold statements of two rules (V2.2 63 of 182, before the changes of 12-30 49 of 163). About 25 come from three choices: the
+  setup is one group, endings are joined, "nothing to do" goes with the turn. Each was read; one had a general remedy (`definition_home`).
 - othello4 `table_distinct` -.054 against V2.2: traced (two rules leave the placing rule), not repaired.
-- Over all rewordings by meaning V2.0's mean is as high as V2.3's (.9881, .9889); V2.3 is better in 48 games and worse in 24. V2.0 is better at `fold_table` above all. A mean near 1 says only that a version
+- Over the 157 cells of the first 17 rewordings by meaning V2.0's mean is nearly as high as V2.3's (.9881, .9893); V2.3 is better in 48 and worse in 24. With the five of 12-30 it is .9860 and .9925 (223 cells, 93 better, 24 worse). V2.0 is better at `fold_table` above all. A mean near 1 says only that a version
   groups the two texts alike, not that the groups are good: V2.0 loses the rule removal 16 to 60.
 
 ## The final table
 
-One complete run on one commit, 8b2ef3b1: 20 rewordings of form, five seeds, and the rewordings by meaning, seed 0. Written by `tools/plan/equivalent/table.py` from
-`rows.json`. Of the seventeen rewordings by meaning, `drop_ranges` finds nothing to do in the development games, so sixteen are listed. Earlier tables of these two
-days were put together from partial runs, and one loss was hidden so for some hours (light_cycles_3p `inline`).
+One complete run on one commit, 0c664446: 20 rewordings of form, five seeds, and the rewordings by meaning, seed 0. Written by `tools/plan/equivalent/table.py` from
+`rows.json`. Of the 22 rewordings by meaning, `drop_ranges` finds nothing to do in the development games, so 21 are listed. The last five (`each_value`, `named_does`, `turn_by_action`, `turn_by_noop`, `turn_said`) were
+added on 12-30 after the user had named the forms, and the method was changed for them the same day.
 
-**The gain is in `fold_table`, `split_keep` and the rewordings by meaning.** On the 17 rewordings declared for the experiments (306 cells) the new version and 5f116e0 are level: 6 clearly better,
-292 no clear difference, 8 clearly worse, mean .9946 and .9943. Against the older versions there: V2.2 192 / 114 / 0 (+.0771), C3F 85 / 221 / 0 (+.0270), 12k 85 / 221 / 0 (+.0269);
-5f116e0 had 192 / 114 / 0, 87 / 219 / 0 and 87 / 219 / 0. "Clearly" is the rule of the experiments; the table below counts every difference.
+**The gain is in `fold_table`, `split_keep` and the rewordings by meaning.** On the 17 rewordings declared for the experiments (306 cells) this version and 5f116e0 are level: 10 clearly better,
+289 no clear difference, 7 clearly worse, mean .9948 and .9943. Against the older versions there: V2.2 193 / 113 / 0 (+.0773), C3F 86 / 220 / 0 (+.0272), 12k 87 / 219 / 0 (+.0270);
+5f116e0 had 192 / 114 / 0, 87 / 219 / 0 and 87 / 219 / 0. "Clearly" is the rule of the experiments; the table below counts every difference. Against the version of 12-29 (8b2ef3b1) one cell of 517 is lower, race_dice `unfold_cases` (-.006).
 
-V2.3 at 8b2ef3b1 against 5f116e0, mean of seeds 0 to 4
+V2.3 at 0c664446 against 5f116e0, mean of seeds 0 to 4
 
 | Rewording | better | same | worse | V2.3 | committed |
 |---|---|---|---|---|---|
 | case_split | 2 | 14 | 2 | 0.9853 | 0.9858 |
 | duplicate | 0 | 18 | 0 | 1.0000 | 1.0000 |
 | extract | 1 | 16 | 1 | 0.9984 | 0.9981 |
-| fold_table | 12 | 5 | 1 | 0.9590 | 0.9359 |
+| fold_table | 12 | 5 | 1 | 0.9593 | 0.9359 |
 | guarded_successor | 1 | 16 | 1 | 0.9997 | 0.9997 |
 | implied_legal | 0 | 18 | 0 | 1.0000 | 1.0000 |
-| inline | 1 | 14 | 3 | 0.9794 | 0.9808 |
+| inline | 4 | 13 | 1 | 0.9826 | 0.9808 |
 | keyword_reads | 0 | 18 | 0 | 1.0000 | 1.0000 |
 | legal_helper | 0 | 18 | 0 | 1.0000 | 1.0000 |
 | next_helper | 0 | 17 | 1 | 0.9999 | 1.0000 |
@@ -273,27 +324,32 @@ V2.3 at 8b2ef3b1 against 5f116e0, mean of seeds 0 to 4
 | split_roles | 1 | 15 | 2 | 0.9919 | 0.9914 |
 | successor_block | 0 | 18 | 0 | 1.0000 | 1.0000 |
 | successor_relation | 1 | 16 | 1 | 0.9997 | 0.9997 |
-| unfold_cases | 4 | 9 | 5 | 0.9453 | 0.9389 |
-| all | 35 | 308 | 17 | 0.9929 | 0.9905 |
+| unfold_cases | 5 | 8 | 5 | 0.9455 | 0.9389 |
+| all | 39 | 306 | 15 | 0.9931 | 0.9905 |
 
 Rewordings by meaning, seed 0 (better/same/worse for V2.3)
 
 | Rewording | games | V2.3 | V2.2 | V2.1 | V2.0 | against V2.2 | V2.1 | V2.0 |
 |---|---|---|---|---|---|---|---|---|
-| add_ranges | 10 | 0.9976 | 0.9420 | 0.8976 | 0.9913 | 9/0/1 | 10/0/0 | 4/5/1 |
+| add_ranges | 10 | 0.9989 | 0.9420 | 0.8976 | 0.9913 | 9/1/0 | 10/0/0 | 4/5/1 |
 | distinct_table | 7 | 0.9992 | 0.9853 | 0.9763 | 0.9981 | 2/4/1 | 4/3/0 | 1/6/0 |
-| fold_table | 15 | 0.9506 | 0.9013 | 0.8927 | 0.9779 | 12/1/2 | 14/0/1 | 2/5/8 |
+| each_value | 12 | 0.9996 | 0.8799 | 0.8245 | 0.9671 | 11/1/0 | 12/0/0 | 12/0/0 |
+| fold_table | 15 | 0.9510 | 0.9013 | 0.8927 | 0.9779 | 12/1/2 | 14/0/1 | 2/5/8 |
 | merge_keep | 3 | 1.0000 | 1.0000 | 0.9800 | 0.9981 | 0/3/0 | 2/1/0 | 1/2/0 |
+| named_does | 18 | 1.0000 | 0.8757 | 0.9042 | 0.9654 | 18/0/0 | 17/1/0 | 18/0/0 |
 | named_not | 12 | 0.9930 | 0.9562 | 0.9459 | 0.9847 | 7/4/1 | 11/0/1 | 11/0/1 |
 | no_blanks | 5 | 0.9971 | 0.9661 | 0.9448 | 0.9956 | 3/1/1 | 5/0/0 | 1/3/1 |
 | reverse_facts | 16 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0/16/0 | 0/16/0 | 0/16/0 |
 | reverse_moves | 12 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0/12/0 | 0/12/0 | 0/12/0 |
 | split_keep | 17 | 1.0000 | 0.9705 | 0.9562 | 0.9940 | 12/5/0 | 9/8/0 | 6/11/0 |
 | split_roles | 10 | 0.9855 | 0.9426 | 0.9274 | 0.9873 | 9/1/0 | 9/1/0 | 2/4/4 |
-| spread_keep | 3 | 0.9837 | 0.9784 | 0.9683 | 0.9940 | 3/0/0 | 1/1/1 | 0/1/2 |
+| spread_keep | 3 | 0.9878 | 0.9784 | 0.9683 | 0.9940 | 3/0/0 | 1/1/1 | 0/1/2 |
 | table_distinct | 7 | 0.9765 | 0.9634 | 0.9620 | 0.9915 | 6/0/1 | 6/0/1 | 2/3/2 |
 | touch_keep | 3 | 1.0000 | 0.9723 | 0.9398 | 0.9838 | 1/2/0 | 2/1/0 | 3/0/0 |
+| turn_by_action | 12 | 1.0000 | 0.9709 | 0.9707 | 0.9863 | 11/1/0 | 7/5/0 | 11/1/0 |
+| turn_by_noop | 12 | 1.0000 | 0.9641 | 0.9611 | 0.9972 | 12/0/0 | 10/2/0 | 2/10/0 |
 | turn_denied | 10 | 1.0000 | 0.9213 | 0.9090 | 0.9906 | 10/0/0 | 10/0/0 | 3/7/0 |
+| turn_said | 12 | 1.0000 | 0.9764 | 0.9713 | 0.9973 | 6/6/0 | 6/6/0 | 2/10/0 |
 | turn_table | 10 | 1.0000 | 0.9319 | 0.9190 | 0.9933 | 10/0/0 | 10/0/0 | 2/8/0 |
-| value_facts | 17 | 0.9695 | 0.8979 | 0.8548 | 0.9584 | 13/3/1 | 16/1/0 | 10/2/5 |
-| all | 157 | 0.9889 | 0.9520 | 0.9364 | 0.9881 | 97/52/8 | 109/44/4 | 48/85/24 |
+| value_facts | 17 | 0.9719 | 0.8979 | 0.8548 | 0.9584 | 14/3/0 | 16/1/0 | 10/2/5 |
+| all | 223 | 0.9925 | 0.9449 | 0.9328 | 0.9860 | 156/61/6 | 161/58/4 | 93/106/24 |
