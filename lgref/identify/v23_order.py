@@ -3141,7 +3141,9 @@ def strangers_home(nodes, groups):
     is a part of it alone or something else there needs it (`held`). First, a table of two facts or more that a
     rule in its group uses, but that has more than half of its users in one other group, becomes a group of its own if
     two statements or more stay behind: two rules need it, and taking one of them away must not take it from the other. Here each definition that uses the table
-    (`_defines`) counts once, however many cases it is written in, and is shared out among the groups its cases are in.
+    (`_defines`) counts once, however many cases it is written in, and is shared out among the groups its cases are in. A table with a
+    rule that only turns it round, "next to each other", is one too, and leaves also if the two groups need it equally: which ranks are
+    neighbours is no more the king's step than the diagonal one (2026-12-30, Royal Chess).
     A helper about a move goes too: what a capture takes belongs with what is gained by it. Not so a helper without
     arguments that reads only facts its group writes: "this position came before" stays with the record of positions
     (`place_state_helpers`). What only this helper uses there goes along with it. A helper that names the range of a
@@ -3167,10 +3169,13 @@ def strangers_home(nodes, groups):
     leave = collections.defaultdict(set)        # tables two rules need, one more: groups of their own, those that
     for name, d in defs.items():                # leave one group for the same reason together
         users, home = use[name] - d, [g for g in groups if d <= g]
-        if len(d) > 1 and d <= facts and len(home) == 1 and users & home[0]:
+        listed = d <= facts
+        if len(d) > 1 and len(home) == 1 and users & home[0] and (listed or d & facts and all(
+                s in facts or {c for g in by[s].raw[2:] for c, _no in _calls(g)} == {name} for s in d)):
             cases = collections.Counter(defined[s] for s in users)
             for g in groups:
-                if g != home[0] and 2 * sum(Fraction(1, cases[defined[s]]) for s in users & g) > len(cases):
+                there = 2 * sum(Fraction(1, cases[defined[s]]) for s in users & g)
+                if g != home[0] and (there > len(cases) or there == len(cases) and not listed):
                     leave[home[0], g] |= d
     gone = {home: set().union(*(d for (h, _to), d in leave.items() if h == home)) for home, _to in leave}
     leave = [frozenset(d) for (home, _to), d in leave.items() if len(home - gone[home]) > 1]
@@ -3458,16 +3463,20 @@ def turn_rules(nodes):
 
 
 class _AsWritten:
-    """A statement with its text as it stands where the reading took it for an effect: `mover(P) :- does(P, ...)` for `next(control(P))`."""
+    """A statement with its text as it stands where the reading took it for an effect: `mover(P) :- does(P, ...)` for `next(control(P))`.
+    Not one that names the fact, `after(control(P), R, M) :- ...`: that is an effect in every sense."""
 
     def __init__(self, node):
         text = getattr(node, 'original_raw', node.raw)
-        helper = _head_name(text) != _head_name(node.raw)
+        fact = _head(node)[1] if isinstance(_head(node), tuple) and len(_head(node)) > 1 else None
+        named = text[1] if text[0] == '<=' else text
+        helper = _head_name(text) != _head_name(node.raw) and not (isinstance(fact, tuple) and isinstance(named, tuple) and any(
+            isinstance(x, tuple) and x[0] == fact[0] for x in named[1:]))
         self.node_id, self.raw = node.node_id, text if helper else node.raw
         self.head_kind = ('derived' if text[0] == '<=' else 'fact') if helper else node.head_kind
 
 
-def turns_by_move(view, nodes=()):
+def turns_by_move(view, nodes=(), handing=()):
     """{fact: ids of its rules, of the rules that let the others do nothing, and of the definitions only they use} for each fact that
     says whose turn it is where the move, or the position, decides who is next (the user, 2026-12-30):
     `next(control(P)) :- does(P, remove(I, 2))` and `next(control(P)) :- does(Q, remove(I, 1)) & opponent(Q, P)`, or the same
@@ -3477,7 +3486,7 @@ def turns_by_move(view, nodes=()):
     bidding" are no turn. Every `legal` rule asks it of the mover (or denies it), but those that only do nothing. Its rules
     read nothing but the position, what is moved, who plays, and tables, themselves or through definitions. A turn that only
     passes on (`turn_rules`) needs no such step. `nodes`: the statements before definitions were read inside their rules, so
-    that one used only there goes along."""
+    that one used only there goes along. `handing`: statements that only hand something on, `next(F) :- does(R, M) & after(F, R, M)`."""
     defs, uses = collections.defaultdict(list), collections.defaultdict(set)
     view = [_AsWritten(n) for n in view]                    # a definition read as an effect (`mover`, `again(2)`) is a definition here
     for n in view:
@@ -3489,7 +3498,7 @@ def turns_by_move(view, nodes=()):
                 uses[c].add(n.node_id)
     legal = [n for n in view if n.head_kind == 'legal']
     players, out = {n.raw[1] for n in view if n.head_kind == 'role' and len(n.raw) == 2}, {}
-    proved = values_of([n.raw for n in view])
+    proved = values_of([n.raw for n in view if not (n.node_id in handing and _head_name(n.raw) == 'next' and fluent(n) is None)])
 
     def parts(body):
         """The conditions, without `not`, and each branch of an `or`."""
@@ -3543,7 +3552,8 @@ def turns_by_move(view, nodes=()):
         return [d for g in rule.raw[2:] if g[0] == 'not' and g[1][1:] == (fact,) for d in defs[g[1][0]]
                 if d.raw[0] == '<=' and isinstance(_head(d)[1], tuple) and _head(d)[1][0] == name]
     rules, start = collections.defaultdict(list), collections.defaultdict(list)
-    general = [n for n in view if n.raw[0] == '<=' and n.raw[1][0] == 'next' and isinstance(n.raw[1][1], str) and n.raw[1][1].startswith('?')]
+    general = [n for n in view if n.raw[0] == '<=' and n.raw[1][0] == 'next' and isinstance(n.raw[1][1], str) and n.raw[1][1].startswith('?')
+               and n.node_id not in handing]
     for n in view:
         if n.raw[0] == '<=' and n.raw[1][0] == 'next' and fluent(n):
             rules[fluent(n)].append(n)
@@ -3593,14 +3603,14 @@ def turns_by_move(view, nodes=()):
     return out
 
 
-def turns_apart(view, groups, nodes=()):
+def turns_apart(view, groups, nodes=(), aside=None):
     """Whose turn it is, where the move or the position decides who is next (`turns_by_move`), is one rule of the game and a group of
     its own, however it is written (2026-12-30): written with the move it had stood with that move, written with a definition it
     stood alone. Nothing changes if a single rule would be left somewhere, not counting `next(F) :- true(F) & ~gone(F)`, which is about
     every fact. If "nothing to do" had stood with some of the endings, these are now one with the others (`whole_endings`)."""
     groups, one_rule = [frozenset(g) for g in groups], _one_rule(view)
     every = {n.node_id for n in view if n.raw[0] == '<=' and n.raw[1][0] == 'next' and isinstance(n.raw[1][1], str) and n.raw[1][1].startswith('?')}
-    for _name, go in sorted(turns_by_move(view, nodes).items()):
+    for _name, go in sorted(turns_by_move(view, nodes, set(followed(view, aside))).items()):
         left = [g - go for g in groups]
         if frozenset(go) not in groups and not any(g & go and rest and not rest & every and one_rule(rest) for g, rest in zip(groups, left)):
             groups = whole_endings(nodes or view, [g for g in left if g] + [frozenset(go)])
@@ -5015,6 +5025,69 @@ def equal_rules(forms):
     """{position of a statement: position of the first that says the same}."""
     first = {}
     return {i: k for i, k in ((i, first.setdefault(_normal_text(f), i)) for i, f in enumerate(forms)) if k != i}
+
+
+#: A copy of a definition leaves it for the one group that asks the copy if the definition serves this many groups or more (`settled`).
+WIDELY = 3
+
+
+def settle(grouping, nodes, twin, handed):
+    """`grouping` with the groups that `settled` gives, in the candidates and notes too."""
+    from lgref.identify.v2 import Candidate
+    now, info = settled(grouping.groups, nodes, twin, handed), grouping.info
+    if not now:
+        return grouping
+    grouping.groups, grouping.core = [set(g) for g in now], [set(g) for g in now]
+    if hasattr(grouping, 'candidates'):
+        setup = frozenset(info['setup'])
+        pool, contexts = grouping.candidates[:info['n_pool']], list(grouping.contexts[:info['n_pool_contexts']])
+        display = [Candidate(g, (), 'display', len(contexts)) for g in now if g != setup]
+        grouping.candidates, grouping.contexts = pool + display, contexts + [[(g, frozenset()) for g in now]]
+        info['n_candidates'] = len(pool) + len(display)
+    return grouping
+
+
+def settled(shown, nodes, twin, handed):
+    """The groups after a last look at them as they are shown, with the copies back in them, or None if nothing changes (2026-12-30, Royal Chess):
+    - a word-for-word copy of a definition that one group alone asks goes to that group, if the definition itself serves WIDELY groups or
+      more: "the piece jumped over is a friend" belongs to the knight's leap, "a friend stands there" to all moves. Any other copy
+      stays beside what it copies, so that writing a definition twice changes no group.
+    - a rule that allows any move that is listed and not forbidden, `legal(P, M) :- possible(P, M) & ~b1(M) & ~b2(M)`, and that is needed equally
+      in two groups or more, is no part of either ban: it is a rule of its own, as `next(F)` for every fact is.
+    - a table that stands with nothing but one rule leaves it if two other groups need it too: how to count is no part of "the turns are
+      numbered" where a repetition and a distance are counted as well."""
+    ids, groups = [n.node_id for n in nodes], [frozenset(g) for g in shown]
+    defs, users = collections.defaultdict(set), collections.defaultdict(set)
+    for n in nodes:
+        head = n.raw[1] if n.raw[0] == '<=' else n.raw
+        if n.head_kind in ('derived', 'fact'):
+            defs[_head_name(head)].add(n.node_id)
+        for t in n.raw[2:] if n.raw[0] == '<=' else ():
+            for c, _no in _calls(t):
+                users[c].add(n.node_id)
+    copied, by = {ids[i]: ids[k] for i, k in twin.items()}, {n.node_id: n for n in nodes}
+    name_of, first = {s: c for c, d in defs.items() for s in d}, collections.defaultdict(set)
+    for i, k in copied.items():
+        if i in name_of and k in name_of and name_of[i] != name_of[k]:
+            first[name_of[k]].add(name_of[i])
+    moves = []                                              # decided on the groups as given, and made together
+    for one, others in sorted(first.items()):
+        same = {one, *others}
+        for c in same:
+            home, there = [g for g in groups if defs[c] <= g], [k for k, g in enumerate(groups) if g & (users[c] - defs[c])]
+            if len(home) == 1 == len(there) and groups[there[0]] != home[0] and any(
+                    defs[x] <= home[0] and sum(bool(g & users[x]) for g in groups if g != home[0]) >= WIDELY for x in same if x != c):
+                moves.append((frozenset(defs[c]), there[0]))
+    out = moved(groups, sorted(moves, key=lambda m: sorted(m[0])), _one_rule(nodes)) if moves else list(groups)
+    for i in handed:
+        if sum(ids[i] in g for g in out) > 1 and all(len(g) > 2 for g in out if ids[i] in g):
+            out = [g - {ids[i]} for g in out] + [frozenset({ids[i]})]
+    for name, d in sorted(defs.items()):                    # a table with one rule beside it, which two other groups need as well
+        home = [g for g in out if d < g]
+        if len(d) > 1 and len(home) == 1 and len(home[0] - d) == 1 and all(by[s].head_kind == 'fact' for s in d) and not any(x <= home[0] - d for x in defs.values() if x) and users[name] & home[0] \
+                and sum(bool(g & users[name]) for g in out if g != home[0]) > 1:
+            out = [g for g in out if g != home[0]] + [frozenset(d), home[0] - d]
+    return out if set(out) != set(groups) else None
 
 
 def with_handed(grouping, users, nodes):

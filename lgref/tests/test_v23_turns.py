@@ -343,3 +343,17 @@ def test_a_player_who_only_rolls_the_dice_is_left_out():
     assert set(v23_order.turns_by_move(normalize(parse_infix(text)))) == {'control'}
     gets_it = text + 'next(control(random)) :- does(P,two) & true(n(2))\n'                  # here it may have the turn, and does not ask for it
     assert v23_order.turns_by_move(normalize(parse_infix(gets_it))) == {}
+
+
+@pytest.mark.parametrize('turn', ['A action', 'B aux'])
+def test_the_turn_where_effects_are_said_as_what_holds_after_a_move(turn):
+    """race_dice `successor_relation` and `next_helper`: the same game with `after(F, R, M)`, or each effect through a definition."""
+    from lgref.bench import rewrites
+    text, forms, says = read(REST + MOVES['plain'] + NOOP['table'] + TURN[turn])
+    for name in ('successor_relation', 'guarded_successor', 'successor_block', 'next_helper'):
+        new, prov = rewrites.rewrite(name, forms, 0)
+        nodes = normalize(new)
+        at = {n.node_id: n.index for n in nodes}
+        got = [set().union(*(prov[at[s]] for s in g)) for g in methods.run('lgref_v23', nodes, seed=0).groups]
+        turns = {i for i, u in enumerate(says) if u & {'extra', 'pass', 'noop'}}
+        assert turns in got, (name, got)

@@ -569,3 +569,108 @@ def test_a_helper_with_parts_of_its_own_is_a_group():
     text = FORMS.replace('form(P,queen) :- role(P)', 'next(old(P)) :- does(P,take(K))').replace(
         'form(P,K) :- true(taken(P,K))', 'form(P,K) :- lost(P,K) & role(P)') + 'lost(P,K) :- true(taken(P,K)) & true(late)\n'
     assert _two(text, [{0, 1, 2, 3, 9}, {4, 5, 6}, {7, 8}]) == [[0, 1, 2], [3, 9], [4, 5, 6], [7, 8]]
+
+
+# --- the last look at the groups as they are shown (2026-12-30, the mixed groups of Royal Chess) --------------------------------
+
+SHELF = """
+role(w)
+role(b)
+foe(w,b)
+foe(b,w)
+friend(P,X) :- true(at(X,P))
+friend(P,X) :- role(P) & true(at(X,rock))
+friend_again(P,X) :- true(at(X,P))
+friend_again(P,X) :- role(P) & true(at(X,rock))
+hostile(P,X) :- true(at(X,Q)) & foe(P,Q)
+hostile_again(P,X) :- true(at(X,Q)) & foe(P,Q)
+listed(P,step(X)) :- role(P) & hostile(P,X) & friend(P,X)
+listed(P,leap(X)) :- role(P) & hostile(P,X) & friend(P,X)
+next(safe(X)) :- does(P,leap(X)) & hostile_again(P,X) & friend_again(P,X)
+early(step(X)) :- true(clock(1))
+again(step(X)) :- true(seen(X))
+legal(P,M) :- listed(P,M) & ~early(M) & ~again(M)
+next(seen(X)) :- does(P,step(X))
+listed(P,hop(X)) :- true(hop) & hostile(P,X) & friend(P,X)
+"""
+
+
+def _settled(groups, twin, handed=()):
+    nodes, ids = _view(SHELF)
+    out = v23_order.settled([{ids[i] for i in g} for g in groups], nodes, twin, handed)
+    return out and _numbers(out, ids)
+
+
+COPIES = {6: 4, 7: 5, 9: 8}
+
+
+def test_a_copy_that_one_rule_asks_goes_there_if_the_definition_serves_three():
+    rest = [{0, 1}, {10}, {11}, {13, 15}, {14, 16}]
+    leap, hop = {12}, {17}
+    assert _settled([{2, 3, 8, 9}, {4, 5, 6, 7}, leap, hop, *rest], COPIES) == sorted(
+        [[2, 3, 8], [4, 5], [6, 7, 9, 12], [17], *map(sorted, rest)])
+    # it serves two groups only: the copy stays, as a text that writes the definition twice changes no group
+    two = [{0, 1}, {10, 17}, {11}, {13, 15}, {14, 16}]
+    assert _settled([{2, 3, 8, 9}, {4, 5, 6, 7}, leap, *two], COPIES) is None
+    # and not if a single rule would be left
+    assert _settled([{2, 3}, {8, 9}, {4, 5, 6, 7}, leap, hop, *rest], COPIES) == sorted([[2, 3], [8, 9], [4, 5], [6, 7, 12], [17], *map(sorted, rest)])
+
+
+def test_the_rule_that_two_bans_share_is_a_rule_of_its_own():
+    rest = [{0, 1}, {2, 3, 8}, {4, 5}, {6, 7, 9, 12}, {10}, {11}, {17}]
+    assert _settled([*rest, {13, 15}, {14, 15, 16}], COPIES, {15: {13, 14}}) is None            # a single rule would be left
+    more = [{0, 1, 13, 15}, {14, 15, 16}, *rest[1:]]
+    assert _settled(more, COPIES, {15: {13, 14}}) == sorted([[0, 1, 13], [14, 16], [15], *map(sorted, rest[1:])])
+    assert _settled([{0, 1, 13, 15}, {14, 16}, *rest[1:]], COPIES, {15: {13, 14}}) is None              # needed by one
+
+
+def test_a_table_that_three_rules_count_with():
+    text = """
+up(1,2)
+up(2,3)
+next(turn(N)) :- true(turn(M)) & up(M,N)
+next(seen(X,N)) :- true(seen(X,M)) & up(M,N) & does(P,step(X))
+next(seen(X,N)) :- true(seen(X,N)) & ~does(P,step(X))
+next(near(N)) :- true(near(M)) & up(M,N) & true(close)
+next(close) :- true(close)
+"""
+    nodes, ids = _view(text)
+
+    def got(*groups):
+        out = v23_order.settled([{ids[i] for i in g} for g in groups], nodes, {}, {})
+        return out and _numbers(out, ids)
+    assert got({0, 1, 2}, {3, 4}, {5, 6}) == [[0, 1], [2], [3, 4], [5, 6]]
+    assert got({0, 1, 2}, {3, 4, 5, 6}) is None             # one other group needs it
+    assert got({0, 1, 2, 4}, {3}, {5, 6}) is None           # more than one rule stands with it
+
+
+@pytest.mark.parametrize('turned', [True, False])
+def test_a_table_two_steps_need_equally_is_a_group(turned):
+    """Which ranks are neighbours: the king's step needs it as much as the diagonal one."""
+    text = """
+near(1,2)
+near(2,3)
+near(3,4)
+%s
+same(X,X) :- line(X)
+step(X,Y,X2,Y2) :- near(X,X2) & same(Y,Y2)
+step(X,Y,X2,Y2) :- same(X,X2) & near(Y,Y2)
+slant(X,Y,X2,Y2) :- near(X,X2) & near(Y,Y2) & up(X,X2)
+slant(X,Y,X2,Y2) :- near(X,X2) & near(Y,Y2) & down(X,X2)
+up(X,Y) :- true(up(X,Y))
+down(X,Y) :- true(down(X,Y))
+""" % ('near(X,Y) :- near(Y,X)' if turned else 'near(4,5)')
+    view, ids = _view(text)
+    got = _numbers(v23_order.strangers_home(view, [{ids[i] for i in range(7)}, {ids[i] for i in (7, 8, 9, 10)}]), ids)
+    assert got == ([[0, 1, 2, 3], [4, 5, 6], [7, 8, 9, 10]] if turned else [[0, 1, 2, 3, 4, 5, 6], [7, 8, 9, 10]])
+
+
+def test_the_groups_an_experiment_deletes_follow():
+    from lgref.bench import methods
+    nodes = normalize(parse_infix(SHELF.strip()))
+    got = methods.run('lgref_v23', nodes, seed=0)
+    display = got.candidates[got.info['n_pool']:]
+    twice = {s for g in got.groups for s in g if sum(s in h for h in got.groups) > 1}
+    assert {frozenset(c.core) | frozenset(c.shared) for c in display} | {frozenset(got.info['setup'])} >= {frozenset(g) for g in got.groups}
+    assert set().union(*got.groups) == {n.node_id for n in nodes} and got.info['n_candidates'] == len(got.candidates)
+    assert all(not twice & set(c.core) or set(c.core) <= twice for c in display)

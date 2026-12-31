@@ -978,7 +978,7 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0, aside=None):
             placed = v23_order.with_carriers(view, placed, v23_order.bans_apart(view, placed))
             placed = v23_order.with_carriers(view, placed, v23_order.definition_home(view, placed))
             placed = v23_order.shared_by_two(view, placed)
-            placed = v23_order.turns_apart(view, placed, nodes if nodes is not None else ())
+            placed = v23_order.turns_apart(view, placed, nodes if nodes is not None else (), aside)
             start = set(new_setup)
             placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
             players = frozenset(set(new_setup) - start)
@@ -1341,23 +1341,26 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                                             leaves=False)
             return within()[1], group, twin
         every, group, copies = reading()
+        copied = copies
         grouping, ids = group(frozenset()), [n.node_id for n in nodes]
         near, rules = grouping.info['undivided'], sum(f[0] == '<=' for f in plain)
         own = v23_order.within_their_user(plain)[1]
         # helpers used once that are all copies of others are copied helpers, unless one is there three times or more
         alike = [{i for i, k in copies.items() if k == first} | {first} for first in set(copies.values())]
-        many = len(own) >= v23_order.PULLED_OUT * rules and (every or any(len(c) > 2 and c & set(own) for c in alike))
+        pairs = set().union(*(c for c in alike if len(c) == 2))      # written twice, so not used once (2026-12-30)
+        many = len(set(own) - pairs) >= v23_order.PULLED_OUT * rules and (every or any(len(c) > 2 and c & set(own) for c in alike))
         if many or any(not any(ids[i] in g and ids[k] in g for g in near) for i, k in every.items()):
             # many such helpers, or one that the grouping took from its rule: conditions pulled out of the rules under
             # names of their own have changed what looks alike, so they are all read inside; not if that leaves another
             # statement alone
             if many:
                 own = v23_order.within_their_user(plain, tables=True)[1]
-                every, group, _copies = reading(frozenset(plain[i][1][0] for i in own), tables=True)
+                every, group, again = reading(frozenset(plain[i][1][0] for i in own), tables=True)
             whole = group(frozenset(every))
             lone = lambda g: {s for x in g.groups if len(x) == 1 for s in x}
             if lone(whole) <= lone(grouping):
-                grouping = whole
+                grouping, copied = whole, again if many else copies
+        grouping = v23_order.settle(grouping, nodes, copied, handed)
     place = {n.node_id: k for k, n in enumerate(nodes)}
     grouping.node_ids = sorted(grouping.node_ids, key=place.__getitem__)       # the caller's order
     # the display notes name groups by number: made again from the final groups, in the caller's names
