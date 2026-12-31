@@ -81,3 +81,9 @@ def test_the_first_turn_may_come_after_the_deal():
 def test_a_definition_does_not_hold_the_list_of_the_players():
     for wording in GAMES['river']:
         assert of('river', wording, 'role(') == of('river', wording, 'init(')
+
+
+def test_a_record_does_not_go_to_the_group_of_another_move():
+    """`records_home`: that a piece is lost is noted by hitting and by leaping; the group of hitting says when one may hit, so the leap keeps its note."""
+    leap = of('record', 'each', 'legal(P,leap(')
+    assert any(t.startswith('next(lost(Q)) :- does(P,leap(') for t in leap) and not any('hit(' in t for t in leap)

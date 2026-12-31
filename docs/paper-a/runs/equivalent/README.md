@@ -294,6 +294,14 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
 - Over the 157 cells of the first 17 rewordings by meaning V2.0's mean is nearly as high as V2.3's (.9881, .9893); V2.3 is better in 48 and worse in 24. With the five of 12-30 it is .9860 and .9925 (223 cells, 93 better, 24 worse). V2.0 is better at `fold_table` above all. A mean near 1 says only that a version
   groups the two texts alike, not that the groups are good: V2.0 loses the rule removal 16 to 60.
 
+## Which steps the tests protect (2026-12-31)
+
+An independent reviewer broke 25 places in the steps of 12-30, one at a time; the four test files noticed 7. Each step had been tested alone, but not that the whole method uses it. For every breakage that went unnoticed about 1,100 texts
+were grouped with and without it (the development games in 30 rewordings, 521 hand-made texts, 476 games of three reviewers). Eleven change some text and have a test now (`test_v23_steps_matter.py`, `test_v23_review38.py`,
+`test_v23_memories.py`). Seven change none, so no example exists to test; they are kept as safeguards and are no evidence for anything: `with_carriers` around `one_per_memory` and `definition_home` (all placing steps have it), one mapping of
+rules read as whose turn it was, one of copies where many helpers are read inside, the condition of `one_per_memory` that a common end must be the only one, the exception of `bans_apart` for a ban that has its group already, and
+three written values instead of two for `values_of`. One more, the symmetry of rings, only saves time.
+
 ## The final table
 
 One complete run on one commit, 0c664446 (the final code, 71190b0d, differs from 0c664446 in one condition, whose outcome is the same on all 2,355 texts of this round): 20 rewordings of form, five seeds, and the rewordings by meaning, seed 0. Written by `tools/plan/equivalent/table.py` from

@@ -616,6 +616,10 @@ def test_a_widely_used_definition_and_its_copies_are_a_group_each():
     # it serves two groups only: the copy stays, as a text that writes the definition twice has as many groups
     two = [{0, 1}, {10, 17, 18, 19, 20}, {11}, {13, 15}, {14, 16}]
     assert _settled([{2, 3}, {8, 9}, {4, 5, 6, 7}, leap, *two], COPIES) is None
+    # five rules in three groups are not enough: the declared rewording `duplicate` makes such copies
+    nodes, ids = _view('\n'.join(x for x in SHELF.strip().split('\n') if 'rush' not in x))
+    few = [{2, 3}, {8, 9}, {4, 5, 6, 7}, {12}, {17, 18, 19}, *rest]
+    assert v23_order.settled([{ids[i] for i in g} for g in few], nodes, COPIES, ()) is None
     # and where anything else stands with them
     assert _settled([{2, 3}, {8, 9, 11}, {4, 5, 6, 7, 10}, leap, hop, {0, 1}, {13, 15}, {14, 16}], COPIES) is None
 
