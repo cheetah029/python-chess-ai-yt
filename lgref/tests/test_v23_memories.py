@@ -676,34 +676,24 @@ def test_the_groups_an_experiment_deletes_follow():
     assert all(not twice & set(c.core) or set(c.core) <= twice for c in display)
 
 
-LOAN = """
-legal(P,borrow) :- true(control(P)) & ~true(borrowed(P))
-next(coins(P,3)) :- does(P,borrow)
-next(borrowed(P)) :- does(P,borrow)
-next(borrowed(P)) :- true(borrowed(P))
-indebt(P) :- true(borrowed(P)) & ~true(repaid(P))
-legal(P,repay) :- true(control(P)) & indebt(P)
-next(repaid(P)) :- does(P,repay)
-next(repaid(P)) :- true(repaid(P))
-legal(P,build) :- true(control(P)) & ~true(boat(P))
-next(boat(P)) :- does(P,build)
-next(boat(P)) :- true(boat(P))
-legal(P,sail) :- true(control(P)) & true(boat(P)) & ~true(sailed(P))
-next(sailed(P)) :- does(P,sail)
-next(sailed(P)) :- true(sailed(P))
+def test_two_rules_that_two_bans_share_leave_together():
+    """review 37: decided one after the other, the order of the two rules decided which of them left."""
+    text = """
+role(p)
+offered(P,a) :- role(P) & true(day)
+extra(P,b) :- role(P) & true(night)
+late(M) :- true(clock(1))
+used(M) :- true(done(M))
+next(done(M)) :- does(p,M)
+legal(P,M) :- offered(P,M) & ~late(M) & ~used(M)
+legal(P,M) :- extra(P,M) & ~late(M) & ~used(M)
+next(clock(1)) :- true(clock(0))
 """
-
-
-def test_what_one_move_opens_and_another_closes_is_one_rule():
-    """homestead: the loan is borrowing and repaying."""
-    groups = [{0, 1, 2, 3}, {4, 5, 6, 7}, {8, 9, 10}, {11, 12, 13}]
-
-    def got(now, text=LOAN):
-        view, ids = _view(text)
-        return _numbers(v23_order.opened_and_closed(view, [{ids[i] for i in g} for g in now]), ids)
-    assert got(groups) == [list(range(8)), [8, 9, 10], [11, 12, 13]]        # a boat that may sail once: only the permission asks for both
-    assert got([{0, 1, 2, 3, 8, 9, 10}, {4, 5, 6, 7}, {11, 12, 13}]) == [[0, 1, 2, 3, 8, 9, 10], [4, 5, 6, 7], [11, 12, 13]]  # a group about two moves
-    ends = LOAN.replace('next(repaid(P)) :- true(repaid(P))', 'next(repaid(P)) :- true(repaid(P)) & ~true(over(P))')
-    assert got(groups, ends) == got(groups)
-    twice = LOAN + 'next(repaid(P)) :- does(P,sail)\n'                       # another move ends it too
-    assert got([*groups[:3], {11, 12, 13, 14}], twice) == [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10], [11, 12, 13, 14]]
+    nodes, ids = _view(text)
+    groups = [{0, 1, 2}, {3, 6, 7, 8}, {4, 5, 6, 7}]
+    for handed in ({6: {3, 4}, 7: {3, 4}}, {7: {3, 4}, 6: {3, 4}}):
+        out = v23_order.settled([{ids[i] for i in g} for g in groups], nodes, {}, handed)
+        assert _numbers(out, ids) == [[0, 1, 2], [3, 8], [4, 5], [6], [7]]
+    # a single rule would be left in one of the two: both stay
+    few = [{0, 1, 2, 8}, {3, 6, 7}, {4, 5, 6, 7}]
+    assert v23_order.settled([{ids[i] for i in g} for g in few], nodes, {}, {6: {3, 4}, 7: {3, 4}}) is None

@@ -978,7 +978,6 @@ def _v23_after(grouping, view, rules, nodes=None, seed=0, aside=None):
             placed = v23_order.with_carriers(view, placed, v23_order.bans_apart(view, placed))
             placed = v23_order.with_carriers(view, placed, v23_order.definition_home(view, placed))
             placed = v23_order.shared_by_two(view, placed)
-            placed = v23_order.opened_and_closed(view, placed)
             placed = v23_order.turns_apart(view, placed, nodes if nodes is not None else (), aside)
             start = set(new_setup)
             placed, new_setup = v23_order.players_with_setup(nodes if nodes is not None else view, placed, new_setup)
@@ -1319,9 +1318,6 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
                 forms, source, rows, about = v23_order.player_cases(forms, [n.raw for n in view])
                 about = {nodes[kept[i]].node_id for i in about}
                 rows, kept = {kept[i]: {kept[k] for k in ks} for i, ks in rows.items()}, [kept[i] for i in source]
-                forms, spread, listed = v23_order.table_cases(forms)
-                rows.update({kept[i]: {kept[k] for k in ks} for i, ks in listed.items()})
-                kept = [kept[i] for i in spread]
                 forms, order = v23_order.standard_form(forms)
                 ranked = v23_order.ranked_nodes(forms)
                 out = _lgref_v23_with(ranked, seed, None, v23.RULES_C3F12L, 'lgref_v23_c3f12l')
@@ -1359,11 +1355,11 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
             # statement alone
             if many:
                 own = v23_order.within_their_user(plain, tables=True)[1]
-                every, group, copied_now = reading(frozenset(plain[i][1][0] for i in own), tables=True)
+                every, group, again_copied = reading(frozenset(plain[i][1][0] for i in own), tables=True)
             whole = group(frozenset(every))
             lone = lambda g: {s for x in g.groups if len(x) == 1 for s in x}
             if lone(whole) <= lone(grouping):
-                grouping, copied = whole, copied_now if many else copies
+                grouping, copied = whole, again_copied if many else copies
         grouping = v23_order.settle(grouping, nodes, copied, handed)
     place = {n.node_id: k for k, n in enumerate(nodes)}
     grouping.node_ids = sorted(grouping.node_ids, key=place.__getitem__)       # the caller's order

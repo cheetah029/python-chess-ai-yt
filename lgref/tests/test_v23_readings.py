@@ -6,7 +6,7 @@ import random
 import pytest
 
 from ggp.infix import parse_infix
-from lgref.bench import catalog, experiments, methods, rewrites
+from lgref.bench import catalog, experiments, rewrites
 from lgref.identify import v23_order as order
 from lgref.identify.clauses import normalize
 
@@ -1330,37 +1330,3 @@ def test_several_endings_may_go_to_one_place():
     nodes = normalize(parse_infix(open(os.path.join(os.path.dirname(__file__), 'games_v23', 'reach.gdl')).read()))
     ends = {n.index for n in nodes if n.head_kind in ('terminal', 'goal')}
     assert sum(bool(ends & set(g)) for g in groups) == 1
-
-
-# --- a table of a rule's own (2026-12-30) -----------------------------------------------------------------------------------
-
-def test_a_rule_with_a_table_of_its_own_is_its_cases():
-    game = [('role', 'x'), ('role', 'o'), ('r:pays', 'x', '100', 'x'), ('r:pays', 'x', '0', 'o'), ('r:pays', 'o', '100', 'o'), ('r:pays', 'o', '0', 'x'),
-            ('r:up', '1', '2'), ('r:up', '2', '3'),
-            ('<=', ('goal', '?p', '?v'), ('r:line', '?w'), ('r:pays', '?p', '?v', '?w')),
-            ('<=', ('r:line', '?w'), ('true', ('f:cell', '?m', '?w')), ('true', ('f:cell', '?n', '?w')), ('r:up', '?m', '?n')),
-            ('<=', ('next', ('f:cell', '?m', '?w')), ('true', ('f:cell', '?m', '?w')), ('r:up', '?m', '?n'))]
-    out, source, gone = order.table_cases(game)
-    assert source == [0, 1, 6, 7, 8, 8, 8, 8, 9, 10] and gone == {2: {8}, 3: {8}, 4: {8}, 5: {8}}
-    assert out[4:8] == [('<=', ('goal', p, v), ('r:line', w)) for p, v, w in (('x', '100', 'x'), ('x', '0', 'o'), ('o', '100', 'o'), ('o', '0', 'x'))]
-    # `up` serves two rules and stays; so does `pays` if it is denied, longer, or if such rules are few
-    assert order.table_cases(game[:8] + [('<=', ('goal', '?p', '?v'), ('r:line', '?w'), ('not', ('r:pays', '?p', '?v', '?w')))] + game[9:])[2] == {}
-    assert order.table_cases([('r:pays', 'x', '50', 'b'), *game])[2] == {}
-    many = [('<=', ('r:h%d' % k, '?x'), ('true', ('f:p', '?x')), ('true', ('f:q', str(k)))) for k in range(6)]
-    assert order.table_cases([*game, *many])[2] == {}
-
-
-def test_a_table_row_that_does_not_fit_gives_no_case():
-    game = [('r:same', '1', '1'), ('r:same', '1', '2'), ('<=', ('r:h', '?x'), ('true', ('f:p', '?x')), ('r:same', '?x', '?x'))]
-    assert order.table_cases(game)[0] == [('<=', ('r:h', '1'), ('true', ('f:p', '1')))]
-
-
-@pytest.mark.parametrize('name', ['tictactoe', 'kriegtictactoe'])
-def test_cases_folded_into_tables_give_the_same_groups(name):
-    from lgref.bench import meaning_rewrites, wellformed
-    with open(catalog.game_path(name)) as handle:
-        text = handle.read()
-    states = meaning_rewrites.spread(list(wellformed.walk(text, games=2, seed=0)[0]), 20)
-    new, prov = meaning_rewrites.make('fold_table', text, states)
-    before, after = (methods.run('lgref_v23', normalize(f), seed=0) for f in (parse_infix(text), new))
-    assert meaning_rewrites.score(before, after, prov, len(before.node_ids)) == 1
