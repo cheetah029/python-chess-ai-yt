@@ -674,3 +674,36 @@ def test_the_groups_an_experiment_deletes_follow():
     assert {frozenset(c.core) | frozenset(c.shared) for c in display} | {frozenset(got.info['setup'])} >= {frozenset(g) for g in got.groups}
     assert set().union(*got.groups) == {n.node_id for n in nodes} and got.info['n_candidates'] == len(got.candidates)
     assert all(not twice & set(c.core) or set(c.core) <= twice for c in display)
+
+
+LOAN = """
+legal(P,borrow) :- true(control(P)) & ~true(borrowed(P))
+next(coins(P,3)) :- does(P,borrow)
+next(borrowed(P)) :- does(P,borrow)
+next(borrowed(P)) :- true(borrowed(P))
+indebt(P) :- true(borrowed(P)) & ~true(repaid(P))
+legal(P,repay) :- true(control(P)) & indebt(P)
+next(repaid(P)) :- does(P,repay)
+next(repaid(P)) :- true(repaid(P))
+legal(P,build) :- true(control(P)) & ~true(boat(P))
+next(boat(P)) :- does(P,build)
+next(boat(P)) :- true(boat(P))
+legal(P,sail) :- true(control(P)) & true(boat(P)) & ~true(sailed(P))
+next(sailed(P)) :- does(P,sail)
+next(sailed(P)) :- true(sailed(P))
+"""
+
+
+def test_what_one_move_opens_and_another_closes_is_one_rule():
+    """homestead: the loan is borrowing and repaying."""
+    groups = [{0, 1, 2, 3}, {4, 5, 6, 7}, {8, 9, 10}, {11, 12, 13}]
+
+    def got(now, text=LOAN):
+        view, ids = _view(text)
+        return _numbers(v23_order.opened_and_closed(view, [{ids[i] for i in g} for g in now]), ids)
+    assert got(groups) == [list(range(8)), [8, 9, 10], [11, 12, 13]]        # a boat that may sail once: only the permission asks for both
+    assert got([{0, 1, 2, 3, 8, 9, 10}, {4, 5, 6, 7}, {11, 12, 13}]) == [[0, 1, 2, 3, 8, 9, 10], [4, 5, 6, 7], [11, 12, 13]]  # a group about two moves
+    ends = LOAN.replace('next(repaid(P)) :- true(repaid(P))', 'next(repaid(P)) :- true(repaid(P)) & ~true(over(P))')
+    assert got(groups, ends) == got(groups)
+    twice = LOAN + 'next(repaid(P)) :- does(P,sail)\n'                       # another move ends it too
+    assert got([*groups[:3], {11, 12, 13, 14}], twice) == [[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10], [11, 12, 13, 14]]

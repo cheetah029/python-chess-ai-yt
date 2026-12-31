@@ -3925,6 +3925,53 @@ def player_cases(forms, view):
     return [f for f, i in zip(out, source) if i not in gone], [i for i in source if i not in gone], gone, about
 
 
+#: Rules with a small table of their own are read as their cases (`table_cases`) if they are this share or more of the rules with a condition.
+#: Varied 2026-12-30 on 13 development games: .10 changes tricks_mini, .12 and .17 help fewer games, .20 and .25 almost none.
+OWN_TABLE = 0.15
+#: A table of a rule's own has this many rows or fewer. 3 and 6 were worse.
+OWN_ROWS = 4
+
+
+def table_cases(forms):
+    """([rule for each reading], [position it comes from], {position of a table's fact: positions of its users}): a rule with a table of up to
+    OWN_ROWS rows that no other rule asks is read as its cases (2026-12-30). `goal(P, V) :- line(W) & pays(P, V, W)` with four facts
+    `pays` and the four rules for goals say the same, but the one rule hides that they are four. Only if such rules are OWN_TABLE of
+    the rules with a condition or more: a game may well have a few tables that one rule asks."""
+    ruled, rows, asks, denied = set(), collections.defaultdict(list), collections.defaultdict(set), set()
+    for i, f in enumerate(forms):
+        if f[0] == '<=':
+            ruled.add(_head_name(f[1]))
+        elif f[0].startswith('r:') and all(isinstance(x, str) for x in f):
+            rows[f[0]].append(i)
+    for i, f in enumerate(forms):
+        for g in f[2:] if f[0] == '<=' else ():
+            for c, no in _calls(g):
+                asks[c].add(i)
+                if no or g[0] == 'or':
+                    denied.add(c)
+    own = {c for c, at in rows.items() if c not in ruled | denied and len(asks[c]) == 1 and 2 <= len(at) <= OWN_ROWS and all(
+        x.startswith('?') for i in asks[c] for g in forms[i][2:] if g[0] == c for x in g[1:])}
+    split = {i for c in own for i in asks[c]}
+    if not split or len(split) < OWN_TABLE * sum(conditioned(forms)):
+        return forms, list(range(len(forms))), {}
+    gone, out, source = {i: set(asks[c]) for c in own for i in rows[c]}, [], []
+    for i, f in enumerate(forms):
+        made = [f] if i not in gone else []
+        while i in split and any(g[0] in own for rule in made for g in rule[2:]):
+            now, made = made, []
+            for rule in now:
+                g = next(g for g in rule[2:] if g[0] in own)
+                rest = ('<=', rule[1]) + tuple(x for x in rule[2:] if x is not g)
+                for k in rows[g[0]]:
+                    put = dict(zip(g[1:], forms[k][1:]))
+                    if all(put[v] == x for v, x in zip(g[1:], forms[k][1:])):
+                        made.append(_put(rest, put))
+        for rule in made:
+            out.append(rule if len(rule) > 2 or rule[0] != '<=' else rule[1])
+            source.append(i)
+    return out, source, gone
+
+
 #: The table of the two players of a game that has none, only while the rules are read.
 OTHER = 'r:#other'
 
@@ -5025,6 +5072,39 @@ def equal_rules(forms):
     """{position of a statement: position of the first that says the same}."""
     first = {}
     return {i: k for i, k in ((i, first.setdefault(_normal_text(f), i)) for i, f in enumerate(forms)) if k != i}
+
+
+def opened_and_closed(view, groups):
+    """Two moves are one rule if one opens what the other closes (homestead's loan, 2026-12-30): the first alone sets a mark that stays, the second
+    alone one that stays too, and somewhere it is asked that the first holds and not the second, of the same arguments: in debt is who has borrowed
+    and not repaid. A boat that is built and may then sail once is no such pair: only the permission to sail asks for both. Only two groups that are
+    each about that one move are joined."""
+    sets, stays, asked = collections.defaultdict(set), set(), set()
+    for n in view:
+        if n.raw[0] != '<=':
+            continue
+        name, body = fluent(n), n.raw[2:]
+        if name and isinstance(n.raw[1][1], tuple):
+            if ('true', n.raw[1][1]) in body:
+                stays.add(name)
+            else:
+                sets[name] |= _moves_asked(body) or {None}
+        holds = [g[1] for g in body if g[0] == 'true' and isinstance(g[1], tuple)]
+        ended = [g[1][1] for g in body if g[0] == 'not' and g[1][0] == 'true' and isinstance(g[1][1], tuple)]
+        if n.head_kind != 'legal':
+            asked |= {(a[0], b[0]) for a in holds for b in ended if a[0] != b[0] and a[1:] == b[1:]}
+    legal = collections.defaultdict(set)
+    for n in view:
+        if n.head_kind == 'legal':
+            move = _head(n)[2]
+            legal[move if isinstance(move, str) else move[0]].add(n.node_id)
+    allowed, into = set().union(*legal.values()), {}
+    for a, b in sorted(asked):
+        if {a, b} <= stays and len(sets[a]) == 1 == len(sets[b]) and sets[a] != sets[b] and None not in sets[a] | sets[b]:
+            one, two = ([frozenset(g) for g in groups if legal[m] <= g and g & allowed == legal[m]] if legal[m] else [] for (m,) in (sets[a], sets[b]))
+            if len(one) == 1 == len(two) and one != two:
+                into[one[0]] = two[0]
+    return join_sets(groups, into) if into else groups
 
 
 #: A copy of a definition leaves it for the one group that asks the copy if the definition serves this many groups or more (`settled`).
