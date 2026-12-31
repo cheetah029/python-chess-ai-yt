@@ -930,7 +930,7 @@ def meaning_rows(game, methods, seeds=(0,), names=None, walks=3, states=40):
 def main(argv=None):
     """python -m lgref.bench.meaning_rewrites --split dev --games nim,corridor --methods lgref_v23,lgref_v22 --out rows.json
 
-    Writes {'split', 'methods', 'seeds', 'rows', 'seconds': {game: s}, 'failed': {game: reason}} after every game and goes on where a
+    Writes {'split', 'methods', 'seeds', 'rows', 'seconds': {game: s}, 'failed': {game: reason}, 'commits': {game: commit}} after every game and goes on where a
     file with the same methods and seeds stops. A held-out game is refused by `heldout_guard` until the final run is declared."""
     import argparse
     import json
@@ -945,13 +945,13 @@ def main(argv=None):
     parser.add_argument('--out', required=True)
     args = parser.parse_args(argv)
     methods = args.methods.split(',')
-    done = {'split': args.split, 'methods': methods, 'seeds': args.seeds, 'rows': [], 'seconds': {}, 'failed': {}}
+    done = {'split': args.split, 'methods': methods, 'seeds': args.seeds, 'rows': [], 'seconds': {}, 'failed': {}, 'commits': {}}
     if os.path.exists(args.out):
         with open(args.out) as handle:
             old = json.load(handle)
         if any(old[k] != done[k] for k in ('split', 'methods', 'seeds')):
             raise SystemExit('%s holds another split, other methods or seeds' % args.out)
-        done = dict(old, failed={})
+        done = dict(old, failed={}, commits=old.get('commits', {}))
     for game in experiments._games(args.split, args.games):
         if game in done['seconds']:
             continue
@@ -959,6 +959,7 @@ def main(argv=None):
         try:
             done['rows'] += meaning_rows(game, methods, range(args.seeds))
             done['seconds'][game] = round(time.time() - begun, 1)
+            done['commits'][game] = experiments.commit()
         except (ArithmeticError, LookupError, RecursionError, TypeError, ValueError) as error:       # the others go on; never silent
             done['failed'][game] = '%s: %s' % (type(error).__name__, error)
         with open(args.out + '.part', 'w') as handle:

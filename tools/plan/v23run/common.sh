@@ -25,6 +25,7 @@ one_only() {  # one_only NAME: refuses if a stream of this name still runs; two 
   local L=$OUT/lock_$1 other
   if ! ( set -o noclobber; echo $$ > $L ) 2>/dev/null; then other=$(cat $L); kill -0 "$other" 2>/dev/null && { echo "stream $1 is running already ($other)"; exit 1; }; echo $$ > $L; fi
   trap "rm -f $L" EXIT
+  trap 'exit 143' TERM INT HUP               # bash takes a signal once its job has ended: the lock stays as long as the job runs (review 41)
 }
 check_start() {  # the run starts only at the frozen commit, with the declaration naming it. No commit can name itself: CODE is FROZEN plus later
                  # commits that touch nothing but the declaration (2026-12-28; before, this check could never pass).

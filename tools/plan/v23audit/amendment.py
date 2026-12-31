@@ -527,6 +527,16 @@ AMENDMENT = {
         'endings left in two groups come together at the end, where the definition both rest on is',
         ['only before the helpers have found their places (drop_shogi_mini `inline` -.018)', 'facts noted for the endings go along (two rules lost at the removal)', 'a definition beside the last rule counted as a second one (light_cycles_3p `named_not` -.052)'],
         record=EQUIVALENT, limits='the user decided that endings are joined'),
+    'choice:o_endings_meet': _d(
+        V, ((O, 'endings_meet'),),
+        'endings that stand with what they ask ("the pile is empty" with taking) go to the endings; not from a clock, nor if a single rule would be left',
+        ['leave them (apart in 147 of 500 random games; 0 with it)', 'also from a clock (payoff of montyhall and scoring of peg_solitaire lost at the removal)'],
+        record=EQUIVALENT, limits='the user decided that endings are joined; changes no development original'),
+    'choice:o_keeps_home': _d(
+        V, ((O, 'keeps_home'), (O, 'nobody_alone')),
+        'what stays stands with the rules that change it, not with the ending that reads it; two rules that set each other, or a lone definition, are no group of one',
+        ['leave them (an auction in four wordings, a treasure hunt in six; 14 of 750 random games with a statement alone)'],
+        record=EQUIVALENT, limits='changes no development original'),
     'choice:o_never_kept': _d(
         S, ((O, 'never_kept'),),
         '`next(F) :- true(F) & ~gone(F)` with a helper that clears every such fact keeps nothing',
@@ -539,7 +549,7 @@ AMENDMENT = {
          'review 37)', 'a rule with a small table read as its cases (removed after review 37)'],
         record=EQUIVALENT, limits='changes no development original; it rests on Royal Chess'),
     'choice:o_turns_apart': _d(
-        V, ((O, 'turns_by_move'), (O, 'turns_apart')),
+        V, ((O, 'turns_by_move'), (O, 'turns_apart'), (O, '_home_of_a_move'), (O, '_endings_apart'), (O, '_phase'), (O, '_never_both'), (O, '_said_of')),
         'whose turn it is, where the move or the position decides who is next, is one group with "nothing to do" and what only they use; '
         'exactly one player who can have the fact has it at the start, and every real move asks it of the mover',
         ['leave it to the clustering (96 wordings of one game differ: .78 to 1.0)', 'only where the move decides', 'without counting who has it at the start '

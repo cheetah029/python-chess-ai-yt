@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 METHOD = ('lgref/identify', 'lgref/bench/methods.py', 'lgref/core')
-MEASURE = METHOD + ('lgref/bench',)
+MEASURE = METHOD + ('lgref/bench', 'src/ggp')
 RUN = MEASURE + ('tools/plan/v23run',)
 EVERYTHING = ('.',)
 #: check: (the files it depends on, what it is)
@@ -26,7 +26,7 @@ REQUIRED = {
     'hand_made_texts': (METHOD, 'the 540 check texts and the reviewers\' games'),
     'new_games': (METHOD, 'the eight new games: groups against their authors\' keys, and their rewordings'),
     'order_and_names': (METHOD, 'statements shuffled and names changed: no difference'),
-    'removals': (METHOD, 'rule removal on the 18 games at five seeds'),
+    'removals': (MEASURE, 'rule removal on the 18 games at five seeds'),
     'royal_chess': (METHOD, 'Royal Chess: equivalent wordings, and all groups read by three blind readers'),
     'older_versions': (METHOD, 'the older versions give the groups they always gave'),
     'values': (MEASURE, 'every value in the code is in the registry with evidence, none is unexplained'),

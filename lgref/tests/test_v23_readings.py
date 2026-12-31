@@ -691,13 +691,18 @@ def test_whose_turn_it_is_is_no_ending():
 
 
 @pytest.mark.parametrize('text, groups', [
-    (TAKING, [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12), (13, 14, 15)]),                       # who wins is asked of the turn
     (DRAW, [(2, 3), (4, 5), (6, 9), (0, 1, 7, 8, 10), (11, 12), (13, 14, 15)]),                         # one ending would be left
     (DRAW.replace('terminal :- true(left(0))', 'terminal :- ~able') + 'able :- legal(P,take)\n',
      [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12, 16), (13, 14, 15)]),                           # it is asked what is allowed
 ])
 def test_what_an_ending_rests_on_stays(text, groups):
     assert placed('join_turns', text, groups) == sorted(groups)
+
+
+def test_the_turn_leaves_the_endings_though_one_asks_whose_it_is():
+    """Until review 41 it stayed, but not in every wording."""
+    groups = [(0, 1), (2, 3), (4, 5), (6, 9), (7, 8, 10, 11, 12), (13, 14, 15)]
+    assert placed('join_turns', TAKING, groups) == sorted([(0, 1), (2, 3), (4, 5), (6, 9), (7, 8), (10, 11, 12), (13, 14, 15)])
 
 
 def turn_rules(text):
@@ -1241,7 +1246,8 @@ terminal :- %s & %s
     ('~canplace(%s)', ''), ('stuck(%s)', 'stuck(P) :- role(P) & ~canplace(P)\n'), ('~able(%s)', 'able(P) :- role(P) & canplace(P)\n')])
 def test_a_name_for_being_stuck_moves_no_pass(said, more):
     groups = grouped(STUCK % tuple(said % x for x in 'Pab') + more)
-    assert any({19, 20, 21} <= set(g) for g in groups)
+    assert any({19, 20} <= set(g) and not {3, 4, 5} & set(g) for g in groups)
+    assert any({18, 21} == set(g) for g in groups)                             # when it ends and who wins (review 41)
 
 
 @pytest.mark.parametrize('note', ['next(last(N)) :- does(P,N) & true(turn(P))', 'next(mover(P)) :- true(turn(P))'])

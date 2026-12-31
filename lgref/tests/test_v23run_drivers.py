@@ -102,12 +102,13 @@ def test_the_table_by_meaning_names_what_is_missing():
     def rows(game, v23, v22):
         score = {'lgref_v23': v23, 'lgref_v22': v22, 'lgref_v21_ra': .5, 'lgref_v2': 1.0}
         return [{'game': game, 'rewrite': 'fold_table', 'method': m, 'seed': 0, 'f1': f} for m, f in score.items()]
-    records = [{'rows': rows('a', 1.0, .8) + [{'game': 'a', 'rewrite': 'named_not', 'why': 'nothing to do'}], 'seconds': {'a': 1}, 'failed': {}},
+    records = [{'rows': rows('a', 1.0, .8) + [{'game': 'a', 'rewrite': 'named_not', 'why': 'nothing to do'}], 'seconds': {'a': 1}, 'failed': {}, 'commits': {'a': 'abc'}},
                {'rows': rows('b', .6, .8), 'seconds': {'b': 1}, 'failed': {}},
                {'rows': [], 'seconds': {}, 'failed': {'c': 'ValueError: x'}}]
     text = '\n'.join(table.report(records, ['a', 'b', 'c', 'd']))
     assert '| fold_table | 2 | 0.8000 | 0.8000 | 0.5000 | 1.0000 | 1/0/1 | 2/0/0 | 0/1/1 |' in text
     assert 'Games: 2 of 4.' in text and 'Not possible: named_not in a' in text and 'Pending: d' in text and 'Failed: c (ValueError: x)' in text
+    assert 'Commit: abc, unknown' in text
     records[0]['rows'].pop(0)
     with pytest.raises(ValueError):
         table.report(records, ['a', 'b'])
@@ -204,7 +205,11 @@ def test_the_older_records_are_gathered_and_what_lacks_is_named(tmp_path, monkey
     (dirs[2] / 'inv4_nim_lgref_v22.json').write_text('b')
     rows = lambda ms: json.dumps({'rows': [{'method': m, 'game': 'nim', 'f1': 1} for m in ms]})
     (dirs[3] / 'exp2_nim.json').write_text(rows((*records.OLDER[:-1], records.OURS, records.RANDOM)))
+    with pytest.raises(SystemExit):                                               # no commit named (review 41)
+        records.older(*map(str, dirs))
+    monkeypatch.setenv('FROZEN', 'a' * 40)
     assert records.older(*map(str, dirs)) == 0
+    assert (dirs[0] / 'FROZEN').read_text() == 'a' * 40 + '\n'                      # so that `check_start` accepts the filled folder
     said, names = capsys.readouterr().out, {p.name for p in dirs[0].iterdir()}
     assert 'lacking: exp2older_yahtzee.json' in said
     assert 'disp_yahtzee_lgref.json' not in names and 'disp_yahtzee_lgref_v2.json' in names and 'disp_nim_lgref.json' in names
@@ -219,6 +224,37 @@ def test_the_older_records_are_gathered_and_what_lacks_is_named(tmp_path, monkey
     (dirs[0] / 'exp2n_nim.json').write_text(rows((records.OURS, records.RANDOM)))
     got = [r['method'] for r in records.experiment2(str(dirs[0]), 'nim')]
     assert sorted(got) == sorted((*records.OLDER, records.OURS, records.RANDOM))
+
+
+def test_the_older_records_go_only_to_the_folder_of_their_freeze(tmp_path):
+    claim, one, two = _records().claim, 'a' * 40, 'b' * 40
+    claim(str(tmp_path), one)
+    claim(str(tmp_path), one)
+    with pytest.raises(SystemExit):
+        claim(str(tmp_path), two)
+    (tmp_path / 'FROZEN').unlink()
+    (tmp_path / 'disp_nim_lgref.json').write_text('{}')
+    with pytest.raises(SystemExit):
+        claim(str(tmp_path), one)
+    got = subprocess.run(['bash', '-c', 'grep "OUT/FROZEN" %s/common.sh' % HERE], capture_output=True, text=True)  # nosec B603 B607
+    assert 'nobody knows which commit' in got.stdout                               # the same file that `check_start` reads
+
+
+def test_a_stopped_stream_keeps_its_lock_until_its_job_has_ended(tmp_path):
+    """Else a second stream starts the same step beside it (review 41)."""
+    import signal
+    import time
+    script = 'source %s/common.sh; mkdir -p $OUT; one_only s; touch $OUT/began; bash -c "sleep 2; touch $OUT/job_ended"; echo WENT ON' % HERE
+    run = subprocess.Popen(['bash', '-c', script], stdout=subprocess.PIPE, text=True,  # nosec B603 B607
+                           env=dict(os.environ, R=str(tmp_path), FROZEN='x'))
+    out = tmp_path / 'out'
+    while not (out / 'began').exists():
+        time.sleep(.02)
+    run.send_signal(signal.SIGTERM)
+    time.sleep(.5)
+    assert (out / 'lock_s').exists() and not (out / 'job_ended').exists()
+    said = run.communicate(timeout=30)[0]
+    assert run.returncode == 143 and 'WENT ON' not in said and (out / 'job_ended').exists() and not (out / 'lock_s').exists()
 
 
 def test_missing_records_beside_the_verdict_are_named(tmp_path, monkeypatch, capsys):

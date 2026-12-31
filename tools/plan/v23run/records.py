@@ -1,6 +1,6 @@
 """The older versions' kept records on the test and held-out games, and what is reported beside the verdict (review 39, 2026-12-31).
 
-    python tools/plan/v23run/records.py older OUT PLAYED EXTRA FIRST    # before the streams: copies what the older versions need into OUT
+    python tools/plan/v23run/records.py older OUT PLAYED EXTRA FIRST    # before the streams, with FROZEN set: copies what the older versions need into OUT
     python tools/plan/v23run/records.py beside OUT RESULT               # after scoring: Experiment 2 as RESULT/exp2_<split>.md; every missing record is named
 
 PLAYED: .agents/v23final/run/out (removal checks and Experiment 1 with the present game files), EXTRA: .agents/final_check/run/out (repaired cells,
@@ -10,6 +10,7 @@ import collections
 import glob
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -38,11 +39,27 @@ def wanted(played, extra, first, games, no_removal, never_ended, exp1):
     return [(a, os.path.basename(b)) for a, b in out]
 
 
+def claim(out, frozen):
+    """Mark OUT as the folder of this frozen commit, as `check_start` in common.sh does, which refuses a filled folder without the mark (review 41)."""
+    mark = os.path.join(out, 'FROZEN')
+    if not re.fullmatch('[0-9a-f]{40}', frozen):
+        raise SystemExit('set FROZEN to the frozen commit SHA')
+    if not os.path.exists(mark):
+        if os.listdir(out):
+            raise SystemExit('%s holds records of nobody knows which commit' % out)
+        with open(mark, 'w') as handle:
+            handle.write(frozen + '\n')
+    with open(mark) as handle:
+        if handle.read().strip() != frozen:
+            raise SystemExit('%s belongs to another frozen commit' % out)
+
+
 def older(out, played, extra, first):
     from lgref.bench import final_verdict, run_check, v22_display
     games = [g for of in _games().values() for g in of]
     exp1 = [g for split in ('test', 'heldout') for g in final_verdict.exp1_games(split)]
     os.makedirs(out, exist_ok=True)
+    claim(out, os.environ.get('FROZEN', ''))
     copied, lacking = collections.Counter(), []
     for source, name in wanted(played, extra, first, games, v22_display.NO_REMOVAL_GAMES, run_check.NEVER_ENDED, exp1):
         to = os.path.join(out, name)

@@ -36,11 +36,13 @@ where said. "Committed" is 5f116e0. Numbers are better/same/worse over reworded 
 | plain bans in `one_state` (12-30) | a ban that several moves leave behind for one turn is one rule | Royal Chess: the freeze after manipulation; no development original |
 | `without_sure_ranges`, always (12-30) | no limit any more | Royal Chess: leaving such conditions out changes no group (before: 3); the endgame's three groups become eight, which readers prefer 3 of 3; no development original |
 | `won_as_it_ends` (12-31) | an ending on the very condition that wins the game stands with who wins, also if the clock had taken it | an escape room and a maze (`maze1p`, 15 wordings); no original |
+| `endings_meet` (12-31) | endings go to the endings, with the helpers only they use, also from the group of what they ask; not from a clock, nor if a single rule would be left | 500 random games: apart in 147 before, in none now; no original |
+| `keeps_home`, `nobody_alone` (12-31) | what stays stands with what changes it, not with the ending that reads it; two rules that set each other, or a definition alone, are no group of one | an auction in four wordings, a treasure hunt in six; no original |
 | `endings_again` (12-30) | endings meet once the definition both rest on has found its place | drop_shogi_mini `inline` .935 -> .968; no original |
 | `definition_home` (12-30) | a split definition comes together where everything that uses it is; not the bookkeeping of the moves, also through a helper, nor what each move leaves behind | tricks_mini `inplay`; removal unchanged; no other original |
 | `shared_by_two` (12-30) | a helper two other groups use equally often does not stay where it happens to stand: a group of its own, or, as one statement, with the smaller of the two, helpers not counted; it stays if a statement asks it together with a neighbour of it and the smaller group has a rule of its own (shrineraid, a new game: .643 without this, .648 with it) | Royal Chess: the choice of promotion form, `turn_made`, the two groups 3 of 3 readers called mixed; no development original |
 | `settled` (12-30) | a last look: a widely used definition and its copies are a group for each name (12-31; on 12-30 a copy went to the one group that asks it); a rule that two bans need equally stands alone; a table leaves a single rule or definition if two other groups need it | Royal Chess: 0 groups mixed for two of three readers (6 before 12-30); no development original; helpers written twice change nothing in 18 games |
-| `turns_apart` (12-30) | whose turn it is, where the move or the position decides who is next, is one group with "nothing to do" and what only they use | extra-turn Nim in 96 wordings alike (before .78 to 1.0); race_dice towards its sheet |
+| `turns_apart` (12-30) | whose turn it is, where the move or the position decides who is next, is one group with "nothing to do" and what only they use | extra-turn Nim in 96 wordings alike (before .78 to 1.0); race_dice towards its sheet; 750 random turn games: torn in 135 before 12-31, in none now |
 | `moves_as_turn` (12-30) | in plain alternation "who made a move" is read as "whose turn it was" | `turn_by_action`, `turn_said`, `turn_by_noop`: 1.0 in 12 games; no original |
 | `fold_cases` with `values_of` (12-30) | a rule about a move written for each value is one rule also where the game does not list the values | `each_value`: tictactoe .884, dropthree .861 to 1.0; no original |
 | `carried` (12-30) | an effect and the one helper that says when it happens are one rule | the steps above had cost `next_helper` .006 to .050 in four games; all exact again |
@@ -264,7 +266,7 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
 
 ## Known limits
 
-- Games of fewer than 17 statements are sensitive to rewording: F1 .63 to .81 in single cases.
+- Games of fewer than 17 statements are sensitive to rewording: F1 .63 to .81 in single cases. In the 40 ordinary games of review 41 (20 to 58 statements) 113 of 623 reworded cells are below 1, the lowest .80, the mean .989 (146 before the repairs of 12-31).
 - One table of 120 facts makes grouping slow: 82 seconds for 174 statements (53 at 5f116e0). It is the ordinary cost of 32 clustering runs. (Twenty facts that point to each other in rings took 52 seconds, now 2.5.)
 
 - homestead `fold_table` (.75 to .77): sixteen rules for ten moves become one statement with a table; it has no single right place.
@@ -277,8 +279,11 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
 - A table beside two rules that have nothing to do with each other stays with them, also if other groups need it (review 38).
 - When the only other thing beside the list of the players is one unrelated rule, the list stays with it (light_cycles_3p, and 3 of 30 ordinary games of review 40): removing that group removes the players too. Moving the list
   to the start would leave that rule alone.
+- corridor's `tempo` is lost at the removal against every older version since 12-31, and its `alternation` won: the removal of the waiting move, which leaves no working game, had touched two statements of `tempo` and now touches the turn
+  change. Two ways to win both back were tried (what stays while a player waits goes to where its facts are changed, or along with the turn): `tempo` stays lost and `movement`, exact before, misses 302 effects of 428.
 - A puzzle in which nearly every rule reads one fact (Lights Out) can come out with its move and its endings in one group (1 of 30 games of review 40).
-- When the game ends stands apart from who wins in about a quarter of the 30 ordinary games of review 40, where a clock or a count ends the game and the score is counted from something else.
+- When the game ends stands apart from who wins where a clock ends the game ("after four steps") and the score is counted from something else. Joining these too was tried on 12-31: montyhall's `payoff` and peg_solitaire's `scoring` are then lost at the
+  removal. A few games with two such groups of definitions stay apart as well (3 of the 40 games of review 41).
 - A table of neighbours under a second name can part "has it" from grabbing (review 40, rare).
 - Naming "who has not won" by a definition of its own can part it from the endings; a word for `true` (`holds`) can scatter a move without effect (review 38, rare).
 - Royal Chess: readers would join small groups of definitions, such as the two that say what a capture turn is (three of three) and the two halves of the queen's line of sight (two of three). Each part serves another rule too, so they stand apart. Joining a
