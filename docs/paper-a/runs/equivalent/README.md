@@ -283,6 +283,8 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
 - `legal` handed on twice, two moves of doing nothing under one name, and other longer chains of names can part "nothing to do" from the turn.
 - `one_state`, `turn_records`, `fitting`, `one_per_memory` and `shared_by_two` rest on Royal Chess alone: they change no development original. `records_home` also changes homestead (one rule of the grain price).
 - light_cycles_3p: of three ways to crash, one stands with the move and two with the trails. Joining them where most of them are cost two rewordings .045 and .015 and put them below every older version.
+- When the game ends stands apart from who wins in 6 of the 18 development games (montyhall, light_cycles_3p, othello4, tricks_mini, peg_solitaire, homestead), mostly where a counter or "nobody can move" ends the game and something else is
+  counted for the score. In five of the six the answer sheets have two rules too; the sixth is light_cycles_3p.
 - light_cycles_3p: when the game ends stands apart from who wins, because "has fallen" would be left alone. Joining all of them loses two rules at the removal: no game is left without its endings.
 - Generated games with several memories: written with split cases, the sorting before `one_per_memory` differs already and the step does not act (up to .04 lower than on 12-29, which left those memories together in both texts).
 - A helper that three rules share equally, or that one of two rules uses once per player, stays where it stands.
