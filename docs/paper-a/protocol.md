@@ -1915,4 +1915,13 @@ python -m pytest -q lgref/tests/test_paper_a_large_dev_games.py
     better on them. On the development games they are therefore no
     independent evidence for V2.3. No test or held-out game had been reworded
     with them when this entry was written.
-
+- **2026-12-30, five more rewordings by meaning, and their run on the test and held-out games.**
+  - After the user's question about other ways to write a turn: `turn_by_action`, `turn_said`, `turn_by_noop`, `each_value`, `named_does`; 22 in all.
+    The method was changed for them the same day, so on the development games they are no independent evidence.
+  - Declared before any freeze: they are played on the test and held-out games too (seed 0; V2.3, V2.2, V2.1, V2.0) and described; they do not enter the verdict.
+- **2026-12-31, after two independent reviews (`runs/equivalent/README.md`).**
+  - *Records.* An older version's rewording record made with other grouping code counts only if its groups were found unchanged on every text of the game
+    (`tools/plan/v23run/older_groups.py`). Removal records are compared by the number of lifted conditions too.
+  - *Pending.* On yahtzee and checkers_8x8 V1's removals never ended. There V1 and the equal-count check are pending; the other versions are scored.
+    Decided before any result was opened.
+  - *The freeze* may be asked for only when `tools/plan/freeze_gate.py` finds every check passed on the code as it is.

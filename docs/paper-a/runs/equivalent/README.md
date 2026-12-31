@@ -38,7 +38,7 @@ where said. "Committed" is 5f116e0. Numbers are better/same/worse over reworded 
 | `endings_again` (12-30) | endings meet once the definition both rest on has found its place | drop_shogi_mini `inline` .935 -> .968; no original |
 | `definition_home` (12-30) | a split definition comes together where everything that uses it is; not the bookkeeping of the moves, also through a helper, nor what each move leaves behind | tricks_mini `inplay`; removal unchanged; no other original |
 | `shared_by_two` (12-30) | a helper two other groups use equally often does not stay where it happens to stand: a group of its own, or, as one statement, with the smaller of the two, helpers not counted; it stays if a statement asks it together with a neighbour of it and the smaller group has a rule of its own (shrineraid, a new game: .643 without this, .648 with it) | Royal Chess: the choice of promotion form, `turn_made`, the two groups 3 of 3 readers called mixed; no development original |
-| `settled` (12-30) | a last look: a copy of a widely used definition goes to the one group that asks it; a rule that two bans need equally stands alone; a number table leaves a single rule | Royal Chess: 0 groups mixed for two of three readers (6 before); no development original |
+| `settled` (12-30) | a last look: a widely used definition and its copies are a group for each name (12-31; on 12-30 a copy went to the one group that asks it); a rule that two bans need equally stands alone; a table leaves a single rule or definition if two other groups need it | Royal Chess: 0 groups mixed for two of three readers (6 before 12-30); no development original; helpers written twice change nothing in 18 games |
 | `turns_apart` (12-30) | whose turn it is, where the move or the position decides who is next, is one group with "nothing to do" and what only they use | extra-turn Nim in 96 wordings alike (before .78 to 1.0); race_dice towards its sheet |
 | `moves_as_turn` (12-30) | in plain alternation "who made a move" is read as "whose turn it was" | `turn_by_action`, `turn_said`, `turn_by_noop`: 1.0 in 12 games; no original |
 | `fold_cases` with `values_of` (12-30) | a rule about a move written for each value is one rule also where the game does not list the values | `each_value`: tictactoe .884, dropthree .861 to 1.0; no original |
@@ -103,8 +103,8 @@ two rewordings were added first, `turn_denied` and `turn_table` (ten games have 
 |---|---|---|---|---|---|
 | .9641 | 1.0000 | .9475 | .9266 | .9140 | .9919 |
 
-A group of one statement: at b407c61 in 2 of 20 cells, now in 1, V2.0 in 20 of 20. The one is corridor's turn change written as one rule: it stands alone in the original too, there as two statements, since corridor has no
-"nothing to do".
+A group of one statement: at b407c61 in 2 of 20 cells, now in 1, V2.0 in 20 of 20. The one is corridor's turn change written as one rule: it stands alone in the original too, there as two statements. (Corrected on 12-31: corridor does have a "nothing to do", `wait`. It did not count, because three
+rules say what stays while a player waits. Since 12-31 it stands with the turn change.)
 
 The eight new games, mean F1 against their authors' keys, five seeds: 5f116e0 .5802, now .5832. Lower: springdash -.012 and kilnyard -.007, where the table of the two players
 stands alone, as it does in othello4 in every version (several rules share it); wellbeds -.023 (see "The turn in a large game"). A rule that sends the table to the turn change was refused: its place would then
@@ -272,14 +272,16 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
 - Royal Chess, 82 groups read as a whole by three new blind readers in the evening of 12-30: marks 8, 8 and 7; 75, 72 and 72 groups called clean; none mixed for two of three (Haiku alone named six). The six groups marked before were
   repaired after readers had named them, so the readers cannot confirm the method on material it has not seen.
 - Royal Chess on the final code in five other wordings of its two turn rules and without redundant conditions: 0 of 82 groups change.
-- Writing a definition twice changes a group where it serves three groups and six rules or more and one group asks the copy (light_cycles_3p .986 in a text with copied helpers; the declared rewording `duplicate` is 1.0).
+- A definition that serves three groups and six rules or more and is written twice makes one group more, for the copy; no other group changes (all 18 games). The scores count such a second group, not a change of the first.
+- A table beside two rules that have nothing to do with each other stays with them, also if other groups need it (review 38).
+- Naming "who has not won" by a definition of its own can part it from the endings; a word for `true` (`holds`) can scatter a move without effect (review 38, rare).
 - Royal Chess: readers would join small groups of definitions, such as the two that say what a capture turn is (three of three) and the two halves of the queen's line of sight (two of three). Each part serves another rule too, so they stand apart. Joining a
   group of definitions with its only user was tried and refused: six development games agree less with their sheets (-.008 to -.096), and limited to groups of definitions it does not reach the first two pairs.
 - Two moves that share a named condition can be sorted otherwise than with the condition written out (3 of 30 hand-made pairs, with or without a rule for "nothing to do").
 - race_dice `unfold_cases` is .006 lower than on 12-29 (.956; .879 on 12-28): the definition of a hit is one statement in the original and three with its cases written out, and `shared_by_two` lets only two or more stand alone.
 - drop_shogi_mini `case_split` -.028 against 5f116e0, .008 of it from the last changes: the table of the two players goes with the turn there.
 - `legal` handed on twice, two moves of doing nothing under one name, and other longer chains of names can part "nothing to do" from the turn.
-- `one_state`, `turn_records`, `fitting`, `one_per_memory`, `records_home` and `shared_by_two` rest on Royal Chess alone: they change no development original.
+- `one_state`, `turn_records`, `fitting`, `one_per_memory` and `shared_by_two` rest on Royal Chess alone: they change no development original. `records_home` also changes homestead (one rule of the grain price).
 - light_cycles_3p: of three ways to crash, one stands with the move and two with the trails. Joining them where most of them are cost two rewordings .045 and .015 and put them below every older version.
 - light_cycles_3p: when the game ends stands apart from who wins, because "has fallen" would be left alone. Joining all of them loses two rules at the removal: no game is left without its endings.
 - Generated games with several memories: written with split cases, the sorting before `one_per_memory` differs already and the step does not act (up to .04 lower than on 12-29, which left those memories together in both texts).

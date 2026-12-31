@@ -1,5 +1,11 @@
 # V2.3 on the held-out games and the test set (plan, not started)
 
+**Update (2026-12-31; supersedes everything below where they differ).** V2.3 is `lgref_v23` = 12l at the commit that `heldout-final-run.md` names, with 12k
+beside it: eight versions. The steps are the scripts in `tools/plan/v23run`, in this order: `records.py older` (the older versions' kept records),
+`older_groups.py` for each game (their groups are still the same), `start_all.sh` with only V2.3 played afresh, `merge_rewordings.py`, `score.sh`.
+yahtzee and checkers_8x8 are scored against every version but V1, whose removals never ended there. Monopoly's rewordings run in four parts, three at a
+time; one grouping of a game of its size (Royal Chess, 793 statements) takes about 150 to 225 seconds, so its Experiment 2 alone needs about 4 hours.
+
 **Update (2026-12-21; supersedes this plan where they differ).**
 - **V2.3 is 12k** (`lgref_v23_c3f12k`, amendment 12k, #634, merged in PR #635), adopted by the
   user on 2026-12-21. `lgref_v23` gives exactly its groups (`test_frozen_v23_is_12k`). 12i and
