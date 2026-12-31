@@ -1330,3 +1330,15 @@ def test_several_endings_may_go_to_one_place():
     nodes = normalize(parse_infix(open(os.path.join(os.path.dirname(__file__), 'games_v23', 'reach.gdl')).read()))
     ends = {n.index for n in nodes if n.head_kind in ('terminal', 'goal')}
     assert sum(bool(ends & set(g)) for g in groups) == 1
+
+
+def test_two_equal_conditions_pulled_out_are_not_a_copied_helper():
+    """breakthrough: `extract` and then `next_helper` gave 1.0 -> .928 while a helper that stands there twice never counted as pulled out of a rule."""
+    from lgref.bench import meaning_rewrites, methods
+    with open(catalog.game_path('breakthrough')) as handle:
+        forms = parse_infix(handle.read())
+    first, one = rewrites.rewrite('extract', forms, 0)
+    second, two = rewrites.rewrite('next_helper', first, 0)
+    prov = {i: set().union(*(one.get(k, ()) for k in ks)) for i, ks in two.items()}
+    before, after = (methods.run('lgref_v23', normalize(f), seed=0) for f in (forms, second))
+    assert meaning_rewrites.score(before, after, prov, len(forms)) == 1

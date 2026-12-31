@@ -1347,7 +1347,8 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
         own = v23_order.within_their_user(plain)[1]
         # helpers used once that are all copies of others are copied helpers, unless one is there three times or more
         alike = [{i for i, k in copies.items() if k == first} | {first} for first in set(copies.values())]
-        pairs = set().union(*(c for c in alike if len(c) == 2))      # written twice, so not used once (2026-12-30)
+        # a copy of a helper that others use as well is not used once; two equal conditions, each pulled out of its rule, are (2026-12-30)
+        pairs = set().union(*(c for c in alike if len(c) == 2 and not c <= set(own)))
         many = len(set(own) - pairs) >= v23_order.PULLED_OUT * rules and (every or any(len(c) > 2 and c & set(own) for c in alike))
         if many or any(not any(ids[i] in g and ids[k] in g for g in near) for i, k in every.items()):
             # many such helpers, or one that the grouping took from its rule: conditions pulled out of the rules under
