@@ -363,7 +363,10 @@ def test_order_and_names_do_not_matter_and_nothing_is_lost(seed):
     got, groups = _run('\n'.join(lines))
     assert frozenset().union(*groups) == set(range(len(lines)))
     shown = {frozenset(g) for g in got.groups}
-    assert {frozenset(c.core) for c in got.candidates[got.info['n_pool']:]} | {frozenset(got.info['setup'])} >= shown
+    display = got.candidates[got.info['n_pool']:]
+    assert {frozenset(c.core) | frozenset(c.shared) for c in display} | {frozenset(got.info['setup'])} >= shown
+    twice = {s for g in shown for s in g if sum(s in h for h in shown) > 1}         # shown in two groups: deleted with neither
+    assert all(not twice & set(c.core) or set(c.core) <= twice for c in display)
     order = list(range(len(lines)))
     rng.shuffle(order)
     renamed = [lines[i].replace('h0', 'zeta').replace('fullbut', 'aaa').replace('full', 'mmm') for i in order]
