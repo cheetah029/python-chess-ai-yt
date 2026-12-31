@@ -529,14 +529,25 @@ AMENDMENT = {
         record=EQUIVALENT, limits='the user decided that endings are joined'),
     'choice:o_endings_meet': _d(
         V, ((O, 'endings_meet'),),
-        'endings that stand with what they ask ("the pile is empty" with taking) go to the endings; not from a clock, nor if a single rule would be left',
-        ['leave them (apart in 147 of 500 random games; 0 with it)', 'also from a clock (payoff of montyhall and scoring of peg_solitaire lost at the removal)'],
+        'endings that stand with what they ask ("the pile is empty" with taking) go to the endings; not the ending a clock brings, nor if a single rule would be left; a name for others is no rule',
+        ['leave them (apart in 147 of 500 random games; 0 with it)', 'also from a clock (payoff of montyhall and scoring of peg_solitaire lost at the removal)',
+         'a clock seen only as it is written (montyhall -.05 in four wordings)', 'the whole group of a clock left (28 of 90 random games with a clock)',
+         'a name for others counted as a rule (light_cycles_3p `named_not` -.052)'],
         record=EQUIVALENT, limits='the user decided that endings are joined; changes no development original'),
     'choice:o_keeps_home': _d(
         V, ((O, 'keeps_home'), (O, 'nobody_alone')),
-        'what stays stands with the rules that change it, not with the ending that reads it; two rules that set each other, or a lone definition, are no group of one',
-        ['leave them (an auction in four wordings, a treasure hunt in six; 14 of 750 random games with a statement alone)'],
+        'what stays stands with the rules that change it, not with the ending that reads it, and a phase that lasts goes to what it waits for; two rules that set each other, or a lone '
+        'definition, are no group of one',
+        ['leave them (an auction in four wordings, a treasure hunt in six; 14 of 750 random games with a statement alone)', 'also what stays during one named move (corridor `fold_table` -.023)', 'a lone rule that changes its fact every turn to the moves that need it (Royal Chess: the turn counter with the boulder)'],
         record=EQUIVALENT, limits='changes no development original'),
+    'choice:o_tables_leave': _d(
+        V, ((O, 'tables_leave'),),
+        'a table of two lines or more that nothing in the group of the endings asks, but others do, leaves it',
+        ['it stays (a game of heaps: subtraction with the endings)'], record=EQUIVALENT, limits='changes no development original'),
+    'choice:o_two_moves': _d(
+        V, ((O, 'two_moves'),),
+        'a rule that asks two moves stands with the move the rest of its fact stands with, unless that leaves a single rule',
+        ['it stays with the throw (16 of 22 random race games)'], record=EQUIVALENT, limits='changes no development original'),
     'choice:o_won_as_it_ends': _d(
         V, ((O, 'won_as_it_ends'), (O, '_condition')),
         'an ending on the very condition that wins the game stands with who wins, also through a name for the end; two conditions that differ in '

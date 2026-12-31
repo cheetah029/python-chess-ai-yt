@@ -577,7 +577,7 @@ def test_category_names_mutation(monkeypatch):
     from lgref.bench import catalog
     monkeypatch.setattr(v23_order, 'category_names', lambda forms: list(forms))
     for step in ('place_endings', 'endings_meet'):                                      # they would repair the split
-        monkeypatch.setattr(v23_order, step, lambda nodes, groups: groups)
+        monkeypatch.setattr(v23_order, step, lambda nodes, groups, *view: groups)
     forms = parse_infix(open(catalog.game_path('nim')).read())
     clashed = _clash(forms, 'empty_pile', 'take', '4')
     ident = list(range(len(forms)))

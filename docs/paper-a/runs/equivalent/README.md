@@ -36,8 +36,10 @@ where said. "Committed" is 5f116e0. Numbers are better/same/worse over reworded 
 | plain bans in `one_state` (12-30) | a ban that several moves leave behind for one turn is one rule | Royal Chess: the freeze after manipulation; no development original |
 | `without_sure_ranges`, always (12-30) | no limit any more | Royal Chess: leaving such conditions out changes no group (before: 3); the endgame's three groups become eight, which readers prefer 3 of 3; no development original |
 | `won_as_it_ends` (12-31) | an ending on the very condition that wins the game stands with who wins, also if the clock had taken it | an escape room and a maze (`maze1p`, 15 wordings); no original |
-| `endings_meet` (12-31) | endings go to the endings, with the helpers only they use, also from the group of what they ask; not from a clock, nor if a single rule would be left | 500 random games: apart in 147 before, in none now; no original |
+| `endings_meet` (12-31) | endings go to the endings, with the helpers only they use, also from the group of what they ask; not the ending a clock brings, nor if a single rule would be left | 500 random games: apart in 147 before, in none now; no original |
 | `keeps_home`, `nobody_alone` (12-31) | what stays stands with what changes it, not with the ending that reads it; two rules that set each other, or a definition alone, are no group of one | an auction in four wordings, a treasure hunt in six; no original |
+| `tables_leave` (12-31) | a table that nothing in the group of the endings asks leaves it | a game of heaps (nine lines of subtraction); no original |
+| `two_moves` (12-31) | a rule that asks two moves stands with the move the rest of its fact stands with: "go as many squares as the die shows" with going, not with the throw | 16 of 22 random race games; no original |
 | `endings_again` (12-30) | endings meet once the definition both rest on has found its place | drop_shogi_mini `inline` .935 -> .968; no original |
 | `definition_home` (12-30) | a split definition comes together where everything that uses it is; not the bookkeeping of the moves, also through a helper, nor what each move leaves behind | tricks_mini `inplay`; removal unchanged; no other original |
 | `shared_by_two` (12-30) | a helper two other groups use equally often does not stay where it happens to stand: a group of its own, or, as one statement, with the smaller of the two, helpers not counted; it stays if a statement asks it together with a neighbour of it and the smaller group has a rule of its own (shrineraid, a new game: .643 without this, .648 with it) | Royal Chess: the choice of promotion form, `turn_made`, the two groups 3 of 3 readers called mixed; no development original |
@@ -266,7 +268,7 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
 
 ## Known limits
 
-- Games of fewer than 17 statements are sensitive to rewording: F1 .63 to .81 in single cases. In the 40 ordinary games of review 41 (20 to 58 statements) 113 of 623 reworded cells are below 1, the lowest .80, the mean .989 (146 before the repairs of 12-31).
+- Games of fewer than 17 statements are sensitive to rewording: F1 .63 to .81 in single cases. In the 40 ordinary games of review 41 (20 to 58 statements) 113 of 623 reworded cells are below 1, the lowest .80, the mean .989 (146 before the repairs of 12-31). In the 56 games of review 42 (20 to 48 statements): 146 of 826 below 1, the mean .989 (158 and .986 before the repairs). The lowest, .684, writes a board of four columns as four facts and gets a group of moves for each column.
 - One table of 120 facts makes grouping slow: 82 seconds for 174 statements (53 at 5f116e0). It is the ordinary cost of 32 clustering runs. (Twenty facts that point to each other in rings took 52 seconds, now 2.5.)
 
 - homestead `fold_table` (.75 to .77): sixteen rules for ten moves become one statement with a table; it has no single right place.
@@ -283,7 +285,12 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
   change. Two ways to win both back were tried (what stays while a player waits goes to where its facts are changed, or along with the turn): `tempo` stays lost and `movement`, exact before, misses 302 effects of 428.
 - A puzzle in which nearly every rule reads one fact (Lights Out) can come out with its move and its endings in one group (1 of 30 games of review 40).
 - When the game ends stands apart from who wins where a clock ends the game ("after four steps") and the score is counted from something else. Joining these too was tried on 12-31: montyhall's `payoff` and peg_solitaire's `scoring` are then lost at the
-  removal. A few games with two such groups of definitions stay apart as well (3 of the 40 games of review 41).
+  removal. A few games with two such groups of definitions stay apart as well (3 of the 40 games of review 41). A round
+  that goes on by itself is such a clock; one that goes on when the last player has moved is not, and its ending goes to the endings.
+- Whose turn it is, where a counter or a stage says so and no fact names the player (a draft in rounds, two who divide a cake, "first throw, then move"), can stand apart from "nothing to do" (3 of the 56 games of review 42).
+- Who may move as far as the die shows can stand with the throw, if both do nothing but feed one definition (snakes and ladders, review 42): in form the two moves are alike.
+- A single rule that changes its fact every turn stands alone: the boat that crosses the river (review 42), Royal Chess's turn counter. Sending it to the moves that need it put the turn counter with the boulder.
+- A rule of the game that would be left alone stays with the endings that ask it: the oil that burns down in a crossing by night (review 42).
 - A table of neighbours under a second name can part "has it" from grabbing (review 40, rare).
 - Naming "who has not won" by a definition of its own can part it from the endings; a word for `true` (`holds`) can scatter a move without effect (review 38, rare).
 - Royal Chess: readers would join small groups of definitions, such as the two that say what a capture turn is (three of three) and the two halves of the queen's line of sight (two of three). Each part serves another rule too, so they stand apart. Joining a
