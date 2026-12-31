@@ -5027,9 +5027,9 @@ def equal_rules(forms):
     return {i: k for i, k in ((i, first.setdefault(_normal_text(f), i)) for i, f in enumerate(forms)) if k != i}
 
 
-#: A copy of a definition leaves it for the one group that asks the copy if the definition serves this many groups and rules or more (`settled`).
-#: Varied 2026-12-30 on 12 development games: with 2 groups, or 3 groups and any number of rules, the rewording `duplicate` changes groups
-#: (.991, .9993); from 4 groups on, or with 3 groups and 5 rules or more, it does not, but with 4 Royal Chess's line of sight stays with the rook's sweep.
+#: A definition and its copies get a group each if it serves this many groups and rules or more (`settled`). Below that they stay one group, so
+#: that writing a definition twice leaves the number of groups alone. Varied 2026-12-30 on 12 development games: with 2 groups, or 3 groups and
+#: any number of rules, the declared rewording `duplicate` changes its score (.991, .9993); with 4 Royal Chess's line of sight stays with the rook's sweep.
 WIDELY, ASKING = 3, 6
 
 
@@ -5051,13 +5051,14 @@ def settle(grouping, nodes, twin, handed):
 
 def settled(shown, nodes, twin, handed):
     """The groups after a last look at them as they are shown, with the copies back in them, or None if nothing changes (2026-12-30, Royal Chess):
-    - a word-for-word copy of a definition that one group alone asks goes to that group, if the definition itself serves WIDELY groups and ASKING
-      rules or more: "the piece jumped over is a friend" belongs to the knight's leap, "a friend stands there" to all moves. Any other copy
-      stays beside what it copies, so that writing a definition twice changes no group.
+    - a widely used definition (WIDELY groups and ASKING rules or more) that stands with nothing but word-for-word copies of itself is a group
+      for each name: "a friend stands there" and "the piece jumped over is a friend". The copies joined the one group that asks them until
+      2026-12-31; then writing a definition twice changed the groups of other rules (light_cycles_3p .986, homestead .986 to .975). Now it changes none.
     - a rule that allows any move that is listed and not forbidden, `legal(P, M) :- possible(P, M) & ~b1(M) & ~b2(M)`, and that is needed equally
       in two groups or more, is no part of either ban: it is a rule of its own, as `next(F)` for every fact is.
-    - a table that stands with nothing but one rule leaves it if two other groups need it too: how to count is no part of "the turns are
-      numbered" where a repetition and a distance are counted as well."""
+    - a table that stands with nothing but one rule, or with one definition of a single statement and its copies, leaves it if two other groups need it
+      too: how to count is no part of "the turns are numbered" where a repetition and a distance are counted as well, nor is who plays whom part of
+      "an enemy stands there"."""
     ids, groups = [n.node_id for n in nodes], [frozenset(g) for g in shown]
     defs, users = collections.defaultdict(set), collections.defaultdict(set)
     for n in nodes:
@@ -5072,24 +5073,29 @@ def settled(shown, nodes, twin, handed):
     for i, k in copied.items():
         if i in name_of and k in name_of and name_of[i] != name_of[k]:
             first[name_of[k]].add(name_of[i])
-    moves = []                                              # decided on the groups as given, and made together
-    for one, others in sorted(first.items()):
-        same = {one, *others}
-        for c in same:
-            home, there = [g for g in groups if defs[c] <= g], [k for k, g in enumerate(groups) if g & (users[c] - defs[c])]
-            if len(home) == 1 == len(there) and groups[there[0]] != home[0] and any(
-                    defs[x] <= home[0] and len(users[x] - defs[x]) >= ASKING
-                    and sum(bool(g & users[x]) for g in groups if g != home[0]) >= WIDELY for x in same if x != c):
-                moves.append((frozenset(defs[c]), there[0]))
-    out = moved(groups, sorted(moves, key=lambda m: sorted(m[0])), _one_rule(nodes)) if moves else list(groups)
+    out = list(groups)
     shared = {ids[i] for i in handed if sum(ids[i] in g for g in out) > 1}      # all at once, so that their order does not matter
     alone = {s for s in shared if all(len(g - shared) > 1 for g in out if s in g)}
     out = [g - alone for g in out] + [frozenset({s}) for s in sorted(alone)]
-    for name, d in sorted(defs.items()):                    # a table with one rule beside it, which two other groups need as well
+    alike = {c: (one, *others) for one, others in first.items() for c in (one, *others)}
+
+    def asking(name, home):
+        return sum(bool(g & users[name]) for g in out if g != home)
+    for name, d in sorted(defs.items()):
         home = [g for g in out if d < g]
-        if len(d) > 1 and len(home) == 1 and len(home[0] - d) == 1 and all(by[s].head_kind == 'fact' for s in d) and not any(x <= home[0] - d for x in defs.values() if x) and users[name] & home[0] \
-                and sum(bool(g & users[name]) for g in out if g != home[0]) > 1:
-            out = [g for g in out if g != home[0]] + [frozenset(d), home[0] - d]
+        if len(d) < 2 or len(home) != 1 or any(by[s].head_kind != 'fact' for s in d) or not users[name] & home[0]:
+            continue
+        rest = home[0] - d
+        names = {name_of.get(s) for s in rest}
+        one = len(rest) == 1 or None not in names and all(len(defs[c]) == 1 for c in names) and names <= set(alike.get(min(names), ()))
+        if one and asking(name, home[0]) > 1:
+            out = [g for g in out if g != home[0]] + [frozenset(d), rest]
+    for one, others in sorted(first.items()):
+        for g in list(out):
+            here = {name_of.get(s) for s in g}
+            if len(here) > 1 and here <= {one, *others} and all(defs[c] <= g for c in here) and any(by[s].raw[0] == '<=' for s in g) and any(
+                    len(users[c] - defs[c]) >= ASKING and asking(c, g) >= WIDELY for c in here):
+                out = [x for x in out if x != g] + [frozenset(defs[c]) for c in sorted(here)]
     return out if set(out) != set(groups) else None
 
 

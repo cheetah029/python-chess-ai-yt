@@ -607,16 +607,32 @@ def _settled(groups, twin, handed=()):
 COPIES = {6: 4, 7: 5, 9: 8}
 
 
-def test_a_copy_that_one_rule_asks_goes_there_if_the_definition_serves_three():
+def test_a_widely_used_definition_and_its_copies_are_a_group_each():
     rest = [{0, 1}, {10}, {11}, {13, 15}, {14, 16}]
     leap, hop = {12}, {17, 18, 19, 20}
-    assert _settled([{2, 3, 8, 9}, {4, 5, 6, 7}, leap, hop, *rest], COPIES) == sorted(
-        [[2, 3, 8], [4, 5], [6, 7, 9, 12], [17, 18, 19, 20], *map(sorted, rest)])
-    # it serves two groups only: the copy stays, as a text that writes the definition twice changes no group
+    # each name is a group; the rule that asks the copies stays as it is
+    assert _settled([{2, 3}, {8, 9}, {4, 5, 6, 7}, leap, hop, *rest], COPIES) == sorted(
+        [[2, 3], [4, 5], [6, 7], [8], [9], [12], [17, 18, 19, 20], *map(sorted, rest)])
+    # it serves two groups only: the copy stays, as a text that writes the definition twice has as many groups
     two = [{0, 1}, {10, 17, 18, 19, 20}, {11}, {13, 15}, {14, 16}]
-    assert _settled([{2, 3, 8, 9}, {4, 5, 6, 7}, leap, *two], COPIES) is None
-    # and not if a single rule would be left
-    assert _settled([{2, 3}, {8, 9}, {4, 5, 6, 7}, leap, hop, *rest], COPIES) == sorted([[2, 3], [8, 9], [4, 5], [6, 7, 12], [17, 18, 19, 20], *map(sorted, rest)])
+    assert _settled([{2, 3}, {8, 9}, {4, 5, 6, 7}, leap, *two], COPIES) is None
+    # and where anything else stands with them
+    assert _settled([{2, 3}, {8, 9, 11}, {4, 5, 6, 7, 10}, leap, hop, {0, 1}, {13, 15}, {14, 16}], COPIES) is None
+
+
+@pytest.mark.parametrize('written', [1, 2])
+def test_a_table_leaves_a_definition_however_often_that_is_written(written):
+    """Who plays whom is needed for the turn and the score too; what stands beside it is one definition, written once or twice."""
+    text = """
+foe(w,b)
+foe(b,w)
+hostile(P,X) :- true(at(X,Q)) & foe(P,Q)
+next(control(Q)) :- true(control(P)) & foe(P,Q)
+goal(P,0) :- foe(P,Q) & true(won(Q))
+""" + 'hostile_again(P,X) :- true(at(X,Q)) & foe(P,Q)\n' * (written - 1)
+    nodes, ids = _view(text)
+    out = v23_order.settled([{s for i, s in enumerate(ids) if i not in (3, 4)}, {ids[3]}, {ids[4]}], nodes, {5: 2} if written == 2 else {}, {})
+    assert _numbers(out, ids) == [[0, 1], [2] if written == 1 else [2, 5], [3], [4]]
 
 
 def test_the_rule_that_two_bans_share_is_a_rule_of_its_own():
