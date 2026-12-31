@@ -5053,7 +5053,7 @@ def settled(shown, nodes, twin, handed):
     """The groups after a last look at them as they are shown, with the copies back in them, or None if nothing changes (2026-12-30, Royal Chess):
     - a widely used definition (WIDELY groups and ASKING rules or more) that stands with nothing but word-for-word copies of itself is a group
       for each name: "a friend stands there" and "the piece jumped over is a friend". The copies joined the one group that asks them until
-      2026-12-31; then writing a definition twice changed the groups of other rules (light_cycles_3p .986, homestead .986 to .975). Now it changes none.
+      2026-12-31; then writing a definition twice changed the groups of other rules (light_cycles_3p and homestead .986, now 1.0 in all 18 games).
     - a rule that allows any move that is listed and not forbidden, `legal(P, M) :- possible(P, M) & ~b1(M) & ~b2(M)`, and that is needed equally
       in two groups or more, is no part of either ban: it is a rule of its own, as `next(F)` for every fact is.
     - a table that stands with nothing but one rule, or with one definition of a single statement and its copies, leaves it if two other groups need it

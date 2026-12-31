@@ -716,3 +716,39 @@ next(clock(1)) :- true(clock(0))
     # a single rule would be left in one of the two: both stay
     few = [{0, 1, 2, 8}, {3, 6, 7}, {4, 5, 6, 7}]
     assert v23_order.settled([{ids[i] for i in g} for g in few], nodes, {}, {6: {3, 4}, 7: {3, 4}}) is None
+
+
+def _with_copies(forms):
+    """(the game with a copy of each helper that two rules or more ask, asked by the last of them; {position: the original's}): the same game."""
+    rules, defs, out, extra = {}, {}, list(forms), []
+    for i, x in enumerate(forms):
+        if x[0] == '<=' and isinstance(x[1], tuple) and x[1][0] not in ('next', 'legal', 'goal', 'sees', 'init', 'terminal'):
+            rules.setdefault(x[1][0], []).append(i)
+    for name in rules:
+        defs[name] = [i for i, x in enumerate(forms) if (x[1][0] if x[0] == '<=' else x[0]) == name]
+
+    def renamed(t, old, new):
+        if not isinstance(t, tuple) or t[0] in ('true', 'does'):
+            return t
+        return (new if t[0] == old else t[0],) + tuple(renamed(x, old, new) if t[0] in ('not', 'or') else x for x in t[1:])
+    for name, at in defs.items():
+        asks = [i for i, x in enumerate(out) if x[0] == '<=' and i not in at and any(name == c for t in x[2:] for c, _no in v23_order._calls(t))]
+        if len(asks) > 1:
+            new, i = name + '_again', asks[-1]
+            out[i] = out[i][:2] + tuple(renamed(t, name, new) for t in out[i][2:])
+            extra += [((('<=',) + tuple(renamed(t, name, new) for t in out[k][1:])) if out[k][0] == '<=' else renamed(out[k], name, new), k) for k in at]
+    return out + [x for x, _k in extra], {**{i: {i} for i in range(len(out))}, **{len(out) + j: {k} for j, (_x, k) in enumerate(extra)}}
+
+
+@pytest.mark.parametrize('game', ['tictactoe', 'dropthree', 'light_cycles_3p', 'othello4', 'tricks_mini', 'race_dice'])
+def test_a_helper_written_twice_changes_no_group(game):
+    from ggp.infix import forms_to_infix_lines
+    from lgref.bench import catalog, meaning_rewrites, methods, wellformed
+    with open(catalog.game_path(game)) as handle:
+        forms = parse_infix(handle.read())
+    copied, stands_for = _with_copies(forms)
+    assert len(copied) > len(forms)
+    one, two = ('\n'.join(forms_to_infix_lines(x)) for x in (forms, copied))
+    assert not meaning_rewrites.differences(one, two, meaning_rewrites.spread(list(wellformed.walk(one, games=1, seed=0)[0]), 6))
+    before, after = (methods.run('lgref_v23', normalize(x), seed=0) for x in (forms, copied))
+    assert meaning_rewrites.score(before, after, stands_for, len(forms)) == 1.0
