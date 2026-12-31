@@ -25,6 +25,10 @@ def part2(key):
     return ('varied', 'part of choice:' + key, 'docs/paper-a/runs/equivalent/README.md', '')
 
 
+def half():
+    return ('varied', 'varied 12-31: any share, more than half, all: the 18 originals, 60 hand-made texts and 250 random games', 'docs/paper-a/runs/equivalent/README.md', '')
+
+
 def s(why):
     return (S, why, '', '')
 
@@ -371,7 +375,7 @@ ITEMS = [
         '2': part2('o_one_state')}),
     (O, 'if len(found) > 1 and not any(g & go and rest and one_rule(rest) for g, rest in zip(groups, left)):', {
         '1': part2('o_one_state')}),
-    (O, 'own = {s for d in defs.values() if len(d) == 1 for s in d}', {
+    (O, 'own = {s for d in defs.values() if len(d) == 1 or all(len(_head(by[s])) == 1 for s in d) for s in d}', {
         '1': part2('o_whole_endings')}),
     (O, 'pair = next(((a, b) for a, b in itertools.combinations(sorted(pure, key=sorted), 2)', {
         '2': s('pairs of groups')}),
@@ -555,16 +559,40 @@ ITEMS = [
         '3': part2('o_settled'), '6': part2('o_settled')}),
     (ME, 'pairs = set().union(*(c for c in alike if len(c) == 2 and not c <= set(own)))', {
         '2': s('written twice; three or more equal ones are the sign of conditions pulled out of rules')}),
-    (O, 'if len(home) == 1 == len(there) and groups[there[0]] != home[0] and any(', {
-        '1': s(ONE)}),
     (O, 'shared = {ids[i] for i in handed if sum(ids[i] in g for g in out) > 1}', {
         '1': s('a rule of two groups; and not if a single rule would be left')}),
     (O, 'alone = {s for s in shared if all(len(g - shared) > 1 for g in out if s in g)}', {
         '1': s('a rule of two groups; and not if a single rule would be left')}),
-    (O, "if len(d) > 1 and len(home) == 1 and len(home[0] - d) == 1 and all(by[s].head_kind == 'fact' for s in d) and not any(x <= home[0] - d for x in defs.values() if x) and users[name] & home[0] \\", {
-        '1': s('a table of two facts or more with exactly one rule')}),
-    (O, 'and sum(bool(g & users[name]) for g in out if g != home[0]) > 1:', {
+    (O, 'if len(d) < 2 or len(home) != 1 or not table(name, defs[name]) or not any(users[c] & home[0] for c in (name, *same)):', {
+        '1': s('exactly one group'), '2': s('a table of two facts or more')}),
+    (O, 'one = len(rest) == 1 or None not in names and all(len(defs[c]) == 1 for c in names) and names <= set(alike.get(min(names), ()))', {
+        '1': s('a single rule, or one definition with its copies')}),
+    (O, 'if one and asking(name, home[0], same) > 1:', {
         '1': part2('o_settled')}),
+    # the repairs of 12-31 (reviews 38 to 41)
+    (O, 'if goals and not goals & g and len(home) == 1:', {'1': s(ONE)}),
+    (O, "if n.head_kind == 'derived' and n.raw[0] == '<=' and len(_head(n)) == 1:", {'1': s('a definition without arguments')}),
+    (O, "over = {c: d for c, d in defs.items() if users[next(iter(d))] and all(by[u].head_kind == 'terminal' and len(by[u].raw) == 3 for u in users[next(iter(d))])}", {'3': s('one condition, which names the definition')}),
+    (O, 'if len(there) == len(home) == 1 and there != home:', {'1': s(ONE)}),
+    (O, 'def _phase(body, turn, some=False, tables=()):', {'False': s(KEYWORD)}),
+    (O, "if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2 and isinstance(g[1][1], str) and not g[1][1].startswith('?'):", {'2': s('a fact with one value'), '1': s('its value')}),
+    (O, "elif g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 1:", {'1': s('a fact without a value')}),
+    (O, 'have |= named if len(named) == 1 else set()', {'1': s(ONE)}),
+    (O, 'def idle_chance(view, groups, only=False, nodes=(), handing=()):', {'False': s(KEYWORD)}),
+    (O, "players, legal = {n.raw[1] for n in view if n.head_kind == 'role' and len(n.raw) == 2}, [n for n in view if n.head_kind == 'legal']", {'2': s('`role(p)`'), '1': s('its name')}),
+    (O, "turns = [proved.get(('fact', name, 2, 1)) for name in {f for n in legal for f in n.fluents_read}]", {'2': s('a fact with one value'), '1': s('its value')}),
+    (O, 'turns = [set().union(*(t for t in turns if t and len(t) > 1 and t < players))]', {'1': s('more than one player: a turn goes round')}),
+    (O, 'home = [k for k, g in enumerate(groups) if 2 * len(g & real) > len(real)]', {'2': half()}),
+    (O, 'return set().union(*(d for d, _h in moves)) if only else moved(groups, moves, lambda left: one_rule(left) or len(set(left) - defined) == 1)', {'1': s('a single rule would be left')}),
+    (O, 'if len(g) == 1 and g <= keeps:', {'1': s('a group of one')}),
+    (O, 'home = [k for k, q in enumerate(groups) if 2 * len(q & others) > len(others)]', {'2': half()}),
+    (O, 'moves += [(g, home[0])] if len(home) == 1 else []', {'1': s(ONE)}),
+    (O, 'home = [k for k, q in enumerate(left) if k != i and 2 * len(q & need) > len(need)]', {'2': half()}),
+    (O, 'to |= {i: home[0]} if len(home) == 1 else {}', {'1': s(ONE)}),
+    (O, 'home = [k for k, q in enumerate(left) if 2 * len(q & of) > len(of)]', {'2': half()}),
+    (O, 'if len(home) == 1:', {'1': s(ONE)}),
+    (O, 'go = set() if any(one_rule(rest) and not (len(rest) > 1 and rest <= defined) for rest in left) else roles', {'1': s('a definition of several rules is no single rule')}),
+    (O, "if len(here) > 1 and here <= {one, *others} and all(defs[c] <= g for c in here) and any(by[s].raw[0] == '<=' for s in g) and any(", {'1': s('two definitions or more')}),
 ]
 
 

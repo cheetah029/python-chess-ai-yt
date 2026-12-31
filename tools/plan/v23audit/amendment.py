@@ -537,6 +537,12 @@ AMENDMENT = {
         'what stays stands with the rules that change it, not with the ending that reads it; two rules that set each other, or a lone definition, are no group of one',
         ['leave them (an auction in four wordings, a treasure hunt in six; 14 of 750 random games with a statement alone)'],
         record=EQUIVALENT, limits='changes no development original'),
+    'choice:o_won_as_it_ends': _d(
+        V, ((O, 'won_as_it_ends'), (O, '_condition')),
+        'an ending on the very condition that wins the game stands with who wins, also through a name for the end; two conditions that differ in '
+        'nothing but the names of variables have no such form, and the step leaves them',
+        ['leave them (an escape room and a maze in 15 wordings; `over` in 5 of 40 games)', 'through a name only where the group holds nothing but endings'],
+        record=EQUIVALENT, limits='changes no development original'),
     'choice:o_never_kept': _d(
         S, ((O, 'never_kept'),),
         '`next(F) :- true(F) & ~gone(F)` with a helper that clears every such fact keeps nothing',
