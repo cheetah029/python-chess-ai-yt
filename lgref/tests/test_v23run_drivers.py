@@ -109,3 +109,44 @@ def test_the_table_by_meaning_names_what_is_missing():
     records[0]['rows'].pop(0)
     with pytest.raises(ValueError):
         table.report(records, ['a', 'b'])
+
+
+def _pretend_run(tmp_path, script, *args, **env):
+    """Run a driver with a pretended project: its python prints two games' stages, and the memory guard only notes what it is given."""
+    code, declared = tmp_path / 'code', 'docs/paper-a/heldout-final-run.md'
+    (code / '.venv/bin').mkdir(parents=True)
+    (code / 'docs/paper-a').mkdir(parents=True)
+    (code / declared).write_text('x\n')
+    _git(tmp_path, 'init', '-q', str(code))
+    _git(code, 'add', '-A')
+    _git(code, 'commit', '-qm', 'frozen')
+    frozen = _git(code, 'rev-parse', 'HEAD')
+    (code / declared).write_text('Frozen commit: %s\n' % frozen)
+    _git(code, 'commit', '-qam', 'declared')
+    fake = code / '.venv/bin/python'
+    fake.write_text('#!/bin/bash\ncase "$*" in\n *run_stages*) echo "yahtzee removal equal_count snapshot"; echo "nim removal equal_count snapshot" ;;\n'
+                    ' *heldout*) echo "property_mini gardner_minichess yahtzee pig_dice" ;;\n *) echo "nim checkers_8x8 kalah_mini" ;;\nesac\n')
+    fake.chmod(0o755)
+    (tmp_path / '.local/memguard').mkdir(parents=True)
+    (tmp_path / '.local/memguard/memguard.py').write_text('import sys\nopen(%r, "a").write(" ".join(sys.argv[1:]) + "\\n")\n' % str(tmp_path / 'started'))
+    got = subprocess.run(['bash', os.path.join(HERE, script), *args], capture_output=True, text=True, timeout=60,  # nosec B603 B607
+                         env=dict(os.environ, R=str(tmp_path), FROZEN=frozen, HOME=str(tmp_path), **env))
+    return got.stdout, (tmp_path / 'started').read_text() if (tmp_path / 'started').exists() else ''
+
+
+@pytest.mark.parametrize('methods', ['', 'lgref_v23'])
+def test_v1s_removals_that_never_end_are_not_started(tmp_path, methods):
+    """Review 39: the equal-count step of yahtzee would have played them again, for ever, and the scorer would have waited."""
+    _out, started = _pretend_run(tmp_path, 'stream.sh', 's', 'heldout', 'yahtzee', 'nim', **({'DISP_M': methods} if methods else {}))
+    lines = [x.split(' -- ')[1] for x in started.splitlines()]
+    status = (tmp_path / 'out/status_s').read_text()
+    assert not [x for x in lines if 'yahtzee' in x and ('equal_count' in x or '--methods lgref ' in x)]
+    assert [x for x in lines if 'nim' in x and 'equal_count' in x] and [x for x in lines if 'yahtzee' in x and '--methods lgref_v23 ' in x]
+    assert bool([x for x in lines if 'nim' in x and '--methods lgref ' in x]) == (not methods)
+    assert 'egc yahtzee left out' in status and status.splitlines()[-1] == 'ALLDONE'
+    assert [x for x in lines if 'yahtzee' in x and 'v23_snapshot' in x] and [x for x in lines if 'yahtzee' in x and 'meaning_rewrites' in x]
+
+
+def test_every_game_has_one_stream(tmp_path):
+    out, _started = _pretend_run(tmp_path, 'start_all.sh')
+    assert out.strip() == 'started: property_mini gardner_minichess yahtzee | heldout:  pig_dice | test:  nim kalah_mini | checkers_8x8'

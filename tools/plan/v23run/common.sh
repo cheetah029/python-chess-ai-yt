@@ -11,6 +11,7 @@ V8=random_matched,lgref,lgref_v2,lgref_v21_ra,lgref_v22,lgref_v23_c3f,lgref_v23_
 EXP1_M="lgref_v23 lgref_v22 lgref_v23_c3f lgref_v23_c3f12k random_matched lgref lgref_v21_ra"
 EXP2_M=lgref_v23,random_matched_v23,random_matched,lgref,lgref_v2,lgref_v21_ra,lgref_v22,lgref_v23_c3f,lgref_v23_c3f12k
 ALL=scramble,reorder,extract,inline,duplicate,permute,successor_relation,successor_block,next_helper,legal_helper,permute_does,case_split,unfold_cases,implied_legal,keyword_reads,share_condition,guarded_successor
+V1_STUCK=${V1_STUCK-yahtzee checkers_8x8}  # V1's removals never ended there (2026-12-23): neither they nor the equal-count step, which reads them, is started (review 39)
 step() {  # step STATUSFILE LABEL LOG command...: skipped if already done (resumable)
   local S=$1 L=$2 LOG=$3; shift 3
   grep -q "^$L 0 " $S 2>/dev/null && return 0

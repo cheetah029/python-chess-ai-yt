@@ -13,9 +13,11 @@ for g in "$@"; do
   for st in ${line#$g }; do
     case $st in
       removal) for m in ${DISP_M:-${V8//,/ }}; do
+          case "$m $V1_STUCK " in ("lgref "*" $g "*|"lgref $g "*) echo "disp $g lgref left out: V1's removals of this game never ended" >> $S; continue ;; esac
           step $S "disp $g $m" $OUT/disp_${g}_$m.log $G -m lgref.bench.v22_display run --split $SPLIT --games $g --methods $m --cache $CACHE --out $OUT/disp_${g}_$m.json || FAILED=1
         done ;;
-      equal_count) step $S "egc $g" $OUT/egc_$g.log $G -m lgref.bench.equal_count --game $g --methods $V8 --focus lgref_v23 --cache $CACHE --out $OUT/egc_$g.json || FAILED=1 ;;
+      equal_count) case " $V1_STUCK " in (*" $g "*) echo "egc $g left out: V1's removals of this game never ended, so there is nothing to compare with; the game is pending" >> $S; continue ;; esac
+          step $S "egc $g" $OUT/egc_$g.log $G -m lgref.bench.equal_count --game $g --methods $V8 --focus lgref_v23 --cache $CACHE --out $OUT/egc_$g.json || FAILED=1 ;;
       experiment1) for m in ${E1_M:-$EXP1_M}; do
           step $S "exp1 $g $m" $OUT/exp1_${g}_$m.log $G -m lgref.bench.experiments interventions --split $SPLIT --games $g --methods $m --dedupe --workers 2 --out $OUT/exp1_${g}_$m.json || FAILED=1
         done ;;
@@ -27,7 +29,8 @@ for g in "$@"; do
   done
   echo "game done $g $(date +%H:%M:%S)" >> $S
 done
-# last, so that nothing waits for it: the rewordings by meaning, seed 0, V2.3 and the three released versions (declared 2026-12-30)
+# last in its stream, as no other step reads it (score.sh does wait for it): the rewordings by meaning, seed 0, V2.3 and the three released
+# versions (declared 2026-12-30)
 for g in "$@"; do
   step $S "mean $g" $OUT/mean_$g.log $G -m lgref.bench.meaning_rewrites --split $SPLIT --games $g --out $OUT/mean_$g.json || FAILED=1
 done
