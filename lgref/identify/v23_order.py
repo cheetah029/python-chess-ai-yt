@@ -5027,8 +5027,10 @@ def equal_rules(forms):
     return {i: k for i, k in ((i, first.setdefault(_normal_text(f), i)) for i, f in enumerate(forms)) if k != i}
 
 
-#: A copy of a definition leaves it for the one group that asks the copy if the definition serves this many groups or more (`settled`).
-WIDELY = 3
+#: A copy of a definition leaves it for the one group that asks the copy if the definition serves this many groups and rules or more (`settled`).
+#: Varied 2026-12-30 on 12 development games: with 2 groups, or 3 groups and any number of rules, the rewording `duplicate` changes groups
+#: (.991, .9993); from 4 groups on, or with 3 groups and 5 rules or more, it does not, but with 4 Royal Chess's line of sight stays with the rook's sweep.
+WIDELY, ASKING = 3, 6
 
 
 def settle(grouping, nodes, twin, handed):
@@ -5049,8 +5051,8 @@ def settle(grouping, nodes, twin, handed):
 
 def settled(shown, nodes, twin, handed):
     """The groups after a last look at them as they are shown, with the copies back in them, or None if nothing changes (2026-12-30, Royal Chess):
-    - a word-for-word copy of a definition that one group alone asks goes to that group, if the definition itself serves WIDELY groups or
-      more: "the piece jumped over is a friend" belongs to the knight's leap, "a friend stands there" to all moves. Any other copy
+    - a word-for-word copy of a definition that one group alone asks goes to that group, if the definition itself serves WIDELY groups and ASKING
+      rules or more: "the piece jumped over is a friend" belongs to the knight's leap, "a friend stands there" to all moves. Any other copy
       stays beside what it copies, so that writing a definition twice changes no group.
     - a rule that allows any move that is listed and not forbidden, `legal(P, M) :- possible(P, M) & ~b1(M) & ~b2(M)`, and that is needed equally
       in two groups or more, is no part of either ban: it is a rule of its own, as `next(F)` for every fact is.
@@ -5076,7 +5078,8 @@ def settled(shown, nodes, twin, handed):
         for c in same:
             home, there = [g for g in groups if defs[c] <= g], [k for k, g in enumerate(groups) if g & (users[c] - defs[c])]
             if len(home) == 1 == len(there) and groups[there[0]] != home[0] and any(
-                    defs[x] <= home[0] and sum(bool(g & users[x]) for g in groups if g != home[0]) >= WIDELY for x in same if x != c):
+                    defs[x] <= home[0] and len(users[x] - defs[x]) >= ASKING
+                    and sum(bool(g & users[x]) for g in groups if g != home[0]) >= WIDELY for x in same if x != c):
                 moves.append((frozenset(defs[c]), there[0]))
     out = moved(groups, sorted(moves, key=lambda m: sorted(m[0])), _one_rule(nodes)) if moves else list(groups)
     shared = {ids[i] for i in handed if sum(ids[i] in g for g in out) > 1}      # all at once, so that their order does not matter
