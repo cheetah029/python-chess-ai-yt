@@ -2023,7 +2023,7 @@ What each does, what was tried and refused, the readers, the reviews and the kno
 | what the endings rest on | apart where the consensus had it apart | always apart |
 | when the game ends and who wins, left in two groups | two groups | one, if they share a helper only they use or one is a single ending |
 
-**Result at the final code 8b2ef3b1, five seeds.** The 306 rewordings declared for the experiments: against V2.2 192 better, 114 the same, 0 worse (+.0771); against C3F and 12k 85, 221, 0 (+.0270, +.0269);
+**Result at the code of that day, 8b2ef3b1, five seeds.** The 306 rewordings declared for the experiments: against V2.2 192 better, 114 the same, 0 worse (+.0771); against C3F and 12k 85, 221, 0 (+.0270, +.0269);
 against 5f116e0 6, 292, 8 (+.0003), so **no gain there**. The gain is in descriptions that mean the same: 157 reworded games, seed 0, V2.3 .9889, V2.2 .9520, V2.1 .9364, V2.0 .9881.
 Rules won and lost at the removal, seed 0: 5f116e0 6/0, V2.2 26/3, C3F 26/1, 12k 23/1, V2.1 58/3, V2.0 60/16, V1 69/8, V0 77/12. Order and names: 0 of 900 changed.
 
