@@ -474,108 +474,110 @@ Traced: 324 runs (18 games x original and 17 rewrites); 3005 executed lines in 1
 
 ### The independent reader's 108 decisions, reconciled (bugs, then order-dependent first)
 
+(The table was made with the first audit, before most of these were varied. The column says how it stands now, taken from `v23-value-registry.json` on 12-31.)
+
 | # | status | registry entry | bug? | priority | order or names | varied? | first alternative |
 |---|---|---|---|---|---|---|---|
-| 11 | new | choice:ind_011 | BUG | 2 | names: a fluent sharing a name with a predicate | NOT VARIED | separate fluent and predicate namespaces |
-| 76 | new | choice:ind_076 | BUG | 3 | no | NOT VARIED (older: docs/paper-a/lgref-v22-declaration.md### Amendment 4) | only strict-tie leftovers (as declared) |
+| 11 | new | choice:ind_011 | BUG | 2 | names: a fluent sharing a name with a predicate | varied since (its record: the registry) | separate fluent and predicate namespaces |
+| 76 | new | choice:ind_076 | BUG | 3 | no | varied since (its record: the registry) (older: docs/paper-a/lgref-v22-declaration.md### Amendment 4) | only strict-tie leftovers (as declared) |
 | 2 | matched | choice:alias_first_base |  | 1 | yes (order): a predicate that is a variant of two bases takes the base defined first in th | see entry | refuse when two bases fit |
-| 22 | new | choice:ind_022 |  | 1 | yes: the first composition (stub occurrence order = file position) becomes raw | NOT VARIED | read the union of all views in every reader |
-| 33 | new | choice:ind_033 |  | 1 | yes, through #22 (the first view form) | NOT VARIED | derive the vocabulary from the original statements |
+| 22 | new | choice:ind_022 |  | 1 | yes: the first composition (stub occurrence order = file position) becomes raw | varied since (its record: the registry) | read the union of all views in every reader |
+| 33 | new | choice:ind_033 |  | 1 | yes, through #22 (the first view form) | varied since (its record: the registry) | derive the vocabulary from the original statements |
 | 42 | matched | choice:community_detector |  | 1 | yes (order): Louvain's result depends on node insertion order; the consensus averages it o | see entry | Leiden (already wired, `leiden_detector`), Infomap, label propagation |
 | 47 | matched | choice:consensus_shuffle_from_input_order |  | 1 | yes (order): a reordered file gives different shuffled orders, hence different counts | see entry | sort by a content key first, then shuffle |
-| 57 | new | choice:ind_057 |  | 1 | yes: the ORDER OF LITERALS inside one statement changes its canonical form | NOT VARIED | canonicalise with the body sorted by shape, as v23._canonical_form does |
+| 57 | new | choice:ind_057 |  | 1 | yes: the ORDER OF LITERALS inside one statement changes its canonical form | varied since (its record: the registry) | canonicalise with the body sorted by shape, as v23._canonical_form does |
 | 78 | matched | choice:first_group_found |  | 1 | maybe (names/order): only matters if two groups hold such statements, which key_level norm | see entry | refuse when two |
 | 90 | matched | choice:tie_plumbing_lowest_callee |  | 1 | yes (order) | see entry | weight, then structural hash |
-| 1 | new | choice:ind_001 |  | 2 | names and positions: node ids are name#index and some sorts read them as strings | NOT VARIED | sort by structural signature, then content hash |
-| 12 | new | choice:ind_012 |  | 2 | possibly: each step reads the previous one | NOT VARIED | rule 3 inside the fixed-point loop |
-| 18 | new | choice:ind_018 |  | 2 | possibly: fluent flow runs first | NOT VARIED | after rules 1/2 |
-| 21 | new | choice:ind_021 |  | 2 | names: the alphabetically first relation | NOT VARIED | the group holding most of all callees' rules (content) |
+| 1 | new | choice:ind_001 |  | 2 | names and positions: node ids are name#index and some sorts read them as strings | varied since (its record: the registry) | sort by structural signature, then content hash |
+| 12 | new | choice:ind_012 |  | 2 | possibly: each step reads the previous one | varied since (its record: the registry) | rule 3 inside the fixed-point loop |
+| 18 | new | choice:ind_018 |  | 2 | possibly: fluent flow runs first | varied since (its record: the registry) | after rules 1/2 |
+| 21 | new | choice:ind_021 |  | 2 | names: the alphabetically first relation | varied since (its record: the registry) | the group holding most of all callees' rules (content) |
 | 23 | matched | choice:name_sorted_rewriting |  | 2 | maybe (names): the first composition to reach a rule is final | see entry | compute all compositions on the unmodified forms, then iterate |
 | 66 | matched | choice:tie_structural_hash |  | 2 | no for order/names, but an arbitrary pick (hash order is a fixed pseudo-random choice) | see entry | leave every remaining tie alone |
-| 86 | new | choice:ind_086 |  | 2 | possibly: each step reads the previous grouping | NOT VARIED | definitions-whole before attachment |
-| 88 | new | choice:ind_088 |  | 2 | possibly | NOT VARIED | attach set-aside statements before the rule level is final |
-| 95 | new | choice:ind_095 |  | 2 | names only in the sense of matching a predicate name, no order | NOT VARIED | read through #320 aliases |
+| 86 | new | choice:ind_086 |  | 2 | possibly: each step reads the previous grouping | varied since (its record: the registry) | definitions-whole before attachment |
+| 88 | new | choice:ind_088 |  | 2 | possibly | varied since (its record: the registry) | attach set-aside statements before the rule level is final |
+| 95 | new | choice:ind_095 |  | 2 | names only in the sense of matching a predicate name, no order | varied since (its record: the registry) | read through #320 aliases |
 | 105 | matched | lgref/identify/v2.py:257:literal:2 |  | 2 | names, by design | see entry | other tokenisers |
 | 3 | new | choice:ind_003 |  | 3 | no | structural | none: a variant has more arguments than its base, so no two can be variants of each other |
-| 4 | new | choice:ind_004 |  | 3 | no | NOT VARIED | head predicate 'next' for all, or (fluent, kind) |
-| 5 | new | choice:ind_005 |  | 3 | no | NOT VARIED | read subject from every constant |
-| 6 | new | choice:ind_006 |  | 3 | no (sorted) | NOT VARIED | most positions |
-| 7 | new | choice:ind_007 |  | 3 | no | NOT VARIED | ALL positions variable |
-| 8 | new | choice:ind_008 |  | 3 | no | NOT VARIED | treat disjunction branches separately |
-| 9 | new | choice:ind_009 |  | 3 | no | NOT VARIED | positive if any positive read |
-| 10 | new | choice:ind_010 |  | 3 | no | NOT VARIED | positive literals only (as rule_keys does with exclusions) |
+| 4 | new | choice:ind_004 |  | 3 | no | varied since (its record: the registry) | head predicate 'next' for all, or (fluent, kind) |
+| 5 | new | choice:ind_005 |  | 3 | no | varied since (its record: the registry) | read subject from every constant |
+| 6 | new | choice:ind_006 |  | 3 | no (sorted) | varied since (its record: the registry) | most positions |
+| 7 | new | choice:ind_007 |  | 3 | no | varied since (its record: the registry) | ALL positions variable |
+| 8 | new | choice:ind_008 |  | 3 | no | varied since (its record: the registry) | treat disjunction branches separately |
+| 9 | new | choice:ind_009 |  | 3 | no | varied since (its record: the registry) | positive if any positive read |
+| 10 | new | choice:ind_010 |  | 3 | no | varied since (its record: the registry) | positive literals only (as rule_keys does with exclusions) |
 | 13 | matched | lgref/identify/v23.py:812:default:False |  | 3 | no | see entry | allow several-literal aliases |
 | 14 | new | choice:ind_014 |  | 3 | no | varied | either alone (C1/C2), neither |
-| 15 | new | choice:ind_015 |  | 3 | no | NOT VARIED | top-level only |
+| 15 | new | choice:ind_015 |  | 3 | no | varied since (its record: the registry) | top-level only |
 | 16 | new | choice:ind_016 |  | 3 | no | varied | keep |
 | 17 | matched | choice:class_representative |  | 3 | no in practice (rep only used for equality tests) | see entry | no classes |
-| 19 | new | choice:ind_019 |  | 3 | no | NOT VARIED | any shared variable |
-| 20 | new | choice:ind_020 | as declared (amendment 7: "Other conditions in the bridge (guards) are not copied") | 3 | no | NOT VARIED | copy guards (full composition, as rule 1 does via stub) |
-| 24 | new | choice:ind_024 |  | 3 | no | NOT VARIED | majority of occurrences |
-| 25 | new | choice:ind_025 |  | 3 | no | NOT VARIED | allow other guard literals |
-| 26 | new | choice:ind_026 |  | 3 | no | NOT VARIED | keep |
-| 27 | new | choice:ind_027 |  | 3 | no (body position of does is only read by order-sensitive readers, see 31) | NOT VARIED | majority of calls |
-| 28 | new | choice:ind_028 |  | 3 | no | NOT VARIED | allow several fluent positions |
-| 29 | new | choice:ind_029 |  | 3 | no | NOT VARIED | include role/base/input heads |
-| 30 | new | choice:ind_030 |  | 3 | no | NOT VARIED | attach to the majority group of all matches |
+| 19 | new | choice:ind_019 |  | 3 | no | varied since (its record: the registry) | any shared variable |
+| 20 | new | choice:ind_020 | as declared (amendment 7: "Other conditions in the bridge (guards) are not copied") | 3 | no | varied since (its record: the registry) | copy guards (full composition, as rule 1 does via stub) |
+| 24 | new | choice:ind_024 |  | 3 | no | varied since (its record: the registry) | majority of occurrences |
+| 25 | new | choice:ind_025 |  | 3 | no | varied since (its record: the registry) | allow other guard literals |
+| 26 | new | choice:ind_026 |  | 3 | no | varied since (its record: the registry) | keep |
+| 27 | new | choice:ind_027 |  | 3 | no (body position of does is only read by order-sensitive readers, see 31) | varied since (its record: the registry) | majority of calls |
+| 28 | new | choice:ind_028 |  | 3 | no | varied since (its record: the registry) | allow several fluent positions |
+| 29 | new | choice:ind_029 |  | 3 | no | varied since (its record: the registry) | include role/base/input heads |
+| 30 | new | choice:ind_030 |  | 3 | no | varied since (its record: the registry) | attach to the majority group of all matches |
 | 31 | matched | choice:a9_f2_test |  | 3 | no | see entry | all stubs plumbing |
 | 32 | new | choice:ind_032 |  | 3 | no | varied | keep as a wildcard action |
 | 34 | new | choice:ind_034 |  | 3 | no | varied | group them normally |
-| 35 | new | choice:ind_035 |  | 3 | no | NOT VARIED | max over edge kinds |
-| 36 | new | choice:ind_036 |  | 3 | no | NOT VARIED | always link |
-| 37 | new | choice:ind_037 |  | 3 | no | NOT VARIED | keep |
+| 35 | new | choice:ind_035 |  | 3 | no | varied since (its record: the registry) | max over edge kinds |
+| 36 | new | choice:ind_036 |  | 3 | no | varied since (its record: the registry) | always link |
+| 37 | new | choice:ind_037 |  | 3 | no | varied since (its record: the registry) | keep |
 | 38 | matched | lgref/identify/graph.py:65:constant:20 |  | 3 | no | see entry | `>` |
-| 39 | new | choice:ind_039 |  | 3 | no | NOT VARIED | all readers |
-| 40 | new | choice:ind_040 |  | 3 | no | NOT VARIED | next statements only |
+| 39 | new | choice:ind_039 |  | 3 | no | varied since (its record: the registry) | all readers |
+| 40 | new | choice:ind_040 |  | 3 | no | varied since (its record: the registry) | next statements only |
 | 41 | matched | lgref/identify/v2.py:55:constant:0.0 |  | 3 | no | see entry | keep at V1's 0.5 |
 | 43 | matched | lgref/identify/cluster.py:355:literal:0.5 |  | 3 | maybe (coverage is from order-dependent Louvain) | see entry | modularity-optimal resolution |
 | 44 | matched | lgref/identify/cluster.py:365:default:True |  | 3 | no | see entry | partition everything (`detect(overlap=False)`) |
 | 45 | matched | choice:min_group_size |  | 3 | no | see entry | keep singletons |
 | 46 | matched | choice:seed_derivation |  | 3 | no | see entry | independent streams |
-| 48 | new | choice:ind_048 |  | 3 | no | NOT VARIED | include shared |
-| 49 | new | choice:ind_049 |  | 3 | no | NOT VARIED | average linkage of the share |
+| 48 | new | choice:ind_048 |  | 3 | no | varied since (its record: the registry) | include shared |
+| 49 | new | choice:ind_049 |  | 3 | no | varied since (its record: the registry) | average linkage of the share |
 | 50 | matched | lgref/identify/cluster.py:125:constant:0.25 |  | 3 | no | see entry | `>` |
-| 51 | new | choice:ind_051 |  | 3 | no | NOT VARIED | strongest community only |
-| 52 | new | choice:ind_052 |  | 3 | no | NOT VARIED | init + role + static facts |
+| 51 | new | choice:ind_051 |  | 3 | no | varied since (its record: the registry) | strongest community only |
+| 52 | new | choice:ind_052 |  | 3 | no | varied since (its record: the registry) | init + role + static facts |
 | 53 | new | choice:ind_053 |  | 3 | no | varied | K always |
-| 54 | new | choice:ind_054 |  | 3 | no (set loop with break) | NOT VARIED | ALL left statements |
-| 55 | new | choice:ind_055 |  | 3 | no | NOT VARIED | multi-action keys |
-| 56 | new | choice:ind_056 |  | 3 | no for membership (the hash is only an identity) | NOT VARIED | split also with one subject |
-| 58 | new | choice:ind_058 |  | 3 | no | NOT VARIED | keep action key, families as subgroups |
+| 54 | new | choice:ind_054 |  | 3 | no (set loop with break) | varied since (its record: the registry) | ALL left statements |
+| 55 | new | choice:ind_055 |  | 3 | no | varied since (its record: the registry) | multi-action keys |
+| 56 | new | choice:ind_056 |  | 3 | no for membership (the hash is only an identity) | varied since (its record: the registry) | split also with one subject |
+| 58 | new | choice:ind_058 |  | 3 | no | varied since (its record: the registry) | keep action key, families as subgroups |
 | 59 | new | choice:ind_059 |  | 3 | no | varied | withhold all members |
-| 60 | new | choice:ind_060 |  | 3 | no (part order sorted by key incl. action names, but order unused for membership) | NOT VARIED | merge keys with the same action |
+| 60 | new | choice:ind_060 |  | 3 | no (part order sorted by key incl. action names, but order unused for membership) | varied since (its record: the registry) | merge keys with the same action |
 | 61 | matched | choice:a9_connectivity | as declared (amendment 9: "any edge, of any type") | 3 | no | see entry | use only edges with positive C7 weight |
 | 62 | matched | choice:consumer_keyed_wins |  | 3 | no | see entry | facts too |
 | 63 | new | choice:ind_063 |  | 3 | no | varied | fragments join fragments first: this is 12b pooling, which V2.3 does |
 | 64 | matched | choice:linkage |  | 3 | no | see entry | total weight |
 | 65 | matched | choice:secondary_tie_total_then_size |  | 3 | no | see entry | smallest group |
-| 67 | new | choice:ind_067 |  | 3 | no | NOT VARIED | leave orphans alone |
-| 68 | new | choice:ind_068 |  | 3 | no | NOT VARIED | after attachment |
+| 67 | new | choice:ind_067 |  | 3 | no | varied since (its record: the registry) | leave orphans alone |
+| 68 | new | choice:ind_068 |  | 3 | no | varied since (its record: the registry) | after attachment |
 | 69 | matched | choice:pool_ties_go_to_pool |  | 3 | no | see entry | `>` |
 | 70 | new | choice:ind_070 |  | 3 | no | varied | any enders in one group (majority) |
-| 71 | new | choice:ind_071 |  | 3 | no | NOT VARIED | include positive guards |
-| 72 | new | choice:ind_072 |  | 3 | no | NOT VARIED | best partner only |
+| 71 | new | choice:ind_071 |  | 3 | no | varied since (its record: the registry) | include positive guards |
+| 72 | new | choice:ind_072 |  | 3 | no | varied since (its record: the registry) | best partner only |
 | 73 | new | choice:ind_073 |  | 3 | no | varied | require only one member unowned |
 | 74 | new | choice:ind_074 |  | 3 | no | varied | ALL members |
-| 75 | new | choice:ind_075 |  | 3 | no | NOT VARIED | treat "no positive group" separately |
+| 75 | new | choice:ind_075 |  | 3 | no | varied since (its record: the registry) | treat "no positive group" separately |
 | 77 | matched | lgref/identify/v2.py:796:literal:2 |  | 3 | no | see entry | plurality |
-| 79 | new | choice:ind_079 | as declared (V2.2 amendment 6 change 2 excepts only legal, next, init, goal and terminal; role and sees definitions are included) | 3 | no | NOT VARIED (older: docs/paper-a/lgref-v22-declaration.md### Amendment 6) | exclude role/sees too |
-| 80 | new | choice:ind_080 |  | 3 | no | NOT VARIED (older: docs/paper-a/lgref-v22-declaration.md### Amendment 7) | include them |
+| 79 | new | choice:ind_079 | as declared (V2.2 amendment 6 change 2 excepts only legal, next, init, goal and terminal; role and sees definitions are included) | 3 | no | varied since (its record: the registry) (older: docs/paper-a/lgref-v22-declaration.md### Amendment 6) | exclude role/sees too |
+| 80 | new | choice:ind_080 |  | 3 | no | varied since (its record: the registry) (older: docs/paper-a/lgref-v22-declaration.md### Amendment 7) | include them |
 | 81 | matched | choice:definitions_whole_order |  | 3 | no | see entry | most callers |
 | 82 | matched | choice:definitions_whole_order |  | 3 | no | see entry | heaviest group |
 | 83 | matched | choice:definitions_whole_order |  | 3 | no | see entry | smallest group |
 | 84 | matched | choice:definitions_whole_order |  | 3 | no for order/names; arbitrary pick | see entry | stay split |
 | 85 | matched | choice:strays_count_then_size |  | 3 | no | see entry | stay on any tie |
 | 89 | matched | choice:plumbing_count_aggregation |  | 3 | no | see entry | weight |
-| 92 | new | choice:ind_092 |  | 3 | no | NOT VARIED | setup group |
+| 92 | new | choice:ind_092 |  | 3 | no | varied since (its record: the registry) | setup group |
 | 93 | matched | choice:12k_role_to_setup |  | 3 | no | see entry | leave alone |
 | 94 | matched | choice:12k_step_order | as declared (amendment 12k: step 2 only when nothing uses it; step 4 "otherwise it stays alone") | 3 | no | see entry | fall back to the fluent rule |
-| 96 | new | choice:ind_096 |  | 3 | no | NOT VARIED | ignore setup users |
+| 96 | new | choice:ind_096 |  | 3 | no | varied since (its record: the registry) | ignore setup users |
 | 97 | matched | choice:12k_users_all_one_group |  | 3 | no | see entry | majority of users |
-| 98 | new | choice:ind_098 |  | 3 | no | NOT VARIED | most writers |
-| 99 | new | choice:ind_099 |  | 3 | no | NOT VARIED | positive reads only |
-| 101 | new | choice:ind_101 | not declared either way: the 12k declaration does not say which statements it reads; a choice that was never stated | 3 | no | NOT VARIED | read the V2.3 view forms, as every other step does |
-| 102 | new | choice:ind_102 |  | 3 | no | NOT VARIED | chain lone placements |
+| 98 | new | choice:ind_098 |  | 3 | no | varied since (its record: the registry) | most writers |
+| 99 | new | choice:ind_099 |  | 3 | no | varied since (its record: the registry) | positive reads only |
+| 101 | new | choice:ind_101 | not declared either way: the 12k declaration does not say which statements it reads; a choice that was never stated | 3 | no | varied since (its record: the registry) | read the V2.3 view forms, as every other step does |
+| 102 | new | choice:ind_102 |  | 3 | no | varied since (its record: the registry) | chain lone placements |
 | 104 | matched | choice:linkage |  | 3 | no | see entry | complete / single linkage |
 | 108 | new | choice:ind_108 | decides what a removal deletes, not any group; varied on 12k, not on the final method | 3 | no | varied | delete the whole group (procedure delete_group, run on every game) |
 | 87 | disputed | display order only: group membership does not depend on it (the index space it gives is read for listing and move records) |  | - | yes (order) but membership unaffected | see entry | - |

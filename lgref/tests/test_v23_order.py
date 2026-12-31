@@ -262,7 +262,8 @@ def test_c3f12l_pinned(game):
     conclusion ties; tools/sweep3c/variants.py): order-free start, symmetrized counts, tie rules,
     old bugs #11 and #76 corrected, and fluent writers in their own namespace. 2026-12-29 (docs/paper-a/runs/equivalent): endings
     joined with one definition apart, a turn is one group, and an effect goes with its cause (promotion, heating with wood);
-    race_dice's "the game ends" stands with who wins; othello4's "nothing to do" with the turn, and its pass with "nobody can place"."""
+    race_dice's "the game ends" stands with who wins; othello4's "nothing to do" with the turn, and its pass with "nobody can place". Since 12-31 corridor's "wait"
+    stands with the turn, and chance's "nothing to do" in tricks_mini with the deal (review 38)."""
     assert _hash(_positions('lgref_v23_c3f12l', game)) == PINS['lgref_v23_c3f12l'][game]
 
 

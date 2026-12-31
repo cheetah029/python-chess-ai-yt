@@ -723,13 +723,20 @@ def test_what_says_whose_turn_it_is(passes, idle):
 
 
 @pytest.mark.parametrize('asked', ['next(gold(P)) :- does(P,noop)', 'dug :- role(P) & ~does(P,noop)',
-                                   'next(hp(P)) :- true(hp(P)) & rests(P)\nrests(P) :- does(P,noop)'])
+                                   'next(hp(P)) :- true(hurt(P)) & rests(P)\nrests(P) :- does(P,noop)'])
 def test_a_move_that_does_something_is_not_nothing(asked):
     """Review 26: digging for gold is allowed when it is not your turn, but it is no "nothing to do"."""
     text = TAKING + asked + '\n'
     assert turn_rules(TAKING)['control'][1] == [7] and turn_rules(text)['control'][1] == []
     assert placed('join_turns', text, [(0, 1, 7), (8,), *START[2:-1], (13, 14, 15, *range(16, 16 + asked.count(':-')))]) == sorted(
         [(0, 1, 7), (8,), *START[2:-1], (13, 14, 15, *range(16, 16 + asked.count(':-')))])
+
+
+@pytest.mark.parametrize('asked', ['next(hp(P)) :- true(hp(P)) & does(P,noop)', 'next(hp(P)) :- true(hp(P)) & rests(P)\nrests(P) :- does(P,noop)',
+                                   'next(hp(P)) :- true(hp(P)) & rests(P)\nrests(P) :- lies(P)\nlies(P) :- does(P,noop)'])
+def test_what_only_stays_is_no_effect_also_through_a_definition(asked):
+    """Review 38 for the first form, review 40 for the others, which say the same."""
+    assert turn_rules(TAKING + asked + '\n')['control'][1] == [7]
 
 
 def test_company_comes_to_a_rule_for_each_player_too():

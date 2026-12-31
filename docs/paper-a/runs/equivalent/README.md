@@ -35,6 +35,7 @@ where said. "Committed" is 5f116e0. Numbers are better/same/worse over reworded 
 | `bans_apart` (12-30) | what was moved, noted only in some case and only to forbid it later, is a rule of its own (a square that turned out to be taken). What every such move does stays with it: a stone that is taken is gone | "no retry" of both Kriegspiel games, as on their sheets: two rules won at the removal; nothing lost |
 | plain bans in `one_state` (12-30) | a ban that several moves leave behind for one turn is one rule | Royal Chess: the freeze after manipulation; no development original |
 | `without_sure_ranges`, always (12-30) | no limit any more | Royal Chess: leaving such conditions out changes no group (before: 3); the endgame's three groups become eight, which readers prefer 3 of 3; no development original |
+| `won_as_it_ends` (12-31) | an ending on the very condition that wins the game stands with who wins, also if the clock had taken it | an escape room and a maze (`maze1p`, 15 wordings); no original |
 | `endings_again` (12-30) | endings meet once the definition both rest on has found its place | drop_shogi_mini `inline` .935 -> .968; no original |
 | `definition_home` (12-30) | a split definition comes together where everything that uses it is; not the bookkeeping of the moves, also through a helper, nor what each move leaves behind | tricks_mini `inplay`; removal unchanged; no other original |
 | `shared_by_two` (12-30) | a helper two other groups use equally often does not stay where it happens to stand: a group of its own, or, as one statement, with the smaller of the two, helpers not counted; it stays if a statement asks it together with a neighbour of it and the smaller group has a rule of its own (shrineraid, a new game: .643 without this, .648 with it) | Royal Chess: the choice of promotion form, `turn_made`, the two groups 3 of 3 readers called mixed; no development original |
@@ -274,6 +275,11 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
 - Royal Chess on the final code in five other wordings of its two turn rules and without redundant conditions: 0 of 82 groups change.
 - A definition that serves three groups and six rules or more and is written twice makes one group more, for the copy; no other group changes (all 18 games). The scores count such a second group, not a change of the first.
 - A table beside two rules that have nothing to do with each other stays with them, also if other groups need it (review 38).
+- When the only other thing beside the list of the players is one unrelated rule, the list stays with it (light_cycles_3p, and 3 of 30 ordinary games of review 40): removing that group removes the players too. Moving the list
+  to the start would leave that rule alone.
+- A puzzle in which nearly every rule reads one fact (Lights Out) can come out with its move and its endings in one group (1 of 30 games of review 40).
+- When the game ends stands apart from who wins in about a quarter of the 30 ordinary games of review 40, where a clock or a count ends the game and the score is counted from something else.
+- A table of neighbours under a second name can part "has it" from grabbing (review 40, rare).
 - Naming "who has not won" by a definition of its own can part it from the endings; a word for `true` (`holds`) can scatter a move without effect (review 38, rare).
 - Royal Chess: readers would join small groups of definitions, such as the two that say what a capture turn is (three of three) and the two halves of the queen's line of sight (two of three). Each part serves another rule too, so they stand apart. Joining a
   group of definitions with its only user was tried and refused: six development games agree less with their sheets (-.008 to -.096), and limited to groups of definitions it does not reach the first two pairs.
