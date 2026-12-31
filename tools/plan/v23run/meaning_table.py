@@ -43,6 +43,9 @@ def report(records, expected):
     lines = _table().by_meaning(rows) if rows else ['No reworded game.']
     lines += ['', 'Games: %d of %d.' % (len(done), len(expected))]
     lines += ['Pending: %s' % ', '.join(sorted(set(expected) - done - set(failed)))] if set(expected) - done - set(failed) else []
+    none = [(r['rewrite'], r['game']) for x in records for r in x['rows'] if 'why' in r]
+    by = {w: sorted(g for v, g in none if v == w) for w in sorted({w for w, _g in none})}
+    lines += ['Not possible: %s' % '; '.join('%s in %s' % (w, ', '.join(gs)) for w, gs in by.items())] if by else []
     return lines + ['Failed: %s (%s)' % (g, why) for g, why in sorted(failed.items())]
 
 

@@ -7,6 +7,7 @@ took such a record without a word. `problems` returns what is wrong, as text, an
 - the game text and the list of reference removals were the same at the record's commit as now, and so was the method if it is V2.3's;
 - the reasoner and the measuring code were the same, or are known to give the same rows (`SAME_ROWS`);
 - the removal check has one row for every group shown now and every procedure, removing the same statements; none failed to build;
+- the older versions' rewording rows were made with this grouping code, or their groups were compared with those of now (`older_problems`);
 - the rewording test has exactly the 17 rewordings and all seeds, each once, made with the text that the rewording gives now.
 """
 import collections
@@ -32,6 +33,9 @@ MEASURE = ('src/ggp', 'lgref/bench/behaviour.py', 'lgref/bench/probes.py', 'lgre
 _PLAYED = 'the older versions played again on 2026-12-28 at 28766b2, every row identical (runs/unexamined, "Older records played again")'
 SAME_ROWS = {'1fbe3ec': _PLAYED, '54f70bc': _PLAYED, 'c9fc9fc': _PLAYED, '8ffde86': _PLAYED,
              '923d581': 'only `experiments.commit` changed since: it looks at src/ too', ('battleship_mini', '1fbe3ec'): _PLAYED + ', with the range that one removal got in #663'}
+#: {game: a version whose removals did not end there}, known since 2026-12-23, before any result was opened (decisions, E115). That version's removal
+#: check and the equal-count check, which needs it, are named as pending; every other comparison of the game is scored (review 39, 2026-12-31).
+NEVER_ENDED = {'yahtzee': 'lgref', 'checkers_8x8': 'lgref'}
 
 
 def _git(*args):
@@ -93,7 +97,7 @@ def reference_changes(game, targeted=False):
 
 def row_problems(record, game, methods, want=None, changes=None):
     """Rows that are of no use or not of this record: of another game or method, not built, or without a measurement.
-    `want`: Counter of (method, procedure, group, statements touched), what the groups of now give; `changes`: the reference
+    `want`: Counter of (method, procedure, group, statements touched, conditions lifted), what the groups of now give; `changes`: the reference
     removals of now."""
     rows, out = record['rows'], []
     listed = set(((record.get('setup') or {}).get(game) or {}).get('changes') or ())
@@ -114,7 +118,7 @@ def row_problems(record, game, methods, want=None, changes=None):
     missing = sorted(set(methods) - {r['method'] for r in rows})
     if missing:
         out.append('no row of %s' % ', '.join(missing))
-    have = collections.Counter((r['method'], r['procedure'], r['group'], tuple(sorted(r['touched']))) for r in rows)
+    have = collections.Counter((r['method'], r['procedure'], r['group'], tuple(sorted(r['touched'])), r.get('n_relaxed')) for r in rows)
     if want is not None and not failed and want != have:
         out.append('its %d removals are not those of the groups of now (%d; %d differ)' % (
             sum(have.values()), sum(want.values()), sum(((want - have) + (have - want)).values())))
@@ -124,14 +128,14 @@ def row_problems(record, game, methods, want=None, changes=None):
 def shown(nodes, method, grouping):
     """What `row_problems` wants of one method's groups in the removal check."""
     from lgref.bench import v22_display as vd
-    return collections.Counter((method, procedure, k, _touched(nodes, item)) for procedure in vd.PROCEDURES
+    return collections.Counter((method, procedure, k, _touched(nodes, item), _lifted(item)) for procedure in vd.PROCEDURES
                                for k, item, _error in vd.display_interventions(nodes, grouping, procedure))
 
 
 def tried(nodes, method, grouping):
     """The same for Experiment 1: every candidate, not only the groups shown."""
     from lgref.bench import interventions as iv
-    return collections.Counter((method, procedure, item.group, _touched(nodes, item)) for procedure in iv.PROCEDURES
+    return collections.Counter((method, procedure, item.group, _touched(nodes, item), _lifted(item)) for procedure in iv.PROCEDURES
                                for item in iv.build(nodes, grouping, procedure))
 
 
@@ -160,6 +164,11 @@ def _touched(nodes, item):
     return tuple(sorted({index[s] for s in set(item.removed) | set(item.relaxed or ())})) if item is not None else ()
 
 
+def _lifted(item):
+    """How many conditions of kept statements the removal lifts: with the same statements touched it can still be another removal (review 39)."""
+    return sum(len(x) for x in (item.relaxed or {}).values()) if item is not None else 0
+
+
 def rewording_problems(record, game, methods, names, sizes=None):
     """The rows of the rewording test. `sizes`: {rewording: (statements before, after)} as of now."""
     out, seen = [], collections.Counter()
@@ -184,6 +193,24 @@ def rewording_problems(record, game, methods, names, sizes=None):
     if any(n > 1 for n in seen.values()):
         out.append('%d scores are there more than once' % sum(n > 1 for n in seen.values()))
     return sorted(set(out))
+
+
+def older_problems(out, game, made):
+    """Rewording rows of older versions made with other grouping code, `made`: {(commit, version)}, count only if tools/plan/v23run/older_groups.py
+    found the version's groups unchanged on every text of the game (older_GAME.json). Not asked for the development games, whose
+    older groups are pinned by tests."""
+    import json
+    from lgref.bench import catalog
+    other = sorted({m for commit, m in made if commit and not _same_method(commit)})
+    if not other or game in catalog.in_split('dev'):
+        return []
+    path = os.path.join(out, 'older_%s.json' % game)
+    if not os.path.exists(path):
+        return ['the groups of %s were not compared with those of now' % ', '.join(other)]
+    with open(path) as handle:
+        got = json.load(handle)
+    stale = [] if _same_method(got['commit']) else ['older_%s.json compares with other code than that of now' % game]
+    return stale + ['the groups of %s are not those of now' % m for m in other if m not in got['versions'] or any(m == d[1] for d in got['differ'])]
 
 
 def problems(out, game, ours, versions, compared, groupings, nodes, names, exp1=()):
@@ -215,12 +242,14 @@ def problems(out, game, ours, versions, compared, groupings, nodes, names, exp1=
         found.extend('%s: %s' % (stem, x) for x in what)
     if game not in vd.NO_REMOVAL_GAMES:
         for m in (ours,) + tuple(versions):
+            if m == NEVER_ENDED.get(game):
+                continue
             stem = 'disp_%s_%s' % (game, m)
             if record(stem):
                 say(stem, commit_problems(game, load[stem]['commit'], m == ours, True))
                 say(stem, removal_problems(load[stem], game, m, nodes, groupings[m]))
         stem = 'egc_%s' % game
-        if record(stem):
+        if game not in NEVER_ENDED and record(stem):
             say(stem, commit_problems(game, load[stem]['commit'], True, True))
             want, ks = merged(nodes, ours, versions, groupings)
             say(stem, row_problems(load[stem], game, {k[0] for k in want}, want, reference_changes(game)))
@@ -239,4 +268,6 @@ def problems(out, game, ours, versions, compared, groupings, nodes, names, exp1=
         say(stem, rewording_problems(load[stem], game, {ours, *compared}, names, sizes))
         for commit, m in sorted({(r.get('commit') or load[stem].get('commit') or '', r['method'] == ours) for r in load[stem]['rows']}):
             say(stem, commit_problems(game, commit, m))
+        say(stem, older_problems(out, game, {(r.get('commit') or load[stem].get('commit') or '', r['method'])
+                                             for r in load[stem]['rows'] if r['method'] in compared}))
     return found

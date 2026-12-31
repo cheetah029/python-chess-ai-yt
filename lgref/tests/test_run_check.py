@@ -29,7 +29,7 @@ def groupings(nodes):
 
 
 def _rows(nodes, grouping, method):
-    return [{'game': GAME, 'method': method, 'procedure': p, 'group': k, 'touched': list(rc._touched(nodes, item)),
+    return [{'game': GAME, 'method': method, 'procedure': p, 'group': k, 'touched': list(rc._touched(nodes, item)), 'n_relaxed': rc._lifted(item),
              'invalid_reason': None, 'changes_by_ref': DONE} for p in vd.PROCEDURES for k, item, _e in vd.display_interventions(nodes, grouping, p)]
 
 
@@ -148,8 +148,8 @@ def test_a_game_that_only_lacks_records_can_be_left_out_and_is_named(tmp_path):
 
 
 def _other_rows(want):
-    return [{'game': GAME, 'method': m, 'procedure': p, 'group': k, 'touched': list(touched), 'invalid_reason': None, 'changes_by_ref': DONE}
-            for (m, p, k, touched), n in want.items() for _ in range(n)]
+    return [{'game': GAME, 'method': m, 'procedure': p, 'group': k, 'touched': list(touched), 'n_relaxed': lifted, 'invalid_reason': None, 'changes_by_ref': DONE}
+            for (m, p, k, touched, lifted), n in want.items() for _ in range(n)]
 
 
 def test_cut_off_or_doubled_records_of_the_other_checks_are_refused(nodes, groupings):
@@ -187,3 +187,53 @@ def test_a_reference_removal_written_in_another_way_is_accepted_only_for_the_gam
     first = 'e3e9d35465b1af439fb69f4a6a87a876726dd19a'
     assert rc.commit_problems('battleship_mini', first, False) == []                # a rewording record has nothing to do with removals
     assert any('reference removals were others' in p for p in rc.commit_problems('dobutsu_shogi', old, False, True))
+
+
+def test_a_removal_that_lifts_another_number_of_conditions_is_another_one(nodes, groupings):
+    rows = _rows(nodes, groupings[OURS], OURS)
+    assert rc._lifted(None) == 0 and all(isinstance(r['n_relaxed'], int) for r in rows)
+    rows[0]['n_relaxed'] += 1
+    assert 'not those of the groups' in rc.removal_problems({'setup': SETUP, 'rows': rows}, GAME, OURS, nodes, groupings[OURS])[0]
+
+
+def _older():
+    import importlib.util
+    import os
+    path = os.path.join(os.path.dirname(__file__), '..', '..', 'tools', 'plan', 'v23run', 'older_groups.py')
+    spec = importlib.util.spec_from_file_location('older_groups', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_older_rewording_rows_need_the_comparison_of_the_groups(tmp_path, head, monkeypatch):
+    first = '1fbe3ec'                                       # another grouping code than that of now
+    made = {(first, THEIRS), (head, 'lgref_v23_c3f')}
+    monkeypatch.setattr(rc, '_same_method', lambda commit: commit == head)
+    assert rc.older_problems(str(tmp_path), GAME, made) == []                       # development games are pinned by tests
+    monkeypatch.setattr('lgref.bench.catalog.in_split', lambda split: ())
+    assert 'were not compared' in rc.older_problems(str(tmp_path), GAME, made)[0]
+    path = tmp_path / ('older_%s.json' % GAME)
+    good = {'game': GAME, 'old': first, 'commit': head, 'versions': [THEIRS], 'differ': []}
+    for got, want in ((good, None), (dict(good, differ=[['inline', THEIRS]]), 'are not those of now'), (dict(good, versions=[]), 'are not those of now'),
+                      (dict(good, commit=first), 'other code')):
+        path.write_text(json.dumps(got))
+        found = rc.older_problems(str(tmp_path), GAME, made)
+        assert (not found) if want is None else want in found[0], got
+
+
+def test_the_groups_of_older_versions_are_compared_text_by_text(tmp_path, monkeypatch):
+    older, files = _older(), [str(tmp_path / x) for x in ('texts', 'old', 'result')]
+    monkeypatch.setattr(older, 'OLDER', ('lgref_v2', THEIRS))
+    written = older.texts(GAME, ['inline', 'case_split'])
+    assert set(written) == {'inline', 'case_split', 'as written'} and len(set(written.values())) == 3
+    older._json(files[0], {'game': GAME, 'texts': written})
+    assert older.main(['groups', *files[:2]]) == 0 and older.main(['same', *files]) == 0
+    got = json.loads((tmp_path / 'result').read_text())
+    assert got['differ'] == [] and got['versions'] == ['lgref_v2', THEIRS] and got['game'] == GAME
+    old = older._json(files[1])
+    old['digests']['inline'][THEIRS] = 'x'
+    older._json(files[1], old)
+    assert older.main(['same', *files]) == 1 and json.loads((tmp_path / 'result').read_text())['differ'] == [['inline', THEIRS]]
+    with pytest.raises(ValueError):
+        older.compare(old['digests'], {'inline': {}})

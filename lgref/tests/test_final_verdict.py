@@ -262,3 +262,54 @@ def test_the_verdict_has_three_parts_and_reports_the_rest_beside_it():
     assert "parts['pairs']" not in decided and 'Experiment 1' not in decided
     assert sf.NET_PAIR_VERSIONS == ('V0', 'V1', 'V2.0')
     assert "'verdict_615'" in tail
+
+
+def _score(names, without=()):
+    part = lambda n: {'verdict': 'pending' if n in without else 'strictly better', 'verdict_615': 'pending' if n in without else 'equal', 'losses': {}, 'wins': {}}
+    rem = {m: (2, 1, 0, 0) for m in ('working_first', 'touching', 'touching_cov', 'jaccard', 'edit_jaccard', 'db')}
+    egc = {k: (0, 1, 0, 0) for k in ('K1 working_first', 'K1 touching', 'K2 touching', 'K1 touching_cov', 'K1 db')}
+    return {'verdict': {n: part(n) for n in names}, 'removal': {n: dict(rem) for n in names if n not in without},
+            'egc': None if without else {'scores': {n: dict(egc) for n in names}},
+            'invariance': {n: {'better': 0, 'noise': 17, 'worse': 0, 'worse_cells': {}} for n in names},
+            'pairs': {n: {'right': 3, 'wrong': 1, 'new_wrong': 0, 'lost_right': 0, 'their_right': 3, 'their_wrong': 1} for n in names},
+            'singletons': {n: 0 for n in ['V2.3'] + names}, 'validity': {n: (1, 2) for n in ['V2.3'] + names if n not in without}}
+
+
+def test_a_version_whose_removals_never_ended_is_pending_and_the_others_are_scored():
+    """Review 39: yahtzee and checkers_8x8 lack only V1's removals; the whole game would have been left out."""
+    text = sf.tables({'yahtzee': _score(['V1', 'V2.2'], ['V1']), 'nim': _score(['V1', 'V2.2'])}, ['V1', 'V2.2'])
+    assert '| yahtzee | pending | better |' in text and '| yahtzee | pending | 2/1/0 (0) |' in text
+    assert '| **total** | 2/1/0 (0) | 4/2/0 (0) |' in text                  # V1: one game, V2.2: both
+    assert '| yahtzee | pending | pending |' in text and '| **total** | 0/1/0 (0) | 0/1/0 (0) |' in text       # equal count
+    assert 'pending: yahtzee. The removals of V1 never ended there' in text
+
+
+@pytest.mark.parametrize('game,scored', [('nim', True), ('yahtzee', False)])
+def test_the_removals_that_never_ended_are_not_asked_for(monkeypatch, game, scored):
+    from lgref.bench import run_check
+    monkeypatch.setattr(sf, 'VERSIONS', sf.configure('heldout')[1])
+    assert ('V1' in sf.removal_versions(game)) == scored and 'V2.2' in sf.removal_versions(game)
+    assert run_check.NEVER_ENDED == {'yahtzee': 'lgref', 'checkers_8x8': 'lgref'}
+
+
+def test_the_verdict_against_a_version_without_removals_is_pending(monkeypatch, tmp_path):
+    """The whole scorer on one game, nim standing in for a game where V1's removals never ended."""
+    import json
+    from lgref.bench import run_check
+    monkeypatch.setitem(run_check.NEVER_ENDED, 'nim', 'lgref')
+    monkeypatch.setattr(sf, 'VERSIONS', {'V1': 'lgref', 'V2.2': 'lgref_v22'})
+    monkeypatch.setattr(sf, 'A', 'lgref_v23')
+    monkeypatch.setattr(sf, 'INV_VERSIONS', ('V2.2',))
+    monkeypatch.setattr(sf, 'EXP1_GAMES', ())
+    asked = []
+    monkeypatch.setattr(sf, '_load', lambda path: asked.append(os.path.basename(path)) or {
+        'rows': [{'game': 'nim', 'method': m, 'rewrite': rw, 'f1': 1.0} for m in ('lgref_v23', 'lgref_v22') for names in sf.FAMILIES.values() for rw in names]
+        if path.endswith('inv_nim.json') else [], 'setup': {'nim': {'changes': {}}}})
+    monkeypatch.setattr('lgref.bench.v22_display.rules_of', lambda *a: [])
+    monkeypatch.setattr('lgref.bench.v22_display.validity_by_game', lambda *a: [{'nim': (1, 1)}])
+    monkeypatch.setattr('lgref.bench.removal_touching.score', lambda *a, **k: {'wins': 1, 'ties': 0, 'losses': 0, 'none': 0})
+    group = type('G', (), {'groups': [['a#0', 'b#1']], 'info': {}})()
+    got = sf.score_game(str(tmp_path), 'nim', {m: group for m in ('lgref_v23', 'lgref', 'lgref_v22')}, {0: {'r'}, 1: {'r'}}, {})
+    assert {n: v['verdict'] for n, v in got['verdict'].items()} == {'V1': 'pending', 'V2.2': 'strictly better'}
+    assert sorted(set(asked)) == ['disp_nim_lgref_v22.json', 'disp_nim_lgref_v23.json', 'inv_nim.json']
+    json.dumps(got)

@@ -118,7 +118,7 @@ def main(argv=None):
         pairs = {m: pair_sets(x, labels) for m, x in groups.items()}
         rec = None
         if g not in vd.NO_REMOVAL_GAMES:
-            if all(os.path.exists(os.path.join(a.out, 'disp_%s_%s.json' % (g, m))) for m in groups):
+            if all(os.path.exists(os.path.join(a.out, 'disp_%s_%s.json' % (g, m))) for m in [fv.A, *fv.removal_versions(g).values()]):
                 rec = fv.display_record(a.out, g)
             else:
                 skipped.append(g)
@@ -128,7 +128,7 @@ def main(argv=None):
         if rec:
             removal = {'sizes': rt.reference_sizes(rec, g, sizes.get(g)),
                        'rules': sorted({c['rule'] for c in rec['setup'][g]['changes'].values()}),
-                       'cands': {m: rt.all_candidates(rec, m, g) for m in groups}}
+                       'cands': {m: rt.all_candidates(rec, m, g) for m in [fv.A, *fv.removal_versions(g).values()]}}
         data[g] = (labels, pairs, removal)
 
     def margins(draw=None, share=None):
@@ -138,7 +138,7 @@ def main(argv=None):
             lab = labels if draw is None else noisy(labels, share, random.Random('%s %s %d' % (g, share, draw)))
             st = members(lab)
             for n, m in versions.items():
-                if removal:
+                if removal and m in removal['cands']:
                     o = outcomes(removal['cands'][fv.A], removal['cands'][m], st, removal['sizes'], removal['rules'])
                     out[n][0][g] = list(o.values())
                 out[n][1][g] = pair_margin(pairs[fv.A] - pairs[m], pairs[m] - pairs[fv.A], lab)
