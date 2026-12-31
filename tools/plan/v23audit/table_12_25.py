@@ -553,7 +553,7 @@ ITEMS = [
         '1': s(FORM)}),
     (O, 'WIDELY, ASKING = 3, 6', {
         '3': part2('o_settled'), '6': part2('o_settled')}),
-    (ME, 'pairs = set().union(*(c for c in alike if len(c) == 2))', {
+    (ME, 'pairs = set().union(*(c for c in alike if len(c) == 2 and not c <= set(own)))', {
         '2': s('written twice; three or more equal ones are the sign of conditions pulled out of rules')}),
     (O, 'if len(home) == 1 == len(there) and groups[there[0]] != home[0] and any(', {
         '1': s(ONE)}),

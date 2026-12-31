@@ -176,26 +176,25 @@ Not seen: a turn told through longer chains of names, two separate turns, a turn
 
 ## Rule removal
 
-**On the final code, 0c664446, all 18 development games, seed 0, rules won / lost by V2.3:** 5f116e0 **8 / 0** (tictactoe, nim and othello4 `alternation`, othello4 `game_end`, homestead `woodcutter`, peg_solitaire `ending`,
+**On 0c664446, all 18 development games, seed 0, rules won / lost by V2.3:** 5f116e0 **8 / 0** (tictactoe, nim and othello4 `alternation`, othello4 `game_end`, homestead `woodcutter`, peg_solitaire `ending`,
 `no_retry` in both Kriegspiel games), V2.2 **28 / 2** (lost: homestead `loan`, race_dice `both_dice`), C3F **28 / 1**, 12k **25 / 1** (both `both_dice`), V2.1 60 / 3, V2.0 62 / 14, V1 71 / 8, V0 78 / 11.
 
 What decides the two lost rules (12-30): for `loan` the reference only forbids the two moves, so removing the whole rule counts its stored marks as damage (251,898); V2.2 wins with a fragment of two statements (5,045). A trial
 version whose group was exactly the loan lost it as well. For `both_dice`, 653 effects, V2.2's best removal misses 553 and V2.3's 633, one stray statement each: no version finds the rule.
 
-Five seeds, on the version of 12-29 (8b2ef3b1; seeds 1 to 4 were not repeated since):
+Five seeds, on the final code (only homestead's groups depend on the seed, at 1, 3 and 4):
 
 | against | seed 0 | 1 | 2 | 3 | 4 | 5f116e0 at seed 0 |
 |---|---|---|---|---|---|---|
-| V2.2 | 26 / 3 | 26 / 4 | 25 / 4 | 26 / 3 | 25 / 2 | 20 / 3 |
-| C3F | 26 / 1 | 25 / 2 | 24 / 2 | 25 / 2 | 25 / 1 | 20 / 1 |
-| 12k | 23 / 1 | 22 / 2 | 21 / 2 | 22 / 2 | 22 / 1 | 17 / 1 |
-| V2.1 | 58 / 3 | 58 / 4 | 56 / 4 | 58 / 4 | 56 / 4 | 53 / 3 |
-| V2.0 | 60 / 16 | 60 / 16 | 60 / 16 | 59 / 18 | 60 / 16 | 57 / 17 |
-| V1 | 69 / 8 | 68 / 8 | 69 / 8 | 69 / 8 | 69 / 8 | 65 / 8 |
-| V0 | 77 / 12 | | | | | 73 / 14 |
+| V2.2 | 28 / 2 | 28 / 3 | 27 / 3 | 28 / 2 | 27 / 1 | 20 / 3 |
+| C3F | 28 / 1 | 27 / 2 | 26 / 2 | 27 / 2 | 27 / 1 | 20 / 1 |
+| 12k | 25 / 1 | 24 / 2 | 23 / 2 | 24 / 2 | 24 / 1 | 17 / 1 |
+| V2.1 | 60 / 3 | 60 / 4 | 58 / 4 | 60 / 4 | 58 / 4 | 53 / 3 |
+| V2.0 | 62 / 14 | 62 / 14 | 62 / 14 | 61 / 16 | 62 / 14 | 57 / 17 |
+| V1 | 71 / 8 | 70 / 8 | 71 / 8 | 71 / 8 | 71 / 8 | 65 / 8 |
+| V0 | 78 / 11 | | | | | 73 / 14 |
 
-The rules lost to V2.2, C3F and 12k are the ones lost before: homestead `loan`, race_dice `both_dice`, kriegtictactoe `no_retry`, and at other seeds dropthree `lines`. V2.3's groups depend on the
-seed on homestead only (seeds 1, 3 and 4: what a hired hand adds stands alone instead of with the wood).
+The rules lost to V2.2, C3F and 12k at any seed: homestead `loan`, race_dice `both_dice` and, at seeds 1 to 4, dropthree `lines`.
 
 ## What was tried and refused
 
@@ -234,7 +233,7 @@ The user asked for one more look at everything instead of the freeze. What had n
 
 - **All rewordings on the eight new games**, seed 0, 178 reworded games, agreement of each version with its own groups: V2.3 0.981 (123 exact), 5f116e0 0.976 (110), V2.2 0.912 (40). No crash, no lost statement. One game is less stable than on 28 December, wellbeds 0.965 for 0.980: whether the four
   rules for neighbouring squares join the rules that use them is a close call of the 32 runs, which the seed tips too.
-- **Two rewordings one after the other**, ten development games, 135 pairs (on the version of 12-29, not repeated since): .978 for both versions. The weakest, light_cycles_3p with `case_split` and then `legal_helper`, is .67 in both: four rules, one for each direction, each through a helper, are not folded back.
+- **Two rewordings one after the other**, ten development games, 150 pairs of six forms, repeated on the final code: mean .969 as on 12-29; lowest light_cycles_3p with `case_split` and then `legal_helper`, .65 (.67 on 12-29): four rules, one for each direction, each through a helper, are not folded back. One pair had fallen from 1.0 to .928 (breakthrough, `extract` and `next_helper`) and is repaired.
 - **The older versions on the final code**: 280 cases (8 games, 5 texts, 7 methods), groups and removal candidates the same as with the code of 5f116e0.
 - **Royal Chess, the final 70 groups read as a whole**, by three blind readers who saw no other sorting: marks 8 (Opus), 7 (Sonnet), 5 (Haiku), 59, 55 and 54 groups called clean. Nine groups are mixed for two of the three, none for all: three with a copy of a helper, `legal` shown in the endgame and in the repetition
   rule (an exact tie), two moves that keep a stray rule about remembering captured pieces, that record with the choice of promotion forms, and the boulder's three memories. This is a stricter question than the side-by-side reading below, where 4 of 71 were mixed. The author's own mark, given before the answers and not blind: 8.
@@ -293,7 +292,7 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
 
 ## The final table
 
-One complete run on one commit, 0c664446: 20 rewordings of form, five seeds, and the rewordings by meaning, seed 0. Written by `tools/plan/equivalent/table.py` from
+One complete run on one commit, 0c664446 (the final code, 71190b0d, differs from 0c664446 in one condition, whose outcome is the same on all 2,355 texts of this round): 20 rewordings of form, five seeds, and the rewordings by meaning, seed 0. Written by `tools/plan/equivalent/table.py` from
 `rows.json`. Of the 22 rewordings by meaning, `drop_ranges` finds nothing to do in the development games, so 21 are listed. The last five (`each_value`, `named_does`, `turn_by_action`, `turn_by_noop`, `turn_said`) were
 added on 12-30 after the user had named the forms, and the method was changed for them the same day.
 

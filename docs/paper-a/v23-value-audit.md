@@ -47,7 +47,7 @@ paths V2.3 never uses, 1 never varied (the reference sheets). The measures: 2,99
 paths V2.3 never uses, 1 never varied (the reference sheets). The shares in `turn_records` and `one_state` had been listed as varied before anyone had varied them; found while this
 list was made, and done (`runs/equivalent/README.md`).
 
-**Eleventh update, 2026-12-30.** Audited again at 0c664446, after the steps for memories, turns and Royal Chess's mixed groups: 4,332 items, 332 varied, 3,640 structural, 359 on
+**Eleventh update, 2026-12-30.** Audited again at 71190b0d, after the steps for memories, turns and Royal Chess's mixed groups: 4,332 items, 332 varied, 3,640 structural, 359 on
 paths V2.3 never uses, 1 never varied (the reference sheets). The values of the new steps were varied on the 18 originals, Royal Chess and 521 rewordings of hand-made games, or on ten to twelve development games (`runs/equivalent/README.md`).
 
 **What the first audit's tests missed, found by hand-built games** (`lgref/tests/order_free_games/`,
