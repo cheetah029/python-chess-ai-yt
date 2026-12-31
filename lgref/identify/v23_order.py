@@ -3380,6 +3380,11 @@ def shared_helpers(grouping, nodes):
     return grouping
 
 
+def only_keeps(rule):
+    """`next(F) :- true(F) & ...`: what holds stays, for instance while a player does nothing. Such a rule is no effect of a move (2026-12-31)."""
+    return rule[0] == '<=' and rule[1][0] == 'next' and ('true', rule[1][1]) in rule[2:]
+
+
 def never_kept(forms):
     """{fact: positions of the rules that say it is gone} for the facts that no rule about any fact whatever can set, or None if
     there is no such rule. `next(F) :- true(F) & ~gone(F)` keeps everything but what is gone, and with `gone(control(P)) :-
@@ -3427,7 +3432,7 @@ def turn_rules(nodes):
             elif g[0] not in ('role', 'distinct') and g[0] not in tables:
                 return None
         return asked
-    effects = {m for n in nodes if n.raw[0] == '<=' for m in _moves_asked(n.raw[2:])}
+    effects = {m for n in nodes if n.raw[0] == '<=' and not only_keeps(n.raw) for m in _moves_asked(n.raw[2:])}
     own = {_head_name(g[1]) for n in nodes if n.raw[0] == '<=' for t in n.raw[2:] for g in [t[1] if t[0] == 'not' else t]
            if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2 and g[1][1] in _who(n.raw)}                      # facts that some rule asks of the player it is about
     changes, behind, gone = collections.defaultdict(list), _facts_behind(nodes), never_kept([n.raw for n in nodes])
@@ -3568,6 +3573,9 @@ def turns_by_move(view, nodes=(), handing=()):
         if None in said or not any(x - {'turn'} for x in said):
             continue
         have = {f[1] if isinstance(f, tuple) and len(f) == 2 else None for f in start[name]}
+        dealt = not have                                    # the first turn may come after the cards are dealt (review 38)
+        if dealt:
+            have = {_head(n)[1][1] for n, x in zip(of, said) if 'turn' not in x and _head(n)[1][1] in players}
         theirs = players & proved.get(('fact', name, 2, 1), players)                # not the one who only rolls the dice
         if len(theirs) < 2 or not have <= theirs or len(have) not in (1, len(theirs) - 1):
             continue
@@ -3581,7 +3589,7 @@ def turns_by_move(view, nodes=(), handing=()):
                 found |= more
             return found
         mine, idle, real, known = own(), set(), False, that_need(name)
-        asked = {m for n in view if n.raw[0] == '<=' and n.node_id not in mine for m in _moves_asked(n.raw[2:])}
+        asked = {m for n in view if n.raw[0] == '<=' and n.node_id not in mine and not only_keeps(n.raw) for m in _moves_asked(n.raw[2:])}
         acts = [n for n in legal if _head(n)[1] not in players - theirs and not isinstance(_head(n)[2], str) or _head(n)[2] in asked]
         waits = bool(acts) and all(must_not_wait(n, name) for n in acts)            # the fact names who must wait
         if len(have) != (len(theirs) - 1 if waits else 1):
@@ -3597,10 +3605,45 @@ def turns_by_move(view, nodes=(), handing=()):
             elif not isinstance(head[2], str) or head[2].startswith('?') or head[2] in asked:
                 break                                       # waiting for the dice does nothing either, but is no matter of whose turn it is
         else:
-            if real and (idle or not waits):
+            if real and (idle or not waits and not dealt):
                 go |= idle
                 out[name] = own()
     return out
+
+
+def idle_chance(view, groups, only=False):
+    """What a player who never has a turn may do without any effect, such as tails, or waiting once the dice are rolled, goes to the one
+    group with more than half of that player's other options (review 38): it had stood with the list of the players or with passing.
+    Not if a single rule would be left. `only`: just the statements that would go."""
+    rules = [n.raw for n in view]
+    players, legal = {n.raw[1] for n in view if n.head_kind == 'role' and len(n.raw) == 2}, [n for n in view if n.head_kind == 'legal']
+    asked, proved = {m for r in rules if r[0] == '<=' and not only_keeps(r) for m in _moves_asked(r[2:])}, values_of(rules)
+    turns = [proved.get(('fact', name, 2, 1)) for name in {f for n in legal for f in n.fluents_read}]
+    turns = [t for t in turns if t and len(t) > 1 and t < players]
+    if len(turns) != 1:
+        return set() if only else groups
+    moves = []
+    for who in sorted(players - turns[0]):
+        those = [n for n in legal if _head(n)[1] == who]
+        idle = {n.node_id for n in those if isinstance(_head(n)[2], str) and not _head(n)[2].startswith('?') and _head(n)[2] not in asked}
+        real = {n.node_id for n in those} - idle
+        home = [k for k, g in enumerate(groups) if 2 * len(g & real) > len(real)]
+        if len(home) == 1:
+            moves += [(frozenset(idle & g), home[0]) for k, g in enumerate(groups) if k != home[0] and idle & g]
+    return set().union(*(d for d, _h in moves)) if only else moved(groups, moves, _one_rule(view))
+
+
+def lone_keeps(view, groups):
+    """`next(food(P, N)) :- true(food(P, N)) & does(P, noop)`, alone after "nothing to do" went to the turn, goes to the one group with more than
+    half of the rules that change its fact (review 38)."""
+    rules, moves = {n.node_id: fluent(n) for n in view if n.raw[0] == '<=' and fluent(n)}, []
+    keeps = {n.node_id for n in view if n.node_id in rules and only_keeps(n.raw)}
+    for g in groups:
+        if len(g) == 1 and g <= keeps:
+            others = {s for s, f in rules.items() if f == rules[next(iter(g))]} - keeps
+            home = [k for k, q in enumerate(groups) if 2 * len(q & others) > len(others)]
+            moves += [(g, home[0])] if len(home) == 1 else []
+    return moved(groups, moves, lambda left: False)
 
 
 def turns_apart(view, groups, nodes=(), aside=None):
@@ -3610,11 +3653,24 @@ def turns_apart(view, groups, nodes=(), aside=None):
     every fact. If "nothing to do" had stood with some of the endings, these are now one with the others (`whole_endings`)."""
     groups, one_rule = [frozenset(g) for g in groups], _one_rule(view)
     every = {n.node_id for n in view if n.raw[0] == '<=' and n.raw[1][0] == 'next' and isinstance(n.raw[1][1], str) and n.raw[1][1].startswith('?')}
+    defined, users = {n.node_id for n in view if n.head_kind == 'derived'}, users_in(view)
     for _name, go in sorted(turns_by_move(view, nodes, set(followed(view, aside))).items()):
+        go = frozenset(go)
+        if go in groups:
+            continue
+        chance = idle_chance(view, groups, only=True)      # the dealer's "nothing to do" finds its place afterwards
         left = [g - go for g in groups]
-        if frozenset(go) not in groups and not any(g & go and rest and not rest & every and one_rule(rest) for g, rest in zip(groups, left)):
-            groups = whole_endings(nodes or view, [g for g in left if g] + [frozenset(go)])
-    return groups
+        for g, rest in zip(groups, list(left)):
+            # who has a bonus turn may be needed for more than the turn: alone, that definition goes to its other users (review 38)
+            if rest != g and rest and rest <= defined and one_rule(rest):
+                need = set().union(*(users[s] for s in rest)) - rest - go
+                home = [k for k, q in enumerate(left) if q != rest and 2 * len(q & need) > len(need)]
+                if len(home) == 1:
+                    left[home[0]] |= rest
+                    left[left.index(rest)] = frozenset()
+        if not any(g & go and rest and not rest & every and not rest <= chance and one_rule(rest) for g, rest in zip(groups, left)):
+            groups = [g for g in left if g] + [go]
+    return whole_endings(nodes or view, lone_keeps(view, idle_chance(view, groups)))
 
 
 def join_sets(groups, into):
@@ -3785,7 +3841,9 @@ def players_with_setup(nodes, groups, setup):
     if not setup or not roles:
         return groups, setup
     one_rule = _one_rule(nodes)
-    go = set() if any(one_rule(set(g) - roles) for g in groups if set(g) & roles) else roles
+    defined = {n.node_id for n in nodes if n.head_kind == 'derived'}
+    left = [set(g) - roles for g in groups if set(g) & roles]           # a definition with its helper is no rule left alone (review 38)
+    go = set() if any(one_rule(rest) and not (len(rest) > 1 and rest <= defined) for rest in left) else roles
     return [frozenset(set(g) - go) for g in groups if set(g) - go], type(setup)(set(setup) | go)
 
 
@@ -5063,7 +5121,7 @@ def settled(shown, nodes, twin, handed):
     defs, users = collections.defaultdict(set), collections.defaultdict(set)
     for n in nodes:
         head = n.raw[1] if n.raw[0] == '<=' else n.raw
-        if n.head_kind in ('derived', 'fact'):
+        if n.head_kind in ('derived', 'fact') and _head_name(head) != 'sees':           # what a player is told is a rule, as in `strangers_home`
             defs[_head_name(head)].add(n.node_id)
         for t in n.raw[2:] if n.raw[0] == '<=' else ():
             for c, _no in _calls(t):
@@ -5079,11 +5137,16 @@ def settled(shown, nodes, twin, handed):
     out = [g - alone for g in out] + [frozenset({s}) for s in sorted(alone)]
     alike = {c: (one, *others) for one, others in first.items() for c in (one, *others)}
 
+    def table(name, d):
+        """Facts, also with a rule that turns them round: `near(X, Y) :- near(Y, X)`."""
+        return any(by[s].head_kind == 'fact' for s in d) and all(
+            by[s].head_kind == 'fact' or {c for t in by[s].raw[2:] for c, _no in _calls(t)} == {name} for s in d)
+
     def asking(name, home):
         return sum(bool(g & users[name]) for g in out if g != home)
     for name, d in sorted(defs.items()):
         home = [g for g in out if d < g]
-        if len(d) < 2 or len(home) != 1 or any(by[s].head_kind != 'fact' for s in d) or not users[name] & home[0]:
+        if len(d) < 2 or len(home) != 1 or not table(name, d) or not users[name] & home[0]:
             continue
         rest = home[0] - d
         names = {name_of.get(s) for s in rest}
