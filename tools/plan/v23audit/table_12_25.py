@@ -630,12 +630,22 @@ ITEMS = [
     (O, "if isinstance(t, tuple) and t[0] == 'true' and isinstance(t[1], tuple) and len(t[1]) == 2 and t[1][0] in turns and t[1][1] in one:", {'2': s('a fact with one value')}),
     (O, 'nodes, wide = _turns_alone(nodes, players | {n.raw[2 - k] for name, k in _sides(nodes, players).items() for n in nodes if _head_name(n.raw) == name})', {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
     (O, 'of[goal[2 - sides[goal[0]]]].add(goal[1 + sides[goal[0]]])', {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
-    (O, 'if len({f[1] for f, _a in said} & players) > 1:', {'1': s('more than one player: a turn goes round')}),
+    (O, 'if len(({f[1] for f, _a in said} | first) & players) > 1:', {'1': s('more than one player: a turn goes round')}),
     (O, "view = _turns_alone(view, {n.raw[1] for n in view if n.head_kind == 'role' and len(n.raw) == 2 and isinstance(n.raw[1], str)})[0]", {'2': s('`role(p)`')}),
     (O, "seats = {n.raw[1] for n in view if n.head_kind == 'role' and len(n.raw) == 2 and isinstance(n.raw[1], str)}", {'2': s('`role(p)`')}),
     (O, "turns += [proved.get(('fact', name, 3, k)) for name in {f for n in legal for f in n.fluents_read} for k in (1, 2)]", {'2': s('a fact with two values'), '3': s('a fact with two values')}),
     (O, 'if rest != g and rest and (one_rule(rest) or len(rest - defined) == 1) and not only and any(', {'1': s('a single rule would be left')}),
     (O, 'if len(home) == 1 and reads:', {'1': s(ONE)}),
+    # the repairs after review 45
+    (O, 'if len(g) == 1 and g <= defined and (asked := users[next(iter(g))]):', {'1': s('a group of one statement')}),
+    (O, 'if len(home) > 1 and g <= theirs:', {'1': s('asked in several groups')}),
+    (O, 'if len(home) == 1 and home[0] & ends:', {'1': s(ONE)}),
+    (O, "if n.head_kind == 'fact' and table not in ruled and table not in tables and len({x for row in rows[table] for x in row} & players) > 1:", {'1': s('more than one player: a turn goes round')}),
+    (O, "first = {_head(n)[1][1] for n in nodes if n.raw[0] == 'init' and isinstance(n.raw[1], tuple) and len(n.raw[1]) == 2 and n.raw[1][0] == name}", {'2': s('a fact with one value')}),
+    (O, "if g & go and rest & listed and len(rest - listed) == 1 and _home_of_a_move(rest - listed, view, left, go, name) == 'turn':", {'1': s('a single statement would be left')}),
+    (O, 'elif len(home := [j for j, q in enumerate(left) if j != k and q and q <= beside and all(asking[s] and asking[s] <= left[k] for s in q)]) == 1:', {'1': s(ONE)}),
+    (O, 'if len(here) == 1 and lone:', {'1': s(ONE)}),
+    (O, "return _facts_of_each(forms, {n.raw[2 - sides[_head_name(n.raw)]] for n in said if n.head_kind == 'fact' and _head_name(n.raw) in sides})", {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
 ]
 
 

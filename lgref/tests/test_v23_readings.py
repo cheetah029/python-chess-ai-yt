@@ -659,7 +659,7 @@ def test_two_groups_give_up_nothing_to_do_in_any_order():
             ids = ['s%02d' % i for i in range(len(forms))]
             found = order.join_turns(order.named_nodes(forms, ids), [frozenset(ids[i] for i in groups[k]) for k in (0, 1, 2, 3, *order_of, 7, 8)])
         got.add(frozenset(found))
-    assert got == {frozenset(frozenset('s%02d' % i for i in g) for g in [(0, 1, 7, 8), (2, 3), (4, 5), (6,), (9, 16, 17, 18), (10, 11, 12), (13, 14, 15)])}
+    assert got == {frozenset(frozenset('s%02d' % i for i in g) for g in [(0, 1, 6, 7, 8), (2, 3), (4, 5), (9, 16, 17, 18), (10, 11, 12), (13, 14, 15)])}     # "take", which only needs the turn, goes with it (review 45)
 
 
 @pytest.mark.parametrize('move', ['legal(P,wave) :- role(P)', 'legal(P,sleep) :- role(P) & true(night) & true(bed(P))', 'legal(P,chant) :- role(P) & true(wizard(P))'])

@@ -421,7 +421,7 @@ AMENDMENT = {
         record=EQUIVALENT, limits='on the development games .7 is a little better than .85; .85 keeps three groups of Royal '
         'Chess that three of three blind readers preferred'),
     'choice:o_equivalent_readings': _d(
-        V, ((O, 'fold_values'), (O, 'named_denials'), (O, 'without_sure_ranges'), (O, 'players_facts'), (O, 'understood')),
+        V, ((O, 'fold_values'), (O, 'named_denials'), (O, 'without_sure_ranges'), (O, 'players_facts'), (O, '_facts_of_each'), (O, 'understood')),
         'rules that provably say the same in another way are read as one: a rule for one value and for all others, a helper that '
         'only names a denial, a condition that repeats what a variable can be, a fact for each player',
         ['as they are written (until 2026-12-29)', 'without the limit FEW (Royal Chess: 8 rules changed 15 of 72 groups)'],
@@ -470,7 +470,7 @@ AMENDMENT = {
         ['only written for each of two players (until 2026-12-29)', 'by where the rules stand (review 25: joined fire with selling)',
          'also moves that some rule asks for (review 26: digging torn from the gold)', 'the table of the players goes to the turn change (refused: '
          'its place would depend on the wording)', '"nothing to do" stays if a single rule, or a single statement, would be left (reviews 27, 28: torn from the turn)',
-         'a rule left alone follows any definition it asks (review 29: a name decided)', 'only a fact that names one player and nothing else (review 43: sides, a second value)', 'a side for every player, also chance (review 44: torn in 78 of 83 random games with teams and chance)', 'the turn rules left out of the sorting (nim: agreement with its sheet .590 -> .528)',
+         'a rule left alone follows any definition it asks (review 29: a name decided)', 'only a fact that names one player and nothing else (review 43: sides, a second value)', 'a side for every player, also chance (review 44: torn in 78 of 83 random games with teams and chance)', 'the turn stays torn if any move would be left alone (review 45: torn in 51 of 76 random games whose turn goes round once)', 'a fact that names who waits, where the turn just passes (review 45: the same text, but for the names, as digging while the other has the turn, review 26)', 'the turn rules left out of the sorting (nim: agreement with its sheet .590 -> .528)',
          'a second sorting without the turn for what is left (.698 against .742 on random games with known rules)'],
         record=EQUIVALENT, limits='of the development originals only othello4 is grouped differently; a turn told through longer chains of names, by a counter or stage that names no player, or by two facts together is not always seen'),
     'choice:o_turn_by_table': _d(
@@ -529,7 +529,7 @@ AMENDMENT = {
         ['only before the helpers have found their places (drop_shogi_mini `inline` -.018)', 'facts noted for the endings go along (two rules lost at the removal)', 'a definition beside the last rule counted as a second one (light_cycles_3p `named_not` -.052)'],
         record=EQUIVALENT, limits='the user decided that endings are joined'),
     'choice:o_endings_meet': _d(
-        V, ((O, 'endings_meet'),),
+        V, ((O, 'endings_meet'), (O, 'lone_reason')),
         'endings that stand with what they ask ("the pile is empty" with taking) go to the endings; not the ending a clock brings, nor if a single rule would be left; a name for others is no rule',
         ['leave them (apart in 147 of 500 random games; 0 with it)', 'also from a clock (payoff of montyhall and scoring of peg_solitaire lost at the removal)',
          'a clock seen only as it is written (montyhall -.05 in four wordings)', 'the whole group of a clock left (28 of 90 random games with a clock)',
