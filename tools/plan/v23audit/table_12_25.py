@@ -533,9 +533,9 @@ ITEMS = [
         '2': s(FORM)}),
     (O, "theirs = players & proved.get(('fact', name, 2, 1), players)", {
         '1': s(FORM), '2': s(FORM)}),
-    (O, 'if len(theirs) < 2 or not have <= theirs or len(have) not in (1, len(theirs) - 1):', {
+    (O, 'if len(who) < 2 or not have <= who or len(have) not in (1, len(who) - 1):', {
         '2': s('two players at least: a single one has no turn; one has it, or all but one')}),
-    (O, 'if len(have) != (len(theirs) - 1 if waits else 1) or unsaid and waits:', {
+    (O, 'if len(have) != (len(who) - 1 if waits else 1) or unsaid and waits:', {
         '1': s('one player has the turn')}),
     (O, "if not players or not legal or any(f[0] != '<=' or len(f[1]) != 3 for f in legal) or not any(", {
         '3': s(FORM)}),
@@ -605,16 +605,13 @@ ITEMS = [
     (O, 'if len(of) == 1 and isinstance(of[0], tuple) and len(of[0]) == 3 and sum(x in players for x in of[0][1:]) == 1:', {'1': s('holds once at the start, and one of the two is a player'), '3': s(FORM)}),
     (O, 'where[name] = 1 if of[0][1] in players else 2', {'1': s(FORM), '2': s(FORM)}),
     (O, "if term[0] in ('true', 'next', 'init') and len(term) == 2 and isinstance(term[1], tuple) and term[1][0] in where and len(term[1]) == 3:", {'2': s(FORM), '3': s(FORM)}),
-    (O, 'sides = {name: k for name, of in rows.items() for k in (0, 1) if name not in ruled and all(len(row) == 2 for row in of)', {'1': s('the two columns of a table of two, `side(P, T)`: a form'), '2': s('the two columns of a table of two, `side(P, T)`: a form')}),
-    (O, 'and len({row[1 - k] for row in of}) > 1}', {'1': s('two sides at least: with one there is no turn')}),
-    (O, 'of[goal[2 - sides[goal[0]]]] = goal[1 + sides[goal[0]]]', {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
     (O, "elif (sides or name in wide) and g[0] not in inside and len(g) == 2 and len(defined[g[0]]) == 1 and defined[g[0]][0][0] == '<=' \\", {'1': s('a name defined once'), '2': s(FORM)}),
     (O, 'if len(asked) == 2 and not here & of - {s} and len(home) == 1 and of - {s} <= home[0] \\', {'1': s(ONE), '2': s('the step is about rules that ask two moves')}),
     (O, 'and sum(bool(allow[m] & here) for m in asked) == 1 and any(allow[m] <= home[0] for m in asked):', {'1': s('it stands with one of the two')}),
     (O, 'alone = {next(iter(g)) for g in groups if len(g) == 1 and g <= set(by)}', {'1': s('a group of one statement')}),
     (O, 'if len(pair) == 1:', {'1': s(ONE)}),
     (O, 'if len({rules[s] for s in g & keeps}) > 1 and g <= keeps:', {'1': s('two facts at least')}),
-    (O, 'if all(len(home[s]) == 1 and sets[s] <= home[s][0] for s in g):', {'1': s(ONE)}),
+    (O, 'if len({rules[s] for s in bare}) < 2 and all(len(home[s]) == 1 and sets[s] <= home[s][0] for s in g - bare):', {'2': s('one fact that nothing sets; of two there is no telling'), '1': s(ONE)}),
     (O, 'if g not in groups or not others or len(home) != 1 or home[0] == g or not others <= home[0]:', {'1': s(ONE)}),
     (O, 'if len(where) == 1 and asked:', {'1': s(ONE)}),
     (O, 'elif not any(g & passes for g in alone) and idle and sum(bool(g & passes) for g in groups) == 1 and not any(g >= both for g in groups):', {'1': s(ONE)}),
@@ -622,6 +619,23 @@ ITEMS = [
     (O, 'stage = len(asked) == len(start) == 1 and not _atoms_in(start[0], set()) & players', {'1': s('one fact for the whole game: a stage')}),
     (O, 'if stage and len(home) == 1:', {'1': s(ONE)}),
     (O, 'beside, used, made = (collections.defaultdict(collections.Counter) for _k in range(3))', {'3': s('three counters')}),
+    # the repairs after review 44
+    (O, 'return {name: k for name, of in rows.items() for k in (0, 1) if name not in ruled and all(len(row) == 2 for row in of)', {'1': s('the two columns of a table of two, `side(P, T)`: a form'), '2': s('the two columns of a table of two, `side(P, T)`: a form')}),
+    (O, 'and len({row[k] for row in of}) == len(of) > 1 and players - apart <= {row[k] for row in of} <= players', {'1': s('two players on a side at least')}),
+    (O, 'and not {row[1 - k] for row in of} & players and len({row[1 - k] for row in of}) > 1}', {'1': s('two sides at least: with one there is no turn')}),
+    (O, "on = {n.raw[2 - sides[_head_name(n.raw)]] for n in nodes if n.head_kind == 'fact' and _head_name(n.raw) in sides}", {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
+    (O, "turns = {_head(n)[1][0] for n in nodes if n.raw[0] == 'init' and isinstance(n.raw[1], tuple) and len(n.raw[1]) == 2 and n.raw[1][1] in on}", {'2': s('a fact with one value')}),
+    (O, 'of[g[2 - sides[g[0]]]].add(g[1 + sides[g[0]]])', {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
+    (O, 'one = {side: min(who & set(head) if len(who) > 1 else who) for side, who in of.items() if len(who) == 1 or len(who & set(head)) == 1}', {'1': s('of two players on one side, the one the statement is about')}),
+    (O, "if isinstance(t, tuple) and t[0] == 'true' and isinstance(t[1], tuple) and len(t[1]) == 2 and t[1][0] in turns and t[1][1] in one:", {'2': s('a fact with one value')}),
+    (O, 'nodes, wide = _turns_alone(nodes, players | {n.raw[2 - k] for name, k in _sides(nodes, players).items() for n in nodes if _head_name(n.raw) == name})', {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
+    (O, 'of[goal[2 - sides[goal[0]]]].add(goal[1 + sides[goal[0]]])', {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
+    (O, 'if len({f[1] for f, _a in said} & players) > 1:', {'1': s('more than one player: a turn goes round')}),
+    (O, "view = _turns_alone(view, {n.raw[1] for n in view if n.head_kind == 'role' and len(n.raw) == 2 and isinstance(n.raw[1], str)})[0]", {'2': s('`role(p)`')}),
+    (O, "seats = {n.raw[1] for n in view if n.head_kind == 'role' and len(n.raw) == 2 and isinstance(n.raw[1], str)}", {'2': s('`role(p)`')}),
+    (O, "turns += [proved.get(('fact', name, 3, k)) for name in {f for n in legal for f in n.fluents_read} for k in (1, 2)]", {'2': s('a fact with two values'), '3': s('a fact with two values')}),
+    (O, 'if rest != g and rest and (one_rule(rest) or len(rest - defined) == 1) and not only and any(', {'1': s('a single rule would be left')}),
+    (O, 'if len(home) == 1 and reads:', {'1': s(ONE)}),
 ]
 
 

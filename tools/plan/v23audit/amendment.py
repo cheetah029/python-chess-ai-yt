@@ -463,15 +463,16 @@ AMENDMENT = {
         ['no limit (Royal Chess, turn rules as cases: a group of 52)'], record=EQUIVALENT,
         limits='no development original reaches it'),
     'choice:o_turn_rules': _d(
-        V, ((O, 'turn_rules'), (O, 'join_turns'), (O, '_moves_asked'), (O, '_reads_legal'), (O, '_who'), (O, '_moves_apart'), (O, 'join_sets'), (O, 'followed')),
+        V, ((O, 'turn_rules'), (O, 'join_turns'), (O, '_moves_asked'), (O, '_reads_legal'), (O, '_who'), (O, '_moves_apart'), (O, 'join_sets'), (O, 'followed'),
+            (O, '_sides'), (O, '_of_the_player'), (O, '_turns_alone'), (O, '_Said'), (O, 'idle_chance'), (O, 'lone_keeps'), (O, '_home_of_what_lasts')),
         'that the turn passes and that the others have nothing to do meanwhile is one rule, recognised by what its rules say, for any number of players; '
         'what had been drawn to it goes to the one group with a definition it cannot do without, or that changes a fact it reads, or stands alone',
         ['only written for each of two players (until 2026-12-29)', 'by where the rules stand (review 25: joined fire with selling)',
          'also moves that some rule asks for (review 26: digging torn from the gold)', 'the table of the players goes to the turn change (refused: '
          'its place would depend on the wording)', '"nothing to do" stays if a single rule, or a single statement, would be left (reviews 27, 28: torn from the turn)',
-         'a rule left alone follows any definition it asks (review 29: a name decided)', 'only a fact that names one player and nothing else (review 43: sides, a second value)', 'the turn rules left out of the sorting (nim: agreement with its sheet .590 -> .528)',
+         'a rule left alone follows any definition it asks (review 29: a name decided)', 'only a fact that names one player and nothing else (review 43: sides, a second value)', 'a side for every player, also chance (review 44: torn in 78 of 83 random games with teams and chance)', 'the turn rules left out of the sorting (nim: agreement with its sheet .590 -> .528)',
          'a second sorting without the turn for what is left (.698 against .742 on random games with known rules)'],
-        record=EQUIVALENT, limits='of the development originals only othello4 is grouped differently; a turn told through longer chains of names is not seen'),
+        record=EQUIVALENT, limits='of the development originals only othello4 is grouped differently; a turn told through longer chains of names, by a counter or stage that names no player, or by two facts together is not always seen'),
     'choice:o_turn_by_table': _d(
         V, ((O, 'opponents'), (O, 'one_has_the_turn'), (O, 'turn_by_table')),
         'with two players of whom provably exactly one has the turn, "not P\'s turn" is read as "the other player\'s turn"',
