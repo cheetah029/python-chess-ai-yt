@@ -531,12 +531,12 @@ AMENDMENT = {
         ['only before the helpers have found their places (drop_shogi_mini `inline` -.018)', 'facts noted for the endings go along (two rules lost at the removal)', 'a definition beside the last rule counted as a second one (light_cycles_3p `named_not` -.052)'],
         record=EQUIVALENT, limits='the user decided that endings are joined'),
     'choice:o_endings_meet': _d(
-        V, ((O, 'endings_meet'), (O, 'lone_reason'), (O, 'rests_apart'), (O, 'reasons_join'), (O, '_asks_a_move')),
+        V, ((O, 'endings_meet'), (O, 'lone_reason'), (O, 'rests_apart'), (O, 'reasons_join'), (O, '_asks_a_move'), (O, 'endings_leave')),
         'endings that stand with what they ask ("the pile is empty" with taking) go to the endings; not the ending a clock brings, nor if a single rule would be left; a name for others is no rule',
         ['leave them (apart in 147 of 500 random games; 0 with it)', 'also from a clock (payoff of montyhall and scoring of peg_solitaire lost at the removal)',
          'a clock seen only as it is written (montyhall -.05 in four wordings)', 'the whole group of a clock left (28 of 90 random games with a clock)',
          'endings that all stood with a clock parted too (review 43: 169 of 700 random games in two groups instead of one)',
-         'a name for others counted as a rule (light_cycles_3p `named_not` -.052)', 'a reason goes to the endings only if it stands alone (review 47: 4 of 60 ordinary games)', 'also a reason that asks a definition which stays (review 47: dobutsu_shogi and drop_shogi_mini change: a repeated position is told by the rule that says what a position is)'],
+         'a name for others counted as a rule (light_cycles_3p `named_not` -.052)', 'endings stay with a move they stood with once the turn has left (review 50: a goose game, 5 of 9 wordings)', 'a reason goes to the endings only if it stands alone (review 47: 4 of 60 ordinary games)', 'also a reason that asks a definition which stays (review 47: dobutsu_shogi and drop_shogi_mini change: a repeated position is told by the rule that says what a position is)'],
         record=EQUIVALENT, limits='the user decided that endings are joined; changes no development original'),
     'choice:o_keeps_home': _d(
         V, ((O, 'keeps_home'), (O, 'nobody_alone')),
@@ -560,7 +560,7 @@ AMENDMENT = {
     'choice:o_without_wrappers': _d(
         V, ((O, 'without_wrappers'),),
         'a name that wraps every value in a place of the whole game, `control(is(ann))`, is not read; a term without variables, `p(ann)`, is a name',
-        ['read as written (review 48: the turn torn in 15 of 59 and 19 of 60 games written so)', 'take the wrapper off first, also where the value never stands bare (two games: one player under two names)',
+        ['read as written (review 48: the turn torn in 15 of 59 and 19 of 60 games written so)', 'take the wrapper off first, always or only where the value stands bare too (two games, and 4 of 32 with players `player(1)`: one player under two names)',
          'a fact and a relation of one name taken for one thing (tricks_mini written with terms)'], record=EQUIVALENT, limits='no development game and no rule of Royal Chess has such a name'),
     'choice:o_won_as_it_ends': _d(
         V, ((O, 'won_as_it_ends'), (O, '_condition')),

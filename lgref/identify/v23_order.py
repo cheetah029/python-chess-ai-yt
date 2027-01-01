@@ -455,7 +455,7 @@ def _rename(term, names):
 def without_wrappers(forms):
     """`forms` without names that only wrap a value (review 48): `control(is(ann))` is `control(ann)` if every term in that place, in the whole game, is an
     `is(...)`; and a player's `p(ann)` is a name of its own, `role(p(ann))`, if no `p(...)` has a variable. Nothing in the game can then ask about the wrapper, so
-    it is the same game. Other terms without a variable stay: `rook(white)` beside `rook(black)` is one rule written for two players (review 49). The second goes first where the value never stands bare, as the two would else become different names. The same `forms` if there is none."""
+    it is the same game. Other terms without a variable stay: `rook(white)` beside `rook(black)` is one rule written for two players (review 49). The second goes first: `control(p(1))` read as `control(1)` would else be another name than the player `p(1)`, where a square is 1 too (review 50). The same `forms` if there is none."""
     def whole(term, kinds):
         """The variables that stand for a whole fact or a whole move in `term`."""
         if isinstance(term, str):
@@ -511,10 +511,8 @@ def without_wrappers(forms):
                  and at[2] + wrap[1] - 2 not in sizes[None if at[0] == 'None' else at[0], at[1]] - {at[2]}}
         players = {f[1][0] for f in forms if f[0] == 'role' and not isinstance(f[1], str)}
         atoms = {name for name in players if asked[name] == {False} and name not in heads}
-        alone = {name for name in atoms if not any(name in of and of != {name} for of in parents.values())}      # `ann` stands only in `p(ann)`
         if not strip and not atoms:
             return forms
-        atoms = alone or (set() if strip else atoms)
         where = None if atoms else min(strip)               # one place at a time: a wrapper may be inside another
 
         def argument(term):
@@ -4283,6 +4281,26 @@ def _endings_apart(view, g, one_rule):
     return [frozenset(ends), frozenset(rest)]
 
 
+def endings_leave(nodes, groups):
+    """A group with when the game ends AND who wins, that also holds a rule asking what was moved, is [endings, the rest] (review 50): the goose game,
+    where whose turn it is, the well and the score all ask who the other player is. With the endings go the definitions that only they use, and the tables
+    they ask. Not if either would be a single rule."""
+    by, users, one_rule, out = {n.node_id: n for n in nodes}, users_in(nodes), _one_rule(nodes), []
+    for g in groups:
+        ends = {s for s in g if by[s].head_kind in ('terminal', 'goal')}
+        if len({by[s].head_kind for s in ends}) == 2 and any(_moves_asked(by[s].raw[2:]) for s in g - ends if by[s].raw[0] == '<='):
+            while more := {s for s in g - ends if by[s].head_kind == 'derived' and users[s] and users[s] <= ends}:
+                ends |= more
+            lists = {s for s in g if by[s].head_kind in ('fact', 'role')}
+            ends |= {s for s in lists if users[s] & ends}
+            rest = g - ends
+            if not one_rule(ends - lists) and rest - lists and not one_rule(rest - lists):
+                out += [frozenset(ends), frozenset(rest)]
+                continue
+        out.append(frozenset(g))
+    return out
+
+
 def permissions_home(view, nodes, groups, turn, handing=()):
     """"Chance may make a patient worse", left with a move that has nothing to do with it, goes to the one group with more than half of the rules that
     ask it, if that group only says what moves bring and allows none (review 48). That player's options without effect go along; what stays of the same
@@ -4425,7 +4443,7 @@ def turns_apart(view, groups, nodes=(), aside=None):
     groups = whole_endings(nodes or view, lone_keeps(view, permissions_home(view, nodes or view, idle_chance(view, groups, False, nodes, handing), waits, handing)))
     groups = endings_meet(nodes or view, won_as_it_ends(nodes or view, nobody_alone(view, keeps_home(view, nodes or view, groups), nodes or view)), view)
     groups = reasons_join(nodes or view, lone_reason(nodes or view, rests_apart([n for n in view if n.node_id not in handing], nodes or view, groups)), view)
-    return two_moves(view, nodes or view, tables_leave(nodes or view, groups))
+    return two_moves(view, nodes or view, tables_leave(nodes or view, endings_leave(nodes or view, groups)))
 
 
 def two_moves(view, nodes, groups):

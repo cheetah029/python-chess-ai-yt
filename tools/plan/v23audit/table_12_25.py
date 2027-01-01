@@ -659,6 +659,7 @@ ITEMS = [
     (O, 'for k, g in enumerate(f[2:], 2):', {'2': s('the conditions of `<= head conditions` begin at place 2')}),
     (O, 'if all(x and x[0] for x in each) and len({x[1] for x in each}) == 1:', {'1': s(ONE)}),
     # the repairs after review 48
+    (O, "if len({by[s].head_kind for s in ends}) == 2 and any(_moves_asked(by[s].raw[2:]) for s in g - ends if by[s].raw[0] == '<='):", {'2': s('both kinds: when the game ends, and who wins')}),
     (O, 'places, sizes, asked, parents = (collections.defaultdict(set) for _k in range(4))', {'4': s('four tables')}),
     (O, 'for k, x in enumerate(term[1:], 1):', {'1': s('the arguments of `(name, ...)` begin at place 1')}),
     (O, 'places[(str(at[0]), at[1], len(term), k)].add((x[0], len(x)) if isinstance(x, tuple) and len(x) > 1 else None)', {'1': s('a name with arguments')}),
