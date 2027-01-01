@@ -666,9 +666,9 @@ ITEMS = [
     (O, 'home = [j for j, q in enumerate(groups) if 2 * len(q & does) > len(does) and not q & allowed]', {'2': same48()}),
     (O, 'to |= {s: home[0] for s in of & g - turn if len(home) == 1 and player(s) not in here}', {'1': s(ONE)}),
     (O, 'if len(who) == 1 and None not in who:', {'1': s(ONE)}),
-    (O, 'if len(homes) != 1 or not rest <= keeps or len(facts) != 1 or 2 * len(groups[min(homes)] & of) <= len(of):', {'1': s(ONE), '2': same48()}),
+    (O, 'if len(homes) != 1 or not told <= keeps or len(facts) != 1 or 2 * len(groups[min(homes)] & of) <= len(of):', {'1': s(ONE), '2': same48()}),
     (O, 'home = [k for k, g in enumerate(groups) if 2 * len(g & others) > len(others)]', {'2': same48()}),
-    (O, 'if len(at) == len(home) == 1 and not groups[at[0]] & others and groups[at[0]] - listed - allowed:', {'1': s(ONE)}),
+    (O, 'if at and len(home) == 1 and not any(groups[k] & others for k in at) and all(groups[k] - listed - allowed for k in at):', {'1': s(ONE)}),
     # the repairs after review 46
     (O, "if len(allow) != 1 or any(n.head_kind not in ('legal', 'derived', 'fact') for n in rules):", {'1': s('one rule that allows a move')}),
     (O, 'home = most if len(most) == 1 else []', {'1': s(ONE)}),

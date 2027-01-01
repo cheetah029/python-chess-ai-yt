@@ -228,8 +228,8 @@ preferred in 6, 6 and 5 of 10 changed places, four lost to all three and repaire
 round 4, 4 and 3 of 4. Haiku prefers Royal Chess's old endgame groups in both rounds. In Opus's second packet the new
 grouping happened to be B in all six items; the other packets were mixed.
 
-**Reviews 38 to 47 (12-30 to 01-01) did find serious faults, and review 48 only moderate ones**, in games of kinds that the earlier ones had not written: bonus turns, turns after a phase, turns of a side, clocks, remembered facts, turns after a deal or a toss (reviews 46 and 47, which also found a crash each). Each fault is repaired with the
-reviewer's game as a test, or listed under "Known limits" (M192 to M203 in the list of decisions). None of them changed a group of Royal Chess, and few a development game.
+**Reviews 38 to 47 (12-30 to 01-01) did find serious faults, and reviews 48 and 49 only moderate ones**, in games of kinds that the earlier ones had not written: bonus turns, turns after a phase, turns of a side, clocks, remembered facts, turns after a deal or a toss (reviews 46 and 47, which also found a crash each). Each fault is repaired with the
+reviewer's game as a test, or listed under "Known limits" (M192 to M204 in the list of decisions). None of them changed a group of Royal Chess, and few a development game.
 
 **All of Royal Chess read again** (12-29; three readers, whole groupings side by side, X and Y drawn per reader): 3 of 3 prefer the new version to 5f116e0 (marks 7, 8, 7 against 6,
 6, 5). Groups called mixed by two or three: 4 of 71 against 11 of 72. The fourth, the knight's move with what makes it invulnerable, was repaired after that (`one_state`; a short round, 3 of 3 for it, no group
@@ -301,6 +301,8 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
 - Three shares came with the repairs after review 46 (where "unlucky", "the piece stays" and facts that only stay go) and were varied together (any, more than half, all): the same groups in 18 originals, 85 hand-made texts, 240 random games and 94 games of the review; one reworded game, for which one of them was made, needs "more than half".
 - In `players_with_setup`, the share of a move's effects that a group must hold to get its permission back was varied (any, more than half, all): the same groups in 18 originals, 85 hand-made texts and 200 random games.
 - Permissions of moves that have nothing to do with each other can stand in one group where each has little else (attack, roll and rest: 3 of the 52 games of review 44).
+- In games in which two sides act at once (5 of the 45 ordinary games of review 49): what allows a move can stand apart from what it brings, with another move of the same player or beside the one rule that says what stays during it (3 of 45); a move told through a definition that another move's rule denies, or scoring that depends on a shot and on chance, can come out in three groups (1 of 45 each); "push" can stand with "brace" that prevents it, and "go" with "leave" where the rule for going also says that the player does not leave (1 of 45 each).
+- "The tackler may tackle", a permission without a condition, can be shown with the other player's moves besides its own group, and "nothing to do if no move is left", told by a definition, can stand with a move of the other player (1 of 45 each).
 - When the turn ends, told by two rules ("he stops, or throws a farkle"), can be in two groups, each half with its move, if more asks it than the turn (1 of the 60 games of review 48); so it is in race_dice itself. The turn change and "nothing to do" are whole.
 - Two numbers that are kept alike, `outs(N)` and `runs(N)`, are read as one fact with two values and share a group (1 of 206 hand-written games): this keeps `count(outs, N)` alike.
 - A table of neighbours under a second name can part "has it" from grabbing (review 40, rare).
