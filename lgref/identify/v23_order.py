@@ -2279,7 +2279,7 @@ def endings_meet(nodes, groups, view=()):
     effects = effect_moves([n.raw for n in seen.values()])
     pure += [g for g in groups if g & ends and len(rest := g - ends - own - listed) == 1 and g not in pure and all(
         by[s].head_kind == 'legal' and isinstance(_head(by[s])[2], str) and _head(by[s])[2] not in effects for s in rest)]     # "all may always wait" does not keep the endings apart (review 42)
-    go, send, parted = {}, {}, False
+    go, send = {}, {}
     for g in groups:
         if g & ends and g not in pure:
             rest = g - ends - own
@@ -2306,8 +2306,7 @@ def endings_meet(nodes, groups, view=()):
                     stay |= more
                 if g - stay & ends and not one_rule(stay - listed):
                     go[g] = g - stay
-                    parted = parted or not one_rule(g - stay - listed)          # also if all endings stood with the clock
-    if len(pure) + len(go) < 2 and not parted or not pure and not parted:
+    if len(pure) + len(go) < 2 or not pure:                 # endings that all stand with the clock stay one group (review 43)
         return groups
     return join_sets([g for g in groups if g not in pure and g not in go] + [g - part for g, part in go.items() if g - part]
                      + [frozenset().union(*pure, *go.values())], send)
@@ -3543,6 +3542,34 @@ def never_kept(forms):
     return out
 
 
+def _turns_alone(nodes, players):
+    """(the statements with `control(P, K)`, whose turn it is and the how many-th move, read as `control(P)`, the names of such facts) (review 43): the
+    fact has two arguments, one of them a player, and holds once at the start."""
+    start, where = collections.defaultdict(list), {}
+    for n in nodes:
+        if _head_name(n.raw) == 'init':
+            fact = _head(n)[1]
+            start[_head_name(fact)].append(fact if n.raw[0] == 'init' else None)
+    for name, of in sorted(start.items()):
+        if len(of) == 1 and isinstance(of[0], tuple) and len(of[0]) == 3 and sum(x in players for x in of[0][1:]) == 1:
+            where[name] = 1 if of[0][1] in players else 2
+
+    def said(term):
+        if isinstance(term, str):
+            return term
+        if term[0] in ('true', 'next', 'init') and len(term) == 2 and isinstance(term[1], tuple) and term[1][0] in where and len(term[1]) == 3:
+            return term[0], (term[1][0], term[1][where[term[1][0]]])
+        return tuple(map(said, term))
+    return ([_Said(n, said(n.raw)) for n in nodes] if where else nodes), set(where)
+
+
+class _Said:
+    """A statement read with another text."""
+
+    def __init__(self, node, raw):
+        self.node_id, self.raw, self.head_kind = node.node_id, raw, node.head_kind
+
+
 def turn_rules(nodes):
     """{fact: (ids of the rules that pass it on, ids of the rules that let a player do nothing without it, ids of the rules that
     let a player who has it make a move and say no more, or that note who has it or what he does, and are no company either)} for each fact that says
@@ -3552,21 +3579,37 @@ def turn_rules(nodes):
     `legal` rule for a move without arguments that no rule asks for, which reads the same and does not ask that the player has the
     turn. A turn that is told through helpers is seen only in the rules as they are understood."""
     players = {n.raw[1] for n in nodes if n.head_kind == 'role' and len(n.raw) == 2 and isinstance(n.raw[1], str)}
+    nodes, wide = _turns_alone(nodes, players)
     rows, ruled = collections.defaultdict(list), {_head_name(n.raw) for n in nodes if n.raw[0] == '<='}
     for n in nodes:
         if n.head_kind == 'fact' and isinstance(n.raw, tuple):
             rows[_head_name(n.raw)].append(n.raw[1:])
-    tables = {name for name, of in rows.items() if name not in ruled and all(x in players for row in of for x in row)}
+    # `side(P, T)`: each player is on one side, with others; "it is the turn of the side of P" is "it is the turn of P" (review 43)
+    sides = {name: k for name, of in rows.items() for k in (0, 1) if name not in ruled and all(len(row) == 2 for row in of)
+             and len(players) == len(of) and {row[k] for row in of} == players and not {row[1 - k] for row in of} & players
+             and len({row[1 - k] for row in of}) > 1}
+    on = {row[1 - sides[name]] for name in sides for row in rows[name]}
+    tables = {name for name, of in rows.items() if name not in ruled and (all(x in players for row in of for x in row) or on and all(x in on for row in of for x in row))}
+    defined = collections.defaultdict(list)
+    for n in nodes:
+        if n.head_kind == 'derived':
+            defined[_head_name(n.raw)].append(n.raw)
 
-    def about(body, name):
+    def about(body, name, inside=()):
         """The terms whose turn the conditions ask, [(term, denied)], or None if they ask anything else."""
-        asked = []
+        asked, of = [], {}
+        for goal in body:
+            if goal[0] in sides:
+                of[goal[2 - sides[goal[0]]]] = goal[1 + sides[goal[0]]]
         for goal in body:
             no = goal[0] == 'not'
             g = goal[1] if no else goal
             if g[0] == 'true' and isinstance(g[1], tuple) and g[1][0] == name and len(g[1]) == 2:
-                asked.append((g[1][1], no))
-            elif g[0] not in ('role', 'distinct') and g[0] not in tables:
+                asked.append((of.get(g[1][1], g[1][1]), no))
+            elif (sides or name in wide) and g[0] not in inside and len(g) == 2 and len(defined[g[0]]) == 1 and defined[g[0]][0][0] == '<=' \
+                    and about(defined[g[0]][0][2:], name, (*inside, g[0])) == [(defined[g[0]][0][1][1], False)]:
+                asked.append((g[1], no))                    # `active(P) :- true(control(T)) & side(P, T)`
+            elif g[0] not in ('role', 'distinct') and g[0] not in tables and g[0] not in sides and not (name in wide and rows[g[0]] and g[0] not in ruled):
                 return None
         return asked
     effects = effect_moves([n.raw for n in nodes])
@@ -3583,12 +3626,12 @@ def turn_rules(nodes):
         said = [(n.raw[1][1], about(n.raw[2:], name)) for n in rules]
         if not all(isinstance(f, tuple) and len(f) == 2 and asked for f, asked in said):
             continue
-        named = {x for n in rules for g in n.raw[2:] for t in [g[1] if g[0] == 'not' else g] if t[0] == 'role' or t[0] in tables
-                 for x in t[1:]} | players
+        named = {x for n in rules for g in n.raw[2:] for t in [g[1] if g[0] == 'not' else g] if t[0] == 'role' or t[0] in tables or name in wide and rows[t[0]] and t[0] not in ruled
+                 for x in t[1:]} | players | on
         if name in own:                                     # the bank too, if its turn passes on; not the colours of a light
             named |= {x for _f, asked in said for x, no in asked if not (no or x.startswith('?'))}
         if not all(f[1] in named or (f[1], False) in asked for f, asked in said) \
-                or not any(f[1] in players or f[1].startswith('?') and f[1] in named for f, _a in said):
+                or not any(f[1] in players | on or f[1].startswith('?') and f[1] in named for f, _a in said):
             continue
         idle, may = set(), set()
         for n in nodes:                                     # a move that some rule asks for does something: digging, a rest that heals
@@ -4036,6 +4079,7 @@ def two_moves(view, nodes, groups):
             if len(asked) == 2 and not here & of - {s} and len(home) == 1 and of - {s} <= home[0] \
                     and sum(bool(allow[m] & here) for m in asked) == 1 and any(allow[m] <= home[0] for m in asked):
                 go[s] = home[0]
+    go = {s: h for s, h in go.items() if not h & set(go)}    # two rules of a fact, each with the other's move, would only change places (review 43)
     for g in {g for g in groups if g & set(go)}:
         if one_rule(g - set(go)):
             go = {s: h for s, h in go.items() if s not in g}
@@ -4074,8 +4118,15 @@ def keeps_home(view, nodes, groups):
         (t[1] if t[0] == 'not' else t)[0] == 'does' for t in n.raw[2:])}, _one_rule(nodes)      # "while a player holds" is of that move
     asks, by = {n.node_id: {c for t in n.raw[2:] for c, _no in _calls(t)} if n.raw[0] == '<=' else set() for n in view}, {n.node_id: n for n in view}
     users, said_ends = users_in(view), {n.node_id for n in view if n.head_kind in ('terminal', 'goal')}
+    for g in list(groups):                                  # "what is buried stays", "what is dug stays": with nothing else, each goes to what sets its fact (review 43)
+        if len({rules[s] for s in g & keeps}) > 1 and g <= keeps:
+            sets = {s: {t for t, f in rules.items() if f == rules[s]} - g for s in g}
+            home = {s: [q for q in groups if q != g and q & sets[s]] for s in g}
+            if all(len(home[s]) == 1 and sets[s] <= home[s][0] for s in g):
+                groups = [q | {s for s in g if home[s][0] == q} for q in groups if q != g]
     for g in sorted(groups, key=sorted):
         for s in sorted(g & keeps):
+            g = next((q for q in groups if s in q), g)      # two such rules in a group: the second leaves what the first left (review 43)
             ending = g & said_ends
             others, along = {t for t, f in rules.items() if f == rules[s]} - {s}, set()
             if ending and not others:                       # "the opening lasts until all have chosen" goes to who has chosen (review 42)
@@ -4296,8 +4347,40 @@ def players_with_setup(nodes, groups, setup):
         return groups, setup
     one_rule = _one_rule(nodes)
     defined = {n.node_id for n in nodes if n.head_kind == 'derived'}
-    left = [set(g) - roles for g in groups if set(g) & roles]           # a definition with its helper is no rule left alone (review 38)
+    users, given, groups = users_in(nodes), groups, [set(g) for g in groups]
+    players = {n.raw[1] for n in nodes if n.head_kind == 'role' and isinstance(n.raw[1], str)}
+    effects, behind = effect_moves([n.raw for n in nodes]), _facts_behind(nodes)
+    for g in list(groups):                                  # "has won" stood with the only player: it goes to the one group with most that ask it (review 43)
+        rest = g - roles
+        if g & roles and rest and rest <= defined and one_rule(rest):
+            asking = set().union(*(users[s] for s in rest)) - rest
+            count = {k: len(q & asking) for k, q in enumerate(groups) if q is not g and q & asking}
+            home = [k for k in count if count[k] == max(count.values())]
+            if len(home) == 1:
+                groups[home[0]] |= rest
+                g -= rest
+        only = [n for n in nodes if n.node_id in rest and n.head_kind != 'fact'] if g & roles else []
+        only = [n for n in only if n.head_kind == 'legal'] + [n for n in only if n.head_kind != 'legal']
+        if not only or only[0].head_kind != 'legal' or not one_rule(rest):
+            continue
+        move = _head(only[0])[2] if isinstance(_head(only[0])[2], str) else _head(only[0])[2][0]
+        if any(move not in _moves_asked(n.raw[2:]) for n in only[1:]):          # what it brings may come along: who sees it
+            continue
+        if move in effects:                                 # "a player may turn a lamp" goes to the one group with most of what turning does (review 43)
+            does = {n.node_id for n in nodes if n.raw[0] == '<=' and move in _moves_asked(n.raw[2:])} - rest
+            home = [q for q in groups if q is not g and 2 * len(q & does) > len(does)]
+            stage = True
+        else:                                               # "nothing to do" outside one's stage: with the one group that changes the stage (review 43)
+            asked = behind(only[0])
+            home = [q for q in groups if q is not g and any(fluent(n) in asked for n in nodes if n.node_id in q and n.raw[0] == '<=')]
+            start = [_head(n)[1] for n in nodes if _head_name(n.raw) == 'init' and _head_name(_head(n)[1]) in asked]
+            stage = len(asked) == len(start) == 1 and not _atoms_in(start[0], set()) & players     # one for the whole game; not where each player stands
+        if stage and len(home) == 1:
+            home[0].update(rest)
+            g -= rest
+    left = [g - roles for g in groups if g & roles]         # a definition with its helper is no rule left alone (review 38)
     go = set() if any(one_rule(rest) and not (len(rest) > 1 and rest <= defined) for rest in left) else roles
+    groups = groups if go else given                        # the definition goes only if the players do
     return [frozenset(set(g) - go) for g in groups if set(g) - go], type(setup)(set(setup) | go)
 
 
@@ -5069,7 +5152,7 @@ def players_facts(forms):
     if len(players) < 2:
         return forms
     has = [facts(f, set()) for f in forms]
-    beside, used = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    beside, used, made = (collections.defaultdict(collections.Counter) for _k in range(3))
     every = set().union(*has) - spoiled
     for f, names in zip(forms, has):
         said = _atoms_in(f, set()) & players
@@ -5078,7 +5161,10 @@ def players_facts(forms):
                 beside[name][p] += 1
             if f[0] == '<=':
                 masked = swapped(f, {x: ('f:*' if x == name else 'f:#',) for x in names})
-                used[name][_normal_text(_put(masked, dict.fromkeys(players, 'o:#')))] += 1
+                text = _normal_text(_put(masked, dict.fromkeys(players, 'o:#')))
+                used[name][text] += 1
+                if f[1][0] == 'next' and facts(f[1], set()) == {name}:
+                    made[name].update(_moves_asked(tuple(t for t in f[2:] if t[0] != 'not')))
     own = {}
     for name, c in beside.items():
         best = [p for p in c if c[p] == max(c.values())]
@@ -5087,7 +5173,9 @@ def players_facts(forms):
 
     def alike(a, b):
         both = sum((used[a] & used[b]).values())
-        return size[a] == size[b] and own[a] != own[b] and 2 * both > max(sum(used[a].values()), sum(used[b].values()))
+        # what chance hides and what a player guesses both stay once set, and are read together; but different moves set them (review 43)
+        return size[a] == size[b] and own[a] != own[b] and 2 * both > max(sum(used[a].values()), sum(used[b].values())) \
+            and not (made[a] and made[b] and not made[a] & made[b])
     near = {a: {b for b in own if b != a and alike(a, b)} for a in own}
     names = {}
     for a, others in near.items():

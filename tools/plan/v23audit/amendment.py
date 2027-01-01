@@ -316,9 +316,9 @@ AMENDMENT = {
         record=NEW, limits='changes no development original; found on light_cycles_3p `case_split`'),
     'choice:o_players_setup': _d(
         V, ((O, 'players_with_setup'), (O, '_one_rule')),
-        'the list of the players goes with the starting position, all or none, unless a single rule would be left',
+        'the list of the players goes with the starting position, all or none, unless a single rule would be left; a lone definition, permission or "nothing to do" outside one\'s stage first goes to the one group it belongs to',
         ['they stay with the rule that names them (until 4706df0)', 'before lone statements are placed (light_cycles_3p '
-         'loses two deletion rules)', 'not if they are a group of their own'],
+         'loses two deletion rules)', 'not if they are a group of their own', 'a lone rule keeps them (review 43: 36 of 200 random games, now 3)', 'also a wait that asks where a player stands (light_cycles_3p: against its sheet)'],
         record=NEW, limits='some authors of answer sheets make "the two players" a rule of its own'),
     'choice:o_strangers_home': _d(
         V, ((O, 'strangers_home'), (O, 'range_tables'), (O, '_single_tables'), (O, 'conditioned'), (O, '_names_range'),
@@ -469,7 +469,7 @@ AMENDMENT = {
         ['only written for each of two players (until 2026-12-29)', 'by where the rules stand (review 25: joined fire with selling)',
          'also moves that some rule asks for (review 26: digging torn from the gold)', 'the table of the players goes to the turn change (refused: '
          'its place would depend on the wording)', '"nothing to do" stays if a single rule, or a single statement, would be left (reviews 27, 28: torn from the turn)',
-         'a rule left alone follows any definition it asks (review 29: a name decided)', 'the turn rules left out of the sorting (nim: agreement with its sheet .590 -> .528)',
+         'a rule left alone follows any definition it asks (review 29: a name decided)', 'only a fact that names one player and nothing else (review 43: sides, a second value)', 'the turn rules left out of the sorting (nim: agreement with its sheet .590 -> .528)',
          'a second sorting without the turn for what is left (.698 against .742 on random games with known rules)'],
         record=EQUIVALENT, limits='of the development originals only othello4 is grouped differently; a turn told through longer chains of names is not seen'),
     'choice:o_turn_by_table': _d(
@@ -532,6 +532,7 @@ AMENDMENT = {
         'endings that stand with what they ask ("the pile is empty" with taking) go to the endings; not the ending a clock brings, nor if a single rule would be left; a name for others is no rule',
         ['leave them (apart in 147 of 500 random games; 0 with it)', 'also from a clock (payoff of montyhall and scoring of peg_solitaire lost at the removal)',
          'a clock seen only as it is written (montyhall -.05 in four wordings)', 'the whole group of a clock left (28 of 90 random games with a clock)',
+         'endings that all stood with a clock parted too (review 43: 169 of 700 random games in two groups instead of one)',
          'a name for others counted as a rule (light_cycles_3p `named_not` -.052)'],
         record=EQUIVALENT, limits='the user decided that endings are joined; changes no development original'),
     'choice:o_keeps_home': _d(
@@ -547,7 +548,7 @@ AMENDMENT = {
     'choice:o_two_moves': _d(
         V, ((O, 'two_moves'),),
         'a rule that asks two moves stands with the move the rest of its fact stands with, unless that leaves a single rule',
-        ['it stays with the throw (16 of 22 random race games)'], record=EQUIVALENT, limits='changes no development original'),
+        ['it stays with the throw (16 of 22 random race games)', 'two rules of one fact both go (review 43: they changed places)'], record=EQUIVALENT, limits='changes no development original'),
     'choice:o_won_as_it_ends': _d(
         V, ((O, 'won_as_it_ends'), (O, '_condition')),
         'an ending on the very condition that wins the game stands with who wins, also through a name for the end; two conditions that differ in '

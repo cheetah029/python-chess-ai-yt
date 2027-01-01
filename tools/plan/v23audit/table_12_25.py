@@ -29,6 +29,10 @@ def half():
     return ('varied', 'varied 12-31: any share, more than half, all: the 18 originals, 60 hand-made texts and 250 random games', 'docs/paper-a/runs/equivalent/README.md', '')
 
 
+def same43():
+    return ('varied', 'varied 12-31 (review 43): any share, more than half, all: the same groups in the 18 originals, 85 hand-made texts and 200 random games', 'docs/paper-a/runs/equivalent/README.md', '')
+
+
 def s(why):
     return (S, why, '', '')
 
@@ -359,7 +363,7 @@ ITEMS = [
         '2': s('with one player there is nothing to tell apart')}),
     (O, 'if len(best) == 1:', {
         '1': s(ONE)}),
-    (O, 'return size[a] == size[b] and own[a] != own[b] and 2 * both > max(sum(used[a].values()), sum(used[b].values()))', {
+    (O, 'return size[a] == size[b] and own[a] != own[b] and 2 * both > max(sum(used[a].values()), sum(used[b].values())) \\', {
         '2': part2('o_equivalent_readings')}),
     (O, 'if len(no) != 1 or not rest or len(set(args)) < len(args) or _variables(no[0], set()) - set(args) \\', {
         '1': s('one denial: with more it is a condition of its own')}),
@@ -531,7 +535,7 @@ ITEMS = [
         '1': s(FORM), '2': s(FORM)}),
     (O, 'if len(theirs) < 2 or not have <= theirs or len(have) not in (1, len(theirs) - 1):', {
         '2': s('two players at least: a single one has no turn; one has it, or all but one')}),
-    (O, 'if len(have) != (len(theirs) - 1 if waits else 1):', {
+    (O, 'if len(have) != (len(theirs) - 1 if waits else 1) or unsaid and waits:', {
         '1': s('one player has the turn')}),
     (O, "if not players or not legal or any(f[0] != '<=' or len(f[1]) != 3 for f in legal) or not any(", {
         '3': s(FORM)}),
@@ -593,6 +597,31 @@ ITEMS = [
     (O, 'if len(home) == 1:', {'1': s(ONE)}),
     (O, 'go = set() if any(one_rule(rest) and not (len(rest) > 1 and rest <= defined) for rest in left) else roles', {'1': s('a definition of several rules is no single rule')}),
     (O, "if len(here) > 1 and here <= {one, *others} and all(defs[c] <= g for c in here) and any(by[s].raw[0] == '<=' for s in g) and any(", {'1': s('two definitions or more')}),
+    (O, 'pure += [g for g in groups if g & ends and len(rest := g - ends - own - listed) == 1 and g not in pure and all(', {'1': s('one rule beside the endings: "all may always wait"')}),
+    (O, 'aside = {s for s in helps - asked if len(defs[_head_name(by[s].raw)]) == 1 and not users[s] & rest}', {'1': s('a name defined once')}),
+    (O, 'if len(most) == 1:', {'1': s(ONE)}),
+    (O, 'if len(pure) + len(go) < 2 or not pure:', {'2': s('two groups at least: one alone has nothing to join')}),
+    (O, 'apart = [frozenset(t) for t in tables.values() if len(t) > 1]', {'1': s(MANY)}),
+    (O, 'if len(of) == 1 and isinstance(of[0], tuple) and len(of[0]) == 3 and sum(x in players for x in of[0][1:]) == 1:', {'1': s('holds once at the start, and one of the two is a player'), '3': s(FORM)}),
+    (O, 'where[name] = 1 if of[0][1] in players else 2', {'1': s(FORM), '2': s(FORM)}),
+    (O, "if term[0] in ('true', 'next', 'init') and len(term) == 2 and isinstance(term[1], tuple) and term[1][0] in where and len(term[1]) == 3:", {'2': s(FORM), '3': s(FORM)}),
+    (O, 'sides = {name: k for name, of in rows.items() for k in (0, 1) if name not in ruled and all(len(row) == 2 for row in of)', {'1': s('the two columns of a table of two, `side(P, T)`: a form'), '2': s('the two columns of a table of two, `side(P, T)`: a form')}),
+    (O, 'and len({row[1 - k] for row in of}) > 1}', {'1': s('two sides at least: with one there is no turn')}),
+    (O, 'of[goal[2 - sides[goal[0]]]] = goal[1 + sides[goal[0]]]', {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
+    (O, "elif (sides or name in wide) and g[0] not in inside and len(g) == 2 and len(defined[g[0]]) == 1 and defined[g[0]][0][0] == '<=' \\", {'1': s('a name defined once'), '2': s(FORM)}),
+    (O, 'if len(asked) == 2 and not here & of - {s} and len(home) == 1 and of - {s} <= home[0] \\', {'1': s(ONE), '2': s('the step is about rules that ask two moves')}),
+    (O, 'and sum(bool(allow[m] & here) for m in asked) == 1 and any(allow[m] <= home[0] for m in asked):', {'1': s('it stands with one of the two')}),
+    (O, 'alone = {next(iter(g)) for g in groups if len(g) == 1 and g <= set(by)}', {'1': s('a group of one statement')}),
+    (O, 'if len(pair) == 1:', {'1': s(ONE)}),
+    (O, 'if len({rules[s] for s in g & keeps}) > 1 and g <= keeps:', {'1': s('two facts at least')}),
+    (O, 'if all(len(home[s]) == 1 and sets[s] <= home[s][0] for s in g):', {'1': s(ONE)}),
+    (O, 'if g not in groups or not others or len(home) != 1 or home[0] == g or not others <= home[0]:', {'1': s(ONE)}),
+    (O, 'if len(where) == 1 and asked:', {'1': s(ONE)}),
+    (O, 'elif not any(g & passes for g in alone) and idle and sum(bool(g & passes) for g in groups) == 1 and not any(g >= both for g in groups):', {'1': s(ONE)}),
+    (O, 'home = [q for q in groups if q is not g and 2 * len(q & does) > len(does)]', {'2': same43()}),
+    (O, 'stage = len(asked) == len(start) == 1 and not _atoms_in(start[0], set()) & players', {'1': s('one fact for the whole game: a stage')}),
+    (O, 'if stage and len(home) == 1:', {'1': s(ONE)}),
+    (O, 'beside, used, made = (collections.defaultdict(collections.Counter) for _k in range(3))', {'3': s('three counters')}),
 ]
 
 

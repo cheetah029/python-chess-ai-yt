@@ -110,13 +110,13 @@ def test_no_statement_is_left_alone(game):
 
 
 @pytest.mark.parametrize('game', sorted(GAMES))
-def test_the_endings_are_one_group_but_for_a_clock(game):
-    """"The board is full" leaves the clock, which keeps only the ending it brings."""
+def test_the_endings_are_one_group(game):
+    """Also with a clock that stood with them all (review 43)."""
     ticks = ('next(round(', 'next(time(')
-    ends = [g for g in where(game, 'terminal', 'goal(') if not any(t.startswith(ticks) for t in g)]
-    assert len(ends) == 1
-    for clock in where(game, *ticks):
-        assert [t for t in clock if t.startswith(('terminal', 'goal('))] in (['terminal:-true(round(6))'], ['terminal:-true(time(8))'])
+    ends = where(game, 'terminal', 'goal(')
+    clock = [g for g in ends if any(t.startswith(ticks) for t in g)]
+    assert len(ends) == 1 or len(ends) == 2 and len(clock) == 1 and [t for t in clock[0] if t.startswith(('terminal', 'goal('))] in (
+        ['terminal:-true(round(6))'], ['terminal:-true(time(8))'])         # "the board is full" left the clock
 
 
 def test_a_table_no_ending_asks_is_not_with_the_endings():

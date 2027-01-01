@@ -49,9 +49,7 @@ def test_no_statement_is_left_alone(game, wording):
 
 @pytest.mark.parametrize('game, wording', [x for x in EVERY if x[0] != 'settle'])
 def test_when_the_game_ends_stands_with_who_wins(game, wording):
-    clock = [g for g in places(game, wording, 'terminal') if any(t.startswith('next(clock(') for t in g)]      # it keeps the ending it brings only (review 42)
-    assert len([g for g in places(game, wording, 'terminal', 'goal(') if g not in clock]) == 1
-    assert not any(t.startswith('goal(') for g in clock for t in g)
+    assert len(places(game, wording, 'terminal', 'goal(')) == 1
 
 
 def test_a_clock_keeps_the_ending_it_brings():
