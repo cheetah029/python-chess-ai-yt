@@ -219,7 +219,7 @@ ITEMS = [
         '1': s('a rule: head, then its conditions, which have no order')}),
     (O, 'width = len(str(max(len(nodes) - 1, 0)))', {
         '0': s('the width of the largest rank; an empty description gives 0')}),
-    (O, "return int(a == b or (a.startswith('?') and b.startswith('?'))), 1", {
+    (O, 'return int(a == b or (_var(a) and _var(b))), 1', {
         '1': ('varied', 'every place of a conclusion counts the same', HEADS, '')}),
     (O, 'return 0, 1', {
         '1': ('varied', 'a place where a name meets a term counts as one disagreeing place', HEADS, '')}),
@@ -238,7 +238,7 @@ ITEMS = [
     (O, 'def with_twins(grouping, twin, nodes, copies=True, leaves=True):', {'True': s(KEYWORD)}),
     (O, 'if g & set(ends) and len(there) == 1 and len(g - (go := g & set(ends) | facts(g))) > 1:', {
         '1': s(ONE + '; and no group is left with a single statement')}),
-    (O, "plain = [f for f in said if len(f) > 2 and all(isinstance(a, str) and a.startswith('?') for a in f[1][1:])", {
+    (O, 'plain = [f for f in said if len(f) > 2 and all(isinstance(a, str) and _var(a) for a in f[1][1:])', {
         '2': s(FORM + ': a rule with a condition')}),
     (O, 'if None not in made and len(made) == len(out) > 1:', {'1': s('a helper with one definition writes out one rule: '
                                                                   'nothing shows that there was a helper')}),
@@ -352,7 +352,7 @@ ITEMS = [
         '0': s('a key for a fact given as a variable, not a number')}),
     (O, 'def kept(x, body, told=True):', {
         'True': s(KEYWORD)}),
-    (O, "rest = tuple(g for g in f[2:] if not (g[0] in lists and len(g) == 2 and isinstance(g[1], str) and g[1].startswith('?')", {
+    (O, 'rest = tuple(g for g in f[2:] if not (g[0] in lists and len(g) == 2 and isinstance(g[1], str) and _var(g[1])', {
         '2': s(FORM)}),
     (O, 'and g[0] in kept(g[1], f[2:], told=False)))', {
         'False': s(KEYWORD)}),
@@ -460,7 +460,7 @@ ITEMS = [
         '2': s(FORM)}),
     (O, "if f[0] == '<=' and len(f) == 3 and isinstance(f[1], tuple) and f[1][0].startswith('r:') and f[2][0] != 'not' \\", {
         '3': s(FORM)}),
-    (O, "and all(isinstance(x, str) and x.startswith('?') for x in f[1][1:]) and len(set(f[1][1:])) == len(f[1]) - 1 >= 1 \\", {
+    (O, 'and all(isinstance(x, str) and _var(x) for x in f[1][1:]) and len(set(f[1][1:])) == len(f[1]) - 1 >= 1 \\', {
         '1': s('at least one argument, all different')}),
     (O, "if f[0] == '<=' and len(f) == 3 and isinstance(f[1], tuple) and f[1][0].startswith('r:'):", {
         '3': s(FORM)}),
@@ -478,7 +478,7 @@ ITEMS = [
         '2': part2('o_one_state')}),
     (O, "if len(of) == 1 and ('true', said) in of[0].raw[2:]:", {
         '1': s('exactly one rule says so')}),
-    (O, "who = t[1] if t[0] == 'does' and len(t) == 3 and not str(t[1]).startswith('?') else ''", {
+    (O, "who = t[1] if t[0] == 'does' and len(t) == 3 and not _var(str(t[1])) else ''", {
         '3': s(FORM)}),
     (O, "if raw[0] == '<=' and len(raw) == 3 and _head_name(raw) == 'next' and raw[2][0] not in ('not', 'true', 'does'):", {
         '3': s(FORM)}),
@@ -554,11 +554,11 @@ ITEMS = [
         '1': s(FORM)}),
     (O, "if goal[0] in ('does', 'legal') and len(goal) == 3:", {
         '3': s(FORM)}),
-    (O, "return [(('mover', kind), goal[1])] * (not kind.startswith('?')) + ([(('move', what[0], len(what), k), x) for k, x in enumerate(what[1:], 1)] if isinstance(what, tuple) else [])", {
+    (O, "return [(('mover', kind), goal[1])] * (not _var(kind)) + ([(('move', what[0], len(what), k), x) for k, x in enumerate(what[1:], 1)] if isinstance(what, tuple) else [])", {
         '1': s(FORM)}),
     (O, "return [((goal[0], len(goal), k), x) for k, x in enumerate(goal[1:], 1)] if goal[0] not in ('distinct', 'not', 'or', 'and', 'goal') else []", {
         '1': s(FORM)}),
-    (O, "if head[0] == 'legal' and len(head) == 3 and isinstance(head[2], str) and head[2].startswith('?'):", {
+    (O, "if head[0] == 'legal' and len(head) == 3 and isinstance(head[2], str) and _var(head[2]):", {
         '3': s(FORM)}),
     (O, "for rows in {frozenset((x,) for x in v) for slot, v in proved.items() if slot[0] == 'move' and len(v) > 2} - listed:", {
         '2': part2('o_fold_moves')}),
@@ -584,7 +584,7 @@ ITEMS = [
     (O, "over = {c: d for c, d in defs.items() if users[next(iter(d))] and all(by[u].head_kind == 'terminal' and len(by[u].raw) == 3 for u in users[next(iter(d))])}", {'3': s('one condition, which names the definition')}),
     (O, 'if len(there) == len(home) == 1 and there != home:', {'1': s(ONE)}),
     (O, 'def _phase(body, turn, some=False, tables=()):', {'False': s(KEYWORD)}),
-    (O, "if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2 and isinstance(g[1][1], str) and not g[1][1].startswith('?'):", {'2': s('a fact with one value'), '1': s('its value')}),
+    (O, "if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2 and isinstance(g[1][1], str) and not _var(g[1][1]):", {'2': s('a fact with one value'), '1': s('its value')}),
     (O, "elif g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 1:", {'1': s('a fact without a value')}),
     (O, 'have |= named if len(named) == 1 else set()', {'1': s(ONE)}),
     (O, 'def idle_chance(view, groups, only=False, nodes=(), handing=()):', {'False': s(KEYWORD)}),
@@ -651,6 +651,8 @@ ITEMS = [
     (O, 'elif len(home := [j for j, q in enumerate(left) if j != k and q and q <= beside and all(asking[s] and asking[s] <= left[k] for s in q)]) == 1:', {'1': s(ONE)}),
     (O, 'if len(here) == 1 and lone:', {'1': s(ONE)}),
     (O, "return _facts_of_each(forms, {n.raw[2 - sides[_head_name(n.raw)]] for n in said if n.head_kind == 'fact' and _head_name(n.raw) in sides})", {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
+    (O, 'for k, g in enumerate(f[2:], 2):', {'2': s('the conditions of `<= head conditions` begin at place 2')}),
+    (O, 'if all(x and x[0] for x in each) and len({x[1] for x in each}) == 1:', {'1': s(ONE)}),
     # the repairs after review 46
     (O, "if len(allow) != 1 or any(n.head_kind not in ('legal', 'derived', 'fact') for n in rules):", {'1': s('one rule that allows a move')}),
     (O, 'home = most if len(most) == 1 else []', {'1': s(ONE)}),
@@ -663,7 +665,7 @@ ITEMS = [
     (O, 'if len(facts) != 1 or not rest <= set(changed) | defined:', {'1': s('rules about one fact')}),
     (O, 'go = {g: g & may & legal for g in groups if g & ends and g & may & legal and not one_rule(g - (may & legal))} if len(home) == 1 and idle else {}', {'1': s(ONE)}),
     (O, 'copied = {s for s in g if len(g) > 1 and any(s in q for q in groups if q != g)}', {'1': s('more than one statement: a lone one has no copy to leave out')}),
-    (O, "if len(have) == 1 and not have & (players | on) and sum(x in players or x.startswith('?') for x in {_head(n)[1][1] for n in of}) > 1:", {'1': s('more than one value that is a player: a turn goes round')}),
+    (O, "if len(have) == 1 and not have & (players | on) and sum(isinstance(x, str) and (x in players or _var(x)) for x in {_head(n)[1][1] for n in of}) > 1:", {'1': s('more than one value that is a player: a turn goes round')}),
     (O, 'if len(have) > 1 and have == tossed.keys() and all(tossed.values()) and len({m[0] for ms in tossed.values() for m in ms}) == 1 \\', {'1': s('two or more could start, but one move of chance decides it: the same move, and no outcome for two of them')}),
     (O, 'if g <= keeps and len({rules[s] for s in g}) > 1 and all(done[s] for s in g):', {'1': s('more than one fact: they can part')}),
     (O, 'if sum(not any(2 * len(q & x) > len(x) for q in groups) for x in sets) < 2:', {'2': ('varied', same46()[1] + '; and at most one fact is left without a place: of two there is no telling', same46()[2], '')}),

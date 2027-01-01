@@ -209,8 +209,8 @@ def _content_graph(nodes):
         add(o, ('s', si), 'in')
         label.setdefault(('slot', slot), 'slot')
         add(o, ('slot', slot), 'at')
-        key = ('v', si, t) if t.startswith('?') else ('a', t)
-        label.setdefault(key, 'var' if t.startswith('?') else 'atom')
+        key = ('v', si, t) if _var(t) else ('a', t)
+        label.setdefault(key, 'var' if _var(t) else 'atom')
         add(o, key, 'is')
 
     def walk(t, slot, si):
@@ -425,7 +425,7 @@ def _agreement(a, b):
         ((p, q),) = best.values()
         return p, 1 - q
     if isinstance(a, str) and isinstance(b, str):
-        return int(a == b or (a.startswith('?') and b.startswith('?'))), 1
+        return int(a == b or (_var(a) and _var(b))), 1
     return 0, 1
 
 
@@ -452,9 +452,14 @@ def _rename(term, names):
     return tuple(_rename(t, names) for t in term)
 
 
+def _var(term):
+    """Whether a term is a variable. A term with arguments, `pos(1, 1)`, is none (review 47: a fact with such a term stopped the method)."""
+    return isinstance(term, str) and term.startswith('?')
+
+
 def _variables(term, out):
     if isinstance(term, str):
-        if term.startswith('?'):
+        if _var(term):
             out.add(term)
     else:
         for t in term:
@@ -572,7 +577,7 @@ def canonical_body(head, body):
         nbr.setdefault(b, []).append(('^' + e, a))
 
     def build(t):
-        if isinstance(t, str) and t.startswith('?'):
+        if isinstance(t, str) and _var(t):
             start[('v', t)] = 'variable'
             return ('v', t)
         count[0] += 1
@@ -601,7 +606,7 @@ def canonical_body(head, body):
 
 def _atoms_in(term, out):
     if isinstance(term, str):
-        if not term.startswith('?'):
+        if not _var(term):
             out.add(term)
     else:
         for t in term:
@@ -666,14 +671,14 @@ def standard_form(forms):
 def body_shape(term):
     """A literal's shape with variables blanked (the family body sort key)."""
     if isinstance(term, str):
-        return '?' if term.startswith('?') else term
+        return '?' if _var(term) else term
     return '(' + ','.join(body_shape(c) for c in term) + ')'
 
 
 def shape_key(form):
     """A form's shape with every variable blanked to '?' and every name to '_'."""
     if isinstance(form, str):
-        return '?' if form.startswith('?') else '_'
+        return '?' if _var(form) else '_'
     return '(' + ','.join(shape_key(c) for c in form) + ')'
 
 
@@ -696,7 +701,7 @@ def category_names(forms):
     the three categories apart, so this is the same game. It stops any step from matching names
     across categories: a fluent, an action or a constant that shares a relation's name."""
     def obj(t):
-        if t.startswith('?') or t.lstrip('-').isdigit():
+        if _var(t) or t.lstrip('-').isdigit():
             return t
         return 'o:' + t
 
@@ -708,7 +713,7 @@ def category_names(forms):
     def lit(t):
         if isinstance(t, str):
             # `knows(P, X)`: X is any condition; `p` and `(p)` are the same condition, so both are read as `(p)`
-            return t if t in _KEY_REL or t.startswith('?') else ('r:' + t,)
+            return t if t in _KEY_REL or _var(t) else ('r:' + t,)
         h = t[0]
         if h in ('and', 'or'):                      # taken apart where nested; with one part, that part
             parts = tuple(lit(c) for c in _conditions(t[1:], h))
@@ -755,7 +760,7 @@ def permissions(forms):
         """Whether every statement of `q` is a rule about one kind of move, its argument number `at`."""
         mine = heads(q)
         return bool(mine) and not any(forms[i][0] != '<=' or isinstance(forms[i][1][at], str)
-                                      and forms[i][1][at].startswith('?') for i in mine)
+                                      and _var(forms[i][1][at]) for i in mine)
 
     def turned(term):
         """`term` with the player first in every relation of `back`, which have the move first."""
@@ -769,7 +774,7 @@ def permissions(forms):
         if f[0] != '<=' or name(f[1]) != 'legal' or len(f) < 4:
             continue
         who, move = f[1][1:]
-        if not all(isinstance(x, str) and x.startswith('?') for x in (who, move)) or who == move:
+        if not all(isinstance(x, str) and _var(x) for x in (who, move)) or who == move:
             continue
         to = {(g[0], g[1] == move) for g in f[2:] if g[1:] in ((who, move), (move, who)) and g[0].startswith('r:')
               and used[g[0]] == 1 and listed(g[0], g.index(move, 1))}
@@ -841,7 +846,7 @@ def copies(defs, forms, apart=None):
 def _render(term, names):
     """`term` as text, its variables called by `names` (`?` if not there), parts without an order sorted."""
     if not isinstance(term, tuple):
-        return names.get(term, '?') if isinstance(term, str) and term.startswith('?') else str(term)
+        return names.get(term, '?') if isinstance(term, str) and _var(term) else str(term)
     parts = [_render(x, names) for x in term]
     return '(' + ' '.join(parts[:1] + sorted(parts[1:]) if parts and term[0] in UNORDERED else parts) + ')'
 
@@ -933,7 +938,7 @@ class ArgumentOrders(object):
                         uses(x, found)
                 if term and k not in self.rules:
                     uses(term[0], found)
-            elif isinstance(term, str) and term.startswith('?'):
+            elif isinstance(term, str) and _var(term):
                 found.add(term)
         while True:
             gone = set()
@@ -943,7 +948,7 @@ class ArgumentOrders(object):
                     for g in body:
                         uses(g, found)
                     gone |= {(k, i) for i, a in enumerate(args) if (k, i) in out and not (
-                        isinstance(a, str) and a.startswith('?') and a not in found and a not in _variables(
+                        isinstance(a, str) and _var(a) and a not in found and a not in _variables(
                             args[:i] + args[i + 1:], set()))}
             if not gone:
                 return out
@@ -999,12 +1004,12 @@ class ArgumentOrders(object):
                 called = {}
                 for n, slot in enumerate(slots):
                     for x in slot:
-                        if isinstance(args[x], str) and args[x].startswith('?'):
+                        if isinstance(args[x], str) and _var(args[x]):
                             called.setdefault(args[x], '#%d' % n)
                 for slot in slots:
                     for x in slot:
                         arg = args[x]
-                        if isinstance(arg, str) and arg.startswith('?'):
+                        if isinstance(arg, str) and _var(arg):
                             names = dict(called, **{arg: '@'})
                             twice = sorted(m for m, other in enumerate(slots) for y in other
                                            if y != x and args[y] == arg)
@@ -1389,7 +1394,7 @@ def within_their_user(forms, only=None, tables=False):
             (k, beside), args = uses[name][0], f[1][1:]
             if beside and len(set(args)) == len(args) and (tables and _linked(f[2:]) or name in changing) \
                     and not any(map(_has_move, f[2:])) and not moving & set(_names_of(f[2:])) \
-                    and all(isinstance(t, str) and t.startswith('?') for t in args):
+                    and all(isinstance(t, str) and _var(t) for t in args):
                 inside[i] = k
 
     if only is not None:
@@ -1595,7 +1600,7 @@ def fluent(node):
     if not (isinstance(head, tuple) and head[0] == 'next'):
         return None
     name = head[1][0] if isinstance(head[1], tuple) else head[1]
-    return None if name.startswith('?') else name
+    return None if _var(name) else name
 
 
 def any_fluent(node):
@@ -1607,7 +1612,7 @@ def any_fluent(node):
     head, body = (raw[1], raw[2:]) if isinstance(raw, tuple) and raw[0] == '<=' else (raw, ())
 
     def variable(t):
-        return isinstance(t, str) and t.startswith('?')
+        return isinstance(t, str) and _var(t)
 
     def reads(t):
         return isinstance(t, tuple) and (t[0] == 'true' and variable(t[1]) or any(reads(x) for x in t[1:]))
@@ -1715,7 +1720,7 @@ def turn_records(nodes):
         if 2 * sum(name in asked(('move', m)) for m in read) >= len(read):
             continue                                        # the moves start from it: a place, not what a turn left
         said = [n.raw[1][1] if n.raw[0] == '<=' else n.raw[1] for n in rules if fluent(n)]
-        constants = {tuple(None if isinstance(x, str) and x.startswith('?') else x for x in t[1:])
+        constants = {tuple(None if isinstance(x, str) and _var(x) else x for x in t[1:])
                      if isinstance(t, tuple) else () for t in said}
         if len(rules) > 1 and len(read) >= FAMILY_MOVES and 2 * len(read) > len(moves) and len(said) == len(rules) \
                 and len(constants) == 1 and all(n.actions_read and name not in {f[2:] for f in behind(n)} for n in rules):
@@ -1749,7 +1754,7 @@ def _made(node):
         term = todo.pop()
         if isinstance(term, tuple) and term[0] in ('and', 'or'):
             todo.extend(term[1:])
-        elif isinstance(term, tuple) and term[0] == 'does' and not (isinstance(term[2], str) and term[2].startswith('?')):
+        elif isinstance(term, tuple) and term[0] == 'does' and not (isinstance(term[2], str) and _var(term[2])):
             out.append(term)
     return out
 
@@ -1792,7 +1797,7 @@ def named_by_move(node, mentioned=()):
 
     def constants(term, into):
         if isinstance(term, str):
-            if not term.startswith('?'):
+            if not _var(term):
                 into.add(term)
         else:
             for part in term[1:]:
@@ -2063,7 +2068,7 @@ def place_kept(view, groups):
 def _left_behind(node):
     """The constants of what a `next` rule sets, by place."""
     said = node.raw[1][1] if node.raw[0] == '<=' else node.raw[1]
-    return tuple(None if isinstance(x, str) and x.startswith('?') else x for x in said[1:]) if isinstance(said, tuple) else ()
+    return tuple(None if isinstance(x, str) and _var(x) else x for x in said[1:]) if isinstance(said, tuple) else ()
 
 
 def one_state(nodes, view, groups):
@@ -2177,7 +2182,7 @@ def _condition(body):
     """The conditions of a rule in a form that does not depend on their order or on the names of the variables, or None if two of them
     differ in nothing else."""
     def put(term, name):
-        return tuple(put(t, name) for t in term) if isinstance(term, tuple) else name(term) if term.startswith('?') else term
+        return tuple(put(t, name) for t in term) if isinstance(term, tuple) else name(term) if _var(term) else term
     plain = sorted(((repr(put(t, lambda v: '?')), t) for t in body), key=lambda x: x[0])
     if len({a for a, _t in plain}) < len(plain):
         return None
@@ -2280,7 +2285,7 @@ def endings_meet(nodes, groups, view=()):
     pure += [g for g in groups if g & ends and len(rest := g - ends - own - listed) == 1 and g not in pure and all(
         by[s].head_kind == 'legal' and isinstance(_head(by[s])[2], str) and _head(by[s])[2] not in effects for s in rest)]     # "all may always wait" does not keep the endings apart (review 42)
     acting = set()                                          # definitions that ask a move by its name
-    while more := {c for c, d in defs.items() if c not in acting and any(any(not a.startswith('?') for a in _moves_asked(by[s].raw[2:])) or any(
+    while more := {c for c, d in defs.items() if c not in acting and any(any(not _var(a) for a in _moves_asked(by[s].raw[2:])) or any(
             x in acting for t in by[s].raw[2:] for x, _no in _calls(t)) for s in d if by[s].raw[0] == '<=')}:
         acting |= more
     go, send, ticking = {}, {}, set()
@@ -2289,7 +2294,7 @@ def endings_meet(nodes, groups, view=()):
             rest = g - ends - own
             helps = {s for s in rest if seen[s].head_kind == 'derived' and not fluent(seen[s])}
             clock = all(users[s] and users[s] <= rest if s in helps else fluent(seen[s]) and behind(seen[s]) == {fluent(seen[s])} for s in rest - listed) \
-                and not any(a and not a.startswith('?') for s in rest for a in _moves_asked(seen[s].raw[2:])) \
+                and not any(a and not _var(a) for s in rest for a in _moves_asked(seen[s].raw[2:])) \
                 and not any(c in acting for s in rest for t in seen[s].raw[2:] for c, _no in _calls(t))          # the stock falls when one is `drawn` (review 44)
             asked, more = set(), rest - helps               # a name for others, "is not alive", that the rest does not ask, also not through a name elsewhere
             while more:
@@ -2358,6 +2363,40 @@ def lone_reason(nodes, groups):
         if not into:
             return groups
         groups = join_sets(groups, into)
+
+
+def _asks_a_move(node, acting):
+    """Whether a rule asks a move, or a name in `acting`, which does."""
+    return any(_has_move(t) for t in _body(node)) or any(c in acting for t in _body(node) for c, _no in _calls(t))
+
+
+def reasons_join(nodes, groups):
+    """`starving :- true(food(0))`, a definition that only endings ask, themselves or through others, left with what it measures, goes to the one group
+    with endings that asks it (review 47). Not if a single rule would be left, nor if the rest asks it or the fact is a clock: "four steps, then the game ends"."""
+    by, users, groups = {n.node_id: n for n in nodes}, users_in(nodes), [frozenset(g) for g in groups]
+    ends, one_rule, behind = {s for s, n in by.items() if n.head_kind in ('terminal', 'goal')}, _one_rule(nodes), _facts_behind(nodes)
+    theirs = {s for s, n in by.items() if n.head_kind == 'derived'}
+    while more := {s for s in theirs if not users[s] or not users[s] <= theirs | ends}:
+        theirs -= more
+    acting = set()                                          # names that ask a move, themselves or through others: the distance is no clock if the rowers must pull `together`
+    while more := {_head_name(n.raw) for n in nodes if n.head_kind == 'derived' and n.raw[0] == '<=' and _asks_a_move(n, acting)} - acting:
+        acting |= more
+    while True:                                             # a reason of a reason comes after it
+        into = {}
+        for g in groups:
+            go = g & theirs
+            rest = {s for s in g - go if by[s].head_kind not in ('role', 'fact')}
+            while more := {s for s in go if {c for t in _body(by[s]) for c, _no in _calls(t)} & {_head_name(by[x].raw) for x in rest if by[x].head_kind == 'derived'}}:
+                go, rest = go - more, rest | more           # "the position has come back" is told by the rule that says what a position is
+            if not go or g & ends or not rest or one_rule(rest) or all(
+                    fluent(by[s]) and behind(by[s]) == {fluent(by[s])} and not _asks_a_move(by[s], acting) for s in rest):
+                continue
+            home = [q for q in groups if q & ends and q & set().union(*(users[s] for s in go))]
+            if len(home) == 1:
+                into[g] = go, home[0]
+        if not into:
+            return groups
+        groups = [g - into[g][0] if g in into else g.union(*(go for go, home in into.values() if home == g)) for g in groups]
 
 
 def tables_leave(nodes, groups):
@@ -2838,7 +2877,7 @@ def _defines(node):
     if name not in ('next', 'init', 'legal') or len(_head(node)) == 1:
         return name, None
     last = last[0] if isinstance(last, tuple) else last
-    return name, '?' if last.startswith('?') else last
+    return name, '?' if _var(last) else last
 
 
 def _single_tables(forms):
@@ -2853,7 +2892,7 @@ def _single_tables(forms):
 
 def _names_range(goal, tables):
     """Whether a condition is a table of single things about a variable: `file(F)`, not `file(a)` or `file(sq(X))`."""
-    return isinstance(goal, tuple) and goal[0] in tables and isinstance(goal[1], str) and goal[1].startswith('?')
+    return isinstance(goal, tuple) and goal[0] in tables and isinstance(goal[1], str) and _var(goal[1])
 
 
 def _gives(goal):
@@ -2895,7 +2934,7 @@ def _until(node, defs):
     """What ends the fact this `next` rule sets, if the rule only keeps it: the helpers, facts and moves it denies. None for any other rule. A
     condition may stand in a helper with one rule, if the fact names no variable."""
     said, goals = node.raw[1][1], list(node.raw[2:])
-    if ('true', said) not in goals and not any(x.startswith('?') for x in ([said] if isinstance(said, str) else said[1:])
+    if ('true', said) not in goals and not any(_var(x) for x in ([said] if isinstance(said, str) else said[1:])
                                                if isinstance(x, str)):
         for g in node.raw[2:]:
             of = defs.get(_head_name(('<=', g)), ()) if g[0] != 'not' else ()
@@ -2909,7 +2948,7 @@ def _until(node, defs):
         inner = t[-1] if t[0] in ('true', 'does') and isinstance(t, tuple) else None
         if inner is None:
             return _head_name(('<=', t))
-        who = t[1] if t[0] == 'does' and len(t) == 3 and not str(t[1]).startswith('?') else ''
+        who = t[1] if t[0] == 'does' and len(t) == 3 and not _var(str(t[1])) else ''
         return t[0], who, inner if isinstance(inner, str) else inner[0]
     return frozenset(what(g[1]) for g in goals if g[0] == 'not')
 
@@ -3107,7 +3146,7 @@ def bans_apart(view, groups):
             if g[0] == 'does' and isinstance(g[2], tuple):
                 inside |= _variables(g[2][1:], set())
             for k, x in enumerate(g[1:] if isinstance(g, tuple) and g[0] in from_move else ()):
-                if k in from_move[g[0]] and isinstance(x, str) and x.startswith('?'):
+                if k in from_move[g[0]] and isinstance(x, str) and _var(x):
                     inside.add(x)
         return bool(inside & _variables(said, set()))
     for f in sorted(rules):
@@ -3488,7 +3527,7 @@ def alike_values(forms, slots):
             act = f[1][2] if isinstance(f[1], tuple) and f[1][0] == 'legal' and len(f[1]) > 2 else None
             if isinstance(act, tuple) and act[0] == name:
                 values |= {act[p] for p in by_arity.get(len(act) - 1, ())
-                           if isinstance(act[p], str) and not act[p].startswith('?')}
+                           if isinstance(act[p], str) and not _var(act[p])}
         kinds = {}
         for v in values:
             blank = lambda t: (tuple(map(blank, t)) if isinstance(t, tuple) else
@@ -3573,7 +3612,7 @@ def never_kept(forms):
     """{fact: positions of the rules that say it is gone} for the facts that no rule about any fact whatever can set, or None if
     there is no such rule. `next(F) :- true(F) & ~gone(F)` keeps everything but what is gone, and with `gone(control(P)) :-
     true(control(P))` the turn is always gone: only its own rules hand it on. Any other rule for any fact may set them all."""
-    general = [f for f in forms if f[0] == '<=' and f[1][0] == 'next' and isinstance(f[1][1], str) and f[1][1].startswith('?')]
+    general = [f for f in forms if f[0] == '<=' and f[1][0] == 'next' and isinstance(f[1][1], str) and _var(f[1][1])]
     if not general:
         return None
     out = None
@@ -3583,7 +3622,7 @@ def never_kept(forms):
         for i, d in enumerate(forms) if ('true', fact) in f[2:] else ():
             if d[0] == '<=' and isinstance(d[1], tuple) and d[1][0] in dropped and len(d[1]) == 2 and isinstance(d[1][1], tuple):
                 said = d[1][1]
-                if all(x.startswith('?') if isinstance(x, str) else False for x in said[1:]) and len(set(said)) == len(said) \
+                if all(_var(x) if isinstance(x, str) else False for x in said[1:]) and len(set(said)) == len(said) \
                         and all(g == ('true', said) or g[0] == 'role' for g in d[2:]):
                     here[said[0]].add(i)
         out = dict(here) if out is None else {name: out[name] | of for name, of in here.items() if name in out}
@@ -3711,7 +3750,7 @@ def turn_rules(nodes):
             order.update({name: order[name] | {table} for name, rules in changes.items() if name in own and asks[table] and asks[table] <= {r.node_id for r in rules}})
     out = {}
     for name, rules in changes.items():
-        if name.startswith('?') or gone is not None and name not in gone:
+        if _var(name) or gone is not None and name not in gone:
             continue                                        # some rule may set any fact, or this one
         said = [(n.raw[1][1], about(n.raw[2:], name)) for n in rules]
         if not all(isinstance(f, tuple) and len(f) == 2 and asked for f, asked in said):
@@ -3719,17 +3758,17 @@ def turn_rules(nodes):
         named = {x for n in rules for g in n.raw[2:] for t in [g[1] if g[0] == 'not' else g] if t[0] == 'role' or t[0] in tables or t[0] in order[name] or name in wide and rows[t[0]] and t[0] not in ruled
                  for x in t[1:]} | players | on
         if name in own:                                     # the bank too, if its turn passes on; not the colours of a light
-            named |= {x for _f, asked in said for x, no in asked if not (no or x.startswith('?'))}
+            named |= {x for _f, asked in said for x, no in asked if not (no or _var(x))}
             first = {_head(n)[1][1] for n in nodes if n.raw[0] == 'init' and isinstance(n.raw[1], tuple) and len(n.raw[1]) == 2 and n.raw[1][0] == name}
             if len(({f[1] for f, _a in said} | first) & players) > 1:             # "ann, then bob, then the showdown" (review 44); ann may have it at the start
-                named |= {f[1] for f, asked in said if not any(x.startswith('?') for x, _no in asked)}
+                named |= {f[1] for f, asked in said if not any(_var(x) for x, _no in asked)}
         if not all(f[1] in named or (f[1], False) in asked for f, asked in said) \
-                or not any(f[1] in players | on or f[1].startswith('?') and f[1] in named for f, _a in said):
+                or not any(f[1] in players | on or _var(f[1]) and f[1] in named for f, _a in said):
             continue
         idle, may = set(), set()
         for n in nodes:                                     # a move that some rule asks for does something: digging, a rest that heals
             if n.head_kind == 'legal' and n.raw[0] == '<=' and len(n.raw[1]) == 3 and isinstance(n.raw[1][2], str) \
-                    and not n.raw[1][2].startswith('?'):
+                    and not _var(n.raw[1][2]):
                 asked = about(n.raw[2:], name)
                 if asked is None and (phase := _phase(n.raw[2:], name, False, tables)):       # once the turns have begun: `true(phase(seek))` (review 40)
                     asked = about([g for g in n.raw[2:] if (g[1] if g[0] == 'not' else g)[1] not in phase[0] | phase[1]], name)
@@ -3738,7 +3777,7 @@ def turn_rules(nodes):
                     (may if (n.raw[1][1], False) in asked else idle).add(n.node_id)
         passes = {n.node_id for n in rules} | {nodes[i].node_id for i in (gone or {}).get(name, ())}
         may |= {n.node_id for n in nodes if n.raw[0] == '<=' and n.raw[1][0] == 'next' and n.node_id not in passes and behind(n) == {name}
-                and all(m.startswith('?') for m in _moves_asked(n.raw[2:]))}
+                and all(_var(m) for m in _moves_asked(n.raw[2:]))}
         out[name] = passes, idle, may
     return out
 
@@ -3764,7 +3803,7 @@ def _phase(body, turn, some=False, tables=()):
     for g in body:
         no = g[0] == 'not'
         g = g[1] if no else g
-        if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2 and isinstance(g[1][1], str) and not g[1][1].startswith('?'):
+        if g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 2 and isinstance(g[1][1], str) and not _var(g[1][1]):
             out[no].add(g[1])
         elif g[0] == 'true' and isinstance(g[1], tuple) and len(g[1]) == 1:                 # `true(hiding)` is a phase too (review 41)
             out[no].add(g[1])
@@ -3775,7 +3814,7 @@ def _phase(body, turn, some=False, tables=()):
 
 def _said_of(term, fact):
     """Whether a term with variables can stand for this fact."""
-    return term == fact or isinstance(term, str) and term.startswith('?') or isinstance(term, tuple) and isinstance(fact, tuple) \
+    return term == fact or isinstance(term, str) and _var(term) or isinstance(term, tuple) and isinstance(fact, tuple) \
         and len(term) == len(fact) and all(map(_said_of, term, fact))
 
 
@@ -3838,9 +3877,9 @@ def turns_by_move(view, nodes=(), handing=()):
                 k, put, at = k + 1, {}, {}
                 for x, y in zip(h[1:], g[1:]):
                     y = at.get(y, y)
-                    if x.startswith('?') and x not in put:
+                    if _var(x) and x not in put:
                         put[x] = y
-                    elif isinstance(y, str) and y.startswith('?'):
+                    elif isinstance(y, str) and _var(y):
                         at[y] = put.get(x, x)
                     elif put.get(x, x) != y:
                         break
@@ -3907,7 +3946,7 @@ def turns_by_move(view, nodes=(), handing=()):
         return [d for g in rule.raw[2:] if g[0] == 'not' and g[1][1:] == (fact,) for d in defs[g[1][0]]
                 if d.raw[0] == '<=' and isinstance(_head(d)[1], tuple) and _head(d)[1][0] == name]
     rules, start = collections.defaultdict(list), collections.defaultdict(list)
-    general = [n for n in view if n.raw[0] == '<=' and n.raw[1][0] == 'next' and isinstance(n.raw[1][1], str) and n.raw[1][1].startswith('?')
+    general = [n for n in view if n.raw[0] == '<=' and n.raw[1][0] == 'next' and isinstance(n.raw[1][1], str) and _var(n.raw[1][1])
                and n.node_id not in handing]
     for n in view:
         if n.raw[0] == '<=' and n.raw[1][0] == 'next' and fluent(n):
@@ -3928,7 +3967,7 @@ def turns_by_move(view, nodes=(), handing=()):
             continue
         have = {f[1] if isinstance(f, tuple) and len(f) == 2 else None for f in start[name]}
         theirs = players & proved.get(('fact', name, 2, 1), players)                # not the one who only rolls the dice
-        if len(have) == 1 and not have & (players | on) and sum(x in players or x.startswith('?') for x in {_head(n)[1][1] for n in of}) > 1:
+        if len(have) == 1 and not have & (players | on) and sum(isinstance(x, str) and (x in players or _var(x)) for x in {_head(n)[1][1] for n in of}) > 1:
             have = set()                                    # a stage in which nobody has the turn comes first: `phase(roll)`, then ann, then bob (review 46)
         dealt = not have                                    # the first turn may come after the cards are dealt (review 38)
         if dealt:
@@ -3949,7 +3988,8 @@ def turns_by_move(view, nodes=(), handing=()):
             have = {min(have)}                              # heads or tails, so only one of them starts (review 46)
         if dealt and all(any(g[0] == 'does' and g[1] in players - theirs for g in n.raw[2:]) for n in of):
             have = set(sorted(theirs)[:1])                  # the dice say each time who moves (review 41)
-        unsaid = dealt and not have and not any(only_keeps(n.raw) for n in of)
+        unsaid = dealt and not have and not any(only_keeps(n.raw) and (_var(str(_head(n)[1][1])) or _head(n)[1][1] in players | on)
+                                                for n in of)          # "the placing lasts until both have placed" keeps no player's turn (review 47)
         if unsaid:
             have = set(sorted(theirs)[:1])                  # the turns begin once all are ready, or with who threw most (review 42)
         who = theirs
@@ -3974,7 +4014,7 @@ def turns_by_move(view, nodes=(), handing=()):
             continue
         resting = {}                                        # nothing to do once the turns have begun: `true(phase(seek)) & ~true(control(P))`
         for n in legal:
-            if isinstance(_head(n)[2], str) and not _head(n)[2].startswith('?') and _head(n)[2] not in asked:
+            if isinstance(_head(n)[2], str) and not _var(_head(n)[2]) and _head(n)[2] not in asked:
                 other = name in later and others_turn(n, name)
                 if other or must_not_wait(n, name) and reads(n.raw[2:], name) == {'turn', 'position'}:
                     asks = [_phase(body, name, False, tables) for _who, body in ways(n)]
@@ -3989,11 +4029,14 @@ def turns_by_move(view, nodes=(), handing=()):
                 continue
             if resting and all(_never_both(_phase(said, name, True), x, first, later) for _who, said in ways(n) for of in resting.values() for x in of):
                 continue                                    # a phase before, in which all act at once (review 40)
+            if all(any(is_turn(g, name) and isinstance(g[1][1], str) and not _var(g[1][1]) and g[1][1] not in players | on for g in said)
+                   or name in later and _phase(said, name, True)[0] & {f for f in first if not rules.get(f[0])} for _who, said in ways(n)):
+                continue                                    # both hide their ships in a stage that is nobody's turn: `true(phase(place))`, or `true(opening)`, which nothing sets or keeps (review 47)
             if must_not_wait(n, name) if waits else needs(body, name, head[1], known) or all(needs(said, name, who, known) for who, said in ways(n)):      # also through a name for the whole condition (review 46)
                 real = True
-            elif isinstance(head[2], str) and not head[2].startswith('?') and head[2] not in asked and reads(body, name) == {'turn'}:
+            elif isinstance(head[2], str) and not _var(head[2]) and head[2] not in asked and reads(body, name) == {'turn'}:
                 idle.add(n.node_id)
-            elif not isinstance(head[2], str) or head[2].startswith('?') or head[2] in asked:
+            elif not isinstance(head[2], str) or _var(head[2]) or head[2] in asked:
                 break                                       # waiting for the dice does nothing either, but is no matter of whose turn it is
         else:
             if real and (idle or not waits and not dealt):
@@ -4018,7 +4061,7 @@ def idle_chance(view, groups, only=False, nodes=(), handing=()):
     moves = []
     for who in sorted(players - turns[0]):
         those = [n for n in legal if _head(n)[1] == who]
-        idle = {n.node_id for n in those if isinstance(_head(n)[2], str) and not _head(n)[2].startswith('?') and _head(n)[2] not in asked}
+        idle = {n.node_id for n in those if isinstance(_head(n)[2], str) and not _var(_head(n)[2]) and _head(n)[2] not in asked}
         real = {n.node_id for n in those} - idle
         home = [k for k, g in enumerate(groups) if 2 * len(g & real) > len(real)]
         if len(home) == 1:
@@ -4043,9 +4086,9 @@ def idle_chance(view, groups, only=False, nodes=(), handing=()):
 def _may_meet(x, y):
     """Whether two moves, `(player, move)`, can be the same: a variable can be anything."""
     if isinstance(x, str) and isinstance(y, str):
-        return x == y or x.startswith('?') or y.startswith('?')
+        return x == y or _var(x) or _var(y)
     if isinstance(x, str) or isinstance(y, str):
-        return (x if isinstance(x, str) else y).startswith('?')
+        return _var(x if isinstance(x, str) else y)
     return len(x) == len(y) and all(map(_may_meet, x, y))
 
 
@@ -4080,7 +4123,7 @@ def _home_of_a_move(rest, view, left, go, turn):
         return None
     move = _head(allow[0])[2]
     move = move if isinstance(move, str) else move[0]
-    if move.startswith('?'):
+    if _var(move):
         return None
     others = [n for n in view if n.node_id not in rest | go and n.raw[0] == '<=']
     if move not in effect_moves([n.raw for n in others]):
@@ -4149,7 +4192,7 @@ def turns_apart(view, groups, nodes=(), aside=None):
     stood alone. Nothing changes if a single rule would be left somewhere, not counting `next(F) :- true(F) & ~gone(F)`, which is about
     every fact. If "nothing to do" had stood with some of the endings, these are now one with the others (`whole_endings`)."""
     groups, one_rule = [frozenset(g) for g in groups], _one_rule(view)
-    every = {n.node_id for n in view if n.raw[0] == '<=' and n.raw[1][0] == 'next' and isinstance(n.raw[1][1], str) and n.raw[1][1].startswith('?')}
+    every = {n.node_id for n in view if n.raw[0] == '<=' and n.raw[1][0] == 'next' and isinstance(n.raw[1][1], str) and _var(n.raw[1][1])}
     defined, users = {n.node_id for n in view if n.head_kind == 'derived'}, users_in(view)
     handing, ends = set(followed(view, aside)), {n.node_id for n in view if n.head_kind in ('terminal', 'goal')}
     named, asking = {n.node_id for n in nodes if n.head_kind == 'derived'} - defined, users_in(nodes)
@@ -4220,7 +4263,7 @@ def turns_apart(view, groups, nodes=(), aside=None):
             groups = [part for g, was in zip(left, groups) if g for part in (_endings_apart(view, g, one_rule) if g != was else [g])] + [go]
     groups = whole_endings(nodes or view, lone_keeps(view, idle_chance(view, groups, False, nodes, handing)))
     groups = endings_meet(nodes or view, won_as_it_ends(nodes or view, nobody_alone(view, keeps_home(view, nodes or view, groups), nodes or view)), view)
-    groups = lone_reason(nodes or view, rests_apart([n for n in view if n.node_id not in handing], nodes or view, groups))
+    groups = reasons_join(nodes or view, lone_reason(nodes or view, rests_apart([n for n in view if n.node_id not in handing], nodes or view, groups)))
     return two_moves(view, nodes or view, tables_leave(nodes or view, groups))
 
 
@@ -4344,13 +4387,13 @@ def _moves_apart(rest, by, beside, inline):
     (`inline`) binds nothing and goes along with each. Where a rule records or shows every move, `next(chose(P, M)) :- does(P, M)`, moves that
     ask the same facts stay together: rock, paper and scissors are one choice. Anything else is left whole."""
     effects = {m for n in by.values() if n.raw[0] == '<=' for m in _moves_asked(n.raw[2:])}
-    every = {m for m in effects if m.startswith('?')}
+    every = {m for m in effects if _var(m)}
     moves, helpers = collections.defaultdict(set), {}
     for s in rest - beside:
         n = by[s]
         if n.head_kind == 'legal' and n.raw[0] == '<=' and len(n.raw[1]) == 3:
             name = n.raw[1][2] if isinstance(n.raw[1][2], str) else n.raw[1][2][0]
-            if name in effects - every or name.startswith('?'):
+            if name in effects - every or _var(name):
                 return [rest]
             moves[name].add(s)
         elif n.head_kind == 'derived':
@@ -4703,7 +4746,7 @@ def player_cases(forms, view):
         for g in goals:
             users[g[0]].add(i)
         rest, made = ('<=', f[1]) + tuple(g for g in f[2:] if g not in goals), []
-        names = sorted({x for g in goals for x in g[1:] if x.startswith('?')})
+        names = sorted({x for g in goals for x in g[1:] if _var(x)})
         for values in itertools.product(players, repeat=len(names)):
             put = dict(zip(names, values))
             if all(tuple(put.get(x, x) for x in g[1:]) in set(tables[g[0]].values()) for g in goals):
@@ -4741,12 +4784,12 @@ def one_has_the_turn(forms, view, aside=()):
     for i, f in enumerate(forms):
         h = f[1] if f[0] == '<=' else f
         if h[0] == 'init':
-            if isinstance(h[1], str) and h[1].startswith('?'):
+            if isinstance(h[1], str) and _var(h[1]):
                 return set()                                # any fact may hold at the start
             start[_head_name(h[1])].append(f)
     for i, f in enumerate(view):
         if f[0] == '<=' and f[1][0] == 'next' and i not in aside:
-            if isinstance(f[1][1], str) and f[1][1].startswith('?'):
+            if isinstance(f[1][1], str) and _var(f[1][1]):
                 continue                                    # it may set any fact but these
             rules[_head_name(f[1][1])].append(f)
 
@@ -4829,7 +4872,7 @@ def moves_as_turn(forms):
     for name in sorted({g[1][0] for f in legal for g in f[2:] if turn_of(g, _head_name(g[1]) if g[0] == 'true' else '') == f[1][1]}):
         real = {kind(f[1][2]) for f in legal if any(turn_of(g, name) == f[1][1] for g in f[2:])}
         idle = {kind(f[1][2]) for f in legal if not any(turn_of(g, name) == f[1][1] for g in f[2:])}
-        if real & idle or any(k[0].startswith('?') for k in real | idle) or not all(
+        if real & idle or any(_var(k[0]) for k in real | idle) or not all(
                 kind(f[1][2]) in real or not_mine(f[2:], name, f[1][1]) for f in legal):
             continue
 
@@ -4844,7 +4887,7 @@ def moves_as_turn(forms):
                     continue
                 rest, move = f[1:k] + f[k + 1:], g[2]
                 asked, free = ('true', (name, g[1])), move[1:] if isinstance(move, tuple) else ()
-                if kind(move) in real and all(isinstance(x, str) and x.startswith('?') for x in free) and len(set(free)) == len(free) \
+                if kind(move) in real and all(isinstance(x, str) and _var(x) for x in free) and len(set(free)) == len(free) \
                         and not set(free) & set().union({g[1]}, *(_variables(x, set()) for x in rest)):
                     return frozenset({kind(move)}), ('<=', f[1]) + tuple(x for x in f[2:k] if x != asked) + (asked,) + tuple(x for x in f[k + 1:] if x != asked)
                 if {kind(move)} == idle and not free:
@@ -4880,7 +4923,7 @@ def moves_as_turn(forms):
         for helper, at in sorted(defined.items()):          # moved(P) :- does(P, mark(M, N)), asked only by the rules that pass the turn on
             users = {i for i, f in enumerate(forms) if f[0] == '<=' and helper in {c for g in f[2:] for c, _no in _calls(g)}}
             if users and users <= set(passing) and all(forms[i][0] == '<=' and len(forms[i]) == 3 and forms[i][2][0] == 'does' and forms[i][1][1:] == (forms[i][2][1],)
-                   and forms[i][2][1].startswith('?') and kind(forms[i][2][2]) in real for i in at) and not fold(at):
+                   and _var(forms[i][2][1]) and kind(forms[i][2][2]) in real for i in at) and not fold(at):
                 said.add(helper)
         for i in passing:
             out[i] = out[i][:2] + tuple(('true', (name, g[1])) if g[0] in said else ('not', ('true', (name, g[1][1])))
@@ -4932,7 +4975,7 @@ def turn_by_table(forms):
             goals = [g for g in goals if g != apart[0]]
         else:
             continue
-        if not all(x.startswith('?') for x in (who, has)):
+        if not all(_var(x) for x in (who, has)):
             continue
         goals = [g for g in goals if g[0] != 'role']
         others = [g for g in goals if not asks_turn(g)]
@@ -4997,7 +5040,7 @@ WRITTEN_OUT = 0.03
 def _masked(term):
     """`term` as text with every variable as `?` and every constant as `#`, parts without an order sorted."""
     if not isinstance(term, tuple):
-        return '?' if term.startswith('?') else '#'
+        return '?' if _var(term) else '#'
     parts = [_masked(x) for x in term[1:]]
     return '(%s %s)' % (term[0] if isinstance(term[0], str) else _masked(term[0]),
                         ' '.join(sorted(parts) if term[0] in UNORDERED else parts))
@@ -5007,7 +5050,7 @@ def _constants(term, out):
     for x in term[1:]:
         if isinstance(x, tuple):
             _constants(x, out)
-        elif not x.startswith('?'):
+        elif not _var(x):
             out.add(x)
     return out
 
@@ -5061,7 +5104,7 @@ def _slots(goal):
     if goal[0] in ('does', 'legal') and len(goal) == 3:
         what = goal[2]
         kind = what[0] if isinstance(what, tuple) else what
-        return [(('mover', kind), goal[1])] * (not kind.startswith('?')) + ([(('move', what[0], len(what), k), x) for k, x in enumerate(what[1:], 1)] if isinstance(what, tuple) else [])
+        return [(('mover', kind), goal[1])] * (not _var(kind)) + ([(('move', what[0], len(what), k), x) for k, x in enumerate(what[1:], 1)] if isinstance(what, tuple) else [])
     if goal[0] == 'role':
         return [(('player',), goal[1])]
     return [((goal[0], len(goal), k), x) for k, x in enumerate(goal[1:], 1)] if goal[0] not in ('distinct', 'not', 'or', 'and', 'goal') else []
@@ -5084,24 +5127,24 @@ def values_of(forms):
         head, body = (f[1], f[2:]) if f[0] == '<=' else (f, ())
         if not isinstance(head, tuple):
             continue
-        if head[0] == 'legal' and len(head) == 3 and isinstance(head[2], str) and head[2].startswith('?'):       # any move there is
+        if head[0] == 'legal' and len(head) == 3 and isinstance(head[2], str) and _var(head[2]):       # any move there is
             named = [[(h[k], (x[2:] if x[0] == '<=' else (), g)) for x in forms for h in [x[1] if x[0] == '<=' else x] if isinstance(h, tuple) and h[0] == g[0] and len(h) == len(g)]
                      for g in body if isinstance(g, tuple) and head[2] in g[1:] and g[0] not in ('true', 'does', 'not', 'or', 'and', 'legal', 'distinct')
                      for k in [g.index(head[2])]]
-            found = next((of for of in named if of and not any(isinstance(m, str) and m.startswith('?') for m, _body in of)), None)
+            found = next((of for of in named if of and not any(isinstance(m, str) and _var(m) for m, _body in of)), None)
             if found is None:
                 open_to_all |= {slot for x in forms for g in (x[1:] if x[0] == '<=' else (x,)) for t in _atoms(g) for slot, _x in _slots(t) if slot[0] in ('move', 'mover')}
             for m, (b, by) in found or ():                  # each move that it names, with what else the rule asks: who has the turn (review 45's pig)
                 own = {v: v + '#' for v in _variables(tuple(b), set())}
                 forms.append(('<=', ('legal', head[1], m)) + tuple(_put(g, {head[2]: m}) for g in body if g != by) + tuple(_put(g, own) for g in b))
-        if head[0] in ('next', 'init') and isinstance(head[1], str) and head[1].startswith('?') and ('true', head[1]) not in body:
+        if head[0] in ('next', 'init') and isinstance(head[1], str) and _var(head[1]) and ('true', head[1]) not in body:
             return {}                                       # some rule may set any fact
         asked = collections.defaultdict(list)
         for g in body:
             for slot, x in _slots(g) if isinstance(g, tuple) else ():
                 asked[x].append(slot)
         for slot, x in _slots(head):
-            heads.append((slot, x, asked[x] if isinstance(x, str) and x.startswith('?') else None))
+            heads.append((slot, x, asked[x] if isinstance(x, str) and _var(x) else None))
     while True:
         before = sum(map(len, of.values())), len(open_to_all)
         for slot, x, asked in heads:
@@ -5234,7 +5277,7 @@ def without_sure_ranges(forms):
     lists, ruled = collections.defaultdict(set), {_head_name(f[1]) for f in forms if f[0] == '<='}
     for f in forms:
         if f[0] != '<=' and len(f) == 2 and (f[0] == 'role' or f[0].startswith('r:')) and f[0] not in ruled \
-                and isinstance(f[1], str) and not f[1].startswith('?'):
+                and isinstance(f[1], str) and not _var(f[1]):
             lists[f[0]].add(f[1])
     if not lists:
         return forms
@@ -5251,7 +5294,7 @@ def without_sure_ranges(forms):
             if isinstance(inner, tuple):
                 for k, x in enumerate(inner[1:]):
                     yield (kind, inner[0], len(inner), k), x
-            elif inner.startswith('?'):
+            elif _var(inner):
                 yield (kind, '?', 0, 0), inner
         elif kind not in lists:
             for k, x in enumerate(term[1:]):
@@ -5266,7 +5309,7 @@ def without_sure_ranges(forms):
             if place[1] == '?':
                 open_kinds.add(place[0])
             heads.append((place, x, body))
-        if head[0] in ('next', 'legal') and isinstance(head[-1], str) and head[-1].startswith('?'):
+        if head[0] in ('next', 'legal') and isinstance(head[-1], str) and _var(head[-1]):
             open_kinds.add('true' if head[0] == 'next' else 'does')
 
     def kept(x, body, told=True):
@@ -5289,7 +5332,7 @@ def without_sure_ranges(forms):
         for place, x, body in heads:
             if isinstance(x, tuple):
                 new[place] = set()
-            elif x.startswith('?'):
+            elif _var(x):
                 new[place] &= kept(x, body)
             else:
                 new[place] &= {name for name, all_ in lists.items() if x in all_}
@@ -5299,7 +5342,7 @@ def without_sure_ranges(forms):
     out = []
     for f in forms:
         if f[0] == '<=':
-            rest = tuple(g for g in f[2:] if not (g[0] in lists and len(g) == 2 and isinstance(g[1], str) and g[1].startswith('?')
+            rest = tuple(g for g in f[2:] if not (g[0] in lists and len(g) == 2 and isinstance(g[1], str) and _var(g[1])
                                                   and g[0] in kept(g[1], f[2:], told=False)))
             f = f[:2] + rest
         out.append(f)
@@ -5452,7 +5495,7 @@ def named_denials(forms):
         args, no = f[1][1:], [g for g in f[2:] if g[0] == 'not']
         rest = [g for g in f[2:] if g[0] != 'not']
         if len(no) != 1 or not rest or len(set(args)) < len(args) or _variables(no[0], set()) - set(args) \
-                or not all(isinstance(x, str) and x.startswith('?') for x in args):
+                or not all(isinstance(x, str) and _var(x) for x in args):
             continue
 
         def said(k):
@@ -5474,7 +5517,7 @@ def named_denials(forms):
 def facts_by_name(forms):
     """`forms` with `day` in `holds(day)` read as the fact it is where `holds(F) :- true(F)` makes `holds` another word for `true`."""
     names = {f[1][0] for f in forms if f[0] == '<=' and len(f) == 3 and isinstance(f[1], tuple) and len(f[1]) == 2 and f[1][0].startswith('r:')
-             and isinstance(f[1][1], str) and f[1][1].startswith('?') and f[2] == ('true', f[1][1])}
+             and isinstance(f[1][1], str) and _var(f[1][1]) and f[2] == ('true', f[1][1])}
 
     def said(term):
         if isinstance(term, str):
@@ -5495,7 +5538,7 @@ def special_cases(forms):
     general = {}
     for i, f in enumerate(forms):
         if f[0] == '<=' and len(f) == 3 and isinstance(f[1], tuple) and f[1][0].startswith('r:') and f[2][0] != 'not' \
-                and all(isinstance(x, str) and x.startswith('?') for x in f[1][1:]) and len(set(f[1][1:])) == len(f[1]) - 1 >= 1 \
+                and all(isinstance(x, str) and _var(x) for x in f[1][1:]) and len(set(f[1][1:])) == len(f[1]) - 1 >= 1 \
                 and _variables(f[2], set()) == set(f[1][1:]):
             general.setdefault((f[1][0], len(f[1])), []).append(i)
     out = {}
@@ -5537,7 +5580,7 @@ def fold_values(forms):
                 if g[0] != 'distinct':
                     continue
                 for x, c in (g[1:], g[:0:-1]):
-                    if not (isinstance(x, str) and x.startswith('?')) or _variables(c, set()):
+                    if not (isinstance(x, str) and _var(x)) or _variables(c, set()):
                         continue
                     part = _normal_text(plain(_put(rule[:2] + tuple(k for k in rule[2:] if k != g), {x: c})))
                     if part in rules and part != text:
@@ -5611,7 +5654,7 @@ def read_names(forms):
         if more or f[0] != '<=' or len(f) != 3 or name in inside or i in use[name] or len(use[name]) < 2:
             continue
         args, goal = f[1][1:], f[2]
-        plain = all(isinstance(a, str) and a.startswith('?') for a in args) and len(set(args)) == len(args)
+        plain = all(isinstance(a, str) and _var(a) for a in args) and len(set(args)) == len(args)
         if plain and not (name in denied and (goal[0] in ('not', 'or', 'distinct')
                                               or _variables(goal, set()) - set(args))):
             names[name] = i
@@ -5684,7 +5727,7 @@ def fold_helpers(forms):
         said = [whole[i] for i in d]
         if len(d) < 2 or any(name in _atoms_in(f[2:], set()) for f in said):
             continue
-        plain = [f for f in said if len(f) > 2 and all(isinstance(a, str) and a.startswith('?') for a in f[1][1:])
+        plain = [f for f in said if len(f) > 2 and all(isinstance(a, str) and _var(a) for a in f[1][1:])
                  and len(set(f[1][1:])) == len(f[1]) - 1 and set(f[1][1:]) <= _variables(f[2:], set())]
         for one in plain:                                   # each finds the rule by its own case: all are checked below
             for r, f in enumerate(whole):
@@ -5693,7 +5736,7 @@ def fold_helpers(forms):
                 for put, rest in fits(one[2:], f[2:], {}):
                     args = tuple(put[a] for a in one[1][1:])
                     hidden = [v for x, v in put.items() if x not in one[1][1:]]
-                    if len(set(hidden)) < len(hidden) or not all(isinstance(v, str) and v.startswith('?') for v in hidden) \
+                    if len(set(hidden)) < len(hidden) or not all(isinstance(v, str) and _var(v) for v in hidden) \
                             or set(hidden) & _variables((f[1], *rest, *args), set()):
                         continue
                     rule = ('<=', f[1], *rest, (name, *args))
@@ -5718,7 +5761,7 @@ def fold_helpers(forms):
 def _ways(goals, body):
     """How many ways there are at most to find `goals` among the terms `body`: terms of one kind can be taken for each
     other, and a variable for any term."""
-    if any(isinstance(g, str) and g.startswith('?') for g in goals):
+    if any(isinstance(g, str) and _var(g) for g in goals):
         return math.perm(len(body), len(goals))
     kinds = [collections.Counter((g[0], g[1][0] if len(g) > 1 and isinstance(g[1], tuple) else '') for g in x) for x in (goals, body)]
     return math.prod(math.perm(kinds[1][kind], n) for kind, n in kinds[0].items())
@@ -5729,8 +5772,8 @@ def _matched(said, term, put):
     `distinct` have no order: each part is looked for among those not yet taken, or, if there are more than
     `ArgumentOrders.TRIALS` ways, the two do not match, in whatever order they are written."""
     if isinstance(said, str):
-        if said == term or said.startswith('?') and put.get(said, term) == term:
-            yield {**put, said: term} if said.startswith('?') else put
+        if said == term or _var(said) and put.get(said, term) == term:
+            yield {**put, said: term} if _var(said) else put
         return
     if not isinstance(term, tuple) or len(said) != len(term) or said[0] != term[0]:
         return
@@ -5766,9 +5809,9 @@ def _written_out(rule, definition):
             continue
         if isinstance(a, str) != isinstance(b, str) and _variables(a, set()) & _variables(b, set()):
             return None                                     # a variable cannot be a part of itself
-        if isinstance(b, str) and b.startswith('?'):
+        if isinstance(b, str) and _var(b):
             stands[b] = a
-        elif isinstance(a, str) and a.startswith('?'):
+        elif isinstance(a, str) and _var(a):
             stands[a] = b
         elif isinstance(a, tuple) and isinstance(b, tuple) and len(a) == len(b):
             todo += zip(a, b)

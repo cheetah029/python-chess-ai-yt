@@ -531,12 +531,12 @@ AMENDMENT = {
         ['only before the helpers have found their places (drop_shogi_mini `inline` -.018)', 'facts noted for the endings go along (two rules lost at the removal)', 'a definition beside the last rule counted as a second one (light_cycles_3p `named_not` -.052)'],
         record=EQUIVALENT, limits='the user decided that endings are joined'),
     'choice:o_endings_meet': _d(
-        V, ((O, 'endings_meet'), (O, 'lone_reason'), (O, 'rests_apart')),
+        V, ((O, 'endings_meet'), (O, 'lone_reason'), (O, 'rests_apart'), (O, 'reasons_join'), (O, '_asks_a_move')),
         'endings that stand with what they ask ("the pile is empty" with taking) go to the endings; not the ending a clock brings, nor if a single rule would be left; a name for others is no rule',
         ['leave them (apart in 147 of 500 random games; 0 with it)', 'also from a clock (payoff of montyhall and scoring of peg_solitaire lost at the removal)',
          'a clock seen only as it is written (montyhall -.05 in four wordings)', 'the whole group of a clock left (28 of 90 random games with a clock)',
          'endings that all stood with a clock parted too (review 43: 169 of 700 random games in two groups instead of one)',
-         'a name for others counted as a rule (light_cycles_3p `named_not` -.052)'],
+         'a name for others counted as a rule (light_cycles_3p `named_not` -.052)', 'a reason goes to the endings only if it stands alone (review 47: 4 of 60 ordinary games)', 'also a reason that asks a definition which stays (review 47: dobutsu_shogi and drop_shogi_mini change: a repeated position is told by the rule that says what a position is)'],
         record=EQUIVALENT, limits='the user decided that endings are joined; changes no development original'),
     'choice:o_keeps_home': _d(
         V, ((O, 'keeps_home'), (O, 'nobody_alone')),
