@@ -33,6 +33,11 @@ def same43():
     return ('varied', 'varied 12-31 (review 43): any share, more than half, all: the same groups in the 18 originals, 85 hand-made texts and 200 random games', 'docs/paper-a/runs/equivalent/README.md', '')
 
 
+def same46():
+    return ('varied', 'varied 2027-01-01 (review 46): any share, more than half, all: the same groups in the 18 originals, 85 hand-made texts, 240 random games and 94 games of review 46; '
+            'one reworded game (ludo, the turn told by the move) needs more than half for what stays', 'docs/paper-a/runs/equivalent/README.md', '')
+
+
 def s(why):
     return (S, why, '', '')
 
@@ -525,7 +530,7 @@ ITEMS = [
         '2': s(FORM)}),
     (O, "return g[0] == 'true' and isinstance(g[1], tuple) and g[1][0] == name and len(g[1]) == 2", {
         '2': s(FORM)}),
-    (O, 'more = {(c, k) for c, ds in defs.items() for k in range(1, len(_head(ds[0])) if isinstance(_head(ds[0]), tuple) else 0)', {
+    (O, 'more = {(c, k) for c, ds in defs.items() if ds for k in range(1, len(_head(ds[0])) if isinstance(_head(ds[0]), tuple) else 0)', {
         '0': s(FORM), '1': s(FORM)}),
     (O, 'or any((g[0], k) in known and x == who for k, x in enumerate(g[1:], 1)) for g in body)', {
         '1': s(FORM)}),
@@ -588,7 +593,7 @@ ITEMS = [
     (O, 'turns = [set().union(*(t for t in turns if t and len(t) > 1 and t < players))]', {'1': s('more than one player: a turn goes round')}),
     (O, 'home = [k for k, g in enumerate(groups) if 2 * len(g & real) > len(real)]', {'2': half()}),
     (O, 'return set().union(*(d for d, _h in moves)) if only else moved(groups, moves, lambda left: one_rule(left) or len(set(left) - defined) == 1)', {'1': s('a single rule would be left')}),
-    (O, 'if len(g) == 1 and g <= keeps:', {'1': s('a group of one')}),
+    (O, 'if g and g <= keeps and len({rules[s] for s in g}) == 1:', {'1': s('rules about one fact')}),
     (O, 'home = [k for k, q in enumerate(groups) if 2 * len(q & others) > len(others)]', {'2': half()}),
     (O, 'moves += [(g, home[0])] if len(home) == 1 else []', {'1': s(ONE)}),
     (O, 'home = [k for k, q in enumerate(left) if k != i and 2 * len(q & need) > len(need)]', {'2': half()}),
@@ -611,7 +616,7 @@ ITEMS = [
     (O, 'alone = {next(iter(g)) for g in groups if len(g) == 1 and g <= set(by)}', {'1': s('a group of one statement')}),
     (O, 'if len(pair) == 1:', {'1': s(ONE)}),
     (O, 'if len({rules[s] for s in g & keeps}) > 1 and g <= keeps:', {'1': s('two facts at least')}),
-    (O, 'if len({rules[s] for s in bare}) < 2 and all(len(home[s]) == 1 and sets[s] <= home[s][0] for s in g - bare):', {'2': s('one fact that nothing sets; of two there is no telling'), '1': s(ONE)}),
+    (O, 'if len({rules[s] for s in bare}) < 2:', {'2': s('one fact that nothing sets; of two there is no telling'), '1': s(ONE)}),
     (O, 'if g not in groups or not others or len(home) != 1 or home[0] == g or not others <= home[0]:', {'1': s(ONE)}),
     (O, 'if len(where) == 1 and asked:', {'1': s(ONE)}),
     (O, 'elif not any(g & passes for g in alone) and idle and sum(bool(g & passes) for g in groups) == 1 and not any(g >= both for g in groups):', {'1': s(ONE)}),
@@ -637,8 +642,8 @@ ITEMS = [
     (O, 'if rest != g and rest and (one_rule(rest) or len(rest - defined) == 1) and not only and any(', {'1': s('a single rule would be left')}),
     (O, 'if len(home) == 1 and reads:', {'1': s(ONE)}),
     # the repairs after review 45
-    (O, 'if len(g) == 1 and g <= defined and (asked := users[next(iter(g))]):', {'1': s('a group of one statement')}),
-    (O, 'if len(home) > 1 and g <= theirs:', {'1': s('asked in several groups')}),
+    (O, 'if len(g - copied) == 1 and g <= defined and (asked := users[next(iter(g - copied))]):', {'1': s('a group of one statement')}),
+    (O, 'if len(home) > 1 and g - copied <= theirs:', {'1': s('asked in several groups')}),
     (O, 'if len(home) == 1 and home[0] & ends:', {'1': s(ONE)}),
     (O, "if n.head_kind == 'fact' and table not in ruled and table not in tables and len({x for row in rows[table] for x in row} & players) > 1:", {'1': s('more than one player: a turn goes round')}),
     (O, "first = {_head(n)[1][1] for n in nodes if n.raw[0] == 'init' and isinstance(n.raw[1], tuple) and len(n.raw[1]) == 2 and n.raw[1][0] == name}", {'2': s('a fact with one value')}),
@@ -646,6 +651,26 @@ ITEMS = [
     (O, 'elif len(home := [j for j, q in enumerate(left) if j != k and q and q <= beside and all(asking[s] and asking[s] <= left[k] for s in q)]) == 1:', {'1': s(ONE)}),
     (O, 'if len(here) == 1 and lone:', {'1': s(ONE)}),
     (O, "return _facts_of_each(forms, {n.raw[2 - sides[_head_name(n.raw)]] for n in said if n.head_kind == 'fact' and _head_name(n.raw) in sides})", {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
+    # the repairs after review 46
+    (O, "if len(allow) != 1 or any(n.head_kind not in ('legal', 'derived', 'fact') for n in rules):", {'1': s('one rule that allows a move')}),
+    (O, 'home = most if len(most) == 1 else []', {'1': s(ONE)}),
+    (O, 'most = [k for k, q in enumerate(left) if 2 * len(q & others) > len(others)]', {'2': same46()}),
+    (O, "return home[0] if len(home) == 1 else 'turn'", {'1': s(ONE)}),
+    (O, 'home = [k for k, q in enumerate(left) if 2 * len(q & real) > len(real)]', {'2': same46()}),
+    (O, "if f[0] == '<=' and f[1][0] == 'legal' and f[1][1] in players and (f[1][2] if isinstance(f[1][2], str) else f[1][2][0]) in acts:", {'2': s('`legal(player, move)`')}),
+    (O, 'whose = {**own, **{name: min(ps) for name, ps in movers.items() if len(ps) == 1}}', {'1': s('one player alone can act')}),
+    (O, 'return home[0] if len(home) == 1 else None', {'1': s(ONE)}),
+    (O, 'if len(facts) != 1 or not rest <= set(changed) | defined:', {'1': s('rules about one fact')}),
+    (O, 'go = {g: g & may & legal for g in groups if g & ends and g & may & legal and not one_rule(g - (may & legal))} if len(home) == 1 and idle else {}', {'1': s(ONE)}),
+    (O, 'copied = {s for s in g if len(g) > 1 and any(s in q for q in groups if q != g)}', {'1': s('more than one statement: a lone one has no copy to leave out')}),
+    (O, "if len(have) == 1 and not have & (players | on) and sum(x in players or x.startswith('?') for x in {_head(n)[1][1] for n in of}) > 1:", {'1': s('more than one value that is a player: a turn goes round')}),
+    (O, 'if len(have) > 1 and have == tossed.keys() and all(tossed.values()) and len({m[0] for ms in tossed.values() for m in ms}) == 1 \\', {'1': s('two or more could start, but one move of chance decides it: the same move, and no outcome for two of them')}),
+    (O, 'if g <= keeps and len({rules[s] for s in g}) > 1 and all(done[s] for s in g):', {'1': s('more than one fact: they can part')}),
+    (O, 'if sum(not any(2 * len(q & x) > len(x) for q in groups) for x in sets) < 2:', {'2': ('varied', same46()[1] + '; and at most one fact is left without a place: of two there is no telling', same46()[2], '')}),
+    (O, 'bare |= {s for s in g if not (len(home[s]) == 1 and sets[s] <= home[s][0])}', {'1': s(ONE)}),
+    (O, "if f[0] == '<=' and f[1][0] == 'next' and len(names := facts(f[1], set())) == 1:", {'1': s('a rule that sets one fact')}),
+    (O, 'while len(after[x]) == 1 and after[x][0] and len(after[x][0]) == 1 and (x := min(after[x][0])) not in ring:', {'1': s('set by one rule, from one fact: the turn only passes')}),
+    (O, 'return frozenset(ring) if x == a and len(ring) > 1 and len({whose[y] for y in ring if y in whose}) == len(ring) else None', {'1': s('a circle has two facts or more, each of another player')}),
 ]
 
 
