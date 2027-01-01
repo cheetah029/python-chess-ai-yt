@@ -38,6 +38,11 @@ def same46():
             'one reworded game (ludo, the turn told by the move) needs more than half for what stays', 'docs/paper-a/runs/equivalent/README.md', '')
 
 
+def same48():
+    return ('varied', 'varied 2027-01-01 (review 48): any share, more than half, all: the same groups in the 18 originals, 85 hand-made texts, 140 random games and 66 games of '
+            'review 48', 'docs/paper-a/runs/equivalent/README.md', '')
+
+
 def s(why):
     return (S, why, '', '')
 
@@ -653,6 +658,17 @@ ITEMS = [
     (O, "return _facts_of_each(forms, {n.raw[2 - sides[_head_name(n.raw)]] for n in said if n.head_kind == 'fact' and _head_name(n.raw) in sides})", {'2': s('the two columns of a table of two, `side(P, T)`: a form')}),
     (O, 'for k, g in enumerate(f[2:], 2):', {'2': s('the conditions of `<= head conditions` begin at place 2')}),
     (O, 'if all(x and x[0] for x in each) and len({x[1] for x in each}) == 1:', {'1': s(ONE)}),
+    # the repairs after review 48
+    (O, 'places, sizes, asked, parents = (collections.defaultdict(set) for _k in range(4))', {'4': s('four tables')}),
+    (O, 'for k, x in enumerate(term[1:], 1):', {'1': s('the arguments of `(name, ...)` begin at place 1')}),
+    (O, 'places[(str(at[0]), at[1], len(term), k)].add((x[0], len(x)) if isinstance(x, tuple) and len(x) > 1 else None)', {'1': s('a name with arguments')}),
+    (O, 'strip = {at: wrap for at, of in places.items() if len(of) == 1 and (wrap := next(iter(of))) and wrap[0] not in heads', {'1': s('one kind of term in every use of the place'), '2': s('the lengths count the names, which are two')}),
+    (O, 'home = [j for j, q in enumerate(groups) if 2 * len(q & does) > len(does) and not q & allowed]', {'2': same48()}),
+    (O, 'to |= {s: home[0] for s in of & g - turn if len(home) == 1 and player(s) not in here}', {'1': s(ONE)}),
+    (O, 'if len(who) == 1 and None not in who:', {'1': s(ONE)}),
+    (O, 'if len(homes) != 1 or not rest <= keeps or len(facts) != 1 or 2 * len(groups[min(homes)] & of) <= len(of):', {'1': s(ONE), '2': same48()}),
+    (O, 'home = [k for k, g in enumerate(groups) if 2 * len(g & others) > len(others)]', {'2': same48()}),
+    (O, 'if len(at) == len(home) == 1 and not groups[at[0]] & others and groups[at[0]] - listed - allowed:', {'1': s(ONE)}),
     # the repairs after review 46
     (O, "if len(allow) != 1 or any(n.head_kind not in ('legal', 'derived', 'fact') for n in rules):", {'1': s('one rule that allows a move')}),
     (O, 'home = most if len(most) == 1 else []', {'1': s(ONE)}),

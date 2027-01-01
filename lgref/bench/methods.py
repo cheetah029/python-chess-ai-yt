@@ -1257,7 +1257,7 @@ def lgref_v23_c3f12l(nodes, seed=0, together=None, **_kw):
     from lgref.identify import v23, v23_order
     with v23_order.scope():
         plain, handed = v23_order.permissions(
-            v23_order.players_facts(v23_order.facts_by_name(v23_order.category_names([n.raw for n in nodes]))))
+            v23_order.players_facts(v23_order.facts_by_name(v23_order.category_names(v23_order.without_wrappers([n.raw for n in nodes])))))
         plain = v23_order.without_sure_ranges(plain)
 
         def reading(own=frozenset(), tables=False):

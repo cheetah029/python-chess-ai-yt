@@ -452,6 +452,94 @@ def _rename(term, names):
     return tuple(_rename(t, names) for t in term)
 
 
+def without_wrappers(forms):
+    """`forms` without names that only wrap a value (review 48): `control(is(ann))` is `control(ann)` if every term in that place, in the whole game, is an
+    `is(...)`; and `p(ann)` is a name of its own, `role(p(ann))`, if no `p(...)` has a variable. Nothing in the game can then ask about the wrapper, so
+    it is the same game. The second goes first where the value never stands bare, as the two would else become different names. The same `forms` if there is none."""
+    while True:
+        places, sizes, asked, parents = (collections.defaultdict(set) for _k in range(4))
+        heads, goals = set(), []                            # (kind, term): a fact, a move or a relation; kinds may share a name
+
+        def told(term, kind, parent):
+            """`kind`: of a fact, a move or a relation; None for an argument, of `parent`."""
+            if isinstance(term, str):
+                parents[term].add(parent)
+                return
+            if kind:
+                heads.add(term[0])
+                goals.append((kind, term))
+            else:
+                asked[term[0]].add(bool(_variables(term, set())))
+                goals.append((None, term))
+            for x in term[1:]:
+                told(x, None, None if kind else term[0])
+
+        def read(goal):
+            if isinstance(goal, str) or goal[0] == 'terminal':
+                return
+            if goal[0] in ('<=', 'not', 'or', 'and'):
+                for g in goal[1:]:
+                    read(g)
+            elif goal[0] in ('true', 'next', 'init'):
+                told(goal[1], 'fact', None)
+            elif goal[0] in ('does', 'legal', 'sees'):
+                told(goal[1], None, None)
+                told(goal[2], 'move' if goal[0] != 'sees' else 'seen', None)
+            elif goal[0] in ('role', 'goal', 'distinct'):
+                for x in goal[1:]:
+                    told(x, None, None)
+            else:
+                told(goal, 'relation', None)
+        for f in forms:
+            read(f)
+
+        def kind_of(name, kind):
+            return None if name in asked else kind          # `holds(now, cell(1, 2))`: a fact that is an argument too is one thing everywhere
+        for kind, term in goals:
+            at = kind_of(term[0], kind), term[0]
+            sizes[at].add(len(term))
+            for k, x in enumerate(term[1:], 1):
+                places[(str(at[0]), at[1], len(term), k)].add((x[0], len(x)) if isinstance(x, tuple) and len(x) > 1 else None)
+        # not if it would then look like another fact of that name, nor a name that a rule defines: `knows(is_secret(1))`
+        strip = {at: wrap for at, of in places.items() if len(of) == 1 and (wrap := next(iter(of))) and wrap[0] not in heads
+                 and at[2] + wrap[1] - 2 not in sizes[None if at[0] == 'None' else at[0], at[1]] - {at[2]}}
+        atoms = {name for name, has in asked.items() if has == {False} and name not in heads}
+        alone = {name for name in atoms if not any(name in of and of != {name} for of in parents.values())}      # `ann` stands only in `p(ann)`
+        if not strip and not atoms:
+            return forms
+        atoms = alone or (set() if strip else atoms)
+        where = None if atoms else min(strip)               # one place at a time: a wrapper may be inside another
+
+        def argument(term):
+            if isinstance(term, tuple) and term[0] in atoms:
+                atom = repr(term).replace(' ', '').replace("'", '')
+                while atom in parents:
+                    atom += '_'
+                return atom
+            return plain(term, None)
+
+        def plain(term, kind):
+            if isinstance(term, str):
+                return term
+            term = (term[0], *map(argument, term[1:]))
+            if where and (str(kind_of(term[0], kind)), term[0], len(term)) == where[:3]:
+                k = where[3]
+                term = term[:k] + term[k][1:] + term[k + 1:]
+            return term
+
+        def written(goal):
+            if isinstance(goal, str) or goal[0] == 'terminal':
+                return goal
+            if goal[0] in ('<=', 'not', 'or', 'and'):
+                return (goal[0], *map(written, goal[1:]))
+            if goal[0] in ('true', 'next', 'init'):
+                return goal[0], plain(goal[1], 'fact')
+            if goal[0] in ('does', 'legal', 'sees'):
+                return goal[0], argument(goal[1]), plain(goal[2], 'move' if goal[0] != 'sees' else 'seen')
+            return (goal[0], *map(argument, goal[1:])) if goal[0] in ('role', 'goal', 'distinct') else plain(goal, 'relation')
+        forms = [written(f) for f in forms]
+
+
 def _var(term):
     """Whether a term is a variable. A term with arguments, `pos(1, 1)`, is none (review 47: a fact with such a term stopped the method)."""
     return isinstance(term, str) and term.startswith('?')
@@ -2370,11 +2458,13 @@ def _asks_a_move(node, acting):
     return any(_has_move(t) for t in _body(node)) or any(c in acting for t in _body(node) for c, _no in _calls(t))
 
 
-def reasons_join(nodes, groups):
+def reasons_join(nodes, groups, view=()):
     """`starving :- true(food(0))`, a definition that only endings ask, themselves or through others, left with what it measures, goes to the one group
-    with endings that asks it (review 47). Not if a single rule would be left, nor if the rest asks it or the fact is a clock: "four steps, then the game ends"."""
+    with endings that asks it (review 47). Not if a single rule would be left, nor if the rest asks it or the fact is a clock: "four steps, then the game ends". Rules told through `after`
+    are counted as understood (`view`), not as definitions (review 48)."""
     by, users, groups = {n.node_id: n for n in nodes}, users_in(nodes), [frozenset(g) for g in groups]
-    ends, one_rule, behind = {s for s, n in by.items() if n.head_kind in ('terminal', 'goal')}, _one_rule(nodes), _facts_behind(nodes)
+    ends, one_rule, behind = {s for s, n in by.items() if n.head_kind in ('terminal', 'goal')}, _one_rule(view or nodes), _facts_behind(view or nodes)
+    seen = {**by, **{n.node_id: n for n in view}}
     theirs = {s for s, n in by.items() if n.head_kind == 'derived'}
     while more := {s for s in theirs if not users[s] or not users[s] <= theirs | ends}:
         theirs -= more
@@ -2389,7 +2479,7 @@ def reasons_join(nodes, groups):
             while more := {s for s in go if {c for t in _body(by[s]) for c, _no in _calls(t)} & {_head_name(by[x].raw) for x in rest if by[x].head_kind == 'derived'}}:
                 go, rest = go - more, rest | more           # "the position has come back" is told by the rule that says what a position is
             if not go or g & ends or not rest or one_rule(rest) or all(
-                    fluent(by[s]) and behind(by[s]) == {fluent(by[s])} and not _asks_a_move(by[s], acting) for s in rest):
+                    fluent(seen[s]) and behind(seen[s]) == {fluent(seen[s])} and not _asks_a_move(seen[s], acting) for s in rest):
                 continue
             home = [q for q in groups if q & ends and q & set().union(*(users[s] for s in go))]
             if len(home) == 1:
@@ -4186,6 +4276,65 @@ def _endings_apart(view, g, one_rule):
     return [frozenset(ends), frozenset(rest)]
 
 
+def permissions_home(view, nodes, groups, turn):
+    """"Chance may make a patient worse", left with a move that has nothing to do with it, goes to the one group with more than half of the rules that
+    ask it, if that group only says what moves bring and allows none (review 48). That player's options without effect go along; what stays of the same
+    fact too, if it would be left alone. Not if a single rule would be left, nor from a group of nothing but permissions, nor the waiting (`turn`)."""
+    by, one_rule, groups = {n.node_id: n for n in view}, _one_rule(nodes), [frozenset(g) for g in groups]
+    listed = {n.node_id for n in view if n.head_kind in ('role', 'fact')}
+    allow, asks = collections.defaultdict(set), collections.defaultdict(set)
+    for s, n in by.items():
+        if n.head_kind == 'legal':
+            allow[_head(n)[2] if isinstance(_head(n)[2], str) else _head(n)[2][0]].add(s)
+        elif n.raw[0] == '<=':
+            for move in _moves_asked(n.raw[2:]):
+                asks[move].add(s)
+    keeps = {s for s, n in by.items() if n.raw[0] == '<=' and fluent(n) and only_keeps(n.raw)}
+    effects, allowed, go = effect_moves([n.raw for n in view]), set().union(*allow.values()), {}
+    users, changes = users_in(view), {s for s, n in by.items() if n.head_kind != 'derived'} - keeps
+    while more := {s for s in by if s not in changes and s not in keeps and users[s] & changes}:
+        changes |= more                                     # "the player is idle", which only keeps facts, is no effect
+    idle = {s for move, of in allow.items() if not _var(move) and move not in effects and not asks.get(move) for s in of if by[s].raw[0] != '<='}       # "the sun shines"
+
+    def player(s):
+        """Who may do it; `legal(P, ...)` and `legal(Q, ...)` alike."""
+        who = _head(by[s])[1]
+        return '?' if _var(who) else who
+
+    for k, g in enumerate(groups):
+        if g - listed <= allowed:
+            continue                                        # a group of nothing but permissions stays as it is
+        to, here = {}, {player(s) for move, of in allow.items() if asks.get(move, set()) & g for s in of & g}
+        for move, of in allow.items():
+            does = asks.get(move, set()) & changes
+            if not _var(move) and move in effects and does and not asks[move] & g:
+                home = [j for j, q in enumerate(groups) if 2 * len(q & does) > len(does) and not q & allowed]
+                to |= {s: home[0] for s in of & g - turn if len(home) == 1 and player(s) not in here}       # "the die fails" stays beside "the die shows two"
+        for s in idle & g - turn:
+            who = {to.get(t) for t in g & allowed - idle if player(t) == player(s)}
+            if len(who) == 1 and None not in who:
+                to[s] = next(iter(who))
+        rest = g - listed - set(to)
+        if to and one_rule(rest):
+            facts, homes = {fluent(by[s]) for s in rest & set(by)}, set(to.values())
+            of = {s for s, n in by.items() if n.raw[0] == '<=' and fluent(n) in facts} - keeps
+            if len(homes) != 1 or not rest <= keeps or len(facts) != 1 or 2 * len(groups[min(homes)] & of) <= len(of):
+                continue
+            to |= {s: min(homes) for s in rest}
+        go |= {(k, s): j for s, j in to.items()}
+    groups = [(g - {s for i, s in go if i == k}) | {s for (_i, s), j in go.items() if j == k} for k, g in enumerate(groups)]
+    go = {}                                                 # left with a move that has nothing to do with it: to the one group with most of that player's other options
+    for s in idle - turn:
+        at = [k for k, g in enumerate(groups) if s in g]
+        others = {t for t in allowed - idle if player(t) == player(s)}
+        home = [k for k, g in enumerate(groups) if 2 * len(g & others) > len(others)]
+        if len(at) == len(home) == 1 and not groups[at[0]] & others and groups[at[0]] - listed - allowed:
+            go.setdefault(at[0], {})[s] = home[0]
+    go = {k: to for k, to in go.items() if not one_rule(groups[k] - listed - set(to))}       # all that would go from one group, or none
+    groups = [(g - set(go.get(k, ()))) | {s for to in go.values() for s, j in to.items() if j == k} for k, g in enumerate(groups)]
+    return [g for g in groups if g]
+
+
 def turns_apart(view, groups, nodes=(), aside=None):
     """Whose turn it is, where the move or the position decides who is next (`turns_by_move`), is one rule of the game and a group of
     its own, however it is written (2026-12-30): written with the move it had stood with that move, written with a definition it
@@ -4201,7 +4350,8 @@ def turns_apart(view, groups, nodes=(), aside=None):
         """`rest` without a name for its only rule's condition, which is read as that rule: `legal(dealer, wait) :- rolled`, `rolled :- ~true(stage(deal))` (review 46)."""
         less = {s for s in rest if s not in named or not asking[s] or not asking[s] <= rest}
         return frozenset(less) if one_rule(less) else rest
-    for name, go in sorted(turns_by_move(view, nodes, handing).items()):
+    by_move = turns_by_move(view, nodes, handing)
+    for name, go in sorted(by_move.items()):
         go = frozenset(go)
         if go in groups:
             continue
@@ -4261,9 +4411,10 @@ def turns_apart(view, groups, nodes=(), aside=None):
                 left[k] = rest - idle
         if not any(g & go and rest and not rest & every and not rest <= chance and one_rule(alone(rest)) for g, rest in zip(groups, left)):
             groups = [part for g, was in zip(left, groups) if g for part in (_endings_apart(view, g, one_rule) if g != was else [g])] + [go]
-    groups = whole_endings(nodes or view, lone_keeps(view, idle_chance(view, groups, False, nodes, handing)))
+    waits = set().union(*by_move.values(), *(idle for _passes, idle, _may in turn_rules(view).values()))
+    groups = whole_endings(nodes or view, lone_keeps(view, permissions_home(view, nodes or view, idle_chance(view, groups, False, nodes, handing), waits)))
     groups = endings_meet(nodes or view, won_as_it_ends(nodes or view, nobody_alone(view, keeps_home(view, nodes or view, groups), nodes or view)), view)
-    groups = reasons_join(nodes or view, lone_reason(nodes or view, rests_apart([n for n in view if n.node_id not in handing], nodes or view, groups)))
+    groups = reasons_join(nodes or view, lone_reason(nodes or view, rests_apart([n for n in view if n.node_id not in handing], nodes or view, groups)), view)
     return two_moves(view, nodes or view, tables_leave(nodes or view, groups))
 
 

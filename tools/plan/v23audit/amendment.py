@@ -472,7 +472,7 @@ AMENDMENT = {
          'also moves that some rule asks for (review 26: digging torn from the gold)', 'the table of the players goes to the turn change (refused: '
          'its place would depend on the wording)', '"nothing to do" stays if a single rule, or a single statement, would be left (reviews 27, 28: torn from the turn)',
          'a rule left alone follows any definition it asks (review 29: a name decided)', 'only a fact that names one player and nothing else (review 43: sides, a second value)', 'a side for every player, also chance (review 44: torn in 78 of 83 random games with teams and chance)', 'the turn stays torn if any move would be left alone (review 45: torn in 51 of 76 random games whose turn goes round once)', 'a fact that names who waits, where the turn just passes (review 45: the same text, but for the names, as digging while the other has the turn, review 26)', 'a turn that the move decides only if a player has it at the start (review 46: torn in 63 of 94 random games with a stage or a toss before the turns)',
-         'two facts that only stay always part (review 46: changes corridor, where both stay while the same player waits)', 'the turn rules left out of the sorting (nim: agreement with its sheet .590 -> .528)',
+         'two facts that only stay always part (review 46: changes corridor, where both stay while the same player waits)', 'when the turn ends, told by several rules, goes to the turn if more than half of the rules that ask it are there (review 48: one game of dice; race_dice `value_facts` -.024, as the share depends on how the rules are written out)', 'the turn rules left out of the sorting (nim: agreement with its sheet .590 -> .528)',
          'a second sorting without the turn for what is left (.698 against .742 on random games with known rules)'],
         record=EQUIVALENT, limits='of the development originals only othello4 is grouped differently; a turn told through longer chains of names, by a counter or stage that names no player, or by two facts together is not always seen'),
     'choice:o_turn_by_table': _d(
@@ -552,6 +552,16 @@ AMENDMENT = {
         V, ((O, 'two_moves'),),
         'a rule that asks two moves stands with the move the rest of its fact stands with, unless that leaves a single rule',
         ['it stays with the throw (16 of 22 random race games)', 'two rules of one fact both go (review 43: they changed places)'], record=EQUIVALENT, limits='changes no development original'),
+    'choice:o_permissions_home': _d(
+        V, ((O, 'permissions_home'),),
+        'what allows a move, left with a move that has nothing to do with it, goes to the one group with more than half of what the move brings, if that group allows none yet',
+        ['it stays (review 48: 3 of 60 ordinary games)', 'any share, or all, of what the move brings (the same groups)', 'also from a group of nothing but permissions, or if a single rule would be left (not done: groups of one)'],
+        record=EQUIVALENT, limits='changes no development original; one game rewords a little less alike (.916 to .856)'),
+    'choice:o_without_wrappers': _d(
+        V, ((O, 'without_wrappers'),),
+        'a name that wraps every value in a place of the whole game, `control(is(ann))`, is not read; a term without variables, `p(ann)`, is a name',
+        ['read as written (review 48: the turn torn in 15 of 59 and 19 of 60 games written so)', 'take the wrapper off first, also where the value never stands bare (two games: one player under two names)',
+         'a fact and a relation of one name taken for one thing (tricks_mini written with terms)'], record=EQUIVALENT, limits='no development game and no rule of Royal Chess has such a name'),
     'choice:o_won_as_it_ends': _d(
         V, ((O, 'won_as_it_ends'), (O, '_condition')),
         'an ending on the very condition that wins the game stands with who wins, also through a name for the end; two conditions that differ in '
