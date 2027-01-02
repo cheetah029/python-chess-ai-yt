@@ -90,6 +90,9 @@ PATHS = {
 # description states the Tiny Endgame activation (772 statements).
 # #570 re-recorded forms, nodes and edges (trace unchanged): promotions
 # join turn_squares and capture_turn (776 statements).
+# #664 re-recorded forms, nodes and edges (trace unchanged): "just
+# moved" counts in the repetition state only when it changes a legal
+# turn (780 statements).
 # #579 re-recorded nim, corridor and tictactoe: their descriptions gained
 # the missing goal values (every role has one at every end), so forms,
 # nodes, edges and rules change by design. The old descriptions
@@ -103,8 +106,8 @@ PATHS = {
 # and rules of corridor: both descriptions became valid GDL. Both traces
 # are unchanged: the same play and the same features.
 BEFORE = {
-    'royal': {'forms': '030ea9a8c528cbf0', 'nodes': '1b306d7422b6a67d',
-              'edges': '4c3c1f44ff54e7c4', 'trace': '7922ee8390607e96',
+    'royal': {'forms': 'ec5eb97ef861da52', 'nodes': '0e828616e3c4444c',
+              'edges': 'd1f3cc584d225877', 'trace': '7922ee8390607e96',
               'trace_len': 6},
     'nim': {'forms': '4651b915bfd8e50f', 'nodes': '33032fe924128474',
             'edges': 'c41602a2a0716765', 'rules': '98aa64dd1eb230ed',

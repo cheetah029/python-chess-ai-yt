@@ -23,7 +23,7 @@ crosses the centre point, so that bishop was never on an unblocked
 diagonal to f3 and should never have been armed.
 
 Three call sites shared the one root cause: `_compute_armed_bishops`
-(the live arming), `_enemy_base_queen_has_los_to` (queen manipulation
+(the live arming), `_has_unblocked_queen_los` (queen manipulation
 Restriction 2, which had the same hole on its diagonal case), and the
 save/reload path in `game.py` that reconstructs `reactive_armed`.
 
@@ -148,11 +148,11 @@ def test_queen_manipulation_los_is_blocked_on_the_diagonal():
     _engine, board = _bare_board()
     board.squares[0][0].piece = Queen('black')       # a8, base form
     board.squares[5][5].piece = Pawn('white')        # f3
-    assert board._enemy_base_queen_has_los_to('black', 5, 5) is False
+    assert board._has_unblocked_queen_los(0, 0, 5, 5) is False
     # Along a rank the same queen must still see, since ranks are open.
     board.squares[0][0].piece = None
     board.squares[5][0].piece = Queen('black')       # a3, same rank as f3
-    assert board._enemy_base_queen_has_los_to('black', 5, 5) is True
+    assert board._has_unblocked_queen_los(5, 0, 5, 5) is True
 
 
 def test_a_boulder_standing_on_a_real_square_blocks_as_a_piece():

@@ -49,7 +49,7 @@ way is not silently wrong: it cannot be used at all.
 **Not exercised (5, tracked in #538): the same board reached two ways.**
 - `crossing_blocked_in` deleted. Its negation is killed.
 - `is_armed_in` deleted / negated.
-- The armed-bishop clause of `moved_consulted_in` deleted / negated.
+- The armed-bishop clause of `moved_consulted_in` deleted / negated. (Caught since #664, by `tests/test_moved_flag_exact.py`.)
 
 Each changes a state's identity only when the same board is reached once
 with the field set and once without, while every other identity field
