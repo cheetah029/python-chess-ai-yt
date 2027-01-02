@@ -33,25 +33,27 @@ One group is one rule that a player would recognise, that has one purpose, and w
 12. The same rule written for each player, each direction, each value or each case. Row, column and diagonal are one rule about lines.
 13. A condition that is redundant, implied, or never true makes no rule of its own; it stays with the rule it is written in.
 14. Conditions that must all hold for one thing to happen ("no pawns, six pieces or fewer, and balanced").
-15. What simply stays as it was goes with the rule that changes it.
+15. What simply stays as it was goes with the rule that changes it. If several rules change it and one statement keeps it for all of them, that statement is used by several rules (18).
 
 ## Helpers, tables and arithmetic
 
 16. If exactly one rule uses a helper, directly or through other such helpers, it belongs to that rule.
-17. If several rules use it, it is a group of its own. Helpers that are always used together by the same rules are one group.
-18. Such statements are marked *foundational* (coordinates, counting, comparing), all others *gameplay*. The mark decides no group.
+17. A definition that *is* the content of one rule belongs to that rule, also if another rule asks whether it holds: what counts as a line belongs to "a line wins", although
+    the draw asks that there is no line. The other rule depends on it. Otherwise:
+18. If several rules use it, it is a group of its own. Helpers that are always used together by the same rules are one group.
+19. Such statements are marked *foundational* (coordinates, counting, comparing), all others *gameplay*. The mark decides no group.
 
 ## Single statements
 
-19. A group of one statement is right if that statement is a complete rule. It is not a reason to split further or to join.
+20. A group of one statement is right if that statement is a complete rule. It is not a reason to split further or to join.
 
 ## Before a split is written down
 
-20. Play the game: does each part decide something in a position that can occur? If not, rule 13 applies.
-21. If a split is doubtful, write both readings and the reason in the note and mark the line ambiguous.
+21. Play the game: does each part decide something in a position that can occur? If not, rule 13 applies.
+22. If a split is doubtful, write both readings and the reason in the note and mark the line ambiguous.
 
 ## Limits
 
-These rules do not give one unique answer. Two careful readers can still differ, above all on 7, 8 and 17. Removing a group shows whether its boundary works as a rule of the game, not that it is the only right one. Both are said in the paper.
+These rules do not give one unique answer. Two careful readers can still differ, above all on 7, 8, 17 and 18. Removing a group shows whether its boundary works as a rule of the game, not that it is the only right one. Both are said in the paper.
 
 OPEN: whether blind readers rate the knight's move and capture lower when they are two rules (being tested; the user asked).
