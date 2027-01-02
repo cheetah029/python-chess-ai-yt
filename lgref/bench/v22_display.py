@@ -44,6 +44,9 @@ from lgref.identify.intervention import ablate_forms, removed_by_ablation
 
 PROCEDURES = ('ownership', 'delete_group')
 
+#: Whether one of several rules of a name, told in several groups, may be removed (#660; `OwnershipIndex`). Not declared yet.
+ALTERNATIVES = bool(os.environ.get('LGREF_ALTERNATIVES'))
+
 #: (key, label, value of an ablation's metrics); lower is better. The
 #: names follow `v2_results.METRICS`.
 METRICS = (
@@ -278,7 +281,7 @@ def display_interventions(nodes, grouping, procedure):
                 removed, relaxed = set(group), {}
             else:
                 if index is None:
-                    index = OwnershipIndex(nodes, grouping.info)
+                    index = OwnershipIndex(nodes, grouping.info, alternatives=ALTERNATIVES)
                 rule = index.split(frozenset(group), frozenset(), context)
                 removed, relaxed = removed_by_ablation(rule)
                 protected = rule.protected_clause_ids

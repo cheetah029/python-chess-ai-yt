@@ -3,7 +3,6 @@ author: Claude (claude-opus-5-6), the author of the method, NOT blind to groupin
 rules:
 - cards_in_trick
 - chance
-- counting_tricks
 - dealing
 - following_suit
 - game_end
@@ -35,7 +34,6 @@ not_covered:
   cards_in_trick: 'a shared helper or table: several rules read it, so taking it out alone would take out parts of all of them'
   higher_card_wins: without it two cards of one trick are unbeaten and the trick has two winners, so no game is left
   off_suit_loses: without it two cards of one trick are unbeaten and the trick has two winners, so no game is left
-  counting_tricks: 'the count is kept only to be paid: without it nothing can be paid, which is the removal of the payoff'
 changes:
 - id: full_no_playing
   rule: playing
@@ -295,8 +293,14 @@ changes:
 - id: full_no_payoff
   rule: payoff
   kind: coverage
-  summary: 'Nobody is paid: the game ends as before and the tricks are counted, but no player has a goal value.'
+  summary: 'Nobody is paid: the game ends as before, but tricks are not counted and no player has a goal value.'
   edits:
+  - remove: 'next(won(P,M)) :- winner(P) & true(won(P,N)) & succ(N,M)
+
+      '
+  - remove: 'next(won(P,N)) :- true(won(P,N)) & ~winner(P)
+
+      '
   - remove: 'share(0,0)
 
       '

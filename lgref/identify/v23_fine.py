@@ -18,7 +18,7 @@ def asked_moves(n):
             if t and t[0]=='does' and len(t)==3: out.append(t[2])
             else: [go(x) for x in t]
     go(body(n)); return out
-STEPS='SMRTABCEH'
+STEPS='SMRTABCEFH'
 
 
 def finer(nodes,groups,steps=STEPS):
@@ -283,6 +283,26 @@ def finer(nodes,groups,steps=STEPS):
             d=[n for n in q if alike(n)]
             if d and len(d)<len(q): more.append(d); q[:]=[n for n in q if n not in d]
         for q in [p[1] for p in part]+more: take({n.node_id for n in q})
+    if 'F' in steps:                                                      # a fact that only one way to end reads is kept for it: a count that is paid, positions that may not come back
+        where={i:k for k,g in enumerate(G) for i in g}; facts=collections.defaultdict(set)
+        for n in nodes:
+            if v.fluent(n): facts[v.fluent(n)].add(n.node_id)
+        ends={n.node_id for n in nodes if n.head_kind in('terminal','goal')}
+        for f,own in facts.items():
+            if f in turn: continue
+            readers,todo=set(),['true:'+f]; through=set()
+            while todo:
+                c=todo.pop()
+                for n in nodes:
+                    if n.node_id in own or not any(x==c for t in body(n) for x,_no in lit(t)): continue
+                    if n.head_kind=='derived':
+                        if (h:=_head_name(n.raw)) not in through: through.add(h); todo.append(h)
+                        if h in parted: readers.add(n.node_id)
+                    else: readers.add(n.node_id)
+            if readers and readers<=ends and len({where[i] for i in readers})==1 and not any(asked_moves(by[i]) and by[i].node_id in kind_of for i in own):
+                k=where[next(iter(readers))]
+                for g in G: g-=own
+                G[k]|=own; where={i:k2 for k2,g in enumerate(G) for i in g}
     if 'H' in steps:
         uses=collections.defaultdict(set)                             # {name: statements that call it}
         for n in nodes:

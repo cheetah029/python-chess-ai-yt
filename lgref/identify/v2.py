@@ -1784,9 +1784,14 @@ class OwnershipIndex(object):
     and `twins` ({statement: the statement that says the same}). A
     helper written twice is one helper, so its copies are guards, and
     are protected, together or not at all; a rule written twice is one
-    test of a guard."""
+    test of a guard.
 
-    def __init__(self, nodes, info=None):
+    `alternatives` (#660, 2027-01-01, off unless asked for): a name told by rules in several groups, such as "a player has lost" by
+    three ways to lose, keeps its meaning when one of these rules goes. So a rule of such a name is no helper that others need,
+    and is removed with its group. Until then no such rule could be removed at all."""
+
+    def __init__(self, nodes, info=None, alternatives=False):
+        self.alternatives = alternatives
         self.copies = (info or {}).get('copies') or {}
         self.twins = (info or {}).get('twins') or {}
         self.graph = ClauseGraph(nodes)
@@ -1869,7 +1874,20 @@ class OwnershipIndex(object):
         for name in guards:
             for clause_id, index in tested_at[name]:
                 relaxations[clause_id].add(index)
-        called_from_outside = closure(outside, skip_outside=guards)
+        if self.alternatives:
+            own = {c for name, ids in helpers_named.items() if ids & mine and ids - mine
+                   for c in ids & mine if self.raw[c][0] == '<='}
+            reached, stack = set(), [c for c in outside]
+            first = set(outside)
+            while stack:                        # as `closure`, but not through the rules that go
+                at = stack.pop()
+                for found in calls(at, guards if at in first else frozenset()):
+                    if found not in reached and found not in own:
+                        reached.add(found)
+                        stack.append(found)
+            called_from_outside = reached
+        else:
+            called_from_outside = closure(outside, skip_outside=guards)
         rule.protected_clause_ids = mine & called_from_outside
         rule.owned_clause_ids = mine - rule.protected_clause_ids
         rule.guard_predicates = tuple(sorted(guards))
