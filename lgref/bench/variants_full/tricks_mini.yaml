@@ -17,6 +17,7 @@ rules:
 - seats
 - seeing_deal
 - seeing_play
+- starting_position
 - taking_turns
 - trick_complete
 - trick_winner
@@ -24,6 +25,7 @@ targeted: {}
 not_covered:
   players: a game without its players is no game
   chance: without chance nobody deals
+  starting_position: without it there is nothing to play with; another position would be a change, not a removal
   dealing: 'Without the deal no player ever holds a card, so there is nothing to play: under the game''s own ending (no deal under way and no card in any hand) the
     start is already terminal, which is not a game (tested).'
   seeing_deal: 'percepts only: they change no legal move, fact, ending or payoff, and the probe language checks no percepts'

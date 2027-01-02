@@ -55,7 +55,7 @@ index,statement,rules,ambiguous,note
 48,"init(cell(7,3,peg))",starting_position,,
 49,"init(cell(7,4,peg))",starting_position,,
 50,"init(cell(7,5,peg))",starting_position,,
-51,init(pegs(32)),counting_pegs,,
+51,init(pegs(32)),starting_position,,
 52,"legal(player,jump(X,Y,X3,Y3)) :- true(cell(X,Y,peg)) & line(X,Y,X2,Y2,X3,Y3) & true(cell(X2,Y2,peg)) & true(cell(X3,Y3,empty))",jumping,,
 53,"next(cell(X,Y,empty)) :- does(player,jump(X,Y,X3,Y3))",jumping,,
 54,"next(cell(X2,Y2,empty)) :- does(player,jump(X,Y,X3,Y3)) & line(X,Y,X2,Y2,X3,Y3)",jumping,,
