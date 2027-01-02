@@ -174,7 +174,7 @@ QUEENS = ('alive(P, K) :- true(cell(F, P, K))\nroyal(P) :- true(cell(F, P, queen
     ('p(A) :- true(f(A, B)) & true(g(B))\nq(A) :- p(A)\nq(A) :- true(f(A, C)) & true(g(D))', 1, 2, False),       # two things, not one
     ('a(P) :- true(f(P, X))\nq(P) :- ~true(f(P, one)) & role(P)\nq(P) :- ~a(P) & role(P)', 1, 2, True),
     ('a(P) :- true(f(P, X))\nq(P) :- ~true(f(P, one)) & role(P)\nq(P) :- ~a(P) & role(P)', 2, 1, False),
-    ('p(B) :- true(f(B))\nw(A) :- true(c(A)) & p(B) & true(g(B))\nw(A) :- true(c(A)) & true(f(C)) & true(g(D))', 1, 2, False),   # one thing is both
+    ('p(B) :- true(f(B))\nr(B) :- true(g(B))\nw(A) :- true(c(A)) & p(B) & r(B)\nw(A) :- true(c(A)) & true(f(C)) & true(g(D))', 2, 3, False),   # one thing is both
     ('e(1, 2)\ne(2, 3)\nl(W) :- e(A, B) & true(c(A, 1, W)) & true(c(B, 2, W))\nl(W) :- e(A, B) & true(c(A, 2, W)) & true(c(B, 1, W))', 2, 3, False),
 ])
 def test_what_follows_through_definitions(text, a, b, answer):
