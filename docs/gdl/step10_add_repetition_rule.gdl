@@ -26,7 +26,7 @@
 ; WHAT THE IDENTITY HOLDS, mirroring the rulebook's "board state" and
 ; Board.get_state_hash: every piece (colour, type, queen form, royal
 ; marker, manipulation freeze, invulnerability, reactive arming, and
-; the moved-last-turn flag ONLY where a rule consults it); the boulder
+; the moved-last-turn flag ONLY where it changes a legal turn); the boulder
 ; (square, cooldown, and its no-return memory ONLY where it restricts a
 ; move); whether the boulder is still on the intersection; and side to
 ; move. NOT held: the turn counter, captured-piece memory, the Tiny
@@ -103,10 +103,11 @@
 (<= (armed_in ?s ?f ?r no) (not (is_armed_in ?s ?f ?r)))
 (<= (is_armed_in ?s ?f ?r) (holds ?s (reactive_armed ?f ?r ?tf ?tr)))
 
-; The moved-last-turn flag counts only where a rule consults it: some
-; bishop is armed (the moved piece is its target), or an enemy base-form
-; queen sees the piece (manipulation Restriction 2), or an enemy knight
-; or queen-as-knight stands next to it (jump-capture).
+; The moved-last-turn flag counts only where it changes a legal turn of
+; the player to move (#664): their base-form queen could otherwise
+; manipulate the piece (Restriction 2), or a knight can capture it by a
+; leap over it, or an armed bishop can capture it. That knight or bishop
+; is the player's own and not frozen, or one their queen can manipulate.
 (<= (moved_in ?s ?f ?r yes)
     (holds ?s (spatial_move_last_turn ?f ?r))
     (moved_consulted_in ?s ?f ?r))
@@ -115,24 +116,44 @@
     (holds ?s (spatial_move_last_turn ?f ?r))
     (moved_consulted_in ?s ?f ?r))
 (<= (moved_consulted_in ?s ?f ?r)
-    (holds ?s (reactive_armed ?bf ?br ?tf ?tr)))
+    (manipulable_in ?s ?f ?r))
+(<= (moved_consulted_in ?s ?f ?r)
+    (holds ?s (reactive_armed ?bf ?br ?f ?r))
+    (not (holds ?s (invulnerable ?f ?r)))
+    (may_act_in ?s ?bf ?br))
 (<= (moved_consulted_in ?s ?f ?r)
     (holds ?s (cell ?f ?r ?c ?p))
     (opponent ?c ?e)
+    (not (holds ?s (invulnerable ?f ?r)))
+    (king_step ?f ?r ?nf ?nr)
+    (knight_in ?s ?nf ?nr ?e)
+    (may_act_in ?s ?nf ?nr)
+    (knight_step ?nf ?nr ?tf ?tr)
+    (knight_jumped_square ?nf ?nr ?tf ?tr ?f ?r)
+    (not (occupied_in ?s ?tf ?tr)))
+
+(<= (knight_in ?s ?f ?r ?c) (holds ?s (cell ?f ?r ?c knight)))
+(<= (knight_in ?s ?f ?r ?c)
+    (holds ?s (cell ?f ?r ?c queen))
+    (holds ?s (queen_form ?f ?r knight)))
+
+; A piece the player to move may use this turn: their own, not frozen, or
+; one their base-form queen may manipulate (an enemy piece she sees that
+; is no king and no base-form queen; Restriction 2 is left aside here).
+(<= (may_act_in ?s ?f ?r)
+    (holds ?s (cell ?f ?r ?c ?p))
+    (holds ?s (control ?c))
+    (not (holds ?s (manipulation_freeze ?f ?r))))
+(<= (may_act_in ?s ?f ?r) (manipulable_in ?s ?f ?r))
+(<= (manipulable_in ?s ?f ?r)
+    (holds ?s (cell ?f ?r ?c ?p))
+    (distinct ?p king)
+    (not (holds ?s (queen_form ?f ?r base)))
+    (opponent ?c ?e)
+    (holds ?s (control ?e))
     (holds ?s (cell ?qf ?qr ?e queen))
     (holds ?s (queen_form ?qf ?qr base))
     (sees_in ?s ?qf ?qr ?f ?r))
-(<= (moved_consulted_in ?s ?f ?r)
-    (holds ?s (cell ?f ?r ?c ?p))
-    (opponent ?c ?e)
-    (holds ?s (cell ?nf ?nr ?e knight))
-    (king_step ?f ?r ?nf ?nr))
-(<= (moved_consulted_in ?s ?f ?r)
-    (holds ?s (cell ?f ?r ?c ?p))
-    (opponent ?c ?e)
-    (holds ?s (cell ?nf ?nr ?e queen))
-    (holds ?s (queen_form ?nf ?nr knight))
-    (king_step ?f ?r ?nf ?nr))
 
 ; The boulder's no-return memory counts only where it restricts a move:
 ; the boulder can move (cooldown 0), the remembered square is next to it,

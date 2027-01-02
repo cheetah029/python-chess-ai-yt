@@ -1034,17 +1034,18 @@ Caller hook: when a player declines an offered jump-capture (the
             changes the legal-move set this turn
           - `moved_last_turn` (from the FIRST-CLASS per-piece flag,
             2026-07-20 redesign; hashed CONDITIONALLY): True iff the
-            piece carries the flag AND some rule consults it at this
-            position. "Consults" means an enemy base-form queen has
-            queen-LoS to this piece (Restriction 2 blocks
-            manipulation), OR an enemy knight is at chebyshev-1
-            (knight jump-capture eligible), OR any bishop is
-            reactive-armed (the flagged piece is that bishop's capture
-            TARGET — this third condition pins the target and closes
-            the former gap where two states with the same armed set
-            but different movers hashed equal). The hash stays
-            conditional so states whose preceding move affects no rule
-            hash identically to no-move states (same legal moves).
+            piece carries the flag AND the flag changes a legal turn
+            of the player to move (#664, `_moved_flag_matters`): their
+            base-form queen could manipulate the piece but for
+            Restriction 2, OR a knight can jump-capture it, OR an
+            armed bishop can capture it (the flagged piece is that
+            bishop's TARGET, so this also pins which piece it is).
+            States whose preceding move changes no legal turn hash
+            identically to no-move states. Until 2027-01-01 a queen
+            seeing ANY moved piece (also a king or a base-form queen,
+            which she may never manipulate), ANY enemy knight next to
+            it and ANY armed bishop were enough, which told apart
+            positions with the same legal turns.
           - `reactive_armed` (from the FIRST-CLASS per-bishop flag):
             set by Board.move at BEGIN-time — the bishop had clear
             diagonal LoS to the move's initial square when the move
@@ -1071,15 +1072,15 @@ Caller hook: when a player declines an offered jump-capture (the
         """
         # One walk over the squares builds every entry, with the moved
         # flag provisionally False, and notes what the flag's three
-        # tests need: whether any bishop holds a begin-time arming, the
-        # base-form queens of each colour, and the pieces carrying the
+        # tests need: the bishops holding a begin-time arming, the
+        # base-form queens of each colour, and the piece carrying the
         # flag. Row-major order is sorted order for (row, col), so the
         # invulnerable list needs no sort (#279).
         state = []
         invulnerable_squares = []
         queens = {'white': [], 'black': []}
         flagged = []
-        any_reactive_armed = False
+        armed_bishops = []
         for row in range(ROWS):
             rank = self.squares[row]
             for col in range(COLS):
@@ -1088,14 +1089,14 @@ Caller hook: when a player declines an offered jump-capture (the
                     continue
                 reactive_armed = piece.reactive_armed
                 if reactive_armed:
-                    any_reactive_armed = True
+                    armed_bishops.append((row, col))
                 if piece.invulnerable:
                     invulnerable_squares.append((row, col))
                 if (isinstance(piece, Queen) and not piece.is_transformed
                         and piece.color in queens):
                     queens[piece.color].append((row, col))
                 if piece.moved_last_turn:
-                    flagged.append((len(state), row, col, piece.color))
+                    flagged.append((len(state), row, col))
                 entry = (row, col, piece.name, piece.color,
                          piece.is_royal, piece.is_transformed,
                          piece.moved_by_queen,
@@ -1124,20 +1125,11 @@ Caller hook: when a player declines an offered jump-capture (the
                     entry = entry + (piece.cooldown, effective_last_sq)
                 state.append(entry)
 
-        # The moved flag is hashed only where a rule consults it. If any
-        # bishop is armed, the flagged moved piece is its capture target
-        # and is pinned regardless of queen/knight consultation; else an
-        # enemy base-form queen with line of sight to it, or an enemy
-        # knight next to it, pins it. The queens asked are the ones the
-        # walk noted, in board order, which is what
-        # `_enemy_base_queen_has_los_to` would scan the board for.
-        for index, row, col, color in flagged:
-            enemy_of_moved = 'black' if color == 'white' else 'white'
-            if (any_reactive_armed
-                    or any(self._has_unblocked_queen_los(r, c, row, col)
-                           for r, c in queens[enemy_of_moved])
-                    or self._enemy_knight_at_chebyshev_1(
-                        enemy_of_moved, row, col)):
+        # The moved flag is hashed only where it changes a legal turn of
+        # `next_player` (#664). At most one piece carries it.
+        for index, row, col in flagged:
+            if self._moved_flag_matters(next_player, row, col, queens,
+                                        armed_bishops):
                 entry = state[index]
                 state[index] = entry[:9] + (True,) + entry[10:]
         # Boulder on intersection (not on any square). When on_intersection
@@ -1152,33 +1144,66 @@ Caller hook: when a player declines an offered jump-capture (the
         state.append(('invulnerable', tuple(invulnerable_squares)))
         return tuple(state)
 
-    def _enemy_base_queen_has_los_to(self, enemy_color, target_r, target_c):
-        """True iff some base-form queen of `enemy_color` has unblocked
-        rank/file/diagonal LoS to (target_r, target_c). Only base-form
-        queens can manipulate (Restriction 3 — manipulation is base-form-only)."""
-        for r in range(ROWS):
-            for c in range(COLS):
-                piece = self.squares[r][c].piece
-                if piece is None or piece.color != enemy_color:
-                    continue
-                if not (isinstance(piece, Queen) and not piece.is_transformed):
-                    continue
-                if self._has_unblocked_queen_los(r, c, target_r, target_c):
+    def _moved_flag_matters(self, player, row, col, queens, armed_bishops):
+        """True iff `moved_last_turn` on the piece at (row, col) changes a
+        legal turn of `player`, who is to move (#664). One of:
+
+        - `player`'s base-form queen could manipulate the piece if it had
+          not just moved (Restriction 2);
+        - a knight (or queen as knight) can capture it by a leap over it;
+        - an armed bishop (or queen as bishop) can capture it.
+
+        The capturing knight or bishop is `player`'s and not frozen, or one
+        that `player`'s queen can manipulate (the double manipulation).
+
+        `queens`: {colour: squares of its base-form queens};
+        `armed_bishops`: squares of the bishops with a begin-time arming.
+        """
+        piece = self.squares[row][col].piece
+
+        def manipulable(r, c):
+            """`player`'s queen may manipulate what stands there, leaving
+            Restriction 2 aside (only the piece at (row, col) moved)."""
+            target = self.squares[r][c].piece
+            return (target.color not in (player, 'none')
+                    and not isinstance(target, (King, Queen))
+                    and any(self._has_unblocked_queen_los(qr, qc, r, c)
+                            for qr, qc in queens.get(player, ())))
+
+        if manipulable(row, col):
+            return True
+        if piece.invulnerable:
+            return False
+
+        def may_act(r, c):
+            actor = self.squares[r][c].piece
+            return (not actor.moved_by_queen if actor.color == player
+                    else manipulable(r, c))
+
+        if self.enable_bishop_reactive and any(
+                self.squares[r][c].piece.color != piece.color and may_act(r, c)
+                for r, c in armed_bishops):
+            return True
+        if self.knight_mode == self.KNIGHT_MODE_LEGACY:
+            return False            # that knight never asks what just moved
+        for r in range(max(0, row - 1), min(ROWS, row + 2)):
+            for c in range(max(0, col - 1), min(COLS, col + 2)):
+                knight = self.squares[r][c].piece
+                if (isinstance(knight, Knight) and knight.color != piece.color
+                        and self._has_landing_over(r, c, row, col)
+                        and may_act(r, c)):
                     return True
         return False
 
-    def _enemy_knight_at_chebyshev_1(self, enemy_color, target_r, target_c):
-        """True iff some knight (Knight instance covers real knights AND
-        queen-as-knight, since transformation produces a Knight instance) of
-        `enemy_color` is at chebyshev-1 of (target_r, target_c)."""
-        for r in range(max(0, target_r - 1), min(ROWS, target_r + 2)):
-            for c in range(max(0, target_c - 1), min(COLS, target_c + 2)):
-                if (r, c) == (target_r, target_c):
-                    continue
-                piece = self.squares[r][c].piece
-                if piece is None or piece.color != enemy_color:
-                    continue
-                if isinstance(piece, Knight):
+    def _has_landing_over(self, r, c, over_r, over_c):
+        """True iff a knight at (r, c) has an EMPTY landing square whose
+        jumped square is the adjacent (over_r, over_c)."""
+        for to_r in range(max(0, r - 2), min(ROWS, r + 3)):
+            for to_c in range(max(0, c - 2), min(COLS, c + 3)):
+                if (max(abs(to_r - r), abs(to_c - c)) == 2
+                        and self.squares[to_r][to_c].piece is None
+                        and self.get_jumped_square(r, c, to_r, to_c)
+                        == (over_r, over_c)):
                     return True
         return False
 

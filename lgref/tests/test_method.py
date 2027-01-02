@@ -3707,6 +3707,30 @@ def test_the_threat_key_survives_an_undo():
         'comparison above cannot detect them')
 
 
+def _with_the_rule_of_664(text):
+    """An old `board.py` whose `get_state_hash` decides the moved flag by
+    the rule of #664. Until then a queen, a knight or an armed bishop
+    that had nothing to do with the flag was enough; the two tests below
+    are about HOW the board is walked, so the old walk is given the new
+    rule, asked from fresh scans of the board."""
+    import re
+    text, count = re.subn(
+        r"\(any_reactive_armed\s+or self\._enemy_base_queen_has_los_to\("
+        r"\s*enemy_of_moved, row, col\)\s+or "
+        r"self\._enemy_knight_at_chebyshev_1\(\s*enemy_of_moved, row, col\)\)",
+        "self._moved_flag_matters(next_player, row, col, {colour: ["
+        "(r, c) for r in range(ROWS) for c in range(COLS) "
+        "if isinstance(self.squares[r][c].piece, Queen) "
+        "and self.squares[r][c].piece.color == colour "
+        "and not self.squares[r][c].piece.is_transformed] "
+        "for colour in ('white', 'black')}, ["
+        "(r, c) for r in range(ROWS) for c in range(COLS) "
+        "if self.squares[r][c].piece is not None "
+        "and self.squares[r][c].piece.reactive_armed])", text)
+    assert count == 1
+    return text
+
+
 def _state_hash_before_one_pass():
     """`Board.get_state_hash` as it was before it walked the board once
     (#279), loaded from git and bound to today's module, so that it sees
@@ -3720,8 +3744,9 @@ def _state_hash_before_one_pass():
         ['git', 'show', 'c0a9a5a:src/board.py'], cwd=root,
         stdout=subprocess.PIPE, timeout=120, check=True)
     namespace = {'__name__': 'board_before_one_pass'}
-    exec(compile(blob.stdout.decode(), 'board.py@c0a9a5a', 'exec'),
-         namespace)
+    text = _with_the_rule_of_664(blob.stdout.decode())
+    exec(compile(text, 'board.py@c0a9a5a', 'exec'), namespace)
+    # the scans are written as comprehensions, which see the module only
     code = namespace['Board'].get_state_hash.__code__
     return types.FunctionType(code, board_module.__dict__,
                               'get_state_hash')
@@ -3866,8 +3891,7 @@ def test_the_state_hash_is_built_in_one_pass():
     # THE TEST BITES: each shortcut, done wrong, changes the record.
     # Forgets the arming, so a moved piece is pinned only by the queen
     # and knight checks.
-    unarmed = mutant('unarmed', 'any_reactive_armed = True',
-                     'any_reactive_armed = False')
+    unarmed = mutant('unarmed', 'armed_bishops.append((row, col))', 'pass')
     # Lists the invulnerable squares column by column.
     by_column = mutant(
         'by_column', "tuple(invulnerable_squares)",
@@ -4356,10 +4380,10 @@ def test_the_recorded_state_hash_is_reused():
         'outlived its turn into the recorded state (#428)'.format(changed))
 
 
-def _function_before(commit, path, module, cls, name):
+def _function_before(commit, path, module, cls, name, edit=None):
     """`cls.name` as it was in `path` at `commit`, loaded from git and
     bound to today's `module`, so that it sees today's classes and calls
-    today's helper methods (#279)."""
+    today's helper methods (#279). `edit` changes the old text first."""
     import subprocess
 
     root = os.path.join(os.path.dirname(__file__), '..', '..')
@@ -4367,7 +4391,8 @@ def _function_before(commit, path, module, cls, name):
         ['git', 'show', '{0}:{1}'.format(commit, path)], cwd=root,
         stdout=subprocess.PIPE, timeout=120, check=True)
     namespace = {'__name__': '{0}_at_{1}'.format(module.__name__, commit)}
-    exec(compile(blob.stdout.decode(),  # nosec B102 - the repo's own source
+    text = blob.stdout.decode()
+    exec(compile(edit(text) if edit else text,  # nosec B102 - the repo's own source
                  '{0}@{1}'.format(path, commit), 'exec'), namespace)
     then = getattr(namespace[cls], name)
     function = types.FunctionType(then.__code__, module.__dict__, name,
@@ -5432,8 +5457,8 @@ def test_the_turn_end_walks_read_each_square_once():
 
 def test_the_state_hash_notes_the_queens_in_its_walk():
     """IDENTICAL (#279): `get_state_hash` builds every entry in its one
-    walk and decides the moved flag afterwards, asking only the enemy
-    base-form queens the walk noted, instead of walking the collected
+    walk and decides the moved flag afterwards, asking only the base-form
+    queens the walk noted, instead of walking the collected
     pieces again and scanning the board for queens.
 
     THE OLD METHOD is the previous function, loaded from git (61c9e0a).
@@ -5445,9 +5470,9 @@ def test_the_state_hash_notes_the_queens_in_its_walk():
     or zone and the board hashed, and by two real depth-2 searches,
     whose move, node count and root values are compared too.
 
-    EVERY TEST MUST DECIDE: many flags must be pinned by an armed
-    bishop, many by an enemy queen alone, many by an enemy knight alone,
-    and many left unpinned; queens of both colours and transformed
+    EVERY TEST MUST DECIDE: many flags must count because of an armed
+    bishop, many because of a queen, many because of a knight, and many
+    not at all (the rule of #664, which the old walk is given too); queens of both colours and transformed
     queens must be on the board, and two flags often decided in one
     hash.
 
@@ -5465,7 +5490,8 @@ def test_the_state_hash_notes_the_queens_in_its_walk():
     from piece import Queen
 
     old_hash = _function_before('61c9e0a', 'src/board.py', board_module,
-                                'Board', 'get_state_hash')
+                                'Board', 'get_state_hash',
+                                edit=_with_the_rule_of_664)
     new_hash = Board.get_state_hash
     seen = collections.Counter()
 
@@ -5478,35 +5504,37 @@ def test_the_state_hash_notes_the_queens_in_its_walk():
             board_module.__dict__, namespace)
         return namespace['get_state_hash']
 
-    def tally(board):
+    def tally(board, player):
         pieces = [(sq.row, sq.col, sq.piece) for row in board.squares
                   for sq in row if sq.piece is not None]
-        armed = any(p.reactive_armed for _r, _c, p in pieces)
+        armed = [(r, c) for r, c, p in pieces if p.reactive_armed]
         flagged = [(r, c, p) for r, c, p in pieces if p.moved_last_turn]
         if len(flagged) >= 2:
             seen['two flags in one hash'] += 1
+        queens = {'white': [], 'black': []}
+        for r, c, p in pieces:
+            if isinstance(p, Queen) and not p.is_transformed:
+                queens[p.color].append((r, c))
         for colour in ('white', 'black'):
-            if any(isinstance(p, Queen) and not p.is_transformed
-                   and p.color == colour for _r, _c, p in pieces):
+            if queens[colour]:
                 seen['base queens: ' + colour] += 1
         if any(p.is_transformed for _r, _c, p in pieces):
             seen['transformed queens'] += 1
         for r, c, p in flagged:
-            enemy = 'black' if p.color == 'white' else 'white'
-            if armed:
-                seen['pinned by an armed bishop'] += 1
-            elif board._enemy_base_queen_has_los_to(enemy, r, c):
-                seen['pinned by a queen'] += 1
-            elif board._enemy_knight_at_chebyshev_1(enemy, r, c):
-                seen['pinned by a knight'] += 1
+            if not board._moved_flag_matters(player, r, c, queens, armed):
+                seen['does not count'] += 1
+            elif not board._moved_flag_matters(player, r, c, {}, armed):
+                seen['counts by a queen'] += 1
+            elif not board._moved_flag_matters(player, r, c, {}, []):
+                seen['counts by an armed bishop'] += 1
             else:
-                seen['not pinned'] += 1
+                seen['counts by a knight'] += 1
 
     def recording(log, hash_function, count):
         def get_state_hash(self, next_player):
             state = hash_function(self, next_player)
             if count:
-                tally(self)
+                tally(self, next_player)
             log.append(state)
             return state
         return get_state_hash
@@ -5598,10 +5626,10 @@ def test_the_state_hash_notes_the_queens_in_its_walk():
         'the state hash notes the queens in its walk', replay(old_hash),
         replay(new_hash, count=True), cases))
     assert proof.kind == 'IDENTICAL'
-    for what, least in (('pinned by an armed bishop', 1000),
-                        ('pinned by a queen', 500),
-                        ('pinned by a knight', 500),
-                        ('not pinned', 1000),
+    for what, least in (('counts by an armed bishop', 100),
+                        ('counts by a queen', 500),
+                        ('counts by a knight', 500),
+                        ('does not count', 1000),
                         ('two flags in one hash', 1000),
                         ('base queens: white', 1000),
                         ('base queens: black', 1000),
@@ -5612,8 +5640,9 @@ def test_the_state_hash_notes_the_queens_in_its_walk():
 
     # THE TEST BITES: the mover's own queens asked, and the flag set in
     # the field before it.
-    own = mutant('own_queens', 'for r, c in queens[enemy_of_moved])',
-                 'for r, c in queens.get(color, ()))')
+    own = mutant('own_queens', 'self._moved_flag_matters(next_player,',
+                 "self._moved_flag_matters({'white': 'black', 'black': "
+                 "'white'}[next_player],")
     field = mutant('wrong_field',
                    'state[index] = entry[:9] + (True,) + entry[10:]',
                    'state[index] = entry[:8] + (True,) + entry[9:]')
