@@ -224,6 +224,8 @@ def finer(nodes,groups,steps=STEPS):
             by_rule=[(n,no) for n,no in uses[h] if n not in q]
             # it decides something by itself: a rule about moves, effects or endings asks that it holds
             if not any(n.head_kind=='fluent_write' or not no and n.head_kind in('legal','terminal','goal') for n,no in by_rule): continue
+            # a mere name for "this or that" in a permission, such as a line of sight, is one condition
+            if all(len(body(n))==1 for n in q) and not any(n.head_kind in('fluent_write','terminal','goal') for n,_no in by_rule): continue
             for n in q: take({n.node_id})
             parted.add(h)
     if 'C' in steps:
