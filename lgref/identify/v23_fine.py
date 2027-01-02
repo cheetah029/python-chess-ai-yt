@@ -250,15 +250,16 @@ def finer(nodes,groups,steps=STEPS):
             if eff and moves_<=direct and all(key(a)[0] in direct for n in q for a in asked_moves(n)):
                 take(eff|{n.node_id for n in q})
     if 'E' in steps:
-        def positive(n,seen=()):
-            """What a rule asks to hold, through definitions: of a name with several rules, what each of them asks. Tables count only where the rule asks
+        def positive(n,several=False,seen=()):
+            """What a rule asks to hold, through definitions; with `several`, of a name with several rules what each of them asks:
+            that compares two ways to end, a row and a diagonal, while a payoff does not belong to an ending for a fact far below both. Tables count only where the rule asks
             nothing of the position: who plays against whom is no reason why a game ends."""
             out=set()
             for t in body(n):
                 for c,no in lit(t):
                     if no or c in('distinct','role','does') or c[5:] in turn: continue
                     out.add(c); d=[x for x in defs.get(c,()) if not any(y==c for t2 in body(x) for y,_no in lit(t2))]          # not its own next steps
-                    if d and c not in seen and c not in parted: out|=set.intersection(*(positive(x,(*seen,c)) for x in d))
+                    if d and c not in seen and c not in parted and (several or len(defs[c])==1): out|=set.intersection(*(positive(x,several,(*seen,c)) for x in d))
             return {c for c in out if c in dyn or c.startswith('true:')} or out
         ground=lambda n:{(c,no) for t in body(n) if not _variables(t,set()) for c,no in lit(t) if c not in('distinct','role')}
         # "the player to move cannot move": a denial about one player, where nothing else says why the game ends
@@ -266,7 +267,7 @@ def finer(nodes,groups,steps=STEPS):
         T=[n for n in nodes if n.head_kind=='terminal']; L=[n for n in nodes if n.head_kind=='goal']
         part=[]
         for n in T:
-            a=positive(n) or {('~',c) for c,no in ground(n) if no} or denial(n)
+            a=positive(n,True) or {('~',c) for c,no in ground(n) if no} or denial(n)
             for q in part:
                 if q[0]&a: q[0].update(a); q[1].append(n); break
             else: part.append([set(a),[n]])
