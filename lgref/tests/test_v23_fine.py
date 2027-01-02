@@ -125,3 +125,37 @@ def test_plain_logic():
     out, gone = v23_fine.plain_logic(forms)
     assert out[3] == rule('a :- true(f)') and out[4] == rule('b :- true(f)')
     assert gone == {6: 5, 8: 7, 10: 9} and out[7] == rule('d :- true(f) & true(h)')
+
+
+def rewritten(game, kind):
+    from lgref.bench import rewrites
+    return rewrites.rewrite(kind, read(game), 0)[0]
+
+
+def holds(forms, *texts):
+    """Whether one group holds all these statements (as written)."""
+    lines = forms_to_infix_lines(forms)
+    at = [[i for i, t in enumerate(lines) if t.startswith(s)] for s in texts]
+    assert all(at), 'not in the text'
+    return any(all(any(i in g for i in q) for q in at) for g in groups(forms))
+
+
+def test_no_move_loses_is_one_rule_without_a_name_for_it():
+    """"The player to move cannot move" is only a denial about one player: it still joins the end and what it pays."""
+    assert holds(rewritten('breakthrough5', 'inline'), 'terminal :- true(control(P)) & ~mobile(P)', 'goal(P,0) :- true(control(P)) & ~mobile(P)')
+
+
+def test_lines_stay_one_rule_when_written_out():
+    forms = rewritten('tictactoe', 'unfold_cases')
+    assert holds(forms, 'row(', 'column(', 'diagonal(', 'terminal :- row(', 'terminal :- diagonal(')
+
+
+def test_the_ways_to_lose_stay_apart_when_written_out():
+    forms = rewritten('dobutsu_shogi', 'unfold_cases')
+    assert not holds(forms, 'goal(P,0) :- lionless(P)', 'goal(P,0) :- stuck(P)')
+    assert holds(forms, 'decided :- stuck(P)', 'goal(P,0) :- stuck(P)')
+
+
+def test_where_a_rider_lands_is_the_move_itself():
+    forms = rewritten('light_cycles_3p', 'unfold_cases')
+    assert holds(forms, 'next(wall(X,Y)) :- true(wall(X,Y))', 'next(wall(X,Y)) :- target(')

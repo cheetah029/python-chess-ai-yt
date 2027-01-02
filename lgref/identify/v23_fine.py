@@ -250,14 +250,16 @@ def finer(nodes,groups,steps=STEPS):
             if eff and moves_<=direct and all(key(a)[0] in direct for n in q for a in asked_moves(n)):
                 take(eff|{n.node_id for n in q})
     if 'E' in steps:
-        def positive(n,deep=True):
+        def positive(n,seen=()):
+            """What a rule asks to hold, through definitions: of a name with several rules, what each of them asks. Tables count only where the rule asks
+            nothing of the position: who plays against whom is no reason why a game ends."""
             out=set()
             for t in body(n):
                 for c,no in lit(t):
                     if no or c in('distinct','role','does') or c[5:] in turn: continue
-                    out.add(c)
-                    if deep and len(defs.get(c,()))==1: out|=positive(defs[c][0])
-            return out
+                    out.add(c); d=[x for x in defs.get(c,()) if not any(y==c for t2 in body(x) for y,_no in lit(t2))]          # not its own next steps
+                    if d and c not in seen and c not in parted: out|=set.intersection(*(positive(x,(*seen,c)) for x in d))
+            return {c for c in out if c in dyn or c.startswith('true:')} or out
         ground=lambda n:{(c,no) for t in body(n) if not _variables(t,set()) for c,no in lit(t) if c not in('distinct','role')}
         # "the player to move cannot move": a denial about one player, where nothing else says why the game ends
         denial=lambda n:{('~',c) for t in body(n) for c,no in lit(t) if no and (c in dyn or c.startswith('true:')) and c[5:] not in turn}
@@ -268,6 +270,10 @@ def finer(nodes,groups,steps=STEPS):
             for q in part:
                 if q[0]&a: q[0].update(a); q[1].append(n); break
             else: part.append([set(a),[n]])
+        ways=[h for h in defs if h in parted and any(c==h and not no for n in T for t in body(n) for c,no in lit(t))]     # one name for several ways to end
+        for h in ways:
+            for n in defs[h]:
+                if (a:=positive(n)) and not any(q[0]&a for q in part): part.append([a,[n]])
         rest=[]
         for n in L:
             neg={('~',c) for c,no in ground(n) if no}|denial(n); mine=positive(n)            # the ending that shares most of what it asks
