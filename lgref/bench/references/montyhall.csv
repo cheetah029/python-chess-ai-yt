@@ -30,7 +30,7 @@ index,statement,rules,ambiguous,note
 23,next(step(2)) :- true(step(1)),stages,,
 24,next(step(3)) :- true(step(2)),stages,,
 25,next(step(4)) :- true(step(3)),stages,,
-26,terminal :- true(step(4)),car_wins,,
+26,terminal :- true(step(4)),game_end,,
 27,"goal(candidate,100) :- true(chosen(D)) & true(car(D))",car_wins,,
 28,"goal(candidate,0) :- true(chosen(D)) & ~true(car(D))",car_wins,,
 29,"goal(random,0)",car_wins,,

@@ -76,6 +76,22 @@ def finer(nodes,groups,steps=STEPS):
                 if n.node_id in near and v.fluent(n) and not asked_moves(n) and told & {c for t in body(n) for c,no in lit(t) if no}: shared.add(n.node_id)
             for k in mine: take(core[k])
             take(shared)
+        def only(n):
+            """the one kind of move a statement is about, or None"""
+            if n.node_id in kind_of: return kind_of[n.node_id]
+            A=asked_moves(n); hit={k for k in kinds for a in A if fits(a,k)} if A and n.head_kind not in('terminal','goal','sees') else set()
+            return next(iter(hit)) if len(hit)==1 else None
+        about={n.node_id:only(n) for n in nodes}
+        for g in list(G):
+            by_kind=collections.defaultdict(list)
+            for n in nodes:
+                if n.node_id in g and about[n.node_id] is not None: by_kind[about[n.node_id]].append(n.node_id)
+            if len(by_kind)<2: continue
+            for k,ids in by_kind.items():
+                home=next((x for x in G if any(kind_of.get(i)==k for i in x)),None)
+                if home is None or home is g: take(ids)
+                else:
+                    g-=set(ids); home|=set(ids)
     if 'R' in steps:
         marks=collections.defaultdict(list)
         for n in nodes:
@@ -130,17 +146,25 @@ def finer(nodes,groups,steps=STEPS):
                     elif any(n.raw[0]=='<=' for n in q): take(mine)
                 parted.add(h); break
     def sig(n):
-        """what a rule asks: the facts behind each name, the tables, the constants it is set apart by"""
+        """What a rule rests on: the facts behind each condition, whether it is denied, and the constants things are told apart by. Tables do not count: a
+        row, a column and a diagonal rest on the same cells."""
         def behind(c,seen=()):
             if c.startswith('true:') or c=='does': return {c}
-            return set().union(*(behind(x,seen+(c,)) for d in defs[c] for t in body(d) for x,_no in lit(t) if (x.startswith('true:') or x=='does' or x in dyn) and x not in seen+(c,))) if c in dyn else {c}
-        out=[]
+            out=set()
+            for d in defs[c]:
+                for t in body(d):
+                    if isinstance(t,tuple) and t[0]=='distinct': out|={('not',x) for x in t[1:] if not _var(x)}
+                    for x,_no in lit(t):
+                        if (x.startswith('true:') or x=='does' or x in dyn) and x not in seen+(c,): out|=behind(x,seen+(c,))
+            return out
+        out=set()
         for t in body(n):
             for c,no in lit(t):
-                if c in('role',) or c[5:] in turn: continue
-                if c=='distinct': out.append(('distinct',tuple(a for a in t[1:] if not _var(a)),no)) ; continue
-                out.append((tuple(sorted(behind(c))),no))
-        return tuple(sorted(map(str,out)))
+                if c[5:] in turn: continue
+                if c=='distinct': out|={('not',x) for x in t[1:] if not _var(x)}
+                elif c.startswith('true:') or c=='does' or c in dyn:
+                    f=behind(c); out|={x for x in f if isinstance(x,tuple)}; out.add((frozenset(x for x in f if isinstance(x,str)),no))
+        return frozenset(out)
     if 'B' in steps:
         uses=collections.defaultdict(list)
         for n in nodes:
@@ -152,9 +176,10 @@ def finer(nodes,groups,steps=STEPS):
             q=[n for n in q if n.raw[0]=='<=']
             if h not in dyn or h in parted or len(q)<2 or any(c==h for n in q for t in body(n) for c,_no in lit(t)): continue
             if len({sig(n) for n in q})<len(q): continue
+            if any(_var(a)!=_var(b) for n in q for m in q for a,b in zip(n.raw[1][1:],m.raw[1][1:])): continue                 # the first step of a rule and its next ones
             if all(any({c for t in body(n) for c,no in lit(t) if (c in dyn or c.startswith('true:')) and c[5:] not in turn}<=b for b in bodies) for n in q): continue      # "some move is possible"
             lits=[{c:no for t in body(n) for c,no in lit(t) if c in defs or c.startswith('true:')} for n in q]
-            if any(a[c]!=b[c] for i,a in enumerate(lits) for b in lits[:i] for c in set(a)&set(b)): continue                           # the cases of one rule
+            if all(any(a[c]!=b[c] for b in lits if b is not a for c in set(a)&set(b)) for a in lits): continue                           # the cases of one rule
             by_rule=[(n,no) for n,no in uses[h] if n not in q]
             if by_rule and all(n.head_kind=='derived' for n,_no in by_rule) and len({_head_name(n.raw) for n,_no in by_rule})==1 and not any(no for _n,no in by_rule): continue
             for n in q: take({n.node_id})
@@ -258,10 +283,54 @@ def finer(nodes,groups,steps=STEPS):
     return [frozenset(g) for g in G if g]
 
 
+def read_inside(forms):
+    """(`forms` with every name that has one rule and one use, as a condition of a rule, replaced by what it says; {position of such a rule: position
+    of the rule it is read in}). A condition under a name of its own says the same as the condition."""
+    forms,inside=list(forms),{}
+    while True:
+        defs,uses=collections.defaultdict(list),collections.defaultdict(list)
+        for i,f in enumerate(forms):
+            if i in inside: continue
+            h=f[1] if f[0]=='<=' else f; defs[h if isinstance(h,str) else h[0]].append(i)
+        for i,f in enumerate(forms):
+            if i in inside or f[0]!='<=': continue
+            for k,t in enumerate(f[2:],2):
+                for c,_no in lit(t): uses[c].append((i,k,t if isinstance(t,str) else t[0]))
+        for name,d in defs.items():
+            if len(d)!=1 or len(uses[name])!=1 or name in('legal','next','goal','terminal','sees','init','role'): continue
+            i,(j,k,direct)=d[0],uses[name][0]; f,g=forms[i],forms[j]
+            if f[0]!='<=' or i==j or direct!=name or any(t[0]=='or' for t in f[2:] if isinstance(t,tuple)): continue
+            head,call=f[1],g[k]
+            have=() if isinstance(head,str) else head[1:]; want=() if isinstance(call,str) else call[1:]
+            if len(have)!=len(want) or len(set(map(str,have)))!=len(have) or not all(_var(x) for x in have): continue
+            m=dict(zip(have,want))
+            def put(t):
+                if isinstance(t,tuple): return tuple(put(x) for x in t)
+                return (m[t] if t in m else t+'_in%d'%i) if _var(t) else t
+            forms[j]=g[:k]+tuple(put(t) for t in f[2:])+g[k+1:]; inside[i]=j
+            break
+        else: return forms,inside
+
+
+def read_in(nodes,groups):
+    """`finer` on the rules as `read_inside` gives them; each name read inside goes with its rule."""
+    read,inside=read_inside([n.raw for n in nodes])
+    kept=[i for i in range(len(nodes)) if i not in inside]; view=v.ranked_nodes([read[i] for i in kept])
+    to={nodes[i].node_id:x.node_id for i,x in zip(kept,view)}; back={b:a for a,b in to.items()}
+    if len(back)<len(to): return finer(nodes,groups)                    # two rules read alike: leave them as written
+    now=finer(view,[q for q in (frozenset(to[i] for i in g if i in to) for g in groups) if q])
+    now=[{back[i] for i in g} for g in now]; where={i:g for g in now for i in g}
+    for i in inside:
+        k=i
+        while k in inside: k=inside[k]
+        where[nodes[k].node_id].add(nodes[i].node_id)
+    return [frozenset(g) for g in now]
+
+
 def refine(grouping,nodes):
     """`grouping` with the finer groups, in its candidates too."""
     from lgref.identify.v2 import Candidate
-    now=finer(nodes,grouping.groups); info=grouping.info
+    now=read_in(nodes,grouping.groups); info=grouping.info
     grouping.groups,grouping.core=[set(g) for g in now],[set(g) for g in now]
     roles={n.node_id for n in nodes if n.head_kind=='role'}
     info['setup']=frozenset().union(*(g for g in now if g&roles))
