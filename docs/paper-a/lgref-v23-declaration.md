@@ -1791,7 +1791,7 @@ V2.4"). No test-set or held-out result of the runs at e3e9d35 had been read by a
 times and row counts. 12k's runs are kept, and 12k is reported beside the final V2.3.
 
 **What changes.** 12l is 12k run inside `lgref.identify.v23_order.scope()`. Older methods never enter the scope.
-The method code was 4706df0 at the second freeze (2026-12-26); it is 71190b0d now (the amendments of 2026-12-29 and 2026-12-30 at the end). "Three repairs", "A statement's own move comes first" and "The last day" below
+The method code was 4706df0 at the second freeze (2026-12-26); it is 67218d74 now (the amendments of 2026-12-29, 2026-12-30 and 2027-01-01 at the end); nothing is frozen. "Three repairs", "A statement's own move comes first" and "The last day" below
 say what changed since 12l was first put forward at b44e2e7.
 
 | decision | 12k | 12l |
@@ -2058,3 +2058,33 @@ Royal Chess: 82 groups, none mixed for two of three blind readers (marks 8, 8, 7
 Five of the 18 development games have changed groups since 12-29 (homestead, tricks_mini, race_dice, kriegtictactoe, kriegmnk_5_5_4); most of the evidence is
 hand-made games and Royal Chess. The mixed groups of Royal Chess
 were repaired after readers had named them. 15 of 360 reworded games are lower than at 5f116e0, by .031 at most. V2.0 stays better at `fold_table`.
+
+## Amendment of 2026-12-31 and 2027-01-01: endings, turns in ordinary games, and fourteen reviews (#648, #653, #663)
+
+After the freeze was asked for and withdrawn on 2026-12-30, every weakness was tried again, and each new candidate went to an independent reviewer who wrote games of kinds not tried before.
+Steps, reasons, refused trials and limits: `runs/equivalent/README.md`; M191 to M205 of `decisions-and-reasons.md`.
+
+| step | until 2026-12-30 | now |
+|---|---|---|
+| when the game ends and who wins | joined where they stood together | joined also where an ending stood with what it asks; the ending that a clock brings stays with the clock (`endings_meet`, `lone_reason`) |
+| whose turn it is | seen if it passes, or if the move decides, from the first move on | also after a deal, a toss or a phase; of a side; with a second value; going round once; in stages that name the player; told by one fact for each player |
+| a rule left alone when the turn and "nothing to do" are gathered | the turn stayed apart | the rule goes to what it is about; the turn stays apart only if it has no such place |
+| two facts that only stay | one group | each with what sets it, unless one condition keeps both (`keeps_home`, `lone_keeps`) |
+| a definition and its copies | beside the original | a group for each name (`settled`) |
+| a rule that asks two moves | where the consensus has it | with the move that the rest of its fact goes with (`two_moves`) |
+| "when may a player do this", left with a move that has nothing to do with it | where the consensus has it | with what the move brings, if that group allows nothing itself (`permissions_home`) |
+| a fact asked only as a reason for the end | with the move it measures | with the endings (`reasons_join`, `endings_leave`) |
+| names told by terms, `role(p(ann))`, `control(player(1))` | read as terms | read as names (`without_wrappers`) |
+
+**Result at 67218d74, five seeds.** The 306 rewordings declared for the experiments: against V2.2 193 better, 113 the same, 0 worse (+.0775); against C3F 86, 220, 0 (+.0274); against 12k 87, 219, 0 (+.0273);
+against 5f116e0 12, 288, 6 (+.0007). Against the version of 2026-12-30 (0c664446) no reworded game is lower by form; by meaning one of 223 is (race_dice `value_facts`, -.0073). By meaning, seed 0, 223 reworded games: V2.3 .9928, V2.2 .9449,
+V2.1 .9328, V2.0 .9860; without the five of 2026-12-30 (157) .9899, .9520, .9364, .9881. Order and names: 0 of 900 changed.
+Rules won and lost at the removal, seed 0: 5f116e0 9/1, V2.2 28/3, C3F 28/2, 12k 25/2, V2.1 61/3, V2.0 63/14, V1 72/8, V0 78/11. The lost rule against every version is corridor `tempo`.
+
+**Reviews.** Fourteen, 38 to 51, each of the code as it stood, by a reviewer who wrote new games. Undisclosed serious or moderate faults in ordinary hand-written games, in the last six: 4 of 64, 4 of 60, 4 of 60, 5 of 45, 2 of 36, 3 of 24. Review 51, of 67218d74 itself, found no crash, no lost statement,
+no dependence on order or names and no serious or moderate fault that the last repairs had brought; the three older faults it found are not repaired but listed (`runs/equivalent/README.md`, "Known limits").
+
+**What speaks against it:** these steps answer faults that reviewers found in games written to find them, so the same reviews cannot confirm them; only games written afterwards can, and in the last such review one ordinary game in eight still had a fault that had not been listed.
+The method has grown by many special cases about turns and endings, each of which acts on few games: the repairs after reviews 41 to 50 changed the groups of no development original and of no rule of Royal Chess, so neither can show what they cost or bring. The rule corridor `tempo` was lost by joining "nothing to do" with the turn, as the user had decided.
+
+**This version is saved as a milestone and not frozen.** No test or held-out result has been opened for it. The user's decisions of 2027-01-01 (finer rules, helpers with the one rule they serve, corrected answer sheets, rewordings by redundancy) change the method and the sheets in a further round.

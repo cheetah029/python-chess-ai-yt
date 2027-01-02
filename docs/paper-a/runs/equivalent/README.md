@@ -181,22 +181,22 @@ Not seen: a turn told through longer chains of names, two separate turns, a turn
 
 ## Rule removal
 
-**On 0c664446, all 18 development games, seed 0, rules won / lost by V2.3:** 5f116e0 **8 / 0** (tictactoe, nim and othello4 `alternation`, othello4 `game_end`, homestead `woodcutter`, peg_solitaire `ending`,
-`no_retry` in both Kriegspiel games), V2.2 **28 / 2** (lost: homestead `loan`, race_dice `both_dice`), C3F **28 / 1**, 12k **25 / 1** (both `both_dice`), V2.1 60 / 3, V2.0 62 / 14, V1 71 / 8, V0 78 / 11.
+**On 67218d74, all 18 development games, seed 0, rules won / lost by V2.3:** 5f116e0 **9 / 1** (won: tictactoe, nim and othello4 `alternation`, othello4 `game_end`, homestead `woodcutter`, peg_solitaire `ending`,
+`no_retry` in both Kriegspiel games, corridor `alternation`; lost: corridor `tempo`), V2.2 **28 / 3** (lost: homestead `loan`, race_dice `both_dice`, corridor `tempo`), C3F **28 / 2**, 12k **25 / 2** (both `both_dice` and `tempo`), V2.1 61 / 3, V2.0 63 / 14, V1 72 / 8, V0 78 / 11.
 
-What decides the two lost rules (12-30): for `loan` the reference only forbids the two moves, so removing the whole rule counts its stored marks as damage (251,898); V2.2 wins with a fragment of two statements (5,045). A trial
+What decides `loan` and `both_dice` (12-30; `tempo` is under "Known limits"): for `loan` the reference only forbids the two moves, so removing the whole rule counts its stored marks as damage (251,898); V2.2 wins with a fragment of two statements (5,045). A trial
 version whose group was exactly the loan lost it as well. For `both_dice`, 653 effects, V2.2's best removal misses 553 and V2.3's 633, one stray statement each: no version finds the rule.
 
 Five seeds, on the final code (only homestead's groups depend on the seed, at 1, 3 and 4):
 
 | against | seed 0 | 1 | 2 | 3 | 4 | 5f116e0 at seed 0 |
 |---|---|---|---|---|---|---|
-| V2.2 | 28 / 2 | 28 / 3 | 27 / 3 | 28 / 2 | 27 / 1 | 20 / 3 |
-| C3F | 28 / 1 | 27 / 2 | 26 / 2 | 27 / 2 | 27 / 1 | 20 / 1 |
-| 12k | 25 / 1 | 24 / 2 | 23 / 2 | 24 / 2 | 24 / 1 | 17 / 1 |
-| V2.1 | 60 / 3 | 60 / 4 | 58 / 4 | 60 / 4 | 58 / 4 | 53 / 3 |
-| V2.0 | 62 / 14 | 62 / 14 | 62 / 14 | 61 / 16 | 62 / 14 | 57 / 17 |
-| V1 | 71 / 8 | 70 / 8 | 71 / 8 | 71 / 8 | 71 / 8 | 65 / 8 |
+| V2.2 | 28 / 3 | 28 / 4 | 27 / 4 | 28 / 3 | 27 / 2 | 20 / 3 |
+| C3F | 28 / 2 | 27 / 3 | 26 / 3 | 27 / 3 | 27 / 2 | 20 / 1 |
+| 12k | 25 / 2 | 24 / 3 | 23 / 3 | 24 / 3 | 24 / 2 | 17 / 1 |
+| V2.1 | 61 / 3 | 61 / 4 | 59 / 4 | 61 / 4 | 59 / 4 | 53 / 3 |
+| V2.0 | 63 / 14 | 63 / 14 | 63 / 14 | 62 / 16 | 63 / 14 | 57 / 17 |
+| V1 | 72 / 8 | 71 / 8 | 72 / 8 | 72 / 8 | 72 / 8 | 65 / 8 |
 | V0 | 78 / 11 | | | | | 73 / 14 |
 
 The rules lost to V2.2, C3F and 12k at any seed: homestead `loan`, race_dice `both_dice` and, at seeds 1 to 4, dropthree `lines`.
@@ -228,7 +228,7 @@ preferred in 6, 6 and 5 of 10 changed places, four lost to all three and repaire
 round 4, 4 and 3 of 4. Haiku prefers Royal Chess's old endgame groups in both rounds. In Opus's second packet the new
 grouping happened to be B in all six items; the other packets were mixed.
 
-**Reviews 38 to 47 (12-30 to 01-01) did find serious faults, reviews 48 and 49 only moderate ones, and review 50 two old serious ones**, in games of kinds that the earlier ones had not written: bonus turns, turns after a phase, turns of a side, clocks, remembered facts, turns after a deal or a toss (reviews 46 and 47, which also found a crash each). Each fault is repaired with the
+**Reviews 38 to 47 (12-30 to 01-01) did find serious faults, reviews 48 and 49 only moderate ones, and reviews 50 and 51 old serious ones, two of which stay as limits**, in games of kinds that the earlier ones had not written: bonus turns, turns after a phase, turns of a side, clocks, remembered facts, turns after a deal or a toss (reviews 46 and 47, which also found a crash each). Each fault is repaired with the
 reviewer's game as a test, or listed under "Known limits" (M192 to M205 in the list of decisions). None of them changed a group of Royal Chess, and few a development game.
 
 **All of Royal Chess read again** (12-29; three readers, whole groupings side by side, X and Y drawn per reader): 3 of 3 prefer the new version to 5f116e0 (marks 7, 8, 7 against 6,
@@ -303,6 +303,9 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
 - Permissions of moves that have nothing to do with each other can stand in one group where each has little else (attack, roll and rest: 3 of the 52 games of review 44).
 - In games in which two sides act at once (5 of the 45 ordinary games of review 49): what allows a move can stand apart from what it brings, with another move of the same player or beside the one rule that says what stays during it (3 of 45); a move told through a definition that another move's rule denies, or scoring that depends on a shot and on chance, can come out in three groups (1 of 45 each); "push" can stand with "brace" that prevents it, and "go" with "leave" where the rule for going also says that the player does not leave (1 of 45 each).
 - "The tackler may tackle", a permission without a condition, can be shown with the other player's moves besides its own group, and "nothing to do if no move is left", told by a definition, can stand with a move of the other player (1 of 45 each).
+- Endings can still stand with what a move brings (`endings_leave` does not act): if only one rule would be left ("the load grows"), if the move is asked only through a definition in another group or the effects are told through `after`, or if the group says only who wins. One of the 24 ordinary games of review 51 (who overloads the truck loses), 9 of 100 random race games made for this step (10 before it), and 3 of 22 wordings of the goose game of review 50.
+- Players written `player(1)`, `player(2)`: if some rule has a variable inside the term (`goal(player(N), 0) :- role(player(N)) & ...`) and the turn change is written out for each player, it stands apart from "nothing to do" (14 of 25 games written so; with a table of the players, or names only, 0 of 60).
+- "May stab" can stand with the one rule that says what stays unless one stabs, apart from what the move brings, also in games in turns (2 of the 24 games of review 51).
 - What stays of a fact that the other player's move can end ("the white rook stays, unless the black king takes it") can stand with that other move (1 of the 36 ordinary games of review 50); two players who each have one move on the same thing, one cuts an edge, one secures it, can come out in one group (1 of 36); a move that only costs something, told through a definition, can stand apart from its cost (1 of 36); a clock that also does something else, "the heat rises" and floods the tiles, stands with the endings it brings (1 of 36).
 - A player written as a term, `p(ann)`, is not read as a name if the game also has a relation or a fact called `p`; the turn can then stand apart (1 of 36 games written so). One fact for each player without a table can stand apart from "nothing to do" where each player has one move only (1 of 29 games reworded so).
 - When the turn ends, told by two rules ("he stops, or throws a farkle"), can be in two groups, each half with its move, if more asks it than the turn (1 of the 60 games of review 48); so it is in race_dice itself. The turn change and "nothing to do" are whole.
@@ -325,7 +328,7 @@ Of 120 random two-player games in 12 wordings of the turn, 118 have one grouping
 - Counted by the answer sheets, 46 of 165 groups of the 17 development games other than homestead hold statements of two rules (V2.2 63 of 182, before the changes of 12-30 49 of 163). About 25 come from three choices: the
   setup is one group, endings are joined, "nothing to do" goes with the turn. Each was read; one had a general remedy (`definition_home`).
 - othello4 `table_distinct` -.054 against V2.2: traced (two rules leave the placing rule), not repaired.
-- Over the 157 cells of the first 17 rewordings by meaning V2.0's mean is nearly as high as V2.3's (.9881, .9893); V2.3 is better in 48 and worse in 24. With the five of 12-30 it is .9860 and .9925 (223 cells, 93 better, 24 worse). V2.0 is better at `fold_table` above all. A mean near 1 says only that a version
+- Over the 157 cells of the first 17 rewordings by meaning V2.0's mean is nearly as high as V2.3's (.9881, .9899); V2.3 is better in 49 and worse in 22. With the five of 12-30 it is .9860 and .9928 (223 cells, 94 better, 22 worse). V2.0 is better at `fold_table` above all. A mean near 1 says only that a version
   groups the two texts alike, not that the groups are good: V2.0 loses the rule removal 16 to 60.
 
 ## Which steps the tests protect (2026-12-31)
@@ -338,22 +341,29 @@ three written values instead of two for `values_of`. One more, the symmetry of r
 
 ## The final table
 
-One complete run on one commit, 0c664446 (the final code, 71190b0d, differs from 0c664446 in one condition, whose outcome is the same on all 2,355 texts of this round): 20 rewordings of form, five seeds, and the rewordings by meaning, seed 0. Written by `tools/plan/equivalent/table.py` from
+One complete run on one commit, 67218d74 (2027-01-01, the code of the milestone): 20 rewordings of form, five seeds, and the rewordings by meaning, seed 0. Written by `tools/plan/equivalent/table.py` from
 `rows.json`. Of the 22 rewordings by meaning, `drop_ranges` finds nothing to do in the development games, so 21 are listed. The last five (`each_value`, `named_does`, `turn_by_action`, `turn_by_noop`, `turn_said`) were
 added on 12-30 after the user had named the forms, and the method was changed for them the same day.
 
-**The gain is in `fold_table`, `split_keep` and the rewordings by meaning.** On the 17 rewordings declared for the experiments (306 cells) this version and 5f116e0 are level: 10 clearly better,
-289 no clear difference, 7 clearly worse, mean .9948 and .9943. Against the older versions there: V2.2 193 / 113 / 0 (+.0773), C3F 86 / 220 / 0 (+.0272), 12k 87 / 219 / 0 (+.0270);
-5f116e0 had 192 / 114 / 0, 87 / 219 / 0 and 87 / 219 / 0. "Clearly" is the rule of the experiments; the table below counts every difference. Against the version of 12-29 (8b2ef3b1) one cell of 517 is lower, race_dice `unfold_cases` (-.006).
+**The gain is in `fold_table`, `split_keep`, `unfold_cases` and the rewordings by meaning.** On the 17 rewordings declared for the experiments (306 cells) this version and 5f116e0 are nearly level: 12 clearly better,
+288 no clear difference, 6 clearly worse, mean .9950 and .9943. Against the older versions there: V2.2 193 / 113 / 0 (+.0775), C3F 86 / 220 / 0 (+.0274), 12k 87 / 219 / 0 (+.0273);
+5f116e0 had 192 / 114 / 0, 87 / 219 / 0 and 87 / 219 / 0. "Clearly" is the rule of the experiments; the table below counts every difference. Against the last complete run, 0c664446 (2026-12-30), five of the 360 cells of form are higher and
+none lower; of the 223 by meaning four are higher and one lower, race_dice `value_facts` (-.0073).
 
-V2.3 at 0c664446 against 5f116e0, mean of seeds 0 to 4
+**Two rewordings one after the other** (270 pairs of six forms, all 18 games, seed 0): mean .970; of the 150 pairs also run before, one is lower, montyhall with `next_helper` and then `legal_helper` (1.0 to .95): "the game ends at step 4" then stands with who wins instead of with the clock (`endings_meet`). Not repaired.
+
+**What stays is no effect of a move** (`only_keeps`, `effect_moves`, used by several steps): counted as an effect, the groups of 39 of 207 texts change (18 development originals, of which corridor, and 189 hand-made texts).
+
+**Breaking the steps on purpose:** of 25 places in the steps added since 12-31, broken one at a time, the tests notice 24. The one they do not notice (`_home_of_a_move`, where an option without any condition goes) changes none of 465 hand-made texts; it is kept as a safeguard and is no evidence for anything.
+
+V2.3 at 67218d74 against 5f116e0, mean of seeds 0 to 4
 
 | Rewording | better | same | worse | V2.3 | committed |
 |---|---|---|---|---|---|
 | case_split | 2 | 14 | 2 | 0.9853 | 0.9858 |
 | duplicate | 0 | 18 | 0 | 1.0000 | 1.0000 |
 | extract | 1 | 16 | 1 | 0.9984 | 0.9981 |
-| fold_table | 12 | 5 | 1 | 0.9593 | 0.9359 |
+| fold_table | 13 | 4 | 1 | 0.9629 | 0.9359 |
 | guarded_successor | 1 | 16 | 1 | 0.9997 | 0.9997 |
 | implied_legal | 0 | 18 | 0 | 1.0000 | 1.0000 |
 | inline | 4 | 13 | 1 | 0.9826 | 0.9808 |
@@ -366,20 +376,20 @@ V2.3 at 0c664446 against 5f116e0, mean of seeds 0 to 4
 | scramble | 0 | 18 | 0 | 1.0000 | 1.0000 |
 | share_condition | 0 | 18 | 0 | 1.0000 | 1.0000 |
 | split_keep | 12 | 6 | 0 | 1.0000 | 0.9787 |
-| split_roles | 1 | 15 | 2 | 0.9919 | 0.9914 |
+| split_roles | 2 | 15 | 1 | 0.9927 | 0.9914 |
 | successor_block | 0 | 18 | 0 | 1.0000 | 1.0000 |
 | successor_relation | 1 | 16 | 1 | 0.9997 | 0.9997 |
-| unfold_cases | 5 | 8 | 5 | 0.9455 | 0.9389 |
-| all | 39 | 306 | 15 | 0.9931 | 0.9905 |
+| unfold_cases | 7 | 7 | 4 | 0.9493 | 0.9389 |
+| all | 43 | 304 | 13 | 0.9935 | 0.9905 |
 
 Rewordings by meaning, seed 0 (better/same/worse for V2.3)
 
 | Rewording | games | V2.3 | V2.2 | V2.1 | V2.0 | against V2.2 | V2.1 | V2.0 |
 |---|---|---|---|---|---|---|---|---|
-| add_ranges | 10 | 0.9989 | 0.9420 | 0.8976 | 0.9913 | 9/1/0 | 10/0/0 | 4/5/1 |
+| add_ranges | 10 | 1.0000 | 0.9420 | 0.8976 | 0.9913 | 9/1/0 | 10/0/0 | 4/6/0 |
 | distinct_table | 7 | 0.9992 | 0.9853 | 0.9763 | 0.9981 | 2/4/1 | 4/3/0 | 1/6/0 |
 | each_value | 12 | 0.9996 | 0.8799 | 0.8245 | 0.9671 | 11/1/0 | 12/0/0 | 12/0/0 |
-| fold_table | 15 | 0.9510 | 0.9013 | 0.8927 | 0.9779 | 12/1/2 | 14/0/1 | 2/5/8 |
+| fold_table | 15 | 0.9553 | 0.9013 | 0.8927 | 0.9779 | 12/1/2 | 14/0/1 | 3/5/7 |
 | merge_keep | 3 | 1.0000 | 1.0000 | 0.9800 | 0.9981 | 0/3/0 | 2/1/0 | 1/2/0 |
 | named_does | 18 | 1.0000 | 0.8757 | 0.9042 | 0.9654 | 18/0/0 | 17/1/0 | 18/0/0 |
 | named_not | 12 | 0.9930 | 0.9562 | 0.9459 | 0.9847 | 7/4/1 | 11/0/1 | 11/0/1 |
@@ -387,7 +397,7 @@ Rewordings by meaning, seed 0 (better/same/worse for V2.3)
 | reverse_facts | 16 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0/16/0 | 0/16/0 | 0/16/0 |
 | reverse_moves | 12 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0/12/0 | 0/12/0 | 0/12/0 |
 | split_keep | 17 | 1.0000 | 0.9705 | 0.9562 | 0.9940 | 12/5/0 | 9/8/0 | 6/11/0 |
-| split_roles | 10 | 0.9855 | 0.9426 | 0.9274 | 0.9873 | 9/1/0 | 9/1/0 | 2/4/4 |
+| split_roles | 10 | 0.9869 | 0.9426 | 0.9274 | 0.9873 | 9/1/0 | 9/1/0 | 2/4/4 |
 | spread_keep | 3 | 0.9878 | 0.9784 | 0.9683 | 0.9940 | 3/0/0 | 1/1/1 | 0/1/2 |
 | table_distinct | 7 | 0.9765 | 0.9634 | 0.9620 | 0.9915 | 6/0/1 | 6/0/1 | 2/3/2 |
 | touch_keep | 3 | 1.0000 | 0.9723 | 0.9398 | 0.9838 | 1/2/0 | 2/1/0 | 3/0/0 |
@@ -396,5 +406,5 @@ Rewordings by meaning, seed 0 (better/same/worse for V2.3)
 | turn_denied | 10 | 1.0000 | 0.9213 | 0.9090 | 0.9906 | 10/0/0 | 10/0/0 | 3/7/0 |
 | turn_said | 12 | 1.0000 | 0.9764 | 0.9713 | 0.9973 | 6/6/0 | 6/6/0 | 2/10/0 |
 | turn_table | 10 | 1.0000 | 0.9319 | 0.9190 | 0.9933 | 10/0/0 | 10/0/0 | 2/8/0 |
-| value_facts | 17 | 0.9719 | 0.8979 | 0.8548 | 0.9584 | 14/3/0 | 16/1/0 | 10/2/5 |
-| all | 223 | 0.9925 | 0.9449 | 0.9328 | 0.9860 | 156/61/6 | 161/58/4 | 93/106/24 |
+| value_facts | 17 | 0.9715 | 0.8979 | 0.8548 | 0.9584 | 14/3/0 | 16/1/0 | 10/2/5 |
+| all | 223 | 0.9928 | 0.9449 | 0.9328 | 0.9860 | 156/61/6 | 161/58/4 | 94/107/22 |

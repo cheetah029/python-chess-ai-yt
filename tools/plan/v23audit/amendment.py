@@ -552,6 +552,11 @@ AMENDMENT = {
         V, ((O, 'two_moves'),),
         'a rule that asks two moves stands with the move the rest of its fact stands with, unless that leaves a single rule',
         ['it stays with the throw (16 of 22 random race games)', 'two rules of one fact both go (review 43: they changed places)'], record=EQUIVALENT, limits='changes no development original'),
+    'choice:o_what_stays_is_no_effect': _d(
+        V, ((O, 'only_keeps'), (O, 'effect_moves')),
+        'a rule that only says what stays, `next(F) :- true(F) & ...`, is no effect of the move it asks; a move all of whose rules are such has no effect',
+        ['it counts as an effect like any other (2027-01-01, at 67218d74: the groups of 39 of 207 texts change, 18 development originals, of which corridor, and 189 hand-made texts of reviews 40 to 49)'],
+        record=EQUIVALENT, limits='counted only: nobody judged the changed groups, and the hand-made texts were written to test the steps that use it'),
     'choice:o_permissions_home': _d(
         V, ((O, 'permissions_home'),),
         'what allows a move, left with a move that has nothing to do with it, goes to the one group with more than half of what the move brings, if that group allows none yet',

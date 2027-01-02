@@ -50,6 +50,11 @@ list was made, and done (`runs/equivalent/README.md`).
 **Eleventh update, 2026-12-30.** Audited again at 71190b0d, after the steps for memories, turns and Royal Chess's mixed groups: 4,332 items, 332 varied, 3,640 structural, 359 on
 paths V2.3 never uses, 1 never varied (the reference sheets). The values of the new steps were varied on the 18 originals, Royal Chess and 521 rewordings of hand-made games, or on ten to twelve development games (`runs/equivalent/README.md`).
 
+**Twelfth update, 2027-01-01.** Audited again at 67218d74, after the repairs of reviews 38 to 50: 5,020 items, 352 varied, 4,224 structural, 443 on
+paths V2.3 never uses, 1 never varied (the reference sheets). The measuring code had changed on 12-31 (a game where one version's removals never end, and a stricter record check)
+and its list had not been made again; found by its test, traced again and done: 3,173 items, 9 never varied.
+The rule that "what stays" is no effect of a move, which several steps use, had not been listed as a decision; it was varied and listed the same day.
+
 **What the first audit's tests missed, found by hand-built games** (`lgref/tests/order_free_games/`,
 `order_free_check.py`, `hidden_picks.py`):
 - The 18 development games never reach some order-dependent steps, so the property test passed while

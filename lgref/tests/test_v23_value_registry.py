@@ -87,7 +87,8 @@ def test_the_amendments_decisions_are_registered(registry):
     assert 'ArgumentOrders' in {c.name for c in outer}
     named |= {f.name for c in outer for f in ast.walk(c) if isinstance(f, ast.FunctionDef)}
     listed = {f for f, _a, _b, _h, ran in nd.functions(amendment.O, set(registry['lines'][amendment.O])) if ran}
-    helpers = {'active', 'scope', '_sha', '_head_name', '_remap', '_ranked_class', 'node_id', 'named_nodes'}
+    helpers = {'active', 'scope', '_sha', '_head_name', '_remap', '_ranked_class', 'node_id', 'named_nodes',
+               '_var'}                                            # whether a term is a variable
     assert listed - named - helpers == set()
 
 
