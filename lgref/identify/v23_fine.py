@@ -128,23 +128,29 @@ def finer(nodes,groups,steps=STEPS):
         for h,q in defs.items():
             heads=[n.raw[1] if n.raw[0]=='<=' else n.raw for n in q]
             if any(isinstance(x,str) for x in heads): continue
+            if any(asked_moves(n) for n in q): continue                           # what a move changes: with that move
+            fit=[]
             for k in range(1,min(map(len,heads))):
-                val=[x[k] for x in heads]
-                if any(isinstance(c,tuple) or num(c) for c in val) or {c for c in val if not _var(c)}<=roles or len({c for c in val if not _var(c)})<2: continue
-                if not any(n.raw[0]=='<=' for n in q) and not {c for c in val if not _var(c)}<=set(K): break
+                val=[x[k] for x in heads]; consts=list(dict.fromkeys(c for c in val if not _var(c)))
+                if any(isinstance(c,tuple) or num(c) for c in val) or set(consts)<=roles or len(consts)<2: continue
+                ruled=any(n.raw[0]=='<=' for n in q)
+                if not ruled and not set(consts)<=set(K): continue
                 # kinds of things that stand on the board, or kinds of moves; a direction or a name in a list of choices is neither
-                if len({c for c in val if c in placed or c in K})<2: break
-                if any(asked_moves(n) for n in q): break                 # what a move changes: with that move
-                by_c={c:frozenset(tuple(sorted({x for t in body(n) for x,_no in lit(t)})) for n,x0 in zip(q,val) if x0==c) for c in set(val) if not _var(c)}
-                if any(n.raw[0]=='<=' for n in q) and 2*len(set(by_c.values()))<=len(by_c): break       # a list told alike, such as prices
-                for c in dict.fromkeys(c for c in val if not _var(c)):
-                    mine={n.node_id for n,x in zip(q,val) if x==c}; home=[g for g in G if g&K.get(c,set())]
-                    if c in K and len(home)==1:
-                        for g in G:
-                            if g is not home[0]: g-=mine
-                        home[0]|=mine
-                    elif any(n.raw[0]=='<=' for n in q): take(mine)
-                parted.add(h); break
+                if len({c for c in consts if c in placed or c in K})<2: continue
+                by_c={c:frozenset(tuple(sorted({x for t in body(n) for x,_no in lit(t)})) for n,x0 in zip(q,val) if x0==c) for c in consts}
+                if ruled and 2*len(set(by_c.values()))<=len(by_c): continue           # a list told alike, such as prices
+                fit.append(((sum(c in K for c in consts)/len(consts),len(consts)),val,consts))
+            fit.sort(key=lambda x:x[0],reverse=True)
+            if not fit or len(fit)>1 and fit[0][0]==fit[1][0]: continue               # no such place among the arguments, or two alike
+            _score,val,consts=fit[0]
+            for c in consts:
+                mine={n.node_id for n,x in zip(q,val) if x==c}; home=[g for g in G if g&K.get(c,set())]
+                if c in K and len(home)==1:
+                    for g in G:
+                        if g is not home[0]: g-=mine
+                    home[0]|=mine
+                elif any(n.raw[0]=='<=' for n in q): take(mine)
+            parted.add(h)
     rests={h:set() for h in dyn}                                    # {name: the facts behind it, and the constants it tells things apart by}
     while True:
         more=False
