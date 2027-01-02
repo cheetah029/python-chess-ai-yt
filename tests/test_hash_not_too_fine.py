@@ -9,12 +9,15 @@ hash.
 
 `moved_last_turn` is the field where this is easy to get wrong, because
 it is a property of the PREVIOUS turn. The rulebook says it is part of
-the state only when some rule consults it at this position:
+the state only when it changes a legal turn of the player to move:
 
-  - an enemy base-form queen has line-of-sight to the piece
-    (Restriction 2 blocks manipulating a piece that just moved), OR
-  - an enemy knight is at chebyshev-1 (jump-capture eligible), OR
-  - any bishop is reactive-armed (the moved piece is its target).
+  - their base-form queen sees the piece and could otherwise manipulate
+    it (Restriction 2 blocks manipulating a piece that just moved), OR
+  - a knight can jump-capture it, OR
+  - an armed bishop can capture it.
+
+`test_moved_flag_exact.py` checks that rule exactly, on thousands of
+positions (#664).
 
 These tests check both directions: ignored when nothing consults it,
 and honoured when something does.

@@ -203,10 +203,13 @@ A neutral piece, not present in standard chess.
   freeze** (`moved_by_queen`, Restriction 1); currently-invulnerable
   pieces; the two FIRST-CLASS last-move flags (2026-07-20 redesign —
   stored on pieces by `Board.move`, no longer derived from
-  coordinates): `moved_last_turn` (hashed when consulted: an enemy
-  base-form queen has LoS to the piece [Restriction 2], an enemy
-  knight is at chebyshev-1 [jump-capture eligible], OR any bishop is
-  reactive-armed [the moved piece is its capture target]) and
+  coordinates): `moved_last_turn` (hashed only when it changes a legal
+  turn of the player to move, narrowed 2027-01-01, #664: their
+  base-form queen sees the piece and could otherwise manipulate it
+  [not a king or base-form queen; Restriction 2], a knight can
+  jump-capture it, OR an armed bishop can capture it; that knight or
+  bishop is theirs and not frozen, or one their queen can manipulate)
+  and
   `reactive_armed` (bishops/queens-as-bishop only: BEGIN-time clear
   diagonal LoS to the move's initial square — a mover landing on the
   bishop's line does not disarm it); boulder state (position +
