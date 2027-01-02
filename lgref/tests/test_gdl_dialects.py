@@ -90,6 +90,9 @@ PATHS = {
 # description states the Tiny Endgame activation (772 statements).
 # #570 re-recorded forms, nodes and edges (trace unchanged): promotions
 # join turn_squares and capture_turn (776 statements).
+# #664 re-recorded forms, nodes and edges (trace unchanged): "just
+# moved" counts in the repetition state only when it changes a legal
+# turn (780 statements).
 # #579 re-recorded nim, corridor and tictactoe: their descriptions gained
 # the missing goal values (every role has one at every end), so forms,
 # nodes, edges and rules change by design. The old descriptions
@@ -100,8 +103,8 @@ PATHS = {
 # is now stated), and tic-tac-toe's differ only in the goals of its two
 # full-board draws, 0/0 before and 50/50 now: the fix itself.
 BEFORE = {
-    'royal': {'forms': '0e572b0a8a348580', 'nodes': '26d7374045e7791e',
-              'edges': '2328e325db3137e2', 'trace': '7922ee8390607e96',
+    'royal': {'forms': 'ac5955f64036b038', 'nodes': '31db82ae663ae52e',
+              'edges': '39c442e3e7580ecf', 'trace': '7922ee8390607e96',
               'trace_len': 6},
     'nim': {'forms': '4651b915bfd8e50f', 'nodes': '33032fe924128474',
             'edges': 'c41602a2a0716765', 'rules': '98aa64dd1eb230ed',
