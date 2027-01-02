@@ -1250,7 +1250,8 @@ def lgref_v23_c3f12j(nodes, seed=0, together=None, **_kw):
 
 def lgref_v23_fine(nodes, seed=0, together=None, **_kw):
     """V2.3 with the finer rules asked for on 2027-01-01 (lgref.identify.v23_fine). DRAFT."""
-    return lgref_v23_c3f12l(nodes, seed=seed, together=together, fine=True)
+    from lgref.identify import v23_fine
+    return v23_fine.partition(lgref_v23_c3f12l(nodes, seed=seed, together=together, fine=True), nodes)
 
 
 def lgref_v23_c3f12l(nodes, seed=0, together=None, fine=False, **_kw):

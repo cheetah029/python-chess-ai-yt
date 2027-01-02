@@ -391,16 +391,32 @@ def _read_in(nodes,forms,groups):
     return [frozenset(g) for g in now]
 
 
-def refine(grouping,nodes):
-    """`grouping` with the finer groups, in its candidates too."""
+def show(grouping,now,setup):
+    """`grouping` with the groups `now`, in its candidates too; `setup`: statements whose groups are no candidates."""
     from lgref.identify.v2 import Candidate
-    now=read_in(nodes,grouping.groups); info=grouping.info
-    grouping.groups,grouping.core=[set(g) for g in now],[set(g) for g in now]
-    roles={n.node_id for n in nodes if n.head_kind=='role'}
-    info['setup']=frozenset().union(*(g for g in now if g&roles))
+    info=grouping.info; grouping.groups,grouping.core=[set(g) for g in now],[set(g) for g in now]
+    info['setup']=frozenset().union(*(g for g in now if g&setup))
     if hasattr(grouping,'candidates'):
         pool,contexts=grouping.candidates[:info['n_pool']],list(grouping.contexts[:info['n_pool_contexts']])
-        display=[Candidate(g,(),'display',len(contexts)) for g in now if g!=info['setup']]
-        grouping.candidates,grouping.contexts=pool+display,contexts+[[(g,frozenset()) for g in now]]
+        display=[Candidate(frozenset(g),(),'display',len(contexts)) for g in now if frozenset(g)!=info['setup']]
+        grouping.candidates,grouping.contexts=pool+display,contexts+[[(frozenset(g),frozenset()) for g in now]]
         info['n_candidates']=len(pool)+len(display)
     return grouping
+
+
+def refine(grouping,nodes):
+    """`grouping` with the finer groups."""
+    return show(grouping,read_in(nodes,grouping.groups),{n.node_id for n in nodes if n.head_kind=='role'})
+
+
+def partition(grouping,nodes):
+    """Every statement in exactly one group (the user, 2027-01-01). One that is shown in several is needed equally there: it is a group of its own, together
+    with the others shown in the same groups."""
+    now=[set(g) for g in grouping.groups]; several=collections.defaultdict(set)
+    for n in nodes:
+        k=tuple(i for i,g in enumerate(now) if n.node_id in g)
+        if len(k)>1: several[k].add(n.node_id)
+    if not several: return grouping
+    for ids in several.values():
+        for g in now: g-=ids
+    return show(grouping,[g for g in now if g]+list(several.values()),{n.node_id for n in nodes if n.head_kind=='role'})
